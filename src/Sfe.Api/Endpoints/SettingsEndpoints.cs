@@ -160,16 +160,18 @@ public static class SettingsEndpoints
     }
 
     private static async Task<Results<Ok<SettingsView>, ValidationProblem, ForbidHttpResult>> Save(
-        SettingsService service,
-        CurrentAccess current,
+        [AsParameters] SettingsServices services,
         EditableSettings values,
         CancellationToken cancellationToken,
         string? level = null
     )
     {
+        var (service, current, providers) = services;
         var state = await current.GetAsync();
         if (Resolve(state, level) is not var (chosen, canChange))
             return TypedResults.Forbid();
+        if (ConnectionKindChecks.Errors(providers, values.Connections?.Providers, service) is { } unknown)
+            return TypedResults.ValidationProblem(unknown);
         var (view, errors) = await service.SaveAsync(
             chosen,
             state.Tenant?.Id,
@@ -182,16 +184,18 @@ public static class SettingsEndpoints
     }
 
     private static async Task<Results<Ok<SettingsView>, ValidationProblem, ForbidHttpResult>> SaveChanges(
-        SettingsService service,
-        CurrentAccess current,
+        [AsParameters] SettingsServices services,
         SettingChanges changes,
         CancellationToken cancellationToken,
         string? level = null
     )
     {
+        var (service, current, providers) = services;
         var state = await current.GetAsync();
         if (Resolve(state, level) is not var (chosen, canChange))
             return TypedResults.Forbid();
+        if (ConnectionKindChecks.Errors(providers, changes, service) is { } unknown)
+            return TypedResults.ValidationProblem(unknown);
         var (view, errors) = await service.SaveChangesAsync(
             chosen,
             state.Tenant?.Id,

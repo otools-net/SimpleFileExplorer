@@ -51,7 +51,15 @@ which can fix them).
 ![Administration › Connections › Settings](../images/admin-connections-settings.png)
 
 The **Settings** say whether connections are allowed at all, of which kinds and at which levels; `Sfe:Locked` in the
-configuration can fix them.
+configuration can fix them. Kinds and levels are ticked:
+
+- **Kinds allowed** lists the kinds this server knows. **All kinds** (nothing else ticked) allows them all, those a
+  later version brings too; ticking kinds allows only those. A kind saved earlier that this server no longer knows (a
+  name in the configuration, a provider taken out) stays ticked and marked **Not known to this server** until you
+  untick it; a kind it doesn't know can't be added.
+- **Levels allowed** ticks **Only me**, **This space** and **The server** ([levels](#levels)). With none ticked, no
+  connection can be made or used; connections of a level unticked are kept but can't be used until it is ticked
+  again.
 
 ## Adding a connection
 

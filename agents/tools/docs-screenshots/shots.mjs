@@ -1240,6 +1240,9 @@ const scenes = {
         await b.eval(neutral);
         await b.shot(OUT + 'admin-connections-setup.png');
         await b.open(admin('connections', 'settings'), 3000);
+        // The kinds and levels ticked, on the server's level (the settings of connections are the whole server's).
+        await b.eval(`document.getElementById('settings-level-server').click(); 1`);
+        await sleep(1500);
         await b.shot(OUT + 'admin-connections-settings.png');
         await b.open(admin('account', 'connections'), 3000);
         await b.shot(OUT + 'admin-account-connections.png');

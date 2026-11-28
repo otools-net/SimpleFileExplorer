@@ -1,0 +1,41 @@
+<div
+    class="multi-select"
+    role="group"
+    [attr.aria-label]="field().label"
+    [attr.aria-describedby]="describedBy()"
+>
+    @if (field().all; as all) {
+        <label class="multi-select-choice">
+            <input
+                type="checkbox"
+                [id]="id()"
+                [checked]="picked().length === 0"
+                [disabled]="disabled()"
+                (change)="pickAll($event)"
+            >
+            {{ all }}
+        </label>
+    }
+    @for (option of options(); track option[0]; let first = $first) {
+        <label class="multi-select-choice">
+            <input
+                type="checkbox"
+                [id]="first && !field().all ? id() : null"
+                [checked]="has(option[0])"
+                [disabled]="disabled()"
+                (change)="toggle(option[0], checkedOf($event))"
+            >
+            {{ option[1] }}
+        </label>
+    }
+    @for (unknown of unknowns(); track unknown) {
+        <label class="multi-select-choice unknown">
+            <input type="checkbox" checked [disabled]="disabled()" (change)="toggle(unknown, false)">
+            <span translate="no">{{ unknown }}</span>
+            <span class="unknown-flag" i18n>Not known to this server</span>
+        </label>
+    }
+    @if (failed()) {
+        <span class="field-error" i18n>Could not list the kinds this server knows.</span>
+    }
+</div>

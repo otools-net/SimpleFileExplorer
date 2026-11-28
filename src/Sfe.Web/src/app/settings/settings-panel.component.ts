@@ -17,6 +17,7 @@ import { checkedOf, valueOf } from '../shared/events';
 import { HelpComponent } from '../shared/help.component';
 import { IconComponent } from '../shared/icon.component';
 import { TrickplayStatusComponent } from '../trickplay/trickplay-status.component';
+import { MultiSelectFieldComponent } from './multi-select-field.component';
 import { isSimpleGroup, settingFieldId, SettingsForm } from './settings-form.service';
 import { SettingField, TABS } from './settings-schema';
 import { tagHistoryTexts } from './tag-history-texts';
@@ -27,7 +28,7 @@ import { tagHistoryTexts } from './tag-history-texts';
  */
 @Component({
     selector: 'sfe-settings-panel',
-    imports: [NgTemplateOutlet, HelpComponent, IconComponent, TrickplayStatusComponent],
+    imports: [NgTemplateOutlet, HelpComponent, IconComponent, MultiSelectFieldComponent, TrickplayStatusComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './settings-panel.component.html',
 })

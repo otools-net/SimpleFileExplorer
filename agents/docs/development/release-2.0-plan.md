@@ -739,7 +739,10 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     After 6.3b. The add-a-connection wizard offers kinds not
     set up to `server.settings` holders, with a step typing the app's fields (from the list route), saved by its
     one request at Finish; its "Set up Dropbox" link and words replaced.
-- [ ] **6.4 Kinds and levels picked, not typed** (IDEA-005, S–M). `connections.providers` and `connections.levels`
+- [x] **6.4 Kinds and levels picked, not typed** (IDEA-005, S–M). Done 2026-11-28: field type `multi-select`
+  (`MultiSelectFieldComponent`, value one word per line like a `list`); kinds refused when new and unknown by
+  `ConnectionKindChecks` in the settings routes (Api: the providers are the whole server's), saved ones kept. Was:
+  `connections.providers` and `connections.levels`
   are `list` textareas. New `multi-select` settings field type (checkboxes); kinds from 6.3's route (empty = all,
   shown as "All kinds"), levels fixed (account, library, server). Kinds validated against registered providers;
   unknown saved values shown flagged, not dropped. After 6.3.
@@ -783,8 +786,8 @@ Where the work stands, for a session that picks it up. Update it at the end of e
 
 - **Last session (2026-11-28):** **6.1** (one file API in Sfe.Client) and **6.2** (trash analysis, decided by the owner:
   [connection-trash](../features/connection-trash.md)) done; **6.3** (a: provider apps on the server, b: Providers
-  page, c: the wizard setting a kind up) done. Next: **6.4** (kinds and levels picked, not typed: its kinds come from
-  `GET connections/providers`). A new provider's tests
+  page, c: the wizard setting a kind up) and **6.4** (kinds and levels ticked) done. Next: **6.5a** (Google Drive: OAuth
+  sign-in, browse by id, raw, space). A new provider's tests
   add a subclass of `FileStoreContract` (`tests/Sfe.Client.Tests/FileStores/`) seeding its backend like
   `FakeConnectionStoreTests`. Phase 5 notes: a new widget = a line in
   `DASHBOARD_WIDGETS`, a component in `dashboard/widgets/` and a case in `widgets/widgets.spec.ts` (rendered alone

@@ -33,7 +33,7 @@ function values(overrides: Record<string, unknown> = {}): SettingsValues {
                 ? field.min
                 : field.type === 'checkbox'
                   ? false
-                  : field.type === 'list' || field.type === 'extensions'
+                  : field.type === 'list' || field.type === 'extensions' || field.type === 'multi-select'
                     ? []
                     : field.type === 'select'
                       ? field.options[0][0]

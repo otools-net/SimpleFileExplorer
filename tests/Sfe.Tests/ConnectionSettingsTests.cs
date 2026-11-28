@@ -132,6 +132,45 @@ public sealed class ConnectionSettingsTests
     }
 
     [TestMethod]
+    public async Task OnlyKnownKindsAreAddedButSavedOnesAreKept()
+    {
+        await using var factory = Factory(settings => settings["Sfe:Connections:Providers:0"] = "gone");
+        var admin = await ApiClients.SetUpAsync(factory, Cancel);
+
+        using var unknown = await PatchAsync(
+            admin,
+            new() { ["connections.providers"] = new JsonArray("gone", "other") }
+        );
+        using var full = await admin.PutAsJsonAsync(
+            $"{V1}/settings?level=server",
+            SettingsWith(await SettingsOfAsync(admin), ["other"]),
+            Cancel
+        );
+        using var kept = await PatchAsync(admin, new() { ["connections.providers"] = new JsonArray("Gone", "fake") });
+
+        Assert.AreEqual(HttpStatusCode.BadRequest, unknown.StatusCode);
+        var problem = await unknown.Content.ReadAsStringAsync(Cancel);
+        StringAssert.Contains(problem, "connections.providers");
+        StringAssert.Contains(problem, "other");
+        Assert.IsFalse(problem.Contains("“gone”", StringComparison.Ordinal), problem);
+        Assert.AreEqual(HttpStatusCode.BadRequest, full.StatusCode);
+        Assert.AreEqual(HttpStatusCode.OK, kept.StatusCode, await kept.Content.ReadAsStringAsync(Cancel));
+        CollectionAssert.AreEqual(
+            new[] { "gone", "fake" },
+            (await SettingsOfAsync(admin))["connections"]!["providers"]!.AsArray().Select(k => (string?)k).ToArray()
+        );
+    }
+
+    private async Task<JsonObject> SettingsOfAsync(HttpClient client) =>
+        (await client.GetFromJsonAsync<JsonObject>($"{V1}/settings?level=server", Cancel))!["values"]!.AsObject();
+
+    private static JsonObject SettingsWith(JsonObject values, string[] kinds)
+    {
+        values["connections"]!["providers"] = new JsonArray([.. kinds.Select(k => JsonValue.Create(k))]);
+        return values;
+    }
+
+    [TestMethod]
     public async Task TheEnvironmentLocksThem()
     {
         await using var factory = Factory(settings =>

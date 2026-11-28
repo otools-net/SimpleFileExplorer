@@ -219,6 +219,16 @@
                                 }
                             </select>
                         }
+                        @case ('multi-select') {
+                            <sfe-multi-select-field
+                                [field]="field"
+                                [id]="id"
+                                [describedBy]="id + '-hint'"
+                                [disabled]="form.fieldLocked(field)"
+                                [value]="'' + form.control(field.key)"
+                                (changed)="form.setControl(field.key, $event)"
+                            />
+                        }
                         @case ('list') {
                             <textarea
                                 [id]="id"

@@ -7,6 +7,12 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Kinds and levels of connections are ticked, not typed**: Administration › Connections › Settings lists the
+  kinds this server knows as checkboxes (**All kinds** when none is ticked) and the levels as **Only me**, **This
+  space** and **The server**. A kind saved earlier that the server doesn't know is shown marked and kept until
+  unticked; adding one it doesn't know is refused. Nothing changes for existing installs: the settings keep their
+  values.
+
 - **API: every kind of connection and how it is set up**: `GET api/connections/providers` lists the kinds this
   server knows, set up or not, and each kind's setup (`…/providers/{kind}`) now tells whether it is allowed, its
   icon and the settings of its app (Dropbox's app key: key, label, hint, pattern, value). Nothing changes for

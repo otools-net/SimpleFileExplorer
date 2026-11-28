@@ -25,16 +25,23 @@ already made are kept.`,
                 {
                     key: 'connections.providers',
                     label: $localize`Kinds allowed`,
-                    type: 'list',
-                    placeholder: 'dropbox',
-                    hint: $localize`One per line. Empty: every kind this server knows.`,
+                    type: 'multi-select',
+                    options: 'connectionKinds',
+                    all: $localize`All kinds`,
+                    hint: $localize`The kinds of storage connections may be made to. All kinds: those this server \
+knows now and those a later version brings.`,
                 },
                 {
                     key: 'connections.levels',
                     label: $localize`Levels allowed`,
-                    type: 'list',
-                    placeholder: 'account\nlibrary\nserver',
-                    hint: $localize`One per line: account (Only me), library (This space), server (The server).`,
+                    type: 'multi-select',
+                    options: [
+                        ['account', $localize`Only me`],
+                        ['library', $localize`This space`],
+                        ['server', $localize`The server`],
+                    ],
+                    hint: $localize`Who connections may be shared with. None ticked: no connection can be made or \
+used.`,
                     help: $localize`“Only me” is private to the account that made it, “This space” is shared with a \
 space and its groups, and “The server” is offered to spaces. Connections of a level taken out are kept but can't be \
 used.`,

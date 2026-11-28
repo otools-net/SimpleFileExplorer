@@ -41,6 +41,12 @@ export type SettingField = FieldBase &
         | { type: 'checkbox' | 'text' | 'list' | 'extensions' }
         /** `numeric`: its values are numbers (sent as numbers). */
         | { type: 'select'; options: [string, string][]; numeric?: boolean }
+        /**
+         * A list of words picked with checkboxes: `options` ([value, label]), or `connectionKinds` for the kinds this
+         * server knows. `all`: nothing picked means every one, the box of that name. Saved values not among the
+         * options are shown flagged (and kept until unticked).
+         */
+        | { type: 'multi-select'; options: [string, string][] | 'connectionKinds'; all?: string }
         /** An unsaved choice filling the `fills` fields from `presets` ([label, name, link]). */
         | { type: 'preset'; presets: [string, string, string][]; fills: { url: string; name: string } }
     );
@@ -121,6 +127,9 @@ export const SIMPLE_SETTINGS: ReadonlySet<string> = new Set([
     'openBrowser',
     'fastSignIn',
     'security.accessTokens.enabled',
+    'connections.enabled',
+    'connections.providers',
+    'connections.levels',
 ]);
 
 /** The tabs, in the order of the administration page; each one's file says what it holds. */

@@ -4318,6 +4318,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/admin/admin-page.component.html:338</note>
         <note category="location">src/app/admin/admin-page.component.ts:80</note>
+        <note category="location">src/app/connections/connection-settings.ts:40</note>
         <note category="location">src/app/core/connection.models.ts:157</note>
       </notes>
       <segment>
@@ -6135,7 +6136,7 @@ Space “Holiday photos”
         <note category="location">src/app/connections/connect.dialog.html:30,31</note>
         <note category="location">src/app/files/properties.dialog.html:14</note>
         <note category="location">src/app/files/properties.dialog.html:48</note>
-        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.ts:23,24</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.html:3,4</note>
         <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:83</note>
         <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:89</note>
         <note category="description">the kind of storage, such as Dropbox</note>
@@ -6332,33 +6333,59 @@ Space “Holiday photos”
         <source>Kinds allowed</source>
       </segment>
     </unit>
-    <unit id="5894787003462208139">
+    <unit id="2953457789154065274">
       <notes>
         <note category="location">src/app/connections/connection-settings.ts:30</note>
       </notes>
       <segment>
-        <source>One per line. Empty: every kind this server knows.</source>
+        <source>All kinds</source>
+      </segment>
+    </unit>
+    <unit id="2023797840702605968">
+      <notes>
+        <note category="location">src/app/connections/connection-settings.ts:31</note>
+      </notes>
+      <segment>
+        <source>The kinds of storage connections may be made to. All kinds: those this server knows now and those a later version brings.</source>
       </segment>
     </unit>
     <unit id="3853379252931298219">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:34</note>
+        <note category="location">src/app/connections/connection-settings.ts:36</note>
       </notes>
       <segment>
         <source>Levels allowed</source>
       </segment>
     </unit>
-    <unit id="7666477280745823977">
+    <unit id="4645609569705949286">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:37</note>
+        <note category="location">src/app/connections/connection-settings.ts:39</note>
+        <note category="location">src/app/core/connection.models.ts:156</note>
       </notes>
       <segment>
-        <source>One per line: account (Only me), library (This space), server (The server).</source>
+        <source>Only me</source>
+      </segment>
+    </unit>
+    <unit id="44436403874863322">
+      <notes>
+        <note category="location">src/app/connections/connection-settings.ts:41</note>
+        <note category="location">src/app/core/connection.models.ts:158</note>
+      </notes>
+      <segment>
+        <source>The server</source>
+      </segment>
+    </unit>
+    <unit id="4515086845514837557">
+      <notes>
+        <note category="location">src/app/connections/connection-settings.ts:43</note>
+      </notes>
+      <segment>
+        <source>Who connections may be shared with. None ticked: no connection can be made or used.</source>
       </segment>
     </unit>
     <unit id="8648142065472972092">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:38</note>
+        <note category="location">src/app/connections/connection-settings.ts:45</note>
       </notes>
       <segment>
         <source>“Only me” is private to the account that made it, “This space” is shared with a space and its groups, and “The server” is offered to spaces. Connections of a level taken out are kept but can&apos;t be used.</source>
@@ -6366,7 +6393,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1442598976013075249">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:45</note>
+        <note category="location">src/app/connections/connection-settings.ts:52</note>
       </notes>
       <segment>
         <source>Cache of previews</source>
@@ -6374,7 +6401,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4428618802403711129">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:49</note>
+        <note category="location">src/app/connections/connection-settings.ts:56</note>
       </notes>
       <segment>
         <source>Cache size (MB)</source>
@@ -6382,7 +6409,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2594841254992186919">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:53</note>
+        <note category="location">src/app/connections/connection-settings.ts:60</note>
       </notes>
       <segment>
         <source>Thumbnails and files of connections kept on this server for previews, for every space. 0 turns it off.</source>
@@ -6390,7 +6417,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1207649687875810721">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:55</note>
+        <note category="location">src/app/connections/connection-settings.ts:62</note>
       </notes>
       <segment>
         <source>It holds videos being converted, and pictures the provider doesn&apos;t make thumbnails of.</source>
@@ -6398,7 +6425,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4331603612986743654">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:60</note>
+        <note category="location">src/app/connections/connection-settings.ts:67</note>
       </notes>
       <segment>
         <source>Largest file downloaded (MB)</source>
@@ -6406,7 +6433,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4790040554102509704">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:64</note>
+        <note category="location">src/app/connections/connection-settings.ts:71</note>
       </notes>
       <segment>
         <source>A larger file only plays when the browser can play it, and only gets the provider&apos;s thumbnail.</source>
@@ -6414,7 +6441,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7751812419119974209">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:69</note>
+        <note category="location">src/app/connections/connection-settings.ts:76</note>
       </notes>
       <segment>
         <source>Days kept unused</source>
@@ -6422,7 +6449,7 @@ Space “Holiday photos”
     </unit>
     <unit id="9051588338988918767">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:73</note>
+        <note category="location">src/app/connections/connection-settings.ts:80</note>
       </notes>
       <segment>
         <source>What nobody looked at for this long is removed.</source>
@@ -7105,24 +7132,6 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Low resolution: <ph id="0" equiv="size" disp="size"/> (under <ph id="1" equiv="threshold" disp="threshold"/> pixels on the shorter side).</source>
-      </segment>
-    </unit>
-    <unit id="4645609569705949286">
-      <notes>
-        <note category="location">src/app/core/connection.models.ts:156</note>
-        <note category="description">level of a connection</note>
-      </notes>
-      <segment>
-        <source>Only me</source>
-      </segment>
-    </unit>
-    <unit id="44436403874863322">
-      <notes>
-        <note category="location">src/app/core/connection.models.ts:158</note>
-        <note category="description">level of a connection</note>
-      </notes>
-      <segment>
-        <source>The server</source>
       </segment>
     </unit>
     <unit id="6769064618238641448">
@@ -21300,6 +21309,22 @@ The search index is updated in the background. This can take a while on large fo
         <source>Playback speed</source>
       </segment>
     </unit>
+    <unit id="8864372147340061401">
+      <notes>
+        <note category="location">src/app/settings/multi-select-field.component.html:35,36</note>
+      </notes>
+      <segment>
+        <source>Not known to this server</source>
+      </segment>
+    </unit>
+    <unit id="6815829421441932254">
+      <notes>
+        <note category="location">src/app/settings/multi-select-field.component.html:39,40</note>
+      </notes>
+      <segment>
+        <source>Could not list the kinds this server knows.</source>
+      </segment>
+    </unit>
     <unit id="1395493186609386132">
       <notes>
         <note category="location">src/app/settings/settings-form.service.ts:277</note>
@@ -21567,7 +21592,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2190748617181785426">
       <notes>
-        <note category="location">src/app/settings/settings-panel.component.ts:52</note>
+        <note category="location">src/app/settings/settings-panel.component.ts:53</note>
       </notes>
       <segment>
         <source>Lock for spaces and users</source>
@@ -21575,7 +21600,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="802728675683839672">
       <notes>
-        <note category="location">src/app/settings/settings-panel.component.ts:52</note>
+        <note category="location">src/app/settings/settings-panel.component.ts:53</note>
       </notes>
       <segment>
         <source>Lock for users</source>
@@ -21583,7 +21608,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5735988931181446884">
       <notes>
-        <note category="location">src/app/settings/settings-panel.component.ts:56</note>
+        <note category="location">src/app/settings/settings-panel.component.ts:57</note>
       </notes>
       <segment>
         <source>Spaces and users can&apos;t change it: the value above applies everywhere.</source>
@@ -21591,7 +21616,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4666631475627052654">
       <notes>
-        <note category="location">src/app/settings/settings-panel.component.ts:57</note>
+        <note category="location">src/app/settings/settings-panel.component.ts:58</note>
       </notes>
       <segment>
         <source>Users of this space can&apos;t change it for themselves.</source>
@@ -28171,7 +28196,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7505072691741938678">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.ts:46,47</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.html:26,27</note>
         <note category="description">a kind of storage, set up in the next step</note>
       </notes>
       <segment>
@@ -28180,7 +28205,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3599541722694012998">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.ts:52,53</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.html:32,33</note>
       </notes>
       <segment>
         <source>No kind of connection is set up on this server yet: a kind is offered once whoever runs the server has registered SFE at the provider.</source>
@@ -28188,7 +28213,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1435214747250419836">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.ts:59,60</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.html:39,40</note>
       </notes>
       <segment>
         <source>The kinds of storage this server knows, and how each is set up</source>
@@ -28196,7 +28221,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5641635410038342040">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.ts:62,63</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.html:42,43</note>
       </notes>
       <segment>
         <source>Open the providers</source>

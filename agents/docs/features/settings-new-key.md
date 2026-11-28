@@ -10,7 +10,10 @@ Never rename or remove a key silently: [production-upgrades.md](../development/p
   tokens keep theirs beside their feature).
 - `settings-schema.ts`: the field types and `TABS` (the tabs in order) → groups → fields; a new tab also needs a
   sub-page `{ settings: id }` in `admin/admin-sections.ts`. Field types `number`, `checkbox`, `text`, `list`,
-  `extensions`, `select` with `options: [[value, label]]` (`numeric: true` on the same line: its values are sent as
+  `extensions`, `multi-select` (checkboxes, saved as a list: `options: [[value, label]]` or `'connectionKinds'`
+  (the kinds of `GET connections/providers`), `all`: the box meaning "nothing picked = all"; saved words not among
+  the options shown flagged, kept until unticked: `multi-select-field.component.ts`), `select` with
+  `options: [[value, label]]` (`numeric: true` on the same line: its values are sent as
   numbers, and the API test expects a number), `preset` = an unsaved choice filling the `fills` fields from
   `presets`, e.g. `EXTERNAL_PLAYERS`.
 - Texts (title, label, hint, `help`, choices) are `$localize`d and written to

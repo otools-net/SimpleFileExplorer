@@ -1106,7 +1106,7 @@ public sealed class ApiTests
                 schemaText,
                 // An entry on one line or one property per line; a label in either quotes or in $localize`…`.
                 @"\{\s*key: '(?<key>[\w.]+)',\s*label: (?:'[^']*'|""[^""]*""|\$localize`[^`]*`),\s*"
-                    + @"type: '(?<type>\w+)'(?<numeric>,\s*numeric: true)?"
+                    + @"type: '(?<type>[\w-]+)'(?<numeric>,\s*numeric: true)?"
             )
             // A select of numbers (`numeric: true`) holds numbers.
             .Select(m =>
@@ -1129,7 +1129,7 @@ public sealed class ApiTests
             {
                 "number" => [JsonValueKind.Number],
                 "checkbox" => [JsonValueKind.True, JsonValueKind.False],
-                "list" or "extensions" => [JsonValueKind.Array, JsonValueKind.Null],
+                "list" or "extensions" or "multi-select" => [JsonValueKind.Array, JsonValueKind.Null],
                 _ => new[] { JsonValueKind.String, JsonValueKind.Null },
             };
             Assert.Contains(

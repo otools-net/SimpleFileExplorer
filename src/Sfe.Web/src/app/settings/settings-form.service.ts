@@ -512,7 +512,7 @@ export class SettingsForm {
             controls[key] =
                 field.type === 'checkbox'
                     ? Boolean(value)
-                    : field.type === 'list'
+                    : field.type === 'list' || field.type === 'multi-select'
                       ? ((value as string[] | null) ?? []).join('\n')
                       : field.type === 'extensions'
                         ? ((value as string[] | null) ?? []).join(', ')
@@ -542,7 +542,7 @@ export class SettingsForm {
         if (field.type === 'checkbox') return Boolean(control);
         if (field.type === 'number' || (field.type === 'select' && field.numeric))
             return String(control).trim() === '' ? NaN : Number(control);
-        if (field.type === 'list')
+        if (field.type === 'list' || field.type === 'multi-select')
             return String(control)
                 .split('\n')
                 .map((v) => v.trim())

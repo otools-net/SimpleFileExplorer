@@ -36,8 +36,12 @@ Related notes: [connection-files](connection-files.md) (browse, read, change, up
   `connections.use`, `connections.own`, `connections.library`, `connections.server`. Inside a connection the
   library's `files.*` rights apply, narrowed by the connection's level and its folder rules.
 - **Who runs the server decides** ([security](../development/security.md)): settings `connections.enabled` /
-  `providers` / `levels` (server level, right `server.settings`, lockable). `Enabled` defaults to true: nothing is
-  offered until a kind has a sign-in method (Dropbox: an app key). `AllowPrivateAddresses` is configuration only.
+  `providers` / `levels` (server level, right `server.settings`, lockable), ticked on the page (`multi-select`:
+  kinds from `GET connections/providers`, empty = **All kinds**). A save adding a kind the server doesn't know is
+  refused (`ConnectionKindChecks` in the settings routes: `ConnectionProviders` is the whole server's, the
+  library's `SettingsService` can't see it); a kind already saved stays even when unknown (shown flagged).
+  `Enabled` defaults to true: nothing is offered until a kind has a sign-in method (Dropbox: an app key).
+  `AllowPrivateAddresses` is configuration only.
 - `api/v1/config` carries `ClientConfig.Connections` (`levels`, `kinds` with their sign-in fields and capabilities):
   null when off or without a `connections.*` right.
 
