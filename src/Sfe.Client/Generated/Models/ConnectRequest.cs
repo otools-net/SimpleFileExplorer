@@ -14,6 +14,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The app property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.ConnectRequest_app? App { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.ConnectRequest_app App { get; set; }
+#endif
         /// <summary>The fields property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -86,6 +94,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "app", n => { App = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ConnectRequest_app>(global::Otools.Net.Sfe.Client.Generated.Models.ConnectRequest_app.CreateFromDiscriminatorValue); } },
                 { "fields", n => { Fields = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ConnectRequest_fields>(global::Otools.Net.Sfe.Client.Generated.Models.ConnectRequest_fields.CreateFromDiscriminatorValue); } },
                 { "groups", n => { Groups = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ConnectRequest_groups>(global::Otools.Net.Sfe.Client.Generated.Models.ConnectRequest_groups.CreateFromDiscriminatorValue); } },
                 { "kind", n => { Kind = n.GetStringValue(); } },
@@ -103,6 +112,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ConnectRequest_app>("app", App);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ConnectRequest_fields>("fields", Fields);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ConnectRequest_groups>("groups", Groups);
             writer.WriteStringValue("kind", Kind);

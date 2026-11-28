@@ -40,7 +40,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Connections.Authorize
         {
         }
         /// <summary>
-        /// `groups` (library and server levels, needs `connections.library`): the request&apos;s library&apos;s groups that use it once made, `read` or `write`, saved with it (a server-level one is then offered to that library). `return`: `wizard` brings the provider&apos;s redirect back to the add-a-connection wizard. With `validateOnly=true`, only the checks run (a wizard&apos;s step): a way to sign in needing no browser is tried at the provider; 204, nothing made.
+        /// `groups` (library and server levels, needs `connections.library`): the request&apos;s library&apos;s groups that use it once made, `read` or `write`, saved with it (a server-level one is then offered to that library). `return`: `wizard` brings the provider&apos;s redirect back to the add-a-connection wizard. `app` (needs `server.settings`): the settings of the kind&apos;s app by field id (`GET connections/providers`), for a kind not set up yet: checked as if saved, then saved as server settings when the sign-in begins (errors as `app.&lt;id&gt;`). With `validateOnly=true`, only the checks run (a wizard&apos;s step): a way to sign in needing no browser is tried at the provider; 204, nothing made nor saved.
         /// </summary>
         /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.SignInBegun"/></returns>
         /// <param name="body">The request body</param>
@@ -65,7 +65,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Connections.Authorize
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.SignInBegun>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.SignInBegun.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// `groups` (library and server levels, needs `connections.library`): the request&apos;s library&apos;s groups that use it once made, `read` or `write`, saved with it (a server-level one is then offered to that library). `return`: `wizard` brings the provider&apos;s redirect back to the add-a-connection wizard. With `validateOnly=true`, only the checks run (a wizard&apos;s step): a way to sign in needing no browser is tried at the provider; 204, nothing made.
+        /// `groups` (library and server levels, needs `connections.library`): the request&apos;s library&apos;s groups that use it once made, `read` or `write`, saved with it (a server-level one is then offered to that library). `return`: `wizard` brings the provider&apos;s redirect back to the add-a-connection wizard. `app` (needs `server.settings`): the settings of the kind&apos;s app by field id (`GET connections/providers`), for a kind not set up yet: checked as if saved, then saved as server settings when the sign-in begins (errors as `app.&lt;id&gt;`). With `validateOnly=true`, only the checks run (a wizard&apos;s step): a way to sign in needing no browser is tried at the provider; 204, nothing made nor saved.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>
@@ -96,7 +96,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Connections.Authorize
             return new global::Otools.Net.Sfe.Client.Generated.Api.V1.Connections.Authorize.AuthorizeRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// `groups` (library and server levels, needs `connections.library`): the request&apos;s library&apos;s groups that use it once made, `read` or `write`, saved with it (a server-level one is then offered to that library). `return`: `wizard` brings the provider&apos;s redirect back to the add-a-connection wizard. With `validateOnly=true`, only the checks run (a wizard&apos;s step): a way to sign in needing no browser is tried at the provider; 204, nothing made.
+        /// `groups` (library and server levels, needs `connections.library`): the request&apos;s library&apos;s groups that use it once made, `read` or `write`, saved with it (a server-level one is then offered to that library). `return`: `wizard` brings the provider&apos;s redirect back to the add-a-connection wizard. `app` (needs `server.settings`): the settings of the kind&apos;s app by field id (`GET connections/providers`), for a kind not set up yet: checked as if saved, then saved as server settings when the sign-in begins (errors as `app.&lt;id&gt;`). With `validateOnly=true`, only the checks run (a wizard&apos;s step): a way to sign in needing no browser is tried at the provider; 204, nothing made nor saved.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class AuthorizeRequestBuilderPostQueryParameters 

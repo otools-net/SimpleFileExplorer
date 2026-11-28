@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ApiError } from '../../core/api-error';
 import { ConnectionsConfig } from '../../core/config.models';
-import { ConnectionInfo } from '../../core/connection.models';
+import { ConnectionInfo, ProviderSetup } from '../../core/connection.models';
 import { Rights } from '../../core/rights';
 import {
     ApiMock,
@@ -55,6 +55,7 @@ let api: ApiMock;
 async function open(
     config = fakeConfig({ connections: CONNECTIONS }),
     returned: Record<string, string> = {},
+    prepare: (mock: ApiMock) => void = () => undefined,
 ): Promise<WizardHarness> {
     api = mockApi();
     TestBed.configureTestingModule({ providers: testProviders(api) });
@@ -69,6 +70,7 @@ async function open(
         libraries: [],
     });
     api.authorizeConnection.mockResolvedValue(null as never);
+    prepare(api);
     return WizardHarness.open(ADD_CONNECTION_WIZARD, returned);
 }
 
@@ -270,6 +272,104 @@ describe('the add-a-connection wizard', () => {
         expect(api.completeConnection).toHaveBeenCalledWith('s1', { code: 'the-code' });
         expect(wizard.title()).toBe('Done');
         tab.mockRestore();
+    });
+
+    describe('a kind set up on the way', () => {
+        const NAS_ONLY = fakeConfig({ connections: { ...CONNECTIONS, kinds: [CONNECTIONS.kinds[1]] } });
+        const DROPBOX_SETUP: ProviderSetup = {
+            kind: 'dropbox',
+            name: 'Dropbox',
+            icon: 'globe',
+            offered: false,
+            allowed: true,
+            returnAddress: 'https://sfe/api/connections/oauth/callback',
+            appSecret: 'none',
+            fields: [
+                {
+                    key: 'connections.dropbox.appKey',
+                    id: 'appKey',
+                    label: 'App key',
+                    hint: 'The key of the app.',
+                    pattern: '[A-Za-z0-9]{1,64}',
+                    value: null,
+                },
+            ],
+        };
+
+        async function openSettingUp(config = NAS_ONLY): Promise<WizardHarness> {
+            const wizard = await open(config, {}, (mock) =>
+                mock.connectionProviders.mockResolvedValue([
+                    DROPBOX_SETUP,
+                    { ...DROPBOX_SETUP, kind: 'other', allowed: false },
+                ]),
+            );
+            await settle();
+            return wizard;
+        }
+
+        it('is offered to who may set it up, its app typed in a step of its own, sent with the sign-in', async () => {
+            const wizard = await openSettingUp();
+            expect(wizard.element.querySelector('[data-set-up="other"]')).toBeNull();
+
+            await choose(wizard, 'Dropbox');
+            expect(wizard.draft<AddConnectionDraft>()).toMatchObject({ kind: 'dropbox', method: 'oAuthRedirect' });
+            await wizard.next();
+            expect(wizard.title()).toBe('Set up the kind');
+            expect(wizard.button('Next')!.disabled).toBe(true);
+            type(wizard.element.querySelector<HTMLInputElement>('[data-app="appKey"]')!, 'abc123');
+            await settle();
+            await wizard.next();
+            expect(api.authorizeConnection).toHaveBeenLastCalledWith(
+                expect.objectContaining({ kind: 'dropbox', app: { appKey: 'abc123' } }),
+                true,
+            );
+            await choose(wizard, 'Only me');
+            await wizard.next();
+            await wizard.next();
+            expect(wizard.element.querySelector('[data-redirect]')!.textContent).toContain('Dropbox');
+            await wizard.next();
+            vi.spyOn(wizard.wizard, 'leaveFor').mockImplementation(() => {});
+            api.authorizeConnection.mockResolvedValueOnce({
+                connection: null,
+                address: 'https://p',
+                state: 's',
+                fields: [],
+            });
+
+            await wizard.next();
+
+            expect(api.authorizeConnection).toHaveBeenLastCalledWith(
+                expect.objectContaining({ kind: 'dropbox', method: 'oAuthRedirect', app: { appKey: 'abc123' } }),
+            );
+        });
+
+        it("shows what the server refused of the app's settings on their step", async () => {
+            const wizard = await openSettingUp();
+            await choose(wizard, 'Dropbox');
+            await wizard.next();
+            type(wizard.element.querySelector<HTMLInputElement>('[data-app="appKey"]')!, 'abc123');
+            await settle();
+            api.authorizeConnection.mockRejectedValueOnce(refusal('app.appKey', 'Dropbox refused this key.'));
+
+            await wizard.next();
+
+            expect(wizard.title()).toBe('Set up the kind');
+            expect(wizard.element.textContent).toContain('Dropbox refused this key.');
+        });
+
+        it('is skipped for a kind already offered', async () => {
+            const wizard = await open();
+            await choose(wizard, 'Dropbox');
+
+            expect(wizard.steps()).not.toContain('Set up the kind');
+        });
+
+        it('is not offered to who may not set kinds up', async () => {
+            const wizard = await open(limitedConfig([Rights.ownConnections], { connections: NAS_ONLY.connections }));
+
+            expect(api.connectionProviders).not.toHaveBeenCalled();
+            expect(wizard.element.querySelector('[data-set-up]')).toBeNull();
+        });
     });
 });
 

@@ -1,5 +1,11 @@
 import { ConnectionKind, ConnectionLevelName } from '../../core/config.models';
-import { ConnectRequest, LEVEL_NAMES, SignInKindName } from '../../core/connection.models';
+import {
+    ConnectRequest,
+    LEVEL_NAMES,
+    ProviderSetup,
+    ProviderSetupField,
+    SignInKindName,
+} from '../../core/connection.models';
 import type { WizardReviewLine } from '../wizard-definition';
 
 /** How far a group of the space uses the connection. */
@@ -11,6 +17,10 @@ export interface AddConnectionDraft {
     kind: string;
     /** Its name (Dropbox), for the review. */
     kindName: string;
+    /** A kind set up on the way (not offered yet): the settings of its app to type; empty for a kind offered. */
+    appFields: Omit<ProviderSetupField, 'value'>[];
+    /** Those settings as typed, by field id. */
+    app: Record<string, string>;
     /** Who it is for: one's own account, this space, or the server; null until chosen. */
     level: ConnectionLevelName | null;
     /** The space's groups that use it (library and server levels), by group id. */
@@ -36,6 +46,8 @@ export function initialDraft(): AddConnectionDraft {
     return {
         kind: '',
         kindName: '',
+        appFields: [],
+        app: {},
         level: null,
         groups: {},
         groupNames: {},
@@ -62,6 +74,7 @@ export function connectRequest(draft: AddConnectionDraft): ConnectRequest {
         fields: draft.fields,
         groups: shared && Object.keys(draft.groups).length ? draft.groups : undefined,
         return: 'wizard',
+        app: draft.appFields.length ? draft.app : undefined,
     };
 }
 
@@ -91,6 +104,32 @@ export function withMethod(kind: ConnectionKind | undefined, method: string | un
         begunFor: '',
         code: '',
     };
+}
+
+/**
+ * A kind not set up yet, picked to set it up on the way: its app's settings to type, and the sign-in at the provider
+ * (the only way offered: the code flow would save the settings before Finish).
+ */
+export function settingUp(setup: ProviderSetup): Partial<AddConnectionDraft> {
+    return {
+        kind: setup.kind,
+        kindName: setup.name,
+        appFields: setup.fields.map(({ key, id, label, hint, pattern }) => ({ key, id, label, hint, pattern })),
+        app: {},
+        method: 'oAuthRedirect',
+        fieldIds: [],
+        fields: {},
+        state: '',
+        begunFor: '',
+        code: '',
+    };
+}
+
+/** The app's settings are typed, each as its pattern asks. */
+export function appReady(draft: AddConnectionDraft): boolean {
+    return draft.appFields.every((field) =>
+        new RegExp(`^(?:${field.pattern})$`).test((draft.app[field.id] ?? '').trim()),
+    );
 }
 
 /** The sign-in step is filled in: a way chosen, and its fields (or the code of a sign-in begun for this draft). */

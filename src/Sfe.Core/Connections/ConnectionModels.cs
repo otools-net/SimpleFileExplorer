@@ -83,6 +83,9 @@ public sealed record UsableConnection(
 /// <param name="Groups">The groups of the request's library that use it once made (library and server levels), Read
 /// or Write, by group id.</param>
 /// <param name="Return">Where the provider's redirect lands in the web client.</param>
+/// <param name="App">The settings of the kind's app by field id (<see cref="ProviderApp"/>), for a kind not set up
+/// yet: checked as if saved, and saved as server settings when the sign-in begins (needs
+/// <c>server.settings</c>).</param>
 public sealed record ConnectRequest(
     string Kind,
     ConnectionLevel Level,
@@ -91,7 +94,8 @@ public sealed record ConnectRequest(
     string? RootPath = null,
     IReadOnlyDictionary<string, string>? Fields = null,
     IReadOnlyDictionary<int, FolderLevel>? Groups = null,
-    SignInReturn Return = SignInReturn.Connections
+    SignInReturn Return = SignInReturn.Connections,
+    IReadOnlyDictionary<string, string>? App = null
 );
 
 /// <summary>Who signs in, and where it goes back to (<see cref="ConnectionSignInFlow"/>).</summary>

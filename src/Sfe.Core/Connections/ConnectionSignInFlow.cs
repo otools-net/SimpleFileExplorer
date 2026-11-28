@@ -39,8 +39,8 @@ public sealed class ConnectionSignInFlow(
 
     /// <summary>
     /// Whether <see cref="BeginAsync"/> would go through, nothing made nor kept (<c>validateOnly</c>): the draft's
-    /// checks and the way to sign in; a way needing no browser (a password) is tried at the provider, its grant
-    /// thrown away.
+    /// checks and the way to sign in, with the request's app settings as if saved; a way needing no browser (a
+    /// password) is tried at the provider, its grant thrown away.
     /// </summary>
     public async Task<AccessResult<bool>> CheckAsync(
         ConnectRequest request,
@@ -51,7 +51,7 @@ public sealed class ConnectionSignInFlow(
         var checkedDraft = await connections.CheckAsync(DraftOf(request, context), cancellationToken);
         if (checkedDraft.Status != AccessStatus.Ok)
             return checkedDraft.As<bool>();
-        var options = Options();
+        var options = request.App is { Count: > 0 } app ? Options().WithApp(request.Kind, app) : Options();
         var provider = providers.Find(request.Kind)!;
         if (provider.SignInMethods(options).All(m => m.Kind != request.Method))
             return AccessResult<bool>.Invalid("method", MethodProblem);

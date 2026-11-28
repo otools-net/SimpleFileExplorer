@@ -17,6 +17,30 @@ public static class ProviderApps
         All.FirstOrDefault(app => string.Equals(app.Kind, kind, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
+    /// What is wrong with app settings typed for <paramref name="kind"/> (a request making a connection), by
+    /// <c>app.&lt;id&gt;</c>: a kind without an app, a field it doesn't declare, a value its pattern refuses. Empty
+    /// values are left to the provider (not set up: not offered).
+    /// </summary>
+    public static Dictionary<string, string[]> Errors(string kind, IReadOnlyDictionary<string, string> values)
+    {
+        var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        if (Find(kind) is not { } app)
+        {
+            errors["app"] = ["This kind of connection has no app to set up."];
+            return errors;
+        }
+        foreach (var (id, value) in values)
+        {
+            var field = app.Fields.FirstOrDefault(f => string.Equals(f.Id, id, StringComparison.OrdinalIgnoreCase));
+            if (field is null)
+                errors[$"app.{id}"] = ["Not a setting of this kind's app."];
+            else if (value.Trim() is { Length: > 0 } typed && !field.Accepts(typed))
+                errors[$"app.{field.Id}"] = [field.Error];
+        }
+        return errors;
+    }
+
+    /// <summary>
     /// Reads each app's values from <paramref name="connections"/> (<c>Sfe:Connections</c>) into
     /// <paramref name="options"/>: <c>Sfe:Connections:Dropbox:AppKey</c>, as before the apps were generic. The
     /// configuration binder doesn't (the values are not properties); every place binding <see cref="SfeOptions"/>

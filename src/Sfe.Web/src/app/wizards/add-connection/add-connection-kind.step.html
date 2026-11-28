@@ -1,0 +1,48 @@
+@if (kinds().length || toSetUp().length) {
+    <fieldset class="access-choices">
+        <legend class="field-label" i18n="the kind of storage, such as Dropbox">Kind</legend>
+        @for (kind of kinds(); track kind.kind) {
+            <label class="check">
+                <input
+                    type="radio"
+                    name="add-connection-kind"
+                    [value]="kind.kind"
+                    [checked]="wizard.draft().kind === kind.kind"
+                    (change)="pick(kind)"
+                >
+                <span>{{ kind.name }}</span>
+            </label>
+        }
+        @for (setup of toSetUp(); track setup.kind) {
+            <label class="check">
+                <input
+                    type="radio"
+                    name="add-connection-kind"
+                    [value]="setup.kind"
+                    [attr.data-set-up]="setup.kind"
+                    [checked]="wizard.draft().kind === setup.kind"
+                    (change)="pickToSetUp(setup)"
+                >
+                <span i18n="a kind of storage, set up in the next step">{{ setup.name }} (not set up yet:
+                    set it up now)</span>
+            </label>
+        }
+    </fieldset>
+} @else {
+    <p class="field-hint" data-no-kinds i18n>No kind of connection is set up on this server yet: a kind is
+        offered once whoever runs the server has registered SFE at the provider.</p>
+    @if (setsUp()) {
+        <p>
+            <a
+                routerLink="/admin"
+                [queryParams]="{ section: 'connections', page: 'setup' }"
+                title="The kinds of storage this server knows, and how each is set up"
+                i18n-title
+                i18n
+            >Open the providers</a>
+        </p>
+    }
+}
+@if (wizard.errors()['kind']; as error) {
+    <span class="field-error">{{ error }}</span>
+}

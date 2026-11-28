@@ -59,7 +59,7 @@ export interface WizardStep<D> {
     helpAnchor: string;
     /**
      * The names of the request's fields this step fills (`root`, `name`...): a refusal naming one is shown on this
-     * step, and a refused Finish comes back to it.
+     * step, and a refused Finish comes back to it. A name ending with a dot (`app.`) names every field under it.
      */
     fields: readonly string[];
     /** The step is filled in enough to go on (Next is greyed out otherwise). */

@@ -1,7 +1,9 @@
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Settings;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
@@ -36,8 +38,12 @@ public static class ConnectionSignInEndpoints
                 "`groups` (library and server levels, needs `connections.library`): the request's library's groups "
                     + "that use it once made, `read` or `write`, saved with it (a server-level one is then offered "
                     + "to that library). `return`: `wizard` brings the provider's redirect back to the "
-                    + "add-a-connection wizard. With `validateOnly=true`, only the checks run (a wizard's step): a "
-                    + "way to sign in needing no browser is tried at the provider; 204, nothing made."
+                    + "add-a-connection wizard. `app` (needs `server.settings`): the settings of the kind's app "
+                    + "by field id (`GET connections/providers`), for a kind not set up yet: checked as if saved, "
+                    + "then saved as server settings when the sign-in begins (errors as `app.<id>`). With "
+                    + "`validateOnly=true`, only "
+                    + "the checks run (a wizard's step): a way to sign in needing no browser is tried at the "
+                    + "provider; 204, nothing made nor saved."
             );
 
         connections
@@ -75,6 +81,7 @@ public static class ConnectionSignInEndpoints
     > Authorize(
         ConnectRequest request,
         [AsParameters] SignInServices services,
+        SettingsService settings,
         CancellationToken cancellationToken,
         bool validateOnly = false
     )
@@ -91,19 +98,23 @@ public static class ConnectionSignInEndpoints
             state.TenantId,
             request.RootPath
         );
+        var app = request.App is { Count: > 0 } typed ? typed : null;
         if (!ConnectionManagers.MayManage(state, draft) || !MayGiveGroups(state, request))
             return TypedResults.Forbid();
+        if (app is not null && !state.Has(Rights.ServerSettings))
+            return TypedResults.Forbid();
+        if (app is not null && ProviderApps.Errors(request.Kind, app) is { Count: > 0 } wrong)
+            return TypedResults.ValidationProblem(wrong);
 
         var context = new SignInContext(user.Id, state.TenantId, ConnectionProviderEndpoints.ReturnAddress(http));
-        if (validateOnly)
+        if (validateOnly || app is not null)
         {
+            // With the app's settings, everything is checked before they are saved, then the sign-in begins.
             var check = await flow.CheckAsync(request, context, cancellationToken);
-            return check.Status switch
-            {
-                AccessStatus.Ok => TypedResults.NoContent(),
-                AccessStatus.Invalid => TypedResults.ValidationProblem(check.Errors!),
-                _ => TypedResults.Problem(check.Problem, statusCode: StatusCodes.Status409Conflict),
-            };
+            if (validateOnly || check.Status != AccessStatus.Ok)
+                return Answer(check);
+            if (await SaveAppAsync(request.Kind, app!, state, settings, cancellationToken) is { } refused)
+                return TypedResults.ValidationProblem(refused);
         }
         var begun = await flow.BeginAsync(request, context, cancellationToken);
         return begun.Status switch
@@ -227,6 +238,52 @@ public static class ConnectionSignInEndpoints
         );
 
     /// <summary>Giving groups a connection at once is what <c>connections.library</c> allows.</summary>
+    private static Results<Ok<SignInBegun>, NoContent, ValidationProblem, ProblemHttpResult, ForbidHttpResult> Answer(
+        AccessResult<bool> check
+    ) =>
+        check.Status switch
+        {
+            AccessStatus.Ok => TypedResults.NoContent(),
+            AccessStatus.Invalid => TypedResults.ValidationProblem(check.Errors!),
+            _ => TypedResults.Problem(check.Problem, statusCode: StatusCodes.Status409Conflict),
+        };
+
+    /// <summary>
+    /// Saves the app settings typed for <paramref name="kind"/> as server settings (their locks and checks apply);
+    /// what was refused, by <c>app.&lt;id&gt;</c>, or null.
+    /// </summary>
+    private static async Task<Dictionary<string, string[]>?> SaveAppAsync(
+        string kind,
+        IReadOnlyDictionary<string, string> values,
+        AccessState state,
+        SettingsService settings,
+        CancellationToken cancellationToken
+    )
+    {
+        var app = ProviderApps.Find(kind)!;
+        var prefix = $"connections.{app.Kind}.";
+        var changes = values.ToDictionary(
+            pair =>
+                prefix + app.Fields.First(f => string.Equals(f.Id, pair.Key, StringComparison.OrdinalIgnoreCase)).Id,
+            pair => pair.Value.Trim() is { Length: > 0 } value ? (JsonNode?)JsonValue.Create(value) : null
+        );
+        var (_, errors) = await settings.SaveChangesAsync(
+            SettingLevel.Server,
+            state.Tenant?.Id,
+            null,
+            new SettingChanges(changes, null, null),
+            null,
+            cancellationToken
+        );
+        return errors?.ToDictionary(
+            error =>
+                error.Key.StartsWith(prefix, StringComparison.Ordinal)
+                    ? "app." + error.Key[prefix.Length..]
+                    : error.Key,
+            error => error.Value
+        );
+    }
+
     private static bool MayGiveGroups(AccessState state, ConnectRequest request) =>
         request.Groups is not { Count: > 0 } || state.Has(Rights.LibraryConnections);
 }

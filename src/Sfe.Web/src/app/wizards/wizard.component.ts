@@ -159,7 +159,7 @@ export class WizardComponent implements OnInit {
             const refused = requestFieldErrors(error);
             if (!refused) this.error.set(requestProblem(error));
             else {
-                const own = Object.entries(refused).filter(([field]) => fields.has(field));
+                const own = Object.entries(refused).filter(([field]) => asks([...fields], field));
                 if (!own.length) return true;
                 this.showOn(refused);
             }
@@ -227,7 +227,7 @@ export class WizardComponent implements OnInit {
 
     /** Refusals shown on the first step asking for one of their fields; those of no step above the buttons. */
     private showOn(refused: Record<string, string>): void {
-        const step = this.steps().find((s) => s.fields.some((field) => field in refused));
+        const step = this.steps().find((s) => Object.keys(refused).some((field) => asks(s.fields, field)));
         if (!step) {
             this.error.set(Object.values(refused).join(' '));
             return;
@@ -243,4 +243,9 @@ export class WizardComponent implements OnInit {
         // The new step's title takes the focus, so that screen readers say where the person is.
         afterNextRender(() => this.title()?.nativeElement.focus(), { injector: this.injector });
     }
+}
+
+/** One of `names` is `field`, or a prefix ending with a dot naming it (`app.` names `app.appKey`). */
+function asks(names: readonly string[], field: string): boolean {
+    return names.some((name) => name === field || (name.endsWith('.') && field.startsWith(name)));
 }

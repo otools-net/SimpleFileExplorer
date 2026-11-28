@@ -31,7 +31,8 @@ export class AddConnectionSignInStep {
     private readonly kind = computed(() =>
         kindOf(this.config.config()?.connections?.kinds ?? [], this.wizard.draft().kind),
     );
-    protected readonly kindName = computed(() => this.kind()?.name ?? '');
+    /** The draft's: a kind set up on the way isn't among those the configuration offers yet. */
+    protected readonly kindName = computed(() => this.wizard.draft().kindName);
     protected readonly methods = computed(() => this.kind()?.signIn ?? []);
     protected readonly fields = computed(
         () => this.methods().find((method) => method.kind === this.wizard.draft().method)?.fields ?? [],

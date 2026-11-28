@@ -11,6 +11,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   server knows, set up or not, and each kind's setup (`…/providers/{kind}`) now tells whether it is allowed, its
   icon and the settings of its app (Dropbox's app key: key, label, hint, pattern, value). Nothing changes for
   existing installs: `connections.dropbox.appKey` and `Sfe:Connections:Dropbox:*` are read as before.
+- **The add-a-connection wizard sets up a kind on the way**: server administrators also see the kinds allowed but
+  not set up yet; picking one adds a step typing the settings of its app (Dropbox's app key), saved for the server
+  when the sign-in begins. API: `POST api/connections/authorize` takes `app` (needs `server.settings`).
 
 - **Sfe.Client: one file API for the library and connections**: `sfe.Files` and `sfe.Connections[id].Files`
   are both an `ISfeFileStore`, with the same calls, results and exceptions, so a program written once works on

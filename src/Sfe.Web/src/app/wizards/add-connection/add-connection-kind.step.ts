@@ -1,68 +1,62 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Api } from '../../core/api.service';
 import { ConnectionKind } from '../../core/config.models';
 import { ConfigService } from '../../core/config.service';
+import { ProviderSetup } from '../../core/connection.models';
 import { Rights } from '../../core/rights';
 import { injectWizard } from '../wizard-context';
-import { AddConnectionDraft, kindOf, withMethod } from './add-connection-draft';
+import { AddConnectionDraft, settingUp, withMethod } from './add-connection-draft';
 
-/** The kind of storage: one of those this server offers (a kind is offered once it is set up, Dropbox's app key). */
+/**
+ * The kind of storage: one of those this server offers, or, for who may change the server's settings
+ * (`server.settings`), one not set up yet, whose app's settings the next step asks for
+ * (`GET connections/providers`: allowed, not offered, with an app).
+ */
 @Component({
     selector: 'sfe-add-connection-kind',
     imports: [RouterLink],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    template: `
-        @if (kinds().length) {
-            <fieldset class="access-choices">
-                <legend class="field-label" i18n="the kind of storage, such as Dropbox">Kind</legend>
-                @for (kind of kinds(); track kind.kind) {
-                    <label class="check">
-                        <input
-                            type="radio"
-                            name="add-connection-kind"
-                            [value]="kind.kind"
-                            [checked]="wizard.draft().kind === kind.kind"
-                            (change)="pick(kind)"
-                        >
-                        <span>{{ kind.name }}</span>
-                    </label>
-                }
-            </fieldset>
-        } @else {
-            <p class="field-hint" data-no-kinds i18n>No kind of connection is set up on this server yet: a kind is
-                offered once whoever runs the server has registered SFE at the provider (Dropbox: its app key).</p>
-            @if (setsUp()) {
-                <p>
-                    <a
-                        routerLink="/admin"
-                        [queryParams]="{ section: 'connections', page: 'setup' }"
-                        title="How to register SFE at Dropbox, and where its app key goes"
-                        i18n-title
-                        i18n
-                    >Set up Dropbox</a>
-                </p>
-            }
-        }
-        @if (wizard.errors()['kind']; as error) {
-            <span class="field-error">{{ error }}</span>
-        }
-    `,
+    templateUrl: './add-connection-kind.step.html',
 })
-export class AddConnectionKindStep {
+export class AddConnectionKindStep implements OnInit {
     private readonly config = inject(ConfigService);
+    private readonly api = inject(Api);
     protected readonly wizard = injectWizard<AddConnectionDraft>();
     protected readonly kinds = computed(() => this.config.config()?.connections?.kinds ?? []);
     protected readonly setsUp = computed(() => this.config.can(Rights.serverSettings));
+    /** The kinds allowed but not offered yet that have an app to set up: only for `server.settings`. */
+    protected readonly toSetUp = signal<ProviderSetup[]>([]);
+
+    ngOnInit(): void {
+        if (!this.setsUp()) return;
+        this.api.connectionProviders().then(
+            (all) => this.toSetUp.set(all.filter((p) => p.allowed && !p.offered && p.fields.length > 0)),
+            // Without the list, only the kinds offered are shown.
+            () => undefined,
+        );
+    }
 
     /** A kind, with its first way to sign in; the name follows the kind until the person types one. */
     protected pick(kind: ConnectionKind): void {
-        const draft = this.wizard.draft();
-        const named = draft.name && draft.name !== kindOf(this.kinds(), draft.kind)?.name;
         this.wizard.change({
             kind: kind.kind,
             kindName: kind.name,
-            name: named ? draft.name : kind.name,
+            name: this.followingName(kind.name),
+            appFields: [],
+            app: {},
             ...withMethod(kind, undefined),
         });
+    }
+
+    protected pickToSetUp(setup: ProviderSetup): void {
+        this.wizard.change({ ...settingUp(setup), name: this.followingName(setup.name) });
+    }
+
+    /** The name typed, or the kind's while the person hasn't typed one. */
+    private followingName(kindName: string): string {
+        const draft = this.wizard.draft();
+        const named = draft.name && draft.name !== draft.kindName;
+        return named ? draft.name : kindName;
     }
 }

@@ -63,6 +63,10 @@ client component or table changes.
   `…/{kind}` one: `offered` (allowed and `SignInMethods` not empty), `allowed`, `icon`, the return address,
   `appSecret` (`none` / `page` / `configuration`, null without one) and `fields` (setting key, id, label, hint,
   pattern, value at the server's level). Saving a field is `PATCH api/settings?level=server` with its key.
+- `POST connections/authorize` takes `app` (field id → value, `server.settings` only: 403 else) for a kind not set up
+  (the add-a-connection wizard): `ProviderApps.Errors` (`app.<id>`), then `ConnectionSignInFlow.CheckAsync` with the
+  options `WithApp` (a copy: the server level's are shared), then a real begin saves them through
+  `SettingsService.SaveChangesAsync` (server level: locks apply) before signing in; `validateOnly` saves nothing.
 
 ## `IRemoteStorage`
 

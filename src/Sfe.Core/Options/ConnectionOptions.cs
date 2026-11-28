@@ -15,7 +15,7 @@ public sealed class ConnectionOptions
     /// The values of the providers' apps (<see cref="Connections.ProviderApps"/>), by kind then field id, both
     /// ignoring case. Not a property: the configuration binder would read them from a section of its own.
     /// </summary>
-    private readonly Dictionary<string, Dictionary<string, string>> _apps = new(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, Dictionary<string, string>> _apps = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Off: no connection is listed, opened or made, whatever the rights say.</summary>
     public bool Enabled { get; set; } = true;
@@ -45,6 +45,21 @@ public sealed class ConnectionOptions
     /// </summary>
     public string? AppValue(string kind, string id) =>
         _apps.TryGetValue(kind, out var values) && values.TryGetValue(id, out var value) ? value : null;
+
+    /// <summary>
+    /// A copy with <paramref name="values"/> as the app of <paramref name="kind"/>'s (a draft checked as if saved):
+    /// these options may be shared, never changed.
+    /// </summary>
+    public ConnectionOptions WithApp(string kind, IReadOnlyDictionary<string, string> values)
+    {
+        var copy = (ConnectionOptions)MemberwiseClone();
+        copy._apps = new(StringComparer.OrdinalIgnoreCase);
+        foreach (var (app, set) in _apps)
+            copy._apps[app] = new(set, StringComparer.OrdinalIgnoreCase);
+        foreach (var (id, value) in values)
+            copy.SetAppValue(kind, id, value);
+        return copy;
+    }
 
     /// <summary>Sets a value of <see cref="AppValue"/>; empty or null removes it.</summary>
     public void SetAppValue(string kind, string id, string? value)

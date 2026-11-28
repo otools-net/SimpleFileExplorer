@@ -115,7 +115,8 @@ the Folder access page** leads to every rule of the space.
 Makes a [connection](connections.md): a storage outside the libraries (Dropbox…) browsed beside the library, and
 gives it to the groups of the space that use it. For those who may manage the space's connections (the right
 **Manage the space's connections**). The same as **Add for this space** or **Add for the server** on the
-**Connections** page, with the groups chosen before the sign-in, in four steps.
+**Connections** page, with the groups chosen before the sign-in, in four steps (five when the kind is set up on the
+way).
 
 ![The add-a-connection wizard](../images/wizard-add-connection.png)
 
@@ -123,8 +124,17 @@ gives it to the groups of the space that use it. For those who may manage the sp
 
 The kind of storage, among those this server offers. A kind is offered once whoever runs the server has registered
 SFE at the provider ([Setting up a provider](connections.md#setting-up-a-provider-server-administrators)); until
-then the step says so, with a link to that page for server administrators. The connection is named after the kind
-until you type another name.
+then the step says so, with a link to that page for server administrators. Server administrators also see the kinds
+allowed but not set up yet, marked **not set up yet: set it up now**: picking one adds the next step. The connection
+is named after the kind until you type another name.
+
+### Add a connection: set up the kind
+
+Only for a kind picked to set it up now. Register an app for SFE at the provider first (for Dropbox, as
+[Setting up a provider](connections.md#dropbox) says; the return address to give it is on the **Providers** page),
+then type its settings here (Dropbox: the **App key**). They are checked on **Next**, and saved for the whole server
+by **Finish**, as the sign-in begins; the **Providers** page changes them later. Such a kind signs in at the provider
+only (not by copying a code): the settings would be saved before **Finish**.
 
 ### Add a connection: who uses it
 

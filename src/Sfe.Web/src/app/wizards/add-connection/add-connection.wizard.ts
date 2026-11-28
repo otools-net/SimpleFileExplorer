@@ -7,12 +7,14 @@ import { METHOD_NAMES, problemOf } from '../../connections/sign-in';
 import { defineWizard, WizardEnd } from '../wizard-definition';
 import {
     AddConnectionDraft,
+    appReady,
     connectRequest,
     initialDraft,
     signInReady,
     usesLines,
     withoutSecrets,
 } from './add-connection-draft';
+import { AddConnectionAppStep } from './add-connection-app.step';
 import { AddConnectionKindStep } from './add-connection-kind.step';
 import { AddConnectionNameStep } from './add-connection-name.step';
 import { AddConnectionSignInStep } from './add-connection-sign-in.step';
@@ -85,6 +87,19 @@ export const ADD_CONNECTION_WIZARD = defineWizard<AddConnectionDraft>({
             fields: ['kind'],
             valid: (draft) => draft.kind !== '',
             review: (draft) => [{ label: $localize`Kind`, value: draft.kindName }],
+        },
+        {
+            id: 'app',
+            title: $localize`:wizard step:Set up the kind`,
+            component: AddConnectionAppStep,
+            explanation: $localize`The kind isn't set up on this server yet: type the settings of the app you \
+registered at the provider. They are saved for the whole server.`,
+            helpAnchor: 'add-a-connection-set-up-the-kind',
+            fields: ['app', 'app.'],
+            skip: (draft) => draft.appFields.length === 0,
+            valid: appReady,
+            check: check(false),
+            review: (draft) => draft.appFields.map((field) => ({ label: field.label, value: draft.app[field.id] })),
         },
         {
             id: 'who',

@@ -1063,7 +1063,7 @@
         <note category="location">src/app/library/scan/exclusions-section.component.html:76,77</note>
         <note category="location">src/app/tasks/schedule-form.component.html:19,20</note>
         <note category="location">src/app/wizards/add-connection/add-connection-name.step.ts:28</note>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:113</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:128</note>
         <note category="location">src/app/wizards/new-space/new-space.wizard.ts:35</note>
         <note category="location">src/app/wizards/share-folder/share-folder.wizard.ts:26</note>
         <note category="location">src/app/wizards/share-folder/share-folder.wizard.ts:34</note>
@@ -1112,7 +1112,7 @@
     <unit id="5758092745052900088">
       <notes>
         <note category="location">src/app/access/folder-access.component.html:87,88</note>
-        <note category="location">src/app/wizards/add-connection/add-connection-draft.ts:112</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-draft.ts:151</note>
         <note category="location">src/app/wizards/add-connection/add-connection-who.step.html:2,3</note>
       </notes>
       <segment>
@@ -1127,7 +1127,7 @@
         <note category="location">src/app/access/space-groups.component.html:5</note>
         <note category="location">src/app/access/spaces-page.component.ts:49,50</note>
         <note category="location">src/app/admin/admin-sections.ts:335</note>
-        <note category="location">src/app/wizards/add-connection/add-connection-draft.ts:120</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-draft.ts:159</note>
       </notes>
       <segment>
         <source>Groups</source>
@@ -1432,7 +1432,7 @@
         <note category="location">src/app/connections/connections-section.component.html:74,75</note>
         <note category="location">src/app/connections/connections-section.component.html:122</note>
         <note category="location">src/app/library/read-only.ts:5</note>
-        <note category="location">src/app/wizards/add-connection/add-connection-draft.ts:106</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-draft.ts:145</note>
         <note category="description">folder access level</note>
       </notes>
       <segment>
@@ -1450,7 +1450,7 @@
     <unit id="3386403882634729076">
       <notes>
         <note category="location">src/app/access/folder-levels.ts:17</note>
-        <note category="location">src/app/wizards/add-connection/add-connection-draft.ts:107</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-draft.ts:146</note>
         <note category="description">folder access level</note>
       </notes>
       <segment>
@@ -1499,7 +1499,7 @@
         <note category="location">src/app/tags/tag-editor.dialog.html:5,6</note>
         <note category="location">src/app/tokens/token-create.component.html:37,38</note>
         <note category="location">src/app/wizards/add-connection/add-connection-name.step.ts:13</note>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:112</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:127</note>
         <note category="location">src/app/wizards/new-space/new-space-name.step.ts:12,13</note>
         <note category="location">src/app/wizards/new-space/new-space.wizard.ts:39</note>
         <note category="location">src/app/wizards/new-space/new-space.wizard.ts:48</note>
@@ -3380,7 +3380,7 @@ Space “Holiday photos”
         <note category="location">src/app/account/login-page.component.html:8</note>
         <note category="location">src/app/account/login-page.component.html:135,136</note>
         <note category="location">src/app/library/topbar/main-menu.component.html:189</note>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:118</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:133</note>
       </notes>
       <segment>
         <source>Sign in</source>
@@ -4318,7 +4318,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/admin/admin-page.component.html:338</note>
         <note category="location">src/app/admin/admin-page.component.ts:80</note>
-        <note category="location">src/app/core/connection.models.ts:155</note>
+        <note category="location">src/app/core/connection.models.ts:157</note>
       </notes>
       <segment>
         <source>This space</source>
@@ -6135,9 +6135,9 @@ Space “Holiday photos”
         <note category="location">src/app/connections/connect.dialog.html:30,31</note>
         <note category="location">src/app/files/properties.dialog.html:14</note>
         <note category="location">src/app/files/properties.dialog.html:48</note>
-        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.ts:17,18</note>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:81</note>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:87</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.ts:23,24</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:83</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:89</note>
         <note category="description">the kind of storage, such as Dropbox</note>
       </notes>
       <segment>
@@ -7109,7 +7109,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4645609569705949286">
       <notes>
-        <note category="location">src/app/core/connection.models.ts:154</note>
+        <note category="location">src/app/core/connection.models.ts:156</note>
         <note category="description">level of a connection</note>
       </notes>
       <segment>
@@ -7118,7 +7118,7 @@ Space “Holiday photos”
     </unit>
     <unit id="44436403874863322">
       <notes>
-        <note category="location">src/app/core/connection.models.ts:156</note>
+        <note category="location">src/app/core/connection.models.ts:158</note>
         <note category="description">level of a connection</note>
       </notes>
       <segment>
@@ -28153,36 +28153,53 @@ The search index is updated in the background. This can take a while on large fo
         <source>{more, select, yes {{count, number}+ to do} other {{count, number} to do}}</source>
       </segment>
     </unit>
+    <unit id="3819995545367052025">
+      <notes>
+        <note category="location">src/app/wizards/add-connection/add-connection-app.step.ts:14,16</note>
+      </notes>
+      <segment>
+        <source>Register an app for SFE at <ph id="0" equiv="INTERPOLATION" disp="{{ wizard.draft().kindName }}"/> first; the return address to give it is on the Providers page. Its settings are saved for the whole server when you finish.</source>
+      </segment>
+    </unit>
     <unit id="471838574391227263">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection-draft.ts:120</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-draft.ts:159</note>
       </notes>
       <segment>
         <source>None yet: only the server&apos;s administrators use it</source>
       </segment>
     </unit>
-    <unit id="2183372268409163334">
+    <unit id="7505072691741938678">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.ts:32,33</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.ts:46,47</note>
+        <note category="description">a kind of storage, set up in the next step</note>
       </notes>
       <segment>
-        <source>No kind of connection is set up on this server yet: a kind is offered once whoever runs the server has registered SFE at the provider (Dropbox: its app key).</source>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ setup.name }}"/> (not set up yet: set it up now)</source>
       </segment>
     </unit>
-    <unit id="3307036047138270297">
+    <unit id="3599541722694012998">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.ts:39,40</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.ts:52,53</note>
       </notes>
       <segment>
-        <source>How to register SFE at Dropbox, and where its app key goes</source>
+        <source>No kind of connection is set up on this server yet: a kind is offered once whoever runs the server has registered SFE at the provider.</source>
       </segment>
     </unit>
-    <unit id="5054612023138380057">
+    <unit id="1435214747250419836">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.ts:42,43</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.ts:59,60</note>
       </notes>
       <segment>
-        <source>Set up Dropbox</source>
+        <source>The kinds of storage this server knows, and how each is set up</source>
+      </segment>
+    </unit>
+    <unit id="5641635410038342040">
+      <notes>
+        <note category="location">src/app/wizards/add-connection/add-connection-kind.step.ts:62,63</note>
+      </notes>
+      <segment>
+        <source>Open the providers</source>
       </segment>
     </unit>
     <unit id="8565752157202786713">
@@ -28291,7 +28308,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6954410426361725437">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:46</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:48</note>
       </notes>
       <segment>
         <source>“<ph id="0" equiv="name" disp="draft.name"/>” is connected: it is in the sidebar, under the quick links.</source>
@@ -28299,7 +28316,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7005696348026356790">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:47</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:49</note>
       </notes>
       <segment>
         <source>Who may use it</source>
@@ -28307,7 +28324,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3219261187618965031">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:50</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:52</note>
       </notes>
       <segment>
         <source>Open the connection</source>
@@ -28315,7 +28332,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7797775080253497361">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:51</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:53</note>
       </notes>
       <segment>
         <source>Its files, at the folder chosen as its top</source>
@@ -28323,7 +28340,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2212751064096445785">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:56</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:58</note>
       </notes>
       <segment>
         <source>Open the Connections page</source>
@@ -28331,7 +28348,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7687401601307654298">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:57</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:59</note>
       </notes>
       <segment>
         <source>Rename it, give it to more groups or spaces, sign it in again</source>
@@ -28339,7 +28356,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4425338907525868348">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:75</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:77</note>
         <note category="location">src/app/wizards/wizard-registry.ts:49</note>
         <note category="description">wizard</note>
       </notes>
@@ -28349,15 +28366,32 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="74422995027080866">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:83</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:85</note>
       </notes>
       <segment>
         <source>The storage to reach: its files are browsed like the library&apos;s, beside it.</source>
       </segment>
     </unit>
+    <unit id="6246758402160538148">
+      <notes>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:93</note>
+        <note category="description">wizard step</note>
+      </notes>
+      <segment>
+        <source>Set up the kind</source>
+      </segment>
+    </unit>
+    <unit id="7879097409004781430">
+      <notes>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:95</note>
+      </notes>
+      <segment>
+        <source>The kind isn&apos;t set up on this server yet: type the settings of the app you registered at the provider. They are saved for the whole server.</source>
+      </segment>
+    </unit>
     <unit id="9204259170049384070">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:91</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:106</note>
         <note category="description">wizard step</note>
       </notes>
       <segment>
@@ -28366,7 +28400,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8877457469672075692">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:93</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:108</note>
       </notes>
       <segment>
         <source>Only you: your own storage, nobody else opens it. This space or the server: the groups you choose use it, to read only or to change its files too.</source>
@@ -28374,7 +28408,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5682081396712833536">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:103</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:118</note>
         <note category="description">wizard step</note>
       </notes>
       <segment>
@@ -28383,7 +28417,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6277807750020370057">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:105</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:120</note>
       </notes>
       <segment>
         <source>The name people see it by, and the folder of the storage shown as its top (all of it when left empty).</source>
@@ -28391,7 +28425,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1178683289993349774">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:113</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:128</note>
       </notes>
       <segment>
         <source>All of it</source>
@@ -28399,7 +28433,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="926478661754235394">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:120</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:135</note>
       </notes>
       <segment>
         <source>SFE signs in to the storage on your behalf and keeps that sign-in, protected, on the server: never your password at the provider.</source>
@@ -28407,7 +28441,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2818550867885371385">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:126</note>
+        <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:141</note>
       </notes>
       <segment>
         <source>How</source>

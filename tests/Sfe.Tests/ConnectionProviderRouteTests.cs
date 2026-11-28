@@ -272,6 +272,71 @@ public sealed class ConnectionProviderRouteTests
     }
 
     [TestMethod]
+    public async Task AConnectionRequestSetsUpTheKindOnTheWay()
+    {
+        await using var factory = Factory();
+        var admin = await ApiClients.SetUpAsync(factory, Cancel);
+
+        using var checkedOnly = await AuthorizeAsync(admin, "abc123", validateOnly: true);
+        var afterCheck = await admin.GetFromJsonAsync<ProviderSetupView>(Dropbox, Cancel);
+        using var wrong = await AuthorizeAsync(admin, "not a key", validateOnly: true);
+        using var unknown = await admin.PostAsJsonAsync(
+            $"{V1}/connections/authorize",
+            Request("abc123", kind: "fake"),
+            Cancel
+        );
+        using var begun = await AuthorizeAsync(admin, "abc123");
+        var afterBegin = await admin.GetFromJsonAsync<ProviderSetupView>(Dropbox, Cancel);
+
+        Assert.AreEqual(
+            HttpStatusCode.NoContent,
+            checkedOnly.StatusCode,
+            await checkedOnly.Content.ReadAsStringAsync(Cancel)
+        );
+        Assert.IsFalse(afterCheck!.Offered, "A check saves nothing");
+        Assert.AreEqual(HttpStatusCode.BadRequest, wrong.StatusCode);
+        StringAssert.Contains(await wrong.Content.ReadAsStringAsync(Cancel), "app.appKey");
+        Assert.AreEqual(HttpStatusCode.BadRequest, unknown.StatusCode, "The fake kind has no app");
+        Assert.AreEqual(HttpStatusCode.OK, begun.StatusCode, await begun.Content.ReadAsStringAsync(Cancel));
+        StringAssert.Contains(await begun.Content.ReadAsStringAsync(Cancel), "client_id=abc123");
+        Assert.IsTrue(afterBegin!.Offered);
+        Assert.AreEqual("abc123", afterBegin.Fields.Single().Value);
+    }
+
+    [TestMethod]
+    public async Task OnlyTheServersAdministratorsSetUpAKindOnTheWay()
+    {
+        await using var factory = Factory();
+        await ApiClients.SetUpAsync(factory, Cancel);
+        var accounts = factory.Services.GetRequiredService<AccessService>();
+        var tenant = (await accounts.GetTenantsAsync(Cancel)).Single().Id;
+        var admins = (await accounts.GetBuiltInGroupAsync(tenant, BuiltInGroup.Administrators, Cancel))!;
+        await accounts.CreateUserAsync(new("alice", Password: "alice-password", GroupIds: [admins.Id]), null, Cancel);
+        var alice = await ApiClients.SignInAsync(factory, "alice", "alice-password", Cancel);
+
+        using var refused = await AuthorizeAsync(alice, "abc123", validateOnly: true);
+
+        Assert.AreEqual(HttpStatusCode.Forbidden, refused.StatusCode);
+    }
+
+    private Task<HttpResponseMessage> AuthorizeAsync(HttpClient client, string key, bool validateOnly = false) =>
+        client.PostAsJsonAsync(
+            $"{V1}/connections/authorize{(validateOnly ? "?validateOnly=true" : "")}",
+            Request(key),
+            Cancel
+        );
+
+    private static object Request(string key, string kind = "dropbox") =>
+        new
+        {
+            kind,
+            level = "account",
+            name = "Mine",
+            method = "oAuthRedirect",
+            app = new Dictionary<string, string> { ["appKey"] = key },
+        };
+
+    [TestMethod]
     public void TheSettingsKeepOnlyTheDeclaredFieldsOfTheApps()
     {
         var json = JsonNode.Parse(

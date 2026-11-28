@@ -10,7 +10,7 @@ on the route a wizard saves with (`TenantEndpoints.Create`, `FolderRuleEndpoints
 
 - **Definition** (`WizardDefinition<D>`, made with `defineWizard`): id, title, help page, `initialDraft()`, steps,
   `finish(draft)`. A step: id, title, component, explanation, `helpAnchor`, `fields` (the request's field names it
-  fills), `valid`, optional `skip` and `check`, `review` lines. Who may open it is **not** in the definition: it is in
+  fills; one ending with a dot, `app.`, names every field under it: `asks` in `wizard.component.ts`), `valid`, optional `skip` and `check`, `review` lines. Who may open it is **not** in the definition: it is in
   the registry line only (right, `onlyIn`, `home`), so it is written once.
 - **Registry** (`WIZARDS`): one line per wizard, read by the page, the administration search and the
   [getting-started checklist](getting-started.md) (an item names its wizard by id).
@@ -59,8 +59,10 @@ on the route a wizard saves with (`TenantEndpoints.Create`, `FolderRuleEndpoints
   `PUT access/folder-rules`, then the end's `details` from `access/folder-access` (accounts and visitors; left out if
   that read fails, the rule being set). Session's space only: **Step by step** shows on the Folder access card only
   without `source` (connections) and `space` (another space).
-- `add-connection` (5.3c): kind (`config.connections.kinds`; none offered: a link to the Dropbox setup page for
-  `server.settings`), who uses it (levels of the server's settings and the session's rights; for library and server
+- `add-connection` (5.3c): kind (`config.connections.kinds`; for `server.settings` also the kinds of
+  `GET connections/providers` allowed, not offered, with an app: `settingUp`; none at all: a link to the Providers
+  page), set up the kind (6.3c; skipped unless one of those: its app's fields from the list, `app` in every request,
+  errors `app.<id>`; such a kind signs in by redirect only, so its settings are saved by Finish), who uses it (levels of the server's settings and the session's rights; for library and server
   levels the space's groups from `GET connections`, Read or Write), name and folder, sign in. **The sign-in is the
   one save**: `POST connections/authorize` carries `groups` and `return: 'wizard'`; the connection and its groups
   (`ConnectionFirstUses`; a server-level one is offered to the request's space) are made together when the sign-in

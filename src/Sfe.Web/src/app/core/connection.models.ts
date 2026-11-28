@@ -91,6 +91,8 @@ export interface ConnectRequest {
     groups?: Record<string, 'read' | 'write'>;
     /** `wizard`: the provider's redirect comes back to the add-a-connection wizard. */
     return?: 'connections' | 'wizard';
+    /** A kind not set up yet (`server.settings`): its app's settings by field id, saved when the sign-in begins. */
+    app?: Record<string, string>;
 }
 
 /** A field the person fills (described by the server, so the form needs no code per kind). */
