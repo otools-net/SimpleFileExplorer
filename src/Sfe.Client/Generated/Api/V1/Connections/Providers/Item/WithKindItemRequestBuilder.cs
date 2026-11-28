@@ -46,7 +46,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Connections.Providers.Item
         {
         }
         /// <summary>
-        /// How a kind of connection is set up: offered or not, the return address to register at the provider, and where its app secret comes from (never the secret itself).
+        /// How a kind of connection is set up: offered or not, the return address to register at the provider, the settings of its app, and where its app secret comes from (never the secret itself).
         /// </summary>
         /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.ProviderSetupView"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -64,7 +64,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Connections.Providers.Item
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.ProviderSetupView>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.ProviderSetupView.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// How a kind of connection is set up: offered or not, the return address to register at the provider, and where its app secret comes from (never the secret itself).
+        /// How a kind of connection is set up: offered or not, the return address to register at the provider, the settings of its app, and where its app secret comes from (never the secret itself).
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

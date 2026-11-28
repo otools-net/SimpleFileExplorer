@@ -714,7 +714,23 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
   admin entry — each provider declares its app settings and setup page. A route listing all known kinds. Then the
   add-a-connection wizard (5.3c) offers the kinds not set up yet to `server.settings` holders with a step typing their
   app settings, saved by the wizard's one request (its kind step links to the Dropbox setup page until then; its
-  "Set up Dropbox" link and words are the Dropbox-only places to replace).
+  "Set up Dropbox" link and words are the Dropbox-only places to replace). Split in three:
+  - [x] **6.3a Server: provider apps** (S–M). Done 2026-11-28: a provider declares a static `ProviderApp` (fields,
+    secret id), listed in `ProviderApps.All`; `DropboxOptions`, `DropboxSettings`, `IRegisteredApp` gone; values in
+    `ConnectionOptions.AppValue` read from `Sfe:Connections:<Kind>:<Id>` (`ProviderApps.Read` at each binding);
+    settings `connections.<kind>.<id>` through `[JsonExtensionData]` (1.x keys and `settings.json` kept, no
+    migration); `ProviderAppSchemas` keeps `DropboxSettings` in the OpenAPI document; new `GET
+    connections/providers` (every kind: allowed, offered, icon, fields with values, secret state). Notes:
+    [connection-providers](../features/connection-providers.md#provider-apps-settings-and-secret).
+  - [ ] **6.3b Client: setup page per kind** (S–M). Administration › Connections › a "Providers" (or per kind)
+    sub-page built from `GET connections/providers`: one card per kind with its app fields (saved with `PATCH
+    api/settings?level=server`, locks from the settings' states), secret, return address, test; the Dropbox group
+    out of the Connections settings tab and of `admin-sections.ts` (sub-page and texts), `admin-help.ts`'s setup
+    anchor, `<sfe-provider-setup kind="dropbox">`; user docs and screenshots (`shots.mjs` scenes using
+    `connections.dropbox.appKey` keep working).
+  - [ ] **6.3c Wizard: set up a kind on the way** (S–M). After 6.3b. The add-a-connection wizard offers kinds not
+    set up to `server.settings` holders, with a step typing the app's fields (from the list route), saved by its
+    one request at Finish; its "Set up Dropbox" link and words replaced.
 - [ ] **6.4 Kinds and levels picked, not typed** (IDEA-005, S–M). `connections.providers` and `connections.levels`
   are `list` textareas. New `multi-select` settings field type (checkboxes); kinds from 6.3's route (empty = all,
   shown as "All kinds"), levels fixed (account, library, server). Kinds validated against registered providers;
@@ -758,8 +774,8 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
 - **Last session (2026-11-28):** **6.1** (one file API in Sfe.Client) and **6.2** (trash analysis, decided by the owner:
-  [connection-trash](../features/connection-trash.md)) done. Next: **6.3**
-  (generic provider setup). A new provider's tests
+  [connection-trash](../features/connection-trash.md)) done; **6.3a** (provider apps, server) done. Next: **6.3b**
+  (the client's setup page per kind, from `GET connections/providers`). A new provider's tests
   add a subclass of `FileStoreContract` (`tests/Sfe.Client.Tests/FileStores/`) seeding its backend like
   `FakeConnectionStoreTests`. Phase 5 notes: a new widget = a line in
   `DASHBOARD_WIDGETS`, a component in `dashboard/widgets/` and a case in `widgets/widgets.spec.ts` (rendered alone

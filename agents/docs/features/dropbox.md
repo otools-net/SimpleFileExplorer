@@ -27,12 +27,14 @@ Dropbox](../../../docs/administration/connections.md#setting-up-dropbox-server-a
 
 - The server administrator registers their own Dropbox app (Scoped access; scopes `account_info.read`,
   `files.metadata.read`, `files.content.read`, `files.content.write`).
-- App key: server setting `connections.dropbox.appKey`; without it `SignInMethods` is empty, so Dropbox is not offered.
+- App key: server setting `connections.dropbox.appKey` (`DropboxProvider.App`, generic since 2.0:
+  [provider apps](connection-providers.md#provider-apps-settings-and-secret)); without it `SignInMethods` is
+  empty, so Dropbox is not offered.
 - App secret: **optional** (PKCE signs in without it; the token request carries `client_secret` only when given).
   Owner's choice (2026-11-13): settable on the page, write-only: `PUT`/`DELETE api/connections/providers/{kind}/secret`
   writes `ProviderSecrets` (one `SecretFiles` file per kind in `connections/` beside the setup code, cached; not in
-  backups). `Sfe:Connections:Dropbox:AppSecret` in the configuration wins. Only kinds implementing `IRegisteredApp`
-  have a secret (404 for others).
+  backups). `Sfe:Connections:Dropbox:AppSecret` in the configuration wins. Only kinds whose `ProviderApp` names a
+  secret have one (404 for others).
 - `GET api/connections/providers/{kind}`: offered, the return address to register
   (`ConnectionProviderEndpoints.ReturnAddress`: scheme, host, path base of the request, then
   `/api/connections/oauth/callback`), where the secret comes from (`none`, `page`, `configuration`). `POST …/test`:

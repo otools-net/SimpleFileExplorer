@@ -14,6 +14,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The allowed property</summary>
+        public bool? Allowed { get; set; }
         /// <summary>The appSecret property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -21,6 +23,22 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #nullable restore
 #else
         public string AppSecret { get; set; }
+#endif
+        /// <summary>The fields property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Otools.Net.Sfe.Client.Generated.Models.ProviderSetupField>? Fields { get; set; }
+#nullable restore
+#else
+        public List<global::Otools.Net.Sfe.Client.Generated.Models.ProviderSetupField> Fields { get; set; }
+#endif
+        /// <summary>The icon property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Icon { get; set; }
+#nullable restore
+#else
+        public string Icon { get; set; }
 #endif
         /// <summary>The kind property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -73,7 +91,10 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "allowed", n => { Allowed = n.GetBoolValue(); } },
                 { "appSecret", n => { AppSecret = n.GetStringValue(); } },
+                { "fields", n => { Fields = n.GetCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.ProviderSetupField>(global::Otools.Net.Sfe.Client.Generated.Models.ProviderSetupField.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "icon", n => { Icon = n.GetStringValue(); } },
                 { "kind", n => { Kind = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "offered", n => { Offered = n.GetBoolValue(); } },
@@ -87,7 +108,10 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteBoolValue("allowed", Allowed);
             writer.WriteStringValue("appSecret", AppSecret);
+            writer.WriteCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.ProviderSetupField>("fields", Fields);
+            writer.WriteStringValue("icon", Icon);
             writer.WriteStringValue("kind", Kind);
             writer.WriteStringValue("name", Name);
             writer.WriteBoolValue("offered", Offered);

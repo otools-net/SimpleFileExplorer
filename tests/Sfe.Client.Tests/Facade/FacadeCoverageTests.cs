@@ -98,6 +98,7 @@ public sealed class FacadeCoverageTests
         ["DELETE /connections/{id}"] = "Raw: removing a connection (administration)",
         ["PUT /connections/{id}/libraries"] = "Raw: libraries offered a server connection (administration)",
         ["PUT /connections/{id}/groups"] = "Raw: groups using a connection (administration)",
+        ["GET /connections/providers"] = "Raw: every provider's setup (administration)",
         ["GET /connections/providers/{kind}"] = "Raw: a provider's setup (administration)",
         ["PUT /connections/providers/{kind}/secret"] = "Raw: a provider app's secret (administration)",
         ["DELETE /connections/providers/{kind}/secret"] = "Raw: a provider app's secret (administration)",

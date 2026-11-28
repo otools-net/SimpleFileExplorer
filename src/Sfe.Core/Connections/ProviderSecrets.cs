@@ -26,6 +26,19 @@ public sealed class ProviderSecrets(string directory)
             ? secret
             : null;
 
+    /// <summary>
+    /// The secret of <paramref name="app"/> that is used: the configuration's
+    /// (<c>Sfe:Connections:Dropbox:AppSecret</c>), else the one typed on the setup page; null without either.
+    /// </summary>
+    public string? Of(ProviderApp app, Options.ConnectionOptions options) =>
+        app.Secret is null ? null : options.AppValue(app.Kind, app.Secret) ?? Get(app.Kind);
+
+    /// <summary>
+    /// The configuration holds the secret of <paramref name="app"/>: the one typed on the page is not used.
+    /// </summary>
+    public static bool InConfiguration(ProviderApp app, Options.ConnectionOptions options) =>
+        app.Secret is not null && options.AppValue(app.Kind, app.Secret) is not null;
+
     /// <exception cref="IOException">The folder is not writable.</exception>
     public void Set(string kind, string secret)
     {

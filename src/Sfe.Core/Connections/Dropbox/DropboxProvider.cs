@@ -4,15 +4,31 @@ using Otools.Net.Sfe.Core.Options;
 namespace Otools.Net.Sfe.Core.Connections.Dropbox;
 
 /// <summary>
-/// Dropbox, through the app whoever runs the server registered (<see cref="DropboxOptions"/>): signs in with OAuth
+/// Dropbox, through the app whoever runs the server registered (<see cref="App"/>): signs in with OAuth
 /// and PKCE, by the redirect flow when the server's return address is registered at Dropbox, else by the code the
 /// person copies. Every call leaves through <see cref="OutboundPolicy"/> with Dropbox's hosts only.
 /// </summary>
-public sealed class DropboxProvider(OutboundPolicy outbound, ProviderSecrets secrets)
-    : IConnectionProvider,
-        IRegisteredApp
+public sealed class DropboxProvider(OutboundPolicy outbound, ProviderSecrets secrets) : IConnectionProvider
 {
     public const string DropboxKind = "dropbox";
+
+    /// <summary>
+    /// The app registered at Dropbox's App Console: its key (public: it is in the address the browser is sent to),
+    /// and its secret, optional (PKCE signs in without it). Without an app key, Dropbox is not offered.
+    /// </summary>
+    public static readonly ProviderApp App = new(
+        DropboxKind,
+        [
+            new(
+                "appKey",
+                "App key",
+                "The key of the app you registered in Dropbox's App Console. Empty: Dropbox isn't offered.",
+                "[A-Za-z0-9]{1,64}",
+                "An app key is letters and digits, as Dropbox shows it."
+            ),
+        ],
+        "appSecret"
+    );
 
     /// <summary>
     /// What the server calls: the token, the API, the content, the temporary links of ranged reads. The browser
@@ -38,6 +54,8 @@ public sealed class DropboxProvider(OutboundPolicy outbound, ProviderSecrets sec
     public string Name => "Dropbox";
     public string Icon => "globe";
 
+    ProviderApp? IConnectionProvider.App => App;
+
     public ProviderCapabilities Capabilities { get; } =
         new()
         {
@@ -56,7 +74,7 @@ public sealed class DropboxProvider(OutboundPolicy outbound, ProviderSecrets sec
         };
 
     public IReadOnlyList<SignInMethod> SignInMethods(ConnectionOptions options) =>
-        string.IsNullOrWhiteSpace(options.Dropbox.AppKey)
+        options.AppValue(DropboxKind, "appKey") is null
             ? []
             : [new(SignInKind.OAuthRedirect, []), new(SignInKind.OAuthCode, [])];
 
@@ -131,7 +149,7 @@ public sealed class DropboxProvider(OutboundPolicy outbound, ProviderSecrets sec
 
     public async Task<ProviderTest> TestAsync(ConnectionOptions options, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(options.Dropbox.AppKey))
+        if (options.AppValue(DropboxKind, "appKey") is not { } key)
             return new(false, "No app key: Dropbox is not offered.");
         if (AppSecret(options) is not { } secret)
         {
@@ -142,7 +160,7 @@ public sealed class DropboxProvider(OutboundPolicy outbound, ProviderSecrets sec
         }
 
         using var http = outbound.CreateClient(Rule);
-        using var app = new DropboxAppClient(options.Dropbox.AppKey, secret, Config(http));
+        using var app = new DropboxAppClient(key, secret, Config(http));
         try
         {
             var echo = await DropboxErrors.CallAsync(() => app.Check.AppAsync("sfe"));
@@ -161,18 +179,12 @@ public sealed class DropboxProvider(OutboundPolicy outbound, ProviderSecrets sec
         }
     }
 
-    /// <summary>The configuration's secret, else the one typed on the settings page; null = PKCE alone.</summary>
-    public string? AppSecret(ConnectionOptions options) =>
-        string.IsNullOrWhiteSpace(options.Dropbox.AppSecret)
-            ? secrets.Get(DropboxKind)
-            : options.Dropbox.AppSecret.Trim();
-
-    public bool SecretInConfiguration(ConnectionOptions options) =>
-        !string.IsNullOrWhiteSpace(options.Dropbox.AppSecret);
+    /// <summary>The configuration's secret, else the one typed on the setup page; null = PKCE alone.</summary>
+    public string? AppSecret(ConnectionOptions options) => secrets.Of(App, options);
 
     private static string AppKey(ConnectionOptions options) =>
-        options.Dropbox.AppKey is { Length: > 0 } key
-            ? key.Trim()
+        options.AppValue(DropboxKind, "appKey") is { } key
+            ? key
             : throw new RemoteStorageException(RemoteErrorKind.Refused, "Dropbox is not configured on this server.");
 
     private static DropboxClientConfig Config(HttpClient http) =>

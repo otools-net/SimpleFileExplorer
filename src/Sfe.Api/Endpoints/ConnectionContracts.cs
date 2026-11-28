@@ -12,12 +12,38 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// the server.</param>
 /// <param name="AppSecret">For a provider with a registered app: <c>none</c>, <c>page</c> (typed on the page) or
 /// <c>configuration</c> (which wins); null for other kinds.</param>
-public sealed record ProviderSetupView(string Kind, string Name, bool Offered, string ReturnAddress, string? AppSecret)
+/// <param name="Icon">The name of its icon in the web client.</param>
+/// <param name="Allowed">The settings allow the kind (connections on, the kind among those allowed), set up or
+/// not.</param>
+/// <param name="Fields">The settings of its app, typed by whoever runs the server (saved as server settings, by
+/// <c>key</c>); empty for a kind without an app.</param>
+public sealed record ProviderSetupView(
+    string Kind,
+    string Name,
+    bool Offered,
+    string ReturnAddress,
+    string? AppSecret,
+    string Icon,
+    bool Allowed,
+    IReadOnlyList<ProviderSetupField> Fields
+)
 {
     public const string NoSecret = "none";
     public const string SecretOnPage = "page";
     public const string SecretInConfiguration = "configuration";
 }
+
+/// <summary>A setting of a provider's app, with its value in effect at the server's level.</summary>
+/// <param name="Key">The setting's key (<c>connections.dropbox.appKey</c>), for <c>PATCH api/settings</c>.</param>
+/// <param name="Pattern">What a value must match, whole (a regular expression).</param>
+public sealed record ProviderSetupField(
+    string Key,
+    string Id,
+    string Label,
+    string Hint,
+    string Pattern,
+    string? Value
+);
 
 /// <summary>A provider app's secret, as typed.</summary>
 public sealed record AppSecretInput(string? Secret);

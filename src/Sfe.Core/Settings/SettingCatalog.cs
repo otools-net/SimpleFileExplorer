@@ -26,14 +26,6 @@ public static class SettingCatalog
         "streaming.copyVideo",
         "openBrowser",
         "fastSignIn",
-        // Whether the server calls other storage at all: whoever runs it decides.
-        "connections.enabled",
-        "connections.providers",
-        "connections.levels",
-        "connections.dropbox.appKey",
-        "connections.cache.maxSizeMegabytes",
-        "connections.cache.maxFileMegabytes",
-        "connections.cache.maxAgeDays",
         // Programs calling the API as an account: whoever runs the server decides.
         "security.accessTokens.enabled",
         "security.accessTokens.maxLifetimeDays",
@@ -125,7 +117,7 @@ public static class SettingCatalog
             .Flatten(SettingKeys.ToJson(new EditableSettings()))
             .Keys.Select(key => new SettingDefinition(
                 key,
-                ServerKeys.Contains(key) ? SettingLevel.Server
+                IsServerKey(key) ? SettingLevel.Server
                     : UserKeys.Contains(key) ? SettingLevel.User
                     : SettingLevel.Tenant,
                 RightsByPrefix.First(p => key.StartsWith(p.Prefix, StringComparison.Ordinal)).Right,
@@ -139,6 +131,13 @@ public static class SettingCatalog
     );
 
     public static SettingDefinition? Find(string key) => ByKey.GetValueOrDefault(key);
+
+    /// <summary>
+    /// Server resources, and every connection setting (the providers' apps included,
+    /// <c>connections.dropbox.appKey</c>): whether the server calls other storage at all, whoever runs it decides.
+    /// </summary>
+    private static bool IsServerKey(string key) =>
+        ServerKeys.Contains(key) || key.StartsWith("connections.", StringComparison.Ordinal);
 
     /// <summary>
     /// <paramref name="pattern"/> names <paramref name="key"/>: equal, or a prefix ending with <c>*</c>

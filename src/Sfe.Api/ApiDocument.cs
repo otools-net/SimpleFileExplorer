@@ -38,6 +38,7 @@ public static class ApiDocument
                 document.Extensions ??= new Dictionary<string, IOpenApiExtension>();
                 document.Extensions[ProblemTypesExtension] = new JsonNodeExtension(Strings(ProblemTypes.All));
                 AddBearerScheme(document);
+                ProviderAppSchemas.Add(document);
                 return Task.CompletedTask;
             }
         );

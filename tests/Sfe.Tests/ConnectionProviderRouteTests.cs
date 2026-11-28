@@ -16,14 +16,16 @@ using Otools.Net.Sfe.Tests.Infrastructure;
 namespace Otools.Net.Sfe.Tests;
 
 /// <summary>
-/// How a kind of connection is set up (<c>api/connections/providers/{kind}</c>): Dropbox's app key as a server
-/// setting, its secret written only (a private file, never in an answer or <c>settings.json</c>), the return address
-/// to register, the test.
+/// How a kind of connection is set up (<c>api/connections/providers</c>, <c>…/{kind}</c>): the list of every kind,
+/// the settings of a provider's app (Dropbox's app key, a server setting, read from the configuration and the
+/// settings of before as they were), its secret written only (a private file, never in an answer or
+/// <c>settings.json</c>), the return address to register, the test.
 /// </summary>
 [TestClass]
 public sealed class ConnectionProviderRouteTests
 {
-    private const string Dropbox = $"{V1}/connections/providers/dropbox";
+    private const string Providers = $"{V1}/connections/providers";
+    private const string Dropbox = $"{Providers}/dropbox";
 
     private TestLibrary _library = null!;
 
@@ -85,6 +87,109 @@ public sealed class ConnectionProviderRouteTests
             "dropbox"
         );
         Assert.AreEqual(SettingLevel.Server, SettingCatalog.Find("connections.dropbox.appKey")!.Scope);
+    }
+
+    [TestMethod]
+    public async Task TheListNamesEveryKindWithTheSettingsOfItsApp()
+    {
+        await using var factory = Factory();
+        var admin = await ApiClients.SetUpAsync(factory, Cancel);
+
+        var before = (await admin.GetFromJsonAsync<List<ProviderSetupView>>(Providers, Cancel))!;
+        using var saved = await PatchAsync(admin, new() { ["connections.dropbox.appKey"] = "abc123" });
+        var after = (await admin.GetFromJsonAsync<List<ProviderSetupView>>(Providers, Cancel))!;
+
+        var dropbox = before.Single(p => p.Kind == "dropbox");
+        Assert.IsTrue(dropbox.Allowed);
+        Assert.IsFalse(dropbox.Offered);
+        Assert.AreEqual("globe", dropbox.Icon);
+        var key = dropbox.Fields.Single();
+        Assert.AreEqual(("connections.dropbox.appKey", "appKey", null), (key.Key, key.Id, key.Value));
+        Assert.IsNotNull(SettingCatalog.Find(key.Key), "The field is a setting");
+        var fake = before.Single(p => p.Kind == "fake");
+        Assert.IsEmpty(fake.Fields);
+        Assert.IsNull(fake.AppSecret);
+        Assert.IsTrue(fake.Offered);
+        Assert.AreEqual(HttpStatusCode.OK, saved.StatusCode);
+        Assert.AreEqual("abc123", after.Single(p => p.Kind == "dropbox").Fields.Single().Value);
+        Assert.IsTrue(after.Single(p => p.Kind == "dropbox").Offered);
+    }
+
+    [TestMethod]
+    public async Task AKindNotAllowedIsListedButNotOffered()
+    {
+        await using var factory = Factory(settings =>
+        {
+            settings["Sfe:Connections:Providers:0"] = "fake";
+            settings["Sfe:Connections:Dropbox:AppKey"] = "abc123";
+        });
+        var admin = await ApiClients.SetUpAsync(factory, Cancel);
+
+        var dropbox = (await admin.GetFromJsonAsync<List<ProviderSetupView>>(Providers, Cancel))!.Single(p =>
+            p.Kind == "dropbox"
+        );
+
+        Assert.IsFalse(dropbox.Allowed);
+        Assert.IsFalse(dropbox.Offered);
+        Assert.AreEqual("abc123", dropbox.Fields.Single().Value);
+    }
+
+    [TestMethod]
+    public async Task AnAppKeyInTheConfigurationIsReadAsBefore()
+    {
+        await using var factory = Factory(settings => settings["Sfe:Connections:Dropbox:AppKey"] = " fromconfig ");
+        var admin = await ApiClients.SetUpAsync(factory, Cancel);
+
+        var setup = await admin.GetFromJsonAsync<ProviderSetupView>(Dropbox, Cancel);
+        using var settings = JsonDocument.Parse(await admin.GetStringAsync($"{V1}/settings?level=server", Cancel));
+
+        Assert.IsTrue(setup!.Offered);
+        Assert.AreEqual("fromconfig", setup.Fields.Single().Value);
+        Assert.AreEqual(
+            "fromconfig",
+            settings
+                .RootElement.GetProperty("values")
+                .GetProperty("connections")
+                .GetProperty("dropbox")
+                .GetProperty("appKey")
+                .GetString()
+        );
+    }
+
+    [TestMethod]
+    public async Task AnAppKeySavedByAnEarlierVersionStillApplies()
+    {
+        // settings.json as 1.x wrote it: the app key under connections.dropbox.
+        Directory.CreateDirectory(Path.GetDirectoryName(_library.SettingsPath)!);
+        await File.WriteAllTextAsync(
+            _library.SettingsPath,
+            """{ "connections": { "enabled": true, "dropbox": { "appKey": "kept1" } } }""",
+            Cancel
+        );
+        await using var factory = Factory();
+        var admin = await ApiClients.SetUpAsync(factory, Cancel);
+
+        var setup = await admin.GetFromJsonAsync<ProviderSetupView>(Dropbox, Cancel);
+
+        Assert.IsTrue(setup!.Offered);
+        Assert.AreEqual("kept1", setup.Fields.Single().Value);
+    }
+
+    [TestMethod]
+    public async Task EveryProviderAppIsListed()
+    {
+        await using var factory = ApiClients.CreateFactory(_library);
+        await ApiClients.SetUpAsync(factory, Cancel);
+
+        var providers = factory.Services.GetRequiredService<ConnectionProviders>().All;
+
+        CollectionAssert.AreEquivalent(
+            providers.Select(p => p.App).OfType<ProviderApp>().ToArray(),
+            ProviderApps.All.ToArray(),
+            "A provider's app is listed in ProviderApps (its settings are static)"
+        );
+        foreach (var provider in providers.Where(p => p.App is not null))
+            Assert.AreEqual(provider.Kind, provider.App!.Kind);
     }
 
     [TestMethod]
@@ -160,9 +265,32 @@ public sealed class ConnectionProviderRouteTests
 
         // A library's administrator, not the server's.
         Assert.AreEqual(HttpStatusCode.Forbidden, (await alice.GetAsync(Dropbox, Cancel)).StatusCode);
+        Assert.AreEqual(HttpStatusCode.Forbidden, (await alice.GetAsync(Providers, Cancel)).StatusCode);
         using var put = await alice.PutAsJsonAsync($"{Dropbox}/secret", new AppSecretInput("x"), Cancel);
         Assert.AreEqual(HttpStatusCode.Forbidden, put.StatusCode);
         Assert.AreEqual(HttpStatusCode.Forbidden, (await alice.PostAsync($"{Dropbox}/test", null, Cancel)).StatusCode);
+    }
+
+    [TestMethod]
+    public void TheSettingsKeepOnlyTheDeclaredFieldsOfTheApps()
+    {
+        var json = JsonNode.Parse(
+            """{ "enabled": true, "dropbox": { "appKey": " abc ", "other": "x" }, "nope": { "appKey": "y" } }"""
+        )!;
+        var settings = json.Deserialize<ConnectionSettings>(SettingsStore.Json)!;
+
+        settings.Normalize();
+        var keys = SettingKeys.Flatten(SettingKeys.ToJson(new EditableSettings { Connections = settings })).Keys;
+        var options = new Otools.Net.Sfe.Core.Options.ConnectionOptions();
+        settings.ApplyTo(options);
+
+        Assert.AreEqual("abc", settings.AppValue("dropbox", "appKey"));
+        CollectionAssert.Contains(keys.ToArray(), "connections.dropbox.appKey");
+        Assert.IsFalse(keys.Any(k => k.Contains("other") || k.Contains("nope")), string.Join(", ", keys));
+        Assert.AreEqual("abc", options.AppValue("Dropbox", "AppKey"), "Kinds and ids ignore case");
+        settings.Apps = new ConnectionSettings().Apps;
+        settings.ApplyTo(options);
+        Assert.IsNull(options.AppValue("dropbox", "appKey"), "An empty setting takes the value away");
     }
 
     private Task<HttpResponseMessage> PatchAsync(HttpClient client, Dictionary<string, JsonNode?> values) =>

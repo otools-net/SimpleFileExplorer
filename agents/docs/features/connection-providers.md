@@ -2,7 +2,7 @@
 
 Code: `src/Sfe.Core/Connections/` `IConnectionProvider`, `IRemoteStorage`, `ProviderCapabilities`, `RemoteItem`,
 `RemoteContent`, `RemoteStorageException`, `RemoteErrorKind`, `RemotePaths`, `OutboundPolicy`, `OutboundRule`,
-`OutboundGuard`, `ConnectionProviders`, `IRegisteredApp`, `SignInModels`; registration in
+`OutboundGuard`, `ConnectionProviders`, `ProviderApp`, `ProviderApps`, `SignInModels`; registration in
 `Sfe.Core/ServiceCollectionExtensions.cs` (`AddSfeAccess`). Tests: `FakeStorageTests` (the contract),
 `OutboundPolicyTests`, `RemotePathsTests`; `tests/Sfe.Tests/Infrastructure/Connections/FakeProvider.cs` (with
 `FakeAccount`, `FakeStorage`). The one built: [dropbox](dropbox.md). The model and rules: [connections](connections.md).
@@ -14,9 +14,8 @@ client component or table changes.
 
 1. `Connections/<Kind>/<Kind>Provider.cs` implementing `IConnectionProvider`, registered with
    `services.AddSingleton<IConnectionProvider, …>()` in `AddSfeAccess`; `ConnectionProviders` (`Find(kind)`,
-   `Offered(options)`, `IsAllowed(kind, options)`) picks it up. Its settings (an app key…) in `ConnectionSettings`
-   ([settings-new-key](settings-new-key.md)); a secret through `IRegisteredApp` and `ProviderSecrets`, never in
-   `EditableSettings` (the settings are sent back whole).
+   `Offered(options)`, `IsAllowed(kind, options)`) picks it up. A kind reached through an app whoever runs the
+   server registers at the provider declares it: [Provider apps](#provider-apps-settings-and-secret) below.
 2. `<Kind>Storage` implementing `IRemoteStorage`; an error mapper turning every failure into one
    `RemoteStorageException` with a `RemoteErrorKind`.
 3. Its tests: copy what `FakeStorageTests` asserts, against recorded answers given as the transport of
@@ -37,6 +36,33 @@ client component or table changes.
 - `Open(credentials, rootPath, options)` gives an `IRemoteStorage` seen from `rootPath`. Providers get
   `ConnectionOptions` as an argument, never from DI.
 - `TestAsync(options)`: the administrator's **Test** button; never throws for an answer of the provider.
+
+## Provider apps (settings and secret)
+
+- A provider with an app declares a static `ProviderApp` (kind, `ProviderAppField`s: id, label, hint, pattern, error;
+  the id of its secret or null), answers it as `IConnectionProvider.App` (default null) and adds it to
+  `ProviderApps.All` (one line; settings are static, so not found in DI). `EveryProviderAppIsListed` checks both.
+- Nothing else is written per provider: a field is the server setting `connections.<kind>.<id>` (every
+  `connections.*` key is server-level, `SettingCatalog.IsServerKey`; right `server.settings`), read from
+  `Sfe:Connections:<Kind>:<Id>` in the configuration; validated by its pattern (`ConnectionSettings.Errors`).
+- Values live in `ConnectionOptions.AppValue(kind, id)` / `SetAppValue` (methods, not properties: the binder would
+  read a section of its own). **The configuration binder doesn't fill them**: every place binding `SfeOptions` calls
+  `ProviderApps.Read(configuration, options)` after (`SettingLayers.Configured`, `AddLibraryOptions`'
+  post-configure, `AddSfeCore`'s `configured`); a new one must too.
+- In the settings, `ConnectionSettings.Apps` is `[JsonExtensionData]` (`Dictionary<string, JsonElement>`: a
+  `JsonObject` there is written as invalid JSON), one object per kind beside the other properties, so the keys of
+  1.x (`connections.dropbox.appKey`) and their `settings.json` shape are kept: no migration. Every declared field is
+  there (null when unset); `Normalize` drops kinds and fields not declared.
+- The OpenAPI generator can't describe extension data: `ProviderAppSchemas` (a document transformer) adds a schema
+  per app (`DropboxSettings`, `GoogleDriveSettings` for `google-drive`) and the `ConnectionSettings` property naming
+  it, so the v1 baseline keeps them (a new provider's app adds a schema: write the baseline again).
+- The secret is never a setting: typed on the setup page (`PUT`/`DELETE …/providers/{kind}/secret`, 404 for a kind
+  without one) into `ProviderSecrets`, or in the configuration (`Sfe:Connections:<Kind>:<Secret>`), which wins
+  (`ProviderSecrets.Of`, `InConfiguration`).
+- `GET api/connections/providers` lists every kind the server knows, set up or not (name order), and
+  `…/{kind}` one: `offered` (allowed and `SignInMethods` not empty), `allowed`, `icon`, the return address,
+  `appSecret` (`none` / `page` / `configuration`, null without one) and `fields` (setting key, id, label, hint,
+  pattern, value at the server's level). Saving a field is `PATCH api/settings?level=server` with its key.
 
 ## `IRemoteStorage`
 

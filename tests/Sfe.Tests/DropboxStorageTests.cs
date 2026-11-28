@@ -47,7 +47,9 @@ public sealed class DropboxStorageTests
     {
         _secretsFolder = Path.Combine(Path.GetTempPath(), $"sfe-secrets-{Guid.NewGuid():N}");
         var provider = new DropboxProvider(new OutboundPolicy(() => _dropbox), new ProviderSecrets(_secretsFolder));
-        _storage = provider.Open("refresh-1", "Photos", new ConnectionOptions { Dropbox = new() { AppKey = "key1" } });
+        var options = new ConnectionOptions();
+        options.SetAppValue("dropbox", "appKey", "key1");
+        _storage = provider.Open("refresh-1", "Photos", options);
     }
 
     [TestCleanup]

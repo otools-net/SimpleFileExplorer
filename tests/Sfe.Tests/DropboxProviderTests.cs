@@ -101,9 +101,9 @@ public sealed class DropboxProviderTests
 
         // The configuration's secret wins over the page's.
         var options = Options();
-        options.Dropbox.AppSecret = "config-secret";
+        options.SetAppValue("dropbox", "appSecret", "config-secret");
         Assert.AreEqual("config-secret", _provider.AppSecret(options));
-        Assert.IsTrue(_provider.SecretInConfiguration(options));
+        Assert.IsTrue(ProviderSecrets.InConfiguration(DropboxProvider.App, options));
     }
 
     [TestMethod]
@@ -166,7 +166,12 @@ public sealed class DropboxProviderTests
         Assert.ThrowsExactly<ArgumentException>(() => _secrets.Set("../x", "s"));
     }
 
-    private static ConnectionOptions Options() => new() { Dropbox = new() { AppKey = Key } };
+    private static ConnectionOptions Options()
+    {
+        var options = new ConnectionOptions();
+        options.SetAppValue("dropbox", "appKey", Key);
+        return options;
+    }
 
     private static SignInStart Start(SignInKind kind, string? back) =>
         new(kind, Options(), back, "the-state", new Dictionary<string, string>());

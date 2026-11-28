@@ -8332,12 +8332,41 @@
         }
       }
     },
+    "/api/v1/connections/providers": {
+      "get": {
+        "tags": [
+          "Connections"
+        ],
+        "summary": "Every kind of connection this server knows, set up or not: offered or not, allowed or not, the settings of its app and where its secret comes from (never the secret itself).",
+        "operationId": "ListConnectionProviders",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProviderSetupView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ]
+      }
+    },
     "/api/v1/connections/providers/{kind}": {
       "get": {
         "tags": [
           "Connections"
         ],
-        "summary": "How a kind of connection is set up: offered or not, the return address to register at the provider, and where its app secret comes from (never the secret itself).",
+        "summary": "How a kind of connection is set up: offered or not, the return address to register at the provider, the settings of its app, and where its app secret comes from (never the secret itself).",
         "operationId": "GetConnectionProvider",
         "parameters": [
           {
@@ -12055,11 +12084,11 @@
               "type": "string"
             }
           },
-          "dropbox": {
-            "$ref": "#/components/schemas/DropboxSettings"
-          },
           "cache": {
             "$ref": "#/components/schemas/ConnectionCacheSettings"
+          },
+          "dropbox": {
+            "$ref": "#/components/schemas/DropboxSettings"
           }
         }
       },
@@ -15897,13 +15926,50 @@
           }
         }
       },
+      "ProviderSetupField": {
+        "required": [
+          "key",
+          "id",
+          "label",
+          "hint",
+          "pattern",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "pattern": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "ProviderSetupView": {
         "required": [
           "kind",
           "name",
           "offered",
           "returnAddress",
-          "appSecret"
+          "appSecret",
+          "icon",
+          "allowed",
+          "fields"
         ],
         "type": "object",
         "properties": {
@@ -15924,6 +15990,18 @@
               "null",
               "string"
             ]
+          },
+          "icon": {
+            "type": "string"
+          },
+          "allowed": {
+            "type": "boolean"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderSetupField"
+            }
           }
         }
       },

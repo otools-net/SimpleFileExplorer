@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Editing;
 using Otools.Net.Sfe.Core.Files;
@@ -44,6 +45,7 @@ public static class ServiceCollectionExtensions
     {
         var basePath = contentRootPath ?? Directory.GetCurrentDirectory();
         var configured = configuration.GetSection(SfeOptions.SectionName).Get<SfeOptions>() ?? new SfeOptions();
+        ProviderApps.Read(configuration, configured);
 
         // Settings saved from the web client: applied over the configuration, and a save updates IOptionsMonitor.
         // With the accounts' database (AddSfeAccess), by level: the server's, then the library's (SettingLayers).
@@ -85,6 +87,7 @@ public static class ServiceCollectionExtensions
         services
             .AddOptions<SfeOptions>()
             .Bind(configuration.GetSection(SfeOptions.SectionName))
+            .PostConfigure(options => ProviderApps.Read(configuration, options))
             .PostConfigure(options =>
                 options.FileTypes.ApplyDefaults(list =>
                     configuration.GetSection($"{SfeOptions.SectionName}:{nameof(SfeOptions.FileTypes)}:{list}").Exists()

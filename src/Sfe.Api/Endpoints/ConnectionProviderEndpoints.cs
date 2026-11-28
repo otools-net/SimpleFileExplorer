@@ -3,14 +3,16 @@ using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Logs;
+using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Settings;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
 /// <summary>
 /// How each kind of connection is set up on this server, for its administrators: whether it is offered, the
-/// address to register at the provider, the app secret (write-only), and a test. The app key and the other
-/// connection settings are ordinary server settings (<c>connections.*</c>).
+/// address to register at the provider, the settings of its app (<see cref="ProviderApp"/>), its secret
+/// (write-only), and a test. The app's settings are ordinary server settings (<c>connections.dropbox.appKey</c>),
+/// saved through <c>PATCH api/settings</c>.
 /// </summary>
 public static class ConnectionProviderEndpoints
 {
@@ -22,12 +24,22 @@ public static class ConnectionProviderEndpoints
         var providers = api.MapGroup("/connections/providers").WithTags("Connections");
 
         providers
+            .MapGet("/", List)
+            .RequireRight(Rights.ServerSettings)
+            .WithName("ListConnectionProviders")
+            .WithSummary(
+                "Every kind of connection this server knows, set up or not: offered or not, allowed or not, the "
+                    + "settings of its app and where its secret comes from (never the secret itself)."
+            );
+
+        providers
             .MapGet("/{kind}", Get)
             .RequireRight(Rights.ServerSettings)
             .WithName("GetConnectionProvider")
             .WithSummary(
                 "How a kind of connection is set up: offered or not, the return address to register at the "
-                    + "provider, and where its app secret comes from (never the secret itself)."
+                    + "provider, the settings of its app, and where its app secret comes from (never the secret "
+                    + "itself)."
             );
 
         providers
@@ -62,33 +74,65 @@ public static class ConnectionProviderEndpoints
     public static string ReturnAddress(HttpRequest request) =>
         $"{request.Scheme}://{request.Host}{request.PathBase}{ApiRoutes.OAuthCallback}";
 
-    private static Results<Ok<ProviderSetupView>, NotFound> Get(
-        string kind,
+    private static Ok<List<ProviderSetupView>> List(
         HttpRequest request,
         ConnectionProviders providers,
         ProviderSecrets secrets,
         SettingLayers settings
     )
     {
-        if (providers.Find(kind) is not { } provider)
-            return TypedResults.NotFound();
-
         var options = settings.ServerLevel().Connections;
-        string? secret = provider switch
-        {
-            IRegisteredApp app when app.SecretInConfiguration(options) => ProviderSetupView.SecretInConfiguration,
-            IRegisteredApp when secrets.Get(provider.Kind) is not null => ProviderSetupView.SecretOnPage,
-            IRegisteredApp => ProviderSetupView.NoSecret,
-            _ => null,
-        };
         return TypedResults.Ok(
-            new ProviderSetupView(
-                provider.Kind,
-                provider.Name,
-                ConnectionProviders.IsAllowed(provider.Kind, options) && provider.SignInMethods(options).Count > 0,
-                ReturnAddress(request),
-                secret
-            )
+            providers
+                .All.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(p => SetupOf(p, request, secrets, options))
+                .ToList()
+        );
+    }
+
+    private static Results<Ok<ProviderSetupView>, NotFound> Get(
+        string kind,
+        HttpRequest request,
+        ConnectionProviders providers,
+        ProviderSecrets secrets,
+        SettingLayers settings
+    ) =>
+        providers.Find(kind) is { } provider
+            ? TypedResults.Ok(SetupOf(provider, request, secrets, settings.ServerLevel().Connections))
+            : TypedResults.NotFound();
+
+    private static ProviderSetupView SetupOf(
+        IConnectionProvider provider,
+        HttpRequest request,
+        ProviderSecrets secrets,
+        ConnectionOptions options
+    )
+    {
+        var app = provider.App;
+        string? secret =
+            app?.Secret is null ? null
+            : ProviderSecrets.InConfiguration(app, options) ? ProviderSetupView.SecretInConfiguration
+            : secrets.Get(provider.Kind) is not null ? ProviderSetupView.SecretOnPage
+            : ProviderSetupView.NoSecret;
+        var allowed = ConnectionProviders.IsAllowed(provider.Kind, options);
+        return new ProviderSetupView(
+            provider.Kind,
+            provider.Name,
+            allowed && provider.SignInMethods(options).Count > 0,
+            ReturnAddress(request),
+            secret,
+            provider.Icon,
+            allowed,
+            [
+                .. (app?.Fields ?? []).Select(field => new ProviderSetupField(
+                    app!.SettingKey(field),
+                    field.Id,
+                    field.Label,
+                    field.Hint,
+                    field.Pattern,
+                    options.AppValue(app.Kind, field.Id)
+                )),
+            ]
         );
     }
 
@@ -99,7 +143,7 @@ public static class ConnectionProviderEndpoints
     )
     {
         var (providers, secrets, current, loggers) = services;
-        if (providers.Find(kind) is not IRegisteredApp || providers.Find(kind) is not { } provider)
+        if (providers.Find(kind) is not { App.Secret: not null } provider)
             return TypedResults.NotFound();
         var secret = input.Secret?.Trim() ?? string.Empty;
         if (secret.Length is 0 or > ProviderSecrets.MaxLength || secret.Any(char.IsControl))
@@ -129,7 +173,7 @@ public static class ConnectionProviderEndpoints
     )
     {
         var (providers, secrets, current, loggers) = services;
-        if (providers.Find(kind) is not IRegisteredApp || providers.Find(kind) is not { } provider)
+        if (providers.Find(kind) is not { App.Secret: not null } provider)
             return TypedResults.NotFound();
 
         secrets.Remove(provider.Kind);

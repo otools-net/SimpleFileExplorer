@@ -22,6 +22,12 @@ public interface IConnectionProvider
     ProviderCapabilities Capabilities { get; }
 
     /// <summary>
+    /// The app whoever runs the server registers at the provider (its settings and secret), listed in
+    /// <see cref="ProviderApps"/> too; null when the kind needs none (each person types where their storage is).
+    /// </summary>
+    ProviderApp? App => null;
+
+    /// <summary>
     /// The ways to sign in that work with the server's settings as they are, the preferred one first; none when
     /// whoever runs the server has not configured the kind yet (Dropbox: no app key).
     /// </summary>

@@ -1,4 +1,7 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
+using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Options;
 
 namespace Otools.Net.Sfe.Core.Settings;
@@ -25,9 +28,17 @@ public sealed partial class ConnectionSettings
     /// <inheritdoc cref="ConnectionOptions.Levels"/>
     public List<string> Levels { get; set; } = [];
 
-    public DropboxSettings Dropbox { get; set; } = new();
-
     public ConnectionCacheSettings Cache { get; set; } = new();
+
+    /// <summary>
+    /// The settings of the providers' apps (<see cref="ProviderApps"/>), one object per kind beside the other
+    /// properties: <c>"dropbox": { "appKey": … }</c>, so <c>connections.dropbox.appKey</c>, the key of before the
+    /// apps were generic. Every declared field is there (null when not set), so that the catalog and the levels know
+    /// it; a kind or field not declared is dropped by <see cref="Normalize"/>. A dictionary of
+    /// <see cref="JsonElement"/>: a <c>JsonObject</c> here is written as invalid JSON.
+    /// </summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement> Apps { get; set; } = AppsOf(_ => null);
 
     public static ConnectionSettings From(ConnectionOptions options) =>
         new()
@@ -35,8 +46,8 @@ public sealed partial class ConnectionSettings
             Enabled = options.Enabled,
             Providers = [.. options.Providers],
             Levels = [.. options.Levels],
-            Dropbox = new() { AppKey = options.Dropbox.AppKey },
             Cache = ConnectionCacheSettings.From(options.Cache),
+            Apps = AppsOf(key => options.AppValue(key.Kind, key.Id)),
         };
 
     public void ApplyTo(ConnectionOptions options)
@@ -44,16 +55,29 @@ public sealed partial class ConnectionSettings
         options.Enabled = Enabled;
         options.Providers = [.. Providers];
         options.Levels = [.. Levels];
-        options.Dropbox.AppKey = Dropbox.AppKey;
+        foreach (var app in ProviderApps.All)
+        {
+            foreach (var field in app.Fields)
+                options.SetAppValue(app.Kind, field.Id, AppValue(app.Kind, field.Id));
+        }
         Cache.ApplyTo(options.Cache);
     }
 
-    /// <summary>Lower case, trimmed, each word once.</summary>
+    /// <summary>A setting of a provider's app (<c>connections.dropbox.appKey</c>); null when not set.</summary>
+    public string? AppValue(string kind, string id) =>
+        Apps.TryGetValue(kind, out var app)
+        && app.ValueKind == JsonValueKind.Object
+        && app.TryGetProperty(id, out var value)
+        && value.ValueKind == JsonValueKind.String
+            ? value.GetString()
+            : null;
+
+    /// <summary>Lower case, trimmed, each word once; the apps' values trimmed, those not declared dropped.</summary>
     public void Normalize()
     {
         Providers = Words(Providers);
         Levels = Words(Levels);
-        Dropbox.AppKey = string.IsNullOrWhiteSpace(Dropbox.AppKey) ? null : Dropbox.AppKey.Trim();
+        Apps = AppsOf(key => AppValue(key.Kind, key.Id) is { } value && value.Trim() is { Length: > 0 } t ? t : null);
     }
 
     /// <summary>What is wrong with the values, by setting key; nothing when they are fine.</summary>
@@ -68,11 +92,28 @@ public sealed partial class ConnectionSettings
         }
         if (Levels.Except(KnownLevels).Any())
             yield return ("connections.levels", $"The levels are: {string.Join(", ", KnownLevels)}.");
-        if (Dropbox.AppKey is { } key && !AppKey().IsMatch(key))
-            yield return ("connections.dropbox.appKey", "An app key is letters and digits, as Dropbox shows it.");
+        foreach (var app in ProviderApps.All)
+        {
+            foreach (var field in app.Fields)
+            {
+                if (AppValue(app.Kind, field.Id) is { } value && !field.Accepts(value))
+                    yield return (app.SettingKey(field), field.Error);
+            }
+        }
         foreach (var error in Cache.Errors())
             yield return error;
     }
+
+    /// <summary>Every declared field of every app, with the value <paramref name="valueOf"/> gives it.</summary>
+    private static Dictionary<string, JsonElement> AppsOf(Func<(string Kind, string Id), string?> valueOf) =>
+        ProviderApps.All.ToDictionary(
+            app => app.Kind,
+            app =>
+                JsonSerializer.SerializeToElement(
+                    app.Fields.ToDictionary(field => field.Id, field => valueOf((app.Kind, field.Id)))
+                ),
+            StringComparer.Ordinal
+        );
 
     private static List<string> Words(IEnumerable<string>? words) =>
         [
@@ -84,7 +125,4 @@ public sealed partial class ConnectionSettings
 
     [GeneratedRegex("^[a-z0-9][a-z0-9-]{0,31}$")]
     private static partial Regex KindName();
-
-    [GeneratedRegex("^[A-Za-z0-9]{1,64}$")]
-    private static partial Regex AppKey();
 }

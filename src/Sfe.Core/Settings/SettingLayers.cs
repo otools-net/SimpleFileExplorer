@@ -65,6 +65,7 @@ public sealed class SettingLayers : IOptionsChangeTokenSource<SfeOptions>
         var options = new SfeOptions();
         var section = _configuration.GetSection(SfeOptions.SectionName);
         section.Bind(options);
+        Connections.ProviderApps.Read(_configuration, options);
         options.FileTypes.ApplyDefaults(list => section.GetSection($"{nameof(SfeOptions.FileTypes)}:{list}").Exists());
         return options;
     }
