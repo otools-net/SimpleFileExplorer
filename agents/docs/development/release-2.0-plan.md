@@ -653,7 +653,7 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
   `api.service.ts` 769 → 773. Not done: the dashboard's widget (5.5). Was: a home folder per account: default per
   group set by an administrator, changeable by the user; never created automatically. Shown on the dashboard (5.5)
   and as "Home" in the sidebar. Library folders only.
-- [ ] **5.5 Dashboard as the start page** (IDEA-019, L, split in two). Owner's choice: **dashboard first**.
+- [x] **5.5 Dashboard as the start page** (IDEA-019, L, split in five). Owner's choice: **dashboard first**.
   - [x] **a: route, widget registry, default layout, start page setting.** Done 2026-11-28: note
     [dashboard](../features/dashboard.md). `dashboard` (lazy, its own header: Files, bell, Administration, Help),
     `DASHBOARD_WIDGETS` (id, title, icon, `shown(can)`, lazy `load()`), `DEFAULT_LAYOUT` in 2 fixed columns
@@ -680,8 +680,13 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     column. `reveal(path, c, fromAnotherPage)`: the dashboard's files open in the viewer (the places card's quick
     links to files too, no longer their folder: decision updated). Baselines raised by the added lines:
     `api.service.ts`, `listing.store.ts`.
-  - [ ] **e: layouts:** fixed columns with add / remove / reorder (no free grid), saved per user; administrators set
-    the default layout. Works on phones (one column). A connection's account could be its own storage card.
+  - [x] **e: layouts.** Done 2026-11-28: user setting `browse.dashboard` (text: ids by column, `,` and `|`; the
+    space's value is the administrators' default), `api/config` answers `dashboard`. **Arrange** on the dashboard
+    (up, down, other column, remove, Add a card; Save, Save for the space, Use the space's layout, Cancel); ids not
+    shown to the session kept on save. Not in the settings pages. Tests `DashboardLayoutTests`,
+    `dashboard-moves.spec.ts`, `dashboard.spec.ts`, e2e (Cancel only). Screenshot `dashboard-arrange.png`.
+    Baseline raised: `SettingsService.cs` 1129 → 1139. Not done: a connection's account as its own storage card
+    (an idea, not asked).
 
 ### Phase 6: connections
 
@@ -742,8 +747,8 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-28):** **5.5d** (recent files) done.
-  Next: **5.5e** (layouts: add / remove / reorder saved per user, administrators' default). A new widget = a line in
+- **Last session (2026-11-28):** **5.5e** (dashboard layouts) done: phase 5 is finished.
+  Next: **6.1** (one file API in Sfe.Client). A new widget = a line in
   `DASHBOARD_WIDGETS`, a component in `dashboard/widgets/` and a case in `widgets/widgets.spec.ts` (rendered alone
   with `TestBed.createComponent`: no dynamic import to wait for); a widget polling (`scan`) is tested with
   `vi.useFakeTimers({ shouldAdvanceTime: true })`: plain fake timers hang `settle()` (it waits on a `setTimeout`).
@@ -859,7 +864,9 @@ dashboard fixed columns; home folder never auto-created; the start page (5.5a) a
 the address alone (a bookmark, a typed address, a new tab), never to a reload or the app's own links to the top
 (2026-11-28); a file's quick link or recent file on the dashboard opens it in its folder (viewer or highlight) through
 `reveal(…, fromAnotherPage)` (2026-11-28, was: its folder only); recent files are not tied to the tag history
-setting: each account forgets its own (2026-11-28); the add-a-connection wizard (5.3c) doesn't type a kind's app
+setting: each account forgets its own (2026-11-28); dashboard layouts (5.5e) are a user setting
+(`browse.dashboard`), not a table: the space's value is the administrators' default, with locks and levels for free,
+edited only from the dashboard (2026-11-28); the add-a-connection wizard (5.3c) doesn't type a kind's app
 key: it would be Dropbox-only code that 6.3 removes, and a setting saved before Finish; it links to the setup page
 until 6.3 makes app settings generic (2026-11-28); the home folder (5.4) is not a user setting but its own table
 (user, space) with a group column: user settings have no space and a home is a path of one space; a group's default

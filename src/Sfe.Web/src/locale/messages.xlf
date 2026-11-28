@@ -529,6 +529,7 @@
         <note category="location">src/app/admin/admin-page.component.html:469,470</note>
         <note category="location">src/app/admin/installation-section.component.html:57,58</note>
         <note category="location">src/app/connections/connections-section.component.html:58,59</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:77,78</note>
         <note category="location">src/app/editor/image-editor.dialog.html:64,65</note>
         <note category="location">src/app/formats/text/text-edit-bar.component.html:94,95</note>
         <note category="location">src/app/formats/text/text-edit.component.html:25,27</note>
@@ -817,6 +818,7 @@
         <note category="location">src/app/access/accounts-page.component.html:153</note>
         <note category="location">src/app/access/space-members.component.html:111</note>
         <note category="location">src/app/connections/connections-section.component.html:230,231</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:175</note>
         <note category="location">src/app/library/scan/exclusions-section.component.html:125,126</note>
         <note category="location">src/app/notifications/notifications.component.html:61</note>
         <note category="location">src/app/tracking/duplicate-group.component.html:16,17</note>
@@ -3821,7 +3823,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/account/setup-page.component.html:16</note>
         <note category="location">src/app/admin/admin-page.component.html:269</note>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:39</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:52</note>
         <note category="location">src/app/help/help-page.component.html:6,8</note>
         <note category="location">src/app/library/topbar/main-menu.component.html:165,167</note>
       </notes>
@@ -4158,7 +4160,7 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-page.component.html:225,226</note>
         <note category="location">src/app/admin/admin-page.component.html:234,235</note>
         <note category="location">src/app/admin/admin-page.component.ts:271</note>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:26,27</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:39,40</note>
         <note category="location">src/app/help/help-search.ts:59</note>
         <note category="location">src/app/library/topbar/main-menu.component.html:160</note>
       </notes>
@@ -7252,9 +7254,25 @@ Space “Holiday photos”
         <source>Files</source>
       </segment>
     </unit>
-    <unit id="6838525961169604506">
+    <unit id="3572917870862231765">
       <notes>
         <note category="location">src/app/dashboard/dashboard-page.component.html:24,25</note>
+      </notes>
+      <segment>
+        <source>Arrange the dashboard: move, remove and add cards.</source>
+      </segment>
+    </unit>
+    <unit id="1415857617725236734">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:27</note>
+      </notes>
+      <segment>
+        <source>Arrange</source>
+      </segment>
+    </unit>
+    <unit id="6838525961169604506">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:37,38</note>
       </notes>
       <segment>
         <source>Open the administration: settings, tags, tasks, spaces, accounts, your account and more.</source>
@@ -7262,16 +7280,104 @@ Space “Holiday photos”
     </unit>
     <unit id="1104901375659860006">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:36,37</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:49,50</note>
         <note category="location">src/app/library/topbar/main-menu.component.html:164</note>
       </notes>
       <segment>
         <source>Open the help in a new tab: how to use SFE, its settings and its words.</source>
       </segment>
     </unit>
+    <unit id="2894818006057621427">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:61,62</note>
+      </notes>
+      <segment>
+        <source>Arrange the dashboard</source>
+      </segment>
+    </unit>
+    <unit id="138304011981171781">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:63,64</note>
+      </notes>
+      <segment>
+        <source> Move the cards with their arrows, remove those you don&apos;t use and add others, then save. On a phone the columns are shown one after the other. </source>
+      </segment>
+    </unit>
+    <unit id="2050266236138293603">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:74,75</note>
+      </notes>
+      <segment>
+        <source>Save this layout for your account, on every device.</source>
+      </segment>
+    </unit>
+    <unit id="8974264469919379160">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:86,87</note>
+      </notes>
+      <segment>
+        <source>Save this layout as the space&apos;s: every account without its own sees it.</source>
+      </segment>
+    </unit>
+    <unit id="7763726690995795129">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:89,90</note>
+      </notes>
+      <segment>
+        <source>Save for the space</source>
+      </segment>
+    </unit>
+    <unit id="7787645955812496488">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:98,99</note>
+      </notes>
+      <segment>
+        <source>Forget your own layout: your dashboard follows the space&apos;s again.</source>
+      </segment>
+    </unit>
+    <unit id="4845044774956235175">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:101,102</note>
+      </notes>
+      <segment>
+        <source>Use the space&apos;s layout</source>
+      </segment>
+    </unit>
+    <unit id="2330577642930707695">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:112</note>
+      </notes>
+      <segment>
+        <source> Cancel </source>
+      </segment>
+    </unit>
+    <unit id="7645544436587012736">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:115,116</note>
+      </notes>
+      <segment>
+        <source>Add a card</source>
+      </segment>
+    </unit>
+    <unit id="1538460884405767645">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:117,118</note>
+      </notes>
+      <segment>
+        <source>Every card you may use is on the dashboard.</source>
+      </segment>
+    </unit>
+    <unit id="8584939343396752736">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:126,127</note>
+      </notes>
+      <segment>
+        <source>Add this card at the end of the shorter column.</source>
+      </segment>
+    </unit>
     <unit id="8303969221131202840">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:49,50</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:139,140</note>
       </notes>
       <segment>
         <source>Nothing to show here</source>
@@ -7279,15 +7385,81 @@ Space “Holiday photos”
     </unit>
     <unit id="2400036339222838796">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:51,52</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:141,142</note>
       </notes>
       <segment>
         <source>Your account may not use any of the dashboard&apos;s cards. Files opens the library.</source>
       </segment>
     </unit>
+    <unit id="2918891401736565819">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:155</note>
+      </notes>
+      <segment>
+        <source>Arrange this card</source>
+      </segment>
+    </unit>
+    <unit id="3066978920357890363">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:157</note>
+      </notes>
+      <segment>
+        <source>Move this card up.</source>
+      </segment>
+    </unit>
+    <unit id="8502065112576581103">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:158</note>
+        <note category="location">src/app/library/quick-links/quick-links.component.ts:213</note>
+      </notes>
+      <segment>
+        <source>Move up</source>
+      </segment>
+    </unit>
+    <unit id="5753579141850232313">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:162</note>
+      </notes>
+      <segment>
+        <source>Move this card down.</source>
+      </segment>
+    </unit>
+    <unit id="2207764482815871800">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:163</note>
+        <note category="location">src/app/library/quick-links/quick-links.component.ts:221</note>
+      </notes>
+      <segment>
+        <source>Move down</source>
+      </segment>
+    </unit>
+    <unit id="8385359923704957626">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:168,169</note>
+      </notes>
+      <segment>
+        <source>Move this card to the other column (after the first on a phone).</source>
+      </segment>
+    </unit>
+    <unit id="463968382079262009">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:169</note>
+      </notes>
+      <segment>
+        <source>Move to the other column</source>
+      </segment>
+    </unit>
+    <unit id="5487844696832401347">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:174,175</note>
+      </notes>
+      <segment>
+        <source>Remove this card from the dashboard: Add a card puts it back.</source>
+      </segment>
+    </unit>
     <unit id="5719535399514498803">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:66,67</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:183,184</note>
       </notes>
       <segment>
         <source>This card could not be loaded. Reload the page.</source>
@@ -7295,10 +7467,34 @@ Space “Holiday photos”
     </unit>
     <unit id="3787321175148022630">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.ts:68</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.ts:99</note>
       </notes>
       <segment>
         <source>Dashboard – SFE</source>
+      </segment>
+    </unit>
+    <unit id="2206677134128552281">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.ts:138</note>
+      </notes>
+      <segment>
+        <source>Your dashboard is saved.</source>
+      </segment>
+    </unit>
+    <unit id="4448067714176156628">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.ts:144</note>
+      </notes>
+      <segment>
+        <source>The space&apos;s dashboard is saved: accounts without a layout of their own see it.</source>
+      </segment>
+    </unit>
+    <unit id="4726855269886064911">
+      <notes>
+        <note category="location">src/app/dashboard/dashboard-page.component.ts:149</note>
+      </notes>
+      <segment>
+        <source>Your dashboard follows the space&apos;s again.</source>
       </segment>
     </unit>
     <unit id="3707727924343293218">
@@ -16814,7 +17010,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5083853018913650507">
       <notes>
-        <note category="location">src/app/library/listing.store.ts:231,232</note>
+        <note category="location">src/app/library/listing.store.ts:232,233</note>
       </notes>
       <segment>
         <source>“<ph id="0" equiv="name" disp="name"/>” is not among the first <ph id="1" equiv="limit" disp="limit"/> items of this folder. Scroll down to find it.</source>
@@ -16822,7 +17018,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8514850206285569078">
       <notes>
-        <note category="location">src/app/library/listing.store.ts:233</note>
+        <note category="location">src/app/library/listing.store.ts:234</note>
       </notes>
       <segment>
         <source>“<ph id="0" equiv="name" disp="name"/>” is not in this folder any more.</source>
@@ -16830,7 +17026,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1423388579464336303">
       <notes>
-        <note category="location">src/app/library/listing.store.ts:274</note>
+        <note category="location">src/app/library/listing.store.ts:275</note>
       </notes>
       <segment>
         <source>Could not load more items: <ph id="0" equiv="reason" disp="error.message"/></source>
@@ -17279,28 +17475,12 @@ Space “Holiday photos”
         <source>Show its size, its dates and what the index knows of it.</source>
       </segment>
     </unit>
-    <unit id="8502065112576581103">
-      <notes>
-        <note category="location">src/app/library/quick-links/quick-links.component.ts:213</note>
-      </notes>
-      <segment>
-        <source>Move up</source>
-      </segment>
-    </unit>
     <unit id="1150995688082173761">
       <notes>
         <note category="location">src/app/library/quick-links/quick-links.component.ts:215</note>
       </notes>
       <segment>
         <source>Move “<ph id="0" equiv="name" disp="link.name"/>” up in the quick links.</source>
-      </segment>
-    </unit>
-    <unit id="2207764482815871800">
-      <notes>
-        <note category="location">src/app/library/quick-links/quick-links.component.ts:221</note>
-      </notes>
-      <segment>
-        <source>Move down</source>
       </segment>
     </unit>
     <unit id="7491166058881124061">

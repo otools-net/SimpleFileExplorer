@@ -14,6 +14,7 @@ public sealed class BrowseSettings : PageSettings
     public bool CopyPaths { get; set; }
     public bool LiveChanges { get; set; }
     public StartPage StartPage { get; set; }
+    public string Dashboard { get; set; } = string.Empty;
     public bool ShowResolution { get; set; }
     public bool ShowDuration { get; set; }
     public bool ResolutionMark { get; set; }

@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { Api } from '../core/api.service';
 import { ClientConfig } from '../core/config.models';
 import { Rights } from '../core/rights';
+import { SettingState, SettingsView } from '../core/setting.models';
 import { ALL_RIGHTS, ApiMock, fakeConfig, limitedConfig, mockApi, settle } from '../../testing/fakes';
 import { HomeFolder, QuickLink } from '../library/library.models';
 import { DashboardPageComponent } from './dashboard-page.component';
@@ -28,6 +29,17 @@ const LINKS: QuickLink[] = [
     { path: 'Docs/plan.pdf', name: 'plan.pdf', kind: 'file', extension: 'pdf', exists: true },
     { path: 'Gone', name: 'Gone', kind: 'directory', extension: null, exists: false },
 ];
+
+const VIEW: SettingsView = { values: {}, customized: false };
+const STATE: SettingState = {
+    scope: 'user',
+    source: 'tenant',
+    editable: true,
+    lockable: false,
+    locked: false,
+    lockedBy: null,
+    inherited: '',
+};
 
 describe('dashboard', () => {
     let api: ApiMock;
@@ -173,9 +185,11 @@ describe('dashboard', () => {
     });
 
     describe('page', () => {
+        let harness: RouterTestingHarness;
+
         async function openDashboard(config: ClientConfig): Promise<HTMLElement> {
             setUp(config);
-            const harness = await RouterTestingHarness.create();
+            harness = await RouterTestingHarness.create();
             await harness.navigateByUrl('/dashboard');
             const element = harness.routeNativeElement!;
             // The cards' code loads apart (a dynamic import each): until every card shows its content.
@@ -235,6 +249,101 @@ describe('dashboard', () => {
             const element = await openDashboard(limitedConfig([]));
             expect(cards(element)).toEqual([]);
             expect(element.querySelector('.empty')!.textContent).toContain('Nothing to show here');
+        });
+
+        describe('arranging', () => {
+            const click = async (element: Element, selector: string) => {
+                (element.querySelector(selector) as HTMLButtonElement).click();
+                harness.detectChanges();
+                await settle();
+                harness.detectChanges();
+            };
+            const button = (element: HTMLElement, label: string) =>
+                [...element.querySelectorAll<HTMLButtonElement>('.dashboard-arrange-actions button')].find(
+                    (one) => one.textContent!.trim() === label,
+                )!;
+
+            it('shows the layout saved, ids it does not know left out', async () => {
+                const element = await openDashboard(fakeConfig({ dashboard: 'storage,later|files' }));
+                expect(cards(element)).toEqual(['storage', 'files']);
+            });
+
+            it("moves, removes and adds cards, then saves them as the account's layout", async () => {
+                const element = await openDashboard(fakeConfig({ dashboard: 'storage,places|files' }));
+                api.savePreferenceChanges.mockResolvedValue(VIEW);
+                api.config.mockResolvedValue(fakeConfig({ dashboard: 'files|places,later' }));
+
+                await click(element, '.dashboard-arrange-open');
+                await click(element, '[data-widget="storage"] [data-move="down"]');
+                expect(cards(element)).toEqual(['places', 'storage', 'files']);
+                await click(element, '[data-widget="storage"] [data-move="remove"]');
+                await click(element, '[data-widget="places"] [data-move="across"]');
+                expect(cards(element)).toEqual(['places', 'files']);
+                await click(element, '[data-add="recent"]');
+                expect(cards(element)).toEqual(['recent', 'places', 'files']);
+                expect(element.querySelector('[data-add="recent"]')).toBeNull();
+
+                button(element, 'Save').click();
+                await vi.waitFor(() => {
+                    harness.detectChanges();
+                    expect(element.querySelector('.dashboard-arrange')).toBeNull();
+                });
+                expect(api.savePreferenceChanges).toHaveBeenCalledWith({
+                    values: { 'browse.dashboard': 'recent|places,files' },
+                });
+                expect(cards(element)).toEqual(['files', 'places']);
+            });
+
+            it("saves the space's default, the administrator's own following it", async () => {
+                const element = await openDashboard(fakeConfig({ dashboard: 'files|storage' }));
+                api.saveSettingChanges.mockResolvedValue(VIEW);
+                api.savePreferenceChanges.mockResolvedValue(VIEW);
+                api.config.mockResolvedValue(fakeConfig({ dashboard: 'storage|files' }));
+
+                await click(element, '.dashboard-arrange-open');
+                await click(element, '[data-widget="files"] [data-move="across"]');
+                button(element, 'Save for the space').click();
+                await vi.waitFor(() => expect(api.savePreferenceChanges).toHaveBeenCalled());
+
+                const values = { values: { 'browse.dashboard': '|files,storage' } };
+                expect(api.saveSettingChanges).toHaveBeenCalledWith(values, 'tenant');
+                expect(api.savePreferenceChanges).toHaveBeenCalledWith(values);
+            });
+
+            it("forgets the account's layout by saving the one it inherits", async () => {
+                const element = await openDashboard(fakeConfig({ dashboard: 'files|storage' }));
+                api.preferences.mockResolvedValue({
+                    values: {},
+                    customized: true,
+                    keys: { 'browse.dashboard': { ...STATE, inherited: 'scan|tasks' } },
+                });
+                api.savePreferenceChanges.mockResolvedValue(VIEW);
+                api.config.mockResolvedValue(fakeConfig({ dashboard: 'scan|tasks' }));
+
+                await click(element, '.dashboard-arrange-open');
+                button(element, "Use the space's layout").click();
+                await vi.waitFor(() => {
+                    harness.detectChanges();
+                    expect(cards(element)).toEqual(['scan', 'tasks']);
+                });
+                expect(api.savePreferenceChanges).toHaveBeenCalledWith({
+                    values: { 'browse.dashboard': 'scan|tasks' },
+                });
+            });
+
+            it('is offered only to accounts that may save a layout', async () => {
+                const element = await openDashboard(limitedConfig([Rights.browse]));
+                expect(element.querySelector('.dashboard-arrange-open')).toBeNull();
+            });
+
+            it('keeps the layout when cancelled', async () => {
+                const element = await openDashboard(fakeConfig({ dashboard: 'files|storage' }));
+                await click(element, '.dashboard-arrange-open');
+                await click(element, '[data-widget="files"] [data-move="remove"]');
+                await click(element, '[data-arrange="cancel"]');
+                expect(cards(element)).toEqual(['files', 'storage']);
+                expect(api.savePreferenceChanges).not.toHaveBeenCalled();
+            });
         });
     });
 });

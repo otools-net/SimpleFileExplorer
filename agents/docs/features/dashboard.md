@@ -1,8 +1,10 @@
 # Dashboard and start page
 
 Code: client `src/app/dashboard/` (`dashboard-page.component.*`, `dashboard-widgets.ts` the registry,
-`dashboard-layout.ts`, `start-page.ts` the guard, `widgets/`), `styles/dashboard.css`; server the setting
-`Browse:StartPage` (`Options/StartPage.cs`, user key `browse.startPage`), answered by `api/config` as `startPage`.
+`dashboard-layout.ts`, `dashboard-moves.ts` and `dashboard-layout-saves.ts` (Arrange), `start-page.ts` the guard,
+`widgets/`), `styles/dashboard.css`; server the settings `Browse:StartPage` (`Options/StartPage.cs`, user key
+`browse.startPage`) and `Browse:Dashboard` (`browse.dashboard`), answered by `api/config` as `startPage` and
+`dashboard`. Tests: `dashboard.spec.ts`, `dashboard-moves.spec.ts`, `DashboardLayoutTests`, e2e `dashboard.spec.ts`.
 User docs: `docs/user-guide/browsing.md#dashboard`, `docs/administration/interface.md#browsing`.
 
 - `dashboard` is a lazy route like the other pages: a header of its own (brand and **Files** to the library's top,
@@ -13,8 +15,22 @@ User docs: `docs/user-guide/browsing.md#dashboard`, `docs/administration/interfa
   A widget is a component without inputs that reads what it shows itself (root services, `Api`).
 - **Layout**: fixed columns (`DASHBOARD_COLUMNS` = 2), each a list of widget ids; `arrangeLayout` drops unknown ids
   (a layout saved by a later version), widgets not shown to the session and repeats, and puts extra columns at the
-  end of the last. CSS grid: one column at ≤ 760 px, the columns one after the other. Only `DEFAULT_LAYOUT` so far;
-  layouts saved per user and the administrators' default come with 2.0 step 5.5e.
+  end of the last. CSS grid: one column at ≤ 760 px, the columns one after the other.
+- **Saved layouts** (`browse.dashboard`, a user key: the space's value is the administrators' default, each
+  account's over it): text, ids by column, `,` between ids, `|` between columns (`parseLayout` / `formatLayout`);
+  empty = `DEFAULT_LAYOUT`, `|` = no cards. The server only checks the characters (letters, digits, `,`, `|`;
+  spaces dropped) and the length (1000): ids are the client's business, unknown ones skipped.
+- **Arrange** (the pencil, for `account.preferences` with an account, or `settings.interface` with a space): a
+  draft of the ids shown (`dashboard-moves.ts`: up / down, to the next column at the same height, remove, add to
+  the shortest column); cards load when first shown (an added one too). Saving puts back the ids the session was
+  not shown (`keepUnseen`: a right missing, connections off, a later version's widget) at their column's end.
+  **Save** = `PATCH me/preferences`; **Save for the space** = `PATCH settings?level=tenant`, then the same value
+  at the user level, which the server drops as equal to the inherited one (the administrator follows the space);
+  **Use the space's layout** saves the inherited value of `GET me/preferences` (`keys[…].inherited`), dropping the
+  row. Each reloads `api/config`. No unsaved-changes guard: Cancel or leaving drops the draft.
+- Not in the settings pages (a text field would be no use): only the dashboard edits it; `docs/configuration.md`
+  names the key.
+- New widgets appear in `DEFAULT_LAYOUT` only: an account or space that saved a layout gets them from **Add a card**.
 - **Start page** (`browse.startPage`: `dashboard` default since 2.0, `home`, `root`): the guard `startPage` on the
   `''` route acts only on the app's **first navigation**, to the address **without a query**, from a **fresh
   history entry** (`history.state` without the router's `navigationId`, read when the module loads): a bookmark, a
@@ -51,5 +67,6 @@ User docs: `docs/user-guide/browsing.md#dashboard`, `docs/administration/interfa
     - `keepAlive` (`settings.keepAlive`): `api/keep-alive` once; mode, folders with an `error`, the last ping;
       links to Keep alive › Status.
 - e2e: `global-setup.ts` sets the e2e library's start page to `root` (the specs opening `./` expect the listing);
-  `dashboard.spec.ts` opens `./dashboard`. The docs-screenshots `library` scene opens `?path=` for the same reason;
-  scene `dashboard` takes `dashboard.png` and `phone-dashboard.png`.
+  `dashboard.spec.ts` opens `./dashboard`; its Arrange test cancels, never saves (the devices run at once as one
+  account). The docs-screenshots `library` scene opens `?path=` for the same reason;
+  scene `dashboard` takes `dashboard.png`, `phone-dashboard.png` and `dashboard-arrange.png` (cancelled).

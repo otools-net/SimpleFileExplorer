@@ -45,6 +45,8 @@ to the earlier version by installing it again.
   it). To keep the top of the library for everyone, set **Start page** to **Top of the library** in each space's
   settings (Interface › Browsing), or `Sfe:Browse:StartPage` to `Root` in the configuration; each user may still
   choose their own.
+- A new setting, `browse.dashboard`, holds the dashboard's cards: empty (SFE's own layout) until an account
+  [arranges](user-guide/browsing.md#arranging-the-dashboard) its dashboard or an administrator saves one for the space.
 
 ## To 1.86
 

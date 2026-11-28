@@ -32,6 +32,14 @@ public sealed class BrowseOptions
     public StartPage StartPage { get; set; } = StartPage.Dashboard;
 
     /// <summary>
+    /// The dashboard's cards, column by column: the widget ids of each column separated by commas, the columns by
+    /// <c>|</c> (<c>files,places|recent,storage</c>); empty = the web client's own layout. A user setting: a library's
+    /// default (set from the dashboard by its administrators), each account's own. Ids the client doesn't know are
+    /// skipped (agents/docs/features/dashboard.md).
+    /// </summary>
+    public string Dashboard { get; set; } = string.Empty;
+
+    /// <summary>
     /// The web client shows the resolution of images and videos (e.g. 1920×1080) next to their size, when the index
     /// has it (<see cref="ScanOptions.ReadResolution"/>).
     /// </summary>

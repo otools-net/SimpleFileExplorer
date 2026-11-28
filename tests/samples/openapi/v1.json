@@ -10992,6 +10992,9 @@
           "startPage": {
             "$ref": "#/components/schemas/StartPage"
           },
+          "dashboard": {
+            "type": "string"
+          },
           "showResolution": {
             "type": "boolean"
           },
@@ -11428,6 +11431,10 @@
           },
           "startPage": {
             "$ref": "#/components/schemas/StartPage"
+          },
+          "dashboard": {
+            "type": "string",
+            "default": ""
           }
         }
       },

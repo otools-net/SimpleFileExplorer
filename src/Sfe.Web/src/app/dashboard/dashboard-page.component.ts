@@ -14,13 +14,18 @@ import { RouterLink } from '@angular/router';
 import { visibleSections } from '../admin/admin-sections';
 import { redirected } from '../core/api.service';
 import { ConfigService } from '../core/config.service';
+import { Rights } from '../core/rights';
 import { ThemeService } from '../core/theme.service';
+import { ToastService } from '../core/toast.service';
 import { Popovers } from '../library/topbar/popovers.service';
 import { NotificationsComponent } from '../notifications/notifications.component';
+import { BusyDirective } from '../shared/busy.directive';
 import { EmptyStateComponent } from '../shared/empty-state.component';
 import { IconComponent } from '../shared/icon.component';
-import { arrangeLayout, DEFAULT_LAYOUT } from './dashboard-layout';
-import { DashboardWidget } from './dashboard-widgets';
+import { arrangeLayout, DashboardLayout, formatLayout, keepUnseen, layoutIds, parseLayout } from './dashboard-layout';
+import { DashboardLayoutSaves } from './dashboard-layout-saves';
+import { addCard, moveInColumn, moveToNextColumn, removeCard } from './dashboard-moves';
+import { DASHBOARD_WIDGETS, DashboardWidget } from './dashboard-widgets';
 
 /** A card of the page: its widget and, once its code has loaded, its content. */
 interface Card {
@@ -28,16 +33,18 @@ interface Card {
     content: WritableSignal<Type<unknown> | null>;
     /** Its code could not be fetched (the server was updated meanwhile). */
     failed: WritableSignal<boolean>;
+    loading: boolean;
 }
 
 /**
  * `dashboard`: the start page unless the user chose another (`browse.startPage`, dashboard/start-page.ts). Cards
- * from the widget registry in the layout's fixed columns (one column on phones), each card's code loaded when the
- * page opens.
+ * from the widget registry in the layout's fixed columns (one column on phones), each card's code loaded when it
+ * first shows. **Arrange** moves, removes and adds cards, saved as the account's layout or the space's default
+ * (`browse.dashboard`).
  */
 @Component({
     selector: 'sfe-dashboard-page',
-    imports: [NgComponentOutlet, RouterLink, IconComponent, NotificationsComponent, EmptyStateComponent],
+    imports: [NgComponentOutlet, RouterLink, IconComponent, NotificationsComponent, EmptyStateComponent, BusyDirective],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'dashboard-page', '(document:pointerdown)': 'closePopovers($event)' },
     templateUrl: './dashboard-page.component.html',
@@ -47,10 +54,34 @@ export class DashboardPageComponent implements OnInit {
     private readonly theme = inject(ThemeService);
     private readonly title = inject(Title);
     private readonly popovers = inject(Popovers);
+    private readonly saves = inject(DashboardLayoutSaves);
+    private readonly toasts = inject(ToastService);
+    /** Every card this session may be shown, by widget id. */
+    private readonly cards = new Map<string, Card>();
+    /** The layout in effect, as saved (with the ids this session is not shown). */
+    private layout: DashboardLayout = parseLayout('');
 
     protected readonly problem = signal<string | null>(null);
-    protected readonly columns = signal<Card[][] | null>(null);
+    /** The ids shown, column by column; null until the configuration is loaded. */
+    private readonly shown = signal<string[][] | null>(null);
+    /** While arranging: the columns being made. */
+    protected readonly draft = signal<string[][] | null>(null);
+    protected readonly busy = signal(false);
+    protected readonly columns = computed(() =>
+        (this.draft() ?? this.shown())?.map((column) => column.map((id) => this.cards.get(id)!)),
+    );
     protected readonly empty = computed(() => this.columns()?.every((column) => column.length === 0) ?? false);
+    /** While arranging: the cards not on the dashboard, in the registry's order. */
+    protected readonly missing = computed(() => {
+        const placed = new Set(this.draft()?.flat() ?? []);
+        return [...this.cards.values()].map((card) => card.widget).filter((widget) => !placed.has(widget.id));
+    });
+    protected readonly canSaveOwn = computed(
+        () => Boolean(this.config.config()?.user) && this.config.can(Rights.ownPreferences),
+    );
+    protected readonly canSaveDefault = computed(
+        () => Boolean(this.config.config()?.tenant) && this.config.can(Rights.interfaceSettings),
+    );
     protected readonly adminVisible = computed(() => {
         const rights = this.config.rights();
         return visibleSections((any) => any.some((right) => rights.has(right))).length > 0;
@@ -67,11 +98,10 @@ export class DashboardPageComponent implements OnInit {
         }
         this.title.setTitle($localize`Dashboard – SFE`);
         const can = (right: string) => this.config.can(right);
-        const columns = arrangeLayout(DEFAULT_LAYOUT, can, this.config.config()).map((column) =>
-            column.map((widget) => ({ widget, content: signal<Type<unknown> | null>(null), failed: signal(false) })),
-        );
-        this.columns.set(columns);
-        for (const card of columns.flat()) void this.loadCard(card);
+        for (const widget of DASHBOARD_WIDGETS.filter((one) => one.shown(can, this.config.config()))) {
+            this.cards.set(widget.id, { widget, content: signal(null), failed: signal(false), loading: false });
+        }
+        this.apply(this.config.config()?.dashboard);
     }
 
     /** A click outside the popovers (the notifications) and the buttons opening them closes them. */
@@ -79,11 +109,81 @@ export class DashboardPageComponent implements OnInit {
         if (!(event.target as Element).closest?.('.popover, [aria-expanded]')) this.popovers.close();
     }
 
+    protected arrange(): void {
+        this.draft.set(this.shown()!.map((column) => [...column]));
+    }
+
+    protected cancel(): void {
+        this.draft.set(null);
+    }
+
+    protected move(id: string, delta: -1 | 1): void {
+        this.draft.update((columns) => moveInColumn(columns!, id, delta));
+    }
+
+    protected moveAcross(id: string): void {
+        this.draft.update((columns) => moveToNextColumn(columns!, id));
+    }
+
+    protected remove(id: string): void {
+        this.draft.update((columns) => removeCard(columns!, id));
+    }
+
+    protected add(id: string): void {
+        this.draft.update((columns) => addCard(columns!, id));
+        void this.loadCard(this.cards.get(id)!);
+    }
+
+    protected save(): Promise<void> {
+        return this.run((layout) => this.saves.saveOwn(layout), $localize`Your dashboard is saved.`);
+    }
+
+    protected saveDefault(): Promise<void> {
+        return this.run(
+            (layout) => this.saves.saveDefault(layout, this.canSaveOwn()),
+            $localize`The space's dashboard is saved: accounts without a layout of their own see it.`,
+        );
+    }
+
+    protected forgetOwn(): Promise<void> {
+        return this.run(() => this.saves.forgetOwn(), $localize`Your dashboard follows the space's again.`);
+    }
+
+    /** Saves the draft through `save` (which answers the layout then in effect) and shows it. */
+    private async run(save: (layout: string) => Promise<string>, done: string): Promise<void> {
+        const seen = new Set(this.cards.keys());
+        const layout = formatLayout(keepUnseen(this.draft()!, this.layout, seen));
+        this.busy.set(true);
+        try {
+            this.apply(await save(layout));
+            this.toasts.success(done);
+        } catch (error) {
+            if (!redirected(error)) this.toasts.error((error as Error).message);
+        } finally {
+            this.busy.set(false);
+        }
+    }
+
+    /** Shows `saved` (`browse.dashboard`), leaving Arrange. */
+    private apply(saved: string | undefined): void {
+        this.layout = parseLayout(saved);
+        const can = (right: string) => this.config.can(right);
+        const ids = layoutIds(arrangeLayout(this.layout, can, this.config.config()));
+        this.draft.set(null);
+        this.shown.set(ids);
+        for (const id of ids.flat()) void this.loadCard(this.cards.get(id)!);
+    }
+
     private async loadCard(card: Card): Promise<void> {
+        if (card.loading || card.content()) return;
+        card.loading = true;
+        card.failed.set(false);
         try {
             card.content.set(await card.widget.load());
         } catch {
             card.failed.set(true);
+        } finally {
+            card.loading = false;
         }
     }
 }

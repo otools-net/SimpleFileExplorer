@@ -54,7 +54,7 @@ public sealed class HelpRouteTests
         Assert.AreEqual("README.md", index.Pages[0].Path, "The help's first page");
         var browsing = index.Pages.Single(page => page.Path == "user-guide/browsing.md");
         Assert.AreEqual("Browsing", browsing.Title);
-        Assert.AreEqual(new HelpHeading(2, "Layouts"), browsing.Headings[0]);
+        Assert.AreEqual(new HelpHeading(2, "Dashboard"), browsing.Headings[0]);
     }
 
     [TestMethod]

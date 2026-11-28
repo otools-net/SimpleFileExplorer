@@ -57,6 +57,7 @@ public sealed class EditableSettings
                 CopyPaths = options.Browse.CopyPaths,
                 LiveChanges = options.Browse.LiveChanges,
                 StartPage = options.Browse.StartPage,
+                Dashboard = options.Browse.Dashboard,
                 ShowResolution = options.Browse.ShowResolution,
                 ShowDuration = options.Browse.ShowDuration,
                 ResolutionMark = options.Browse.ResolutionMark,
@@ -198,6 +199,7 @@ public sealed class EditableSettings
         options.Browse.CopyPaths = Browse.CopyPaths;
         options.Browse.LiveChanges = Browse.LiveChanges;
         options.Browse.StartPage = Browse.StartPage;
+        options.Browse.Dashboard = Browse.Dashboard;
         options.Browse.ShowResolution = Browse.ShowResolution;
         options.Browse.ShowDuration = Browse.ShowDuration;
         options.Browse.ResolutionMark = Browse.ResolutionMark;

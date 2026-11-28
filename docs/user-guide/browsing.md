@@ -54,6 +54,23 @@ settings ([My account](../administration/my-account.md) › Settings): **Home fo
 library while you have none) or **Top of the library**. Links to a folder, a search or a file still open them, and
 reloading a page keeps it.
 
+### Arranging the dashboard
+
+![Arranging the dashboard: arrows on each card, the cards to add above them](../images/dashboard-arrange.png)
+
+**Arrange** (the pencil at the top right) changes which cards show and where:
+
+- each card gets four buttons: up, down, to the other column (on a phone, the second column comes after the
+  first), and remove;
+- **Add a card** lists the cards you may use that are not on the dashboard; one added goes at the end of the shorter
+  column;
+- **Save** keeps the layout for your account, on every device and browser; **Cancel** leaves it as it was;
+- **Use the space's layout** forgets yours: the dashboard is the space's again.
+
+Administrators (those who may change the space's interface settings) also have **Save for the space**: the layout
+then shows to every account of the space that has not saved its own, theirs included. Cards an account may not use
+stay out of its dashboard, wherever the layout puts them.
+
 ## Layouts
 
 The three buttons at the top right switch between:

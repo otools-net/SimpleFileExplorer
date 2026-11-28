@@ -46,6 +46,9 @@ public sealed class SettingsService(
     /// <summary>Longest name of a font of the reader's device (<c>reading.customFont</c>).</summary>
     public const int MaxCustomFontLength = 100;
 
+    /// <summary>The longest dashboard layout (<c>browse.dashboard</c>): far more than every widget's id.</summary>
+    public const int MaxDashboardLength = 1000;
+
     /// <summary>Videos converted at once (<c>Streaming:MaxStreams</c>).</summary>
     public const int MaxStreams = 32;
 
@@ -788,6 +791,7 @@ public sealed class SettingsService(
     {
         settings.DataServer = DataServerUrl.Normalize(settings.DataServer);
         settings.Reading.CustomFont = settings.Reading.CustomFont?.Trim() ?? string.Empty;
+        settings.Browse.Dashboard = settings.Browse.Dashboard?.Replace(" ", "") ?? string.Empty;
         settings.Player.ExternalName = string.IsNullOrWhiteSpace(settings.Player.ExternalName)
             ? null
             : settings.Player.ExternalName.Trim();
@@ -1081,6 +1085,12 @@ public sealed class SettingsService(
             Check(false, key, message);
         Check(Enum.IsDefined(s.Appearance.Theme), "appearance.theme", "Choose a theme from the list.");
         Check(Enum.IsDefined(s.Browse.StartPage), "browse.startPage", "Choose a start page from the list.");
+        Check(
+            s.Browse.Dashboard.Length <= MaxDashboardLength
+                && s.Browse.Dashboard.All(c => char.IsAsciiLetterOrDigit(c) || c is ',' or '|'),
+            "browse.dashboard",
+            "Arrange the dashboard from its page: a layout is card names separated by commas, columns by “|”."
+        );
         Check(
             s.Reading.Theme is { } readerTheme && ReadingOptions.Themes.Contains(readerTheme),
             "reading.theme",

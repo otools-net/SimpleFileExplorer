@@ -7,6 +7,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Arranging the dashboard**: **Arrange** (the pencil at the top of the dashboard) moves cards up, down or to the
+  other column, removes them and adds those left out; **Save** keeps the layout for your account on every device,
+  **Use the space's layout** forgets it. Administrators (`settings.interface`) also save a layout for the space,
+  shown to every account without its own. A new setting, `browse.dashboard` (`Sfe:Browse:Dashboard`), holds it;
+  API: `api/config` answers `dashboard`.
 - **Recent files** on the dashboard: the last files of the space you opened (in the viewer or a tab of their own),
   newest first, each opening in its folder (in the viewer when it has one); they follow files renamed or moved in
   SFE, and **Forget** empties the list. SFE keeps each account's last 50 per space. New right

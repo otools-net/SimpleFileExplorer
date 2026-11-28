@@ -133,6 +133,13 @@ const scenes = {
         await phone.open('dashboard', 3000);
         await phone.shot(OUT + 'phone-dashboard.png');
         await phone.close();
+        // Arrange: the bar with a card to add, each card's arrows; cancelled, so nothing is saved.
+        await b.click('.dashboard-arrange-open');
+        await b.waitFor('.dashboard-arrange');
+        // One card taken off, so Add a card offers it.
+        await b.click('[data-widget="notifications"] [data-move="remove"]');
+        await b.shot(OUT + 'dashboard-arrange.png', { x: 0, y: 0, width: 1280, height: 640 });
+        await b.click('[data-arrange="cancel"]');
         await b.eval(api('DELETE', 'api/v1/me/home-folder'));
         await b.eval(api('DELETE', 'api/v1/me/recent-files'));
         await b.close();

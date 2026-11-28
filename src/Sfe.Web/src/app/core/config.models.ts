@@ -40,6 +40,11 @@ export interface ClientConfig {
     /** The page opened at the app's address alone (Browse:StartPage, each user's); absent from older servers. */
     startPage?: StartPage;
     /**
+     * The dashboard's cards (Browse:Dashboard, each user's over the space's): widget ids by column, `,` between ids,
+     * `|` between columns; empty or absent (older servers): the client's own layout.
+     */
+    dashboard?: string;
+    /**
      * Smallest shorter side, in pixels, of a high-resolution image and video (HR/LR marks on previews); null = no
      * marks.
      */

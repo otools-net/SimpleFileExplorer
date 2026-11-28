@@ -48,6 +48,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public global::Otools.Net.Sfe.Client.Generated.Models.ConnectionsConfig Connections { get; set; }
 #endif
+        /// <summary>The dashboard property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Dashboard { get; set; }
+#nullable restore
+#else
+        public string Dashboard { get; set; }
+#endif
         /// <summary>The dataServer property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -253,6 +261,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "archives", n => { Archives = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ArchivesConfig>(global::Otools.Net.Sfe.Client.Generated.Models.ArchivesConfig.CreateFromDiscriminatorValue); } },
                 { "commit", n => { Commit = n.GetStringValue(); } },
                 { "connections", n => { Connections = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ConnectionsConfig>(global::Otools.Net.Sfe.Client.Generated.Models.ConnectionsConfig.CreateFromDiscriminatorValue); } },
+                { "dashboard", n => { Dashboard = n.GetStringValue(); } },
                 { "dataServer", n => { DataServer = n.GetStringValue(); } },
                 { "editor", n => { Editor = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.EditorConfig>(global::Otools.Net.Sfe.Client.Generated.Models.EditorConfig.CreateFromDiscriminatorValue); } },
                 { "externalPlayer", n => { ExternalPlayer = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ExternalPlayer>(global::Otools.Net.Sfe.Client.Generated.Models.ExternalPlayer.CreateFromDiscriminatorValue); } },
@@ -302,6 +311,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ArchivesConfig>("archives", Archives);
             writer.WriteStringValue("commit", Commit);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ConnectionsConfig>("connections", Connections);
+            writer.WriteStringValue("dashboard", Dashboard);
             writer.WriteStringValue("dataServer", DataServer);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.EditorConfig>("editor", Editor);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ExternalPlayer>("externalPlayer", ExternalPlayer);

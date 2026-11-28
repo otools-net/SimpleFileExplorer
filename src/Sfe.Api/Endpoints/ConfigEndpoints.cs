@@ -135,7 +135,8 @@ public static class ConfigEndpoints
                 ConnectionsOf(state, server.Connections, services.Connections),
                 TokensOf(state, services.Tokens),
                 settings.Browse.LiveChanges,
-                settings.Browse.StartPage
+                settings.Browse.StartPage,
+                settings.Browse.Dashboard
             )
         );
     }

@@ -16,6 +16,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The copyPaths property</summary>
         public bool? CopyPaths { get; set; }
+        /// <summary>The dashboard property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Dashboard { get; set; }
+#nullable restore
+#else
+        public string Dashboard { get; set; }
+#endif
         /// <summary>The defaultPageSize property</summary>
         public int? DefaultPageSize { get; set; }
         /// <summary>The folderPictures property</summary>
@@ -63,6 +71,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "copyPaths", n => { CopyPaths = n.GetBoolValue(); } },
+                { "dashboard", n => { Dashboard = n.GetStringValue(); } },
                 { "defaultPageSize", n => { DefaultPageSize = n.GetIntValue(); } },
                 { "folderPictures", n => { FolderPictures = n.GetIntValue(); } },
                 { "imageHighResolutionPixels", n => { ImageHighResolutionPixels = n.GetIntValue(); } },
@@ -83,6 +92,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("copyPaths", CopyPaths);
+            writer.WriteStringValue("dashboard", Dashboard);
             writer.WriteIntValue("defaultPageSize", DefaultPageSize);
             writer.WriteIntValue("folderPictures", FolderPictures);
             writer.WriteIntValue("imageHighResolutionPixels", ImageHighResolutionPixels);

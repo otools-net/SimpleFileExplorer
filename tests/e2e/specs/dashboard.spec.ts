@@ -36,3 +36,23 @@ test('the dashboard shows its cards in one column and leads to the files', async
     await expect(page.locator('sfe-listing')).toBeVisible();
     expect(new URL(page.url()).pathname).not.toContain('dashboard');
 });
+
+test('arranging the dashboard fits the screen, and Cancel keeps the layout', async ({ page }) => {
+    await page.goto('./dashboard');
+    const cards = page.locator('.dashboard-card');
+    await expect(page.locator('[data-widget="places"]')).toBeVisible();
+    await page.locator('.dashboard-arrange-open').tap();
+    await expect(page.locator('.dashboard-arrange')).toBeVisible();
+    await expectFitsScreen(page);
+    await expectNothingCut(page, '.dashboard-page');
+    await expectTapTargets(page, '.dashboard');
+
+    // The first card one place down, then Cancel: nothing saved (the devices run at once, as one account; saving is
+    // tested by DashboardLayoutTests and dashboard.spec.ts).
+    const first = await cards.first().getAttribute('data-widget');
+    await cards.first().locator('[data-move="down"]').tap();
+    await expect(cards.nth(1)).toHaveAttribute('data-widget', first!);
+    await page.getByRole('button', { name: 'Cancel', exact: true }).tap();
+    await expect(page.locator('.dashboard-arrange')).toHaveCount(0);
+    await expect(cards.first()).toHaveAttribute('data-widget', first!);
+});

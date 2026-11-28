@@ -48,6 +48,7 @@ public static class SettingCatalog
         "browse.folderPictures",
         "browse.liveChanges",
         "browse.startPage",
+        "browse.dashboard",
         "browse.showResolution",
         "browse.showDuration",
         "browse.resolutionMark",

@@ -16,6 +16,19 @@
             >
                 <svg sfeIcon="folder"></svg><span i18n="the button opening the library's listing">Files</span>
             </a>
+            @if ((canSaveOwn() || canSaveDefault()) && !draft()) {
+                <button
+                    type="button"
+                    class="icon-button ghost dashboard-arrange-open"
+                    (click)="arrange()"
+                    title="Arrange the dashboard: move, remove and add cards."
+                    i18n-title
+                    aria-label="Arrange"
+                    i18n-aria-label
+                >
+                    <svg sfeIcon="edit"></svg>
+                </button>
+            }
             <sfe-notifications />
             @if (adminVisible()) {
                 <a
@@ -42,8 +55,85 @@
             </a>
         </div>
     </header>
-    <main class="dashboard">
-        @if (empty()) {
+    <main class="dashboard" [class.arranging]="draft()">
+        @if (draft()) {
+            <section class="dashboard-arrange" aria-labelledby="dashboard-arrange-title">
+                <h2 id="dashboard-arrange-title" class="dashboard-card-title" i18n>Arrange the dashboard</h2>
+                <p class="dashboard-card-note" i18n>
+                    Move the cards with their arrows, remove those you don't use and add others, then save. On a
+                    phone the columns are shown one after the other.
+                </p>
+                <div class="dashboard-arrange-actions">
+                    @if (canSaveOwn()) {
+                        <button
+                            type="button"
+                            class="button primary"
+                            (click)="save()"
+                            [disabled]="busy()"
+                            [sfeBusy]="busy()"
+                            title="Save this layout for your account, on every device."
+                            i18n-title
+                        >
+                            <svg sfeIcon="save"></svg><span i18n>Save</span>
+                        </button>
+                    }
+                    @if (canSaveDefault()) {
+                        <button
+                            type="button"
+                            class="button"
+                            (click)="saveDefault()"
+                            [disabled]="busy()"
+                            title="Save this layout as the space's: every account without its own sees it."
+                            i18n-title
+                        >
+                            <svg sfeIcon="group"></svg><span i18n>Save for the space</span>
+                        </button>
+                    }
+                    @if (canSaveOwn()) {
+                        <button
+                            type="button"
+                            class="button"
+                            (click)="forgetOwn()"
+                            [disabled]="busy()"
+                            title="Forget your own layout: your dashboard follows the space's again."
+                            i18n-title
+                        >
+                            <svg sfeIcon="undo"></svg><span i18n>Use the space's layout</span>
+                        </button>
+                    }
+                    <button
+                        type="button"
+                        class="button"
+                        data-arrange="cancel"
+                        (click)="cancel()"
+                        [disabled]="busy()"
+                        i18n
+                    >
+                        Cancel
+                    </button>
+                </div>
+                <h3 class="dashboard-card-subtitle" i18n>Add a card</h3>
+                @if (missing().length === 0) {
+                    <p class="dashboard-card-note" i18n>Every card you may use is on the dashboard.</p>
+                } @else {
+                    <div class="dashboard-arrange-add">
+                        @for (widget of missing(); track widget.id) {
+                            <button
+                                type="button"
+                                class="button"
+                                [attr.data-add]="widget.id"
+                                (click)="add(widget.id)"
+                                title="Add this card at the end of the shorter column."
+                                i18n-title
+                            >
+                                <svg sfeIcon="plus"></svg>{{ widget.title }}
+                            </button>
+                        }
+                    </div>
+                }
+            </section>
+        }
+        @if (empty() && !draft()) {
             <sfe-empty-state
                 icon="grid"
                 heading="Nothing to show here"
@@ -52,14 +142,41 @@
                 i18n-text
             />
         }
-        @for (column of columns; track $index) {
+        @for (column of columns; track $index; let columnIndex = $index) {
             <div class="dashboard-column">
-                @for (card of column; track card.widget.id) {
+                @for (card of column; track card.widget.id; let first = $first, last = $last) {
                     <section class="dashboard-card" [attr.data-widget]="card.widget.id"
                              [attr.aria-labelledby]="'widget-' + card.widget.id">
                         <h2 class="dashboard-card-title" [id]="'widget-' + card.widget.id">
                             <svg [sfeIcon]="card.widget.icon"></svg>{{ card.widget.title }}
                         </h2>
+                        @if (draft()) {
+                            <div class="dashboard-card-tools" role="group"
+                                 aria-label="Arrange this card" i18n-aria-label>
+                                <button type="button" class="icon-button ghost" data-move="up" [disabled]="first"
+                                        (click)="move(card.widget.id, -1)" title="Move this card up." i18n-title
+                                        aria-label="Move up" i18n-aria-label>
+                                    <svg sfeIcon="up"></svg>
+                                </button>
+                                <button type="button" class="icon-button ghost" data-move="down" [disabled]="last"
+                                        (click)="move(card.widget.id, 1)" title="Move this card down." i18n-title
+                                        aria-label="Move down" i18n-aria-label>
+                                    <svg sfeIcon="down"></svg>
+                                </button>
+                                <button type="button" class="icon-button ghost" data-move="across"
+                                        (click)="moveAcross(card.widget.id)"
+                                        title="Move this card to the other column (after the first on a phone)."
+                                        i18n-title aria-label="Move to the other column" i18n-aria-label>
+                                    <svg [sfeIcon]="columnIndex === 0 ? 'right' : 'left'"></svg>
+                                </button>
+                                <button type="button" class="icon-button ghost" data-move="remove"
+                                        (click)="remove(card.widget.id)"
+                                        title="Remove this card from the dashboard: Add a card puts it back."
+                                        i18n-title aria-label="Remove" i18n-aria-label>
+                                    <svg sfeIcon="close"></svg>
+                                </button>
+                            </div>
+                        }
                         @if (card.content(); as content) {
                             <ng-container *ngComponentOutlet="content" />
                         } @else if (card.failed()) {
