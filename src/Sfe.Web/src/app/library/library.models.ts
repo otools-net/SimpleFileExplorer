@@ -32,6 +32,18 @@ export interface HomeFolder {
     groupPath: string | null;
 }
 
+/** A file the account opened lately (`api/me/recent-files`), newest first. */
+export interface RecentFile {
+    path: string;
+    name: string;
+    kind: ItemKind;
+    extension: string | null;
+    /** When it was last opened (ISO, UTC). */
+    openedAt: string;
+    /** Still there and seen: false once moved outside SFE, deleted or hidden. */
+    exists: boolean;
+}
+
 export interface QuickLink {
     path: string;
     name: string;

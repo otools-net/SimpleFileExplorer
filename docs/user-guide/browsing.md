@@ -20,7 +20,12 @@ side, one under the other on a phone.
   the first of them. Its folders (the first twelve, by name) each open their listing, and it says how many folders
   and files it holds.
 - **Home and quick links**: your [home folder](#home-folder) and your [quick links](#quick-links). A folder opens
-  its listing, a file the folder holding it; those not there any more show faded.
+  its listing, a file its folder with the file shown (in the [viewer](viewer.md) when it has one); those not there
+  any more show faded.
+- **Recent files**: the last ten files of the space you opened (in the viewer or a tab of their own), newest first,
+  with when. Each opens as a quick link does; one moved or renamed in SFE follows, one deleted shows faded.
+  **Forget** empties the list (the files stay). SFE keeps your last 50, for your account only (right
+  `account.recentFiles`).
 - **Notifications**: the last five messages of the [bell](#notifications), newest first; the bell
   lists them all and acts on them.
 - **Tag history**: the tags you last searched for and those of the files you last viewed, as in the sidebar. A tag

@@ -7,6 +7,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Recent files** on the dashboard: the last files of the space you opened (in the viewer or a tab of their own),
+  newest first, each opening in its folder (in the viewer when it has one); they follow files renamed or moved in
+  SFE, and **Forget** empties the list. SFE keeps each account's last 50 per space. New right
+  `account.recentFiles` (Administrators and Users). The dashboard's quick links to files now open the file too, not
+  only its folder. API: `GET`, `POST`, `DELETE api/me/recent-files`.
 - **Dashboard, the new start page**: SFE's address alone (a bookmark of the server, a new tab) opens a dashboard of
   cards: the top of the library (or the folder your files start in) with its folders, your home folder and quick
   links, the latest notifications, the tags last searched and viewed, the storage

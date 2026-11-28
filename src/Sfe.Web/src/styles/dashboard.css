@@ -183,3 +183,14 @@
         display: none;
     }
 }
+
+/* Recent files: the name, then when it was opened at the end of the line. */
+.dashboard-recent time {
+    flex-shrink: 0;
+    margin-left: auto;
+    padding-right: 6px;
+    font-size: 12px;
+}
+.dashboard-recent-forget {
+    align-self: flex-start;
+}

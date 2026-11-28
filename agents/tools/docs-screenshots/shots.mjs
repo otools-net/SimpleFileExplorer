@@ -124,6 +124,9 @@ const scenes = {
         const b = await session({ height: 840 });
         await b.open('?path=Photos');
         await b.eval(api('PUT', 'api/v1/me/home-folder', { path: 'Photos/2025 Mountains' }));
+        // Recent files: opened oldest first, so the trip diary tops the list (forgotten after, as Home).
+        for (const path of ['Documents/Huts.csv', 'Documents/Hut handbook.pdf', 'Documents/Trip diary.txt'])
+            await b.eval(api('POST', 'api/v1/me/recent-files', { path }));
         await b.open('', 3000);
         await b.shot(OUT + 'dashboard.png', { x: 0, y: 0, width: 1280, height: 800 });
         const phone = await session({ width: 390, height: 844, mobile: true });
@@ -131,6 +134,7 @@ const scenes = {
         await phone.shot(OUT + 'phone-dashboard.png');
         await phone.close();
         await b.eval(api('DELETE', 'api/v1/me/home-folder'));
+        await b.eval(api('DELETE', 'api/v1/me/recent-files'));
         await b.close();
     },
     async quickLinks() {

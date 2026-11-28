@@ -4,8 +4,10 @@ import { Router } from '@angular/router';
 import { ApiError } from '../core/api.service';
 import { DirectoryListing, LibraryItem } from '../core/models';
 import { SearchResults } from './library.models';
+import { Rights } from '../core/rights';
 import { ToastService } from '../core/toast.service';
 import {
+    ALL_RIGHTS,
     ApiMock,
     deferred,
     fakeConfig,
@@ -512,6 +514,22 @@ describe('ListingStore', () => {
             expect(sidebar.refresh).toHaveBeenCalled();
         });
 
+        it('records every file of the library opened in the recent files, not folders', async () => {
+            api.recordRecentFile.mockResolvedValue(undefined);
+
+            store.reportView(c);
+            store.reportView(folder);
+
+            expect(api.recordRecentFile).toHaveBeenCalledTimes(1);
+            expect(api.recordRecentFile).toHaveBeenCalledWith('c.txt');
+        });
+
+        it('records no recent file without the right', async () => {
+            await loadConfig(api, fakeConfig({ rights: ALL_RIGHTS.filter((r) => r !== Rights.recentFiles) }));
+            store.reportView(c);
+            expect(api.recordRecentFile).not.toHaveBeenCalled();
+        });
+
         it('does not bother the user when recording a view fails', async () => {
             const error = vi.spyOn(TestBed.inject(ToastService), 'error');
             api.fileViewed.mockRejectedValue(new ApiError(500, 'Boom'));
@@ -583,6 +601,15 @@ describe('ListingStore', () => {
             expect(navigate).not.toHaveBeenCalled();
             expect(api.browse).toHaveBeenCalledTimes(1);
             expect(viewer.open).toHaveBeenCalledWith(b);
+        });
+
+        it('lists the folder again for a file shown from another page (the dashboard)', async () => {
+            api.browse.mockResolvedValue(listing([a, b], { total: 2 }));
+            await store.load();
+
+            store.reveal('b.mp4', null, true);
+
+            expect(navigate).toHaveBeenCalledWith({ c: null, path: '', q: '', all: false });
         });
 
         it('says so when the file is not in its folder any more', async () => {

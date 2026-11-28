@@ -4,9 +4,14 @@ import { Router } from '@angular/router';
 import { ClientConfig } from '../../core/config.models';
 import { Notifications } from '../../core/notifications';
 import { TagUsage } from '../../core/tag.models';
+import { ToastService } from '../../core/toast.service';
+import { RecentFile } from '../../library/library.models';
+import { ListingStore } from '../../library/listing.store';
 import { ApiMock, fakeConfig, loadConfig, mockApi, settle, tag, testProviders } from '../../../testing/fakes';
 import { ConnectionsWidgetComponent } from './connections-widget.component';
 import { NotificationsWidgetComponent } from './notifications-widget.component';
+import { PlacesWidgetComponent } from './places-widget.component';
+import { RecentFilesWidgetComponent } from './recent-files-widget.component';
 import { TagHistoryWidgetComponent } from './tag-history-widget.component';
 import { UploadsWidgetComponent } from './uploads-widget.component';
 
@@ -33,7 +38,10 @@ describe('dashboard widgets', () => {
         api = mockApi();
     });
 
-    afterEach(() => TestBed.resetTestingModule());
+    afterEach(() => {
+        vi.restoreAllMocks();
+        TestBed.resetTestingModule();
+    });
 
     describe('uploads', () => {
         it('lists the uploads a reload interrupted, each opening its folder', async () => {
@@ -127,6 +135,70 @@ describe('dashboard widgets', () => {
             api.connections.mockResolvedValue({ usable: [], managed: [], groups: [], libraries: [] });
             const element = await render(ConnectionsWidgetComponent, fakeConfig({ connections: CONNECTIONS }));
             expect(element.textContent).toContain('No connections you may use');
+        });
+    });
+
+    describe('recent files', () => {
+        function recent(path: string, exists = true): RecentFile {
+            const name = path.split('/').pop()!;
+            return { path, name, kind: 'image', extension: 'jpg', openedAt: new Date().toISOString(), exists };
+        }
+
+        it('lists the files opened lately, each opening in its folder', async () => {
+            api.recentFiles.mockResolvedValue([recent('Photos/a.jpg'), recent('Gone/b.jpg', false)]);
+            const element = await render(RecentFilesWidgetComponent);
+            const reveal = vi.spyOn(TestBed.inject(ListingStore), 'reveal').mockImplementation(() => {});
+            const warning = vi.spyOn(TestBed.inject(ToastService), 'warning').mockImplementation(() => {});
+
+            const links = [...element.querySelectorAll<HTMLAnchorElement>('.quick-link-target')];
+            expect(links.map((link) => link.getAttribute('href'))).toEqual(['/?path=Photos', '/?path=Gone']);
+            expect(element.querySelector('[data-recent="Gone/b.jpg"]')!.classList).toContain('missing');
+            links[0].click();
+            expect(reveal).toHaveBeenCalledWith('Photos/a.jpg', null, true);
+            links[1].click();
+            expect(reveal).toHaveBeenCalledTimes(1);
+            expect(warning).toHaveBeenCalledWith(expect.stringContaining('not there any more'));
+        });
+
+        it('forgets them after asking', async () => {
+            api.recentFiles.mockResolvedValue([recent('Photos/a.jpg')]);
+            api.clearRecentFiles.mockResolvedValue(undefined);
+            vi.spyOn(window, 'confirm').mockReturnValue(true);
+            const element = await render(RecentFilesWidgetComponent);
+            vi.spyOn(TestBed.inject(ToastService), 'success').mockImplementation(() => {});
+
+            element.querySelector<HTMLButtonElement>('.dashboard-recent-forget')!.click();
+            await settle();
+
+            expect(api.clearRecentFiles).toHaveBeenCalled();
+            expect(element.querySelectorAll('.quick-link').length).toBe(0);
+        });
+
+        it('says when there are none', async () => {
+            api.recentFiles.mockResolvedValue([]);
+            const element = await render(RecentFilesWidgetComponent);
+            expect(element.textContent).toContain('No recent files yet');
+        });
+    });
+
+    describe('places', () => {
+        it('opens a file of the quick links in its folder', async () => {
+            api.homeFolder.mockResolvedValue({
+                path: null,
+                name: null,
+                exists: false,
+                chosen: false,
+                group: null,
+                groupPath: null,
+            });
+            api.quickLinks.mockResolvedValue([
+                { path: 'Docs/plan.pdf', name: 'plan.pdf', kind: 'file', extension: 'pdf', exists: true },
+            ]);
+            const element = await render(PlacesWidgetComponent);
+            const reveal = vi.spyOn(TestBed.inject(ListingStore), 'reveal').mockImplementation(() => {});
+
+            element.querySelector<HTMLAnchorElement>('[data-quick-link="Docs/plan.pdf"] a')!.click();
+            expect(reveal).toHaveBeenCalledWith('Docs/plan.pdf', null, true);
         });
     });
 

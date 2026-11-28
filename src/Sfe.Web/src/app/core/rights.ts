@@ -54,6 +54,7 @@ export const Rights = {
     ownPassword: 'account.password',
     quickLinks: 'account.quickLinks',
     homeFolder: 'account.homeFolder',
+    recentFiles: 'account.recentFiles',
     ownTokens: 'account.tokens',
     manageTokens: 'access.tokens',
     apiDocs: 'system.apiDocs',

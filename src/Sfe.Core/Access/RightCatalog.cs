@@ -545,6 +545,17 @@ public static class RightCatalog
             since: 15
         ),
         Tenant(
+            Rights.RecentFiles,
+            false,
+            Members,
+            W,
+            Readable,
+            "Account",
+            "Keep recent files",
+            "See the files you opened lately on the dashboard; SFE remembers the last 50.",
+            since: 16
+        ),
+        Tenant(
             Rights.ApiDocs,
             false,
             Administrators,

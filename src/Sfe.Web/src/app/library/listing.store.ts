@@ -3,6 +3,7 @@ import { afterNextRender, computed, inject, Injectable, Injector, signal } from 
 import { Router } from '@angular/router';
 import { Api, ApiError } from '../core/api.service';
 import { ConfigService, markSaved } from '../core/config.service';
+import { Rights } from '../core/rights';
 import { isViewable } from '../formats/formats';
 import { LibraryItem } from '../core/models';
 import { FileTags, TagDetails, TagScope, TagSummary } from '../core/tag.models';
@@ -199,10 +200,13 @@ export class ListingStore {
     /**
      * Lists the folder of the file `path` and shows the file there (a quick link): what has a viewer opens there, other
      * files are scrolled to and highlighted. Pages of a big folder are loaded until the file is found (`REVEAL_LIMIT`).
+     * `fromAnotherPage` (the dashboard): the listing isn't shown, so the folder is listed again even when it was the
+     * last one listed.
      */
-    reveal(path: string, c: number | null = null): void {
+    reveal(path: string, c: number | null = null, fromAnotherPage = false): void {
         const route = this.route();
-        if (!route.q && (route.c ?? null) === c && route.path === parentPath(path) && this.status() === 'ready') {
+        const listed = !route.q && (route.c ?? null) === c && route.path === parentPath(path);
+        if (listed && !fromAnotherPage && this.status() === 'ready') {
             void this.show(path, this.generation());
             return;
         }
@@ -452,15 +456,19 @@ Scroll down to find it.`
         this.sidebar.refresh();
     }
 
-    /** The tags of a viewed file of the library (not of a connection) become the sidebar's "last viewed" tags. */
+    /**
+     * A file of the library (not of a connection) was opened: it goes to the account's recent files, and its tags
+     * become the sidebar's "last viewed" tags.
+     */
     reportView(item: LibraryItem): void {
-        if (!item.tags?.length || this.config.place()) return;
-        this.api
-            .fileViewed(item.path)
-            .then(() => this.sidebar.refresh())
-            .catch(() => {
-                /* not worth bothering the user */
-            });
+        if (this.config.place() || item.kind === 'directory') return;
+        // Neither is worth bothering the user when it fails.
+        if (this.config.can(Rights.recentFiles)) this.api.recordRecentFile(item.path).catch(() => undefined);
+        if (item.tags?.length)
+            this.api.fileViewed(item.path).then(
+                () => this.sidebar.refresh(),
+                () => undefined,
+            );
     }
 
     private updateItems(change: (item: LibraryItem) => LibraryItem): void {

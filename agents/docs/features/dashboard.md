@@ -29,8 +29,9 @@ User docs: `docs/user-guide/browsing.md#dashboard`, `docs/administration/interfa
     come first), then of `access.start` when the server names one (folder rules leading one way down, as
     `ListingStore.start`). Its first 12 folders and the counts (`directoryCount`, `fileCount`). Spec
     `widgets/files-widget.spec.ts`.
-  - `places`: home folder and quick links; a file's link opens its folder, as the store's `reveal` would act on a
-    listing that isn't shown.
+  - `places`: home folder and quick links; a file's link opens it in its folder (`reveal(path, null, true)`, as
+    `recent`).
+  - `recent` (`account.recentFiles`): [recent files](recent-files.md), the latest 10.
   - `notifications` (`library.browse`): the latest 5 of `Notifications`, read only (the header's bell acts on them);
     reading them marks nothing read.
   - `tags` (`tags.view`): `searched` and `viewed` of `SidebarService` (`api/tags/sidebar`, reloaded on open); a tag

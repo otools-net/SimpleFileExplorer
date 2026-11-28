@@ -10,7 +10,8 @@ import { IconComponent } from '../../shared/icon.component';
 
 /**
  * The dashboard's Home and quick links: the account's home folder, then its quick links, as in the sidebar. A folder
- * opens its listing, a file the folder holding it; those not there any more are faded.
+ * opens its listing, a file its folder with the file shown (in the viewer when it has one); those not there any more
+ * are faded.
  */
 @Component({
     selector: 'sfe-places-widget',
@@ -30,7 +31,7 @@ import { IconComponent } from '../../shared/icon.component';
             @for (link of links.links(); track link.path) {
                 <li class="quick-link" [class.missing]="!link.exists" [attr.data-quick-link]="link.path">
                     <a class="quick-link-target" routerLink="/" [queryParams]="store.libraryParams(folderOf(link))"
-                       [title]="hint(link)">
+                       [title]="hint(link)" (click)="openFile($event, link)">
                         <svg [sfeIcon]="icon(link)"></svg><span class="quick-link-name">{{ link.name }}</span>
                     </a>
                 </li>
@@ -76,6 +77,14 @@ export class PlacesWidgetComponent implements OnInit {
     protected hint(link: QuickLink): string {
         const where = link.path ? `/${link.path}` : $localize`${link.name}:name: (the top of the library)`;
         if (!link.exists) return $localize`${where}:place:: not there any more (moved, renamed or deleted).`;
-        return link.kind === 'directory' ? where : $localize`Open the folder holding ${where}:place:.`;
+        return link.kind === 'directory' ? where : $localize`Open ${where}:place:.`;
+    }
+
+    /** A plain click on a file opens it in its folder; a folder, or another click, follows the link. */
+    protected openFile(event: MouseEvent, link: QuickLink): void {
+        if (link.kind === 'directory' || !link.exists) return;
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        this.store.reveal(link.path, null, true);
     }
 }

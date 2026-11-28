@@ -30,6 +30,7 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
     public DbSet<ServerProperty> ServerProperties => Set<ServerProperty>();
     public DbSet<QuickLink> QuickLinks => Set<QuickLink>();
     public DbSet<HomeFolder> HomeFolders => Set<HomeFolder>();
+    public DbSet<RecentFile> RecentFiles => Set<RecentFile>();
     public DbSet<FolderRule> FolderRules => Set<FolderRule>();
     public DbSet<LogEntry> LogEntries => Set<LogEntry>();
     public DbSet<Connection> Connections => Set<Connection>();
@@ -180,7 +181,7 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
         });
     }
 
-    /// <summary>Each user's quick links and home folder, by library.</summary>
+    /// <summary>Each user's quick links, home folder and recent files, by library.</summary>
     private static void ConfigureQuickLinks(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<QuickLink>(entity =>
@@ -203,6 +204,17 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
             entity.HasIndex(h => h.TenantId);
             entity.HasOne<UserAccount>().WithMany().HasForeignKey(h => h.UserId).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne<Tenant>().WithMany().HasForeignKey(h => h.TenantId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<RecentFile>(entity =>
+        {
+            entity.ToTable("RecentFiles");
+            entity.Property(r => r.Path).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
+            // Not unique, as quick links: RecentFileService keeps one row per path as the host compares them.
+            entity.HasIndex(r => new { r.UserId, r.TenantId, r.OpenedAt });
+            entity.HasIndex(r => r.TenantId);
+            entity.HasOne<UserAccount>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Tenant>().WithMany().HasForeignKey(r => r.TenantId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 

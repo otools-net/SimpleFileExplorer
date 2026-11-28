@@ -449,6 +449,37 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                     b.ToTable("QuickLinks", "SFE");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.RecentFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("OpenedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId", "TenantId", "OpenedAt");
+
+                    b.ToTable("RecentFiles", "SFE");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.ServerProperty", b =>
                 {
                     b.Property<string>("Key")
@@ -838,6 +869,21 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.QuickLink", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Otools.Net.Sfe.Core.Data.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.RecentFile", b =>
                 {
                     b.HasOne("Otools.Net.Sfe.Core.Data.Tenant", null)
                         .WithMany()

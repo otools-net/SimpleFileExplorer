@@ -2,8 +2,9 @@
 
 Code: `src/Sfe.Core/Files/PathMoves.cs`, `DirectoryIndexer.ForgetAsync`/`FolderIdAsync`,
 `SettingsService.MoveFolderPathsAsync`, `QuickLinkService.MovePathsAsync`, `HomeFolderService.MovePathsAsync`,
-`LibraryBrowser.Invalidate`. Tests: `FileOperationsTests.ARenamed…`,
-`FileRouteTests.ARenamedFolderKeepsItsRulesAndQuickLinks`, `HomeFolderTests.ChoicesAndDefaultsFollowARenamedFolder`.
+`RecentFileService.MovePathsAsync`, `LibraryBrowser.Invalidate`. Tests: `FileOperationsTests.ARenamed…`,
+`FileRouteTests.ARenamedFolderKeepsItsRulesAndQuickLinks`, `HomeFolderTests.ChoicesAndDefaultsFollowARenamedFolder`,
+`RecentFileTests.FilesFollowRenamesAndShowMissingOnceDeleted`.
 
 - `MoveAsync(fromFull, toFull, isFolder)` runs **after** the disk changed: each part has its own try/catch (logged as
   a warning, left to the next scan or to lazy rebuilding). Never pass it the request's token: the person leaving must

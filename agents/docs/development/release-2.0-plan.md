@@ -673,9 +673,13 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     `library.browse`; read again while it runs), `tasks` (`api/tasks` once: running ones, then those whose
     `lastRun` failed or was interrupted, linking to the run), `keepAlive` (`api/keep-alive`, `settings.keepAlive`:
     folders not answering). Client only. Spec `widgets/admin-widgets.spec.ts`; `dashboard.png` 800 px tall.
-  - [ ] **d: recent files:** a new per-user store (last 50 opened, per space; a table, both providers, migration),
-    recorded when the viewer opens a file, following renames (`PathMoves`), a route (`account.*` right) and the
-    widget. Already there: `file-tags/viewed` records viewed tags only.
+  - [x] **d: recent files.** Done 2026-11-28: note [recent-files](../features/recent-files.md). `RecentFiles` table
+    in the accounts' database (user, space, path, opened at; 50 kept; SQL Server migration, SQLite tested from
+    1.85.0), `api/me/recent-files` (GET / POST / DELETE, right `account.recentFiles`, `since: 16`), recorded by
+    `ListingStore.reportView`, `PathMoves` moves them. Card `recent` (latest 10, Forget) first in the second
+    column. `reveal(path, c, fromAnotherPage)`: the dashboard's files open in the viewer (the places card's quick
+    links to files too, no longer their folder: decision updated). Baselines raised by the added lines:
+    `api.service.ts`, `listing.store.ts`.
   - [ ] **e: layouts:** fixed columns with add / remove / reorder (no free grid), saved per user; administrators set
     the default layout. Works on phones (one column). A connection's account could be its own storage card.
 
@@ -738,8 +742,8 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-28):** **5.5c** (administrators' widgets: scan, tasks, keep alive) done.
-  Next: **5.5d** (recent files: a table, migration, route, widget), then e (layouts). A new widget = a line in
+- **Last session (2026-11-28):** **5.5d** (recent files) done.
+  Next: **5.5e** (layouts: add / remove / reorder saved per user, administrators' default). A new widget = a line in
   `DASHBOARD_WIDGETS`, a component in `dashboard/widgets/` and a case in `widgets/widgets.spec.ts` (rendered alone
   with `TestBed.createComponent`: no dynamic import to wait for); a widget polling (`scan`) is tested with
   `vi.useFakeTimers({ shouldAdvanceTime: true })`: plain fake timers hang `settle()` (it waits on a `setTimeout`).
@@ -853,7 +857,9 @@ Defaults taken (change here if the owner disagrees): UK English; Windows-Explore
 ≤3 clicks; XxHash128; notifications kept in the browser (server events pushed, not stored); undo per tab, 20 steps;
 dashboard fixed columns; home folder never auto-created; the start page (5.5a) applies only to a fresh first visit to
 the address alone (a bookmark, a typed address, a new tab), never to a reload or the app's own links to the top
-(2026-11-28); a file's quick link on the dashboard opens its folder, not the viewer (2026-11-28); the add-a-connection wizard (5.3c) doesn't type a kind's app
+(2026-11-28); a file's quick link or recent file on the dashboard opens it in its folder (viewer or highlight) through
+`reveal(…, fromAnotherPage)` (2026-11-28, was: its folder only); recent files are not tied to the tag history
+setting: each account forgets its own (2026-11-28); the add-a-connection wizard (5.3c) doesn't type a kind's app
 key: it would be Dropbox-only code that 6.3 removes, and a setting saved before Finish; it links to the setup page
 until 6.3 makes app settings generic (2026-11-28); the home folder (5.4) is not a user setting but its own table
 (user, space) with a group column: user settings have no space and a home is a path of one space; a group's default

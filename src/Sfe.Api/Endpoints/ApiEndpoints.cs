@@ -37,6 +37,7 @@ public static class ApiEndpoints
         api.MapSettingsEndpoints();
         api.MapQuickLinkEndpoints();
         api.MapHomeFolderEndpoints();
+        api.MapRecentFileEndpoints();
         api.MapSystemEndpoints();
         api.MapLogEndpoints();
         api.MapKeepAliveEndpoints();

@@ -8005,6 +8005,83 @@
         ]
       }
     },
+    "/api/v1/me/recent-files": {
+      "get": {
+        "tags": [
+          "Recent files"
+        ],
+        "summary": "The files the signed-in account opened lately in the library, the last opened first.",
+        "operationId": "GetRecentFiles",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecentFileView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "account.recentFiles"
+          ]
+        ]
+      },
+      "post": {
+        "tags": [
+          "Recent files"
+        ],
+        "summary": "Records that the account opened a file: it goes to the top of its recent files.",
+        "description": "The web client records each file of the library opened in its viewer or in a tab of its own. The last\n50 are kept, newest first; a file opened again moves to the top.",
+        "operationId": "RecordRecentFile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecentFileInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "account.recentFiles"
+          ]
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Recent files"
+        ],
+        "summary": "Forgets the account's recent files in the library (the files stay).",
+        "operationId": "ClearRecentFiles",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "account.recentFiles"
+          ]
+        ]
+      }
+    },
     "/api/v1/system/info": {
       "get": {
         "tags": [
@@ -15995,6 +16072,55 @@
           null
         ]
       },
+      "RecentFileInput": {
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RecentFileView": {
+        "required": [
+          "path",
+          "name",
+          "kind",
+          "extension",
+          "openedAt",
+          "exists"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ItemKind"
+          },
+          "extension": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "exists": {
+            "type": "boolean"
+          }
+        }
+      },
       "RecoveryCompletion": {
         "required": [
           "userName",
@@ -20392,6 +20518,9 @@
     },
     {
       "name": "Home folder"
+    },
+    {
+      "name": "Recent files"
     },
     {
       "name": "System"

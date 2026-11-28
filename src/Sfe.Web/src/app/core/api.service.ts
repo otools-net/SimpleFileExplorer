@@ -44,6 +44,7 @@ import {
     IndexedFolder,
     HomeFolder,
     QuickLink,
+    RecentFile,
     RemovedFromIndex,
     ScanStatus,
     SearchAsk,
@@ -271,6 +272,9 @@ export class Api {
     homeFolder = () => this.get<HomeFolder>('me/home-folder');
     setHomeFolder = (path: string) => this.put<HomeFolder>('me/home-folder', { path });
     clearHomeFolder = () => this.delete<HomeFolder>('me/home-folder');
+    recentFiles = () => this.get<RecentFile[]>('me/recent-files');
+    recordRecentFile = (path: string) => this.post<void>('me/recent-files', { path });
+    clearRecentFiles = () => this.delete<void>('me/recent-files');
 
     /** Trickplay of a video; rejects (404) when it has none yet. */
     trickplay = (path: string) => this.get<TrickplayManifest>(`trickplay/files/${encodePath(path)}`);

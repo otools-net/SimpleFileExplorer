@@ -59,6 +59,9 @@ public static class Rights
     /// <summary>Go to one's home folder from the sidebar, and choose it.</summary>
     public const string HomeFolder = "account.homeFolder";
 
+    /// <summary>Keep the list of files one opened lately (the dashboard's Recent files).</summary>
+    public const string RecentFiles = "account.recentFiles";
+
     /// <summary>Make, see and revoke one's own personal access tokens.</summary>
     public const string OwnTokens = "account.tokens";
 
