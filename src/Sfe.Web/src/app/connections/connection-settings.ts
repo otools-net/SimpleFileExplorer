@@ -9,7 +9,8 @@ export const CONNECTION_SETTINGS: SettingTab = {
     id: 'connections',
     title: $localize`Connections`,
     intro: $localize`Connections to storage outside the libraries (Dropbox). The server itself calls the provider, \
-so these are the whole server's settings; Sfe:Locked (connections.*) in the configuration fixes them.`,
+so these are the whole server's settings; Sfe:Locked (connections.*) in the configuration fixes them. Each \
+kind's app is set up in the Providers tab.`,
     groups: [
         {
             title: $localize`What is allowed`,
@@ -37,19 +38,6 @@ already made are kept.`,
                     help: $localize`“Only me” is private to the account that made it, “This space” is shared with a \
 space and its groups, and “The server” is offered to spaces. Connections of a level taken out are kept but can't be \
 used.`,
-                },
-            ],
-        },
-        {
-            title: 'Dropbox',
-            fields: [
-                {
-                    key: 'connections.dropbox.appKey',
-                    label: $localize`App key`,
-                    type: 'text',
-                    hint: $localize`The key of the app you registered in Dropbox's App Console. Empty: Dropbox \
-isn't offered.`,
-                    help: $localize`The app's secret, optional, is set apart and never shown again.`,
                 },
             ],
         },

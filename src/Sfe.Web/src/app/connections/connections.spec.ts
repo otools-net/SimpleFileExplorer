@@ -17,10 +17,12 @@ import { Rights } from '../core/rights';
 import { ToastService } from '../core/toast.service';
 import { ConnectDialog } from './connect.dialog';
 import { problemOf } from './sign-in';
-import { ConnectionInfo, ConnectionsView } from '../core/connection.models';
+import { ConnectionInfo, ConnectionsView, ProviderSetup } from '../core/connection.models';
+import { ApiError } from '../core/api.service';
+import { SettingState } from '../core/setting.models';
 import { connectionsLanding } from './connections-landing';
 import { ConnectionsSectionComponent } from './connections-section.component';
-import { ProviderSetupComponent } from './provider-setup.component';
+import { ProvidersComponent } from './providers.component';
 
 const CONNECTIONS: ConnectionsConfig = {
     levels: ['account', 'library', 'server'],
@@ -361,36 +363,132 @@ describe('Connections', () => {
         });
     });
 
-    describe('the setup of a kind', () => {
-        @Component({ imports: [ProviderSetupComponent], template: `<sfe-provider-setup kind="dropbox" />` })
-        class Host {}
+    describe('the providers page', () => {
+        const DROPBOX: ProviderSetup = {
+            kind: 'dropbox',
+            name: 'Dropbox',
+            icon: 'globe',
+            offered: false,
+            allowed: true,
+            returnAddress: 'https://sfe/api/connections/oauth/callback',
+            appSecret: 'none',
+            fields: [
+                {
+                    key: 'connections.dropbox.appKey',
+                    id: 'appKey',
+                    label: 'App key',
+                    hint: 'The key of the app.',
+                    pattern: '[A-Za-z0-9]{1,64}',
+                    value: null,
+                },
+            ],
+        };
+        const FAKE: ProviderSetup = {
+            ...DROPBOX,
+            kind: 'fake',
+            name: 'Fake',
+            offered: true,
+            appSecret: null,
+            fields: [],
+        };
 
-        it('shows the return address and where the secret comes from, and sends a secret it then forgets', async () => {
-            api.connectionProvider.mockResolvedValue({
-                kind: 'dropbox',
-                name: 'Dropbox',
-                offered: false,
-                returnAddress: 'https://sfe/api/connections/oauth/callback',
-                appSecret: 'none',
-            });
-            api.setProviderSecret.mockResolvedValue(undefined);
+        async function open(): Promise<HTMLElement> {
             await loadConfig(api);
-            const fixture = TestBed.createComponent(Host);
+            const fixture = TestBed.createComponent(ProvidersComponent);
             await settle();
-            const el = fixture.nativeElement as HTMLElement;
-            expect(el.querySelector<HTMLInputElement>('[data-return-address]')!.value).toBe(
+            return fixture.nativeElement as HTMLElement;
+        }
+
+        beforeEach(() => {
+            api.connectionProviders.mockResolvedValue([DROPBOX, FAKE]);
+            api.settings.mockResolvedValue({ values: {}, customized: false, keys: {} });
+        });
+
+        it('lists every kind with its state, and the app of those having one', async () => {
+            const el = await open();
+
+            const dropbox = el.querySelector('[data-kind="dropbox"]')!;
+            const fake = el.querySelector('[data-kind="fake"]')!;
+            expect(dropbox.querySelector('[data-state]')!.textContent).toContain('Not set up');
+            expect(fake.querySelector('[data-state]')!.textContent).toContain('Offered');
+            expect(dropbox.querySelector('[data-field="appKey"]')).not.toBeNull();
+            expect(dropbox.querySelector<HTMLInputElement>('[data-return-address]')!.value).toBe(
                 'https://sfe/api/connections/oauth/callback',
             );
+            expect(fake.querySelector('[data-field]')).toBeNull();
+            expect(fake.querySelector('[data-return-address]')).toBeNull();
+            expect(fake.querySelector('[data-secret]')).toBeNull();
+        });
+
+        it('saves the fields typed as server settings, then loads the kinds again', async () => {
+            api.saveSettingChanges.mockResolvedValue({ values: {}, customized: true });
+            const el = await open();
+            const save = el.querySelector<HTMLButtonElement>('[data-kind="dropbox"] [data-save-fields]')!;
+            expect(save.disabled).toBe(true);
+
+            type(el.querySelector<HTMLInputElement>('[data-field="appKey"]')!, ' abc123 ');
+            await settle();
+            api.connectionProviders.mockResolvedValue([
+                { ...DROPBOX, offered: true, fields: [{ ...DROPBOX.fields[0], value: 'abc123' }] },
+                FAKE,
+            ]);
+            save.click();
+            await settle();
+
+            expect(api.saveSettingChanges).toHaveBeenCalledWith(
+                { values: { 'connections.dropbox.appKey': 'abc123' } },
+                'server',
+            );
+            expect(el.querySelector('[data-kind="dropbox"] [data-state]')!.textContent).toContain('Offered');
+        });
+
+        it('shows what the server refused next to the field', async () => {
+            api.saveSettingChanges.mockRejectedValue(
+                new ApiError(400, 'x', { 'connections.dropbox.appKey': ['An app key is letters and digits.'] }),
+            );
+            const el = await open();
+
+            type(el.querySelector<HTMLInputElement>('[data-field="appKey"]')!, 'not a key');
+            await settle();
+            el.querySelector<HTMLButtonElement>('[data-save-fields]')!.click();
+            await settle();
+
+            expect(el.querySelector('[data-kind="dropbox"] .field-error')!.textContent).toContain('letters and digits');
+        });
+
+        it('greys a field the configuration fixes', async () => {
+            api.settings.mockResolvedValue({
+                values: {},
+                customized: false,
+                keys: { 'connections.dropbox.appKey': { editable: false } as SettingState },
+            });
+            const el = await open();
+
+            expect(el.querySelector<HTMLInputElement>('[data-field="appKey"]')!.disabled).toBe(true);
+            expect(el.querySelector('[data-locked]')).not.toBeNull();
+        });
+
+        it('says a kind the settings leave out is not allowed', async () => {
+            api.connectionProviders.mockResolvedValue([{ ...DROPBOX, allowed: false }]);
+            const el = await open();
+
+            expect(el.querySelector('[data-state]')!.textContent).toContain('Not allowed');
+            expect(el.querySelector('[data-offered]')!.textContent).toContain('Kinds allowed');
+        });
+
+        it('sends a secret it then forgets', async () => {
+            api.setProviderSecret.mockResolvedValue(undefined);
+            const el = await open();
             expect(el.querySelector('[data-secret-state]')!.textContent).toContain('Optional');
 
-            const secret = el.querySelector<HTMLInputElement>('[data-secret]')!;
-            type(secret, 'top-secret');
+            type(el.querySelector<HTMLInputElement>('[data-secret]')!, 'top-secret');
             await settle();
             el.querySelector<HTMLButtonElement>('[data-save-secret]')!.click();
             await settle();
 
             expect(api.setProviderSecret).toHaveBeenCalledWith('dropbox', 'top-secret');
             expect(el.querySelector<HTMLInputElement>('[data-secret]')!.value).toBe('');
+            expect(api.connectionProviders).toHaveBeenCalledTimes(2);
         });
     });
 

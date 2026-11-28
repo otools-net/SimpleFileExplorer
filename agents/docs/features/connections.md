@@ -112,8 +112,9 @@ The one place routes and jobs ask; `null` = the connection does not exist for th
 ## The client
 
 - `ConnectionsSectionComponent`: tab `mine` (My account › Connections: one's own), `shared` (Administration ›
-  Connections: the rest of `managed`), `setup` (`ProviderSetupComponent` for `dropbox`). What a row offers follows the
-  server's `manage` / `remove` flags; groups and libraries come in the same `GET api/connections`. A row keeps two
+  Connections: the rest of `managed`), `setup` (Providers: `ProvidersComponent`, one `ProviderSetupComponent` per
+  kind of `GET api/connections/providers`, nothing per provider). What a row offers follows the server's `manage` /
+  `remove` flags; groups and libraries come in the same `GET api/connections`. A row keeps two
   buttons, the rest in a panel one per line. The add dialog is a `sfe-sheet` (a sheet on phones).
 - `ConnectDialog` builds its form from `config.connections.kinds[].signIn` (no code per provider). Redirect flow:
   `window.location.assign` to the address the server gave; code flow: the address in a new tab, then the code. The

@@ -97,3 +97,17 @@
 .provider-setup > p {
     margin: 0;
 }
+
+/* Administration › Connections › Providers: one section per kind, its name over its setup. */
+.providers {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.provider > h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+}

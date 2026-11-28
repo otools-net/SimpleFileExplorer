@@ -122,9 +122,9 @@ gives it to the groups of the space that use it. For those who may manage the sp
 ### Add a connection: kind
 
 The kind of storage, among those this server offers. A kind is offered once whoever runs the server has registered
-SFE at the provider ([Setting up Dropbox](connections.md#setting-up-dropbox-server-administrators)); until then the
-step says so, with a link to that page for server administrators. The connection is named after the kind until you
-type another name.
+SFE at the provider ([Setting up a provider](connections.md#setting-up-a-provider-server-administrators)); until
+then the step says so, with a link to that page for server administrators. The connection is named after the kind
+until you type another name.
 
 ### Add a connection: who uses it
 

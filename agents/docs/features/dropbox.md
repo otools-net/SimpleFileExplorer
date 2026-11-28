@@ -2,12 +2,12 @@
 
 Code: `src/Sfe.Core/Connections/Dropbox/` (`DropboxProvider`, `DropboxStorage`, `DropboxErrors`),
 `Settings/ConnectionSettings.cs` (`DropboxSettings`), `Connections/ProviderSecrets.cs`, `IRegisteredApp`; Api
-`ConnectionProviderEndpoints.cs`, `ProviderSecretServices.cs`; client `connections/provider-setup.component.ts`.
+`ConnectionProviderEndpoints.cs`, `ProviderSecretServices.cs`; client `connections/providers.component.ts`, `provider-setup.component.ts` (generic).
 Tests: `DropboxProviderTests`, `DropboxStorageTests`, `ConnectionProviderRouteTests`, transport
 `tests/Sfe.Tests/Infrastructure/Connections/RecordedDropbox.cs`. Manual check list:
 [agents/tools/dropbox-check](../../tools/dropbox-check/README.md). The provider contract:
 [connection-providers](connection-providers.md). User docs: [Setting up
-Dropbox](../../../docs/administration/connections.md#setting-up-dropbox-server-administrators).
+Dropbox](../../../docs/administration/connections.md#dropbox).
 
 ## The SDK
 

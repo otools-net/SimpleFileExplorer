@@ -358,7 +358,7 @@ library with its own groups and accounts.`,
         title: $localize`Connections`,
         icon: 'globe',
         description: $localize`Storage outside the libraries (Dropbox): whether the server may connect to it, and \
-how.`,
+how each kind is set up.`,
         subpages: [
             page(
                 'connections',
@@ -369,8 +369,8 @@ how.`,
             ),
             page(
                 'setup',
-                $localize`Dropbox`,
-                $localize`The app this server signs in to Dropbox through.`,
+                $localize`Providers`,
+                $localize`Each kind of storage this server knows: the app it signs in through, its secret, a test.`,
                 Rights.serverSettings,
             ),
             settingsPage('connections', $localize`Which kinds and levels of connections this server allows.`),

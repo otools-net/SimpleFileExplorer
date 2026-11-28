@@ -1,13 +1,56 @@
-@if (setup(); as setup) {
-    <p data-offered>
-        @if (setup.offered) {
-            <ng-container i18n>{{ setup.name }} is offered: people with the rights can connect their
-            storage.</ng-container>
-        } @else {
-            <ng-container i18n>{{ setup.name }} is not offered yet. Register an app at the provider, then type its app
-            key in the Settings tab.</ng-container>
-        }
-    </p>
+@let setup = this.setup();
+<p data-offered>
+    @if (setup.offered) {
+        <ng-container i18n>{{ setup.name }} is offered: people with the rights can connect their
+        storage.</ng-container>
+    } @else if (!setup.allowed) {
+        <ng-container i18n>{{ setup.name }} is not allowed on this server: see Kinds allowed in the Settings
+        tab.</ng-container>
+    } @else if (setup.fields.length > 0) {
+        <ng-container i18n>{{ setup.name }} is not offered yet. Register an app at the provider, then type its
+        settings below.</ng-container>
+    } @else {
+        <ng-container i18n>{{ setup.name }} is not offered yet.</ng-container>
+    }
+</p>
+@if (setup.fields.length > 0) {
+    @for (field of setup.fields; track field.key) {
+        <label class="field">
+            <span>
+                {{ field.label }}
+                <span class="field-hint">{{ field.hint }}</span>
+                @if (!editable(field)) {
+                    <span class="field-hint" data-locked i18n>Fixed by the server's configuration.</span>
+                }
+            </span>
+            <input
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                [attr.data-field]="field.id"
+                [value]="fieldValue(field)"
+                [disabled]="!editable(field)"
+                (input)="edit(field, value($event))"
+            />
+            @if (fieldErrors()[field.key]; as error) {
+                <span class="field-error">{{ error }}</span>
+            }
+        </label>
+    }
+    <div class="connection-actions">
+        <button
+            type="button"
+            class="button"
+            data-save-fields
+            title="Save these settings of the app (server settings)"
+            i18n-title
+            [sfeBusy]="busy()"
+            [disabled]="busy() || !changedFields()"
+            (click)="saveFields()"
+            i18n
+        >Save</button>
+    </div>
+    <!-- Kinds with an app sign in at the provider, which sends the browser back here. -->
     <label class="field">
         <span>
             <ng-container i18n>Return address</ng-container>
@@ -26,77 +69,77 @@
             >Copy</button>
         </span>
     </label>
-    @if (setup.appSecret !== null) {
-        <label class="field">
-            <span>
-                <ng-container i18n>App secret</ng-container>
-                <span class="field-hint" data-secret-state>
-                    @switch (setup.appSecret) {
-                        @case ('configuration') {
-                            <ng-container i18n>Set in the server's configuration, which wins over this
-                            one.</ng-container>
-                        }
-                        @case ('page') {
-                            <ng-container i18n>Set, and never shown again. Type a new one to replace
-                            it.</ng-container>
-                        }
-                        @default {
-                            <ng-container i18n>Optional: sign-ins work without it.</ng-container>
-                        }
+}
+@if (setup.appSecret !== null) {
+    <label class="field">
+        <span>
+            <ng-container i18n>App secret</ng-container>
+            <span class="field-hint" data-secret-state>
+                @switch (setup.appSecret) {
+                    @case ('configuration') {
+                        <ng-container i18n>Set in the server's configuration, which wins over this
+                        one.</ng-container>
                     }
-                </span>
+                    @case ('page') {
+                        <ng-container i18n>Set, and never shown again. Type a new one to replace
+                        it.</ng-container>
+                    }
+                    @default {
+                        <ng-container i18n>Optional: sign-ins work without it.</ng-container>
+                    }
+                }
             </span>
-            <input
-                type="password"
-                autocomplete="off"
-                data-secret
-                [value]="secret()"
-                (input)="secret.set(value($event))"
-            />
-            @if (secretError(); as error) {
-                <span class="field-error">{{ error }}</span>
-            }
-        </label>
-        <div class="connection-actions">
-            <button
-                type="button"
-                class="button"
-                data-save-secret
-                title="Save the app secret (kept by the server, never shown again)"
-                i18n-title
-                [sfeBusy]="busy()"
-                [disabled]="busy() || !secret()"
-                (click)="saveSecret()"
-                i18n
-            >Save secret</button>
-            @if (setup.appSecret === 'page') {
-                <button
-                    type="button"
-                    class="button"
-                    data-remove-secret
-                    title="Remove the app secret (asks first)"
-                    i18n-title
-                    [disabled]="busy()"
-                    (click)="removeSecret()"
-                    i18n
-                >Remove secret</button>
-            }
-        </div>
-    }
+        </span>
+        <input
+            type="password"
+            autocomplete="off"
+            data-secret
+            [value]="secret()"
+            (input)="secret.set(value($event))"
+        />
+        @if (secretError(); as error) {
+            <span class="field-error">{{ error }}</span>
+        }
+    </label>
     <div class="connection-actions">
         <button
             type="button"
             class="button"
-            data-test
-            title="Check the app key and secret with the provider"
+            data-save-secret
+            title="Save the app secret (kept by the server, never shown again)"
             i18n-title
             [sfeBusy]="busy()"
-            [disabled]="busy()"
-            (click)="test()"
+            [disabled]="busy() || !secret()"
+            (click)="saveSecret()"
             i18n
-        >Test</button>
+        >Save secret</button>
+        @if (setup.appSecret === 'page') {
+            <button
+                type="button"
+                class="button"
+                data-remove-secret
+                title="Remove the app secret (asks first)"
+                i18n-title
+                [disabled]="busy()"
+                (click)="removeSecret()"
+                i18n
+            >Remove secret</button>
+        }
     </div>
-    @if (result(); as result) {
-        <p [class]="result.ok ? 'field-hint' : 'field-error'" data-test-result>{{ result.message }}</p>
-    }
+}
+<div class="connection-actions">
+    <button
+        type="button"
+        class="button"
+        data-test
+        title="Check the app key and secret with the provider"
+        i18n-title
+        [sfeBusy]="busy()"
+        [disabled]="busy()"
+        (click)="test()"
+        i18n
+    >Test</button>
+</div>
+@if (result(); as result) {
+    <p [class]="result.ok ? 'field-hint' : 'field-error'" data-test-result>{{ result.message }}</p>
 }

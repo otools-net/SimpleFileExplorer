@@ -19,7 +19,7 @@ import {
     LEVEL_NAMES,
     ManagedConnection,
 } from '../core/connection.models';
-import { ProviderSetupComponent } from './provider-setup.component';
+import { ProvidersComponent } from './providers.component';
 import { UserInfo } from '../access/access.models';
 import { FolderAccessComponent } from '../access/folder-access.component';
 import { ConnectionRules } from '../access/folder-rules-source';
@@ -32,7 +32,7 @@ import { describeIndex } from './connection-index';
  */
 @Component({
     selector: 'sfe-connections-section',
-    imports: [ConnectDialog, IconComponent, ProviderSetupComponent, FolderAccessComponent, RouterLink],
+    imports: [ConnectDialog, IconComponent, ProvidersComponent, FolderAccessComponent, RouterLink],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'connections-section' },
     templateUrl: './connections-section.component.html',

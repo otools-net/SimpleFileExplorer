@@ -529,6 +529,7 @@
         <note category="location">src/app/admin/admin-page.component.html:469,470</note>
         <note category="location">src/app/admin/installation-section.component.html:57,58</note>
         <note category="location">src/app/connections/connections-section.component.html:58,59</note>
+        <note category="location">src/app/connections/provider-setup.component.html:51,52</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:77,78</note>
         <note category="location">src/app/editor/image-editor.dialog.html:64,65</note>
         <note category="location">src/app/formats/text/text-edit-bar.component.html:94,95</note>
@@ -4317,7 +4318,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/admin/admin-page.component.html:338</note>
         <note category="location">src/app/admin/admin-page.component.ts:80</note>
-        <note category="location">src/app/core/connection.models.ts:137</note>
+        <note category="location">src/app/core/connection.models.ts:155</note>
       </notes>
       <segment>
         <source>This space</source>
@@ -5292,12 +5293,12 @@ Space “Holiday photos”
         <source>Whether people without an account may browse a space, with the rights of its Guests group.</source>
       </segment>
     </unit>
-    <unit id="1819621373596655639">
+    <unit id="2463515748991949402">
       <notes>
         <note category="location">src/app/admin/admin-sections.ts:360</note>
       </notes>
       <segment>
-        <source>Storage outside the libraries (Dropbox): whether the server may connect to it, and how.</source>
+        <source>Storage outside the libraries (Dropbox): whether the server may connect to it, and how each kind is set up.</source>
       </segment>
     </unit>
     <unit id="4509181762723196018">
@@ -5308,20 +5309,20 @@ Space “Holiday photos”
         <source>The space&apos;s and the server&apos;s connections, and who uses them.</source>
       </segment>
     </unit>
-    <unit id="730703184011067892">
+    <unit id="3362033469957869127">
       <notes>
         <note category="location">src/app/admin/admin-sections.ts:372</note>
       </notes>
       <segment>
-        <source>Dropbox</source>
+        <source>Providers</source>
       </segment>
     </unit>
-    <unit id="7557862381908026336">
+    <unit id="3074484501675462311">
       <notes>
         <note category="location">src/app/admin/admin-sections.ts:373</note>
       </notes>
       <segment>
-        <source>The app this server signs in to Dropbox through.</source>
+        <source>Each kind of storage this server knows: the app it signs in through, its secret, a test.</source>
       </segment>
     </unit>
     <unit id="3426490015982424811">
@@ -6291,17 +6292,17 @@ Space “Holiday photos”
         <source>The last sync stopped: <ph id="0" equiv="reason" disp="status.lastError"/></source>
       </segment>
     </unit>
-    <unit id="1294087843952092532">
+    <unit id="3755627036239468094">
       <notes>
         <note category="location">src/app/connections/connection-settings.ts:11</note>
       </notes>
       <segment>
-        <source>Connections to storage outside the libraries (Dropbox). The server itself calls the provider, so these are the whole server&apos;s settings; Sfe:Locked (connections.*) in the configuration fixes them.</source>
+        <source>Connections to storage outside the libraries (Dropbox). The server itself calls the provider, so these are the whole server&apos;s settings; Sfe:Locked (connections.*) in the configuration fixes them. Each kind&apos;s app is set up in the Providers tab.</source>
       </segment>
     </unit>
     <unit id="8167361857306136802">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:15</note>
+        <note category="location">src/app/connections/connection-settings.ts:16</note>
       </notes>
       <segment>
         <source>What is allowed</source>
@@ -6309,7 +6310,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5158898366460763361">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:19</note>
+        <note category="location">src/app/connections/connection-settings.ts:20</note>
       </notes>
       <segment>
         <source>Allow connections</source>
@@ -6317,7 +6318,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1034177808516994559">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:21</note>
+        <note category="location">src/app/connections/connection-settings.ts:22</note>
       </notes>
       <segment>
         <source>Off: no connection is listed, opened or made, whatever the rights say. Those already made are kept.</source>
@@ -6325,7 +6326,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5738670966387954282">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:26</note>
+        <note category="location">src/app/connections/connection-settings.ts:27</note>
       </notes>
       <segment>
         <source>Kinds allowed</source>
@@ -6333,7 +6334,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5894787003462208139">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:29</note>
+        <note category="location">src/app/connections/connection-settings.ts:30</note>
       </notes>
       <segment>
         <source>One per line. Empty: every kind this server knows.</source>
@@ -6341,7 +6342,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3853379252931298219">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:33</note>
+        <note category="location">src/app/connections/connection-settings.ts:34</note>
       </notes>
       <segment>
         <source>Levels allowed</source>
@@ -6349,7 +6350,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7666477280745823977">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:36</note>
+        <note category="location">src/app/connections/connection-settings.ts:37</note>
       </notes>
       <segment>
         <source>One per line: account (Only me), library (This space), server (The server).</source>
@@ -6357,39 +6358,15 @@ Space “Holiday photos”
     </unit>
     <unit id="8648142065472972092">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:37</note>
+        <note category="location">src/app/connections/connection-settings.ts:38</note>
       </notes>
       <segment>
         <source>“Only me” is private to the account that made it, “This space” is shared with a space and its groups, and “The server” is offered to spaces. Connections of a level taken out are kept but can&apos;t be used.</source>
       </segment>
     </unit>
-    <unit id="742771218041266375">
-      <notes>
-        <note category="location">src/app/connections/connection-settings.ts:48</note>
-      </notes>
-      <segment>
-        <source>App key</source>
-      </segment>
-    </unit>
-    <unit id="2495316614377913824">
-      <notes>
-        <note category="location">src/app/connections/connection-settings.ts:50</note>
-      </notes>
-      <segment>
-        <source>The key of the app you registered in Dropbox&apos;s App Console. Empty: Dropbox isn&apos;t offered.</source>
-      </segment>
-    </unit>
-    <unit id="6869415582008181628">
-      <notes>
-        <note category="location">src/app/connections/connection-settings.ts:52</note>
-      </notes>
-      <segment>
-        <source>The app&apos;s secret, optional, is set apart and never shown again.</source>
-      </segment>
-    </unit>
     <unit id="1442598976013075249">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:57</note>
+        <note category="location">src/app/connections/connection-settings.ts:45</note>
       </notes>
       <segment>
         <source>Cache of previews</source>
@@ -6397,7 +6374,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4428618802403711129">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:61</note>
+        <note category="location">src/app/connections/connection-settings.ts:49</note>
       </notes>
       <segment>
         <source>Cache size (MB)</source>
@@ -6405,7 +6382,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2594841254992186919">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:65</note>
+        <note category="location">src/app/connections/connection-settings.ts:53</note>
       </notes>
       <segment>
         <source>Thumbnails and files of connections kept on this server for previews, for every space. 0 turns it off.</source>
@@ -6413,7 +6390,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1207649687875810721">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:67</note>
+        <note category="location">src/app/connections/connection-settings.ts:55</note>
       </notes>
       <segment>
         <source>It holds videos being converted, and pictures the provider doesn&apos;t make thumbnails of.</source>
@@ -6421,7 +6398,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4331603612986743654">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:72</note>
+        <note category="location">src/app/connections/connection-settings.ts:60</note>
       </notes>
       <segment>
         <source>Largest file downloaded (MB)</source>
@@ -6429,7 +6406,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4790040554102509704">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:76</note>
+        <note category="location">src/app/connections/connection-settings.ts:64</note>
       </notes>
       <segment>
         <source>A larger file only plays when the browser can play it, and only gets the provider&apos;s thumbnail.</source>
@@ -6437,7 +6414,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7751812419119974209">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:81</note>
+        <note category="location">src/app/connections/connection-settings.ts:69</note>
       </notes>
       <segment>
         <source>Days kept unused</source>
@@ -6445,7 +6422,7 @@ Space “Holiday photos”
     </unit>
     <unit id="9051588338988918767">
       <notes>
-        <note category="location">src/app/connections/connection-settings.ts:85</note>
+        <note category="location">src/app/connections/connection-settings.ts:73</note>
       </notes>
       <segment>
         <source>What nobody looked at for this long is removed.</source>
@@ -6810,17 +6787,49 @@ Space “Holiday photos”
         <source><ph id="0" equiv="INTERPOLATION" disp="{{ setup.name }}"/> is offered: people with the rights can connect their storage.</source>
       </segment>
     </unit>
-    <unit id="4570664167348385516">
+    <unit id="1289921060644525704">
       <notes>
         <note category="location">src/app/connections/provider-setup.component.html:7,8</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="INTERPOLATION" disp="{{ setup.name }}"/> is not offered yet. Register an app at the provider, then type its app key in the Settings tab.</source>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ setup.name }}"/> is not allowed on this server: see Kinds allowed in the Settings tab.</source>
+      </segment>
+    </unit>
+    <unit id="2704393990629229452">
+      <notes>
+        <note category="location">src/app/connections/provider-setup.component.html:10,11</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ setup.name }}"/> is not offered yet. Register an app at the provider, then type its settings below.</source>
+      </segment>
+    </unit>
+    <unit id="2057676266858298377">
+      <notes>
+        <note category="location">src/app/connections/provider-setup.component.html:13,14</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ setup.name }}"/> is not offered yet.</source>
+      </segment>
+    </unit>
+    <unit id="4969880031818138733">
+      <notes>
+        <note category="location">src/app/connections/provider-setup.component.html:23,24</note>
+      </notes>
+      <segment>
+        <source>Fixed by the server&apos;s configuration.</source>
+      </segment>
+    </unit>
+    <unit id="4600381852781493862">
+      <notes>
+        <note category="location">src/app/connections/provider-setup.component.html:45,46</note>
+      </notes>
+      <segment>
+        <source>Save these settings of the app (server settings)</source>
       </segment>
     </unit>
     <unit id="1919344583697282613">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:13</note>
+        <note category="location">src/app/connections/provider-setup.component.html:56</note>
       </notes>
       <segment>
         <source>Return address</source>
@@ -6828,7 +6837,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4637021313725916011">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:14,15</note>
+        <note category="location">src/app/connections/provider-setup.component.html:57,58</note>
       </notes>
       <segment>
         <source>Register it at the provider (as the redirect URI) exactly as shown. When it can&apos;t match, people copy a code instead.</source>
@@ -6836,7 +6845,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1140132275549779580">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:22,23</note>
+        <note category="location">src/app/connections/provider-setup.component.html:65,66</note>
       </notes>
       <segment>
         <source>Copy the address</source>
@@ -6844,7 +6853,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4323470180912194028">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:26,27</note>
+        <note category="location">src/app/connections/provider-setup.component.html:69,70</note>
         <note category="location">src/app/files/properties.dialog.html:42,43</note>
         <note category="location">src/app/files/properties.dialog.html:168,169</note>
         <note category="location">src/app/files/transfer-commands.ts:69</note>
@@ -6859,7 +6868,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8816432904093617752">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:32</note>
+        <note category="location">src/app/connections/provider-setup.component.html:76</note>
       </notes>
       <segment>
         <source>App secret</source>
@@ -6867,7 +6876,7 @@ Space “Holiday photos”
     </unit>
     <unit id="316246699855619615">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:36,37</note>
+        <note category="location">src/app/connections/provider-setup.component.html:80,81</note>
       </notes>
       <segment>
         <source>Set in the server&apos;s configuration, which wins over this one.</source>
@@ -6875,7 +6884,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6335858859770523296">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:40,41</note>
+        <note category="location">src/app/connections/provider-setup.component.html:84,85</note>
       </notes>
       <segment>
         <source>Set, and never shown again. Type a new one to replace it.</source>
@@ -6883,7 +6892,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1957870954087182492">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:44</note>
+        <note category="location">src/app/connections/provider-setup.component.html:88</note>
       </notes>
       <segment>
         <source>Optional: sign-ins work without it.</source>
@@ -6891,7 +6900,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7683634098560862936">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:65,66</note>
+        <note category="location">src/app/connections/provider-setup.component.html:109,110</note>
       </notes>
       <segment>
         <source>Save the app secret (kept by the server, never shown again)</source>
@@ -6899,7 +6908,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8603235770697157653">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:71,72</note>
+        <note category="location">src/app/connections/provider-setup.component.html:115,116</note>
       </notes>
       <segment>
         <source>Save secret</source>
@@ -6907,7 +6916,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4353337007245491752">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:77,78</note>
+        <note category="location">src/app/connections/provider-setup.component.html:121,122</note>
       </notes>
       <segment>
         <source>Remove the app secret (asks first)</source>
@@ -6915,7 +6924,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3343422677813127233">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:82,83</note>
+        <note category="location">src/app/connections/provider-setup.component.html:126,127</note>
       </notes>
       <segment>
         <source>Remove secret</source>
@@ -6923,7 +6932,7 @@ Space “Holiday photos”
     </unit>
     <unit id="894853152209714673">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:91,92</note>
+        <note category="location">src/app/connections/provider-setup.component.html:135,136</note>
       </notes>
       <segment>
         <source>Check the app key and secret with the provider</source>
@@ -6931,23 +6940,23 @@ Space “Holiday photos”
     </unit>
     <unit id="6563391987554512024">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:97,98</note>
+        <note category="location">src/app/connections/provider-setup.component.html:141,142</note>
       </notes>
       <segment>
         <source>Test</source>
       </segment>
     </unit>
-    <unit id="1870909638458046488">
+    <unit id="1293823349689491544">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.ts:44</note>
+        <note category="location">src/app/connections/provider-setup.component.ts:69</note>
       </notes>
       <segment>
-        <source>Could not load the setup: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
+        <source>Settings of <ph id="0" equiv="provider" disp="this.setup().name"/> saved.</source>
       </segment>
     </unit>
     <unit id="4666613009525517395">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.ts:52</note>
+        <note category="location">src/app/connections/provider-setup.component.ts:78</note>
       </notes>
       <segment>
         <source>Return address copied.</source>
@@ -6955,7 +6964,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4433910415512450503">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.ts:61</note>
+        <note category="location">src/app/connections/provider-setup.component.ts:87</note>
       </notes>
       <segment>
         <source>App secret saved.</source>
@@ -6963,10 +6972,53 @@ Space “Holiday photos”
     </unit>
     <unit id="8068291758376858921">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.ts:73</note>
+        <note category="location">src/app/connections/provider-setup.component.ts:99</note>
       </notes>
       <segment>
         <source>Remove the app secret? Sign-ins go on without it (PKCE).</source>
+      </segment>
+    </unit>
+    <unit id="5258882959729159217">
+      <notes>
+        <note category="location">src/app/connections/providers.component.ts:29,30</note>
+        <note category="description">a kind of storage that can be connected</note>
+      </notes>
+      <segment>
+        <source>Offered</source>
+      </segment>
+    </unit>
+    <unit id="6187988476699573468">
+      <notes>
+        <note category="location">src/app/connections/providers.component.ts:31,33</note>
+        <note category="description">a kind of storage the settings don&apos;t allow</note>
+      </notes>
+      <segment>
+        <source>Not allowed</source>
+      </segment>
+    </unit>
+    <unit id="3409800673614986242">
+      <notes>
+        <note category="location">src/app/connections/providers.component.ts:33,35</note>
+        <note category="description">a kind of storage not set up yet</note>
+      </notes>
+      <segment>
+        <source>Not set up</source>
+      </segment>
+    </unit>
+    <unit id="8719201359318057272">
+      <notes>
+        <note category="location">src/app/connections/providers.component.ts:41,42</note>
+      </notes>
+      <segment>
+        <source>This server knows no kind of storage.</source>
+      </segment>
+    </unit>
+    <unit id="1725342711711037918">
+      <notes>
+        <note category="location">src/app/connections/providers.component.ts:68</note>
+      </notes>
+      <segment>
+        <source>Could not load the providers: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
       </segment>
     </unit>
     <unit id="4392282689309541057">
@@ -7057,7 +7109,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4645609569705949286">
       <notes>
-        <note category="location">src/app/core/connection.models.ts:136</note>
+        <note category="location">src/app/core/connection.models.ts:154</note>
         <note category="description">level of a connection</note>
       </notes>
       <segment>
@@ -7066,7 +7118,7 @@ Space “Holiday photos”
     </unit>
     <unit id="44436403874863322">
       <notes>
-        <note category="location">src/app/core/connection.models.ts:138</note>
+        <note category="location">src/app/core/connection.models.ts:156</note>
         <note category="description">level of a connection</note>
       </notes>
       <segment>

@@ -661,7 +661,7 @@ export class Api {
         this.post<SignInBegun>(`connections/${id}/reauthorize`, { method, fields });
     completeConnection = (state: string, fields: Record<string, string>) =>
         this.post<SignInDone>('connections/authorize/complete', { state, fields });
-    connectionProvider = (kind: string) => this.get<ProviderSetup>(`connections/providers/${kind}`);
+    connectionProviders = () => this.get<ProviderSetup[]>('connections/providers');
     setProviderSecret = (kind: string, secret: string) =>
         this.put<void>(`connections/providers/${kind}/secret`, { secret });
     removeProviderSecret = (kind: string) => this.delete<void>(`connections/providers/${kind}/secret`);

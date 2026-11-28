@@ -66,7 +66,7 @@ export const ADMIN_HELP: Readonly<Record<string, SectionHelp>> = {
         page: 'administration/connections.md',
         subpages: {
             connections: 'managing-a-connection',
-            setup: 'setting-up-dropbox-server-administrators',
+            setup: 'setting-up-a-provider-server-administrators',
             settings: 'levels',
         },
     },

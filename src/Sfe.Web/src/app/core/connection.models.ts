@@ -115,15 +115,33 @@ export interface SignInDone {
     otherAccount: boolean;
 }
 
-/** How a kind is set up on this server (`api/connections/providers/{kind}`). */
+/** How a kind is set up on this server (`api/connections/providers`, one per kind it knows). */
 export interface ProviderSetup {
     kind: string;
     name: string;
+    icon: string;
+    /** Allowed by the settings and set up enough to sign in. */
     offered: boolean;
+    /** Allowed by the settings (connections on, the kind among those allowed), set up or not. */
+    allowed: boolean;
+    /** The settings of its app, typed by whoever runs the server; empty for a kind without one. */
+    fields: ProviderSetupField[];
     /** What to register at the provider for the redirect sign-in. */
     returnAddress: string;
     /** `none`, `page`, `configuration`; null for a kind without an app of its own. */
     appSecret: 'none' | 'page' | 'configuration' | null;
+}
+
+/** A setting of a provider's app (Dropbox's app key), saved as a server setting by its `key`. */
+export interface ProviderSetupField {
+    /** `connections.dropbox.appKey`. */
+    key: string;
+    id: string;
+    label: string;
+    hint: string;
+    /** What a value must match, whole (a regular expression). */
+    pattern: string;
+    value: string | null;
 }
 
 export interface ProviderTest {

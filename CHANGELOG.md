@@ -129,6 +129,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Changed
 
+- **Administration › Connections › Providers** replaces the Dropbox page: every kind of storage the server knows,
+  marked **Offered**, **Not set up** or **Not allowed**, each with the settings of its app, its return address,
+  secret and **Test**. Dropbox's **App key** is typed there now, no longer in the Settings tab (the setting and its
+  value are unchanged).
 - **The tag sidebar's "Most popular", "Last searched" and "I feel lucky" are off by default**, existing installs too:
   only **Last viewed** shows. Switch them back on for the space in **Administration › Tags › Settings** (**Show “Most
   popular”**, **Show “Last searched”**, **Show “I feel lucky”**; `Sfe:Tags:SidebarPopular`, `SidebarSearched`,

@@ -23,17 +23,26 @@ group of every space, never to guests ([rights](../reference/rights.md)): give `
 should use a space's or the server's connections. A connection of one account stays private: the server's administrators see that it
 exists and can remove it, never open or change it.
 
-## Setting up Dropbox (server administrators)
+## Setting up a provider (server administrators)
 
-![Administration › Connections › Dropbox](../images/admin-connections-setup.png)
+![Administration › Connections › Providers](../images/admin-connections-setup.png)
+
+**Administration › Connections › Providers** lists every kind of storage this server knows, each marked **Offered**
+(people with the rights can connect), **Not set up** (its app is still to be registered and typed here) or **Not
+allowed** (the **Kinds allowed** setting leaves it out). A kind reached through an app you register at the provider
+shows that app's settings, the return address to register, its secret and **Test**. Its settings are server settings
+(`connections.<kind>.<setting>`, `Sfe:Connections:<Kind>:<Setting>` in the [configuration](../configuration.md),
+which can fix them).
+
+### Dropbox
 
 1. At Dropbox's App Console, create an app with **Scoped access** (the whole Dropbox, or an app folder only), and give
    it the permissions `account_info.read`, `files.metadata.read`, `files.content.read` and `files.content.write`.
 2. In the app's settings at Dropbox, add the **Return address** this page shows to its redirect addresses, exactly as
    shown (**Copy** copies it). It is the address people reach SFE by; behind a proxy or under a sub-folder, open this
    page through that address. When Dropbox can't send people back to it, they sign in by copying a code instead.
-3. Type the app's **app key** in **Administration › Connections › Settings** (`connections.dropbox.appKey`). Dropbox is
-   offered from then on.
+3. Type the app's **App key** under Dropbox and **Save** (`connections.dropbox.appKey`). Dropbox is offered from then
+   on.
 4. The **app secret** is optional: sign-ins work without it. Typed here, it is kept by the server in a file only the
    server's account can read, never shown again, and not in [backups](system.md): type it again after restoring on
    another computer. `Sfe:Connections:Dropbox:AppSecret` in the [configuration](../configuration.md) wins over it.
