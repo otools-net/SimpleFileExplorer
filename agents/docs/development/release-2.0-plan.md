@@ -702,11 +702,10 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
   matrix in client-library.md; capabilities say what a store can't do (`SfeNotSupportedException`). One shared test
   suite run against the library and `FakeProvider`, reused by every new provider. Public API snapshot updated.
 - [x] **6.2 Trash on connections: analysis** (IDEA-017, S, document). Done 2026-11-28: note
-  [connection-trash](../features/connection-trash.md). Default taken: providers without a trash (WebDAV, SFTP, FTP)
-  rename deletes into `.sfe-trash` at the connection's root (entries in a new table, the library's rules for who
-  sees them and retention, restore and Undo), per-connection switch on by default, "can't be undone" when the rename
-  is refused; providers with one (Dropbox, Drive, Nextcloud) keep theirs, no restore from it in SFE for 2.0; built
-  with 6.6. **Owner's review pending** (three questions at the end of the note). Was: Today: library trash in the work folder
+  [connection-trash](../features/connection-trash.md). Owner's decision: providers without a trash (WebDAV,
+  SFTP, FTP) **delete for good**, the dialogs saying so (no SFE folder on the storage); providers with one (Dropbox,
+  Drive, Nextcloud) keep theirs; restoring from it in SFE after 2.0. 6.6 adapts the shared suite's delete test. Was:
+  Today: library trash in the work folder
   (`.sfe/trash` or the server's), SMB shares are library folders (not connections), Dropbox uses its own trash
   (`OwnTrash`). Write the decision for providers without a trash (WebDAV, FTP/SFTP) — e.g. an SFE trash folder on the
   same storage vs. "can't be undone" — per provider table, who sees entries, retention. Owner reviews before 6.5.
@@ -758,8 +757,8 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-28):** **6.1** (one file API in Sfe.Client) and **6.2** (trash analysis: ask the owner
-  the three questions of [connection-trash](../features/connection-trash.md) before 6.5) done. Next: **6.3**
+- **Last session (2026-11-28):** **6.1** (one file API in Sfe.Client) and **6.2** (trash analysis, decided by the owner:
+  [connection-trash](../features/connection-trash.md)) done. Next: **6.3**
   (generic provider setup). A new provider's tests
   add a subclass of `FileStoreContract` (`tests/Sfe.Client.Tests/FileStores/`) seeding its backend like
   `FakeConnectionStoreTests`. Phase 5 notes: a new widget = a line in
@@ -872,7 +871,8 @@ Where the work stands, for a session that picks it up. Update it at the end of e
 
 Owner's answers (2026-11-20): 2.0 = everything; connectors Google Drive first; languages: prepare only; sync on SFE
 transfers; Trash kept + per-file previous versions; Merge added; hash with size and a new algorithm; dashboard first;
-nuget.org public; one path-agnostic client API; watch open folders (disk and connections); **no live Dropbox tests**
+nuget.org public; one path-agnostic client API; connections without their own trash delete for good, restore from a
+provider's trash after 2.0 (2026-11-28); watch open folders (disk and connections); **no live Dropbox tests**
 (IDEA-004 dropped: recorded/fake tests and e2e mocks stay, testing rules already require tests).
 
 Defaults taken (change here if the owner disagrees): UK English; Windows-Explorer-like menu order; admin pages in
@@ -899,6 +899,9 @@ Kept when this plan is deleted: move them to a lasting note or a new plan.
 - **Heavy load tests, once there are resources** (owner, 2026-11-24): uploads of files over 8 GB (100+ GB on a
   scratch disk, library and connections), with the 4.3c tool and a larger size. Not run before: this machine hasn't
   the disk, memory or time for them ([testing](testing.md): 8 GB at most per file).
+
+- **Restoring from a provider's own trash inside SFE** (Dropbox, Drive; owner, 2026-11-28): after 2.0. Today it is
+  undone at the provider. See [connection-trash](../features/connection-trash.md).
 
 ## What the check found already done (don't redo)
 
