@@ -701,7 +701,12 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
   results and exceptions (move/copy as jobs on both; new methods where today's differ, old ones kept); a parity
   matrix in client-library.md; capabilities say what a store can't do (`SfeNotSupportedException`). One shared test
   suite run against the library and `FakeProvider`, reused by every new provider. Public API snapshot updated.
-- [ ] **6.2 Trash on connections: analysis** (IDEA-017, S, document). Today: library trash in the work folder
+- [x] **6.2 Trash on connections: analysis** (IDEA-017, S, document). Done 2026-11-28: note
+  [connection-trash](../features/connection-trash.md). Default taken: providers without a trash (WebDAV, SFTP, FTP)
+  rename deletes into `.sfe-trash` at the connection's root (entries in a new table, the library's rules for who
+  sees them and retention, restore and Undo), per-connection switch on by default, "can't be undone" when the rename
+  is refused; providers with one (Dropbox, Drive, Nextcloud) keep theirs, no restore from it in SFE for 2.0; built
+  with 6.6. **Owner's review pending** (three questions at the end of the note). Was: Today: library trash in the work folder
   (`.sfe/trash` or the server's), SMB shares are library folders (not connections), Dropbox uses its own trash
   (`OwnTrash`). Write the decision for providers without a trash (WebDAV, FTP/SFTP) — e.g. an SFE trash folder on the
   same storage vs. "can't be undone" — per provider table, who sees entries, retention. Owner reviews before 6.5.
@@ -753,8 +758,9 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-28):** **6.1** (one file API in Sfe.Client) done. Next: **6.2** (trash on connections:
-  analysis, a document the owner reviews before 6.5), or **6.3** (generic provider setup). A new provider's tests
+- **Last session (2026-11-28):** **6.1** (one file API in Sfe.Client) and **6.2** (trash analysis: ask the owner
+  the three questions of [connection-trash](../features/connection-trash.md) before 6.5) done. Next: **6.3**
+  (generic provider setup). A new provider's tests
   add a subclass of `FileStoreContract` (`tests/Sfe.Client.Tests/FileStores/`) seeding its backend like
   `FakeConnectionStoreTests`. Phase 5 notes: a new widget = a line in
   `DASHBOARD_WIDGETS`, a component in `dashboard/widgets/` and a case in `widgets/widgets.spec.ts` (rendered alone
