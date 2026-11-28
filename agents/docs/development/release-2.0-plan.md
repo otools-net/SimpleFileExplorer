@@ -690,7 +690,13 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 ### Phase 6: connections
 
-- [ ] **6.1 One file API in Sfe.Client** (IDEA-006, M). Owner's choice: **one path-agnostic API**. A common
+- [x] **6.1 One file API in Sfe.Client** (IDEA-006, M). Done 2026-11-28: `ISfeFileStore` on `SfeFiles` and
+  `SfeConnectionFiles`, `SfeFileStoreCapabilities`; a connection's job-answering `MoveAsync` / `CopyAsync` are
+  explicit interface members (`SfeJob.Ended`: no job on the server, `Id` 0), the old ones kept; new
+  `SfeFiles.DownloadZipAsync`. Client only, no route. Parity matrix in the user docs (client-library.md), notes in
+  [client-library](../features/client-library.md#one-file-api-isfefilestore). Shared suite `FileStoreContract`
+  (`LibraryStoreTests`, `FakeConnectionStoreTests`). Refactoring first: `InPlaceTransfers` out of
+  `SfeConnectionFiles`. Was: owner's choice: **one path-agnostic API**. A common
   interface (e.g. `ISfeFileStore`) implemented by `sfe.Files` and `sfe.Connections[id].Files`: same signatures,
   results and exceptions (move/copy as jobs on both; new methods where today's differ, old ones kept); a parity
   matrix in client-library.md; capabilities say what a store can't do (`SfeNotSupportedException`). One shared test
@@ -747,8 +753,10 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-28):** **5.5e** (dashboard layouts) done: phase 5 is finished.
-  Next: **6.1** (one file API in Sfe.Client). A new widget = a line in
+- **Last session (2026-11-28):** **6.1** (one file API in Sfe.Client) done. Next: **6.2** (trash on connections:
+  analysis, a document the owner reviews before 6.5), or **6.3** (generic provider setup). A new provider's tests
+  add a subclass of `FileStoreContract` (`tests/Sfe.Client.Tests/FileStores/`) seeding its backend like
+  `FakeConnectionStoreTests`. Phase 5 notes: a new widget = a line in
   `DASHBOARD_WIDGETS`, a component in `dashboard/widgets/` and a case in `widgets/widgets.spec.ts` (rendered alone
   with `TestBed.createComponent`: no dynamic import to wait for); a widget polling (`scan`) is tested with
   `vi.useFakeTimers({ shouldAdvanceTime: true })`: plain fake timers hang `settle()` (it waits on a `setTimeout`).

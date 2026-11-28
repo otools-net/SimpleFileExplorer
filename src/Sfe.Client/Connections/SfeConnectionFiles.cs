@@ -17,9 +17,10 @@ namespace Otools.Net.Sfe.Client;
 /// The files and folders of a connection, as <see cref="SfeFiles"/> has the library's: the same calls on the
 /// connection's routes, paths relative to its root folder. What its provider can't do (a part of a file, uploads,
 /// moves and copies on its side) fails with <see cref="SfeNotSupportedException"/> before the call; a provider's
-/// failure is an <see cref="SfeApiException"/> with its <see cref="SfeApiException.ConnectionProblem"/>.
+/// failure is an <see cref="SfeApiException"/> with its <see cref="SfeApiException.ConnectionProblem"/>. As an
+/// <see cref="ISfeFileStore"/>, its moves and copies answer a job that has ended (the provider did them at once).
 /// </summary>
-public sealed class SfeConnectionFiles
+public sealed class SfeConnectionFiles : ISfeFileStore
 {
     private readonly SfeTransport _transport;
     private readonly SfeConnection _connection;
@@ -33,6 +34,15 @@ public sealed class SfeConnectionFiles
     }
 
     private FilePlace Place => _connection.Place;
+
+    /// <summary>The connection's id.</summary>
+    public int? ConnectionId => _connection.Id;
+
+    /// <summary>What its provider can do, as a store (<see cref="SfeConnection.GetCapabilitiesAsync"/>).</summary>
+    /// <param name="cancellationToken">Stops waiting for the server.</param>
+    /// <exception cref="SfeNotFoundException">The caller may not use it (or it isn't there).</exception>
+    public async Task<SfeFileStoreCapabilities> GetCapabilitiesAsync(CancellationToken cancellationToken = default) =>
+        SfeFileStoreCapabilities.Of(await _connection.GetCapabilitiesAsync(cancellationToken).ConfigureAwait(false));
 
     /// <summary>A folder's items, folders first, by name; fetched a page at a time as they are read.</summary>
     /// <param name="folder">The folder's path (<c>""</c>: the connection's root).</param>
@@ -304,6 +314,20 @@ public sealed class SfeConnectionFiles
         SfeConnectionTransferOptions? options = null,
         CancellationToken cancellationToken = default
     ) => _transfers.TransferAsync(SfeJobKind.Copy, paths, targetFolder, options, cancellationToken);
+
+    Task<SfeJob> ISfeFileStore.MoveAsync(
+        IEnumerable<string> paths,
+        string targetFolder,
+        SfeJobOptions? options,
+        CancellationToken cancellationToken
+    ) => _transfers.StartAsync(SfeJobKind.Move, paths, targetFolder, options, cancellationToken);
+
+    Task<SfeJob> ISfeFileStore.CopyAsync(
+        IEnumerable<string> paths,
+        string targetFolder,
+        SfeJobOptions? options,
+        CancellationToken cancellationToken
+    ) => _transfers.StartAsync(SfeJobKind.Copy, paths, targetFolder, options, cancellationToken);
 
     /// <summary>The uploads of this connection, after checking the provider takes them; chunks fit its parts.</summary>
     private async Task<FileUploads> UploadsAsync(CancellationToken cancellationToken)

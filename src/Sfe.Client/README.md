@@ -24,8 +24,8 @@ await foreach (var video in sfe.Search.QueryAsync("holiday e:mp4"))
 
 - **Token:** made on the server's page My account › Access tokens (`sfe_…`), sent as `Authorization: Bearer`.
 - **Facade:** `Files`, `Search`, `Tags`, `Trash`, `Properties`, `Archives`, `Libraries`, `Server`, `Connections`
-  (`sfe.Connections[id].Files`, transfers with the library as jobs); retries of 429 and 503 honouring
-  `Retry-After`; refusals as `SfeApiException` (`SfeNotFoundException`, `SfeRefusedException`,
+  (`sfe.Connections[id].Files`, transfers with the library as jobs), both file places behind one interface
+  (`ISfeFileStore`); retries of 429 and 503 honouring `Retry-After`; refusals as `SfeApiException` (`SfeNotFoundException`, `SfeRefusedException`,
   `SfeConflictException`, `SfeRateLimitedException`…) with the problem's `type` word.
 - **Every other route** (administration included): `sfe.Raw`, a client generated from the v1 OpenAPI document.
 - **Services:** `services.AddSfeClient(options => { options.BaseAddress = …; options.Token = …; })`.

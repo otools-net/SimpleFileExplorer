@@ -10,7 +10,8 @@ namespace Otools.Net.Sfe.Client;
 /// <summary>
 /// A move or copy running on the server (in the library, or a transfer with a connection): followed until it ends,
 /// its name clashes answered, or stopped. The server keeps a job in memory (the last 50 finished): a restart of the
-/// server forgets it.
+/// server forgets it. A move or copy a connection's provider did at once (through <see cref="ISfeFileStore"/>) is a job
+/// that has ended already, with no job on the server (<see cref="Id"/> 0).
 /// </summary>
 public sealed class SfeJob
 {
@@ -22,13 +23,20 @@ public sealed class SfeJob
 
     private readonly SfeTransport _transport;
 
+    /// <summary>Whether the server has the job; false for one ended at once.</summary>
+    private readonly bool _onServer;
+
     internal SfeJob(SfeTransport transport, SfeJobStatus status)
+        : this(transport, status, onServer: true) { }
+
+    private SfeJob(SfeTransport transport, SfeJobStatus status, bool onServer)
     {
         _transport = transport;
         Status = status;
+        _onServer = onServer;
     }
 
-    /// <summary>The job's id on the server.</summary>
+    /// <summary>The job's id on the server; 0 for a move or copy a provider did at once.</summary>
     public int Id => Status.Id;
 
     /// <summary>Where the job stood when last asked (at its start, or by the last call of this object).</summary>
@@ -38,6 +46,8 @@ public sealed class SfeJob
     /// <param name="cancellationToken">Stops waiting for the server.</param>
     public async Task<SfeJobStatus> RefreshAsync(CancellationToken cancellationToken = default)
     {
+        if (!_onServer)
+            return Status;
         Status = await _transport
             .ReadAsync<SfeJobStatus>(SfeRequest.Get(Route()), cancellationToken)
             .ConfigureAwait(false);
@@ -83,6 +93,8 @@ public sealed class SfeJob
     /// <param name="cancellationToken">Stops waiting for the server.</param>
     public async Task AnswerAsync(SfeConflictAnswer answer, CancellationToken cancellationToken = default)
     {
+        if (!_onServer)
+            return;
         // A 409 says the job asks nothing now: it was answered, or it ended.
         var body = new JobAnswer(answer.Choice, answer.ForAll);
         var request = new SfeRequest(HttpMethod.Post, Route("/answer"))
@@ -107,6 +119,8 @@ public sealed class SfeJob
     /// <param name="cancellationToken">Stops waiting for the server.</param>
     public async Task CancelAsync(CancellationToken cancellationToken = default)
     {
+        if (!_onServer)
+            return;
         await _transport.RunAsync(SfeRequest.Post(Route("/cancel")), cancellationToken).ConfigureAwait(false);
         await WaitPastAnswerAsync(cancellationToken).ConfigureAwait(false);
     }
@@ -123,11 +137,16 @@ public sealed class SfeJob
     /// not retried).</exception>
     public async Task<SfeJob> RetryAsync(CancellationToken cancellationToken = default)
     {
+        if (!_onServer)
+            throw new SfeNotFoundException(404, new SfeProblem { Detail = "A provider's own move is not retried." });
         var status = await _transport
             .ReadAsync<SfeJobStatus>(SfeRequest.Post(Route("/retry")), cancellationToken)
             .ConfigureAwait(false);
         return new SfeJob(_transport, status);
     }
+
+    /// <summary>A move or copy done at once, its results told: a job that has ended, not on the server.</summary>
+    internal static SfeJob Ended(SfeTransport transport, SfeJobStatus status) => new(transport, status, false);
 
     /// <summary>
     /// Asks where the job stands until it no longer waits: the server takes an answer (or a cancel) at once but the

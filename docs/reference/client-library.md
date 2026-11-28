@@ -106,7 +106,7 @@ Console.WriteLine($"{done.State}: {done.Done} of {done.Total}");
 ```
 
 `CreateFolderAsync`, `RenameAsync`, `DeleteAsync` (to the trash; `sfe.Trash` lists and restores) complete the set;
-`sfe.Properties` gives folder totals and checksums, `sfe.Archives.DownloadZipAsync` several items as one zip.
+`sfe.Properties` gives folder totals and checksums, `DownloadZipAsync` several items as one zip.
 
 **Search** the index in the [search language](search-syntax.md) of the app, in a folder and an order of your
 choice; only indexed files are found ([scanning](../user-guide/scanning.md)):
@@ -161,6 +161,42 @@ await connection.CopyToAsync(["Shared"], sfe.Connections[otherId], "From Dropbox
 What a provider can't do (a part of a file, uploads, moves or copies on its side: `GetCapabilitiesAsync`) throws
 `SfeNotSupportedException` with its `Capability` before anything is sent. A library connection's folder rules are
 administration: `sfe.Raw.Api.V1.Connections[id].FolderRules`.
+
+**One program for every place**: `sfe.Files` and `sfe.Connections[id].Files` are both an `ISfeFileStore`, with the
+same calls, results and exceptions, so code written for one works on the other. Through it, moves and copies answer
+a job on both (a provider's own move has ended already: `WaitAsync` answers at once). `GetCapabilitiesAsync` says
+where places differ:
+
+```csharp
+async Task ArchiveAsync(ISfeFileStore store, string folder)
+{
+    var capabilities = await store.GetCapabilitiesAsync();
+    if (!capabilities.Moves)
+        return;                                   // MoveAsync would throw SfeNotSupportedException
+    var old = new List<string>();
+    await foreach (var item in store.ListAsync(folder))
+        if (!item.IsFolder && item.Modified < DateTimeOffset.Now.AddYears(-1))
+            old.Add(item.Path);
+    var job = await store.MoveAsync(old, SfePath.Combine(folder, "Old"),
+        new SfeJobOptions { Conflicts = SfeConflictChoice.KeepBoth });
+    await job.WaitAsync();
+}
+
+await ArchiveAsync(sfe.Files, "Inbox");
+await ArchiveAsync(sfe.Connections[dropbox.Id].Files, "Camera Uploads");
+```
+
+| | Library | Connection |
+|---|---|---|
+| A part of a file (`Offset`, `Length`, `OpenReadAsync` past 0) | yes | when `RangedReads` |
+| Uploads | yes | when `Uploads` (in parts of at most `MaxUploadPart`) |
+| Moves and copies | a job on the server | when `Moves` / `Copies`: done by the provider at once, a job that has ended |
+| A name clash with `Ask` | the job waits for an answer (`ConflictQuestions`) | the item is left: `Exists` |
+| `Merge` | folders merged (`FolderMerge`) | as `Ask` |
+| `KeepTags` on a copy | yes (`CopiesKeepTags`) | not used |
+| Deletes | SFE's trash when it is on (`Trash`, a `TrashId`) | the provider's own trash (`OwnTrash`) |
+| Deleting for good | `sfe.Files.DeletePermanentlyAsync` | no |
+| Properties | `sfe.Properties` | `Files.GetPropertiesAsync` (with the content hash, `ContentHash`) |
 
 A connection's files are **searched and tagged** in the library's index of it, with the search language and the
 library's tags; nothing is asked of the provider. The index is filled by the connection's syncs (the first search

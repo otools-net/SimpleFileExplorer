@@ -72,6 +72,26 @@ external-access epic (plan done 2026-11-15, epic finalized 2026-11-19).
 - Traps: an upload's target folder must exist (only a folder upload's names below it are made); a transfer's target
   folder must exist (items answer `NotFound`).
 
+## One file API (`ISfeFileStore`)
+
+- `SfeFiles` and `SfeConnectionFiles` implement `ISfeFileStore` (`Files/ISfeFileStore.cs`): list, get, exists,
+  download, open, zip, upload (file and folder), new folder, rename, delete, move, copy, `ConnectionId` (null: the
+  library) and `GetCapabilitiesAsync` (`SfeFileStoreCapabilities`: the library's is a constant, a connection's is
+  `Of` its `SfeConnectionCapabilities`). The user docs' table is the parity matrix; keep both in step.
+- Moves and copies are jobs on both. A connection's are **explicit interface members** (the public
+  `MoveAsync(…, SfeConnectionTransferOptions?)` answering results stays: an overload with `SfeJobOptions?` would
+  make `MoveAsync(paths, target)` ambiguous). They answer `SfeJob.Ended`: no job on the server (`Id` 0),
+  `Completed`, `Refresh` / `Answer` / `Cancel` do nothing, `RetryAsync` throws 404 (`InPlaceTransfers.StartAsync`).
+  A clash left under Skip reads `Skipped`, as in the library; under Ask or Merge `Exists` (`ConflictQuestions`,
+  `FolderMerge` false). `KeepAccess` false moves as asked on both.
+- Left out of the interface (they differ): `DeletePermanentlyAsync` (library only), properties (`sfe.Properties`
+  vs `Files.GetPropertiesAsync` with the content hash).
+- **Shared suite:** `tests/Sfe.Client.Tests/FileStores/FileStoreContract.cs` (abstract, only through the
+  interface, reading capabilities where stores may differ) on a `StoreWorld` seeded with `Shelf/a.mp4`,
+  `Shelf/b.jpg`, `Shelf/Trips`: `LibraryStoreTests` and `FakeConnectionStoreTests` (also: what a provider can't do
+  is refused before the call). **A new provider adds a subclass** whose `StartAsync` seeds its recorded or fake
+  backend the same way.
+
 ## Errors and retries
 
 - `SfeApiException` (`StatusCode`, `ProblemType` = the word only, a link type read as null, `Title`, `Detail`,

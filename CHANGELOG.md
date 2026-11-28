@@ -7,6 +7,12 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Sfe.Client: one file API for the library and connections**: `sfe.Files` and `sfe.Connections[id].Files`
+  are both an `ISfeFileStore`, with the same calls, results and exceptions, so a program written once works on
+  both; through it a connection's moves and copies answer a job too (one that has ended, done by the provider at
+  once), and `GetCapabilitiesAsync` tells what a place can't do (a part of a file, uploads, moves, clashes asked,
+  SFE's trash). `sfe.Files.DownloadZipAsync` is new (the same as `sfe.Archives`'). Existing calls are unchanged.
+
 - **Arranging the dashboard**: **Arrange** (the pencil at the top of the dashboard) moves cards up, down or to the
   other column, removes them and adds those left out; **Save** keeps the layout for your account on every device,
   **Use the space's layout** forgets it. Administrators (`settings.interface`) also save a layout for the space,

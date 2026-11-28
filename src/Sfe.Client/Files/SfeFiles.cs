@@ -5,6 +5,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
+using Otools.Net.Sfe.Client.Archives;
 using Otools.Net.Sfe.Client.Downloads;
 using Otools.Net.Sfe.Client.Files;
 using Otools.Net.Sfe.Client.Http;
@@ -15,9 +16,9 @@ namespace Otools.Net.Sfe.Client;
 
 /// <summary>
 /// The files and folders of the library: listed, read, uploaded, made, renamed, moved, copied and deleted. Paths are
-/// the API's (<see cref="SfePath"/>).
+/// the API's (<see cref="SfePath"/>). The same calls as a connection's files (<see cref="ISfeFileStore"/>).
 /// </summary>
-public sealed class SfeFiles
+public sealed class SfeFiles : ISfeFileStore
 {
     private readonly SfeTransport _transport;
     private readonly SfeProperties _properties;
@@ -31,6 +32,14 @@ public sealed class SfeFiles
         _downloads = new FileDownloads(transport, FilePlace.Library, transport.Options.MaxRetries);
         _uploads = new FileUploads(transport, FilePlace.Library, transport.Options.UploadChunkBytes);
     }
+
+    /// <summary>Null: these are the library's files.</summary>
+    public int? ConnectionId => null;
+
+    /// <summary>What the library can do: every call, SFE's trash, clashes asked, folders merged.</summary>
+    /// <param name="cancellationToken">Not used: nothing is asked of the server.</param>
+    public Task<SfeFileStoreCapabilities> GetCapabilitiesAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(SfeFileStoreCapabilities.Library);
 
     /// <summary>A folder's items, folders first, by name; fetched a page at a time as they are read.</summary>
     /// <param name="folder">The folder's path (<c>""</c>: the root).</param>
@@ -117,6 +126,25 @@ public sealed class SfeFiles
     /// <param name="cancellationToken">Stops waiting for the server's answer.</param>
     public Task<Stream> OpenReadAsync(string path, long offset = 0, CancellationToken cancellationToken = default) =>
         _downloads.OpenReadAsync(path, offset, cancellationToken);
+
+    /// <summary>The same as <see cref="SfeArchives.DownloadZipAsync"/>.</summary>
+    /// <param name="paths">The files and folders (1 to the server's limit).</param>
+    /// <param name="destination">Where the zip is written.</param>
+    /// <param name="progress">Told the bytes written so far.</param>
+    /// <param name="cancellationToken">Stops the download.</param>
+    public Task<string> DownloadZipAsync(
+        IEnumerable<string> paths,
+        Stream destination,
+        IProgress<long>? progress = null,
+        CancellationToken cancellationToken = default
+    ) =>
+        ZipDownloads.DownloadAsync(
+            _transport,
+            FilePlace.Library.Route("files/archive"),
+            paths,
+            (destination, progress),
+            cancellationToken
+        );
 
     /// <summary>
     /// Uploads <paramref name="content"/> as the file <paramref name="path"/> (its folder must exist), in chunks that

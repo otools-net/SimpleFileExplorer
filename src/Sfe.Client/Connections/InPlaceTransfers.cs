@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Otools.Net.Sfe.Client.Files;
@@ -51,6 +53,54 @@ internal sealed class InPlaceTransfers
             })
             .ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// <see cref="TransferAsync"/> as <see cref="ISfeFileStore"/> has it: a job that has ended, each item's result in
+    /// <see cref="SfeJobStatus.Results"/> (a clash left by Skip is <see cref="SfeItemStatus.Skipped"/>, as in the
+    /// library). Only <see cref="SfeJobOptions.Conflicts"/> and <see cref="SfeJobOptions.KeepAccess"/> are used.
+    /// </summary>
+    public async Task<SfeJob> StartAsync(
+        SfeJobKind kind,
+        IEnumerable<string> paths,
+        string targetFolder,
+        SfeJobOptions? options,
+        CancellationToken cancellationToken
+    )
+    {
+        options ??= new SfeJobOptions();
+        var started = DateTimeOffset.UtcNow;
+        var transfer = new SfeConnectionTransferOptions
+        {
+            Conflicts = options.Conflicts,
+            KeepAccess = options.KeepAccess,
+        };
+        var results = await TransferAsync(kind, paths, targetFolder, transfer, cancellationToken).ConfigureAwait(false);
+        var skipped = options.Conflicts == SfeConflictChoice.Skip;
+        var items = results.Select(result => JobItem(result, skipped)).ToList();
+        var status = new SfeJobStatus
+        {
+            Kind = kind,
+            State = SfeJobState.Completed,
+            Target = SfePath.Normalize(targetFolder),
+            Total = items.Count,
+            Done = items.Count,
+            Results = items,
+            Started = started,
+            Finished = DateTimeOffset.UtcNow,
+            FromConnection = _connection.Id,
+            ToConnection = _connection.Id,
+        };
+        return SfeJob.Ended(_transport, status);
+    }
+
+    private static SfeJobItem JobItem(SfeConnectionTransferResult result, bool skipped) =>
+        new()
+        {
+            Path = result.Path,
+            NewPath = result.Item?.Path,
+            Status = skipped && result.Status == SfeItemStatus.Exists ? SfeItemStatus.Skipped : result.Status,
+            Message = result.Message,
+        };
 
     /// <summary>The route's word for a clash: it never waits for an answer, so Ask and Skip leave the item.</summary>
     private static string ConflictWord(SfeConflictChoice choice) =>

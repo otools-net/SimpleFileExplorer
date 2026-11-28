@@ -1,3 +1,20 @@
+interface Otools.Net.Sfe.Client.ISfeFileStore
+  System.Collections.Generic.IAsyncEnumerable<Otools.Net.Sfe.Client.SfeItem> ListAsync(System.String folder, Otools.Net.Sfe.Client.SfeListOptions? options, System.Threading.CancellationToken cancellationToken = default)
+  System.Collections.Generic.IAsyncEnumerable<Otools.Net.Sfe.Client.SfeItem> ListAsync(System.String folder, System.Threading.CancellationToken cancellationToken = default)
+  System.Int32? ConnectionId { get; }
+  System.Threading.Tasks.Task<Otools.Net.Sfe.Client.SfeFileStoreCapabilities> GetCapabilitiesAsync(System.Threading.CancellationToken cancellationToken = default)
+  System.Threading.Tasks.Task<Otools.Net.Sfe.Client.SfeItem> CreateFolderAsync(System.String path, System.Threading.CancellationToken cancellationToken = default)
+  System.Threading.Tasks.Task<Otools.Net.Sfe.Client.SfeItem> GetAsync(System.String path, System.Threading.CancellationToken cancellationToken = default)
+  System.Threading.Tasks.Task<Otools.Net.Sfe.Client.SfeItem> RenameAsync(System.String path, System.String newName, System.Threading.CancellationToken cancellationToken = default)
+  System.Threading.Tasks.Task<Otools.Net.Sfe.Client.SfeItem?> UploadAsync(System.String path, System.IO.Stream content, Otools.Net.Sfe.Client.SfeUploadOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+  System.Threading.Tasks.Task<Otools.Net.Sfe.Client.SfeJob> CopyAsync(System.Collections.Generic.IEnumerable<System.String> paths, System.String targetFolder, Otools.Net.Sfe.Client.SfeJobOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+  System.Threading.Tasks.Task<Otools.Net.Sfe.Client.SfeJob> MoveAsync(System.Collections.Generic.IEnumerable<System.String> paths, System.String targetFolder, Otools.Net.Sfe.Client.SfeJobOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+  System.Threading.Tasks.Task<System.Boolean> ExistsAsync(System.String path, System.Threading.CancellationToken cancellationToken = default)
+  System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Otools.Net.Sfe.Client.SfeDeleteResult>> DeleteAsync(System.Collections.Generic.IEnumerable<System.String> paths, System.Threading.CancellationToken cancellationToken = default)
+  System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Otools.Net.Sfe.Client.SfeItem>> UploadFolderAsync(System.String localFolder, System.String targetFolder, Otools.Net.Sfe.Client.SfeUploadOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+  System.Threading.Tasks.Task<System.IO.Stream> OpenReadAsync(System.String path, System.Int64 offset = 0, System.Threading.CancellationToken cancellationToken = default)
+  System.Threading.Tasks.Task<System.Int64> DownloadAsync(System.String path, System.IO.Stream destination, Otools.Net.Sfe.Client.SfeDownloadOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+  System.Threading.Tasks.Task<System.String> DownloadZipAsync(System.Collections.Generic.IEnumerable<System.String> paths, System.IO.Stream destination, System.IProgress<System.Int64>? progress = null, System.Threading.CancellationToken cancellationToken = default)
 class Otools.Net.Sfe.Client.SfeApiException : Otools.Net.Sfe.Client.SfeException
   Otools.Net.Sfe.Client.SfeConnectionProblem? ConnectionProblem { get; }
   System.Collections.Generic.IReadOnlyDictionary<System.String, System.String[]> Errors { get; }
@@ -92,10 +109,12 @@ enum Otools.Net.Sfe.Client.SfeConnectionCapability
   ServerSideCopy = 3
   ServerSideMove = 4
   UploadsInParts = 2
-sealed class Otools.Net.Sfe.Client.SfeConnectionFiles
+sealed class Otools.Net.Sfe.Client.SfeConnectionFiles : Otools.Net.Sfe.Client.ISfeFileStore
   System.Collections.Generic.IAsyncEnumerable<Otools.Net.Sfe.Client.SfeItem> ListAsync(System.String folder, Otools.Net.Sfe.Client.SfeListOptions? options, System.Threading.CancellationToken cancellationToken = default)
   System.Collections.Generic.IAsyncEnumerable<Otools.Net.Sfe.Client.SfeItem> ListAsync(System.String folder, System.Threading.CancellationToken cancellationToken = default)
+  System.Int32? ConnectionId { get; }
   System.Threading.Tasks.Task<Otools.Net.Sfe.Client.SfeConnectionItemProperties> GetPropertiesAsync(System.String path, System.Threading.CancellationToken cancellationToken = default)
+  System.Threading.Tasks.Task<Otools.Net.Sfe.Client.SfeFileStoreCapabilities> GetCapabilitiesAsync(System.Threading.CancellationToken cancellationToken = default)
   System.Threading.Tasks.Task<Otools.Net.Sfe.Client.SfeItem> CreateFolderAsync(System.String path, System.Threading.CancellationToken cancellationToken = default)
   System.Threading.Tasks.Task<Otools.Net.Sfe.Client.SfeItem> GetAsync(System.String path, System.Threading.CancellationToken cancellationToken = default)
   System.Threading.Tasks.Task<Otools.Net.Sfe.Client.SfeItem> RenameAsync(System.String path, System.String newName, System.Threading.CancellationToken cancellationToken = default)
@@ -204,14 +223,29 @@ sealed class Otools.Net.Sfe.Client.SfeDownloadOptions
   ctor()
 class Otools.Net.Sfe.Client.SfeException : System.Exception
   ctor(System.String message, System.Exception? innerException = null)
+sealed class Otools.Net.Sfe.Client.SfeFileStoreCapabilities
+  System.Boolean ConflictQuestions { get; init; }
+  System.Boolean Copies { get; init; }
+  System.Boolean CopiesKeepTags { get; init; }
+  System.Boolean FolderMerge { get; init; }
+  System.Boolean Moves { get; init; }
+  System.Boolean OwnTrash { get; init; }
+  System.Boolean RangedReads { get; init; }
+  System.Boolean Trash { get; init; }
+  System.Boolean Uploads { get; init; }
+  System.Int64? MaxUploadPart { get; init; }
+  System.String? ContentHash { get; init; }
+  ctor()
 sealed class Otools.Net.Sfe.Client.SfeFileTags
   System.Collections.Generic.IReadOnlyList<Otools.Net.Sfe.Client.SfeTagGroup> Groups { get; init; }
   System.Collections.Generic.IReadOnlyList<Otools.Net.Sfe.Client.SfeTagSummary> Tags { get; init; }
   System.String Path { get; init; }
   ctor()
-sealed class Otools.Net.Sfe.Client.SfeFiles
+sealed class Otools.Net.Sfe.Client.SfeFiles : Otools.Net.Sfe.Client.ISfeFileStore
   System.Collections.Generic.IAsyncEnumerable<Otools.Net.Sfe.Client.SfeItem> ListAsync(System.String folder, Otools.Net.Sfe.Client.SfeListOptions? options, System.Threading.CancellationToken cancellationToken = default)
   System.Collections.Generic.IAsyncEnumerable<Otools.Net.Sfe.Client.SfeItem> ListAsync(System.String folder, System.Threading.CancellationToken cancellationToken = default)
+  System.Int32? ConnectionId { get; }
+  System.Threading.Tasks.Task<Otools.Net.Sfe.Client.SfeFileStoreCapabilities> GetCapabilitiesAsync(System.Threading.CancellationToken cancellationToken = default)
   System.Threading.Tasks.Task<Otools.Net.Sfe.Client.SfeItem> CreateFolderAsync(System.String path, System.Threading.CancellationToken cancellationToken = default)
   System.Threading.Tasks.Task<Otools.Net.Sfe.Client.SfeItem> GetAsync(System.String path, System.Threading.CancellationToken cancellationToken = default)
   System.Threading.Tasks.Task<Otools.Net.Sfe.Client.SfeItem> RenameAsync(System.String path, System.String newName, System.Threading.CancellationToken cancellationToken = default)
@@ -224,6 +258,7 @@ sealed class Otools.Net.Sfe.Client.SfeFiles
   System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Otools.Net.Sfe.Client.SfeItem>> UploadFolderAsync(System.String localFolder, System.String targetFolder, Otools.Net.Sfe.Client.SfeUploadOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
   System.Threading.Tasks.Task<System.IO.Stream> OpenReadAsync(System.String path, System.Int64 offset = 0, System.Threading.CancellationToken cancellationToken = default)
   System.Threading.Tasks.Task<System.Int64> DownloadAsync(System.String path, System.IO.Stream destination, Otools.Net.Sfe.Client.SfeDownloadOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+  System.Threading.Tasks.Task<System.String> DownloadZipAsync(System.Collections.Generic.IEnumerable<System.String> paths, System.IO.Stream destination, System.IProgress<System.Int64>? progress = null, System.Threading.CancellationToken cancellationToken = default)
 sealed class Otools.Net.Sfe.Client.SfeFolderCount
   System.Boolean Capped { get; init; }
   System.Int64 Bytes { get; init; }
