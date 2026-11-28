@@ -23,11 +23,13 @@ public sealed class SfeConnectionFiles
 {
     private readonly SfeTransport _transport;
     private readonly SfeConnection _connection;
+    private readonly InPlaceTransfers _transfers;
 
     internal SfeConnectionFiles(SfeTransport transport, SfeConnection connection)
     {
         _transport = transport;
         _connection = connection;
+        _transfers = new InPlaceTransfers(transport, connection);
     }
 
     private FilePlace Place => _connection.Place;
@@ -285,7 +287,7 @@ public sealed class SfeConnectionFiles
         string targetFolder,
         SfeConnectionTransferOptions? options = null,
         CancellationToken cancellationToken = default
-    ) => TransferAsync(SfeJobKind.Move, paths, targetFolder, options, cancellationToken);
+    ) => _transfers.TransferAsync(SfeJobKind.Move, paths, targetFolder, options, cancellationToken);
 
     /// <summary>
     /// Copies files and folders into a folder of the connection, done by the provider at once (no job), and answers
@@ -301,7 +303,7 @@ public sealed class SfeConnectionFiles
         string targetFolder,
         SfeConnectionTransferOptions? options = null,
         CancellationToken cancellationToken = default
-    ) => TransferAsync(SfeJobKind.Copy, paths, targetFolder, options, cancellationToken);
+    ) => _transfers.TransferAsync(SfeJobKind.Copy, paths, targetFolder, options, cancellationToken);
 
     /// <summary>The uploads of this connection, after checking the provider takes them; chunks fit its parts.</summary>
     private async Task<FileUploads> UploadsAsync(CancellationToken cancellationToken)
@@ -313,40 +315,4 @@ public sealed class SfeConnectionFiles
             chunk = part;
         return new FileUploads(_transport, Place, (int)chunk);
     }
-
-    private async Task<IReadOnlyList<SfeConnectionTransferResult>> TransferAsync(
-        SfeJobKind kind,
-        IEnumerable<string> paths,
-        string targetFolder,
-        SfeConnectionTransferOptions? options,
-        CancellationToken cancellationToken
-    )
-    {
-        var needed =
-            kind == SfeJobKind.Move ? SfeConnectionCapability.ServerSideMove : SfeConnectionCapability.ServerSideCopy;
-        await _connection.RequireAsync(needed, cancellationToken).ConfigureAwait(false);
-        options ??= new SfeConnectionTransferOptions();
-        var target = SfePath.Normalize(targetFolder);
-        var conflict = ConflictWord(options.Conflicts);
-        return await PathBatches
-            .CollectAsync(paths, async batch =>
-            {
-                var body = new InPlaceTransfer(kind, batch, target, conflict, options.KeepAccess);
-                var request = SfeRequest.Post(Place.Route("files/transfer"), body);
-                var answer = await _transport
-                    .ReadAsync<InPlaceTransferAnswer>(request, cancellationToken)
-                    .ConfigureAwait(false);
-                return (IEnumerable<SfeConnectionTransferResult>)answer.Items;
-            })
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>The route's word for a clash: it never waits for an answer, so Ask and Skip leave the item.</summary>
-    private static string ConflictWord(SfeConflictChoice choice) =>
-        choice switch
-        {
-            SfeConflictChoice.Replace => "replace",
-            SfeConflictChoice.KeepBoth => "keepBoth",
-            _ => "fail",
-        };
 }
