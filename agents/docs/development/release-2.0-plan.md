@@ -782,9 +782,15 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
   `agents/tools/webdav-check/`, with `run.sh`: `WebDavLiveTests` against Apache mod_dav and rclone in Docker
   (asked by the owner; both pass; it found two bugs fixed here). Screenshot `connections-add-webdav.png` (scene `connections`). Not done: the
   transfer dialog's warning for a replace or moved source on a connection without a trash (6.2's default).
-- [ ] **6.7 Nextcloud** (S–M: WebDAV with app passwords, Nextcloud previews and trash if 6.2 says so), then **6.8 FTP
-  / FTPS / SFTP** (M–L). Each passes the shared suite; recorded answers in tests, no live service in CI (owner's
-  choice: no live tests).
+- [x] **6.7 Nextcloud** (S–M). Done 2026-11-29: note [nextcloud](../features/nextcloud.md). Kind `nextcloud` on the
+  WebDAV code (`WebDavCredentials.Server`); sign-in by the server's address (any of its addresses, query dropped),
+  name and app password, the account id from OCS `cloud/user`; `oc:fileid` ids, `oc:permissions` read-only items,
+  previews (`index.php/core/preview`), deletes into its trash (`OwnTrash`). Not built: Login Flow v2 (no polling
+  `SignInKind`), Nextcloud's chunked uploads (spooled as WebDAV), a content hash. Live check
+  `agents/tools/nextcloud-check/run.sh` (Nextcloud 31, SQLite, in Docker, asked by the owner): 10 tests pass.
+  Leftover fixed on the way: "(Dropbox)" in the connections' subtitles.
+- [ ] **6.8 FTP / FTPS / SFTP** (M–L). Passes the shared suite; recorded answers in tests, no live service in CI
+  (owner's choice: no live tests; a light Docker check as for WebDAV and Nextcloud, owner's wish).
 
 ### Phase 7: sync
 
@@ -816,12 +822,12 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-29):** **6.6 WebDAV** done ([webdav](../features/webdav.md)). Next: **6.7 Nextcloud**:
-  a kind of its own on `Connections/WebDav/` (its `DELETE` goes to its trashbin: `OwnTrash`; `oc:fileid` as
-  `RemoteItem.Id`; previews `/index.php/core/preview`; `oc:checksums`; app passwords; Login Flow v2 maybe), the
-  fake grown from `FakeWebDav`; owner's wish: also check it against a real server in Docker, light (Nextcloud's
-  image is heavy: a SQLite install, run once, removed after). Small leftovers: the transfer dialog's warning for connections without a trash; My
-  account › Connections' subtitle still says "(Dropbox)" (`admin-sections.ts`, re-extract `messages.xlf`).
+- **Last session (2026-11-29):** **6.7 Nextcloud** done ([nextcloud](../features/nextcloud.md)), after **6.6
+  WebDAV** ([webdav](../features/webdav.md)). Next: **6.8 FTP / FTPS / SFTP**: read
+  [connection-providers](../features/connection-providers.md) (the SFTP column of its table), reuse
+  `SpooledUploads` if a protocol can't append, a light live check in Docker as `agents/tools/webdav-check/` and
+  `nextcloud-check/` (live classes `[DoNotParallelize]`, inconclusive without their environment variables). Small
+  leftover: the transfer dialog's warning for connections without a trash.
   Before: **6.5a–c** (Google Drive); (2026-11-28) **6.1** to **6.4**. A new provider's tests
   add a subclass of `FileStoreContract` (`tests/Sfe.Client.Tests/FileStores/`) seeding its backend like
   `FakeConnectionStoreTests`. Phase 5 notes: a new widget = a line in

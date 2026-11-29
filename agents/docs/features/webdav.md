@@ -19,8 +19,9 @@ transfer dialog's warning that a replace or a moved source on a connection witho
   methods SFE needs are six (`PROPFIND`, `GET`, `PUT`, `MKCOL`, `MOVE`, `COPY`, `DELETE`) and the answer one shape
   (`207 Multi-Status`); a package (WebDav.Client) would add its own parsing and still need the address and redirect
   rules below.
-- Kind `webdav`, no `ProviderApp`: nothing is set up on the server; `TestAsync` says so. Nextcloud (6.7) will be a
-  kind of its own on the same code (its trash, previews, `oc:fileid`).
+- Kind `webdav`, no `ProviderApp`: nothing is set up on the server; `TestAsync` says so. Nextcloud is a kind of its
+  own on the same code ([nextcloud](nextcloud.md)): `WebDavCredentials.Server` set makes `WebDavApi` ask its
+  properties (`oc:fileid`, `oc:permissions`, `nc:has-preview`) and `WebDavStorage` take its previews.
 
 ## Sign-in and credentials
 

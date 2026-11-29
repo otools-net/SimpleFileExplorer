@@ -28,7 +28,7 @@ the owner on 2026-11-28.
 |---|---|---|
 | Dropbox | its own trash (`OwnTrash`) | as today |
 | Google Drive (6.5) | its own trash (`files.update trashed=true`) | shared drives have their own; emptying needs organiser rights |
-| Nextcloud (6.7) | its own trash (`OwnTrash`) | plain WebDAV `DELETE` already goes to its `trashbin`; its retention applies |
+| Nextcloud (6.7) | its own trash (`OwnTrash`) | WebDAV `DELETE` goes to its `trashbin`; its retention applies ([nextcloud](nextcloud.md)) |
 | WebDAV (6.6) | for good | the dialog says so ([webdav](webdav.md)) |
 | SFTP, FTP / FTPS (6.8) | for good | the dialog says so |
 

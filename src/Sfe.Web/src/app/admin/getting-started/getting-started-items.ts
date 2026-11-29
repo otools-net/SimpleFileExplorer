@@ -56,7 +56,7 @@ export const GETTING_STARTED: readonly GettingStartedEntry[] = [
     {
         id: 'connection',
         title: $localize`:getting started:A connection`,
-        text: $localize`Storage elsewhere (Dropbox), browsed like the library.`,
+        text: $localize`Storage elsewhere (Dropbox, Google Drive, Nextcloud…), browsed like the library.`,
         icon: 'globe',
         home: { section: 'connections', page: 'connections' },
         wizard: 'add-connection',

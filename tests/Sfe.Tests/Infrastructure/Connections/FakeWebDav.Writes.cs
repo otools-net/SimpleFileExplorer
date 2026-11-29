@@ -56,10 +56,17 @@ public sealed partial class FakeWebDav
 
         Remove(to);
         var tree = TreeOf(path).ToList();
-        if (request.Method.Method == "MOVE")
+        var move = request.Method.Method == "MOVE";
+        // A Nextcloud keeps the ids of what moves; copies get new ones.
+        var ids = tree.Select(i => _ids.GetValueOrDefault(i.Key)).ToList();
+        if (move)
             Remove(path);
-        foreach (var (at, item) in tree)
+        foreach (var ((at, item), id) in tree.Zip(ids))
+        {
             _items[to + at[path.Length..]] = item;
+            if (move && id > 0)
+                _ids[to + at[path.Length..]] = id;
+        }
         return new HttpResponseMessage(existed ? HttpStatusCode.NoContent : HttpStatusCode.Created);
     }
 
@@ -68,6 +75,8 @@ public sealed partial class FakeWebDav
         if (path.Length == 0 || !_items.ContainsKey(path))
             return new HttpResponseMessage(HttpStatusCode.NotFound);
         Remove(path);
+        if (IsNextcloud)
+            Trashed.Add(path);
         return new HttpResponseMessage(HttpStatusCode.NoContent);
     }
 
@@ -77,6 +86,9 @@ public sealed partial class FakeWebDav
     private void Remove(string path)
     {
         foreach (var key in TreeOf(path).Select(i => i.Key).ToList())
+        {
             _items.Remove(key);
+            _ids.Remove(key);
+        }
     }
 }

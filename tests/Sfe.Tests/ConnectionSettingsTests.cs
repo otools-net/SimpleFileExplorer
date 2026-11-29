@@ -62,10 +62,11 @@ public sealed class ConnectionSettingsTests
             new[] { "account", "library", "server" },
             connections.GetProperty("levels").EnumerateArray().Select(l => l.GetString()).ToArray()
         );
-        // The kinds offered: the fake (set up) and WebDAV (nothing to set up); Dropbox and Google Drive have no app.
+        // The kinds offered: the fake (set up), WebDAV and Nextcloud (nothing to set up); Dropbox and Google Drive
+        // have no app.
         var kinds = connections.GetProperty("kinds").EnumerateArray().ToList();
         CollectionAssert.AreEquivalent(
-            new[] { FakeProvider.FakeKind, "webdav" },
+            new[] { FakeProvider.FakeKind, "webdav", "nextcloud" },
             kinds.Select(k => k.GetProperty("kind").GetString()).ToArray()
         );
         var kind = kinds.Single(k => k.GetProperty("kind").GetString() == FakeProvider.FakeKind);

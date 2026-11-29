@@ -14,6 +14,14 @@ internal sealed class WebDavApi(HttpClient http, WebDavCredentials credentials)
     /// <summary>The properties a listing asks for.</summary>
     private const string ItemProps = "<d:resourcetype/><d:getcontentlength/><d:getlastmodified/>";
 
+    /// <summary>
+    /// What a Nextcloud tells besides: the item's id, what may be done with it, whether it has a preview.
+    /// </summary>
+    private const string NextcloudProps = "<oc:fileid/><oc:permissions/><nc:has-preview/>";
+
+    private const string Namespaces =
+        "xmlns:d=\"DAV:\" xmlns:oc=\"http://owncloud.org/ns\" xmlns:nc=\"http://nextcloud.org/ns\"";
+
     private const string QuotaProps = "<d:quota-used-bytes/><d:quota-available-bytes/>";
 
     private static readonly HttpMethod PropFind = new("PROPFIND");
@@ -25,7 +33,9 @@ internal sealed class WebDavApi(HttpClient http, WebDavCredentials credentials)
 
     public Uri Base { get; } = credentials.Base;
 
-    /// <summary>The address of <paramref name="path"/> (from <see cref="Base"/>), a folder's ending in <c>/</c>.</summary>
+    /// <summary>
+    /// The address of <paramref name="path"/> (from <see cref="Base"/>), a folder's ending in <c>/</c>.
+    /// </summary>
     public Uri AddressOf(string path, bool folder = false)
     {
         if (path.Length == 0)
@@ -45,9 +55,12 @@ internal sealed class WebDavApi(HttpClient http, WebDavCredentials credentials)
         bool quota = false
     )
     {
-        var props = quota ? QuotaProps : ItemProps;
+        var props =
+            quota ? QuotaProps
+            : credentials.IsNextcloud ? ItemProps + NextcloudProps
+            : ItemProps;
         var body =
-            $"""<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:"><d:prop>{props}</d:prop>"""
+            $"""<?xml version="1.0" encoding="utf-8"?><d:propfind {Namespaces}><d:prop>{props}</d:prop>"""
             + "</d:propfind>";
         using var response = await SendAsync(
             PropFind,

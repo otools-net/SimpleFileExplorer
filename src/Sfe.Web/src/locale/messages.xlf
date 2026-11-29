@@ -4700,12 +4700,12 @@ Space “Holiday photos”
         <source>Connections</source>
       </segment>
     </unit>
-    <unit id="2903022112103053017">
+    <unit id="3700740314809447638">
       <notes>
         <note category="location">src/app/admin/admin-sections.ts:84</note>
       </notes>
       <segment>
-        <source>Your own storage elsewhere (Dropbox), seen only by you.</source>
+        <source>Your own storage elsewhere (Dropbox, Google Drive, Nextcloud…), seen only by you.</source>
       </segment>
     </unit>
     <unit id="7630362802781892981">
@@ -5294,12 +5294,12 @@ Space “Holiday photos”
         <source>Whether people without an account may browse a space, with the rights of its Guests group.</source>
       </segment>
     </unit>
-    <unit id="2463515748991949402">
+    <unit id="2992767064236665036">
       <notes>
         <note category="location">src/app/admin/admin-sections.ts:360</note>
       </notes>
       <segment>
-        <source>Storage outside the libraries (Dropbox): whether the server may connect to it, and how each kind is set up.</source>
+        <source>Storage outside the libraries (Dropbox, Google Drive, Nextcloud…): whether the server may connect to it, and how each kind is set up.</source>
       </segment>
     </unit>
     <unit id="4509181762723196018">
@@ -5592,12 +5592,12 @@ Space “Holiday photos”
         <source>A connection</source>
       </segment>
     </unit>
-    <unit id="1366997273387036157">
+    <unit id="3788696152667925304">
       <notes>
         <note category="location">src/app/admin/getting-started/getting-started-items.ts:59</note>
       </notes>
       <segment>
-        <source>Storage elsewhere (Dropbox), browsed like the library.</source>
+        <source>Storage elsewhere (Dropbox, Google Drive, Nextcloud…), browsed like the library.</source>
       </segment>
     </unit>
     <unit id="4564752931807563391">
@@ -6293,12 +6293,12 @@ Space “Holiday photos”
         <source>The last sync stopped: <ph id="0" equiv="reason" disp="status.lastError"/></source>
       </segment>
     </unit>
-    <unit id="3755627036239468094">
+    <unit id="2436926643152293781">
       <notes>
         <note category="location">src/app/connections/connection-settings.ts:11</note>
       </notes>
       <segment>
-        <source>Connections to storage outside the libraries (Dropbox). The server itself calls the provider, so these are the whole server&apos;s settings; Sfe:Locked (connections.*) in the configuration fixes them. Each kind&apos;s app is set up in the Providers tab.</source>
+        <source>Connections to storage outside the libraries (Dropbox, Google Drive, Nextcloud…). The server itself calls the provider, so these are the whole server&apos;s settings; Sfe:Locked (connections.*) in the configuration fixes them. Each kind&apos;s app is set up in the Providers tab.</source>
       </segment>
     </unit>
     <unit id="8167361857306136802">

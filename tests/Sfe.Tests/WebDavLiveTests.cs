@@ -1,30 +1,26 @@
-using System.Net.Security;
-using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.WebDav;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Tests.Infrastructure;
+using static Otools.Net.Sfe.Tests.Infrastructure.LiveWebDavServer;
 
 namespace Otools.Net.Sfe.Tests;
 
 /// <summary>
-/// <see cref="WebDavProvider"/> against a real WebDAV server: inconclusive unless <c>SFE_TEST_WEBDAV_ADDRESS</c>
-/// names a folder's address. <c>agents/tools/webdav-check/run.sh</c> starts two in Docker (Apache mod_dav, rclone)
-/// and runs these against each; <c>SFE_TEST_WEBDAV_CERT</c> is the one certificate then trusted (theirs is made by
-/// the run), <c>SFE_TEST_WEBDAV_NAME</c> / <c>_PASSWORD</c> override the sign-in (<c>ann</c> / <c>pass word:1</c>).
+/// <see cref="WebDavProvider"/> (or <c>NextcloudProvider</c>, its WebDAV part) against a real server: inconclusive
+/// unless <c>SFE_TEST_WEBDAV_ADDRESS</c> names a folder's address (a Nextcloud's, with <c>SFE_TEST_WEBDAV_KIND</c>
+/// <c>nextcloud</c>: <see cref="LiveWebDavServer"/>). <c>agents/tools/webdav-check/run.sh</c> starts two in Docker
+/// (Apache mod_dav, rclone) and runs these against each, <c>agents/tools/nextcloud-check/run.sh</c> a Nextcloud.
 /// Each test works in a folder of its own, removed after; files of a few kB to 3 MB, no load.
 /// </summary>
 [TestClass]
 [TestCategory("LiveWebDav")]
+[DoNotParallelize] // One test at a time: a Nextcloud on SQLite (the check's) answers "database is locked" otherwise.
 public sealed class WebDavLiveTests
 {
-    private static readonly string? Address = Environment.GetEnvironmentVariable("SFE_TEST_WEBDAV_ADDRESS");
-    private static readonly string Name = Environment.GetEnvironmentVariable("SFE_TEST_WEBDAV_NAME") ?? "ann";
-    private static readonly string Password = Environment.GetEnvironmentVariable("SFE_TEST_WEBDAV_PASSWORD")
-        ?? "pass word:1";
-
     private string _spools = null!;
-    private WebDavProvider _provider = null!;
+    private IConnectionProvider _provider = null!;
     private string _folder = null!;
     private string _credentials = null!;
 
@@ -38,7 +34,7 @@ public sealed class WebDavLiveTests
         if (string.IsNullOrEmpty(Address))
             Assert.Inconclusive("Set SFE_TEST_WEBDAV_ADDRESS (agents/tools/webdav-check/run.sh) to run these.");
         _spools = Path.Combine(Path.GetTempPath(), $"sfe-spools-{Guid.NewGuid():N}");
-        _provider = new WebDavProvider(new OutboundPolicy(Transport), new SpooledUploads(_spools));
+        _provider = Provider(_spools);
         _credentials = (await _provider.BeginSignInAsync(Start(Password), Token)).Grant!.Credentials;
         _folder = $"sfe-live-{Guid.NewGuid():N}";
         await using var top = _provider.Open(_credentials, "", new ConnectionOptions());
@@ -63,7 +59,7 @@ public sealed class WebDavLiveTests
             _provider.BeginSignInAsync(Start("wrong"), Token)
         );
 
-        Assert.AreEqual("The server refused the name or password.", refused.Message);
+        Assert.StartsWith("The server refused the name or password", refused.Message);
     }
 
     [TestMethod]
@@ -209,36 +205,5 @@ public sealed class WebDavLiveTests
         using var bytes = new MemoryStream();
         await content.Stream.CopyToAsync(bytes, Token);
         return bytes.ToArray();
-    }
-
-    private static SignInStart Start(string password) =>
-        new(
-            SignInKind.Password,
-            new ConnectionOptions(),
-            null,
-            "state",
-            new Dictionary<string, string>
-            {
-                ["address"] = Address!,
-                ["name"] = Name,
-                ["password"] = password,
-            }
-        );
-
-    /// <summary>
-    /// The servers' own transport, as <see cref="OutboundPolicy"/> makes it but for the address check (the servers are
-    /// on this computer) and, with <c>SFE_TEST_WEBDAV_CERT</c>, trusting that certificate alone.
-    /// </summary>
-    private static SocketsHttpHandler Transport()
-    {
-        var handler = new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false };
-        if (Environment.GetEnvironmentVariable("SFE_TEST_WEBDAV_CERT") is { Length: > 0 } file)
-        {
-            var trusted = X509CertificateLoader.LoadCertificateFromFile(file);
-            handler.SslOptions.RemoteCertificateValidationCallback = (_, certificate, _, errors) =>
-                errors == SslPolicyErrors.None
-                || certificate is not null && certificate.GetCertHashString() == trusted.GetCertHashString();
-        }
-        return handler;
     }
 }

@@ -93,7 +93,15 @@ public sealed class WebDavProvider(OutboundPolicy outbound, SpooledUploads spool
     private async Task CheckAsync(WebDavCredentials credentials, ConnectionOptions options, CancellationToken token)
     {
         using var http = outbound.CreateClient(RuleOf(options));
-        var api = new WebDavApi(http, credentials);
+        await CheckFolderAsync(new WebDavApi(http, credentials), token);
+    }
+
+    /// <summary>
+    /// The connection's address is a folder the name and password open; <see cref="RemoteErrorKind.Refused"/>
+    /// saying what is wrong otherwise.
+    /// </summary>
+    internal static async Task CheckFolderAsync(WebDavApi api, CancellationToken token)
+    {
         List<WebDavEntry>? found;
         try
         {

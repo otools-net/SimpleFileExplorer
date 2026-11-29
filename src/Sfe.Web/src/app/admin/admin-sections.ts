@@ -81,7 +81,7 @@ password.`,
             page(
                 'connections',
                 $localize`Connections`,
-                $localize`Your own storage elsewhere (Dropbox), seen only by you.`,
+                $localize`Your own storage elsewhere (Dropbox, Google Drive, Nextcloud…), seen only by you.`,
                 Rights.ownConnections,
             ),
             MY_TOKENS_PAGE,
@@ -357,8 +357,8 @@ library with its own groups and accounts.`,
         group: 'server',
         title: $localize`Connections`,
         icon: 'globe',
-        description: $localize`Storage outside the libraries (Dropbox): whether the server may connect to it, and \
-how each kind is set up.`,
+        description: $localize`Storage outside the libraries (Dropbox, Google Drive, Nextcloud…): whether the server \
+may connect to it, and how each kind is set up.`,
         subpages: [
             page(
                 'connections',

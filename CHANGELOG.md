@@ -7,6 +7,14 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Nextcloud connections**: Nextcloud is a new kind of connection, with nothing to set up on the server: each person
+  types their Nextcloud's `https://` address (any address of it copied from the browser works), their user name and
+  an app password; SFE finds the account's files. Everything a WebDAV connection does, plus: deleted items go to
+  Nextcloud's deleted files (kept there for a while, restored at Nextcloud), files show Nextcloud's previews as
+  thumbnails, and folders and files shared with the account for viewing only are shown read only. Items keep their
+  folder rules and index rows across renames made elsewhere (Nextcloud's file ids). Nothing changes for existing
+  installs; WebDAV connections to a Nextcloud keep working as they are.
+
 - **WebDAV connections**: WebDAV is a new kind of connection (a NAS, a web host, Nextcloud or ownCloud through their
   WebDAV address), with nothing to set up on the server: each person types the folder's `https://` address, a user
   name and a password, checked with the server when connecting. Files are browsed, opened, played with seeking and

@@ -12,7 +12,8 @@ namespace Otools.Net.Sfe.Tests.Infrastructure;
 /// below <see cref="Address"/>, HTTP Basic sign-in (<see cref="Name"/>, <see cref="Password"/>), <c>PROPFIND</c> of
 /// depth 0 and 1 (items, quota), <c>GET</c> with ranges; writes in FakeWebDav.Writes.cs. Keeps every request;
 /// <see cref="Failures"/> answers an error instead for a path; <see cref="RedirectsFolders"/> answers a folder asked
-/// without its <c>/</c> with a redirect (as Apache's mod_dav).
+/// without its <c>/</c> with a redirect (as Apache's mod_dav). <see cref="Nextcloud"/> makes one answering as a
+/// Nextcloud does besides (FakeWebDav.Nextcloud.cs).
 /// </summary>
 public sealed partial class FakeWebDav : HttpMessageHandler
 {
@@ -20,7 +21,8 @@ public sealed partial class FakeWebDav : HttpMessageHandler
     public const string Name = "ann";
     public const string Password = "pass word:1";
 
-    private const string Top = "/remote/dav";
+    /// <summary>The folder of the address, decoded (<see cref="Address"/>'s, or a Nextcloud account's files).</summary>
+    private readonly string _top = "/remote/dav";
 
     private readonly SortedDictionary<string, Item> _items = new(StringComparer.Ordinal) { [""] = new(null) };
 
@@ -75,6 +77,8 @@ public sealed partial class FakeWebDav : HttpMessageHandler
     {
         if (request.Headers.Authorization is not { Scheme: "Basic" } auth || auth.Parameter != Basic())
             return new HttpResponseMessage(HttpStatusCode.Unauthorized);
+        if (IsNextcloud && NextcloudAnswer(request) is { } answered)
+            return answered;
         if (PathOf(request.RequestUri!) is not { } path)
             return new HttpResponseMessage(HttpStatusCode.Forbidden);
         if (Failures.TryGetValue(path, out var failure))
@@ -126,7 +130,7 @@ public sealed partial class FakeWebDav : HttpMessageHandler
 
     private string Response(string path, Item item, bool quota)
     {
-        var props = new StringBuilder();
+        var props = new StringBuilder(NextcloudProps(path, item));
         if (quota)
         {
             if (Quota is { } told)
@@ -163,19 +167,22 @@ public sealed partial class FakeWebDav : HttpMessageHandler
     }
 
     /// <summary>The decoded path from the address of a request's; null outside it.</summary>
-    private static string? PathOf(Uri address)
+    private string? PathOf(Uri address)
     {
         var full = Uri.UnescapeDataString(address.AbsolutePath).TrimEnd('/');
-        if (address.Host != "nas.example" || !full.StartsWith(Top, StringComparison.Ordinal))
+        if (address.Host != "nas.example" || !full.StartsWith(_top, StringComparison.Ordinal))
             return null;
-        return full[Top.Length..].Trim('/');
+        return full[_top.Length..].Trim('/');
     }
 
     /// <summary>As servers write them: an absolute path, each name escaped, folders ending in <c>/</c>.</summary>
-    private static string HrefOf(string path, bool folder) =>
-        path.Length == 0
-            ? Top + "/"
-            : Top + "/" + string.Join('/', path.Split('/').Select(Uri.EscapeDataString)) + (folder ? "/" : "");
+    private string HrefOf(string path, bool folder)
+    {
+        var top = string.Join('/', _top.Split('/').Select(Uri.EscapeDataString));
+        return path.Length == 0
+            ? top + "/"
+            : top + "/" + string.Join('/', path.Split('/').Select(Uri.EscapeDataString)) + (folder ? "/" : "");
+    }
 
     private static string Parent(string path) => path.LastIndexOf('/') is var slash and >= 0 ? path[..slash] : "";
 

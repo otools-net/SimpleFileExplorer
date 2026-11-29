@@ -1,0 +1,21 @@
+# One Nextcloud for NextcloudLiveTests (run.sh): SQLite, set up at its first start, memory capped; its files in an
+# anonymous volume removed by `down -v`: nothing is kept.
+name: sfe-nextcloud-check
+services:
+  nextcloud:
+    build: ./nextcloud
+    ports: ["127.0.0.1:8443:443"]
+    volumes: ["${SFE_WEBDAV_CERTS:?}:/certs:ro"]
+    environment:
+      SQLITE_DATABASE: nextcloud
+      NEXTCLOUD_ADMIN_USER: ann
+      NEXTCLOUD_ADMIN_PASSWORD: "pass word:1"
+      NEXTCLOUD_TRUSTED_DOMAINS: localhost
+      OVERWRITEPROTOCOL: https
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -kfs https://localhost/status.php | grep -q '\"installed\":true'"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s

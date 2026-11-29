@@ -1,9 +1,9 @@
 # Connections
 
-**Connections** link SFE to storage outside its libraries: Dropbox, Google Drive and WebDAV servers (a NAS, a web
-host, Nextcloud), for now. For Dropbox and Google Drive, whoever runs the server registers an app at the provider
-once; a WebDAV server needs nothing set up. Then people with the rights connect their account, or one for a space or
-for the whole server. Google Drive's own documents (Docs, Sheets, Slides) can't be opened from SFE yet.
+**Connections** link SFE to storage outside its libraries: Dropbox, Google Drive, Nextcloud and WebDAV servers (a
+NAS, a web host), for now. For Dropbox and Google Drive, whoever runs the server registers an app at the provider
+once; a Nextcloud or a WebDAV server needs nothing set up. Then people with the rights connect their account, or one
+for a space or for the whole server. Google Drive's own documents (Docs, Sheets, Slides) can't be opened from SFE yet.
 
 Connections are made, signed in to again and managed here; their files are browsed and downloaded
 ([browsing a connection](#browsing-a-connection)), changed and uploaded to where you may, copied and moved between a
@@ -80,8 +80,22 @@ when connecting ([below](#adding-a-connection)). Its tab says so; **Kinds allowe
 - A server on this computer or its network (a NAS at home: a private address such as `192.168.…`) is refused unless
   `Sfe:Connections:AllowPrivateAddresses` is `true` in the [configuration](../configuration.md): on a server others
   reach, it would let them call what the network hides.
-- Nextcloud and ownCloud work through their WebDAV address (`https://<host>/remote.php/dav/files/<user>/`), with an
-  app password made in their security settings.
+- ownCloud works through its WebDAV address (`https://<host>/remote.php/dav/files/<user>/`), with an app password
+  made in its security settings. For a Nextcloud, use the **Nextcloud** kind (below): it adds previews, its trash and
+  folders shared for viewing only.
+
+### Nextcloud
+
+Nothing to set up either: each person types their Nextcloud's address, their user name and an **app password**
+when connecting ([below](#adding-a-connection)). The same rules as for WebDAV apply: **https** only, a server on this
+computer or its network only with `Sfe:Connections:AllowPrivateAddresses`.
+
+- An app password is made in Nextcloud under **Personal settings › Security › Devices & sessions › Create new app
+  password**. The account's own password works too, unless two-step sign-in is on; an app password can be revoked
+  there without changing the account's.
+- Compared with a plain WebDAV connection to the same server: deleted items go to Nextcloud's **Deleted files**,
+  Nextcloud's previews are shown as thumbnails, and folders shared with the account for viewing only are shown read
+  only.
 
 ![Administration › Connections › Settings](../images/admin-connections-settings.png)
 
@@ -116,6 +130,13 @@ for all of it).
   when it changes at the server, **Sign in again** with the new one.
 
 ![Adding a WebDAV connection](../images/connections-add-webdav.png)
+
+- **Nextcloud** asks the server's address (`https://cloud.example`, or one with the folder it is installed in; an
+  address copied from the browser while in Nextcloud works too), the user name and an app password: **Continue**
+  finds the account's files and connects at once, or says what is wrong (the name or password refused, no Nextcloud
+  at that address). The connection shows the files of the whole account, or of the **folder** typed in the form.
+
+![Adding a Nextcloud connection](../images/connections-add-nextcloud.png)
 
 A sign-in lasts 10 minutes and works once, for the account that started it.
 
@@ -154,8 +175,8 @@ downloaded for it). Listings, searches and tags use it (below).
 - The first sync lists every folder, one after the other: Dropbox answers about three folders a second, and 500 files
   of one folder in about half a second, so a million files in ten thousand folders take about an hour. It goes on
   where it stopped after a restart. Later syncs only read what changed since (Dropbox and Google Drive tell it; a
-  folder moved into a Google Drive connection from elsewhere is listed then). A WebDAV server tells no changes: each
-  sync lists every folder again, and a folder open in SFE shows what was changed elsewhere when it is listed again.
+  folder moved into a Google Drive connection from elsewhere is listed then). A Nextcloud or WebDAV server tells no
+  changes: each sync lists every folder again, and a folder open in SFE shows what was changed elsewhere when it is listed again.
 - What you change through SFE (new folders, uploads, renames, moves, deletes, copies with the library) is in the
   index at once. A folder copied inside the connection gets its contents at the next sync.
 - If the storage forgets where the index was (Dropbox after a long pause, for example; Google Drive when a shared
@@ -228,18 +249,20 @@ in the usual listing: folders first, sorted as you choose, pictures and videos s
   Dropbox takes changes where it is.
 - A folder you can't change shows the **Read only** chip, as in the library
   ([read-only folders](../user-guide/browsing.md#read-only-folders-and-files)): the connection made read only, its
-  groups given **Read only**, a folder rule, or Dropbox itself refusing changes (a folder shared with the account to
-  view only). Such shared folders, and what is in them, also get a small lock in a listing read from Dropbox.
+  groups given **Read only**, a folder rule, or the provider itself refusing changes (a folder shared with the
+  account to view only, in Dropbox, Google Drive or Nextcloud). Such shared folders, and what is in them, also get a
+  small lock in a listing read from the provider.
 - Where the connection gives you **reads and changes**: **New folder**, **Rename** (F2) and batch rename, **Delete**
-  (into Dropbox's deleted files or Google Drive's trash, where they are kept for a while, as the delete dialog says:
-  no Undo in SFE; restore them at the provider; on a WebDAV server **for good**: the dialog says it can't be undone),
+  (into Dropbox's deleted files, Google Drive's trash or Nextcloud's deleted files, where they are kept for a while, as
+  the delete dialog says: no Undo in SFE; restore them at the provider; on a WebDAV server **for good**: the dialog
+  says it can't be undone),
   and moving or copying inside the connection by cut and paste
   (Ctrl+X / Ctrl+C, Ctrl+V) or by dragging onto a folder. A connection made read only shows none of them. Google
   Drive copies files only: a folder copied there is made again and its files copied one by one, which takes a while
   for a large folder.
 - **Upload** files or folders (the button, or dropping them from the desktop) on such a connection: each part goes
-  on to the provider as it arrives, nothing is kept on the server. A WebDAV server takes a file in one piece: the
-  parts wait in a file on the server running SFE (its free space is checked first) and are sent once the last one
+  on to the provider as it arrives, nothing is kept on the server. A Nextcloud or WebDAV server takes a file in one
+  piece: the parts wait in a file on the server running SFE (its free space is checked first) and are sent once the last one
   is there. In Google Drive, a file being uploaded appears
   once its last part is sent as `name.1a2b3c4d.sfe-partial` in its folder, and takes its name when the upload
   finishes; one left so (the upload given up at the very end) can be deleted. As in the library, a name already taken asks keep both,
@@ -252,8 +275,9 @@ in the usual listing: folders first, sorted as you choose, pictures and videos s
 
 ## Previews of a connection's files
 
-- **Thumbnails** come from Dropbox (asked 25 at a time) or Google Drive (one by one; pictures, videos, PDFs and
-  Google's own documents) and are kept on the server, so a folder seen again shows them at once without asking the
+- **Thumbnails** come from Dropbox (asked 25 at a time), Google Drive (one by one; pictures, videos, PDFs and
+  Google's own documents) or Nextcloud (one by one; the files it makes previews of: pictures, and the others its
+  administrator turned previews on for) and are kept on the server, so a folder seen again shows them at once without asking the
   storage; a file changed there gets a new one. Pictures Dropbox doesn't thumbnail (photos
   over 20 MB, formats it doesn't know) are made by the server from the file itself, when the server has ffmpeg.
   A WebDAV server makes none: the server running SFE makes pictures' thumbnails from the files (downloaded into its

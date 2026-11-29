@@ -6,9 +6,17 @@ namespace Otools.Net.Sfe.Core.Connections.WebDav;
 /// What a WebDAV connection keeps (protected, as every connection's credentials): the folder's address as typed and
 /// checked (<see cref="AddressOf"/>), the name and the password. Sent as HTTP Basic authentication, over https only.
 /// </summary>
-internal sealed record WebDavCredentials(string Address, string Name, string Password)
+/// <param name="Server">A Nextcloud connection's server address (ending in <c>/</c>: its previews are there), the
+/// folder's being its WebDAV address; null for a plain WebDAV server.</param>
+internal sealed record WebDavCredentials(string Address, string Name, string Password, string? Server = null)
 {
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+    };
+
+    /// <summary>The server is a Nextcloud: its own properties are asked (ids, permissions, previews).</summary>
+    public bool IsNextcloud => Server is not null;
 
     /// <summary>The address as a folder's: ending in <c>/</c>, so the paths below it are added to it.</summary>
     public Uri Base => new(Address.EndsWith('/') ? Address : Address + "/");

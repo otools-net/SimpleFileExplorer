@@ -35,7 +35,8 @@ at least two servers, and notes the date, the servers and SFE version in the rel
 
 ### Servers
 
-- **Nextcloud** (its WebDAV address: `https://<host>/remote.php/dav/files/<user>/`, an app password).
+- **Nextcloud** through the WebDAV kind (its WebDAV address: `https://<host>/remote.php/dav/files/<user>/`, an app
+  password); the Nextcloud kind has its own live check: [nextcloud-check](../nextcloud-check/README.md).
 - **Apache mod_dav** or a NAS (Synology's WebDAV Server package, QNAP): answers a folder asked without its `/` with a
   301, which SFE follows once.
 - A server on the home network needs `Sfe:Connections:AllowPrivateAddresses=true` in the configuration and a

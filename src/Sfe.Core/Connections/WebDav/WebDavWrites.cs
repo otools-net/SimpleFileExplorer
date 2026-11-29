@@ -23,11 +23,16 @@ internal sealed class WebDavWrites(WebDavApi api, WebDavStorage storage)
     {
         var taken = await storage.EntryAsync(full, cancellationToken) is not null;
         if (taken || !await MakeFolderAsync(full, cancellationToken))
-            throw new RemoteStorageException(RemoteErrorKind.Exists, $"“{RemotePaths.NameOf(full)}” is already there.");
+        {
+            var name = RemotePaths.NameOf(full);
+            throw new RemoteStorageException(RemoteErrorKind.Exists, $"“{name}” is already there.");
+        }
         return await storage.EntryAsync(full, cancellationToken) ?? new WebDavEntry(full, true, null, null);
     }
 
-    /// <summary>The folder at <paramref name="full"/>, made with those missing above it (an upload's folders).</summary>
+    /// <summary>
+    /// The folder at <paramref name="full"/>, made with those missing above it (an upload's folders).
+    /// </summary>
     public async Task EnsureFolderAsync(string full, CancellationToken cancellationToken)
     {
         if (full.Length == 0)
@@ -36,7 +41,10 @@ internal sealed class WebDavWrites(WebDavApi api, WebDavStorage storage)
         {
             if (entry.IsFolder)
                 return;
-            throw new RemoteStorageException(RemoteErrorKind.Exists, $"A file is named “{RemotePaths.NameOf(full)}”.");
+            {
+                var name = RemotePaths.NameOf(full);
+                throw new RemoteStorageException(RemoteErrorKind.Exists, $"A file is named “{name}”.");
+            }
         }
         await EnsureFolderAsync(RemotePaths.Parent(full), cancellationToken);
         // Made meanwhile by another upload of the same folder: there it is.

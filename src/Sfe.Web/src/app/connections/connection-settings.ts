@@ -8,9 +8,9 @@ import type { SettingTab } from '../settings/settings-schema';
 export const CONNECTION_SETTINGS: SettingTab = {
     id: 'connections',
     title: $localize`Connections`,
-    intro: $localize`Connections to storage outside the libraries (Dropbox). The server itself calls the provider, \
-so these are the whole server's settings; Sfe:Locked (connections.*) in the configuration fixes them. Each \
-kind's app is set up in the Providers tab.`,
+    intro: $localize`Connections to storage outside the libraries (Dropbox, Google Drive, Nextcloud…). The server \
+itself calls the provider, so these are the whole server's settings; Sfe:Locked (connections.*) in the \
+configuration fixes them. Each kind's app is set up in the Providers tab.`,
     groups: [
         {
             title: $localize`What is allowed`,

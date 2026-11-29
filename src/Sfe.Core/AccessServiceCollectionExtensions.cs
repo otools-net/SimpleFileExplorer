@@ -9,6 +9,7 @@ using Otools.Net.Sfe.Core.Backup;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Dropbox;
 using Otools.Net.Sfe.Core.Connections.GoogleDrive;
+using Otools.Net.Sfe.Core.Connections.Nextcloud;
 using Otools.Net.Sfe.Core.Connections.WebDav;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Logs;
@@ -139,6 +140,7 @@ public static class AccessServiceCollectionExtensions
             new SpooledUploads(Path.Combine(Path.GetDirectoryName(codePath)!, SpooledUploads.FolderName))
         );
         services.AddSingleton<IConnectionProvider, WebDavProvider>();
+        services.AddSingleton<IConnectionProvider, NextcloudProvider>();
         // Their credentials are protected by the Api's keys (ICredentialProtector, AddSfeSecurity).
         services.AddSingleton<ConnectionService>();
         services.AddSingleton<ConnectionSharing>();

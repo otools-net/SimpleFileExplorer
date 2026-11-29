@@ -1275,6 +1275,20 @@ const scenes = {
             return 1; })()`);
         await sleep(300);
         await b.shot(OUT + 'connections-add-webdav.png');
+        // Nextcloud picked: the server's address, the user name and an app password.
+        await b.eval(`(() => { const kind = document.querySelector('[data-kind]'); kind.value = 'nextcloud';
+            kind.dispatchEvent(new Event('change')); return 1; })()`);
+        await sleep(400);
+        await b.eval(`(() => {
+            const set = (selector, v) => { const input = document.querySelector(selector);
+                input.value = v; input.dispatchEvent(new Event('input')); };
+            set('[data-name]', 'Family cloud');
+            set('[data-field=address]', 'https://cloud.example');
+            set('[data-field=name]', 'ann');
+            set('[data-field=password]', 'abcde-fghij-klmno-pqrst-uvwxy');
+            return 1; })()`);
+        await sleep(300);
+        await b.shot(OUT + 'connections-add-nextcloud.png');
         await b.eval(appKey(null));
         await b.close();
     },

@@ -4,18 +4,6 @@ using System.Xml.Linq;
 
 namespace Otools.Net.Sfe.Core.Connections.WebDav;
 
-/// <summary>One item of a <c>PROPFIND</c>'s answer, with the properties the server gave (status 200).</summary>
-/// <param name="Path">Decoded, from the connection's address (not its root folder), without <c>/</c> at either
-/// end.</param>
-internal sealed record WebDavEntry(
-    string Path,
-    bool IsFolder,
-    long? Length,
-    DateTime? Modified,
-    long? QuotaUsed = null,
-    long? QuotaAvailable = null
-);
-
 /// <summary>
 /// Reads a <c>207 Multi-Status</c> answer one <c>response</c> at a time (a folder of many items is never held as one
 /// document); an item outside the connection's address, or of a name no path can hold, is left out.
@@ -23,6 +11,8 @@ internal sealed record WebDavEntry(
 internal static class WebDavMultiStatus
 {
     private static readonly XNamespace Dav = "DAV:";
+    private static readonly XNamespace OwnCloud = "http://owncloud.org/ns";
+    private static readonly XNamespace Nextcloud = "http://nextcloud.org/ns";
 
     private static readonly XmlReaderSettings Settings = new()
     {
@@ -82,16 +72,24 @@ internal static class WebDavMultiStatus
             .Where(p => p.Element(Dav + "status")?.Value.Contains(" 200 ", StringComparison.Ordinal) ?? false)
             .SelectMany(p => p.Elements(Dav + "prop").Elements())
             .ToList();
-        XElement? Prop(string name) => found.FirstOrDefault(p => p.Name == Dav + name);
+        XElement? Prop(XName name) => found.FirstOrDefault(p => p.Name == name);
 
-        var isFolder = Prop("resourcetype")?.Element(Dav + "collection") is not null;
+        var isFolder = Prop(Dav + "resourcetype")?.Element(Dav + "collection") is not null;
         return new WebDavEntry(
             path,
             isFolder,
-            isFolder ? null : Number(Prop("getcontentlength")),
-            Date(Prop("getlastmodified")),
-            Number(Prop("quota-used-bytes")),
-            Number(Prop("quota-available-bytes"))
+            isFolder ? null : Number(Prop(Dav + "getcontentlength")),
+            Date(Prop(Dav + "getlastmodified")),
+            Number(Prop(Dav + "quota-used-bytes")),
+            Number(Prop(Dav + "quota-available-bytes")),
+            Prop(OwnCloud + "fileid")?.Value.Trim() is { Length: > 0 } id ? id : null,
+            Prop(OwnCloud + "permissions")?.Value.Trim(),
+            Prop(Nextcloud + "has-preview")?.Value.Trim() switch
+            {
+                "true" or "1" => true,
+                "false" or "0" => false,
+                _ => null,
+            }
         );
     }
 

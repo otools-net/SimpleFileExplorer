@@ -1,4 +1,5 @@
 using System.Net;
+using Otools.Net.Sfe.Core.Connections.Nextcloud;
 
 namespace Otools.Net.Sfe.Core.Connections.WebDav;
 
@@ -6,8 +7,9 @@ namespace Otools.Net.Sfe.Core.Connections.WebDav;
 /// The files of a WebDAV server seen from a connection's root folder (below the address typed): a folder listed whole
 /// by one <c>PROPFIND</c> (depth 1), an item, its content whole or in part (<c>Range</c>), the space when the server
 /// tells it (RFC 4331); changes (<see cref="WebDavWrites"/>) and uploads (<see cref="WebDavUploads"/>, kept on the
-/// server's disk until sent in one <c>PUT</c>). No thumbnails, no change cursor, no trash: a delete is for good
-/// (agents/docs/features/webdav.md).
+/// server's disk until sent in one <c>PUT</c>). No change cursor; no thumbnails and no trash (a delete is for good),
+/// but on a Nextcloud: there items have ids and permissions, pictures previews (<see cref="NextcloudPreviews"/>), and
+/// a delete goes to its trash (agents/docs/features/webdav.md, nextcloud.md).
 /// </summary>
 public sealed class WebDavStorage : IRemoteStorage
 {
@@ -16,11 +18,20 @@ public sealed class WebDavStorage : IRemoteStorage
     private readonly WebDavUploads _uploads;
     private readonly HttpClient _http;
     private readonly string _root;
+    private readonly NextcloudPreviews? _previews;
 
     /// <param name="http">Made by <see cref="OutboundPolicy"/> for the server's rule; disposed with this.</param>
-    internal WebDavStorage(WebDavApi api, SpooledUploads spools, HttpClient http, string rootPath)
+    /// <param name="previews">A Nextcloud's; null for a plain WebDAV server.</param>
+    internal WebDavStorage(
+        WebDavApi api,
+        SpooledUploads spools,
+        HttpClient http,
+        string rootPath,
+        NextcloudPreviews? previews = null
+    )
     {
         _api = api;
+        _previews = previews;
         _root = rootPath;
         _writes = new WebDavWrites(api, this);
         _uploads = new WebDavUploads(api, spools, _writes);
@@ -102,8 +113,14 @@ public sealed class WebDavStorage : IRemoteStorage
             ? throw new RemoteStorageException(RemoteErrorKind.Refused, "The connection's top can't be deleted.")
             : _writes.DeleteAsync(Full(path), cancellationToken);
 
-    public Task<RemoteContent?> ThumbnailAsync(string path, int size, CancellationToken cancellationToken) =>
-        throw new RemoteStorageException(RemoteErrorKind.NotSupported, "WebDAV servers make no thumbnails.");
+    public async Task<RemoteContent?> ThumbnailAsync(string path, int size, CancellationToken cancellationToken)
+    {
+        if (_previews is null)
+            throw new RemoteStorageException(RemoteErrorKind.NotSupported, "WebDAV servers make no thumbnails.");
+        return await EntryAsync(Full(path), cancellationToken) is { } entry
+            ? await _previews.GetAsync(entry, size, cancellationToken)
+            : null;
+    }
 
     public Task<RemoteChanges> ChangesAsync(string? cursor, CancellationToken cancellationToken) =>
         throw new RemoteStorageException(RemoteErrorKind.NotSupported, "WebDAV servers tell no changes.");
@@ -146,7 +163,9 @@ public sealed class WebDavStorage : IRemoteStorage
             path,
             entry.IsFolder,
             entry.Length,
-            entry.Modified
+            entry.Modified,
+            entry.Id,
+            ReadOnly: NextcloudPermissions.IsReadOnly(entry)
         );
     }
 
