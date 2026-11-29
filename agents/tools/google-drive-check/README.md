@@ -46,6 +46,20 @@ What SFE does with Google Drive: [google-drive](../../docs/features/google-drive
   `.sfe-partial` left behind.
 - [ ] Copy and move between the library and the connection (operations panel), md5 checked.
 
+## Thumbnails and changes (6.5c)
+
+- [ ] A folder of photos, videos, a PDF and a Google Doc: each shows Google's thumbnail; a photo's Properties show its
+  width and height (a photo taken upright with a phone: as seen), a video its length.
+- [ ] The server's log while thumbnails load: calls to `*.googleusercontent.com` only, no link written in full.
+- [ ] Index the connection (Run now), then at drive.google.com: add a file, rename a folder holding a tagged file,
+  move a folder in from outside the connection's folder, trash a file, delete one for good (trash emptied). The next
+  sync is short (changes, no listing): the renamed folder's file keeps its tag, the moved-in folder's files are
+  searchable, the trashed and deleted ones are gone.
+- [ ] A connection showing every shared drive: be added to a new shared drive; the next sync lists everything again
+  once (log line: the provider reset the change cursor).
+- [ ] Not checked against Google yet: the answer to a page token Drive no longer knows (taken as a reset when 400 or
+  404), and that `changes` without `driveId` brings My Drive's changes only.
+
 ## Browse and download (6.5a)
 
 - [ ] The connection opens on **My Drive** and **Shared drives**; a shared drive the account is a member of lists

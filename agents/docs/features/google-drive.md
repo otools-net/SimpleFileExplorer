@@ -2,18 +2,20 @@
 
 Code: `src/Sfe.Core/Connections/GoogleDrive/` (`GoogleDriveProvider`, `GoogleOAuth`, `GoogleAccessTokens`,
 `GoogleDriveApi`, `GoogleDriveErrors`, `GoogleDriveModels`, `DrivePaths`, `DriveNames`, `DriveFolderIds`,
-`DriveListCursor`, `DriveWrites`, `DriveUploads`, `GoogleDriveStorage`). Tests: `GoogleDriveProviderTests`,
-`GoogleDriveStorageTests`, `GoogleDriveWriteTests`, `ConnectionProviderRouteTests` (`GoogleDrive…`),
+`DriveListCursor`, `DriveCursorText`, `DriveWrites`, `DriveUploads`, `DriveThumbnails`, `DriveChanges`,
+`DriveChangePlaces`, `DriveChangeCursor`, `GoogleDriveStorage`). Tests: `GoogleDriveProviderTests`,
+`GoogleDriveStorageTests`, `GoogleDriveWriteTests`, `GoogleDriveChangeTests`, `GoogleDriveIndexTests`,
+`ConnectionProviderRouteTests` (`GoogleDrive…`),
 `GoogleDriveStoreTests` (Sfe.Client.Tests, the shared `FileStoreContract`), transport
-`tests/Sfe.Tests/Infrastructure/Connections/FakeGoogleDrive.cs` (+ `.Writes.cs`).
+`tests/Sfe.Tests/Infrastructure/Connections/FakeGoogleDrive.cs` (+ `.Writes.cs`, `.Changes.cs`).
 Manual check list: [agents/tools/google-drive-check](../../tools/google-drive-check/README.md). The provider
 contract: [connection-providers](connection-providers.md). User docs: [Google
 Drive](../../../docs/administration/connections.md#google-drive).
 
-**State (release 2.0 step 6.5b, 2026-11-29): reads and writes.** Sign-in, browsing (My Drive, shared drives),
-item, content whole or in part, space (6.5a); new folders, moves, renames, copies, deletes, uploads (6.5b).
-Thumbnails, the index's change cursor and Google Docs exported (6.5c) throw `NotSupported`; the capabilities say so
-(no thumbnails, no change cursor), so the index lists folder by folder without following changes.
+**State (release 2.0 step 6.5c, 2026-11-29): done but Google Docs.** Sign-in, browsing (My Drive, shared drives),
+item, content whole or in part, space (6.5a); new folders, moves, renames, copies, deletes, uploads (6.5b);
+thumbnails and the index's change cursor (6.5c). Google's own documents stay listed and not downloadable (exporting
+them, as PDF or Office files, is left for after 2.0).
 
 ## No SDK
 
@@ -121,6 +123,37 @@ Thumbnails, the index's change cursor and Google Docs exported (6.5c) throw `Not
 - Not checked against Google yet (no live tests): that asking a finished session again answers the file (a finish
   retried after `Exists`), and `bytes */0` making an empty file. The manual check list covers both.
 
+## Thumbnails (`DriveThumbnails`)
+
+- Capability `Thumbnails`; `ThumbnailsAsync` asks one file after the other (Drive has no batch): per file the
+  path's query, `files/<id>?fields=hasThumbnail,thumbnailLink,imageMediaMetadata,videoMediaMetadata`, then the link.
+- `thumbnailLink` lasts hours and is at `*.googleusercontent.com` (added to the rule hosts), so it is never kept:
+  asked each time, fetched by the server **with the access token** (Google answers private files' links so), its
+  `=s<n>` end set to the size asked (16–2048). 403 / 404 = none (null); at most 4 MiB read.
+- Drive makes them for pictures, videos, PDFs and its own documents (Docs get one though they can't be downloaded).
+- Media: `imageMediaMetadata` width / height swapped when `rotation` is 1 or 3 (as seen), `videoMediaMetadata`
+  width, height, `durationMillis`; given as `RemoteThumbnail.Media` (rows get them, as Dropbox's).
+
+## Changes (`DriveChanges`, `DriveChangePlaces`)
+
+- Capability `ChangeCursor`. The cursor (`DriveChangeCursor`, base64url JSON) holds a page token per corpus the
+  root folder covers: My Drive (`changes` without `driveId`: the account's own corpus) and each shared drive
+  (`driveId`, with its shown name); `AllDrives` when the root is the top or `Shared drives`. Each read asks one
+  page of each corpus (100 changes: `ChangePageSize`), `HasMore` while one has a `nextPageToken`; the last page
+  gives `newStartPageToken`.
+- **Resets**: a cursor that isn't one, a corpus answering 400 / 404 (token not known, drive gone) and, with
+  `AllDrives`, the shared drives listed now differing by id or shown name from the cursor's (one added was never
+  listed; a rename changes every path under it). Checked by one `drives.list` per read.
+- Drive tells a file by id with its parent ids: `DriveChangePlaces` makes its path by walking parents by id
+  (`files/<id>`, kept per read; My Drive's real id from `files/root`, the shared drives' ids) and asks its shown
+  name among the items of its folder sharing its name (`NamedAsync`, one query per change: hence small pages).
+  Trashed, removed, in no folder SFE shows (only shared with the account), deeper than 100, or outside the root:
+  `RemoteChange.GoneById`. A shared drive's own change (`changeType: drive`) and My Drive or a shared drive itself
+  are skipped. Every folder is `Unlisted` (Drive tells the folder, not what it holds): the index lists it when it
+  doesn't hold it ([connection-index](connection-index.md#sync-connectionindexer)).
+- Not checked against Google (manual check list): the status of a token Drive no longer knows, and that the
+  account's corpus without `includeItemsFromAllDrives` holds My Drive's changes only.
+
 ## Errors (`GoogleDriveErrors`)
 
 - 401 `CredentialsEnded` (after the retry), 429 and `rateLimitExceeded` / `userRateLimitExceeded` `RateLimited`
@@ -137,6 +170,12 @@ Thumbnails, the index's change cursor and Google Docs exported (6.5c) throw `Not
   (`cannotCopyFile` for a folder, "Copy of …" without a name), trashed items (and what is in a trashed folder) left
   out of queries, resumable sessions (unaligned parts refused, parts elsewhere not kept). Helpers `ChildrenOf`,
   `IdOf`, `TextOf`, `IsTrashed`; `root` as a parent is My Drive's id.
+- The fake's changes (`FakeGoogleDrive.Changes.cs`): a log of the items added or changed, the page token its length;
+  each item once per page as it is now; `Rename`, `MoveTo`, `Trash`, `Restore`, `Delete` (for good: `removed`)
+  as made at Google; `ForgottenBefore` refuses old tokens (404). Thumbnail links at `lh3.googleusercontent.com`
+  answer `thumbnail <id> <size>`; `Media` sets what Drive tells of a picture or video.
+- The index keys of a Google Drive connection keep the case (`CaseInsensitiveNames` false): tests look rows up by
+  `Photos/Trips/Beach.jpg`, not lower case as with the fake provider.
 - `GoogleDriveStoreTests` runs `FileStoreContract` through the server's routes: `TokenServer.StartAsync` takes any
   `IConnectionProvider` (replacing the server's own of its type) and `ConnectAsync` a kind and a root
   (`My Drive`); the client ID and secret come from the configuration.

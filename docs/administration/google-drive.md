@@ -178,9 +178,17 @@ files.
 | A Google Doc, Sheet or Slides file can't be opened | Google's own documents have no file to download yet. They are listed, and zips list them in `SFE - left out.txt`. |
 | A folder renamed at Google still opens under its old name | SFE remembers folders for two minutes. Wait, then open it again. |
 
+## Thumbnails and changes made in Google Drive
+
+- Pictures, videos, PDFs and Google's own documents show the thumbnail Google Drive makes for them, and pictures and
+  videos their size and a video its length, as Google Drive tells them. A file Google Drive has none for shows its
+  type's icon.
+- Once the space's index has listed the connection, it follows what changes in Google Drive itself (its website, its
+  apps, other people in a shared drive) instead of listing everything again: a folder renamed or moved there takes
+  its files and their tags with it, a folder moved in from elsewhere is listed, what goes to Google Drive's trash or
+  leaves the connection's folder leaves the index. A shared drive added, removed or renamed (for a connection showing
+  every shared drive) lists the connection again once.
+
 ## What a Google Drive connection doesn't do yet
 
-- Thumbnails of pictures and videos: files show their type's icon.
-- Following changes made in Google Drive itself (its website, its apps). The space's index finds them at its next
-  sync of each folder, and the folder you are viewing shows them when it is listed again.
 - Opening or downloading Google's own documents (Docs, Sheets, Slides).

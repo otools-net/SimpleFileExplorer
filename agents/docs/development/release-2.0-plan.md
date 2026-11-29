@@ -746,7 +746,7 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
   are `list` textareas. New `multi-select` settings field type (checkboxes); kinds from 6.3's route (empty = all,
   shown as "All kinds"), levels fixed (account, library, server). Kinds validated against registered providers;
   unknown saved values shown flagged, not dropped. After 6.3.
-- [ ] **6.5 Google Drive** (IDEA-009, L, split). Owner's order: **Google Drive first**. My Drive and shared drives
+- [x] **6.5 Google Drive** (IDEA-009, L, split). Owner's order: **Google Drive first**. My Drive and shared drives
   the account sees. Passes 6.1's shared suite. Notes: [google-drive](../features/google-drive.md).
   - [x] **6.5a Sign-in and reads** (M). Done 2026-11-29: REST v3 without the SDK (`Google.Apis.Auth` brings
     `System.Management` and its own flows); client ID + **required** secret (`ProviderApp.SecretRequired`, answered
@@ -765,9 +765,14 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     resumable sessions (parts multiples of 256 KiB, `WrongOffset` from `Range` of a 308), name clashes by query
     (Drive allows duplicates: `Fail`/`KeepBoth`/`Replace` checked by SFE), the folder cache dropped for what
     moves; capabilities on; `FakeGoogleDrive` grown, then a `FileStoreContract` subclass in Sfe.Client.Tests.
-  - [ ] **6.5c Thumbnails, changes, Docs** (M): `thumbnailLink` (short-lived, fetched by the server), the changes
-    API (`startPageToken`, `changes.list` with `driveId` per shared drive) for the index, Google Docs exported
-    later (shown not downloadable until then).
+  - [x] **6.5c Thumbnails, changes, Docs** (M). Done 2026-11-29: `DriveThumbnails` (link asked each time, fetched
+    with the token from `*.googleusercontent.com`, media from Drive's metadata); `DriveChanges` (a token per corpus
+    in the cursor; shared drives added / renamed = reset) and `DriveChangePlaces` (ids to shown paths; gone or
+    outside = `RemoteChange.GoneById`; folders `Unlisted`); the index takes changes told by id
+    (`RemoteChangePage`: removals by `ProviderId`, folder trees moved by id, unlisted folders listed after the
+    changes). Google Docs stay not downloadable (export after 2.0). Was: `thumbnailLink` (short-lived, fetched by
+    the server), the changes API (`startPageToken`, `changes.list` with `driveId` per shared drive) for the index,
+    Google Docs exported later (shown not downloadable until then).
 - [ ] **6.6 WebDAV** (M), then **6.7 Nextcloud** (S–M: WebDAV with app passwords, Nextcloud previews and trash if
   6.2 says so), then **6.8 FTP / FTPS / SFTP** (M–L). Each passes the shared suite; recorded answers in tests, no
   live service in CI (owner's choice: no live tests).
@@ -802,10 +807,10 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-29):** **6.5b** (Google Drive: writes and uploads,
-  [google-drive](../features/google-drive.md#writes-drivewrites)) done, after **6.5a**. Next: **6.5c** (thumbnails,
-  changes, Docs; the fake grows again in `FakeGoogleDrive.Writes.cs`'s manner: a partial file per area). Before
-  (2026-11-28): **6.1** to **6.4**. A new provider's tests
+- **Last session (2026-11-29):** **6.5c** (Google Drive: thumbnails and changes,
+  [google-drive](../features/google-drive.md#changes-drivechanges-drivechangeplaces)) done, so **6.5** is. Next:
+  **6.6 WebDAV** (a provider without a change cursor: `RemoteChange.Id` / `Unlisted` are for id-addressed providers
+  only). Before: **6.5a**, **6.5b**; (2026-11-28) **6.1** to **6.4**. A new provider's tests
   add a subclass of `FileStoreContract` (`tests/Sfe.Client.Tests/FileStores/`) seeding its backend like
   `FakeConnectionStoreTests`. Phase 5 notes: a new widget = a line in
   `DASHBOARD_WIDGETS`, a component in `dashboard/widgets/` and a case in `widgets/widgets.spec.ts` (rendered alone

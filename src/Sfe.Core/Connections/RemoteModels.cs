@@ -31,8 +31,18 @@ public enum RemoteConflict
     Replace,
 }
 
-/// <param name="Item">The item as it is now; null when it was deleted.</param>
-public sealed record RemoteChange(string Path, RemoteItem? Item);
+/// <param name="Path">Where the item is now, or was (deleted); empty for a deletion told by <paramref name="Id"/>
+/// alone.</param>
+/// <param name="Item">The item as it is now; null when it was deleted (or left the connection's root folder).</param>
+/// <param name="Id">A deleted item's provider id, from a provider that can't tell where it was (Google Drive tells
+/// ids): the index finds it by its id.</param>
+/// <param name="Unlisted">A folder whose items the changes don't bring (moved in from elsewhere, taken back from the
+/// trash): listed after the changes when the index doesn't hold it.</param>
+public sealed record RemoteChange(string Path, RemoteItem? Item, string? Id = null, bool Unlisted = false)
+{
+    /// <summary>An item gone (deleted, or out of the root folder), known by its provider id only.</summary>
+    public static RemoteChange GoneById(string id) => new("", null, id);
+}
 
 /// <param name="Cursor">To ask from next time.</param>
 /// <param name="HasMore">More changes wait: ask again with <paramref name="Cursor"/>.</param>

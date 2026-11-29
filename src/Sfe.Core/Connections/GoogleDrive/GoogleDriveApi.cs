@@ -22,6 +22,12 @@ internal sealed class GoogleDriveApi(HttpClient http, Func<bool, CancellationTok
     /// <summary>Items per page of a folder: Drive's largest.</summary>
     public const int PageSize = 1000;
 
+    /// <summary>
+    /// Changes per page: each file changed may cost a query (its name among its folder's, <see cref="DriveChanges"/>),
+    /// so pages stay small.
+    /// </summary>
+    public const int ChangePageSize = 100;
+
     /// <summary>What SFE reads of a file.</summary>
     public const string FileFields =
         "id,name,mimeType,size,modifiedTime,createdTime,md5Checksum,parents,trashed,driveId,"
@@ -95,6 +101,43 @@ internal sealed class GoogleDriveApi(HttpClient http, Func<bool, CancellationTok
     /// <summary>The account: <paramref name="fields"/> of <c>about</c> (Drive asks which).</summary>
     public Task<DriveAbout> AboutAsync(string fields, CancellationToken cancellationToken) =>
         GetAsync<DriveAbout>($"about?fields={Uri.EscapeDataString(fields)}", cancellationToken);
+
+    /// <summary>Where the changes of My Drive (no <paramref name="driveId"/>) or of a shared drive start now.</summary>
+    public async Task<string> StartPageTokenAsync(string? driveId, CancellationToken cancellationToken)
+    {
+        var answer = await GetAsync<DriveStartPageToken>(
+            "changes/startPageToken?supportsAllDrives=true" + DriveQuery(driveId),
+            cancellationToken
+        );
+        return answer.StartPageToken
+            ?? throw new RemoteStorageException(RemoteErrorKind.Unavailable, "Google Drive gave no change token.");
+    }
+
+    /// <summary>
+    /// A page of the changes since <paramref name="pageToken"/>: of My Drive (no <paramref name="driveId"/>: the
+    /// account's own corpus) or of one shared drive; files gone included.
+    /// </summary>
+    public Task<DriveChangeList> ChangesAsync(string pageToken, string? driveId, CancellationToken cancellationToken)
+    {
+        var fields = $"nextPageToken,newStartPageToken,changes(changeType,removed,fileId,file({FileFields}))";
+        return GetAsync<DriveChangeList>(
+            $"changes?pageToken={Uri.EscapeDataString(pageToken)}&pageSize={ChangePageSize}&includeRemoved=true"
+                + $"&supportsAllDrives=true&fields={Uri.EscapeDataString(fields)}"
+                + DriveQuery(driveId),
+            cancellationToken
+        );
+    }
+
+    /// <summary>A file's thumbnail link (short-lived) and its size and length.</summary>
+    public Task<DriveThumbnailFile> ThumbnailFileAsync(string id, CancellationToken cancellationToken) =>
+        GetAsync<DriveThumbnailFile>(
+            $"files/{Uri.EscapeDataString(id)}?supportsAllDrives=true&fields="
+                + Uri.EscapeDataString(
+                    "id,hasThumbnail,thumbnailLink,imageMediaMetadata(width,height,rotation),"
+                        + "videoMediaMetadata(width,height,durationMillis)"
+                ),
+            cancellationToken
+        );
 
     /// <summary>A file's content, or the part asked for: the answer, its body not read yet.</summary>
     public Task<HttpResponseMessage> DownloadAsync(
@@ -256,6 +299,10 @@ internal sealed class GoogleDriveApi(HttpClient http, Func<bool, CancellationTok
             ? $"&corpora=drive&driveId={Uri.EscapeDataString(drive)}"
                 + "&supportsAllDrives=true&includeItemsFromAllDrives=true"
             : "&supportsAllDrives=true&includeItemsFromAllDrives=true";
+
+    /// <summary>The changes of one shared drive, else of the account's own corpus (My Drive).</summary>
+    private static string DriveQuery(string? driveId) =>
+        driveId is null ? "" : $"&driveId={Uri.EscapeDataString(driveId)}&includeItemsFromAllDrives=true";
 
     /// <summary>A text inside a query's quotes: <c>\</c> and <c>'</c> escaped.</summary>
     private static string Quoted(string text) => text.Replace("\\", "\\\\").Replace("'", "\\'");

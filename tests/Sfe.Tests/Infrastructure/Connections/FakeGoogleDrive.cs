@@ -12,8 +12,8 @@ namespace Otools.Net.Sfe.Tests.Infrastructure;
 /// agents/docs/features/google-drive.md): the transport given to
 /// <see cref="Otools.Net.Sfe.Core.Connections.OutboundPolicy"/>, so no test calls Google. Items by id under My Drive
 /// (<see cref="RootId"/>, also <c>root</c>) or a shared drive; queries of the shapes SFE sends; content with ranges;
-/// writes and resumable uploads (FakeGoogleDrive.Writes.cs). Keeps every request; <see cref="Failures"/> answers an
-/// error instead for a path.
+/// writes and resumable uploads (FakeGoogleDrive.Writes.cs), changes and thumbnails (FakeGoogleDrive.Changes.cs).
+/// Keeps every request; <see cref="Failures"/> answers an error instead for a path.
 /// </summary>
 public sealed partial class FakeGoogleDrive : HttpMessageHandler
 {
@@ -144,6 +144,8 @@ public sealed partial class FakeGoogleDrive : HttpMessageHandler
         var query = Query(request);
         if (Write(request, path, body) is { } written)
             return written;
+        if (Changes(request, path) is { } changes)
+            return changes;
         if (path == "/drive/v3/about")
             return About();
         if (path == "/drive/v3/drives")
@@ -251,6 +253,7 @@ public sealed partial class FakeGoogleDrive : HttpMessageHandler
             json["size"] = $"{bytes.Length}";
             json["md5Checksum"] = Convert.ToHexStringLower(System.Security.Cryptography.MD5.HashData(bytes));
         }
+        Thumbnail(json, item);
         if (DriveOf(item.Parent) is { } drive)
             json["driveId"] = drive;
         return json;
@@ -281,6 +284,7 @@ public sealed partial class FakeGoogleDrive : HttpMessageHandler
         if (item.Parent == "root")
             item = item with { Parent = RootId };
         _items[item.Id] = item;
+        _log.Add((item.Id, false));
         return item.Id;
     }
 

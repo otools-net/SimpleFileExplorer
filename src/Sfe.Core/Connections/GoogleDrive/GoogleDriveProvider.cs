@@ -34,9 +34,14 @@ public sealed class GoogleDriveProvider(OutboundPolicy outbound, ProviderSecrets
     );
 
     /// <summary>
-    /// What the server calls: the token endpoint and the API. The browser alone goes to the consent page.
+    /// What the server calls: the token endpoint, the API, and the hosts of thumbnail links. The browser alone goes
+    /// to the consent page.
     /// </summary>
-    public static readonly OutboundRule Rule = new(["oauth2.googleapis.com", "www.googleapis.com"]);
+    public static readonly OutboundRule Rule = new([
+        "oauth2.googleapis.com",
+        "www.googleapis.com",
+        "*.googleusercontent.com",
+    ]);
 
     private readonly GoogleAccessTokens _tokens = new(clock ?? TimeProvider.System);
     private readonly DriveFolderIds _folders = new(clock ?? TimeProvider.System);
@@ -48,8 +53,8 @@ public sealed class GoogleDriveProvider(OutboundPolicy outbound, ProviderSecrets
     ProviderApp? IConnectionProvider.App => App;
 
     /// <summary>
-    /// Thumbnails and changes come with the next step. Upload parts are multiples of 256 KiB
-    /// (<see cref="DriveUploads.PartMultiple"/>) but for the last: so is the largest.
+    /// Upload parts are multiples of 256 KiB (<see cref="DriveUploads.PartMultiple"/>) but for the last: so is the
+    /// largest. Thumbnails one by one (no batch at Drive).
     /// </summary>
     public ProviderCapabilities Capabilities { get; } =
         new()
@@ -59,6 +64,8 @@ public sealed class GoogleDriveProvider(OutboundPolicy outbound, ProviderSecrets
             MaxUploadPart = 16 * 1024 * 1024,
             ServerSideCopy = true,
             ServerSideMove = true,
+            Thumbnails = true,
+            ChangeCursor = true,
             ContentHash = "md5",
             OwnTrash = true,
             UniqueNames = false,

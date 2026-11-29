@@ -73,6 +73,14 @@ real account: [dropbox-check](../../tools/dropbox-check/README.md#index-of-a-lar
   feed tells open listings (`ConnectionFeed`). A folder copied by the provider is added unlisted; its items come with
   the next sync. During a full listing a folder SFE changed keeps its pass (`RemoteIndexScope.BySfe` /
   `PassUnderWay`), else the listing took it as met and dropped its other items (fixed in phase 2).
+- **Changes told by id** (Google Drive; `RemoteChangePage`): a page is written change by change in the provider's
+  order. A deletion told by id alone (`RemoteChange.GoneById`) is found by `ProviderId` (file, else folder) and
+  removed by its path; unknown, ignored. A folder put whose row by id is at another path (not removed) moves its tree
+  (`RemoteTreeMoves`, saved first, then `ChangeTracker.Clear()` and a new writer: tracked rows hold old paths;
+  the state row is read after the page for that reason). A folder `Unlisted` and not held at its path is left
+  `Pending` (`Listed` false); after the changes, the reader runs `RemoteListingPass` when any folder is pending
+  (a sync stopped before listing it resumes so: pending folders exist in `Following` only this way). Dropbox's
+  changes (a moved folder = removals then additions) never meet these: its removed rows aren't moved.
 - While a folder of the connection is open in a tab, its changes are read every 30 s without a history run
   (`ConnectionWatchers`, `ConnectionIndexes.FollowAsync`: [change-feed](change-feed.md)).
 - Task `ConnectionIndex` ("Connection index"): one history run per connection synced; Run now and schedules sync

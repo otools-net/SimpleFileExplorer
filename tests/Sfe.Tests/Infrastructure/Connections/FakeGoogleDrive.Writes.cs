@@ -105,7 +105,7 @@ public sealed partial class FakeGoogleDrive
             Trashed = (bool?)metadata["trashed"] ?? item.Trashed,
             Modified = (string?)metadata["modifiedTime"] ?? item.Modified,
         };
-        _items[id] = item;
+        Change(id, item);
         return Json(HttpStatusCode.OK, ItemJson(item));
     }
 

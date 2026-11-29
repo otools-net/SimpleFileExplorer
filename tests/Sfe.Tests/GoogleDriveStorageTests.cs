@@ -286,24 +286,6 @@ public sealed class GoogleDriveStorageTests
         Assert.AreEqual(RemoteErrorKind.Unavailable, (await FailureAsync(storage)).Kind);
     }
 
-    [TestMethod]
-    public async Task ChangesFollowedAndThumbnailsAreNotSupportedYet()
-    {
-        await using var storage = Open();
-
-        Func<Task>[] calls =
-        [
-            () => storage.ChangesAsync(null, Token),
-            () => storage.ThumbnailAsync("My Drive/a", 256, Token),
-        ];
-        foreach (var call in calls)
-        {
-            var error = await Assert.ThrowsExactlyAsync<RemoteStorageException>(call);
-            Assert.AreEqual(RemoteErrorKind.NotSupported, error.Kind);
-        }
-        Assert.IsTrue(_google.Requests.All(r => GoogleDriveProvider.Rule.Allows(r.Request.RequestUri!)));
-    }
-
     private IRemoteStorage Open(string root = "")
     {
         var options = new ConnectionOptions();

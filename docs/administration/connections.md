@@ -2,8 +2,7 @@
 
 **Connections** link SFE to storage outside its libraries: Dropbox and Google Drive, for now. Whoever runs the server
 registers an app at the provider once; then people with the rights connect their account, or one for a space or for
-the whole server. Google Drive's files don't show thumbnails yet, and SFE doesn't follow what changes in Google Drive
-itself: its index lists it again folder by folder.
+the whole server. Google Drive's own documents (Docs, Sheets, Slides) can't be opened from SFE yet.
 
 Connections are made, signed in to again and managed here; their files are browsed and downloaded
 ([browsing a connection](#browsing-a-connection)), changed and uploaded to where you may, copied and moved between a
@@ -132,13 +131,15 @@ downloaded for it). Listings, searches and tags use it (below).
 
 - It begins the first time someone opens the connection in the space, and is brought up to date again when the
   connection is opened and its index is more than 10 minutes old. While someone views one of its folders, what
-  changed in Dropbox is read every 30 seconds or so (not a run of the task below).
+  changed in Dropbox or Google Drive is read every 30 seconds or so (not a run of the task below).
 - The first sync lists every folder, one after the other: Dropbox answers about three folders a second, and 500 files
   of one folder in about half a second, so a million files in ten thousand folders take about an hour. It goes on
-  where it stopped after a restart. Later syncs only read what changed since (Dropbox tells it).
+  where it stopped after a restart. Later syncs only read what changed since (Dropbox and Google Drive tell it; a
+  folder moved into a Google Drive connection from elsewhere is listed then).
 - What you change through SFE (new folders, uploads, renames, moves, deletes, copies with the library) is in the
   index at once. A folder copied inside the connection gets its contents at the next sync.
-- If Dropbox forgets where the index was (after a long pause, for example), the next sync lists everything again;
+- If the storage forgets where the index was (Dropbox after a long pause, for example; Google Drive when a shared
+  drive is added, removed or renamed for a connection showing them all), the next sync lists everything again;
   renamed files keep their place in the index.
 - Paths longer than 260 characters are left out of the index, and counted in its status.
 - **Sync now** (in **Manage**, for those who manage the connection) syncs it at once in the background. Every sync
@@ -228,8 +229,9 @@ in the usual listing: folders first, sorted as you choose, pictures and videos s
 
 ## Previews of a connection's files
 
-- **Thumbnails** come from Dropbox (asked 25 at a time) and are kept on the server, so a folder seen again shows them
-  at once without asking Dropbox; a file changed in Dropbox gets a new one. Pictures Dropbox doesn't thumbnail (photos
+- **Thumbnails** come from Dropbox (asked 25 at a time) or Google Drive (one by one; pictures, videos, PDFs and
+  Google's own documents) and are kept on the server, so a folder seen again shows them at once without asking the
+  storage; a file changed there gets a new one. Pictures Dropbox doesn't thumbnail (photos
   over 20 MB, formats it doesn't know) are made by the server from the file itself, when the server has ffmpeg.
 - **Videos** the browser plays are played straight from Dropbox, seeking as usual. Others (HEVC, AVI, MKV…) are
   converted by the server, as in the library, when the space converts videos
@@ -239,7 +241,7 @@ in the usual listing: folders first, sorted as you choose, pictures and videos s
   Follow, no parts of larger files. EPUB books, Flash movies and archives don't open in the viewer there: download
   them. Pictures and text can't be saved back to a connection from the editors.
 - **Width, height and duration** of a file are learnt when it passes through the server: a thumbnail from Dropbox
-  that tells them, or a file downloaded for a preview. They then show in the listing and `w:`, `h:`, `r:`, `d:`
+  or Google Drive that tells them, or a file downloaded for a preview. They then show in the listing and `w:`, `h:`, `r:`, `d:`
   find the file. Nothing downloads everything to learn them.
 - **The cache** (Administration › Settings › Connections, server administrators): one for the whole server, under
   the thumbnail cache folder (`connections`): its size (4096 MB; 0 turns previews made by the server off), the

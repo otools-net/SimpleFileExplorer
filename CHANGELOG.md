@@ -14,8 +14,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   start of their id in their name so each opens apart. Where the connection allows it, folders are made, items
   renamed, moved, copied (a folder file by file) and deleted into Google Drive's trash, files uploaded (resumable,
   in parts) and copied or moved to and from the library; a name already taken asks keep both, replace or skip.
-  Thumbnails, following changes made in Google Drive itself and Google Docs come later. The help has a guide
-  from start to finish: Administration › Connecting a Google Drive, step by step.
+  Pictures, videos, PDFs and Google Docs show Google Drive's thumbnails (with a picture's size and a video's
+  length), and the space's index follows what changes in Google Drive itself instead of listing it again: a folder
+  renamed or moved there keeps its files' tags, one moved in is listed. Google Docs can't be opened yet. The help
+  has a guide from start to finish: Administration › Connecting a Google Drive, step by step.
   Administration › Connections › Providers now shows one tab per kind instead of one after another.
   Nothing changes for existing installs. API: a provider's setup tells `appSecretRequired`; the settings have
   `connections.google-drive.clientId` (`Sfe:Connections:google-drive:ClientId` and `ClientSecret` in the

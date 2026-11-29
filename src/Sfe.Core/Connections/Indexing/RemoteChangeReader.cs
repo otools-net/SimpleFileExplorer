@@ -48,6 +48,7 @@ internal sealed class RemoteChangeReader(
         progress.Listing = false;
         if (state.ChangeCursor is not { } cursor)
             return false;
+        var listingDue = await PendingAsync(target.ConnectionId, cancellationToken);
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -59,21 +60,44 @@ internal sealed class RemoteChangeReader(
                 LogReset(target, state);
                 return false;
             }
-            await WriteAsync(target, state.Pass, changes, progress, cancellationToken);
-            Note(changes.Changes);
+            var page = await WriteAsync(target, state.Pass, changes, progress, cancellationToken);
+            Note(page);
+            listingDue |= page.ListingDue;
             report.Page(target.ConnectionId, changes.Changes.Count, (read, reading.Elapsed - read));
             cursor = changes.Cursor;
             if (!changes.HasMore)
                 break;
         }
+        if (listingDue)
+            await new RemoteListingPass(store, report, logger).RunAsync(
+                target,
+                source,
+                state.Pass,
+                progress,
+                cancellationToken
+            );
         if (PurgeWhenUnchanged || progress.Changes > 0)
             await cleanup.PurgeRemovedAsync(target.ConnectionId, cancellationToken);
         return true;
     }
 
-    private void Note(IReadOnlyList<RemoteChange> changes)
+    /// <summary>
+    /// Folders left to list (<see cref="RemoteChange.Unlisted"/>) by a sync stopped before it listed them.
+    /// </summary>
+    private async Task<bool> PendingAsync(int id, CancellationToken cancellationToken)
     {
-        foreach (var change in changes)
+        await using var db = await store.ContextAsync(cancellationToken);
+        return await db.RemoteDirectories.AnyAsync(d => d.ConnectionId == id && d.Pending, cancellationToken);
+    }
+
+    private void Note(RemoteChangePage page)
+    {
+        foreach (var from in page.MovedFrom)
+        {
+            _folders.Add(RemotePaths.Parent(from));
+            _folders.Add(from);
+        }
+        foreach (var change in page.Written)
         {
             if (_folders.Count >= MaxFolders)
             {
@@ -98,7 +122,7 @@ internal sealed class RemoteChangeReader(
         );
     }
 
-    private async Task WriteAsync(
+    private async Task<RemoteChangePage> WriteAsync(
         ConnectionIndexTarget target,
         int pass,
         RemoteChanges changes,
@@ -106,26 +130,25 @@ internal sealed class RemoteChangeReader(
         CancellationToken cancellationToken
     )
     {
-        List<string> tooLong = [];
+        RemoteChangePage page = null!;
         await store.WriteAsync(
             target.ConnectionId,
             async (db, token) =>
             {
-                var state = await db.RemoteIndexes.FirstAsync(s => s.ConnectionId == target.ConnectionId, token);
-                var writer = new RemoteIndexWriter(
+                page = new RemoteChangePage(
                     db,
                     new(target.ConnectionId, target.CaseInsensitive, pass, Following: true)
                 );
-                await writer.LoadAsync([.. changes.Changes.Select(c => c.Item).OfType<RemoteItem>()], token);
-                foreach (var change in changes.Changes)
-                    await writer.ApplyAsync(change, token);
+                await page.WriteAsync(changes.Changes, token);
+                // Read after the page: a folder moved by id forgets the rows read before it.
+                var state = await db.RemoteIndexes.FirstAsync(s => s.ConnectionId == target.ConnectionId, token);
                 state.ChangeCursor = changes.Cursor;
-                state.TooLong += writer.TooLong.Count;
-                tooLong = writer.TooLong;
+                state.TooLong += page.TooLong.Count;
             },
             cancellationToken
         );
         progress.Changed(changes.Changes.Count);
-        report.TooLong(target, tooLong, progress);
+        report.TooLong(target, page.TooLong, progress);
+        return page;
     }
 }

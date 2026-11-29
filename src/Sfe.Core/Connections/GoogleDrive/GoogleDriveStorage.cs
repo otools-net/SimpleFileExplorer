@@ -5,9 +5,8 @@ namespace Otools.Net.Sfe.Core.Connections.GoogleDrive;
 /// <summary>
 /// The files of a Google Drive account seen from a connection's root folder: My Drive and the shared drives
 /// (<see cref="DrivePaths"/>), items by the names <see cref="DriveNames"/> shows: listing in pages, an item, its
-/// content whole or in part, the space; changes (<see cref="DriveWrites"/>) and uploads (<see cref="DriveUploads"/>).
-/// Changes followed and thumbnails come with the next step of release 2.0 (agents/docs/features/google-drive.md)
-/// and are refused as not supported until then.
+/// content whole or in part, the space; changes (<see cref="DriveWrites"/>) and uploads (<see cref="DriveUploads"/>);
+/// thumbnails (<see cref="DriveThumbnails"/>) and the changes made at Google (<see cref="DriveChanges"/>).
 /// </summary>
 public sealed class GoogleDriveStorage : IRemoteStorage
 {
@@ -15,6 +14,8 @@ public sealed class GoogleDriveStorage : IRemoteStorage
     private readonly DrivePaths _paths;
     private readonly DriveWrites _writes;
     private readonly DriveUploads _uploads;
+    private readonly DriveThumbnails _thumbnails;
+    private readonly DriveChanges _changes;
     private readonly HttpClient _http;
     private readonly string _root;
 
@@ -26,6 +27,8 @@ public sealed class GoogleDriveStorage : IRemoteStorage
         _paths = paths;
         _writes = new DriveWrites(api, paths);
         _uploads = new DriveUploads(api, paths, _writes);
+        _thumbnails = new DriveThumbnails(api);
+        _changes = new DriveChanges(api, paths, rootPath);
         _http = http;
         _root = rootPath;
     }
@@ -81,10 +84,33 @@ public sealed class GoogleDriveStorage : IRemoteStorage
     }
 
     public Task<RemoteChanges> ChangesAsync(string? cursor, CancellationToken cancellationToken) =>
-        throw NotYet("Following Google Drive's changes");
+        cursor is null ? _changes.StartAsync(cancellationToken) : _changes.ReadAsync(cursor, cancellationToken);
 
-    public Task<RemoteContent?> ThumbnailAsync(string path, int size, CancellationToken cancellationToken) =>
-        throw NotYet("Google Drive's thumbnails");
+    public async Task<RemoteContent?> ThumbnailAsync(string path, int size, CancellationToken cancellationToken)
+    {
+        if (await ThumbnailOfAsync(path, size, cancellationToken) is not { } thumbnail)
+            return null;
+        var bytes = thumbnail.Bytes;
+        return new RemoteContent(
+            new MemoryStream(bytes),
+            bytes.Length,
+            bytes.Length,
+            ContentType: thumbnail.ContentType
+        );
+    }
+
+    /// <summary>One after the other (Drive has no batch of thumbnails), with the size and length Drive tells.</summary>
+    public async Task<IReadOnlyList<RemoteThumbnail?>> ThumbnailsAsync(
+        IReadOnlyList<string> paths,
+        int size,
+        CancellationToken cancellationToken
+    )
+    {
+        var thumbnails = new List<RemoteThumbnail?>(paths.Count);
+        foreach (var path in paths)
+            thumbnails.Add(await ThumbnailOfAsync(path, size, cancellationToken));
+        return thumbnails;
+    }
 
     public Task<string> BeginUploadAsync(string path, long length, CancellationToken cancellationToken) =>
         _uploads.BeginAsync(Below(path), length, cancellationToken);
@@ -180,7 +206,7 @@ public sealed class GoogleDriveStorage : IRemoteStorage
     private static RemoteItem ToItem(string folder, DriveEntry entry) =>
         ToItemAt(RemotePaths.Combine(folder, entry.Name), entry);
 
-    private static RemoteItem ToItemAt(string path, DriveEntry entry)
+    internal static RemoteItem ToItemAt(string path, DriveEntry entry)
     {
         var file = entry.File;
         if (file is null)
@@ -209,6 +235,12 @@ public sealed class GoogleDriveStorage : IRemoteStorage
         return ToItemAt(RemotePaths.Combine(RemotePaths.Parent(asked), shown), entry);
     }
 
+    private async Task<RemoteThumbnail?> ThumbnailOfAsync(string path, int size, CancellationToken cancellationToken)
+    {
+        var file = (await _paths.EntryAsync(Full(path), cancellationToken))?.File;
+        return file is null ? null : await _thumbnails.GetAsync(file, size, cancellationToken);
+    }
+
     private static RemoteStorageException NotFound() => new(RemoteErrorKind.NotFound, "No such item in Google Drive.");
 
     /// <summary>
@@ -226,7 +258,4 @@ public sealed class GoogleDriveStorage : IRemoteStorage
         _root.Length == 0 ? path
         : path.Length == 0 ? _root
         : $"{_root}/{path}";
-
-    private static RemoteStorageException NotYet(string what) =>
-        new(RemoteErrorKind.NotSupported, $"{what}: not in SFE's Google Drive connections yet.");
 }

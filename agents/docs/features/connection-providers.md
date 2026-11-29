@@ -85,6 +85,10 @@ client component or table changes.
   `AppendUploadAsync(upload, offset, part)` / `FinishUploadAsync(upload, target)` with a conflict mode,
   `CreateFolderAsync`, `MoveAsync` / `CopyAsync` (`RemoteConflict`), `DeleteAsync`, `ThumbnailAsync`,
   `ChangesAsync(cursor)`, `SpaceAsync` (null = doesn't tell).
+- `RemoteChange` is a path and the item now (null = gone). A provider telling changes by id (Google Drive) may say
+  less, and the index fills in the rest ([connection-index](connection-index.md#sync-connectionindexer)):
+  `RemoteChange.GoneById(id)` (path empty) for what is gone or left the root folder, a folder's change alone (the
+  index moves its rows when its id is elsewhere), `Unlisted` on a folder whose items the changes don't bring.
 - A provider with one `PUT` (WebDAV) keeps the parts in a temporary file of the server until `Finish`
   (`UploadsInParts` false: the server's disk is used, its free space checked).
 - `RemoteItem.Downloadable` is false for files without content (Dropbox Paper, Google Docs): zips list them as left
