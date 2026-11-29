@@ -30,9 +30,9 @@ Files: `Dockerfile`, `build/docker/entrypoint.sh`, `.dockerignore`, `docker-comp
   `.github/workflows/docker-image.yml`.
 - `SFE_COMMIT` (build argument) → `-p:SourceRevisionId`: the commit shown next to the version, as `.git` isn't in the
   build context.
-- **This machine:** Docker Desktop is installed but not started by default ("failed to connect … docker_engine"):
-  start `C:\Program Files\Docker\Docker\Docker Desktop.exe` and wait for `docker version` to show a server. The machine
-  is short of RAM: when done, `docker desktop stop` then `wsl --shutdown`.
+- Docker Desktop not running gives "failed to connect … docker_engine": start it and wait for `docker version` to
+  show a server; when done, `docker desktop stop` then `wsl --shutdown` (both hold RAM). Where it is installed here:
+  `agents/local-machine-rules.md`.
 - Smoke test (2026-10-19, 1.79.0): `docker build -t sfe:test .`, run with a volume on `/data` and a folder on
   `/library` (`-p 18080:8080`), code from `docker logs`, `POST api/setup` with it from the host, `api/browse` 200,
   `api/config` `mode: external`, `features.thumbnails: true` (ffmpeg found). With `SFE_DATABASE_DIR=/database` and

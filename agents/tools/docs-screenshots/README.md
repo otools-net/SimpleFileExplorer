@@ -5,7 +5,7 @@ Node.js 22+, the .NET SDK and Microsoft Edge are needed; no npm packages.
 
 ffmpeg is needed for real screenshots (video thumbnails, durations, trickplay, similar videos). `run.mjs` takes it
 from `--ffmpeg <path>`, else the `FFMPEG` environment variable, else `ffmpeg` on the `PATH`; without one it warns and
-the video parts come out empty. Where it lives differs per machine: see `agents/docs/environment/dev-machine.md`.
+the video parts come out empty. Where it lives differs per machine: see `agents/local-machine-rules.md`.
 
 ```sh
 # everything: build, sample library, app on :5093, seed, all screenshots, link check

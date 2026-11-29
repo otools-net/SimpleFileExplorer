@@ -3,7 +3,7 @@
 Tool: `agents/tools/docs-screenshots/` (how to add a scene: its `README.md`).
 
 - `node agents/tools/docs-screenshots/run.mjs --ffmpeg <path to ffmpeg>` (else env `FFMPEG`, else the `PATH`; this
-  machine's path is in [dev-machine.md](dev-machine.md)) builds into `<tmp>/sfe-docs`, makes the sample library, starts
+  machine's path is in `agents/local-machine-rules.md`: [dev-machine](dev-machine.md)) builds into `<tmp>/sfe-docs`, makes the sample library, starts
   the app on :5093, seeds it, takes every shot and checks the links (~6 min); `--shots-only <scene…>` retakes some on
   the last run's data.
 - Without ffmpeg, video tiles show an icon and trickplay/similar videos stay empty: always pass it. Edge has no H.264,

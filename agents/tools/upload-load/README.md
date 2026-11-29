@@ -12,7 +12,7 @@ dotnet run -c Release agents/tools/upload-load/UploadLoad.cs
 
 # the large file on a scratch disk: 8 GB at most (owner's rule, testing.md); the work folder holds the source file,
 # the library and the upload's part, so 2 × the size on that disk
-dotnet run -c Release agents/tools/upload-load/UploadLoad.cs -- --work D:/sfe-upload-load --small 0 --large-mb 8192
+dotnet run -c Release agents/tools/upload-load/UploadLoad.cs -- --work <scratch disk>/sfe-upload-load --small 0 --large-mb 8192
 
 # against a server already running (a token with the upload right; its folder must not exist yet)
 dotnet run -c Release agents/tools/upload-load/UploadLoad.cs -- --url http://nas:5080/ --token sfe_… --folder "Load 2"

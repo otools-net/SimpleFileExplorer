@@ -967,7 +967,6 @@ Where the work stands, for a session that picks it up. Update it at the end of e
     elsewhere in it (move helpers or models out in a refactoring commit first).
   - The e2e web server's first build can fail with "No file exists for the asset … wwwroot\chunk-….js" (stale
     wwwroot after a client build); the run's own second build succeeds.
-  - No Python on this machine: scripted edits with `node -e` or the edit tools.
   - The docs-screenshots run leaves many `msedge` processes behind: with them, `dotnet test` took 38 minutes and 28
     tests timed out. Stop them (`Stop-Process -Name msedge -Force`) before the .NET suite; tests failing after
     ~1m40 in a full run pass alone (load, not bugs).

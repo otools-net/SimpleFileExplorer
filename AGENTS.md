@@ -54,6 +54,9 @@ photo/video/audio, index, search, tag, find duplicates and similar videos), with
   a refactoring changes no behaviour and is committed apart from features and fixes.
 - **Long runs:** a command expected to take more than 10 minutes runs in the background with a cron task reporting
   its progress every 30 minutes, deleted when it ends ([long-runs](agents/docs/environment/long-runs.md)).
+- **This machine:** read `agents/local-machine-rules.md` first (specs, where temp files go, local paths); create it
+  if missing, and add to it whatever you learn about this machine's environment. It is gitignored: anything true on
+  any machine goes in the committed notes ([dev-machine](agents/docs/environment/dev-machine.md)).
 - **Agent tools:** put any reusable helper (scripts, drivers, generators) in `agents/tools/<job>/` with a `README.md`,
   never only in the scratchpad; work output goes to a temp folder, not the repo.
 
@@ -116,7 +119,7 @@ photo/video/audio, index, search, tag, find duplicates and similar videos), with
 | [visual-check](agents/docs/environment/visual-check.md) | headless Edge screenshots and clicks |
 | [docs-screenshots](agents/docs/environment/docs-screenshots.md) | regenerating `docs/images/` |
 | [battery-probe](agents/docs/environment/battery-probe.md) | requests, timers, CPU of an open page on a phone (headless) |
-| [dev-machine](agents/docs/environment/dev-machine.md) | this machine: node, ffmpeg path, shells |
+| [dev-machine](agents/docs/environment/dev-machine.md) | the gitignored `agents/local-machine-rules.md` (each machine's specs, temp folder, paths): what goes in it, keeping it current; Windows gotchas |
 | [line-endings](agents/docs/environment/line-endings.md) | LF/CRLF, Git Bash pitfalls, git warnings |
 
 ### Features — `agents/docs/features/`

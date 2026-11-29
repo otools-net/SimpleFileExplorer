@@ -119,8 +119,7 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
 
 ## Running it in the work
 
-- Times on this machine: the quick set (`--grep "@smoke|@reported"`, android + iphone) ~50 s; everything (~245
-  tests, 6 devices) ~7.5 min with the default workers; the first run of a session adds the build (~45 s).
+- How long the quick set and the whole suite take on the machine at hand: `agents/local-machine-rules.md`.
 - CI: `.github/workflows/e2e.yml`, the quick set on pushes to `edge`, everything on `main` and by hand; failures keep
   the report, traces and app log as the run's artifact. CI retries a failed test once (`retries` in the config).
   `runner.temp` can't be used in a job's `env:` (GitHub refuses the whole file): the work folder is set by a step

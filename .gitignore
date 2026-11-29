@@ -500,3 +500,6 @@ src/Sfe.Api/appsettings.Local.json
 
 # Sample files are committed whatever their type (a log for the text viewer...): tests/samples/README.md.
 !tests/samples/**
+
+# Each machine's own notes for agents (agents/docs/environment/dev-machine.md)
+agents/local-machine-rules.md
