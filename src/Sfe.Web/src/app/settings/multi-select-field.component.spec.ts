@@ -35,6 +35,7 @@ function kind(kind: string, name: string): ProviderSetup {
         fields: [],
         returnAddress: '',
         appSecret: null,
+        appSecretRequired: false,
     };
 }
 

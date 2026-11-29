@@ -132,7 +132,8 @@ public static class ConnectionProviderEndpoints
                     field.Pattern,
                     options.AppValue(app.Kind, field.Id)
                 )),
-            ]
+            ],
+            app?.SecretRequired == true
         );
     }
 

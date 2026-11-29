@@ -372,6 +372,7 @@ describe('Connections', () => {
             allowed: true,
             returnAddress: 'https://sfe/api/connections/oauth/callback',
             appSecret: 'none',
+            appSecretRequired: false,
             fields: [
                 {
                     key: 'connections.dropbox.appKey',
@@ -389,6 +390,7 @@ describe('Connections', () => {
             name: 'Fake',
             offered: true,
             appSecret: null,
+            appSecretRequired: false,
             fields: [],
         };
 
@@ -489,6 +491,17 @@ describe('Connections', () => {
             expect(api.setProviderSecret).toHaveBeenCalledWith('dropbox', 'top-secret');
             expect(el.querySelector<HTMLInputElement>('[data-secret]')!.value).toBe('');
             expect(api.connectionProviders).toHaveBeenCalledTimes(2);
+        });
+
+        it("says when a kind isn't offered without its secret", async () => {
+            api.connectionProviders.mockResolvedValue([
+                { ...DROPBOX, kind: 'google-drive', name: 'Google Drive', appSecretRequired: true },
+            ]);
+            const el = await open();
+
+            expect(el.querySelector('[data-secret-state]')!.textContent).toContain(
+                "Required: Google Drive isn't offered without it.",
+            );
         });
     });
 

@@ -4319,7 +4319,7 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-page.component.html:338</note>
         <note category="location">src/app/admin/admin-page.component.ts:80</note>
         <note category="location">src/app/connections/connection-settings.ts:40</note>
-        <note category="location">src/app/core/connection.models.ts:157</note>
+        <note category="location">src/app/core/connection.models.ts:159</note>
       </notes>
       <segment>
         <source>This space</source>
@@ -6360,7 +6360,7 @@ Space “Holiday photos”
     <unit id="4645609569705949286">
       <notes>
         <note category="location">src/app/connections/connection-settings.ts:39</note>
-        <note category="location">src/app/core/connection.models.ts:156</note>
+        <note category="location">src/app/core/connection.models.ts:158</note>
       </notes>
       <segment>
         <source>Only me</source>
@@ -6369,7 +6369,7 @@ Space “Holiday photos”
     <unit id="44436403874863322">
       <notes>
         <note category="location">src/app/connections/connection-settings.ts:41</note>
-        <note category="location">src/app/core/connection.models.ts:158</note>
+        <note category="location">src/app/core/connection.models.ts:160</note>
       </notes>
       <segment>
         <source>The server</source>
@@ -6862,12 +6862,12 @@ Space “Holiday photos”
         <source>Return address</source>
       </segment>
     </unit>
-    <unit id="4637021313725916011">
+    <unit id="6753060053066178488">
       <notes>
         <note category="location">src/app/connections/provider-setup.component.html:57,58</note>
       </notes>
       <segment>
-        <source>Register it at the provider (as the redirect URI) exactly as shown. When it can&apos;t match, people copy a code instead.</source>
+        <source>Register it at the provider (as the redirect URI) exactly as shown: open this page through the address people reach SFE by.</source>
       </segment>
     </unit>
     <unit id="1140132275549779580">
@@ -6917,9 +6917,17 @@ Space “Holiday photos”
         <source>Set, and never shown again. Type a new one to replace it.</source>
       </segment>
     </unit>
+    <unit id="986747150755257713">
+      <notes>
+        <note category="location">src/app/connections/provider-setup.component.html:89,90</note>
+      </notes>
+      <segment>
+        <source>Required: <ph id="0" equiv="INTERPOLATION" disp="{{ setup.name }}"/> isn&apos;t offered without it.</source>
+      </segment>
+    </unit>
     <unit id="1957870954087182492">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:88</note>
+        <note category="location">src/app/connections/provider-setup.component.html:91</note>
       </notes>
       <segment>
         <source>Optional: sign-ins work without it.</source>
@@ -6927,7 +6935,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7683634098560862936">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:109,110</note>
+        <note category="location">src/app/connections/provider-setup.component.html:113,114</note>
       </notes>
       <segment>
         <source>Save the app secret (kept by the server, never shown again)</source>
@@ -6935,7 +6943,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8603235770697157653">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:115,116</note>
+        <note category="location">src/app/connections/provider-setup.component.html:119,120</note>
       </notes>
       <segment>
         <source>Save secret</source>
@@ -6943,7 +6951,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4353337007245491752">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:121,122</note>
+        <note category="location">src/app/connections/provider-setup.component.html:125,126</note>
       </notes>
       <segment>
         <source>Remove the app secret (asks first)</source>
@@ -6951,7 +6959,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3343422677813127233">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:126,127</note>
+        <note category="location">src/app/connections/provider-setup.component.html:130,131</note>
       </notes>
       <segment>
         <source>Remove secret</source>
@@ -6959,7 +6967,7 @@ Space “Holiday photos”
     </unit>
     <unit id="894853152209714673">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:135,136</note>
+        <note category="location">src/app/connections/provider-setup.component.html:139,140</note>
       </notes>
       <segment>
         <source>Check the app key and secret with the provider</source>
@@ -6967,7 +6975,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6563391987554512024">
       <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:141,142</note>
+        <note category="location">src/app/connections/provider-setup.component.html:145,146</note>
       </notes>
       <segment>
         <source>Test</source>

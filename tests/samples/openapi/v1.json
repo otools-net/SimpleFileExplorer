@@ -12089,6 +12089,9 @@
           },
           "dropbox": {
             "$ref": "#/components/schemas/DropboxSettings"
+          },
+          "google-drive": {
+            "$ref": "#/components/schemas/GoogleDriveSettings"
           }
         }
       },
@@ -14303,6 +14306,17 @@
           }
         }
       },
+      "GoogleDriveSettings": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "GroupInfo": {
         "required": [
           "id",
@@ -15978,7 +15992,8 @@
           "appSecret",
           "icon",
           "allowed",
-          "fields"
+          "fields",
+          "appSecretRequired"
         ],
         "type": "object",
         "properties": {
@@ -16011,6 +16026,9 @@
             "items": {
               "$ref": "#/components/schemas/ProviderSetupField"
             }
+          },
+          "appSecretRequired": {
+            "type": "boolean"
           }
         }
       },

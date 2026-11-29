@@ -132,6 +132,8 @@ export interface ProviderSetup {
     returnAddress: string;
     /** `none`, `page`, `configuration`; null for a kind without an app of its own. */
     appSecret: 'none' | 'page' | 'configuration' | null;
+    /** Signing in needs the app's secret (Google Drive): not offered without it. */
+    appSecretRequired: boolean;
 }
 
 /** A setting of a provider's app (Dropbox's app key), saved as a server setting by its `key`. */

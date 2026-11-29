@@ -116,6 +116,46 @@ public sealed class ConnectionProviderRouteTests
     }
 
     [TestMethod]
+    public async Task GoogleDriveIsOfferedOnceItHasAClientIdAndItsSecret()
+    {
+        const string GoogleDrive = $"{Providers}/google-drive";
+        await using var factory = Factory();
+        var admin = await ApiClients.SetUpAsync(factory, Cancel);
+
+        using var saved = await PatchAsync(
+            admin,
+            new() { ["connections.google-drive.clientId"] = "123-abc.apps.googleusercontent.com" }
+        );
+        var idOnly = await admin.GetFromJsonAsync<ProviderSetupView>(GoogleDrive, Cancel);
+        using var secret = await admin.PutAsJsonAsync($"{GoogleDrive}/secret", new AppSecretInput("s3cret"), Cancel);
+        var both = await admin.GetFromJsonAsync<ProviderSetupView>(GoogleDrive, Cancel);
+
+        Assert.AreEqual(HttpStatusCode.OK, saved.StatusCode, await saved.Content.ReadAsStringAsync(Cancel));
+        Assert.AreEqual(("Google Drive", true, false), (idOnly!.Name, idOnly.AppSecretRequired, idOnly.Offered));
+        Assert.AreEqual(HttpStatusCode.NoContent, secret.StatusCode);
+        Assert.IsTrue(both!.Offered);
+        Assert.AreEqual("123-abc.apps.googleusercontent.com", both.Fields.Single().Value);
+        Assert.IsFalse((await admin.GetFromJsonAsync<ProviderSetupView>(Dropbox, Cancel))!.AppSecretRequired);
+        Assert.AreEqual(SettingLevel.Server, SettingCatalog.Find("connections.google-drive.clientId")!.Scope);
+    }
+
+    [TestMethod]
+    public async Task GoogleDrivesClientIsReadFromTheConfiguration()
+    {
+        await using var factory = Factory(settings =>
+        {
+            settings["Sfe:Connections:google-drive:ClientId"] = "123-abc.apps.googleusercontent.com";
+            settings["Sfe:Connections:google-drive:ClientSecret"] = "s3cret";
+        });
+        var admin = await ApiClients.SetUpAsync(factory, Cancel);
+
+        var setup = await admin.GetFromJsonAsync<ProviderSetupView>($"{Providers}/google-drive", Cancel);
+
+        Assert.IsTrue(setup!.Offered);
+        Assert.AreEqual(ProviderSetupView.SecretInConfiguration, setup.AppSecret);
+    }
+
+    [TestMethod]
     public async Task AKindNotAllowedIsListedButNotOffered()
     {
         await using var factory = Factory(settings =>

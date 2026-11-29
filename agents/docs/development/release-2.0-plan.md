@@ -746,10 +746,24 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
   are `list` textareas. New `multi-select` settings field type (checkboxes); kinds from 6.3's route (empty = all,
   shown as "All kinds"), levels fixed (account, library, server). Kinds validated against registered providers;
   unknown saved values shown flagged, not dropped. After 6.3.
-- [ ] **6.5 Google Drive** (IDEA-009, L, split). Owner's order: **Google Drive first**. a: OAuth sign-in,
-  browse by id (duplicate names), raw/download, space; b: write (create, rename, move, copy, delete → Drive's
-  trash), uploads (resumable sessions); c: thumbnails, index sync with the changes API, Google Docs shown as
-  not downloadable (export later). My Drive and shared drives the account sees. Passes 6.1's shared suite.
+- [ ] **6.5 Google Drive** (IDEA-009, L, split). Owner's order: **Google Drive first**. My Drive and shared drives
+  the account sees. Passes 6.1's shared suite. Notes: [google-drive](../features/google-drive.md).
+  - [x] **6.5a Sign-in and reads** (M). Done 2026-11-29: REST v3 without the SDK (`Google.Apis.Auth` brings
+    `System.Management` and its own flows); client ID + **required** secret (`ProviderApp.SecretRequired`, answered
+    `appSecretRequired`; the wizard leaves such a kind to the Providers page while its secret isn't set); redirect
+    only (no code flow at Google); access tokens kept server-wide by a hash of the refresh token; top `My Drive` /
+    `Shared drives`; paths resolved part by part, folders kept 2 min; duplicates and names with `/` shown with
+    their id (`[~id]`); pages by name, the last run of close names held in the cursor; raw with ranges, md5, space.
+    Writes, thumbnails, changes throw `NotSupported`. Tests on `FakeGoogleDrive`; check list
+    `agents/tools/google-drive-check/`.
+  - [ ] **6.5b Writes and uploads** (M): create folder, rename, move (`addParents`/`removeParents`), copy (files;
+    folders copied item by item: Drive has no folder copy), delete → Drive's trash (`trashed: true`), uploads in
+    resumable sessions (parts multiples of 256 KiB, `WrongOffset` from `Range` of a 308), name clashes by query
+    (Drive allows duplicates: `Fail`/`KeepBoth`/`Replace` checked by SFE), the folder cache dropped for what
+    moves; capabilities on; `FakeGoogleDrive` grown, then a `FileStoreContract` subclass in Sfe.Client.Tests.
+  - [ ] **6.5c Thumbnails, changes, Docs** (M): `thumbnailLink` (short-lived, fetched by the server), the changes
+    API (`startPageToken`, `changes.list` with `driveId` per shared drive) for the index, Google Docs exported
+    later (shown not downloadable until then).
 - [ ] **6.6 WebDAV** (M), then **6.7 Nextcloud** (S–M: WebDAV with app passwords, Nextcloud previews and trash if
   6.2 says so), then **6.8 FTP / FTPS / SFTP** (M–L). Each passes the shared suite; recorded answers in tests, no
   live service in CI (owner's choice: no live tests).
@@ -784,10 +798,9 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-28):** **6.1** (one file API in Sfe.Client) and **6.2** (trash analysis, decided by the owner:
-  [connection-trash](../features/connection-trash.md)) done; **6.3** (a: provider apps on the server, b: Providers
-  page, c: the wizard setting a kind up) and **6.4** (kinds and levels ticked) done. Next: **6.5a** (Google Drive: OAuth
-  sign-in, browse by id, raw, space). A new provider's tests
+- **Last session (2026-11-29):** **6.5a** (Google Drive: sign-in and reads,
+  [google-drive](../features/google-drive.md)) done. Next: **6.5b** (writes and uploads; grow `FakeGoogleDrive`
+  first, then add the `FileStoreContract` subclass). Before (2026-11-28): **6.1** to **6.4**. A new provider's tests
   add a subclass of `FileStoreContract` (`tests/Sfe.Client.Tests/FileStores/`) seeding its backend like
   `FakeConnectionStoreTests`. Phase 5 notes: a new widget = a line in
   `DASHBOARD_WIDGETS`, a component in `dashboard/widgets/` and a case in `widgets/widgets.spec.ts` (rendered alone

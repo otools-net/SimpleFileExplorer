@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Otools.Net.Sfe.Core.Connections.Dropbox;
+using Otools.Net.Sfe.Core.Connections.GoogleDrive;
 using Otools.Net.Sfe.Core.Options;
 
 namespace Otools.Net.Sfe.Core.Connections;
@@ -11,7 +12,7 @@ namespace Otools.Net.Sfe.Core.Connections;
 /// </summary>
 public static class ProviderApps
 {
-    public static IReadOnlyList<ProviderApp> All { get; } = [DropboxProvider.App];
+    public static IReadOnlyList<ProviderApp> All { get; } = [DropboxProvider.App, GoogleDriveProvider.App];
 
     public static ProviderApp? Find(string kind) =>
         All.FirstOrDefault(app => string.Equals(app.Kind, kind, StringComparison.OrdinalIgnoreCase));

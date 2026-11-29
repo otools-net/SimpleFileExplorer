@@ -5,7 +5,8 @@ Code: `src/Sfe.Core/Connections/` `IConnectionProvider`, `IRemoteStorage`, `Prov
 `OutboundGuard`, `ConnectionProviders`, `ProviderApp`, `ProviderApps`, `SignInModels`; registration in
 `Sfe.Core/ServiceCollectionExtensions.cs` (`AddSfeAccess`). Tests: `FakeStorageTests` (the contract),
 `OutboundPolicyTests`, `RemotePathsTests`; `tests/Sfe.Tests/Infrastructure/Connections/FakeProvider.cs` (with
-`FakeAccount`, `FakeStorage`). The one built: [dropbox](dropbox.md). The model and rules: [connections](connections.md).
+`FakeAccount`, `FakeStorage`). Built: [dropbox](dropbox.md), [google-drive](google-drive.md) (reads only so far). The
+model and rules: [connections](connections.md).
 
 **Done when a kind is added by writing one folder of code** (`Connections/<Kind>/`) and registering it: no route,
 client component or table changes.
@@ -19,7 +20,8 @@ client component or table changes.
 2. `<Kind>Storage` implementing `IRemoteStorage`; an error mapper turning every failure into one
    `RemoteStorageException` with a `RemoteErrorKind`.
 3. Its tests: copy what `FakeStorageTests` asserts, against recorded answers given as the transport of
-   `OutboundPolicy` (as `RecordedDropbox`); never the real service.
+   `OutboundPolicy` (as `RecordedDropbox`, or a small fake of the service in memory as `FakeGoogleDrive`); never the
+   real service.
 4. A manual check list with a real account under `agents/tools/<kind>-check/` (as [dropbox](dropbox.md)'s).
 5. User docs: its setup in `docs/administration/connections.md`.
 
@@ -40,7 +42,8 @@ client component or table changes.
 ## Provider apps (settings and secret)
 
 - A provider with an app declares a static `ProviderApp` (kind, `ProviderAppField`s: id, label, hint, pattern, error;
-  the id of its secret or null), answers it as `IConnectionProvider.App` (default null) and adds it to
+  the id of its secret or null, `SecretRequired` when signing in needs it: Google Drive), answers it as
+  `IConnectionProvider.App` (default null) and adds it to
   `ProviderApps.All` (one line; settings are static, so not found in DI). `EveryProviderAppIsListed` checks both.
 - Nothing else is written per provider: a field is the server setting `connections.<kind>.<id>` (every
   `connections.*` key is server-level, `SettingCatalog.IsServerKey`; right `server.settings`), read from
@@ -61,7 +64,7 @@ client component or table changes.
   (`ProviderSecrets.Of`, `InConfiguration`).
 - `GET api/connections/providers` lists every kind the server knows, set up or not (name order), and
   `…/{kind}` one: `offered` (allowed and `SignInMethods` not empty), `allowed`, `icon`, the return address,
-  `appSecret` (`none` / `page` / `configuration`, null without one) and `fields` (setting key, id, label, hint,
+  `appSecret` (`none` / `page` / `configuration`, null without one), `appSecretRequired` and `fields` (setting key, id, label, hint,
   pattern, value at the server's level). Saving a field is `PATCH api/settings?level=server` with its key.
 - `POST connections/authorize` takes `app` (field id → value, `server.settings` only: 403 else) for a kind not set up
   (the add-a-connection wizard): `ProviderApps.Errors` (`app.<id>`), then `ConnectionSignInFlow.CheckAsync` with the
@@ -71,8 +74,8 @@ client component or table changes.
 ## `IRemoteStorage`
 
 - **Path-addressed**, relative to the connection's root folder: SFE's routes, rules and transfers speak paths. A
-  provider of ids (Google Drive) resolves paths itself (a bounded cache per connection) and shows duplicate names
-  apart; `RemoteItem.Id` carries the provider's id (opaque) for folder rules
+  provider of ids (Google Drive) resolves paths itself (a bounded cache per account: [google-drive](google-drive.md))
+  and shows duplicate names apart; `RemoteItem.Id` carries the provider's id (opaque) for folder rules
   ([connection-folder-rules](connection-folder-rules.md)) and the index plan. `IAsyncDisposable`: the routes dispose
   it with the response.
 - `ListAsync(path, cursor)` in pages (unordered is fine: [connection-files](connection-files.md) sorts a snapshot),

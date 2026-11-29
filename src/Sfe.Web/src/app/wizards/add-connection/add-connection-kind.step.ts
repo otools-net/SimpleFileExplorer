@@ -11,7 +11,8 @@ import { AddConnectionDraft, settingUp, withMethod } from './add-connection-draf
 /**
  * The kind of storage: one of those this server offers, or, for who may change the server's settings
  * (`server.settings`), one not set up yet, whose app's settings the next step asks for
- * (`GET connections/providers`: allowed, not offered, with an app).
+ * (`GET connections/providers`: allowed, not offered, with an app). A kind whose secret is required and not set
+ * (Google Drive) is left to the Providers page: the wizard doesn't type secrets.
  */
 @Component({
     selector: 'sfe-add-connection-kind',
@@ -31,7 +32,7 @@ export class AddConnectionKindStep implements OnInit {
     ngOnInit(): void {
         if (!this.setsUp()) return;
         this.api.connectionProviders().then(
-            (all) => this.toSetUp.set(all.filter((p) => p.allowed && !p.offered && p.fields.length > 0)),
+            (all) => this.toSetUp.set(all.filter(setsUpOnTheWay)),
             // Without the list, only the kinds offered are shown.
             () => undefined,
         );
@@ -59,4 +60,10 @@ export class AddConnectionKindStep implements OnInit {
         const named = draft.name && draft.name !== draft.kindName;
         return named ? draft.name : kindName;
     }
+}
+
+/** A kind allowed, not offered yet, whose app's settings are all the wizard needs to type. */
+function setsUpOnTheWay(setup: ProviderSetup): boolean {
+    const secretMissing = setup.appSecretRequired && setup.appSecret === 'none';
+    return setup.allowed && !setup.offered && setup.fields.length > 0 && !secretMissing;
 }

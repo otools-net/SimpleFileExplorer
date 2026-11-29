@@ -8,6 +8,7 @@ using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Backup;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Dropbox;
+using Otools.Net.Sfe.Core.Connections.GoogleDrive;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Logs;
 using Otools.Net.Sfe.Core.Options;
@@ -131,6 +132,7 @@ public static class AccessServiceCollectionExtensions
         // The secrets of the providers' apps typed on the settings page, beside the setup code.
         services.AddSingleton(new ProviderSecrets(Path.Combine(Path.GetDirectoryName(codePath)!, "connections")));
         services.AddSingleton<IConnectionProvider, DropboxProvider>();
+        services.AddSingleton<IConnectionProvider, GoogleDriveProvider>();
         // Their credentials are protected by the Api's keys (ICredentialProtector, AddSfeSecurity).
         services.AddSingleton<ConnectionService>();
         services.AddSingleton<ConnectionSharing>();

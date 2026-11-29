@@ -284,6 +284,7 @@ describe('the add-a-connection wizard', () => {
             allowed: true,
             returnAddress: 'https://sfe/api/connections/oauth/callback',
             appSecret: 'none',
+            appSecretRequired: false,
             fields: [
                 {
                     key: 'connections.dropbox.appKey',
@@ -301,6 +302,8 @@ describe('the add-a-connection wizard', () => {
                 mock.connectionProviders.mockResolvedValue([
                     DROPBOX_SETUP,
                     { ...DROPBOX_SETUP, kind: 'other', allowed: false },
+                    { ...DROPBOX_SETUP, kind: 'secret-needed', appSecretRequired: true },
+                    { ...DROPBOX_SETUP, kind: 'secret-set', appSecretRequired: true, appSecret: 'page' },
                 ]),
             );
             await settle();
@@ -310,6 +313,9 @@ describe('the add-a-connection wizard', () => {
         it('is offered to who may set it up, its app typed in a step of its own, sent with the sign-in', async () => {
             const wizard = await openSettingUp();
             expect(wizard.element.querySelector('[data-set-up="other"]')).toBeNull();
+            // The wizard types no secret: a kind needing one not set is set up on the Providers page.
+            expect(wizard.element.querySelector('[data-set-up="secret-needed"]')).toBeNull();
+            expect(wizard.element.querySelector('[data-set-up="secret-set"]')).not.toBeNull();
 
             await choose(wizard, 'Dropbox');
             expect(wizard.draft<AddConnectionDraft>()).toMatchObject({ kind: 'dropbox', method: 'oAuthRedirect' });

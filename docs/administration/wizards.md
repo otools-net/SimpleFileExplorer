@@ -125,7 +125,8 @@ way).
 The kind of storage, among those this server offers. A kind is offered once whoever runs the server has registered
 SFE at the provider ([Setting up a provider](connections.md#setting-up-a-provider-server-administrators)); until
 then the step says so, with a link to that page for server administrators. Server administrators also see the kinds
-allowed but not set up yet, marked **not set up yet: set it up now**: picking one adds the next step. The connection
+allowed but not set up yet, marked **not set up yet: set it up now**: picking one adds the next step. A kind that
+needs a secret not set yet (Google Drive's client secret) isn't among them: set it up on the **Providers** page. The connection
 is named after the kind until you type another name.
 
 ### Add a connection: set up the kind

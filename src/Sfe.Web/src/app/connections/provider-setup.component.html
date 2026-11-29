@@ -54,8 +54,8 @@
     <label class="field">
         <span>
             <ng-container i18n>Return address</ng-container>
-            <span class="field-hint" i18n>Register it at the provider (as the redirect URI) exactly as shown. When it
-            can't match, people copy a code instead.</span>
+            <span class="field-hint" i18n>Register it at the provider (as the redirect URI) exactly as shown: open
+            this page through the address people reach SFE by.</span>
         </span>
         <span class="return-address">
             <input type="text" readonly data-return-address [value]="setup.returnAddress" />
@@ -85,7 +85,11 @@
                         it.</ng-container>
                     }
                     @default {
-                        <ng-container i18n>Optional: sign-ins work without it.</ng-container>
+                        @if (setup.appSecretRequired) {
+                            <ng-container i18n>Required: {{ setup.name }} isn't offered without it.</ng-container>
+                        } @else {
+                            <ng-container i18n>Optional: sign-ins work without it.</ng-container>
+                        }
                     }
                 }
             </span>

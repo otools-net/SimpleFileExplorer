@@ -7,7 +7,8 @@ using Otools.Net.Sfe.Core.Library;
 namespace Otools.Net.Sfe.Api.Endpoints;
 
 /// <summary>How a kind of connection is set up on this server (Administration › Connections).</summary>
-/// <param name="Offered">Allowed by the settings and configured enough to sign in (Dropbox: an app key).</param>
+/// <param name="Offered">Allowed by the settings and configured enough to sign in (Dropbox: an app key; Google
+/// Drive: a client ID and secret).</param>
 /// <param name="ReturnAddress">What to register at the provider for the redirect sign-in, as this request reached
 /// the server.</param>
 /// <param name="AppSecret">For a provider with a registered app: <c>none</c>, <c>page</c> (typed on the page) or
@@ -17,6 +18,8 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// not.</param>
 /// <param name="Fields">The settings of its app, typed by whoever runs the server (saved as server settings, by
 /// <c>key</c>); empty for a kind without an app.</param>
+/// <param name="AppSecretRequired">Signing in needs the app's secret (Google Drive): the kind is not offered
+/// without it.</param>
 public sealed record ProviderSetupView(
     string Kind,
     string Name,
@@ -25,7 +28,8 @@ public sealed record ProviderSetupView(
     string? AppSecret,
     string Icon,
     bool Allowed,
-    IReadOnlyList<ProviderSetupField> Fields
+    IReadOnlyList<ProviderSetupField> Fields,
+    bool AppSecretRequired
 )
 {
     public const string NoSecret = "none";

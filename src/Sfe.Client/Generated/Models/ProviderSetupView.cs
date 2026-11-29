@@ -24,6 +24,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public string AppSecret { get; set; }
 #endif
+        /// <summary>The appSecretRequired property</summary>
+        public bool? AppSecretRequired { get; set; }
         /// <summary>The fields property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -93,6 +95,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             {
                 { "allowed", n => { Allowed = n.GetBoolValue(); } },
                 { "appSecret", n => { AppSecret = n.GetStringValue(); } },
+                { "appSecretRequired", n => { AppSecretRequired = n.GetBoolValue(); } },
                 { "fields", n => { Fields = n.GetCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.ProviderSetupField>(global::Otools.Net.Sfe.Client.Generated.Models.ProviderSetupField.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "icon", n => { Icon = n.GetStringValue(); } },
                 { "kind", n => { Kind = n.GetStringValue(); } },
@@ -110,6 +113,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("allowed", Allowed);
             writer.WriteStringValue("appSecret", AppSecret);
+            writer.WriteBoolValue("appSecretRequired", AppSecretRequired);
             writer.WriteCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.ProviderSetupField>("fields", Fields);
             writer.WriteStringValue("icon", Icon);
             writer.WriteStringValue("kind", Kind);

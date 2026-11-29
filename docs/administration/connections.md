@@ -1,7 +1,9 @@
 # Connections
 
-**Connections** link SFE to storage outside its libraries: Dropbox, for now. Whoever runs the server registers an app
-at Dropbox once; then people with the rights connect their Dropbox, or one for a space or for the whole server.
+**Connections** link SFE to storage outside its libraries: Dropbox and Google Drive, for now. Whoever runs the server
+registers an app at the provider once; then people with the rights connect their account, or one for a space or for
+the whole server. Google Drive is read only for now: its files are browsed, opened and downloaded, not yet changed,
+uploaded to or shown as thumbnails.
 
 Connections are made, signed in to again and managed here; their files are browsed and downloaded
 ([browsing a connection](#browsing-a-connection)), changed and uploaded to where you may, copied and moved between a
@@ -48,6 +50,24 @@ which can fix them).
    another computer. `Sfe:Connections:Dropbox:AppSecret` in the [configuration](../configuration.md) wins over it.
 5. **Test** checks the key and secret with Dropbox (without a secret, the first sign-in checks the key).
 
+### Google Drive
+
+1. In Google Cloud's console, make a project (or pick one), enable the **Google Drive API** in it, and set up its
+   **OAuth consent screen** (Google Auth Platform): the app's name, your e-mail address, and the scope
+   `https://www.googleapis.com/auth/drive` (all of the account's Drive). Add the accounts that will connect as test
+   users, or publish the app: while it is **Testing**, Google ends every sign-in after 7 days and the connections then
+   ask to be signed in to again. A published app that Google hasn't verified shows a warning on its consent page,
+   which the person signing in can pass.
+2. Under **Clients**, make an **OAuth client** of type **Web application** and add the **Return address** this page
+   shows to its authorised redirect addresses, exactly as shown (**Copy** copies it). Google takes only `https`
+   addresses, or `http://localhost`: open this page through the address people reach SFE by.
+3. Type the client's **Client ID** (it ends in `.apps.googleusercontent.com`) under Google Drive and **Save**
+   (`connections.google-drive.clientId`).
+4. Type its **client secret** and **Save secret**: Google always asks for it, so Google Drive is offered only once it
+   is set. It is kept like Dropbox's (never shown again, not in backups); `Sfe:Connections:google-drive:ClientSecret`
+   in the [configuration](../configuration.md) wins over it.
+5. **Test** checks the client ID and secret with Google.
+
 ![Administration › Connections › Settings](../images/admin-connections-settings.png)
 
 The **Settings** say whether connections are allowed at all, of which kinds and at which levels; `Sfe:Locked` in the
@@ -71,10 +91,10 @@ for all of it).
 
 ![Adding a connection](../images/connections-add.png)
 
-- **Sign in at the provider and come back here**: the browser goes to Dropbox, you allow SFE in, and Dropbox sends
-  you back to the connection's page.
-- **Sign in at the provider and copy the code it shows**: Dropbox opens in a new tab and shows a code; paste it in the
-  form and **Connect**.
+- **Sign in at the provider and come back here**: the browser goes to the provider (Dropbox, Google), you allow SFE
+  in, and it sends you back to the connection's page.
+- **Sign in at the provider and copy the code it shows** (Dropbox only): Dropbox opens in a new tab and shows a code;
+  paste it in the form and **Connect**.
 
 A sign-in lasts 10 minutes and works once, for the account that started it.
 
@@ -161,6 +181,12 @@ in the usual listing: folders first, sorted as you choose, pictures and videos s
   ([below](#searching-a-connection)); files show their tags ([below](#tags-on-a-connections-files)).
 - **Download** saves a file; several, or a folder, come as one zip, written while it downloads (as in the library;
   what has no content, a Dropbox Paper document, is listed in `SFE - left out.txt` inside).
+- **Google Drive** shows **My Drive** and **Shared drives** (each shared drive the account sees) at its top: a
+  connection's folder can be one of them (`My Drive/Photos`). Google Drive lets a folder hold several items of one
+  name, and a name hold a `/`: such an item shows the start of its id in its name, before the extension
+  (`Report [~1aB3cD].pdf`), so each one opens apart; a `/` shows as `∕`. Google's own documents (Docs, Sheets,
+  Slides…) are listed but can't be opened or downloaded yet. A folder renamed or moved in Google Drive itself may
+  still open at its old path for up to two minutes.
 - Once the space's [index](#the-index-of-a-connection) holds a folder whole, the folder is listed from it, without
   asking Dropbox: at once, sorted whatever its size, and what you change through SFE shows at once; what was changed
   in Dropbox itself (its website, its app, another computer) shows in the folder you are viewing within about 30

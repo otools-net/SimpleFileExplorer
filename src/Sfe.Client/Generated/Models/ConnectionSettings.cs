@@ -32,6 +32,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #endif
         /// <summary>The enabled property</summary>
         public bool? Enabled { get; set; }
+        /// <summary>The googleDrive property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.GoogleDriveSettings? GoogleDrive { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.GoogleDriveSettings GoogleDrive { get; set; }
+#endif
         /// <summary>The levels property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -76,6 +84,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "cache", n => { Cache = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ConnectionCacheSettings>(global::Otools.Net.Sfe.Client.Generated.Models.ConnectionCacheSettings.CreateFromDiscriminatorValue); } },
                 { "dropbox", n => { Dropbox = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.DropboxSettings>(global::Otools.Net.Sfe.Client.Generated.Models.DropboxSettings.CreateFromDiscriminatorValue); } },
                 { "enabled", n => { Enabled = n.GetBoolValue(); } },
+                { "google-drive", n => { GoogleDrive = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.GoogleDriveSettings>(global::Otools.Net.Sfe.Client.Generated.Models.GoogleDriveSettings.CreateFromDiscriminatorValue); } },
                 { "levels", n => { Levels = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "providers", n => { Providers = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
             };
@@ -90,6 +99,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ConnectionCacheSettings>("cache", Cache);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.DropboxSettings>("dropbox", Dropbox);
             writer.WriteBoolValue("enabled", Enabled);
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.GoogleDriveSettings>("google-drive", GoogleDrive);
             writer.WriteCollectionOfPrimitiveValues<string>("levels", Levels);
             writer.WriteCollectionOfPrimitiveValues<string>("providers", Providers);
             writer.WriteAdditionalData(AdditionalData);
