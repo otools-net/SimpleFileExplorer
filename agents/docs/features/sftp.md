@@ -1,0 +1,82 @@
+# SFTP
+
+Code: `src/Sfe.Core/Connections/Sftp/` (`SftpProvider`, `SftpSignIn`, `SftpAddress`, `SftpCredentials`,
+`SftpHostKeys`, `SftpHostKeyException`, `SftpKeys`, `ISftpConnector`, `SftpConnector`, `SftpSession`, `SftpErrors`)
+over the shared `src/Sfe.Core/Connections/FileServers/` (`IFileServerSession`, `FileServerEntry`, `FileServerStorage`,
+`FileServerTree`, `FileServerWrites`, `FileServerUploads`, `RangeStream`), `OutboundPolicy.AddressesOfAsync`. Tests:
+`SftpProviderTests`, `SftpKeysTests`, `FileServerStorageTests`, `SftpStoreTests` (Sfe.Client.Tests, the shared
+`FileStoreContract`), fakes `tests/Sfe.Tests/Infrastructure/Connections/FakeSftp.cs` (the connector) and
+`FakeFileServer.cs` (the files); `SftpLiveTests` against real servers:
+[agents/tools/sftp-check](../../tools/sftp-check/README.md). The provider contract:
+[connection-providers](connection-providers.md). User docs: [SFTP](../../../docs/administration/connections.md#sftp).
+
+**State (release 2.0 step 6.8a, 2026-11-29): done.** Sign-in by password or private key with the server's key
+checked, browsing, reads in part, space, new folders, moves, renames, deletes (for good), uploads. No copies inside
+the connection (6.8b: a transfer job), thumbnails, change cursor or content hash.
+
+## Package and shared layer
+
+- **SSH.NET** (`SSH.NET` 2026.0.1, MIT; brings `BouncyCastle.Cryptography`): the one maintained SFTP client for .NET,
+  async calls (`ConnectAsync`, `ListDirectoryAsync`, `OpenAsync`, `RenameFileAsync`…), OpenSSH and PEM keys.
+- `FileServers/` holds what a protocol of paths needs (SFTP now, FTP / FTPS in 6.8c): `IFileServerSession` is the
+  protocol's calls only (absolute server paths, failures already `RemoteStorageException`s); `FileServerStorage`
+  decides the rest (name placing, keep both, replace = delete then rename, recursive deletes, ranges, uploads).
+- One session per storage, opened at the first call (`FileServerTree.SessionAsync`) and closed with it: every route
+  call costs a connection and a sign-in (about 0.1–0.3 s on a LAN). No pool yet.
+
+## Sign-in and the server's key
+
+- Two methods: `Password` (address, name, password, `hostKey`) and `Key` (address, name, `key`, `passphrase`,
+  `hostKey`). Both in one step: no `next` step, no client change.
+- **The server's key**, trust on first use made explicit: the first try has no `hostKey`, `SftpConnector` refuses
+  the key in `HostKeyReceived` (`CanTrust = false`, so SSH.NET stops before authenticating: no password sent) and
+  throws `SftpHostKeyException(seen)`; `SftpProvider` answers `Refused` with `SftpHostKeys.Unchecked`: "make sure
+  ssh-ed25519 SHA256:… is the server's own…, then copy it into “Server's key”". The form shows that problem; the
+  person copies it into the field and continues. `SftpHostKeys.Normalize` takes the fingerprint out of what is
+  pasted (type before it, padding, a sentence's `.` or `,` after it).
+- The fingerprint kept (`SftpCredentials.HostKey`, `SHA256:` + unpadded base64, as `ssh-keygen -l` shows it) is
+  compared at each connection; another one = `CredentialsEnded` with `SftpHostKeys.Changed` (the connection asks to
+  be signed in to again; its form shows the new key).
+- The address (`SftpAddress.Parse`): `host`, `host:port`, `[v6]:port`, `sftp://host:port/folder`; no user info or
+  query. The folder typed must be a folder (else `Refused`); none = the account's home (`SftpClient.WorkingDirectory`
+  at the sign-in), kept as `SftpCredentials.Folder`, so a root path is below it.
+- The password is also offered as keyboard-interactive (servers often take only that one).
+- A pasted key loses its lines in the one-line field: `SftpKeys.Normalize` rebuilds them from the armour (64-character
+  lines, an old encrypted PEM's two header lines kept). The key and its passphrase are kept in the credentials.
+- Credentials JSON (protected as every connection's): `host`, `port`, `name`, `password` or `key` + `passphrase`,
+  `hostKey`, `folder`. Account shown `name on host[:port]`, id `name@host[:port]`.
+
+## Addresses
+
+- `OutboundPolicy.AddressesOfAsync(host, privateAllowed)`: the host resolved by SFE, its public addresses (all with
+  `AllowPrivateAddresses`), `Refused` when none; SSH.NET connects to an address, never the name (no rebinding).
+  `SftpConnector` tries each in turn when one doesn't answer (`localhost` gives `::1` first while Docker listens on
+  127.0.0.1 only: found by the live check).
+- Timeouts: `ConnectionInfo.Timeout` = `OutboundPolicy.ConnectTimeout` (10 s), `OperationTimeout` = `AnswerTimeout`.
+
+## Files (`SftpSession`, `FileServerStorage`)
+
+- Listings whole (one `ListDirectoryAsync`), `.` and `..` left out. A link is listed as a link by SFTP: it is shown
+  as what it points at (a folder when it lists, else a file when it opens, else left out) with `IsLink`, and deleted
+  as a link (`DeleteFileAsync`), never what it points at.
+- Reads: `OpenAsync` + `Seek` to the range's start; `RangeStream` stops at its end.
+- Uploads written on the server as they come (`UploadsInParts`, no `MaxUploadPart`): `Begin` makes the folders and an
+  empty `name.1a2b3c4d.sfe-partial` (its path is the upload's id, checked to be one on each call); `Append` checks the
+  partial file's length (`WrongOffset` with it), opens it at the offset (`FileMode.Open`, write) and writes;
+  `Finish` checks the length, places the name, renames and sets the uploader's date (`SetAttributes`; refused =
+  kept as is). An upload given up leaves its partial file (as Google Drive's).
+- Renames refuse a taken name on SFTP v3: `Replace` deletes the file there first (not atomic).
+- `SpaceAsync`: `statvfs@openssh.com` (OpenSSH: the disk; SFTPGo: its quota or the disk), null when not answered.
+- Errors (`SftpErrors`): path not found `NotFound`; permission denied, other SFTP statuses `Refused`; authentication
+  `CredentialsEnded` (at the sign-in: "refused the name, password or key"); timeouts, sockets, closed connections
+  `Unavailable`.
+
+## Real servers (`SftpLiveTests`)
+
+- `agents/tools/sftp-check/run.sh`: OpenSSH (`atmoz/sftp:alpine`, chroot: the account's folder is `/files`) and
+  SFTPGo (`drakkan/sftpgo:v2.7.6-alpine-slim`, account from a `users.json` the script writes); password and an
+  ed25519 key with a passphrase; the sign-in done the person's way (key read from the first refusal). 6 tests each,
+  about 2 minutes per server. Inconclusive without `SFE_TEST_SFTP_ADDRESS`: never in CI.
+- rclone's `serve sftp` was tried first and dropped: without `--vfs-cache-mode writes` it refuses a write at an offset
+  ("Illegal seek", now answered "doesn't let a file be written in parts"); with it, a file written in several opens
+  reads back wrong or short. Said in the user docs.

@@ -1289,6 +1289,21 @@ const scenes = {
             return 1; })()`);
         await sleep(300);
         await b.shot(OUT + 'connections-add-nextcloud.png');
+        // SFTP picked: the server, user name, password and the server's key (asked back after the first try).
+        await b.eval(`(() => { const kind = document.querySelector('[data-kind]'); kind.value = 'sftp';
+            kind.dispatchEvent(new Event('change')); return 1; })()`);
+        await sleep(400);
+        await b.eval(`(() => {
+            const set = (selector, v) => { const input = document.querySelector(selector);
+                input.value = v; input.dispatchEvent(new Event('input')); };
+            set('[data-name]', 'Home NAS');
+            set('[data-field=address]', 'nas.example:2222/volume1/Photos');
+            set('[data-field=name]', 'ann');
+            set('[data-field=password]', 'secret');
+            set('[data-field=hostKey]', 'SHA256:q4Tm0dHk8x2Yb7cE9fLwR1sVnJ3pZaUoGiK5eD6yXhQ');
+            return 1; })()`);
+        await sleep(300);
+        await b.shot(OUT + 'connections-add-sftp.png');
         await b.eval(appKey(null));
         await b.close();
     },

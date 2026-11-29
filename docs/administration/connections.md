@@ -1,8 +1,8 @@
 # Connections
 
-**Connections** link SFE to storage outside its libraries: Dropbox, Google Drive, Nextcloud and WebDAV servers (a
-NAS, a web host), for now. For Dropbox and Google Drive, whoever runs the server registers an app at the provider
-once; a Nextcloud or a WebDAV server needs nothing set up. Then people with the rights connect their account, or one
+**Connections** link SFE to storage outside its libraries: Dropbox, Google Drive, Nextcloud, WebDAV servers (a
+NAS, a web host) and SFTP servers (a NAS, a computer running SSH), for now. For Dropbox and Google Drive, whoever runs
+the server registers an app at the provider once; a Nextcloud, a WebDAV or an SFTP server needs nothing set up. Then people with the rights connect their account, or one
 for a space or for the whole server. Google Drive's own documents (Docs, Sheets, Slides) can't be opened from SFE yet.
 
 Connections are made, signed in to again and managed here; their files are browsed and downloaded
@@ -97,6 +97,17 @@ computer or its network only with `Sfe:Connections:AllowPrivateAddresses`.
   Nextcloud's previews are shown as thumbnails, and folders shared with the account for viewing only are shown read
   only.
 
+### SFTP
+
+Nothing to set up: each person types their SFTP server's name or address, their user name and their password or
+private key when connecting ([below](#adding-a-connection)), and checks the server's key on the first try.
+
+- Any server speaking SFTP works: OpenSSH (most NAS, Linux and macOS computers, Windows' own OpenSSH server), SFTPGo
+  and others. rclone's `serve sftp` takes uploads in several parts only with `--vfs-cache-mode writes`, and even then
+  not reliably: use another server for uploads.
+- As for WebDAV, a server on this computer or its network (a private address such as `192.168.…`) is refused
+  unless `Sfe:Connections:AllowPrivateAddresses` is `true` in the [configuration](../configuration.md).
+
 ![Administration › Connections › Settings](../images/admin-connections-settings.png)
 
 The **Settings** say whether connections are allowed at all, of which kinds and at which levels; `Sfe:Locked` in the
@@ -138,6 +149,17 @@ for all of it).
 
 ![Adding a Nextcloud connection](../images/connections-add-nextcloud.png)
 
+- **SFTP** asks the server (`nas.example`, with `:2222` when its port isn't 22, and `/folder` to connect to a folder
+  of it rather than the account's home folder), the user name, and the password, or with **Name and key** the private
+  key (pasted whole, from `-----BEGIN` to its `-----END` line; OpenSSH and PEM keys) and its passphrase if it has
+  one. The first **Continue** sends nothing to the server but shows its key, such as `ssh-ed25519 SHA256:q4Tm…`:
+  make sure it is the server's own (whoever runs it sees it with `ssh-keygen -lf` on its host key, or it is shown
+  when connecting with `ssh`), then copy it into **Server's key** and **Continue** again. SFE keeps it with the
+  connection: if the server later shows another key (reinstalled, or someone in between), the connection asks to be
+  signed in to again, and the new key is shown to check.
+
+![Adding an SFTP connection](../images/connections-add-sftp.png)
+
 A sign-in lasts 10 minutes and works once, for the account that started it.
 
 **Step by step** next to the add buttons opens the [Add a connection wizard](wizards.md#add-a-connection), which also
@@ -175,7 +197,7 @@ downloaded for it). Listings, searches and tags use it (below).
 - The first sync lists every folder, one after the other: Dropbox answers about three folders a second, and 500 files
   of one folder in about half a second, so a million files in ten thousand folders take about an hour. It goes on
   where it stopped after a restart. Later syncs only read what changed since (Dropbox and Google Drive tell it; a
-  folder moved into a Google Drive connection from elsewhere is listed then). A Nextcloud or WebDAV server tells no
+  folder moved into a Google Drive connection from elsewhere is listed then). A Nextcloud, WebDAV or SFTP server tells no
   changes: each sync lists every folder again, and a folder open in SFE shows what was changed elsewhere when it is listed again.
 - What you change through SFE (new folders, uploads, renames, moves, deletes, copies with the library) is in the
   index at once. A folder copied inside the connection gets its contents at the next sync.
@@ -254,16 +276,17 @@ in the usual listing: folders first, sorted as you choose, pictures and videos s
   small lock in a listing read from the provider.
 - Where the connection gives you **reads and changes**: **New folder**, **Rename** (F2) and batch rename, **Delete**
   (into Dropbox's deleted files, Google Drive's trash or Nextcloud's deleted files, where they are kept for a while, as
-  the delete dialog says: no Undo in SFE; restore them at the provider; on a WebDAV server **for good**: the dialog
+  the delete dialog says: no Undo in SFE; restore them at the provider; on a WebDAV or SFTP server **for good**: the dialog
   says it can't be undone),
   and moving or copying inside the connection by cut and paste
   (Ctrl+X / Ctrl+C, Ctrl+V) or by dragging onto a folder. A connection made read only shows none of them. Google
   Drive copies files only: a folder copied there is made again and its files copied one by one, which takes a while
-  for a large folder.
+  for a large folder. An SFTP server can't copy: a copy inside an SFTP connection is refused for now (moves work).
 - **Upload** files or folders (the button, or dropping them from the desktop) on such a connection: each part goes
   on to the provider as it arrives, nothing is kept on the server. A Nextcloud or WebDAV server takes a file in one
   piece: the parts wait in a file on the server running SFE (its free space is checked first) and are sent once the last one
-  is there. In Google Drive, a file being uploaded appears
+  is there. An SFTP server takes each part as it arrives, into `name.1a2b3c4d.sfe-partial` in its folder, renamed
+  once the last one is there. In Google Drive, a file being uploaded appears
   once its last part is sent as `name.1a2b3c4d.sfe-partial` in its folder, and takes its name when the upload
   finishes; one left so (the upload given up at the very end) can be deleted. As in the library, a name already taken asks keep both,
   replace or skip, and the space's largest file size applies. An upload into a connection interrupted by reloading
@@ -280,7 +303,7 @@ in the usual listing: folders first, sorted as you choose, pictures and videos s
   administrator turned previews on for) and are kept on the server, so a folder seen again shows them at once without asking the
   storage; a file changed there gets a new one. Pictures Dropbox doesn't thumbnail (photos
   over 20 MB, formats it doesn't know) are made by the server from the file itself, when the server has ffmpeg.
-  A WebDAV server makes none: the server running SFE makes pictures' thumbnails from the files (downloaded into its
+  A WebDAV or SFTP server makes none: the server running SFE makes pictures' thumbnails from the files (downloaded into its
   cache, with ffmpeg), and a video's once it has been played.
 - **Videos** the browser plays are played straight from Dropbox, seeking as usual. Others (HEVC, AVI, MKV…) are
   converted by the server, as in the library, when the space converts videos

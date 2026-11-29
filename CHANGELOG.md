@@ -7,6 +7,15 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **SFTP connections**: SFTP is a new kind of connection (a NAS, a computer running OpenSSH, SFTPGo…), with nothing to
+  set up on the server: each person types the server's name or address (with its port and a folder if needed), a user
+  name and a password or a private key (pasted whole; with its passphrase). The first try shows the server's key for
+  the person to check and copy back into **Server's key**: nothing is sent to the server before; SFE keeps the key and
+  asks to sign in again if the server ever shows another. Files are browsed, opened, played with seeking and
+  downloaded, with the disk's space when the server tells it; folders are made, items renamed and moved on the
+  server, deleted **for good** (the delete dialog says so), and files uploaded straight to the server part by part.
+  A copy inside an SFTP connection is refused for now (SFTP can't copy). Nothing changes for existing installs.
+
 - **Nextcloud connections**: Nextcloud is a new kind of connection, with nothing to set up on the server: each person
   types their Nextcloud's `https://` address (any address of it copied from the browser works), their user name and
   an app password; SFE finds the account's files. Everything a WebDAV connection does, plus: deleted items go to

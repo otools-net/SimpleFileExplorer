@@ -6,7 +6,8 @@ Code: `src/Sfe.Core/Connections/` `IConnectionProvider`, `IRemoteStorage`, `Prov
 `Sfe.Core/ServiceCollectionExtensions.cs` (`AddSfeAccess`). Tests: `FakeStorageTests` (the contract),
 `OutboundPolicyTests`, `RemotePathsTests`; `tests/Sfe.Tests/Infrastructure/Connections/FakeProvider.cs` (with
 `FakeAccount`, `FakeStorage`). Built: [dropbox](dropbox.md), [google-drive](google-drive.md), [webdav](webdav.md),
-[nextcloud](nextcloud.md) (a kind on WebDAV's code). The
+[nextcloud](nextcloud.md) (a kind on WebDAV's code), [sftp](sftp.md) (on the shared `FileServers/` code, which FTP
+reuses). The
 model and rules: [connections](connections.md).
 
 **Done when a kind is added by writing one folder of code** (`Connections/<Kind>/`) and registering it: no route,
@@ -93,6 +94,10 @@ client component or table changes.
 - A provider taking a file in one request (WebDAV's `PUT`) keeps the parts in a file of the server until `Finish`
   with `SpooledUploads` (its id is the session; free space checked at the start; idle files removed) and says
   `UploadsInParts` true: [webdav](webdav.md#uploads-spooleduploads). `UploadsInParts` false = no uploads there.
+- A provider of paths over another protocol than http (SFTP; FTP) implements `FileServers/IFileServerSession` (its
+  calls only) and gets `FileServerStorage` (name placing, recursive deletes, ranges, uploads into a partial file
+  written at offsets): [sftp](sftp.md#package-and-shared-layer). Its tests: the storage's over `FakeFileServer`, its
+  own sign-in over a fake connector (`FakeSftp`), and live ones in Docker outside the suites.
 - `RemoteItem.Downloadable` is false for files without content (Dropbox Paper, Google Docs): zips list them as left
   out.
 
@@ -138,12 +143,15 @@ routes' problem types: [connection-files](connection-files.md).
   only, hosts of the rule (`*.` wildcards) refused before any connection, redirects never followed by themselves (a
   provider following one asks again and is checked again), 10 s to connect, 60 s to start answering
   (`ConnectTimeout`, `AnswerTimeout`): a server without internet answers `Unavailable` and never holds a request.
-- For hosts typed by people (WebDAV; FTP, SFTP later): a rule without `Hosts`; the address a name resolves to is
+- For hosts typed by people (WebDAV; SFTP and FTP through `AddressesOfAsync`, below): a rule without `Hosts`; the address a name resolves to is
   checked when connecting: no loopback, link-local or private ranges unless the rule's `PrivateAddresses`
   (`AllowPrivateAddresses`, configuration only). `OutboundGuard` is the handler refusing what the rule doesn't allow
   and giving up after `AnswerTimeout`, counted from the last bytes of a request's body (`OutboundBody`: a large
   `PUT` is not cut). The address check fails inside the connect callback: the provider unwraps the
   `HttpRequestException` to get its `Refused`.
+- A protocol other than http (SFTP, FTP) can't use the `HttpClient`: `OutboundPolicy.AddressesOfAsync(host,
+  privateAllowed)` resolves the host and answers the addresses it may connect to (`Refused` when none), and the
+  provider connects to one of them, never the name; the timeouts are the same constants.
 - Tests replace the transport: `new OutboundPolicy(() => handler)`. The client never names a provider's host
   (`ApiTests.WebClientHasNoExternalResources` scans the bundle and specs: dotless fake hosts in tests).
 

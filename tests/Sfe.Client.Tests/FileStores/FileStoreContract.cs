@@ -159,6 +159,8 @@ public abstract class FileStoreContract
     {
         using var world = await StartAsync(Token);
         var store = world.Store;
+        if (await CopiesAreRefusedAsync(store))
+            return;
 
         var job = await store.CopyAsync(["Shelf/b.jpg"], "Shelf/Trips", cancellationToken: Token);
         var status = await job.WaitAsync(cancellationToken: Token);
@@ -177,6 +179,8 @@ public abstract class FileStoreContract
     {
         using var world = await StartAsync(Token);
         var store = world.Store;
+        if (await CopiesAreRefusedAsync(store))
+            return;
         await (await store.CopyAsync(["Shelf/b.jpg"], "Shelf/Trips", cancellationToken: Token)).WaitAsync(
             cancellationToken: Token
         );
@@ -211,6 +215,17 @@ public abstract class FileStoreContract
         zip.Position = 0;
         using var archive = new ZipArchive(zip, ZipArchiveMode.Read);
         CollectionAssert.IsSubsetOf(new[] { "a.mp4", "b.jpg" }, archive.Entries.Select(entry => entry.Name).ToArray());
+    }
+
+    /// <summary>A store that can't copy (SFTP's) says so: true then, and the test ends there.</summary>
+    private async Task<bool> CopiesAreRefusedAsync(ISfeFileStore store)
+    {
+        if ((await store.GetCapabilitiesAsync(Token)).Copies)
+            return false;
+        await Assert.ThrowsExactlyAsync<SfeNotSupportedException>(() =>
+            store.CopyAsync(["Shelf/b.jpg"], "Shelf/Trips", cancellationToken: Token)
+        );
+        return true;
     }
 
     private async Task<SfeJobStatus> CopyAgainAsync(ISfeFileStore store, SfeConflictChoice choice)

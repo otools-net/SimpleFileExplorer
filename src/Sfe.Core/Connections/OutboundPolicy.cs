@@ -65,6 +65,40 @@ public sealed class OutboundPolicy(Func<HttpMessageHandler>? transport = null)
         };
     }
 
+    /// <summary>
+    /// The addresses to try, in order, for a host typed by a person: its public ones, or with
+    /// <paramref name="privateAllowed"/> all; <see cref="RemoteErrorKind.Refused"/> when it has none the server may
+    /// call, <see cref="RemoteErrorKind.Unavailable"/> when the name is unknown. Protocols other than http (SFTP, FTP)
+    /// connect to an address answered, so a name answering differently later gains nothing.
+    /// </summary>
+    public static async Task<IReadOnlyList<IPAddress>> AddressesOfAsync(
+        string host,
+        bool privateAllowed,
+        CancellationToken cancellationToken
+    )
+    {
+        IPAddress[] addresses;
+        try
+        {
+            addresses = await Dns.GetHostAddressesAsync(host, cancellationToken);
+        }
+        catch (SocketException error)
+        {
+            throw new RemoteStorageException(
+                RemoteErrorKind.Unavailable,
+                "The server's name is unknown.",
+                inner: error
+            );
+        }
+        var allowed = addresses.Where(a => privateAllowed || IsPublic(a)).ToList();
+        return allowed.Count > 0
+            ? allowed
+            : throw new RemoteStorageException(
+                RemoteErrorKind.Refused,
+                "The address is on this computer or its network: the server does not call those."
+            );
+    }
+
     private static SocketsHttpHandler Transport(OutboundRule rule)
     {
         var handler = new SocketsHttpHandler
@@ -92,12 +126,7 @@ public sealed class OutboundPolicy(Func<HttpMessageHandler>? transport = null)
         CancellationToken cancellationToken
     )
     {
-        var addresses = await Dns.GetHostAddressesAsync(context.DnsEndPoint.Host, cancellationToken);
-        var address = addresses.FirstOrDefault(IsPublic)
-            ?? throw new RemoteStorageException(
-                RemoteErrorKind.Refused,
-                "The address is on this computer or its network: the server does not call those."
-            );
+        var address = (await AddressesOfAsync(context.DnsEndPoint.Host, false, cancellationToken))[0];
         var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
         try
         {

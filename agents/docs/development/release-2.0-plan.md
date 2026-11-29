@@ -789,8 +789,28 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
   `SignInKind`), Nextcloud's chunked uploads (spooled as WebDAV), a content hash. Live check
   `agents/tools/nextcloud-check/run.sh` (Nextcloud 31, SQLite, in Docker, asked by the owner): 10 tests pass.
   Leftover fixed on the way: "(Dropbox)" in the connections' subtitles.
-- [ ] **6.8 FTP / FTPS / SFTP** (M–L). Passes the shared suite; recorded answers in tests, no live service in CI
-  (owner's choice: no live tests; a light Docker check as for WebDAV and Nextcloud, owner's wish).
+- [ ] **6.8 FTP / FTPS / SFTP** (M–L, split). Passes the shared suite; fakes in tests, no live service in CI (a
+  light Docker check as for WebDAV and Nextcloud, owner's wish, never in CI).
+  - [x] **6.8a SFTP** (M). Done 2026-11-29: note [sftp](../features/sftp.md). SSH.NET; the shared
+    `Connections/FileServers/` layer (`IFileServerSession` seam, `FileServerStorage`) FTP reuses; sign-in by
+    password or pasted private key, the server's key shown on the first try (nothing sent) and typed back into
+    "Server's key", kept and compared (changed = sign in again); `OutboundPolicy.AddressesOfAsync` (each address
+    tried); uploads written at offsets into a partial file; deletes for good; no copies. The shared suite's copy
+    tests end on `Copies: false` with the refusal. Live check `agents/tools/sftp-check/run.sh` (OpenSSH, SFTPGo):
+    6 tests each pass; rclone's `serve sftp` dropped (no writes in parts).
+  - [ ] **6.8b Copies inside a connection that can't copy** (S–M). Today a copy inside an SFTP connection (and FTP's)
+    answers `NotSupported` (`ConnectionWriteEndpoints`: `ServerSideCopy`), and the web client still offers it.
+    Let a transfer job run within one connection when its provider lacks `ServerSideCopy` (`TransferEndpoints.Check`
+    refuses `From == To` today; `PlaceTransfers.between` returns null for one place), so copies stream through the
+    server with the transfers' checks, retries and history; Sfe.Client's `SfeConnectionFiles.CopyAsync` /
+    `InPlaceTransfers` falls back to it (`Copies` true then, the contract's copy tests run on SFTP); user docs.
+  - [ ] **6.8c FTP / FTPS** (M). A kind `ftp` on `FileServers/`: FluentFTP (MIT) or the protocol by hand; explicit
+    TLS by default (FTPS), plain FTP only when the person ticks it (or a server setting); passive mode connecting to
+    the control connection's address (`PASVEX` / `EPSV`: a server's PASV address is never followed); the address
+    checked as SFTP's (`AddressesOfAsync`; the TLS name the host typed); `MLSD` listings with `LIST` parsing as a
+    fallback; uploads at offsets with `REST`+`STOR` or `APPE` (else `SpooledUploads`); reads from an offset
+    (`REST`) on a connection of their own. Live check: SFTPGo's FTP/FTPS (already in `sftp-check`'s compose) and
+    vsftpd or Pure-FTPd.
 
 ### Phase 7: sync
 
@@ -822,12 +842,11 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-29):** **6.7 Nextcloud** done ([nextcloud](../features/nextcloud.md)), after **6.6
-  WebDAV** ([webdav](../features/webdav.md)). Next: **6.8 FTP / FTPS / SFTP**: read
-  [connection-providers](../features/connection-providers.md) (the SFTP column of its table), reuse
-  `SpooledUploads` if a protocol can't append, a light live check in Docker as `agents/tools/webdav-check/` and
-  `nextcloud-check/` (live classes `[DoNotParallelize]`, inconclusive without their environment variables). Small
-  leftover: the transfer dialog's warning for connections without a trash.
+- **Last session (2026-11-29):** **6.8a SFTP** done ([sftp](../features/sftp.md)), after **6.7 Nextcloud** and
+  **6.6 WebDAV**. Next: **6.8b** (copies inside a connection that can't copy, by a transfer job), then **6.8c FTP /
+  FTPS** on `Connections/FileServers/` (implement `IFileServerSession`, a fake connector like `FakeSftp`, reuse
+  `FakeFileServer` for the storage; add SFTPGo's FTP ports to `agents/tools/sftp-check/docker-compose.yml` or a
+  `ftp-check/` of its own). Small leftover: the transfer dialog's warning for connections without a trash.
   Before: **6.5a–c** (Google Drive); (2026-11-28) **6.1** to **6.4**. A new provider's tests
   add a subclass of `FileStoreContract` (`tests/Sfe.Client.Tests/FileStores/`) seeding its backend like
   `FakeConnectionStoreTests`. Phase 5 notes: a new widget = a line in

@@ -1,0 +1,21 @@
+# Two small SFTP servers for SftpLiveTests (run.sh): OpenSSH's (atmoz/sftp, Alpine) and SFTPGo's (Go, also FTP/FTPS).
+# Both sign in `ann` with the password "pass word 1" or the key made by run.sh; memory capped, files gone after `down`.
+name: sfe-sftp-check
+services:
+  openssh:
+    image: atmoz/sftp:alpine
+    # user:password:uid:gid:folder made in its home (the home itself is the chroot, owned by root)
+    command: ["ann:pass word 1:1001:100:files"]
+    ports: ["127.0.0.1:2231:22"]
+    volumes: ["${SFE_SFTP_KEYS:?}/id.pub:/home/ann/.ssh/keys/id.pub:ro"]
+    mem_limit: 64m
+  sftpgo:
+    image: drakkan/sftpgo:v2.7.6-alpine-slim
+    environment:
+      # The account (users.json, written by run.sh with the key) loaded at each start.
+      SFTPGO_LOADDATA_FROM: /keys/users.json
+      SFTPGO_HTTPD__BINDINGS__0__PORT: "0"
+    ports: ["127.0.0.1:2232:2022"]
+    volumes: ["${SFE_SFTP_KEYS:?}:/keys:ro"]
+    tmpfs: ["/srv/sftpgo/data:size=64m,uid=1000,gid=1000"]
+    mem_limit: 128m
