@@ -35,6 +35,9 @@ public sealed class FakeSftp : ISftpConnector
     /// <summary>The credentials of each connection asked, in order.</summary>
     public List<SftpCredentials> Connects { get; } = [];
 
+    /// <summary>The sessions opened, in order.</summary>
+    public List<FakeFileServerSession> Sessions { get; } = [];
+
     /// <summary>The options of the last connection asked.</summary>
     public ConnectionOptions? Options { get; private set; }
 
@@ -64,6 +67,8 @@ public sealed class FakeSftp : ISftpConnector
         var signedIn = credentials.Name == Name && (credentials.Password == Password || credentials.Key == Key);
         if (!signedIn)
             throw new RemoteStorageException(RemoteErrorKind.CredentialsEnded, "The SFTP server refused the sign-in.");
-        return Task.FromResult<IFileServerSession>(Server);
+        var session = new FakeFileServerSession(Server);
+        Sessions.Add(session);
+        return Task.FromResult<IFileServerSession>(session);
     }
 }

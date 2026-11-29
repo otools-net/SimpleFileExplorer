@@ -14,7 +14,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   asks to sign in again if the server ever shows another. Files are browsed, opened, played with seeking and
   downloaded, with the disk's space when the server tells it; folders are made, items renamed and moved on the
   server, deleted **for good** (the delete dialog says so), and files uploaded straight to the server part by part.
-  A copy inside an SFTP connection is refused for now (SFTP can't copy). Nothing changes for existing installs.
+  A copy inside an SFTP connection is refused for now (SFTP can't copy). Sessions with the server are kept open
+  for 2 minutes and reused, at most `Sfe:Connections:SessionsPerServer` (4) at once per account of the server; a
+  connection lost during an operation is opened again and the operation goes on (a download where it stopped, a
+  change never made twice). Nothing changes for existing installs.
 
 - **Nextcloud connections**: Nextcloud is a new kind of connection, with nothing to set up on the server: each person
   types their Nextcloud's `https://` address (any address of it copied from the browser works), their user name and

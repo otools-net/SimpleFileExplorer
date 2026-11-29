@@ -1,5 +1,6 @@
 # Two small SFTP servers for SftpLiveTests (run.sh): OpenSSH's (atmoz/sftp, Alpine) and SFTPGo's (Go, also FTP/FTPS).
-# Both sign in `ann` with the password "pass word 1" or the key made by run.sh; memory capped, files gone after `down`.
+# Both sign in `ann` with the password "pass word 1" or the key made by run.sh; memory capped. Files stay in the
+# containers (a test restarts them under an open session), gone after `down`.
 name: sfe-sftp-check
 services:
   openssh:
@@ -17,5 +18,4 @@ services:
       SFTPGO_HTTPD__BINDINGS__0__PORT: "0"
     ports: ["127.0.0.1:2232:2022"]
     volumes: ["${SFE_SFTP_KEYS:?}:/keys:ro"]
-    tmpfs: ["/srv/sftpgo/data:size=64m,uid=1000,gid=1000"]
     mem_limit: 128m

@@ -8,7 +8,8 @@ namespace Otools.Net.Sfe.Tests.Infrastructure;
 /// A file server in memory answering as an SFTP server does (<see cref="IFileServerSession"/>): absolute paths, the
 /// account's home <see cref="Home"/>, a rename refused onto anything there, a folder deleted only when empty, links
 /// (<see cref="Link"/>) followed when read and deleted as links. <see cref="Failures"/> throws for a path;
-/// <see cref="Calls"/> keeps what was asked. One instance is every session of <see cref="FakeSftp"/>.
+/// <see cref="Calls"/> keeps what was asked. <see cref="FakeSftp"/>'s sessions are <see cref="FakeFileServerSession"/>s
+/// over it, which lose their connection when told (<see cref="DropBefore"/>).
 /// </summary>
 public sealed class FakeFileServer : IFileServerSession
 {
@@ -22,7 +23,47 @@ public sealed class FakeFileServer : IFileServerSession
         [HomeFolder] = Node.Folder(),
     };
 
+    private readonly List<(string Call, bool After)> _drops = [];
+    private readonly Queue<long> _readDrops = new();
+
     public string Home => HomeFolder;
+
+    /// <summary>The server itself never closes; its sessions (<see cref="FakeFileServerSession"/>) do.</summary>
+    public bool IsOpen => true;
+
+    /// <summary>The next call named <paramref name="call"/> (<c>list</c>, <c>rename</c>…) of a
+    /// <see cref="FakeFileServerSession"/> loses its connection before it is done.</summary>
+    public void DropBefore(string call)
+    {
+        lock (_lock)
+            _drops.Add((call, false));
+    }
+
+    /// <summary>The next call named <paramref name="call"/> is done, then its connection lost: no answer.</summary>
+    public void DropAfter(string call)
+    {
+        lock (_lock)
+            _drops.Add((call, true));
+    }
+
+    /// <summary>The next file read of a session loses its connection after <paramref name="bytes"/>.</summary>
+    public void DropReadAfter(long bytes)
+    {
+        lock (_lock)
+            _readDrops.Enqueue(bytes);
+    }
+
+    internal bool TakeDrop(string call, bool after)
+    {
+        lock (_lock)
+            return _drops.Remove((call, after));
+    }
+
+    internal long? TakeReadDrop()
+    {
+        lock (_lock)
+            return _readDrops.TryDequeue(out var bytes) ? bytes : null;
+    }
 
     public List<string> Calls { get; } = [];
 

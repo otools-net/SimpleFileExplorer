@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Sftp;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;
 
@@ -12,7 +13,9 @@ namespace Otools.Net.Sfe.Tests;
 /// <c>_PASSWORD</c> (<c>ann</c> / <c>pass word 1</c>) and, for the key sign-in, <c>SFE_TEST_SFTP_KEY</c> (a private key
 /// file) and <c>_PASSPHRASE</c>. <c>agents/tools/sftp-check/run.sh</c> starts two in Docker (OpenSSH, rclone) and runs
 /// these against each: never in CI. The sign-in goes the person's way: the server's key read from the first refusal,
-/// then typed back. Each test works in a folder of its own, removed after; files of a few kB to 3 MB, no load.
+/// then typed back. With <c>SFE_TEST_SFTP_CONTAINER</c>, the server's container is restarted under a session kept
+/// open (<see cref="LiveSftpServers"/>). Each test works in a folder of its own, removed after; files of a few kB to
+/// 3 MB, no load.
 /// </summary>
 [TestClass]
 [TestCategory("LiveSftp")]
@@ -57,8 +60,52 @@ public sealed partial class SftpLiveTests
     {
         if (string.IsNullOrEmpty(Address) || _credentials is null)
             return;
-        await using var top = _provider.Open(_credentials, "", Options);
-        await top.DeleteAsync(_folder, CancellationToken.None);
+        await using (var top = _provider.Open(_credentials, "", Options))
+            await top.DeleteAsync(_folder, CancellationToken.None);
+        await _provider.DisposeAsync();
+    }
+
+    [TestMethod]
+    public async Task ReadsAtOnceShareOneSessionAndEachGetsItsBytes()
+    {
+        var bytes = new byte[256 * 1024];
+        new Random(8).NextBytes(bytes);
+        await using (var storage = Open())
+            await UploadAsync(storage, "shared.bin", bytes);
+
+        var reads = Enumerable
+            .Range(0, 8)
+            .Select(async part =>
+            {
+                await using var storage = Open();
+                var from = part * 32 * 1024;
+                await using var content = await storage.OpenReadAsync(
+                    "shared.bin",
+                    new RemoteRange(from, from + 32 * 1024 - 1),
+                    Token
+                );
+                return (from, await BytesAsync(content));
+            });
+
+        foreach (var (from, read) in await Task.WhenAll(reads))
+            CollectionAssert.AreEqual(bytes[from..(from + 32 * 1024)], read);
+    }
+
+    [TestMethod]
+    public async Task ASessionLostWhenTheServerRestartsIsOpenedAgain()
+    {
+        var container = Environment.GetEnvironmentVariable("SFE_TEST_SFTP_CONTAINER");
+        if (string.IsNullOrEmpty(container))
+            Assert.Inconclusive("Set SFE_TEST_SFTP_CONTAINER to the server's Docker container to run this.");
+        await using var storage = Open();
+        await UploadAsync(storage, "kept.txt", "kept");
+
+        await LiveSftpServers.RestartAsync(container, SftpAddress.Parse(Address)!, Token);
+        var item = await storage.GetAsync("kept.txt", Token);
+        var listed = await storage.ListAsync("", null, Token);
+
+        Assert.AreEqual((long?)4, item!.Size);
+        Assert.HasCount(1, listed.Items);
     }
 
     [TestMethod]
@@ -204,14 +251,20 @@ public sealed partial class SftpLiveTests
         return new SignInStart(SignInKind.Password, Options, null, "state", all);
     }
 
-    private async Task<RemoteItem> UploadAsync(
+    private Task<RemoteItem> UploadAsync(
         IRemoteStorage storage,
         string path,
         string text,
         RemoteConflict conflict = RemoteConflict.Fail
+    ) => UploadAsync(storage, path, Encoding.UTF8.GetBytes(text), conflict);
+
+    private async Task<RemoteItem> UploadAsync(
+        IRemoteStorage storage,
+        string path,
+        byte[] bytes,
+        RemoteConflict conflict = RemoteConflict.Fail
     )
     {
-        var bytes = Encoding.UTF8.GetBytes(text);
         var upload = await storage.BeginUploadAsync(path, bytes.Length, Token);
         await storage.AppendUploadAsync(upload, 0, new MemoryStream(bytes), Token);
         return await storage.FinishUploadAsync(upload, new RemoteUploadTarget(path, bytes.Length, conflict), Token);

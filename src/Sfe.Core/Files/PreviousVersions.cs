@@ -77,10 +77,8 @@ public sealed class PreviousVersions(
         if (operation is null)
             return ScanRunning();
 
-        var name = FileNames.KeepBoth(
-            Path.GetFileName(full),
-            isFolder: false,
-            n => File.Exists(Path.Combine(folder, n)) || Directory.Exists(Path.Combine(folder, n))
+        var name = FileNames.KeepBoth(Path.GetFileName(full), isFolder: false, n =>
+            File.Exists(Path.Combine(folder, n)) || Directory.Exists(Path.Combine(folder, n))
         );
         if (name is null)
             return FileOperationResult.Fail(FileOperationStatus.Exists, "No free name was found for the copy.");
@@ -97,12 +95,7 @@ public sealed class PreviousVersions(
         }
 
         await IndexAsync(target, () => indexer.IndexFilesAsync([target], CancellationToken.None));
-        logger.LogInformation(
-            "{Account} restored a previous version of {Path} as {Name}",
-            actor.Name,
-            canonical,
-            name
-        );
+        logger.LogInformation("{Account} restored a previous version of {Path} as {Name}", actor.Name, canonical, name);
         return new FileOperationResult(FileOperationStatus.Done, browser.ToItem(new FileInfo(target)));
     }
 

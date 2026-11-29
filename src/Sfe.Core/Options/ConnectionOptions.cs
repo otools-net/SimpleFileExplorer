@@ -36,6 +36,14 @@ public sealed class ConnectionOptions
     /// </summary>
     public bool AllowPrivateAddresses { get; set; }
 
+    /// <summary>
+    /// The most sessions open at once to one account of a file server (SFTP; FTP), whatever the number of connections
+    /// using it: servers limit them. Kept open a while and reused (FileServerSessionPool). Only in the configuration.
+    /// </summary>
+    public int SessionsPerServer { get; set; } = DefaultSessionsPerServer;
+
+    public const int DefaultSessionsPerServer = 4;
+
     /// <inheritdoc cref="ConnectionCacheOptions"/>
     public ConnectionCacheOptions Cache { get; set; } = new();
 

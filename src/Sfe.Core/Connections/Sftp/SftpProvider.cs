@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Otools.Net.Sfe.Core.Connections.FileServers;
 using Otools.Net.Sfe.Core.Options;
 
@@ -7,11 +9,18 @@ namespace Otools.Net.Sfe.Core.Connections.Sftp;
 /// An SFTP server (a NAS, a computer running OpenSSH…): each person types its address, a name and a password or a
 /// private key; nothing is set up on the SFE server. The server's key is checked by the person on the first try (the
 /// sign-in shows it and asks it back in "Server's key"), kept with the connection, and compared before anything is
-/// sent to it afterwards. Its files through <see cref="FileServerStorage"/> (agents/docs/features/sftp.md).
+/// sent to it afterwards. Its files through <see cref="FileServerStorage"/>, over sessions kept open and reused
+/// (<see cref="FileServerSessionPool"/>, <see cref="ConnectionOptions.SessionsPerServer"/> at most per account) and
+/// opened again when lost during an operation (<see cref="RecoveringSession"/>) (agents/docs/features/sftp.md).
 /// </summary>
-public sealed class SftpProvider(ISftpConnector connector) : IConnectionProvider
+public sealed class SftpProvider(ISftpConnector connector) : IConnectionProvider, IAsyncDisposable
 {
     public const string SftpKind = "sftp";
+
+    /// <summary>Operations one session serves at once: SFTP runs many over one connection.</summary>
+    public const int OperationsPerSession = 16;
+
+    private readonly FileServerSessionPool _pool = new(OperationsPerSession);
 
     private const string ServerName = "SFTP server";
 
@@ -85,13 +94,22 @@ public sealed class SftpProvider(ISftpConnector connector) : IConnectionProvider
     public IRemoteStorage Open(string credentials, string rootPath, ConnectionOptions options)
     {
         var read = SftpCredentials.Read(credentials);
+        var account = new FileServerAccount(
+            $"{read.Name}@{read.Host}:{read.Port}",
+            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(credentials))),
+            Math.Max(1, options.SessionsPerServer)
+        );
+        var session = new RecoveringSession(_pool, account, token => ConnectAsync(read, options, token));
         return new FileServerStorage(
-            token => ConnectAsync(read, options, token),
+            _ => Task.FromResult<IFileServerSession>(session),
             read.Folder ?? "/",
             rootPath,
             ServerName
         );
     }
+
+    /// <summary>Closes the sessions kept open (the server stopping).</summary>
+    public ValueTask DisposeAsync() => _pool.DisposeAsync();
 
     public Task<ProviderTest> TestAsync(ConnectionOptions options, CancellationToken cancellationToken) =>
         Task.FromResult(

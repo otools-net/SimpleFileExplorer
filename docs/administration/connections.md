@@ -107,6 +107,12 @@ private key when connecting ([below](#adding-a-connection)), and checks the serv
   not reliably: use another server for uploads.
 - As for WebDAV, a server on this computer or its network (a private address such as `192.168.…`) is refused
   unless `Sfe:Connections:AllowPrivateAddresses` is `true` in the [configuration](../configuration.md).
+- SFE keeps its sessions with the server open for 2 minutes after use and reuses them, and opens at most
+  `Sfe:Connections:SessionsPerServer` (4) at once to one account of the server, whatever the number of connections
+  using it: lower it for a server allowing fewer. When a session's connection is lost during an operation (the server
+  restarted, the network cut), SFE opens a new one and goes on: the operation is tried once more (a change already
+  made is not made twice) and a download or a video continues where it stopped. An upload's part cut halfway is sent
+  again from where the file stands.
 
 ![Administration › Connections › Settings](../images/admin-connections-settings.png)
 

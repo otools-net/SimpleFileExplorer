@@ -178,7 +178,8 @@ public sealed class SftpProviderTests
         }
 
         Assert.HasCount(1, _sftp.Connects);
-        Assert.AreEqual((1, true), (_sftp.Server.Disposed, _sftp.Options!.AllowPrivateAddresses));
+        // Kept open for the next request (SftpRecoveryTests).
+        Assert.AreEqual((0, true), (_sftp.Server.Disposed, _sftp.Options!.AllowPrivateAddresses));
     }
 
     [TestMethod]

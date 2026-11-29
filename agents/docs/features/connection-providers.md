@@ -96,7 +96,8 @@ client component or table changes.
   `UploadsInParts` true: [webdav](webdav.md#uploads-spooleduploads). `UploadsInParts` false = no uploads there.
 - A provider of paths over another protocol than http (SFTP; FTP) implements `FileServers/IFileServerSession` (its
   calls only) and gets `FileServerStorage` (name placing, recursive deletes, ranges, uploads into a partial file
-  written at offsets): [sftp](sftp.md#package-and-shared-layer). Its tests: the storage's over `FakeFileServer`, its
+  written at offsets) over pooled, recovering sessions (`FileServerSessionPool`, `RecoveringSession`):
+  [sftp](sftp.md#sessions-pool-and-recovery). Its tests: the storage's over `FakeFileServer`, its
   own sign-in over a fake connector (`FakeSftp`), and live ones in Docker outside the suites.
 - `RemoteItem.Downloadable` is false for files without content (Dropbox Paper, Google Docs): zips list them as left
   out.

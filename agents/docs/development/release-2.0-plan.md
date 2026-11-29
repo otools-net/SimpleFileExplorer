@@ -796,8 +796,11 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     password or pasted private key, the server's key shown on the first try (nothing sent) and typed back into
     "Server's key", kept and compared (changed = sign in again); `OutboundPolicy.AddressesOfAsync` (each address
     tried); uploads written at offsets into a partial file; deletes for good; no copies. The shared suite's copy
-    tests end on `Copies: false` with the refusal. Live check `agents/tools/sftp-check/run.sh` (OpenSSH, SFTPGo):
-    6 tests each pass; rclone's `serve sftp` dropped (no writes in parts).
+    tests end on `Copies: false` with the refusal. Then (owner's ask): sessions pooled and reused per credentials,
+    at most `Sfe:Connections:SessionsPerServer` (4) per account, and recovered when lost mid-operation
+    (`FileServerSessionPool`, `RecoveringSession`; [sessions](../features/sftp.md#sessions-pool-and-recovery)).
+    Live check `agents/tools/sftp-check/run.sh` (OpenSSH, SFTPGo): 8 tests each pass (a restart of the server under a
+    kept session among them); rclone's `serve sftp` dropped (no writes in parts).
   - [ ] **6.8b Copies inside a connection that can't copy** (S–M). Today a copy inside an SFTP connection (and FTP's)
     answers `NotSupported` (`ConnectionWriteEndpoints`: `ServerSideCopy`), and the web client still offers it.
     Let a transfer job run within one connection when its provider lacks `ServerSideCopy` (`TransferEndpoints.Check`

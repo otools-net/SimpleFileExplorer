@@ -8,12 +8,7 @@ namespace Otools.Net.Sfe.Core.Library.Watching;
 /// A change SFE made (told by <see cref="LibraryBrowser.FolderChanged"/>) this close to the watcher's event: the
 /// event is SFE's own change seen on the disk, already told.
 /// </param>
-public sealed record FolderWatchTimings(
-    TimeSpan Settle,
-    TimeSpan MinGap,
-    TimeSpan PollEvery,
-    TimeSpan OwnChangeWindow
-)
+public sealed record FolderWatchTimings(TimeSpan Settle, TimeSpan MinGap, TimeSpan PollEvery, TimeSpan OwnChangeWindow)
 {
     public static readonly FolderWatchTimings Default = new(
         TimeSpan.FromMilliseconds(300),

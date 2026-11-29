@@ -21,8 +21,38 @@ the connection (6.8b: a transfer job), thumbnails, change cursor or content hash
 - `FileServers/` holds what a protocol of paths needs (SFTP now, FTP / FTPS in 6.8c): `IFileServerSession` is the
   protocol's calls only (absolute server paths, failures already `RemoteStorageException`s); `FileServerStorage`
   decides the rest (name placing, keep both, replace = delete then rename, recursive deletes, ranges, uploads).
-- One session per storage, opened at the first call (`FileServerTree.SessionAsync`) and closed with it: every route
-  call costs a connection and a sign-in (about 0.1–0.3 s on a LAN). No pool yet.
+- Sessions are pooled and recovered: [Sessions](#sessions-pool-and-recovery) below.
+
+## Sessions: pool and recovery
+
+Asked by the owner (2026-11-29): servers limit an account's sessions, and a connection lost mid-operation must not
+fail it. Code: `FileServerSessionPool`, `FileServerAccount`, `FileServerLease`, `PooledSession`,
+`RecoveringSession`, `ResumingReadStream`, `LeasedStream`, `MappedStream`; tests `FileServerSessionPoolTests`,
+`SftpRecoveryTests` (over `FakeFileServerSession`: `FakeFileServer.DropBefore` / `DropAfter` / `DropReadAfter`).
+
+- One pool per provider (`SftpProvider` owns it, disposed with the server: DI disposes singletons). The storage's
+  session is a `RecoveringSession`: **each operation leases** a session and gives it back; a stream keeps its lease
+  until disposed. Nothing is held between requests but idle sessions.
+- **Reuse only for the same credentials** (`FileServerAccount.Key`: SHA-256 of the credentials' text): a connection
+  never uses a session another one signed in to (another password, key or server key). **The limit is per account**
+  (`name@host:port`), whatever the credentials: `Sfe:Connections:SessionsPerServer` (configuration only, default 4);
+  when full, an idle session of other credentials is closed to make room, else the lease waits (`WaitLimit` = 60 s,
+  then `Unavailable` "all of the server's sessions are busy").
+- `OperationsPerSession`: 16 for SFTP (SSH.NET runs concurrent SFTP requests over one connection, checked live with
+  8 reads at once); FTP will use 1.
+- Idle sessions are closed after `IdleLimit` (2 min; a timer every minute), closed or broken ones when given back.
+  `SftpConnector` sets SSH keep-alives (30 s) so a connection dropped while pooled is seen closed (`IsOpen` =
+  `SftpClient.IsConnected`).
+- **Recovery**: an operation failing on a session no longer open (`GiveBack` → lost) is tried **once** more on a new
+  session (a second loss fails, `Unavailable`). Changes check first whether the lost try was done: `CreateFolder`
+  (a folder there), `Rename` (source gone and target there), deletes (gone), so nothing is done twice. A session that
+  answered `Unavailable` (a timeout) but is still open is closed, not reused, and the operation not retried (the
+  wait was already a minute). The server's own errors keep the session.
+- Reads (`ResumingReadStream`) reopen where they stopped on a lost connection, at most 3 times per stream. Writes
+  can't be replayed (`LeasedStream` only gives the lease back): opening is retried, a part cut while writing fails
+  and the next part finds the file's length (`WrongOffset`).
+- `MappedStream` turns a protocol stream's exceptions (SSH.NET's) into `RemoteStorageException`s.
+- The sign-in (`BeginSignInAsync`) connects directly, never through the pool: it is the credentials' check.
 
 ## Sign-in and the server's key
 
@@ -75,8 +105,9 @@ the connection (6.8b: a transfer job), thumbnails, change cursor or content hash
 
 - `agents/tools/sftp-check/run.sh`: OpenSSH (`atmoz/sftp:alpine`, chroot: the account's folder is `/files`) and
   SFTPGo (`drakkan/sftpgo:v2.7.6-alpine-slim`, account from a `users.json` the script writes); password and an
-  ed25519 key with a passphrase; the sign-in done the person's way (key read from the first refusal). 6 tests each,
-  about 2 minutes per server. Inconclusive without `SFE_TEST_SFTP_ADDRESS`: never in CI.
+  ed25519 key with a passphrase; the sign-in done the person's way (key read from the first refusal); 8 reads at once
+  over the pool; the server's container restarted under a kept session (`SFE_TEST_SFTP_CONTAINER`,
+  `LiveSftpServers.RestartAsync` waits for its `SSH-` greeting). 8 tests each, about 2 minutes per server. Inconclusive without `SFE_TEST_SFTP_ADDRESS`: never in CI.
 - rclone's `serve sftp` was tried first and dropped: without `--vfs-cache-mode writes` it refuses a write at an offset
   ("Illegal seek", now answered "doesn't let a file be written in parts"); with it, a file written in several opens
   reads back wrong or short. Said in the user docs.

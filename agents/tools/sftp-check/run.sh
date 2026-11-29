@@ -31,7 +31,8 @@ status=0
 for server in "openssh localhost:2231/files" "sftpgo localhost:2232"; do
     set -- $server
     echo "== $1 ($2)"
-    SFE_TEST_SFTP_ADDRESS="$2" SFE_TEST_SFTP_KEY="$keys/id" SFE_TEST_SFTP_PASSPHRASE="phrase 1" \
+    SFE_TEST_SFTP_ADDRESS="$2" SFE_TEST_SFTP_CONTAINER="sfe-sftp-check-$1-1" \
+        SFE_TEST_SFTP_KEY="$keys/id" SFE_TEST_SFTP_PASSPHRASE="phrase 1" \
         node "$repo/agents/tools/tests/run.mjs" dotnet -- -p:SfeSkipWebClient=true \
         --filter "FullyQualifiedName~SftpLiveTests" || status=1
 done

@@ -275,8 +275,9 @@ public sealed class ChangeFeedRouteTests
             HttpCompletionOption.ResponseHeadersRead,
             Token
         );
-        var watchers = (await _factory.Services.GetRequiredService<TenantRegistry>().GetAsync(_tenant, Token))!
-            .Services.GetRequiredService<FolderWatchers>();
+        var watchers = (
+            await _factory.Services.GetRequiredService<TenantRegistry>().GetAsync(_tenant, Token)
+        )!.Services.GetRequiredService<FolderWatchers>();
 
         // Tab names are unique per test: feeds are kept by user id and tab for the whole process.
         // Hidden from Alice, missing, leaving the library, another tab, another caller with her tab's name: refused.

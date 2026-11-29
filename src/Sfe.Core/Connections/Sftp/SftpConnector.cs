@@ -17,6 +17,9 @@ namespace Otools.Net.Sfe.Core.Connections.Sftp;
 /// </summary>
 public sealed class SftpConnector : ISftpConnector
 {
+    /// <summary>How often an open session tells the server it is there.</summary>
+    public static readonly TimeSpan KeepAlive = TimeSpan.FromSeconds(30);
+
     public async Task<IFileServerSession> ConnectAsync(
         SftpCredentials credentials,
         ConnectionOptions options,
@@ -57,7 +60,12 @@ public sealed class SftpConnector : ISftpConnector
         {
             Timeout = OutboundPolicy.ConnectTimeout,
         };
-        var client = new SftpClient(info) { OperationTimeout = OutboundPolicy.AnswerTimeout };
+        var client = new SftpClient(info)
+        {
+            OperationTimeout = OutboundPolicy.AnswerTimeout,
+            // Sessions wait in the pool: a connection dropped meanwhile (a router forgetting it) is seen closed.
+            KeepAliveInterval = KeepAlive,
+        };
         string? refusedKey = null;
         client.HostKeyReceived += (_, key) =>
         {

@@ -12,6 +12,12 @@ public interface IFileServerSession : IAsyncDisposable
     string Home { get; }
 
     /// <summary>
+    /// The connection to the server still holds: false once it was closed (by either side, or lost), so the session
+    /// is not reused and an operation that failed on it is tried again on a new one (<see cref="RecoveringSession"/>).
+    /// </summary>
+    bool IsOpen { get; }
+
+    /// <summary>
     /// The items of a folder, without <c>.</c> and <c>..</c>; a link shows what it points at (a broken one is left
     /// out) with <see cref="FileServerEntry.IsLink"/> set.
     /// </summary>

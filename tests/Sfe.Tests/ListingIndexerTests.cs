@@ -49,10 +49,7 @@ public sealed class ListingIndexerTests
 
         Assert.IsTrue(await ListAsync(indexer, "RepeatedDir"));
 
-        CollectionAssert.AreEquivalent(
-            new[] { "RDFile1.txt", "RDFile2.txt" },
-            await IndexedNamesAsync("RepeatedDir")
-        );
+        CollectionAssert.AreEquivalent(new[] { "RDFile1.txt", "RDFile2.txt" }, await IndexedNamesAsync("RepeatedDir"));
         Assert.IsEmpty(await IndexedNamesAsync("RepeatedDir/ChildDir"));
         CollectionAssert.AreEqual(new[] { "RepeatedDir" }, told);
     }
@@ -145,14 +142,11 @@ public sealed class ListingIndexerTests
 
     private async Task<ListingIndexer> CreateAsync(Action<IDictionary<string, string?>>? configure = null)
     {
-        _services = await CoreServices.CreateAsync(
-            _library,
-            settings =>
-            {
-                settings["Sfe:Scan:IndexWhenListed"] = "true";
-                configure?.Invoke(settings);
-            }
-        );
+        _services = await CoreServices.CreateAsync(_library, settings =>
+        {
+            settings["Sfe:Scan:IndexWhenListed"] = "true";
+            configure?.Invoke(settings);
+        });
         var indexer = new ListingIndexer(
             _services.Get<DirectoryIndexer>(),
             _services.Get<ScanCoordinator>(),
@@ -201,13 +195,8 @@ public sealed class ListingIndexerTests
     private async Task<List<string>> IndexedNamesAsync(string folder)
     {
         var full = _library.FullPath(folder);
-        await using var db = await _services
-            .Get<IDbContextFactory<SfeDbContext>>()
-            .CreateDbContextAsync(Token);
-        var files = await db
-            .Files.Where(f => f.Directory!.FullName == full)
-            .Select(f => f.FullName)
-            .ToListAsync(Token);
+        await using var db = await _services.Get<IDbContextFactory<SfeDbContext>>().CreateDbContextAsync(Token);
+        var files = await db.Files.Where(f => f.Directory!.FullName == full).Select(f => f.FullName).ToListAsync(Token);
         return [.. files.Select(Path.GetFileName).OfType<string>()];
     }
 

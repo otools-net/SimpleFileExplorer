@@ -13,6 +13,8 @@ internal sealed class SftpSession(SftpClient client) : IFileServerSession
 {
     public string Home { get; } = client.WorkingDirectory;
 
+    public bool IsOpen => client.IsConnected;
+
     public Task<IReadOnlyList<FileServerEntry>> ListAsync(string folder, CancellationToken cancellationToken) =>
         SftpErrors.RunAsync(() => ReadFolderAsync(folder, cancellationToken));
 
@@ -152,7 +154,7 @@ internal sealed class SftpSession(SftpClient client) : IFileServerSession
             var stream = await client.OpenAsync(path, mode, access, cancellationToken);
             if (offset > 0)
                 stream.Seek(offset, SeekOrigin.Begin);
-            return stream;
+            return new MappedStream(stream, SftpErrors.Map);
         });
 
     private static FileServerEntry EntryOf(ISftpFile file) =>

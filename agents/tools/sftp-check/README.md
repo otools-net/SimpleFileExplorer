@@ -14,8 +14,9 @@ bash agents/tools/sftp-check/run.sh --keep   # leaves the servers up (then: dock
   in `ann` / `pass word 1` or with an ed25519 key (passphrase `phrase 1`) made once with `ssh-keygen` in
   `%TEMP%/sfe-sftp-keys`, with SFTPGo's `users.json`; 64–128 MB of memory each, nothing kept after `down`.
 - Runs `SftpLiveTests` (Sfe.Tests, category `LiveSftp`) against each through `run.mjs`, then removes the containers.
-  Six tests, files of a few kB and one of 3 MB in parts, each in a folder of its own removed after; about 2 minutes
-  per server. The tests are inconclusive without `SFE_TEST_SFTP_ADDRESS`, so **never in CI**; they allow private
+  Eight tests (with 8 reads at once over the session pool, and the container restarted under a kept session:
+  `SFE_TEST_SFTP_CONTAINER`), files of a few kB and one of 3 MB in parts, each in a folder of its own removed after;
+  about 2 minutes per server. The tests are inconclusive without `SFE_TEST_SFTP_ADDRESS`, so **never in CI**; they allow private
   addresses (the servers are on this computer).
 - Against another server (a NAS): `SFE_TEST_SFTP_ADDRESS` (`nas:22/folder`), `SFE_TEST_SFTP_NAME`,
   `SFE_TEST_SFTP_PASSWORD`, optionally `SFE_TEST_SFTP_KEY` (a private key file) and `SFE_TEST_SFTP_PASSPHRASE`, then

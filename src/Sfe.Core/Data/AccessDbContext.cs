@@ -211,7 +211,12 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
             entity.ToTable("RecentFiles");
             entity.Property(r => r.Path).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
             // Not unique, as quick links: RecentFileService keeps one row per path as the host compares them.
-            entity.HasIndex(r => new { r.UserId, r.TenantId, r.OpenedAt });
+            entity.HasIndex(r => new
+            {
+                r.UserId,
+                r.TenantId,
+                r.OpenedAt,
+            });
             entity.HasIndex(r => r.TenantId);
             entity.HasOne<UserAccount>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne<Tenant>().WithMany().HasForeignKey(r => r.TenantId).OnDelete(DeleteBehavior.Cascade);
