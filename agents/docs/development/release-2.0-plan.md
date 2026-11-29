@@ -828,7 +828,24 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 - [ ] **7.2 Saved sync jobs** (L, split): a: stored job (source and destination: any SFE place), modes **copy
   changes only** and **mirror** (deletions go to the trash), dry run listing what would change; b: schedulable
   (`BackgroundTasks.CanSchedule`, today excludes `Transfer`), run history and failures in the notification centre
-  (4.5). Administrators only at first.
+  (4.5). Administrators only at first. Split (2026-11-29), each one session:
+  - [x] **7.2a1 Stored jobs and copy runs** (server): tables `SyncJobs` and `SyncRecords` (the record of what a job
+    wrote, read per folder) on both providers; right `sync.manage` (administrators); routes `api/sync-jobs` (list,
+    get, create, change, delete, run); a run walks the source folder by folder (one folder's two listings and its
+    records in memory), copies new files, replaces files changed at the source (the target's trash), reports files
+    changed at the target since the job wrote them (conflicts, left alone), adopts files already there (same size,
+    and hash when comparable); a library job of the board (followed through `api/files/jobs`), one run of the task
+    history (kind `Sync`), one run of a job at a time; a target without a trash needs the job's tick.
+    Done: [sync-jobs](../features/sync-jobs.md). The run keeps its own progress (`SyncProgress`: counts, first 100
+    problems), not a file job of the board (which keeps every item's result); `TransferFilePlacer` shared with
+    transfers; records of folders gone from the source are left (harmless), those of gone files deleted.
+  - [ ] **7.2a2 Mirror, guards, dry run** (server): deletes at the target only after a full source walk with no
+    listing failure (kept in a file, not memory), guards (a share of the target and a count; the source root
+    missing or empty while the last run saw files), name patterns left out per job; a dry run listing what would be
+    copied, replaced, deleted, kept with the run (paged).
+  - [ ] **7.2a3 Sync jobs page** (client): an administration page (list, edit with the place pickers, run, dry run
+    and its list, last result), user docs with screenshots, e2e quick set.
+  - [ ] **7.2b** as above.
 
 ### Phase 8: release 2.0
 
@@ -850,7 +867,12 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-29):** **7.1** done (sync research: [sync-research](../features/sync-research.md)), after
+- **Last session (2026-11-29, later):** **7.2** split into a1–a3 and b; **7.2a1** done (stored jobs, record, copy
+  runs through `api/sync-jobs`: [sync-jobs](../features/sync-jobs.md)). Next: **7.2a2** (mirror: deletes kept in a
+  file during the walk, done after it only when no listing failed; guards; dry run). Owner: rclone is considered
+  only after 2.0. Nested `[AsParameters]` records don't bind (flatten them, as `SyncRouteServices`); run
+  `dotnet csharpier format` on named files only: on a folder it reformats untouched files (its version differs).
+- **Session before (2026-11-29):** **7.1** done (sync research: [sync-research](../features/sync-research.md)), after
   **6.8c FTP / FTPS** ([ftp](../features/ftp.md)), **6.8b** (copies inside SFTP by a transfer job), **6.8a SFTP**,
   **6.7 Nextcloud** and **6.6 WebDAV**. Next: **7.2a** (saved sync jobs: split it first, the note's design inputs
   make it more than one session). Small leftover: the transfer dialog's warning for connections without a trash.

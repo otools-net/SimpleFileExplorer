@@ -42,6 +42,7 @@ Each right is of one of two kinds (column **Kind**):
 | `trickplay.manage` | trickplay activity | Write | no | Administrators |
 | `tasks.view` | background tasks and their history | Read | no | Administrators |
 | `tasks.run`, `tasks.schedule` | running background tasks, schedules | Write | no | Administrators |
+| `sync.manage` | sync jobs: saved, changed, run (`api/sync-jobs`; a run copies with the rights of whoever runs it) | Write | no | Administrators |
 | `logs.view` | the [log](../administration/logs.md) of the space (server administrators: of the whole server) | Read | no | Administrators |
 | `settings.interface`, `.playback`, `.scanning`, `.tags`, `.tracking`, `.thumbnails`, `.trickplay`, `.tasks`, `.logs`, `.editor`, `.files`, `.keepAlive` | the space's settings, by section ([keep alive](../administration/keep-alive.md): also its status and Ping now) | Write | no | Administrators |
 | `tenant.members` | the space's accounts, groups and visitors | Write | no | Administrators |

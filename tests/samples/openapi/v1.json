@@ -5825,6 +5825,254 @@
         ]
       }
     },
+    "/api/v1/sync-jobs": {
+      "get": {
+        "tags": [
+          "Sync jobs"
+        ],
+        "summary": "The space's sync jobs, with their runs going on.",
+        "operationId": "GetSyncJobs",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SyncJobView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "sync.manage"
+          ]
+        ]
+      },
+      "post": {
+        "tags": [
+          "Sync jobs"
+        ],
+        "summary": "Saves a sync job.",
+        "description": "`source` and `target`: a `connection` (null: the library) and a folder `path` there (empty: the root), not one\ninside the other. `mode`: `copy` (new and changed files copied, nothing deleted; `mirror` comes later). A\ntarget connection without a trash (WebDAV, SFTP, FTP…) needs `forGoodAllowed`: the files the job replaces\nthere are gone for good. A connection the caller may not use answers 404, one it only reads 403 as a target,\n409 when it cannot be opened (sign in again). Changing a job's folders forgets what it wrote (the next run\ncompares the files again, taking those already the same as its own).",
+        "operationId": "CreateSyncJob",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncJobInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncJobView"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "sync.manage"
+          ]
+        ]
+      }
+    },
+    "/api/v1/sync-jobs/{id}": {
+      "get": {
+        "tags": [
+          "Sync jobs"
+        ],
+        "summary": "A sync job, with its run going on.",
+        "operationId": "GetSyncJob",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncJobView"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "sync.manage"
+          ]
+        ]
+      },
+      "put": {
+        "tags": [
+          "Sync jobs"
+        ],
+        "summary": "Changes a sync job (409 while it runs).",
+        "description": "`source` and `target`: a `connection` (null: the library) and a folder `path` there (empty: the root), not one\ninside the other. `mode`: `copy` (new and changed files copied, nothing deleted; `mirror` comes later). A\ntarget connection without a trash (WebDAV, SFTP, FTP…) needs `forGoodAllowed`: the files the job replaces\nthere are gone for good. A connection the caller may not use answers 404, one it only reads 403 as a target,\n409 when it cannot be opened (sign in again). Changing a job's folders forgets what it wrote (the next run\ncompares the files again, taking those already the same as its own).",
+        "operationId": "UpdateSyncJob",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncJobInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncJobView"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "sync.manage"
+          ]
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Sync jobs"
+        ],
+        "summary": "Deletes a sync job and its record of what it wrote (409 while it runs); its files stay.",
+        "operationId": "DeleteSyncJob",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "sync.manage"
+          ]
+        ]
+      }
+    },
+    "/api/v1/sync-jobs/{id}/run": {
+      "post": {
+        "tags": [
+          "Sync jobs"
+        ],
+        "summary": "Runs a sync job now, in the background.",
+        "description": "Starts a run in the background (202 with the job and its `run`, followed through `api/sync-jobs/{id}`): the\nsource walked folder by folder; a file missing at the target is copied, one changed at the source since the job\nwrote it is replaced (the old one to the target's trash), one changed at the target since is left alone and\ncounted as a conflict, one already the same (size, and content hash when both sides give the same kind) is\ntaken as the job's. Files are verified as transfers verify them. The places are checked again as the job is\nsaved; 409 while it runs already. Its end is in the task history (task `sync`) and the job's `lastSummary`.",
+        "operationId": "RunSyncJob",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncJobView"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "sync.manage"
+          ]
+        ]
+      }
+    },
+    "/api/v1/sync-jobs/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Sync jobs"
+        ],
+        "summary": "Stops a sync job's run after the file it writes (409 when it doesn't run).",
+        "operationId": "CancelSyncJob",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "sync.manage"
+          ]
+        ]
+      }
+    },
     "/api/v1/files/uploads/check": {
       "post": {
         "tags": [
@@ -10959,7 +11207,8 @@
           "thumbnails",
           "trashPurge",
           "transfer",
-          "connectionIndex"
+          "connectionIndex",
+          "sync"
         ]
       },
       "BackupLink": {
@@ -18270,6 +18519,308 @@
           }
         }
       },
+      "SyncCounts": {
+        "required": [
+          "copied",
+          "replaced",
+          "adopted",
+          "unchanged",
+          "conflicts",
+          "failed",
+          "leftOut",
+          "problems"
+        ],
+        "type": "object",
+        "properties": {
+          "copied": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "replaced": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "adopted": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "unchanged": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "conflicts": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "failed": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "leftOut": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncProblem"
+            }
+          }
+        }
+      },
+      "SyncJobInput": {
+        "required": [
+          "name",
+          "source",
+          "target"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SyncPlace"
+              }
+            ]
+          },
+          "target": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SyncPlace"
+              }
+            ]
+          },
+          "mode": {
+            "$ref": "#/components/schemas/SyncMode"
+          },
+          "forGoodAllowed": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "SyncJobView": {
+        "required": [
+          "id",
+          "name",
+          "source",
+          "target",
+          "mode",
+          "forGoodAllowed",
+          "ownerId",
+          "created",
+          "updated",
+          "lastRun",
+          "lastSummary",
+          "run"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SyncPlace"
+          },
+          "target": {
+            "$ref": "#/components/schemas/SyncPlace"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/SyncMode"
+          },
+          "forGoodAllowed": {
+            "type": "boolean"
+          },
+          "ownerId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastRun": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastSummary": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "run": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SyncRunView"
+              }
+            ]
+          }
+        }
+      },
+      "SyncMode": {
+        "enum": [
+          "copy",
+          "mirror"
+        ]
+      },
+      "SyncPlace": {
+        "required": [
+          "connection",
+          "path"
+        ],
+        "type": "object",
+        "properties": {
+          "connection": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SyncProblem": {
+        "required": [
+          "path",
+          "kind",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SyncProblemKind"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "SyncProblemKind": {
+        "enum": [
+          "conflict",
+          "failed",
+          "leftOut"
+        ]
+      },
+      "SyncRunView": {
+        "required": [
+          "started",
+          "folder",
+          "bytesDone",
+          "bytesTotal",
+          "cancelling",
+          "counts"
+        ],
+        "type": "object",
+        "properties": {
+          "started": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "folder": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "bytesDone": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "bytesTotal": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "cancelling": {
+            "type": "boolean"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/SyncCounts"
+          }
+        }
+      },
       "SystemInfo": {
         "required": [
           "root",
@@ -20622,6 +21173,9 @@
     },
     {
       "name": "Tasks"
+    },
+    {
+      "name": "Sync jobs"
     },
     {
       "name": "Settings"

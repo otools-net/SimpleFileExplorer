@@ -49,4 +49,9 @@ internal sealed record TransferAccessServices(
     LibraryPaths Paths,
     ServerFiles ServerFiles,
     WorkFolder Work
-);
+)
+{
+    /// <summary>The person's access to the library, read again as a job runs.</summary>
+    public FileJobAccess JobAccess(TenantInfo tenant, int? userId, JobToken? token) =>
+        new(Accounts, Rights, Paths, ServerFiles, Work, tenant, userId, token);
+}

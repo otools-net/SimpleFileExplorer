@@ -50,6 +50,7 @@ Start a scan (of a folder or the whole library), a trickplay check, a similar-vi
 
 Every run of a scan, trickplay check or comparison: when, how long, what started it (by hand, a schedule, automatic),
 how it ended (completed, cancelled, failed, interrupted by a server stop, skipped) and a summary.
+Transfers between places and runs of sync jobs (task **Sync job**, named after the job) are listed here too.
 
 - The list can be filtered by task.
 - Click a run for its log, live while it runs (the first and last 1,000 lines of a long one are kept).

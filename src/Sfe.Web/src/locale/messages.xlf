@@ -477,7 +477,7 @@
         <note category="location">src/app/access/folder-access.component.html:138,139</note>
         <note category="location">src/app/access/group-editor.component.html:194,195</note>
         <note category="location">src/app/access/space-editor.component.html:192,193</note>
-        <note category="location">src/app/connections/connect.dialog.html:108,109</note>
+        <note category="location">src/app/connections/connect.dialog.html:120,121</note>
         <note category="location">src/app/files/batch-rename.dialog.html:85,86</note>
         <note category="location">src/app/files/compress.dialog.html:102,103</note>
         <note category="location">src/app/files/delete.dialog.html:26,27</note>
@@ -4319,7 +4319,7 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-page.component.html:338</note>
         <note category="location">src/app/admin/admin-page.component.ts:80</note>
         <note category="location">src/app/connections/connection-settings.ts:40</note>
-        <note category="location">src/app/core/connection.models.ts:159</note>
+        <note category="location">src/app/core/connection.models.ts:160</note>
       </notes>
       <segment>
         <source>This space</source>
@@ -5666,7 +5666,7 @@ Space “Holiday photos”
         <note category="location">src/app/tags/file-tags.dialog.html:57,58</note>
         <note category="location">src/app/tags/files-tags.dialog.html:70,71</note>
         <note category="location">src/app/tags/scope-tags.dialog.html:195,196</note>
-        <note category="location">src/app/tasks/tasks.ts:205</note>
+        <note category="location">src/app/tasks/tasks.ts:208</note>
         <note category="location">src/app/tokens/token-create.component.html:122,123</note>
         <note category="location">src/app/wizards/wizard.component.html:63,64</note>
         <note category="location">src/app/wizards/wizard.component.html:109,110</note>
@@ -6183,7 +6183,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7373407161874100798">
       <notes>
-        <note category="location">src/app/connections/connect.dialog.html:104,105</note>
+        <note category="location">src/app/connections/connect.dialog.html:116,117</note>
       </notes>
       <segment>
         <source>Close without connecting (Esc)</source>
@@ -6191,7 +6191,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6807212378543733446">
       <notes>
-        <note category="location">src/app/connections/connect.dialog.html:115,116</note>
+        <note category="location">src/app/connections/connect.dialog.html:127,128</note>
       </notes>
       <segment>
         <source>Send the code to finish signing in</source>
@@ -6199,7 +6199,7 @@ Space “Holiday photos”
     </unit>
     <unit id="813263746069473514">
       <notes>
-        <note category="location">src/app/connections/connect.dialog.html:121,122</note>
+        <note category="location">src/app/connections/connect.dialog.html:133,134</note>
       </notes>
       <segment>
         <source>Connect</source>
@@ -6207,7 +6207,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7358948538071152093">
       <notes>
-        <note category="location">src/app/connections/connect.dialog.html:128,129</note>
+        <note category="location">src/app/connections/connect.dialog.html:140,141</note>
       </notes>
       <segment>
         <source>Sign in to the storage</source>
@@ -6215,7 +6215,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6962699013778688473">
       <notes>
-        <note category="location">src/app/connections/connect.dialog.html:134,135</note>
+        <note category="location">src/app/connections/connect.dialog.html:146,147</note>
       </notes>
       <segment>
         <source>Continue</source>
@@ -6239,7 +6239,7 @@ Space “Holiday photos”
     </unit>
     <unit id="626020177375002643">
       <notes>
-        <note category="location">src/app/connections/connect.dialog.ts:162</note>
+        <note category="location">src/app/connections/connect.dialog.ts:163</note>
       </notes>
       <segment>
         <source>This sign-in has ended (too late, or already used). Start again.</source>
@@ -6360,7 +6360,7 @@ Space “Holiday photos”
     <unit id="4645609569705949286">
       <notes>
         <note category="location">src/app/connections/connection-settings.ts:39</note>
-        <note category="location">src/app/core/connection.models.ts:158</note>
+        <note category="location">src/app/core/connection.models.ts:159</note>
       </notes>
       <segment>
         <source>Only me</source>
@@ -6369,7 +6369,7 @@ Space “Holiday photos”
     <unit id="44436403874863322">
       <notes>
         <note category="location">src/app/connections/connection-settings.ts:41</note>
-        <note category="location">src/app/core/connection.models.ts:160</note>
+        <note category="location">src/app/core/connection.models.ts:161</note>
       </notes>
       <segment>
         <source>The server</source>
@@ -6567,7 +6567,7 @@ Space “Holiday photos”
         <note category="location">src/app/connections/connections-section.component.html:133,134</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:109</note>
         <note category="location">src/app/tasks/tasks-section.component.ts:51</note>
-        <note category="location">src/app/tasks/tasks.ts:203</note>
+        <note category="location">src/app/tasks/tasks.ts:206</note>
         <note category="description">the connection is turned off</note>
       </notes>
       <segment>
@@ -7923,7 +7923,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/dashboard/widgets/scan-widget.component.ts:67</note>
         <note category="location">src/app/tasks/tasks-section.component.ts:50</note>
-        <note category="location">src/app/tasks/tasks.ts:47</note>
+        <note category="location">src/app/tasks/tasks.ts:50</note>
         <note category="description">a scan&apos;s state</note>
       </notes>
       <segment>
@@ -10392,7 +10392,7 @@ Space “Holiday photos”
     <unit id="6254459922754143568">
       <notes>
         <note category="location">src/app/files/operations-panel.component.html:108,109</note>
-        <note category="location">src/app/files/place-transfers.ts:163</note>
+        <note category="location">src/app/files/place-transfers.ts:177</note>
         <note category="location">src/app/files/uploads-panel.component.html:66,67</note>
         <note category="location">src/app/formats/text/text-texts.ts:85</note>
         <note category="location">src/app/formats/text/text-texts.ts:92</note>
@@ -10430,7 +10430,7 @@ Space “Holiday photos”
     <unit id="1790494039990261456">
       <notes>
         <note category="location">src/app/files/operations-panel.component.html:126,127</note>
-        <note category="location">src/app/files/place-transfers.ts:158</note>
+        <note category="location">src/app/files/place-transfers.ts:172</note>
         <note category="location">src/app/files/uploads-panel.component.html:83,84</note>
       </notes>
       <segment>
@@ -11032,7 +11032,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5975677271508745096">
       <notes>
-        <note category="location">src/app/files/place-transfers.ts:159</note>
+        <note category="location">src/app/files/place-transfers.ts:173</note>
       </notes>
       <segment>
         <source>Keep both. A number is added to the new name.</source>
@@ -11040,7 +11040,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4600773950505430629">
       <notes>
-        <note category="location">src/app/files/place-transfers.ts:164</note>
+        <note category="location">src/app/files/place-transfers.ts:178</note>
       </notes>
       <segment>
         <source>Put them in place of those there.</source>
@@ -14592,7 +14592,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/formats/pdf/pdf-texts.ts:31</note>
         <note category="location">src/app/tasks/tasks-section.component.ts:174</note>
-        <note category="location">src/app/tasks/tasks.ts:68</note>
+        <note category="location">src/app/tasks/tasks.ts:71</note>
         <note category="description">zoom that suits the window</note>
       </notes>
       <segment>
@@ -25566,7 +25566,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="4729014765922164923">
       <notes>
         <note category="location">src/app/tasks/schedule-form.component.html:20</note>
-        <note category="location">src/app/tasks/tasks.ts:92</note>
+        <note category="location">src/app/tasks/tasks.ts:95</note>
       </notes>
       <segment>
         <source>Whole library</source>
@@ -26351,9 +26351,18 @@ The search index is updated in the background. This can take a while on large fo
         <source>Connection index</source>
       </segment>
     </unit>
+    <unit id="9164216453666479355">
+      <notes>
+        <note category="location">src/app/tasks/tasks.ts:19</note>
+        <note category="description">background task</note>
+      </notes>
+      <segment>
+        <source>Sync job</source>
+      </segment>
+    </unit>
     <unit id="4893159397918067575">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:22</note>
+        <note category="location">src/app/tasks/tasks.ts:23</note>
       </notes>
       <segment>
         <source>Brings the index up to date with the library&apos;s folders.</source>
@@ -26361,7 +26370,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7407678682950760610">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:23</note>
+        <note category="location">src/app/tasks/tasks.ts:24</note>
       </notes>
       <segment>
         <source>Finds videos without trickplay (the frames shown above the seek bar) and makes it.</source>
@@ -26369,7 +26378,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8670343320652579187">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:24</note>
+        <note category="location">src/app/tasks/tasks.ts:25</note>
       </notes>
       <segment>
         <source>Compares the indexed videos to find the same video in other files.</source>
@@ -26377,7 +26386,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7555053925848924017">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:25</note>
+        <note category="location">src/app/tasks/tasks.ts:26</note>
       </notes>
       <segment>
         <source>Made as listings show photos and videos. They can be stopped, not scheduled.</source>
@@ -26385,7 +26394,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4091114366585020311">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:26</note>
+        <note category="location">src/app/tasks/tasks.ts:27</note>
       </notes>
       <segment>
         <source>Deletes for good what has been in the trash longer than its settings allow. Also runs by itself when the trash is used.</source>
@@ -26393,7 +26402,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2832583699175331044">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:28</note>
+        <note category="location">src/app/tasks/tasks.ts:29</note>
       </notes>
       <segment>
         <source>Copies and moves items between the library and connections.</source>
@@ -26401,15 +26410,23 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="626638000884212559">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:29,30</note>
+        <note category="location">src/app/tasks/tasks.ts:30,31</note>
       </notes>
       <segment>
         <source>Brings the index of each connection opened in this space up to date with its files, from their names, sizes and dates (nothing is downloaded). Also runs when a connection is opened.</source>
       </segment>
     </unit>
+    <unit id="7232727461459704553">
+      <notes>
+        <note category="location">src/app/tasks/tasks.ts:32</note>
+      </notes>
+      <segment>
+        <source>Copies the changes of a folder to another place, as a saved sync job says.</source>
+      </segment>
+    </unit>
     <unit id="1161299114153631702">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:48</note>
+        <note category="location">src/app/tasks/tasks.ts:51</note>
         <note category="description">outcome of a task&apos;s run</note>
       </notes>
       <segment>
@@ -26418,7 +26435,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4043049091728011235">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:49</note>
+        <note category="location">src/app/tasks/tasks.ts:52</note>
         <note category="description">outcome of a task&apos;s run</note>
       </notes>
       <segment>
@@ -26427,7 +26444,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7256395947475975935">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:50</note>
+        <note category="location">src/app/tasks/tasks.ts:53</note>
         <note category="description">outcome of a task&apos;s run</note>
       </notes>
       <segment>
@@ -26436,7 +26453,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7085679729777397411">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:51</note>
+        <note category="location">src/app/tasks/tasks.ts:54</note>
         <note category="description">outcome of a task&apos;s run</note>
       </notes>
       <segment>
@@ -26445,7 +26462,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7611487429832462405">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:52</note>
+        <note category="location">src/app/tasks/tasks.ts:55</note>
         <note category="description">outcome of a task&apos;s run</note>
       </notes>
       <segment>
@@ -26454,7 +26471,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9033317102520766305">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:66</note>
+        <note category="location">src/app/tasks/tasks.ts:69</note>
         <note category="description">how a task&apos;s run started</note>
       </notes>
       <segment>
@@ -26463,7 +26480,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9172233176401579786">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:67</note>
+        <note category="location">src/app/tasks/tasks.ts:70</note>
         <note category="description">how a task&apos;s run started</note>
       </notes>
       <segment>
@@ -26472,7 +26489,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3839560537371882281">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:105,106</note>
+        <note category="location">src/app/tasks/tasks.ts:108,109</note>
         <note category="description">how often, inside a sentence</note>
       </notes>
       <segment>
@@ -26481,7 +26498,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9034138470223831938">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:132</note>
+        <note category="location">src/app/tasks/tasks.ts:135</note>
         <note category="description">when a schedule runs</note>
       </notes>
       <segment>
@@ -26490,7 +26507,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2704356942573694353">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:135,136</note>
+        <note category="location">src/app/tasks/tasks.ts:138,139</note>
         <note category="description">when a schedule runs</note>
       </notes>
       <segment>
@@ -26499,7 +26516,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2921504417612430966">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:143</note>
+        <note category="location">src/app/tasks/tasks.ts:146</note>
         <note category="description">when a schedule runs</note>
       </notes>
       <segment>
@@ -26508,7 +26525,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6075324500130970362">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:160</note>
+        <note category="location">src/app/tasks/tasks.ts:163</note>
       </notes>
       <segment>
         <source>in a few seconds</source>
@@ -26516,7 +26533,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4733690367258997247">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:160</note>
+        <note category="location">src/app/tasks/tasks.ts:163</note>
       </notes>
       <segment>
         <source>just now</source>
@@ -26524,7 +26541,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6689672267111773066">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:173</note>
+        <note category="location">src/app/tasks/tasks.ts:176</note>
         <note category="description">a moment, alone or inside a sentence</note>
       </notes>
       <segment>
@@ -26533,7 +26550,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3851410917745975418">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:174</note>
+        <note category="location">src/app/tasks/tasks.ts:177</note>
         <note category="description">a moment, alone or inside a sentence</note>
       </notes>
       <segment>
@@ -26542,7 +26559,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="848569671517297913">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:175</note>
+        <note category="location">src/app/tasks/tasks.ts:178</note>
         <note category="description">a moment, alone or inside a sentence</note>
       </notes>
       <segment>
@@ -26551,7 +26568,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2221655877372652461">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:177</note>
+        <note category="location">src/app/tasks/tasks.ts:180</note>
         <note category="description">a moment, day of the week then time</note>
       </notes>
       <segment>
@@ -26560,7 +26577,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1022858078044554145">
       <notes>
-        <note category="location">src/app/tasks/tasks.ts:206</note>
+        <note category="location">src/app/tasks/tasks.ts:209</note>
       </notes>
       <segment>
         <source>Missed (the server was off)</source>

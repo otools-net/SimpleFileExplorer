@@ -38,6 +38,9 @@ public static class Rights
     public const string ViewTasks = "tasks.view";
     public const string RunTasks = "tasks.run";
     public const string ScheduleTasks = "tasks.schedule";
+
+    /// <summary>Saved sync jobs (agents/docs/features/sync-jobs.md).</summary>
+    public const string ManageSync = "sync.manage";
     public const string ViewLogs = "logs.view";
     public const string InterfaceSettings = "settings.interface";
     public const string PlaybackSettings = "settings.playback";

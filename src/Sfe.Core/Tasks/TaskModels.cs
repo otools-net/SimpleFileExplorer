@@ -30,6 +30,12 @@ public enum BackgroundTaskKind
     /// library indexes.
     /// </summary>
     ConnectionIndex,
+
+    /// <summary>
+    /// A run of a saved sync job (<see cref="Sync.SyncRunner"/>): one run of the history per run; not in the task list,
+    /// started and cancelled through the sync jobs' routes.
+    /// </summary>
+    Sync,
 }
 
 public enum TaskState

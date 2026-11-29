@@ -24,6 +24,7 @@ public static class ApiEndpoints
         api.MapEditorEndpoints();
         api.MapFileEndpoints();
         api.MapTransferEndpoints();
+        api.MapSyncJobEndpoints();
         api.MapUploadEndpoints();
         api.MapArchiveEndpoints();
         api.MapPropertyEndpoints();

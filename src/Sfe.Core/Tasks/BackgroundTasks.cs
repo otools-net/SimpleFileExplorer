@@ -24,10 +24,13 @@ public sealed class BackgroundTasks(
 {
     /// <summary>The tasks schedules can start.</summary>
     public static bool CanSchedule(BackgroundTaskKind task) =>
-        task is not (BackgroundTaskKind.Thumbnails or BackgroundTaskKind.Transfer);
+        task is not (BackgroundTaskKind.Thumbnails or BackgroundTaskKind.Transfer or BackgroundTaskKind.Sync);
 
-    /// <summary>The tasks of the list; transfers are only in the history (their jobs are the file jobs').</summary>
-    public static bool IsListed(BackgroundTaskKind task) => task is not BackgroundTaskKind.Transfer;
+    /// <summary>
+    /// The tasks of the list; transfers and sync runs are only in the history (their own routes start them).
+    /// </summary>
+    public static bool IsListed(BackgroundTaskKind task) =>
+        task is not (BackgroundTaskKind.Transfer or BackgroundTaskKind.Sync);
 
     public async Task<IReadOnlyList<TaskInfo>> DescribeAsync(CancellationToken cancellationToken = default)
     {
@@ -287,7 +290,7 @@ public sealed class BackgroundTasks(
             BackgroundTaskKind.Trickplay => trickplay.Cancel(),
             BackgroundTaskKind.SimilarVideos => similarVideos.Cancel(),
             BackgroundTaskKind.TrashPurge => trash.CancelPurge(),
-            BackgroundTaskKind.Transfer => false,
+            BackgroundTaskKind.Transfer or BackgroundTaskKind.Sync => false,
             BackgroundTaskKind.ConnectionIndex => connectionIndexes.Cancel(),
             _ => thumbnails.CancelAll(),
         };

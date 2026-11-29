@@ -26,6 +26,14 @@ internal static class TaskRights
             "Schedule background tasks",
             "Create, change and delete schedules, and clear the task history."
         ),
+        Space(
+            Rights.ManageSync,
+            RightKind.Write,
+            "Manage sync jobs",
+            "Save, change, delete and run sync jobs, which copy a folder's changes to another place (the library or "
+                + "a connection) with the rights of the account running them.",
+            since: 17
+        ),
     ];
 
     private static RightDefinition Space(string id, RightKind kind, string title, string description, int since = 0) =>

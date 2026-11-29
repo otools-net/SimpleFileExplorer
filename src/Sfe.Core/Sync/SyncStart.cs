@@ -1,0 +1,46 @@
+using System.Collections.Concurrent;
+using Otools.Net.Sfe.Core.Data;
+using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Transfers;
+
+namespace Otools.Net.Sfe.Core.Sync;
+
+/// <summary>
+/// A run of a saved sync job as <see cref="SyncRunner.Start"/> takes it: the job, its two sides already opened for
+/// the run (it disposes them), and who runs it.
+/// </summary>
+public sealed record SyncStart
+{
+    /// <summary>The job as saved (not tracked).</summary>
+    public required SyncJob Job { get; init; }
+
+    public required ITransferEndpoint Source { get; init; }
+
+    public required ITransferEndpoint Target { get; init; }
+
+    public required FileActor Actor { get; init; }
+
+    /// <summary>The person's access in the library, read again as the run goes (as file jobs read it).</summary>
+    public required IFileJobAccess Access { get; init; }
+
+    /// <summary>The partial files the library's side writes (given to <see cref="LibraryTransfers.Open"/>).</summary>
+    public ConcurrentBag<string> Partials { get; init; } = [];
+
+    /// <summary>Told the id of a connection whose sign-in ended, to mark it.</summary>
+    public Func<int, Task>? SignInEnded { get; init; }
+
+    /// <summary>How the history names the source (never an e-mail): "the library", or the connection.</summary>
+    public string SourceText { get; init; } = "the library";
+
+    /// <summary>How the history names the target.</summary>
+    public string TargetText { get; init; } = "the library";
+
+    /// <summary>How names of the source compare (its rule for case).</summary>
+    public StringComparison SourceNames { get; init; } = StringComparison.OrdinalIgnoreCase;
+
+    /// <summary>How names of the target compare.</summary>
+    public StringComparison TargetNames { get; init; } = StringComparison.OrdinalIgnoreCase;
+
+    /// <summary>The largest file that may go into a connection (<c>Files:Uploads:MaxFileSizeMegabytes</c>).</summary>
+    public int? MaxFileMegabytes { get; internal init; }
+}

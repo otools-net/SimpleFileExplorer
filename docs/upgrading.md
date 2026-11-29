@@ -47,6 +47,8 @@ to the earlier version by installing it again.
   choose their own.
 - A new setting, `browse.dashboard`, holds the dashboard's cards: empty (SFE's own layout) until an account
   [arranges](user-guide/browsing.md#arranging-the-dashboard) its dashboard or an administrator saves one for the space.
+- Each space's index gets two new tables, `SyncJobs` and `SyncRecords` (saved sync jobs and what they wrote), empty
+  until a job is saved; the Administrators group of existing spaces gets the new right `sync.manage` once.
 
 ## To 1.86
 

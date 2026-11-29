@@ -16,6 +16,7 @@ export const TASK_NAMES: Record<TaskKind, string> = {
     trashPurge: $localize`:background task:Trash purge`,
     transfer: $localize`:background task:Transfer`,
     connectionIndex: $localize`:background task:Connection index`,
+    sync: $localize`:background task:Sync job`,
 };
 
 export const TASK_PURPOSES: Record<TaskKind, string> = {
@@ -28,6 +29,7 @@ Also runs by itself when the trash is used.`,
     transfer: $localize`Copies and moves items between the library and connections.`,
     connectionIndex: $localize`Brings the index of each connection opened in this space up to date with its files, \
 from their names, sizes and dates (nothing is downloaded). Also runs when a connection is opened.`,
+    sync: $localize`Copies the changes of a folder to another place, as a saved sync job says.`,
 };
 
 export const TASK_ICONS: Record<TaskKind, string> = {
@@ -38,6 +40,7 @@ export const TASK_ICONS: Record<TaskKind, string> = {
     trashPurge: 'trash',
     transfer: 'copy',
     connectionIndex: 'globe',
+    sync: 'copy',
 };
 
 /** The tasks a schedule can start, in the order of the form's list. */

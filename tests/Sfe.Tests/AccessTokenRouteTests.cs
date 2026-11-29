@@ -161,7 +161,7 @@ public sealed class AccessTokenRouteTests
             var definition = RightCatalog.Find(right)!;
             Assert.IsFalse(definition.GuestAllowed, right);
             CollectionAssert.AreEqual(new[] { BuiltInGroup.Administrators }, definition.DefaultGroups.ToArray(), right);
-            Assert.AreEqual(RightCatalog.Revision, definition.Since, right);
+            Assert.AreEqual(16, definition.Since, right);
         }
     }
 

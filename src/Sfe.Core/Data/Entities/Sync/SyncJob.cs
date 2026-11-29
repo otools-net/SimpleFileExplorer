@@ -1,0 +1,49 @@
+namespace Otools.Net.Sfe.Core.Data;
+
+/// <summary>
+/// A saved sync job of a library (agents/docs/features/sync-jobs.md): what it copies from where to where, and how its
+/// last run went. Places are the library (no connection) or a connection, with a folder path relative to its root.
+/// </summary>
+public sealed class SyncJob
+{
+    public int Id { get; set; }
+
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>The connection read from (in the accounts' database: no foreign key); null: the library.</summary>
+    public int? SourceConnectionId { get; set; }
+
+    /// <summary>The folder copied, relative to the source's root ("" for the root).</summary>
+    public string SourcePath { get; set; } = string.Empty;
+
+    /// <summary>The connection written into; null: the library.</summary>
+    public int? TargetConnectionId { get; set; }
+
+    /// <summary>The folder it is copied into, relative to the target's root ("" for the root).</summary>
+    public string TargetPath { get; set; } = string.Empty;
+
+    public Sync.SyncMode Mode { get; set; }
+
+    /// <summary>
+    /// The owner's tick for a target without a trash (a connection whose provider has none): what the job replaces
+    /// there is gone for good.
+    /// </summary>
+    public bool ForGoodAllowed { get; set; }
+
+    /// <summary>The account that saved it (in the accounts' database: no foreign key).</summary>
+    public int OwnerId { get; set; }
+
+    /// <summary>UTC.</summary>
+    public DateTime Created { get; set; }
+
+    /// <summary>UTC.</summary>
+    public DateTime Updated { get; set; }
+
+    /// <summary>When its last run ended (UTC); null before the first.</summary>
+    public DateTime? LastRun { get; set; }
+
+    /// <summary>How its last run ended, in a sentence (as the task history says it).</summary>
+    public string? LastSummary { get; set; }
+
+    public List<SyncRecord> Records { get; set; } = [];
+}

@@ -527,6 +527,115 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.ToTable("RemoteIndexes", "SFE");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.SyncJob", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("ForGoodAllowed")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastRun")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastSummary")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SourceConnectionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SourcePath")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<int?>("TargetConnectionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TargetPath")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<DateTime>("Updated")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SyncJobs", "SFE");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.SyncRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Folder")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<int>("JobId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<string>("SourceHash")
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<DateTime?>("SourceModified")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("SourceSize")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TargetHash")
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<DateTime?>("TargetModified")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("TargetSize")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobId", "Folder");
+
+                    b.ToTable("SyncRecords", "SFE");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.Tag", b =>
                 {
                     b.Property<int>("Id")
@@ -1001,6 +1110,17 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.Navigation("Tag");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.SyncRecord", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.SyncJob", "Job")
+                        .WithMany("Records")
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Job");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.Tag", b =>
                 {
                     b.HasOne("Otools.Net.Sfe.Core.Data.Tag", "Disambiguation")
@@ -1098,6 +1218,11 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.RemoteFile", b =>
                 {
                     b.Navigation("TagLinks");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.SyncJob", b =>
+                {
+                    b.Navigation("Records");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.Tag", b =>

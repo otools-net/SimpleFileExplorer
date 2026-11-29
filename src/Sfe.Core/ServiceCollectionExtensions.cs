@@ -185,6 +185,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Transfers.LibraryTransferTags>();
         services.AddSingleton<Transfers.TransferTagSides>();
         services.AddSingleton<Transfers.TransferJobs>();
+        services.AddSingleton<Sync.SyncRecords>();
+        services.AddSingleton<Sync.SyncJobStore>();
+        services.AddSingleton<Sync.SyncRunner>();
         AddConnectionIndex(services);
         services.AddSingleton<UploadRecords>();
         services.AddSingleton<UploadPlaces>();

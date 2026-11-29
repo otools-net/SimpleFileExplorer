@@ -7,6 +7,16 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Sync jobs (API first)**: an administrator can save a sync job, which copies the changes of a folder to another
+  place (a folder of the library or of a connection, either way, or between two connections), and run it by hand
+  through `api/sync-jobs` (the page comes later). A run copies new files, replaces files changed at the source (the
+  old copy to the target's trash), leaves alone and reports files changed at the target since the job wrote them, and
+  takes as its own the files already there and the same; nothing is deleted. SFE keeps a record of what each job
+  wrote, since dates differ from one place to another. A target without a trash (WebDAV, SFTP, FTP) needs a tick
+  saying that what the job replaces there is gone for good. Each run is in the task history (task **Sync job**). New
+  right `sync.manage`, given to the Administrators of existing spaces; new tables `SyncJobs` and `SyncRecords`
+  (SQL Server migration; added to SQLite files at start).
+
 - **FTP connections**: FTP is a new kind of connection (a NAS, a web host, vsftpd, FileZilla Server…), with nothing
   to set up on the server: each person types the server's name or address (with its port and a folder if needed;
   `ftps://` for a server securing its connections from the first byte), a user name and a password. Connections are

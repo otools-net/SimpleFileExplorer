@@ -1,0 +1,12 @@
+using Otools.Net.Sfe.Core.Sync;
+
+namespace Otools.Net.Sfe.Api.Endpoints;
+
+/// <summary>What the sync jobs' routes work with: the jobs, their runs, what transfers open sides with.</summary>
+internal sealed record SyncServices(
+    SyncJobStore Store,
+    SyncRunner Runner,
+    ConnectionFileServices Connections,
+    TransferServices Transfers,
+    TransferAccessServices Access
+);

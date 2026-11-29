@@ -70,6 +70,10 @@ internal sealed class TransferOpening
         && _capabilities.TryGetValue(id, out var can)
         && (move ? can.ServerSideMove : can.ServerSideCopy);
 
+    /// <summary>What is deleted in the checked connection goes to a trash (the library has SFE's).</summary>
+    public bool HasTrash(int? connection) =>
+        connection is not { } id || _capabilities.TryGetValue(id, out var can) && can.OwnTrash;
+
     /// <summary>How paths of a checked connection compare; the library's rule for the library.</summary>
     public StringComparison ComparisonOf(int? connection) =>
         connection is { } id && _capabilities.TryGetValue(id, out var can)

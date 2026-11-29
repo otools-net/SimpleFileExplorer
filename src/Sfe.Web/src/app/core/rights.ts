@@ -36,6 +36,7 @@ export const Rights = {
     viewTasks: 'tasks.view',
     runTasks: 'tasks.run',
     scheduleTasks: 'tasks.schedule',
+    manageSync: 'sync.manage',
     viewLogs: 'logs.view',
     interfaceSettings: 'settings.interface',
     playbackSettings: 'settings.playback',

@@ -1,0 +1,31 @@
+using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Paths;
+using Otools.Net.Sfe.Core.Sync;
+
+namespace Otools.Net.Sfe.Api.Endpoints;
+
+/// <summary>
+/// The services of a sync job's route that saves or runs it, next to <see cref="ConnectionFileServices"/> and
+/// <see cref="TransferServices"/> (bound with <c>[AsParameters]</c>: no property name shared with them).
+/// </summary>
+internal sealed record SyncRouteServices(
+    SyncJobStore Store,
+    SyncRunner Runner,
+    AccessService Accounts,
+    RightsEvaluator Rights,
+    LibraryPaths Paths,
+    ServerFiles ServerFiles,
+    WorkFolder Work
+)
+{
+    public SyncServices With(ConnectionFileServices connections, TransferServices transfers) =>
+        new(
+            Store,
+            Runner,
+            connections,
+            transfers,
+            new TransferAccessServices(Accounts, Rights, Paths, ServerFiles, Work)
+        );
+}

@@ -27,6 +27,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Setup;
 using Otools.Net.Sfe.Client.Generated.Api.V1.SimilarVideos;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Storage;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Streaming;
+using Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs;
 using Otools.Net.Sfe.Client.Generated.Api.V1.System;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Tags;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Tasks;
@@ -169,6 +170,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Streaming.StreamingRequestBuilder Streaming
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Streaming.StreamingRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The syncJobs property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.SyncJobsRequestBuilder SyncJobs
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.SyncJobsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The system property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.System.SystemRequestBuilder System

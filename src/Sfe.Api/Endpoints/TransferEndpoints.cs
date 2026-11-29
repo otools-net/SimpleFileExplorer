@@ -125,16 +125,7 @@ public static class TransferEndpoints
         if (await sides.CheckAsync(request.To!.Connection, write: true, request.To.Path ?? "") is { } toAnswer)
             return toAnswer;
 
-        var access = new FileJobAccess(
-            files.Accounts,
-            files.Rights,
-            files.Paths,
-            files.ServerFiles,
-            files.Work,
-            tenant,
-            state.User?.Id,
-            connections.Current.JobToken()
-        );
+        var access = files.JobAccess(tenant, state.User?.Id, connections.Current.JobToken());
         return await StartAsync(ask, sides, (FileEndpoints.Actor(state), access, move), transfers.Jobs);
     }
 

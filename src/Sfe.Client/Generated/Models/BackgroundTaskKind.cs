@@ -36,5 +36,9 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         #pragma warning disable CS1591
         ConnectionIndex,
         #pragma warning restore CS1591
+        [EnumMember(Value = "sync")]
+        #pragma warning disable CS1591
+        Sync,
+        #pragma warning restore CS1591
     }
 }

@@ -33,6 +33,8 @@ public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(op
     public DbSet<RemoteFile> RemoteFiles => Set<RemoteFile>();
     public DbSet<RemoteFileTag> RemoteFileTags => Set<RemoteFileTag>();
     public DbSet<RemoteIndexState> RemoteIndexes => Set<RemoteIndexState>();
+    public DbSet<SyncJob> SyncJobs => Set<SyncJob>();
+    public DbSet<SyncRecord> SyncRecords => Set<SyncRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -92,6 +94,7 @@ public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(op
         ConfigureTrash(modelBuilder);
         ConfigureTasks(modelBuilder);
         RemoteIndexModel.Configure(modelBuilder, isSqlServer);
+        SyncModel.Configure(modelBuilder);
     }
 
     /// <summary>
