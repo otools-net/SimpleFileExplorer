@@ -1,7 +1,7 @@
 namespace Otools.Net.Sfe.Core.Connections.FileServers;
 
 /// <summary>
-/// One signed-in session with a file server speaking a protocol of files and folders by path (SFTP; FTP later), as
+/// One signed-in session with a file server speaking a protocol of files and folders by path (SFTP, FTP), as
 /// <see cref="FileServerStorage"/> needs it: the protocol's own calls, nothing decided. Paths are the server's,
 /// absolute (<c>/home/ann/Photos</c>). Failures are <see cref="RemoteStorageException"/>s; a missing item is
 /// <see cref="RemoteErrorKind.NotFound"/>. Tests give an in-memory one (agents/docs/features/sftp.md).

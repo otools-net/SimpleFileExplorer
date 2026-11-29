@@ -789,7 +789,7 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
   `SignInKind`), Nextcloud's chunked uploads (spooled as WebDAV), a content hash. Live check
   `agents/tools/nextcloud-check/run.sh` (Nextcloud 31, SQLite, in Docker, asked by the owner): 10 tests pass.
   Leftover fixed on the way: "(Dropbox)" in the connections' subtitles.
-- [ ] **6.8 FTP / FTPS / SFTP** (M–L, split). Passes the shared suite; fakes in tests, no live service in CI (a
+- [x] **6.8 FTP / FTPS / SFTP** (M–L, split). Passes the shared suite; fakes in tests, no live service in CI (a
   light Docker check as for WebDAV and Nextcloud, owner's wish, never in CI).
   - [x] **6.8a SFTP** (M). Done 2026-11-29: note [sftp](../features/sftp.md). SSH.NET; the shared
     `Connections/FileServers/` layer (`IFileServerSession` seam, `FileServerStorage`) FTP reuses; sign-in by
@@ -808,13 +808,14 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     `PlaceTransfers.between` by the listed place's `serverSideCopy`. Sfe.Client: the store's `CopyAsync` /
     `MoveAsync` start the job (`Copies`, `ConflictQuestions`, `FolderMerge` true then; the contract's copy tests
     run on SFTP); the connection's own `CopyAsync` (results, no job) still throws there (decision below).
-  - [ ] **6.8c FTP / FTPS** (M). A kind `ftp` on `FileServers/`: FluentFTP (MIT) or the protocol by hand; explicit
-    TLS by default (FTPS), plain FTP only when the person ticks it (or a server setting); passive mode connecting to
-    the control connection's address (`PASVEX` / `EPSV`: a server's PASV address is never followed); the address
-    checked as SFTP's (`AddressesOfAsync`; the TLS name the host typed); `MLSD` listings with `LIST` parsing as a
-    fallback; uploads at offsets with `REST`+`STOR` or `APPE` (else `SpooledUploads`); reads from an offset
-    (`REST`) on a connection of their own. Live check: SFTPGo's FTP/FTPS (already in `sftp-check`'s compose) and
-    vsftpd or Pure-FTPd.
+  - [x] **6.8c FTP / FTPS** (M). Done 2026-11-29: note [ftp](../features/ftp.md). FluentFTP 55.1.0 on
+    `FileServers/`; explicit TLS by default, `ftps://` implicit, plain FTP only when ticked (a new
+    `SignInFieldType.Check`, a box in the form; no server setting); a certificate trusted for the name typed is taken,
+    another shown on the first try and typed back into "Server's certificate" (as SFTP's key); passive to the control
+    address only (`EPSV`, else `PASVEX`); one command per session, a read stopped early closes its session; items
+    by `MLST`, else `CWD` / `SIZE` (links by `PWD`); uploads `STOR` then `APPE`; dates `MFMT` / `MDTM`; no space.
+    `FileServerSignIn` shared with SFTP. Live check `agents/tools/ftp-check/run.sh` (SFTPGo explicit, implicit,
+    plain; vsftpd): 7 tests pass on each.
 
 ### Phase 7: sync
 
@@ -846,11 +847,9 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-29):** **6.8b** done (copies inside SFTP by a transfer job,
-  [transfers](../features/transfers.md#within-one-connection)), after **6.8a SFTP** ([sftp](../features/sftp.md)),
-  **6.7 Nextcloud** and **6.6 WebDAV**. Next: **6.8c FTP / FTPS** on `Connections/FileServers/` (implement `IFileServerSession`, a fake connector like `FakeSftp`, reuse
-  `FakeFileServer` for the storage; add SFTPGo's FTP ports to `agents/tools/sftp-check/docker-compose.yml` or a
-  `ftp-check/` of its own). Small leftover: the transfer dialog's warning for connections without a trash.
+- **Last session (2026-11-29):** **6.8c FTP / FTPS** done ([ftp](../features/ftp.md)), closing phase 6's providers,
+  after **6.8b** (copies inside SFTP by a transfer job), **6.8a SFTP**, **6.7 Nextcloud** and **6.6 WebDAV**. Next:
+  **7.1** (sync research note). Small leftover: the transfer dialog's warning for connections without a trash.
   Before: **6.5a–c** (Google Drive); (2026-11-28) **6.1** to **6.4**. A new provider's tests
   add a subclass of `FileStoreContract` (`tests/Sfe.Client.Tests/FileStores/`) seeding its backend like
   `FakeConnectionStoreTests`. Phase 5 notes: a new widget = a line in

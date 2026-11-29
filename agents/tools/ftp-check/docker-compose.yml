@@ -1,0 +1,44 @@
+# Two small FTP servers for FtpLiveTests (run.sh): SFTPGo's (Go) on three ports (TLS required, TLS from the first
+# byte, TLS optional for plain FTP) and vsftpd's (delfer/alpine-ftp-server, Alpine, TLS required). Both sign in `ann`
+# with the certificate run.sh makes (one this computer doesn't trust, as a NAS's). Passive ports mapped one to one:
+# SFE connects to the control connection's address, never the one a PASV reply tells. Memory capped; files stay in the
+# containers (a test restarts them under an open session), gone after `down`.
+name: sfe-ftp-check
+services:
+  sftpgo:
+    image: drakkan/sftpgo:v2.7.6-alpine-slim
+    environment:
+      SFTPGO_LOADDATA_FROM: /keys/users.json
+      SFTPGO_HTTPD__BINDINGS__0__PORT: "0"
+      SFTPGO_SFTPD__BINDINGS__0__PORT: "0"
+      SFTPGO_FTPD__CERTIFICATE_FILE: /keys/server.crt
+      SFTPGO_FTPD__CERTIFICATE_KEY_FILE: /keys/server.key
+      SFTPGO_FTPD__PASSIVE_PORT_RANGE__START: "50000"
+      SFTPGO_FTPD__PASSIVE_PORT_RANGE__END: "50019"
+      SFTPGO_FTPD__BINDINGS__0__PORT: "2121"
+      SFTPGO_FTPD__BINDINGS__0__TLS_MODE: "1"
+      SFTPGO_FTPD__BINDINGS__1__PORT: "2990"
+      SFTPGO_FTPD__BINDINGS__1__TLS_MODE: "2"
+      SFTPGO_FTPD__BINDINGS__2__PORT: "2123"
+      SFTPGO_FTPD__BINDINGS__2__TLS_MODE: "0"
+    ports:
+      - "127.0.0.1:2121:2121"
+      - "127.0.0.1:2990:2990"
+      - "127.0.0.1:2123:2123"
+      - "127.0.0.1:50000-50019:50000-50019"
+    volumes: ["${SFE_FTP_KEYS:?}:/keys:ro"]
+    mem_limit: 128m
+  vsftpd:
+    image: delfer/alpine-ftp-server:latest
+    environment:
+      # name|password|home|uid: vsftpd's users can't have a space in their password here.
+      USERS: "ann|pass-word-1|/ftp/ann|1001"
+      MIN_PORT: "21000"
+      MAX_PORT: "21009"
+      TLS_CERT: /keys/server.crt
+      TLS_KEY: /keys/server.key
+    ports:
+      - "127.0.0.1:2122:21"
+      - "127.0.0.1:21000-21009:21000-21009"
+    volumes: ["${SFE_FTP_KEYS:?}:/keys:ro"]
+    mem_limit: 64m

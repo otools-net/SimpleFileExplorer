@@ -99,7 +99,8 @@ export interface ConnectRequest {
 export interface SignInField {
     id: string;
     label: string;
-    type: 'text' | 'secret' | 'address';
+    /** `check`: a box, sent as `true` when ticked. */
+    type: 'text' | 'secret' | 'address' | 'check';
 }
 
 /** A sign-in begun: done (`connection`), or the provider's page to open and what to bring back. */

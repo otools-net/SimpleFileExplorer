@@ -1304,6 +1304,22 @@ const scenes = {
             return 1; })()`);
         await sleep(300);
         await b.shot(OUT + 'connections-add-sftp.png');
+        // FTP picked: the server, user name, password, the certificate (asked back when not trusted), Plain FTP.
+        await b.eval(`(() => { const kind = document.querySelector('[data-kind]'); kind.value = 'ftp';
+            kind.dispatchEvent(new Event('change')); return 1; })()`);
+        await sleep(400);
+        await b.eval(`(() => {
+            const set = (selector, v) => { const input = document.querySelector(selector);
+                input.value = v; input.dispatchEvent(new Event('input')); };
+            set('[data-name]', 'Office NAS');
+            set('[data-field=address]', 'nas.example/Shared');
+            set('[data-field=name]', 'ann');
+            set('[data-field=password]', 'secret');
+            set('[data-field=certificate]', 'SHA256:3F:A2:7C:91:0B:5E:D4:68:2A:F0:13:9C:E7:45:B8:06:'
+                + '71:CD:22:9F:A4:5B:E0:13:8D:7E:66:F2:0C:B9:41:D5');
+            return 1; })()`);
+        await sleep(300);
+        await b.shot(OUT + 'connections-add-ftp.png');
         await b.eval(appKey(null));
         await b.close();
     },

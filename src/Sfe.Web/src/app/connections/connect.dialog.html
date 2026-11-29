@@ -76,16 +76,28 @@
             </label>
         }
         @for (field of methodFields(); track field.id) {
-            <label class="field">
-                <span>{{ field.label }}</span>
-                <input
-                    [type]="field.type === 'secret' ? 'password' : 'text'"
-                    autocomplete="off"
-                    [attr.data-field]="field.id"
-                    [value]="fields()[field.id] ?? ''"
-                    (input)="setField(field.id, value($event))"
-                />
-            </label>
+            @if (field.type === 'check') {
+                <label class="check">
+                    <input
+                        type="checkbox"
+                        [attr.data-field]="field.id"
+                        [checked]="fields()[field.id] === 'true'"
+                        (change)="setField(field.id, checked($event) ? 'true' : '')"
+                    />
+                    <span>{{ field.label }}</span>
+                </label>
+            } @else {
+                <label class="field">
+                    <span>{{ field.label }}</span>
+                    <input
+                        [type]="field.type === 'secret' ? 'password' : 'text'"
+                        autocomplete="off"
+                        [attr.data-field]="field.id"
+                        [value]="fields()[field.id] ?? ''"
+                        (input)="setField(field.id, value($event))"
+                    />
+                </label>
+            }
         }
     }
     @for (error of errors() | keyvalue; track error.key) {

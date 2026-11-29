@@ -1,8 +1,9 @@
 # Connections
 
 **Connections** link SFE to storage outside its libraries: Dropbox, Google Drive, Nextcloud, WebDAV servers (a
-NAS, a web host) and SFTP servers (a NAS, a computer running SSH), for now. For Dropbox and Google Drive, whoever runs
-the server registers an app at the provider once; a Nextcloud, a WebDAV or an SFTP server needs nothing set up. Then people with the rights connect their account, or one
+NAS, a web host), SFTP servers (a NAS, a computer running SSH) and FTP servers (FTPS, or plain FTP on a network you
+trust), for now. For Dropbox and Google Drive, whoever runs the server registers an app at the provider once; a
+Nextcloud, a WebDAV, an SFTP or an FTP server needs nothing set up. Then people with the rights connect their account, or one
 for a space or for the whole server. Google Drive's own documents (Docs, Sheets, Slides) can't be opened from SFE yet.
 
 Connections are made, signed in to again and managed here; their files are browsed and downloaded
@@ -114,6 +115,26 @@ private key when connecting ([below](#adding-a-connection)), and checks the serv
   made is not made twice) and a download or a video continues where it stopped. An upload's part cut halfway is sent
   again from where the file stands.
 
+### FTP
+
+Nothing to set up: each person types their FTP server's name or address, their user name and their password when
+connecting ([below](#adding-a-connection)).
+
+- The connection is **secure** (FTPS: TLS asked for on the usual port, 21, or from the first byte with an `ftps://`
+  address, port 990), unless the person ticks **Plain FTP**: then the password and the files cross the network as
+  they are, so only on a network you trust. A server offering no TLS is refused until it is ticked.
+- A server whose certificate this computer trusts (one from an authority, for the name typed) connects at once.
+  Most NAS make their own certificate: its fingerprint is shown on the first try, to be checked and typed back
+  ([below](#adding-a-connection)).
+- Any server speaking FTP works: vsftpd, Pure-FTPd, ProFTPD, FileZilla Server, SFTPGo, most NAS. Files are sent in
+  passive mode, always to the address SFE connected to: a server behind a router must have its passive ports
+  forwarded to that address.
+- As for SFTP, a server on this computer or its network is refused unless `Sfe:Connections:AllowPrivateAddresses`
+  is `true` in the [configuration](../configuration.md), and SFE keeps its sessions open for 2 minutes and reuses
+  them, at most `Sfe:Connections:SessionsPerServer` (4) at once to one account, each doing one thing at a time (an
+  FTP session can't do more). A session lost during an operation is opened again and the operation goes on. A
+  video seeking in an FTP file opens a new session each time it jumps (FTP can't stop a download halfway otherwise).
+
 ![Administration › Connections › Settings](../images/admin-connections-settings.png)
 
 The **Settings** say whether connections are allowed at all, of which kinds and at which levels; `Sfe:Locked` in the
@@ -166,6 +187,17 @@ for all of it).
 
 ![Adding an SFTP connection](../images/connections-add-sftp.png)
 
+- **FTP** asks the server (`nas.example`, with `:2121` when its port isn't 21, `/folder` to connect to a folder of
+  it rather than the account's home folder, and `ftps://` before it for a server securing its connections from the
+  first byte, port 990), the user name and the password. When this computer doesn't trust the server's certificate,
+  the first **Continue** sends nothing but shows its fingerprint, such as `SHA256:3F:A2:…`: make sure it is the
+  server's own (whoever runs it sees it with `openssl x509 -noout -fingerprint -sha256 -in` its certificate file, or
+  in the NAS's settings), then copy it into **Server's certificate** and **Continue** again. SFE keeps it: if the
+  server later shows another one this computer doesn't trust either, the connection asks to be signed in to again.
+  Tick **Plain FTP** only for a server without TLS on a network you trust.
+
+![Adding an FTP connection](../images/connections-add-ftp.png)
+
 A sign-in lasts 10 minutes and works once, for the account that started it.
 
 **Step by step** next to the add buttons opens the [Add a connection wizard](wizards.md#add-a-connection), which also
@@ -203,7 +235,7 @@ downloaded for it). Listings, searches and tags use it (below).
 - The first sync lists every folder, one after the other: Dropbox answers about three folders a second, and 500 files
   of one folder in about half a second, so a million files in ten thousand folders take about an hour. It goes on
   where it stopped after a restart. Later syncs only read what changed since (Dropbox and Google Drive tell it; a
-  folder moved into a Google Drive connection from elsewhere is listed then). A Nextcloud, WebDAV or SFTP server tells no
+  folder moved into a Google Drive connection from elsewhere is listed then). A Nextcloud, WebDAV, SFTP or FTP server tells no
   changes: each sync lists every folder again, and a folder open in SFE shows what was changed elsewhere when it is listed again.
 - What you change through SFE (new folders, uploads, renames, moves, deletes, copies with the library) is in the
   index at once. A folder copied inside the connection gets its contents at the next sync.
@@ -282,19 +314,19 @@ in the usual listing: folders first, sorted as you choose, pictures and videos s
   small lock in a listing read from the provider.
 - Where the connection gives you **reads and changes**: **New folder**, **Rename** (F2) and batch rename, **Delete**
   (into Dropbox's deleted files, Google Drive's trash or Nextcloud's deleted files, where they are kept for a while, as
-  the delete dialog says: no Undo in SFE; restore them at the provider; on a WebDAV or SFTP server **for good**: the dialog
+  the delete dialog says: no Undo in SFE; restore them at the provider; on a WebDAV, SFTP or FTP server **for good**: the dialog
   says it can't be undone),
   and moving or copying inside the connection by cut and paste
   (Ctrl+X / Ctrl+C, Ctrl+V) or by dragging onto a folder. A connection made read only shows none of them. Google
   Drive copies files only: a folder copied there is made again and its files copied one by one, which takes a while
-  for a large folder. An SFTP server can't copy: a copy inside an SFTP connection is done by SFE, which reads each
+  for a large folder. An SFTP or FTP server can't copy: a copy inside such a connection is done by SFE, which reads each
   file and writes it again, as between two places (it shows in the operations panel, with its progress, a question
   when a name is taken, and Retry for what failed). A copy into the folder it is in keeps both (a number is added to
   its name); a folder can't be copied into itself.
 - **Upload** files or folders (the button, or dropping them from the desktop) on such a connection: each part goes
   on to the provider as it arrives, nothing is kept on the server. A Nextcloud or WebDAV server takes a file in one
   piece: the parts wait in a file on the server running SFE (its free space is checked first) and are sent once the last one
-  is there. An SFTP server takes each part as it arrives, into `name.1a2b3c4d.sfe-partial` in its folder, renamed
+  is there. An SFTP or FTP server takes each part as it arrives, into `name.1a2b3c4d.sfe-partial` in its folder, renamed
   once the last one is there. In Google Drive, a file being uploaded appears
   once its last part is sent as `name.1a2b3c4d.sfe-partial` in its folder, and takes its name when the upload
   finishes; one left so (the upload given up at the very end) can be deleted. As in the library, a name already taken asks keep both,
@@ -312,7 +344,7 @@ in the usual listing: folders first, sorted as you choose, pictures and videos s
   administrator turned previews on for) and are kept on the server, so a folder seen again shows them at once without asking the
   storage; a file changed there gets a new one. Pictures Dropbox doesn't thumbnail (photos
   over 20 MB, formats it doesn't know) are made by the server from the file itself, when the server has ffmpeg.
-  A WebDAV or SFTP server makes none: the server running SFE makes pictures' thumbnails from the files (downloaded into its
+  A WebDAV, SFTP or FTP server makes none: the server running SFE makes pictures' thumbnails from the files (downloaded into its
   cache, with ffmpeg), and a video's once it has been played.
 - **Videos** the browser plays are played straight from Dropbox, seeking as usual. Others (HEVC, AVI, MKV…) are
   converted by the server, as in the library, when the space converts videos

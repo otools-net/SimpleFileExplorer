@@ -14,7 +14,7 @@ namespace Otools.Net.Sfe.Tests;
 /// file) and <c>_PASSPHRASE</c>. <c>agents/tools/sftp-check/run.sh</c> starts two in Docker (OpenSSH, rclone) and runs
 /// these against each: never in CI. The sign-in goes the person's way: the server's key read from the first refusal,
 /// then typed back. With <c>SFE_TEST_SFTP_CONTAINER</c>, the server's container is restarted under a session kept
-/// open (<see cref="LiveSftpServers"/>). Each test works in a folder of its own, removed after; files of a few kB to
+/// open (<see cref="LiveFileServers"/>). Each test works in a folder of its own, removed after; files of a few kB to
 /// 3 MB, no load.
 /// </summary>
 [TestClass]
@@ -100,7 +100,8 @@ public sealed partial class SftpLiveTests
         await using var storage = Open();
         await UploadAsync(storage, "kept.txt", "kept");
 
-        await LiveSftpServers.RestartAsync(container, SftpAddress.Parse(Address)!, Token);
+        var address = SftpAddress.Parse(Address)!;
+        await LiveFileServers.RestartAsync(container, address.Host, address.Port, "SSH-", Token);
         var item = await storage.GetAsync("kept.txt", Token);
         var listed = await storage.ListAsync("", null, Token);
 

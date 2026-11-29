@@ -19,7 +19,7 @@ or content hash.
 
 - **SSH.NET** (`SSH.NET` 2026.0.1, MIT; brings `BouncyCastle.Cryptography`): the one maintained SFTP client for .NET,
   async calls (`ConnectAsync`, `ListDirectoryAsync`, `OpenAsync`, `RenameFileAsync`…), OpenSSH and PEM keys.
-- `FileServers/` holds what a protocol of paths needs (SFTP now, FTP / FTPS in 6.8c): `IFileServerSession` is the
+- `FileServers/` holds what a protocol of paths needs (SFTP, and FTP / FTPS: [ftp](ftp.md)): `IFileServerSession` is the
   protocol's calls only (absolute server paths, failures already `RemoteStorageException`s); `FileServerStorage`
   decides the rest (name placing, keep both, replace = delete then rename, recursive deletes, ranges, uploads).
 - Sessions are pooled and recovered: [Sessions](#sessions-pool-and-recovery) below.
@@ -40,7 +40,7 @@ fail it. Code: `FileServerSessionPool`, `FileServerAccount`, `FileServerLease`, 
   when full, an idle session of other credentials is closed to make room, else the lease waits (`WaitLimit` = 60 s,
   then `Unavailable` "all of the server's sessions are busy").
 - `OperationsPerSession`: 16 for SFTP (SSH.NET runs concurrent SFTP requests over one connection, checked live with
-  8 reads at once); FTP will use 1.
+  8 reads at once); FTP 1.
 - Idle sessions are closed after `IdleLimit` (2 min; a timer every minute), closed or broken ones when given back.
   `SftpConnector` sets SSH keep-alives (30 s) so a connection dropped while pooled is seen closed (`IsOpen` =
   `SftpClient.IsConnected`).
@@ -108,7 +108,7 @@ fail it. Code: `FileServerSessionPool`, `FileServerAccount`, `FileServerLease`, 
   SFTPGo (`drakkan/sftpgo:v2.7.6-alpine-slim`, account from a `users.json` the script writes); password and an
   ed25519 key with a passphrase; the sign-in done the person's way (key read from the first refusal); 8 reads at once
   over the pool; the server's container restarted under a kept session (`SFE_TEST_SFTP_CONTAINER`,
-  `LiveSftpServers.RestartAsync` waits for its `SSH-` greeting). 8 tests each, about 2 minutes per server. Inconclusive without `SFE_TEST_SFTP_ADDRESS`: never in CI.
+  `LiveFileServers.RestartAsync` waits for its `SSH-` greeting). 8 tests each, about 2 minutes per server. Inconclusive without `SFE_TEST_SFTP_ADDRESS`: never in CI.
 - rclone's `serve sftp` was tried first and dropped: without `--vfs-cache-mode writes` it refuses a write at an offset
   ("Illegal seek", now answered "doesn't let a file be written in parts"); with it, a file written in several opens
   reads back wrong or short. Said in the user docs.

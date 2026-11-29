@@ -7,6 +7,18 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **FTP connections**: FTP is a new kind of connection (a NAS, a web host, vsftpd, FileZilla Server…), with nothing
+  to set up on the server: each person types the server's name or address (with its port and a folder if needed;
+  `ftps://` for a server securing its connections from the first byte), a user name and a password. Connections are
+  secure (FTPS) unless the person ticks **Plain FTP** for a server without TLS on a network they trust. A server
+  whose certificate the computer running SFE doesn't trust (one a NAS made itself) shows its fingerprint on the first
+  try, for the person to check and copy back into **Server's certificate**: nothing is sent before; SFE keeps it and
+  asks to sign in again if the server ever shows another untrusted one. Files are sent in passive mode, always to the
+  server's own address. Everything an SFTP connection does (browse, open, play with seeking, download, new folders,
+  renames and moves, deletes **for good**, uploads part by part with the file's date, copies inside as transfers,
+  sessions reused and recovered), without the disk's space. The sign-in form can now show a box to tick
+  (`SignInFieldType` gains `check` in the API). Nothing changes for existing installs.
+
 - **SFTP connections**: SFTP is a new kind of connection (a NAS, a computer running OpenSSH, SFTPGo…), with nothing to
   set up on the server: each person types the server's name or address (with its port and a folder if needed), a user
   name and a password or a private key (pasted whole; with its passphrase). The first try shows the server's key for

@@ -75,7 +75,7 @@ public sealed class SftpProvider(ISftpConnector connector) : IConnectionProvider
     {
         var credentials = SftpSignIn.CredentialsOf(start);
         await using var session = await SignInAsync(credentials, start.Options, cancellationToken);
-        var folder = await SftpSignIn.FolderAsync(session, credentials, cancellationToken);
+        var folder = await FileServerSignIn.FolderAsync(session, credentials.Folder, cancellationToken);
         var kept = credentials with { Folder = folder };
         var address = new SftpAddress(kept.Host, kept.Port, null);
         var grant = new ConnectionGrant(

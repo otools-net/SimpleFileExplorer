@@ -20,5 +20,9 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         #pragma warning disable CS1591
         Address,
         #pragma warning restore CS1591
+        [EnumMember(Value = "check")]
+        #pragma warning disable CS1591
+        Check,
+        #pragma warning restore CS1591
     }
 }

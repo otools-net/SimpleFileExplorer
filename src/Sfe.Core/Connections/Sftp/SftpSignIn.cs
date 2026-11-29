@@ -1,10 +1,8 @@
-using Otools.Net.Sfe.Core.Connections.FileServers;
-
 namespace Otools.Net.Sfe.Core.Connections.Sftp;
 
 /// <summary>
 /// What an SFTP sign-in checks: the form's fields read into <see cref="SftpCredentials"/> before any call, and the
-/// connection's folder found once signed in.
+/// folder checked by FileServerSignIn once signed in.
 /// </summary>
 internal static class SftpSignIn
 {
@@ -31,25 +29,6 @@ internal static class SftpSignIn
             Passphrase = start.Kind == SignInKind.Key ? fields.GetValueOrDefault("passphrase") : null,
             HostKey = SftpHostKeys.Normalize(fields.GetValueOrDefault("hostKey")),
             Folder = address.Folder,
-        };
-    }
-
-    /// <summary>
-    /// The folder the connection is on: the address's, which must be a folder there, or the account's home.
-    /// </summary>
-    public static async Task<string> FolderAsync(
-        IFileServerSession session,
-        SftpCredentials credentials,
-        CancellationToken cancellationToken
-    )
-    {
-        if (credentials.Folder is not { } folder)
-            return session.Home;
-        return await session.GetAsync(folder, cancellationToken) switch
-        {
-            null => throw Refused("The server has no folder at that address."),
-            { IsFolder: false } => throw Refused("That address is a file's, not a folder's."),
-            _ => folder,
         };
     }
 

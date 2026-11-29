@@ -1,7 +1,7 @@
 namespace Otools.Net.Sfe.Core.Connections.FileServers;
 
 /// <summary>
-/// The files of a file server speaking a protocol of paths (SFTP; FTP later) seen from a connection's root folder, over
+/// The files of a file server speaking a protocol of paths (SFTP, FTP) seen from a connection's root folder, over
 /// one <see cref="IFileServerSession"/> opened at the first call: a folder listed whole, a file read from an offset
 /// (ranges), uploads written on the server as they come (<see cref="FileServerUploads"/>), new folders, moves and
 /// renames, deletes for good (<see cref="FileServerWrites"/>). No copies (the protocols have none), thumbnails, change

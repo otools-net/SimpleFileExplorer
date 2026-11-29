@@ -113,7 +113,7 @@ export interface ConnectionKind {
     kind: string;
     name: string;
     icon: string;
-    signIn: { kind: string; fields: { id: string; label: string; type: 'text' | 'secret' | 'address' }[] }[];
+    signIn: { kind: string; fields: { id: string; label: string; type: 'text' | 'secret' | 'address' | 'check' }[] }[];
     capabilities: Record<string, boolean | number | string | null>;
 }
 

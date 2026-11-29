@@ -62,11 +62,11 @@ public sealed class ConnectionSettingsTests
             new[] { "account", "library", "server" },
             connections.GetProperty("levels").EnumerateArray().Select(l => l.GetString()).ToArray()
         );
-        // The kinds offered: the fake (set up), WebDAV, Nextcloud and SFTP (nothing to set up); Dropbox and Google
+        // The kinds offered: the fake (set up), WebDAV, Nextcloud, SFTP and FTP (nothing to set up); Dropbox and Google
         // Drive have no app.
         var kinds = connections.GetProperty("kinds").EnumerateArray().ToList();
         CollectionAssert.AreEquivalent(
-            new[] { FakeProvider.FakeKind, "webdav", "nextcloud", "sftp" },
+            new[] { FakeProvider.FakeKind, "webdav", "nextcloud", "sftp", "ftp" },
             kinds.Select(k => k.GetProperty("kind").GetString()).ToArray()
         );
         var kind = kinds.Single(k => k.GetProperty("kind").GetString() == FakeProvider.FakeKind);
@@ -76,6 +76,12 @@ public sealed class ConnectionSettingsTests
         Assert.AreEqual("password", webDav.GetProperty("signIn")[0].GetProperty("kind").GetString());
         var sftp = kinds.Single(k => k.GetProperty("kind").GetString() == "sftp");
         Assert.AreEqual("key", sftp.GetProperty("signIn")[1].GetProperty("kind").GetString());
+        var ftp = kinds.Single(k => k.GetProperty("kind").GetString() == "ftp");
+        var plain = ftp.GetProperty("signIn")[0].GetProperty("fields").EnumerateArray().Last();
+        Assert.AreEqual(
+            ("plain", "check"),
+            (plain.GetProperty("id").GetString(), plain.GetProperty("type").GetString())
+        );
     }
 
     [TestMethod]

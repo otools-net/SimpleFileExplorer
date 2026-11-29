@@ -6,8 +6,8 @@ Code: `src/Sfe.Core/Connections/` `IConnectionProvider`, `IRemoteStorage`, `Prov
 `Sfe.Core/ServiceCollectionExtensions.cs` (`AddSfeAccess`). Tests: `FakeStorageTests` (the contract),
 `OutboundPolicyTests`, `RemotePathsTests`; `tests/Sfe.Tests/Infrastructure/Connections/FakeProvider.cs` (with
 `FakeAccount`, `FakeStorage`). Built: [dropbox](dropbox.md), [google-drive](google-drive.md), [webdav](webdav.md),
-[nextcloud](nextcloud.md) (a kind on WebDAV's code), [sftp](sftp.md) (on the shared `FileServers/` code, which FTP
-reuses). The
+[nextcloud](nextcloud.md) (a kind on WebDAV's code), [sftp](sftp.md) and [ftp](ftp.md) (both on the shared `FileServers/`
+code). The
 model and rules: [connections](connections.md).
 
 **Done when a kind is added by writing one folder of code** (`Connections/<Kind>/`) and registering it: no route,
@@ -98,7 +98,7 @@ client component or table changes.
   calls only) and gets `FileServerStorage` (name placing, recursive deletes, ranges, uploads into a partial file
   written at offsets) over pooled, recovering sessions (`FileServerSessionPool`, `RecoveringSession`):
   [sftp](sftp.md#sessions-pool-and-recovery). Its tests: the storage's over `FakeFileServer`, its
-  own sign-in over a fake connector (`FakeSftp`), and live ones in Docker outside the suites.
+  own sign-in over a fake connector (`FakeSftp`, `FakeFtp`), and live ones in Docker outside the suites.
 - `RemoteItem.Downloadable` is false for files without content (Dropbox Paper, Google Docs): zips list them as left
   out.
 

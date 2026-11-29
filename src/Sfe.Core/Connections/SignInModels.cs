@@ -28,6 +28,9 @@ public enum SignInFieldType
 
     /// <summary>A server address typed by a person: checked by <see cref="OutboundPolicy"/> before any call.</summary>
     Address,
+
+    /// <summary>A box ticked or not: sent as <c>true</c> when ticked, left out otherwise.</summary>
+    Check,
 }
 
 /// <summary>

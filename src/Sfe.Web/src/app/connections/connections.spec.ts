@@ -37,6 +37,21 @@ const CONNECTIONS: ConnectionsConfig = {
             ],
             capabilities: {},
         },
+        {
+            kind: 'ftp',
+            name: 'FTP',
+            icon: 'storage',
+            signIn: [
+                {
+                    kind: 'password',
+                    fields: [
+                        { id: 'address', label: 'Server', type: 'address' },
+                        { id: 'plain', label: 'Plain FTP', type: 'check' },
+                    ],
+                },
+            ],
+            capabilities: {},
+        },
     ],
 };
 
@@ -155,6 +170,34 @@ describe('Connections', () => {
             expect(tab).toHaveBeenCalledWith('https://provider/authorize');
             expect(api.completeConnection).toHaveBeenCalledWith('the-state', { code: 'abc' });
             expect(fixture.componentInstance.done()?.id).toBe(7);
+        });
+
+        it('sends a box ticked as true and leaves it empty once unticked', async () => {
+            await open();
+            const kind = root().querySelector<HTMLSelectElement>('[data-kind]')!;
+            kind.value = 'ftp';
+            kind.dispatchEvent(new Event('change'));
+            await settle();
+            api.authorizeConnection.mockResolvedValue({
+                connection: connection(),
+                address: null,
+                state: null,
+                fields: [],
+            });
+            type(root().querySelector<HTMLInputElement>('[data-field="address"]')!, 'nas.example');
+            const box = root().querySelector<HTMLInputElement>('[data-field="plain"]')!;
+            expect(box.type).toBe('checkbox');
+
+            box.click();
+            root().querySelector<HTMLButtonElement>('[data-start]')!.click();
+            await settle();
+            box.click();
+            root().querySelector<HTMLButtonElement>('[data-start]')!.click();
+            await settle();
+
+            const sent = api.authorizeConnection.mock.calls.map(([request]) => request.fields);
+            expect(sent[0]).toEqual({ address: 'nas.example', plain: 'true' });
+            expect(sent[1]).toEqual({ address: 'nas.example', plain: '' });
         });
 
         it("shows the server's refusals by field, and a problem as it is", async () => {

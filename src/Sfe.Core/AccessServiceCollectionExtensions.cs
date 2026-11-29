@@ -8,6 +8,7 @@ using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Backup;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Dropbox;
+using Otools.Net.Sfe.Core.Connections.Ftp;
 using Otools.Net.Sfe.Core.Connections.GoogleDrive;
 using Otools.Net.Sfe.Core.Connections.Nextcloud;
 using Otools.Net.Sfe.Core.Connections.Sftp;
@@ -144,6 +145,8 @@ public static class AccessServiceCollectionExtensions
         services.AddSingleton<IConnectionProvider, NextcloudProvider>();
         services.AddSingleton<ISftpConnector, SftpConnector>();
         services.AddSingleton<IConnectionProvider, SftpProvider>();
+        services.AddSingleton<IFtpConnector, FtpConnector>();
+        services.AddSingleton<IConnectionProvider, FtpProvider>();
         // Their credentials are protected by the Api's keys (ICredentialProtector, AddSfeSecurity).
         services.AddSingleton<ConnectionService>();
         services.AddSingleton<ConnectionSharing>();

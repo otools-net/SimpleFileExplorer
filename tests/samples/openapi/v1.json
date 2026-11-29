@@ -17722,7 +17722,8 @@
         "enum": [
           "text",
           "secret",
-          "address"
+          "address",
+          "check"
         ],
         "default": "text"
       },

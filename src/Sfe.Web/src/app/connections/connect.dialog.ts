@@ -4,7 +4,7 @@ import { Api, ApiError } from '../core/api.service';
 import { ConnectionKind, ConnectionLevelName } from '../core/config.models';
 import { ConfigService } from '../core/config.service';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';
-import { valueOf } from '../shared/events';
+import { checkedOf, valueOf } from '../shared/events';
 import { SheetComponent } from '../shared/sheet.component';
 import { ConnectionInfo, SignInBegun, SignInField, SignInKindName } from '../core/connection.models';
 import { icu } from '../core/i18n/icu';
@@ -71,6 +71,7 @@ library {Add a connection for this space} other {Add a connection for the server
 
     protected readonly methodNames = METHOD_NAMES;
     protected readonly value = valueOf;
+    protected readonly checked = checkedOf;
 
     open(purpose: ConnectPurpose): void {
         this.purpose.set(purpose);

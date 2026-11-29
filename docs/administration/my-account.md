@@ -26,7 +26,7 @@ Your other sessions (other browsers and devices) end, and the links you gave to 
 
 ## Connections
 
-Your own connections to storage outside the libraries (Dropbox, Google Drive, Nextcloud, WebDAV, SFTP), seen only by you:
+Your own connections to storage outside the libraries (Dropbox, Google Drive, Nextcloud, WebDAV, SFTP, FTP), seen only by you:
 [Connections](connections.md#adding-a-connection).
 
 ## Access tokens
