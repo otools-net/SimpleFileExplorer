@@ -6,6 +6,9 @@ public enum SyncMode
     /// <summary>New and changed files copied; nothing deleted at the target.</summary>
     Copy,
 
-    /// <summary>As <see cref="Copy"/>, and what the source no longer has deleted at the target (step 7.2a2).</summary>
+    /// <summary>
+    /// As <see cref="Copy"/>, and what the source no longer has deleted at the target after the walk (to its trash),
+    /// when the job's guards let it (<see cref="SyncGuards"/>).
+    /// </summary>
     Mirror,
 }

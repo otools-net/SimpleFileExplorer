@@ -1,18 +1,27 @@
 # Sync jobs
 
 Code: `src/Sfe.Core/Sync/` (`SyncJobStore`, `SyncJobChecks`, `SyncRunner`, `SyncRun`, `SyncDecision`, `SyncRecords`,
-`SyncProgress`, `SyncSummary`), entities `Data/Entities/Sync/` (`SyncJob`, `SyncRecord`), `Data/SyncModel.cs`; Api
-`SyncJobEndpoints`, `SyncJobContracts` (`SyncJobView`), `SyncRouteServices`, `SyncServices`; shared with transfers:
-`TransferOpening` (sides, `HasTrash`), `TransferFilePlacer`, `TransferSignIns`. Tests: `SyncJobStoreTests`,
-`SyncJobRouteTests`. Why on transfers and not rclone: [sync-research](sync-research.md). Built in steps 7.2a1–a3 and
-7.2b of the [release 2.0 plan](../development/release-2.0-plan.md) (mirror, guards, dry run, page, schedules: later).
+`SyncProgress`, `SyncSummary`; mirror and dry run: `SyncDeleteScan`, `SyncDeletePass`, `SyncGuards`,
+`SyncExclusions`, `SyncLines`, `SyncFiles`), entities `Data/Entities/Sync/` (`SyncJob`, `SyncRecord`),
+`Data/SyncModel.cs`; Api `SyncJobEndpoints`, `SyncJobContracts` (`SyncJobView`), `SyncRouteServices`, `SyncServices`,
+`SyncRunQuery`, `SyncDryRunQuery`, `SyncDryRunPage`; shared with transfers: `TransferOpening` (sides, `HasTrash`),
+`TransferFilePlacer`, `TransferSignIns`, `ITransferEndpoint.DeleteAsync`. Tests: `SyncJobStoreTests`,
+`SyncJobRouteTests`, `SyncMirrorRouteTests`, `SyncExclusionsTests`, `SyncGuardsTests`, `SyncLinesTests` (helper
+`SyncJobsApi`). Why on transfers and not rclone: [sync-research](sync-research.md). Built in steps 7.2a1–a3 and 7.2b
+of the [release 2.0 plan](../development/release-2.0-plan.md) (page, schedules: later).
 
 ## Model
 
 - `SyncJobs` (library database): name, source and target (`*ConnectionId` null = the library, `*Path` relative to the
-  place's root), `Mode` (`Copy`; `Mirror` refused until 7.2a2), `ForGoodAllowed`, `OwnerId`, `LastRun`,
-  `LastSummary`. At most 100 per space. Words checked in `SyncJobChecks`: paths normalised by the place's rules, the
-  two folders not one inside the other in the same place (case ignored, the root holds all).
+  place's root), `Mode` (`Copy`, `Mirror`), `ForGoodAllowed`, `Exclusions` (patterns, one per line),
+  `DeleteLimitPercent` (null: 50), `DeleteLimitCount` (null: none), `LastSourceFiles` (the source's files at the last full run), `OwnerId`,
+  `LastRun`, `LastSummary`. At most 100 per space. Words checked in `SyncJobChecks`: paths normalised by the
+  place's rules, the two folders not one inside the other in the same place (case ignored, the root holds all),
+  patterns (100, 200 characters, no `\`), limits (1–100 %, count ≥ 0). The mirror's four columns came in 7.2a2
+  (migration `SyncMirror`, nullable: SQLite adds them; tested by dropping them).
+- Files of a job (`SyncFiles`): `{Thumbnails:CacheDirectory}/sync/{job id}/`: `deletes.jsonl` (a mirror run's, deleted
+  at its end), `dry-run.jsonl` (the last dry run's list) and `dry-run.json` (its end: written last, missing while it
+  runs). Any change of the job forgets the dry run; deleting the job deletes the folder.
 - `SyncRecords`: what the job wrote, one row per file: `Folder` (relative to the job's folders, the same on both sides)
   + `Name` (the source's spelling), the source as read (size, date, hash) and the target as written (size, date,
   hash). Index `(JobId, Folder)`: a run reads one folder's rows at a time. Changing a job's places deletes its rows;
@@ -40,6 +49,10 @@ Code: `src/Sfe.Core/Sync/` (`SyncJobStore`, `SyncJobChecks`, `SyncRunner`, `Sync
     **unchanged**, else **replaced**.
   Replace = the target's `RemoveForReplaceAsync` (its trash) then the write. Writes go through `TransferFilePlacer`
   (size limit into connections, free space, `TransferFileWriter` verification, indexing, tags carried).
+- Left out at both sides: partial files (`.sfe-partial`, silently) and the job's patterns (`SyncExclusions`: no `/`
+  = a name at any depth, with `/` = a path from the job's folders; `*`, `?`, `**`; case ignored; regexes built
+  with `NonBacktracking`). Excluded source items are counted (`excluded`), never walked; excluded target items are
+  never deleted.
 - A subfolder of the source with a file of its name at the target is a conflict; any other failure of a file or
   folder is counted and the walk goes on. The job's own folders missing, or an ended sign-in (the connections
   marked), stop the run.
@@ -49,11 +62,44 @@ Code: `src/Sfe.Core/Sync/` (`SyncJobStore`, `SyncJobChecks`, `SyncRunner`, `Sync
   of files, and the board keeps every item's result. A `JobRun` of no board still counts its bytes and carries the
   access for the writer.
 
+## Mirror
+
+- While walking, each target folder listed (not one the run made) is compared with its source folder by the
+  target's rule for case (`SyncDeleteScan`): what the source lacks and isn't left out is written to `deletes.jsonl`
+  (`SyncDeletion`: target path, relative path, files, bytes), never held in memory. A folder to delete is walked
+  to count its files; one holding an item left out stays and its other items are written one by one.
+- After the walk, `SyncGuards.Held` (on `SyncTally`: source files, target files seen, files to delete, source
+  incomplete): a source folder whose listing failed always holds the deletes (`SourceListAsync` marks it; a target
+  failure only drops that folder's deletes); unless `allowDeletes`: no source files while `LastSourceFiles` > 0,
+  more than `DeleteLimitCount`, or (from `ShareFrom` = 10 files) more than the percent of the target files seen.
+  Held deletes make a real run **Failed** with "Nothing was deleted: …" in the summary.
+- `SyncDeletePass` reads the file back, looks at each item again (gone, or a file now a folder: left), deletes it
+  through `ITransferEndpoint.DeleteAsync` (library: as a replace, delete right throughout and the trash; connection:
+  `files.delete` and folder rules, the provider's trash or for good, tags and folder rules forgotten) and forgets
+  the records under a deleted folder (`ForgetFolderAsync`). Deleted files counted (`deleted`, a folder's files).
+- `LastSourceFiles` is written only by a run that walked everything with no deletes held (a source found empty
+  must not become the next measure); new places set it back to null.
+
+## Dry run
+
+- `POST …/run?dryRun=true`: the same walk; no folder made, no file written or recorded (adopted files only
+  counted). Copy, replace, delete and conflict lines go to `dry-run.jsonl` (`SyncListItem`); the guards are
+  evaluated and said ("The deletes would be held: …"). Its summary goes to the task history and `dry-run.json`, not
+  to the job's `LastRun` / `LastSummary`.
+- `GET …/dry-run?after=&limit=` (`SyncLines.PageAsync`): `after` is a byte offset (the page's `next`), so a page
+  costs the same at any depth; a line still being written is left for the next page; `ended` / `summary` null while
+  it runs.
+
 ## Gotchas
 
 - Dates differ between places (Dropbox's upload time, servers ignoring set dates): never compare a source date with
   a target date; compare each side with what the record says of that side.
 - A first run over a target already full of the same files writes nothing (adopted by size, and hash when both give
   the same kind); a different file of the same name without a record is replaced (the old one to the trash).
+- Query records bound with `[AsParameters]` name their parameters with `[FromQuery(Name = "dryRun")]`: the property
+  names would show in PascalCase in the OpenAPI document.
+- The connection index lists a connection's folders in the background when a run opens it: a test failing one
+  folder's listing (`FakeAccount.FailNext("list Src/Sub", …)`, paths relative to the connection's root) makes it fail
+  every time, or the index takes the failure first.
 - Nested `[AsParameters]` records don't bind: `SyncRouteServices` is flat and builds `SyncServices` with the transfer
   records; no property name may repeat across the route's `[AsParameters]` records.

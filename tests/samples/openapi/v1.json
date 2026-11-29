@@ -5858,7 +5858,7 @@
           "Sync jobs"
         ],
         "summary": "Saves a sync job.",
-        "description": "`source` and `target`: a `connection` (null: the library) and a folder `path` there (empty: the root), not one\ninside the other. `mode`: `copy` (new and changed files copied, nothing deleted; `mirror` comes later). A\ntarget connection without a trash (WebDAV, SFTP, FTP…) needs `forGoodAllowed`: the files the job replaces\nthere are gone for good. A connection the caller may not use answers 404, one it only reads 403 as a target,\n409 when it cannot be opened (sign in again). Changing a job's folders forgets what it wrote (the next run\ncompares the files again, taking those already the same as its own).",
+        "description": "`source` and `target`: a `connection` (null: the library) and a folder `path` there (empty: the root), not one\ninside the other. `mode`: `copy` (new and changed files copied, nothing deleted) or `mirror` (also deletes\nat the target what the source no longer has, to its trash, after the walk). `exclusions`: name patterns left\nout at both sides (`*`, `?`, `**`; with a `/`, a path from the job's folders). `deleteLimitPercent` (1–100,\ndefault 50, from 10 files on) and `deleteLimitCount`: past them a mirror run deletes nothing. A target\nconnection without a trash (WebDAV, SFTP, FTP…) needs `forGoodAllowed`: the files the job replaces or deletes\nthere are gone for good. A connection the caller may not use answers 404, one it only reads 403 as a target,\n409 when it cannot be opened (sign in again). Changing a job's folders forgets what it wrote (the next run\ncompares the files again, taking those already the same as its own); any change forgets its dry run.",
         "operationId": "CreateSyncJob",
         "requestBody": {
           "content": {
@@ -5931,7 +5931,7 @@
           "Sync jobs"
         ],
         "summary": "Changes a sync job (409 while it runs).",
-        "description": "`source` and `target`: a `connection` (null: the library) and a folder `path` there (empty: the root), not one\ninside the other. `mode`: `copy` (new and changed files copied, nothing deleted; `mirror` comes later). A\ntarget connection without a trash (WebDAV, SFTP, FTP…) needs `forGoodAllowed`: the files the job replaces\nthere are gone for good. A connection the caller may not use answers 404, one it only reads 403 as a target,\n409 when it cannot be opened (sign in again). Changing a job's folders forgets what it wrote (the next run\ncompares the files again, taking those already the same as its own).",
+        "description": "`source` and `target`: a `connection` (null: the library) and a folder `path` there (empty: the root), not one\ninside the other. `mode`: `copy` (new and changed files copied, nothing deleted) or `mirror` (also deletes\nat the target what the source no longer has, to its trash, after the walk). `exclusions`: name patterns left\nout at both sides (`*`, `?`, `**`; with a `/`, a path from the job's folders). `deleteLimitPercent` (1–100,\ndefault 50, from 10 files on) and `deleteLimitCount`: past them a mirror run deletes nothing. A target\nconnection without a trash (WebDAV, SFTP, FTP…) needs `forGoodAllowed`: the files the job replaces or deletes\nthere are gone for good. A connection the caller may not use answers 404, one it only reads 403 as a target,\n409 when it cannot be opened (sign in again). Changing a job's folders forgets what it wrote (the next run\ncompares the files again, taking those already the same as its own); any change forgets its dry run.",
         "operationId": "UpdateSyncJob",
         "parameters": [
           {
@@ -6009,7 +6009,7 @@
           "Sync jobs"
         ],
         "summary": "Runs a sync job now, in the background.",
-        "description": "Starts a run in the background (202 with the job and its `run`, followed through `api/sync-jobs/{id}`): the\nsource walked folder by folder; a file missing at the target is copied, one changed at the source since the job\nwrote it is replaced (the old one to the target's trash), one changed at the target since is left alone and\ncounted as a conflict, one already the same (size, and content hash when both sides give the same kind) is\ntaken as the job's. Files are verified as transfers verify them. The places are checked again as the job is\nsaved; 409 while it runs already. Its end is in the task history (task `sync`) and the job's `lastSummary`.",
+        "description": "Starts a run in the background (202 with the job and its `run`, followed through `api/sync-jobs/{id}`): the\nsource walked folder by folder; a file missing at the target is copied, one changed at the source since the job\nwrote it is replaced (the old one to the target's trash), one changed at the target since is left alone and\ncounted as a conflict, one already the same (size, and content hash when both sides give the same kind) is\ntaken as the job's. Files are verified as transfers verify them. A mirror then deletes what the source no longer\nhas, unless a source folder could not be read or a guard holds the deletes (the source empty while the last run\nsaw files, more than the job's limits): `allowDeletes` lets them go past the guards. `dryRun` writes nothing\nand lists what the run would do (`api/sync-jobs/{id}/dry-run`). The places are checked again as the job is\nsaved; 409 while it runs already. Its end is in the task history (task `sync`) and the job's `lastSummary`\n(a dry run's with its list).",
         "operationId": "RunSyncJob",
         "parameters": [
           {
@@ -6021,6 +6021,20 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "allowDeletes",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -6030,6 +6044,69 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SyncJobView"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "sync.manage"
+          ]
+        ]
+      }
+    },
+    "/api/v1/sync-jobs/{id}/dry-run": {
+      "get": {
+        "tags": [
+          "Sync jobs"
+        ],
+        "summary": "A page of the job's last dry run: what it would copy, replace, delete or leave alone.",
+        "description": "Paged by `after` (the page's `next`, null at the end); 404 when the job has no dry run (or it changed since).",
+        "operationId": "GetSyncJobDryRun",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncDryRunPage"
                 }
               }
             }
@@ -18519,6 +18596,16 @@
           }
         }
       },
+      "SyncAction": {
+        "enum": [
+          "copy",
+          "replace",
+          "adopt",
+          "unchanged",
+          "conflict",
+          "delete"
+        ]
+      },
       "SyncCounts": {
         "required": [
           "copied",
@@ -18528,6 +18615,8 @@
           "conflicts",
           "failed",
           "leftOut",
+          "deleted",
+          "excluded",
           "problems"
         ],
         "type": "object",
@@ -18588,11 +18677,66 @@
             ],
             "format": "int32"
           },
+          "deleted": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "excluded": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
           "problems": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SyncProblem"
             }
+          }
+        }
+      },
+      "SyncDryRunPage": {
+        "required": [
+          "ended",
+          "summary",
+          "items",
+          "next"
+        ],
+        "type": "object",
+        "properties": {
+          "ended": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "summary": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncListItem"
+            }
+          },
+          "next": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
           }
         }
       },
@@ -18636,6 +18780,33 @@
           "forGoodAllowed": {
             "type": "boolean",
             "default": false
+          },
+          "exclusions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "deleteLimitPercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "deleteLimitCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -18647,6 +18818,10 @@
           "target",
           "mode",
           "forGoodAllowed",
+          "exclusions",
+          "deleteLimitPercent",
+          "deleteLimitCount",
+          "lastSourceFiles",
           "ownerId",
           "created",
           "updated",
@@ -18678,6 +18853,39 @@
           },
           "forGoodAllowed": {
             "type": "boolean"
+          },
+          "exclusions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "deleteLimitPercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "deleteLimitCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lastSourceFiles": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
           },
           "ownerId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -18717,6 +18925,45 @@
                 "$ref": "#/components/schemas/SyncRunView"
               }
             ]
+          }
+        }
+      },
+      "SyncListItem": {
+        "required": [
+          "action",
+          "path",
+          "folder",
+          "size",
+          "files"
+        ],
+        "type": "object",
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/SyncAction"
+          },
+          "path": {
+            "type": "string"
+          },
+          "folder": {
+            "type": "boolean"
+          },
+          "size": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "files": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
           }
         }
       },
@@ -18782,6 +19029,7 @@
           "folder",
           "bytesDone",
           "bytesTotal",
+          "dryRun",
           "cancelling",
           "counts"
         ],
@@ -18812,6 +19060,9 @@
               "string"
             ],
             "format": "int64"
+          },
+          "dryRun": {
+            "type": "boolean"
           },
           "cancelling": {
             "type": "boolean"

@@ -21,6 +21,7 @@ internal sealed class SyncRunning(SyncStart start, SyncProgress progress, JobRun
             Progress.Folder,
             bytes.BytesDone,
             bytes.BytesTotal,
+            Start.DryRun,
             Job.Cancellation.IsCancellationRequested,
             Progress.Counts()
         );

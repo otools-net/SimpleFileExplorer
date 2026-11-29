@@ -61,8 +61,17 @@ public sealed class SyncJobStoreTests
         Assert.IsTrue((await ErrorsAsync(Input("x", "Media", "Media/Copies"))).ContainsKey("target.path"));
         Assert.IsTrue((await ErrorsAsync(Input("x", "Media/Copies", "media"))).ContainsKey("target.path"));
         Assert.IsTrue((await ErrorsAsync(Input("x", "", "Backup"))).ContainsKey("target.path"), "The root holds all");
+        Assert.IsNull(SyncJobStore.Check(Input("x", "Media", "Backup") with { Mode = SyncMode.Mirror }));
+        Assert.IsTrue((await ErrorsAsync(Input("x", "M", "B") with { Mode = (SyncMode)7 })).ContainsKey("mode"));
+        var many = Enumerable.Range(0, SyncExclusions.MaxPatterns + 1).Select(i => $"*.{i}").ToList();
+        Assert.IsTrue((await ErrorsAsync(Input("x", "M", "B") with { Exclusions = many })).ContainsKey("exclusions"));
         Assert.IsTrue(
-            (await ErrorsAsync(Input("x", "Media", "Backup") with { Mode = SyncMode.Mirror })).ContainsKey("mode")
+            (await ErrorsAsync(Input("x", "M", "B") with { DeleteLimitPercent = 101 })).ContainsKey(
+                "deleteLimitPercent"
+            )
+        );
+        Assert.IsTrue(
+            (await ErrorsAsync(Input("x", "M", "B") with { DeleteLimitCount = -1 })).ContainsKey("deleteLimitCount")
         );
         var places = Input("x", "Media", "Media") with { Target = new SyncPlace(3, "Media") };
         Assert.IsNull(SyncJobStore.Check(places), "The same path in another place");
@@ -100,6 +109,43 @@ public sealed class SyncJobStoreTests
 
         await Records.ForgetAsync([trips["b.jpg"]], Token);
         Assert.AreEqual(2, await Records.CountAsync(job.Id, Token));
+    }
+
+    [TestMethod]
+    public async Task AFolderDeletedForgetsTheRecordsOfAllItHeld()
+    {
+        var (job, _) = await Store.CreateAsync(Input("Photos", "Media", "Backup"), 7, Token);
+        await RecordAsync(job!.Id, "Trips", "a.jpg");
+        await RecordAsync(job.Id, "Trips/2024", "b.jpg");
+        await RecordAsync(job.Id, "Trips 2", "c.jpg");
+
+        await Records.ForgetFolderAsync(job.Id, "Trips", Token);
+
+        Assert.AreEqual(1, await Records.CountAsync(job.Id, Token), "“Trips 2” stays");
+    }
+
+    [TestMethod]
+    public async Task ARunsEndKeepsTheSourcesFilesOnlyWhenCounted()
+    {
+        var (job, _) = await Store.CreateAsync(
+            Input("Photos", "Media", "Backup") with
+            {
+                Exclusions = [" *.tmp ", "", "Cache/**"],
+                DeleteLimitCount = 5,
+            },
+            7,
+            Token
+        );
+
+        await Store.RecordRunAsync(job!.Id, "first", 12, Token);
+        await Store.RecordRunAsync(job.Id, "second", null, Token);
+
+        var saved = await Store.GetAsync(job.Id, Token);
+        Assert.AreEqual(("second", 12L), (saved!.LastSummary, saved.LastSourceFiles));
+        Assert.AreEqual("*.tmp\nCache/**", saved.Exclusions);
+        Assert.AreEqual(((int?)null, (int?)5), (saved.DeleteLimitPercent, saved.DeleteLimitCount));
+        await Store.UpdateAsync(job.Id, Input("Photos", "Media", "Elsewhere"), Token);
+        Assert.IsNull((await Store.GetAsync(job.Id, Token))!.LastSourceFiles, "New places, a new measure");
     }
 
     [TestMethod]

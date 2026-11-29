@@ -839,10 +839,15 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     Done: [sync-jobs](../features/sync-jobs.md). The run keeps its own progress (`SyncProgress`: counts, first 100
     problems), not a file job of the board (which keeps every item's result); `TransferFilePlacer` shared with
     transfers; records of folders gone from the source are left (harmless), those of gone files deleted.
-  - [ ] **7.2a2 Mirror, guards, dry run** (server): deletes at the target only after a full source walk with no
+  - [x] **7.2a2 Mirror, guards, dry run** (server): deletes at the target only after a full source walk with no
     listing failure (kept in a file, not memory), guards (a share of the target and a count; the source root
     missing or empty while the last run saw files), name patterns left out per job; a dry run listing what would be
-    copied, replaced, deleted, kept with the run (paged).
+    copied, replaced, deleted, kept with the run (paged). Done: [sync-jobs](../features/sync-jobs.md#mirror). Deletes
+    found while walking go to `deletes.jsonl` in the space's cache folder; a folder to delete is walked to count its
+    files; a share counts from 10 files on (50 % by default); held deletes fail the run, `?allowDeletes=true` lets
+    them past the guards (never past an unread source folder); a dry run's list is `GET …/dry-run`, paged by byte
+    offset, its summary not the job's last run. New `ITransferEndpoint.DeleteAsync` (connection side: folder rules
+    and tags go too).
   - [ ] **7.2a3 Sync jobs page** (client): an administration page (list, edit with the place pickers, run, dry run
     and its list, last result), user docs with screenshots, e2e quick set.
   - [ ] **7.2b** as above.
@@ -867,12 +872,16 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-29, later):** **7.2** split into a1–a3 and b; **7.2a1** done (stored jobs, record, copy
-  runs through `api/sync-jobs`: [sync-jobs](../features/sync-jobs.md)). Next: **7.2a2** (mirror: deletes kept in a
-  file during the walk, done after it only when no listing failed; guards; dry run). Owner: rclone is considered
-  only after 2.0. Nested `[AsParameters]` records don't bind (flatten them, as `SyncRouteServices`); run
-  `dotnet csharpier format` on named files only: on a folder it reformats untouched files (its version differs).
-- **Session before (2026-11-29):** **7.1** done (sync research: [sync-research](../features/sync-research.md)), after
+- **Last session (2026-11-29, night):** **7.2a2** done (mirror, guards, name patterns, dry run:
+  [sync-jobs](../features/sync-jobs.md#mirror)). Next: **7.2a3** (the sync jobs page: list, edit with the place
+  pickers, mode, patterns and limits, run / dry run / run allowing deletes, the dry run's list paged by `next`, last
+  result; user docs with screenshots; e2e quick set). Query records with `[AsParameters]` need
+  `[FromQuery(Name = "camelCase")]` or the OpenAPI document shows PascalCase names.
+- **Session before (2026-11-29, later):** **7.2** split into a1–a3 and b; **7.2a1** done (stored jobs, record, copy
+  runs through `api/sync-jobs`). Owner: rclone is considered only after 2.0. Nested `[AsParameters]` records don't
+  bind (flatten them, as `SyncRouteServices`); run `dotnet csharpier format` on named files only: on a folder it
+  reformats untouched files (its version differs).
+- **Earlier (2026-11-29):** **7.1** done (sync research: [sync-research](../features/sync-research.md)), after
   **6.8c FTP / FTPS** ([ftp](../features/ftp.md)), **6.8b** (copies inside SFTP by a transfer job), **6.8a SFTP**,
   **6.7 Nextcloud** and **6.6 WebDAV**. Next: **7.2a** (saved sync jobs: split it first, the note's design inputs
   make it more than one session). Small leftover: the transfer dialog's warning for connections without a trash.

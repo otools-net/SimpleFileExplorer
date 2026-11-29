@@ -28,6 +28,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public global::Otools.Net.Sfe.Client.Generated.Models.SyncCounts Counts { get; set; }
 #endif
+        /// <summary>The dryRun property</summary>
+        public bool? DryRun { get; set; }
         /// <summary>The folder property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -67,6 +69,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "bytesTotal", n => { BytesTotal = n.GetLongValue(); } },
                 { "cancelling", n => { Cancelling = n.GetBoolValue(); } },
                 { "counts", n => { Counts = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SyncCounts>(global::Otools.Net.Sfe.Client.Generated.Models.SyncCounts.CreateFromDiscriminatorValue); } },
+                { "dryRun", n => { DryRun = n.GetBoolValue(); } },
                 { "folder", n => { Folder = n.GetStringValue(); } },
                 { "started", n => { Started = n.GetDateTimeOffsetValue(); } },
             };
@@ -82,6 +85,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteLongValue("bytesTotal", BytesTotal);
             writer.WriteBoolValue("cancelling", Cancelling);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SyncCounts>("counts", Counts);
+            writer.WriteBoolValue("dryRun", DryRun);
             writer.WriteStringValue("folder", Folder);
             writer.WriteDateTimeOffsetValue("started", Started);
             writer.WriteAdditionalData(AdditionalData);

@@ -4,12 +4,14 @@ namespace Otools.Net.Sfe.Core.Sync;
 /// <param name="Folder">The folder compared now, relative to the job's folders.</param>
 /// <param name="BytesDone">Bytes copied so far.</param>
 /// <param name="BytesTotal">Bytes of the files copied or being copied so far (it grows as the run finds them).</param>
+/// <param name="DryRun">A dry run: nothing is written, its list grows as it goes.</param>
 /// <param name="Cancelling">Asked to stop: it ends after the file it writes.</param>
 public sealed record SyncRunView(
     DateTimeOffset Started,
     string? Folder,
     long BytesDone,
     long BytesTotal,
+    bool DryRun,
     bool Cancelling,
     SyncCounts Counts
 );

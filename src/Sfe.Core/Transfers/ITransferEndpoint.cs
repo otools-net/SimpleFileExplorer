@@ -41,6 +41,12 @@ public interface ITransferEndpoint : IAsyncDisposable
     /// <summary>Removes a moved file or emptied folder from the source once verified: to the side's trash.</summary>
     Task DeleteSourceAsync(TransferEntry entry, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Deletes an item a mirror's source no longer has: to the side's trash when it has one, with the delete right
+    /// throughout; its tags and a folder's rules go with it.
+    /// </summary>
+    Task DeleteAsync(TransferEntry entry, CancellationToken cancellationToken);
+
     /// <summary>The free space where <paramref name="folder"/> is.</summary>
     Task<TransferSpace> FreeSpaceAsync(string folder, CancellationToken cancellationToken);
 

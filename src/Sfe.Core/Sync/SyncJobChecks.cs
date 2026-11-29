@@ -14,10 +14,18 @@ internal static class SyncJobChecks
             return Error("source.path", "Name the folder to copy, inside its place.");
         if (input.Target is null || SyncJobStore.Normalize(input.Target) is null)
             return Error("target.path", "Name the folder to copy into, inside its place.");
-        if (input.Mode != SyncMode.Copy)
-            return Error("mode", "Only the copy of changes is available for now.");
+        if (!Enum.IsDefined(input.Mode))
+            return Error("mode", "Choose to copy the changes or to mirror the folder.");
         if (Nested(input.Source, input.Target))
             return Error("target.path", "The two folders must not be one inside the other.");
+        if (SyncExclusions.Problem(input.Exclusions) is { } patterns)
+            return Error("exclusions", patterns);
+        if (SyncExclusions.Join(input.Exclusions)?.Length > SyncModel.MaxExclusionsLength)
+            return Error("exclusions", $"The patterns take at most {SyncModel.MaxExclusionsLength} characters.");
+        if (input.DeleteLimitPercent is < 1 or > 100)
+            return Error("deleteLimitPercent", "The share of the target a run may delete is from 1 to 100 %.");
+        if (input.DeleteLimitCount is < 0)
+            return Error("deleteLimitCount", "The number of files a run may delete can't be below 0.");
         return null;
     }
 
@@ -33,6 +41,9 @@ internal static class SyncJobChecks
         job.TargetPath = SyncJobStore.Normalize(input.Target)!;
         job.Mode = input.Mode;
         job.ForGoodAllowed = input.ForGoodAllowed;
+        job.Exclusions = SyncExclusions.Join(input.Exclusions);
+        job.DeleteLimitPercent = input.DeleteLimitPercent;
+        job.DeleteLimitCount = input.DeleteLimitCount;
         job.Updated = now;
     }
 

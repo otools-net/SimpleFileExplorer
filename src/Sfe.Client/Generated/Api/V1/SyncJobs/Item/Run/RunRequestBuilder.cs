@@ -22,7 +22,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item.Run
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public RunRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/sync-jobs/{id}/run", pathParameters)
+        public RunRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/sync-jobs/{id}/run{?allowDeletes*,dryRun*}", pathParameters)
         {
         }
         /// <summary>
@@ -30,39 +30,39 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item.Run
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public RunRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/sync-jobs/{id}/run", rawUrl)
+        public RunRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/sync-jobs/{id}/run{?allowDeletes*,dryRun*}", rawUrl)
         {
         }
         /// <summary>
-        /// Starts a run in the background (202 with the job and its `run`, followed through `api/sync-jobs/{id}`): thesource walked folder by folder; a file missing at the target is copied, one changed at the source since the jobwrote it is replaced (the old one to the target&apos;s trash), one changed at the target since is left alone andcounted as a conflict, one already the same (size, and content hash when both sides give the same kind) istaken as the job&apos;s. Files are verified as transfers verify them. The places are checked again as the job issaved; 409 while it runs already. Its end is in the task history (task `sync`) and the job&apos;s `lastSummary`.
+        /// Starts a run in the background (202 with the job and its `run`, followed through `api/sync-jobs/{id}`): thesource walked folder by folder; a file missing at the target is copied, one changed at the source since the jobwrote it is replaced (the old one to the target&apos;s trash), one changed at the target since is left alone andcounted as a conflict, one already the same (size, and content hash when both sides give the same kind) istaken as the job&apos;s. Files are verified as transfers verify them. A mirror then deletes what the source no longerhas, unless a source folder could not be read or a guard holds the deletes (the source empty while the last runsaw files, more than the job&apos;s limits): `allowDeletes` lets them go past the guards. `dryRun` writes nothingand lists what the run would do (`api/sync-jobs/{id}/dry-run`). The places are checked again as the job issaved; 409 while it runs already. Its end is in the task history (task `sync`) and the job&apos;s `lastSummary`(a dry run&apos;s with its list).
         /// </summary>
         /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.SyncJobView"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Otools.Net.Sfe.Client.Generated.Models.SyncJobView?> PostAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Otools.Net.Sfe.Client.Generated.Models.SyncJobView?> PostAsync(Action<RequestConfiguration<global::Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item.Run.RunRequestBuilder.RunRequestBuilderPostQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Otools.Net.Sfe.Client.Generated.Models.SyncJobView> PostAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Otools.Net.Sfe.Client.Generated.Models.SyncJobView> PostAsync(Action<RequestConfiguration<global::Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item.Run.RunRequestBuilder.RunRequestBuilderPostQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToPostRequestInformation(requestConfiguration);
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.SyncJobView>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.SyncJobView.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Starts a run in the background (202 with the job and its `run`, followed through `api/sync-jobs/{id}`): thesource walked folder by folder; a file missing at the target is copied, one changed at the source since the jobwrote it is replaced (the old one to the target&apos;s trash), one changed at the target since is left alone andcounted as a conflict, one already the same (size, and content hash when both sides give the same kind) istaken as the job&apos;s. Files are verified as transfers verify them. The places are checked again as the job issaved; 409 while it runs already. Its end is in the task history (task `sync`) and the job&apos;s `lastSummary`.
+        /// Starts a run in the background (202 with the job and its `run`, followed through `api/sync-jobs/{id}`): thesource walked folder by folder; a file missing at the target is copied, one changed at the source since the jobwrote it is replaced (the old one to the target&apos;s trash), one changed at the target since is left alone andcounted as a conflict, one already the same (size, and content hash when both sides give the same kind) istaken as the job&apos;s. Files are verified as transfers verify them. A mirror then deletes what the source no longerhas, unless a source folder could not be read or a guard holds the deletes (the source empty while the last runsaw files, more than the job&apos;s limits): `allowDeletes` lets them go past the guards. `dryRun` writes nothingand lists what the run would do (`api/sync-jobs/{id}/dry-run`). The places are checked again as the job issaved; 409 while it runs already. Its end is in the task history (task `sync`) and the job&apos;s `lastSummary`(a dry run&apos;s with its list).
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPostRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(Action<RequestConfiguration<global::Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item.Run.RunRequestBuilder.RunRequestBuilderPostQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPostRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(Action<RequestConfiguration<global::Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item.Run.RunRequestBuilder.RunRequestBuilderPostQueryParameters>> requestConfiguration = default)
         {
 #endif
             var requestInfo = new RequestInformation(Method.POST, UrlTemplate, PathParameters);
@@ -78,6 +78,21 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item.Run
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item.Run.RunRequestBuilder WithUrl(string rawUrl)
         {
             return new global::Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item.Run.RunRequestBuilder(rawUrl, RequestAdapter);
+        }
+        /// <summary>
+        /// Starts a run in the background (202 with the job and its `run`, followed through `api/sync-jobs/{id}`): thesource walked folder by folder; a file missing at the target is copied, one changed at the source since the jobwrote it is replaced (the old one to the target&apos;s trash), one changed at the target since is left alone andcounted as a conflict, one already the same (size, and content hash when both sides give the same kind) istaken as the job&apos;s. Files are verified as transfers verify them. A mirror then deletes what the source no longerhas, unless a source folder could not be read or a guard holds the deletes (the source empty while the last runsaw files, more than the job&apos;s limits): `allowDeletes` lets them go past the guards. `dryRun` writes nothingand lists what the run would do (`api/sync-jobs/{id}/dry-run`). The places are checked again as the job issaved; 409 while it runs already. Its end is in the task history (task `sync`) and the job&apos;s `lastSummary`(a dry run&apos;s with its list).
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class RunRequestBuilderPostQueryParameters 
+        {
+            #pragma warning disable CS1591
+            [QueryParameter("allowDeletes")]
+            public bool? AllowDeletes { get; set; }
+            #pragma warning restore CS1591
+            #pragma warning disable CS1591
+            [QueryParameter("dryRun")]
+            public bool? DryRun { get; set; }
+            #pragma warning restore CS1591
         }
     }
 }

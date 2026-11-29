@@ -10,6 +10,9 @@ internal static class SyncModel
 {
     public const int MaxNameLength = 100;
 
+    /// <summary>The longest list of name patterns kept, lines joined.</summary>
+    public const int MaxExclusionsLength = 4000;
+
     public static void Configure(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<SyncJob>(entity =>
@@ -20,6 +23,7 @@ internal static class SyncModel
             entity.Property(j => j.TargetPath).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
             entity.Property(j => j.Mode).HasConversion<string>().HasMaxLength(16).IsUnicode(false);
             entity.Property(j => j.LastSummary).HasMaxLength(1000);
+            entity.Property(j => j.Exclusions).HasMaxLength(MaxExclusionsLength);
         });
 
         modelBuilder.Entity<SyncRecord>(entity =>

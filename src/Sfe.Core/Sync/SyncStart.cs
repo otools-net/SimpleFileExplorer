@@ -41,6 +41,18 @@ public sealed record SyncStart
     /// <summary>How names of the target compare.</summary>
     public StringComparison TargetNames { get; init; } = StringComparison.OrdinalIgnoreCase;
 
+    /// <summary>Writes nothing: lists what the run would copy, replace and delete.</summary>
+    public bool DryRun { get; init; }
+
+    /// <summary>A mirror's deletes go ahead past the guards (an unread source folder still holds them).</summary>
+    public bool AllowDeletes { get; init; }
+
     /// <summary>The largest file that may go into a connection (<c>Files:Uploads:MaxFileSizeMegabytes</c>).</summary>
     public int? MaxFileMegabytes { get; internal init; }
+
+    /// <summary>Where a dry run writes its list (<see cref="SyncFiles.DryRunList"/>).</summary>
+    internal string? ListFile { get; init; }
+
+    /// <summary>Where a mirror run keeps what it deletes after the walk (<see cref="SyncFiles.Deletes"/>).</summary>
+    internal string? DeletesFile { get; init; }
 }

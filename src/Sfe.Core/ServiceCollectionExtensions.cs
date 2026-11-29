@@ -186,6 +186,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Transfers.TransferTagSides>();
         services.AddSingleton<Transfers.TransferJobs>();
         services.AddSingleton<Sync.SyncRecords>();
+        services.AddSingleton<Sync.SyncFiles>();
         services.AddSingleton<Sync.SyncJobStore>();
         services.AddSingleton<Sync.SyncRunner>();
         AddConnectionIndex(services);

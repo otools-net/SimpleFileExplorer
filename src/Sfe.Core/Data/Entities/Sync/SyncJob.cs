@@ -30,6 +30,26 @@ public sealed class SyncJob
     /// </summary>
     public bool ForGoodAllowed { get; set; }
 
+    /// <summary>
+    /// Name patterns left out at both sides, one per line (<see cref="Sync.SyncExclusions"/>); null: none.
+    /// </summary>
+    public string? Exclusions { get; set; }
+
+    /// <summary>
+    /// A mirror run deletes nothing when it would delete more than this share of the target's files (percent);
+    /// null: <see cref="Sync.SyncGuards.DefaultPercent"/>.
+    /// </summary>
+    public int? DeleteLimitPercent { get; set; }
+
+    /// <summary>A mirror run deletes nothing when it would delete more files than this; null: no such limit.</summary>
+    public int? DeleteLimitCount { get; set; }
+
+    /// <summary>
+    /// The source's files the last run saw, walking it all (null before): a source found empty after files deletes
+    /// nothing (an unmounted disk).
+    /// </summary>
+    public long? LastSourceFiles { get; set; }
+
     /// <summary>The account that saved it (in the accounts' database: no foreign key).</summary>
     public int OwnerId { get; set; }
 

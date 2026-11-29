@@ -17,6 +17,12 @@ public sealed class SyncProgress
     private int _conflicts;
     private int _failed;
     private int _leftOut;
+    private int _excluded;
+    private long _deleted;
+    private long _sourceFiles;
+    private long _targetFiles;
+    private long _toDelete;
+    private volatile bool _sourceIncomplete;
 
     public DateTimeOffset Started { get; } = DateTimeOffset.Now;
 
@@ -52,6 +58,33 @@ public sealed class SyncProgress
     /// <summary>A file with nothing to copy (an online document).</summary>
     public void LeaveOut(string path, string message) => Problem(ref _leftOut, path, SyncProblemKind.LeftOut, message);
 
+    /// <summary>An item of the source left out by the job's patterns.</summary>
+    public void Exclude() => Interlocked.Increment(ref _excluded);
+
+    /// <summary>A file of the source walked.</summary>
+    public void SourceFile() => Interlocked.Increment(ref _sourceFiles);
+
+    /// <summary>Files seen at the target (a mirror's guards compare its deletes with them).</summary>
+    public void TargetFiles(long files) => Interlocked.Add(ref _targetFiles, files);
+
+    /// <summary>Files found to delete at the target, after the walk.</summary>
+    public void ToDelete(long files) => Interlocked.Add(ref _toDelete, files);
+
+    /// <summary>Files deleted at the target (or to delete, in a dry run).</summary>
+    public void Deleted(long files) => Interlocked.Add(ref _deleted, files);
+
+    /// <summary>A folder of the source could not be listed: what it holds is unknown, nothing is deleted.</summary>
+    public void SourceUnread() => _sourceIncomplete = true;
+
+    /// <summary>What the run saw of both sides, for a mirror's guards.</summary>
+    public SyncTally Tally() =>
+        new(
+            Interlocked.Read(ref _sourceFiles),
+            Interlocked.Read(ref _targetFiles),
+            Interlocked.Read(ref _toDelete),
+            _sourceIncomplete
+        );
+
     /// <summary>The counts so far, with the first problems.</summary>
     public SyncCounts Counts()
     {
@@ -65,6 +98,8 @@ public sealed class SyncProgress
                 _conflicts,
                 _failed,
                 _leftOut,
+                Interlocked.Read(ref _deleted),
+                _excluded,
                 [.. _problems]
             );
         }

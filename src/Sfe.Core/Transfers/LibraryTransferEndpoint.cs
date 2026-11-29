@@ -167,6 +167,10 @@ public sealed class LibraryTransferEndpoint : ITransferEndpoint
         await ToTrashAsync(full, path, isFolder, cancellationToken);
     }
 
+    /// <summary>As a replaced item: the delete right throughout, the trash; its index rows go with it.</summary>
+    public Task DeleteAsync(TransferEntry entry, CancellationToken cancellationToken) =>
+        RemoveForReplaceAsync(entry, cancellationToken);
+
     public async Task DeleteSourceAsync(TransferEntry entry, CancellationToken cancellationToken)
     {
         var (full, path) = ResolveExisting(entry.Path);

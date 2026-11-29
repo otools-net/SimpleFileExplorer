@@ -95,14 +95,12 @@ public sealed class SyncJobRouteTests
     {
         var bobs = await CreateConnectionAsync(_bobId);
         using var nested = await SaveAsync(new SyncJobInput("x", Library("ChildDir"), Library("ChildDir/Sub")));
-        using var mirror = await SaveAsync(ToConnection("ChildDir", "Backup") with { Mode = SyncMode.Mirror });
         using var other = await SaveAsync(ToConnection("ChildDir", "Backup") with { Target = new(bobs, "") });
         _provider.Capabilities = _provider.Capabilities with { OwnTrash = false };
         using var noTrash = await SaveAsync(ToConnection("ChildDir", "Backup"));
         using var ticked = await SaveAsync(ToConnection("ChildDir", "Backup") with { ForGoodAllowed = true });
 
         Assert.AreEqual(HttpStatusCode.BadRequest, nested.StatusCode);
-        Assert.AreEqual(HttpStatusCode.BadRequest, mirror.StatusCode);
         Assert.AreEqual(HttpStatusCode.NotFound, other.StatusCode, "Another account's connection");
         Assert.AreEqual(HttpStatusCode.BadRequest, noTrash.StatusCode);
         StringAssert.Contains(await noTrash.Content.ReadAsStringAsync(Cancel), "forGoodAllowed");

@@ -8,6 +8,10 @@ namespace Otools.Net.Sfe.Core.Sync;
 /// <param name="Conflicts">Changed at the target since the job wrote them: left alone.</param>
 /// <param name="Failed">Could not be read, compared or written (folders too).</param>
 /// <param name="LeftOut">Nothing to copy (online documents).</param>
+/// <param name="Deleted">
+/// Files deleted at the target (a mirror), those of folders deleted included; to delete, in a dry run.
+/// </param>
+/// <param name="Excluded">Files and folders of the source left out by the job's patterns.</param>
 /// <param name="Problems">The first problems, with their paths (relative to the job's folders).</param>
 public sealed record SyncCounts(
     int Copied,
@@ -17,5 +21,7 @@ public sealed record SyncCounts(
     int Conflicts,
     int Failed,
     int LeftOut,
+    long Deleted,
+    int Excluded,
     IReadOnlyList<SyncProblem> Problems
 );

@@ -1,6 +1,6 @@
 namespace Otools.Net.Sfe.Core.Sync;
 
-/// <summary>What a sync run does with one file of the source.</summary>
+/// <summary>What a sync run does with one file of the source (or, for a mirror, one item of the target).</summary>
 public enum SyncAction
 {
     /// <summary>Nothing of that name at the target: copied.</summary>
@@ -17,4 +17,7 @@ public enum SyncAction
 
     /// <summary>Changed at the target since the job wrote it (or a folder in its place): left alone.</summary>
     Conflict,
+
+    /// <summary>At the target, not at the source any more (a mirror): deleted after the walk.</summary>
+    Delete,
 }

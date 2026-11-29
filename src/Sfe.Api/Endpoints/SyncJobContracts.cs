@@ -6,7 +6,12 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// <summary>A saved sync job, with its run when one goes on.</summary>
 /// <param name="Source">The folder copied: a <c>connection</c> (null: the library) and a <c>path</c> there.</param>
 /// <param name="Target">The folder it is copied into.</param>
-/// <param name="ForGoodAllowed">Ticked: what the job replaces at a target without a trash is gone.</param>
+/// <param name="Mode"><c>copy</c> (the changes) or <c>mirror</c> (also deleting what the source no longer has).</param>
+/// <param name="ForGoodAllowed">Ticked: what the job replaces or deletes at a target without a trash is gone.</param>
+/// <param name="Exclusions">Name patterns left out at both sides.</param>
+/// <param name="DeleteLimitPercent">A mirror deletes nothing past this share of the target's files; null: 50.</param>
+/// <param name="DeleteLimitCount">A mirror deletes nothing past this many files; null: no such limit.</param>
+/// <param name="LastSourceFiles">The source's files its last full run saw (found empty after: no deletes).</param>
 /// <param name="OwnerId">The account that saved it.</param>
 /// <param name="LastRun">When its last run ended; null before the first.</param>
 /// <param name="LastSummary">How its last run went, in a sentence.</param>
@@ -18,6 +23,10 @@ public sealed record SyncJobView(
     SyncPlace Target,
     SyncMode Mode,
     bool ForGoodAllowed,
+    IReadOnlyList<string> Exclusions,
+    int? DeleteLimitPercent,
+    int? DeleteLimitCount,
+    long? LastSourceFiles,
     int OwnerId,
     DateTimeOffset Created,
     DateTimeOffset Updated,
@@ -34,6 +43,10 @@ public sealed record SyncJobView(
             new SyncPlace(job.TargetConnectionId, job.TargetPath),
             job.Mode,
             job.ForGoodAllowed,
+            SyncExclusions.Split(job.Exclusions),
+            job.DeleteLimitPercent,
+            job.DeleteLimitCount,
+            job.LastSourceFiles,
             job.OwnerId,
             Utc(job.Created),
             Utc(job.Updated),

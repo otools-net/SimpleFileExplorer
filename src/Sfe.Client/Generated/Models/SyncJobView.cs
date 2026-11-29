@@ -16,12 +16,26 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The created property</summary>
         public DateTimeOffset? Created { get; set; }
+        /// <summary>The deleteLimitCount property</summary>
+        public int? DeleteLimitCount { get; set; }
+        /// <summary>The deleteLimitPercent property</summary>
+        public int? DeleteLimitPercent { get; set; }
+        /// <summary>The exclusions property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? Exclusions { get; set; }
+#nullable restore
+#else
+        public List<string> Exclusions { get; set; }
+#endif
         /// <summary>The forGoodAllowed property</summary>
         public bool? ForGoodAllowed { get; set; }
         /// <summary>The id property</summary>
         public int? Id { get; set; }
         /// <summary>The lastRun property</summary>
         public DateTimeOffset? LastRun { get; set; }
+        /// <summary>The lastSourceFiles property</summary>
+        public long? LastSourceFiles { get; set; }
         /// <summary>The lastSummary property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -94,9 +108,13 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "created", n => { Created = n.GetDateTimeOffsetValue(); } },
+                { "deleteLimitCount", n => { DeleteLimitCount = n.GetIntValue(); } },
+                { "deleteLimitPercent", n => { DeleteLimitPercent = n.GetIntValue(); } },
+                { "exclusions", n => { Exclusions = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "forGoodAllowed", n => { ForGoodAllowed = n.GetBoolValue(); } },
                 { "id", n => { Id = n.GetIntValue(); } },
                 { "lastRun", n => { LastRun = n.GetDateTimeOffsetValue(); } },
+                { "lastSourceFiles", n => { LastSourceFiles = n.GetLongValue(); } },
                 { "lastSummary", n => { LastSummary = n.GetStringValue(); } },
                 { "mode", n => { Mode = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.SyncMode>(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
@@ -115,9 +133,13 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDateTimeOffsetValue("created", Created);
+            writer.WriteIntValue("deleteLimitCount", DeleteLimitCount);
+            writer.WriteIntValue("deleteLimitPercent", DeleteLimitPercent);
+            writer.WriteCollectionOfPrimitiveValues<string>("exclusions", Exclusions);
             writer.WriteBoolValue("forGoodAllowed", ForGoodAllowed);
             writer.WriteIntValue("id", Id);
             writer.WriteDateTimeOffsetValue("lastRun", LastRun);
+            writer.WriteLongValue("lastSourceFiles", LastSourceFiles);
             writer.WriteStringValue("lastSummary", LastSummary);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.SyncMode>("mode", Mode);
             writer.WriteStringValue("name", Name);

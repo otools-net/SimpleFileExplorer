@@ -20,6 +20,10 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public int? Conflicts { get; set; }
         /// <summary>The copied property</summary>
         public int? Copied { get; set; }
+        /// <summary>The deleted property</summary>
+        public long? Deleted { get; set; }
+        /// <summary>The excluded property</summary>
+        public int? Excluded { get; set; }
         /// <summary>The failed property</summary>
         public int? Failed { get; set; }
         /// <summary>The leftOut property</summary>
@@ -64,6 +68,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "adopted", n => { Adopted = n.GetIntValue(); } },
                 { "conflicts", n => { Conflicts = n.GetIntValue(); } },
                 { "copied", n => { Copied = n.GetIntValue(); } },
+                { "deleted", n => { Deleted = n.GetLongValue(); } },
+                { "excluded", n => { Excluded = n.GetIntValue(); } },
                 { "failed", n => { Failed = n.GetIntValue(); } },
                 { "leftOut", n => { LeftOut = n.GetIntValue(); } },
                 { "problems", n => { Problems = n.GetCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.SyncProblem>(global::Otools.Net.Sfe.Client.Generated.Models.SyncProblem.CreateFromDiscriminatorValue)?.AsList(); } },
@@ -81,6 +87,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteIntValue("adopted", Adopted);
             writer.WriteIntValue("conflicts", Conflicts);
             writer.WriteIntValue("copied", Copied);
+            writer.WriteLongValue("deleted", Deleted);
+            writer.WriteIntValue("excluded", Excluded);
             writer.WriteIntValue("failed", Failed);
             writer.WriteIntValue("leftOut", LeftOut);
             writer.WriteCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.SyncProblem>("problems", Problems);

@@ -13,6 +13,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 internal sealed record SyncRouteServices(
     SyncJobStore Store,
     SyncRunner Runner,
+    SyncFiles Files,
     AccessService Accounts,
     RightsEvaluator Rights,
     LibraryPaths Paths,

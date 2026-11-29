@@ -12,11 +12,13 @@ namespace Otools.Net.Sfe.Core.Sync;
 /// <summary>
 /// Runs a library's sync jobs in the background (agents/docs/features/sync-jobs.md): one run of a job at a time, each
 /// one run of the task history (<see cref="BackgroundTaskKind.Sync"/>), followed through <see cref="Status"/> while
-/// it runs; its end recorded on the job (<see cref="SyncJobStore.RecordRunAsync"/>).
+/// it runs; its end recorded on the job (<see cref="SyncJobStore.RecordRunAsync"/>), a dry run's next to its list
+/// (<see cref="SyncFiles"/>).
 /// </summary>
 public sealed class SyncRunner(
     SyncRecords records,
     SyncJobStore jobs,
+    SyncFiles files,
     TaskHistory history,
     IOptionsMonitor<SfeOptions> options,
     ILogger<SyncRunner> logger
@@ -31,7 +33,13 @@ public sealed class SyncRunner(
     /// </summary>
     public SyncRunView? Start(SyncStart start)
     {
-        start = start with { MaxFileMegabytes = start.Job.TargetConnectionId is null ? null : MaxFileMegabytes() };
+        var id = start.Job.Id;
+        start = start with
+        {
+            MaxFileMegabytes = start.Job.TargetConnectionId is null ? null : MaxFileMegabytes(),
+            ListFile = files.DryRunList(id),
+            DeletesFile = files.Deletes(id),
+        };
         var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_shutdown.Token);
         // A job of no board: it counts the bytes and carries the person's access for the file writer.
         var request = new FileJobRequest(FileJobKind.Copy, [], start.Job.TargetPath);
@@ -42,6 +50,8 @@ public sealed class SyncRunner(
             cancellation.Dispose();
             return null;
         }
+        if (start.DryRun)
+            SyncFiles.Delete(files.DryRunEnd(id));
         running.Completion = Task.Run(() => RunAsync(running), CancellationToken.None);
         return running.View();
     }
@@ -80,21 +90,28 @@ public sealed class SyncRunner(
     {
         var start = running.Start;
         var run = history.Begin(BackgroundTaskKind.Sync, start.Job.Name, TaskTrigger.Manual);
-        var (outcome, stopped) = (TaskOutcome.Completed, (string?)null);
+        var end = new SyncEnd(TaskOutcome.Completed);
         await using (start.Source)
         await using (start.Target)
         {
             try
             {
                 var walk = new SyncRun(start, records, running.Progress, running.Job, logger);
-                await walk.RunAsync(running.Job.Cancellation.Token);
+                var held = await walk.RunAsync(running.Job.Cancellation.Token);
+                // Deletes held fail a real run: it did not do all it should.
+                end = new SyncEnd(held is null || start.DryRun ? TaskOutcome.Completed : TaskOutcome.Failed, Held: held)
+                {
+                    Walked = true,
+                };
             }
             catch (Exception error)
             {
-                (outcome, stopped) = await StoppedAsync(start, error);
+                var (outcome, stopped) = await StoppedAsync(start, error);
+                end = new SyncEnd(outcome, stopped);
             }
         }
-        await EndAsync(running, run, outcome, stopped);
+        SyncFiles.Delete(start.DeletesFile!);
+        await EndAsync(running, run, end);
     }
 
     /// <summary>How a run that stopped ended, and why in a sentence; an ended sign-in marks its connection.</summary>
@@ -130,21 +147,38 @@ public sealed class SyncRunner(
             await mark(id);
     }
 
-    private async Task EndAsync(SyncRunning running, TaskHistory.Run run, TaskOutcome outcome, string? stopped)
+    private async Task EndAsync(SyncRunning running, TaskHistory.Run run, SyncEnd end)
     {
         var start = running.Start;
-        var summary = SyncSummary.Of(start, running.Progress.Counts(), outcome, stopped);
+        var summary = SyncSummary.Of(start, running.Progress.Counts(), end);
         try
         {
-            await jobs.RecordRunAsync(start.Job.Id, summary, CancellationToken.None);
+            // A source found empty (deletes held) is not taken as the next run's measure.
+            await RecordAsync(start, summary, end is { Walked: true, Held: null } ? running.Progress.Tally() : null);
         }
         catch (Exception error)
         {
             logger.LogWarning(error, "The end of the sync job {Id}'s run could not be recorded", start.Job.Id);
         }
-        await run.CompleteAsync(outcome, summary);
+        await run.CompleteAsync(end.Outcome, summary);
         _running.TryRemove(start.Job.Id, out _);
         running.Job.Cancellation.Dispose();
+    }
+
+    /// <summary>
+    /// A run's end on its job, with the source's files when it walked all of it; a dry run's next to its list.
+    /// </summary>
+    private async Task RecordAsync(SyncStart start, string summary, SyncTally? walked)
+    {
+        if (start.DryRun)
+        {
+            await using var stream = SyncLines.Create(files.DryRunEnd(start.Job.Id));
+            var ended = new SyncDryRunEnd(DateTimeOffset.Now, summary);
+            await System.Text.Json.JsonSerializer.SerializeAsync(stream, ended, SyncLines.Json);
+            return;
+        }
+        var sourceFiles = walked is { SourceIncomplete: false } tally ? tally.SourceFiles : (long?)null;
+        await jobs.RecordRunAsync(start.Job.Id, summary, sourceFiles, CancellationToken.None);
     }
 
     private int? MaxFileMegabytes() =>

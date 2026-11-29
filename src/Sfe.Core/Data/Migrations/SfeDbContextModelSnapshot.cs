@@ -538,11 +538,24 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("DeleteLimitCount")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DeleteLimitPercent")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Exclusions")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
                     b.Property<bool>("ForGoodAllowed")
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastRun")
                         .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastSourceFiles")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("LastSummary")
                         .HasMaxLength(1000)

@@ -98,7 +98,8 @@ public sealed class FakeAccount(FakeProvider provider)
 
     /// <summary>
     /// The next <paramref name="times"/> calls named <paramref name="call"/> (as in <see cref="Calls"/>, e.g.
-    /// <c>upload-append</c>) fail with <paramref name="kind"/> before doing anything.
+    /// <c>upload-append</c>, or with its path: <c>list Sub/Folder</c>) fail with <paramref name="kind"/> before doing
+    /// anything.
     /// </summary>
     public void FailNext(string call, RemoteErrorKind kind, int times = 1) =>
         Locked(() => _failures[call] = (kind, times));
@@ -113,7 +114,8 @@ public sealed class FakeAccount(FakeProvider provider)
         if (Failing is { } kind)
             throw new RemoteStorageException(kind, $"The fake provider fails: {kind}.", RetryAfter);
 
-        var name = call.Split(' ')[0];
+        // A failure asked for one path ("list Sub/Folder") before one for every call of the kind ("list").
+        var name = _failures.ContainsKey(call) ? call : call.Split(' ')[0];
         if (_failures.TryGetValue(name, out var next))
         {
             if (next.Times <= 1)

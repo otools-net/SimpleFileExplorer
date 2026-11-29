@@ -175,7 +175,19 @@ public sealed class RemoteTransferEndpoint(
     {
         await _checks.ChangeableAsync(entry.Path, null, cancellationToken);
         await DeleteAsync(entry.Path, cancellationToken);
-        // Its tags went with it (copied to the target): the row, marked removed, keeps none.
+        await GoneAsync(entry, cancellationToken);
+    }
+
+    public async Task DeleteAsync(TransferEntry entry, CancellationToken cancellationToken)
+    {
+        await _checks.ChangeableAsync(entry.Path, Rights.DeleteFiles, cancellationToken);
+        await DeleteAsync(entry.Path, cancellationToken);
+        await GoneAsync(entry, cancellationToken);
+    }
+
+    /// <summary>An item taken away: a file's tags (its row, marked removed, keeps none), a folder's rules.</summary>
+    private async Task GoneAsync(TransferEntry entry, CancellationToken cancellationToken)
+    {
         if (!entry.IsFolder && tags is not null)
             await tags.ForgetAsync(_place, entry.Path, cancellationToken);
         if (entry.IsFolder && _folderGone is { } gone)

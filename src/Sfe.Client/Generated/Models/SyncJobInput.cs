@@ -14,6 +14,18 @@ namespace Otools.Net.Sfe.Client.Generated.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The deleteLimitCount property</summary>
+        public int? DeleteLimitCount { get; set; }
+        /// <summary>The deleteLimitPercent property</summary>
+        public int? DeleteLimitPercent { get; set; }
+        /// <summary>The exclusions property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? Exclusions { get; set; }
+#nullable restore
+#else
+        public List<string> Exclusions { get; set; }
+#endif
         /// <summary>The forGoodAllowed property</summary>
         public bool? ForGoodAllowed { get; set; }
         /// <summary>The mode property</summary>
@@ -68,6 +80,9 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "deleteLimitCount", n => { DeleteLimitCount = n.GetIntValue(); } },
+                { "deleteLimitPercent", n => { DeleteLimitPercent = n.GetIntValue(); } },
+                { "exclusions", n => { Exclusions = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "forGoodAllowed", n => { ForGoodAllowed = n.GetBoolValue(); } },
                 { "mode", n => { Mode = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.SyncMode>(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
@@ -82,6 +97,9 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteIntValue("deleteLimitCount", DeleteLimitCount);
+            writer.WriteIntValue("deleteLimitPercent", DeleteLimitPercent);
+            writer.WriteCollectionOfPrimitiveValues<string>("exclusions", Exclusions);
             writer.WriteBoolValue("forGoodAllowed", ForGoodAllowed);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.SyncMode>("mode", Mode);
             writer.WriteStringValue("name", Name);

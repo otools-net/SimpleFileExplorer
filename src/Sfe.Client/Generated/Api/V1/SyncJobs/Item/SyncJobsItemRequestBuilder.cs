@@ -4,6 +4,7 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item.Cancel;
+using Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item.DryRun;
 using Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item.Run;
 using Otools.Net.Sfe.Client.Generated.Models;
 using System.Collections.Generic;
@@ -23,6 +24,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item.Cancel.CancelRequestBuilder Cancel
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item.Cancel.CancelRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The dryRun property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item.DryRun.DryRunRequestBuilder DryRun
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item.DryRun.DryRunRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The run property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item.Run.RunRequestBuilder Run
@@ -82,7 +88,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.SyncJobView>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.SyncJobView.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// `source` and `target`: a `connection` (null: the library) and a folder `path` there (empty: the root), not oneinside the other. `mode`: `copy` (new and changed files copied, nothing deleted; `mirror` comes later). Atarget connection without a trash (WebDAV, SFTP, FTP…) needs `forGoodAllowed`: the files the job replacesthere are gone for good. A connection the caller may not use answers 404, one it only reads 403 as a target,409 when it cannot be opened (sign in again). Changing a job&apos;s folders forgets what it wrote (the next runcompares the files again, taking those already the same as its own).
+        /// `source` and `target`: a `connection` (null: the library) and a folder `path` there (empty: the root), not oneinside the other. `mode`: `copy` (new and changed files copied, nothing deleted) or `mirror` (also deletesat the target what the source no longer has, to its trash, after the walk). `exclusions`: name patterns leftout at both sides (`*`, `?`, `**`; with a `/`, a path from the job&apos;s folders). `deleteLimitPercent` (1–100,default 50, from 10 files on) and `deleteLimitCount`: past them a mirror run deletes nothing. A targetconnection without a trash (WebDAV, SFTP, FTP…) needs `forGoodAllowed`: the files the job replaces or deletesthere are gone for good. A connection the caller may not use answers 404, one it only reads 403 as a target,409 when it cannot be opened (sign in again). Changing a job&apos;s folders forgets what it wrote (the next runcompares the files again, taking those already the same as its own); any change forgets its dry run.
         /// </summary>
         /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.SyncJobView"/></returns>
         /// <param name="body">The request body</param>
@@ -139,7 +145,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.SyncJobs.Item
             return requestInfo;
         }
         /// <summary>
-        /// `source` and `target`: a `connection` (null: the library) and a folder `path` there (empty: the root), not oneinside the other. `mode`: `copy` (new and changed files copied, nothing deleted; `mirror` comes later). Atarget connection without a trash (WebDAV, SFTP, FTP…) needs `forGoodAllowed`: the files the job replacesthere are gone for good. A connection the caller may not use answers 404, one it only reads 403 as a target,409 when it cannot be opened (sign in again). Changing a job&apos;s folders forgets what it wrote (the next runcompares the files again, taking those already the same as its own).
+        /// `source` and `target`: a `connection` (null: the library) and a folder `path` there (empty: the root), not oneinside the other. `mode`: `copy` (new and changed files copied, nothing deleted) or `mirror` (also deletesat the target what the source no longer has, to its trash, after the walk). `exclusions`: name patterns leftout at both sides (`*`, `?`, `**`; with a `/`, a path from the job&apos;s folders). `deleteLimitPercent` (1–100,default 50, from 10 files on) and `deleteLimitCount`: past them a mirror run deletes nothing. A targetconnection without a trash (WebDAV, SFTP, FTP…) needs `forGoodAllowed`: the files the job replaces or deletesthere are gone for good. A connection the caller may not use answers 404, one it only reads 403 as a target,409 when it cannot be opened (sign in again). Changing a job&apos;s folders forgets what it wrote (the next runcompares the files again, taking those already the same as its own); any change forgets its dry run.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>

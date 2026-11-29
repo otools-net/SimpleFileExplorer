@@ -39,6 +39,9 @@ public sealed class StallingSource(ITransferEndpoint inner) : ITransferEndpoint
     public Task DeleteSourceAsync(TransferEntry entry, CancellationToken cancellationToken) =>
         inner.DeleteSourceAsync(entry, cancellationToken);
 
+    public Task DeleteAsync(TransferEntry entry, CancellationToken cancellationToken) =>
+        inner.DeleteAsync(entry, cancellationToken);
+
     public Task<TransferSpace> FreeSpaceAsync(string folder, CancellationToken cancellationToken) =>
         inner.FreeSpaceAsync(folder, cancellationToken);
 

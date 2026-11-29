@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Text.Json;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Sync;
@@ -7,8 +8,8 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 
 /// <summary>
 /// Saved sync jobs (agents/docs/features/sync-jobs.md): a folder's changes copied to another place, the library or a
-/// connection, run by hand for now. Administrators only (<c>sync.manage</c>); a run copies with the rights of the
-/// account running it, as a transfer does.
+/// connection, or the folder mirrored there; run by hand for now, or tried first (a dry run). Administrators only
+/// (<c>sync.manage</c>); a run copies with the rights of the account running it, as a transfer does.
 /// </summary>
 public static class SyncJobEndpoints
 {
@@ -17,11 +18,14 @@ public static class SyncJobEndpoints
 
     private const string SaveDescription = """
         `source` and `target`: a `connection` (null: the library) and a folder `path` there (empty: the root), not one
-        inside the other. `mode`: `copy` (new and changed files copied, nothing deleted; `mirror` comes later). A
-        target connection without a trash (WebDAV, SFTP, FTP…) needs `forGoodAllowed`: the files the job replaces
+        inside the other. `mode`: `copy` (new and changed files copied, nothing deleted) or `mirror` (also deletes
+        at the target what the source no longer has, to its trash, after the walk). `exclusions`: name patterns left
+        out at both sides (`*`, `?`, `**`; with a `/`, a path from the job's folders). `deleteLimitPercent` (1–100,
+        default 50, from 10 files on) and `deleteLimitCount`: past them a mirror run deletes nothing. A target
+        connection without a trash (WebDAV, SFTP, FTP…) needs `forGoodAllowed`: the files the job replaces or deletes
         there are gone for good. A connection the caller may not use answers 404, one it only reads 403 as a target,
         409 when it cannot be opened (sign in again). Changing a job's folders forgets what it wrote (the next run
-        compares the files again, taking those already the same as its own).
+        compares the files again, taking those already the same as its own); any change forgets its dry run.
         """;
 
     private const string RunDescription = """
@@ -29,8 +33,12 @@ public static class SyncJobEndpoints
         source walked folder by folder; a file missing at the target is copied, one changed at the source since the job
         wrote it is replaced (the old one to the target's trash), one changed at the target since is left alone and
         counted as a conflict, one already the same (size, and content hash when both sides give the same kind) is
-        taken as the job's. Files are verified as transfers verify them. The places are checked again as the job is
-        saved; 409 while it runs already. Its end is in the task history (task `sync`) and the job's `lastSummary`.
+        taken as the job's. Files are verified as transfers verify them. A mirror then deletes what the source no longer
+        has, unless a source folder could not be read or a guard holds the deletes (the source empty while the last run
+        saw files, more than the job's limits): `allowDeletes` lets them go past the guards. `dryRun` writes nothing
+        and lists what the run would do (`api/sync-jobs/{id}/dry-run`). The places are checked again as the job is
+        saved; 409 while it runs already. Its end is in the task history (task `sync`) and the job's `lastSummary`
+        (a dry run's with its list).
         """;
 
     public static RouteGroupBuilder MapSyncJobEndpoints(this RouteGroupBuilder api)
@@ -80,6 +88,15 @@ public static class SyncJobEndpoints
             .WithName("RunSyncJob")
             .WithSummary("Runs a sync job now, in the background.")
             .WithDescription(RunDescription);
+        jobs.MapGet("/{id:int}/dry-run", DryRunAsync)
+            .RequireRight(Rights.ManageSync)
+            .Produces<SyncDryRunPage>()
+            .WithName("GetSyncJobDryRun")
+            .WithSummary("A page of the job's last dry run: what it would copy, replace, delete or leave alone.")
+            .WithDescription(
+                "Paged by `after` (the page's `next`, null at the end); 404 when the job has no dry run (or it "
+                    + "changed since)."
+            );
         jobs.MapPost("/{id:int}/cancel", Cancel)
             .RequireRight(Rights.ManageSync)
             .WithName("CancelSyncJob")
@@ -134,14 +151,54 @@ public static class SyncJobEndpoints
         var (job, errors) = await sync.Store.UpdateAsync(id, input, token);
         if (errors is not null)
             return TypedResults.ValidationProblem(errors);
+        services.Files.ForgetDryRun(id);
         return job is null ? TypedResults.NotFound() : TypedResults.Ok(SyncJobView.Of(job, null));
     }
 
-    private static async Task<IResult> Delete(int id, SyncJobStore store, SyncRunner runner, CancellationToken token)
+    private static async Task<IResult> Delete(
+        int id,
+        SyncJobStore store,
+        SyncRunner runner,
+        SyncFiles files,
+        CancellationToken token
+    )
     {
         if (runner.IsRunning(id))
             return Running();
-        return await store.DeleteAsync(id, token) ? TypedResults.NoContent() : TypedResults.NotFound();
+        if (!await store.DeleteAsync(id, token))
+            return TypedResults.NotFound();
+        files.Forget(id);
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<IResult> DryRunAsync(
+        int id,
+        [AsParameters] SyncDryRunQuery query,
+        SyncJobStore store,
+        SyncFiles files,
+        CancellationToken token
+    )
+    {
+        var list = files.DryRunList(id);
+        if (await store.GetAsync(id, token) is null || !File.Exists(list))
+            return TypedResults.NotFound();
+        var limit = Math.Clamp(query.Limit ?? 200, 1, 1000);
+        var (items, next) = await SyncLines.PageAsync<SyncListItem>(list, query.After ?? 0, limit, token);
+        var end = await DryRunEndAsync(files.DryRunEnd(id), token);
+        return TypedResults.Ok(new SyncDryRunPage(end?.Ended, end?.Summary, items, next));
+    }
+
+    private static async Task<SyncDryRunEnd?> DryRunEndAsync(string path, CancellationToken token)
+    {
+        try
+        {
+            await using var stream = File.OpenRead(path);
+            return await JsonSerializer.DeserializeAsync<SyncDryRunEnd>(stream, SyncLines.Json, token);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return null; // Running still, or never ended.
+        }
     }
 
     private static IResult Cancel(int id, SyncRunner runner) =>
@@ -151,13 +208,14 @@ public static class SyncJobEndpoints
 
     private static async Task<IResult> Run(
         int id,
+        [AsParameters] SyncRunQuery query,
         [AsParameters] SyncRouteServices services,
         [AsParameters] ConnectionFileServices connections,
-        [AsParameters] TransferServices transfers,
-        CancellationToken token
+        [AsParameters] TransferServices transfers
     )
     {
         var sync = services.With(connections, transfers);
+        var token = connections.Context.RequestAborted;
         if (await sync.Store.GetAsync(id, token) is not { } job)
             return TypedResults.NotFound();
         if (sync.Runner.IsRunning(id))
@@ -172,7 +230,7 @@ public static class SyncJobEndpoints
         var sides = Opening(sync, token);
         if (await CheckPlacesAsync(input, sides, sync) is { } refused)
             return refused;
-        return await StartAsync(job, sides, sync);
+        return await StartAsync(job, sides, sync, query);
     }
 
     /// <summary>The words, then the places: usable, the target written to, its trash or the tick.</summary>
@@ -200,7 +258,8 @@ public static class SyncJobEndpoints
                 {
                     ["forGoodAllowed"] =
                     [
-                        "This connection has no trash: tick that the files the job replaces there are gone for good.",
+                        "This connection has no trash: tick that the files the job replaces or deletes there are gone "
+                            + "for good.",
                     ],
                 }
             );
@@ -209,7 +268,12 @@ public static class SyncJobEndpoints
     }
 
     /// <summary>The run's own sides opened (for its lifetime), then the run started.</summary>
-    private static async Task<IResult> StartAsync(Core.Data.SyncJob job, TransferOpening sides, SyncServices sync)
+    private static async Task<IResult> StartAsync(
+        Core.Data.SyncJob job,
+        TransferOpening sides,
+        SyncServices sync,
+        SyncRunQuery query
+    )
     {
         var state = await sync.Connections.Current.GetAsync();
         var actor = FileEndpoints.Actor(state);
@@ -238,6 +302,8 @@ public static class SyncJobEndpoints
             TargetText = sides.NameOf(job.TargetConnectionId) ?? "the library",
             SourceNames = sides.ComparisonOf(job.SourceConnectionId),
             TargetNames = sides.ComparisonOf(job.TargetConnectionId),
+            DryRun = query.DryRun == true,
+            AllowDeletes = query.AllowDeletes == true,
         };
         if (sync.Runner.Start(start) is not { } run)
         {

@@ -64,7 +64,10 @@ public sealed class SyncJobStore(IDbContextFactory<SfeDbContext> dbFactory)
         var placesBefore = SyncJobChecks.Places(job);
         SyncJobChecks.Fill(job, input, DateTime.UtcNow);
         if (SyncJobChecks.Places(job) != placesBefore)
+        {
             await db.SyncRecords.Where(r => r.JobId == id).ExecuteDeleteAsync(cancellationToken);
+            job.LastSourceFiles = null;
+        }
         await db.SaveChangesAsync(cancellationToken);
         return (job, null);
     }
@@ -77,15 +80,20 @@ public sealed class SyncJobStore(IDbContextFactory<SfeDbContext> dbFactory)
         return await db.SyncJobs.Where(j => j.Id == id).ExecuteDeleteAsync(cancellationToken) > 0;
     }
 
-    /// <summary>The end of a run: when, and how it went.</summary>
-    public async Task RecordRunAsync(int id, string summary, CancellationToken cancellationToken)
+    /// <summary>
+    /// The end of a run: when, and how it went; the source's files when it walked all of it (null keeps the last).
+    /// </summary>
+    public async Task RecordRunAsync(int id, string summary, long? sourceFiles, CancellationToken cancellationToken)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var now = DateTime.UtcNow;
         await db
             .SyncJobs.Where(j => j.Id == id)
             .ExecuteUpdateAsync(
-                set => set.SetProperty(j => j.LastRun, now).SetProperty(j => j.LastSummary, summary),
+                set =>
+                    set.SetProperty(j => j.LastRun, now)
+                        .SetProperty(j => j.LastSummary, summary)
+                        .SetProperty(j => j.LastSourceFiles, j => sourceFiles ?? j.LastSourceFiles),
                 cancellationToken
             );
     }

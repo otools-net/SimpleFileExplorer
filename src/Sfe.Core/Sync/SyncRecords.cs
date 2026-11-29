@@ -58,6 +58,16 @@ public sealed class SyncRecords(IDbContextFactory<SfeDbContext> dbFactory)
             await db.SyncRecords.Where(r => batch.Contains(r.Id)).ExecuteDeleteAsync(cancellationToken);
     }
 
+    /// <summary>Forgets the records of a folder deleted at the target and of all it held.</summary>
+    public async Task ForgetFolderAsync(int jobId, string folder, CancellationToken cancellationToken)
+    {
+        var below = folder + "/";
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        await db
+            .SyncRecords.Where(r => r.JobId == jobId && (r.Folder == folder || r.Folder.StartsWith(below)))
+            .ExecuteDeleteAsync(cancellationToken);
+    }
+
     /// <summary>The number of files recorded for a job.</summary>
     public async Task<int> CountAsync(int jobId, CancellationToken cancellationToken)
     {
