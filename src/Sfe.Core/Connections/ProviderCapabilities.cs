@@ -12,8 +12,9 @@ public sealed record ProviderCapabilities
     public bool RangedReads { get; init; }
 
     /// <summary>
-    /// An upload goes to the storage part by part; without it the parts wait in a file of the server until the
-    /// last one.
+    /// Uploads are taken part by part: sent on to the storage as they come, or kept in a file of the server until
+    /// the last one for a storage taking a file in one request (<see cref="SpooledUploads"/>: WebDAV). Without it
+    /// nothing is uploaded there.
     /// </summary>
     public bool UploadsInParts { get; init; }
 

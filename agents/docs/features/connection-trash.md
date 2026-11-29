@@ -29,16 +29,17 @@ the owner on 2026-11-28.
 | Dropbox | its own trash (`OwnTrash`) | as today |
 | Google Drive (6.5) | its own trash (`files.update trashed=true`) | shared drives have their own; emptying needs organiser rights |
 | Nextcloud (6.7) | its own trash (`OwnTrash`) | plain WebDAV `DELETE` already goes to its `trashbin`; its retention applies |
-| WebDAV (6.6) | for good | the dialog says so |
+| WebDAV (6.6) | for good | the dialog says so ([webdav](webdav.md)) |
 | SFTP, FTP / FTPS (6.8) | for good | the dialog says so |
 
 ## For the provider steps
 
 - A provider without a trash sets `OwnTrash = false`; nothing else changes on the server: `DeleteAsync` deletes.
 - The client's `SfeFileStoreCapabilities` then has `Trash` and `OwnTrash` both false: the shared suite's
-  `ItemsAreDeletedIntoATrash` (`FileStoreContract`) asserts one of them today, so 6.6 changes it to check that such a
-  store answers `Done` with no `TrashId`.
-- Check the delete, replace and move-source warnings in the client with a `FakeProvider` set to `OwnTrash = false`.
+  `ItemsAreDeletedIntoATrashOrForGood` (`FileStoreContract`, since 6.6) checks such a store answers `Done` with no
+  `TrashId`.
+- The delete dialog says "This can't be undone." (`place-files.spec.ts`). Not built yet: the replace and move-source
+  warning of transfers.
 
 ## Options weighed (not chosen)
 

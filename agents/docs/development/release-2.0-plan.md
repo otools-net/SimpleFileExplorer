@@ -773,9 +773,18 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     changes). Google Docs stay not downloadable (export after 2.0). Was: `thumbnailLink` (short-lived, fetched by
     the server), the changes API (`startPageToken`, `changes.list` with `driveId` per shared drive) for the index,
     Google Docs exported later (shown not downloadable until then).
-- [ ] **6.6 WebDAV** (M), then **6.7 Nextcloud** (S–M: WebDAV with app passwords, Nextcloud previews and trash if
-  6.2 says so), then **6.8 FTP / FTPS / SFTP** (M–L). Each passes the shared suite; recorded answers in tests, no
-  live service in CI (owner's choice: no live tests).
+- [x] **6.6 WebDAV** (M). Done 2026-11-29: note [webdav](../features/webdav.md). No package (`HttpClient` +
+  `XmlReader`); sign-in by address (https only), name and password (Basic), checked by a `PROPFIND`; private
+  addresses only with `AllowPrivateAddresses` (the "Local server allows it" of its comment is not built); deletes
+  for good; uploads kept in `SpooledUploads` (`connection-spools`, `UploadsInParts` true) until one `PUT`;
+  `OutboundBody`: the guard's 60 s count from a body's last bytes (every provider). Shared suite's delete test now
+  `ItemsAreDeletedIntoATrashOrForGood`; `TokenServer.ConnectAsync(…, credentials:)`. Check list
+  `agents/tools/webdav-check/`, with `run.sh`: `WebDavLiveTests` against Apache mod_dav and rclone in Docker
+  (asked by the owner; both pass; it found two bugs fixed here). Screenshot `connections-add-webdav.png` (scene `connections`). Not done: the
+  transfer dialog's warning for a replace or moved source on a connection without a trash (6.2's default).
+- [ ] **6.7 Nextcloud** (S–M: WebDAV with app passwords, Nextcloud previews and trash if 6.2 says so), then **6.8 FTP
+  / FTPS / SFTP** (M–L). Each passes the shared suite; recorded answers in tests, no live service in CI (owner's
+  choice: no live tests).
 
 ### Phase 7: sync
 
@@ -807,10 +816,13 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-29):** **6.5c** (Google Drive: thumbnails and changes,
-  [google-drive](../features/google-drive.md#changes-drivechanges-drivechangeplaces)) done, so **6.5** is. Next:
-  **6.6 WebDAV** (a provider without a change cursor: `RemoteChange.Id` / `Unlisted` are for id-addressed providers
-  only). Before: **6.5a**, **6.5b**; (2026-11-28) **6.1** to **6.4**. A new provider's tests
+- **Last session (2026-11-29):** **6.6 WebDAV** done ([webdav](../features/webdav.md)). Next: **6.7 Nextcloud**:
+  a kind of its own on `Connections/WebDav/` (its `DELETE` goes to its trashbin: `OwnTrash`; `oc:fileid` as
+  `RemoteItem.Id`; previews `/index.php/core/preview`; `oc:checksums`; app passwords; Login Flow v2 maybe), the
+  fake grown from `FakeWebDav`; owner's wish: also check it against a real server in Docker, light (Nextcloud's
+  image is heavy: a SQLite install, run once, removed after). Small leftovers: the transfer dialog's warning for connections without a trash; My
+  account › Connections' subtitle still says "(Dropbox)" (`admin-sections.ts`, re-extract `messages.xlf`).
+  Before: **6.5a–c** (Google Drive); (2026-11-28) **6.1** to **6.4**. A new provider's tests
   add a subclass of `FileStoreContract` (`tests/Sfe.Client.Tests/FileStores/`) seeding its backend like
   `FakeConnectionStoreTests`. Phase 5 notes: a new widget = a line in
   `DASHBOARD_WIDGETS`, a component in `dashboard/widgets/` and a case in `widgets/widgets.spec.ts` (rendered alone

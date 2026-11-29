@@ -62,10 +62,17 @@ public sealed class ConnectionSettingsTests
             new[] { "account", "library", "server" },
             connections.GetProperty("levels").EnumerateArray().Select(l => l.GetString()).ToArray()
         );
-        var kind = connections.GetProperty("kinds").EnumerateArray().Single();
-        Assert.AreEqual(FakeProvider.FakeKind, kind.GetProperty("kind").GetString());
+        // The kinds offered: the fake (set up) and WebDAV (nothing to set up); Dropbox and Google Drive have no app.
+        var kinds = connections.GetProperty("kinds").EnumerateArray().ToList();
+        CollectionAssert.AreEquivalent(
+            new[] { FakeProvider.FakeKind, "webdav" },
+            kinds.Select(k => k.GetProperty("kind").GetString()).ToArray()
+        );
+        var kind = kinds.Single(k => k.GetProperty("kind").GetString() == FakeProvider.FakeKind);
         Assert.AreEqual("oAuthRedirect", kind.GetProperty("signIn")[0].GetProperty("kind").GetString());
         Assert.IsTrue(kind.GetProperty("capabilities").GetProperty("caseInsensitiveNames").GetBoolean());
+        var webDav = kinds.Single(k => k.GetProperty("kind").GetString() == "webdav");
+        Assert.AreEqual("password", webDav.GetProperty("signIn")[0].GetProperty("kind").GetString());
     }
 
     [TestMethod]

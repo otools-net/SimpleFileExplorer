@@ -1,8 +1,9 @@
 # Connections
 
-**Connections** link SFE to storage outside its libraries: Dropbox and Google Drive, for now. Whoever runs the server
-registers an app at the provider once; then people with the rights connect their account, or one for a space or for
-the whole server. Google Drive's own documents (Docs, Sheets, Slides) can't be opened from SFE yet.
+**Connections** link SFE to storage outside its libraries: Dropbox, Google Drive and WebDAV servers (a NAS, a web
+host, Nextcloud), for now. For Dropbox and Google Drive, whoever runs the server registers an app at the provider
+once; a WebDAV server needs nothing set up. Then people with the rights connect their account, or one for a space or
+for the whole server. Google Drive's own documents (Docs, Sheets, Slides) can't be opened from SFE yet.
 
 Connections are made, signed in to again and managed here; their files are browsed and downloaded
 ([browsing a connection](#browsing-a-connection)), changed and uploaded to where you may, copied and moved between a
@@ -70,6 +71,18 @@ A guide from start to finish, with what to click at Google and what to do when s
    in the [configuration](../configuration.md) wins over it.
 5. **Test** checks the client ID and secret with Google.
 
+### WebDAV
+
+Nothing to set up: each person types the address of a folder on their WebDAV server, their user name and password
+when connecting ([below](#adding-a-connection)). Its tab says so; **Kinds allowed** decides whether it is offered.
+
+- SFE calls the server itself, over **https** only, with a certificate the server running SFE trusts.
+- A server on this computer or its network (a NAS at home: a private address such as `192.168.…`) is refused unless
+  `Sfe:Connections:AllowPrivateAddresses` is `true` in the [configuration](../configuration.md): on a server others
+  reach, it would let them call what the network hides.
+- Nextcloud and ownCloud work through their WebDAV address (`https://<host>/remote.php/dav/files/<user>/`), with an
+  app password made in their security settings.
+
 ![Administration › Connections › Settings](../images/admin-connections-settings.png)
 
 The **Settings** say whether connections are allowed at all, of which kinds and at which levels; `Sfe:Locked` in the
@@ -97,6 +110,12 @@ for all of it).
   in, and it sends you back to the connection's page.
 - **Sign in at the provider and copy the code it shows** (Dropbox only): Dropbox opens in a new tab and shows a code;
   paste it in the form and **Connect**.
+- **WebDAV** asks the folder's full address (starting with `https://`), the user name and the password: **Continue**
+  checks them with the server and connects at once, or says what is wrong (the name or password refused, no folder
+  at that address). The password is kept with the connection, protected by the server's keys, and never shown again;
+  when it changes at the server, **Sign in again** with the new one.
+
+![Adding a WebDAV connection](../images/connections-add-webdav.png)
 
 A sign-in lasts 10 minutes and works once, for the account that started it.
 
@@ -135,7 +154,8 @@ downloaded for it). Listings, searches and tags use it (below).
 - The first sync lists every folder, one after the other: Dropbox answers about three folders a second, and 500 files
   of one folder in about half a second, so a million files in ten thousand folders take about an hour. It goes on
   where it stopped after a restart. Later syncs only read what changed since (Dropbox and Google Drive tell it; a
-  folder moved into a Google Drive connection from elsewhere is listed then).
+  folder moved into a Google Drive connection from elsewhere is listed then). A WebDAV server tells no changes: each
+  sync lists every folder again, and a folder open in SFE shows what was changed elsewhere when it is listed again.
 - What you change through SFE (new folders, uploads, renames, moves, deletes, copies with the library) is in the
   index at once. A folder copied inside the connection gets its contents at the next sync.
 - If the storage forgets where the index was (Dropbox after a long pause, for example; Google Drive when a shared
@@ -212,12 +232,15 @@ in the usual listing: folders first, sorted as you choose, pictures and videos s
   view only). Such shared folders, and what is in them, also get a small lock in a listing read from Dropbox.
 - Where the connection gives you **reads and changes**: **New folder**, **Rename** (F2) and batch rename, **Delete**
   (into Dropbox's deleted files or Google Drive's trash, where they are kept for a while, as the delete dialog says:
-  no Undo in SFE; restore them at the provider), and moving or copying inside the connection by cut and paste
+  no Undo in SFE; restore them at the provider; on a WebDAV server **for good**: the dialog says it can't be undone),
+  and moving or copying inside the connection by cut and paste
   (Ctrl+X / Ctrl+C, Ctrl+V) or by dragging onto a folder. A connection made read only shows none of them. Google
   Drive copies files only: a folder copied there is made again and its files copied one by one, which takes a while
   for a large folder.
 - **Upload** files or folders (the button, or dropping them from the desktop) on such a connection: each part goes
-  on to the provider as it arrives, nothing is kept on the server. In Google Drive, a file being uploaded appears
+  on to the provider as it arrives, nothing is kept on the server. A WebDAV server takes a file in one piece: the
+  parts wait in a file on the server running SFE (its free space is checked first) and are sent once the last one
+  is there. In Google Drive, a file being uploaded appears
   once its last part is sent as `name.1a2b3c4d.sfe-partial` in its folder, and takes its name when the upload
   finishes; one left so (the upload given up at the very end) can be deleted. As in the library, a name already taken asks keep both,
   replace or skip, and the space's largest file size applies. An upload into a connection interrupted by reloading
@@ -233,6 +256,8 @@ in the usual listing: folders first, sorted as you choose, pictures and videos s
   Google's own documents) and are kept on the server, so a folder seen again shows them at once without asking the
   storage; a file changed there gets a new one. Pictures Dropbox doesn't thumbnail (photos
   over 20 MB, formats it doesn't know) are made by the server from the file itself, when the server has ffmpeg.
+  A WebDAV server makes none: the server running SFE makes pictures' thumbnails from the files (downloaded into its
+  cache, with ffmpeg), and a video's once it has been played.
 - **Videos** the browser plays are played straight from Dropbox, seeking as usual. Others (HEVC, AVI, MKV…) are
   converted by the server, as in the library, when the space converts videos
   ([Playback](playback.md)): the server first downloads the whole file into its cache, so the first play of a large

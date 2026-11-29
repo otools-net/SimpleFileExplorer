@@ -5,7 +5,7 @@ Code: `src/Sfe.Core/Connections/` `IConnectionProvider`, `IRemoteStorage`, `Prov
 `OutboundGuard`, `ConnectionProviders`, `ProviderApp`, `ProviderApps`, `SignInModels`; registration in
 `Sfe.Core/ServiceCollectionExtensions.cs` (`AddSfeAccess`). Tests: `FakeStorageTests` (the contract),
 `OutboundPolicyTests`, `RemotePathsTests`; `tests/Sfe.Tests/Infrastructure/Connections/FakeProvider.cs` (with
-`FakeAccount`, `FakeStorage`). Built: [dropbox](dropbox.md), [google-drive](google-drive.md) (reads only so far). The
+`FakeAccount`, `FakeStorage`). Built: [dropbox](dropbox.md), [google-drive](google-drive.md), [webdav](webdav.md). The
 model and rules: [connections](connections.md).
 
 **Done when a kind is added by writing one folder of code** (`Connections/<Kind>/`) and registering it: no route,
@@ -89,8 +89,9 @@ client component or table changes.
   less, and the index fills in the rest ([connection-index](connection-index.md#sync-connectionindexer)):
   `RemoteChange.GoneById(id)` (path empty) for what is gone or left the root folder, a folder's change alone (the
   index moves its rows when its id is elsewhere), `Unlisted` on a folder whose items the changes don't bring.
-- A provider with one `PUT` (WebDAV) keeps the parts in a temporary file of the server until `Finish`
-  (`UploadsInParts` false: the server's disk is used, its free space checked).
+- A provider taking a file in one request (WebDAV's `PUT`) keeps the parts in a file of the server until `Finish`
+  with `SpooledUploads` (its id is the session; free space checked at the start; idle files removed) and says
+  `UploadsInParts` true: [webdav](webdav.md#uploads-spooleduploads). `UploadsInParts` false = no uploads there.
 - `RemoteItem.Downloadable` is false for files without content (Dropbox Paper, Google Docs): zips list them as left
   out.
 
@@ -136,10 +137,12 @@ routes' problem types: [connection-files](connection-files.md).
   only, hosts of the rule (`*.` wildcards) refused before any connection, redirects never followed by themselves (a
   provider following one asks again and is checked again), 10 s to connect, 60 s to start answering
   (`ConnectTimeout`, `AnswerTimeout`): a server without internet answers `Unavailable` and never holds a request.
-- For hosts typed by people (WebDAV, FTP, SFTP later): a rule without `Hosts`; the address a name resolves to is
+- For hosts typed by people (WebDAV; FTP, SFTP later): a rule without `Hosts`; the address a name resolves to is
   checked when connecting: no loopback, link-local or private ranges unless the rule's `PrivateAddresses`
   (`AllowPrivateAddresses`, configuration only). `OutboundGuard` is the handler refusing what the rule doesn't allow
-  and giving up after `AnswerTimeout`.
+  and giving up after `AnswerTimeout`, counted from the last bytes of a request's body (`OutboundBody`: a large
+  `PUT` is not cut). The address check fails inside the connect callback: the provider unwraps the
+  `HttpRequestException` to get its `Refused`.
 - Tests replace the transport: `new OutboundPolicy(() => handler)`. The client never names a provider's host
   (`ApiTests.WebClientHasNoExternalResources` scans the bundle and specs: dotless fake hosts in tests).
 

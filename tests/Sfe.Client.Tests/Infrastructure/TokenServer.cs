@@ -85,14 +85,16 @@ public sealed class TokenServer : IDisposable
     /// <summary>
     /// Makes a connection of the provider given at the start (by default the <see cref="FakeProvider"/>) to its
     /// account <paramref name="account"/> (also its credentials), whole or from <paramref name="root"/>, as the
-    /// sign-in would: the administrator's own, or the library's.
+    /// sign-in would: the administrator's own, or the library's; <paramref name="credentials"/> for a provider keeping
+    /// more than a name (WebDAV's address and password).
     /// </summary>
     public async Task<int> ConnectAsync(
         string account,
         ConnectionLevel level,
         CancellationToken cancellationToken,
         string kind = FakeProvider.FakeKind,
-        string? root = null
+        string? root = null,
+        string? credentials = null
     )
     {
         var tenant = level == ConnectionLevel.Library ? (await TenantAsync(cancellationToken)) : (int?)null;
@@ -101,7 +103,7 @@ public sealed class TokenServer : IDisposable
             .Services.GetRequiredService<ConnectionService>()
             .CreateAsync(
                 new(kind, $"Files of {account}", level, OwnerId: owner, TenantId: tenant, RootPath: root),
-                new ConnectionGrant(account, $"{account}@fake", $"id:{account}"),
+                new ConnectionGrant(credentials ?? account, $"{account}@fake", $"id:{account}"),
                 AdminId,
                 cancellationToken
             );

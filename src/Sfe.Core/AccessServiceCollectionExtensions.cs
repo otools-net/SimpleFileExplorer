@@ -9,6 +9,7 @@ using Otools.Net.Sfe.Core.Backup;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Dropbox;
 using Otools.Net.Sfe.Core.Connections.GoogleDrive;
+using Otools.Net.Sfe.Core.Connections.WebDav;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Logs;
 using Otools.Net.Sfe.Core.Options;
@@ -133,6 +134,11 @@ public static class AccessServiceCollectionExtensions
         services.AddSingleton(new ProviderSecrets(Path.Combine(Path.GetDirectoryName(codePath)!, "connections")));
         services.AddSingleton<IConnectionProvider, DropboxProvider>();
         services.AddSingleton<IConnectionProvider, GoogleDriveProvider>();
+        // The parts of uploads to storages taking a file in one request (WebDAV), beside the setup code.
+        services.AddSingleton(
+            new SpooledUploads(Path.Combine(Path.GetDirectoryName(codePath)!, SpooledUploads.FolderName))
+        );
+        services.AddSingleton<IConnectionProvider, WebDavProvider>();
         // Their credentials are protected by the Api's keys (ICredentialProtector, AddSfeSecurity).
         services.AddSingleton<ConnectionService>();
         services.AddSingleton<ConnectionSharing>();

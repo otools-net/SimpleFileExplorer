@@ -1,0 +1,41 @@
+using System.Text.Json;
+
+namespace Otools.Net.Sfe.Core.Connections.WebDav;
+
+/// <summary>
+/// What a WebDAV connection keeps (protected, as every connection's credentials): the folder's address as typed and
+/// checked (<see cref="AddressOf"/>), the name and the password. Sent as HTTP Basic authentication, over https only.
+/// </summary>
+internal sealed record WebDavCredentials(string Address, string Name, string Password)
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    /// <summary>The address as a folder's: ending in <c>/</c>, so the paths below it are added to it.</summary>
+    public Uri Base => new(Address.EndsWith('/') ? Address : Address + "/");
+
+    public string Write() => JsonSerializer.Serialize(this, Json);
+
+    public static WebDavCredentials Read(string text)
+    {
+        try
+        {
+            if (JsonSerializer.Deserialize<WebDavCredentials>(text, Json) is { Address.Length: > 0 } credentials)
+                return credentials;
+        }
+        catch (JsonException) { }
+        throw new RemoteStorageException(RemoteErrorKind.CredentialsEnded, "The connection's sign-in can't be read.");
+    }
+
+    /// <summary>
+    /// The address typed, as SFE calls it: absolute, https, no name or password in it, no query or fragment; null
+    /// when it isn't one.
+    /// </summary>
+    public static Uri? AddressOf(string? typed)
+    {
+        if (!Uri.TryCreate(typed?.Trim(), UriKind.Absolute, out var address))
+            return null;
+        if (address.Scheme != Uri.UriSchemeHttps || address.UserInfo.Length > 0 || address.Host.Length == 0)
+            return null;
+        return address.Query.Length > 0 || address.Fragment.Length > 0 ? null : address;
+    }
+}

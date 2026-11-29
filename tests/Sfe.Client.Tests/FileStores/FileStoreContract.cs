@@ -119,7 +119,7 @@ public abstract class FileStoreContract
     }
 
     [TestMethod]
-    public async Task ItemsAreDeletedIntoATrash()
+    public async Task ItemsAreDeletedIntoATrashOrForGood()
     {
         using var world = await StartAsync(Token);
         var store = world.Store;
@@ -131,7 +131,6 @@ public abstract class FileStoreContract
             new[] { SfeItemStatus.Done, SfeItemStatus.Done },
             results.Select(result => result.Status).ToArray()
         );
-        Assert.IsTrue(capabilities.Trash || capabilities.OwnTrash);
         Assert.AreEqual(capabilities.Trash, results[0].TrashId is not null);
         Assert.IsFalse(await store.ExistsAsync("Shelf/b.jpg", Token));
         Assert.IsFalse(await store.ExistsAsync("Shelf/Trips", Token));

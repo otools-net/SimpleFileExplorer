@@ -1261,6 +1261,20 @@ const scenes = {
         await b.clickTitle('Sign in to a storage and add it');
         await sleep(800);
         await b.shot(OUT + 'connections-add.png');
+        // WebDAV picked: the address, user name and password it asks (nothing is called before Continue).
+        await b.eval(`(() => { const kind = document.querySelector('[data-kind]'); kind.value = 'webdav';
+            kind.dispatchEvent(new Event('change')); return 1; })()`);
+        await sleep(400);
+        await b.eval(`(() => {
+            const set = (selector, v) => { const input = document.querySelector(selector);
+                input.value = v; input.dispatchEvent(new Event('input')); };
+            set('[data-name]', 'Home NAS');
+            set('[data-field=address]', 'https://nas.example/remote.php/dav/files/ann/');
+            set('[data-field=name]', 'ann');
+            set('[data-field=password]', 'secret');
+            return 1; })()`);
+        await sleep(300);
+        await b.shot(OUT + 'connections-add-webdav.png');
         await b.eval(appKey(null));
         await b.close();
     },

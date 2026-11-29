@@ -7,6 +7,19 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **WebDAV connections**: WebDAV is a new kind of connection (a NAS, a web host, Nextcloud or ownCloud through their
+  WebDAV address), with nothing to set up on the server: each person types the folder's `https://` address, a user
+  name and a password, checked with the server when connecting. Files are browsed, opened, played with seeking and
+  downloaded (several as a zip), with their size and date, and the space's quota when the server tells it. Where the
+  connection allows it, folders are made, items renamed, moved and copied on the server itself, and deleted **for
+  good** (WebDAV has no trash: the delete dialog says it can't be undone); files are uploaded and copied or moved to
+  and from the library: as WebDAV takes a file in one piece, the parts wait on the SFE server's disk until the last
+  one, then the file is sent. Thumbnails of pictures are made by the SFE server; the index lists every folder at
+  each sync (WebDAV tells no changes). A server on this computer or its network is called only with
+  `Sfe:Connections:AllowPrivateAddresses` in the configuration. Nothing changes for existing installs; the parts
+  of uploads wait in `connection-spools` beside the setup code. Fixed for every kind: a request's body taking more
+  than a minute to send (a large upload part on a slow line) is no longer cut.
+
 - **Google Drive connections**: Google Drive is a new kind of connection, set up on Administration ›
   Connections › Providers with the client ID and secret of an OAuth client made in Google Cloud's console. A
   connection shows **My Drive** and the **Shared drives** the account sees; files are browsed, opened, played with

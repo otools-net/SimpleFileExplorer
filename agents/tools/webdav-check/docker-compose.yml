@@ -1,0 +1,18 @@
+# Two small WebDAV servers for WebDavLiveTests (run.sh): Apache mod_dav and rclone's (Go's x/net/webdav). Files live
+# in 64 MB tmpfs mounts, memory capped: nothing is kept after `down`.
+name: sfe-webdav-check
+services:
+  apache:
+    build: ./apache
+    ports: ["127.0.0.1:8441:443"]
+    volumes: ["${SFE_WEBDAV_CERTS:?}:/certs:ro"]
+    tmpfs: ["/dav:size=64m,mode=1777"]
+    mem_limit: 96m
+  rclone:
+    image: rclone/rclone:1.68.2
+    command: ["serve", "webdav", "/data", "--addr", ":8443", "--user", "ann", "--pass", "pass word:1",
+              "--cert", "/certs/cert.pem", "--key", "/certs/key.pem"]
+    ports: ["127.0.0.1:8442:8443"]
+    volumes: ["${SFE_WEBDAV_CERTS:?}:/certs:ro"]
+    tmpfs: ["/data:size=64m,mode=1777"]
+    mem_limit: 96m

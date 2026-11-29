@@ -1,0 +1,154 @@
+using System.Net;
+
+namespace Otools.Net.Sfe.Core.Connections.WebDav;
+
+/// <summary>
+/// The files of a WebDAV server seen from a connection's root folder (below the address typed): a folder listed whole
+/// by one <c>PROPFIND</c> (depth 1), an item, its content whole or in part (<c>Range</c>), the space when the server
+/// tells it (RFC 4331); changes (<see cref="WebDavWrites"/>) and uploads (<see cref="WebDavUploads"/>, kept on the
+/// server's disk until sent in one <c>PUT</c>). No thumbnails, no change cursor, no trash: a delete is for good
+/// (agents/docs/features/webdav.md).
+/// </summary>
+public sealed class WebDavStorage : IRemoteStorage
+{
+    private readonly WebDavApi _api;
+    private readonly WebDavWrites _writes;
+    private readonly WebDavUploads _uploads;
+    private readonly HttpClient _http;
+    private readonly string _root;
+
+    /// <param name="http">Made by <see cref="OutboundPolicy"/> for the server's rule; disposed with this.</param>
+    internal WebDavStorage(WebDavApi api, SpooledUploads spools, HttpClient http, string rootPath)
+    {
+        _api = api;
+        _root = rootPath;
+        _writes = new WebDavWrites(api, this);
+        _uploads = new WebDavUploads(api, spools, _writes);
+        _http = http;
+    }
+
+    public async Task<RemotePage> ListAsync(string path, string? cursor, CancellationToken cancellationToken)
+    {
+        var full = Full(path);
+        var entries = await _api.PropFindAsync(full, 1, cancellationToken);
+        if (entries?.FirstOrDefault(e => e.Path == full) is not { IsFolder: true })
+            throw new RemoteStorageException(RemoteErrorKind.NotFound, "No such folder on the WebDAV server.");
+        var items = entries
+            .Where(e => e.Path != full && RemotePaths.Parent(e.Path) == full)
+            .DistinctBy(e => e.Path)
+            .Select(ToItem);
+        return new RemotePage([.. items], null);
+    }
+
+    public async Task<RemoteItem?> GetAsync(string path, CancellationToken cancellationToken) =>
+        await EntryAsync(Full(path), cancellationToken) is { } entry ? ToItem(entry) : null;
+
+    public async Task<RemoteContent> OpenReadAsync(string path, RemoteRange? range, CancellationToken cancellationToken)
+    {
+        var response = await _api.SendAsync(
+            HttpMethod.Get,
+            _api.AddressOf(Full(path)),
+            request =>
+            {
+                if (range is not null)
+                    request.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(range.From, range.To);
+            },
+            cancellationToken
+        );
+        if (response.StatusCode is not (HttpStatusCode.OK or HttpStatusCode.PartialContent))
+        {
+            using (response)
+                throw WebDavErrors.FromAnswer(response);
+        }
+        var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+        var headers = response.Content.Headers;
+        if (response.StatusCode == HttpStatusCode.OK)
+            return new RemoteContent(stream, headers.ContentLength, headers.ContentLength, ContentType: Type(headers));
+        var served = headers.ContentRange is { From: { } from, To: { } to } ? new RemoteRange(from, to) : range;
+        return new RemoteContent(stream, headers.ContentLength, headers.ContentRange?.Length, served, Type(headers));
+    }
+
+    public Task<string> BeginUploadAsync(string path, long length, CancellationToken cancellationToken) =>
+        Task.FromResult(_uploads.Begin(length));
+
+    public Task AppendUploadAsync(string upload, long offset, Stream part, CancellationToken cancellationToken) =>
+        _uploads.AppendAsync(upload, offset, part, cancellationToken);
+
+    public async Task<RemoteItem> FinishUploadAsync(
+        string upload,
+        RemoteUploadTarget target,
+        CancellationToken cancellationToken
+    ) => ToItem(await _uploads.FinishAsync(upload, Full(target.Path), target, cancellationToken));
+
+    public async Task<RemoteItem> CreateFolderAsync(string path, CancellationToken cancellationToken) =>
+        ToItem(await _writes.CreateFolderAsync(Full(path), cancellationToken));
+
+    public async Task<RemoteItem> MoveAsync(
+        string from,
+        string to,
+        RemoteConflict conflict,
+        CancellationToken cancellationToken
+    ) => ToItem(await _writes.RelocateAsync(Source(from), Full(to), conflict, move: true, cancellationToken));
+
+    public async Task<RemoteItem> CopyAsync(
+        string from,
+        string to,
+        RemoteConflict conflict,
+        CancellationToken cancellationToken
+    ) => ToItem(await _writes.RelocateAsync(Source(from), Full(to), conflict, move: false, cancellationToken));
+
+    public Task DeleteAsync(string path, CancellationToken cancellationToken) =>
+        path.Length == 0
+            ? throw new RemoteStorageException(RemoteErrorKind.Refused, "The connection's top can't be deleted.")
+            : _writes.DeleteAsync(Full(path), cancellationToken);
+
+    public Task<RemoteContent?> ThumbnailAsync(string path, int size, CancellationToken cancellationToken) =>
+        throw new RemoteStorageException(RemoteErrorKind.NotSupported, "WebDAV servers make no thumbnails.");
+
+    public Task<RemoteChanges> ChangesAsync(string? cursor, CancellationToken cancellationToken) =>
+        throw new RemoteStorageException(RemoteErrorKind.NotSupported, "WebDAV servers tell no changes.");
+
+    /// <summary>The quota of the connection's top, when the server tells it (RFC 4331); null otherwise.</summary>
+    public async Task<RemoteSpace?> SpaceAsync(CancellationToken cancellationToken)
+    {
+        var entry = (await _api.PropFindAsync(_root, 0, cancellationToken, quota: true))?.FirstOrDefault();
+        if (entry?.QuotaUsed is not { } used)
+            return null;
+        // A negative or missing number of bytes left: no limit told.
+        return new RemoteSpace(used, entry.QuotaAvailable is { } left and >= 0 ? used + left : null);
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _http.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    /// <summary>The item at a path from the address (the root folder included); null when nothing is there.</summary>
+    internal async Task<WebDavEntry?> EntryAsync(string full, CancellationToken cancellationToken) =>
+        (await _api.PropFindAsync(full, 0, cancellationToken))?.FirstOrDefault(e => e.Path == full);
+
+    private string Full(string path) => RemotePaths.Combine(_root, path);
+
+    /// <summary>What is moved or copied: never the connection's top.</summary>
+    private string Source(string path) =>
+        path.Length == 0
+            ? throw new RemoteStorageException(RemoteErrorKind.NotFound, "The connection's top can't be moved.")
+            : Full(path);
+
+    private string Relative(string full) => _root.Length == 0 ? full : full[_root.Length..].TrimStart('/');
+
+    private RemoteItem ToItem(WebDavEntry entry)
+    {
+        var path = Relative(entry.Path);
+        return new(
+            path.Length == 0 ? "" : RemotePaths.NameOf(path),
+            path,
+            entry.IsFolder,
+            entry.Length,
+            entry.Modified
+        );
+    }
+
+    private static string? Type(System.Net.Http.Headers.HttpContentHeaders headers) => headers.ContentType?.MediaType;
+}
