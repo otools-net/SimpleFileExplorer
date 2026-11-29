@@ -325,36 +325,7 @@ public static class RightCatalog
             "Manage trickplay",
             "See the trickplay activity and start making trickplay."
         ),
-        Tenant(
-            Rights.ViewTasks,
-            false,
-            Administrators,
-            R,
-            null,
-            "Background tasks",
-            "See background tasks",
-            "See what is running, when tasks run next, and their history and logs."
-        ),
-        Tenant(
-            Rights.RunTasks,
-            false,
-            Administrators,
-            W,
-            null,
-            "Background tasks",
-            "Run background tasks",
-            "Start and cancel background tasks."
-        ),
-        Tenant(
-            Rights.ScheduleTasks,
-            false,
-            Administrators,
-            W,
-            null,
-            "Background tasks",
-            "Schedule background tasks",
-            "Create, change and delete schedules, and clear the task history."
-        ),
+        .. TaskRights.All,
         Tenant(
             Rights.ViewLogs,
             false,

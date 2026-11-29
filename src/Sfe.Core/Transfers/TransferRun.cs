@@ -16,7 +16,12 @@ internal sealed class TransferRun(JobRun job, TransferStart start, ILogger logge
 {
     public const string SignInMessage = "The connection must be signed in to again: sign in, then try again.";
 
-    private readonly TransferFileWriter _writer = new(job, start.Source, start.Target);
+    private readonly TransferFilePlacer _placer = new(
+        job,
+        new TransferSides(start.Source, start.Target),
+        start.MaxFileMegabytes,
+        logger
+    );
     private TransferTally _tally = new();
     private bool _signInEnded;
 
@@ -170,61 +175,7 @@ internal sealed class TransferRun(JobRun job, TransferStart start, ILogger logge
             _tally.Skip($"“{file.Name}” was left out: it has no content to transfer (an online document).");
             return null;
         }
-        CheckSize(file);
-        job.BytesTotal += file.Size ?? 0;
-        await CheckRoomAsync(file, into, token);
-        var written = await _writer.WriteAsync(file, into, name, token);
-        await Target.AfterWriteAsync(written, token);
-        await CarryTagsAsync(file, written, token);
-        return written;
-    }
-
-    /// <summary>
-    /// The source file's tags given to the file written (before a move takes the source away). Never fails the file:
-    /// a target without an index row of it (a connection this library doesn't index yet) gets none, which is logged.
-    /// </summary>
-    private async Task CarryTagsAsync(TransferEntry file, TransferEntry written, CancellationToken token)
-    {
-        try
-        {
-            await TagAsync(file, written, token);
-        }
-        catch (Exception error) when (error is not OperationCanceledException)
-        {
-            logger.LogWarning(error, "The tags of “{Name}” could not be given to its copy", file.Name);
-        }
-    }
-
-    private async Task TagAsync(TransferEntry file, TransferEntry written, CancellationToken token)
-    {
-        var tags = await Source.TagsAsync(file, token);
-        if (tags.Count > 0 && !await Target.TagAsync(written, tags, token))
-            logger.LogWarning("“{Name}” arrived without its tags: the index holds no row of it yet", written.Name);
-    }
-
-    /// <summary>A file going into a connection is no larger than the space allows (refused before reading).</summary>
-    private void CheckSize(TransferEntry file)
-    {
-        if (start.MaxFileMegabytes is { } max && file.Size > max * 1024L * 1024)
-        {
-            throw new RemoteStorageException(
-                RemoteErrorKind.TooLarge,
-                $"“{file.Name}” is larger than the {max:N0} MB a file may have here."
-            );
-        }
-    }
-
-    /// <summary>The target's free space, when it tells, takes the file.</summary>
-    private async Task CheckRoomAsync(TransferEntry file, string into, CancellationToken token)
-    {
-        var space = await Target.FreeSpaceAsync(into, token);
-        if (space.FreeBytes is { } free && file.Size is { } size && free < size)
-        {
-            throw new RemoteStorageException(
-                RemoteErrorKind.TooLarge,
-                $"There is not enough free space for “{file.Name}” ({size:N0} bytes, {free:N0} free)."
-            );
-        }
+        return await _placer.PlaceAsync(file, into, name, token);
     }
 
     /// <summary>
