@@ -37,6 +37,8 @@ photo/video/audio, index, search, tag, find duplicates and similar videos), with
   which names the failed tests on the first run (never `dotnet test | tail`) ([tests tool](agents/tools/tests/README.md));
   a change seen on phones also runs the end-to-end quick set and its area's specs, a phone bug fix adds one
   ([testing-e2e](agents/docs/development/testing-e2e.md)).
+- **Clean output:** after a build or test run, `src/Sfe.Api/wwwroot` holds only the current build's files
+  (`npm run build` cleans it by itself: [build](agents/docs/environment/build.md)).
 - **Sample files:** media and documents that tests and tools use (png, mp3, mp4, swf, epub…) are committed in
   `tests/samples/` and copied, never made per run; a new sample, or a change to what makes one, updates them in the
   same commit with `agents/tools/samples/update-samples.mjs` ([test-samples](agents/docs/development/test-samples.md)).
@@ -107,7 +109,7 @@ photo/video/audio, index, search, tag, find duplicates and similar videos), with
 |---|---|
 | [commands](agents/docs/environment/commands.md) | build, test, run, migrations, packages |
 | [long-runs](agents/docs/environment/long-runs.md) | runs over 10 minutes: background + cron progress report every 30 minutes |
-| [build](agents/docs/environment/build.md) | client build inside MSBuild, theme-boot, build errors, locked DLLs |
+| [build](agents/docs/environment/build.md) | client build inside MSBuild, theme-boot, stale `wwwroot` files cleaned after each build (`clean-output.mjs`), build errors, locked DLLs |
 | [portable-build](agents/docs/environment/portable-build.md) | portable zip, AppImage, smoke tests |
 | [docker](agents/docs/environment/docker.md) | the Docker image: stages, `/data` content root, environment, smoke test |
 | [running-the-app](agents/docs/environment/running-the-app.md) | the app on a scratch library |

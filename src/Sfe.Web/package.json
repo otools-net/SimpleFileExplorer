@@ -8,6 +8,7 @@
     "start": "ng serve",
     "prebuild": "npm run boot",
     "build": "ng build",
+    "postbuild": "node clean-output.mjs",
     "prewatch": "npm run boot",
     "watch": "ng build --watch --configuration development",
     "boot": "tsc -p tsconfig.boot.json",

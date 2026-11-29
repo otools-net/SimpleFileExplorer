@@ -6,6 +6,13 @@ Code: `src/Sfe.Api/Sfe.Api.csproj` (targets), `src/Sfe.Web/package.json`, `angul
 - The client is built by MSBuild targets in `Sfe.Api.csproj` (`SfeWebInstall`: `npm ci` when `node_modules` is
   missing; `SfeWebBuild`: `npm run build`, skipped while `wwwroot/index.html` is newer than `src/Sfe.Web/src`, `public`
   and `*.json`; `SfeWebContent` re-reads `wwwroot` as `Content`, since the file names carry content hashes).
+- **`wwwroot` holds only the current build's files** (owner's rule): `npm run build` ends with
+  `src/Sfe.Web/clean-output.mjs` (npm `postbuild`), which removes the hashed top-level files (`chunk-*`, `main-*`,
+  `polyfills-*`, `styles-*`) that `index.html` no longer reaches, before MSBuild collects `wwwroot`. A full
+  `ng build` empties the folder anyway; the script covers builds that don't. Some 200 `chunk-*.js` of one build are
+  normal (lazy routes, viewers, CodeMirror languages): `node src/Sfe.Web/clean-output.mjs --dry-run` tells. After a
+  test run, `wwwroot` must not hold stale chunks: run the script if a build was stopped half way. Never clean
+  `wwwroot` while a `dotnet build`/`test` runs, nor between its client build and its run.
 - After `npm install <pkg>`, commit `package-lock.json` (`npm ci` needs it).
 - `src/theme-boot.ts` is not in the Angular bundle (that runs after first paint) and must stay a script (no
   import/export): `npm run boot` (`tsc -p tsconfig.boot.json`) compiles it to `out-tsc/boot/theme-boot.js`, which
