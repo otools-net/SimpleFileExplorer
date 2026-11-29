@@ -505,7 +505,7 @@ describe('Connections', () => {
             expect(api.connectionProviders).toHaveBeenCalledTimes(2);
         });
 
-        it('moves between the tabs with the arrow keys, Home and End, and keeps the open one after a save', async () => {
+        it('moves between the tabs by arrow keys, Home and End, keeping the open one on a reload', async () => {
             const el = await open();
             const list = el.querySelector<HTMLElement>('[role="tablist"]')!;
 
