@@ -819,9 +819,12 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 ### Phase 7: sync
 
-- [ ] **7.1 Research note** (IDEA-021, S). Owner's choice: **build on SFE transfers**. A short comparison of
+- [x] **7.1 Research note** (IDEA-021, S). Owner's choice: **build on SFE transfers**. A short comparison of
   existing tools (rclone + web UIs, Syncthing, rsync web UIs) for robustness and integration, to confirm or
-  correct the choice; kept in `agents/docs/features/`.
+  correct the choice; kept in `agents/docs/features/`. Done: [sync-research](../features/sync-research.md), choice
+  confirmed (rclone the only real alternative: own credentials, blind to SFE's rules, tags, index). 7.2 takes its
+  "Taken for 7.2" list: deletes only after a full source walk, delete guards, a record per job of what it wrote
+  (dates differ across places), trash or an explicit tick for targets without one.
 - [ ] **7.2 Saved sync jobs** (L, split): a: stored job (source and destination: any SFE place), modes **copy
   changes only** and **mirror** (deletions go to the trash), dry run listing what would change; b: schedulable
   (`BackgroundTasks.CanSchedule`, today excludes `Transfer`), run history and failures in the notification centre
@@ -847,9 +850,10 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-29):** **6.8c FTP / FTPS** done ([ftp](../features/ftp.md)), closing phase 6's providers,
-  after **6.8b** (copies inside SFTP by a transfer job), **6.8a SFTP**, **6.7 Nextcloud** and **6.6 WebDAV**. Next:
-  **7.1** (sync research note). Small leftover: the transfer dialog's warning for connections without a trash.
+- **Last session (2026-11-29):** **7.1** done (sync research: [sync-research](../features/sync-research.md)), after
+  **6.8c FTP / FTPS** ([ftp](../features/ftp.md)), **6.8b** (copies inside SFTP by a transfer job), **6.8a SFTP**,
+  **6.7 Nextcloud** and **6.6 WebDAV**. Next: **7.2a** (saved sync jobs: split it first, the note's design inputs
+  make it more than one session). Small leftover: the transfer dialog's warning for connections without a trash.
   Before: **6.5a–c** (Google Drive); (2026-11-28) **6.1** to **6.4**. A new provider's tests
   add a subclass of `FileStoreContract` (`tests/Sfe.Client.Tests/FileStores/`) seeding its backend like
   `FakeConnectionStoreTests`. Phase 5 notes: a new widget = a line in
