@@ -1,0 +1,93 @@
+/* Sync jobs: Background tasks › Sync jobs, the sheet changing one, the sheet of a dry run. */
+
+.sync-page {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.sync-page .access-intro {
+    margin: 0;
+}
+
+/* One column: the places and the actions take the row's width (six buttons don't fit beside them). */
+.sync-row {
+    grid-template-columns: minmax(0, 1fr);
+}
+.sync-row .access-row-actions {
+    grid-column: 1;
+    grid-row: auto;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+.sync-places {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+}
+.sync-places .icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--text-muted);
+}
+.sync-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* The sheet changing a job: the folder chosen on each side, and its picker under it. */
+.sync-chosen {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.sync-chosen-place {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.sync-side .transfer-crumbs {
+    margin-top: 4px;
+}
+
+/* A dry run's list. */
+.sync-dry-summary {
+    margin: 0 0 12px;
+}
+.sync-dry-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+}
+.sync-dry-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+}
+.sync-dry-list [data-action='delete'] .access-badge {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+.sync-dry-list [data-action='conflict'] .access-badge {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+.sync-dry-path {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.sync-form fieldset.field {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}

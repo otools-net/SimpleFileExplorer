@@ -57,6 +57,12 @@ export abstract class ApiRequests {
         return this.send(request, signal, true, false);
     }
 
+    /** A change whose 409 is a refusal (a job running, a connection to sign in to again) rejects, as `getOrRefused`. */
+    protected changeOrRefused<T>(method: 'POST' | 'PUT' | 'DELETE', url: string, body: unknown = null): Promise<T> {
+        const request = this.http.request<T>(method, API_BASE + url, { body, headers: this.headers(true) });
+        return this.send(request, undefined, true, false);
+    }
+
     protected post<T>(url: string, body: unknown = null, signal?: AbortSignal, redirect = true): Promise<T> {
         return this.send(this.http.post<T>(API_BASE + url, body, { headers: this.headers(true) }), signal, redirect);
     }

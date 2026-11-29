@@ -131,6 +131,7 @@ import {
 import { helpFile } from '../help/help-files';
 import { HelpIndex } from '../help/help.models';
 import { encodePath } from './paths';
+import { SyncDryRunPage, SyncJobInput, SyncJobView } from './sync.models';
 
 export { ApiError, redirected } from './api-error';
 export { API_BASE, TAB_ID } from './api-requests';
@@ -195,6 +196,22 @@ export class Api extends ApiRequests {
     taskRuns = (query: { task: TaskKind | null; before: number | null }) => this.get<TaskRunPage>('tasks/runs', query);
     taskRun = (id: number) => this.get<TaskRunDetails>(`tasks/runs/${id}`);
     clearTaskRuns = () => this.delete<void>('tasks/runs');
+
+    /** Saved sync jobs; a 409 (the job runs, a connection to sign in to again) rejects. */
+    syncJobs = () => this.get<SyncJobView[]>('sync-jobs');
+    syncJob = (id: number) => this.get<SyncJobView>(`sync-jobs/${id}`);
+    saveSyncJob = (id: number | null, job: SyncJobInput) =>
+        this.changeOrRefused<SyncJobView>(
+            id === null ? 'POST' : 'PUT',
+            id === null ? 'sync-jobs' : `sync-jobs/${id}`,
+            job,
+        );
+    deleteSyncJob = (id: number) => this.changeOrRefused<void>('DELETE', `sync-jobs/${id}`);
+    runSyncJob = (id: number, how: { dryRun?: boolean; allowDeletes?: boolean } = {}) =>
+        this.changeOrRefused<SyncJobView>('POST', withQuery(`sync-jobs/${id}/run`, how));
+    cancelSyncJob = (id: number) => this.changeOrRefused<void>('POST', `sync-jobs/${id}/cancel`);
+    syncDryRun = (id: number, after: number | null) =>
+        this.get<SyncDryRunPage>(`sync-jobs/${id}/dry-run`, { after, limit: 200 });
 
     logs = (query: LogQuery, signal?: AbortSignal) => this.get<LogSearchResult>('logs', { ...query }, signal);
 

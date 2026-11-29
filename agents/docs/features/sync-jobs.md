@@ -7,8 +7,10 @@ Code: `src/Sfe.Core/Sync/` (`SyncJobStore`, `SyncJobChecks`, `SyncRunner`, `Sync
 `SyncRunQuery`, `SyncDryRunQuery`, `SyncDryRunPage`; shared with transfers: `TransferOpening` (sides, `HasTrash`),
 `TransferFilePlacer`, `TransferSignIns`, `ITransferEndpoint.DeleteAsync`. Tests: `SyncJobStoreTests`,
 `SyncJobRouteTests`, `SyncMirrorRouteTests`, `SyncExclusionsTests`, `SyncGuardsTests`, `SyncLinesTests` (helper
-`SyncJobsApi`). Why on transfers and not rclone: [sync-research](sync-research.md). Built in steps 7.2a1–a3 and 7.2b
-of the [release 2.0 plan](../development/release-2.0-plan.md) (page, schedules: later).
+`SyncJobsApi`). Client: `app/sync/` (`SyncJobsComponent`, `SyncJobEditorComponent`, `SyncDryRunComponent`,
+`sync-texts.ts`, `sync.spec.ts`), models `core/sync.models.ts`, styles `styles/sync.css`; user docs
+`docs/administration/background-tasks.md#sync-jobs`. Why on transfers and not rclone: [sync-research](sync-research.md). Built in steps 7.2a1–a3 and 7.2b
+of the [release 2.0 plan](../development/release-2.0-plan.md) (schedules: later).
 
 ## Model
 
@@ -89,6 +91,24 @@ of the [release 2.0 plan](../development/release-2.0-plan.md) (page, schedules: 
 - `GET …/dry-run?after=&limit=` (`SyncLines.PageAsync`): `after` is a byte offset (the page's `next`), so a page
   costs the same at any depth; a line still being written is left for the next page; `ended` / `summary` null while
   it runs.
+
+## The page
+
+- Administration › Background tasks › **Sync jobs** (`admin?section=tasks&page=sync`, right `sync.manage`): each job
+  with its folders (place name › path), mode, last run and summary, or its run (`runText`, **Stop**). The list is
+  read every 2 s only while a job runs (`visibleInterval`); a dry run that ends while shown opens its list.
+- **Run and delete** (`allowDeletes=true`, asked first) shows when a mirror's last summary says "Nothing was
+  deleted" (`deletesHeld`): the summary is the only trace of held deletes the job keeps.
+- The editor picks each folder with the transfers' `FolderBrowser`: the source offers every usable connection, the
+  target those written to. A job changed keeps its saved folders until that side's picker is opened: the browser
+  falls back to the root when a folder can't be listed, which would otherwise be saved as the job's folder.
+- The tick **Replace and delete for good** shows for any target connection (the client doesn't know which have a
+  trash); the server's `forGoodAllowed` error says when it is needed. Errors show under their fields
+  (`name`, `source.path`, `target.path`, `exclusions`, the limits), the picker of a refused folder opened.
+- The sync routes answer 409 as refusals (`job-running`, a connection to sign in to again): `Api` calls them through
+  `changeOrRefused` (`api-requests.ts`), which rejects instead of resolving with the problem.
+- The dry run sheet pages by `next`; a page read with no `next` while the dry run goes on is read again from the same
+  offset by **Show more** and replaces itself (no line twice).
 
 ## Gotchas
 

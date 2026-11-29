@@ -1,0 +1,115 @@
+<p class="access-intro" i18n>
+    A sync job copies a folder's new and changed files to another folder, in the library or in a connection; a mirror
+    also deletes there what the folder no longer has. Try a job with a dry run first: it lists what a run would do,
+    without writing anything.
+</p>
+<div class="access-actions">
+    <button
+        type="button"
+        class="button primary"
+        title="Save a new sync job"
+        i18n-title
+        (click)="editor().open()"
+    >
+        <svg sfeIcon="plus"></svg><ng-container i18n>New sync job</ng-container>
+    </button>
+</div>
+@if (error(); as error) {
+    <p class="form-error">{{ error }}</p>
+} @else if (!loaded()) {
+    <div class="tag-loading"><span class="spinner"></span></div>
+} @else {
+    <ul class="access-list">
+        @for (job of jobs(); track job.id) {
+            <li class="access-row sync-row" [attr.data-job]="job.id">
+                <div class="access-row-main">
+                    <strong>{{ job.name }}</strong>
+                    <span class="access-badge" [class.accent]="job.mode === 'mirror'">{{ modeNames[job.mode] }}</span>
+                </div>
+                <div class="access-row-detail sync-places">
+                    <span>{{ place(job.source) }}</span>
+                    <svg sfeIcon="right" aria-label="copied into" i18n-aria-label></svg>
+                    <span>{{ place(job.target) }}</span>
+                </div>
+                @if (job.run) {
+                    <div class="sync-progress" role="status"><span class="spinner"></span>{{ progress(job) }}</div>
+                } @else {
+                    <div class="access-row-detail">
+                        <span class="muted">{{ lastRun(job) }}</span>
+                        @if (job.lastSummary) {
+                            <span class="sync-summary">{{ job.lastSummary }}</span>
+                        }
+                    </div>
+                }
+                <div class="access-row-actions">
+                    @if (job.run) {
+                        <button
+                            type="button"
+                            class="button small"
+                            title="Stop the run after the file it writes"
+                            i18n-title
+                            [disabled]="job.run.cancelling"
+                            (click)="cancel(job)"
+                            i18n
+                        >Stop</button>
+                    } @else {
+                        <button
+                            type="button"
+                            class="button small primary"
+                            title="Run the job now, in the background"
+                            i18n-title
+                            (click)="run(job)"
+                            i18n
+                        >Run</button>
+                        <button
+                            type="button"
+                            class="button small"
+                            title="List what a run would do, without writing anything"
+                            i18n-title
+                            (click)="run(job, 'dryRun')"
+                            i18n
+                        >Dry run</button>
+                        <button
+                            type="button"
+                            class="button small"
+                            title="Show the list of the last dry run"
+                            i18n-title
+                            (click)="dryRun().open(job)"
+                            i18n
+                        >Last dry run</button>
+                        @if (deletesHeld(job)) {
+                            <button
+                                type="button"
+                                class="button small"
+                                title="Run again, deleting past the job's limits"
+                                i18n-title
+                                (click)="run(job, 'allowDeletes')"
+                                i18n
+                            >Run and delete</button>
+                        }
+                        <button
+                            type="button"
+                            class="button small"
+                            title="Change the job"
+                            i18n-title
+                            (click)="editor().open(job)"
+                            i18n
+                        >Change</button>
+                        <button
+                            type="button"
+                            class="button small"
+                            title="Delete the job; the files it copied stay"
+                            i18n-title
+                            (click)="remove(job)"
+                            i18n
+                        >Delete</button>
+                    }
+                </div>
+            </li>
+        } @empty {
+            <li class="access-empty muted" i18n>No sync jobs yet.</li>
+        }
+    </ul>
+}
+<sfe-sync-job-editor (saved)="load()" />
+<sfe-sync-dry-run />

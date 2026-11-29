@@ -9,7 +9,7 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 - **Sync jobs (API first)**: an administrator can save a sync job, which copies the changes of a folder to another
   place (a folder of the library or of a connection, either way, or between two connections), and run it by hand
-  through `api/sync-jobs` (the page comes later). A run copies new files, replaces files changed at the source (the
+  from **Administration › Background tasks › Sync jobs** (or through `api/sync-jobs`). A run copies new files, replaces files changed at the source (the
   old copy to the target's trash), leaves alone and reports files changed at the target since the job wrote them, and
   takes as its own the files already there and the same. A job can also **mirror** its folder: after the whole
   source was walked, what the source no longer has is deleted at the target (to its trash). Deletes are held when a
@@ -21,6 +21,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   needs a tick saying that what the job replaces or deletes there is gone for good. Each run is in the task history
   (task **Sync job**). New right `sync.manage`, given to the Administrators of existing spaces; new tables
   `SyncJobs` and `SyncRecords` (SQL Server migrations; added to SQLite files at start).
+  The page lists the jobs with their folders, mode and last result (or their run, with **Stop**), and makes or
+  changes one in a sheet: the two folders picked by opening the places and their folders, the mode, a mirror's
+  limits, the patterns left out. **Dry run** opens its list when it ends; **Run and delete** appears once a
+  mirror's deletes were held.
 
 - **FTP connections**: FTP is a new kind of connection (a NAS, a web host, vsftpd, FileZilla Server…), with nothing
   to set up on the server: each person types the server's name or address (with its port and a folder if needed;

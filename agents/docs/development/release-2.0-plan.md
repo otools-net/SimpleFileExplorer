@@ -848,8 +848,11 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     them past the guards (never past an unread source folder); a dry run's list is `GET …/dry-run`, paged by byte
     offset, its summary not the job's last run. New `ITransferEndpoint.DeleteAsync` (connection side: folder rules
     and tags go too).
-  - [ ] **7.2a3 Sync jobs page** (client): an administration page (list, edit with the place pickers, run, dry run
-    and its list, last result), user docs with screenshots, e2e quick set.
+  - [x] **7.2a3 Sync jobs page** (client): an administration page (list, edit with the place pickers, run, dry run
+    and its list, last result), user docs with screenshots, e2e quick set. Done: Background tasks › **Sync jobs**
+    ([sync-jobs](../features/sync-jobs.md#the-page)); the API's request plumbing moved to `ApiRequests` first
+    (`api.service.ts` had no room), sync routes through `changeOrRefused` (409 rejects); a job changed keeps its
+    folders until its picker is opened (the browser falls back to the root on a folder it can't list).
   - [ ] **7.2b** as above.
 
 ### Phase 8: release 2.0
@@ -872,12 +875,14 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-29, night):** **7.2a2** done (mirror, guards, name patterns, dry run:
-  [sync-jobs](../features/sync-jobs.md#mirror)). Next: **7.2a3** (the sync jobs page: list, edit with the place
-  pickers, mode, patterns and limits, run / dry run / run allowing deletes, the dry run's list paged by `next`, last
-  result; user docs with screenshots; e2e quick set). Query records with `[AsParameters]` need
-  `[FromQuery(Name = "camelCase")]` or the OpenAPI document shows PascalCase names.
-- **Session before (2026-11-29, later):** **7.2** split into a1–a3 and b; **7.2a1** done (stored jobs, record, copy
+- **Last session (2026-11-29, late night):** **7.2a3** done (the sync jobs page:
+  [sync-jobs](../features/sync-jobs.md#the-page)). Next: **7.2b** (sync jobs schedulable, run history and failures
+  in the notification centre). New client routes go in `api.service.ts` (room freed by `ApiRequests`); a route whose
+  409 is a refusal uses `getOrRefused` / `changeOrRefused`. The initial bundle was already 12 kB over its 980 kB
+  warning budget before this step (now 14 kB): look at [bundle-size](bundle-size.md) before adding eager code.
+- **Session before (2026-11-29, night):** **7.2a2** done (mirror, guards, name patterns, dry run). Query records with
+  `[AsParameters]` need `[FromQuery(Name = "camelCase")]` or the OpenAPI document shows PascalCase names.
+- **Earlier (2026-11-29, later):** **7.2** split into a1–a3 and b; **7.2a1** done (stored jobs, record, copy
   runs through `api/sync-jobs`). Owner: rclone is considered only after 2.0. Nested `[AsParameters]` records don't
   bind (flatten them, as `SyncRouteServices`); run `dotnet csharpier format` on named files only: on a folder it
   reformats untouched files (its version differs).

@@ -35,6 +35,7 @@
 @import './styles/access.css';
 @import './styles/connections.css';
 @import './styles/access-tokens.css';
+@import './styles/sync.css';
 @import './styles/toasts.css';
 @import './styles/notifications.css';
 @import './styles/help.css';

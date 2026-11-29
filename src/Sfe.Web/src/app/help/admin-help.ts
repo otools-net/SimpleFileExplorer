@@ -72,7 +72,13 @@ export const ADMIN_HELP: Readonly<Record<string, SectionHelp>> = {
     },
     tasks: {
         page: 'administration/background-tasks.md',
-        subpages: { tasks: 'tasks', schedules: 'schedules', history: 'history', settings: 'settings' },
+        subpages: {
+            tasks: 'tasks',
+            schedules: 'schedules',
+            history: 'history',
+            sync: 'sync-jobs',
+            settings: 'settings',
+        },
     },
     logs: { page: 'administration/logs.md', subpages: { entries: 'log', settings: 'settings' } },
     system: {

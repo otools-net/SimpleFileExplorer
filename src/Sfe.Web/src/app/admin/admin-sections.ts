@@ -8,6 +8,7 @@
 
 import { Right, Rights, SETTINGS_RIGHTS } from '../core/rights';
 import { ALL_TOKENS_PAGE, MY_TOKENS_PAGE, TOKEN_SETTINGS_PAGE } from '../tokens/token-pages';
+import { SYNC_JOBS_PAGE } from '../sync/sync-page';
 
 export interface AdminSubpage {
     id: string;
@@ -397,6 +398,7 @@ their logs.`,
                 Rights.scheduleTasks,
             ),
             page('history', $localize`History`, $localize`The tasks' past runs, with their logs.`, Rights.viewTasks),
+            SYNC_JOBS_PAGE,
             settingsPage('tasks', $localize`How long runs and their logs are kept.`),
         ],
     },

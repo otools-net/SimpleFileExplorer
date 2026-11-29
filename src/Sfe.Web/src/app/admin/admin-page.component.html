@@ -385,11 +385,15 @@
                                 <sfe-video-streams />
                             }
                             @case ('tasks') {
-                                <sfe-tasks-section
-                                    [tab]="subpage().id"
-                                    (selectTab)="select($event)"
-                                    (openTrickplay)="go('trickplay', 'activity')"
-                                />
+                                @if (subpage().id === 'sync') {
+                                    <sfe-sync-jobs />
+                                } @else {
+                                    <sfe-tasks-section
+                                        [tab]="subpage().id"
+                                        (selectTab)="select($event)"
+                                        (openTrickplay)="go('trickplay', 'activity')"
+                                    />
+                                }
                             }
                             @case ('logs') {
                                 <sfe-logs-section (openSettings)="select('settings')" />

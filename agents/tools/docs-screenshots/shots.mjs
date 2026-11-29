@@ -1413,6 +1413,34 @@ const scenes = {
         await b.shot(OUT + 'admin-access-tokens.png');
         await b.close();
     },
+    /**
+     * Background tasks › Sync jobs: a copy job run once, a mirror tried by a dry run, then the sheet changing the
+     * mirror with its target's picker open. Run on a fresh seed: a rerun lists the jobs twice.
+     */
+    async sync() {
+        const json = (method, url, data) => `fetch('${url}', { method: '${method}', headers: { 'Content-Type': 'application/json', 'X-SFE-Request': '1' }, body: JSON.stringify(${JSON.stringify(data)}) }).then(r => r.json())`;
+        const job = (name, source, target, mode, more = {}) => ({ name, source: { connection: null, path: source }, target: { connection: null, path: target }, mode, exclusions: [], ...more });
+        const ended = id => `(async () => { for (let i = 0; i < 60; i++) { const j = await fetch('api/v1/sync-jobs/${id}').then(r => r.json()); if (!j.run) return 1; await new Promise(r => setTimeout(r, 500)); } return 0; })()`;
+        const b = await session({ height: 900 });
+        await b.goto(BASE, 1500);
+        await b.eval(api('POST', 'api/v1/files/folders', { path: '', name: 'Backup' }));
+        const copy = await b.eval(json('POST', 'api/v1/sync-jobs', job('Music to the backup', 'Music', 'Backup/Music', 'copy')));
+        const mirror = await b.eval(json('POST', 'api/v1/sync-jobs', job('Photos mirror', 'Photos', 'Backup/Photos', 'mirror', { exclusions: ['*.tmp'], deleteLimitCount: 500 })));
+        await b.eval(api('POST', 'api/v1/files/folders', { path: 'Backup', name: 'Music' }));
+        await b.eval(api('POST', 'api/v1/files/folders', { path: 'Backup', name: 'Photos' }));
+        await b.eval(api('POST', `api/v1/sync-jobs/${copy.id}/run`));
+        await b.eval(ended(copy.id));
+        await b.eval(api('POST', `api/v1/sync-jobs/${mirror.id}/run?dryRun=true`));
+        await b.eval(ended(mirror.id));
+        await b.open(admin('tasks', 'sync'), 3000);
+        await b.shot(OUT + 'admin-sync-jobs.png');
+        await b.eval(`[...document.querySelectorAll('[data-job="${mirror.id}"] button')].find(x => x.textContent.trim() === 'Change').click(); 1`);
+        await sleep(1500);
+        await b.eval(`[...document.querySelectorAll('[data-side="target"] button')].find(x => x.textContent.trim() === 'Change…').click(); 1`);
+        await sleep(1500);
+        await b.shot(OUT + 'sync-job-editor.png');
+        await b.close();
+    },
     async streams() {
         const b = await session({ height: 900 });
         await b.open(admin('playback', 'streams'), 2000);

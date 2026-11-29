@@ -1,0 +1,156 @@
+<sfe-sheet #sheet [heading]="heading()" [wide]="true">
+    <form class="access-form sync-form" novalidate (submit)="save($event)">
+        <div class="field">
+            <label class="field-label" for="sync-name" i18n>Name</label>
+            <input
+                id="sync-name"
+                type="text"
+                autocomplete="off"
+                placeholder="For example Photos to the NAS"
+                i18n-placeholder
+                [value]="name()"
+                (input)="name.set(valueOf($event))"
+            >
+            @if (errors()['name']; as error) {
+                <span class="field-error">{{ error }}</span>
+            }
+        </div>
+        @for (side of sides; track side) {
+            <div class="field sync-side" [attr.data-side]="side">
+                <span class="field-label">
+                    @if (side === 'source') {
+                        <ng-container i18n>Folder to copy</ng-container>
+                    } @else {
+                        <ng-container i18n>Copied into</ng-container>
+                    }
+                </span>
+                <div class="sync-chosen">
+                    <span class="sync-chosen-place">{{ chosen(side) }}</span>
+                    <button
+                        type="button"
+                        class="button small"
+                        [attr.aria-expanded]="picking() === side"
+                        title="Pick the folder by opening the places and their folders"
+                        i18n-title
+                        (click)="toggle(side)"
+                    >
+                        @if (picking() === side) {
+                            <ng-container i18n>Done</ng-container>
+                        } @else {
+                            <ng-container i18n>Change…</ng-container>
+                        }
+                    </button>
+                </div>
+                @if (picking() === side) {
+                    <sfe-folder-browser [browser]="browser(side)" />
+                }
+                @if (errors()[side + '.path']; as error) {
+                    <span class="field-error">{{ error }}</span>
+                }
+            </div>
+        }
+        <fieldset class="field">
+            <legend class="field-label" i18n>What a run does</legend>
+            @for (choice of modes; track choice) {
+                <label class="check">
+                    <input
+                        type="radio"
+                        name="sync-mode"
+                        [value]="choice"
+                        [checked]="mode() === choice"
+                        (change)="mode.set(choice)"
+                    >
+                    <span>{{ modeNames[choice] }}<span class="field-hint">{{ modeHints[choice] }}</span></span>
+                </label>
+            }
+        </fieldset>
+        @if (mode() === 'mirror') {
+            <div class="access-columns">
+                <div class="field">
+                    <label class="field-label" for="sync-percent" i18n>Delete at most (% of the target)</label>
+                    <input
+                        id="sync-percent"
+                        type="number"
+                        min="1"
+                        max="100"
+                        placeholder="50"
+                        [value]="percent()"
+                        (input)="percent.set(valueOf($event))"
+                    >
+                    @if (errors()['deleteLimitPercent']; as error) {
+                        <span class="field-error">{{ error }}</span>
+                    }
+                </div>
+                <div class="field">
+                    <label class="field-label" for="sync-count" i18n>Delete at most (files)</label>
+                    <input
+                        id="sync-count"
+                        type="number"
+                        min="0"
+                        placeholder="No limit"
+                        i18n-placeholder
+                        [value]="count()"
+                        (input)="count.set(valueOf($event))"
+                    >
+                    @if (errors()['deleteLimitCount']; as error) {
+                        <span class="field-error">{{ error }}</span>
+                    }
+                </div>
+            </div>
+            <span class="field-hint" i18n>A run that would delete more deletes nothing, and says so. The share counts
+            from 10 files on; empty: 50 %.</span>
+        }
+        <div class="field">
+            <label class="field-label" for="sync-exclusions" i18n>Leave out</label>
+            <textarea
+                id="sync-exclusions"
+                rows="3"
+                spellcheck="false"
+                placeholder="*.tmp"
+                i18n-placeholder
+                [value]="exclusions()"
+                (input)="exclusions.set(valueOf($event))"
+            ></textarea>
+            <span class="field-hint" i18n>One name pattern per line, at both sides: <code>*</code> any characters,
+            <code>?</code> one, <code>**</code> any folders. With a <code>/</code>, a path from the job's
+            folders.</span>
+            @if (errors()['exclusions']; as error) {
+                <span class="field-error">{{ error }}</span>
+            }
+        </div>
+        @if (targetIsConnection()) {
+            <label class="check">
+                <input type="checkbox" [checked]="forGood()" (change)="forGood.set(checkedOf($event))">
+                <span><ng-container i18n>Replace and delete for good</ng-container><span class="field-hint" i18n>
+                Needed when the connection has no trash (WebDAV, SFTP, FTP…): the files the job replaces or deletes
+                there are gone.</span></span>
+            </label>
+            @if (errors()['forGoodAllowed']; as error) {
+                <span class="field-error">{{ error }}</span>
+            }
+        }
+        @if (problem(); as problem) {
+            <p class="form-error">{{ problem }}</p>
+        }
+    </form>
+    <button
+        sheetFooter
+        type="button"
+        class="button"
+        title="Close without saving (Esc)"
+        i18n-title
+        (click)="sheet.close()"
+        i18n
+    >Cancel</button>
+    <span sheetFooter class="spacer"></span>
+    <button
+        sheetFooter
+        type="button"
+        class="button primary"
+        title="Save the job; it runs when you start it"
+        i18n-title
+        [disabled]="saving() || !name().trim()"
+        (click)="save()"
+        i18n
+    >Save</button>
+</sfe-sheet>

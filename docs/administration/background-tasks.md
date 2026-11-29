@@ -60,6 +60,37 @@ summary) are listed here too.
   [notifications](../user-guide/browsing.md#notifications); their **Open** button leads here, on that run
   (`admin?section=tasks&page=history&run=<id>`).
 
+## Sync jobs
+
+![Background tasks › Sync jobs](../images/admin-sync-jobs.png)
+
+A sync job copies a folder's new and changed files to another folder: in the library or in a
+[connection](connections.md), on either side. Right `sync.manage` (Administrators), with `files.copy` (and
+`connections.use` for a connection). Jobs run when you start them.
+
+- **New sync job** opens the job's sheet: its **Name**, the **Folder to copy** and the folder it is **Copied into**
+  (**Change…** opens the places and their folders: the folder opened is the one chosen), and what a run does:
+  - **Copy the changes**: files missing at the target are copied, files changed at the source since the job wrote
+    them are replaced (the old one to the target's trash). Nothing is deleted.
+  - **Mirror**: as copying, then what the source no longer has is deleted at the target (to its trash), after the
+    whole source was read. **Delete at most** a share of the target (50 % when empty, counted from 10 files on) or a
+    number of files: a run that would delete more deletes nothing and says so in its result.
+- **Leave out**: name patterns, one per line, left out at both sides (`*` any characters, `?` one, `**` any
+  folders; with a `/`, a path from the job's folders, e.g. `Raw/**`).
+- **Replace and delete for good**: a target connection without a trash (WebDAV, SFTP, FTP…) needs it ticked.
+- A file changed at the target since the job wrote it is left alone and counted as changed at the target. A file
+  already the same at the target (size, and content hash when both places give one) is taken as the job's.
+- Each job shows its folders, mode and last result, or its run going on, with:
+  - **Run**: a run in the background (**Stop** ends it after the file it writes).
+  - **Dry run**: the same walk writing nothing; its list opens when it ends. **Last dry run** shows the list again:
+    what a run would copy, replace, delete or leave alone (**Show more** reads the next lines).
+  - **Run and delete**, after a mirror's deletes were held by its limits: runs again, deleting past them (asked first).
+  - **Change** (changing the folders forgets what the job wrote: the next run compares the files again) and
+    **Delete** (the files it copied stay).
+- Runs are in the [History](#history) (task **Sync job**).
+
+![A sync job's sheet](../images/sync-job-editor.png)
+
 ## Settings
 
 ![Background tasks › Settings](../images/admin-tasks-settings.png)
