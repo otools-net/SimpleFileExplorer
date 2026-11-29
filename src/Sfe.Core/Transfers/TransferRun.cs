@@ -315,44 +315,10 @@ internal sealed class TransferRun(JobRun job, TransferStart start, ILogger logge
         if (failure.Kind != RemoteErrorKind.CredentialsEnded)
             return;
         _signInEnded = true;
-        foreach (var id in await EndedConnectionsAsync(token))
+        foreach (var id in await TransferSignIns.EndedAsync(start, token))
         {
             if (start.SignInEnded is { } mark)
                 await mark(id);
-        }
-    }
-
-    /// <summary>
-    /// The connections whose sign-in ended: the one side that is a connection; with two, those that refuse a call.
-    /// </summary>
-    private async Task<List<int>> EndedConnectionsAsync(CancellationToken token)
-    {
-        var sides = new List<(int Id, ITransferEndpoint Side)>();
-        if (start.FromConnection is { } from)
-            sides.Add((from, Source));
-        if (start.To.ConnectionId is { } to)
-            sides.Add((to, Target));
-        if (sides.Count < 2)
-            return [.. sides.Select(s => s.Id)];
-        var ended = new List<int>();
-        foreach (var (id, side) in sides)
-        {
-            if (await HasEndedAsync(side, token))
-                ended.Add(id);
-        }
-        return ended;
-    }
-
-    private static async Task<bool> HasEndedAsync(ITransferEndpoint side, CancellationToken token)
-    {
-        try
-        {
-            await side.GetAsync("", token);
-            return false;
-        }
-        catch (RemoteStorageException failure)
-        {
-            return failure.Kind == RemoteErrorKind.CredentialsEnded;
         }
     }
 
