@@ -1,0 +1,54 @@
+@if (loadError(); as error) {
+    <p class="form-error">{{ error }}</p>
+}
+@if (providers().length) {
+    <div
+        class="settings-tabs provider-tabs"
+        role="tablist"
+        aria-label="Kinds of storage"
+        i18n-aria-label
+        (keydown)="onTabKey($event)"
+    >
+        @for (setup of providers(); track setup.kind) {
+            <button
+                type="button"
+                role="tab"
+                class="settings-tab"
+                [id]="'provider-tab-' + setup.kind"
+                [attr.data-tab]="setup.kind"
+                aria-controls="provider-panel"
+                [attr.aria-selected]="setup.kind === shown()?.kind"
+                [tabIndex]="setup.kind === shown()?.kind ? 0 : -1"
+                (click)="select(setup.kind)"
+            >
+                <svg [sfeIcon]="setup.icon"></svg>
+                {{ setup.name }}
+            </button>
+        }
+    </div>
+}
+@if (shown(); as setup) {
+    <section
+        class="provider"
+        id="provider-panel"
+        role="tabpanel"
+        [attr.aria-labelledby]="'provider-tab-' + setup.kind"
+        [attr.data-kind]="setup.kind"
+    >
+        <h3>
+            {{ setup.name }}
+            <span class="access-badge" data-state>
+                @if (setup.offered) {
+                    <ng-container i18n="a kind of storage that can be connected">Offered</ng-container>
+                } @else if (!setup.allowed) {
+                    <ng-container i18n="a kind of storage the settings don't allow">Not allowed</ng-container>
+                } @else {
+                    <ng-container i18n="a kind of storage not set up yet">Not set up</ng-container>
+                }
+            </span>
+        </h3>
+        <sfe-provider-setup [setup]="setup" [states]="states()" (changed)="load()" />
+    </section>
+} @else if (loaded() && !loadError()) {
+    <p class="field-hint" i18n>This server knows no kind of storage.</p>
+}

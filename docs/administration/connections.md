@@ -29,9 +29,9 @@ exists and can remove it, never open or change it.
 
 ![Administration › Connections › Providers](../images/admin-connections-setup.png)
 
-**Administration › Connections › Providers** lists every kind of storage this server knows, each marked **Offered**
-(people with the rights can connect), **Not set up** (its app is still to be registered and typed here) or **Not
-allowed** (the **Kinds allowed** setting leaves it out). A kind reached through an app you register at the provider
+**Administration › Connections › Providers** has a tab for every kind of storage this server knows (arrow keys move
+between them), each marked **Offered** (people with the rights can connect), **Not set up** (its app is still to be
+registered and typed here) or **Not allowed** (the **Kinds allowed** setting leaves it out). A kind reached through an app you register at the provider
 shows that app's settings, the return address to register, its secret and **Test**. Its settings are server settings
 (`connections.<kind>.<setting>`, `Sfe:Connections:<Kind>:<Setting>` in the [configuration](../configuration.md),
 which can fix them).

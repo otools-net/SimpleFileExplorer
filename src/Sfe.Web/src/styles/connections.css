@@ -98,11 +98,20 @@
     margin: 0;
 }
 
-/* Administration › Connections › Providers: one section per kind, its name over its setup. */
+/* Administration › Connections › Providers: one tab per kind, the open one's name over its setup. */
 .providers {
     display: flex;
     flex-direction: column;
-    gap: 28px;
+    gap: 16px;
+}
+
+.provider-tabs {
+    padding: 0;
+}
+
+.provider-tabs svg {
+    width: 16px;
+    height: 16px;
 }
 
 .provider > h3 {

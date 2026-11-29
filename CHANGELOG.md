@@ -12,6 +12,7 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   connection shows **My Drive** and the **Shared drives** the account sees; files are browsed, opened, played with
   seeking and downloaded (several as a zip), with their size, date and md5. Items of one name in a folder show the
   start of their id in their name so each opens apart. Changes, uploads, thumbnails and Google Docs come later.
+  Administration › Connections › Providers now shows one tab per kind instead of one after another.
   Nothing changes for existing installs. API: a provider's setup tells `appSecretRequired`; the settings have
   `connections.google-drive.clientId` (`Sfe:Connections:google-drive:ClientId` and `ClientSecret` in the
   configuration).

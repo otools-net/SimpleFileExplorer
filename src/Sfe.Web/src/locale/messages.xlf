@@ -7013,9 +7013,17 @@ Space “Holiday photos”
         <source>Remove the app secret? Sign-ins go on without it (PKCE).</source>
       </segment>
     </unit>
+    <unit id="7759164266675957762">
+      <notes>
+        <note category="location">src/app/connections/providers.component.html:8,9</note>
+      </notes>
+      <segment>
+        <source>Kinds of storage</source>
+      </segment>
+    </unit>
     <unit id="5258882959729159217">
       <notes>
-        <note category="location">src/app/connections/providers.component.ts:29,30</note>
+        <note category="location">src/app/connections/providers.component.html:42,43</note>
         <note category="description">a kind of storage that can be connected</note>
       </notes>
       <segment>
@@ -7024,7 +7032,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6187988476699573468">
       <notes>
-        <note category="location">src/app/connections/providers.component.ts:31,33</note>
+        <note category="location">src/app/connections/providers.component.html:44,46</note>
         <note category="description">a kind of storage the settings don&apos;t allow</note>
       </notes>
       <segment>
@@ -7033,7 +7041,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3409800673614986242">
       <notes>
-        <note category="location">src/app/connections/providers.component.ts:33,35</note>
+        <note category="location">src/app/connections/providers.component.html:46,48</note>
         <note category="description">a kind of storage not set up yet</note>
       </notes>
       <segment>
@@ -7042,7 +7050,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8719201359318057272">
       <notes>
-        <note category="location">src/app/connections/providers.component.ts:41,42</note>
+        <note category="location">src/app/connections/providers.component.html:53,55</note>
       </notes>
       <segment>
         <source>This server knows no kind of storage.</source>
@@ -7050,7 +7058,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1725342711711037918">
       <notes>
-        <note category="location">src/app/connections/providers.component.ts:68</note>
+        <note category="location">src/app/connections/providers.component.ts:66</note>
       </notes>
       <segment>
         <source>Could not load the providers: <ph id="0" equiv="reason" disp="error as Error).message"/></source>

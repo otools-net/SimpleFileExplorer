@@ -394,9 +394,12 @@ describe('Connections', () => {
             fields: [],
         };
 
+        let providers: ComponentFixture<ProvidersComponent> | undefined;
+
         async function open(): Promise<HTMLElement> {
             await loadConfig(api);
             const fixture = TestBed.createComponent(ProvidersComponent);
+            providers = fixture;
             await settle();
             return fixture.nativeElement as HTMLElement;
         }
@@ -406,17 +409,26 @@ describe('Connections', () => {
             api.settings.mockResolvedValue({ values: {}, customized: false, keys: {} });
         });
 
-        it('lists every kind with its state, and the app of those having one', async () => {
+        it('shows one tab per kind, the first open, with its state and the app of those having one', async () => {
             const el = await open();
 
+            const tabs = [...el.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+            expect(tabs.map((tab) => tab.textContent!.trim())).toEqual(['Dropbox', 'Fake']);
+            expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['true', 'false']);
             const dropbox = el.querySelector('[data-kind="dropbox"]')!;
-            const fake = el.querySelector('[data-kind="fake"]')!;
+            expect(el.querySelector('[data-kind="fake"]')).toBeNull();
             expect(dropbox.querySelector('[data-state]')!.textContent).toContain('Not set up');
-            expect(fake.querySelector('[data-state]')!.textContent).toContain('Offered');
             expect(dropbox.querySelector('[data-field="appKey"]')).not.toBeNull();
             expect(dropbox.querySelector<HTMLInputElement>('[data-return-address]')!.value).toBe(
                 'https://sfe/api/connections/oauth/callback',
             );
+
+            tabs[1].click();
+            await settle();
+            const fake = el.querySelector('[data-kind="fake"]')!;
+            expect(el.querySelector('[data-kind="dropbox"]')).toBeNull();
+            expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+            expect(fake.querySelector('[data-state]')!.textContent).toContain('Offered');
             expect(fake.querySelector('[data-field]')).toBeNull();
             expect(fake.querySelector('[data-return-address]')).toBeNull();
             expect(fake.querySelector('[data-secret]')).toBeNull();
@@ -490,6 +502,28 @@ describe('Connections', () => {
 
             expect(api.setProviderSecret).toHaveBeenCalledWith('dropbox', 'top-secret');
             expect(el.querySelector<HTMLInputElement>('[data-secret]')!.value).toBe('');
+            expect(api.connectionProviders).toHaveBeenCalledTimes(2);
+        });
+
+        it('moves between the tabs with the arrow keys, Home and End, and keeps the open one after a save', async () => {
+            const el = await open();
+            const list = el.querySelector<HTMLElement>('[role="tablist"]')!;
+
+            list.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+            await settle();
+            expect(el.querySelector('[data-kind="fake"]')).not.toBeNull();
+            expect(document.activeElement).toBe(el.querySelector('[data-tab="fake"]'));
+            list.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+            await settle();
+            expect(el.querySelector('[data-kind="dropbox"]')).not.toBeNull();
+            list.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+            await settle();
+            expect(el.querySelector('[data-kind="fake"]')).not.toBeNull();
+
+            // A reload (after a save) keeps the tab open.
+            await providers!.componentInstance.load();
+            await settle();
+            expect(el.querySelector('[data-kind="fake"]')).not.toBeNull();
             expect(api.connectionProviders).toHaveBeenCalledTimes(2);
         });
 
