@@ -38,7 +38,8 @@ public sealed class SftpStoreTests : FileStoreContract
 
         var capabilities = await world.Store.GetCapabilitiesAsync(Token);
 
-        Assert.IsTrue(capabilities is { RangedReads: true, Uploads: true, Moves: true, Copies: false });
+        Assert.IsTrue(capabilities is { RangedReads: true, Uploads: true, Moves: true, Copies: true });
         Assert.IsTrue(capabilities is { Trash: false, OwnTrash: false, ContentHash: null, MaxUploadPart: null });
+        Assert.IsTrue(capabilities is { ConflictQuestions: true, FolderMerge: true }, "Copies are transfer jobs");
     }
 }

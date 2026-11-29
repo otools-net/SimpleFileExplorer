@@ -83,7 +83,11 @@ external-access epic (plan done 2026-11-15, epic finalized 2026-11-19).
   make `MoveAsync(paths, target)` ambiguous). They answer `SfeJob.Ended`: no job on the server (`Id` 0),
   `Completed`, `Refresh` / `Answer` / `Cancel` do nothing, `RetryAsync` throws 404 (`InPlaceTransfers.StartAsync`).
   A clash left under Skip reads `Skipped`, as in the library; under Ask or Merge `Exists` (`ConflictQuestions`,
-  `FolderMerge` false). `KeepAccess` false moves as asked on both.
+  `FolderMerge` false). `KeepAccess` false moves as asked on both. A provider that can't copy (or move) on its
+  side but takes uploads (SFTP's copies): the store starts a real transfer job from the connection to itself
+  (`SfeConnection.CopyToAsync` with itself as the target; `SfeFileStoreCapabilities.ByJob`), so `Copies` is true
+  and `ConflictQuestions` / `FolderMerge` too (the shared suite's copy tests run on SFTP). The connection's own
+  `CopyAsync` (results, no job) still throws `SfeNotSupportedException` there.
 - Left out of the interface (they differ): `DeletePermanentlyAsync` (library only), properties (`sfe.Properties`
   vs `Files.GetPropertiesAsync` with the content hash).
 - **Shared suite:** `tests/Sfe.Client.Tests/FileStores/FileStoreContract.cs` (abstract, only through the

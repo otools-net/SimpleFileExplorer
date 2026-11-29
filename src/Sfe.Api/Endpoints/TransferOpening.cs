@@ -64,6 +64,18 @@ internal sealed class TransferOpening
         return null;
     }
 
+    /// <summary>The checked connection's provider moves (or copies) within it on its side.</summary>
+    public bool DoesItself(int? connection, bool move) =>
+        connection is { } id
+        && _capabilities.TryGetValue(id, out var can)
+        && (move ? can.ServerSideMove : can.ServerSideCopy);
+
+    /// <summary>How paths of a checked connection compare; the library's rule for the library.</summary>
+    public StringComparison ComparisonOf(int? connection) =>
+        connection is { } id && _capabilities.TryGetValue(id, out var can)
+            ? RemotePaths.ComparisonOf(can)
+            : StringComparison.OrdinalIgnoreCase;
+
     /// <summary>How the log and the task history name a checked connection (not its account); null: library.</summary>
     public string? NameOf(int? connection) => connection is { } id ? _names.GetValueOrDefault(id) : null;
 

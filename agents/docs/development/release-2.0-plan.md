@@ -801,12 +801,13 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     (`FileServerSessionPool`, `RecoveringSession`; [sessions](../features/sftp.md#sessions-pool-and-recovery)).
     Live check `agents/tools/sftp-check/run.sh` (OpenSSH, SFTPGo): 8 tests each pass (a restart of the server under a
     kept session among them); rclone's `serve sftp` dropped (no writes in parts).
-  - [ ] **6.8b Copies inside a connection that can't copy** (S–M). Today a copy inside an SFTP connection (and FTP's)
-    answers `NotSupported` (`ConnectionWriteEndpoints`: `ServerSideCopy`), and the web client still offers it.
-    Let a transfer job run within one connection when its provider lacks `ServerSideCopy` (`TransferEndpoints.Check`
-    refuses `From == To` today; `PlaceTransfers.between` returns null for one place), so copies stream through the
-    server with the transfers' checks, retries and history; Sfe.Client's `SfeConnectionFiles.CopyAsync` /
-    `InPlaceTransfers` falls back to it (`Copies` true then, the contract's copy tests run on SFTP); user docs.
+  - [x] **6.8b Copies inside a connection that can't copy** (S–M). Done 2026-11-29: note
+    [transfers](../features/transfers.md#within-one-connection). `api/files/jobs/transfer` takes one connection on
+    both sides when its provider can't do the kind itself (copies or moves; 400 otherwise); `TransferSamePlace`: a
+    folder into itself fails, a move into its folder is skipped, a copy meeting itself keeps both. Web client:
+    `PlaceTransfers.between` by the listed place's `serverSideCopy`. Sfe.Client: the store's `CopyAsync` /
+    `MoveAsync` start the job (`Copies`, `ConflictQuestions`, `FolderMerge` true then; the contract's copy tests
+    run on SFTP); the connection's own `CopyAsync` (results, no job) still throws there (decision below).
   - [ ] **6.8c FTP / FTPS** (M). A kind `ftp` on `FileServers/`: FluentFTP (MIT) or the protocol by hand; explicit
     TLS by default (FTPS), plain FTP only when the person ticks it (or a server setting); passive mode connecting to
     the control connection's address (`PASVEX` / `EPSV`: a server's PASV address is never followed); the address
@@ -845,9 +846,9 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-29):** **6.8a SFTP** done ([sftp](../features/sftp.md)), after **6.7 Nextcloud** and
-  **6.6 WebDAV**. Next: **6.8b** (copies inside a connection that can't copy, by a transfer job), then **6.8c FTP /
-  FTPS** on `Connections/FileServers/` (implement `IFileServerSession`, a fake connector like `FakeSftp`, reuse
+- **Last session (2026-11-29):** **6.8b** done (copies inside SFTP by a transfer job,
+  [transfers](../features/transfers.md#within-one-connection)), after **6.8a SFTP** ([sftp](../features/sftp.md)),
+  **6.7 Nextcloud** and **6.6 WebDAV**. Next: **6.8c FTP / FTPS** on `Connections/FileServers/` (implement `IFileServerSession`, a fake connector like `FakeSftp`, reuse
   `FakeFileServer` for the storage; add SFTPGo's FTP ports to `agents/tools/sftp-check/docker-compose.yml` or a
   `ftp-check/` of its own). Small leftover: the transfer dialog's warning for connections without a trash.
   Before: **6.5a–c** (Google Drive); (2026-11-28) **6.1** to **6.4**. A new provider's tests
@@ -981,7 +982,9 @@ until 6.3 makes app settings generic (2026-11-28); the home folder (5.4) is not 
 may name the account (`{user}`) (2026-11-28); menus (2.9): greyed only for the rights of file actions
 (Scans and previews…, quick links, Copy full path hidden instead), the selection bar never greyed; scan-as-you-go not recursive, 10 minutes; storage bar
 thresholds 85/95 %; sync jobs for administrators only; `AllowedRoots` off (1.5b) means spaces inside `Sfe:Root`
-only, not anywhere on the server (2026-11-27).
+only, not anywhere on the server (2026-11-27); a connection's own `SfeConnectionFiles.CopyAsync` (results at once,
+no job) doesn't fall back to a transfer job when its provider can't copy: it still throws `SfeNotSupportedException`,
+its doc pointing to `SfeConnection.CopyToAsync` with itself (the store's `CopyAsync` falls back) (2026-11-29).
 
 ## Open points (not blocking 2.0)
 

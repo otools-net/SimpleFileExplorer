@@ -217,7 +217,9 @@ public abstract class FileStoreContract
         CollectionAssert.IsSubsetOf(new[] { "a.mp4", "b.jpg" }, archive.Entries.Select(entry => entry.Name).ToArray());
     }
 
-    /// <summary>A store that can't copy (SFTP's) says so: true then, and the test ends there.</summary>
+    /// <summary>
+    /// A store that can't copy (a connection whose provider can't write) says so: true then, and the test ends there.
+    /// </summary>
     private async Task<bool> CopiesAreRefusedAsync(ISfeFileStore store)
     {
         if ((await store.GetCapabilitiesAsync(Token)).Copies)

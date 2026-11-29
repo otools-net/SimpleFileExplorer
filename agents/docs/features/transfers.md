@@ -2,9 +2,9 @@
 
 Code: `src/Sfe.Core/Transfers/` (`TransferJobs`, `TransferRun`, `TransferStart`, `TransferStream`,
 `TransferFileWriter`, `TransferCalls`, `TransferRetries`, `TransferRetry`, `TransferSummary`, `TransferTally`,
-`ContentHashes`, `IncrementalContentHash`, `TransferHashes`, `ITransferEndpoint`, `ITransferWrite`,
-`LibraryTransferEndpoint`, `LibraryTransfers`, `LibraryTransferWrite`, `LibraryDisk`, `RemoteTransferEndpoint`,
-`RemoteTransferWrite`, `RemoteTransferSide`, `RemoteTransferChecks`, `IConnectionJobAccess`); Api
+`TransferSamePlace`, `TransferSignIns`, `ContentHashes`, `IncrementalContentHash`, `TransferHashes`,
+`ITransferEndpoint`, `ITransferWrite`, `LibraryTransferEndpoint`, `LibraryTransfers`, `LibraryTransferWrite`,
+`LibraryDisk`, `RemoteTransferEndpoint`, `RemoteTransferWrite`, `RemoteTransferSide`, `RemoteTransferChecks`, `IConnectionJobAccess`); Api
 `TransferEndpoints.cs`, `TransferContracts.cs`, `TransferOpening.cs`, `ConnectionJobAccess`; client
 `files/place-transfers.ts`, `file-transfers.ts`, `operations-panel.component.ts`, the folder picker's Places level.
 Tests: `TransferJobsTests`, `TransferRouteTests`, `TransferRetryTests`, `TransferCallsTests`,
@@ -15,7 +15,8 @@ Tests: `TransferJobsTests`, `TransferRouteTests`, `TransferRetryTests`, `Transfe
 
 - `POST api/files/jobs/transfer` (`TransferRequest`: kind move / copy, from {connection?, paths}, to {connection?,
   path}, conflicts) starts a job, 202. Same place on both sides: 400 (their own routes). Connection to connection is
-  allowed: the bytes go through the server.
+  allowed: the bytes go through the server. One connection on both sides only when its provider can't do the kind
+  itself ([within one connection](#within-one-connection)).
 - `TransferJobs` is **per library**, on the library's `JobBoard` (the same ids, list, conflict questions and cancel as
   `FileJobs`): followed, answered and cancelled through the library's job routes; `FileJobView.FromConnection` /
   `ToConnection` name the places. Local to local stays in `FileJobs`.
@@ -60,6 +61,21 @@ Tests: `TransferJobsTests`, `TransferRouteTests`, `TransferRetryTests`, `Transfe
   tags go with the files (`tagsTravel`). A library folder with rules may be moved out (as for a delete, its rules go into the trash
   entry, [trash](trash.md); no warning of its own).
   A connection folder moved out loses its rules ([connection-folder-rules](connection-folder-rules.md)).
+
+## Within one connection
+
+- A connection whose provider can't copy (or move) on its side (SFTP's copies: `ServerSideCopy` false) does it by
+  this job, the same connection on both sides (each side opened on its own). The route takes it only then: the same
+  connection with a provider that does it itself answers 400 (its own `transfer` route), as the library on both
+  sides does (`TransferOpening.DoesItself`).
+- `TransferStart.SamePlace` and `PathComparison` (the connection's case rule) drive `TransferSamePlace`, the
+  library's own rules there: a folder into itself or below it fails ("can't go into itself": the walk would never
+  end), a move into the folder it is in is skipped ("already there"), and a copy meeting itself at the target keeps
+  both without asking (checked before a retry's "written before", which would take it for done; replacing would
+  take the source away).
+- The web client sends it here (`PlaceTransfers.between`) when the listed place says so (`serverSideCopy` /
+  `serverSideMove` false), not before it is listed (no name yet: unknown); Sfe.Client's store does too
+  ([client-library](client-library.md)).
 
 ## Retry (`TransferRetries`)
 

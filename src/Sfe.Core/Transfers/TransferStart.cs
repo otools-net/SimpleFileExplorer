@@ -56,6 +56,18 @@ public sealed record TransferStart
     /// <summary>The largest file that may go into a connection (<c>Files:Uploads:MaxFileSizeMegabytes</c>).</summary>
     public int? MaxFileMegabytes { get; internal init; }
 
+    /// <summary>
+    /// How paths of the connection compare (its rule for case), for a transfer within one connection
+    /// (<see cref="SamePlace"/>).
+    /// </summary>
+    public StringComparison PathComparison { get; init; } = StringComparison.OrdinalIgnoreCase;
+
+    /// <summary>
+    /// Both sides are the same connection: its provider can't do the move or copy on its side, so the bytes go
+    /// through the server (<see cref="TransferSamePlace"/>).
+    /// </summary>
+    public bool SamePlace => FromConnection is { } from && from == To.ConnectionId;
+
     /// <summary>The source as people read it: the library, or the connection.</summary>
     public string SourceText => Text(FromConnection, FromName);
 

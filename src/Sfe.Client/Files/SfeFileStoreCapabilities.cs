@@ -38,7 +38,8 @@ public sealed class SfeFileStoreCapabilities
     /// <summary>
     /// A move's or copy's clash with <see cref="SfeConflictChoice.Ask"/> makes the job wait for an answer
     /// (<see cref="SfeJobWaitOptions.OnConflict"/>); without it the item is left, its result
-    /// <see cref="SfeItemStatus.Exists"/>.
+    /// <see cref="SfeItemStatus.Exists"/>. A connection's moves and copies done by its provider never ask: true there
+    /// when those of one kind are done by a transfer job (its provider can't, as SFTP can't copy).
     /// </summary>
     public bool ConflictQuestions { get; init; }
 
@@ -62,16 +63,28 @@ public sealed class SfeFileStoreCapabilities
     /// <summary>The name of the content hash it gives (<c>dropbox</c>, <c>sha256</c>…); null for none.</summary>
     public string? ContentHash { get; init; }
 
-    /// <summary>A connection's capabilities, as the store's.</summary>
-    internal static SfeFileStoreCapabilities Of(SfeConnectionCapabilities connection) =>
-        new()
+    /// <summary>
+    /// A connection's capabilities, as the store's: moves and copies its provider can't do on its side are done by a
+    /// transfer job when files can be written to it (<see cref="ByJob"/>), with the job's clash questions and merges.
+    /// </summary>
+    internal static SfeFileStoreCapabilities Of(SfeConnectionCapabilities connection)
+    {
+        var jobs = ByJob(connection, SfeJobKind.Move) || ByJob(connection, SfeJobKind.Copy);
+        return new()
         {
             RangedReads = connection.RangedReads,
             Uploads = connection.UploadsInParts,
             MaxUploadPart = connection.MaxUploadPart,
-            Moves = connection.ServerSideMove,
-            Copies = connection.ServerSideCopy,
+            Moves = connection.ServerSideMove || connection.UploadsInParts,
+            Copies = connection.ServerSideCopy || connection.UploadsInParts,
+            ConflictQuestions = jobs,
+            FolderMerge = jobs,
             OwnTrash = connection.OwnTrash,
             ContentHash = connection.ContentHash,
         };
+    }
+
+    /// <summary>A move or copy inside the connection is a transfer job: its provider can't do it on its side.</summary>
+    internal static bool ByJob(SfeConnectionCapabilities connection, SfeJobKind kind) =>
+        !(kind == SfeJobKind.Move ? connection.ServerSideMove : connection.ServerSideCopy) && connection.UploadsInParts;
 }

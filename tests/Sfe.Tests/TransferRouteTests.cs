@@ -104,6 +104,46 @@ public sealed class TransferRouteTests
     }
 
     [TestMethod]
+    public async Task ACopyWithinAConnectionThatCantCopyIsAJob()
+    {
+        _provider.Capabilities = _provider.Capabilities with { ServerSideCopy = false };
+
+        var into = await FinishedAsync((await StartAsync(Copy(_id, ["a.txt"], _id, "Trips"))).Id);
+        var beside = await FinishedAsync((await StartAsync(Copy(_id, ["a.txt", "Trips"], _id, ""))).Id);
+        var itself = await FinishedAsync((await StartAsync(Copy(_id, ["Trips"], _id, "Trips"))).Id);
+
+        Assert.AreEqual(((int?)_id, (int?)_id), (into.FromConnection, into.ToConnection));
+        Assert.AreEqual(FileOperationStatus.Done, into.Results.Single().Status, into.Results.Single().Message);
+        Assert.AreEqual("text a", _account.TextOf("Photos/Trips/a.txt"));
+        CollectionAssert.AreEqual(
+            new[] { "a (2).txt", "Trips (2)" },
+            beside.Results.Select(r => r.NewPath).ToArray(),
+            "A copy into its own folder keeps both, never asked"
+        );
+        Assert.AreEqual("text a", _account.TextOf("Photos/a (2).txt"));
+        Assert.AreEqual("text a", _account.TextOf("Photos/Trips (2)/a.txt"));
+        Assert.AreEqual("text a", _account.TextOf("Photos/a.txt"));
+        Assert.AreEqual(FileOperationStatus.Failed, itself.Results.Single().Status);
+        StringAssert.Contains(itself.Results.Single().Message, "can't go into itself");
+    }
+
+    [TestMethod]
+    public async Task AMoveWithinAConnectionThatCantMoveIsAJob()
+    {
+        _provider.Capabilities = _provider.Capabilities with { ServerSideMove = false };
+
+        var there = await FinishedAsync((await StartAsync(Move(_id, ["a.txt"], _id, ""))).Id);
+        var moved = await FinishedAsync((await StartAsync(Move(_id, ["a.txt"], _id, "Trips"))).Id);
+        using var copy = await PostAsync(Copy(_id, ["Trips"], _id, ""));
+
+        Assert.AreEqual(FileOperationStatus.Skipped, there.Results.Single().Status, "Already there");
+        Assert.AreEqual(FileOperationStatus.Done, moved.Results.Single().Status, moved.Results.Single().Message);
+        Assert.IsFalse(_account.Exists("Photos/a.txt"));
+        Assert.AreEqual("text a", _account.TextOf("Photos/Trips/a.txt"));
+        Assert.AreEqual(HttpStatusCode.BadRequest, copy.StatusCode, "Its provider copies on its side");
+    }
+
+    [TestMethod]
     public async Task AStartedTransferIsFollowedThroughTheJobRoutes()
     {
         using var started = await PostAsync(Copy(null, ["RFile1.txt", "ChildDir"], _id, "Trips"));
@@ -210,6 +250,12 @@ public sealed class TransferRouteTests
 
     private static TransferRequest Copy(int? from, IReadOnlyList<string> paths, int? to, string target) =>
         new("copy", new TransferSide(from, paths), new TransferTarget(to, target));
+
+    private static TransferRequest Move(int? from, IReadOnlyList<string> paths, int? to, string target) =>
+        Copy(from, paths, to, target) with
+        {
+            Kind = "move",
+        };
 
     private async Task<int> CreateConnectionAsync(int ownerId)
     {

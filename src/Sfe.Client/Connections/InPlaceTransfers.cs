@@ -57,7 +57,9 @@ internal sealed class InPlaceTransfers
     /// <summary>
     /// <see cref="TransferAsync"/> as <see cref="ISfeFileStore"/> has it: a job that has ended, each item's result in
     /// <see cref="SfeJobStatus.Results"/> (a clash left by Skip is <see cref="SfeItemStatus.Skipped"/>, as in the
-    /// library). Only <see cref="SfeJobOptions.Conflicts"/> and <see cref="SfeJobOptions.KeepAccess"/> are used.
+    /// library). Only <see cref="SfeJobOptions.Conflicts"/> and <see cref="SfeJobOptions.KeepAccess"/> are used. When
+    /// the provider can't do it on its side, a transfer job within the connection does (the bytes go through the
+    /// server; clashes asked, folders merged, as between places).
     /// </summary>
     public async Task<SfeJob> StartAsync(
         SfeJobKind kind,
@@ -68,6 +70,16 @@ internal sealed class InPlaceTransfers
     )
     {
         options ??= new SfeJobOptions();
+        if (await ThroughTheServerAsync(kind, cancellationToken).ConfigureAwait(false))
+        {
+            return kind == SfeJobKind.Move
+                ? await _connection
+                    .MoveToAsync(paths, _connection, targetFolder, options, cancellationToken)
+                    .ConfigureAwait(false)
+                : await _connection
+                    .CopyToAsync(paths, _connection, targetFolder, options, cancellationToken)
+                    .ConfigureAwait(false);
+        }
         var started = DateTimeOffset.UtcNow;
         var transfer = new SfeConnectionTransferOptions
         {
@@ -91,6 +103,13 @@ internal sealed class InPlaceTransfers
             ToConnection = _connection.Id,
         };
         return SfeJob.Ended(_transport, status);
+    }
+
+    /// <summary>The provider can't move (or copy) on its side, but files can be written to it: a job does it.</summary>
+    private async Task<bool> ThroughTheServerAsync(SfeJobKind kind, CancellationToken cancellationToken)
+    {
+        var capabilities = await _connection.GetCapabilitiesAsync(cancellationToken).ConfigureAwait(false);
+        return SfeFileStoreCapabilities.ByJob(capabilities, kind);
     }
 
     private static SfeJobItem JobItem(SfeConnectionTransferResult result, bool skipped) =>

@@ -291,7 +291,8 @@ public sealed class SfeConnectionFiles : ISfeFileStore
     /// <param name="targetFolder">Where to.</param>
     /// <param name="options">Name clashes and folder access; none: clashes left, access gains refused.</param>
     /// <param name="cancellationToken">Stops waiting for the server.</param>
-    /// <exception cref="SfeNotSupportedException">The provider can't move on its side.</exception>
+    /// <exception cref="SfeNotSupportedException">The provider can't move on its side: a job of
+    /// <see cref="SfeConnection.MoveToAsync"/> naming this connection as the target does it then.</exception>
     public Task<IReadOnlyList<SfeConnectionTransferResult>> MoveAsync(
         IEnumerable<string> paths,
         string targetFolder,
@@ -307,7 +308,9 @@ public sealed class SfeConnectionFiles : ISfeFileStore
     /// <param name="targetFolder">Where to.</param>
     /// <param name="options">Name clashes; none: clashes left.</param>
     /// <param name="cancellationToken">Stops waiting for the server.</param>
-    /// <exception cref="SfeNotSupportedException">The provider can't copy on its side.</exception>
+    /// <exception cref="SfeNotSupportedException">The provider can't copy on its side: a job of
+    /// <see cref="SfeConnection.CopyToAsync"/> naming this connection as the target does it then (as the store's
+    /// <see cref="ISfeFileStore.CopyAsync"/> does).</exception>
     public Task<IReadOnlyList<SfeConnectionTransferResult>> CopyAsync(
         IEnumerable<string> paths,
         string targetFolder,

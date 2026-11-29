@@ -34,7 +34,8 @@ public static class ConnectionWriteEndpoints
         `kind` `move` or `copy`, each of `paths` (at most {MaxItems}) into the folder `target`, done by the provider.
         `conflict`: `fail` (status `exists`), `keepBoth` (the provider's numbering) or `replace` (a file only; a
         folder is never replaced). An item moved where it is is `skipped`; a folder into itself `invalid`. 409
-        `{ConnectionProblems.NotSupportedType}` when the provider cannot move or copy on its side. A moved folder's
+        `{ConnectionProblems.NotSupportedType}` when the provider cannot move or copy on its side (a job of
+        `api/files/jobs/transfer` naming the connection on both sides does it then). A moved folder's
         rules follow it for every library (`conflict` status when the library's are set where it goes); a move
         letting more of the library's people see or change a folder answers 409 `{ConnectionMoves.AccessGainsType}`
         with its `gains` (as `api/files/jobs/check`) unless `keepAccess` is given (true pins their current access).

@@ -287,7 +287,10 @@ in the usual listing: folders first, sorted as you choose, pictures and videos s
   and moving or copying inside the connection by cut and paste
   (Ctrl+X / Ctrl+C, Ctrl+V) or by dragging onto a folder. A connection made read only shows none of them. Google
   Drive copies files only: a folder copied there is made again and its files copied one by one, which takes a while
-  for a large folder. An SFTP server can't copy: a copy inside an SFTP connection is refused for now (moves work).
+  for a large folder. An SFTP server can't copy: a copy inside an SFTP connection is done by SFE, which reads each
+  file and writes it again, as between two places (it shows in the operations panel, with its progress, a question
+  when a name is taken, and Retry for what failed). A copy into the folder it is in keeps both (a number is added to
+  its name); a folder can't be copied into itself.
 - **Upload** files or folders (the button, or dropping them from the desktop) on such a connection: each part goes
   on to the provider as it arrives, nothing is kept on the server. A Nextcloud or WebDAV server takes a file in one
   piece: the parts wait in a file on the server running SFE (its free space is checked first) and are sent once the last one

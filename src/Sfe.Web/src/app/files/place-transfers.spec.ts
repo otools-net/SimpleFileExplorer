@@ -193,6 +193,30 @@ describe('pastes between places', () => {
         });
         expect(api.startTransfer).not.toHaveBeenCalled();
     });
+
+    it('copies within a connection whose provider can’t copy through a transfer job; moves stay its own', async () => {
+        config.place.set({ ...dropbox(), name: 'Server', serverSideCopy: false });
+        api.connectionFiles.mockResolvedValue({ items: [{ path: trip.path, status: 'done' }] });
+        transfers.keep('copy', [trip]);
+        transfers.paste('Saved');
+        await settle();
+        transfers.keep('move', [trip]);
+        transfers.paste('Saved');
+        await settle();
+
+        expect(api.startTransfer).toHaveBeenCalledExactlyOnceWith({
+            kind: 'copy',
+            from: { connection: 7, paths: [trip.path] },
+            to: { connection: 7, path: 'Saved' },
+            conflicts: 'ask',
+        });
+        expect(api.connectionFiles).toHaveBeenCalledExactlyOnceWith(7, 'transfer', {
+            kind: 'move',
+            paths: [trip.path],
+            target: 'Saved',
+            conflict: 'fail',
+        });
+    });
 });
 
 describe('the folder picker with places', () => {

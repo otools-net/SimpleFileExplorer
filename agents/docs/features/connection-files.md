@@ -106,7 +106,8 @@ with the library: [transfers](transfers.md).
   the library's or the connection's routes for the dialogs. The clipboard (`FileClipboard.connection`) and the drag
   data (`drag-items.ts`: `{ connection, paths }`, a plain array = the library) carry the place; `PlaceTransfers`
   routes one connection → its `transfer`, the library → the library's jobs, two places →
-  [transfers](transfers.md).
+  [transfers](transfers.md); a copy (or move) within the connection listed whose provider can't do it on its side
+  (`serverSideCopy` false: SFTP) → a transfer job too ([within one connection](transfers.md#within-one-connection)).
 
 ## Uploads (`ConnectionUploadEndpoints`)
 

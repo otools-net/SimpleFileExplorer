@@ -22,9 +22,11 @@ public static class TransferEndpoints
     private static readonly string Description = $"""
         `kind` `move` or `copy`; `from`: a `connection` (null: the library) and its `paths` (at most
         {TransferJobs.MaxItems}); `to`: a `connection` (null: the library) and the folder `path`. Within the library
-        use `api/files/jobs`, within one connection `api/connections/{"{id}"}/files/transfer`: 400 here. A connection
-        the caller may not use answers 404, one it only reads 403 when written to (the target, a move's source), 409
-        when it cannot be opened (sign in again). Answers 202 with the job, followed through `api/files/jobs/{"{id}"}`;
+        use `api/files/jobs` (400 here). Within one connection `api/connections/{"{id}"}/files/transfer` does it at
+        once when its provider moves or copies on its side (400 here then); else this job does, the bytes going through
+        the server (a folder into itself fails, a copy into its own folder keeps both). A connection the caller may not
+        use answers 404, one it only reads 403 when written to (the target, a move's source), 409 when it cannot be
+        opened (sign in again). Answers 202 with the job, followed through `api/files/jobs/{"{id}"}`;
         `fromConnection` and `toConnection` name its sides. Files are verified (size, and the content hash when a side
         gives one) before a move takes its source away: into SFE's trash in the library, the provider's in a
         connection.
@@ -118,6 +120,8 @@ public static class TransferEndpoints
         var sides = new TransferOpening(connections, transfers, files, right, cancellationToken);
         if (await sides.CheckAsync(request.From.Connection, write: move) is { } fromAnswer)
             return fromAnswer;
+        if (request.From.Connection == request.To!.Connection && sides.DoesItself(request.To.Connection, move))
+            return Invalid("to", "Within this connection use api/connections/{id}/files/transfer: it does it itself.");
         if (await sides.CheckAsync(request.To!.Connection, write: true, request.To.Path ?? "") is { } toAnswer)
             return toAnswer;
 
@@ -157,6 +161,7 @@ public static class TransferEndpoints
         var start = new TransferStart
         {
             Kind = who.Move ? FileJobKind.Move : FileJobKind.Copy,
+            PathComparison = sides.ComparisonOf(request.From.Connection),
             FromConnection = request.From.Connection,
             Paths = request.From.Paths!,
             To = new TransferPlace(request.To.Connection, request.To.Path ?? ""),
@@ -203,13 +208,8 @@ public static class TransferEndpoints
             return Invalid("from.paths", $"Name 1 to {TransferJobs.MaxItems} files or folders.");
         if (request.To is null)
             return Invalid("to", "Name the folder they go into.");
-        if (request.From.Connection == request.To.Connection)
-        {
-            return Invalid(
-                "to",
-                "Within the library use api/files/jobs; within a connection, api/connections/{id}/files/transfer."
-            );
-        }
+        if (request.From.Connection is null && request.To.Connection is null)
+            return Invalid("to", "Within the library use api/files/jobs.");
         return null;
     }
 

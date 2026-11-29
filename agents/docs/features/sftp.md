@@ -11,8 +11,9 @@ over the shared `src/Sfe.Core/Connections/FileServers/` (`IFileServerSession`, `
 [connection-providers](connection-providers.md). User docs: [SFTP](../../../docs/administration/connections.md#sftp).
 
 **State (release 2.0 step 6.8a, 2026-11-29): done.** Sign-in by password or private key with the server's key
-checked, browsing, reads in part, space, new folders, moves, renames, deletes (for good), uploads. No copies inside
-the connection (6.8b: a transfer job), thumbnails, change cursor or content hash.
+checked, browsing, reads in part, space, new folders, moves, renames, deletes (for good), uploads. Copies inside the
+connection are transfer jobs (6.8b, [transfers](transfers.md#within-one-connection)). No thumbnails, change cursor
+or content hash.
 
 ## Package and shared layer
 

@@ -153,7 +153,8 @@ public sealed class SfeConnection
 
     /// <summary>
     /// Starts copying files and folders of this connection into a folder of another one (the bytes go through the
-    /// server), and answers the job. Inside this connection: <see cref="SfeConnectionFiles.CopyAsync"/>.
+    /// server), and answers the job. Inside this connection: <see cref="SfeConnectionFiles.CopyAsync"/>, or this
+    /// with itself as the target when its provider can't copy on its side.
     /// </summary>
     /// <param name="paths">What to copy, in this connection.</param>
     /// <param name="target">The other connection.</param>
@@ -170,7 +171,8 @@ public sealed class SfeConnection
 
     /// <summary>
     /// Starts moving files and folders of this connection into a folder of another one, and answers the job. Inside
-    /// this connection: <see cref="SfeConnectionFiles.MoveAsync"/>.
+    /// this connection: <see cref="SfeConnectionFiles.MoveAsync"/>, or this with itself as the target when its
+    /// provider can't move on its side.
     /// </summary>
     /// <param name="paths">What to move, in this connection.</param>
     /// <param name="target">The other connection.</param>

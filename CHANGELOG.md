@@ -14,7 +14,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   asks to sign in again if the server ever shows another. Files are browsed, opened, played with seeking and
   downloaded, with the disk's space when the server tells it; folders are made, items renamed and moved on the
   server, deleted **for good** (the delete dialog says so), and files uploaded straight to the server part by part.
-  A copy inside an SFTP connection is refused for now (SFTP can't copy). Sessions with the server are kept open
+  SFTP can't copy: a copy inside an SFTP connection is done by SFE as a transfer, each file read and written again
+  (in the operations panel, with name questions and Retry; also through `api/files/jobs/transfer` naming the
+  connection on both sides, and Sfe.Client's `CopyAsync`). Sessions with the server are kept open
   for 2 minutes and reused, at most `Sfe:Connections:SessionsPerServer` (4) at once per account of the server; a
   connection lost during an operation is opened again and the operation goes on (a download where it stopped, a
   change never made twice). Nothing changes for existing installs.

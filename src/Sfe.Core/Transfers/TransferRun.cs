@@ -71,6 +71,8 @@ internal sealed class TransferRun(JobRun job, TransferStart start, ILogger logge
             : null;
         if (entry is null)
             return new FileJobItem(path, null, FileOperationStatus.NotFound, "It was not found.");
+        if (TransferSamePlace.Refusal(start, path, entry, folder) is { } refused)
+            return refused;
 
         var (name, leftOut, merged) = await NameAsync(path, entry, folder, token);
         if (leftOut is { Status: FileOperationStatus.Done })
@@ -239,6 +241,8 @@ internal sealed class TransferRun(JobRun job, TransferStart start, ILogger logge
     {
         if (await Target.GetAsync(LibraryClashes.Join(into, entry.Name), token) is not { } existing)
             return (entry.Name, null, false);
+        if (TransferSamePlace.IsItself(start, entry, existing))
+            return (await Target.FreeNameAsync(into, entry.Name, entry.IsFolder, token), null, false);
         if (start.Retry && WrittenBefore(entry, existing))
         {
             return entry.IsFolder

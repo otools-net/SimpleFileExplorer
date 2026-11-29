@@ -84,9 +84,13 @@ export class PlaceTransfers {
         return { from: this.here(), to: this.here() };
     }
 
-    /** The transfer job doing a move or copy between two places; null within one (its own routes). */
+    /**
+     * The transfer job doing a move or copy between two places, or within a connection whose provider can't do it on
+     * its side (SFTP's copies); null within one otherwise (its own routes).
+     */
     between(kind: FileJobKind, paths: string[], target: string, places: TransferPlaces): TransferRequest | null {
-        if (places.from === places.to || (kind !== 'move' && kind !== 'copy')) return null;
+        if (kind !== 'move' && kind !== 'copy') return null;
+        if (places.from === places.to && !this.byJob(kind, places.to)) return null;
         return {
             kind,
             from: { connection: places.from, paths },
@@ -107,6 +111,16 @@ export class PlaceTransfers {
         const asked = this.asked;
         this.asked = null;
         if (asked) await this.run({ ...asked, keepAccess });
+    }
+
+    /**
+     * Within the connection listed, its provider can't move (or copy) on its side: the bytes go through the server.
+     * Not before it is listed (no name yet): what it can do is not known then.
+     */
+    private byJob(kind: 'move' | 'copy', connection: number | null): boolean {
+        const place = this.config.place();
+        if (connection === null || place?.id !== connection || !place.name) return false;
+        return kind === 'move' ? !place.serverSideMove : !place.serverSideCopy;
     }
 
     /** "Dropbox › Trips"; the place's name alone for its root. */
