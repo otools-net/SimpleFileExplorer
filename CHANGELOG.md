@@ -7,11 +7,15 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
-- **Google Drive connections (reading)**: Google Drive is a new kind of connection, set up on Administration ›
+- **Google Drive connections**: Google Drive is a new kind of connection, set up on Administration ›
   Connections › Providers with the client ID and secret of an OAuth client made in Google Cloud's console. A
   connection shows **My Drive** and the **Shared drives** the account sees; files are browsed, opened, played with
   seeking and downloaded (several as a zip), with their size, date and md5. Items of one name in a folder show the
-  start of their id in their name so each opens apart. Changes, uploads, thumbnails and Google Docs come later.
+  start of their id in their name so each opens apart. Where the connection allows it, folders are made, items
+  renamed, moved, copied (a folder file by file) and deleted into Google Drive's trash, files uploaded (resumable,
+  in parts) and copied or moved to and from the library; a name already taken asks keep both, replace or skip.
+  Thumbnails, following changes made in Google Drive itself and Google Docs come later. The help has a guide
+  from start to finish: Administration › Connecting a Google Drive, step by step.
   Administration › Connections › Providers now shows one tab per kind instead of one after another.
   Nothing changes for existing installs. API: a provider's setup tells `appSecretRequired`; the settings have
   `connections.google-drive.clientId` (`Sfe:Connections:google-drive:ClientId` and `ClientSecret` in the

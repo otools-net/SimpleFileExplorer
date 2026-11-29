@@ -24,8 +24,13 @@ public interface IRemoteStorage : IAsyncDisposable
     /// </summary>
     Task<RemoteContent> OpenReadAsync(string path, RemoteRange? range, CancellationToken cancellationToken);
 
-    /// <summary>Starts an upload; the answer names it in the next calls.</summary>
-    Task<string> BeginUploadAsync(CancellationToken cancellationToken);
+    /// <summary>
+    /// Starts an upload of a file of <paramref name="length"/> bytes meant for <paramref name="path"/> (its folder
+    /// there; <see cref="FinishUploadAsync"/> may still give it another name or folder); the answer names it in the
+    /// next calls. A provider whose sessions need neither (Dropbox) ignores them; one that does (Google Drive) makes
+    /// the folders missing on the way.
+    /// </summary>
+    Task<string> BeginUploadAsync(string path, long length, CancellationToken cancellationToken);
 
     /// <summary>
     /// Adds the next part of an upload, which starts at <paramref name="offset"/> of the file. The provider may

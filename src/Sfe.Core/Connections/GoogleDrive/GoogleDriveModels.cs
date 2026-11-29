@@ -32,6 +32,17 @@ internal sealed record DriveFile(
     public bool Downloadable => !MimeType.StartsWith(GoogleTypePrefix, StringComparison.Ordinal);
 }
 
+/// <summary>
+/// What SFE writes of an item (the body of a create, change or copy); what is null is left out of the JSON.
+/// </summary>
+internal sealed record DriveMetadata(
+    string? Name = null,
+    string? MimeType = null,
+    List<string>? Parents = null,
+    bool? Trashed = null,
+    DateTime? ModifiedTime = null
+);
+
 internal sealed record DriveFileCapabilities(bool CanEdit = true, bool CanAddChildren = true);
 
 internal sealed record DriveFileList(List<DriveFile>? Files, string? NextPageToken);
@@ -71,6 +82,11 @@ internal sealed record GoogleTokenAnswer(
 
 /// <summary>The app registered at Google Cloud's console: its client ID and secret (a web application's).</summary>
 internal sealed record GoogleClient(string Id, string Secret);
+
+/// <summary>An item to name in a folder (<see cref="DriveWrites.PlaceAsync"/>).</summary>
+/// <param name="Conflict">The choice when the name is taken.</param>
+/// <param name="Self">The item's id when it is already in Drive (moved, uploaded): its own name is no clash.</param>
+internal sealed record DrivePlacing(string Name, bool IsFolder, RemoteConflict Conflict, string? Self = null);
 
 /// <summary>A folder as the API's queries name it: its id, and the shared drive it is in (null in My Drive).</summary>
 internal sealed record DriveFolder(string Id, string? DriveId);

@@ -118,7 +118,7 @@ public sealed class DropboxStorage : IRemoteStorage
         return new RemoteSpace((long)usage.Used, total is { } t ? (long)t : null);
     }
 
-    public async Task<string> BeginUploadAsync(CancellationToken cancellationToken)
+    public async Task<string> BeginUploadAsync(string path, long length, CancellationToken cancellationToken)
     {
         // Sequential: the parts come in order, of any size (a concurrent session wants multiples of 4 MiB).
         var start = new UploadSessionStartArg(close: false, sessionType: UploadSessionType.Sequential.Instance);

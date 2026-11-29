@@ -56,7 +56,8 @@ public sealed class FakeStorage(FakeAccount account, string root, ProviderCapabi
             return new RemoteContent(new MemoryStream(part), part.Length, bytes.Length, new RemoteRange(from, to));
         });
 
-    public Task<string> BeginUploadAsync(CancellationToken cancellationToken) => Call("upload-begin", "", () =>
+    public Task<string> BeginUploadAsync(string path, long length, CancellationToken cancellationToken) =>
+        Call("upload-begin", "", () =>
         {
             var id = $"session-{Guid.NewGuid():N}";
             account.Uploads[id] = new MemoryStream();

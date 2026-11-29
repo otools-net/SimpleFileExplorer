@@ -49,12 +49,13 @@ public sealed class TokenServer : IDisposable
     /// <summary>
     /// Starts a server (<c>Sfe:Mode=External</c>, as <see cref="TestLibrary.Settings"/> sets it: the test client has
     /// no remote address) and makes a token of its administrator; with <paramref name="provider"/>, the server knows
-    /// its kind of connection (<see cref="ConnectAsync"/>).
+    /// its kind of connection (<see cref="ConnectAsync"/>), in place of the server's own of that type (a Google Drive
+    /// over <c>FakeGoogleDrive</c>).
     /// </summary>
     public static async Task<TokenServer> StartAsync(
         CancellationToken cancellationToken,
         Action<IDictionary<string, string?>>? configure = null,
-        FakeProvider? provider = null
+        IConnectionProvider? provider = null
     )
     {
         var library = new TestLibrary();
@@ -62,7 +63,15 @@ public sealed class TokenServer : IDisposable
         if (provider is not null)
         {
             factory = factory.WithWebHostBuilder(builder =>
-                builder.ConfigureServices(services => services.AddSingleton<IConnectionProvider>(provider))
+                builder.ConfigureServices(services =>
+                {
+                    var own = services.Where(s =>
+                        s.ServiceType == typeof(IConnectionProvider) && s.ImplementationType == provider.GetType()
+                    );
+                    foreach (var service in own.ToList())
+                        services.Remove(service);
+                    services.AddSingleton(provider);
+                })
             );
         }
         using var admin = await ApiClients.SetUpAsync(factory, cancellationToken);
@@ -74,17 +83,24 @@ public sealed class TokenServer : IDisposable
     }
 
     /// <summary>
-    /// Makes a connection of the <see cref="FakeProvider"/> given at the start to its account
-    /// <paramref name="account"/> (whole), as the sign-in would: the administrator's own, or the library's.
+    /// Makes a connection of the provider given at the start (by default the <see cref="FakeProvider"/>) to its
+    /// account <paramref name="account"/> (also its credentials), whole or from <paramref name="root"/>, as the
+    /// sign-in would: the administrator's own, or the library's.
     /// </summary>
-    public async Task<int> ConnectAsync(string account, ConnectionLevel level, CancellationToken cancellationToken)
+    public async Task<int> ConnectAsync(
+        string account,
+        ConnectionLevel level,
+        CancellationToken cancellationToken,
+        string kind = FakeProvider.FakeKind,
+        string? root = null
+    )
     {
         var tenant = level == ConnectionLevel.Library ? (await TenantAsync(cancellationToken)) : (int?)null;
         var owner = level == ConnectionLevel.Account ? AdminId : (int?)null;
         var made = await Factory
             .Services.GetRequiredService<ConnectionService>()
             .CreateAsync(
-                new(FakeProvider.FakeKind, $"Files of {account}", level, OwnerId: owner, TenantId: tenant),
+                new(kind, $"Files of {account}", level, OwnerId: owner, TenantId: tenant, RootPath: root),
                 new ConnectionGrant(account, $"{account}@fake", $"id:{account}"),
                 AdminId,
                 cancellationToken

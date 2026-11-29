@@ -64,6 +64,32 @@ internal sealed class DrivePaths(GoogleDriveApi api, DriveFolderIds folders, str
         ];
     }
 
+    /// <summary>Keeps a folder made or moved at <paramref name="path"/>.</summary>
+    public void Keep(string path, DriveFolder folder) => folders.Keep(account, path, folder);
+
+    /// <summary>Forgets the folders kept at <paramref name="path"/> and below (moved, renamed, trashed).</summary>
+    public void Forget(string path) => folders.ForgetTree(account, path);
+
+    /// <summary>
+    /// A folder's own id: My Drive's is <c>root</c> in queries, its real one in the items' <c>parents</c>.
+    /// </summary>
+    public async Task<string?> RealIdAsync(DriveFolder folder, CancellationToken cancellationToken) =>
+        folder.Id == "root" ? (await api.FileAsync("root", cancellationToken))?.Id : folder.Id;
+
+    /// <summary>The items of <paramref name="parent"/> named exactly <paramref name="name"/>.</summary>
+    public async Task<List<DriveFile>> NamedAsync(DriveFolder parent, string name, CancellationToken cancellationToken)
+    {
+        var named = new List<DriveFile>();
+        string? pageToken = null;
+        do
+        {
+            var page = await api.ChildrenAsync(parent, name, pageToken, cancellationToken);
+            named.AddRange((page.Files ?? []).Where(f => string.Equals(f.Name, name, StringComparison.Ordinal)));
+            pageToken = page.NextPageToken;
+        } while (pageToken is not null);
+        return named;
+    }
+
     public static bool ReadOnlyOf(DriveFile file) =>
         file.IsFolder ? file.Capabilities?.CanAddChildren == false : file.Capabilities?.CanEdit == false;
 
@@ -96,22 +122,7 @@ internal sealed class DrivePaths(GoogleDriveApi api, DriveFolderIds folders, str
         var file = await api.FileAsync(id, cancellationToken);
         if (file is not { Trashed: false } || DriveNames.WithWholeId(file.Name, file.Id) != shown)
             return null;
-        // My Drive's id is "root" in queries, its own in the items' parents.
-        var parentId = parent.Id == "root" ? (await api.FileAsync("root", cancellationToken))?.Id : parent.Id;
+        var parentId = await RealIdAsync(parent, cancellationToken);
         return parentId is not null && file.Parents?.Contains(parentId) == true ? file : null;
-    }
-
-    /// <summary>The items of <paramref name="parent"/> named exactly <paramref name="name"/>.</summary>
-    private async Task<List<DriveFile>> NamedAsync(DriveFolder parent, string name, CancellationToken cancellationToken)
-    {
-        var named = new List<DriveFile>();
-        string? pageToken = null;
-        do
-        {
-            var page = await api.ChildrenAsync(parent, name, pageToken, cancellationToken);
-            named.AddRange((page.Files ?? []).Where(f => string.Equals(f.Name, name, StringComparison.Ordinal)));
-            pageToken = page.NextPageToken;
-        } while (pageToken is not null);
-        return named;
     }
 }

@@ -2,16 +2,18 @@
 
 Code: `src/Sfe.Core/Connections/GoogleDrive/` (`GoogleDriveProvider`, `GoogleOAuth`, `GoogleAccessTokens`,
 `GoogleDriveApi`, `GoogleDriveErrors`, `GoogleDriveModels`, `DrivePaths`, `DriveNames`, `DriveFolderIds`,
-`DriveListCursor`, `GoogleDriveStorage`). Tests: `GoogleDriveProviderTests`, `GoogleDriveStorageTests`,
-`ConnectionProviderRouteTests` (`GoogleDrive…`), transport `tests/Sfe.Tests/Infrastructure/Connections/FakeGoogleDrive.cs`.
+`DriveListCursor`, `DriveWrites`, `DriveUploads`, `GoogleDriveStorage`). Tests: `GoogleDriveProviderTests`,
+`GoogleDriveStorageTests`, `GoogleDriveWriteTests`, `ConnectionProviderRouteTests` (`GoogleDrive…`),
+`GoogleDriveStoreTests` (Sfe.Client.Tests, the shared `FileStoreContract`), transport
+`tests/Sfe.Tests/Infrastructure/Connections/FakeGoogleDrive.cs` (+ `.Writes.cs`).
 Manual check list: [agents/tools/google-drive-check](../../tools/google-drive-check/README.md). The provider
 contract: [connection-providers](connection-providers.md). User docs: [Google
 Drive](../../../docs/administration/connections.md#google-drive).
 
-**State (release 2.0 step 6.5a, 2026-11-29): reads only.** Sign-in, browsing (My Drive, shared drives), item,
-content whole or in part, space. Writes and uploads (6.5b), thumbnails, the index's change cursor and Google Docs
-exported (6.5c) throw `NotSupported`; the capabilities say so (no copy, move, uploads in parts, thumbnails, change
-cursor), so the index lists folder by folder without following changes.
+**State (release 2.0 step 6.5b, 2026-11-29): reads and writes.** Sign-in, browsing (My Drive, shared drives),
+item, content whole or in part, space (6.5a); new folders, moves, renames, copies, deletes, uploads (6.5b).
+Thumbnails, the index's change cursor and Google Docs exported (6.5c) throw `NotSupported`; the capabilities say so
+(no thumbnails, no change cursor), so the index lists folder by folder without following changes.
 
 ## No SDK
 
@@ -83,6 +85,42 @@ cursor), so the index lists folder by folder without following changes.
 - Content: `files/<id>?alt=media` with a `Range` header, 206 with `Content-Range`.
 - Space: `about.storageQuota` (`limit` absent = no limit: `Total` null).
 
+## Writes (`DriveWrites`)
+
+- Paths from the top of the tree; the connection's own top folder (relative `""`) is never changed (`NotFound`, as
+  Dropbox), nor My Drive, a shared drive or what is above them (`Refused`, before any call).
+- New folder: `POST files` with the folder type and the parent's **real** id (`DrivePaths.RealIdAsync`: My Drive is
+  `root` in queries only). Move / rename: one `PATCH` with `name`, and `addParents` + `removeParents` (every
+  current parent) only when the folder changes: Drive refuses a second parent. Delete: `PATCH {trashed: true}`
+  (`OwnTrash`). Copy: `files/<id>/copy` with name and parent; a folder is made again and copied item by item,
+  page after page (Drive has no folder copy; a child copied without a name would be "Copy of …").
+- **Names checked by SFE** (`PlaceAsync`): Drive takes duplicates, so before writing, the real names of the
+  destination folder are asked (`DrivePaths.NamedAsync`, the item itself left out): `Fail` → `Exists`; `KeepBoth`
+  → `FileNames.KeepBothNames` (`a (2).txt`), each candidate asked; `Replace` → the files of that name trashed
+  first, never a folder (`Exists`). So an item SFE writes never shares its name and is shown by it.
+- An item keeping its shown name (a duplicate `Report [~1aB3cD].pdf` moved or copied elsewhere) keeps its **real**
+  name; moved onto itself it is answered as it is (`GetAsync`).
+- The folders kept by path (`DriveFolderIds`) are forgotten for what moves, is renamed or trashed (`ForgetTree`,
+  a walk over at most 10,000); a new folder is kept.
+
+## Uploads (`DriveUploads`)
+
+- `BeginUploadAsync(path, length)` (the interface takes both since 6.5b: Drive's resumable sessions need the folder
+  and the length at the start): the missing folders are made, then `POST upload/drive/v3/files?uploadType=resumable`
+  with `{name, parents}` and `X-Upload-Content-Length`; the session SFE keeps is `"<length> <Location>"` (the
+  address only Google's: `https://www.googleapis.com/upload/drive/v3/`, checked at each use).
+- The file is created under a partial name (`name.1a2b3c4d.sfe-partial`) in its folder **with its last byte**;
+  `FinishUploadAsync` asks the session (`PUT`, `Content-Range: bytes */<length>`: an empty file is made by it),
+  then names, places (`PlaceAsync` with the choice) and dates (`modifiedTime`) it with one `PATCH`.
+- Parts: `PUT` with `Content-Range: bytes a-b/<length>`; each but the last a multiple of 256 KiB (refused before
+  sending otherwise; the web client's chunks, 8 MiB halved down to 256 KiB, and `MaxUploadPart` 16 MiB are).
+  Answered 308 with `Range: bytes=0-N` until the last; Drive holding another length than the part's end is
+  `WrongOffset` with what it has (no `Range` = 0). `SendAnyAsync` gives the 308 back (`SendAsync` throws on it).
+- Known gap: an upload given up after its last part (the clash question answered Skip, the upload removed) leaves
+  its `.sfe-partial` file in Drive (SFE has no call to drop a session). In the user docs.
+- Not checked against Google yet (no live tests): that asking a finished session again answers the file (a finish
+  retried after `Exists`), and `bytes */0` making an empty file. The manual check list covers both.
+
 ## Errors (`GoogleDriveErrors`)
 
 - 401 `CredentialsEnded` (after the retry), 429 and `rateLimitExceeded` / `userRateLimitExceeded` `RateLimited`
@@ -95,5 +133,10 @@ cursor), so the index lists folder by folder without following changes.
 - `FakeGoogleDrive` is a small Drive in memory (token endpoint, `about`, `drives`, `files` queries of the shapes SFE
   sends, `files/<id>`, content with ranges; access tokens change at each refresh, so a stale one gets 401; `PageSize`
   to cut pages; `Failures` by path). No test calls Google.
-- `FileStoreContract` (Sfe.Client.Tests) needs writes: its Google Drive subclass comes with 6.5b, on
-  `FakeGoogleDrive` grown with them.
+- The fake's writes: `POST files`, `PATCH` (a second parent refused: `cannotAddParent`), copies of files only
+  (`cannotCopyFile` for a folder, "Copy of …" without a name), trashed items (and what is in a trashed folder) left
+  out of queries, resumable sessions (unaligned parts refused, parts elsewhere not kept). Helpers `ChildrenOf`,
+  `IdOf`, `TextOf`, `IsTrashed`; `root` as a parent is My Drive's id.
+- `GoogleDriveStoreTests` runs `FileStoreContract` through the server's routes: `TokenServer.StartAsync` takes any
+  `IConnectionProvider` (replacing the server's own of its type) and `ConnectAsync` a kind and a root
+  (`My Drive`); the client ID and secret come from the configuration.

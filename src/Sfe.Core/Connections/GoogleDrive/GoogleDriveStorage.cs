@@ -4,14 +4,17 @@ namespace Otools.Net.Sfe.Core.Connections.GoogleDrive;
 
 /// <summary>
 /// The files of a Google Drive account seen from a connection's root folder: My Drive and the shared drives
-/// (<see cref="DrivePaths"/>), items by the names <see cref="DriveNames"/> shows. Reads only for now: listing in
-/// pages, an item, its content whole or in part, the space; changes, uploads and thumbnails come with the next steps
-/// of release 2.0 (agents/docs/features/google-drive.md) and are refused as not supported until then.
+/// (<see cref="DrivePaths"/>), items by the names <see cref="DriveNames"/> shows: listing in pages, an item, its
+/// content whole or in part, the space; changes (<see cref="DriveWrites"/>) and uploads (<see cref="DriveUploads"/>).
+/// Changes followed and thumbnails come with the next step of release 2.0 (agents/docs/features/google-drive.md)
+/// and are refused as not supported until then.
 /// </summary>
 public sealed class GoogleDriveStorage : IRemoteStorage
 {
     private readonly GoogleDriveApi _api;
     private readonly DrivePaths _paths;
+    private readonly DriveWrites _writes;
+    private readonly DriveUploads _uploads;
     private readonly HttpClient _http;
     private readonly string _root;
 
@@ -21,6 +24,8 @@ public sealed class GoogleDriveStorage : IRemoteStorage
     {
         _api = api;
         _paths = paths;
+        _writes = new DriveWrites(api, paths);
+        _uploads = new DriveUploads(api, paths, _writes);
         _http = http;
         _root = rootPath;
     }
@@ -81,35 +86,47 @@ public sealed class GoogleDriveStorage : IRemoteStorage
     public Task<RemoteContent?> ThumbnailAsync(string path, int size, CancellationToken cancellationToken) =>
         throw NotYet("Google Drive's thumbnails");
 
-    public Task<string> BeginUploadAsync(CancellationToken cancellationToken) => throw NotYet("Uploads");
+    public Task<string> BeginUploadAsync(string path, long length, CancellationToken cancellationToken) =>
+        _uploads.BeginAsync(Below(path), length, cancellationToken);
 
     public Task AppendUploadAsync(string upload, long offset, Stream part, CancellationToken cancellationToken) =>
-        throw NotYet("Uploads");
+        _uploads.AppendAsync(upload, offset, part, cancellationToken);
 
-    public Task<RemoteItem> FinishUploadAsync(
+    public async Task<RemoteItem> FinishUploadAsync(
         string upload,
         RemoteUploadTarget target,
         CancellationToken cancellationToken
-    ) => throw NotYet("Uploads");
+    )
+    {
+        var file = await _uploads.FinishAsync(upload, target with { Path = Below(target.Path) }, cancellationToken);
+        return Written(target.Path, file);
+    }
 
-    public Task<RemoteItem> CreateFolderAsync(string path, CancellationToken cancellationToken) =>
-        throw NotYet("New folders");
+    public async Task<RemoteItem> CreateFolderAsync(string path, CancellationToken cancellationToken) =>
+        Written(path, await _writes.CreateFolderAsync(Below(path), cancellationToken));
 
-    public Task<RemoteItem> MoveAsync(
+    public async Task<RemoteItem> MoveAsync(
         string from,
         string to,
         RemoteConflict conflict,
         CancellationToken cancellationToken
-    ) => throw NotYet("Moves");
+    )
+    {
+        // An item moved onto itself keeps the name it is shown by (a duplicate's carries its id).
+        if (from == to)
+            return await GetAsync(to, cancellationToken) ?? throw NotFound();
+        return Written(to, await _writes.MoveAsync(Below(from), Below(to), conflict, cancellationToken));
+    }
 
-    public Task<RemoteItem> CopyAsync(
+    public async Task<RemoteItem> CopyAsync(
         string from,
         string to,
         RemoteConflict conflict,
         CancellationToken cancellationToken
-    ) => throw NotYet("Copies");
+    ) => Written(to, await _writes.CopyAsync(Below(from), Below(to), conflict, cancellationToken));
 
-    public Task DeleteAsync(string path, CancellationToken cancellationToken) => throw NotYet("Deletes");
+    public Task DeleteAsync(string path, CancellationToken cancellationToken) =>
+        _writes.DeleteAsync(Below(path), cancellationToken);
 
     public ValueTask DisposeAsync()
     {
@@ -180,6 +197,30 @@ public sealed class GoogleDriveStorage : IRemoteStorage
             entry.ReadOnly
         );
     }
+
+    /// <summary>
+    /// An item written for <paramref name="asked"/>, in its folder by the name it got: never shared with another
+    /// item (<see cref="DriveWrites.PlaceAsync"/>), so shown as it is.
+    /// </summary>
+    private static RemoteItem Written(string asked, DriveFile file)
+    {
+        var shown = DriveNames.Shown([(file.Id, file.Name)])[0];
+        var entry = new DriveEntry(shown, null, file, DrivePaths.ReadOnlyOf(file));
+        return ToItemAt(RemotePaths.Combine(RemotePaths.Parent(asked), shown), entry);
+    }
+
+    private static RemoteStorageException NotFound() => new(RemoteErrorKind.NotFound, "No such item in Google Drive.");
+
+    /// <summary>
+    /// The full path of an item below the connection's top folder, which is never changed through it.
+    /// </summary>
+    private string Below(string path) =>
+        path.Length > 0
+            ? Full(path)
+            : throw new RemoteStorageException(
+                RemoteErrorKind.NotFound,
+                "The connection's top folder can't be changed."
+            );
 
     private string Full(string path) =>
         _root.Length == 0 ? path

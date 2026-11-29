@@ -121,7 +121,7 @@ public sealed class FakeStorageTests
     {
         var (account, storage) = Open();
 
-        var upload = await storage.BeginUploadAsync(None);
+        var upload = await storage.BeginUploadAsync("New/hello.txt", 11, None);
         await storage.AppendUploadAsync(upload, 0, Bytes("hello "), None);
         var misplaced = await Assert.ThrowsExactlyAsync<RemoteStorageException>(() =>
             storage.AppendUploadAsync(upload, 3, Bytes("xxx"), None)
@@ -146,7 +146,7 @@ public sealed class FakeStorageTests
 
         async Task<RemoteItem> UploadAsync(string text, RemoteConflict conflict)
         {
-            var upload = await storage.BeginUploadAsync(None);
+            var upload = await storage.BeginUploadAsync("notes.txt", text.Length, None);
             await storage.AppendUploadAsync(upload, 0, Bytes(text), None);
             return await storage.FinishUploadAsync(upload, new("notes.txt", text.Length, conflict), None);
         }

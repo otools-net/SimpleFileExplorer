@@ -16,6 +16,9 @@ internal sealed class GoogleDriveApi(HttpClient http, Func<bool, CancellationTok
 {
     public const string Base = "https://www.googleapis.com/drive/v3/";
 
+    /// <summary>Where uploads start (resumable sessions: <see cref="DriveUploads"/>).</summary>
+    public const string UploadBase = "https://www.googleapis.com/upload/drive/v3/";
+
     /// <summary>Items per page of a folder: Drive's largest.</summary>
     public const int PageSize = 1000;
 
@@ -27,7 +30,11 @@ internal sealed class GoogleDriveApi(HttpClient http, Func<bool, CancellationTok
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         NumberHandling = JsonNumberHandling.AllowReadingFromString,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     };
+
+    /// <summary>What a call changing an item adds to its address: shared drives, and the fields answered.</summary>
+    public static readonly string WriteQuery = $"supportsAllDrives=true&fields={Uri.EscapeDataString(FileFields)}";
 
     /// <summary>
     /// A page of the items of <paramref name="folder"/> (not in the trash), by name; only those named
@@ -109,12 +116,87 @@ internal sealed class GoogleDriveApi(HttpClient http, Func<bool, CancellationTok
             cancellationToken
         );
 
-    private async Task<T> GetAsync<T>(string address, CancellationToken cancellationToken)
+    /// <summary>A new item (a folder: <see cref="DriveFile.FolderType"/>) in the parent its metadata names.</summary>
+    public Task<DriveFile> CreateAsync(DriveMetadata metadata, CancellationToken cancellationToken) =>
+        WriteAsync<DriveFile>(HttpMethod.Post, $"files?{WriteQuery}", metadata, cancellationToken);
+
+    /// <summary>
+    /// Changes an item: its name, date, trashed state, and its folder (<paramref name="parents"/>: the one it goes
+    /// into and those it leaves, as Drive gives an item one parent).
+    /// </summary>
+    public Task<DriveFile> UpdateAsync(
+        string id,
+        DriveMetadata metadata,
+        (string Add, IReadOnlyList<string> Remove)? parents,
+        CancellationToken cancellationToken
+    )
     {
-        using var response = await SendAsync(
-            () => new HttpRequestMessage(HttpMethod.Get, Base + address),
+        var address = $"files/{Uri.EscapeDataString(id)}?{WriteQuery}";
+        if (parents is var (add, remove))
+        {
+            address +=
+                $"&addParents={Uri.EscapeDataString(add)}"
+                + $"&removeParents={Uri.EscapeDataString(string.Join(',', remove))}";
+        }
+        return WriteAsync<DriveFile>(HttpMethod.Patch, address, metadata, cancellationToken);
+    }
+
+    /// <summary>A copy of a file (never of a folder: Drive has no folder copy) as its metadata says.</summary>
+    public Task<DriveFile> CopyAsync(string id, DriveMetadata metadata, CancellationToken cancellationToken) =>
+        WriteAsync<DriveFile>(
+            HttpMethod.Post,
+            $"files/{Uri.EscapeDataString(id)}/copy?{WriteQuery}",
+            metadata,
             cancellationToken
         );
+
+    /// <summary>
+    /// Sends a request made by <paramref name="make"/> (made again for the second try) with the access token; a
+    /// success is answered with its body unread, anything else thrown.
+    /// </summary>
+    public async Task<HttpResponseMessage> SendAsync(Func<HttpRequestMessage> make, CancellationToken cancellationToken)
+    {
+        var response = await SendAnyAsync(make, cancellationToken);
+        if (response.IsSuccessStatusCode)
+            return response;
+        throw await FailureOfAsync(response, cancellationToken);
+    }
+
+    /// <summary>
+    /// As <see cref="SendAsync"/>, but any answer is given back but a refused access token (an upload's part is
+    /// answered 308 until the last).
+    /// </summary>
+    public async Task<HttpResponseMessage> SendAnyAsync(
+        Func<HttpRequestMessage> make,
+        CancellationToken cancellationToken
+    )
+    {
+        var response = await SendOnceAsync(make, fresh: false, cancellationToken);
+        if (response.StatusCode != HttpStatusCode.Unauthorized)
+            return response;
+        response.Dispose();
+        response = await SendOnceAsync(make, fresh: true, cancellationToken);
+        if (response.StatusCode == HttpStatusCode.Unauthorized)
+            throw await FailureOfAsync(response, cancellationToken);
+        return response;
+    }
+
+    /// <summary>The error of an answer that is not a success (the answer disposed).</summary>
+    public static async Task<RemoteStorageException> FailureOfAsync(
+        HttpResponseMessage response,
+        CancellationToken cancellationToken
+    )
+    {
+        using (response)
+        {
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            return GoogleDriveErrors.FromAnswer(response, body);
+        }
+    }
+
+    /// <summary>The JSON of an answer as <typeparamref name="T"/>; an answer of another shape is unavailable.</summary>
+    public static async Task<T> ReadAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
         try
         {
             return await response.Content.ReadFromJsonAsync<T>(Json, cancellationToken)
@@ -126,29 +208,27 @@ internal sealed class GoogleDriveApi(HttpClient http, Func<bool, CancellationTok
         }
     }
 
-    /// <summary>
-    /// Sends a request made by <paramref name="make"/> (made again for the second try) with the access token; a
-    /// success is answered with its body unread, anything else thrown.
-    /// </summary>
-    private async Task<HttpResponseMessage> SendAsync(
-        Func<HttpRequestMessage> make,
+    private async Task<T> WriteAsync<T>(
+        HttpMethod method,
+        string address,
+        DriveMetadata body,
         CancellationToken cancellationToken
     )
     {
-        var response = await SendOnceAsync(make, fresh: false, cancellationToken);
-        if (response.StatusCode == HttpStatusCode.Unauthorized)
-        {
-            response.Dispose();
-            response = await SendOnceAsync(make, fresh: true, cancellationToken);
-        }
-        if (response.IsSuccessStatusCode)
-            return response;
+        using var response = await SendAsync(
+            () => new HttpRequestMessage(method, Base + address) { Content = JsonContent.Create(body, options: Json) },
+            cancellationToken
+        );
+        return await ReadAsync<T>(response, cancellationToken);
+    }
 
-        using (response)
-        {
-            var body = await response.Content.ReadAsStringAsync(cancellationToken);
-            throw GoogleDriveErrors.FromAnswer(response, body);
-        }
+    private async Task<T> GetAsync<T>(string address, CancellationToken cancellationToken)
+    {
+        using var response = await SendAsync(
+            () => new HttpRequestMessage(HttpMethod.Get, Base + address),
+            cancellationToken
+        );
+        return await ReadAsync<T>(response, cancellationToken);
     }
 
     private async Task<HttpResponseMessage> SendOnceAsync(

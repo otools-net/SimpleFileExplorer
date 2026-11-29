@@ -85,7 +85,14 @@ public static class FileNames
     /// <see cref="MaxKeepBothAttempts"/> names are all taken.
     /// </summary>
     /// <param name="exists">Whether a file or folder of that name is already there.</param>
-    public static string? KeepBoth(string name, bool isFolder, Func<string, bool> exists)
+    public static string? KeepBoth(string name, bool isFolder, Func<string, bool> exists) =>
+        KeepBothNames(name, isFolder).FirstOrDefault(candidate => !exists(candidate));
+
+    /// <summary>
+    /// The names <see cref="KeepBoth"/> tries, in order, for a caller that checks them its own way (a storage
+    /// asked over the network).
+    /// </summary>
+    public static IEnumerable<string> KeepBothNames(string name, bool isFolder)
     {
         var extension = isFolder ? string.Empty : Path.GetExtension(name);
         // A name that is only an extension (".profile") has no stem to number.
@@ -93,12 +100,7 @@ public static class FileNames
             extension = string.Empty;
         var stem = name[..^extension.Length];
         for (var attempt = 2; attempt <= MaxKeepBothAttempts; attempt++)
-        {
-            var candidate = $"{stem} ({attempt}){extension}";
-            if (!exists(candidate))
-                return candidate;
-        }
-        return null;
+            yield return $"{stem} ({attempt}){extension}";
     }
 
     private static IEnumerable<string> Numbered(string device) =>

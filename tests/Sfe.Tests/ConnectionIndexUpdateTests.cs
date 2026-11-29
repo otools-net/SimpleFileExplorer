@@ -166,7 +166,7 @@ public sealed class ConnectionIndexUpdateTests
 
     private async Task<RemoteItem> UploadAsync(string path)
     {
-        var upload = await _storage.BeginUploadAsync(Token);
+        var upload = await _storage.BeginUploadAsync(path, 3, Token);
         await _storage.AppendUploadAsync(upload, 0, new MemoryStream([1, 2, 3]), Token);
         return await _storage.FinishUploadAsync(upload, new RemoteUploadTarget(path, 3, RemoteConflict.Fail), Token);
     }

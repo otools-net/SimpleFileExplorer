@@ -204,7 +204,8 @@ public static class ConnectionUploadEndpoints
     {
         if (!await IsFolderAsync(storage, start.Target, cancellationToken))
             return TypedResults.NotFound();
-        var upload = uploads.Add(start, await storage.BeginUploadAsync(cancellationToken));
+        var path = RemotePaths.Combine(start.Target, start.Name);
+        var upload = uploads.Add(start, await storage.BeginUploadAsync(path, start.Size, cancellationToken));
         var location = ApiRoutes.Link($"connections/{start.ConnectionId}/files/uploads/{upload.Id}");
         return TypedResults.Created(location, upload.ToInfo());
     }

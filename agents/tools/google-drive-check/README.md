@@ -31,6 +31,21 @@ What SFE does with Google Drive: [google-drive](../../docs/features/google-drive
   among the kinds to set up on the way.
 - [ ] The server's log: no token, code or e-mail address in any line.
 
+## Writes and uploads (6.5b)
+
+- [ ] New folder, rename (F2), batch rename; a name taken asks; the change shows at drive.google.com.
+- [ ] Delete a file and a folder: both in Google Drive's trash, restorable there.
+- [ ] Move a file into another folder, and between My Drive and a shared drive (a folder into a shared drive may be
+  refused by Google: the message names the reason).
+- [ ] Copy a folder holding a subfolder and a Google Doc inside the connection: everything copied, names kept.
+- [ ] Upload a 100 MB file and a folder from the desktop; reload mid-upload and drop it again: it goes on. While the
+  last part lands, `name.….sfe-partial` shows briefly at drive.google.com, then the real name with the file's date.
+- [ ] Upload an empty file: it is made, 0 bytes.
+- [ ] Upload a file whose name is taken: keep both gives `name (2).ext`; replace puts the old one in the trash.
+- [ ] Copy a file from the library onto a name taken in the connection, keep both: the copy lands as `name (2)`, no
+  `.sfe-partial` left behind.
+- [ ] Copy and move between the library and the connection (operations panel), md5 checked.
+
 ## Browse and download (6.5a)
 
 - [ ] The connection opens on **My Drive** and **Shared drives**; a shared drive the account is a member of lists

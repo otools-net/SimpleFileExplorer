@@ -30,6 +30,19 @@ internal sealed class DriveFolderIds(TimeProvider clock)
         _folders[(account, path)] = (folder, now + Lifetime);
     }
 
+    /// <summary>
+    /// Forgets the folder at <paramref name="path"/> and those inside it (moved, renamed, trashed): a walk over at
+    /// most <see cref="MaxFolders"/>.
+    /// </summary>
+    public void ForgetTree(string account, string path)
+    {
+        foreach (var key in _folders.Keys)
+        {
+            if (key.Account == account && RemotePaths.IsInTree(key.Path, path, StringComparison.Ordinal))
+                _folders.TryRemove(key, out _);
+        }
+    }
+
     private void Prune(DateTimeOffset now)
     {
         foreach (var (key, kept) in _folders)

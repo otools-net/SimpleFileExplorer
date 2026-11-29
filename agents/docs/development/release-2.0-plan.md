@@ -756,7 +756,11 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     their id (`[~id]`); pages by name, the last run of close names held in the cursor; raw with ranges, md5, space.
     Writes, thumbnails, changes throw `NotSupported`. Tests on `FakeGoogleDrive`; check list
     `agents/tools/google-drive-check/`.
-  - [ ] **6.5b Writes and uploads** (M): create folder, rename, move (`addParents`/`removeParents`), copy (files;
+  - [x] **6.5b Writes and uploads** (M). Done 2026-11-29: `DriveWrites` (names checked by SFE before each write:
+    `PlaceAsync`; tops refused), `DriveUploads` (resumable, partial name until the finish); `IRemoteStorage
+    .BeginUploadAsync(path, length)` (Drive's session needs both); `TokenServer` takes any provider, so
+    `GoogleDriveStoreTests` runs `FileStoreContract` on Drive. Known gap: an upload given up after its last part
+    leaves its `.sfe-partial` file. Was: create folder, rename, move (`addParents`/`removeParents`), copy (files;
     folders copied item by item: Drive has no folder copy), delete → Drive's trash (`trashed: true`), uploads in
     resumable sessions (parts multiples of 256 KiB, `WrongOffset` from `Range` of a 308), name clashes by query
     (Drive allows duplicates: `Fail`/`KeepBoth`/`Replace` checked by SFE), the folder cache dropped for what
@@ -798,9 +802,10 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-29):** **6.5a** (Google Drive: sign-in and reads,
-  [google-drive](../features/google-drive.md)) done. Next: **6.5b** (writes and uploads; grow `FakeGoogleDrive`
-  first, then add the `FileStoreContract` subclass). Before (2026-11-28): **6.1** to **6.4**. A new provider's tests
+- **Last session (2026-11-29):** **6.5b** (Google Drive: writes and uploads,
+  [google-drive](../features/google-drive.md#writes-drivewrites)) done, after **6.5a**. Next: **6.5c** (thumbnails,
+  changes, Docs; the fake grows again in `FakeGoogleDrive.Writes.cs`'s manner: a partial file per area). Before
+  (2026-11-28): **6.1** to **6.4**. A new provider's tests
   add a subclass of `FileStoreContract` (`tests/Sfe.Client.Tests/FileStores/`) seeding its backend like
   `FakeConnectionStoreTests`. Phase 5 notes: a new widget = a line in
   `DASHBOARD_WIDGETS`, a component in `dashboard/widgets/` and a case in `widgets/widgets.spec.ts` (rendered alone

@@ -284,7 +284,7 @@ public sealed class DropboxStorageTests
         _dropbox.Answers["/2/files/upload_session/finish"] = (HttpStatusCode.OK, File);
         var modified = new DateTimeOffset(2026, 1, 1, 12, 0, 0, 500, TimeSpan.FromHours(2));
 
-        var session = await _storage.BeginUploadAsync(Token);
+        var session = await _storage.BeginUploadAsync("Sunrise.jpg", 12, Token);
         await _storage.AppendUploadAsync(session, 0, new MemoryStream(Encoding.ASCII.GetBytes("hello ")), Token);
         await _storage.AppendUploadAsync(session, 6, new OneWayStream(Encoding.ASCII.GetBytes("world!")), Token);
         var target = new RemoteUploadTarget("Sunrise.jpg", 12, RemoteConflict.KeepBoth, modified);

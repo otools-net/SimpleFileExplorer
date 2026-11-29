@@ -47,11 +47,18 @@ public sealed class GoogleDriveProvider(OutboundPolicy outbound, ProviderSecrets
 
     ProviderApp? IConnectionProvider.App => App;
 
-    /// <summary>Reads for now; writes, uploads, thumbnails and changes come with the next steps.</summary>
+    /// <summary>
+    /// Thumbnails and changes come with the next step. Upload parts are multiples of 256 KiB
+    /// (<see cref="DriveUploads.PartMultiple"/>) but for the last: so is the largest.
+    /// </summary>
     public ProviderCapabilities Capabilities { get; } =
         new()
         {
             RangedReads = true,
+            UploadsInParts = true,
+            MaxUploadPart = 16 * 1024 * 1024,
+            ServerSideCopy = true,
+            ServerSideMove = true,
             ContentHash = "md5",
             OwnTrash = true,
             UniqueNames = false,

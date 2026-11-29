@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text;
 using System.Web;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.GoogleDrive;
@@ -288,19 +287,12 @@ public sealed class GoogleDriveStorageTests
     }
 
     [TestMethod]
-    public async Task ChangesAreNotSupportedYet()
+    public async Task ChangesFollowedAndThumbnailsAreNotSupportedYet()
     {
         await using var storage = Open();
-        using var part = new MemoryStream(Encoding.UTF8.GetBytes("x"));
 
         Func<Task>[] calls =
         [
-            () => storage.CreateFolderAsync("My Drive/New", Token),
-            () => storage.DeleteAsync("My Drive/a", Token),
-            () => storage.MoveAsync("My Drive/a", "My Drive/b", RemoteConflict.Fail, Token),
-            () => storage.CopyAsync("My Drive/a", "My Drive/b", RemoteConflict.Fail, Token),
-            () => storage.BeginUploadAsync(Token),
-            () => storage.AppendUploadAsync("u", 0, part, Token),
             () => storage.ChangesAsync(null, Token),
             () => storage.ThumbnailAsync("My Drive/a", 256, Token),
         ];

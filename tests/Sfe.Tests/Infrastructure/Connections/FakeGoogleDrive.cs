@@ -11,8 +11,9 @@ namespace Otools.Net.Sfe.Tests.Infrastructure;
 /// Google's token endpoint and Drive's REST API v3 as SFE uses them, in memory (shapes from Google's reference,
 /// agents/docs/features/google-drive.md): the transport given to
 /// <see cref="Otools.Net.Sfe.Core.Connections.OutboundPolicy"/>, so no test calls Google. Items by id under My Drive
-/// (<see cref="RootId"/>, also <c>root</c>) or a shared drive; queries of the shapes SFE sends; content with ranges.
-/// Keeps every request; <see cref="Failures"/> answers an error instead for a path.
+/// (<see cref="RootId"/>, also <c>root</c>) or a shared drive; queries of the shapes SFE sends; content with ranges;
+/// writes and resumable uploads (FakeGoogleDrive.Writes.cs). Keeps every request; <see cref="Failures"/> answers an
+/// error instead for a path.
 /// </summary>
 public sealed partial class FakeGoogleDrive : HttpMessageHandler
 {
@@ -81,7 +82,8 @@ public sealed partial class FakeGoogleDrive : HttpMessageHandler
         CancellationToken cancellationToken
     )
     {
-        var body = request.Content is null ? "" : await request.Content.ReadAsStringAsync(cancellationToken);
+        var bytes = request.Content is null ? [] : await request.Content.ReadAsByteArrayAsync(cancellationToken);
+        var body = Encoding.UTF8.GetString(bytes);
         Requests.Add((request, body));
         var path = request.RequestUri!.AbsolutePath;
         var answer =
@@ -89,7 +91,7 @@ public sealed partial class FakeGoogleDrive : HttpMessageHandler
             : request.RequestUri.Host == "oauth2.googleapis.com" ? Token(HttpUtility.ParseQueryString(body))
             : request.Headers.Authorization?.Parameter != AccessToken || AccessToken.Length == 0
                 ? Error(HttpStatusCode.Unauthorized, "authError")
-            : Drive(request, path);
+            : Drive(request, path, bytes);
         answer.RequestMessage = request;
         return answer;
     }
@@ -137,9 +139,11 @@ public sealed partial class FakeGoogleDrive : HttpMessageHandler
         return Json(HttpStatusCode.OK, answer);
     }
 
-    private HttpResponseMessage Drive(HttpRequestMessage request, string path)
+    private HttpResponseMessage Drive(HttpRequestMessage request, string path, byte[] body)
     {
         var query = Query(request);
+        if (Write(request, path, body) is { } written)
+            return written;
         if (path == "/drive/v3/about")
             return About();
         if (path == "/drive/v3/drives")
@@ -196,7 +200,9 @@ public sealed partial class FakeGoogleDrive : HttpMessageHandler
         var name = shape.Groups["name"].Success ? Unquoted(shape.Groups["name"].Value) : null;
         var all = _items
             .Values.Where(i =>
-                i.Parent == parent && (name is null || i.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                i.Parent == parent
+                && !IsTrashed(i)
+                && (name is null || i.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
             )
             .OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
@@ -231,10 +237,10 @@ public sealed partial class FakeGoogleDrive : HttpMessageHandler
             ["id"] = item.Id,
             ["name"] = item.Name,
             ["mimeType"] = item.MimeType,
-            ["modifiedTime"] = "2026-03-04T05:06:07.000Z",
+            ["modifiedTime"] = item.Modified ?? "2026-03-04T05:06:07.000Z",
             ["createdTime"] = "2026-01-02T03:04:05.000Z",
             ["parents"] = new JsonArray(item.Parent),
-            ["trashed"] = false,
+            ["trashed"] = IsTrashed(item),
             ["capabilities"] = new JsonObject { ["canEdit"] = item.CanEdit, ["canAddChildren"] = item.CanEdit },
         };
         if (
@@ -271,6 +277,9 @@ public sealed partial class FakeGoogleDrive : HttpMessageHandler
 
     private string Add(Item item)
     {
+        // "root" names My Drive in queries and bodies, as at Google.
+        if (item.Parent == "root")
+            item = item with { Parent = RootId };
         _items[item.Id] = item;
         return item.Id;
     }
@@ -294,5 +303,14 @@ public sealed partial class FakeGoogleDrive : HttpMessageHandler
     [GeneratedRegex(@"^'(?<parent>[^']+)' in parents and trashed = false(?: and name = '(?<name>(?:[^'\\]|\\.)*)')?$")]
     private static partial Regex ListQuery();
 
-    private sealed record Item(string Id, string Name, string MimeType, string Parent, byte[]? Content, bool CanEdit);
+    private sealed record Item(
+        string Id,
+        string Name,
+        string MimeType,
+        string Parent,
+        byte[]? Content,
+        bool CanEdit,
+        bool Trashed = false,
+        string? Modified = null
+    );
 }

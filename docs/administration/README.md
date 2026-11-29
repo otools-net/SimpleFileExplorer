@@ -33,7 +33,7 @@ title opens the part of the [help](../user-guide/help.md) about that page, in a 
 | Server | [Background tasks](background-tasks.md) | Tasks, Schedules, History, Settings |
 | | [Logs](logs.md) | Log, Settings |
 | | [System](system.md) | About, Installation, Start-up, Maintenance |
-| | [Connections](connections.md) | Connections, Dropbox, Settings |
+| | [Connections](connections.md) | Connections, Providers, Settings; [Google Drive step by step](google-drive.md) |
 
 ## Getting started
 

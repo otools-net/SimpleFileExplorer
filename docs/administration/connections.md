@@ -2,8 +2,8 @@
 
 **Connections** link SFE to storage outside its libraries: Dropbox and Google Drive, for now. Whoever runs the server
 registers an app at the provider once; then people with the rights connect their account, or one for a space or for
-the whole server. Google Drive is read only for now: its files are browsed, opened and downloaded, not yet changed,
-uploaded to or shown as thumbnails.
+the whole server. Google Drive's files don't show thumbnails yet, and SFE doesn't follow what changes in Google Drive
+itself: its index lists it again folder by folder.
 
 Connections are made, signed in to again and managed here; their files are browsed and downloaded
 ([browsing a connection](#browsing-a-connection)), changed and uploaded to where you may, copied and moved between a
@@ -51,6 +51,9 @@ which can fix them).
 5. **Test** checks the key and secret with Dropbox (without a secret, the first sign-in checks the key).
 
 ### Google Drive
+
+A guide from start to finish, with what to click at Google and what to do when something goes wrong:
+[Connecting a Google Drive, step by step](google-drive.md). In short:
 
 1. In Google Cloud's console, make a project (or pick one), enable the **Google Drive API** in it, and set up its
    **OAuth consent screen** (Google Auth Platform): the app's name, your e-mail address, and the scope
@@ -186,7 +189,9 @@ in the usual listing: folders first, sorted as you choose, pictures and videos s
   name, and a name hold a `/`: such an item shows the start of its id in its name, before the extension
   (`Report [~1aB3cD].pdf`), so each one opens apart; a `/` shows as `∕`. Google's own documents (Docs, Sheets,
   Slides…) are listed but can't be opened or downloaded yet. A folder renamed or moved in Google Drive itself may
-  still open at its old path for up to two minutes.
+  still open at its old path for up to two minutes. What SFE writes there never takes a name already in the folder:
+  a name taken asks keep both, replace or skip, as elsewhere. My Drive and the shared drives themselves can't be
+  renamed, moved or deleted from SFE, only what is in them.
 - Once the space's [index](#the-index-of-a-connection) holds a folder whole, the folder is listed from it, without
   asking Dropbox: at once, sorted whatever its size, and what you change through SFE shows at once; what was changed
   in Dropbox itself (its website, its app, another computer) shows in the folder you are viewing within about 30
@@ -205,11 +210,15 @@ in the usual listing: folders first, sorted as you choose, pictures and videos s
   groups given **Read only**, a folder rule, or Dropbox itself refusing changes (a folder shared with the account to
   view only). Such shared folders, and what is in them, also get a small lock in a listing read from Dropbox.
 - Where the connection gives you **reads and changes**: **New folder**, **Rename** (F2) and batch rename, **Delete**
-  (into Dropbox's deleted files, where Dropbox keeps them for a while, as the delete dialog says: no Undo in SFE),
-  and moving or copying inside the connection by cut and paste (Ctrl+X / Ctrl+C, Ctrl+V) or by dragging onto a
-  folder. A connection made read only shows none of them.
+  (into Dropbox's deleted files or Google Drive's trash, where they are kept for a while, as the delete dialog says:
+  no Undo in SFE; restore them at the provider), and moving or copying inside the connection by cut and paste
+  (Ctrl+X / Ctrl+C, Ctrl+V) or by dragging onto a folder. A connection made read only shows none of them. Google
+  Drive copies files only: a folder copied there is made again and its files copied one by one, which takes a while
+  for a large folder.
 - **Upload** files or folders (the button, or dropping them from the desktop) on such a connection: each part goes
-  on to Dropbox as it arrives, nothing is kept on the server. As in the library, a name already taken asks keep both,
+  on to the provider as it arrives, nothing is kept on the server. In Google Drive, a file being uploaded appears
+  once its last part is sent as `name.1a2b3c4d.sfe-partial` in its folder, and takes its name when the upload
+  finishes; one left so (the upload given up at the very end) can be deleted. As in the library, a name already taken asks keep both,
   replace or skip, and the space's largest file size applies. An upload into a connection interrupted by reloading
   or closing the page, or by a restart of the server, goes on as in the library: the operations panel lists it when
   you come back, and picking or dropping the same file into the same folder sends the rest. Unfinished uploads into a

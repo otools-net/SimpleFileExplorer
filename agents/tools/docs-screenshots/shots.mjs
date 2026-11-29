@@ -1239,6 +1239,18 @@ const scenes = {
         await b.open(admin('connections', 'setup'), 3000);
         await b.eval(neutral);
         await b.shot(OUT + 'admin-connections-setup.png');
+        // Google Drive's tab with a client ID and no secret yet (the guide's step 4), then Dropbox's open again:
+        // the tab open is kept across reloads.
+        const clientId = id => `fetch('api/v1/settings?level=server', { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'X-SFE-Request': '1' }, body: JSON.stringify({ values: { 'connections.google-drive.clientId': ${JSON.stringify(id)} } }) }).then(r => r.status)`;
+        await b.eval(clientId('123456789012-docs.apps.googleusercontent.com'));
+        await b.open(admin('connections', 'setup'), 3000);
+        await b.click('[data-tab="google-drive"]');
+        await sleep(800);
+        await b.eval(neutral);
+        await b.shot(OUT + 'admin-connections-google-drive.png');
+        await b.click('[data-tab="dropbox"]');
+        await sleep(300);
+        await b.eval(clientId(null));
         await b.open(admin('connections', 'settings'), 3000);
         // The kinds and levels ticked, on the server's level (the settings of connections are the whole server's).
         await b.eval(`document.getElementById('settings-level-server').click(); 1`);

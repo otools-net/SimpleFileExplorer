@@ -110,9 +110,14 @@ public sealed class RemoteTransferEndpoint(
     )
     {
         await _checks.WritableAsync(folder, name, cancellationToken);
-        var upload = await calls.RunAsync(_connectionId, _storage.BeginUploadAsync, cancellationToken);
+        var path = RemotePaths.Combine(folder, name);
+        var upload = await calls.RunAsync(
+            _connectionId,
+            token => _storage.BeginUploadAsync(path, size, token),
+            cancellationToken
+        );
         DateTimeOffset? stamp = modified is { } date ? new(DateTime.SpecifyKind(date, DateTimeKind.Utc)) : null;
-        var target = new RemoteUploadTarget(RemotePaths.Combine(folder, name), size, RemoteConflict.Fail, stamp);
+        var target = new RemoteUploadTarget(path, size, RemoteConflict.Fail, stamp);
         return new RemoteTransferWrite(this, upload, target);
     }
 

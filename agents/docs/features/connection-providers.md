@@ -80,7 +80,8 @@ client component or table changes.
   it with the response.
 - `ListAsync(path, cursor)` in pages (unordered is fine: [connection-files](connection-files.md) sorts a snapshot),
   `GetAsync` (null = missing), `OpenReadAsync(path, range)` answers `RemoteContent` (stream, the range actually
-  served, total length: a provider without ranges serves the whole file), upload session `BeginUploadAsync` /
+  served, total length: a provider without ranges serves the whole file), upload session `BeginUploadAsync(path,
+  length)` (the file's intended place and size: Google Drive starts its session in that folder) /
   `AppendUploadAsync(upload, offset, part)` / `FinishUploadAsync(upload, target)` with a conflict mode,
   `CreateFolderAsync`, `MoveAsync` / `CopyAsync` (`RemoteConflict`), `DeleteAsync`, `ThumbnailAsync`,
   `ChangesAsync(cursor)`, `SpaceAsync` (null = doesn't tell).
