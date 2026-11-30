@@ -987,7 +987,15 @@ Where the work stands, for a session that picks it up. Update it at the end of e
 
 - **Last session (2026-11-30, late night):** **8.4a** done (README, changelog's `### Breaking`, pre-release
   versions ordered as SemVer). Next: **8.4b**, the release itself, only on the owner's go (version, Linux suite,
-  CI, merge, tag); 8.0's tick with it.
+  CI, merge, tag); 8.0's tick with it. **Questions for the owner, to ask first** (asked 2026-11-30, answered in a
+  later session):
+  1. 2.0.0 straight away, or `2.0.0-rc.1` first ([versioning](versioning-and-changelog.md#versioning) says how)?
+  2. Start the whole .NET suite on Linux in WSL (and on PostgreSQL, `agents/tools/postgres-check/tests.sh`) in the
+     background, then bump `<Version>` and rename `## Unreleased`?
+  3. Push `edge` for the owner's look at CI (the SQL Server and PostgreSQL jobs never seen running there: 8.0's
+     tick)?
+  4. Then merge into `main` and tag `v2.0.0` (publishes the image), and delete this plan, its open points moved to a
+     lasting note?
 
 - **Session before (2026-11-30, night):** **8.3b–d** done in one session (owner: "all the steps of postgres"):
   the provider, its migrations project, the suite on PostgreSQL (locally `agents/tools/postgres-check/tests.sh`, CI
