@@ -33,7 +33,8 @@ public enum BackgroundTaskKind
 
     /// <summary>
     /// A run of a saved sync job (<see cref="Sync.SyncRunner"/>): one run of the history per run; not in the task list,
-    /// started and cancelled through the sync jobs' routes.
+    /// started and cancelled through the sync jobs' routes, or by a schedule of the job (<see
+    /// cref="TaskScheduleInput.JobId"/>).
     /// </summary>
     Sync,
 }
@@ -172,6 +173,8 @@ public sealed record TaskRunPage(IReadOnlyList<TaskRunSummary> Runs, long? Next)
 /// day (server time) and the first day it can run (<see cref="ScheduleKind.Weekly"/>).</param>
 /// <param name="IntervalMinutes">Time between two runs, for <see cref="ScheduleKind.Interval"/>.</param>
 /// <param name="Days">Days of <see cref="ScheduleKind.Weekly"/>: bit 0 = Sunday … bit 6 = Saturday.</param>
+/// <param name="JobId">The sync job a schedule of <see cref="BackgroundTaskKind.Sync"/> runs (its owner's rights).
+/// </param>
 public record TaskScheduleInput(
     BackgroundTaskKind Task,
     string? Path,
@@ -179,9 +182,11 @@ public record TaskScheduleInput(
     DateTimeOffset Start,
     int IntervalMinutes,
     int Days,
-    bool Enabled
+    bool Enabled,
+    int? JobId = null
 );
 
+/// <param name="Path">A scan's folder; a sync job's name.</param>
 /// <param name="NextRun">When it runs next; null when it is off or a one-off that has run (or was missed).</param>
 /// <param name="LastRun">When it last started its task.</param>
 public sealed record TaskScheduleView(
@@ -194,8 +199,9 @@ public sealed record TaskScheduleView(
     int Days,
     bool Enabled,
     DateTimeOffset? NextRun,
-    DateTimeOffset? LastRun
-) : TaskScheduleInput(Task, Path, Kind, Start, IntervalMinutes, Days, Enabled);
+    DateTimeOffset? LastRun,
+    int? JobId
+) : TaskScheduleInput(Task, Path, Kind, Start, IntervalMinutes, Days, Enabled, JobId);
 
 /// <summary>Everything the "Background tasks" dialog shows, refreshed while it is open.</summary>
 /// <param name="TimeZone">The server's time zone (IANA id when known): weekly schedules follow its clock.</param>

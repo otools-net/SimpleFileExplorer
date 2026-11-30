@@ -4,13 +4,15 @@ Code: `src/Sfe.Core/Sync/` (`SyncJobStore`, `SyncJobChecks`, `SyncRunner`, `Sync
 `SyncProgress`, `SyncSummary`; mirror and dry run: `SyncDeleteScan`, `SyncDeletePass`, `SyncGuards`,
 `SyncExclusions`, `SyncLines`, `SyncFiles`), entities `Data/Entities/Sync/` (`SyncJob`, `SyncRecord`),
 `Data/SyncModel.cs`; Api `SyncJobEndpoints`, `SyncJobContracts` (`SyncJobView`), `SyncRouteServices`, `SyncServices`,
-`SyncRunQuery`, `SyncDryRunQuery`, `SyncDryRunPage`; shared with transfers: `TransferOpening` (sides, `HasTrash`),
+`SyncRunQuery`, `SyncDryRunQuery`, `SyncDryRunPage`; schedules: Core `IScheduledSyncRuns`, Api `ScheduledSyncRuns`,
+`SyncRefusals`, `TaskSchedule.JobId`; shared with transfers: `TransferOpening` (sides, `HasTrash`),
 `TransferFilePlacer`, `TransferSignIns`, `ITransferEndpoint.DeleteAsync`. Tests: `SyncJobStoreTests`,
-`SyncJobRouteTests`, `SyncMirrorRouteTests`, `SyncExclusionsTests`, `SyncGuardsTests`, `SyncLinesTests` (helper
+`SyncJobRouteTests`, `SyncMirrorRouteTests`, `SyncScheduleRouteTests`, `SyncExclusionsTests`, `SyncGuardsTests`,
+`SyncLinesTests` (helper
 `SyncJobsApi`). Client: `app/sync/` (`SyncJobsComponent`, `SyncJobEditorComponent`, `SyncDryRunComponent`,
 `sync-texts.ts`, `sync.spec.ts`), models `core/sync.models.ts`, styles `styles/sync.css`; user docs
 `docs/administration/background-tasks.md#sync-jobs`. Why on transfers and not rclone: [sync-research](sync-research.md). Built in steps 7.2a1–a3 and 7.2b
-of the [release 2.0 plan](../development/release-2.0-plan.md) (schedules: later).
+of the [release 2.0 plan](../development/release-2.0-plan.md).
 
 ## Model
 
@@ -58,11 +60,36 @@ of the [release 2.0 plan](../development/release-2.0-plan.md) (schedules: later)
 - A subfolder of the source with a file of its name at the target is a conflict; any other failure of a file or
   folder is counted and the walk goes on. The job's own folders missing, or an ended sign-in (the connections
   marked), stop the run.
-- Each run is one task-history run (`BackgroundTaskKind.Sync`, `Path` = the job's name; history only, neither listed
-  nor schedulable yet; `Cancel` of the kind does nothing). Its summary (`SyncSummary`) is also kept as the job's
-  `LastSummary`. The run's progress is its own (`SyncProgress`), not a file job of the board: a run may touch millions
-  of files, and the board keeps every item's result. A `JobRun` of no board still counts its bytes and carries the
-  access for the writer.
+- Each run is one task-history run (`BackgroundTaskKind.Sync`, `Path` = the job's name, the trigger and schedule
+  from `SyncStart`; not in the task list; `Cancel` of the kind does nothing). Its end goes to the change feed as
+  other tasks' (`TaskEndings`): to the account that pressed Run, a failure to those with `tasks.view`
+  ([notifications](notifications.md#task-runs-that-ended-step-45b); message `sync` in `taskEndedMessage`). Its
+  summary (`SyncSummary`) is also kept as the job's `LastSummary`. The run's progress is its own (`SyncProgress`), not
+  a file job of the board: a run may touch millions of files, and the board keeps every item's result. A `JobRun` of
+  no board still counts its bytes and carries the access for the writer.
+
+## Schedules
+
+- A schedule of task `Sync` names its job (`TaskSchedules.JobId`, nullable: SQL Server migration `SyncSchedules`,
+  SQLite adds it); `TaskScheduleInput.JobId` / `TaskScheduleView.JobId`, and the view's `Path` is the job's name now
+  (read at each list). Saving one needs the job to exist (400 `jobId`) and, in `TaskEndpoints`, `sync.manage` on top
+  of `tasks.schedule` (400 `task`). Deleting the job deletes its schedules (`SyncJobStore.DeleteAsync`).
+- When one comes due, `TaskScheduleService` calls `IScheduledSyncRuns` (registered per library by `TenantHost`,
+  optional: absent in Core tests, then skipped). `ScheduledSyncRuns` makes a request of no client for the job's
+  owner in that library (`DefaultHttpContext` with the owner's id and the tenant claim, `TenantRequestServices`, the
+  `IHttpContextAccessor` set for the call then cleared) and calls the run route's own `StartRunAsync`: the same
+  checks and the same sides, with the owner's rights. The owner is checked first (`CurrentAccess` of no account
+  would be a visitor's, in the default space): gone, disabled, out of the space, or without `sync.manage` refuses.
+- What the route registers for disposal with its answer (`Response.RegisterForDisposeAsync`) is kept by a
+  response feature of its own and disposed once the run has started.
+- Started → nothing more; 409 `job-running` → `AlreadyRunning` (recorded skipped by the loop); any other answer is
+  a failed run of the history, "Not run. " + the reason (`SyncRefusals`: the problem's detail, the first
+  validation message, or a sentence for 404 / 403), told by the change feed to those who see the tasks.
+- A scheduled run never dry-runs nor lets deletes past the guards.
+- `SyncJobView.Schedules` (count) and `NextRun` (soonest of its schedules' next runs): the page shows "Next run …"
+  and a link to Background tasks › Schedules (changed, turned off, deleted there). **Schedule** on a job opens
+  `ScheduleFormComponent` under it with `draft.job` (the form shows the job's name instead of the task list; the
+  Schedules tab's form shows it from the view's `path`).
 
 ## Mirror
 

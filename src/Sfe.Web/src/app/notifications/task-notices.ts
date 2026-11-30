@@ -83,7 +83,7 @@ export function taskEndedMessage({ task, path, outcome }: TaskEnded): string {
                 $localize`:a background task ended:{kind, select, library {The index scan of the whole library is \
 done.} scan {The index scan of “{path}” is done.} trickplay {Trickplay is up to date.} similarVideos {The search for \
 similar videos is done.} trashPurge {The trash purge is done.} connectionIndex {The index of “{path}” is up to date.} \
-other {A background task is done.}}`,
+sync {The sync job “{path}” is done.} other {A background task is done.}}`,
                 values,
             );
         case 'cancelled':
@@ -91,7 +91,8 @@ other {A background task is done.}}`,
                 $localize`:a background task ended:{kind, select, library {The index scan of the whole library was \
 cancelled.} scan {The index scan of “{path}” was cancelled.} trickplay {Making trickplay was cancelled.} \
 similarVideos {The search for similar videos was cancelled.} trashPurge {The trash purge was cancelled.} \
-connectionIndex {Bringing the index of “{path}” up to date was cancelled.} other {A background task was cancelled.}}`,
+connectionIndex {Bringing the index of “{path}” up to date was cancelled.} sync {The sync job “{path}” was \
+stopped.} other {A background task was cancelled.}}`,
                 values,
             );
         default:
@@ -99,7 +100,7 @@ connectionIndex {Bringing the index of “{path}” up to date was cancelled.} o
                 $localize`:a background task ended:{kind, select, library {The index scan of the whole library \
 failed.} scan {The index scan of “{path}” failed.} trickplay {Making trickplay failed.} similarVideos {The search \
 for similar videos failed.} trashPurge {The trash purge failed.} connectionIndex {The index of “{path}” could not \
-be brought up to date.} other {A background task failed.}}`,
+be brought up to date.} sync {The sync job “{path}” failed.} other {A background task failed.}}`,
                 values,
             );
     }

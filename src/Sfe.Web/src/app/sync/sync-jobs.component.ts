@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
 import { ConfigService } from '../core/config.service';
 import { formatDate } from '../core/format';
@@ -7,6 +8,7 @@ import { ToastService } from '../core/toast.service';
 import { UsableConnections } from '../core/usable-connections';
 import { visibleInterval } from '../core/visible-interval';
 import { IconComponent } from '../shared/icon.component';
+import { ScheduleDraft, ScheduleFormComponent } from '../tasks/schedule-form.component';
 import { SyncDryRunComponent } from './sync-dry-run.component';
 import { SyncJobEditorComponent } from './sync-job-editor.component';
 import { deletesHeld, MODE_NAMES, placeText, runText } from './sync-texts';
@@ -19,12 +21,12 @@ type RunKind = 'run' | 'dryRun' | 'allowDeletes';
 
 /**
  * Background tasks › Sync jobs: the space's saved sync jobs (agents/docs/features/sync-jobs.md), each with its folders,
- * mode and last result, or its run going on; new, change, run, dry run (and its list), cancel, delete. Read again
- * while a run goes on.
+ * mode and last result, or its run going on; new, change, run, dry run (and its list), schedule, cancel, delete.
+ * Read again while a run goes on.
  */
 @Component({
     selector: 'sfe-sync-jobs',
-    imports: [IconComponent, SyncDryRunComponent, SyncJobEditorComponent],
+    imports: [IconComponent, RouterLink, ScheduleFormComponent, SyncDryRunComponent, SyncJobEditorComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'sync-page' },
     templateUrl: './sync-jobs.component.html',
@@ -42,6 +44,8 @@ export class SyncJobsComponent {
     protected readonly error = signal<string | null>(null);
     protected readonly running = computed(() => this.jobs().some((job) => job.run !== null));
     protected readonly modeNames = MODE_NAMES;
+    /** The new schedule being filled in, under its job. */
+    protected readonly scheduling = signal<ScheduleDraft | null>(null);
 
     constructor() {
         void this.connections.load();
@@ -80,6 +84,23 @@ export class SyncJobsComponent {
 
     protected deletesHeld(job: SyncJobView): boolean {
         return deletesHeld(job);
+    }
+
+    protected nextRun(job: SyncJobView): string {
+        return job.nextRun
+            ? $localize`Next run ${formatDate(job.nextRun)}:date:`
+            : $localize`Its schedules won't run it again`;
+    }
+
+    protected schedule(job: SyncJobView): void {
+        this.scheduling.set({ task: 'sync', job: { id: job.id, name: job.name } });
+    }
+
+    protected async scheduled(): Promise<void> {
+        const name = this.scheduling()?.job?.name ?? '';
+        this.scheduling.set(null);
+        this.toasts.success($localize`Schedule of “${name}:job:” saved.`);
+        await this.load();
     }
 
     protected async run(job: SyncJobView, kind: RunKind = 'run'): Promise<void> {

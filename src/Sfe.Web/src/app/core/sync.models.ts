@@ -62,6 +62,10 @@ export interface SyncJobView extends SyncJobInput {
     lastRun: string | null;
     lastSummary: string | null;
     run: SyncRunView | null;
+    /** How many schedules run it. */
+    schedules: number;
+    /** The soonest run of those schedules; null when none will run. */
+    nextRun: string | null;
 }
 
 /** A line of a dry run's list. */

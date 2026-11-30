@@ -22,9 +22,9 @@ public sealed class BackgroundTasks(
     ConnectionIndexes connectionIndexes
 )
 {
-    /// <summary>The tasks schedules can start.</summary>
+    /// <summary>The tasks schedules can start (a sync job's schedule names its job).</summary>
     public static bool CanSchedule(BackgroundTaskKind task) =>
-        task is not (BackgroundTaskKind.Thumbnails or BackgroundTaskKind.Transfer or BackgroundTaskKind.Sync);
+        task is not (BackgroundTaskKind.Thumbnails or BackgroundTaskKind.Transfer);
 
     /// <summary>
     /// The tasks of the list; transfers and sync runs are only in the history (their own routes start them).

@@ -49,3 +49,5 @@ dotnet: FAILED: 2412 passed, 1 failed, 5 skipped (311 s)
 - A `--reporters=json` without `--output-file` writes `src/Sfe.Web/.vitest/` (not ignored by git): delete it.
 - Files: `run.mjs` (arguments, running, the run folder), `dotnet.mjs`, `web.mjs`, `e2e.mjs` (one per runner: command
   and reading its report), `report.mjs` (what is printed).
+- `--filter "Name=A|Name=B"` re-runs failed tests by name, but misses a data-row test (`[DataRow]`, its name
+  carries the row's values): re-run those by class, `--filter "FullyQualifiedName~SearchCombinationTests"`.

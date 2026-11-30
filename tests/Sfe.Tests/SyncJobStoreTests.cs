@@ -181,6 +181,26 @@ public sealed class SyncJobStoreTests
     }
 
     [TestMethod]
+    public async Task AnExistingSqliteIndexGetsTheScheduleJobColumn()
+    {
+        // TaskSchedules as 2.0 before 7.2b created it.
+        await using (var db = await DbAsync())
+            await db.Database.ExecuteSqlAsync($"ALTER TABLE TaskSchedules DROP COLUMN JobId", Token);
+
+        await _services.Get<DatabaseInitializer>().InitializeAsync(Token);
+
+        var (job, _) = await Store.CreateAsync(Input("Photos", "Media", "Backup"), 7, Token);
+        await using (var db = await DbAsync())
+        {
+            db.TaskSchedules.Add(new() { Task = Core.Tasks.BackgroundTaskKind.Sync, JobId = job!.Id });
+            await db.SaveChangesAsync(Token);
+        }
+        await Store.DeleteAsync(job.Id, Token);
+        await using (var db = await DbAsync())
+            Assert.AreEqual(0, await db.TaskSchedules.CountAsync(Token), "The job's schedules go with it");
+    }
+
+    [TestMethod]
     public void ANewFileIsCopiedAndOneOfTheSameSizeAlreadyThereIsTakenAsIs()
     {
         var source = File("a.jpg", 10, Then, "h1");

@@ -49,7 +49,8 @@ to the earlier version by installing it again.
   [arranges](user-guide/browsing.md#arranging-the-dashboard) its dashboard or an administrator saves one for the space.
 - Each space's index gets two new tables, `SyncJobs` and `SyncRecords` (saved sync jobs and what they wrote), empty
   until a job is saved; a job's dry run and a mirror run's list of deletes are files in `sync/` of the space's cache
-  folder. The Administrators group of existing spaces gets the new right `sync.manage` once.
+  folder. The Administrators group of existing spaces gets the new right `sync.manage` once. The table
+  `TaskSchedules` gets a column `JobId` (the sync job a schedule runs; empty for the other schedules).
 
 ## To 1.86
 

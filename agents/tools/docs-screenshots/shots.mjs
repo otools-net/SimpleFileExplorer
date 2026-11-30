@@ -1414,8 +1414,9 @@ const scenes = {
         await b.close();
     },
     /**
-     * Background tasks › Sync jobs: a copy job run once, a mirror tried by a dry run, then the sheet changing the
-     * mirror with its target's picker open. Run on a fresh seed: a rerun lists the jobs twice.
+     * Background tasks › Sync jobs: a copy job run once and scheduled every day, a mirror tried by a dry run, the
+     * schedule form under the mirror, then the sheet changing the mirror with its target's picker open. Run on a
+     * fresh seed: a rerun lists the jobs twice.
      */
     async sync() {
         const json = (method, url, data) => `fetch('${url}', { method: '${method}', headers: { 'Content-Type': 'application/json', 'X-SFE-Request': '1' }, body: JSON.stringify(${JSON.stringify(data)}) }).then(r => r.json())`;
@@ -1432,8 +1433,17 @@ const scenes = {
         await b.eval(ended(copy.id));
         await b.eval(api('POST', `api/v1/sync-jobs/${mirror.id}/run?dryRun=true`));
         await b.eval(ended(mirror.id));
+        const at3 = new Date();
+        at3.setHours(3, 0, 0, 0);
+        const daily = { task: 'sync', path: null, kind: 'weekly', start: at3.toISOString(), intervalMinutes: 0, days: 127, enabled: true, jobId: copy.id };
+        await b.eval(json('POST', 'api/v1/tasks/schedules', daily));
         await b.open(admin('tasks', 'sync'), 3000);
         await b.shot(OUT + 'admin-sync-jobs.png');
+        await b.eval(`[...document.querySelectorAll('[data-job="${mirror.id}"] button')].find(x => x.textContent.trim() === 'Schedule').click(); 1`);
+        await sleep(1500);
+        await b.shot(OUT + 'sync-job-schedule.png');
+        await b.eval(`document.querySelector('sfe-schedule-form [title="Close the form without saving"]').click(); 1`);
+        await sleep(500);
         await b.eval(`[...document.querySelectorAll('[data-job="${mirror.id}"] button')].find(x => x.textContent.trim() === 'Change').click(); 1`);
         await sleep(1500);
         await b.eval(`[...document.querySelectorAll('[data-side="target"] button')].find(x => x.textContent.trim() === 'Change…').click(); 1`);

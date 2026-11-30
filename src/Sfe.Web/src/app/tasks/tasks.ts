@@ -91,7 +91,7 @@ export const WEEK_ORDER: number[] = (() => {
 
 /** What a task covers: the folder of a scan, the connection a sync of the index ran on (unnamed: a private one). */
 export function target(task: TaskKind, path: string | null | undefined): string | null {
-    if (task === 'connectionIndex') return path ? `“${path}”` : null;
+    if (task === 'connectionIndex' || task === 'sync') return path ? `“${path}”` : null;
     return task === 'scan' ? (path ? `“${path}”` : $localize`:what a scan covers:Whole library`) : null;
 }
 

@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Tasks;
 using Otools.Net.Sfe.Core.Transfers;
 
 namespace Otools.Net.Sfe.Core.Sync;
@@ -46,6 +47,12 @@ public sealed record SyncStart
 
     /// <summary>A mirror's deletes go ahead past the guards (an unread source folder still holds them).</summary>
     public bool AllowDeletes { get; init; }
+
+    /// <summary>What started the run, for the task history: someone, or a schedule.</summary>
+    public TaskTrigger Trigger { get; init; } = TaskTrigger.Manual;
+
+    /// <summary>The schedule that started it.</summary>
+    public int? ScheduleId { get; init; }
 
     /// <summary>The largest file that may go into a connection (<c>Files:Uploads:MaxFileSizeMegabytes</c>).</summary>
     public int? MaxFileMegabytes { get; internal init; }

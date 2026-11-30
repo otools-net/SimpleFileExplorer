@@ -6,14 +6,24 @@
     }
 </h3>
 <div class="schedule-grid">
-    <div class="field">
-        <label class="field-label" for="schedule-task" i18n>Task</label>
-        <select id="schedule-task" [value]="task()" (change)="task.set(valueOf($event))">
-            @for (kind of tasks; track kind) {
-                <option [value]="kind" [selected]="kind === task()">{{ names[kind] }}</option>
+    @if (job(); as job) {
+        <div class="field">
+            <span class="field-label" i18n>Sync job</span>
+            <strong class="schedule-job">{{ job.name }}</strong>
+            @if (errors()['jobId']) {
+                <span class="field-error">{{ errors()['jobId'] }}</span>
             }
-        </select>
-    </div>
+        </div>
+    } @else {
+        <div class="field">
+            <label class="field-label" for="schedule-task" i18n>Task</label>
+            <select id="schedule-task" [value]="task()" (change)="task.set(valueOf($event))">
+                @for (kind of tasks; track kind) {
+                    <option [value]="kind" [selected]="kind === task()">{{ names[kind] }}</option>
+                }
+            </select>
+        </div>
+    }
     @if (task() === 'scan') {
         <div class="field">
             <label class="field-label" for="schedule-path" i18n>Folder</label>

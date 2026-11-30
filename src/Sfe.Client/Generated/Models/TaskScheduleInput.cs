@@ -20,6 +20,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public bool? Enabled { get; set; }
         /// <summary>The intervalMinutes property</summary>
         public int? IntervalMinutes { get; set; }
+        /// <summary>The jobId property</summary>
+        public int? JobId { get; set; }
         /// <summary>The kind property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Models.ScheduleKind? Kind { get; set; }
         /// <summary>The path property</summary>
@@ -62,6 +64,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "days", n => { Days = n.GetIntValue(); } },
                 { "enabled", n => { Enabled = n.GetBoolValue(); } },
                 { "intervalMinutes", n => { IntervalMinutes = n.GetIntValue(); } },
+                { "jobId", n => { JobId = n.GetIntValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.ScheduleKind>(); } },
                 { "path", n => { Path = n.GetStringValue(); } },
                 { "start", n => { Start = n.GetDateTimeOffsetValue(); } },
@@ -78,6 +81,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteIntValue("days", Days);
             writer.WriteBoolValue("enabled", Enabled);
             writer.WriteIntValue("intervalMinutes", IntervalMinutes);
+            writer.WriteIntValue("jobId", JobId);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.ScheduleKind>("kind", Kind);
             writer.WriteStringValue("path", Path);
             writer.WriteDateTimeOffsetValue("start", Start);

@@ -1,5 +1,6 @@
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Sync;
+using Otools.Net.Sfe.Core.Tasks;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
@@ -16,6 +17,8 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// <param name="LastRun">When its last run ended; null before the first.</param>
 /// <param name="LastSummary">How its last run went, in a sentence.</param>
 /// <param name="Run">Its run going on; null when it doesn't run.</param>
+/// <param name="Schedules">How many schedules run it (Administration › Background tasks › Schedules).</param>
+/// <param name="NextRun">The soonest run of those schedules; null when none will run.</param>
 public sealed record SyncJobView(
     int Id,
     string Name,
@@ -32,11 +35,16 @@ public sealed record SyncJobView(
     DateTimeOffset Updated,
     DateTimeOffset? LastRun,
     string? LastSummary,
-    SyncRunView? Run
+    SyncRunView? Run,
+    int Schedules,
+    DateTimeOffset? NextRun
 )
 {
-    public static SyncJobView Of(SyncJob job, SyncRunView? run) =>
-        new(
+    /// <param name="schedules">The space's schedules (those of other jobs and tasks are passed over).</param>
+    public static SyncJobView Of(SyncJob job, SyncRunView? run, IReadOnlyList<TaskScheduleView> schedules)
+    {
+        var own = schedules.Where(s => s.Task == BackgroundTaskKind.Sync && s.JobId == job.Id).ToList();
+        return new(
             job.Id,
             job.Name,
             new SyncPlace(job.SourceConnectionId, job.SourcePath),
@@ -52,8 +60,11 @@ public sealed record SyncJobView(
             Utc(job.Updated),
             job.LastRun is { } last ? Utc(last) : null,
             job.LastSummary,
-            run
+            run,
+            own.Count,
+            own.Select(s => s.NextRun).Where(next => next is not null).Min()
         );
+    }
 
     private static DateTimeOffset Utc(DateTime date) => new(DateTime.SpecifyKind(date, DateTimeKind.Utc));
 }

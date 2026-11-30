@@ -1,4 +1,5 @@
 using Otools.Net.Sfe.Core.Sync;
+using Otools.Net.Sfe.Core.Tasks;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
@@ -8,5 +9,6 @@ internal sealed record SyncServices(
     SyncRunner Runner,
     ConnectionFileServices Connections,
     TransferServices Transfers,
-    TransferAccessServices Access
+    TransferAccessServices Access,
+    TaskScheduleService Schedules
 );

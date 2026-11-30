@@ -39,11 +39,13 @@ const UNIT_NAMES: Record<Unit, string> = {
     days: $localize`:unit of a schedule's interval:days`,
 };
 
-/** What the form starts from: a schedule to change, or the task (and folder) of a new one. */
+/** What the form starts from: a schedule to change, or the task (and folder, or sync job) of a new one. */
 export interface ScheduleDraft {
     schedule?: TaskSchedule;
     task?: TaskKind;
     path?: string;
+    /** The sync job of a new `sync` schedule, and its name. */
+    job?: { id: number; name: string };
 }
 
 /**
@@ -84,6 +86,8 @@ export class ScheduleFormComponent {
 
     protected readonly task = signal<TaskKind>('scan');
     protected readonly path = signal('');
+    /** A sync schedule's job: its task is not chosen in the list. */
+    protected readonly job = signal<{ id: number; name: string } | null>(null);
     protected readonly repeat = signal<RepeatChoice>('daily');
     protected readonly every = signal(6);
     protected readonly unit = signal<Unit>('hours');
@@ -107,6 +111,7 @@ export class ScheduleFormComponent {
         return {
             task: this.task(),
             path: this.task() === 'scan' ? this.path().trim() : null,
+            jobId: this.task() === 'sync' ? (this.job()?.id ?? null) : null,
             kind: repeat === 'daily' ? 'weekly' : repeat,
             start,
             intervalMinutes: repeat === 'interval' ? Math.round(this.every() * UNIT_MINUTES[this.unit()]) : 0,
@@ -140,6 +145,8 @@ export class ScheduleFormComponent {
             : toLocalInputs(new Date(Date.now() + 3600_000).toISOString());
         this.task.set(schedule?.task ?? draft.task ?? 'scan');
         this.path.set(schedule?.path ?? draft.path ?? '');
+        const jobId = schedule?.jobId ?? draft.job?.id;
+        this.job.set(jobId ? { id: jobId, name: draft.job?.name ?? schedule?.path ?? '' } : null);
         this.repeat.set(schedule ? repeatOf(schedule.kind, schedule.days) : 'daily');
         this.date.set(start.date);
         this.time.set(schedule ? start.time : '03:00');

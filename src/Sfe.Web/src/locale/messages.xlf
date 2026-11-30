@@ -500,7 +500,7 @@
         <note category="location">src/app/tags/scope-tags.dialog.html:72,73</note>
         <note category="location">src/app/tags/scope-tags.dialog.html:146,147</note>
         <note category="location">src/app/tags/tag-editor.dialog.html:149,150</note>
-        <note category="location">src/app/tasks/schedule-form.component.html:146,147</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:156,157</note>
         <note category="location">src/app/tasks/tasks-section.component.html:33,35</note>
         <note category="location">src/app/tokens/token-create.component.html:132,133</note>
         <note category="location">src/app/tracking/duplicate-group.component.html:59,60</note>
@@ -539,7 +539,7 @@
         <note category="location">src/app/library/scan/folder-exclusions.dialog.html:44,45</note>
         <note category="location">src/app/sync/sync-job-editor.component.html:155,156</note>
         <note category="location">src/app/tags/tag-editor.dialog.html:159,160</note>
-        <note category="location">src/app/tasks/schedule-form.component.html:138,139</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:148,149</note>
       </notes>
       <segment>
         <source>Save</source>
@@ -839,7 +839,7 @@
         <note category="location">src/app/access/spaces-page.component.html:59,60</note>
         <note category="location">src/app/files/delete.dialog.ts:64</note>
         <note category="location">src/app/library/selection-bar.component.html:72,73</note>
-        <note category="location">src/app/sync/sync-jobs.component.html:105,106</note>
+        <note category="location">src/app/sync/sync-jobs.component.html:126,127</note>
         <note category="location">src/app/sync/sync-texts.ts:22</note>
         <note category="location">src/app/tags/tag-editor.dialog.html:128,129</note>
         <note category="location">src/app/tasks/tasks-section.component.html:208</note>
@@ -1067,7 +1067,7 @@
         <note category="location">src/app/library/scan/exclusions-section.component.html:22,23</note>
         <note category="location">src/app/library/scan/exclusions-section.component.html:76,77</note>
         <note category="location">src/app/sync/sync-texts.ts:62</note>
-        <note category="location">src/app/tasks/schedule-form.component.html:19,20</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:29,30</note>
         <note category="location">src/app/wizards/add-connection/add-connection-name.step.ts:28</note>
         <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:128</note>
         <note category="location">src/app/wizards/new-space/new-space.wizard.ts:35</note>
@@ -5378,6 +5378,7 @@ Space “Holiday photos”
     <unit id="7988633056301568717">
       <notes>
         <note category="location">src/app/admin/admin-sections.ts:396</note>
+        <note category="location">src/app/sync/sync-jobs.component.html:54,55</note>
       </notes>
       <segment>
         <source>Schedules</source>
@@ -11389,7 +11390,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/files/properties.dialog.html:106,107</note>
         <note category="location">src/app/files/properties.dialog.html:144,145</note>
-        <note category="location">src/app/sync/sync-jobs.component.html:54,55</note>
+        <note category="location">src/app/sync/sync-jobs.component.html:67,68</note>
       </notes>
       <segment>
         <source>Stop</source>
@@ -20972,31 +20973,31 @@ The search index is updated in the background. This can take a while on large fo
         <source>Open this run and its log in the task history</source>
       </segment>
     </unit>
-    <unit id="3054907270921267113">
+    <unit id="3265879489638432154">
       <notes>
         <note category="location">src/app/notifications/task-notices.ts:83,86</note>
         <note category="description">a background task ended</note>
       </notes>
       <segment>
-        <source>{kind, select, library {The index scan of the whole library is done.} scan {The index scan of “<ph id="0" equiv="path"/>” is done.} trickplay {Trickplay is up to date.} similarVideos {The search for similar videos is done.} trashPurge {The trash purge is done.} connectionIndex {The index of “<ph id="1" equiv="path"/>” is up to date.} other {A background task is done.}}</source>
+        <source>{kind, select, library {The index scan of the whole library is done.} scan {The index scan of “<ph id="0" equiv="path"/>” is done.} trickplay {Trickplay is up to date.} similarVideos {The search for similar videos is done.} trashPurge {The trash purge is done.} connectionIndex {The index of “<ph id="1" equiv="path"/>” is up to date.} sync {The sync job “<ph id="2" equiv="path"/>” is done.} other {A background task is done.}}</source>
       </segment>
     </unit>
-    <unit id="5001878744638212643">
+    <unit id="1589472184730511284">
       <notes>
-        <note category="location">src/app/notifications/task-notices.ts:91,94</note>
+        <note category="location">src/app/notifications/task-notices.ts:91,95</note>
         <note category="description">a background task ended</note>
       </notes>
       <segment>
-        <source>{kind, select, library {The index scan of the whole library was cancelled.} scan {The index scan of “<ph id="0" equiv="path"/>” was cancelled.} trickplay {Making trickplay was cancelled.} similarVideos {The search for similar videos was cancelled.} trashPurge {The trash purge was cancelled.} connectionIndex {Bringing the index of “<ph id="1" equiv="path"/>” up to date was cancelled.} other {A background task was cancelled.}}</source>
+        <source>{kind, select, library {The index scan of the whole library was cancelled.} scan {The index scan of “<ph id="0" equiv="path"/>” was cancelled.} trickplay {Making trickplay was cancelled.} similarVideos {The search for similar videos was cancelled.} trashPurge {The trash purge was cancelled.} connectionIndex {Bringing the index of “<ph id="1" equiv="path"/>” up to date was cancelled.} sync {The sync job “<ph id="2" equiv="path"/>” was stopped.} other {A background task was cancelled.}}</source>
       </segment>
     </unit>
-    <unit id="1679204218254718733">
+    <unit id="1964204011202299898">
       <notes>
-        <note category="location">src/app/notifications/task-notices.ts:99,102</note>
+        <note category="location">src/app/notifications/task-notices.ts:100,103</note>
         <note category="description">a background task ended</note>
       </notes>
       <segment>
-        <source>{kind, select, library {The index scan of the whole library failed.} scan {The index scan of “<ph id="0" equiv="path"/>” failed.} trickplay {Making trickplay failed.} similarVideos {The search for similar videos failed.} trashPurge {The trash purge failed.} connectionIndex {The index of “<ph id="1" equiv="path"/>” could not be brought up to date.} other {A background task failed.}}</source>
+        <source>{kind, select, library {The index scan of the whole library failed.} scan {The index scan of “<ph id="0" equiv="path"/>” failed.} trickplay {Making trickplay failed.} similarVideos {The search for similar videos failed.} trashPurge {The trash purge failed.} connectionIndex {The index of “<ph id="1" equiv="path"/>” could not be brought up to date.} sync {The sync job “<ph id="2" equiv="path"/>” failed.} other {A background task failed.}}</source>
       </segment>
     </unit>
     <unit id="5456004118682026312">
@@ -24573,9 +24574,17 @@ The search index is updated in the background. This can take a while on large fo
         <source>copied into</source>
       </segment>
     </unit>
+    <unit id="3314959583470939367">
+      <notes>
+        <note category="location">src/app/sync/sync-jobs.component.html:51,52</note>
+      </notes>
+      <segment>
+        <source>Change or delete the job&apos;s schedules in Background tasks › Schedules</source>
+      </segment>
+    </unit>
     <unit id="5322074771736775620">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.html:49,50</note>
+        <note category="location">src/app/sync/sync-jobs.component.html:62,63</note>
       </notes>
       <segment>
         <source>Stop the run after the file it writes</source>
@@ -24583,7 +24592,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6534175506159304034">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.html:59,60</note>
+        <note category="location">src/app/sync/sync-jobs.component.html:72,73</note>
       </notes>
       <segment>
         <source>Run the job now, in the background</source>
@@ -24591,7 +24600,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3759965007855499397">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.html:63,64</note>
+        <note category="location">src/app/sync/sync-jobs.component.html:76,77</note>
       </notes>
       <segment>
         <source>Run</source>
@@ -24599,7 +24608,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8250003383368692286">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.html:67,68</note>
+        <note category="location">src/app/sync/sync-jobs.component.html:80,81</note>
       </notes>
       <segment>
         <source>List what a run would do, without writing anything</source>
@@ -24607,7 +24616,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6818202188944488882">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.html:71,72</note>
+        <note category="location">src/app/sync/sync-jobs.component.html:84,85</note>
       </notes>
       <segment>
         <source>Dry run</source>
@@ -24615,7 +24624,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6235568014328662197">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.html:75,76</note>
+        <note category="location">src/app/sync/sync-jobs.component.html:88,89</note>
       </notes>
       <segment>
         <source>Show the list of the last dry run</source>
@@ -24623,7 +24632,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5150561974212338815">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.html:79,80</note>
+        <note category="location">src/app/sync/sync-jobs.component.html:92,93</note>
       </notes>
       <segment>
         <source>Last dry run</source>
@@ -24631,7 +24640,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6944091195900483522">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.html:84,85</note>
+        <note category="location">src/app/sync/sync-jobs.component.html:97,98</note>
       </notes>
       <segment>
         <source>Run again, deleting past the job&apos;s limits</source>
@@ -24639,15 +24648,32 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="153933968673138379">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.html:88,89</note>
+        <note category="location">src/app/sync/sync-jobs.component.html:101,102</note>
       </notes>
       <segment>
         <source>Run and delete</source>
       </segment>
     </unit>
+    <unit id="936727506448454026">
+      <notes>
+        <note category="location">src/app/sync/sync-jobs.component.html:106,107</note>
+      </notes>
+      <segment>
+        <source>Run the job at set times: once, repeatedly or on days of the week</source>
+      </segment>
+    </unit>
+    <unit id="5433782699501161466">
+      <notes>
+        <note category="location">src/app/sync/sync-jobs.component.html:110,111</note>
+        <note category="location">src/app/tasks/tasks-section.component.html:52,54</note>
+      </notes>
+      <segment>
+        <source>Schedule</source>
+      </segment>
+    </unit>
     <unit id="8517396742156557103">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.html:93,94</note>
+        <note category="location">src/app/sync/sync-jobs.component.html:114,115</note>
       </notes>
       <segment>
         <source>Change the job</source>
@@ -24655,7 +24681,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1230154438678955604">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.html:97,98</note>
+        <note category="location">src/app/sync/sync-jobs.component.html:118,119</note>
         <note category="location">src/app/wizards/wizard.component.html:50,51</note>
       </notes>
       <segment>
@@ -24664,7 +24690,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2121595209526582270">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.html:101,102</note>
+        <note category="location">src/app/sync/sync-jobs.component.html:122,123</note>
       </notes>
       <segment>
         <source>Delete the job; the files it copied stay</source>
@@ -24672,7 +24698,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8556677536849723822">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.html:110,111</note>
+        <note category="location">src/app/sync/sync-jobs.component.html:136,137</note>
       </notes>
       <segment>
         <source>No sync jobs yet.</source>
@@ -24680,7 +24706,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1632880854682575666">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.ts:62</note>
+        <note category="location">src/app/sync/sync-jobs.component.ts:66</note>
       </notes>
       <segment>
         <source>Could not load the sync jobs: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -24688,7 +24714,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3097536078530350906">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.ts:78</note>
+        <note category="location">src/app/sync/sync-jobs.component.ts:82</note>
       </notes>
       <segment>
         <source>Last run <ph id="0" equiv="date" disp="formatDate(job.lastRun)"/></source>
@@ -24696,15 +24722,39 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4101112613638927150">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.ts:78</note>
+        <note category="location">src/app/sync/sync-jobs.component.ts:82</note>
       </notes>
       <segment>
         <source>Never run</source>
       </segment>
     </unit>
+    <unit id="2278005775147986100">
+      <notes>
+        <note category="location">src/app/sync/sync-jobs.component.ts:91</note>
+      </notes>
+      <segment>
+        <source>Next run <ph id="0" equiv="date" disp="formatDate(job.nextRun)"/></source>
+      </segment>
+    </unit>
+    <unit id="4843861645248649298">
+      <notes>
+        <note category="location">src/app/sync/sync-jobs.component.ts:92</note>
+      </notes>
+      <segment>
+        <source>Its schedules won&apos;t run it again</source>
+      </segment>
+    </unit>
+    <unit id="66236460131811839">
+      <notes>
+        <note category="location">src/app/sync/sync-jobs.component.ts:102</note>
+      </notes>
+      <segment>
+        <source>Schedule of “<ph id="0" equiv="job" disp="name"/>” saved.</source>
+      </segment>
+    </unit>
     <unit id="7425554712590747804">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.ts:88,89</note>
+        <note category="location">src/app/sync/sync-jobs.component.ts:109,110</note>
       </notes>
       <segment>
         <source>Run “<ph id="0" equiv="job" disp="name"/>” and delete at the target what the source no longer has, even past the job&apos;s limits? The files go to the target&apos;s trash, when it has one.</source>
@@ -24712,7 +24762,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="639646554759521787">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.ts:99</note>
+        <note category="location">src/app/sync/sync-jobs.component.ts:120</note>
       </notes>
       <segment>
         <source>Could not start “<ph id="0" equiv="job" disp="name"/>”: <ph id="1" equiv="reason" disp="error as Error).message"/></source>
@@ -24720,7 +24770,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8187356353019955438">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.ts:107</note>
+        <note category="location">src/app/sync/sync-jobs.component.ts:128</note>
       </notes>
       <segment>
         <source>Could not stop “<ph id="0" equiv="job" disp="job.name"/>”: <ph id="1" equiv="reason" disp="error as Error).message"/></source>
@@ -24728,7 +24778,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3353364517904181701">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.ts:114</note>
+        <note category="location">src/app/sync/sync-jobs.component.ts:135</note>
       </notes>
       <segment>
         <source>Delete the sync job “<ph id="0" equiv="job" disp="name"/>”? The files it copied stay where they are.</source>
@@ -24736,7 +24786,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3650413596556980232">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.ts:118</note>
+        <note category="location">src/app/sync/sync-jobs.component.ts:139</note>
       </notes>
       <segment>
         <source>Sync job “<ph id="0" equiv="job" disp="name"/>” deleted.</source>
@@ -24744,7 +24794,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="814948291676205014">
       <notes>
-        <note category="location">src/app/sync/sync-jobs.component.ts:120</note>
+        <note category="location">src/app/sync/sync-jobs.component.ts:141</note>
       </notes>
       <segment>
         <source>Could not delete “<ph id="0" equiv="job" disp="name"/>”: <ph id="1" equiv="reason" disp="error as Error).message"/></source>
@@ -26098,9 +26148,18 @@ The search index is updated in the background. This can take a while on large fo
         <source>New schedule</source>
       </segment>
     </unit>
+    <unit id="9164216453666479355">
+      <notes>
+        <note category="location">src/app/tasks/schedule-form.component.html:11,12</note>
+        <note category="location">src/app/tasks/tasks.ts:19</note>
+      </notes>
+      <segment>
+        <source>Sync job</source>
+      </segment>
+    </unit>
     <unit id="4578192247039196794">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.html:10,11</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:19,20</note>
         <note category="location">src/app/tasks/task-history.component.html:2,3</note>
       </notes>
       <segment>
@@ -26109,7 +26168,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4729014765922164923">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.html:20</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:30</note>
         <note category="location">src/app/tasks/tasks.ts:95</note>
       </notes>
       <segment>
@@ -26118,7 +26177,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1898561508094728075">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.html:27,28</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:37,38</note>
       </notes>
       <segment>
         <source>Path from the top of the library, such as Movies/Series. Leave it empty to scan the whole library.</source>
@@ -26126,7 +26185,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5831959151852803859">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.html:34,35</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:44,45</note>
       </notes>
       <segment>
         <source>Runs</source>
@@ -26134,7 +26193,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6189397065139465013">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.html:43,44</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:53,54</note>
       </notes>
       <segment>
         <source>Every</source>
@@ -26142,7 +26201,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8932917860978648376">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.html:52</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:62</note>
       </notes>
       <segment>
         <source>Unit</source>
@@ -26150,7 +26209,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="840951359074313455">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.html:65,66</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:75,76</note>
       </notes>
       <segment>
         <source>Days</source>
@@ -26158,8 +26217,8 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8990769651805334695">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.html:82,84</note>
-        <note category="location">src/app/tasks/schedule-form.component.html:100,101</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:92,94</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:110,111</note>
         <note category="location">src/app/tasks/tasks-section.component.html:164,165</note>
         <note category="description">the date a schedule runs once</note>
       </notes>
@@ -26169,7 +26228,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2354812006691850358">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.html:84</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:94</note>
       </notes>
       <segment>
         <source>Starting on</source>
@@ -26177,7 +26236,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4241163040926675470">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.html:91,92</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:101,102</note>
         <note category="description">the time a schedule runs</note>
       </notes>
       <segment>
@@ -26186,7 +26245,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5880344513790241992">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.html:101,102</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:111,112</note>
       </notes>
       <segment>
         <source>When off, the schedule is kept but doesn&apos;t run.</source>
@@ -26194,7 +26253,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2033082391151570734">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.html:110,111</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:120,121</note>
       </notes>
       <segment>
         <source>Off: it won&apos;t run until it is turned on.</source>
@@ -26202,7 +26261,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1244133882252258038">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.html:113</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:123</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, one {Next run: } other {Next runs: }}</source>
@@ -26210,7 +26269,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="592231477706083368">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.html:122,123</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:132,133</note>
       </notes>
       <segment>
         <source>It won&apos;t run: that time has passed.</source>
@@ -26218,7 +26277,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4432330529919382613">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.html:132,133</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:142,143</note>
       </notes>
       <segment>
         <source>Save the schedule</source>
@@ -26226,7 +26285,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6822657631987977093">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.html:142,143</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:152,153</note>
       </notes>
       <segment>
         <source>Close the form without saving</source>
@@ -26261,7 +26320,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4843029585279212168">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.ts:76</note>
+        <note category="location">src/app/tasks/schedule-form.component.ts:78</note>
         <note category="description">how often a schedule runs</note>
       </notes>
       <segment>
@@ -26270,7 +26329,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8855017289506283348">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.ts:77</note>
+        <note category="location">src/app/tasks/schedule-form.component.ts:79</note>
         <note category="description">how often a schedule runs</note>
       </notes>
       <segment>
@@ -26279,7 +26338,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6174308501997156278">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.ts:78</note>
+        <note category="location">src/app/tasks/schedule-form.component.ts:80</note>
         <note category="description">how often a schedule runs</note>
       </notes>
       <segment>
@@ -26288,7 +26347,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7667730692545847887">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.ts:79</note>
+        <note category="location">src/app/tasks/schedule-form.component.ts:81</note>
         <note category="description">how often a schedule runs</note>
       </notes>
       <segment>
@@ -26297,7 +26356,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2846813466782334716">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.ts:128</note>
+        <note category="location">src/app/tasks/schedule-form.component.ts:133</note>
       </notes>
       <segment>
         <source>Enter a date and a time.</source>
@@ -26487,15 +26546,6 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>Run now</source>
-      </segment>
-    </unit>
-    <unit id="5433782699501161466">
-      <notes>
-        <note category="location">src/app/tasks/tasks-section.component.html:52,54</note>
-        <note category="description">opens a new schedule for this task</note>
-      </notes>
-      <segment>
-        <source>Schedule</source>
       </segment>
     </unit>
     <unit id="5028777105388019087">
@@ -26893,15 +26943,6 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>Connection index</source>
-      </segment>
-    </unit>
-    <unit id="9164216453666479355">
-      <notes>
-        <note category="location">src/app/tasks/tasks.ts:19</note>
-        <note category="description">background task</note>
-      </notes>
-      <segment>
-        <source>Sync job</source>
       </segment>
     </unit>
     <unit id="4893159397918067575">

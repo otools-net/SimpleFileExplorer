@@ -54,6 +54,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public string Name { get; set; }
 #endif
+        /// <summary>The nextRun property</summary>
+        public DateTimeOffset? NextRun { get; set; }
         /// <summary>The ownerId property</summary>
         public int? OwnerId { get; set; }
         /// <summary>The run property</summary>
@@ -64,6 +66,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public global::Otools.Net.Sfe.Client.Generated.Models.SyncRunView Run { get; set; }
 #endif
+        /// <summary>The schedules property</summary>
+        public int? Schedules { get; set; }
         /// <summary>The source property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -118,8 +122,10 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "lastSummary", n => { LastSummary = n.GetStringValue(); } },
                 { "mode", n => { Mode = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.SyncMode>(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
+                { "nextRun", n => { NextRun = n.GetDateTimeOffsetValue(); } },
                 { "ownerId", n => { OwnerId = n.GetIntValue(); } },
                 { "run", n => { Run = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SyncRunView>(global::Otools.Net.Sfe.Client.Generated.Models.SyncRunView.CreateFromDiscriminatorValue); } },
+                { "schedules", n => { Schedules = n.GetIntValue(); } },
                 { "source", n => { Source = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SyncPlace>(global::Otools.Net.Sfe.Client.Generated.Models.SyncPlace.CreateFromDiscriminatorValue); } },
                 { "target", n => { Target = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SyncPlace>(global::Otools.Net.Sfe.Client.Generated.Models.SyncPlace.CreateFromDiscriminatorValue); } },
                 { "updated", n => { Updated = n.GetDateTimeOffsetValue(); } },
@@ -143,8 +149,10 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteStringValue("lastSummary", LastSummary);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.SyncMode>("mode", Mode);
             writer.WriteStringValue("name", Name);
+            writer.WriteDateTimeOffsetValue("nextRun", NextRun);
             writer.WriteIntValue("ownerId", OwnerId);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SyncRunView>("run", Run);
+            writer.WriteIntValue("schedules", Schedules);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SyncPlace>("source", Source);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SyncPlace>("target", Target);
             writer.WriteDateTimeOffsetValue("updated", Updated);

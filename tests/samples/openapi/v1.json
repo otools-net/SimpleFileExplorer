@@ -18827,7 +18827,9 @@
           "updated",
           "lastRun",
           "lastSummary",
-          "run"
+          "run",
+          "schedules",
+          "nextRun"
         ],
         "type": "object",
         "properties": {
@@ -18925,6 +18927,21 @@
                 "$ref": "#/components/schemas/SyncRunView"
               }
             ]
+          },
+          "schedules": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "nextRun": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -19845,6 +19862,15 @@
           },
           "enabled": {
             "type": "boolean"
+          },
+          "jobId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -19859,7 +19885,8 @@
           "start",
           "intervalMinutes",
           "days",
-          "enabled"
+          "enabled",
+          "jobId"
         ],
         "type": "object",
         "properties": {
@@ -19919,6 +19946,15 @@
           },
           "enabled": {
             "type": "boolean"
+          },
+          "jobId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },

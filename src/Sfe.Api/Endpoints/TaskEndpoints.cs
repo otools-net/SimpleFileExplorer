@@ -192,7 +192,7 @@ public static class TaskEndpoints
         CancellationToken cancellationToken
     )
     {
-        if (await UnseenFolder(paths, current, input.Path) is { } unseen)
+        if (await RefusedAsync(paths, current, input) is { } unseen)
             return unseen;
         var (view, errors) = await schedules.CreateAsync(input, cancellationToken);
         return view is null
@@ -208,7 +208,7 @@ public static class TaskEndpoints
     )
     {
         var (_, schedules, paths, current) = services;
-        if (await UnseenFolder(paths, current, input.Path) is { } unseen)
+        if (await RefusedAsync(paths, current, input) is { } unseen)
             return unseen;
         var (found, view, errors) = await schedules.UpdateAsync(id, input, cancellationToken);
         return !found ? TypedResults.NotFound()
@@ -216,17 +216,30 @@ public static class TaskEndpoints
             : TypedResults.Ok(view);
     }
 
-    /// <summary>A schedule's folder must be one the subject sees: answered as an invalid folder otherwise.</summary>
-    private static async Task<ValidationProblem?> UnseenFolder(
+    /// <summary>
+    /// A schedule's folder must be one the subject sees: answered as an invalid folder otherwise; a sync job's
+    /// schedule needs <c>sync.manage</c>.
+    /// </summary>
+    private static async Task<ValidationProblem?> RefusedAsync(
         LibraryPaths paths,
         CurrentAccess current,
-        string? path
-    ) =>
-        string.IsNullOrEmpty(path) || (await current.GetAsync()).At(paths, path) is { IsVisible: true }
+        TaskScheduleInput input
+    )
+    {
+        var state = await current.GetAsync();
+        if (input.Task == BackgroundTaskKind.Sync && !state.Has(Rights.ManageSync))
+        {
+            return TypedResults.ValidationProblem(
+                new Dictionary<string, string[]> { ["task"] = ["Only those who manage sync jobs can schedule them."] }
+            );
+        }
+        var noFolder = input.Task != BackgroundTaskKind.Scan || string.IsNullOrEmpty(input.Path);
+        return noFolder || state.At(paths, input.Path!) is { IsVisible: true }
             ? null
             : TypedResults.ValidationProblem(
                 new Dictionary<string, string[]> { ["path"] = ["This is not a folder of the library."] }
             );
+    }
 
     private static async Task<Results<NoContent, NotFound>> DeleteSchedule(
         TaskScheduleService schedules,

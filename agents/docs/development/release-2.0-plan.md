@@ -825,7 +825,7 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
   confirmed (rclone the only real alternative: own credentials, blind to SFE's rules, tags, index). 7.2 takes its
   "Taken for 7.2" list: deletes only after a full source walk, delete guards, a record per job of what it wrote
   (dates differ across places), trash or an explicit tick for targets without one.
-- [ ] **7.2 Saved sync jobs** (L, split): a: stored job (source and destination: any SFE place), modes **copy
+- [x] **7.2 Saved sync jobs** (L, split): a: stored job (source and destination: any SFE place), modes **copy
   changes only** and **mirror** (deletions go to the trash), dry run listing what would change; b: schedulable
   (`BackgroundTasks.CanSchedule`, today excludes `Transfer`), run history and failures in the notification centre
   (4.5). Administrators only at first. Split (2026-11-29), each one session:
@@ -853,10 +853,27 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     ([sync-jobs](../features/sync-jobs.md#the-page)); the API's request plumbing moved to `ApiRequests` first
     (`api.service.ts` had no room), sync routes through `changeOrRefused` (409 rejects); a job changed keeps its
     folders until its picker is opened (the browser falls back to the root on a folder it can't list).
-  - [ ] **7.2b** as above.
+  - [x] **7.2b** as above. Done: [sync-jobs](../features/sync-jobs.md#schedules). Schedules of task `Sync` name
+    their job (`TaskSchedules.JobId`); one coming due runs the route's own code in a request of no client made for
+    the job's owner (`ScheduledSyncRuns`); a refusal is a failed run saying why. Run history and failures were
+    already told by the change feed (4.5b): sync now has its own sentences. **Schedule** on the job opens the form
+    under it; its next run shows on the job.
 
 ### Phase 8: release 2.0
 
+- [ ] **8.0 Tests found missing** (owner, 2026-11-30: tests of any kind found missing or needed on the way are
+  planned here, one line each, done before 8.3; a small one is done in its own step instead):
+  - [ ] e2e spec for **Administration › Background tasks › Sync jobs** on phones (android, iphone): the list, the
+    editor's two folder pickers, Run and its progress, Dry run and its list, Run and delete, **Schedule** and the
+    next run shown on the job (the page has client specs only; the e2e quick set doesn't open it).
+  - [ ] The full `dotnet test` run's memory: its test host reached 10.8 GB of this machine's 16 GB (2026-11-30;
+    38 min, 16 tests failing by timeouts or "database is locked" in their initialisation, passing alone). Find the
+    tests keeping factories, libraries or caches alive (a memory snapshot per class, or `dotnet-counters`), and a
+    test or check that the suite stays under a budget.
+  - [ ] `node agents/tools/tests/run.mjs e2e -- --grep "@smoke|@reported"` ran every spec (475 tests, 16 min,
+    2026-11-30) instead of the quick set: the `|` or the argument seems lost on the way to Playwright (Windows,
+    Git Bash). Fix it and give the tool a test passing an argument with `|` through. In that full run, 4 specs
+    (files 49 and 200, listing 21, smoke 5) failed and passed alone: look at them under load.
 - [ ] **8.1 Hash v2 (breaking)** (IDEA-014, M). Today: SHA-1 of the first 1 MB (`FileFingerprint`), stored in
   `Files.Sha1` (40 chars), used by duplicates (with size), relink, editors' refresh. Owner's choice: **first 1 MB +
   last 1 MB + the file size, new algorithm**: XxHash128 (`System.IO.Hashing`, Microsoft) with a version prefix
@@ -875,12 +892,20 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-29, late night):** **7.2a3** done (the sync jobs page:
-  [sync-jobs](../features/sync-jobs.md#the-page)). Next: **7.2b** (sync jobs schedulable, run history and failures
-  in the notification centre). New client routes go in `api.service.ts` (room freed by `ApiRequests`); a route whose
-  409 is a refusal uses `getOrRefused` / `changeOrRefused`. The initial bundle was already 12 kB over its 980 kB
-  warning budget before this step (now 14 kB): look at [bundle-size](bundle-size.md) before adding eager code.
-- **Session before (2026-11-29, night):** **7.2a2** done (mirror, guards, name patterns, dry run). Query records with
+- **Last session (2026-11-30, night):** **7.2b** done (sync jobs scheduled:
+  [sync-jobs](../features/sync-jobs.md#schedules)). Phase 7 is done. Then **1.87.0** was made on `edge` (owner:
+  released before 2.0, see Decisions); next: **8.1** (hash v2, breaking: done last before 8.2 / 8.3), whose work in
+  progress (fingerprint, SQLite clear `OldFingerprints`, relink of old hashes by name, tests, docs) is a patch kept
+  outside the repository (where: `agents/local-machine-rules.md`); still to do in it: the SQL Server migration
+  `FingerprintsV2` (`UPDATE … SET Sha1 = NULL WHERE LEFT(Sha1, 2) <> '2:'`). Also open: **8.0** (tests found
+  missing). Server code that must act as an account outside a request (a schedule) can do as
+  `ScheduledSyncRuns`: a `DefaultHttpContext` with the account's claims, `TenantRequestServices`, the accessor set
+  then cleared, and the route's own method; check the account first (no account = a visitor of the default space).
+- **Session before (2026-11-29, late night):** **7.2a3** done (the sync jobs page). New client routes go in
+  `api.service.ts` (room freed by `ApiRequests`); a route whose 409 is a refusal uses `getOrRefused` /
+  `changeOrRefused`. The initial bundle was already 12 kB over its 980 kB warning budget before this step (now 14
+  kB): look at [bundle-size](bundle-size.md) before adding eager code.
+- **Earlier (2026-11-29, night):** **7.2a2** done (mirror, guards, name patterns, dry run). Query records with
   `[AsParameters]` need `[FromQuery(Name = "camelCase")]` or the OpenAPI document shows PascalCase names.
 - **Earlier (2026-11-29, later):** **7.2** split into a1–a3 and b; **7.2a1** done (stored jobs, record, copy
   runs through `api/sync-jobs`). Owner: rclone is considered only after 2.0. Nested `[AsParameters]` records don't
@@ -994,10 +1019,17 @@ Where the work stands, for a session that picks it up. Update it at the end of e
   - `/tmp` in a Bash command is not `/tmp` for `node -e` (it reads `C:	mp`): pass such paths as arguments, or use
     `$TEMP`.
   - Templates are not Prettier-formatted: never run `prettier --write` on an `.html` (it re-indents everything).
+  - `formats.spec.ts` failed 3 tests once in a full `npm test` (EPUB, Flash and archive formats found null), passing
+    alone and in the next full run (2026-11-30): run the suite again before looking for a cause.
   - The first `dotnet test` after a client build (`npm test` builds too) fails on a stale `wwwroot` chunk ("No file
     exists for the asset"): run it again, the second build succeeds.
 
 ## Decisions
+
+**1.87.0 before 2.0** (owner, 2026-11-30): what `edge` had after 7.2b is released as 1.87.0 (the 1.x rules) before
+8.1, the breaking step, is committed; 8.1's work in progress was kept apart (a patch) meanwhile, and goes under a
+`## To 2.0` heading of `docs/upgrading.md`. `edge` is pushed first and checked in CI by the owner before `main`
+and the tag.
 
 Owner's answers (2026-11-20): 2.0 = everything; connectors Google Drive first; languages: prepare only; sync on SFE
 transfers; Trash kept + per-file previous versions; Merge added; hash with size and a new algorithm; dashboard first;

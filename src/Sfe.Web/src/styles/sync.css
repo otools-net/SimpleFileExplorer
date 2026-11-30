@@ -9,7 +9,7 @@
     margin: 0;
 }
 
-/* One column: the places and the actions take the row's width (six buttons don't fit beside them). */
+/* One column: the places and the actions take the row's width (seven buttons don't fit beside them). */
 .sync-row {
     grid-template-columns: minmax(0, 1fr);
 }
@@ -30,6 +30,23 @@
     width: 14px;
     height: 14px;
     color: var(--text-muted);
+}
+/* A scheduled job's next run, with the link to the schedules; the new schedule's form under the job. */
+.sync-next {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+}
+.sync-next .icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--text-muted);
+}
+.sync-row .schedule-form {
+    grid-column: 1;
+    margin-top: 8px;
 }
 .sync-progress {
     display: flex;

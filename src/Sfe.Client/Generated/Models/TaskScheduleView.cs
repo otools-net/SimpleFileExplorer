@@ -22,6 +22,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public int? Id { get; set; }
         /// <summary>The intervalMinutes property</summary>
         public int? IntervalMinutes { get; set; }
+        /// <summary>The jobId property</summary>
+        public int? JobId { get; set; }
         /// <summary>The kind property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Models.ScheduleKind? Kind { get; set; }
         /// <summary>The lastRun property</summary>
@@ -69,6 +71,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "enabled", n => { Enabled = n.GetBoolValue(); } },
                 { "id", n => { Id = n.GetIntValue(); } },
                 { "intervalMinutes", n => { IntervalMinutes = n.GetIntValue(); } },
+                { "jobId", n => { JobId = n.GetIntValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.ScheduleKind>(); } },
                 { "lastRun", n => { LastRun = n.GetDateTimeOffsetValue(); } },
                 { "nextRun", n => { NextRun = n.GetDateTimeOffsetValue(); } },
@@ -88,6 +91,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteBoolValue("enabled", Enabled);
             writer.WriteIntValue("id", Id);
             writer.WriteIntValue("intervalMinutes", IntervalMinutes);
+            writer.WriteIntValue("jobId", JobId);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.ScheduleKind>("kind", Kind);
             writer.WriteDateTimeOffsetValue("lastRun", LastRun);
             writer.WriteDateTimeOffsetValue("nextRun", NextRun);

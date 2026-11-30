@@ -19,8 +19,11 @@ export interface TaskScheduleInput {
     /** Weekly days: bit 0 = Sunday … bit 6 = Saturday. */
     days: number;
     enabled: boolean;
+    /** The sync job a `sync` schedule runs. */
+    jobId?: number | null;
 }
 
+/** `path`: a scan's folder, a sync job's name. */
 export interface TaskSchedule extends TaskScheduleInput {
     id: number;
     nextRun: string | null;

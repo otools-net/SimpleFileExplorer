@@ -90,5 +90,8 @@ describe('TaskNotices', () => {
         expect(taskEndedMessage(ended({ task: 'trashPurge', path: null, outcome: 'failed' }))).toBe(
             'The trash purge failed.',
         );
+        expect(taskEndedMessage(ended({ task: 'sync', path: 'Photos', outcome: 'failed' }))).toBe(
+            'The sync job “Photos” failed.',
+        );
     });
 });

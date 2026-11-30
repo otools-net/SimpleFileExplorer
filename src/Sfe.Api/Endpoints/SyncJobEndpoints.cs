@@ -3,13 +3,15 @@ using System.Text.Json;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Sync;
+using Otools.Net.Sfe.Core.Tasks;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
 /// <summary>
 /// Saved sync jobs (agents/docs/features/sync-jobs.md): a folder's changes copied to another place, the library or a
-/// connection, or the folder mirrored there; run by hand for now, or tried first (a dry run). Administrators only
-/// (<c>sync.manage</c>); a run copies with the rights of the account running it, as a transfer does.
+/// connection, or the folder mirrored there; run by hand or by a schedule (<see cref="ScheduledSyncRuns"/>), or tried
+/// first (a dry run). Administrators only (<c>sync.manage</c>); a run copies with the rights of the account running it
+/// (a schedule's: the job's owner), as a transfer does.
 /// </summary>
 public static class SyncJobEndpoints
 {
@@ -103,15 +105,27 @@ public static class SyncJobEndpoints
             .WithSummary("Stops a sync job's run after the file it writes (409 when it doesn't run).");
     }
 
-    private static async Task<IResult> List(SyncJobStore store, SyncRunner runner, CancellationToken token)
+    private static async Task<IResult> List(
+        SyncJobStore store,
+        SyncRunner runner,
+        TaskScheduleService schedules,
+        CancellationToken token
+    )
     {
         var jobs = await store.ListAsync(token);
-        return TypedResults.Ok(jobs.Select(job => SyncJobView.Of(job, runner.Status(job.Id))).ToList());
+        var all = await schedules.ListAsync(token);
+        return TypedResults.Ok(jobs.Select(job => SyncJobView.Of(job, runner.Status(job.Id), all)).ToList());
     }
 
-    private static async Task<IResult> Get(int id, SyncJobStore store, SyncRunner runner, CancellationToken token) =>
+    private static async Task<IResult> Get(
+        int id,
+        SyncJobStore store,
+        SyncRunner runner,
+        TaskScheduleService schedules,
+        CancellationToken token
+    ) =>
         await store.GetAsync(id, token) is { } job
-            ? TypedResults.Ok(SyncJobView.Of(job, runner.Status(id)))
+            ? TypedResults.Ok(SyncJobView.Of(job, runner.Status(id), await schedules.ListAsync(token)))
             : TypedResults.NotFound();
 
     private static async Task<IResult> Create(
@@ -129,7 +143,7 @@ public static class SyncJobEndpoints
         var (job, errors) = await sync.Store.CreateAsync(input, state.User!.Id, token);
         return job is null
             ? TypedResults.ValidationProblem(errors!)
-            : TypedResults.Created(ApiRoutes.Link($"sync-jobs/{job.Id}"), SyncJobView.Of(job, null));
+            : TypedResults.Created(ApiRoutes.Link($"sync-jobs/{job.Id}"), SyncJobView.Of(job, null, []));
     }
 
     private static async Task<IResult> Update(
@@ -152,7 +166,9 @@ public static class SyncJobEndpoints
         if (errors is not null)
             return TypedResults.ValidationProblem(errors);
         services.Files.ForgetDryRun(id);
-        return job is null ? TypedResults.NotFound() : TypedResults.Ok(SyncJobView.Of(job, null));
+        return job is null
+            ? TypedResults.NotFound()
+            : TypedResults.Ok(SyncJobView.Of(job, null, await sync.Schedules.ListAsync(token)));
     }
 
     private static async Task<IResult> Delete(
@@ -206,16 +222,27 @@ public static class SyncJobEndpoints
             ? TypedResults.Accepted((string?)null)
             : TypedResults.Problem("The job is not running.", statusCode: StatusCodes.Status409Conflict);
 
-    private static async Task<IResult> Run(
+    private static Task<IResult> Run(
         int id,
         [AsParameters] SyncRunQuery query,
         [AsParameters] SyncRouteServices services,
         [AsParameters] ConnectionFileServices connections,
         [AsParameters] TransferServices transfers
+    ) => StartRunAsync(id, query, services.With(connections, transfers), TaskTrigger.Manual, null);
+
+    /// <summary>
+    /// Starts job <paramref name="id"/>'s run as the route does (by hand, or for <paramref name="scheduleId"/>): 404,
+    /// 409 while it runs, the places checked again; 202 when started.
+    /// </summary>
+    internal static async Task<IResult> StartRunAsync(
+        int id,
+        SyncRunQuery query,
+        SyncServices sync,
+        TaskTrigger trigger,
+        int? scheduleId
     )
     {
-        var sync = services.With(connections, transfers);
-        var token = connections.Context.RequestAborted;
+        var token = sync.Connections.Context.RequestAborted;
         if (await sync.Store.GetAsync(id, token) is not { } job)
             return TypedResults.NotFound();
         if (sync.Runner.IsRunning(id))
@@ -230,7 +257,7 @@ public static class SyncJobEndpoints
         var sides = Opening(sync, token);
         if (await CheckPlacesAsync(input, sides, sync) is { } refused)
             return refused;
-        return await StartAsync(job, sides, sync, query);
+        return await StartAsync(job, sides, sync, query, (trigger, scheduleId));
     }
 
     /// <summary>The words, then the places: usable, the target written to, its trash or the tick.</summary>
@@ -272,7 +299,8 @@ public static class SyncJobEndpoints
         Core.Data.SyncJob job,
         TransferOpening sides,
         SyncServices sync,
-        SyncRunQuery query
+        SyncRunQuery query,
+        (TaskTrigger Trigger, int? ScheduleId) startedBy
     )
     {
         var state = await sync.Connections.Current.GetAsync();
@@ -304,6 +332,8 @@ public static class SyncJobEndpoints
             TargetNames = sides.ComparisonOf(job.TargetConnectionId),
             DryRun = query.DryRun == true,
             AllowDeletes = query.AllowDeletes == true,
+            Trigger = startedBy.Trigger,
+            ScheduleId = startedBy.ScheduleId,
         };
         if (sync.Runner.Start(start) is not { } run)
         {
@@ -311,7 +341,8 @@ public static class SyncJobEndpoints
             await target.DisposeAsync();
             return Running();
         }
-        return TypedResults.Accepted(ApiRoutes.Link($"sync-jobs/{job.Id}"), SyncJobView.Of(job, run));
+        var schedules = await sync.Schedules.ListAsync(CancellationToken.None);
+        return TypedResults.Accepted(ApiRoutes.Link($"sync-jobs/{job.Id}"), SyncJobView.Of(job, run, schedules));
     }
 
     private static TransferOpening Opening(SyncServices sync, CancellationToken token) =>

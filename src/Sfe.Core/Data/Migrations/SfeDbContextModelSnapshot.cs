@@ -890,6 +890,9 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.Property<int>("IntervalMinutes")
                         .HasColumnType("int");
 
+                    b.Property<int?>("JobId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasMaxLength(32)

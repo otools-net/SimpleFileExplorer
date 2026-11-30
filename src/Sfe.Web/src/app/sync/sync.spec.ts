@@ -65,6 +65,8 @@ function job(overrides: Partial<SyncJobView> = {}): SyncJobView {
         lastRun: null,
         lastSummary: null,
         run: null,
+        schedules: 0,
+        nextRun: null,
         ...overrides,
     };
 }
@@ -152,6 +154,31 @@ describe('SyncJobsComponent', () => {
         buttonNamed(second, 'Stop')!.click();
         await settle();
         expect(api.cancelSyncJob).toHaveBeenCalledWith(2);
+    });
+
+    it('schedules a job with the schedule form under it, then shows its next run', async () => {
+        await create();
+        api.previewSchedule.mockResolvedValue({ runs: ['2026-12-01T03:00:00Z'] });
+        expect(rows()[0].querySelector('.sync-next')).toBeNull();
+
+        buttonNamed(rows()[0], 'Schedule')!.click();
+        await settle(400);
+        const form = rows()[0].querySelector('sfe-schedule-form')!;
+        expect(form.textContent).toContain('Photos to backup');
+        expect(form.querySelector('#schedule-task')).toBeNull();
+        expect(api.previewSchedule).toHaveBeenLastCalledWith(
+            expect.objectContaining({ task: 'sync', jobId: 1, path: null }),
+        );
+
+        api.createSchedule.mockResolvedValue({} as never);
+        api.syncJobs.mockResolvedValue([job({ schedules: 1, nextRun: '2026-12-01T03:00:00Z' })]);
+        buttonNamed(form as HTMLElement, 'Save')!.click();
+        await settle();
+        expect(api.createSchedule).toHaveBeenCalledWith(expect.objectContaining({ task: 'sync', jobId: 1 }));
+        expect(rows()[0].querySelector('sfe-schedule-form')).toBeNull();
+        const next = rows()[0].querySelector('.sync-next')!;
+        expect(next.textContent).toContain('Next run');
+        expect(next.querySelector('a')!.getAttribute('href')).toBe('/admin?section=tasks&page=schedules');
     });
 
     it('says when there is no job', async () => {

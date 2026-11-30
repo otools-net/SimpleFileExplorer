@@ -41,6 +41,19 @@
                         }
                     </div>
                 }
+                @if (job.schedules) {
+                    <div class="access-row-detail sync-next">
+                        <svg sfeIcon="clock"></svg>
+                        <span>{{ nextRun(job) }}</span>
+                        <a
+                            routerLink="/admin"
+                            [queryParams]="{ section: 'tasks', page: 'schedules' }"
+                            title="Change or delete the job's schedules in Background tasks › Schedules"
+                            i18n-title
+                            i18n
+                        >Schedules</a>
+                    </div>
+                }
                 <div class="access-row-actions">
                     @if (job.run) {
                         <button
@@ -90,6 +103,14 @@
                         <button
                             type="button"
                             class="button small"
+                            title="Run the job at set times: once, repeatedly or on days of the week"
+                            i18n-title
+                            (click)="schedule(job)"
+                            i18n
+                        >Schedule</button>
+                        <button
+                            type="button"
+                            class="button small"
                             title="Change the job"
                             i18n-title
                             (click)="editor().open(job)"
@@ -105,6 +126,11 @@
                         >Delete</button>
                     }
                 </div>
+                @if (scheduling(); as draft) {
+                    @if (draft.job?.id === job.id) {
+                        <sfe-schedule-form [draft]="draft" (saved)="scheduled()" (cancelled)="scheduling.set(null)" />
+                    }
+                }
             </li>
         } @empty {
             <li class="access-empty muted" i18n>No sync jobs yet.</li>

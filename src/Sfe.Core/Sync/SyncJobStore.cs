@@ -77,6 +77,7 @@ public sealed class SyncJobStore(IDbContextFactory<SfeDbContext> dbFactory)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         await db.SyncRecords.Where(r => r.JobId == id).ExecuteDeleteAsync(cancellationToken);
+        await db.TaskSchedules.Where(s => s.JobId == id).ExecuteDeleteAsync(cancellationToken);
         return await db.SyncJobs.Where(j => j.Id == id).ExecuteDeleteAsync(cancellationToken) > 0;
     }
 

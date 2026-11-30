@@ -3,6 +3,7 @@ using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Sync;
+using Otools.Net.Sfe.Core.Tasks;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
@@ -18,7 +19,8 @@ internal sealed record SyncRouteServices(
     RightsEvaluator Rights,
     LibraryPaths Paths,
     ServerFiles ServerFiles,
-    WorkFolder Work
+    WorkFolder Work,
+    TaskScheduleService Schedules
 )
 {
     public SyncServices With(ConnectionFileServices connections, TransferServices transfers) =>
@@ -27,6 +29,7 @@ internal sealed record SyncRouteServices(
             Runner,
             connections,
             transfers,
-            new TransferAccessServices(Accounts, Rights, Paths, ServerFiles, Work)
+            new TransferAccessServices(Accounts, Rights, Paths, ServerFiles, Work),
+            Schedules
         );
 }

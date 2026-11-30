@@ -27,7 +27,8 @@ exact time, how long until then, and why (which schedule, or trickplay's own per
 
 ![Background tasks › Schedules](../images/schedule-form.png)
 
-Start a scan (of a folder or the whole library), a trickplay check, a similar-video comparison or a trash purge:
+Start a scan (of a folder or the whole library), a trickplay check, a similar-video comparison, a trash purge, a
+connection index sync, or a [sync job](#sync-jobs) (scheduled from the job: **Schedule**):
 
 | Runs | |
 |---|---|
@@ -66,7 +67,7 @@ summary) are listed here too.
 
 A sync job copies a folder's new and changed files to another folder: in the library or in a
 [connection](connections.md), on either side. Right `sync.manage` (Administrators), with `files.copy` (and
-`connections.use` for a connection). Jobs run when you start them.
+`connections.use` for a connection). Jobs run when you start them, or by their [schedules](#schedules).
 
 - **New sync job** opens the job's sheet: its **Name**, the **Folder to copy** and the folder it is **Copied into**
   (**Change…** opens the places and their folders: the folder opened is the one chosen), and what a run does:
@@ -85,9 +86,20 @@ A sync job copies a folder's new and changed files to another folder: in the lib
   - **Dry run**: the same walk writing nothing; its list opens when it ends. **Last dry run** shows the list again:
     what a run would copy, replace, delete or leave alone (**Show more** reads the next lines).
   - **Run and delete**, after a mirror's deletes were held by its limits: runs again, deleting past them (asked first).
+  - **Schedule**: the schedule form opens under the job (once, repeatedly, every day or on some days, as other
+    [schedules](#schedules)); it needs `tasks.schedule` too. A scheduled job shows its **Next run** and a link to the
+    **Schedules**, where its schedules are changed, turned off or deleted.
+
+    ![A job's schedule form](../images/sync-job-schedule.png)
+
   - **Change** (changing the folders forgets what the job wrote: the next run compares the files again) and
-    **Delete** (the files it copied stay).
-- Runs are in the [History](#history) (task **Sync job**).
+    **Delete** (the files it copied stay, its schedules go with it).
+- A schedule runs the job with the rights of the account that saved it (its owner), as if they pressed **Run**:
+  copies, no dry run, deletes held by the limits stay held. When it can't start (the owner's account is gone or may
+  no longer, a connection needs signing in again, a folder is gone), the run is in the history as failed, saying why.
+- Runs are in the [History](#history) (task **Sync job**). A run that ends is told in the
+  [notifications](../user-guide/browsing.md#notifications) of whoever started it; a failed one, scheduled or not,
+  to everyone who sees the tasks.
 
 ![A sync job's sheet](../images/sync-job-editor.png)
 

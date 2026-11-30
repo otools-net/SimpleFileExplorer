@@ -12,6 +12,9 @@ public sealed class TaskSchedule
     /// <summary>Folder to scan, relative to the library root; null for the whole library and for other tasks.</summary>
     public string? Path { get; set; }
 
+    /// <summary>The sync job a schedule of <see cref="Tasks.BackgroundTaskKind.Sync"/> runs; null for others.</summary>
+    public int? JobId { get; set; }
+
     public Tasks.ScheduleKind Kind { get; set; }
     public DateTime Start { get; set; }
     public int IntervalMinutes { get; set; }

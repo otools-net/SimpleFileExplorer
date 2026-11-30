@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Paths;
+using Otools.Net.Sfe.Core.Sync;
 
 namespace Otools.Net.Sfe.Core.Tasks;
 
@@ -12,13 +13,15 @@ namespace Otools.Net.Sfe.Core.Tasks;
 /// <remarks>
 /// Occurrences missed while the server was off are skipped, not caught up: a scan of the library at 03:00 that
 /// didn't happen runs at 03:00 the next day, not at start-up. Only one run is started when several occurrences of a
-/// schedule came due at once. A schedule coming due while its task already runs is recorded as skipped.
+/// schedule came due at once. A schedule coming due while its task already runs is recorded as skipped. A sync job's
+/// schedule starts it through <paramref name="syncRuns"/>, as its owner.
 /// </remarks>
 public sealed class TaskScheduleService(
     IDbContextFactory<SfeDbContext> dbFactory,
     BackgroundTasks tasks,
     TaskHistory history,
-    ILogger<TaskScheduleService> logger
+    ILogger<TaskScheduleService> logger,
+    IScheduledSyncRuns? syncRuns = null
 ) : IDisposable
 {
     public const int MaxSchedules = 100;
@@ -53,7 +56,10 @@ public sealed class TaskScheduleService(
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var schedules = await db.TaskSchedules.AsNoTracking().OrderBy(s => s.Id).ToListAsync(cancellationToken);
+        var names = await db.SyncJobs.AsNoTracking().Select(j => new { j.Id, j.Name }).ToListAsync(cancellationToken);
         var now = DateTime.UtcNow;
+        foreach (var schedule in schedules.Where(s => s.JobId is not null))
+            schedule.Path = names.FirstOrDefault(j => j.Id == schedule.JobId)?.Name;
         return [.. schedules.Select(s => View(s, now))];
     }
 
@@ -70,6 +76,8 @@ public sealed class TaskScheduleService(
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         if (await db.TaskSchedules.CountAsync(cancellationToken) >= MaxSchedules)
             return (null, new() { ["schedule"] = [$"At most {MaxSchedules} schedules."] });
+        if (await JobNameAsync(db, schedule!, cancellationToken) is { } missing)
+            return (null, missing);
 
         schedule!.Updated = now;
         db.TaskSchedules.Add(schedule);
@@ -95,9 +103,12 @@ public sealed class TaskScheduleService(
         var (changed, errors) = Validate(input, schedule, now);
         if (errors.Count > 0)
             return (true, null, errors);
+        if (await JobNameAsync(db, changed!, cancellationToken) is { } missing)
+            return (true, null, missing);
 
         schedule.Task = changed!.Task;
         schedule.Path = changed.Path;
+        schedule.JobId = changed.JobId;
         schedule.Kind = changed.Kind;
         schedule.Start = changed.Start;
         schedule.IntervalMinutes = changed.IntervalMinutes;
@@ -107,6 +118,22 @@ public sealed class TaskScheduleService(
         await db.SaveChangesAsync(cancellationToken);
         _changed.Release();
         return (true, View(schedule, now), null);
+    }
+
+    /// <summary>
+    /// A sync job's schedule shows its name (<see cref="TaskScheduleView.Path"/>); the error when there is no such job.
+    /// </summary>
+    private static async Task<Dictionary<string, string[]>?> JobNameAsync(
+        SfeDbContext db,
+        TaskSchedule schedule,
+        CancellationToken cancellationToken
+    )
+    {
+        if (schedule.JobId is not { } id)
+            return null;
+        var name = await db.SyncJobs.Where(j => j.Id == id).Select(j => j.Name).FirstOrDefaultAsync(cancellationToken);
+        schedule.Path = name;
+        return name is null ? new() { ["jobId"] = ["There is no such sync job."] } : null;
     }
 
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
@@ -210,8 +237,19 @@ public sealed class TaskScheduleService(
 
     private async Task StartAsync(TaskSchedule schedule, CancellationToken cancellationToken)
     {
-        var result = tasks.Start(schedule.Task, schedule.Path, TaskTrigger.Schedule, schedule.Id);
+        var result = schedule.Task switch
+        {
+            BackgroundTaskKind.Sync when syncRuns is not null && schedule.JobId is { } job => await syncRuns.StartAsync(
+                job,
+                schedule.Id,
+                cancellationToken
+            ),
+            _ => tasks.Start(schedule.Task, schedule.Path, TaskTrigger.Schedule, schedule.Id),
+        };
         logger.LogInformation("Schedule {Id} came due: {Task} {Result}", schedule.Id, schedule.Task, result);
+        // A sync run refused is recorded as failed by what refused it.
+        if (result == TaskStartResult.Unavailable && schedule.Task == BackgroundTaskKind.Sync && syncRuns is not null)
+            return;
         // A trickplay pass asked for while one runs starts when it ends.
         if (
             result == TaskStartResult.Started
@@ -248,7 +286,8 @@ public sealed class TaskScheduleService(
             s.Days,
             s.Enabled,
             s.Enabled && Next(s, Latest(now, now, s.LastRun)) is { } next ? Utc(next) : null,
-            s.LastRun is { } last ? Utc(last) : null
+            s.LastRun is { } last ? Utc(last) : null,
+            s.JobId
         );
 
     /// <summary>
@@ -287,6 +326,7 @@ public sealed class TaskScheduleService(
                 "Enter a folder of the library, like Movies/Series, or leave it empty for the whole library."
             );
         }
+        Check(input.Task != BackgroundTaskKind.Sync || input.JobId is > 0, "jobId", "Choose the sync job to run.");
 
         var start = input.Start.UtcDateTime;
         if (input.Kind == ScheduleKind.Interval)
@@ -305,23 +345,22 @@ public sealed class TaskScheduleService(
         if (input.Kind == ScheduleKind.Once && input.Enabled && requireFuture && !keepsTime)
             Check(start > now.AddMinutes(-1), "start", "Choose a time in the future.");
 
-        if (errors.Count > 0)
-            return (null, errors);
-
-        return (
-            new TaskSchedule
-            {
-                Task = input.Task,
-                Path = string.IsNullOrEmpty(path) ? null : path,
-                Kind = input.Kind,
-                Start = start,
-                IntervalMinutes = input.Kind == ScheduleKind.Interval ? input.IntervalMinutes : 0,
-                Days = input.Kind == ScheduleKind.Weekly ? input.Days & ScheduleCalculator.AllDays : 0,
-                Enabled = input.Enabled,
-            },
-            errors
-        );
+        return errors.Count > 0 ? (null, errors) : (Normalized(input, path, start), errors);
     }
+
+    /// <summary>The schedule of a valid <paramref name="input"/>, the fields it does not use cleared.</summary>
+    private static TaskSchedule Normalized(TaskScheduleInput input, string? path, DateTime start) =>
+        new()
+        {
+            Task = input.Task,
+            Path = string.IsNullOrEmpty(path) ? null : path,
+            JobId = input.Task == BackgroundTaskKind.Sync ? input.JobId : null,
+            Kind = input.Kind,
+            Start = start,
+            IntervalMinutes = input.Kind == ScheduleKind.Interval ? input.IntervalMinutes : 0,
+            Days = input.Kind == ScheduleKind.Weekly ? input.Days & ScheduleCalculator.AllDays : 0,
+            Enabled = input.Enabled,
+        };
 
     private static DateTime Latest(DateTime first, DateTime second, DateTime? third = null)
     {

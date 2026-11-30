@@ -89,7 +89,7 @@ public sealed class SyncRunner(
     private async Task RunAsync(SyncRunning running)
     {
         var start = running.Start;
-        var run = history.Begin(BackgroundTaskKind.Sync, start.Job.Name, TaskTrigger.Manual);
+        var run = history.Begin(BackgroundTaskKind.Sync, start.Job.Name, start.Trigger, start.ScheduleId);
         var end = new SyncEnd(TaskOutcome.Completed);
         await using (start.Source)
         await using (start.Target)

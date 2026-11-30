@@ -25,6 +25,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   changes one in a sheet: the two folders picked by opening the places and their folders, the mode, a mirror's
   limits, the patterns left out. **Dry run** opens its list when it ends; **Run and delete** appears once a
   mirror's deletes were held.
+  Jobs can be **scheduled** (**Schedule** on the job: once, repeatedly, every day or on some days); a scheduled run
+  has the rights of the job's owner, and one that can't start (a connection to sign in to again, the owner no longer
+  allowed) is a failed run of the history saying why. A job's end is told in the notifications of whoever started
+  it, and a failure to everyone who sees the tasks. New column `JobId` of `TaskSchedules` (SQL Server migration;
+  added to SQLite files at start).
 
 - **FTP connections**: FTP is a new kind of connection (a NAS, a web host, vsftpd, FileZilla Server…), with nothing
   to set up on the server: each person types the server's name or address (with its port and a folder if needed;
