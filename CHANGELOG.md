@@ -5,6 +5,12 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ## Unreleased
 
+### Added
+
+- **Sfe.Client on nuget.org.** The C# client library is published on nuget.org with each release
+  (`dotnet add package Sfe.Client`), its symbols with SourceLink to the source on GitHub. See
+  [docs/reference/client-library.md](docs/reference/client-library.md#installing-it).
+
 ### Changed
 
 - **Breaking: file fingerprints, version 2.** A file's fingerprint (duplicates, moved files) is now made from its

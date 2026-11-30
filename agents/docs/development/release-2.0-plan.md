@@ -909,9 +909,13 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
   "Hashes being recomputed": the duplicates page already counts files without a fingerprint "until they are
   scanned again", which is what the upgrade leaves. Missing files keep their old hash (their file is gone), never
   compared: relinked by name, size and date (`Relink:MatchByName`).
-- [ ] **8.2 Sfe.Client on nuget.org** (IDEA-024, S–M). Package id `Sfe.Client` if free on nuget.org (else
+- [x] **8.2 Sfe.Client on nuget.org** (IDEA-024, S–M). Package id `Sfe.Client` if free on nuget.org (else
   `Otools.Net.Sfe.Client`, the namespace); SourceLink and `RepositoryUrl`; a workflow job packing and pushing on
-  `v*` tags with `NUGET_API_KEY` (owner adds the secret). App and client keep one version.
+  `v*` tags with `NUGET_API_KEY` (owner adds the secret). App and client keep one version. Done: `Sfe.Client` was
+  free; job `nuget` in `docker-image.yml` (packs and checks on every run, pushes on tags; no secret = a warning);
+  `agents/tools/client-package/check.sh`; SourceLink checked in a clone with an https remote (this one's SSH alias
+  leaves it empty). Not yet seen running in CI; the owner adds `NUGET_API_KEY` (a nuget.org key for `Sfe.Client`,
+  push only) before the 2.0.0 tag ([client-library](../features/client-library.md#packaging)).
 - [ ] **8.3 PostgreSQL** (owner, 2026-11-30: before 2.0; L, split, one session each). A third database provider
   next to SQL Server and SQLite, for the index of every space and the accounts' database. Nothing to upgrade
   (no install runs on it yet); both other providers keep working unchanged. What differs today (checked
@@ -950,7 +954,11 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-30, day):** **8.0** done except the closing tick: the e2e quick set named (`run.mjs
+- **Last session (2026-11-30, afternoon):** 1.87.0's CI failed two tests typing `\` as a separator (a name
+  character on Linux): fixed on `edge` (after 8.1, so not in 1.87.x), and the rule that new .NET tests and every
+  release run in WSL too ([testing](testing.md#rules)). Then **8.2** (Sfe.Client on nuget.org). Next: **8.3a**
+  (PostgreSQL design note), then 8.3b–d, 8.4; 8.0's tick still waits for the owner's look at CI.
+- **Session before (2026-11-30, day):** **8.0** done except the closing tick: the e2e quick set named (`run.mjs
   quick`; `--grep` alone ran every device through `android-slow`'s dependencies), `sync.spec.ts` (it found the
   admin crumb 18 px high on phones: fixed), `SqlServerMigrationTests` (LocalDB here, a service container in CI: not
   yet seen running there), the e2e load failures looked at (one different test per full run: an open point), the

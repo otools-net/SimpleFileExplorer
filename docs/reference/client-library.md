@@ -4,11 +4,23 @@
 files (in the library and in its [connections](../administration/connections.md)), search the index and tag files, without knowing the [API](api.md)'s routes, headers, upload chunks or job
 polling. It targets `netstandard2.0` (.NET Framework 4.6.2 and later, .NET Core, Mono) and `net8.0` and later.
 
-## Installing it from the release
+## Installing it
 
-The package is not on nuget.org: it comes with each SFE release, next to the portable packages, as
-`Sfe.Client.<version>.nupkg` (and `Sfe.Client.<version>.snupkg`, its symbols for the debugger). Put both in a folder,
-then add that folder as a package source and the package to your project:
+From SFE 2.0, the package is on [nuget.org](https://www.nuget.org/packages/Sfe.Client), with the same version as
+the server it was made with:
+
+```sh
+dotnet add package Sfe.Client
+```
+
+Its symbols are on nuget.org's symbol server, with SourceLink: a debugger can step into the library's code, read
+from GitHub at the commit the package was built from.
+
+### From the release
+
+Each SFE release also has the package next to the portable packages, as `Sfe.Client.<version>.nupkg` (and
+`Sfe.Client.<version>.snupkg`, its symbols for the debugger), for versions before 2.0 or a machine without access
+to nuget.org. Put both in a folder, then add that folder as a package source and the package to your project:
 
 ```sh
 dotnet nuget add source C:\Packages\sfe --name sfe-local

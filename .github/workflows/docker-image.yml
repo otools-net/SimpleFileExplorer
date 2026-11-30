@@ -1,4 +1,5 @@
-# The Docker image of SFE on ghcr.io (docs/docker.md, agents/docs/development/docker-publishing-plan.md):
+# The Docker image of SFE on ghcr.io (docs/docker.md, agents/docs/development/docker-publishing-plan.md), and the C#
+# client library on nuget.org (job nuget):
 # - a version tag (v1.80.0) publishes ghcr.io/otools-net/sfe:1.80.0, :1.80 and :latest (a pre-release only its own tag);
 # - a push to main publishes :edge, the work not released yet;
 # - a push to the edge branch (where the work is done until it is ready) builds nothing: it is not in "on: push";
@@ -80,6 +81,46 @@ jobs:
           # The runners are slower than a desktop: more time for ffmpeg and the background workers (SlowWork); still
           # too slow = inconclusive (skipped, with the reason), never a failed run.
           SFE_TEST_TIME_FACTOR: '3'
+
+  # The C# client library (agents/docs/features/client-library.md#packaging): packed and checked on every run, kept
+  # as the run's artifact; a version tag also publishes it on nuget.org (the secret NUGET_API_KEY: none = a warning).
+  nuget:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Pack and check Sfe.Client
+        id: pack
+        run: |
+          version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props | tr -d '[:space:]')"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          dotnet pack src/Sfe.Client -c Release -o packages --nologo
+          bash agents/tools/client-package/check.sh packages "$version"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sfe.Client.${{ steps.pack.outputs.version }}
+          path: packages/
+
+      - name: Publish on nuget.org
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "::warning::No NUGET_API_KEY secret: Sfe.Client ${{ steps.pack.outputs.version }} is not published on nuget.org."
+            exit 0
+          fi
+          # The .snupkg next to the .nupkg goes to nuget.org's symbol server with it; a re-run skips what is there.
+          dotnet nuget push "packages/Sfe.Client.${{ steps.pack.outputs.version }}.nupkg" \
+            --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
   image:
     needs: test

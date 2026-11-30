@@ -154,7 +154,16 @@ external-access epic (plan done 2026-11-15, epic finalized 2026-11-19).
 
 - Version from `Directory.Build.props` (the app's); `build/build.ps1` and `build.sh` run
   `dotnet pack src/Sfe.Client -c Release -p:Version=<version> -o artifacts` for every target: `Sfe.Client.<v>.nupkg`
-  and `.snupkg` join the release artifacts. Not published to nuget.org.
+  and `.snupkg` join the release artifacts.
+- **nuget.org** (from 2.0): `docker-image.yml`'s job `nuget` packs on every run (pushes to `main`, tags, manual),
+  checks the package (`agents/tools/client-package/check.sh`: metadata, both targets, SourceLink) and keeps it as the
+  run's artifact; a `v*` tag pushes it (`dotnet nuget push --skip-duplicate`; the `.snupkg` goes with it) with the
+  repository secret `NUGET_API_KEY` (missing = a warning, nothing pushed). Id `Sfe.Client` (free on 2026-11-30);
+  app and client keep one version.
+- SourceLink comes with the .NET SDK; `RepositoryUrl` is written in the project, and `ContinuousIntegrationBuild`
+  is set under GitHub Actions only. A clone whose `origin` is an SSH alias (this machine: `git@github-otools:…`)
+  gets an empty SourceLink map ("Source Link is empty" in a `-v:n` build): the package is fine, its debugging
+  links missing; CI clones from `https://github.com/…` ([client-package](../../tools/client-package/README.md)).
 - The package holds both targets' DLLs and XML docs, and `src/Sfe.Client/README.md` (`PackageReadmeFile`).
   Dependencies: Kiota's Abstractions, HttpClientLibrary and Serialization.Json, `Microsoft.Extensions.Http`, and
   `Microsoft.Bcl.AsyncInterfaces` on `netstandard2.0`.

@@ -23,6 +23,18 @@
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/otools-net/SimpleFileExplorer</PackageProjectUrl>
+    <!--
+      SourceLink (in the .NET SDK for GitHub): the symbols point at this commit's files on GitHub, so a debugger
+      steps into the client's code. RepositoryUrl is written, not read from the remote: a clone may name GitHub
+      through an SSH alias.
+    -->
+    <RepositoryUrl>https://github.com/otools-net/SimpleFileExplorer</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <!-- Paths in the symbols as /_/…, not the build machine's (GitHub Actions sets GITHUB_ACTIONS). -->
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <ItemGroup>
