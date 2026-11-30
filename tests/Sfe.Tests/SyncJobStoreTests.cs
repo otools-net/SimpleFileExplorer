@@ -166,6 +166,7 @@ public sealed class SyncJobStoreTests
     [TestMethod]
     public async Task AnExistingSqliteIndexGetsTheSyncTables()
     {
+        TestLibrary.RequireSqlite();
         // The index as 1.x created it.
         await using (var db = await DbAsync())
         {
@@ -183,6 +184,7 @@ public sealed class SyncJobStoreTests
     [TestMethod]
     public async Task AnExistingSqliteIndexGetsTheScheduleJobColumn()
     {
+        TestLibrary.RequireSqlite();
         // TaskSchedules as 2.0 before 7.2b created it.
         await using (var db = await DbAsync())
             await db.Database.ExecuteSqlAsync($"ALTER TABLE TaskSchedules DROP COLUMN JobId", Token);

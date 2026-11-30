@@ -208,7 +208,10 @@ public sealed class TrashTests
         Assert.IsEmpty((await Trash.ListAsync(null, null, _ => true, Token)).Items);
         await using var db = await DbAsync();
         Assert.IsFalse(
-            await db.Directories.AnyAsync(d => d.FullName.StartsWith(_library.FullPath("RepeatedDir")), Token)
+            await db.Directories.AnyAsync(
+                d => EF.Functions.Like(d.FullName, TestLibrary.LikePrefix(_library.FullPath("RepeatedDir"))),
+                Token
+            )
         );
         Assert.AreEqual(0, await db.MissingFiles.CountAsync(Token));
     }
@@ -386,6 +389,7 @@ public sealed class TrashTests
     [TestMethod]
     public async Task AnIndexFromBeforeTheTrashGetsItsTables()
     {
+        TestLibrary.RequireSqlite();
         await using (var db = await DbAsync())
         {
             await db.Database.ExecuteSqlRawAsync("DROP TABLE TrashTags", Token);

@@ -6,24 +6,20 @@ using Microsoft.Extensions.Logging;
 namespace Otools.Net.Sfe.Core.Data;
 
 /// <summary>
-/// Migrations on SQL Server; on other providers the schema comes straight from the model. Two contexts can share a
-/// database (the access tables live next to the first library's index): each has its own migrations history, and on
+/// Migrations on SQL Server and PostgreSQL; on SQLite the schema comes straight from the model. Two contexts can share
+/// a database (the access tables live next to the first library's index): each has its own migrations history, and on
 /// SQLite each adds the tables it misses.
 /// </summary>
 internal static partial class DatabaseSchema
 {
     public static async Task InitializeAsync(DbContext db, ILogger logger, CancellationToken cancellationToken)
     {
-        if (!db.Database.IsSqlServer())
+        if (db.Database.IsSqlite())
         {
-            if (db.Database.IsSqlite())
-            {
-                // Write-ahead logging: searches keep reading while a scan writes (the default rollback journal
-                // blocks readers during each commit). The mode is stored in the database file.
-                await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode = WAL;", cancellationToken);
-            }
-
-            if (!await db.Database.EnsureCreatedAsync(cancellationToken) && db.Database.IsSqlite())
+            // Write-ahead logging: searches keep reading while a scan writes (the default rollback journal blocks
+            // readers during each commit). The mode is stored in the database file.
+            await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode = WAL;", cancellationToken);
+            if (!await db.Database.EnsureCreatedAsync(cancellationToken))
                 await AddMissingSqliteObjectsAsync(db, logger, cancellationToken);
             return;
         }

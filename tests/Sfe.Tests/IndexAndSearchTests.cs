@@ -61,6 +61,7 @@ public sealed class IndexAndSearchTests
     [TestMethod]
     public void ParallelContextsNeverShareAPooledConnection()
     {
+        TestLibrary.RequireSqlite();
         // Microsoft.Data.Sqlite's pool can hand a connection still in use to a second Open while it grows (its
         // "leaked connection" reclaim races with Activate): a scan's first parallel folder workers then failed with
         // "database is locked", or the pool deadlocked. SqliteOpenGate serialises the opens. Each round starts a new
@@ -354,7 +355,7 @@ public sealed class IndexAndSearchTests
         await ScanAsync(_library.Root);
 
         await using (var db = await CreateDbAsync())
-            Assert.AreEqual(2500, await db.Files.CountAsync(f => f.Name.StartsWith("file")));
+            Assert.AreEqual(2500, await db.Files.CountAsync(f => EF.Functions.Like(f.Name, "file%")));
 
         for (var i = 0; i < 1200; i++)
             File.Delete(_library.FullPath($"Huge/file{i:D4}.txt"));
@@ -362,7 +363,7 @@ public sealed class IndexAndSearchTests
         var progress = await ScanAsync(_library.Root);
 
         await using var check = await CreateDbAsync();
-        Assert.AreEqual(1300, await check.Files.CountAsync(f => f.Name.StartsWith("file")));
+        Assert.AreEqual(1300, await check.Files.CountAsync(f => EF.Functions.Like(f.Name, "file%")));
         Assert.AreEqual(15L, (await check.Files.SingleAsync(f => f.Name == "file2000")).Size);
         Assert.AreEqual(1200, progress.Removed);
     }
@@ -388,7 +389,7 @@ public sealed class IndexAndSearchTests
 
         await using var db = await CreateDbAsync();
         Assert.AreEqual(_library.DirectoryCount, await db.Directories.CountAsync());
-        Assert.IsFalse(await db.Files.AnyAsync(f => f.Name == "RFile1" || f.Name.StartsWith("RDFile")));
+        Assert.IsFalse(await db.Files.AnyAsync(f => f.Name == "RFile1" || EF.Functions.Like(f.Name, "RDFile%")));
         Assert.IsEmpty(await SearchNamesAsync("RDFile"));
     }
 
@@ -433,8 +434,12 @@ public sealed class IndexAndSearchTests
 
         await using (var db = await CreateDbAsync())
         {
-            Assert.IsFalse(await db.Files.AnyAsync(f => f.FullName.Contains(FileJobs.PartialSuffix)));
-            Assert.IsFalse(await db.Directories.AnyAsync(d => d.FullName.Contains(FileJobs.PartialSuffix)));
+            Assert.IsFalse(
+                await db.Files.AnyAsync(f => EF.Functions.Like(f.FullName, "%" + FileJobs.PartialSuffix + "%"))
+            );
+            Assert.IsFalse(
+                await db.Directories.AnyAsync(d => EF.Functions.Like(d.FullName, "%" + FileJobs.PartialSuffix + "%"))
+            );
         }
 
         File.Move(_library.FullPath("Media/clip.mp4" + FileJobs.PartialSuffix), _library.FullPath("Media/clip.mp4"));

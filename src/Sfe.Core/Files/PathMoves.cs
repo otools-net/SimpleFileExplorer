@@ -181,7 +181,7 @@ public sealed class PathMoves(
                     ? null
                     : await indexer.FolderIdAsync(db, parent, create: false, cancellationToken);
                 await db
-                    .Directories.Where(SearchPredicateBuilder.InTree<DirectoryEntry>(d => d.FullName, from))
+                    .Directories.Where(SearchPredicateBuilder.InTree<DirectoryEntry>(db, d => d.FullName, from))
                     .ExecuteUpdateAsync(
                         s => s.SetProperty(d => d.FullName, d => to + d.FullName.Substring(cut, PathRest)),
                         cancellationToken
@@ -193,7 +193,7 @@ public sealed class PathMoves(
                         cancellationToken
                     );
                 await db
-                    .Files.Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, from))
+                    .Files.Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, from))
                     .ExecuteUpdateAsync(
                         s => s.SetProperty(f => f.FullName, f => to + f.FullName.Substring(cut, PathRest)),
                         cancellationToken
@@ -299,7 +299,7 @@ public sealed class PathMoves(
                 await using var db = await dbFactory.CreateDbContextAsync();
                 var batch = await db
                     .Files.AsNoTracking()
-                    .Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, to))
+                    .Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, to))
                     .Where(f => f.Id > lastId)
                     .OrderBy(f => f.Id)
                     .Select(f => new { f.Id, f.FullName })

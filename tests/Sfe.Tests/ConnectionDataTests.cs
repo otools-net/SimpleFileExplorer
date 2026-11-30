@@ -40,6 +40,7 @@ public sealed class ConnectionDataTests
     [TestMethod]
     public async Task AnUpdatedInstallGetsTheTables()
     {
+        TestLibrary.RequireSqlite();
         await using (var factory = ApiClients.CreateFactory(_library))
             await ApiClients.SetUpAsync(factory, Cancel);
         await using (var connection = new SqliteConnection(_library.ConnectionString))

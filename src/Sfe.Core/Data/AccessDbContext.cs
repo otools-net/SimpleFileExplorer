@@ -41,22 +41,24 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        var isSqlServer = Database.IsSqlServer();
-        if (isSqlServer)
-            modelBuilder.HasDefaultSchema(SfeDbContext.Schema);
+        var dialect = ModelDialect.Of(Database);
+        if (dialect.Schema is { } schema)
+            modelBuilder.HasDefaultSchema(schema);
 
-        ConfigureAccounts(modelBuilder, isSqlServer);
-        ConfigureGroups(modelBuilder, isSqlServer);
+        ConfigureAccounts(modelBuilder, dialect);
+        ConfigureGroups(modelBuilder, dialect);
         ConfigureSettings(modelBuilder);
         ConfigureQuickLinks(modelBuilder);
-        ConfigureFolderRules(modelBuilder);
-        ConfigureConnections(modelBuilder);
+        ConfigureFolderRules(modelBuilder, dialect);
+        ConfigureConnections(modelBuilder, dialect);
         ConfigureAccessTokens(modelBuilder);
         ConfigureLog(modelBuilder);
+        if (dialect.IsPostgres)
+            PostgresDates.Configure(modelBuilder);
     }
 
     /// <summary>Libraries and accounts, each found by a name unique whatever its case.</summary>
-    private static void ConfigureAccounts(ModelBuilder modelBuilder, bool isSqlServer)
+    private static void ConfigureAccounts(ModelBuilder modelBuilder, ModelDialect dialect)
     {
         modelBuilder.Entity<Tenant>(entity =>
         {
@@ -64,8 +66,7 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
             entity.Property(t => t.Slug).HasMaxLength(64).IsUnicode(false).IsRequired();
             entity.Property(t => t.Name).HasMaxLength(200).IsRequired();
             entity.HasIndex(t => t.Slug).IsUnique();
-            if (!isSqlServer)
-                entity.Property(t => t.Slug).UseCollation("NOCASE");
+            dialect.CaseInsensitive(entity.Property(t => t.Slug));
         });
 
         modelBuilder.Entity<UserAccount>(entity =>
@@ -77,17 +78,17 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
             entity.Property(u => u.ExternalId).HasMaxLength(400);
             entity.Property(u => u.Kind).HasConversion<string>().HasMaxLength(16).IsUnicode(false);
             entity.Property(u => u.SecurityStamp).HasMaxLength(64).IsUnicode(false).IsRequired();
-            // One account per name, whatever the case (SQL Server's default collation ignores it; SQLite needs NOCASE).
+            // One account per name, whatever the case (SQL Server's default collation ignores it; SQLite and PostgreSQL
+            // need a collation).
             entity.HasIndex(u => u.UserName).IsUnique();
             // A directory account is found again by the directory's own id, whatever its name has become.
             entity.HasIndex(u => new { u.Source, u.ExternalId }).IsUnique();
-            if (!isSqlServer)
-                entity.Property(u => u.UserName).UseCollation("NOCASE");
+            dialect.CaseInsensitive(entity.Property(u => u.UserName));
         });
     }
 
     /// <summary>The groups of each library, their members and their rights.</summary>
-    private static void ConfigureGroups(ModelBuilder modelBuilder, bool isSqlServer)
+    private static void ConfigureGroups(ModelBuilder modelBuilder, ModelDialect dialect)
     {
         modelBuilder.Entity<UserGroup>(entity =>
         {
@@ -102,8 +103,7 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
                 .WithMany(t => t.Groups)
                 .HasForeignKey(g => g.TenantId)
                 .OnDelete(DeleteBehavior.Cascade);
-            if (!isSqlServer)
-                entity.Property(g => g.Name).UseCollation("NOCASE");
+            dialect.CaseInsensitive(entity.Property(g => g.Name));
         });
 
         modelBuilder.Entity<GroupMember>(entity =>
@@ -224,16 +224,13 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
     }
 
     /// <summary>The rights given or taken on folders of a library, to a group or to an account.</summary>
-    private static void ConfigureFolderRules(ModelBuilder modelBuilder)
+    private static void ConfigureFolderRules(ModelBuilder modelBuilder, ModelDialect dialect)
     {
         modelBuilder.Entity<FolderRule>(entity =>
         {
             // A rule is for a group or for an account, never both nor neither.
             entity.ToTable("FolderRules", table =>
-                table.HasCheckConstraint(
-                    "CK_FolderRules_Principal",
-                    "(GroupId IS NULL AND UserId IS NOT NULL) OR (GroupId IS NOT NULL AND UserId IS NULL)"
-                )
+                table.HasCheckConstraint("CK_FolderRules_Principal", OnePrincipal(dialect))
             );
             entity.Property(r => r.Path).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
             entity.Property(r => r.Level).HasConversion<string>().HasMaxLength(16).IsUnicode(false);
@@ -301,17 +298,18 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
     /// connection it removes, and EF deletes them with it. Only server-level connections have such rows from other
     /// libraries, and nothing removes those but that service.
     /// </summary>
-    private static void ConfigureConnections(ModelBuilder modelBuilder)
+    private static void ConfigureConnections(ModelBuilder modelBuilder, ModelDialect dialect)
     {
+        var (level, owner, tenant) = (dialect.Column("Level"), dialect.Column("OwnerId"), dialect.Column("TenantId"));
         modelBuilder.Entity<Connection>(entity =>
         {
             // Whose it is follows its level: an owner, a library, or neither.
             entity.ToTable("Connections", table =>
                 table.HasCheckConstraint(
                     "CK_Connections_Level",
-                    "(Level = 'Account' AND OwnerId IS NOT NULL AND TenantId IS NULL)"
-                        + " OR (Level = 'Library' AND OwnerId IS NULL AND TenantId IS NOT NULL)"
-                        + " OR (Level = 'Server' AND OwnerId IS NULL AND TenantId IS NULL)"
+                    $"({level} = 'Account' AND {owner} IS NOT NULL AND {tenant} IS NULL)"
+                        + $" OR ({level} = 'Library' AND {owner} IS NULL AND {tenant} IS NOT NULL)"
+                        + $" OR ({level} = 'Server' AND {owner} IS NULL AND {tenant} IS NULL)"
                 )
             );
             entity.Property(c => c.Kind).HasMaxLength(32).IsUnicode(false).IsRequired();
@@ -353,7 +351,7 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
                 .OnDelete(DeleteBehavior.ClientCascade);
             entity.HasOne(g => g.Group).WithMany().HasForeignKey(g => g.GroupId).OnDelete(DeleteBehavior.Cascade);
         });
-        ConfigureConnectionFolderRules(modelBuilder);
+        ConfigureConnectionFolderRules(modelBuilder, dialect);
     }
 
     /// <summary>
@@ -361,15 +359,12 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
     /// their connection nor their group (a second cascade path from <c>Tenants</c>): <see cref="ConnectionService"/>
     /// and <see cref="Access.AccessService"/> delete them.
     /// </summary>
-    private static void ConfigureConnectionFolderRules(ModelBuilder modelBuilder) =>
+    private static void ConfigureConnectionFolderRules(ModelBuilder modelBuilder, ModelDialect dialect) =>
         modelBuilder.Entity<ConnectionFolderRule>(entity =>
         {
             // A rule is for a group or for an account, never both nor neither.
             entity.ToTable("ConnectionFolderRules", table =>
-                table.HasCheckConstraint(
-                    "CK_ConnectionFolderRules_Principal",
-                    "(GroupId IS NULL AND UserId IS NOT NULL) OR (GroupId IS NOT NULL AND UserId IS NULL)"
-                )
+                table.HasCheckConstraint("CK_ConnectionFolderRules_Principal", OnePrincipal(dialect))
             );
             entity.Property(r => r.Path).HasMaxLength(RemotePaths.MaxPathLength).IsRequired();
             entity.Property(r => r.Level).HasConversion<string>().HasMaxLength(16).IsUnicode(false);
@@ -387,4 +382,11 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
             entity.HasOne(r => r.Group).WithMany().HasForeignKey(r => r.GroupId).OnDelete(DeleteBehavior.ClientCascade);
             entity.HasOne<UserAccount>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
         });
+
+    /// <summary>The check of a rule's principal: a group or an account, never both nor neither.</summary>
+    private static string OnePrincipal(ModelDialect dialect)
+    {
+        var (group, user) = (dialect.Column("GroupId"), dialect.Column("UserId"));
+        return $"({group} IS NULL AND {user} IS NOT NULL) OR ({group} IS NOT NULL AND {user} IS NULL)";
+    }
 }

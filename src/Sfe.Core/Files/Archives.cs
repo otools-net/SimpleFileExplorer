@@ -236,7 +236,7 @@ public sealed class Archives(
             {
                 total += await db
                     .Files.AsNoTracking()
-                    .Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, item.FullPath))
+                    .Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, item.FullPath))
                     .SumAsync(f => (long?)f.Size, cancellationToken)
                     ?? 0;
             }

@@ -143,7 +143,7 @@ public sealed class RelinkService(
     {
         var pageSize = Math.Clamp(limit ?? DefaultPageSize, 1, MaxPageSize);
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var query = db.MissingFiles.AsNoTracking().WhereVisible(visible, m => m.FullName, paths);
+        var query = db.MissingFiles.AsNoTracking().WhereVisible(db, visible, m => m.FullName, paths);
         var total = after is null ? await query.CountAsync(cancellationToken) : (int?)null;
         if (after is { } afterId)
             query = query.Where(m => m.Id > afterId);
@@ -212,7 +212,7 @@ public sealed class RelinkService(
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         if (
             !await db
-                .MissingFiles.WhereVisible(visible, m => m.FullName, paths)
+                .MissingFiles.WhereVisible(db, visible, m => m.FullName, paths)
                 .AnyAsync(m => m.Id == missingId, cancellationToken)
         )
         {
@@ -269,11 +269,8 @@ public sealed class RelinkService(
     )
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var query = (missingId is { } id ? db.MissingFiles.Where(m => m.Id == id) : db.MissingFiles).WhereVisible(
-            visible,
-            m => m.FullName,
-            paths
-        );
+        var rows = missingId is { } id ? db.MissingFiles.Where(m => m.Id == id) : db.MissingFiles;
+        var query = rows.WhereVisible(db, visible, m => m.FullName, paths);
         return await query.ExecuteDeleteAsync(cancellationToken);
     }
 

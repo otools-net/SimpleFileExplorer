@@ -72,7 +72,7 @@ public sealed class FileSearchService(
         var parsed = SearchQuery.Parse(query);
         var graph = await TagGraph.LoadAsync(db, cancellationToken);
         var terms = SearchTagTerms.Of(parsed, graph);
-        var files = Matches(db, parsed, terms, directory).WhereVisible(visible, f => f.FullName, paths);
+        var files = Matches(db, parsed, terms, directory).WhereVisible(db, visible, f => f.FullName, paths);
 
         // The tags the search names (not their descendants) become the "last searched" ones. Next pages of the same
         // search don't count again, nor count the matches again.
@@ -125,7 +125,7 @@ public sealed class FileSearchService(
     {
         var parsed = SearchQuery.Parse(query);
         return Matches(db, parsed, SearchTagTerms.Of(parsed, graph), directory)
-            .WhereVisible(visible, f => f.FullName, paths);
+            .WhereVisible(db, visible, f => f.FullName, paths);
     }
 
     private IQueryable<FileEntry> Matches(SfeDbContext db, SearchQuery parsed, SearchTagTerms terms, string directory)
@@ -139,7 +139,7 @@ public sealed class FileSearchService(
         var files = db
             .Files.AsNoTracking()
             .Where(predicate)
-            .Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, directory));
+            .Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, directory));
 
         if (terms.HiddenIds is { } hiddenIds)
             files = files.Where(f => !f.TagLinks.Any(l => hiddenIds.Contains(l.TagId)));

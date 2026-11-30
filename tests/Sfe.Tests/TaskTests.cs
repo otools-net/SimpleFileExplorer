@@ -287,7 +287,12 @@ public sealed class TaskTests
         await using var db = await CreateDbAsync();
         var media = _library.FullPath("Media");
         Assert.IsFalse(await db.Directories.AnyAsync(d => d.FullName == media, TestContext.CancellationToken));
-        Assert.IsFalse(await db.Files.AnyAsync(f => f.FullName.StartsWith(media), TestContext.CancellationToken));
+        Assert.IsFalse(
+            await db.Files.AnyAsync(
+                f => EF.Functions.Like(f.FullName, TestLibrary.LikePrefix(media)),
+                TestContext.CancellationToken
+            )
+        );
         Assert.IsTrue(
             await db.Directories.AnyAsync(
                 d => d.FullName == _library.FullPath("ChildDir"),

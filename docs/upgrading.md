@@ -2,7 +2,7 @@
 
 Install the new version over the old one (or replace the portable package, keeping its `appsettings.json` and `data`
 folder). The index, tags, thumbnails, trickplay and settings are kept: new database tables and columns are added by
-the update described below, on SQL Server and SQLite alike. The notes after it say what you may notice.
+the update described below, on SQL Server, PostgreSQL and SQLite alike. The notes after it say what you may notice.
 
 ## The update page (1.37 and later)
 
@@ -42,6 +42,8 @@ to the earlier version by installing it again.
   (**Recognise files without a fingerprint by name**) rather than its content. Programs reading
   `api/v1/duplicates` (or `DuplicateGroup.Fingerprint` in Sfe.Client) get values of the new form, `2:`
   followed by 32 hexadecimal digits.
+- **PostgreSQL** can hold the index and accounts ([Database](configuration.md#database)), for new installs: an
+  existing SQLite or SQL Server install stays on its database (moving one over is not supported).
 
 ## To 1.87
 

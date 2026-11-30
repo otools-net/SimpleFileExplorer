@@ -277,7 +277,7 @@ public sealed class FolderDefaultTags(
 
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var files = isFolder
-            ? db.Files.AsNoTracking().Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, toFull))
+            ? db.Files.AsNoTracking().Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, toFull))
             : db.Files.AsNoTracking().Where(f => f.FullName == toFull);
         return await FileTagRows.AddToAllAsync(db, files, tags, cancellationToken);
     }

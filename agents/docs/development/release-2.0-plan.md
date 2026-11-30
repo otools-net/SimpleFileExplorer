@@ -917,7 +917,7 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
   leaves it empty). Not yet seen running in CI. **Publishing is switched off** (owner, 2026-11-30: a stable 2.0
   first, see Decisions): the push needs the variable `NUGET_PUBLISH` = `true` and a release tag (no pre-release)
   ([client-library](../features/client-library.md#packaging)); switching it on is an open point after 2.0.
-- [ ] **8.3 PostgreSQL** (owner, 2026-11-30: before 2.0; L, split, one session each). A third database provider
+- [x] **8.3 PostgreSQL** (owner, 2026-11-30: before 2.0; L, split, one session each). A third database provider
   next to SQL Server and SQLite, for the index of every space and the accounts' database. Nothing to upgrade
   (no install runs on it yet); both other providers keep working unchanged. What differs today (checked
   2026-11-30): 12 places branch on `IsSqlServer()` / `IsSqlite()` (`DatabaseSchema`, `InstalledVersion`,
@@ -938,19 +938,34 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     ICU nondeterministic `sfe_nocase` and `sfe_path` (its definition follows the file system, the model doesn't)
     made by raw SQL; `LIKE` refused on them before 18: searches `ILIKE` under `und-x-icu`, trees by range +
     recheck; computed columns stored; every `DateTime` written `Unspecified` into `timestamp`.
-  - [ ] **8.3b Provider and schema** (M): `DatabaseProvider.Postgres` (`Sfe:Database:Provider`, connection
+  - [x] **8.3b Provider and schema** (M): `DatabaseProvider.Postgres` (`Sfe:Database:Provider`, connection
     string), first migrations of both contexts made from today's model, `DatabaseSchema` and the other branches
     taught the third provider, the raw SQL written for it; the server starting on an empty database and a scan,
-    search and tags working (a light live check in Docker, as `agents/tools/*-check/`).
-  - [ ] **8.3c The suite on PostgreSQL** (M): the server tests run on PostgreSQL too (a switch such as
+    search and tags working (a light live check in Docker, as `agents/tools/*-check/`). Done 2026-11-30:
+    [postgres](postgres.md). Npgsql EF 10.0.3; `ModelDialect` (SQL Server's and SQLite's models unchanged);
+    `src/Sfe.Core.Postgres` (both `Initial` migrations, collations by raw SQL); `PostgresLike` rewrites
+    `EF.Functions.Like` to `ILIKE` under `und-x-icu`; `InTree` (it, `PathFilter.ToPredicate` and `WhereVisible` take
+    the context) by a range ending in U+FFFF (ICU sorts `\` after `]`), connections' keys in `C`; dates through
+    `PostgresDates`; tenants `<db>_<slug>`; backups name the databases (`pg_dump`). The live check is the suite
+    itself on PostgreSQL (8.3c), scans, searches and tags included.
+  - [x] **8.3c The suite on PostgreSQL** (M): the server tests run on PostgreSQL too (a switch such as
     `SFE_TEST_POSTGRES`, a database per test or a pool like SQLite's; locally in Docker or WSL, in CI a service
     container), and every difference found fixed (case of names and paths, sorts and keyset cursors, `LIKE`,
     dates, the remote index's `NameKey`); with 8.0's SQL Server migration test, a migration test per provider.
-  - [ ] **8.3d Installing and docs** (S–M): the installation page and the configuration docs name PostgreSQL
+    Done 2026-11-30: `SFE_TEST_POSTGRES` (a database per `TestLibrary`, dropped after),
+    `agents/tools/postgres-check/tests.sh`, CI job `test-postgres` (PostgreSQL 18; the image waits for it);
+    `PostgresMigrationTests` (both contexts on one database, collations, dates of every kind). SQLite: 2657 passed;
+    PostgreSQL 18: 2625 passed, 0 failed (24 min); 15: the same; Linux (WSL) on 18: 2425 passed. 35 tests of SQLite itself are
+    inconclusive there (`RequireSqlite`); differences found were the tests' own: `StartsWith` in their queries (refused
+    before 18), dates to the microsecond ([testing-backend](testing-backend.md#postgresql)).
+  - [x] **8.3d Installing and docs** (S–M): the installation page and the configuration docs name PostgreSQL
     (connection string, rights the account needs), a Docker Compose example with a PostgreSQL service, backups
     (what `BackupSources` holds for it: the configuration, not the data; `pg_dump` in the docs, as SQL Server's),
     `docs/upgrading.md` and the changelog; moving an existing install from SQLite or SQL Server to it is not part
-    of 2.0 unless the owner asks (an open point).
+    of 2.0 unless the owner asks (an open point). Done 2026-11-30: configuration (provider, connection string, the
+    account's rights, search path), installation, Docker (a compose example with `postgres:18-alpine`), backups
+    (`pg_dump` / `pg_restore`, the zip's README), spaces, search languages, upgrading, README, changelog; the
+    Dockerfile copies the new project. The installation page has no database setting (files only): nothing there.
 - [ ] **8.4 README and 2.0.0** (IDEA-024, S). README without the alpha warning: one-line pitch, highlights,
   Docker quick start, badges (build, version, NuGet, licence), fresh screenshots, link to the in-app help.
   `CHANGELOG.md` `## 2.0.0` with breaking changes called out; version 2.0.0 at the merge into `main`
@@ -960,7 +975,14 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-30, evening):** **8.3a** done: [postgres](postgres.md) (measured in Docker with
+- **Last session (2026-11-30, night):** **8.3b–d** done in one session (owner: "all the steps of postgres"):
+  the provider, its migrations project, the suite on PostgreSQL (locally `agents/tools/postgres-check/tests.sh`, CI
+  job `test-postgres`), the docs. Next: **8.4** (README and 2.0.0); 8.0's tick still waits for the owner's look at
+  CI, which now also has `test-postgres` (not yet seen running there). Traps: a model change now needs **two**
+  migrations (SQL Server and PostgreSQL, same name); `StartsWith` on a library column fails on PostgreSQL before 18
+  (run the suite on 15, `--version 15`); dates come back to the microsecond.
+
+- **Session before (2026-11-30, evening):** **8.3a** done: [postgres](postgres.md) (measured in Docker with
   `agents/tools/postgres-check/`; images `postgres:15/17/18-alpine` kept on this machine). Next: **8.3b** (provider
   and schema, following the note), then 8.3c–d, 8.4; 8.0's tick still waits for the owner's look at CI. Its defaults
   taken (lowest 15, ignorable characters accepted, `und-x-icu` searches) are listed under Decisions.
@@ -1133,7 +1155,9 @@ and the tag.
 version 15 (14 left support on 2026-11-12); ICU's case-insensitive collation over `citext`, accepting that it treats
 names differing only by ignorable characters (zero-width space) as one; searches folding case with ICU (0.6 s per
 million names) rather than the database's locale (0.3 s, ASCII only in a `C` database); no moving of existing
-installs to PostgreSQL in 2.0.
+installs to PostgreSQL in 2.0. Taken in 8.3b–d: Npgsql EF 10.0.3 (10.0.4 needs EF Core 10.0.15: move them
+together later); SFE's backup holds no PostgreSQL data (named, to save with `pg_dump`); CI runs the suite on 18
+only (15 checked locally); a space's database `<db>_<slug>` as on SQL Server.
 
 Owner's answers (2026-11-20): 2.0 = everything; connectors Google Drive first; languages: prepare only; sync on SFE
 transfers; Trash kept + per-file previous versions; Merge added; hash with size and a new algorithm; dashboard first;
@@ -1180,6 +1204,9 @@ Kept when this plan is deleted: move them to a lasting note or a new plan.
 - **Faster searches on PostgreSQL** (2026-11-30): `%term%` searches scan every name (0.6 s per million); a
   `pg_trgm` GIN index would serve `ILIKE`, at the cost of an extension and a larger index
   ([postgres](postgres.md)). Not before measuring 8.3b's searches on a real library.
+
+- **Moving an install to PostgreSQL** (2026-11-30): from SQLite or SQL Server (accounts, settings, every space's
+  index), e.g. a command copying table by table. Not in 2.0 unless the owner asks; today a new install there.
 
 - **Restoring from a provider's own trash inside SFE** (Dropbox, Drive; owner, 2026-11-28): after 2.0. Today it is
   undone at the provider. See [connection-trash](../features/connection-trash.md).

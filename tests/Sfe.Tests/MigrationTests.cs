@@ -8,6 +8,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Otools.Net.Sfe.Api.Endpoints;
 using Otools.Net.Sfe.Api.Maintenance;
 using Otools.Net.Sfe.Core.Access;
@@ -63,6 +64,7 @@ public sealed class MigrationTests
     [TestMethod]
     public async Task AnInstallOfAnEarlierVersionStaysClosedAndUntouchedUntilTheUpdateIsConfirmed()
     {
+        TestLibrary.RequireSqlite();
         await InstallAsync("1.35.0");
         // A per-library setting in the server's file: a regular start moves it to the library (a change to wait for).
         await File.WriteAllTextAsync(
@@ -119,6 +121,7 @@ public sealed class MigrationTests
     [TestMethod]
     public async Task WithoutAConfiguredCodeTheUpdateIsConfirmedWithTheOneTheServerMade()
     {
+        TestLibrary.RequireSqlite();
         await InstallAsync("1.40.0");
         var factory = ApiClients.CreateFactory(_library, settings => settings["Sfe:Setup:Code"] = "");
         _disposables.Add(factory);
@@ -150,6 +153,7 @@ public sealed class MigrationTests
     [TestMethod]
     public async Task TheConfirmedUpdateBringsTheInstallUpAndOpensIt()
     {
+        TestLibrary.RequireSqlite();
         await InstallAsync(null);
         await File.WriteAllTextAsync(
             _library.SettingsPath,
@@ -204,6 +208,7 @@ public sealed class MigrationTests
     [TestMethod]
     public async Task TheUpdateMovesTheCachesToTheNewLayout()
     {
+        TestLibrary.RequireSqlite();
         await InstallAsync("1.39.0");
         var photo = _library.FullPath("Media/photo.jpg");
         var old = Path.Combine(
@@ -246,6 +251,7 @@ public sealed class MigrationTests
     [TestMethod]
     public async Task AnInstallOfALaterVersionIsNeverUpdated()
     {
+        TestLibrary.RequireSqlite();
         await InstallAsync("99.0.0");
 
         var factory = Factory();
@@ -268,6 +274,7 @@ public sealed class MigrationTests
     [TestMethod]
     public async Task TheUpdatePageMakesABackupWithTheSetupCodeDownloadedOnce()
     {
+        TestLibrary.RequireSqlite();
         await InstallAsync("1.36.0");
         await File.WriteAllTextAsync(
             _library.SettingsPath,
@@ -303,8 +310,57 @@ public sealed class MigrationTests
     }
 
     [TestMethod]
+    public async Task ABackupOnPostgresNamesEachDatabaseToSaveWithPgDump()
+    {
+        if (!TestLibrary.IsPostgres)
+            Assert.Inconclusive("PostgreSQL only (SFE_TEST_POSTGRES).");
+        var factory = Factory();
+        var admin = await ApiClients.SetUpAsync(factory, TestContext.CancellationToken);
+        using (
+            var created = await admin.PostAsJsonAsync(
+                $"{V1}/tenants",
+                new TenantInput("Other", Slug: "other", Root: _library.FullPath("Media")),
+                Json,
+                TestContext.CancellationToken
+            )
+        )
+        {
+            Assert.AreEqual(HttpStatusCode.Created, created.StatusCode);
+        }
+        await File.WriteAllTextAsync(
+            _library.SettingsPath,
+            """{ "player": { "seekSeconds": 25 } }""",
+            TestContext.CancellationToken
+        );
+
+        using var backup = await admin.GetAsync($"{V1}/system/backup", TestContext.CancellationToken);
+        Assert.AreEqual(HttpStatusCode.OK, backup.StatusCode);
+        using var archive = new ZipArchive(
+            new MemoryStream(await backup.Content.ReadAsByteArrayAsync(TestContext.CancellationToken))
+        );
+        var entries = archive.Entries.Select(e => e.FullName).ToList();
+        using var reader = new StreamReader(archive.GetEntry("README.txt")!.Open());
+        var readme = await reader.ReadToEndAsync(TestContext.CancellationToken);
+        JsonNode manifest;
+        using (var stream = archive.GetEntry("manifest.json")!.Open())
+            manifest = JsonNode.Parse(stream)!;
+        var databases = manifest["databases"]!.AsArray();
+
+        Assert.IsFalse(entries.Any(e => e.StartsWith("databases/", StringComparison.Ordinal)), "no data in the zip");
+        CollectionAssert.Contains(entries, "config/settings.json");
+        Assert.HasCount(2, databases);
+        Assert.IsTrue(databases.All(d => d!["provider"]!.GetValue<string>() == "postgres"));
+        CollectionAssert.AreEquivalent(
+            new[] { _library.PostgresDatabase, _library.PostgresDatabase + "_other" },
+            databases.Select(d => d!["database"]!.GetValue<string>()).ToList()
+        );
+        StringAssert.Contains(readme, "pg_dump");
+    }
+
+    [TestMethod]
     public async Task AdministratorsDownloadABackupOfEveryLibraryAndTheConfiguration()
     {
+        TestLibrary.RequireSqlite();
         var factory = Factory();
         var admin = await ApiClients.SetUpAsync(factory, TestContext.CancellationToken);
         using (
@@ -485,12 +541,12 @@ public sealed class MigrationTests
 
     private string? StoredVersion()
     {
-        using var connection = new SqliteConnection(_library.ConnectionString + ";Mode=ReadOnly;Pooling=False");
-        connection.Open();
-        using var command = connection.CreateCommand();
-        command.CommandText =
-            $"SELECT Value FROM \"{AccessDbContext.ServerPropertiesTable}\" WHERE Key = '{ServerProperty.VersionKey}'";
-        return command.ExecuteScalar() as string;
+        using var db = _library.AccessContext();
+        return db
+            .ServerProperties.AsNoTracking()
+            .Where(p => p.Key == ServerProperty.VersionKey)
+            .Select(p => p.Value)
+            .SingleOrDefault();
     }
 
     /// <summary>What the database (its tables, their rows) and the settings file hold.</summary>
@@ -584,6 +640,7 @@ public sealed class MigrationTests
     [TestMethod]
     public async Task TheReasonOfAnErrorIsToldOnlyWithTheSetupCode()
     {
+        TestLibrary.RequireSqlite();
         // Not a database: the server cannot read its install's version, and says why in the provider's words.
         await File.WriteAllTextAsync(
             _library.DatabasePath,

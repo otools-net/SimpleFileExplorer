@@ -125,7 +125,8 @@ public sealed class SyncScheduleRouteTests
             BackgroundTaskKind.Sync,
             null,
             ScheduleKind.Once,
-            DateTimeOffset.UtcNow.AddMinutes(inMinutes),
+            // Whole seconds, as a client sends: PostgreSQL keeps microseconds, not .NET's ticks.
+            NextWholeSecond(DateTimeOffset.UtcNow.AddMinutes(inMinutes)),
             0,
             0,
             true,
@@ -160,4 +161,7 @@ public sealed class SyncScheduleRouteTests
             await Task.Delay(100, Cancel);
         }
     }
+
+    private static DateTimeOffset NextWholeSecond(DateTimeOffset value) =>
+        value.AddTicks((TimeSpan.TicksPerSecond - value.Ticks % TimeSpan.TicksPerSecond) % TimeSpan.TicksPerSecond);
 }

@@ -64,6 +64,7 @@ public sealed class RemoteIndexUpgradeTests
     [TestMethod]
     public async Task AnExistingSqliteIndexGetsTheTablesAndTheirIndexes()
     {
+        TestLibrary.RequireSqlite();
         using var library = new TestLibrary();
         await using (var services = await CoreServices.CreateAsync(library))
         {
@@ -89,6 +90,7 @@ public sealed class RemoteIndexUpgradeTests
     [TestMethod]
     public async Task AnSqliteIndexWithTheTablesGetsTheNameKeysAndListingIndexesAndKeepsItsRows()
     {
+        TestLibrary.RequireSqlite();
         using var library = new TestLibrary();
         await using (var services = await CoreServices.CreateAsync(library))
         {
@@ -125,6 +127,7 @@ public sealed class RemoteIndexUpgradeTests
     [TestMethod]
     public async Task AnSqliteIndexWithTheListingIndexesGetsTheSearchIndexAndKeepsItsRows()
     {
+        TestLibrary.RequireSqlite();
         using var library = new TestLibrary();
         await using (var services = await CoreServices.CreateAsync(library))
         {

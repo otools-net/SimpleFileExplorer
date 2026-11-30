@@ -440,11 +440,11 @@ public sealed class FileOperations(
             return null;
         var longest = Math.Max(
             await db
-                .Files.Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, full))
+                .Files.Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, full))
                 .MaxAsync(f => (int?)f.FullName.Length, cancellationToken)
                 ?? 0,
             await db
-                .Directories.Where(SearchPredicateBuilder.InTree<DirectoryEntry>(d => d.FullName, full))
+                .Directories.Where(SearchPredicateBuilder.InTree<DirectoryEntry>(db, d => d.FullName, full))
                 .MaxAsync(d => (int?)d.FullName.Length, cancellationToken)
                 ?? 0
         );

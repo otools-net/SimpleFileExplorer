@@ -46,10 +46,13 @@ backup, with the setup code, before an update.
 SQLite databases are copied while the app keeps working. On SQL Server, SFE asks the database server for a backup
 (`BACKUP DATABASE … WITH COPY_ONLY`, which leaves your own backup chain alone) into `Sfe:Backup:SqlServerFolder` (default:
 the server's backup folder), then adds the `.bak` file to the zip when SFE can read that folder; otherwise the zip's
-README says where the backup was left on the database server.
+README says where the backup was left on the database server. PostgreSQL has no backup SFE can ask the server for:
+the zip names each database and its README says to save them with `pg_dump` (e.g.
+`pg_dump -Fc -h <host> -U <user> sfe > sfe.dump`, then the same for each further space's `sfe_<short name>`).
 
 To restore: stop SFE, put the files back where `manifest.json` says (SQLite: replace the `.db` file and delete the
-`-wal` and `-shm` files next to it; SQL Server: `RESTORE DATABASE` from the `.bak`), then start the version the
+`-wal` and `-shm` files next to it; SQL Server: `RESTORE DATABASE` from the `.bak`; PostgreSQL: `pg_restore` into
+an empty database of the same name), then start the version the
 databases belong to.
 
 ## Installation

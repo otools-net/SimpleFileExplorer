@@ -36,8 +36,8 @@ folder and ffmpeg are set here only.
 |---|---|
 | `Sfe:Mode` | `Local` (SFE on this computer, for its administrators) or `External` (opened by other people); chosen at the setup, see [Installation](administration/system.md#installation). None set = `Local`; an unknown word counts as `External` |
 | `Sfe:Root` | The library folder of the first space. `V:` is treated as `V:\`; `/srv/media` or `~/Videos` on Linux |
-| `ConnectionStrings:Sfe` | The first space's index. Add `TrustServerCertificate=True` for SQL Express |
-| `Sfe:Database:Provider` | `SqlServer` or `Sqlite` (see [Database](#database)) |
+| `ConnectionStrings:Sfe` | The first space's index. Add `TrustServerCertificate=True` for SQL Express; PostgreSQL: `Host=…;Database=…;Username=…;Password=…` |
+| `Sfe:Database:Provider` | `SqlServer`, `Sqlite` or `Postgres` (see [Database](#database)) |
 | `Sfe:Thumbnails:CacheDirectory` | Thumbnails and trickplay |
 | `Sfe:Thumbnails:FfmpegPath` | Default `ffmpeg` (found on the `PATH`) |
 | `Sfe:DataServer` | Optional web server already publishing the library ([Playback › Streaming](administration/playback.md#data-server)). The only other site SFE's pages may load pictures and media from |
@@ -148,10 +148,18 @@ folder isn't writable (IIS under Program Files, `/opt/sfe`), point it elsewhere,
 - **SQLite** (`"Provider": "Sqlite"`, `"ConnectionStrings:Sfe": "Data Source=data/sfe.db"`): the simplest choice,
   especially on Linux.
 - **SQL Server:** the database is created or upgraded on startup (`Sfe:Database:MigrateOnStartup`).
+- **PostgreSQL** 15 or later (`"Provider": "Postgres"`,
+  `"ConnectionStrings:Sfe": "Host=db;Database=sfe;Username=sfe;Password=…"`): created or upgraded on startup too, its
+  tables in the schema `sfe`. The account needs to create databases (each further space has its own) and objects in
+  them: simplest, give it `CREATEDB` and let SFE create its databases. If the connection string sets a `Search Path`,
+  it must start with `sfe`. PostgreSQL needs ICU (the official images and packages have it). Back it up with
+  `pg_dump` ([Backup](administration/system.md#backup)). An existing SQLite or SQL Server index can't be moved to it:
+  start a new install there.
 - **Upgrades:** an existing index gets new tables and indexes on the next start, which can take a moment on a large
   library.
 - **Case sensitivity:** names are searched case-insensitively. Full paths follow the host file system: on Linux
   `photo.jpg` and `Photo.jpg` are two files. SQL Server's default collation can't index both (the scan reports an error
-  for that folder), and it limits paths to 260 characters (longer ones are skipped). SQLite has neither limit.
+  for that folder), and it limits paths to 260 characters (longer ones are skipped). SQLite has neither limit;
+  PostgreSQL follows the file system as SQLite does, and limits paths to 260 characters as SQL Server does.
 - **Moving an index between operating systems** is not supported (it stores physical paths): rescan instead.
 - Each further space has its own index: see [Spaces](administration/spaces-and-accounts.md#creating-a-space).

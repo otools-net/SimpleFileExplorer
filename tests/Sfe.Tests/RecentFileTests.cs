@@ -155,6 +155,7 @@ public sealed class RecentFileTests
     [TestMethod]
     public async Task AnUpdatedInstallGetsTheTableAndTheRight()
     {
+        TestLibrary.RequireSqlite();
         await using (var factory = ApiClients.CreateFactory(_library))
             await ApiClients.SetUpAsync(factory, Token);
         await using (var connection = new SqliteConnection(_library.ConnectionString))

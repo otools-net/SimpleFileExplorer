@@ -71,10 +71,7 @@ public sealed class TenantTests
         Assert.AreEqual("photo.jpg", inMedia.Items.Single().Path, "Paths are relative to the library's own root");
         Assert.IsEmpty(inFirst.Items, "The first library's index was not scanned");
         Assert.IsEmpty(tags.Matches);
-        Assert.IsTrue(
-            File.Exists(Path.Combine(_library.BasePath, "tenants", "media-files.db")),
-            "Its index sits next to the first library's"
-        );
+        Assert.IsTrue(_library.HasSpaceDatabase("media-files"), "Its index sits next to the first library's");
     }
 
     [TestMethod]
@@ -450,10 +447,7 @@ public sealed class TenantTests
         Assert.IsTrue(list.Single(t => t.Id == media.Id).Disabled);
         Assert.AreEqual(Path.GetFullPath(_library.Root), first.Root);
         Assert.AreEqual(HttpStatusCode.NoContent, deleted.StatusCode);
-        Assert.IsTrue(
-            File.Exists(Path.Combine(_library.BasePath, "tenants", "media.db")),
-            "Its index stays on the disk"
-        );
+        Assert.IsTrue(_library.HasSpaceDatabase("media"), "Its index stays");
         Assert.AreEqual(HttpStatusCode.Conflict, deleteFirst.StatusCode);
     }
 

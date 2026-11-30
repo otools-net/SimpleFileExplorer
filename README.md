@@ -104,7 +104,7 @@ Which extensions count as pictures, videos, audio and text is a setting of each 
 - **Every action has a right**, checked on the server, per space and per folder; the client only hides what the
   server would refuse.
 - **Upgrades keep installs working**: each change to the database, settings or stored files ships with its tested
-  migration, on SQLite and SQL Server alike.
+  migration, on SQLite, SQL Server and PostgreSQL alike.
 - **Runs anywhere**: portable packages for Windows and Linux, a Docker image, IIS, a service; Local mode for one
   computer, External for a network.
 
@@ -126,8 +126,8 @@ Which extensions count as pictures, videos, audio and text is a setting of each 
 5. ⋮ menu › **Scan this folder** to index the library.
 
 Optional: [ffmpeg](https://ffmpeg.org/) (on the `PATH`, or its folder picked on the setup page) for video thumbnails,
-trickplay, similar videos, durations and playing videos the browser can't read; SQL Server instead of the built-in
-SQLite database.
+trickplay, similar videos, durations and playing videos the browser can't read; SQL Server or PostgreSQL instead of the
+built-in SQLite database.
 
 ## Documentation
 

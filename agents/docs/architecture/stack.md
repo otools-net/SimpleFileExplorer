@@ -8,7 +8,7 @@ and thumbnail cache are not adopted. Accounts, groups, rights, guests and severa
 | Runtime | .NET 10, C# latest, `Nullable` + `ImplicitUsings`; solution `Sfe.slnx` |
 | Web | ASP.NET Core minimal APIs (`MapGroup`, `TypedResults`), ProblemDetails, enums as camelCase strings |
 | API docs | `Microsoft.AspNetCore.OpenApi` (`/openapi/v1.json`) + Swashbuckle Swagger UI only (`/api/docs`) |
-| Data | EF Core 10, **SQL Server** (migrations) and **SQLite** (`EnsureCreated`); `IDbContextFactory<SfeDbContext>` |
+| Data | EF Core 10, **SQL Server** and **PostgreSQL** (Npgsql; migrations) and **SQLite** (`EnsureCreated`); `IDbContextFactory<SfeDbContext>` |
 | Media | external **ffmpeg** CLI (optional): thumbnails, trickplay, video fingerprints |
 | Frontend | **Angular 22** + TypeScript 6 in `src/Sfe.Web`: standalone components, signals, zoneless, OnPush, `HttpClient`, router; global CSS; built by npm into `src/Sfe.Api/wwwroot` (git-ignored) |
 | Tests | MSTest 4, `WebApplicationFactory<Program>`, method-level parallelism; client: Vitest via `ng test` (`*.spec.ts`) |

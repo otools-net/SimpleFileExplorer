@@ -73,4 +73,4 @@ search names that tag or a parent of it.
 ## Languages
 
 On SQLite, case-insensitive matching covers ASCII letters only: `русский` or `ESPAÑOL` don't find `Русский` or
-`Español`. SQL Server's case-insensitive collation does.
+`Español`. SQL Server's case-insensitive collation does, and so does PostgreSQL.

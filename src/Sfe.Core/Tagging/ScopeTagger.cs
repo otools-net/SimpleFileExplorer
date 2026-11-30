@@ -39,6 +39,7 @@ public sealed class ScopeTagger(
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var graph = await TagGraph.LoadAsync(db, cancellationToken);
         var files = (await FilesAsync(db, graph, scope, directory, cancellationToken)).WhereVisible(
+            db,
             visible,
             f => f.FullName,
             paths
@@ -106,6 +107,7 @@ public sealed class ScopeTagger(
         }
 
         var files = (await FilesAsync(db, graph, scope, directory, cancellationToken)).WhereVisible(
+            db,
             visible,
             f => f.FullName,
             paths
@@ -177,7 +179,7 @@ public sealed class ScopeTagger(
 
         var files = db.Files.AsNoTracking();
         if (scope.Recursive)
-            return files.Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, directory));
+            return files.Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, directory));
 
         var folderId = await db
             .Directories.Where(d => d.FullName == directory)

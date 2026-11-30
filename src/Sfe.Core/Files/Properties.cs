@@ -49,13 +49,13 @@ public sealed class Properties(IDbContextFactory<SfeDbContext> dbFactory, Librar
         var indexed = await db.Directories.AnyAsync(d => d.FullName == self, cancellationToken);
         var files = db
             .Files.AsNoTracking()
-            .Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, fullPath))
-            .WhereVisible(visible, f => f.FullName, paths);
+            .Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, fullPath))
+            .WhereVisible(db, visible, f => f.FullName, paths);
         var folders = db
             .Directories.AsNoTracking()
-            .Where(SearchPredicateBuilder.InTree<DirectoryEntry>(d => d.FullName, fullPath))
+            .Where(SearchPredicateBuilder.InTree<DirectoryEntry>(db, d => d.FullName, fullPath))
             .Where(d => d.FullName != self)
-            .WhereVisible(visible, d => d.FullName, paths);
+            .WhereVisible(db, visible, d => d.FullName, paths);
         return new FolderTotals(
             indexed,
             await files.LongCountAsync(cancellationToken),

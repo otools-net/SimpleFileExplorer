@@ -133,8 +133,9 @@ whether visitors may come in. The space starts with the three built-in groups an
 **Step by step** next to it opens the [new-space wizard](wizards.md#new-space): the same, one question at a time,
 each explained.
 
-- Its index goes next to the first space's (SQLite: `tenants/<short name>.db` beside the index file; SQL Server: the
-  database `<database>_<short name>` on the same server, which the server's account must be allowed to create), or
+- Its index goes next to the first space's (SQLite: `tenants/<short name>.db` beside the index file; SQL Server and
+  PostgreSQL: the database `<database>_<short name>` on the same server, which the server's account must be allowed to
+  create), or
   where `Sfe:Tenants:ConnectionString` says; its caches under `<CacheDirectory>/tenants/<short name>`.
 - Thumbnail and trickplay limits (`MaxConcurrency`, `Parallelism`) are for the whole server, not per space.
 

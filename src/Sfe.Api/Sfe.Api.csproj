@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
     <ProjectReference Include="..\Sfe.Core\Sfe.Core.csproj" />
+    <ProjectReference Include="..\Sfe.Core.Postgres\Sfe.Core.Postgres.csproj" />
     <InternalsVisibleTo Include="Sfe.Tests" />
   </ItemGroup>
 
@@ -46,11 +47,17 @@
     <!-- What the update page lists between the install's version and this one (Endpoints/MigrationEndpoints.cs). -->
     <EmbeddedResource Include="..\..\CHANGELOG.md" LogicalName="CHANGELOG.md" Link="CHANGELOG.md" />
     <!-- The earlier major versions, one file each (changelog/1.x.md...). -->
-    <EmbeddedResource Include="..\..\changelog\*.md" LogicalName="changelog/%(Filename)%(Extension)"
-                      Link="changelog\%(Filename)%(Extension)" />
+    <EmbeddedResource
+      Include="..\..\changelog\*.md"
+      LogicalName="changelog/%(Filename)%(Extension)"
+      Link="changelog\%(Filename)%(Extension)"
+    />
     <!-- The user documentation, for the help page (Help/HelpDocs.cs): help/<path under docs/>. -->
-    <EmbeddedResource Include="..\..\docs\**\*" LogicalName="help/%(RecursiveDir)%(Filename)%(Extension)"
-                      Link="help\%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource
+      Include="..\..\docs\**\*"
+      LogicalName="help/%(RecursiveDir)%(Filename)%(Extension)"
+      Link="help\%(RecursiveDir)%(Filename)%(Extension)"
+    />
   </ItemGroup>
 
   <!--

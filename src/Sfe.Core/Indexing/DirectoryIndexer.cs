@@ -565,9 +565,9 @@ public sealed class DirectoryIndexer(
     private async Task<int> DeleteTreeAsync(SfeDbContext db, string fullName, CancellationToken cancellationToken) =>
         await MissingFileRecorder.DeleteAsync(
             db,
-            db.Files.Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, fullName)),
+            db.Files.Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, fullName)),
             db.Directories.Where(
-                SearchPredicateBuilder.InTree<DirectoryEntry>(d => d.FullName, fullName)
+                SearchPredicateBuilder.InTree<DirectoryEntry>(db, d => d.FullName, fullName)
             ).ExecuteDeleteAsync,
             RememberMissing,
             cancellationToken
@@ -597,10 +597,10 @@ public sealed class DirectoryIndexer(
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         await MissingFileRecorder.DeleteAsync(
             db,
-            db.Files.Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, path)),
+            db.Files.Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, path)),
             async ct =>
                 await db
-                    .Directories.Where(SearchPredicateBuilder.InTree<DirectoryEntry>(d => d.FullName, path))
+                    .Directories.Where(SearchPredicateBuilder.InTree<DirectoryEntry>(db, d => d.FullName, path))
                     .ExecuteDeleteAsync(ct) + await db.Files.Where(f => f.FullName == path).ExecuteDeleteAsync(ct),
             RememberMissing,
             cancellationToken
@@ -647,11 +647,11 @@ public sealed class DirectoryIndexer(
     {
         var folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(fullPath));
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var files = db.Files.Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, folder));
+        var files = db.Files.Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, folder));
         return new IndexedFolderStats(
             await db.Directories.AnyAsync(d => d.FullName == folder, cancellationToken),
             await db.Directories.CountAsync(
-                SearchPredicateBuilder.InTree<DirectoryEntry>(d => d.FullName, folder),
+                SearchPredicateBuilder.InTree<DirectoryEntry>(db, d => d.FullName, folder),
                 cancellationToken
             ),
             await files.CountAsync(cancellationToken),

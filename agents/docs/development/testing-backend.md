@@ -51,3 +51,18 @@ Rules and infrastructure: [testing.md](testing.md). Search expectations: [search
   needing a read-only mount (user namespace, no sudo).
 - User's app running → locked DLLs: build/test with `--artifacts-path <scratch dir>`; there,
   `TheShippedChangelogHasTheRunningVersion` fails ([build.md](../environment/build.md)).
+
+## PostgreSQL
+
+- `SFE_TEST_POSTGRES` (a connection string without a database) runs the whole server suite on PostgreSQL:
+  `TestLibrary` gives each library a database `sfe_test_<id>` (its spaces' `sfe_test_<id>_<slug>`), dropped
+  `WITH (FORCE)` when disposed; `TestLibrary.Provider` is what the settings say. Locally:
+  `bash agents/tools/postgres-check/tests.sh -- -p:SfeSkipWebClient=true [--filter …]` (Docker; 23 min for the whole
+  suite on PostgreSQL 18 here, 2026-11-30); in CI the job `test-postgres`.
+- A test of SQLite itself (an old `.db` file upgraded, `sqlite_master`, its pool, its file on disk) starts with
+  `TestLibrary.RequireSqlite()`: inconclusive on PostgreSQL. Write new tests provider-neutral where they can be:
+  `TestLibrary.AccessContext()` instead of a `SqliteConnection`, `HasSpaceDatabase(slug)` instead of a `.db` file.
+- PostgreSQL keeps **microseconds**, not .NET's 100 ns ticks: a date written and read back can differ below 1 µs.
+  Compare to the microsecond, or give whole seconds (as clients do), never `Assert.AreEqual` on a raw `DateTime.Now`.
+- Each test server keeps a pool per database: the test server runs with `max_connections=600`.
+

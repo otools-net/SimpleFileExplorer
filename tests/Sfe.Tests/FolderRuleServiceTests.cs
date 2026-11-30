@@ -568,7 +568,7 @@ public sealed class FolderFilterIndexTests
         var files = await FilesAsync(filter);
         var shownFolders = (
             await db
-                .Directories.Where(filter.ToPredicate<DirectoryEntry>(d => d.FullName, paths))
+                .Directories.Where(filter.ToPredicate<DirectoryEntry>(db, d => d.FullName, paths))
                 .Select(d => d.FullName)
                 .ToListAsync(TestContext.CancellationToken)
         )
@@ -594,7 +594,7 @@ public sealed class FolderFilterIndexTests
             .Get<IDbContextFactory<SfeDbContext>>()
             .CreateDbContextAsync(TestContext.CancellationToken);
         var names = await db
-            .Files.Where(filter.ToPredicate<FileEntry>(f => f.FullName, paths))
+            .Files.Where(filter.ToPredicate<FileEntry>(db, f => f.FullName, paths))
             .Select(f => f.FullName)
             .ToListAsync(TestContext.CancellationToken);
         return [.. names.Select(n => paths.ToRelative(n)!)];
@@ -626,6 +626,7 @@ public sealed class FolderRulesUpgradeTests
     [TestMethod]
     public async Task AnUpdatedInstallGetsTheTable()
     {
+        TestLibrary.RequireSqlite();
         await using (var factory = ApiClients.CreateFactory(_library))
             await ApiClients.SetUpAsync(factory, TestContext.CancellationToken);
         await using (var connection = new SqliteConnection(_library.ConnectionString))

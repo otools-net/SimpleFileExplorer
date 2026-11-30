@@ -69,8 +69,8 @@ public sealed class DuplicateFinder(
         // (the setting changed) are dropped below.
         var isRoot = paths.ToRelative(directory) is "";
         if (!isRoot)
-            files = files.Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, directory));
-        files = files.WhereVisible(visible, f => f.FullName, paths);
+            files = files.Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, directory));
+        files = files.WhereVisible(db, visible, f => f.FullName, paths);
 
         var groups = files
             .GroupBy(f => new { f.Size, f.Sha1 })

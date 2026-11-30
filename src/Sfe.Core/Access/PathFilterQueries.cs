@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Core.Access;
@@ -11,8 +12,9 @@ public static class PathFilterQueries
     /// </summary>
     public static IQueryable<T> WhereVisible<T>(
         this IQueryable<T> query,
+        SfeDbContext db,
         PathFilter? filter,
         Expression<Func<T, string>> fullName,
         LibraryPaths paths
-    ) => filter is null || filter.IsEverything ? query : query.Where(filter.ToPredicate(fullName, paths));
+    ) => filter is null || filter.IsEverything ? query : query.Where(filter.ToPredicate(db, fullName, paths));
 }

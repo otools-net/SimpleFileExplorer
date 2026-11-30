@@ -54,6 +54,7 @@ public class SearchSqlTests
     [TestMethod]
     public async Task TheLibrarysSearchSendsTheSameSqlAsBefore()
     {
+        TestLibrary.RequireSqlite();
         var expected = await File.ReadAllTextAsync(ExpectedPath, TestContext.CancellationToken);
 
         var actual = await RunAsync();

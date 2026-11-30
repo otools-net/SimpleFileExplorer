@@ -1,13 +1,17 @@
-# Database: two providers
+# Database: three providers
 
-PostgreSQL, a third, is being added (plan 8.3): its design is [postgres](postgres.md).
+SQL Server, SQLite and PostgreSQL ([postgres](postgres.md) has what is particular to it). What the model writes
+differently per provider (schema, collations, computed columns, quoted names in raw SQL) goes through `ModelDialect`.
 
 Code: `src/Sfe.Core/Data/` (`SfeDbContext`, `Migrations/`, `DatabaseInitializer`, `SfeDatabase`, `AccessDbContext`,
 `AccessMigrations/`, `AccessDatabaseInitializer`), entities in `Data/Entities/`. Migration commands:
 [commands.md](../environment/commands.md). Upgrade rules: [production-upgrades.md](production-upgrades.md).
 
-- **Both providers must work.** SQL Server: add a migration (`Data/Migrations`, schema `SFE`). Migrations are
-  shipped: only add new ones.
+- **Every provider must work.** A model change adds a migration for SQL Server (`Data/Migrations`, schema `SFE`)
+  **and one of the same name for PostgreSQL** (`src/Sfe.Core.Postgres/Migrations`, schema `sfe`; commands in
+  [commands](../environment/commands.md)), and keeps SQLite's rule below. Migrations are shipped: only add new ones.
+- PostgreSQL's migrations are tested by `PostgresMigrationTests` (inconclusive without `SFE_TEST_POSTGRES`), and the
+  whole suite runs on PostgreSQL too ([testing-backend](testing-backend.md#postgresql)).
 - SQL Server migrations are tested on a real server by `SqlServerMigrationTests` (inconclusive without
   `SFE_TEST_SQLSERVER`, a connection string without a database; CI has a service container; LocalDB here): every
   migration of both contexts applies to an empty database with no model change left out, and **a data migration gets

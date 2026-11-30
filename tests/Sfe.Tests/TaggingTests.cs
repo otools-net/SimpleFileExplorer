@@ -502,6 +502,7 @@ public sealed class TaggingTests
     [TestMethod]
     public async Task AddsTheTaggingTablesToAnExistingSqliteIndex()
     {
+        TestLibrary.RequireSqlite();
         // The index as the version before tagging created it.
         await using (var db = await CreateDbAsync())
         {

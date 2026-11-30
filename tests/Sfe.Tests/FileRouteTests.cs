@@ -250,7 +250,7 @@ public sealed class FileRouteTests
             );
         }
 
-        Assert.IsTrue(File.Exists(_library.DatabasePath));
+        Assert.IsTrue(TestLibrary.IsPostgres || File.Exists(_library.DatabasePath));
     }
 
     [TestMethod]

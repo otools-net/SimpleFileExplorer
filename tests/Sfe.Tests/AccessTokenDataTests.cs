@@ -37,6 +37,7 @@ public sealed class AccessTokenDataTests
     [TestMethod]
     public async Task AnUpdatedInstallGetsTheTableAndKeepsItsAccounts()
     {
+        TestLibrary.RequireSqlite();
         await using (var factory = ApiClients.CreateFactory(_library))
             await ApiClients.SetUpAsync(factory, Token);
         await using (var connection = new SqliteConnection(_library.ConnectionString))

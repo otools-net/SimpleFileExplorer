@@ -29,7 +29,7 @@
     "src/Sfe.Core/Editing/EditedImages.cs": {"manyParameterFunctions":1},
     "src/Sfe.Core/FileTracking/DuplicateFinder.cs": {"longFunctions":1},
     "src/Sfe.Core/FileTracking/DuplicateRemover.cs": {"longFunctions":1},
-    "src/Sfe.Core/FileTracking/RelinkService.cs": {"fileLines":446,"longFunctions":1,"heavyClasses":1},
+    "src/Sfe.Core/FileTracking/RelinkService.cs": {"fileLines":443,"longFunctions":1,"heavyClasses":1},
     "src/Sfe.Core/FileTracking/SimilarVideoFinder.cs": {"fileLines":412,"longFunctions":2,"deepFunctions":1},
     "src/Sfe.Core/FileTracking/VideoMatcher.cs": {"longFunctions":1,"deepFunctions":1},
     "src/Sfe.Core/Files/Archives.cs": {"fileLines":607,"manyParameterFunctions":1},
@@ -139,6 +139,6 @@
     "tests/Sfe.Tests/ExploreRouteTests.cs": {"fileLines":893},
     "tests/Sfe.Tests/MediaResolutionTests.cs": {"longLines":4},
     "tests/Sfe.Tests/SearchCombinationTests.cs": {"fileLines":1068},
-    "tests/Sfe.Tests/TaggingTests.cs": {"fileLines":1487}
+    "tests/Sfe.Tests/TaggingTests.cs": {"fileLines":1488}
   }
 }

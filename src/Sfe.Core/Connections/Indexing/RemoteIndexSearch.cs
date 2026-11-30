@@ -104,7 +104,7 @@ public sealed class RemoteIndexSearch(
     )
     {
         var id = ask.Target.ConnectionId;
-        var scope = new RemoteSearchScope(ask.Target.CaseInsensitive, db.Database.IsSqlite());
+        var scope = new RemoteSearchScope(ask.Target.CaseInsensitive, !db.Database.IsSqlServer());
         var predicate = SearchPredicateBuilder.Build<RemoteFile>(
             parsed,
             terms.Resolve,

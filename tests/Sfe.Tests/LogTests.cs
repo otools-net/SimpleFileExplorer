@@ -391,6 +391,7 @@ public sealed class LogTests
     [TestMethod]
     public async Task AnUpdatedInstallGetsTheTableTheRightsAndWhatWasLoggedMeanwhile()
     {
+        TestLibrary.RequireSqlite();
         await using (var factory = ApiClients.CreateFactory(_library))
             await ApiClients.SetUpAsync(factory, TestContext.CancellationToken);
         await ExecuteAsync(

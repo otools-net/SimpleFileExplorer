@@ -97,6 +97,7 @@ public sealed class FileFingerprintTests
     [TestMethod]
     public async Task AnIndexOfOldFingerprintsIsClearedAtStartAndScannedAgain()
     {
+        TestLibrary.RequireSqlite();
         await ScanAsync();
         string kept;
         await using (var db = await DbAsync())
@@ -136,6 +137,7 @@ public sealed class FileFingerprintTests
     [TestMethod]
     public async Task AMissingFileWithAnOldFingerprintIsRelinkedByName()
     {
+        TestLibrary.RequireSqlite();
         var tags = _services.Get<TagService>();
         var tag = (await tags.CreateAsync(new TagInput("Beach"), Token)).Tag!.Id;
         await ScanAsync();

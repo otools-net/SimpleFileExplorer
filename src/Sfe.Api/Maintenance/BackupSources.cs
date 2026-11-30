@@ -1,6 +1,7 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Otools.Net.Sfe.Api.Tenancy;
 using Otools.Net.Sfe.Core;
 using Otools.Net.Sfe.Core.Backup;
@@ -149,9 +150,17 @@ public sealed class BackupSources(
     }
 
     private static string Entry(DatabaseProvider provider, string connectionString, string folder) =>
-        provider == DatabaseProvider.Sqlite
-            ? $"{folder}/{Path.GetFileName(new SqliteConnectionStringBuilder(connectionString).DataSource)}"
-            : $"{folder}/{SqlServerDatabaseName(connectionString)}";
+        provider switch
+        {
+            DatabaseProvider.Sqlite =>
+                $"{folder}/{Path.GetFileName(new SqliteConnectionStringBuilder(connectionString).DataSource)}",
+            DatabaseProvider.Postgres => $"{folder}/{PostgresDatabaseName(connectionString)}",
+            _ => $"{folder}/{SqlServerDatabaseName(connectionString)}",
+        };
+
+    /// <summary>The database a PostgreSQL connection string names, or "database" when it names none.</summary>
+    private static string PostgresDatabaseName(string connectionString) =>
+        new NpgsqlConnectionStringBuilder(connectionString).Database is { Length: > 0 } name ? name : "database";
 
     /// <summary>The database a SQL Server connection string names, or "database" when it names none.</summary>
     private static string SqlServerDatabaseName(string connectionString) =>

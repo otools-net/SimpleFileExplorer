@@ -180,6 +180,7 @@ public sealed class MediaResolutionTests
     [TestMethod]
     public async Task AddsTheDurationColumnToAnExistingSqliteIndex()
     {
+        TestLibrary.RequireSqlite();
         // The index as the version before durations created it, with a file in it.
         await ScanAsync();
         await using (var db = await CreateDbAsync())
@@ -204,6 +205,7 @@ public sealed class MediaResolutionTests
     [TestMethod]
     public async Task AddsThePixelsColumnAndTheSortIndexesToAnExistingSqliteIndex()
     {
+        TestLibrary.RequireSqlite();
         // The index as 1.35 created it: no Pixels column, no duration or pixels index, resolutions already read.
         await ScanAsync();
         var holiday = _library.FullPath("Media/Holiday 2020.mp4");
@@ -375,6 +377,7 @@ public sealed class MediaResolutionTests
     [TestMethod]
     public async Task AddsTheResolutionColumnsToAnExistingSqliteIndex()
     {
+        TestLibrary.RequireSqlite();
         // The index as the version before resolutions created it.
         await using (var db = await CreateDbAsync())
         {

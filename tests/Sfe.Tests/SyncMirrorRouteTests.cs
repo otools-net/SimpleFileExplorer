@@ -210,6 +210,7 @@ public sealed class SyncMirrorRouteTests
     [TestMethod]
     public async Task AnIndexWithoutTheMirrorsColumnsGetsThem()
     {
+        TestLibrary.RequireSqlite();
         await _factory.DisposeAsync();
         await using (var connection = new SqliteConnection(_library.ConnectionString))
         {

@@ -62,8 +62,8 @@ public sealed class InstalledVersion(IDbContextFactory<AccessDbContext> dbFactor
     }
 
     /// <summary>
-    /// The database has <paramref name="table"/> (in schema SFE on SQL Server): asked before querying a table an older
-    /// install may lack.
+    /// The database has <paramref name="table"/> (in schema SFE on SQL Server, sfe on PostgreSQL): asked before
+    /// querying a table an older install may lack.
     /// </summary>
     public static async Task<bool> HasTableAsync(
         DbContext db,
@@ -71,13 +71,21 @@ public sealed class InstalledVersion(IDbContextFactory<AccessDbContext> dbFactor
         CancellationToken cancellationToken = default
     )
     {
-        var query = db.Database.IsSqlServer()
-            ? db.Database.SqlQuery<int>(
-                $"""
-                SELECT COUNT(*) AS Value FROM INFORMATION_SCHEMA.TABLES
-                WHERE TABLE_SCHEMA = {SfeDbContext.Schema} AND TABLE_NAME = {table}
-                """
-            )
+        var query =
+            db.Database.IsSqlServer()
+                ? db.Database.SqlQuery<int>(
+                    $"""
+                    SELECT COUNT(*) AS Value FROM INFORMATION_SCHEMA.TABLES
+                    WHERE TABLE_SCHEMA = {SfeDbContext.Schema} AND TABLE_NAME = {table}
+                    """
+                )
+            : db.Database.IsNpgsql()
+                ? db.Database.SqlQuery<int>(
+                    $"""
+                    SELECT COUNT(*)::int AS "Value" FROM information_schema.tables
+                    WHERE table_schema = {PostgresCollations.Schema} AND table_name = {table}
+                    """
+                )
             : db.Database.SqlQuery<int>(
                 $"SELECT COUNT(*) AS Value FROM sqlite_master WHERE type = 'table' AND name = {table}"
             );

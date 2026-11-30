@@ -492,6 +492,7 @@ public sealed class EditorTests
     [TestMethod]
     public async Task AnUpgradeGrantsTheNewRightsOnce()
     {
+        TestLibrary.RequireSqlite();
         // A space created by 1.34: no revision, its groups without the rights added since.
         var factory = Factory();
         var admin = await ApiClients.SetUpAsync(factory, TestContext.CancellationToken);

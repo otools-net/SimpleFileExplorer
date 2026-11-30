@@ -364,7 +364,7 @@ public sealed class TagService(
 
         var filtered = await db
             .Files.AsNoTracking()
-            .WhereVisible(visible, f => f.FullName, paths)
+            .WhereVisible(db, visible, f => f.FullName, paths)
             .SelectMany(f => f.TagLinks)
             .GroupBy(l => l.TagId)
             .Select(g => new { TagId = g.Key, Count = g.Count() })

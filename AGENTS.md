@@ -6,7 +6,7 @@ end-user documentation; building, testing and the code are described in `agents/
 
 **SFE — Simple File Explorer**: self-hosted web file explorer for a home media library (browse, preview
 photo/video/audio, index, search, tag, find duplicates and similar videos), with accounts, rights and several libraries.
-.NET 10 minimal APIs + EF Core (SQL Server and SQLite) in `src/Sfe.Core` / `src/Sfe.Api`, Angular client in
+.NET 10 minimal APIs + EF Core (SQL Server, SQLite and PostgreSQL) in `src/Sfe.Core` / `src/Sfe.Api`, Angular client in
 `src/Sfe.Web`, tests in `tests/Sfe.Tests`. **It is in production**: every change keeps existing installs working.
 
 ## Keeping these notes current
@@ -82,8 +82,8 @@ photo/video/audio, index, search, tag, find duplicates and similar videos), with
 |---|---|---|
 | [production-upgrades](agents/docs/development/production-upgrades.md) | migration paths, upgrade steps | `MigrationCoordinator`, `Core/Upgrades/Steps/` |
 | [versioning-and-changelog](agents/docs/development/versioning-and-changelog.md) | version bumps, `CHANGELOG.md`, older majors in `changelog/` | `Directory.Build.props` |
-| [database](agents/docs/development/database.md) | SQL Server migrations + SQLite path, schema | `Core/Data/` |
-| [postgres](agents/docs/development/postgres.md) | PostgreSQL as a third provider (plan 8.3): version, schema `sfe`, migrations project, ICU collations (`sfe_nocase`, `sfe_path`), `ILIKE` searches, folder ranges, stored computed columns, dates, measurements | `SfeDatabase`, `agents/tools/postgres-check/` |
+| [database](agents/docs/development/database.md) | SQL Server and PostgreSQL migrations + SQLite path, schema, what differs per provider (`ModelDialect`) | `Core/Data/` |
+| [postgres](agents/docs/development/postgres.md) | PostgreSQL, the third provider: version, schema `sfe`, migrations project, ICU collations (`sfe_nocase`, `sfe_path`), `LIKE` made `ILIKE` (`PostgresLike`), folder ranges, stored computed columns, dates, the suite on PostgreSQL (`SFE_TEST_POSTGRES`, `tests.sh`), measurements | `SfeDatabase`, `ModelDialect`, `Postgres*`, `src/Sfe.Core.Postgres/`, `agents/tools/postgres-check/` |
 | [scale](agents/docs/development/scale.md) | paging, batches, snapshots | |
 | [paths](agents/docs/development/paths.md) | root-relative paths, case | `Core/Paths/LibraryPaths` |
 | [api-routes](agents/docs/development/api-routes.md) | minimal API conventions and gotchas | `Sfe.Api/Endpoints/` |
@@ -104,7 +104,7 @@ photo/video/audio, index, search, tag, find duplicates and similar videos), with
 | [translations](agents/docs/development/translations.md) | texts marked for translation: why `@angular/localize` + `intl-messageformat`, `i18n` / `$localize` / `icu()` (ICU plurals), `translate="no"`, the English source file and its extraction, the test counting hard-coded template texts (baseline, writing it) | `core/i18n/`, `src/locale/`, `testing/template-texts.ts`, `agents/tools/i18n/` |
 | [user-docs](agents/docs/development/user-docs.md) | what goes in `docs/`, README, OpenAPI | `docs/` |
 | [testing](agents/docs/development/testing.md) | test rules and helpers | `tests/Sfe.Tests/Infrastructure/`, `src/testing/` |
-| [testing-backend](agents/docs/development/testing-backend.md) | SQLite pool, ffmpeg tests, junctions | `tests/Sfe.Tests/` |
+| [testing-backend](agents/docs/development/testing-backend.md) | SQLite pool, ffmpeg tests, junctions, the suite on PostgreSQL | `tests/Sfe.Tests/` |
 | [testing-client](agents/docs/development/testing-client.md) | Vitest/jsdom gotchas | `src/testing/setup.ts` |
 | [testing-e2e](agents/docs/development/testing-e2e.md) | end-to-end tests: Playwright on phone-sized devices, touch, timing and stability helpers, gotchas | `tests/e2e/` |
 | [test-samples](agents/docs/development/test-samples.md) | committed sample files (test media, docs library), keeping them up to date | `tests/samples/`, `agents/tools/samples/`, `TestSamples` |

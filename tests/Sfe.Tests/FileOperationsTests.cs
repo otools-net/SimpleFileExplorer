@@ -275,7 +275,12 @@ public sealed class FileOperationsTests
         var child = await db.Directories.SingleAsync(d => d.Id == childId, Token);
         Assert.AreEqual(_library.FullPath("Renamed/ChildDir"), child.FullName);
         Assert.AreEqual(folderId, child.ParentId);
-        Assert.IsFalse(await db.Files.AnyAsync(f => f.FullName.StartsWith(_library.FullPath("RepeatedDir")), Token));
+        Assert.IsFalse(
+            await db.Files.AnyAsync(
+                f => EF.Functions.Like(f.FullName, TestLibrary.LikePrefix(_library.FullPath("RepeatedDir"))),
+                Token
+            )
+        );
         Assert.AreEqual(rows, await db.Files.CountAsync(Token));
         CollectionAssert.AreEqual(
             new[] { tag },

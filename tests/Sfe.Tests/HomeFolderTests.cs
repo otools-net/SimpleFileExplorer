@@ -238,6 +238,7 @@ public sealed class HomeFolderTests
     [TestMethod]
     public async Task AnUpdatedInstallGetsTheTableTheColumnAndTheRight()
     {
+        TestLibrary.RequireSqlite();
         await using (var factory = ApiClients.CreateFactory(_library))
             await ApiClients.SetUpAsync(factory, Token);
         await using (var connection = new SqliteConnection(_library.ConnectionString))

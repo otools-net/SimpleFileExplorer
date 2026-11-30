@@ -82,6 +82,38 @@ jobs:
           # too slow = inconclusive (skipped, with the reason), never a failed run.
           SFE_TEST_TIME_FACTOR: '3'
 
+  # The server tests on PostgreSQL (agents/docs/development/postgres.md): each test's library gets a database of its
+  # own there. A step rather than a service container: the server needs settings (connections), which services can't
+  # pass. The client tests and the web client's build are left to the job above.
+  test-postgres:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: ffmpeg (for the tests of thumbnails, trickplay and similar videos)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: PostgreSQL
+        run: |
+          docker run -d --name postgres -e POSTGRES_PASSWORD=sfe-tests -p 5432:5432 postgres:18-alpine \
+            -c max_connections=600 -c fsync=off -c synchronous_commit=off -c full_page_writes=off
+          until docker exec postgres pg_isready -U postgres -q; do sleep 1; done
+          sleep 2
+          until docker exec postgres pg_isready -U postgres -q; do sleep 1; done
+
+      - name: Server tests on PostgreSQL
+        run: dotnet test tests/Sfe.Tests -c Release --nologo -p:SfeSkipWebClient=true
+        env:
+          SFE_TEST_FFMPEG: /usr/bin/ffmpeg
+          SFE_TEST_POSTGRES: 'Host=localhost;Port=5432;Username=postgres;Password=sfe-tests'
+          SFE_TEST_TIME_FACTOR: '3'
+
   # The C# client library (agents/docs/features/client-library.md#packaging): packed and checked on every run, kept
   # as the run's artifact. Published on nuget.org only when the owner switches it on (the repository variable
   # NUGET_PUBLISH = true, once 2.0 is stable), by a release tag (no pre-release: v2.0.0, not v2.0.0-rc.1), with the
@@ -125,7 +157,7 @@ jobs:
             --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
   image:
-    needs: test
+    needs: [test, test-postgres]
     runs-on: ubuntu-latest
     permissions:
       contents: read

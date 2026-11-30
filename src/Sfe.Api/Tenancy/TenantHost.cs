@@ -1,5 +1,6 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.Data.Sqlite;
+using Npgsql;
 using Otools.Net.Sfe.Core;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
@@ -182,6 +183,13 @@ public sealed class TenantHost : IAsyncDisposable
                 : contentRootPath;
             sqlite.DataSource = Path.Combine(folder, "tenants", slug + ".db");
             return sqlite.ToString();
+        }
+
+        if (provider == DatabaseProvider.Postgres)
+        {
+            var postgres = new NpgsqlConnectionStringBuilder(main);
+            postgres.Database = $"{(string.IsNullOrEmpty(postgres.Database) ? "sfe" : postgres.Database)}_{slug}";
+            return postgres.ToString();
         }
 
         var sql = new SqlConnectionStringBuilder(main);

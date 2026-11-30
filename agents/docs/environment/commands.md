@@ -15,6 +15,9 @@ dotnet pack src/Sfe.Client -c Release -o <folder>                     # the C# c
 SFE_PUBLIC_API=write dotnet test tests/Sfe.Client.Tests --filter FullyQualifiedName~PublicApiTests  # its API snapshot
 dotnet ef migrations add <Name> --context SfeDbContext --project src/Sfe.Core --output-dir Data/Migrations
 dotnet ef migrations add <Name> --context AccessDbContext --project src/Sfe.Core --output-dir Data/AccessMigrations
+dotnet ef migrations add <Name> --context SfeDbContext --project src/Sfe.Core.Postgres --output-dir Migrations          # PostgreSQL's,
+dotnet ef migrations add <Name> --context AccessDbContext --project src/Sfe.Core.Postgres --output-dir AccessMigrations  # same name
+bash agents/tools/postgres-check/tests.sh [--version 15] -- -p:SfeSkipWebClient=true [--filter …]  # .NET suite on PostgreSQL (Docker)
 build/build.ps1 [-Target windows|linux] [-Version 1.2.0] [-SkipTests] [-SkipSmokeTest] [-NoTests]  # -> artifacts/
 build/build.sh  [--target linux|windows|all] [--version V] [--skip-tests] [--skip-smoke-test] [--no-tests]
 dotnet msbuild src/Sfe.Api/Sfe.Api.csproj -getProperty:Version       # current version

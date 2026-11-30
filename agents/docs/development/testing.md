@@ -27,7 +27,8 @@ phone-sized browsers): `tests/e2e/`, [testing-e2e.md](testing-e2e.md).
 
 ## Backend
 
-- Each test gets its own `TestLibrary` (temp tree with odd/Unicode names + own SQLite file, setup code, keys folder).
+- Each test gets its own `TestLibrary` (temp tree with odd/Unicode names + own SQLite file, setup code, keys folder;
+  with `SFE_TEST_POSTGRES`, its own PostgreSQL database instead: [testing-backend](testing-backend.md#postgresql)).
 - `CoreServices.CreateAsync` for Core (no accounts: the server level only).
 - `WebApplicationFactory<Program>` for HTTP through `ApiClients` (`CreateFactory`, `SetUpAsync` = signed in as the
   server administrator, `SignInAsync`, `Create` = a visitor; all send `X-SFE-Request`). The test server has no network

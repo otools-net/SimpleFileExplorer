@@ -259,6 +259,7 @@ public sealed class QuickLinkTests
     [TestMethod]
     public async Task AnUpdatedInstallGetsTheTableAndTheRight()
     {
+        TestLibrary.RequireSqlite();
         await using (var factory = ApiClients.CreateFactory(_library))
             await ApiClients.SetUpAsync(factory, TestContext.CancellationToken);
         await using (var connection = new SqliteConnection(_library.ConnectionString))

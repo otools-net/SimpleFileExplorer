@@ -38,6 +38,7 @@ public sealed class ConnectionFolderRuleDataTests
     [TestMethod]
     public async Task AnUpdatedInstallGetsTheTableAndKeepsItsConnections()
     {
+        TestLibrary.RequireSqlite();
         await using (var factory = ApiClients.CreateFactory(_library))
         {
             await ApiClients.SetUpAsync(factory, Token);

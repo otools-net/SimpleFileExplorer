@@ -13,7 +13,7 @@ namespace Otools.Net.Sfe.Core.Backup;
 /// A zip file with the databases (accounts, spaces and every library's index) and the configuration files, plus a
 /// manifest saying where each came from. SQLite databases are copied with SQLite's online backup, consistent while
 /// the app keeps working; SQL Server writes its own backup (<c>BACKUP DATABASE … COPY_ONLY</c>), added when this
-/// computer can read it. Nothing is changed in the install.
+/// computer can read it; PostgreSQL's are named, to be saved with <c>pg_dump</c>. Nothing is changed in the install.
 /// </summary>
 public sealed class BackupWriter(IOptionsMonitor<BackupOptions> options, ILogger<BackupWriter> logger)
 {
@@ -49,9 +49,12 @@ public sealed class BackupWriter(IOptionsMonitor<BackupOptions> options, ILogger
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     databases.Add(
-                        database.Provider == DatabaseProvider.Sqlite
-                            ? AddSqlite(zip, database, notes)
-                            : await AddSqlServerAsync(zip, database, created, notes, cancellationToken)
+                        database.Provider switch
+                        {
+                            DatabaseProvider.Sqlite => AddSqlite(zip, database, notes),
+                            DatabaseProvider.Postgres => AddPostgres(database, notes),
+                            _ => await AddSqlServerAsync(zip, database, created, notes, cancellationToken),
+                        }
                     );
                 }
 
@@ -222,6 +225,26 @@ public sealed class BackupWriter(IOptionsMonitor<BackupOptions> options, ILogger
         };
     }
 
+    /// <summary>
+    /// PostgreSQL has no backup a client can ask the server to write: its data stays out of the zip, named in it, to
+    /// be saved with <c>pg_dump</c> (docs/backups.md).
+    /// </summary>
+    private static object AddPostgres(BackupDatabase database, List<string> notes)
+    {
+        var name = new Npgsql.NpgsqlConnectionStringBuilder(database.ConnectionString).Database ?? "";
+        notes.Add(
+            $"{database.Description}: the PostgreSQL database {name} is not in this zip; "
+                + "back it up with pg_dump (see Backups in the help)."
+        );
+        return new
+        {
+            entry = (string?)null,
+            description = database.Description,
+            provider = "postgres",
+            database = name,
+        };
+    }
+
     private static async Task WriteEntryAsync(
         ZipArchive zip,
         string name,
@@ -255,8 +278,8 @@ public sealed class BackupWriter(IOptionsMonitor<BackupOptions> options, ILogger
                     + "replace the .db file and delete"
             )
             .AppendLine(
-                "the -wal and -shm files next to it; SQL Server: RESTORE DATABASE from the .bak file), "
-                    + "then start the SFE"
+                "the -wal and -shm files next to it; SQL Server: RESTORE DATABASE from the .bak file; "
+                    + "PostgreSQL: pg_restore of your pg_dump), then start the SFE"
             )
             .AppendLine(
                 $"version {version}. The thumbnail and trickplay caches are not included: "

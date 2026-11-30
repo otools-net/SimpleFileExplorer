@@ -291,6 +291,7 @@ public sealed class FolderDefaultTagsTests
     [TestMethod]
     public async Task AddsTheDefaultTagsTableToAnExistingSqliteIndex()
     {
+        TestLibrary.RequireSqlite();
         // The index as 1.80 created it.
         await using (var db = await DbAsync())
         {

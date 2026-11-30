@@ -267,7 +267,7 @@ public sealed class Trash(
         {
             cached = isFolder
                 ? await db
-                    .Files.Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, full))
+                    .Files.Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, full))
                     .Select(f => f.FullName)
                     .ToListAsync(cancellationToken)
                 : [full];
@@ -707,7 +707,7 @@ public sealed class Trash(
     )
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var indexed = db.Files.Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, full));
+        var indexed = db.Files.Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, full));
         var files = await indexed.CountAsync(cancellationToken);
         if (!isFolder)
             return (new FileInfo(full).Length, null);
@@ -730,7 +730,7 @@ public sealed class Trash(
             // From the links (a join): SQLite can't run the APPLY a SelectMany over the files makes.
             var tagged = await db
                 .FileTags.AsNoTracking()
-                .Where(SearchPredicateBuilder.InTree<FileTag>(l => l.File!.FullName, full))
+                .Where(SearchPredicateBuilder.InTree<FileTag>(db, l => l.File!.FullName, full))
                 .Select(l => new { l.File!.FullName, l.TagId })
                 .ToListAsync(cancellationToken);
             foreach (var link in tagged)
@@ -758,7 +758,7 @@ public sealed class Trash(
     {
         // A folder's files go with it (cascade); a file alone by its own row.
         await db
-            .Directories.Where(SearchPredicateBuilder.InTree<DirectoryEntry>(d => d.FullName, full))
+            .Directories.Where(SearchPredicateBuilder.InTree<DirectoryEntry>(db, d => d.FullName, full))
             .ExecuteDeleteAsync(cancellationToken);
         await db.Files.Where(f => f.FullName == full).ExecuteDeleteAsync(cancellationToken);
     }

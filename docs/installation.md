@@ -15,7 +15,7 @@ Optional, for every way:
   [trickplay](administration/trickplay.md), [similar videos](administration/duplicates-and-moves.md#similar-videos),
   video and audio durations. Without it, listings show photos from the files themselves and videos with an icon;
   everything else works.
-- SQL Server, instead of the built-in SQLite database (see [Database](configuration.md#database)).
+- SQL Server or PostgreSQL, instead of the built-in SQLite database (see [Database](configuration.md#database)).
 
 ## Portable packages
 

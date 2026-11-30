@@ -215,6 +215,7 @@ public sealed class SyncJobRouteTests
     [TestMethod]
     public async Task AnUpdatedInstallGetsTheTablesAndTheRight()
     {
+        TestLibrary.RequireSqlite();
         await _factory.DisposeAsync();
         await using (var connection = new SqliteConnection(_library.ConnectionString))
         {

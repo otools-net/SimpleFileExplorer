@@ -150,7 +150,7 @@ public sealed class RemoteScopeTagger(RemoteIndexTransactions store, RemoteIndex
     }
 
     private static RemoteSearchScope KeysOf(SfeDbContext db, RemoteTagScope scope) =>
-        new(scope.Target.CaseInsensitive, db.Database.IsSqlite());
+        new(scope.Target.CaseInsensitive, !db.Database.IsSqlServer());
 
     private static TagScope Describe(TagScope scope) =>
         new(

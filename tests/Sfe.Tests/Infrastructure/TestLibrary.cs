@@ -1,11 +1,16 @@
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Otools.Net.Sfe.Core.Data;
+using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Search;
 
 namespace Otools.Net.Sfe.Tests.Infrastructure;
 
 /// <summary>
-/// Temporary folder tree with odd and Unicode names, plus a few media files,
-/// and a SQLite index file next to it.
+/// Temporary folder tree with odd and Unicode names, plus a few media files, and a SQLite index file next to it; or,
+/// when <c>SFE_TEST_POSTGRES</c> names a PostgreSQL server (a connection string without a database), a database of its
+/// own there, dropped with the library (agents/tools/postgres-check/tests.sh).
 /// </summary>
 public sealed class TestLibrary : IDisposable
 {
@@ -13,6 +18,12 @@ public sealed class TestLibrary : IDisposable
 
     /// <summary>The setup code of the HTTP tests' servers (<c>Sfe:Setup:Code</c>).</summary>
     public const string SetupCode = "test-setup-code-0123";
+
+    /// <summary>The PostgreSQL server the suite runs on, or null for SQLite.</summary>
+    public static readonly string? PostgresServer = Environment.GetEnvironmentVariable("SFE_TEST_POSTGRES")
+        is { Length: > 0 } server
+        ? server
+        : null;
 
     private const int Kb = 1024;
     private const int Mb = 1024 * Kb;
@@ -22,6 +33,7 @@ public sealed class TestLibrary : IDisposable
         BasePath = Path.Combine(Path.GetTempPath(), "sfe-tests", Guid.NewGuid().ToString("N"));
         Root = Path.Combine(BasePath, "Root");
         DatabasePath = Path.Combine(BasePath, "index.db");
+        PostgresDatabase = $"sfe_test_{Path.GetFileName(BasePath)}";
         ThumbnailPath = Path.Combine(BasePath, "thumbs");
 
         AddFile("RFile1.txt", 10);
@@ -53,7 +65,32 @@ public sealed class TestLibrary : IDisposable
     public string ThumbnailPath { get; }
     public string SettingsPath => Path.Combine(BasePath, "settings.json");
     public string LogsPath => Path.Combine(BasePath, "logs");
-    public string ConnectionString => $"Data Source={DatabasePath}";
+    public string ConnectionString =>
+        PostgresServer is null
+            ? $"Data Source={DatabasePath}"
+            : new NpgsqlConnectionStringBuilder(PostgresServer) { Database = PostgresDatabase }.ConnectionString;
+
+    public static bool IsPostgres => PostgresServer is not null;
+
+    /// <summary>The provider tests run on: SQLite, or PostgreSQL with <c>SFE_TEST_POSTGRES</c>.</summary>
+    public static string Provider => IsPostgres ? "Postgres" : "Sqlite";
+
+    /// <summary>This library's database on PostgreSQL (its spaces' are named from it: <c>…_&lt;slug&gt;</c>).</summary>
+    public string PostgresDatabase { get; }
+
+    /// <summary>
+    /// A <c>LIKE</c> pattern for the values starting with <paramref name="value"/>: what a test's query uses instead of
+    /// <c>StartsWith</c>, which EF sends as a <c>LIKE</c> PostgreSQL refuses on its case-insensitive columns before 18
+    /// (SFE rewrites <c>EF.Functions.Like</c>, not <c>StartsWith</c>).
+    /// </summary>
+    public static string LikePrefix(string value) => SearchPredicateBuilder.EscapeLike(value) + "%";
+
+    /// <summary>For a test of SQLite itself (its file, its pool): inconclusive on PostgreSQL.</summary>
+    public static void RequireSqlite()
+    {
+        if (IsPostgres)
+            Assert.Inconclusive("SQLite only: the suite runs on PostgreSQL (SFE_TEST_POSTGRES).");
+    }
 
     /// <summary>Folders under (and including) <see cref="Root"/>.</summary>
     public int DirectoryCount => Directory.GetDirectories(Root, "*", SearchOption.AllDirectories).Length + 1;
@@ -81,7 +118,7 @@ public sealed class TestLibrary : IDisposable
             ["ConnectionStrings:Sfe"] = ConnectionString,
             ["Sfe:Root"] = Root,
             ["Sfe:DataServer"] = "",
-            ["Sfe:Database:Provider"] = "Sqlite",
+            ["Sfe:Database:Provider"] = Provider,
             ["Sfe:Thumbnails:CacheDirectory"] = ThumbnailPath,
             ["Sfe:SettingsFile"] = SettingsPath,
             ["Sfe:Setup:Code"] = SetupCode,
@@ -100,10 +137,17 @@ public sealed class TestLibrary : IDisposable
 
     public void Dispose()
     {
-        // Only this library's pool: ClearAllPools would dispose handles that parallel tests are opening.
-        // The app may normalise the connection string, so clear both forms.
-        SqliteConnection.ClearPool(new SqliteConnection(ConnectionString));
-        SqliteConnection.ClearPool(new SqliteConnection(SfeDatabase.PrepareSqlite(ConnectionString, null)));
+        if (IsPostgres)
+        {
+            DropPostgresDatabases();
+        }
+        else
+        {
+            // Only this library's pool: ClearAllPools would dispose handles that parallel tests are opening.
+            // The app may normalise the connection string, so clear both forms.
+            SqliteConnection.ClearPool(new SqliteConnection(ConnectionString));
+            SqliteConnection.ClearPool(new SqliteConnection(SfeDatabase.PrepareSqlite(ConnectionString, null)));
+        }
         try
         {
             Directory.Delete(BasePath, recursive: true);
@@ -111,6 +155,66 @@ public sealed class TestLibrary : IDisposable
         catch (IOException)
         {
             // Best effort: the OS temp cleanup will get it.
+        }
+    }
+
+    /// <summary>
+    /// The index of the space <paramref name="slug"/> exists: its SQLite file, or its PostgreSQL database.
+    /// </summary>
+    public bool HasSpaceDatabase(string slug)
+    {
+        if (!IsPostgres)
+            return File.Exists(Path.Combine(BasePath, "tenants", slug + ".db"));
+        using var connection = new NpgsqlConnection(
+            new NpgsqlConnectionStringBuilder(PostgresServer) { Database = "postgres", Pooling = false }.ToString()
+        );
+        connection.Open();
+        using var find = new NpgsqlCommand("SELECT COUNT(*) FROM pg_database WHERE datname = @name", connection);
+        find.Parameters.AddWithValue("name", $"{PostgresDatabase}_{slug}");
+        return (long)find.ExecuteScalar()! > 0;
+    }
+
+    /// <summary>A context on this library's accounts database, whichever the provider.</summary>
+    public AccessDbContext AccessContext()
+    {
+        var options = new DbContextOptionsBuilder<AccessDbContext>();
+        SfeDatabase.Configure(
+            options,
+            IsPostgres ? DatabaseProvider.Postgres : DatabaseProvider.Sqlite,
+            ConnectionString,
+            AccessDbContext.MigrationsHistoryTable
+        );
+        return new AccessDbContext(options.Options);
+    }
+
+    /// <summary>This library's database and its spaces', whatever still holds a connection to them.</summary>
+    private void DropPostgresDatabases()
+    {
+        NpgsqlConnection.ClearPool(new NpgsqlConnection(ConnectionString));
+        NpgsqlConnection.ClearPool(new NpgsqlConnection(SfeDatabase.PreparePostgres(ConnectionString)));
+        try
+        {
+            using var connection = new NpgsqlConnection(
+                new NpgsqlConnectionStringBuilder(PostgresServer) { Database = "postgres", Pooling = false }.ToString()
+            );
+            connection.Open();
+            var names = new List<string>();
+            using (var find = new NpgsqlCommand("SELECT datname FROM pg_database WHERE datname LIKE @name", connection))
+            {
+                find.Parameters.AddWithValue("name", PostgresDatabase + "%");
+                using var reader = find.ExecuteReader();
+                while (reader.Read())
+                    names.Add(reader.GetString(0));
+            }
+            foreach (var name in names)
+            {
+                using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{name}\" WITH (FORCE)", connection);
+                drop.ExecuteNonQuery();
+            }
+        }
+        catch (NpgsqlException)
+        {
+            // Best effort: agents/tools/postgres-check/tests.sh removes the whole server after the run.
         }
     }
 }

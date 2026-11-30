@@ -5,6 +5,15 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ## Unreleased
 
+### Added
+
+- **PostgreSQL** (15 or later) as a third database, next to SQLite and SQL Server: `Sfe:Database:Provider` =
+  `Postgres` and a connection string `Host=…;Database=…;Username=…;Password=…`. SFE creates and upgrades its
+  databases (schema `sfe`, one database per space), names and tags match whatever their case (Unicode, not ASCII
+  only), full paths follow the file system. Backups name its databases, to save with `pg_dump`. For new installs:
+  an existing one can't be moved to it. See [docs/configuration.md](docs/configuration.md#database) and the compose
+  example in [docs/docker.md](docs/docker.md#with-postgresql).
+
 ### Changed
 
 - **The C# client library is named `Otools.Net.Sfe.Client`**, like its namespace (unchanged): the release's files

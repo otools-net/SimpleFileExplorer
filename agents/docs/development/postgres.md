@@ -1,16 +1,19 @@
-# PostgreSQL: design of the third provider
+# PostgreSQL: the third provider
 
-Code (to come, plan 8.3b–d): `SfeDatabase`, `DatabaseSchema`, `SfeDbContext`, `AccessDbContext`, `RemoteIndexModel`,
-`InstalledVersion`, `RemoteTrees`, `RemoteSearchScope`, `SearchPredicateBuilder`, `AuditLogService`; migrations in a
-new project `src/Sfe.Core.Postgres`. Measurements: [postgres-check](../../tools/postgres-check/README.md). The two
-providers of today: [database](database.md).
+Code: `SfeDatabase` (`UseNpgsql`, `PreparePostgres`), `ModelDialect` (what the model writes per provider),
+`PostgresCollations`, `PostgresDates`, `PostgresLike`, `DatabaseSchema`, `InstalledVersion`,
+`SearchPredicateBuilder.InTree`, `RemoteSearchScope`, `TenantHost`, `BackupWriter`; migrations in
+`src/Sfe.Core.Postgres`. Tests: `PostgresMigrationTests`, and the whole suite on PostgreSQL
+([testing-backend](testing-backend.md#postgresql)). Measurements and the test server:
+[postgres-check](../../tools/postgres-check/README.md). The other providers: [database](database.md).
 
 Decided on 2026-11-30 from measurements on PostgreSQL 15.20, 17.12 and 18.7 (`postgres:*-alpine` in Docker) with
 Npgsql's EF provider 10.0.4. "Default taken" marks a choice the owner may change.
 
 ## Package and versions
 
-- `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.x (the EF 10 line), in `Sfe.Core` next to the two others.
+- `Npgsql.EntityFrameworkCore.PostgreSQL` **10.0.3**, in `Sfe.Core` next to the two others: 10.0.4 (the one
+  measured) needs EF Core 10.0.15, the rest of the app is on 10.0.12; move them together.
 - **Lowest PostgreSQL: 15** (default taken): 14 left support on 2026-11-12; everything below works the same on 15, 17
   and 18. PostgreSQL must have ICU (the official images and every build from 16 on do).
 - The account needs `CREATE` on the database (SFE makes its schema and collations); owning it is simplest.
@@ -22,7 +25,8 @@ Npgsql's EF provider 10.0.4. "Default taken" marks a choice the owner may change
   the connection's search path must start with it, and an unquoted `Search Path=SFE` is folded to `sfe`. SFE adds
   `Search Path=sfe` to the connection string when it has none (`NpgsqlConnectionStringBuilder`). Not `public`: from
   15 on only the database's owner may create objects there.
-- Table and column names stay as the model has them (`"Files"`, `"FullName"`): quoted, as on SQLite.
+- Table and column names stay as the model has them (`"Files"`, `"FullName"`): quoted, as on SQLite. Raw SQL in the
+  model (check constraints) quotes them through `ModelDialect.Column`: PostgreSQL folds unquoted names.
 - Same string lengths as SQL Server (`varchar(260)` for paths: `PathLengthLimit` is 260 on PostgreSQL too).
 
 ## Migrations
@@ -47,7 +51,8 @@ Npgsql's EF provider 10.0.4. "Default taken" marks a choice the owner may change
 - **`sfe_path`** for full paths: `sfe_nocase`'s definition when SFE's file system ignores case
   (`LibraryPaths.IsCaseInsensitiveFileSystem`, SQLite's rule), else deterministic ICU (`und-x-icu`). Made when the
   database is created: a database moved between systems keeps its first rule (as a SQLite file does).
-- **`C`** for `NameKey` (bytes, as `Latin1_General_BIN2`).
+- **`C`** for `NameKey` (bytes, as `Latin1_General_BIN2`) and for the connections' keys (`RemoteFiles.FullName`,
+  `RemoteDirectories.FullName`: normalised already, compared by bytes as SQLite does, so their ranges work as is).
 - Both SFE collations are made by raw `CREATE COLLATION IF NOT EXISTS` at the top of each context's first migration,
   not `HasCollation`: the two contexts may share a database (the second would fail) and `sfe_path` depends on the
   system.
@@ -60,6 +65,9 @@ Npgsql's EF provider 10.0.4. "Default taken" marks a choice the owner may change
 
 ## Text search and folder trees
 
+- **`EF.Functions.Like` is rewritten** to `ILike(Collate(column, "und-x-icu"), …)` before each query is compiled
+  (`PostgresLike`, an `IQueryExpressionInterceptor` added by `SfeDatabase`): SFE's `LIKE` ignores case on every
+  provider, callers write it once. A new `LIKE` needs nothing more.
 - `LIKE` on a nondeterministic column **fails before 18** ("nondeterministic collations are not supported for LIKE",
   `ILIKE` too); on 18 it works but scans: 1.6 s per million names. EF turns `StartsWith`, `EndsWith` and
   `Contains(string)` into `LIKE`: **never on an `sfe_nocase` / `sfe_path` column** (today: `RemoteTrees`; 8.3c's
@@ -69,11 +77,14 @@ Npgsql's EF provider 10.0.4. "Default taken" marks a choice the owner may change
   `COLLATE "default"` took 0.25–0.32 s but folds case by the database's locale (a `C` database: ASCII only), so not
   it. `EscapeLike` works as is (its `[` escape is harmless). Faster later: a `pg_trgm` index (an open point).
 - The audit log's `LIKE` (plain columns: case-sensitive on PostgreSQL) becomes `ILIKE` the same way.
-- **Below a folder** (`RemoteTrees`, `BelowKey`, and the local index's `SearchPredicateBuilder.InTree`: `LIKE`
-  then an equality, about 30 callers, no context passed today: it needs the provider): the SQLite range
-  (`>= 'key/' AND < 'key0'`) on the index (4–8 ms for 1,000 rows of a million), which ICU orders as SQLite does
-  around `/` and `0`, plus a recheck of the rows in the range: `LIKE 'key/%'` under `"C"` when paths are case-sensitive (ICU puts `A/x` inside
-  `['a/', 'a0')`), `ILIKE` under `und-x-icu` when not (ignorable characters put `a`+U+200B`/b` inside it).
+- **Below a folder, connections** (`RemoteTrees`, `RemoteSearchScope`): SQLite's range (`>= 'key/' AND < 'key0'`),
+  their keys being in `C`.
+- **Below a folder, the library** (`SearchPredicateBuilder.InTree`, which takes the context for it: `PathFilter`,
+  `WhereVisible` too): the folder itself by `=`, or the range `>= 'prefix' AND < 'prefix' + U+FFFF` on the path index
+  (4–8 ms for 1,000 rows of a million), then the rows in it rechecked by the `ILIKE` and the start compared under the
+  column's collation, as the other providers do. U+FFFF, not `'key0'`: ICU sorts punctuation by its own table, where
+  `\` (Windows paths) comes after `]`, and U+FFFF after every character. The recheck drops what ICU's order puts in
+  the range: another case on a case-sensitive system (`A/x` for `a/`), ignorable characters (`a`+U+200B`/b`).
 
 ## Columns and values
 
@@ -88,16 +99,26 @@ Npgsql's EF provider 10.0.4. "Default taken" marks a choice the owner may change
 - **Retries**: `EnableRetryOnFailure()`, as SQL Server: explicit transactions already run inside
   `CreateExecutionStrategy()`.
 
-## Other branches to teach (8.3b)
+## Other branches
 
 - `DatabaseSchema`: `Migrate` (as SQL Server). `InstalledVersion.HasTableAsync`: `information_schema.tables` in
   schema `sfe`. `OldFingerprints`: nothing (no v1 hash on PostgreSQL).
-- `isSqlServer` in the models becomes the provider: schema, collations, computed SQL, `NameKey`.
-- `IsSqlite()` in `RemoteIndexSearch`, `RemoteScopeTagger`, `RemoteTrees`: "uses ranges" (SQLite and PostgreSQL).
-- `BackupSources`, `ServerFiles`, `TenantHost`, the two `ServiceCollectionExtensions`: PostgreSQL as SQL Server
-  (no file of SFE's own: the backup holds the configuration, the data is the server's: `pg_dump`).
+- The models take a `ModelDialect` (`Of(Database)`): schema, collations, computed SQL, `NameKey`, quoted names.
+  SQL Server's and SQLite's models are unchanged by it (`has-pending-model-changes` says so for SQL Server).
+- `RemoteIndexSearch`, `RemoteScopeTagger`: ranges on every provider but SQL Server.
+- `TenantHost`: a space's database is `<database>_<slug>` (`sfe_<slug>` without one), as on SQL Server.
+- `BackupWriter`: no file of SFE's own; the zip names each database and its README says `pg_dump`.
+  `BackupSources`, `ServerFiles`, the two `ServiceCollectionExtensions`: PostgreSQL as SQL Server.
 
 ## Gotchas met
+
+- **Microseconds**: `timestamp` keeps 6 digits, .NET 7 (SQL Server's `datetime2` too). Code comparing a stored date
+  with a fresh one must allow for it (scans already allow a second: `SameTimestamp`; search cursors come from stored
+  values).
+- **`StartsWith`, `EndsWith`, `Contains(string)`** on a library column (`sfe_nocase`, `sfe_path`) pass on 18 and
+  fail on 15 and 17 ("nondeterministic collations are not supported for LIKE"): SFE's code and tests use
+  `EF.Functions.Like` (`TestLibrary.LikePrefix` in tests) or a range. The suite on 15 finds them; 18 doesn't.
+- Npgsql EF 10.0.4 requires EF Core 10.0.15 (NU1605 downgrade error with the app's 10.0.12): 10.0.3 is used.
 
 - A 1,000,000-row `UPDATE` killed a PostgreSQL limited to 512 MB (the tool gives it 1 GB).
 - `dotnet run --file` defaults to NativeAOT, where EF can't build a model: `#:property PublishAot=false`.

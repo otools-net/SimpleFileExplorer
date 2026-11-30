@@ -161,7 +161,7 @@ public sealed class LibraryCopies(
         // Previews and tags come from the originals' index rows (at most what was indexed).
         var originals = await db
             .Files.AsNoTracking()
-            .Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, source))
+            .Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, source))
             .Select(f => new { f.Id, f.FullName })
             .ToListAsync(token);
         foreach (var original in originals)

@@ -12,12 +12,12 @@ namespace Otools.Net.Sfe.Core.Connections.Indexing;
 /// rule hides by the provider's id).
 /// </summary>
 /// <remarks>
-/// A tree is the rows whose key starts with the folder's key and a <c>/</c>. On SQLite, whose key column compares
-/// bytes, that is the range <c>[key/, key0)</c>, which its planner seeks (a <c>LIKE</c> it can't: it ignores case
-/// whatever the column's collation); on SQL Server, a <c>LIKE</c> with a fixed start (a seek too) and the start
+/// A tree is the rows whose key starts with the folder's key and a <c>/</c>. On SQLite and PostgreSQL, whose key column
+/// compares bytes, that is the range <c>[key/, key0)</c>, which its planner seeks (a <c>LIKE</c> it can't: it ignores
+/// case whatever the column's collation); on SQL Server, a <c>LIKE</c> with a fixed start (a seek too) and the start
 /// compared again, as the library's folder term does.
 /// </remarks>
-internal sealed class RemoteSearchScope(bool caseInsensitive, bool sqlite)
+internal sealed class RemoteSearchScope(bool caseInsensitive, bool ranges)
 {
     /// <summary>
     /// Rows of the tree of the folder at <paramref name="path"/> (connection path; empty: every row).
@@ -68,7 +68,7 @@ internal sealed class RemoteSearchScope(bool caseInsensitive, bool sqlite)
     private Expression<Func<RemoteFile, bool>> BelowKey(string key)
     {
         var prefix = key + "/";
-        if (sqlite)
+        if (ranges)
         {
             // '0' follows '/': every key starting with the prefix, and only those, sorts in between.
             var end = key + "0";

@@ -135,7 +135,8 @@ public sealed class FileContentTests
             var row = await db.Files.SingleAsync(f => f.FullName == file, Token);
             Assert.AreEqual(id, row.Id, "The same row");
             Assert.AreEqual(new FileInfo(file).Length, row.Size);
-            Assert.AreEqual(new FileInfo(file).LastWriteTime, row.LastWriteTime);
+            // To the microsecond: PostgreSQL keeps no finer (the disk's are 100 ns on NTFS).
+            Assert.AreEqual(new FileInfo(file).LastWriteTime.Ticks / 10, row.LastWriteTime.Ticks / 10);
             Assert.AreEqual(
                 await FileFingerprint.ComputeAsync(file, Token),
                 row.Sha1,
@@ -246,6 +247,7 @@ public sealed class FileContentTests
     [TestMethod]
     public async Task AnExistingSqliteTrashGetsTheColumnOfPreviousVersions()
     {
+        TestLibrary.RequireSqlite();
         // The trash as 1.66 created it: what was deleted before stays a deletion.
         var deleted = await _services.Get<FileOperations>().DeleteAsync("RFile1.txt", permanent: false, Me, Token);
         await using (var db = await DbAsync())
