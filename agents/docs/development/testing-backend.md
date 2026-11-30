@@ -49,6 +49,9 @@ Rules and infrastructure: [testing.md](testing.md). Search expectations: [search
 - **Linux paths of server code** (P/Invoke into libc, Unix modes, read-only mounts): run their tests in WSL with
   `agents/tools/linux-tests/run.sh` ([README](../../tools/linux-tests/README.md)); `--readonly-mount` adds the tests
   needing a read-only mount (user namespace, no sudo).
+- **A multi-line raw literal takes the source file's line breaks**: CRLF in a Windows checkout with
+  `core.autocrlf=true`, LF in CI's. A text compared with code's output (`FakeSftp.Key`) ends with
+  `.ReplaceLineEndings("\n")` (or what the code writes), or the test passes on one machine only.
 - User's app running → locked DLLs: build/test with `--artifacts-path <scratch dir>`; there,
   `TheShippedChangelogHasTheRunningVersion` fails ([build.md](../environment/build.md)).
 

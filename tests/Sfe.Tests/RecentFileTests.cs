@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Otools.Net.Sfe.Api.Endpoints;
 using Otools.Net.Sfe.Core.Access;
@@ -90,6 +91,27 @@ public sealed class RecentFileTests
         Assert.HasCount(RecentFileService.MaxFiles, files);
         Assert.AreEqual($"File {RecentFileService.MaxFiles + 4}.txt", files[0].Path);
         Assert.AreEqual("File 5.txt", files[^1].Path);
+    }
+
+    [TestMethod]
+    public async Task AFileOpenedAfterTheClockWentBackStillComesFirst()
+    {
+        var factory = Factory();
+        var admin = await ApiClients.SetUpAsync(factory, Token);
+        var userId = await UserIdAsync(admin);
+        var clock = new SettableTime();
+        var service = new RecentFileService(
+            factory.Services.GetRequiredService<IDbContextFactory<AccessDbContext>>(),
+            clock
+        );
+
+        await service.RecordAsync(userId, 1, "a.txt", Token);
+        clock.Now -= TimeSpan.FromMinutes(5); // a time sync
+        await service.RecordAsync(userId, 1, "b.txt", Token);
+        await service.RecordAsync(userId, 1, "a.txt", Token);
+        var paths = (await service.GetAsync(userId, 1, Token)).Select(f => f.Path).ToList();
+
+        CollectionAssert.AreEqual(new[] { "a.txt", "b.txt" }, paths);
     }
 
     [TestMethod]
@@ -184,6 +206,13 @@ public sealed class RecentFileTests
         Assert.Contains(Rights.RecentFiles, groups.Single(g => g.BuiltIn == BuiltInGroup.Users).Rights);
         Assert.Contains(Rights.RecentFiles, groups.Single(g => g.BuiltIn == BuiltInGroup.Administrators).Rights);
         Assert.DoesNotContain(Rights.RecentFiles, groups.Single(g => g.BuiltIn == BuiltInGroup.Guests).Rights);
+    }
+
+    private sealed class SettableTime : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = new(2026, 11, 30, 12, 0, 0, TimeSpan.Zero);
+
+        public override DateTimeOffset GetUtcNow() => Now;
     }
 
     private WebApplicationFactory<Program> Factory()

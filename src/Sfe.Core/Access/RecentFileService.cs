@@ -33,7 +33,7 @@ public sealed class RecentFileService(IDbContextFactory<AccessDbContext> dbFacto
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var rows = await LoadAsync(db, userId, tenantId, cancellationToken);
-        var now = clock.GetUtcNow().UtcDateTime;
+        var now = OpenedNow(rows);
         if (rows.FirstOrDefault(r => LibraryPaths.PathComparer.Equals(r.Path, path)) is { } existing)
         {
             existing.OpenedAt = now;
@@ -55,6 +55,18 @@ public sealed class RecentFileService(IDbContextFactory<AccessDbContext> dbFacto
 
         db.RecentFiles.RemoveRange(rows.Skip(MaxFiles));
         await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// The time a file opened now is given: after the account's newest (by a microsecond, what PostgreSQL keeps) when
+    /// the clock went back since (a time sync), so the file just opened still comes first.
+    /// </summary>
+    private DateTime OpenedNow(List<RecentFile> rows)
+    {
+        var now = clock.GetUtcNow().UtcDateTime;
+        if (rows.Count > 0 && now <= rows[0].OpenedAt)
+            return rows[0].OpenedAt.AddTicks(TimeSpan.TicksPerMicrosecond);
+        return now;
     }
 
     /// <summary>Forgets the account's recent files in the library.</summary>

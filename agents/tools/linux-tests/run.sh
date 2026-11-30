@@ -16,6 +16,12 @@ echo "[linux-tests] copying $repo to $copy"
 mkdir -p "$copy"
 rsync -a --delete --exclude node_modules --exclude bin --exclude obj --exclude .git --exclude .angular \
     --exclude 'src/Sfe.Api/wwwroot' "$repo/" "$copy/"
+# The client isn't built here: the one Windows built serves the tests asking for it (ApiTests, LegacyPathTests).
+if [ -f "$repo/src/Sfe.Api/wwwroot/index.html" ]; then
+    rsync -a --delete "$repo/src/Sfe.Api/wwwroot/" "$copy/src/Sfe.Api/wwwroot/"
+else
+    echo "[linux-tests] no built client in $repo/src/Sfe.Api/wwwroot: the tests serving it will fail (npm run build)"
+fi
 cd "$copy"
 
 args=(tests/Sfe.Tests -p:SfeSkipWebClient=true --logger "console;verbosity=normal")

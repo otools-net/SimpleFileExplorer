@@ -24,7 +24,7 @@ public sealed class SftpKeysTests
     [TestMethod]
     public void AnOldEncryptedPemKeepsItsHeaderLines()
     {
-        const string key = """
+        var key = """
             -----BEGIN RSA PRIVATE KEY-----
             Proc-Type: 4,ENCRYPTED
             DEK-Info: AES-128-CBC,8A1B2C3D4E5F60718293A4B5C6D7E8F9
@@ -32,7 +32,7 @@ public sealed class SftpKeysTests
             MIIEpAIBAAKCAQEAs0meFakeBody
             -----END RSA PRIVATE KEY-----
 
-            """;
+            """.ReplaceLineEndings("\n"); // LF as SftpKeys makes it, whatever the checkout's line endings
 
         Assert.AreEqual(key, SftpKeys.Normalize(key.ReplaceLineEndings(" ")));
     }

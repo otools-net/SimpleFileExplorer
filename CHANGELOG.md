@@ -32,6 +32,8 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 - On phones, **Administration** at the top of an administration page (back to the list of sections) was too small a
   target for a finger: it is now 24 px high.
+- **Recent files** put the file just opened below others when the server's clock had gone back since (a time
+  sync): it now comes first.
 
 ## Earlier versions
 

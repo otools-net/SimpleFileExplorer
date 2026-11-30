@@ -15,6 +15,10 @@ $env:WSLENV = 'SFE_TEST_FILTER'
 wsl -d Ubuntu-24.04 -- bash /mnt/c/workspace/SimpleFileExplorer/agents/tools/linux-tests/run.sh --mounts
 ```
 
+- The repository is taken at `/mnt/c/workspace/SimpleFileExplorer`; elsewhere set `SFE_REPO` (its WSL path) and add
+  it to `WSLENV` (`$env:WSLENV = 'SFE_TEST_FILTER:SFE_REPO'`).
+- The client is not built in WSL: the one built on Windows (`src/Sfe.Api/wwwroot`, `npm run build`) is copied for the
+  tests serving it (`ApiTests.ServesTheWebClientAndOpenApi`, `LegacyPathTests`); without it they fail with 404.
 - No `SFE_TEST_FILTER`: every test (long; a long run goes in the background, [long-runs](../../docs/environment/long-runs.md)).
 - `--mounts` (old name `--readonly-mount`, still taken): afterwards, the tests that need mounts, run in a user
   namespace (`unshare --user --map-root-user --mount`) where mounting needs no sudo: a folder on a read-only bind
