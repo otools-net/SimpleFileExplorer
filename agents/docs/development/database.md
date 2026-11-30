@@ -6,6 +6,11 @@ Code: `src/Sfe.Core/Data/` (`SfeDbContext`, `Migrations/`, `DatabaseInitializer`
 
 - **Both providers must work.** SQL Server: add a migration (`Data/Migrations`, schema `SFE`). Migrations are
   shipped: only add new ones.
+- SQL Server migrations are tested on a real server by `SqlServerMigrationTests` (inconclusive without
+  `SFE_TEST_SQLSERVER`, a connection string without a database; CI has a service container; LocalDB here): every
+  migration of both contexts applies to an empty database with no model change left out, and **a data migration gets
+  a test there** (migrate to the one before, seed rows in SQL, as the model of that time had them, migrate on, read
+  them back; `FingerprintsV2` is the example).
 - SQLite has no migrations: `DatabaseInitializer.AddMissingSqliteObjectsAsync` must create new tables **and indexes**
   in existing files (it also sets WAL) and adds new **nullable** columns (`ALTER TABLE ADD COLUMN`, from the model;
   computed ones last, as `GENERATED ALWAYS AS (…) VIRTUAL`; `pragma_table_xinfo`, since `table_info` hides generated

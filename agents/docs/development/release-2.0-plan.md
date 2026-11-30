@@ -878,11 +878,14 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     (`run.mjs quick`, `npm run e2e:quick`, CI uses it), checked by `node --test agents/tools/tests/`.
   - [ ] In that accidental full run, 4 specs (files 49 and 200, listing 21, smoke 5) failed and passed alone: look
     at them under load (a full `run.mjs e2e`).
-  - [ ] SQL Server migrations tested automatically: the suite runs on SQLite only, and data migrations
+  - [x] SQL Server migrations tested automatically: the suite runs on SQLite only, and data migrations
     (`FingerprintsV2` clearing old fingerprints) were checked by hand on LocalDB (local-machine-rules has the
     commands). A test, skipped without a SQL Server (`SFE_TEST_SQLSERVER` connection string; LocalDB on Windows,
     a service container in CI), that migrates a scratch database to the migration before, seeds rows, migrates on
-    and checks them (`FingerprintsV2`: v1 values cleared, `2:` kept), then drops it.
+    and checks them (`FingerprintsV2`: v1 values cleared, `2:` kept), then drops it. Done:
+    `SqlServerMigrationTests` (also: every migration of both contexts on an empty database, no model change left
+    without its migration); passed on LocalDB; CI's test job has a `mssql/server:2022` service container (not yet
+    seen running in CI: the owner's next look). 8.3c adds PostgreSQL's.
 - [x] **8.1 Hash v2 (breaking)** (IDEA-014, M). Today: SHA-1 of the first 1 MB (`FileFingerprint`), stored in
   `Files.Sha1` (40 chars), used by duplicates (with size), relink, editors' refresh. Owner's choice: **first 1 MB +
   last 1 MB + the file size, new algorithm**: XxHash128 (`System.IO.Hashing`, Microsoft) with a version prefix

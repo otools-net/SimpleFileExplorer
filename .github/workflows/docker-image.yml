@@ -30,6 +30,17 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    # For SqlServerMigrationTests (the rest of the suite runs on SQLite): a throwaway server, its password a test's.
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: 'Y'
+          MSSQL_SA_PASSWORD: 'Sfe-tests-1!'
+        ports: ['1433:1433']
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Sfe-tests-1!' -C -Q 'SELECT 1'"
+          --health-interval 10s --health-timeout 5s --health-retries 12
     steps:
       - uses: actions/checkout@v5
 
@@ -65,6 +76,7 @@ jobs:
         run: dotnet test Sfe.slnx -c Release --nologo
         env:
           SFE_TEST_FFMPEG: /usr/bin/ffmpeg
+          SFE_TEST_SQLSERVER: 'Server=localhost,1433;User ID=sa;Password=Sfe-tests-1!;TrustServerCertificate=true'
           # The runners are slower than a desktop: more time for ffmpeg and the background workers (SlowWork); still
           # too slow = inconclusive (skipped, with the reason), never a failed run.
           SFE_TEST_TIME_FACTOR: '3'

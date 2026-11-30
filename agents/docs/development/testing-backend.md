@@ -20,6 +20,9 @@ Rules and infrastructure: [testing.md](testing.md). Search expectations: [search
   failed; `SFE_TEST_TIME_FACTOR` multiplies the limits (the GitHub workflow sets 3). A wait checking SFE's own
   behaviour (a stream that must end) keeps failing, with `SlowWork.Limit` for its deadline. A test relying on Windows
   file locking is inconclusive elsewhere (it would just wait: `OldSheetHeldOpenDelaysTheNewTrickplayButDoesNotFailIt`).
+- `SqlServerMigrationTests` are inconclusive without `SFE_TEST_SQLSERVER` (a connection string to a server, no
+  database: `Server=(localdb)\MSSQLLocalDB;Integrated Security=true;TrustServerCertificate=true` on Windows); each
+  test makes a scratch database `SfeMigrationTest_<guid>` and drops it ([database](database.md)).
 - ffmpeg tests (`TrickplayTests`, `SimilarVideoTests`) are inconclusive without `SFE_TEST_FFMPEG`/PATH. Tiny clips
   finish in milliseconds: assert "waiting" states before starting `RunAsync`. Moving test pictures: lavfi
   `mandelbrot`, `life`.
