@@ -5,6 +5,20 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ## Unreleased
 
+### Breaking
+
+- **File fingerprints, version 2.** A file's fingerprint (duplicates, moved files) is now made from its first and
+  last megabyte and its size (XxHash128), no longer from its first megabyte alone (SHA-1): files that differ only at
+  their end are no longer taken for duplicates. Fingerprints read `2:` and 32 hexadecimal digits
+  (in `api/v1/duplicates` and Sfe.Client's `DuplicateGroup.Fingerprint`). The update clears the old ones
+  (SQL Server migration; SQLite at start) and the next scan makes them again, reading up to 2 MB of each file;
+  meanwhile duplicates leave those files out and missing files recorded before are recognised by name, size and
+  date. See [docs/upgrading.md](docs/upgrading.md#to-20).
+- **The C# client library's package is `Otools.Net.Sfe.Client`** (was `Sfe.Client`), like its namespace
+  (unchanged): a project referencing `Sfe.Client` changes that reference, not its code. The release's files are
+  `Otools.Net.Sfe.Client.<version>.nupkg` and `.snupkg`, its symbols with SourceLink to the source on GitHub. See
+  [docs/reference/client-library.md](docs/reference/client-library.md#installing-it).
+
 ### Added
 
 - **PostgreSQL** (15 or later) as a third database, next to SQLite and SQL Server: `Sfe:Database:Provider` =
@@ -13,21 +27,6 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   only), full paths follow the file system. Backups name its databases, to save with `pg_dump`. For new installs:
   an existing one can't be moved to it. See [docs/configuration.md](docs/configuration.md#database) and the compose
   example in [docs/docker.md](docs/docker.md#with-postgresql).
-
-### Changed
-
-- **The C# client library is named `Otools.Net.Sfe.Client`**, like its namespace (unchanged): the release's files
-  are `Otools.Net.Sfe.Client.<version>.nupkg` and `.snupkg` (were `Sfe.Client.<version>…`), its symbols with
-  SourceLink to the source on GitHub. See
-  [docs/reference/client-library.md](docs/reference/client-library.md#installing-it).
-
-- **Breaking: file fingerprints, version 2.** A file's fingerprint (duplicates, moved files) is now made from its
-  first and last megabyte and its size (XxHash128), no longer from its first megabyte alone (SHA-1): files that
-  differ only at their end are no longer taken for duplicates. Fingerprints read `2:` and 32 hexadecimal digits
-  (in `api/v1/duplicates` and Sfe.Client's `DuplicateGroup.Fingerprint`). The update clears the old ones
-  (SQL Server migration; SQLite at start) and the next scan makes them again, reading up to 2 MB of each file;
-  meanwhile duplicates leave those files out and missing files recorded before are recognised by name, size and
-  date. See [docs/upgrading.md](docs/upgrading.md#to-20).
 
 ### Fixed
 

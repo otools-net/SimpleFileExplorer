@@ -970,12 +970,26 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
   Docker quick start, badges (build, version, NuGet, licence), fresh screenshots, link to the in-app help.
   `CHANGELOG.md` `## 2.0.0` with breaking changes called out; version 2.0.0 at the merge into `main`
   ([versioning-and-changelog](versioning-and-changelog.md)). Pre-releases (`-rc.1`) allowed by the build scripts.
+  - [x] **8.4a README, changelog, pre-releases** (2026-11-30): README rewritten (pitch, connections and sync
+    jobs in the highlights, which it didn't name, Docker first in the quick start, four screenshots of `docs/images/`
+    taken 2026-11-27/28, the help inside SFE); badges build, version (git tags), licence: **no NuGet badge** while
+    the package isn't on nuget.org (Decisions). `docs/README.md` lists Connections. Changelog: `### Breaking` first
+    (fingerprints v2, the package's id). Pre-releases already worked (build scripts, `SemanticVersion`, the image's
+    tags); their parts now compare as SemVer says (`rc.9` < `rc.10`), and the note says how to make one.
+  - [ ] **8.4b 2.0.0** (the owner's go): the whole .NET suite on Linux in WSL (and on PostgreSQL), `<Version>`
+    2.0.0 (or `2.0.0-rc.1` first), `## Unreleased` → `## 2.0.0`, `edge` pushed and checked in CI (with 8.0's
+    tick: the SQL Server and PostgreSQL jobs), merged into `main`, tag `v2.0.0`. Then this plan is deleted
+    (its open points moved to a lasting note, see the top).
 
 ## Handover (read first when resuming)
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-30, night):** **8.3b–d** done in one session (owner: "all the steps of postgres"):
+- **Last session (2026-11-30, late night):** **8.4a** done (README, changelog's `### Breaking`, pre-release
+  versions ordered as SemVer). Next: **8.4b**, the release itself, only on the owner's go (version, Linux suite,
+  CI, merge, tag); 8.0's tick with it.
+
+- **Session before (2026-11-30, night):** **8.3b–d** done in one session (owner: "all the steps of postgres"):
   the provider, its migrations project, the suite on PostgreSQL (locally `agents/tools/postgres-check/tests.sh`, CI
   job `test-postgres`), the docs. Next: **8.4** (README and 2.0.0); 8.0's tick still waits for the owner's look at
   CI, which now also has `test-postgres` (not yet seen running there). Traps: a model change now needs **two**

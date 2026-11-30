@@ -50,7 +50,8 @@ Everything about installing, using and administering **SFE — Simple File Explo
 | [Trickplay](administration/trickplay.md) | Frames along each video, hover previews |
 | [Picture editor](administration/picture-editor.md) | Where edited pictures go, their quality |
 | [Spaces & accounts](administration/spaces-and-accounts.md) | Spaces (libraries), groups, accounts, visitors |
-| [Background tasks](administration/background-tasks.md) | Tasks, schedules, history and logs |
+| [Connections](administration/connections.md) | Dropbox, Google Drive, WebDAV, Nextcloud, SFTP and FTP: setting them up, adding one, browsing, searching and tagging their files, copies with the library |
+| [Background tasks](administration/background-tasks.md) | Tasks, schedules, history and logs, sync jobs |
 | [Logs](administration/logs.md) | The server's messages, warnings and errors, searched by text, date and severity |
 | [System](administration/system.md) | Version, API reference, installation, backups |
 | [My account](administration/my-account.md) | Personal preferences, password |
@@ -63,7 +64,7 @@ Everything about installing, using and administering **SFE — Simple File Explo
 | [Settings by level](reference/settings-levels.md) | Environment, server, space and user values; locks |
 | [Search syntax](reference/search-syntax.md) | Every search term, with the fine print |
 | [API](reference/api.md) | The JSON API: its address (`/api/v1`), what stays compatible, the old addresses, error types, its documentation |
-| [C# client library](reference/client-library.md) | The `Sfe.Client` package for .NET programs: installing it, the token, examples (files, uploads, jobs, search, tags), errors, versions |
+| [C# client library](reference/client-library.md) | The `Otools.Net.Sfe.Client` package for .NET programs: installing it, the token, examples (files, uploads, jobs, search, tags), errors, versions |
 | [Changes from the .NET Framework version](reference/changes-from-netfx.md) | What the port changed |
 
 ## Words used in these pages

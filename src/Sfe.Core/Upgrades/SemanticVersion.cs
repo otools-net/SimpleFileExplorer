@@ -49,9 +49,41 @@ public sealed record SemanticVersion(int Major, int Minor, int Patch, string? Pr
             (null, null) => 0,
             (null, _) => 1,
             (_, null) => -1,
-            var (a, b) => string.CompareOrdinal(a, b),
+            var (a, b) => ComparePreReleases(a, b),
         };
     }
+
+    // SemVer 2.0 §11: dot-separated parts compared in turn, numbers as numbers (rc.9 < rc.10) and before words;
+    // a pre-release that runs out of parts first comes first (rc < rc.1).
+    private static int ComparePreReleases(string a, string b)
+    {
+        var left = a.Split('.');
+        var right = b.Split('.');
+        for (var i = 0; i < Math.Min(left.Length, right.Length); i++)
+        {
+            var result = ComparePart(left[i], right[i]);
+            if (result != 0)
+                return result;
+        }
+        return left.Length.CompareTo(right.Length);
+    }
+
+    private static int ComparePart(string a, string b)
+    {
+        var aNumber = a.All(char.IsAsciiDigit);
+        var bNumber = b.All(char.IsAsciiDigit);
+        return (aNumber, bNumber) switch
+        {
+            (true, true) => CompareDigits(a.TrimStart('0'), b.TrimStart('0')),
+            (true, false) => -1,
+            (false, true) => 1,
+            _ => string.CompareOrdinal(a, b),
+        };
+    }
+
+    // Numbers of any length: the longer is larger, else digit by digit.
+    private static int CompareDigits(string a, string b) =>
+        a.Length != b.Length ? a.Length.CompareTo(b.Length) : string.CompareOrdinal(a, b);
 
     public static bool operator <(SemanticVersion a, SemanticVersion b) => a.CompareTo(b) < 0;
 

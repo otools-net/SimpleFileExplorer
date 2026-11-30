@@ -421,6 +421,11 @@ public sealed class MigrationTests
         Assert.IsTrue(Parse("1.3.0-beta.1") < Parse("1.3.0"));
         Assert.IsTrue(Parse("2.0.0") > Parse("1.99.99"));
         Assert.AreEqual(0, Parse("1.2.3+abcdef").CompareTo(Parse("1.2.3")));
+        Assert.IsTrue(Parse("2.0.0-rc.9") < Parse("2.0.0-rc.10"), "Numeric parts compare as numbers");
+        Assert.IsTrue(Parse("2.0.0-rc") < Parse("2.0.0-rc.1"), "Fewer parts first");
+        Assert.IsTrue(Parse("2.0.0-beta.2") < Parse("2.0.0-rc.1"));
+        Assert.IsTrue(Parse("2.0.0-rc.1") < Parse("2.0.0-rc.a"), "Numbers before words");
+        Assert.IsTrue(Parse("2.0.0-rc.2") < Parse("2.0.0"));
         Assert.IsFalse(SemanticVersion.TryParse("1.2", out _));
         Assert.IsFalse(SemanticVersion.TryParse("1.2.x", out _));
         Assert.IsFalse(SemanticVersion.TryParse(null, out _));
