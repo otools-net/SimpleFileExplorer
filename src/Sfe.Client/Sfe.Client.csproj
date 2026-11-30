@@ -14,7 +14,7 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <PackageId>Sfe.Client</PackageId>
+    <PackageId>Otools.Net.Sfe.Client</PackageId>
     <Title>SFE client library</Title>
     <Authors>otools-net</Authors>
     <Description>Client of the HTTP API (v1) of SFE, Simple File Explorer.</Description>

@@ -9,9 +9,9 @@ external-access epic (plan done 2026-11-15, epic finalized 2026-11-19).
 
 ## Design
 
-- Two layers in one package (`netstandard2.0` + `net8.0`, namespace `Otools.Net.Sfe.Client`, package id
-  `Sfe.Client`): the **facade** (`sfe.Files`, `Search`, `Tags`, `Trash`, `Properties`, `Archives`, `Libraries`,
-  `Server`, `Connections`) and **`sfe.Raw`**, Kiota's client of every v1 route (administration included), on the
+- Two layers in one package (`netstandard2.0` + `net8.0`, namespace and package id `Otools.Net.Sfe.Client`,
+  project and assembly `Sfe.Client`): the **facade** (`sfe.Files`, `Search`, `Tags`, `Trash`, `Properties`,
+  `Archives`, `Libraries`, `Server`, `Connections`) and **`sfe.Raw`**, Kiota's client of every v1 route (administration included), on the
   same `HttpClient`.
 - Why Kiota (spike of 2026-11-14 against NSwag and Refitter): the only generator reading the OpenAPI 3.1 document as
   the server emits it (type arrays, `oneOf` with `null`) without a conversion, and tolerant of new enum words (read
@@ -153,13 +153,16 @@ external-access epic (plan done 2026-11-15, epic finalized 2026-11-19).
 ## Packaging
 
 - Version from `Directory.Build.props` (the app's); `build/build.ps1` and `build.sh` run
-  `dotnet pack src/Sfe.Client -c Release -p:Version=<version> -o artifacts` for every target: `Sfe.Client.<v>.nupkg`
-  and `.snupkg` join the release artifacts.
+  `dotnet pack src/Sfe.Client -c Release -p:Version=<version> -o artifacts` for every target:
+  `Otools.Net.Sfe.Client.<v>.nupkg` and `.snupkg` join the release artifacts.
+- **Package id `Otools.Net.Sfe.Client`** (owner, 2026-11-30): otools.net is the domain under which more of the
+  owner's applications and packages are published, so its ids start with `Otools.Net.` (a prefix the owner can
+  reserve on nuget.org). It was `Sfe.Client` up to 1.87 (release files only, never on nuget.org).
 - **nuget.org** (from 2.0): `docker-image.yml`'s job `nuget` packs on every run (pushes to `main`, tags, manual),
   checks the package (`agents/tools/client-package/check.sh`: metadata, both targets, SourceLink) and keeps it as the
   run's artifact; a `v*` tag pushes it (`dotnet nuget push --skip-duplicate`; the `.snupkg` goes with it) with the
-  repository secret `NUGET_API_KEY` (missing = a warning, nothing pushed). Id `Sfe.Client` (free on 2026-11-30);
-  app and client keep one version.
+  repository secret `NUGET_API_KEY` (missing = a warning, nothing pushed). App and client
+  keep one version.
 - SourceLink comes with the .NET SDK; `RepositoryUrl` is written in the project, and `ContinuousIntegrationBuild`
   is set under GitHub Actions only. A clone whose `origin` is an SSH alias (this machine: `git@github-otools:…`)
   gets an empty SourceLink map ("Source Link is empty" in a `-v:n` build): the package is fine, its debugging

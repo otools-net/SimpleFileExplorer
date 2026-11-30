@@ -1,8 +1,8 @@
 # Checking the client package
 
-`check.sh` checks a packed `Sfe.Client` (`.nupkg` and `.snupkg`) before it is published on nuget.org: id, version,
-MIT licence, readme, project page, repository with its commit, both targets' DLL and XML docs, and the symbols'
-SourceLink map to the commit on GitHub. CI runs it before every push to nuget.org (`docker-image.yml`, job `nuget`);
+`check.sh` checks a packed `Otools.Net.Sfe.Client` (`.nupkg` and `.snupkg`) before it is published on nuget.org:
+id, version, MIT licence, readme, project page, repository with its commit, both targets' DLL and XML docs, and the
+symbols' SourceLink map to the commit on GitHub. CI runs it before every push to nuget.org (`docker-image.yml`, job `nuget`);
 note: [client-library](../../docs/features/client-library.md#packaging).
 
 ```sh

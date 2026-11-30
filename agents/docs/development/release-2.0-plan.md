@@ -911,8 +911,8 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
   compared: relinked by name, size and date (`Relink:MatchByName`).
 - [x] **8.2 Sfe.Client on nuget.org** (IDEA-024, S–M). Package id `Sfe.Client` if free on nuget.org (else
   `Otools.Net.Sfe.Client`, the namespace); SourceLink and `RepositoryUrl`; a workflow job packing and pushing on
-  `v*` tags with `NUGET_API_KEY` (owner adds the secret). App and client keep one version. Done: `Sfe.Client` was
-  free; job `nuget` in `docker-image.yml` (packs and checks on every run, pushes on tags; no secret = a warning);
+  `v*` tags with `NUGET_API_KEY` (owner adds the secret). App and client keep one version. Done: id
+  **`Otools.Net.Sfe.Client`** (owner's choice, see Decisions; free on nuget.org); job `nuget` in `docker-image.yml` (packs and checks on every run, pushes on tags; no secret = a warning);
   `agents/tools/client-package/check.sh`; SourceLink checked in a clone with an https remote (this one's SSH alias
   leaves it empty). Not yet seen running in CI; the owner adds `NUGET_API_KEY` (a nuget.org key for `Sfe.Client`,
   push only) before the 2.0.0 tag ([client-library](../features/client-library.md#packaging)).
@@ -1101,6 +1101,11 @@ Where the work stands, for a session that picks it up. Update it at the end of e
     exists for the asset"): run it again, the second build succeeds.
 
 ## Decisions
+
+**Package id `Otools.Net.Sfe.Client`** (owner, 2026-11-30): otools.net is the domain under which more applications
+and packages will be published, so the client library's nuget.org id starts with it (not `Sfe.Client`); the
+release's package files are named after it too. Projects, assemblies and folders keep `Sfe.*`
+([namespaces](namespaces.md)).
 
 **1.87.0 before 2.0** (owner, 2026-11-30): what `edge` had after 7.2b is released as 1.87.0 (the 1.x rules) before
 8.1, the breaking step, is committed; 8.1's work in progress was kept apart (a patch) meanwhile, and goes under a

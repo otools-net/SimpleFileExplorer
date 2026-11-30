@@ -7,9 +7,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
-- **Sfe.Client on nuget.org.** The C# client library is published on nuget.org with each release
-  (`dotnet add package Sfe.Client`), its symbols with SourceLink to the source on GitHub. See
-  [docs/reference/client-library.md](docs/reference/client-library.md#installing-it).
+- **The C# client library on nuget.org**, as `Otools.Net.Sfe.Client` (`dotnet add package
+  Otools.Net.Sfe.Client`), with each release, its symbols with SourceLink to the source on GitHub. Its files in a
+  release are named after it too (`Otools.Net.Sfe.Client.<version>.nupkg`, was `Sfe.Client.<version>.nupkg`); the
+  namespace is unchanged. See [docs/reference/client-library.md](docs/reference/client-library.md#installing-it).
 
 ### Changed
 
