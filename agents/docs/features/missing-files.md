@@ -6,7 +6,9 @@ client `src/app/tracking/`.
 - The indexer never deletes a tagged file outright: `MissingFileRecorder` (static, avoids a DI cycle RelinkService →
   TagService → DirectoryIndexer) copies it to `MissingFiles`/`MissingFileTags` in the delete's transaction.
 - Matching runs once per scan after `IndexAsync`.
-- Auto-relink: single candidate (size + `Sha1`, or name/ext/size/mtime without fingerprint) registered *after* the
+- Auto-relink: single candidate (size + `Sha1`, or name/ext/size/mtime without a current fingerprint) registered *after* the
   original `RegisterTime`, same name breaks ties; the thumbnail/trickplay cache moves with it.
 - Tests: "registered after" ordering needs separate scans (one scan is parallel); junctions/hard links with
   `cmd /c mklink /J|/H` ([testing-backend.md](../development/testing-backend.md)).
+- `MissingFiles.Sha1` keeps the fingerprint the file had when it went missing: one of before 2.0 (no `2:`) can't be
+  made again (the file is gone), so it is never compared (`FileFingerprint.IsCurrent`): such a file goes by name.

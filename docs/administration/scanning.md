@@ -47,7 +47,7 @@ programs write. A media extension can't be one of them.
 
 | Setting | Default | |
 |---|---|---|
-| **Fingerprint files** | on | Reads a fingerprint of each file (its first megabyte) for [duplicates](duplicates-and-moves.md) and [moved files](duplicates-and-moves.md#moved-files) (`Sfe:Scan:ComputeHashes`) |
+| **Fingerprint files** | on | Reads a fingerprint of each file (its first and last megabyte) for [duplicates](duplicates-and-moves.md) and [moved files](duplicates-and-moves.md#moved-files) (`Sfe:Scan:ComputeHashes`) |
 | **Read resolutions and durations** | on | Photos from their first bytes (JPEG, PNG, GIF, BMP, WebP; other formats through ffmpeg), videos and audio through ffmpeg (`Sfe:Scan:ReadResolution`) |
 | **Index folders as they are opened** | on | A folder someone opens is indexed in the background, that folder only (not the folders inside it), at most once every 10 minutes; see below (`Sfe:Scan:IndexWhenListed`) |
 | **Folders scanned at once** | 4 | A server setting (`Sfe:Scan:Parallelism`) |

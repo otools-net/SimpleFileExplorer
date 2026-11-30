@@ -205,10 +205,10 @@ public sealed class FileTrackingTests
     [TestMethod]
     public async Task FilesThatDifferPastTheFingerprintAreNotRemoved()
     {
-        // Same size and same first megabyte (what the fingerprint reads): listed as duplicates, yet different.
-        var content = new byte[FileFingerprint.ChunkSize + 4096];
+        // Same size, first and last megabyte (what the fingerprint reads): listed as duplicates, yet different.
+        var content = new byte[3 * FileFingerprint.ChunkSize];
         await File.WriteAllBytesAsync(_library.FullPath("same-start-a.bin"), content, TestContext.CancellationToken);
-        content[^1] = 1;
+        content[FileFingerprint.ChunkSize + 1000] = 1;
         await File.WriteAllBytesAsync(_library.FullPath("same-start-b.bin"), content, TestContext.CancellationToken);
         await ScanAsync();
         Assert.ContainsSingle((await Duplicates.FindAsync("", null, null, TestContext.CancellationToken))!.Groups);

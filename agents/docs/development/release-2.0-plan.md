@@ -862,7 +862,7 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 ### Phase 8: release 2.0
 
 - [ ] **8.0 Tests found missing** (owner, 2026-11-30: tests of any kind found missing or needed on the way are
-  planned here, one line each, done before 8.3; a small one is done in its own step instead):
+  planned here, one line each, done before 8.4; a small one is done in its own step instead):
   - [ ] e2e spec for **Administration › Background tasks › Sync jobs** on phones (android, iphone): the list, the
     editor's two folder pickers, Run and its progress, Dry run and its list, Run and delete, **Schedule** and the
     next run shown on the job (the page has client specs only; the e2e quick set doesn't open it).
@@ -874,16 +874,57 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     2026-11-30) instead of the quick set: the `|` or the argument seems lost on the way to Playwright (Windows,
     Git Bash). Fix it and give the tool a test passing an argument with `|` through. In that full run, 4 specs
     (files 49 and 200, listing 21, smoke 5) failed and passed alone: look at them under load.
-- [ ] **8.1 Hash v2 (breaking)** (IDEA-014, M). Today: SHA-1 of the first 1 MB (`FileFingerprint`), stored in
+  - [ ] SQL Server migrations tested automatically: the suite runs on SQLite only, and data migrations
+    (`FingerprintsV2` clearing old fingerprints) were checked by hand on LocalDB (local-machine-rules has the
+    commands). A test, skipped without a SQL Server (`SFE_TEST_SQLSERVER` connection string; LocalDB on Windows,
+    a service container in CI), that migrates a scratch database to the migration before, seeds rows, migrates on
+    and checks them (`FingerprintsV2`: v1 values cleared, `2:` kept), then drops it.
+- [x] **8.1 Hash v2 (breaking)** (IDEA-014, M). Today: SHA-1 of the first 1 MB (`FileFingerprint`), stored in
   `Files.Sha1` (40 chars), used by duplicates (with size), relink, editors' refresh. Owner's choice: **first 1 MB +
   last 1 MB + the file size, new algorithm**: XxHash128 (`System.IO.Hashing`, Microsoft) with a version prefix
   (`2:` + 32 hex = 34 chars, fits the column, name kept); migration clears v1 values (both providers), scans
   recompute (rows with an empty hash are already re-hashed); relink and duplicates ignore v1 values meanwhile and
   say "hashes being recomputed". Sfe.Client `DuplicateGroup.Fingerprint` changes value: breaking, in the changelog.
+  Done 2026-11-30 (after 1.87.0): [duplicates](../features/duplicates.md). `FileFingerprint`: first MB, last MB
+  (a file under 2 MB read once, whole), size as 8 bytes LE; `IsCurrent`. SQL Server migration `FingerprintsV2`
+  (in batches of 50,000; checked on LocalDB); SQLite `OldFingerprints` at each start (two ranges of the `Sha1`
+  index: `< '2:'` or `>= '2;'`, nothing read once done). No upgrade step: a step can't reach every space's index.
+  "Hashes being recomputed": the duplicates page already counts files without a fingerprint "until they are
+  scanned again", which is what the upgrade leaves. Missing files keep their old hash (their file is gone), never
+  compared: relinked by name, size and date (`Relink:MatchByName`).
 - [ ] **8.2 Sfe.Client on nuget.org** (IDEA-024, S–M). Package id `Sfe.Client` if free on nuget.org (else
   `Otools.Net.Sfe.Client`, the namespace); SourceLink and `RepositoryUrl`; a workflow job packing and pushing on
   `v*` tags with `NUGET_API_KEY` (owner adds the secret). App and client keep one version.
-- [ ] **8.3 README and 2.0.0** (IDEA-024, S). README without the alpha warning: one-line pitch, highlights,
+- [ ] **8.3 PostgreSQL** (owner, 2026-11-30: before 2.0; L, split, one session each). A third database provider
+  next to SQL Server and SQLite, for the index of every space and the accounts' database. Nothing to upgrade
+  (no install runs on it yet); both other providers keep working unchanged. What differs today (checked
+  2026-11-30): 12 places branch on `IsSqlServer()` / `IsSqlite()` (`DatabaseSchema`, `InstalledVersion`,
+  `OldFingerprints`, `RemoteIndexSearch`, `RemoteScopeTagger`, `RemoteTrees`, both contexts); collations
+  `NOCASE` (SQLite) and `Latin1_General_BIN2` (`NameKey`); computed columns (`Pixels`, the remote index);
+  `EF.Functions.Like` in search, remote search and the audit log (case-insensitive today, not in PostgreSQL);
+  dates kept as local times (`DateTimeKind.Local`: Npgsql wants UTC for `timestamptz`).
+  - [ ] **8.3a Design note** (S): `agents/docs/development/postgres.md` deciding, with measurements on a real
+    server (Docker, like the self-hostable providers): the provider package
+    (`Npgsql.EntityFrameworkCore.PostgreSQL` for EF 10) and the lowest PostgreSQL version; where its migrations live
+    (a folder or assembly per provider, `MigrationsAssembly`, design-time factories for both contexts); case rules
+    (an ICU nondeterministic collation for the `NOCASE` columns and paths, and whether `LIKE` works on it in the
+    versions supported, or `ILIKE` / `lower()` indexes), `C` for binary keys; date columns
+    (`timestamp without time zone` for local times); the computed columns' SQL; retries (`EnableRetryOnFailure`);
+    large `Contains` lists (arrays). Owner's decisions found on the way go under Decisions, defaults taken noted.
+  - [ ] **8.3b Provider and schema** (M): `DatabaseProvider.Postgres` (`Sfe:Database:Provider`, connection
+    string), first migrations of both contexts made from today's model, `DatabaseSchema` and the other branches
+    taught the third provider, the raw SQL written for it; the server starting on an empty database and a scan,
+    search and tags working (a light live check in Docker, as `agents/tools/*-check/`).
+  - [ ] **8.3c The suite on PostgreSQL** (M): the server tests run on PostgreSQL too (a switch such as
+    `SFE_TEST_POSTGRES`, a database per test or a pool like SQLite's; locally in Docker or WSL, in CI a service
+    container), and every difference found fixed (case of names and paths, sorts and keyset cursors, `LIKE`,
+    dates, the remote index's `NameKey`); with 8.0's SQL Server migration test, a migration test per provider.
+  - [ ] **8.3d Installing and docs** (S–M): the installation page and the configuration docs name PostgreSQL
+    (connection string, rights the account needs), a Docker Compose example with a PostgreSQL service, backups
+    (what `BackupSources` holds for it: the configuration, not the data; `pg_dump` in the docs, as SQL Server's),
+    `docs/upgrading.md` and the changelog; moving an existing install from SQLite or SQL Server to it is not part
+    of 2.0 unless the owner asks (an open point).
+- [ ] **8.4 README and 2.0.0** (IDEA-024, S). README without the alpha warning: one-line pitch, highlights,
   Docker quick start, badges (build, version, NuGet, licence), fresh screenshots, link to the in-app help.
   `CHANGELOG.md` `## 2.0.0` with breaking changes called out; version 2.0.0 at the merge into `main`
   ([versioning-and-changelog](versioning-and-changelog.md)). Pre-releases (`-rc.1`) allowed by the build scripts.
@@ -893,14 +934,15 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
 - **Last session (2026-11-30, night):** **7.2b** done (sync jobs scheduled:
-  [sync-jobs](../features/sync-jobs.md#schedules)). Phase 7 is done. Then **1.87.0** was made on `edge` (owner:
-  released before 2.0, see Decisions); next: **8.1** (hash v2, breaking: done last before 8.2 / 8.3), whose work in
-  progress (fingerprint, SQLite clear `OldFingerprints`, relink of old hashes by name, tests, docs) is a patch kept
-  outside the repository (where: `agents/local-machine-rules.md`); still to do in it: the SQL Server migration
-  `FingerprintsV2` (`UPDATE … SET Sha1 = NULL WHERE LEFT(Sha1, 2) <> '2:'`). Also open: **8.0** (tests found
-  missing). Server code that must act as an account outside a request (a schedule) can do as
-  `ScheduledSyncRuns`: a `DefaultHttpContext` with the account's claims, `TenantRequestServices`, the accessor set
-  then cleared, and the route's own method; check the account first (no account = a visitor of the default space).
+  [sync-jobs](../features/sync-jobs.md#schedules)), then **1.87.0** made on `edge` (owner: released before 2.0, see
+  Decisions; `edge` pushed, `main` and the tag `v1.87.0` wait for the owner's look at CI), then **8.1** (hash
+  v2, breaking: `main` may only get it as 2.0.0). Next: **8.0** (tests found missing), then **8.2**, **8.3a–d**
+  (PostgreSQL, the owner's addition), **8.4**.
+  Server code that must act as an account outside a request (a schedule) can do as `ScheduledSyncRuns`: a
+  `DefaultHttpContext` with the account's claims, `TenantRequestServices`, the accessor set then cleared, and the
+  route's own method; check the account first (no account = a visitor of the default space). `measure.mjs --check`
+  passed on 7.2b while `ScheduledSyncRuns.cs` was untracked and missed its long line (fixed with 8.1): `git add`
+  new files before the check.
 - **Session before (2026-11-29, late night):** **7.2a3** done (the sync jobs page). New client routes go in
   `api.service.ts` (room freed by `ApiRequests`); a route whose 409 is a refusal uses `getOrRefused` /
   `changeOrRefused`. The initial bundle was already 12 kB over its 980 kB warning budget before this step (now 14
@@ -1030,6 +1072,9 @@ Where the work stands, for a session that picks it up. Update it at the end of e
 8.1, the breaking step, is committed; 8.1's work in progress was kept apart (a patch) meanwhile, and goes under a
 `## To 2.0` heading of `docs/upgrading.md`. `edge` is pushed first and checked in CI by the owner before `main`
 and the tag.
+
+**PostgreSQL in 2.0** (owner, 2026-11-30): a third database provider before the release (8.3a–d); the old 8.3
+(README and 2.0.0) is now 8.4.
 
 Owner's answers (2026-11-20): 2.0 = everything; connectors Google Drive first; languages: prepare only; sync on SFE
 transfers; Trash kept + per-file previous versions; Merge added; hash with size and a new algorithm; dashboard first;

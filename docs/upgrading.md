@@ -31,6 +31,18 @@ to the earlier version by installing it again.
 - While the database can't be reached at all (e.g. SQL Server starts after SFE), the page says so and SFE keeps trying.
 - With `Sfe:Database:MigrateOnStartup` set to `false`, you update the schema yourself and SFE doesn't check versions.
 
+## To 2.0
+
+- **File fingerprints are made again.** SFE 2.0 fingerprints a file by its first and last megabyte and its size
+  (before: its first megabyte only), so files that differ only at their end are no longer listed as duplicates. The
+  update clears the fingerprints of before in every space's index (on SQLite when the space first starts); each
+  file gets its new one from the next scan of its folder, which reads up to 2 MB of each file once, like a first
+  scan. Until then, [duplicates](administration/duplicates-and-moves.md#duplicates) leaves those files out (the page
+  counts them) and a tagged file missing since before the update is recognised by its name, size and date
+  (**Recognise files without a fingerprint by name**) rather than its content. Programs reading
+  `api/v1/duplicates` (or `DuplicateGroup.Fingerprint` in Sfe.Client) get values of the new form, `2:`
+  followed by 32 hexadecimal digits.
+
 ## To 1.87
 
 - The accounts' database gets a new table, `HomeFolders` (each account's own [home folder](user-guide/browsing.md#home-folder)),

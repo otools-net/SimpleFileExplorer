@@ -402,7 +402,7 @@ public sealed class DirectoryIndexer(
             var resolution = ReadsResolution(file);
             if (
                 !changed
-                && (known!.Sha1 is not null || !Scan.ComputeHashes)
+                && (FileFingerprint.IsCurrent(known!.Sha1) || !Scan.ComputeHashes)
                 && (!LacksMediaProperties(file, known.Width, known.Duration) || !resolution)
             )
             {
@@ -444,7 +444,7 @@ public sealed class DirectoryIndexer(
             await CopyAsync(
                 file,
                 entry,
-                fingerprint: Scan.ComputeHashes && (changed || entry.Sha1 is null),
+                fingerprint: Scan.ComputeHashes && (changed || !FileFingerprint.IsCurrent(entry.Sha1)),
                 resolution: resolution && LacksMediaProperties(file, entry.Width, entry.Duration),
                 cancellationToken
             );

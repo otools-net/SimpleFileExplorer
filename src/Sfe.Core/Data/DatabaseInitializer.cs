@@ -10,5 +10,6 @@ public sealed class DatabaseInitializer(IDbContextFactory<SfeDbContext> dbFactor
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         await DatabaseSchema.InitializeAsync(db, logger, cancellationToken);
+        await OldFingerprints.ClearAsync(db, logger, cancellationToken);
     }
 }

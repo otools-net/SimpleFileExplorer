@@ -382,7 +382,7 @@ public sealed class RelinkService(
         CancellationToken cancellationToken
     )
     {
-        var sha1s = missing.Where(m => m.Sha1 is not null).Select(m => m.Sha1!).Distinct().ToList();
+        var sha1s = missing.Where(m => FileFingerprint.IsCurrent(m.Sha1)).Select(m => m.Sha1!).Distinct().ToList();
         var names = matchByName ? missing.Select(m => m.Name).Distinct().ToList() : [];
         if (sha1s.Count == 0 && names.Count == 0)
             return Array.Empty<Candidate>().ToLookup(_ => 0);
@@ -410,7 +410,7 @@ public sealed class RelinkService(
                 rows.Where(r =>
                         r.Size == m.Size
                         && (
-                            r.Sha1 is not null && m.Sha1 is not null
+                            FileFingerprint.IsCurrent(r.Sha1) && FileFingerprint.IsCurrent(m.Sha1)
                                 ? string.Equals(r.Sha1, m.Sha1, StringComparison.OrdinalIgnoreCase)
                                 : matchByName
                                     && SameName(r.Name, r.Extension, m)

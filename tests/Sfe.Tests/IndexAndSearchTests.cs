@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -527,34 +526,6 @@ public sealed class IndexAndSearchTests
         CollectionAssert.AreEqual(
             new[] { "Media/outside/Linked.txt" },
             (await SearchAsync("Linked", "")).Items.Select(i => i.Path).ToArray()
-        );
-    }
-
-    [TestMethod]
-    public async Task FingerprintIsTheSha1OfTheFirstMegabyte()
-    {
-        var path = _library.AddFile("hash.bin", 2 * FileFingerprint.ChunkSize);
-        var bytes = await File.ReadAllBytesAsync(path, TestContext.CancellationToken);
-        var expected = Convert.ToHexString(SHA1.HashData(bytes.AsSpan(0, FileFingerprint.ChunkSize)));
-
-        Assert.AreEqual(expected, await FileFingerprint.ComputeAsync(path, TestContext.CancellationToken));
-    }
-
-    [TestMethod]
-    public async Task SmallFilesGetFingerprintsOfTheirContent()
-    {
-        var a = _library.FullPath("small-a.txt");
-        var b = _library.FullPath("small-b.txt");
-        await File.WriteAllTextAsync(a, "a", TestContext.CancellationToken);
-        await File.WriteAllTextAsync(b, "b", TestContext.CancellationToken);
-
-        Assert.AreNotEqual(
-            await FileFingerprint.ComputeAsync(a, TestContext.CancellationToken),
-            await FileFingerprint.ComputeAsync(b, TestContext.CancellationToken)
-        );
-        Assert.AreEqual(
-            Convert.ToHexString(SHA1.HashData("a"u8)),
-            await FileFingerprint.ComputeAsync(a, TestContext.CancellationToken)
         );
     }
 

@@ -54,7 +54,8 @@ internal sealed class ScheduledSyncRuns(
         }
     }
 
-    /// <summary>The owner's state checked first (a request of no account would be a visitor's), then the route.</summary>
+    /// <summary>The owner's state checked first (a request of no account would be a visitor's), then the
+    /// route.</summary>
     private static async Task<IResult> RunAsOwnerAsync(int jobId, HttpContext context, int scheduleId)
     {
         var services = context.RequestServices;
