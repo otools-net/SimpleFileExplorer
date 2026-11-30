@@ -868,16 +868,26 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     next run shown on the job (the page has client specs only; the e2e quick set doesn't open it). Done:
     `sync.spec.ts`; its final layout check found the admin crumb back to the sections 18 px high on phones (passing
     only when nothing was near): now 24 px, checked in `admin.spec.ts`.
-  - [ ] The full `dotnet test` run's memory: its test host reached 10.8 GB of this machine's 16 GB (2026-11-30;
+  - [x] The full `dotnet test` run's memory: its test host reached 10.8 GB of this machine's 16 GB (2026-11-30;
     38 min, 16 tests failing by timeouts or "database is locked" in their initialisation, passing alone). Find the
     tests keeping factories, libraries or caches alive (a memory snapshot per class, or `dotnet-counters`), and a
-    test or check that the suite stays under a budget.
+    test or check that the suite stays under a budget. Done: **every test server stayed in memory** (12–18 MB each),
+    kept by timers started during its start-up that captured the test factory's `AsyncLocal` (SQLite's pools: the
+    start-up now runs through `Detached.Run`) and by ASP.NET's rate limiter, whose timer runs for good (tests dispose
+    its limiters when a server stops: `RateLimiterDisposal`, owner's choice over owning the limiter);
+    `TestServerMemoryTests` fails if a server stays. Found with `MemoryProbe` (`SFE_TEST_MEMORY_LOG`,
+    `memory.mjs`) and a dump read by `agents/tools/memory-roots/`
+    ([testing-backend](testing-backend.md)). The full run: 2678 passed, 0 failed, 15 min, peak 1.6 GB.
   - [x] `node agents/tools/tests/run.mjs e2e -- --grep "@smoke|@reported"` ran every spec (475 tests, 16 min,
     2026-11-30) instead of the quick set. Done: the `|` arrived intact; without `--project` the `@reported @timing`
     tests picked `android-slow`, whose `dependencies` ran every device in full. The quick set is now named
     (`run.mjs quick`, `npm run e2e:quick`, CI uses it), checked by `node --test agents/tools/tests/`.
-  - [ ] In that accidental full run, 4 specs (files 49 and 200, listing 21, smoke 5) failed and passed alone: look
-    at them under load (a full `run.mjs e2e`).
+  - [x] In that accidental full run, 4 specs (files 49 and 200, listing 21, smoke 5) failed and passed alone: look
+    at them under load (a full `run.mjs e2e`). Done: a full run (2026-11-30, 607 tests, 17 min) passed those 4 and
+    failed one other (`tags.spec.ts:82` on iphone: the menu of a held tag chip not open in 10 s), which passed 24 times
+    out of 24 alone: one different test per full run on this machine, none twice, so load, not a spec. Its evidence
+    was lost (the next run rewrites `<tmp>/sfe-e2e/results`): copy a failure's folder before running again. Retries
+    for local full runs (Playwright reports them as flaky) are the owner's call: an open point.
   - [x] SQL Server migrations tested automatically: the suite runs on SQLite only, and data migrations
     (`FingerprintsV2` clearing old fingerprints) were checked by hand on LocalDB (local-machine-rules has the
     commands). A test, skipped without a SQL Server (`SFE_TEST_SQLSERVER` connection string; LocalDB on Windows,
@@ -940,7 +950,16 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-30, night):** **7.2b** done (sync jobs scheduled:
+- **Last session (2026-11-30, day):** **8.0** done except the closing tick: the e2e quick set named (`run.mjs
+  quick`; `--grep` alone ran every device through `android-slow`'s dependencies), `sync.spec.ts` (it found the
+  admin crumb 18 px high on phones: fixed), `SqlServerMigrationTests` (LocalDB here, a service container in CI: not
+  yet seen running there), the e2e load failures looked at (one different test per full run: an open point), the
+  .NET suite's memory fixed (15 min and 1.6 GB instead of 38 min and 10.8 GB). Next: tick **8.0** after the owner's
+  look at CI (the SQL Server container), then **8.2**, **8.3a–d**, **8.4**. Traps met: .NET 10's `createdump`
+  takes no pid (it dumps the process that starts it); a dump's stack roots are stale slots, read handles and
+  statics; the memory probe slows a full run into timeouts (measure with it, check without); a Playwright failure's
+  folder is rewritten by the next run (copy it first).
+- **Session before (2026-11-30, night):** **7.2b** done (sync jobs scheduled:
   [sync-jobs](../features/sync-jobs.md#schedules)), then **1.87.0** made on `edge` (owner: released before 2.0, see
   Decisions; `edge` pushed, `main` and the tag `v1.87.0` wait for the owner's look at CI), then **8.1** (hash
   v2, breaking: `main` may only get it as 2.0.0). Next: **8.0** (tests found missing), then **8.2**, **8.3a–d**
@@ -1115,6 +1134,9 @@ Kept when this plan is deleted: move them to a lasting note or a new plan.
 - **Heavy load tests, once there are resources** (owner, 2026-11-24): uploads of files over 8 GB (100+ GB on a
   scratch disk, library and connections), with the 4.3c tool and a larger size. Not run before: this machine hasn't
   the disk, memory or time for them ([testing](testing.md): 8 GB at most per file).
+
+- **e2e retries on this machine** (2026-11-30): a full local run fails one different test under load each time
+  (passing alone). `retries: 1` outside CI would pass them and still name them as flaky; not set without the owner.
 
 - **Restoring from a provider's own trash inside SFE** (Dropbox, Drive; owner, 2026-11-28): after 2.0. Today it is
   undone at the provider. See [connection-trash](../features/connection-trash.md).

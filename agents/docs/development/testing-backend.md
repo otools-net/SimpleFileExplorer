@@ -20,6 +20,16 @@ Rules and infrastructure: [testing.md](testing.md). Search expectations: [search
   failed; `SFE_TEST_TIME_FACTOR` multiplies the limits (the GitHub workflow sets 3). A wait checking SFE's own
   behaviour (a stream that must end) keeps failing, with `SlowWork.Limit` for its deadline. A test relying on Windows
   file locking is inconclusive elsewhere (it would just wait: `OldSheetHeldOpenDelaysTheNewTrickplayButDoesNotFailIt`).
+- **A test server must be collected once disposed** (`TestServerMemoryTests`): kept ones took the full run's test
+  host past 10 GB (2026-11-30). What kept them: timers started while the server started captured the test factory's
+  `AsyncLocal` (`HostFactoryResolver+HostingListener`, set while `WebApplicationFactory` runs `Main`), which holds
+  the factory, its clients and the app: SQLite's process-wide pool timers (startup now runs through `Detached.Run`
+  in `Program.cs`), and ASP.NET's rate-limiting middleware, whose limiters are never disposed and whose timer runs
+  for good (the tests dispose them when a server stops: `Infrastructure/RateLimiterDisposal`, by reflection, owner's
+  choice). A new process-wide timer or cache holding a server fails that test: find the root with
+  [memory-roots](../../tools/memory-roots/README.md).
+- Memory over a run: `SFE_TEST_MEMORY_LOG=<file>` (`Infrastructure/MemoryProbe`) writes a line after each test (heap,
+  working set, test servers alive), `node agents/tools/tests/memory.mjs <file>` sums it up by class.
 - `SqlServerMigrationTests` are inconclusive without `SFE_TEST_SQLSERVER` (a connection string to a server, no
   database: `Server=(localdb)\MSSQLLocalDB;Integrated Security=true;TrustServerCertificate=true` on Windows); each
   test makes a scratch database `SfeMigrationTest_<guid>` and drops it ([database](database.md)).

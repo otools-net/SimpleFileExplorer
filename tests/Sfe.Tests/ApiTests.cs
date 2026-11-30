@@ -37,12 +37,7 @@ public sealed class ApiTests
     public async Task InitializeAsync()
     {
         _library = new TestLibrary();
-        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-        {
-            builder.UseEnvironment("Testing");
-            foreach (var (key, value) in _library.Settings())
-                builder.UseSetting(key, value);
-        });
+        _factory = ApiClients.CreateFactory(_library);
         // Signed in as the server administrator the setup creates: every right.
         _client = await ApiClients.SetUpAsync(_factory, Token);
     }

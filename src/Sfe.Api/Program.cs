@@ -150,7 +150,7 @@ app.MapFallbackToFile("index.html");
 // confirmed with the setup code on the update page, before anything touches its databases or settings. Otherwise the
 // schema, the first library, the rights added since and the settings are brought up as at every start.
 var migration = app.Services.GetRequiredService<MigrationCoordinator>();
-await migration.InitializeAsync();
+await Detached.Run(() => migration.InitializeAsync()); // timers started from here: Detached says why
 var setupOptions = app.Services.GetRequiredService<IOptionsMonitor<SetupOptions>>();
 var code = setupOptions.CurrentValue;
 
@@ -183,7 +183,7 @@ switch (migration.Status)
         try
         {
             var setup = app.Services.GetRequiredService<SetupService>();
-            if (await setup.IsRequiredAsync() || code.Recover)
+            if (await Detached.Run(() => setup.IsRequiredAsync()) || code.Recover)
             {
                 code = EnsureSetupCode(code);
                 if (!code.HasUsableCode)
@@ -234,7 +234,7 @@ if (
 
 try
 {
-    await app.StartAsync();
+    await Detached.Run(() => app.StartAsync());
 }
 catch (IOException ex) when (ex.InnerException is AddressInUseException)
 {

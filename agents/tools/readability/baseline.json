@@ -135,7 +135,7 @@
     "src/Sfe.Web/src/styles/trickplay.css": {"fileLines":673},
     "src/Sfe.Web/src/styles/video-player.css": {"fileLines":586},
     "tests/Sfe.Tests/AccessTests.cs": {"fileLines":1263},
-    "tests/Sfe.Tests/ApiTests.cs": {"fileLines":1553},
+    "tests/Sfe.Tests/ApiTests.cs": {"fileLines":1548},
     "tests/Sfe.Tests/ExploreRouteTests.cs": {"fileLines":893},
     "tests/Sfe.Tests/MediaResolutionTests.cs": {"longLines":4},
     "tests/Sfe.Tests/SearchCombinationTests.cs": {"fileLines":1068},

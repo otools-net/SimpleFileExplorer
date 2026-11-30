@@ -34,7 +34,13 @@ public static class ApiClients
             builder.UseEnvironment("Testing");
             foreach (var (key, value) in settings)
                 builder.UseSetting(key, value);
-            builder.ConfigureServices(services => services.AddSingleton<IStartupFilter, TestAddressFilter>());
+            builder.ConfigureServices(services =>
+            {
+                services.AddSingleton<IStartupFilter, TestAddressFilter>();
+                services.AddSingleton<IStartupFilter, RateLimiterDisposal>();
+                if (MemoryProbe.On)
+                    services.AddSingleton<IStartupFilter, MemoryProbe.Tracker>();
+            });
         });
     }
 

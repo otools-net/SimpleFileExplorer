@@ -53,6 +53,11 @@ dotnet: FAILED: 2412 passed, 1 failed, 5 skipped (311 s)
 - `e2e -- --grep "@smoke|@reported"` without `--project` is **not** the quick set: the `@reported @timing` tests pick
   `android-slow`, whose `dependencies` (every other device) then run in full, `--grep` or not (475 tests, 16 min,
   2026-11-30). Use `quick`. The `|` itself reaches Playwright intact (no shell between).
+- `memory.mjs <log>` sums up a dotnet run's memory log (`SFE_TEST_MEMORY_LOG=<file>`, written by
+  `tests/Sfe.Tests/Infrastructure/MemoryProbe.cs`: heap, working set and test servers alive after each test): the
+  peak, the servers left, the classes after which the heap grew most. Tests run in parallel: a trend, not a bill.
+  The probe collects fully after each test: the whole run took 103 min instead of ~35 here, and 33 tests timed out
+  ("The client aborted the request"), passing without it (2026-11-30). Measure with it; check without.
 - The tool's own tests: `node --test agents/tools/tests/` (`quick-set.test.mjs`: `quickSet` is the `e2e:quick`
   script of `tests/e2e/package.json`, and lists only tagged tests on the two phones).
 - `--filter "Name=A|Name=B"` re-runs failed tests by name, but misses a data-row test (`[DataRow]`, its name
