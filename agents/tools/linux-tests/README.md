@@ -4,6 +4,10 @@
 tree (no `.git`, `node_modules`, build outputs) to `~/sfe` and runs `dotnet test` there, since building on `/mnt/c`
 is slow and its outputs would mix with Windows'. The web client is not built (`-p:SfeSkipWebClient=true`).
 
+Required ([testing](../../docs/development/testing.md#rules),
+[versioning](../../docs/development/versioning-and-changelog.md#versioning)): a new or changed .NET test runs here
+(its classes) before it is committed; the whole suite runs here before a version bump or tag.
+
 ```powershell
 # from Windows (PowerShell): the filter goes through WSLENV (a `|` on wsl's command line is split by the shell)
 $env:SFE_TEST_FILTER = 'FullyQualifiedName~DiskWritesTests|FullyQualifiedName~ListingReadOnlyRouteTests'

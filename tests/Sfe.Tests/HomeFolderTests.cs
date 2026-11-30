@@ -61,7 +61,7 @@ public sealed class HomeFolderTests
         var factory = Factory();
         var admin = await ApiClients.SetUpAsync(factory, Token);
         var users = await BuiltInAsync(admin, BuiltInGroup.Users);
-        var changed = await UpdateGroupAsync(admin, users, @"\Homes\\{User}/");
+        var changed = await UpdateGroupAsync(admin, users, "/Homes//{User}/");
         var alice = await AccountAsync(factory, admin, "alice", users.Id);
 
         var home = await GetAsync<HomeFolderView>(alice, Url);

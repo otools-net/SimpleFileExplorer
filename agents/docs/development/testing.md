@@ -13,6 +13,11 @@ phone-sized browsers): `tests/e2e/`, [testing-e2e.md](testing-e2e.md).
 - Not done until `dotnet test` and `npm test` pass. Agents run them with `node agents/tools/tests/run.mjs` (both;
   `dotnet`, `web` or `e2e` for one, runner arguments after `--`): it prints only the failed tests with their messages,
   the whole output in a log file ([README](../../tools/tests/README.md)).
+- **A new or changed .NET test also runs on Linux in WSL** before it is committed (owner's rule, 2026-11-30): CI runs
+  on Linux, where `\` and `:` are file-name characters, names are case-sensitive and Windows-only APIs are missing,
+  so a test passing here can fail there (1.87.0: two tests typed `\` as a separator). Run its classes with
+  [linux-tests](../../tools/linux-tests/README.md) (`SFE_TEST_FILTER`), then `wsl --shutdown`. A test that is right
+  on one system only says so (`Assert.Inconclusive` on the other), never a path that means another thing there.
 - A change seen on phones (layout, touch, menus, dialogs, viewers) also runs the quick set (`node
   agents/tools/tests/run.mjs quick`, or `npm run e2e:quick` in `tests/e2e`) and the specs of its area; a phone bug
   fix adds an end-to-end test that fails without it ([testing-e2e.md](testing-e2e.md)). The

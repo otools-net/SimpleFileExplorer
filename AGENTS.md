@@ -35,6 +35,8 @@ photo/video/audio, index, search, tag, find duplicates and similar videos), with
 - **Tests** come with every feature and fix; not done until `dotnet test` and `npm test` pass
   ([testing](agents/docs/development/testing.md)); run them with `node agents/tools/tests/run.mjs [dotnet|web|e2e]`,
   which names the failed tests on the first run (never `dotnet test | tail`) ([tests tool](agents/tools/tests/README.md));
+  a new or changed .NET test also runs on Linux in WSL, and the whole .NET suite does before a version bump or tag
+  (CI is Linux) ([linux-tests](agents/tools/linux-tests/README.md));
   a change seen on phones also runs the end-to-end quick set and its area's specs, a phone bug fix adds one
   ([testing-e2e](agents/docs/development/testing-e2e.md)).
 - **Clean output:** after a build or test run, `src/Sfe.Api/wwwroot` holds only the current build's files

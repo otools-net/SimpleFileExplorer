@@ -49,7 +49,7 @@ public sealed class RecentFileTests
 
         await RecordAsync(admin, "RFile1.txt");
         await RecordAsync(admin, "Media/photo.jpg");
-        await RecordAsync(admin, @"\RFile1.txt");
+        await RecordAsync(admin, "/RFile1.txt");
         var files = await ListAsync(admin);
 
         CollectionAssert.AreEqual(new[] { "RFile1.txt", "Media/photo.jpg" }, files.Select(f => f.Path).ToArray());

@@ -20,6 +20,11 @@ merged into `main`**, once for everything merged, from the `## Unreleased` secti
 - major only when the user asks; nothing to merge in the changelog (docs, tests, build scripts, `AGENTS.md`,
   `agents/` only) → no bump.
 
+**Before a version bump or a tag**, the whole .NET suite passes on Linux in WSL too (owner's rule, 2026-11-30: CI
+runs on Linux, and 1.87.0 failed there with two tests passing on Windows): [linux-tests](../../tools/linux-tests/README.md)
+without `SFE_TEST_FILTER`, a long run, so in the background with its progress reported
+([long-runs](../environment/long-runs.md)). A failure there is fixed before the bump, not after the tag.
+
 ## Releasing (the Docker image)
 
 - A pushed tag `v<Version>` publishes `ghcr.io/otools-net/sfe:<Version>`, `:<major>.<minor>` and `:latest`
