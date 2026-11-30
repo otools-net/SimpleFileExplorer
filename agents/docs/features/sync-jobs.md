@@ -136,6 +136,10 @@ of the [release 2.0 plan](../development/release-2.0-plan.md).
   `changeOrRefused` (`api-requests.ts`), which rejects instead of resolving with the problem.
 - The dry run sheet pages by `next`; a page read with no `next` while the dry run goes on is read again from the same
   offset by **Show more** and replaces itself (no line twice).
+- On phones: `tests/e2e/specs/sync.spec.ts` (a job made with both pickers, dry run and its list, run, schedule,
+  delete; a mirror's held deletes and **Run and delete**). A new job opens with the source picker open (its button
+  says Done): the spec reads `aria-expanded` before tapping. Jobs are shared by every worker: names carry the scratch
+  folder's.
 
 ## Gotchas
 

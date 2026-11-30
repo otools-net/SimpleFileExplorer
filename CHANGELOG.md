@@ -15,6 +15,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   meanwhile duplicates leave those files out and missing files recorded before are recognised by name, size and
   date. See [docs/upgrading.md](docs/upgrading.md#to-20).
 
+### Fixed
+
+- On phones, **Administration** at the top of an administration page (back to the list of sections) was too small a
+  target for a finger: it is now 24 px high.
+
 ## Earlier versions
 
 - 1.x (1.33.0 to 1.87.0): [changelog/1.x.md](changelog/1.x.md)

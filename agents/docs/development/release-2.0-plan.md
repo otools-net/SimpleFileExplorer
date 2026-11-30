@@ -863,9 +863,11 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 - [ ] **8.0 Tests found missing** (owner, 2026-11-30: tests of any kind found missing or needed on the way are
   planned here, one line each, done before 8.4; a small one is done in its own step instead):
-  - [ ] e2e spec for **Administration › Background tasks › Sync jobs** on phones (android, iphone): the list, the
+  - [x] e2e spec for **Administration › Background tasks › Sync jobs** on phones (android, iphone): the list, the
     editor's two folder pickers, Run and its progress, Dry run and its list, Run and delete, **Schedule** and the
-    next run shown on the job (the page has client specs only; the e2e quick set doesn't open it).
+    next run shown on the job (the page has client specs only; the e2e quick set doesn't open it). Done:
+    `sync.spec.ts`; its final layout check found the admin crumb back to the sections 18 px high on phones (passing
+    only when nothing was near): now 24 px, checked in `admin.spec.ts`.
   - [ ] The full `dotnet test` run's memory: its test host reached 10.8 GB of this machine's 16 GB (2026-11-30;
     38 min, 16 tests failing by timeouts or "database is locked" in their initialisation, passing alone). Find the
     tests keeping factories, libraries or caches alive (a memory snapshot per class, or `dotnet-counters`), and a
