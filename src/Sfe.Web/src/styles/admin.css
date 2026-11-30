@@ -245,49 +245,6 @@ sfe-video-streams {
     margin: 0;
     font-size: 22px;
 }
-/* Breadcrumbs: Administration, group, section, sub-page; the last one is the page shown. */
-.admin-crumbs ol {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    margin: 0 0 4px;
-    padding: 0;
-    list-style: none;
-    font-size: 12.5px;
-    color: var(--text-muted);
-}
-.admin-crumbs li {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-}
-.admin-crumbs li + li::before {
-    content: '\203A';
-    margin: 0 7px;
-    opacity: 0.7;
-}
-.admin-crumbs a,
-.admin-crumb-link {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-decoration: none;
-    cursor: pointer;
-}
-.admin-crumbs a:hover,
-.admin-crumb-link:hover {
-    color: var(--accent);
-    text-decoration: underline;
-}
-.admin-crumbs [aria-current='page'] {
-    overflow: hidden;
-    color: var(--accent);
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
 .admin-head p {
     margin: 4px 0 0;
     color: var(--text-muted);
@@ -564,10 +521,6 @@ sfe-video-streams {
     }
     .admin-head h2 {
         font-size: 19px;
-    }
-    /* No room for the group, which the list of sections shows anyway. */
-    .admin-crumbs .admin-crumb-group {
-        display: none;
     }
     /* No sidebar: the sub-pages are chips above the page, one line that scrolls sideways (the one shown brought into
        view), from edge to edge of the screen: a chip cut at the edge shows there are more. */
