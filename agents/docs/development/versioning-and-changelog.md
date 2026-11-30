@@ -36,7 +36,8 @@ merged into `main`**, once for everything merged, from the `## Unreleased` secti
 - Keep items short (two or three lines): what the user gets and the setting or route to look for; how it works goes
   in `docs/`. The 1.86.0 section alone was 400 lines, a third of the file.
 - **One file per major version**: `CHANGELOG.md` holds `## Unreleased` and the versions of the newest major;
-  each earlier major is in `changelog/<major>.x.md` (1.x: 1.33.0 to 1.86.0, moved there 2026-11-26 before 2.0.0).
+  each earlier major is in `changelog/<major>.x.md` (1.x: 1.33.0 to 1.87.0; moved there 2026-11-26 before 2.0.0,
+  so 1.87.0 was written there directly).
   When the next major starts, move the previous major's sections into its own file and add it to the
   `## Earlier versions` list at the end of `CHANGELOG.md`. Links in those files start with `../`.
   `TheChangelogFilesHoldOneMajorVersionEach` checks no version is in the wrong file.
