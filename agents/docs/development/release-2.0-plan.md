@@ -925,7 +925,7 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
   `NOCASE` (SQLite) and `Latin1_General_BIN2` (`NameKey`); computed columns (`Pixels`, the remote index);
   `EF.Functions.Like` in search, remote search and the audit log (case-insensitive today, not in PostgreSQL);
   dates kept as local times (`DateTimeKind.Local`: Npgsql wants UTC for `timestamptz`).
-  - [ ] **8.3a Design note** (S): `agents/docs/development/postgres.md` deciding, with measurements on a real
+  - [x] **8.3a Design note** (S): `agents/docs/development/postgres.md` deciding, with measurements on a real
     server (Docker, like the self-hostable providers): the provider package
     (`Npgsql.EntityFrameworkCore.PostgreSQL` for EF 10) and the lowest PostgreSQL version; where its migrations live
     (a folder or assembly per provider, `MigrationsAssembly`, design-time factories for both contexts); case rules
@@ -933,6 +933,11 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     versions supported, or `ILIKE` / `lower()` indexes), `C` for binary keys; date columns
     (`timestamp without time zone` for local times); the computed columns' SQL; retries (`EnableRetryOnFailure`);
     large `Contains` lists (arrays). Owner's decisions found on the way go under Decisions, defaults taken noted.
+    Done: [postgres](postgres.md), measured on 15, 17 and 18 by `agents/tools/postgres-check/`. PostgreSQL 15 at
+    least; schema `sfe` (lowercase: the search path finds the collations); migrations in `src/Sfe.Core.Postgres`;
+    ICU nondeterministic `sfe_nocase` and `sfe_path` (its definition follows the file system, the model doesn't)
+    made by raw SQL; `LIKE` refused on them before 18: searches `ILIKE` under `und-x-icu`, trees by range +
+    recheck; computed columns stored; every `DateTime` written `Unspecified` into `timestamp`.
   - [ ] **8.3b Provider and schema** (M): `DatabaseProvider.Postgres` (`Sfe:Database:Provider`, connection
     string), first migrations of both contexts made from today's model, `DatabaseSchema` and the other branches
     taught the third provider, the raw SQL written for it; the server starting on an empty database and a scan,
@@ -955,7 +960,11 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-30, afternoon):** 1.87.0's CI failed two tests typing `\` as a separator (a name
+- **Last session (2026-11-30, evening):** **8.3a** done: [postgres](postgres.md) (measured in Docker with
+  `agents/tools/postgres-check/`; images `postgres:15/17/18-alpine` kept on this machine). Next: **8.3b** (provider
+  and schema, following the note), then 8.3c–d, 8.4; 8.0's tick still waits for the owner's look at CI. Its defaults
+  taken (lowest 15, ignorable characters accepted, `und-x-icu` searches) are listed under Decisions.
+- **Session before (2026-11-30, afternoon):** 1.87.0's CI failed two tests typing `\` as a separator (a name
   character on Linux): fixed on `edge` (after 8.1, so not in 1.87.x), and the rule that new .NET tests and every
   release run in WSL too ([testing](testing.md#rules)). Then **8.2** (Sfe.Client on nuget.org). Next: **8.3a**
   (PostgreSQL design note), then 8.3b–d, 8.4; 8.0's tick still waits for the owner's look at CI.
@@ -1120,6 +1129,12 @@ and the tag.
 **PostgreSQL in 2.0** (owner, 2026-11-30): a third database provider before the release (8.3a–d); the old 8.3
 (README and 2.0.0) is now 8.4.
 
+**PostgreSQL design defaults** (2026-11-30, change here if the owner disagrees; [postgres](postgres.md)): lowest
+version 15 (14 left support on 2026-11-12); ICU's case-insensitive collation over `citext`, accepting that it treats
+names differing only by ignorable characters (zero-width space) as one; searches folding case with ICU (0.6 s per
+million names) rather than the database's locale (0.3 s, ASCII only in a `C` database); no moving of existing
+installs to PostgreSQL in 2.0.
+
 Owner's answers (2026-11-20): 2.0 = everything; connectors Google Drive first; languages: prepare only; sync on SFE
 transfers; Trash kept + per-file previous versions; Merge added; hash with size and a new algorithm; dashboard first;
 nuget.org public; one path-agnostic client API; connections without their own trash delete for good, restore from a
@@ -1161,6 +1176,10 @@ Kept when this plan is deleted: move them to a lasting note or a new plan.
   variable `NUGET_PUBLISH` to `true`; the next release tag publishes. Then the user docs' "Installing it"
   ([client-library](../../../docs/reference/client-library.md#installing-it)) names `dotnet add package` again, and
   a changelog line says so ([client-library note](../features/client-library.md#packaging)).
+
+- **Faster searches on PostgreSQL** (2026-11-30): `%term%` searches scan every name (0.6 s per million); a
+  `pg_trgm` GIN index would serve `ILIKE`, at the cost of an extension and a larger index
+  ([postgres](postgres.md)). Not before measuring 8.3b's searches on a real library.
 
 - **Restoring from a provider's own trash inside SFE** (Dropbox, Drive; owner, 2026-11-28): after 2.0. Today it is
   undone at the provider. See [connection-trash](../features/connection-trash.md).

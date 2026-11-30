@@ -83,6 +83,7 @@ photo/video/audio, index, search, tag, find duplicates and similar videos), with
 | [production-upgrades](agents/docs/development/production-upgrades.md) | migration paths, upgrade steps | `MigrationCoordinator`, `Core/Upgrades/Steps/` |
 | [versioning-and-changelog](agents/docs/development/versioning-and-changelog.md) | version bumps, `CHANGELOG.md`, older majors in `changelog/` | `Directory.Build.props` |
 | [database](agents/docs/development/database.md) | SQL Server migrations + SQLite path, schema | `Core/Data/` |
+| [postgres](agents/docs/development/postgres.md) | PostgreSQL as a third provider (plan 8.3): version, schema `sfe`, migrations project, ICU collations (`sfe_nocase`, `sfe_path`), `ILIKE` searches, folder ranges, stored computed columns, dates, measurements | `SfeDatabase`, `agents/tools/postgres-check/` |
 | [scale](agents/docs/development/scale.md) | paging, batches, snapshots | |
 | [paths](agents/docs/development/paths.md) | root-relative paths, case | `Core/Paths/LibraryPaths` |
 | [api-routes](agents/docs/development/api-routes.md) | minimal API conventions and gotchas | `Sfe.Api/Endpoints/` |

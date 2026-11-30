@@ -1,5 +1,7 @@
 # Database: two providers
 
+PostgreSQL, a third, is being added (plan 8.3): its design is [postgres](postgres.md).
+
 Code: `src/Sfe.Core/Data/` (`SfeDbContext`, `Migrations/`, `DatabaseInitializer`, `SfeDatabase`, `AccessDbContext`,
 `AccessMigrations/`, `AccessDatabaseInitializer`), entities in `Data/Entities/`. Migration commands:
 [commands.md](../environment/commands.md). Upgrade rules: [production-upgrades.md](production-upgrades.md).
