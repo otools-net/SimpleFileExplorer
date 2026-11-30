@@ -914,8 +914,9 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
   `v*` tags with `NUGET_API_KEY` (owner adds the secret). App and client keep one version. Done: id
   **`Otools.Net.Sfe.Client`** (owner's choice, see Decisions; free on nuget.org); job `nuget` in `docker-image.yml` (packs and checks on every run, pushes on tags; no secret = a warning);
   `agents/tools/client-package/check.sh`; SourceLink checked in a clone with an https remote (this one's SSH alias
-  leaves it empty). Not yet seen running in CI; the owner adds `NUGET_API_KEY` (a nuget.org key for `Sfe.Client`,
-  push only) before the 2.0.0 tag ([client-library](../features/client-library.md#packaging)).
+  leaves it empty). Not yet seen running in CI. **Publishing is switched off** (owner, 2026-11-30: a stable 2.0
+  first, see Decisions): the push needs the variable `NUGET_PUBLISH` = `true` and a release tag (no pre-release)
+  ([client-library](../features/client-library.md#packaging)); switching it on is an open point after 2.0.
 - [ ] **8.3 PostgreSQL** (owner, 2026-11-30: before 2.0; L, split, one session each). A third database provider
   next to SQL Server and SQLite, for the index of every space and the accounts' database. Nothing to upgrade
   (no install runs on it yet); both other providers keep working unchanged. What differs today (checked
@@ -1107,6 +1108,10 @@ and packages will be published, so the client library's nuget.org id starts with
 release's package files are named after it too. Projects, assemblies and folders keep `Sfe.*`
 ([namespaces](namespaces.md)).
 
+**No nuget.org before a stable 2.0** (owner, 2026-11-30): the package is published only once a 2.0 version has
+proven stable; until then it ships with the release's files only. CI packs and checks it on every run; the push
+waits for the owner's switch (variable `NUGET_PUBLISH`) and never takes a pre-release.
+
 **1.87.0 before 2.0** (owner, 2026-11-30): what `edge` had after 7.2b is released as 1.87.0 (the 1.x rules) before
 8.1, the breaking step, is committed; 8.1's work in progress was kept apart (a patch) meanwhile, and goes under a
 `## To 2.0` heading of `docs/upgrading.md`. `edge` is pushed first and checked in CI by the owner before `main`
@@ -1150,6 +1155,12 @@ Kept when this plan is deleted: move them to a lasting note or a new plan.
 
 - **e2e retries on this machine** (2026-11-30): a full local run fails one different test under load each time
   (passing alone). `retries: 1` outside CI would pass them and still name them as flaky; not set without the owner.
+
+- **Sfe.Client on nuget.org, once 2.0 is stable** (owner, 2026-11-30): the owner reserves the prefix `Otools.Net.`
+  on nuget.org, adds the secret `NUGET_API_KEY` (limited to `Otools.Net.*`, push only) and sets the repository
+  variable `NUGET_PUBLISH` to `true`; the next release tag publishes. Then the user docs' "Installing it"
+  ([client-library](../../../docs/reference/client-library.md#installing-it)) names `dotnet add package` again, and
+  a changelog line says so ([client-library note](../features/client-library.md#packaging)).
 
 - **Restoring from a provider's own trash inside SFE** (Dropbox, Drive; owner, 2026-11-28): after 2.0. Today it is
   undone at the provider. See [connection-trash](../features/connection-trash.md).

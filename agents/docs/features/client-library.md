@@ -158,11 +158,14 @@ external-access epic (plan done 2026-11-15, epic finalized 2026-11-19).
 - **Package id `Otools.Net.Sfe.Client`** (owner, 2026-11-30): otools.net is the domain under which more of the
   owner's applications and packages are published, so its ids start with `Otools.Net.` (a prefix the owner can
   reserve on nuget.org). It was `Sfe.Client` up to 1.87 (release files only, never on nuget.org).
-- **nuget.org** (from 2.0): `docker-image.yml`'s job `nuget` packs on every run (pushes to `main`, tags, manual),
-  checks the package (`agents/tools/client-package/check.sh`: metadata, both targets, SourceLink) and keeps it as the
-  run's artifact; a `v*` tag pushes it (`dotnet nuget push --skip-duplicate`; the `.snupkg` goes with it) with the
-  repository secret `NUGET_API_KEY` (missing = a warning, nothing pushed). App and client
-  keep one version.
+- **nuget.org: ready, switched off.** `docker-image.yml`'s job `nuget` packs on every run (pushes to `main`, tags,
+  manual), checks the package (`agents/tools/client-package/check.sh`: metadata, both targets, SourceLink) and
+  keeps it as the run's artifact. It pushes it (`dotnet nuget push --skip-duplicate`; the `.snupkg` goes with it)
+  only on a release tag (none with a `-`: no pre-release) while the repository variable `NUGET_PUBLISH` is `true`,
+  with the secret `NUGET_API_KEY` (missing = a warning, nothing pushed). Owner, 2026-11-30: nothing goes to
+  nuget.org until a 2.0 has proven stable; the owner then sets the variable and the secret (a key limited to
+  `Otools.Net.*`, push only), and the user docs' "Installing it" gets `dotnet add package` back. App and client keep
+  one version.
 - SourceLink comes with the .NET SDK; `RepositoryUrl` is written in the project, and `ContinuousIntegrationBuild`
   is set under GitHub Actions only. A clone whose `origin` is an SSH alias (this machine: `git@github-otools:…`)
   gets an empty SourceLink map ("Source Link is empty" in a `-v:n` build): the package is fine, its debugging

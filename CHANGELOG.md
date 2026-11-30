@@ -5,14 +5,12 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ## Unreleased
 
-### Added
-
-- **The C# client library on nuget.org**, as `Otools.Net.Sfe.Client` (`dotnet add package
-  Otools.Net.Sfe.Client`), with each release, its symbols with SourceLink to the source on GitHub. Its files in a
-  release are named after it too (`Otools.Net.Sfe.Client.<version>.nupkg`, was `Sfe.Client.<version>.nupkg`); the
-  namespace is unchanged. See [docs/reference/client-library.md](docs/reference/client-library.md#installing-it).
-
 ### Changed
+
+- **The C# client library is named `Otools.Net.Sfe.Client`**, like its namespace (unchanged): the release's files
+  are `Otools.Net.Sfe.Client.<version>.nupkg` and `.snupkg` (were `Sfe.Client.<version>…`), its symbols with
+  SourceLink to the source on GitHub. See
+  [docs/reference/client-library.md](docs/reference/client-library.md#installing-it).
 
 - **Breaking: file fingerprints, version 2.** A file's fingerprint (duplicates, moved files) is now made from its
   first and last megabyte and its size (XxHash128), no longer from its first megabyte alone (SHA-1): files that

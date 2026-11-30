@@ -6,21 +6,10 @@ polling. It targets `netstandard2.0` (.NET Framework 4.6.2 and later, .NET Core,
 
 ## Installing it
 
-From SFE 2.0, the package is on [nuget.org](https://www.nuget.org/packages/Otools.Net.Sfe.Client), with the same
-version as the server it was made with:
-
-```sh
-dotnet add package Otools.Net.Sfe.Client
-```
-
-Its symbols are on nuget.org's symbol server, with SourceLink: a debugger can step into the library's code, read
-from GitHub at the commit the package was built from.
-
-### From the release
-
-Each SFE release also has the package next to the portable packages, as `Otools.Net.Sfe.Client.<version>.nupkg`
-(and `Otools.Net.Sfe.Client.<version>.snupkg`, its symbols for the debugger), for a machine without access to
-nuget.org. Put both in a folder, then add that folder as a package source and the package to your project:
+The package is not on nuget.org yet: it comes with each SFE release, next to the portable packages, as
+`Otools.Net.Sfe.Client.<version>.nupkg` (and `Otools.Net.Sfe.Client.<version>.snupkg`, its symbols for the
+debugger, with SourceLink: a debugger can step into the library's code, read from GitHub at the commit the package
+was built from). Put both in a folder, then add that folder as a package source and the package to your project:
 
 ```sh
 dotnet nuget add source C:\Packages\sfe --name sfe-local
