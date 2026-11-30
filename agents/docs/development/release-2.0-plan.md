@@ -980,22 +980,23 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     2.0.0 (or `2.0.0-rc.1` first), `## Unreleased` → `## 2.0.0`, `edge` pushed and checked in CI (with 8.0's
     tick: the SQL Server and PostgreSQL jobs), merged into `main`, tag `v2.0.0`. Then this plan is deleted
     (its open points moved to a lasting note, see the top).
+    - [x] **8.4b1 `2.0.0-rc.1` on `edge`** (owner, 2026-11-30: a pre-release first; the suites before the bump;
+      `edge` pushed, then stop for the owner's look at CI). Linux (WSL) 2550 passed, PostgreSQL 18 2642 passed. The
+      runs found: SFTP key tests failing on a Windows checkout with `core.autocrlf` (raw literals took CRLF), the
+      Linux tool without a built client (2 tests 404), and recent files misordered after the clock went back (a WSL
+      time sync): fixed in the commit before the bump. `## Unreleased` → `## 2.0.0-rc.1`.
+    - [ ] **8.4b2** (after the owner's look at CI on `edge`): 8.0 ticked if the SQL Server and PostgreSQL jobs
+      passed; merge into `main` and tag `v2.0.0-rc.1` (its own image tag only), or go on to `2.0.0` (a `## 2.0.0`
+      section for what changed since, the rc's kept); then the plan deleted as above.
 
 ## Handover (read first when resuming)
 
 Where the work stands, for a session that picks it up. Update it at the end of every session (or when stopping).
 
-- **Last session (2026-11-30, late night):** **8.4a** done (README, changelog's `### Breaking`, pre-release
-  versions ordered as SemVer). Next: **8.4b**, the release itself, only on the owner's go (version, Linux suite,
-  CI, merge, tag); 8.0's tick with it. **Questions for the owner, to ask first** (asked 2026-11-30, answered in a
-  later session):
-  1. 2.0.0 straight away, or `2.0.0-rc.1` first ([versioning](versioning-and-changelog.md#versioning) says how)?
-  2. Start the whole .NET suite on Linux in WSL (and on PostgreSQL, `agents/tools/postgres-check/tests.sh`) in the
-     background, then bump `<Version>` and rename `## Unreleased`?
-  3. Push `edge` for the owner's look at CI (the SQL Server and PostgreSQL jobs never seen running there: 8.0's
-     tick)?
-  4. Then merge into `main` and tag `v2.0.0` (publishes the image), and delete this plan, its open points moved to a
-     lasting note?
+- **Last session (2026-11-30, near midnight):** the owner answered the four questions: **`2.0.0-rc.1` first**, both
+  suites before the bump, then **push `edge` and stop**. Done: **8.4b1** (fixes, then the bump; `edge` pushed).
+  Next: **8.4b2**, only after the owner has looked at CI on `edge` and says whether to merge and tag the rc or go on
+  to 2.0.0. This machine (WASTERLORD-W11) runs the whole .NET suite in ~6–7 min (Linux and PostgreSQL at once).
 
 - **Session before (2026-11-30, night):** **8.3b–d** done in one session (owner: "all the steps of postgres"):
   the provider, its migrations project, the suite on PostgreSQL (locally `agents/tools/postgres-check/tests.sh`, CI
