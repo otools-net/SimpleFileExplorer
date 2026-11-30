@@ -1219,8 +1219,7 @@ Kept when this plan is deleted: move them to a lasting note or a new plan.
   (passing alone). `retries: 1` outside CI would pass them and still name them as flaky; not set without the owner.
 
 - **Sfe.Client on nuget.org, once 2.0 is stable** (owner, 2026-11-30): the owner reserves the prefix `Otools.Net.`
-  on nuget.org, adds the secret `NUGET_API_KEY` (limited to `Otools.Net.*`, push only) and sets the repository
-  variable `NUGET_PUBLISH` to `true`; the next release tag publishes. Then the user docs' "Installing it"
+  on nuget.org and sets the repository variable `NUGET_PUBLISH` to `true`; the next release tag publishes. Then the user docs' "Installing it"
   ([client-library](../../../docs/reference/client-library.md#installing-it)) names `dotnet add package` again, and
   a changelog line says so ([client-library note](../features/client-library.md#packaging)).
 

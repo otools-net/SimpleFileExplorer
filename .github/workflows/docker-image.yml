@@ -116,13 +116,15 @@ jobs:
 
   # The C# client library (agents/docs/features/client-library.md#packaging): packed and checked on every run, kept
   # as the run's artifact. Published on nuget.org only when the owner switches it on (the repository variable
-  # NUGET_PUBLISH = true, once 2.0 is stable), by a release tag (no pre-release: v2.0.0, not v2.0.0-rc.1), with the
-  # secret NUGET_API_KEY (none = a warning).
+  # NUGET_PUBLISH = true, once 2.0 is stable), by a release tag (no pre-release: v2.0.0, not v2.0.0-rc.1), through
+  # nuget.org's Trusted Publishing (no stored key: the policy github-sfe-client of the account otools.net trusts this
+  # workflow; NuGet/login swaps the run's OIDC token for a key valid about an hour).
   nuget:
     needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v5
 
@@ -143,15 +145,18 @@ jobs:
           name: Otools.Net.Sfe.Client.${{ steps.pack.outputs.version }}
           path: packages/
 
-      - name: Publish on nuget.org
+      - name: Sign in to nuget.org (Trusted Publishing)
+        id: nuget-login
         if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') && vars.NUGET_PUBLISH == 'true'
+        uses: NuGet/login@v1
+        with:
+          user: otools.net
+
+      - name: Publish on nuget.org
+        if: steps.nuget-login.outcome == 'success'
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
-          if [ -z "$NUGET_API_KEY" ]; then
-            echo "::warning::No NUGET_API_KEY secret: Otools.Net.Sfe.Client ${{ steps.pack.outputs.version }} is not published on nuget.org."
-            exit 0
-          fi
           # The .snupkg next to the .nupkg goes to nuget.org's symbol server with it; a re-run skips what is there.
           dotnet nuget push "packages/Otools.Net.Sfe.Client.${{ steps.pack.outputs.version }}.nupkg" \
             --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate

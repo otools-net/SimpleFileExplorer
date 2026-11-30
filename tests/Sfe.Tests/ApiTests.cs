@@ -63,8 +63,15 @@ public sealed class ApiTests
         Assert.AreEqual(new ExternalPlayer("VLC", "vlc://{url}"), config.ExternalPlayer);
         Assert.IsTrue(config.TrickplayHover);
         Assert.IsTrue(config.SearchExplain);
-        // Directory.Build.props, without the commit the SDK appends to the informational version.
-        Assert.AreEqual(typeof(ClientConfig).Assembly.GetName().Version!.ToString(3), config.Version);
+        // Directory.Build.props with its pre-release part (2.0.0-rc.1), without the commit the SDK appends to the
+        // informational version.
+        var built = typeof(ClientConfig)
+            .Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+            .Cast<System.Reflection.AssemblyInformationalVersionAttribute>()
+            .Single()
+            .InformationalVersion;
+        Assert.AreEqual(built.Split('+')[0], config.Version);
+        StringAssert.StartsWith(config.Version, typeof(ClientConfig).Assembly.GetName().Version!.ToString(3));
     }
 
     [TestMethod]
@@ -1158,6 +1165,11 @@ public sealed class ApiTests
     [TestMethod]
     public async Task ServesTheWebClientAndOpenApi()
     {
+        // The PostgreSQL job of CI builds without the client (SfeSkipWebClient): the job beside it tests it.
+        var wwwroot = Path.Combine(Path.GetDirectoryName(SourceFile())!, "..", "..", "src", "Sfe.Api", "wwwroot");
+        if (!File.Exists(Path.Combine(wwwroot, "index.html")))
+            Assert.Inconclusive($"The web client isn't built ({Path.GetFullPath(wwwroot)}).");
+
         var html = await _client.GetStringAsync("/", Token);
         StringAssert.Contains(html, "<sfe-root");
 

@@ -121,12 +121,24 @@ public sealed partial class LegacyPathTests
 
     /// <summary>
     /// Administrators registered the return address at the provider before v1: it stays the unversioned path, answered
-    /// without notice of an end.
+    /// without notice of an end. Its answer, a redirect into the client, isn't followed: the client's page needs the
+    /// built client, which the PostgreSQL job of CI doesn't build.
     /// </summary>
     [TestMethod]
     public async Task TheOAuthReturnAddressKeepsItsUnversionedPath()
     {
-        using var callback = await _admin.GetAsync($"{ApiRoutes.OAuthCallback}?state=x&code=y", Token);
+        using var browser = _factory.CreateClient(
+            new WebApplicationFactoryClientOptions { HandleCookies = true, AllowAutoRedirect = false }
+        );
+        browser.DefaultRequestHeaders.Add(RequestGuard.Header, "1");
+        using var signIn = await browser.PostAsJsonAsync(
+            "/api/v1/session/login",
+            new SignInRequest(ApiClients.AdminName, ApiClients.AdminPassword),
+            Token
+        );
+        Assert.AreEqual(HttpStatusCode.OK, signIn.StatusCode);
+
+        using var callback = await browser.GetAsync($"{ApiRoutes.OAuthCallback}?state=x&code=y", Token);
         var setup = await _admin.GetFromJsonAsync<ProviderSetupView>("/api/v1/connections/providers/dropbox", Token);
 
         Assert.AreEqual(
@@ -134,7 +146,12 @@ public sealed partial class LegacyPathTests
             setup!.ReturnAddress,
             "The address to register at the provider"
         );
-        Assert.AreNotEqual(HttpStatusCode.NotFound, callback.StatusCode);
+        Assert.AreEqual(HttpStatusCode.Redirect, callback.StatusCode);
+        Assert.AreEqual(
+            $"{ConnectionSignInEndpoints.ClientPage}?error=expired",
+            callback.Headers.Location?.OriginalString,
+            "An unknown state: back to the connections page"
+        );
         Assert.IsFalse(callback.Headers.Contains("Deprecation"));
     }
 

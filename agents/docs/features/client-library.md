@@ -161,11 +161,14 @@ external-access epic (plan done 2026-11-15, epic finalized 2026-11-19).
 - **nuget.org: ready, switched off.** `docker-image.yml`'s job `nuget` packs on every run (pushes to `main`, tags,
   manual), checks the package (`agents/tools/client-package/check.sh`: metadata, both targets, SourceLink) and
   keeps it as the run's artifact. It pushes it (`dotnet nuget push --skip-duplicate`; the `.snupkg` goes with it)
-  only on a release tag (none with a `-`: no pre-release) while the repository variable `NUGET_PUBLISH` is `true`,
-  with the secret `NUGET_API_KEY` (missing = a warning, nothing pushed). Owner, 2026-11-30: nothing goes to
-  nuget.org until a 2.0 has proven stable; the owner then sets the variable and the secret (a key limited to
-  `Otools.Net.*`, push only), and the user docs' "Installing it" gets `dotnet add package` back. App and client keep
-  one version.
+  only on a release tag (none with a `-`: no pre-release) while the repository variable `NUGET_PUBLISH` is `true`.
+  Owner, 2026-11-30: nothing goes to nuget.org until a 2.0 has proven stable; the owner then sets the variable, and
+  the user docs' "Installing it" gets `dotnet add package` back. App and client keep one version.
+- **No API key: nuget.org's Trusted Publishing** (owner, 2026-11-30). The nuget.org account `otools.net` has the
+  policy `github-sfe-client` (GitHub Actions, `otools-net/SimpleFileExplorer`, workflow `docker-image.yml`, no
+  environment, push new packages and versions, `Otools.Net.*`). The job has `id-token: write`; `NuGet/login@v1`
+  (`user: otools.net`) swaps the run's OIDC token for a key valid about an hour, which `dotnet nuget push` uses.
+  Renaming the workflow file or the repository breaks the policy: edit it on nuget.org (Trusted Publishing page).
 - SourceLink comes with the .NET SDK; `RepositoryUrl` is written in the project, and `ContinuousIntegrationBuild`
   is set under GitHub Actions only. A clone whose `origin` is an SSH alias (this machine: `git@github-otools:…`)
   gets an empty SourceLink map ("Source Link is empty" in a `-v:n` build): the package is fine, its debugging
