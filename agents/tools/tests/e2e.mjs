@@ -35,6 +35,15 @@ function readPlaywright(report) {
     return { counts, failures, flaky };
 }
 
+// The quick set (CI on edge, the check of a change seen on phones): the projects named, or `android-slow` would come in
+// through the `@reported @timing` tests and bring every device it depends on in full (`--grep` doesn't filter
+// dependencies). Kept the same as the `e2e:quick` script of tests/e2e/package.json (quick-set.test.mjs).
+export const quickSet = ['--project=android', '--project=iphone', '--grep', '@smoke|@reported'];
+
+export function e2eQuickSuite({ extra, ...rest }) {
+    return e2eSuite({ ...rest, extra: [...quickSet, ...extra] });
+}
+
 export function e2eSuite({ root, folder, extra }) {
     const cwd = path.join(root, 'tests/e2e');
     const output = path.join(folder, 'playwright.json');

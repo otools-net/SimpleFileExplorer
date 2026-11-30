@@ -47,7 +47,7 @@ jobs:
       - name: Quick set (edge)
         if: github.ref == 'refs/heads/edge'
         working-directory: tests/e2e
-        run: npm run e2e -- --project=android --project=iphone --grep "@smoke|@reported"
+        run: npm run e2e:quick
 
       # The @ffmpeg specs (hold-to-preview, conversion) find it on the PATH (tests/e2e/paths.ts).
       - name: ffmpeg

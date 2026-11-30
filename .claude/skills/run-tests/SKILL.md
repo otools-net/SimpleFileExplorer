@@ -13,7 +13,7 @@ summary line per suite, so a failure is known after one run.
 node agents/tools/tests/run.mjs                 # dotnet + web: the check before a change is done
 node agents/tools/tests/run.mjs dotnet -- --filter FullyQualifiedName~SomeTests
 node agents/tools/tests/run.mjs web -- --include=src/app/some/thing.spec.ts
-node agents/tools/tests/run.mjs e2e -- --grep "@smoke|@reported"
+node agents/tools/tests/run.mjs quick           # the e2e quick set (@smoke, @reported on android and iphone)
 ```
 
 - Arguments after `--` go to the runner (one suite named).

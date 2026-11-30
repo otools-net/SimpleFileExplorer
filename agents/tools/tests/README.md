@@ -10,11 +10,12 @@ node agents/tools/tests/run.mjs                 # dotnet + web: the check before
 node agents/tools/tests/run.mjs dotnet          # dotnet test (Sfe.Tests and Sfe.Client.Tests)
 node agents/tools/tests/run.mjs web             # the client's unit tests (ng test, Vitest)
 node agents/tools/tests/run.mjs e2e             # the end-to-end tests (Playwright)
+node agents/tools/tests/run.mjs quick           # the e2e quick set: @smoke and @reported on android and iphone
 
 # arguments after -- go to the one runner named
 node agents/tools/tests/run.mjs dotnet -- -p:SfeSkipWebClient=true --filter FullyQualifiedName~DiskSpaceTests
 node agents/tools/tests/run.mjs web -- --include=src/app/library/sidebar/storage-bar.component.spec.ts
-node agents/tools/tests/run.mjs e2e -- --grep "@smoke|@reported"
+node agents/tools/tests/run.mjs e2e -- specs/reported.spec.ts --project=android --project=iphone
 ```
 
 What it prints:
@@ -48,6 +49,11 @@ dotnet: FAILED: 2412 passed, 1 failed, 5 skipped (311 s)
   drive letter in capitals; by hand, `cd C:\…` (Git Bash: `cd /c/…` is fine) before `npm test`. Found 2026-11-27.
 - A `--reporters=json` without `--output-file` writes `src/Sfe.Web/.vitest/` (not ignored by git): delete it.
 - Files: `run.mjs` (arguments, running, the run folder), `dotnet.mjs`, `web.mjs`, `e2e.mjs` (one per runner: command
-  and reading its report), `report.mjs` (what is printed).
+  and reading its report; `quickSet`, the quick set's arguments), `report.mjs` (what is printed).
+- `e2e -- --grep "@smoke|@reported"` without `--project` is **not** the quick set: the `@reported @timing` tests pick
+  `android-slow`, whose `dependencies` (every other device) then run in full, `--grep` or not (475 tests, 16 min,
+  2026-11-30). Use `quick`. The `|` itself reaches Playwright intact (no shell between).
+- The tool's own tests: `node --test agents/tools/tests/` (`quick-set.test.mjs`: `quickSet` is the `e2e:quick`
+  script of `tests/e2e/package.json`, and lists only tagged tests on the two phones).
 - `--filter "Name=A|Name=B"` re-runs failed tests by name, but misses a data-row test (`[DataRow]`, its name
   carries the row's values): re-run those by class, `--filter "FullyQualifiedName~SearchCombinationTests"`.

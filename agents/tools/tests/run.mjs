@@ -3,7 +3,7 @@
 // temp folder; the report is read from the runner's structured results (TRX, Vitest JSON, Playwright JSON), so a
 // failing test is named with its message on the first run, never cut off by `tail`.
 //
-//   node agents/tools/tests/run.mjs [dotnet|web|e2e|all] [-- <arguments for the runner>]
+//   node agents/tools/tests/run.mjs [dotnet|web|e2e|quick|all] [-- <arguments for the runner>]
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dotnetSuite } from './dotnet.mjs';
 import { webSuite } from './web.mjs';
-import { e2eSuite } from './e2e.mjs';
+import { e2eQuickSuite, e2eSuite } from './e2e.mjs';
 import { printReport } from './report.mjs';
 
 // The drive letter in capitals: from `c:\…` (VS Code's, this script started as `node c:/…/run.mjs`) every spec file of
@@ -19,7 +19,7 @@ import { printReport } from './report.mjs';
 const root = path
     .resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
     .replace(/^[a-z]:/, drive => drive.toUpperCase());
-const suites = { dotnet: dotnetSuite, web: webSuite, e2e: e2eSuite };
+const suites = { dotnet: dotnetSuite, web: webSuite, e2e: e2eSuite, quick: e2eQuickSuite };
 
 function parseArguments(argv) {
     const split = argv.indexOf('--');
@@ -28,7 +28,7 @@ function parseArguments(argv) {
     const names = own.length === 0 || own.includes('all') ? ['dotnet', 'web'] : own;
     const unknown = names.filter(name => !suites[name]);
     if (unknown.length > 0 || (extra.length > 0 && names.length > 1)) {
-        console.error('usage: run.mjs [dotnet|web|e2e|all] [-- <arguments for one runner>]');
+        console.error('usage: run.mjs [dotnet|web|e2e|quick|all] [-- <arguments for one runner>]');
         process.exit(2);
     }
     return { names, extra };

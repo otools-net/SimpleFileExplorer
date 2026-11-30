@@ -870,10 +870,12 @@ Delete this plan once 2.0 is released, moving what stays true into the feature n
     38 min, 16 tests failing by timeouts or "database is locked" in their initialisation, passing alone). Find the
     tests keeping factories, libraries or caches alive (a memory snapshot per class, or `dotnet-counters`), and a
     test or check that the suite stays under a budget.
-  - [ ] `node agents/tools/tests/run.mjs e2e -- --grep "@smoke|@reported"` ran every spec (475 tests, 16 min,
-    2026-11-30) instead of the quick set: the `|` or the argument seems lost on the way to Playwright (Windows,
-    Git Bash). Fix it and give the tool a test passing an argument with `|` through. In that full run, 4 specs
-    (files 49 and 200, listing 21, smoke 5) failed and passed alone: look at them under load.
+  - [x] `node agents/tools/tests/run.mjs e2e -- --grep "@smoke|@reported"` ran every spec (475 tests, 16 min,
+    2026-11-30) instead of the quick set. Done: the `|` arrived intact; without `--project` the `@reported @timing`
+    tests picked `android-slow`, whose `dependencies` ran every device in full. The quick set is now named
+    (`run.mjs quick`, `npm run e2e:quick`, CI uses it), checked by `node --test agents/tools/tests/`.
+  - [ ] In that accidental full run, 4 specs (files 49 and 200, listing 21, smoke 5) failed and passed alone: look
+    at them under load (a full `run.mjs e2e`).
   - [ ] SQL Server migrations tested automatically: the suite runs on SQLite only, and data migrations
     (`FingerprintsV2` clearing old fingerprints) were checked by hand on LocalDB (local-machine-rules has the
     commands). A test, skipped without a SQL Server (`SFE_TEST_SQLSERVER` connection string; LocalDB on Windows,
