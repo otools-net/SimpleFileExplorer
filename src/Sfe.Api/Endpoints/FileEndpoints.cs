@@ -583,8 +583,7 @@ public static class FileEndpoints
     /// The caller started the job. A job of no account is nobody's to reach: two callers without one would otherwise
     /// match (<c>null == null</c>). Guests can't hold a job's rights anyway (<c>GuestAllowed</c> false, audit B13).
     /// </summary>
-    private static bool IsOwner(FileJobView job, AccessState state) =>
-        state.User is { } user && job.OwnerId == user.Id;
+    private static bool IsOwner(FileJobView job, AccessState state) => state.User is { } user && job.OwnerId == user.Id;
 
     private static async Task<Results<NoContent, NotFound, Conflict>> AnswerJob(
         JobBoard jobs,
