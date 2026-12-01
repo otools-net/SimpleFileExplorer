@@ -147,10 +147,13 @@ moving what stays true into [accounts](../features/accounts.md) and a new featur
   *Done:* the column is `PasswordChangeAsked` (a nullable date: SQLite adds nullable columns only, and it says
   when); never for a guest account. The sign-in page opens the change page itself. No screenshot of the change page
   (the docs server is Local: only administrators sign in); described in `signing-in.md`.
-- [ ] **4.2 Reset sent or handed over** (S–M; after 3.1). In the editor: "Send a reset e-mail" (account with a
+- [x] **4.2 Reset sent or handed over** (S–M; after 3.1). In the editor: "Send a reset e-mail" (account with a
   confirmed address) and, without mail, "Make a reset code" shown once to the administrator to pass on (same
   `ResetCodes`, 24 hours). `POST access/users/{id}/password-reset` (`AccountReach`, session-only, security line).
   The administrator never learns the new password.
+  *Done:* body `{byMail}`; the mail ignores ResetFor; completing takes either kind (`ResetKind.Handed`); the editor
+  shows the code with a link; "Have a code from an administrator?" on both sign-in forms. No e2e of its own (the
+  sign-in side is the reset's, covered by 3.3's).
 - [ ] **4.3 Second step reset** (S). "Turn off its second step" becomes "Reset its second step" with a tick "Ask them
   to set up a new one at next sign-in" (`Users.MustSetUpSecondStep`, migrations; `SecondStepGuard` honours it besides
   `RequireSecondStep`; cleared on confirm). Mail to the account when an administrator changed its password or reset

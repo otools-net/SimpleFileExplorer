@@ -71,6 +71,13 @@ Code: `src/Sfe.Core/Mail/` (`MailSending`, `MailQueue`, `SmtpMailSender`, `SmtpF
   `PublicAddresses`), never the request's Host. The mail then adds `{address}/reset#u=<name>&c=<code>`; route `reset`
   is the sign-in page, which reads `#u`/`#c` whatever its path and takes them out of the address bar
   (`history.replaceState`). The fragment never reaches the server or a proxy log.
+- **By an administrator** (plan 4.2, `AccountResetEndpoints`, `POST access/users/{id}/password-reset`, the rule of
+  passwords, session-only): `byMail` → `MailResets.SendForAsync` (confirmed address and mail on; ResetFor not
+  applied: it is about accounts asking themselves), else `HandOverAsync`: a `ResetKind.Handed` code, 24 h, tied to
+  the stamp, answered once. `CompleteAsync` takes a `Mail` or a `Handed` code and needs only an enabled local account
+  (the code could only be made for one). Client: `access/account-reset.component` in the editor (the link built on
+  `document.baseURI`: the administrator's own address, never a request's), "Have a code from an administrator?" on
+  both forms of the sign-in page (`codeGiven`).
 - **e2e:** `scripts/server.mjs` turns on the folder transport (`paths.ts` `mailFolder`); `accounts.spec.ts` makes an
   account per device and run with an address, resets it by finger and reads the code from the `.eml` files.
 

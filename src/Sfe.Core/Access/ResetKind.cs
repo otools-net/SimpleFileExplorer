@@ -12,4 +12,10 @@ public enum ResetKind
     /// A password reset by e-mail, the code mailed to the account's confirmed address (<see cref="MailResets"/>).
     /// </summary>
     Mail,
+
+    /// <summary>
+    /// A code an administrator made for the account and hands over by other means (plan 4.2), when it has no address
+    /// or the server sends no mail.
+    /// </summary>
+    Handed,
 }

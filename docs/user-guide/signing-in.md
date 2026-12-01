@@ -42,6 +42,9 @@ An administrator chooses which accounts can do this on [System › E-mail](../ad
 
 ![Recovering an administrator's account](../images/login-recover.png)
 
+If an administrator gave you a reset code, click **Have a code from an administrator?** on either form, then type
+your name, the code and a new password twice.
+
 If your account has no address, click **Other ways back in**. If the server doesn't send e-mail, the link under the
 form is **Recover the account**. This way is for server administrators: SFE shows a one-time code where it runs (its
 console window, or `recovery-code.txt` in its data folder for a service), and that code with a new password unlocks the

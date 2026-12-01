@@ -14,6 +14,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   remove an account's address, and the address counts as confirmed at once. A space's administrator can do this only
   for the accounts that belong to their space alone. When the address changes, SFE sends a message about it to the
   old address without naming the new one, and the server's log keeps a security line.
+- **Send a reset e-mail** and **Make a reset code** in the account editor: an administrator lets the person choose a
+  new password themselves. The e-mail goes to the account's confirmed address. The code is shown once, with a link, to
+  give to the person; it works once, for 24 hours, on the sign-in page under **Have a code from an administrator?**.
+  The route is `POST api/v1/access/users/{id}/password-reset`.
 - **Ask for a new password at next sign-in** in the account editor: when an administrator sets someone else's
   password, the person must choose their own before they can do anything else (the page **Choose a new password**).
   The tick is on by default for someone else's account. In the API, `askPasswordChange` in `access/users`,

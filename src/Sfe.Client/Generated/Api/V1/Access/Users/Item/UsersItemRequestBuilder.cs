@@ -3,6 +3,7 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.PasswordReset;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SecondStep;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.Sessions;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.ShareLinks;
@@ -21,6 +22,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class UsersItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The passwordReset property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.PasswordReset.PasswordResetRequestBuilder PasswordReset
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.PasswordReset.PasswordResetRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The secondStep property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SecondStep.SecondStepRequestBuilder SecondStep
         {

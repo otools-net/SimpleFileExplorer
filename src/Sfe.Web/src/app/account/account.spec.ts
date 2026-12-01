@@ -231,6 +231,27 @@ describe('LoginPageComponent', () => {
         expect(location.hash).toBe('');
     });
 
+    it('takes a code from an administrator even when the server sends no mail', async () => {
+        await create(session());
+        api.completePasswordReset.mockResolvedValue(undefined);
+        api.signIn.mockResolvedValue(session({ canBrowse: true }));
+
+        element.querySelector<HTMLAnchorElement>('a[title^="Recover a server"]')!.click();
+        await settle();
+        [...element.querySelectorAll('a')].find((a) => a.textContent!.includes('Have a code from an'))!.click();
+        await settle();
+        type(element, '#reset-code-name', 'ann');
+        type(element, '#reset-code', 'AB2C-DE3F-GH4J-KM5N');
+        type(element, '#reset-password', 'new-password-1');
+        type(element, '#reset-confirm', 'new-password-1');
+        await settle();
+        buttonNamed(element, 'Set the password and sign in')!.click();
+        await settle();
+
+        expect(api.completePasswordReset).toHaveBeenCalledWith('ann', 'AB2C-DE3F-GH4J-KM5N', 'new-password-1');
+        expect(api.signIn).toHaveBeenCalledWith('ann', 'new-password-1', false);
+    });
+
     it('leads an account without an address from the reset to the console recovery', async () => {
         await create(session({ passwordResetByMail: true }));
 

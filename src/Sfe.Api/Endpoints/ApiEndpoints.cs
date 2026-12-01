@@ -43,6 +43,7 @@ public static class ApiEndpoints
         api.MapSessionListEndpoints();
         api.MapSecondStepEndpoints();
         api.MapOwnEmailEndpoints();
+        api.MapAccountResetEndpoints();
         api.MapSystemEndpoints();
         api.MapLogEndpoints();
         api.MapKeepAliveEndpoints();

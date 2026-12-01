@@ -3424,6 +3424,63 @@
         "x-sfe-session-only": true
       }
     },
+    "/api/v1/access/users/{id}/password-reset": {
+      "post": {
+        "tags": [
+          "Access"
+        ],
+        "summary": "Mails an account a reset code, or makes one to hand over: the account chooses its password.",
+        "description": "`byMail`: a code mailed to the account's confirmed address (409 when it has none or mail is off). Otherwise a code is answered, shown once, that works for 24 hours on the sign-in page (Have a code from an administrator?). Both stop working if the password changes.",
+        "operationId": "ResetAccountPassword",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountResetInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResetMade"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "tenant.members",
+            "server.users"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
     "/api/v1/access/getting-started": {
       "get": {
         "tags": [
@@ -11979,6 +12036,41 @@
               "string"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "AccountResetInput": {
+        "required": [
+          "byMail"
+        ],
+        "type": "object",
+        "properties": {
+          "byMail": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AccountResetMade": {
+        "required": [
+          "sent"
+        ],
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "expires": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },

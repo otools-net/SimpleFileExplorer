@@ -638,6 +638,12 @@ export class Api extends ApiRequests {
     completeSecondStep = (ticket: string, code: string) =>
         this.post<SessionInfo>('session/second-step', { ticket, code }, undefined, false);
     /** Turns another account's second step off (its administrators: a lost phone). */
+    /** A reset code mailed to the account (`byMail`), or made to hand over (answered once). */
+    resetAccountPassword = (account: number, byMail: boolean) =>
+        this.post<{ sent: boolean; code: string | null; expires: string | null }>(
+            `access/users/${account}/password-reset`,
+            { byMail },
+        );
     turnOffAccountSecondStep = (account: number) => this.delete<void>(`access/users/${account}/second-step`);
     /** The account's recent sign-ins from addresses its other sessions never used. */
     newSignIns = () => this.get<NewSignIn[]>('me/sessions/new-sign-ins');

@@ -45,6 +45,8 @@ export class LoginPageComponent implements OnInit {
     protected readonly code = signal('');
     /** Resetting the password with a code mailed (plan 3.3). */
     protected readonly resetting = signal(false);
+    /** The reset opens on a code that an administrator handed over (plan 4.2). */
+    protected readonly codeGiven = signal(false);
     /** The name and code of the message's link (`#u=…&c=…`), read once and taken out of the address. */
     protected readonly linkName = signal('');
     protected readonly linkCode = signal('');
@@ -172,8 +174,18 @@ where it runs`;
         this.error.set(null);
     }
 
+    /** A code from an administrator (plan 4.2): the reset form, open on the code. */
+    protected useGivenCode(event: Event): void {
+        event.preventDefault();
+        this.recovering.set(false);
+        this.codeGiven.set(true);
+        this.resetting.set(true);
+        this.error.set(null);
+    }
+
     protected leaveReset(): void {
         this.resetting.set(false);
+        this.codeGiven.set(false);
         this.linkName.set('');
         this.linkCode.set('');
     }

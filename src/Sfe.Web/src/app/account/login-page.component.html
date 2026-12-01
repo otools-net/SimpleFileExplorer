@@ -17,6 +17,7 @@
         <sfe-password-reset
             [initialName]="linkName() || userName()"
             [initialCode]="linkCode()"
+            [codeGiven]="codeGiven()"
             (done)="afterReset($event)"
             (back)="leaveReset()"
             (consoleRecovery)="recoverOnConsole()"
@@ -112,6 +113,9 @@
                 (click)="leaveRecovery()"
                 i18n
             >Back</button>
+            <p class="field-hint account-foot">
+                <a href="" (click)="useGivenCode($event)" i18n>Have a code from an administrator?</a>
+            </p>
         </form>
     } @else if (secondStep()) {
         <form class="account-form" novalidate (submit)="completeSecondStep($event)">

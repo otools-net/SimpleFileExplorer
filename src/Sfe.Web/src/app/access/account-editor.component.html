@@ -139,6 +139,9 @@
                         i18n
                     >Turn off its second step</button>
                 </div>
+                @if (draft.local) {
+                    <sfe-account-reset [account]="resetTarget()!" />
+                }
             }
 
             <div class="access-subhead help-row">

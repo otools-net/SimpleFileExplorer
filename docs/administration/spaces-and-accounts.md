@@ -183,6 +183,13 @@ The account's **sessions** are listed in its editor (browser, address, last use)
 browsers and devices must sign in again and the links it gave to external players stop; its access tokens keep
 working. A space's administrator can do it for an account of that space alone, as for its password.
 
+**Send a reset e-mail** and **Make a reset code** let the person choose a new password themselves, so you never know
+it. **Send a reset e-mail** is there when the account has a confirmed address: SFE mails it a code, as when the
+person asks on the sign-in page. **Make a reset code** shows a code once, with a link: give it to the person by a way
+that you trust. They type it on the sign-in page, under **Have a code from an administrator?**, or they open the link.
+The code works once, for 24 hours, and stops working if the password changes meanwhile. A space's administrator can do
+this for an account of that space alone, as for its password.
+
 **Turn off its second step** lets the account sign in with its password alone again, when its phone and recovery
 codes are lost ([Second step](my-account.md#second-step-at-sign-in)).
 

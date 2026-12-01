@@ -9,6 +9,7 @@ import { HelpComponent } from '../shared/help.component';
 import { SheetComponent } from '../shared/sheet.component';
 import { SignOutEverywhereComponent } from '../account/sign-out-everywhere.component';
 import { SessionsComponent } from '../account/sessions.component';
+import { AccountResetComponent } from './account-reset.component';
 import { fieldErrors, SpaceRef, toggled } from './access-parts';
 import { icu } from '../core/i18n/icu';
 
@@ -25,6 +26,8 @@ interface AccountDraft {
     askPasswordChange: boolean;
     /** An administrator asked for a new password that the account hasn't chosen yet. */
     passwordChangeAsked: boolean;
+    /** It has a confirmed e-mail address (as saved). */
+    hasAddress: boolean;
     kind: UserKind;
     isServerAdmin: boolean;
     disabled: boolean;
@@ -48,7 +51,7 @@ interface AccountDraft {
  */
 @Component({
     selector: 'sfe-account-editor',
-    imports: [SheetComponent, HelpComponent, SignOutEverywhereComponent, SessionsComponent],
+    imports: [SheetComponent, HelpComponent, SignOutEverywhereComponent, SessionsComponent, AccountResetComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './account-editor.component.html',
 })
@@ -91,6 +94,11 @@ export class AccountEditorComponent {
     });
 
     protected readonly creating = computed(() => this.draft()?.id === null);
+    /** The saved account, for its resets by an administrator; null for a new one. */
+    protected readonly resetTarget = computed(() => {
+        const draft = this.draft();
+        return draft?.id == null ? null : { id: draft.id, name: draft.userName, hasAddress: draft.hasAddress };
+    });
     protected readonly heading = computed(() =>
         this.creating() ? $localize`New account` : $localize`Edit the account “${this.draft()?.userName ?? ''}:name:”`,
     );
@@ -117,6 +125,7 @@ export class AccountEditorComponent {
             // Someone else's account (a new one too) chooses its own password; one's own doesn't need to.
             askPasswordChange: user?.id !== this.config.user()?.id,
             passwordChangeAsked: Boolean(user?.passwordChangeAsked),
+            hasAddress: Boolean(user?.email && user.emailConfirmed),
             kind: user?.kind ?? 'user',
             isServerAdmin: user?.isServerAdmin ?? false,
             disabled: user?.disabled ?? false,

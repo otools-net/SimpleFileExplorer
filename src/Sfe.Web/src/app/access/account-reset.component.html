@@ -1,0 +1,36 @@
+<div class="field">
+    @if (account().hasAddress) {
+        <button
+            type="button"
+            class="button"
+            title="Mail a code to the account's address: the person chooses a new password with it"
+            i18n-title
+            [disabled]="busy()"
+            (click)="sendMail()"
+            i18n
+        >Send a reset e-mail</button>
+    }
+    <button
+        type="button"
+        class="button"
+        title="Make a code that you give to the person yourself: they choose a new password with it"
+        i18n-title
+        [disabled]="busy()"
+        (click)="makeCode()"
+        i18n
+    >Make a reset code</button>
+</div>
+@if (handed(); as handed) {
+    <div class="access-note account-reset-code" role="status">
+        <p i18n>
+            Give this code to {{ account().name }} by a way that you trust. They type it on the sign-in page, under
+            “Have a code from an administrator?”, or they open the link. It works once, until
+            {{ formatDate(handed.expires) }} {{ formatTime(handed.expires) }}. This is the only time SFE shows it.
+        </p>
+        <p><code translate="no">{{ handed.code }}</code></p>
+        <div class="access-actions">
+            <button type="button" class="button" (click)="copy(handed.code)" i18n>Copy the code</button>
+            <button type="button" class="button" (click)="copy(handed.link)" i18n>Copy the link</button>
+        </div>
+    </div>
+}

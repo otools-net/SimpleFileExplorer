@@ -26,6 +26,8 @@ export class PasswordResetComponent implements OnInit {
     readonly initialName = input('');
     /** The link's code: the form opens on the new password. */
     readonly initialCode = input('');
+    /** Opens on the code: one that an administrator handed over. */
+    readonly codeGiven = input(false);
     readonly done = output<PasswordResetDone>();
     readonly back = output();
     /** The console recovery of a server administrator instead. */
@@ -48,7 +50,7 @@ export class PasswordResetComponent implements OnInit {
     ngOnInit(): void {
         this.userName.set(this.initialName());
         this.code.set(this.initialCode());
-        this.codeAsked.set(this.initialCode() !== '');
+        this.codeAsked.set(this.initialCode() !== '' || this.codeGiven());
     }
 
     protected async requestCode(event: Event): Promise<void> {
@@ -75,6 +77,13 @@ export class PasswordResetComponent implements OnInit {
         this.minutes.set(null);
         this.code.set('');
         this.errors.set({});
+        this.error.set(null);
+    }
+
+    /** A code that an administrator handed over: straight to the form that takes it. */
+    protected haveCode(event: Event): void {
+        event.preventDefault();
+        this.codeAsked.set(true);
         this.error.set(null);
     }
 
