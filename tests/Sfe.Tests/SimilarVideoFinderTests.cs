@@ -108,7 +108,8 @@ public sealed class SimilarVideoFinderTests
         Assert.IsFalse(second.HasMore);
         Assert.IsNull(second.Next);
 
-        var run = first.Next![..first.Next.IndexOf(':')];
+        var next = first.Next!;
+        var run = next[..next.IndexOf(':')];
         foreach (var cursor in new[] { "1", ":1", "x:1", $"{run}:x", $"{run}:-1", $"{int.Parse(run) + 1}:1" })
             Assert.IsNull(await FindAsync("", cursor, 2), cursor);
         Assert.IsNull(await FindAsync("../outside", null, 2));
