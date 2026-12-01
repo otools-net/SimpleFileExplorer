@@ -167,7 +167,6 @@
     "tests/Sfe.Tests/AccessTests.cs": {"fileLines":1263},
     "tests/Sfe.Tests/AccountEmailTests.cs": {"longLines":2},
     "tests/Sfe.Tests/ApiTests.cs": {"fileLines":1560},
-    "tests/Sfe.Tests/ArchiveExtractorTests.cs": {"longLines":1},
     "tests/Sfe.Tests/ExploreRouteTests.cs": {"fileLines":893},
     "tests/Sfe.Tests/LibraryLinkTests.cs": {"longLines":1},
     "tests/Sfe.Tests/MailLiveTests.cs": {"longLines":1},

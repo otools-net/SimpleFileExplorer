@@ -411,7 +411,11 @@ public sealed class ArchiveExtractorTests
 
         Assert.Contains(l => l.Name == "same.txt" && l.Reason.Contains("extracted before it"), result.LeftOut);
         Assert.Contains(l => l.Name == "x/inside.txt" && l.Reason.Contains("one of its folders"), result.LeftOut);
-        Assert.Contains(l => l.Name == "x" && l.Reason.Contains("one of its folders"), result.LeftOut, "a folder entry");
+        Assert.Contains(
+            l => l.Name == "x" && l.Reason.Contains("one of its folders"),
+            result.LeftOut,
+            "a folder entry"
+        );
         Assert.AreEqual((2, 0, 3), (result.Files, result.Folders, result.LeftOutCount));
     }
 
