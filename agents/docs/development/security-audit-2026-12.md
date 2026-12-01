@@ -395,6 +395,22 @@ security tests run. Findings continue the numbering; what was sound is said per 
   server administrator. Tasks: space rights, never a guest's, Administrators' by default. Spaces: `tenants.manage`.
 - No finding.
 
+### 3.5 The web client (2026-12-01)
+
+- **Read:** the viewers' setup (PDF, EPUB, Markdown, CSV, JSON, subtitles, the Flash frame), `window.open` calls,
+  greps for HTML sinks, the libraries' versions. **Run:** the whole client suite (1 658 passed) and, in 2.2, the
+  viewers' and video e2e specs on Chromium and WebKit.
+- **Sound:** no `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `srcdoc` nor `bypassSecurityTrust…` anywhere in the
+  app; Markdown goes through markdown-it without HTML and DOMPurify; EPUB chapters in frames without scripts; PDF.js
+  6.x (after the 2024 font-matrix hole) under a policy without `eval`; CSV, JSON and subtitles rendered as text by
+  Angular's bindings; the Flash movie in a frame of no origin. `window.open` only with `noopener`, to addresses the
+  server built (a provider's sign-in page) or the app's own. Links bound from data go through Angular's URL
+  sanitizer.
+- Seen, not a finding: the notification centre keeps toasts' texts (file names) in the browser's storage per account
+  (200, 30 days): readable by whoever uses that browser profile, as its history is. Signing out leaves them; the user
+  docs say so ("Each browser keeps its own", [browsing](../../../docs/user-guide/browsing.md)).
+- No finding.
+
 ## Suggested order
 
 Cut into steps in [internet-exposure-plan.md](internet-exposure-plan.md).

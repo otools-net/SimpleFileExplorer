@@ -172,7 +172,7 @@ here for each finding**. May be taken any time after phase 1; before phase 5 is 
   whether failed provider sign-ins are limited (5.1 needs the answer).
 - [x] **3.4 Accounts, settings, logs, tasks, tags** (M). Done 2026-12-01: no finding: `AccessEndpoints`, `SettingsEndpoints`, `TenantEndpoints`,
   `LogEndpoints`, `TaskEndpoints`; what a space administrator can do to the server or another space.
-- [ ] **3.5 The web client** (M): the viewers (PDF, EPUB, CSV, JSON, subtitles, Flash frame), links built from data,
+- [x] **3.5 The web client** (M). Done 2026-12-01: no finding: the viewers (PDF, EPUB, CSV, JSON, subtitles, Flash frame), links built from data,
   what is kept in the browser, the service of static files.
 
 ### Phase 4: passwords and sessions — no migration
@@ -254,7 +254,8 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 ## Handover (read first when resuming)
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
-  2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2, 2.4, 2.5, 2.6: phase 2 done. Next: phase 3 (the review), then 4.
+  2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2, 2.4, 2.5, 2.6: phase 2 done. Phase 3 done the same day: B13 (latent) and B14 found and fixed (3.1a, 3.2a).
+  Next: phase 4.
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
   `api.service.ts` (+1, 1.3): both were already over their limits; `exposure-texts.ts` (7 long `$localize` lines)
   and `exposure-check.component.html` (1) came with 1.3; `ApiTests.cs` was over before this plan. The
