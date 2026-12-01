@@ -27,7 +27,7 @@ internal sealed class TransferFilePlacer(JobRun job, TransferSides sides, int? m
         await CheckRoomAsync(file, into, token);
         var written = await _writer.WriteAsync(file, into, name, token);
         await Target.AfterWriteAsync(written, token);
-        await CarryTagsAsync(file, written, token);
+        await TryCarryTagsAsync(file, written, token);
         return written;
     }
 
@@ -35,7 +35,7 @@ internal sealed class TransferFilePlacer(JobRun job, TransferSides sides, int? m
     /// The source file's tags given to the file written (before a move takes the source away). Never fails the file:
     /// a target without an index row of it (a connection this library doesn't index yet) gets none, which is logged.
     /// </summary>
-    private async Task CarryTagsAsync(TransferEntry file, TransferEntry written, CancellationToken token)
+    private async Task TryCarryTagsAsync(TransferEntry file, TransferEntry written, CancellationToken token)
     {
         try
         {
