@@ -1,4 +1,4 @@
-import { FlashEvents, FlashHandle, FlashMetadata, openFlash } from './flash-player';
+import { FlashEvents, FlashHandle, FlashMetadata, LOAD_TIMEOUT_MS, openFlash } from './flash-player';
 
 describe('openFlash', () => {
     let container: HTMLElement;
@@ -86,5 +86,59 @@ describe('openFlash', () => {
 
         await expect(opening).rejects.toThrow('Invalid SWF');
         expect(container.querySelector('iframe')).toBeNull();
+    });
+
+    it("sends play, restart and focus; other keys and messages that aren't objects are not heard", async () => {
+        const opening = openFlash(container, 'http://sfe/m.swf', 0.3, events);
+        const source = frame().contentWindow!;
+        const sent = vi.spyOn(source, 'postMessage');
+        const focus = vi.spyOn(frame(), 'focus');
+        message({ type: 'loaded' });
+        const handle = await opening;
+
+        handle.play();
+        handle.restart();
+        handle.focus();
+        message({ type: 'key', key: 'Enter' });
+        message('state');
+        message(null);
+
+        expect(sent.mock.calls).toEqual([
+            [{ type: 'play' }, '*'],
+            [{ type: 'load', url: 'http://sfe/m.swf', volume: 0.3 }, '*'],
+            [{ type: 'focus' }, '*'],
+        ]);
+        expect(focus).toHaveBeenCalled();
+        expect(events.escape).not.toHaveBeenCalled();
+        expect(events.state).not.toHaveBeenCalled();
+        handle.destroy();
+        message({ type: 'state', playing: true }, source);
+        expect(events.state).not.toHaveBeenCalled();
+    });
+
+    it("says Ruffle couldn't play it when the frame gives no reason, and ignores a failure once playing", async () => {
+        const failing = openFlash(container, 'http://sfe/bad.swf', 1, events);
+        message({ type: 'failed' });
+        await expect(failing).rejects.toThrow("Ruffle couldn't play it");
+
+        const opening = openFlash(container, 'http://sfe/m.swf', 1, events);
+        message({ type: 'loaded' });
+        const handle = await opening;
+        message({ type: 'failed', message: 'late' });
+        expect(container.querySelector('iframe')).toBe(handle.frame);
+        handle.destroy();
+    });
+
+    it("gives up when Ruffle doesn't start in time", async () => {
+        vi.useFakeTimers();
+        try {
+            const opening = openFlash(container, 'http://sfe/m.swf', 1, events);
+            const failed = expect(opening).rejects.toThrow("Ruffle didn't start in time");
+            await vi.advanceTimersByTimeAsync(LOAD_TIMEOUT_MS);
+            await failed;
+            expect(container.querySelector('iframe')).toBeNull();
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });
