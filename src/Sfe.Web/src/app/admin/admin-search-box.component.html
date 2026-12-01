@@ -1,0 +1,30 @@
+<svg sfeIcon="search" class="search-icon"></svg>
+<input
+    #searchBox
+    type="search"
+    placeholder="Find a setting…"
+    i18n-placeholder
+    aria-label="Find a setting or a page"
+    i18n-aria-label
+    [attr.aria-controls]="searching() ? 'admin-search-results' : null"
+    [title]="boxTitle"
+    spellcheck="false"
+    autocomplete="off"
+    enterkeyhint="go"
+    [value]="query()"
+    (input)="query.set(valueOf($event))"
+    (keydown)="onKeydown($event)"
+>
+@if (query()) {
+    <button
+        type="button"
+        class="icon-button ghost small admin-search-clear"
+        aria-label="Clear the search"
+        i18n-aria-label
+        title="Clear the search and show the sections again (Esc)"
+        i18n-title
+        (click)="clear(searchBox)"
+    >
+        <svg sfeIcon="close"></svg>
+    </button>
+}

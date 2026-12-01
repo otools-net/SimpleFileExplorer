@@ -26,39 +26,13 @@
     <div class="admin-layout" [class.section-list]="sectionList()">
         @if (!phone() || sectionList()) {
             <nav class="admin-nav" aria-label="Administration sections" i18n-aria-label>
-                <div class="admin-search" role="search">
-                    <svg sfeIcon="search" class="search-icon"></svg>
-                    <input
-                        #searchBox
-                        type="search"
-                        placeholder="Find a setting…"
-                        i18n-placeholder
-                        aria-label="Find a setting or a page"
-                        i18n-aria-label
-                        [attr.aria-controls]="searching() ? 'admin-search-results' : null"
-                        title="Find the settings and pages whose name or description has these words (Enter opens the first one, Esc clears the box)"
-                        i18n-title
-                        spellcheck="false"
-                        autocomplete="off"
-                        enterkeyhint="go"
-                        [value]="query()"
-                        (input)="query.set(valueOf($event))"
-                        (keydown)="onSearchKey($event)"
-                    >
-                    @if (query()) {
-                        <button
-                            type="button"
-                            class="icon-button ghost small admin-search-clear"
-                            aria-label="Clear the search"
-                            i18n-aria-label
-                            title="Clear the search and show the sections again (Esc)"
-                            i18n-title
-                            (click)="query.set(''); searchBox.focus()"
-                        >
-                            <svg sfeIcon="close"></svg>
-                        </button>
-                    }
-                </div>
+                <div
+                    class="admin-search"
+                    role="search"
+                    sfeAdminSearchBox
+                    [(query)]="query"
+                    (openFirst)="openFirstResult()"
+                ></div>
                 @if (searching()) {
                     <p class="admin-search-count" role="status">{{ resultsCount() }}</p>
                     <ul

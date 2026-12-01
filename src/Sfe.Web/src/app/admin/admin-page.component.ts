@@ -30,7 +30,6 @@ import { SettingsForm } from '../settings/settings-form.service';
 import { settingFieldId } from '../settings/settings-form.service';
 import { SettingsPanelComponent } from '../settings/settings-panel.component';
 import { SIMPLE_SETTINGS, TABS } from '../settings/settings-schema';
-import { valueOf } from '../shared/events';
 import { EmptyStateComponent } from '../shared/empty-state.component';
 import { ContextMenu, usePageMenu } from '../menus/context-menu';
 import { IconComponent } from '../shared/icon.component';
@@ -48,6 +47,7 @@ import { AccountSectionComponent } from '../account/account-section.component';
 import { AccessSectionComponent } from '../access/access-section.component';
 import { ADMIN_SEARCH_LIMIT, AdminSearchResult, resultParams, searchAdmin, searchWords } from './admin-search';
 import { AdminSearchResultsComponent } from './admin-search-results.component';
+import { AdminSearchBoxComponent } from './admin-search-box.component';
 import {
     ADMIN_SECTIONS,
     AdminSection,
@@ -140,6 +140,7 @@ export class ChipInViewDirective {
         SettingLevelsComponent,
         AdminSavebarComponent,
         AdminSearchResultsComponent,
+        AdminSearchBoxComponent,
     ],
     providers: [SettingsForm],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -227,7 +228,6 @@ export class AdminPageComponent implements OnInit {
     });
     /** The setting picked among the results, brought into view once its sub-page shows it. */
     private readonly reveal = signal<string | null>(null);
-    protected readonly valueOf = valueOf;
 
     protected readonly groupTitle = computed(() => ADMIN_GROUP_TITLES[this.section().group]);
 
@@ -331,22 +331,16 @@ export class AdminPageComponent implements OnInit {
         this.reveal.set(result.setting);
     }
 
-    /** Enter opens the first result, Escape empties the box. */
-    protected onSearchKey(event: KeyboardEvent): void {
-        if (event.key === 'Escape' && this.query()) {
-            event.preventDefault();
-            this.query.set('');
-        } else if (event.key === 'Enter') {
-            event.preventDefault();
-            const first = this.results()[0];
-            if (!first) return;
-            this.found(first);
-            void this.router.navigate([first.wizard ? '/wizard' : '/admin'], {
-                queryParams: resultParams(first),
-                state: this.linkState(),
-                replaceUrl: !this.phone() && !first.wizard,
-            });
-        }
+    /** Enter in the search box opens the first result. */
+    protected openFirstResult(): void {
+        const first = this.results()[0];
+        if (!first) return;
+        this.found(first);
+        void this.router.navigate([first.wizard ? '/wizard' : '/admin'], {
+            queryParams: resultParams(first),
+            state: this.linkState(),
+            replaceUrl: !this.phone() && !first.wizard,
+        });
     }
 
     /** Scrolls to the field of the setting `key` and focuses it, once its sub-page shows it. */

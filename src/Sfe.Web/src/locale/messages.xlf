@@ -3536,7 +3536,7 @@ Space “Holiday photos”
     <unit id="602821270955747507">
       <notes>
         <note category="location">src/app/account/installation-form.component.html:153</note>
-        <note category="location">src/app/admin/admin-page.component.html:68</note>
+        <note category="location">src/app/admin/admin-page.component.html:42</note>
         <note category="location">src/app/admin/system-section.component.html:49</note>
       </notes>
       <segment>
@@ -4833,7 +4833,7 @@ Space “Holiday photos”
     <unit id="7911416166208830577">
       <notes>
         <note category="location">src/app/account/setup-page.component.html:15,16</note>
-        <note category="location">src/app/admin/admin-page.component.html:255</note>
+        <note category="location">src/app/admin/admin-page.component.html:229</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:52</note>
         <note category="location">src/app/help/help-page.component.html:6,8</note>
         <note category="location">src/app/library/topbar/main-menu.component.html:165,167</note>
@@ -5255,9 +5255,9 @@ Space “Holiday photos”
     <unit id="7844706011418789951">
       <notes>
         <note category="location">src/app/admin/admin-page.component.html:23,24</note>
-        <note category="location">src/app/admin/admin-page.component.html:147,148</note>
-        <note category="location">src/app/admin/admin-page.component.html:211,212</note>
-        <note category="location">src/app/admin/admin-page.component.html:220,221</note>
+        <note category="location">src/app/admin/admin-page.component.html:121,122</note>
+        <note category="location">src/app/admin/admin-page.component.html:185,186</note>
+        <note category="location">src/app/admin/admin-page.component.html:194,195</note>
         <note category="location">src/app/admin/admin-page.component.ts:236</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:39,40</note>
         <note category="location">src/app/help/help-search.ts:59</note>
@@ -5275,49 +5275,9 @@ Space “Holiday photos”
         <source>Administration sections</source>
       </segment>
     </unit>
-    <unit id="4163916140875979763">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.html:34,35</note>
-      </notes>
-      <segment>
-        <source>Find a setting…</source>
-      </segment>
-    </unit>
-    <unit id="8540188762229456175">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.html:36,37</note>
-      </notes>
-      <segment>
-        <source>Find a setting or a page</source>
-      </segment>
-    </unit>
-    <unit id="9059650888394249114">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.html:39,40</note>
-      </notes>
-      <segment>
-        <source>Find the settings and pages whose name or description has these words (Enter opens the first one, Esc clears the box)</source>
-      </segment>
-    </unit>
-    <unit id="7318865687848137496">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.html:52,53</note>
-      </notes>
-      <segment>
-        <source>Clear the search</source>
-      </segment>
-    </unit>
-    <unit id="8164474516211292983">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.html:54,55</note>
-      </notes>
-      <segment>
-        <source>Clear the search and show the sections again (Esc)</source>
-      </segment>
-    </unit>
     <unit id="4176219690298877452">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:148,149</note>
+        <note category="location">src/app/admin/admin-page.component.html:122,123</note>
       </notes>
       <segment>
         <source>Everything you can change or look at, by section.</source>
@@ -5325,7 +5285,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3845078135101348106">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:164,165</note>
+        <note category="location">src/app/admin/admin-page.component.html:138,139</note>
       </notes>
       <segment>
         <source>Open <ph id="0" equiv="INTERPOLATION" disp="{{ item.title }}"/></source>
@@ -5333,7 +5293,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7172610509240246759">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:200</note>
+        <note category="location">src/app/admin/admin-page.component.html:174</note>
       </notes>
       <segment>
         <source>Breadcrumb</source>
@@ -5341,7 +5301,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5396542763651228874">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:207,208</note>
+        <note category="location">src/app/admin/admin-page.component.html:181,182</note>
       </notes>
       <segment>
         <source>Show the list of sections</source>
@@ -5349,7 +5309,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2487938692370417981">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:217,218</note>
+        <note category="location">src/app/admin/admin-page.component.html:191,192</note>
       </notes>
       <segment>
         <source>Show every section</source>
@@ -5357,7 +5317,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3956758284297701768">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:232,233</note>
+        <note category="location">src/app/admin/admin-page.component.html:206,207</note>
       </notes>
       <segment>
         <source>Show the sections of <ph id="0" equiv="INTERPOLATION" disp="{{ groupTitle() }}"/></source>
@@ -5365,7 +5325,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2955662143270094602">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:244,245</note>
+        <note category="location">src/app/admin/admin-page.component.html:218,219</note>
       </notes>
       <segment>
         <source>Open the first page of <ph id="0" equiv="INTERPOLATION" disp="{{ section().title }}"/></source>
@@ -5373,7 +5333,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1628705513954896302">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:256</note>
+        <note category="location">src/app/admin/admin-page.component.html:230</note>
       </notes>
       <segment>
         <source>Open the help about this page, in a new tab.</source>
@@ -5381,8 +5341,8 @@ Space “Holiday photos”
     </unit>
     <unit id="2567928900463420486">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:287</note>
-        <note category="location">src/app/admin/admin-page.component.html:404</note>
+        <note category="location">src/app/admin/admin-page.component.html:261</note>
+        <note category="location">src/app/admin/admin-page.component.html:378</note>
       </notes>
       <segment>
         <source> (needs fixing)</source>
@@ -5390,7 +5350,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8032804866656253913">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:305,306</note>
+        <note category="location">src/app/admin/admin-page.component.html:279,280</note>
       </notes>
       <segment>
         <source>Settings of</source>
@@ -5398,7 +5358,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6454231238185442756">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:402,403</note>
+        <note category="location">src/app/admin/admin-page.component.html:376,377</note>
       </notes>
       <segment>
         <source>Some settings here need fixing</source>
@@ -5406,7 +5366,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5261447906628082484">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:408,409</note>
+        <note category="location">src/app/admin/admin-page.component.html:382,383</note>
         <note category="location">src/app/admin/setting-levels.component.html:45,46</note>
       </notes>
       <segment>
@@ -5415,7 +5375,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8472403611476670392">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:410</note>
+        <note category="location">src/app/admin/admin-page.component.html:384</note>
         <note category="location">src/app/admin/setting-levels.component.html:47</note>
       </notes>
       <segment>
@@ -5424,7 +5384,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4576117176436794057">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:203</note>
+        <note category="location">src/app/admin/admin-page.component.ts:204</note>
       </notes>
       <segment>
         <source>Back to the sections</source>
@@ -5432,7 +5392,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7236929489494486140">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:203</note>
+        <note category="location">src/app/admin/admin-page.component.ts:204</note>
       </notes>
       <segment>
         <source>Back to the library</source>
@@ -5440,7 +5400,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3968962107389212895">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:222</note>
+        <note category="location">src/app/admin/admin-page.component.ts:223</note>
       </notes>
       <segment>
         <source>The first {limit, number} of {count, number} found: add words to narrow them down.</source>
@@ -5448,7 +5408,7 @@ Space “Holiday photos”
     </unit>
     <unit id="9077841280946532318">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:226</note>
+        <note category="location">src/app/admin/admin-page.component.ts:227</note>
       </notes>
       <segment>
         <source>{count, plural, =0 {Nothing found} one {# found} other {# found}}</source>
@@ -5652,6 +5612,46 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Save and apply the settings of every page, for everyone using this server</source>
+      </segment>
+    </unit>
+    <unit id="4163916140875979763">
+      <notes>
+        <note category="location">src/app/admin/admin-search-box.component.html:5,6</note>
+      </notes>
+      <segment>
+        <source>Find a setting…</source>
+      </segment>
+    </unit>
+    <unit id="8540188762229456175">
+      <notes>
+        <note category="location">src/app/admin/admin-search-box.component.html:7,8</note>
+      </notes>
+      <segment>
+        <source>Find a setting or a page</source>
+      </segment>
+    </unit>
+    <unit id="7318865687848137496">
+      <notes>
+        <note category="location">src/app/admin/admin-search-box.component.html:22,23</note>
+      </notes>
+      <segment>
+        <source>Clear the search</source>
+      </segment>
+    </unit>
+    <unit id="8164474516211292983">
+      <notes>
+        <note category="location">src/app/admin/admin-search-box.component.html:24,25</note>
+      </notes>
+      <segment>
+        <source>Clear the search and show the sections again (Esc)</source>
+      </segment>
+    </unit>
+    <unit id="9059650888394249114">
+      <notes>
+        <note category="location">src/app/admin/admin-search-box.component.ts:23,24</note>
+      </notes>
+      <segment>
+        <source>Find the settings and pages whose name or description has these words (Enter opens the first one, Esc clears the box)</source>
       </segment>
     </unit>
     <unit id="6073458638608131210">
