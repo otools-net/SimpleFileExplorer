@@ -10,6 +10,7 @@ using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Tagging;
 using Otools.Net.Sfe.Core.Thumbnails;
 using Otools.Net.Sfe.Core.Trickplay;
+using static Otools.Net.Sfe.Core.FileTracking.RelinkCandidates;
 
 namespace Otools.Net.Sfe.Core.FileTracking;
 
@@ -85,7 +86,13 @@ public sealed class RelinkService(
                     break;
                 lastId = batch[^1].Id;
 
-                var candidates = await CandidatesAsync(db, batch, settings.MatchByName, cancellationToken);
+                var candidates = await RelinkCandidates.FindAsync(
+                    db,
+                    paths,
+                    batch,
+                    settings.MatchByName,
+                    cancellationToken
+                );
                 foreach (var missing in batch)
                 {
                     if (Choose(missing, candidates[missing.Id], used) is not { } target)
@@ -158,7 +165,7 @@ public sealed class RelinkService(
                 .ToListAsync(cancellationToken)
         ).ToLookup(l => l.MissingFileId, l => l.TagId);
         var graph = await TagGraph.LoadAsync(db, cancellationToken);
-        var candidates = await CandidatesAsync(db, files, Settings.MatchByName, cancellationToken);
+        var candidates = await RelinkCandidates.FindAsync(db, paths, files, Settings.MatchByName, cancellationToken);
 
         var items = files
             .Select(m => new MissingFileInfo(
@@ -353,91 +360,4 @@ public sealed class RelinkService(
             logger.LogDebug(ex, "Could not move the cached previews of {Old} to {New}", oldPath, newPath);
         }
     }
-
-    /// <summary>An indexed file that may be where a missing file went.</summary>
-    /// <param name="SameName">Same file name (and extension) as the missing file.</param>
-    private sealed record Candidate(
-        int Id,
-        string FullName,
-        string? Extension,
-        long Size,
-        DateTime LastWriteTime,
-        DateTime RegisterTime,
-        string? Sha1,
-        bool SameName,
-        List<int> TagIds
-    );
-
-    /// <summary>
-    /// Indexed files of the library that may be each missing file: same size and fingerprint, or, when either has no
-    /// fingerprint and <paramref name="matchByName"/> is set, same name, extension, size and modification time.
-    /// </summary>
-    private async Task<ILookup<int, Candidate>> CandidatesAsync(
-        SfeDbContext db,
-        IReadOnlyCollection<MissingFile> missing,
-        bool matchByName,
-        CancellationToken cancellationToken
-    )
-    {
-        var sha1s = missing.Where(m => FileFingerprint.IsCurrent(m.Sha1)).Select(m => m.Sha1!).Distinct().ToList();
-        var names = matchByName ? missing.Select(m => m.Name).Distinct().ToList() : [];
-        if (sha1s.Count == 0 && names.Count == 0)
-            return Array.Empty<Candidate>().ToLookup(_ => 0);
-
-        var rows = await db
-            .Files.AsNoTracking()
-            .Where(f => (f.Sha1 != null && sha1s.Contains(f.Sha1)) || names.Contains(f.Name))
-            .Select(f => new
-            {
-                f.Id,
-                f.FullName,
-                f.Name,
-                f.Extension,
-                f.Size,
-                f.LastWriteTime,
-                f.RegisterTime,
-                f.Sha1,
-                TagIds = f.TagLinks.Select(l => l.TagId).ToList(),
-            })
-            .ToListAsync(cancellationToken);
-        rows = rows.Where(r => paths.ToRelative(r.FullName) is not null).ToList();
-
-        return missing
-            .SelectMany(m =>
-                rows.Where(r =>
-                        r.Size == m.Size
-                        && (
-                            FileFingerprint.IsCurrent(r.Sha1) && FileFingerprint.IsCurrent(m.Sha1)
-                                ? string.Equals(r.Sha1, m.Sha1, StringComparison.OrdinalIgnoreCase)
-                                : matchByName
-                                    && SameName(r.Name, r.Extension, m)
-                                    && SameTimestamp(r.LastWriteTime, m.LastWriteTime)
-                        )
-                    )
-                    .Select(r =>
-                        (
-                            m.Id,
-                            Candidate: new Candidate(
-                                r.Id,
-                                r.FullName,
-                                r.Extension,
-                                r.Size,
-                                r.LastWriteTime,
-                                r.RegisterTime,
-                                r.Sha1,
-                                SameName(r.Name, r.Extension, m),
-                                r.TagIds
-                            )
-                        )
-                    )
-            )
-            .ToLookup(x => x.Id, x => x.Candidate);
-    }
-
-    private static bool SameName(string name, string? extension, MissingFile missing) =>
-        string.Equals(name, missing.Name, StringComparison.OrdinalIgnoreCase)
-        && string.Equals(extension, missing.Extension, StringComparison.OrdinalIgnoreCase);
-
-    // Copies to another file system can round the time (FAT keeps it to 2 seconds).
-    private static bool SameTimestamp(DateTime a, DateTime b) => Math.Abs((a - b).TotalSeconds) <= 2;
 }
