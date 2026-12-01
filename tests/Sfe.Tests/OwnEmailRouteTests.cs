@@ -115,7 +115,9 @@ public sealed partial class OwnEmailRouteTests
         StringAssert.Contains(await refused.Content.ReadAsStringAsync(Cancel), "can't send e-mail");
     }
 
-    /// <summary>Ann, a regular account of Users with <paramref name="email"/> set by the administrator, signed in.</summary>
+    /// <summary>
+    /// Ann, a regular account of Users with <paramref name="email"/> set by the administrator, signed in.
+    /// </summary>
     private async Task<HttpClient> AnnAsync(WebApplicationFactory<Program> factory, string? email)
     {
         var admin = await ApiClients.SetUpAsync(factory, Cancel);
@@ -170,7 +172,9 @@ public sealed partial class OwnEmailRouteTests
             settings["Sfe:Mail:FromAddress"] = "sfe@example.com";
         });
 
-    /// <summary>The messages of the mail folder once there are <paramref name="count"/> (the queue sends them).</summary>
+    /// <summary>
+    /// The messages of the mail folder once there are <paramref name="count"/> (the queue sends them).
+    /// </summary>
     private async Task<IReadOnlyList<MimeMessage>> MailsAsync(int count)
     {
         var until = DateTime.UtcNow.AddSeconds(10);

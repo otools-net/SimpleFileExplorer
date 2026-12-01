@@ -14,8 +14,9 @@ using Otools.Net.Sfe.Tests.Infrastructure;
 namespace Otools.Net.Sfe.Tests;
 
 /// <summary>
-/// Sessions as rows (audit B6, <see cref="SessionRows"/>): each sign-in makes one, signing out removes it and its cookie
-/// stops working even when copied; a session whose row is gone is refused; a cookie made before the rows adopts one.
+/// Sessions as rows (audit B6, <see cref="SessionRows"/>): each sign-in makes one, signing out removes it and its
+/// cookie stops working even when copied; a session whose row is gone is refused; a cookie made before the rows adopts
+/// one.
 /// </summary>
 [TestClass]
 public sealed class SessionRowTests

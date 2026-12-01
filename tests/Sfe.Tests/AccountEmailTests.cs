@@ -107,7 +107,9 @@ public sealed class AccountEmailTests
         StringAssert.Contains(removal.TextBody, "was removed by an administrator");
     }
 
-    /// <summary>An install of before 2.1 has neither column: SQLite gets them at start, empty for every account.</summary>
+    /// <summary>
+    /// An install of before 2.1 has neither column: SQLite gets them at start, empty for every account.
+    /// </summary>
     [TestMethod]
     public async Task AnUpdatedInstallGetsTheColumnsEmpty()
     {
@@ -149,7 +151,9 @@ public sealed class AccountEmailTests
             settings["Sfe:Mail:FromAddress"] = "sfe@example.com";
         });
 
-    /// <summary>The messages of the mail folder once there are <paramref name="count"/> (the queue sends them).</summary>
+    /// <summary>
+    /// The messages of the mail folder once there are <paramref name="count"/> (the queue sends them).
+    /// </summary>
     private async Task<IReadOnlyList<MimeMessage>> MailsAsync(int count)
     {
         var until = DateTime.UtcNow.AddSeconds(10);

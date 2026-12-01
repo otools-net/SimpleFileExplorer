@@ -140,7 +140,9 @@ public sealed class MailLiveTests
         return subject;
     }
 
-    /// <summary>The servers' own certificate, for its name, and nothing else: as an authority would vouch for it.</summary>
+    /// <summary>
+    /// The servers' own certificate, for its name, and nothing else: as an authority would vouch for it.
+    /// </summary>
     private bool Pinned(object sender, X509Certificate? certificate, X509Chain? chain, SslPolicyErrors errors) =>
         certificate is not null
         && (errors & ~SslPolicyErrors.RemoteCertificateChainErrors) == SslPolicyErrors.None

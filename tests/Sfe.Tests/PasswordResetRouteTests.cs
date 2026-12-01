@@ -187,7 +187,9 @@ public sealed partial class PasswordResetRouteTests
             settings["Sfe:Mail:FromAddress"] = "sfe@example.com";
         });
 
-    /// <summary>The messages of the mail folder once there are <paramref name="count"/> (the queue sends them).</summary>
+    /// <summary>
+    /// The messages of the mail folder once there are <paramref name="count"/> (the queue sends them).
+    /// </summary>
     private async Task<IReadOnlyList<MimeMessage>> MailsAsync(int count)
     {
         var until = DateTime.UtcNow.AddSeconds(10);

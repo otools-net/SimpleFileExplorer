@@ -210,7 +210,9 @@ public sealed class LibraryLinkTests
     private static void ReadOnly(IDictionary<string, string?> settings) =>
         settings["Sfe:Security:LinksOutsideLibrary"] = "ReadOnly";
 
-    /// <summary>An install from before 2.0: its configuration keeps links followed (the setup writes nothing then).</summary>
+    /// <summary>
+    /// An install from before 2.0: its configuration keeps links followed (the setup writes nothing then).
+    /// </summary>
     private static void FromBefore(IDictionary<string, string?> settings) =>
         settings["Sfe:Security:LinksOutsideLibrary"] = "Follow";
 
