@@ -30,14 +30,13 @@ public static class AccountResetEndpoints
     }
 
     private static async Task<Results<Ok<AccountResetMade>, NotFound, ForbidHttpResult, ProblemHttpResult>> ResetAsync(
-        HttpContext context,
-        MailResets resets,
-        AccessService accounts,
+        [AsParameters] AccountResetServices services,
         int id,
         AccountResetInput input,
         CancellationToken cancellationToken
     )
     {
+        var (context, resets, accounts) = services;
         var current = context.RequestServices.GetRequiredService<CurrentAccess>();
         if (await AccountReach.CheckAsync(accounts, current, id, cancellationToken) is { } refused)
             return refused is NotFound notFound ? notFound : (ForbidHttpResult)refused;
