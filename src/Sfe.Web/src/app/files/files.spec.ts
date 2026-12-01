@@ -27,6 +27,8 @@ import { ContextMenu, ContextMenuComponent } from '../menus/context-menu';
 import { ItemMenu } from './item-menu';
 import { QuickLinksService } from '../library/quick-links/quick-links.service';
 import { NameDialog } from './name.dialog';
+import { FileTransfers } from './file-transfers';
+import { SearchBoxComponent } from '../library/topbar/search-box.component';
 
 let api: ApiMock;
 let store: ListingStore;
@@ -581,5 +583,96 @@ describe("the listing page's keys", () => {
         expect(rename).not.toHaveBeenCalled();
         expect(newFolder).not.toHaveBeenCalled();
         expect(f2.defaultPrevented).toBe(false);
+    });
+
+    it('leaves the keys typed in a field to it, a selection checkbox aside', async () => {
+        await page();
+        const open = vi.spyOn(TestBed.inject(Dialogs).delete()!, 'open').mockImplementation(() => {});
+        store.select(photo, true);
+        const field = document.body.appendChild(document.createElement('input'));
+        const checkbox = document.body.appendChild(
+            Object.assign(document.createElement('input'), { type: 'checkbox' }),
+        );
+
+        const typed = press('a', { ctrlKey: true }, field);
+        press('Delete', {}, field);
+        press('Delete', {}, checkbox);
+        field.remove();
+        checkbox.remove();
+
+        expect(typed.defaultPrevented).toBe(false);
+        expect(open.mock.calls).toEqual([[[photo], false]]);
+    });
+
+    it('Ctrl+A selects every item, Escape clears the selection', async () => {
+        await page();
+
+        const all = press('a', { ctrlKey: true });
+        expect(all.defaultPrevented).toBe(true);
+        expect([...store.selection()]).toEqual(['Media/Holidays', 'Media/beach.jpg']);
+
+        press('Escape');
+        expect(store.selection().size).toBe(0);
+    });
+
+    it('Ctrl+C keeps the selection for a copy, Ctrl+X for a move, not with Shift or Alt', async () => {
+        await page();
+        const keep = vi.spyOn(TestBed.inject(FileTransfers), 'keep');
+        store.select(photo, true);
+
+        const copy = press('c', { ctrlKey: true });
+        press('x', { metaKey: true });
+        press('c', { ctrlKey: true, shiftKey: true });
+        press('c', { ctrlKey: true, altKey: true });
+
+        expect(copy.defaultPrevented).toBe(true);
+        expect(keep.mock.calls).toEqual([
+            ['copy', [photo]],
+            ['move', [photo]],
+        ]);
+    });
+
+    it('Alt+Enter shows the properties of the only item selected', async () => {
+        await page();
+        const open = vi.spyOn(TestBed.inject(Dialogs).properties()!, 'open').mockResolvedValue(undefined);
+        store.select(photo, true);
+
+        const event = press('Enter', { altKey: true });
+        press('Enter', { altKey: true, shiftKey: true });
+
+        expect(event.defaultPrevented).toBe(true);
+        expect(open.mock.calls).toEqual([[photo]]);
+    });
+
+    it('/ goes to the search box, ? opens the search help', async () => {
+        await page();
+        const help = vi.spyOn(TestBed.inject(Dialogs).searchHelp()!, 'open').mockImplementation(() => {});
+        const focus = vi.spyOn(SearchBoxComponent.prototype, 'focus');
+
+        const slash = press('/');
+        const question = press('?');
+
+        expect(slash.defaultPrevented).toBe(true);
+        expect(focus).toHaveBeenCalled();
+        expect(question.defaultPrevented).toBe(true);
+        expect(help).toHaveBeenCalled();
+    });
+
+    it('Backspace and Alt+Up open the parent folder, [ and ] the folders beside, not in a search', async () => {
+        await page();
+        store.route.set({ path: 'Media', q: '', sort: '', desc: false });
+        const navigate = vi.spyOn(store, 'navigate').mockImplementation(() => {});
+        const before = item('Before', { kind: 'directory' });
+        store.siblings.set({ path: 'Media', previous: before, next: null, position: 2, count: 2 });
+
+        press('Backspace');
+        press('ArrowUp', { altKey: true });
+        press('[');
+        press(']');
+        store.route.set({ path: 'Media', q: 'beach', sort: '', desc: false });
+        press('Backspace');
+        press('[');
+
+        expect(navigate.mock.calls).toEqual([[{ path: '' }], [{ path: '' }], [{ path: 'Before' }]]);
     });
 });
