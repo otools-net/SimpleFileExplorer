@@ -18,6 +18,8 @@ interface AccountDraft {
     displayName: string;
     /** A new password; empty keeps the current one of an existing account. */
     password: string;
+    /** Its e-mail address; empty for none. */
+    email: string;
     kind: UserKind;
     isServerAdmin: boolean;
     disabled: boolean;
@@ -105,6 +107,7 @@ export class AccountEditorComponent {
             userName: user?.userName ?? '',
             displayName: user?.displayName ?? '',
             password: '',
+            email: user?.email ?? '',
             kind: user?.kind ?? 'user',
             isServerAdmin: user?.isServerAdmin ?? false,
             disabled: user?.disabled ?? false,
@@ -211,6 +214,7 @@ export class AccountEditorComponent {
             userName: draft.userName.trim(),
             displayName: draft.displayName.trim() || null,
             password: draft.password || null,
+            email: draft.email.trim(),
             kind: draft.kind,
             isServerAdmin: draft.isServerAdmin,
             disabled: draft.disabled,

@@ -269,6 +269,8 @@ public static class AccessEndpoints
             var kept = state.User?.Id == id ? context.User.SessionId() : null;
             await context.RequestServices.GetRequiredService<SessionRows>().EndAllAsync(id, kept, cancellationToken);
         }
+        if (result.Status == AccessStatus.Ok)
+            AccountEmailChanges.Report(context, target, result.Value!, state.User?.UserName);
 
         return result.Status switch
         {

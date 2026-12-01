@@ -138,6 +138,8 @@ export interface UserInput {
     disabled: boolean;
     groupIds?: number[] | null;
     unlock?: boolean;
+    /** The account's e-mail address, confirmed at once; empty removes it; null or left out keeps it. */
+    email?: string | null;
 }
 
 export interface GroupInput {

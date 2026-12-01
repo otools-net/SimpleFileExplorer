@@ -77,6 +77,27 @@
                 <p class="field-hint" i18n>Its password is checked by the sign-in directory {{ source() }}, and changed
                     there.</p>
             }
+            <div class="field">
+                <label class="field-label" for="account-email"><ng-container i18n>E-mail address</ng-container>
+                    <span class="field-hint" i18n>(optional)</span></label>
+                <input
+                    id="account-email"
+                    type="email"
+                    autocomplete="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    placeholder="For example anna@example.com"
+                    i18n-placeholder
+                    [disabled]="limited()"
+                    [value]="draft.email"
+                    (input)="change({ email: valueOf($event) })"
+                >
+                <span class="field-hint" i18n>Where the account gets password resets and notices about it. Set here, it
+                    counts as confirmed: make sure it is theirs. When it changes, the old address is told.</span>
+                @if (errors()['email']; as error) {
+                    <span class="field-error">{{ error }}</span>
+                }
+            </div>
             @if (draft.id !== null && !limited()) {
                 <sfe-sessions #sessions [account]="draft.id" />
                 <sfe-sign-out-everywhere

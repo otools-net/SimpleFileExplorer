@@ -10,6 +10,11 @@ Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, Accoun
   null **keeps** it (older callers never erase it), empty removes it, an address replaces it, checked by
   `MailAddresses.IsAddress` (`AccountEmails`). Set by an administrator it is confirmed at once (D6); the same address
   in another case keeps its confirmation. Nullable columns: SQLite gets them at start, upgrades read them empty.
+- **Address changed by an administrator** (plan 2.2): `AccessEndpoints.UpdateUser` compares before and after
+  (`AccountEmailChanges.Report`): a security line (set / changed / removed, by whom; never the addresses), and a
+  notice queued to the old address when it was confirmed (`AccountEmailNotices.Changed`: never names the new one).
+  The account editor's field sends the address trimmed, empty to remove; a space administrator's update of a shared
+  account sends no `email`, so it stays.
 - **Sessions as rows** (audit B6, plan 5.2a): table `Sessions` (32 random hex id, account, made, last use, address,
   browser in a few words: `BrowserNames`), the id in the cookie (`SfeSession.SessionClaim`). `SfeSession.SignInAsync`
   makes the row (a renewal keeps it), `SignOutAsync` removes it; the cookie's check (`ValidateAsync` →

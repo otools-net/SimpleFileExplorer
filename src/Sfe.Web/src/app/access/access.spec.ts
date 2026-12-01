@@ -125,6 +125,7 @@ describe('AccountsPageComponent', () => {
         expect(element.textContent).toContain('In no space yet');
         type('#account-name', ' bob ');
         type('#account-password', 'bob-password');
+        type('#account-email', ' bob@example.com ');
         choose('#account-add-space', String(LIBRARY.id));
         await settle();
         choose('#account-add-space', String(WORK.id));
@@ -145,6 +146,7 @@ describe('AccountsPageComponent', () => {
             userName: 'bob',
             displayName: null,
             password: 'bob-password',
+            email: 'bob@example.com',
             kind: 'user',
             isServerAdmin: false,
             disabled: false,
@@ -171,6 +173,30 @@ describe('AccountsPageComponent', () => {
         await settle();
 
         expect(api.updateUser).toHaveBeenCalledWith(2, expect.objectContaining({ groupIds: [11] }));
+    });
+
+    it("shows an account's address and sends the one typed, or none to remove it", async () => {
+        const anna = user(2, 'anna', { email: 'anna@example.com', emailConfirmed: '2026-12-01T00:00:00Z' });
+        api.users.mockResolvedValue([anna]);
+        api.groups.mockResolvedValue(library);
+        api.tenants.mockResolvedValue([space(LIBRARY.id, 'Library')]);
+        api.updateUser.mockRejectedValueOnce(new ApiError(400, 'x', { email: ['One e-mail address.'] }));
+        api.updateUser.mockResolvedValue(anna);
+        await create(AccountsPageComponent);
+
+        buttonNamed(element, 'Edit')!.click();
+        await settle();
+        expect(element.querySelector<HTMLInputElement>('#account-email')!.value).toBe('anna@example.com');
+        type('#account-email', 'not an address');
+        buttonNamed(element, 'Save')!.click();
+        await settle();
+        expect(element.querySelector('.field-error')!.textContent).toContain('One e-mail address');
+        type('#account-email', '  ');
+        buttonNamed(element, 'Save')!.click();
+        await settle();
+
+        expect(api.updateUser).toHaveBeenNthCalledWith(1, 2, expect.objectContaining({ email: 'not an address' }));
+        expect(api.updateUser).toHaveBeenLastCalledWith(2, expect.objectContaining({ email: '' }));
     });
 
     it('warns about a space where the account is in no group', async () => {

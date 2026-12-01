@@ -95,8 +95,11 @@ moving what stays true into [accounts](../features/accounts.md) and a new featur
   erase it); an administrator's address confirmed at once already here (D6), so 2.2 is the editor field, log line
   and notice; space administrators can set it within `AccountReach` as they set passwords. Backups copy whole
   databases: nothing to add. `Sfe.Client`'s facade has no accounts: Kiota's models regenerated only.
-- [ ] **2.2 Set by the administrator** (S). Account editor field (D6: confirmed at once), security log line, a notice
+- [x] **2.2 Set by the administrator** (S). Account editor field (D6: confirmed at once), security log line, a notice
   mailed to the old address when it changes. Space administrators within `AccountReach`. Client spec, docs.
+  *Done:* `AccountEmailChanges` (Api) after `PUT access/users/{id}`, `AccountEmailNotices` (Core, reusable by 2.3
+  with `byAdministrator: false`); the notice only to a confirmed old address, never naming the new one; no line nor
+  notice on creation. No route change: OpenAPI and `Sfe.Client` untouched. The docs seed gives `sam` an address.
 - [ ] **2.3 Set by the account itself** (M). My account › E-mail (`me/email`: GET, `POST` begin → code mailed,
   `POST confirm`, `DELETE`; right `account.password`, password typed again to change it). Unconfirmed address kept
   apart until confirmed (a pending address never receives resets). Code 15 min, memory, attempts under the sign-in
