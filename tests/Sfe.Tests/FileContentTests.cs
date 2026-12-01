@@ -340,6 +340,64 @@ public sealed class FileContentTests
         Assert.IsNull(await Content.VersionAsync(Path.Combine(_library.Root, "nothing.txt"), null, Token));
     }
 
+    [TestMethod]
+    public async Task APartIsReadInTheEncodingAskedOrAsItsMarkOrItsBytesSay()
+    {
+        var bigEndian = _library.FullPath("big-endian.txt");
+        await File.WriteAllBytesAsync(
+            bigEndian,
+            [0xFE, 0xFF, .. Encoding.BigEndianUnicode.GetBytes("one\ntwo\n")],
+            Token
+        );
+        var marked = _library.FullPath("marked.txt");
+        await File.WriteAllBytesAsync(marked, [0xEF, 0xBB, 0xBF, .. Encoding.UTF8.GetBytes("héllo\n")], Token);
+        var western = _library.FullPath("western.txt");
+        await File.WriteAllBytesAsync(western, [0x63, 0x61, 0x66, 0xE9, 0x0A], Token);
+
+        var oddOffset = (await Content.ReadPartAsync(bigEndian, 3, 100, null, Token))!;
+        var byMark = (await Content.ReadPartAsync(marked, 0, 100, null, Token))!;
+        var byBytes = (await Content.ReadPartAsync(western, 0, 100, null, Token))!;
+        var asked = (await Content.ReadPartAsync(marked, 0, 100, TextCodec.Windows1252, Token))!;
+
+        Assert.AreEqual(("two\n", TextCodec.Utf16Be, 10L), (oddOffset.Text, oddOffset.Encoding, oddOffset.Offset));
+        Assert.AreEqual(("héllo\n", TextCodec.Utf8, 3L), (byMark.Text, byMark.Encoding, byMark.Offset));
+        Assert.AreEqual(("café\n", TextCodec.Windows1252), (byBytes.Text, byBytes.Encoding));
+        Assert.AreEqual(TextCodec.Windows1252, asked.Encoding);
+    }
+
+    [TestMethod]
+    public async Task NothingIsSavedWhenThePreviousVersionCannotBeKept()
+    {
+        var file = WriteText("Docs/notes.txt", "original");
+        var work = Path.Combine(_library.ThumbnailPath, WorkFolder.ServerFolderName);
+        Directory.CreateDirectory(work);
+        await File.WriteAllTextAsync(Path.Combine(work, Trash.FolderName), "a file where the trash would go", Token);
+
+        var saved = await SaveAsync("Docs/notes.txt", "new", "*");
+
+        Assert.AreEqual(OverwriteStatus.Failed, saved.Status);
+        StringAssert.Contains(saved.Message, "previous version could not be kept");
+        Assert.AreEqual("original", File.ReadAllText(file));
+    }
+
+    [TestMethod]
+    public async Task TheFileKeepsItsUnixPermissions()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Inconclusive("Windows has no Unix file modes.");
+            return;
+        }
+        var file = WriteText("Docs/run.sh", "echo one");
+        const UnixFileMode Mode = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
+        File.SetUnixFileMode(file, Mode);
+
+        var saved = await SaveAsync("Docs/run.sh", "echo two", "*");
+
+        Assert.AreEqual(OverwriteStatus.Done, saved.Status, saved.Message);
+        Assert.AreEqual(Mode, File.GetUnixFileMode(file));
+    }
+
     private string WriteText(string relative, string text)
     {
         var full = _library.FullPath(relative);
