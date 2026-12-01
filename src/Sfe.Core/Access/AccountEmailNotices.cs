@@ -26,8 +26,8 @@ public static class AccountEmailNotices
             to,
             account.DisplayName ?? account.UserName,
             PasswordChangedSubject,
-            $"An administrator set a new password for the SFE account “{account.UserName}”. The account was signed out "
-                + "everywhere."
+            $"An administrator set a new password for the SFE account “{account.UserName}”. The account was signed "
+                + "out everywhere."
                 + (account.PasswordChangeAsked is null ? "" : " You will choose your own password at the next sign-in.")
                 + "\r\n\r\nIf you didn't expect this, ask the server's administrator why.\r\n"
         );
