@@ -1,19 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ConfigService } from '../../core/config.service';
-import { CopyPathService } from '../../core/copy-path.service';
 import { kindIcon } from '../../core/format';
-import { LibraryItem } from '../../core/models';
 import { QuickLink } from '../library.models';
-import { ContextMenuDirective, MenuEntry, MenuTarget } from '../../menus/context-menu';
+import { ContextMenuDirective, MenuTarget } from '../../menus/context-menu';
 import { ToastService } from '../../core/toast.service';
 import { IconComponent } from '../../shared/icon.component';
-import { Dialogs } from '../dialogs.service';
-import { FolderMenu } from '../folder-menu';
-import { ItemActions } from '../items/item-actions.service';
 import { ListingStore } from '../listing.store';
 import { SidebarService } from '../sidebar/sidebar.service';
 import { DRAG_ITEMS, DRAG_LINK, QuickLinksService } from './quick-links.service';
+import { QuickLinkMenu, removeTitle } from './quick-link-menu';
 import { dragItemsData, parseDragItems } from '../../files/drag-items';
 
 /**
@@ -48,10 +44,7 @@ export class QuickLinksComponent implements OnInit {
     private readonly sidebar = inject(SidebarService);
     private readonly toasts = inject(ToastService);
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    private readonly folders = inject(FolderMenu);
-    private readonly actions = inject(ItemActions);
-    private readonly copyPaths = inject(CopyPathService);
-    private readonly dialogs = inject(Dialogs);
+    private readonly menu = inject(QuickLinkMenu);
 
     protected readonly editing = signal(false);
     /**
@@ -69,6 +62,7 @@ to keep them at hand.`;
     protected readonly editTitle = $localize`Edit the quick links: move and remove them.`;
     protected readonly editLabel = $localize`Edit the quick links`;
     private readonly route = computed(() => this.store.route());
+    protected readonly removeTitle = removeTitle;
 
     ngOnInit(): void {
         void this.links.load();
@@ -88,13 +82,6 @@ to keep them at hand.`;
 
     protected removeLabel(link: QuickLink): string {
         return $localize`Remove ${link.name}:name: from the quick links`;
-    }
-
-    /** Removing a link never touches the folder or file it leads to: the hint says so. */
-    protected removeTitle(link: QuickLink): string {
-        return link.kind === 'directory'
-            ? $localize`Take “${link.name}:name:” out of the quick links. The folder stays where it is.`
-            : $localize`Take “${link.name}:name:” out of the quick links. The file stays where it is.`;
     }
 
     protected isCurrent(link: QuickLink): boolean {
@@ -129,108 +116,9 @@ to keep them at hand.`;
         this.store.reveal(link.path);
     }
 
-    /**
-     * The menu of a quick link: its folder's or file's entries (when it is still there), then moving it in the list
-     * and taking it out.
-     */
+    /** The menu of a quick link (QuickLinkMenu). */
     protected menuTarget(link: QuickLink, index: number): MenuTarget {
-        return {
-            kind: link.kind === 'directory' ? 'folderLink' : 'fileLink',
-            key: `quickLink:${link.path}`,
-            name: link.name,
-            entries: () => [...(link.exists ? this.targetEntries(link) : []), ...this.listEntries(link, index)],
-        };
-    }
-
-    private targetEntries(link: QuickLink): MenuEntry[] {
-        if (link.kind === 'directory')
-            return this.folders
-                .linkEntries(link.path)
-                .filter((entry) => entry.id !== 'quickLink')
-                .map((entry) =>
-                    entry.id === 'open'
-                        ? {
-                              ...entry,
-                              run: () => {
-                                  this.sidebar.closeIfOverlay();
-                                  entry.run?.();
-                              },
-                          }
-                        : entry,
-                );
-        const item: LibraryItem = {
-            name: link.name,
-            path: link.path,
-            kind: link.kind,
-            extension: link.extension,
-            size: null,
-            modified: null,
-        };
-        const entries: MenuEntry[] = [
-            {
-                id: 'open',
-                label: $localize`Show in its folder`,
-                icon: 'folder',
-                title: $localize`List the folder “${link.name}:name:” is in, and show it there.`,
-                run: () => {
-                    this.sidebar.closeIfOverlay();
-                    this.store.reveal(link.path);
-                },
-            },
-            {
-                id: 'newTab',
-                label: $localize`Open in new tab`,
-                icon: 'external',
-                title: $localize`Open “${link.name}:name:” in a tab of its own.`,
-                href: this.actions.fileUrl(item),
-                newTab: true,
-            },
-        ];
-        if (this.copyPaths.enabled())
-            entries.push({
-                id: 'copyPath',
-                label: $localize`Copy full path`,
-                icon: 'copy',
-                title: $localize`Copy where it is on the server.`,
-                run: () => void this.copyPaths.copy(link.path),
-            });
-        if (this.dialogs.properties())
-            entries.push({
-                id: 'properties',
-                label: $localize`Properties`,
-                icon: 'info',
-                title: $localize`Show its size, its dates and what the index knows of it.`,
-                run: () => void this.dialogs.properties()?.open(item),
-            });
-        return entries;
-    }
-
-    private listEntries(link: QuickLink, index: number): MenuEntry[] {
-        const entries: MenuEntry[] = [];
-        if (index > 0)
-            entries.push({
-                id: 'moveUp',
-                label: $localize`Move up`,
-                icon: 'up',
-                title: $localize`Move “${link.name}:name:” up in the quick links.`,
-                run: () => void this.links.move(link.path, index - 1),
-            });
-        if (index < this.links.links().length - 1)
-            entries.push({
-                id: 'moveDown',
-                label: $localize`Move down`,
-                icon: 'down',
-                title: $localize`Move “${link.name}:name:” down in the quick links.`,
-                run: () => void this.links.move(link.path, index + 2),
-            });
-        entries.push({
-            id: 'remove',
-            label: $localize`Remove from quick links`,
-            icon: 'close',
-            title: this.removeTitle(link),
-            run: () => void this.links.remove(link.path),
-        });
-        return entries;
+        return this.menu.target(link, index);
     }
 
     /* ---------- Drag and drop ---------- */
@@ -321,6 +209,5 @@ to keep them at hand.`;
             $localize`“${link.name}:name:” is not there any more: it was moved, renamed or deleted. \
 Remove its link with ×.`,
         );
-
     }
 }
