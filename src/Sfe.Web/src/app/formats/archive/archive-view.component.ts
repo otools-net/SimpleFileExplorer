@@ -33,6 +33,7 @@ import { FILE_SOURCE, FileSource } from '../file-source';
 import { extensionOf, FILE_VIEW_HOST, FileFormat, FileViewHost, formatOf } from '../formats';
 import { quoted } from '../../files/file-dialog-texts';
 import { VirtualRows } from '../virtual-rows';
+import { ArchivePasswordComponent } from './archive-password.component';
 import { archiveTexts, entryHint, entrySize, entrySizeHint, folderCounts, foundStatus } from './archive-texts';
 
 /**
@@ -104,6 +105,7 @@ interface Shown {
     selector: 'sfe-archive-view',
     imports: [
         NgComponentOutlet,
+        ArchivePasswordComponent,
         VideoPlayerComponent,
         IconComponent,
         ContextMenuDirective,
