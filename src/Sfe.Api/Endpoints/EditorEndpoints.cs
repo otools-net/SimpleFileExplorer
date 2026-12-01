@@ -6,6 +6,12 @@ using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Editing;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Paths;
+using SaveImageResult = Microsoft.AspNetCore.Http.HttpResults.Results<
+    Microsoft.AspNetCore.Http.HttpResults.Ok<Otools.Net.Sfe.Api.Endpoints.SavedImage>,
+    Microsoft.AspNetCore.Http.HttpResults.NotFound,
+    Microsoft.AspNetCore.Http.HttpResults.ValidationProblem,
+    Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult
+>;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
@@ -149,7 +155,7 @@ public static class EditorEndpoints
         return TypedResults.Ok(new EditedImageAccess(version.Token, mayOverwrite, trash.AlwaysPermanent));
     }
 
-    private static async Task<Results<Ok<SavedImage>, NotFound, ValidationProblem, ProblemHttpResult>> SaveOver(
+    private static async Task<SaveImageResult> SaveOver(
         [AsParameters] EditorServices services,
         string? path,
         string? session,
@@ -184,14 +190,7 @@ public static class EditorEndpoints
         }
 
         if (session is null || !TextEndpoints.SessionPattern().IsMatch(session))
-        {
-            return TypedResults.ValidationProblem(
-                new Dictionary<string, string[]>
-                {
-                    ["session"] = ["An editing session (letters, digits and dashes) is needed."],
-                }
-            );
-        }
+            return TextEndpoints.SessionNeeded();
 
         var result = await editor.SaveOverAsync(
             canonical,
@@ -202,23 +201,30 @@ public static class EditorEndpoints
             FileEndpoints.Actor(state),
             cancellationToken
         );
-        if (result.Outcome == EditedImageOutcome.Saved)
-        {
-            var (image, version) = (result.Image!, result.Written!.Version!);
-            context.Response.Headers.ETag = new EntityTagHeaderValue($"\"{version.Token}\"").ToString();
-            return TypedResults.Ok(
-                new SavedImage(
-                    image.Path,
-                    image.Width,
-                    image.Height,
-                    image.Size,
-                    version.Token,
-                    version.Modified,
-                    result.Written.TrashId
-                )
-            );
-        }
-        return (result.Outcome, result.Written?.Status) switch
+        return result.Outcome == EditedImageOutcome.Saved ? SavedOver(result, context.Response) : NotSavedOver(result);
+    }
+
+    /// <summary>The picture saved over: its size in pixels, its new version (also the ETag) and time.</summary>
+    private static Ok<SavedImage> SavedOver(EditedImageResult result, HttpResponse response)
+    {
+        var (image, version) = (result.Image!, result.Written!.Version!);
+        response.Headers.ETag = new EntityTagHeaderValue($"\"{version.Token}\"").ToString();
+        return TypedResults.Ok(
+            new SavedImage(
+                image.Path,
+                image.Width,
+                image.Height,
+                image.Size,
+                version.Token,
+                version.Modified,
+                result.Written.TrashId
+            )
+        );
+    }
+
+    /// <summary>Why the picture was not saved over, as the route answers it.</summary>
+    private static SaveImageResult NotSavedOver(EditedImageResult result) =>
+        (result.Outcome, result.Written?.Status) switch
         {
             (EditedImageOutcome.SourceNotFound, _) or (_, OverwriteStatus.NotFound) => TypedResults.NotFound(),
             (EditedImageOutcome.TooLarge, _) => TypedResults.Problem(
@@ -235,24 +241,14 @@ public static class EditorEndpoints
                 type: TextEndpoints.ChangedType,
                 extensions: new Dictionary<string, object?> { ["version"] = result.Written!.Version?.Token }
             ),
-            (_, OverwriteStatus.IsLink) => TypedResults.Problem(
-                result.Message,
-                statusCode: StatusCodes.Status409Conflict,
-                type: TextEndpoints.IsLinkType
-            ),
-            (_, OverwriteStatus.ReadOnly) => TypedResults.Problem(
-                result.Message,
-                statusCode: StatusCodes.Status409Conflict,
-                type: TextEndpoints.ReadOnlyType
-            ),
-            (_, OverwriteStatus.ScanRunning) => TypedResults.Problem(
-                result.Message,
-                statusCode: StatusCodes.Status409Conflict,
-                type: FileEndpoints.ScanRunningType
-            ),
+            (_, OverwriteStatus.IsLink) => Conflict(result.Message, TextEndpoints.IsLinkType),
+            (_, OverwriteStatus.ReadOnly) => Conflict(result.Message, TextEndpoints.ReadOnlyType),
+            (_, OverwriteStatus.ScanRunning) => Conflict(result.Message, FileEndpoints.ScanRunningType),
             _ => TypedResults.Problem(result.Message, statusCode: StatusCodes.Status500InternalServerError),
         };
-    }
+
+    private static ProblemHttpResult Conflict(string? message, string type) =>
+        TypedResults.Problem(message, statusCode: StatusCodes.Status409Conflict, type: type);
 
     /// <summary>
     /// A file of the library (not the server's own files nor the work folder): where it is, its canonical path.
