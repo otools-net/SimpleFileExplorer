@@ -11,6 +11,10 @@ services:
     restart: unless-stopped
     ports:
       - "8080:8080"
+      # Behind a reverse proxy on this host (https from the internet), instead of the line above: the plain-http port
+      # on the host's loopback only, out of the internet's reach (Docker's ports pass by the host's firewall). Then
+      # trust the proxy (TrustedProxies below) and see docs/administration/internet.md.
+      # - "127.0.0.1:8080:8080"
     volumes:
       - sfe-data:/data
       # The first space's library. Drop ":ro" to rename, move, upload and delete files from SFE.
@@ -32,7 +36,8 @@ services:
       # Sfe__Tenants__UseAllowedRoots: "true"
       # Sfe__Tenants__AllowedRoots__0: /library
       # Sfe__Tenants__AllowedRoots__1: /libraries
-      # Behind a reverse proxy on another address: trust it, so that sign-ins see the visitors' addresses.
+      # Behind a reverse proxy (on the host, or in another container): trust Docker's networks, so that sign-ins see
+      # the visitors' addresses and https.
       # Sfe__Security__TrustedProxies__0: 172.16.0.0/12
       # Sfe__Security__RequireHttps: "true"
       # The time zone of schedules and logs (default UTC).

@@ -61,7 +61,7 @@ A new server's setup ends on this page.
 ![The exposure check](../images/admin-exposure-check.png)
 
 Below **Getting started**, server administrators see what SFE knows about how it is exposed to the internet, each
-point with the setting that changes it and a link to [Reaching it from outside](../installation.md#reaching-it-from-outside-https-and-a-reverse-proxy).
+point with the setting that changes it and a link to [Putting SFE on the internet](internet.md).
 On an External server it says **Nothing found** when all is well; on a Local server it only shows when something is
 wrong. What it can find:
 

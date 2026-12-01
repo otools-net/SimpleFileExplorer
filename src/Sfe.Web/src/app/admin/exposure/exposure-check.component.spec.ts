@@ -45,7 +45,7 @@ describe('Exposure check', () => {
         expect(items[0].textContent).toContain('https://myserver');
         expect(items[1].querySelector('code')!.textContent).toBe('Sfe:Security:LinksOutsideLibrary');
         expect(element().querySelector('.exposure-check-help')!.getAttribute('href')).toBe(
-            'help?page=installation.md#reaching-it-from-outside-https-and-a-reverse-proxy',
+            'help?page=administration%2Finternet.md',
         );
     });
 

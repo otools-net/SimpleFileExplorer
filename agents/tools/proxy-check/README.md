@@ -18,7 +18,10 @@ bash agents/tools/proxy-check/run.sh --keep     # leaves it up (then: docker com
   (`%TEMP%/sfe-proxy-certs`, made once with openssl; Caddy and Traefik use their own).
   - 8001 nginx, a bare `proxy_pass`; 8002 nginx with `Host`, `X-Forwarded-For`, `X-Forwarded-Proto` set.
   - 8003 Caddy (`reverse_proxy`, `tls internal`); 8004 Traefik (file provider, its default certificate).
-  - 8005 Apache `ProxyPass`; 8006 the same with `ProxyPreserveHost On`.
+  - 8005 Apache `ProxyPass`; 8006 the same with `ProxyPreserveHost On`; 8007 the documented block (also
+    `RequestHeader set X-Forwarded-Proto "https"`).
+  - nginx 8002, Caddy, Traefik and Apache 8007 are the blocks of
+    [docs/administration/internet.md](../../../docs/administration/internet.md): change both together.
   - IIS (ARR) can't run here: not checked.
 - Two visitors, `visitor-a` (172.31.250.10) and `visitor-b` (.11), call `https://sfe.test:<port>`. Per proxy the
   script reads:
@@ -31,9 +34,12 @@ bash agents/tools/proxy-check/run.sh --keep     # leaves it up (then: docker com
     means b is blocked by a's failures.
   - **Host SFE is given** (the "Request starting" log line, before `UseForwardedHeaders`) and **address seen** (the
     "Sign-in refused … from" line).
+- **fail2ban:** the docs' filter (`fail2ban/filter.d/sfe.conf`) run by `fail2ban-regex` (image
+  `crazymax/fail2ban`) on the log file SFE wrote (`Sfe:Logs:WriteFiles` on): it should match every "wrong name or
+  password" line.
 - The sign-in rate limit is raised (`SignInsPerMinute` 1000) so that the bare cases, all from 127.0.0.1, don't run
   into it; the throttle is keyed the same way.
 - Light: SFE under 768 MB, the proxies a few MB each; the run itself takes about a minute once the image exists.
 - Afterwards, free the machine: `docker image rm sfe:proxy-check nginx:1.27-alpine caddy:2.8-alpine traefik:v3.1
-  httpd:2.4-alpine curlimages/curl:8.10.1`, `docker desktop stop`, `wsl --shutdown`.
+  httpd:2.4-alpine curlimages/curl:8.10.1 crazymax/fail2ban:1.1.0`, `docker desktop stop`, `wsl --shutdown`.
 - Results: under B1 in the audit note.

@@ -25,7 +25,10 @@ services:
       Sfe__Security__SignInsPerMinute: "1000"
     # "Request starting …" lines: the scheme and host SFE is given, before UseForwardedHeaders. On the command line:
     # the entry point's /bin/sh (dash) drops environment variables with a dot in their name.
-    command: ["--Logging:LogLevel:Microsoft.AspNetCore.Hosting.Diagnostics=Information"]
+    # Log files on: the fail2ban filter is tried on them.
+    command:
+      - "--Logging:LogLevel:Microsoft.AspNetCore.Hosting.Diagnostics=Information"
+      - "--Sfe:Logs:WriteFiles=true"
 
   nginx:
     image: nginx:1.27-alpine

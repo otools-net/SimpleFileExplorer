@@ -125,10 +125,14 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
     http. Its block in the docs needs `RequestHeader set X-Forwarded-Proto "https"` (mod_headers). Its
     `X-Forwarded-For` alone keeps Local's gate closed and the visitors apart.
   - Not checked: IIS (ARR) cannot run here.
+  - The documented Apache block (plan 1.5: `ProxyPreserveHost On` + `RequestHeader set X-Forwarded-Proto "https"`,
+    port 8007 of the check): host `sfe.test:8007`, visitor's address, gate refuses, **cookie Secure**, limits apart.
 - **Status:** "this computer" part **fixed** (2026-12-01, plan 1.1): `IsOnThisComputer` also refuses an `Origin` /
   `Referer` of another host and `Sec-Fetch-Site: cross-site`; the proxy check's browser-like visitor is refused
-  behind bare nginx. Still open: detection (1.2, 1.3), documentation (1.5), more than one proxy (1.6), and the shared
-  sign-in limit behind a silent proxy (only the documentation and the warning address it).
+  behind bare nginx. Detection fixed (1.2, 1.3); documentation **fixed** (1.5:
+  [docs/administration/internet.md](../../../docs/administration/internet.md), each block checked by proxy-check).
+  Still open: more than one proxy (1.6), and the shared sign-in limit behind a silent proxy (only the documentation
+  and the warning address it).
 - Possible fixes:
   - `IsOnThisComputer` also refuses a request whose `Origin` or `Referer` names a host that isn't loopback (a
     browser reaching SFE through a proxy sends the public name there on every POST and sub-request), and whose
@@ -162,9 +166,9 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
   - The compose example binds `127.0.0.1:8080:8080` in its "behind a proxy" variant, and
     [docs/docker.md](../../../docs/docker.md) says why.
   - A page "Putting SFE on the internet" in `docs/` gathering the checklist at the end of this note.
-- **Status:** mostly **fixed** (2026-12-01, plan 1.3, 1.4): the exposure check (overview card, checklist item,
-  security log at start) and "use https only" on the installation page. Left: the documentation and the compose
-  file binding `127.0.0.1` behind a proxy (plan 1.5).
+- **Status:** **fixed** (2026-12-01, plan 1.3, 1.4, 1.5): the exposure check (overview card, checklist item,
+  security log at start), "use https only" on the installation page, the page "Putting SFE on the internet" and the
+  compose file's `127.0.0.1:8080:8080` variant behind a proxy ([docs/docker.md](../../../docs/docker.md)).
 
 ### B3 — The password is the only barrier (Medium)
 

@@ -20,6 +20,25 @@ Then open `http://<the host>:8080`, enter the setup code, and create the adminis
 The repository's `docker-compose.yml` does the same with `docker compose up -d`; its comments show the optional
 settings below.
 
+### Behind a reverse proxy
+
+`-p 8080:8080` publishes SFE's plain-http port on every address of the host, and Docker's published ports pass by
+the host's firewall (ufw included): on a host with a public address, anyone reaches SFE without https, beside the
+proxy. With a reverse proxy on the host, publish the port on the host's loopback only, and trust Docker's networks
+(seen from inside the container, the host's proxy comes from there):
+
+```sh
+docker run -d --name sfe -p 127.0.0.1:8080:8080 \
+  -e Sfe__Security__TrustedProxies__0=172.16.0.0/12 \
+  -e Sfe__Security__RequireHttps=true \
+  -v sfe-data:/data -v /srv/media:/library \
+  ghcr.io/otools-net/sfe:latest
+```
+
+The compose file has the same lines, commented. A proxy in another container of the same compose file needs no
+published port at all. [Putting SFE on the internet](administration/internet.md) has the proxies' blocks and the rest
+of the checklist.
+
 ### Image tags
 
 | Tag | What |
@@ -95,7 +114,7 @@ always wins over the file. The usual ones:
   allow their parent (`/libraries`). By default only folders inside the library.
 - `Sfe__Security__TrustedProxies__0`: a reverse proxy on another address than the container's own (e.g. the Docker
   network `172.16.0.0/12`), so that sign-in limits see the visitors' addresses
-  ([reverse proxy](installation.md#reaching-it-from-outside-https-and-a-reverse-proxy)); with https,
+  ([Putting SFE on the internet](administration/internet.md#in-docker)); with https,
   `Sfe__Security__RequireHttps=true`.
 - `ConnectionStrings__Sfe` and `Sfe__Database__Provider=SqlServer` or `Postgres`: SQL Server or PostgreSQL instead of
   the built-in SQLite database ([below](#with-postgresql)).

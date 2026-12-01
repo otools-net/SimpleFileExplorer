@@ -79,7 +79,11 @@ each**, in order. Delete this plan once its last step is ticked, moving what sta
   exposure card offers it once requests arrive as https; it applies after a restart (cookie policy and HSTS are read
   at start): the answer says so. Never set by SFE itself. Test: the saved value survives, the cookie is Secure after
   a restart.
-- [ ] **1.5 The documentation for going online** (B1, B2, M). A page "Putting SFE on the internet" in
+- [x] **1.5 The documentation for going online** (B1, B2, M). Done 2026-12-01: `docs/administration/internet.md`;
+  its nginx (8002), Caddy, Traefik and Apache (new 8007) blocks are the proxy check's files, and its fail2ban filter
+  is tried by the check with `fail2ban-regex` on SFE's log file (46 of 46 lines). The Docker image's logs are in
+  `/data/data/logs`. A host proxy reaches a container from Docker's network: `TrustedProxies` with
+  `127.0.0.1:8080:8080`. A page "Putting SFE on the internet" in
   `docs/administration/` (built into the help; linked from the exposure card through `ADMIN_HELP`): the checklist of
   the audit note; a complete, checked block per proxy (nginx, Caddy, Traefik, Apache with
   `RequestHeader set X-Forwarded-Proto "https"`, IIS unchecked), taken from 0.1's
@@ -218,8 +222,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 ## Handover (read first when resuming)
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
-  2.0.0). **0.1–1.4 done** the same day, one commit per step (owner, 2026-12-01). Next: **1.5** (the page
-  "Putting SFE on the internet", then `EXPOSURE_HELP` and the docs' links pointed at it), then 1.6.
+  2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). Next: 1.6.
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
   `api.service.ts` (+1, 1.3): both were already over their limits; `ApiTests.cs` was over before this plan. The
   baseline was not rewritten.

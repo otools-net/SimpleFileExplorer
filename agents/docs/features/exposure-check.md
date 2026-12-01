@@ -33,7 +33,7 @@ Why: audit 2026-12 B1, B2 ([security-audit-2026-12](../development/security-audi
 - **Texts** are the client's (`exposure-texts.ts`, translated): the server sends ids, a detail and the setting; an
   id the client doesn't know is left out, so the server may add one first.
 - **Log at start** (`LogAtStart`, Program.cs): the configuration items of an External server, as security warnings.
-- **Help link:** `installation.md#reaching-it-from-outside-https-and-a-reverse-proxy` until the page of plan step 1.5
-  exists (`EXPOSURE_HELP`).
+- **Help link:** `docs/administration/internet.md` ("Putting SFE on the internet", `EXPOSURE_HELP`): the checklist,
+  each proxy's block (the same as `agents/tools/proxy-check/`'s configurations: change both), CDN, fail2ban, firewall.
 - **Adding an item:** a constant in `ExposureCheck`, its line in `List` (with its level and setting), its sentence in
   `exposure-texts.ts`, the route's description, the user docs' list, a test in `ExposureCheckTests`.

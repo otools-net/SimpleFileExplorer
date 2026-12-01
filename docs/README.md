@@ -54,6 +54,7 @@ Everything about installing, using and administering **SFE — Simple File Explo
 | [Background tasks](administration/background-tasks.md) | Tasks, schedules, history and logs, sync jobs |
 | [Logs](administration/logs.md) | The server's messages, warnings and errors, searched by text, date and severity |
 | [System](administration/system.md) | Version, API reference, installation, backups |
+| [Putting SFE on the internet](administration/internet.md) | The checklist, a reverse proxy (nginx, Caddy, Traefik, Apache, IIS, Docker), a CDN, fail2ban, the firewall |
 | [My account](administration/my-account.md) | Personal preferences, password |
 
 ## Reference

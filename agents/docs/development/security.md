@@ -44,6 +44,9 @@ library by others). Keep these rules when changing it.
   cross-site`: a proxy that says nothing still lets the browser's headers through), never a bare loopback check ([local-start.md](../features/local-start.md)).
   It is never enough by itself to skip a secret (tunnels and other users of the computer are loopback visitors too):
   the visitor also shows a token only who started SFE has (`LocalSetupLink`, `FastSignIn`).
+- The proxy blocks and the fail2ban filter of [docs/administration/internet.md](../../../docs/administration/internet.md)
+  are the files of [proxy-check](../../tools/proxy-check/README.md) (nginx 8002, Caddy, Traefik, Apache 8007,
+  `fail2ban/`): a change to one is made to the other and the check run again.
 - A new way the server can be exposed that SFE can see (a setting, a kind of request) gets an item in the
   [exposure check](../features/exposure-check.md), never a silent change of an existing install's behaviour.
 - A route that writes to the library asks `FileEndpoints.ProtectedFromWrites` (jobs: `IFileJobAccess.IsReadOnly`),

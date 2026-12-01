@@ -178,32 +178,24 @@ network, and the port) unless the environment or the command line sets it.
 ## Reaching it from outside: https and a reverse proxy
 
 SFE itself speaks plain http, which is fine on a home network. Anywhere else, put it behind a reverse proxy that
-provides https (Caddy, nginx, Traefik, IIS, your NAS's): passwords and the sign-in cookie must not travel in clear.
+provides https (Caddy, nginx, Traefik, Apache, IIS, your NAS's): passwords and the sign-in cookie must not travel in
+clear. [Putting SFE on the internet](administration/internet.md) has the whole checklist and a checked block for each
+proxy. In short:
 
-- A proxy **on the same computer** is trusted as it is: SFE reads the visitor's address and scheme from its
-  `X-Forwarded-For` and `X-Forwarded-Proto` headers, so the sign-in limits count each visitor, and the cookie is marked
-  secure when the visitor uses https.
-- A proxy **on another computer** must be named: `Sfe:Security:TrustedProxies`, its address or network (e.g.
-  `"TrustedProxies": [ "192.168.1.2" ]`, or `Sfe__Security__TrustedProxies__0=192.168.1.2`). Without it, every
-  visitor seems to be the proxy, and a few wrong passwords from anyone slow everyone's sign-ins down.
-- Once the app is only used over https: `Sfe:Security:RequireHttps` = `true` (or **Use https only** in
-  [Administration â€º System â€º Installation](administration/system.md#installation)), then restart SFE. The cookie is
-  then never sent over plain http, and browsers are told to use https only.
-- A proxy on the same computer must still send the forwarding headers: nginx doesn't unless told
-  (`proxy_set_header Host $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-  proxy_set_header X-Forwarded-Proto $scheme;`), Apache never sends the scheme (`RequestHeader set X-Forwarded-Proto
-  "https"`). Without them every visitor counts as the server's own computer: SFE then refuses what only that computer
-  may do as soon as the browser shows it comes from elsewhere, and the
+- The proxy sends `Host`, `X-Forwarded-For` and `X-Forwarded-Proto` (nginx only when told, Apache never the scheme).
+  Without them every visitor seems to be the proxy, or even the server's own computer, and the
   [exposure check](administration/README.md#exposure-check) tells you.
-- Uploads are sent in pieces of 8 MB. A proxy that refuses large requests (nginx: 1 MB by default) makes SFE send
-  smaller ones, down to 256 KB, which is slower: raise its limit to at least 16 MB (nginx: `client_max_body_size 16m;`).
-- Open listings keep a long request open (`/api/files/changes`, server-sent events) to hear of changes made elsewhere.
-  The proxy must pass it on as it comes, not buffered (nginx does, told by the response; with others turn response
-  buffering off for that path) and not close it before 10 minutes (nginx: `proxy_read_timeout` above 30 s is enough:
-  SFE sends something every 25 s).
+- A proxy **on another computer** (or another container, or the Docker host) is named in
+  `Sfe:Security:TrustedProxies` (e.g. `"TrustedProxies": [ "192.168.1.2" ]`, or
+  `Sfe__Security__TrustedProxies__0=192.168.1.2`); one on the same computer is believed as it is.
+- Once the app is only used over https: `Sfe:Security:RequireHttps` = `true` (or **Use https only** in
+  [Administration › System › Installation](administration/system.md#installation)), then restart SFE.
 - Name the addresses people use: `AllowedHosts` (e.g. `"AllowedHosts": "photos.example.com;nas.local;localhost"`).
   SFE then refuses requests for any other host name, which keeps a web page elsewhere from reaching it through a
   name it controls (DNS rebinding).
+- The proxy accepts requests of 16 MB (uploads are sent in pieces of 8 MB; with a lower limit SFE sends smaller ones,
+  down to 256 KB, which is slower), and passes the change feed (`/api/files/changes`, a ping every 25 s) on as it
+  comes, without closing it before a minute.
 
 ## Fully local
 

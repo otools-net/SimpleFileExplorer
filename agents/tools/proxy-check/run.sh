@@ -62,7 +62,8 @@ verdict() { case "$1" in 401) echo "passes (401)" ;; 403) echo "refuses (403)" ;
 
 printf '\n| Proxy | Host SFE is given | Address seen | Local gate, curl | Local gate, a browser | Cookie Secure |'
 printf ' One sign-in limit for two visitors |\n|---|---|---|---|---|---|---|\n'
-for scenario in nginx-bare:8001 nginx-headers:8002 caddy:8003 traefik:8004 apache:8005 apache-preserve-host:8006; do
+for scenario in nginx-bare:8001 nginx-headers:8002 caddy:8003 traefik:8004 apache:8005 apache-preserve-host:8006 \
+    apache-docs:8007; do
     name=${scenario%%:*} port=${scenario##*:}
     gate=$(visit a -o /dev/null -w '%{http_code}' "https://sfe.test:$port/api/v1/browse?probe=$name")
     # A browser's request from the app's page: its Referer names the public host (LocalVisitor reads it).
@@ -86,3 +87,13 @@ for scenario in nginx-bare:8001 nginx-headers:8002 caddy:8003 traefik:8004 apach
 done
 echo
 echo "Visitors: a = 172.31.250.10, b = 172.31.250.11. 'Host SFE is given' is before UseForwardedHeaders."
+
+# The fail2ban filter of the docs, on the log file SFE wrote meanwhile (its worker writes every 2 s).
+sleep 4
+work="$(mktemp -d)" && work="$(cd "$work" && { pwd -W 2>/dev/null || pwd; })"
+"${compose[@]}" exec -T sfe sh -c 'cat /data/data/logs/sfe-*.log' >"$work/sfe.log"
+expected=$(grep -c 'Sign-in refused for .* wrong name or password' "$work/sfe.log" || true)
+matched=$(docker run --rm -v "$work:/work:ro" -v "$here/fail2ban:/f2b:ro" --entrypoint fail2ban-regex \
+    crazymax/fail2ban:1.1.0 /work/sfe.log /f2b/filter.d/sfe.conf | awk '/^Lines:/{print $6}')
+echo "fail2ban: the filter matched ${matched:-?} lines of the log, $expected wrong passwords in it"
+rm -rf "$work"

@@ -18,6 +18,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Use https only** on Administration › System › Installation (External servers): `Sfe:Security:RequireHttps`
   without editing a file, behind the setup code like the rest of the page. It applies once SFE starts again; SFE
   never turns it on by itself. See [docs/administration/system.md](docs/administration/system.md#installation).
+- **Putting SFE on the internet**, a page of the help: the checklist of settings, a checked block for nginx, Caddy,
+  Traefik and Apache (Apache never sends the scheme: `RequestHeader set X-Forwarded-Proto "https"`), IIS, Docker, a CDN
+  in front, a fail2ban filter for refused sign-ins, the firewall. The exposure check links there.
+  `docker-compose.yml` shows the port bound to `127.0.0.1` behind a proxy (Docker's ports pass by the host's
+  firewall). See [docs/administration/internet.md](docs/administration/internet.md).
 
 ### Fixed
 

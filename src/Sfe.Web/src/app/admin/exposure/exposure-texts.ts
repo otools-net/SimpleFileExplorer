@@ -18,8 +18,8 @@ function pageOf(id: string): ExposureLine['page'] {
         : null;
 }
 
-/** The help's page on putting SFE on the internet (its reverse proxy section until a page of its own exists). */
-export const EXPOSURE_HELP = helpLink('installation.md', 'reaching-it-from-outside-https-and-a-reverse-proxy');
+/** The help's page on putting SFE on the internet. */
+export const EXPOSURE_HELP = helpLink('administration/internet.md');
 
 /** The sentence of each item the server may send (Sfe.Api/Security/ExposureCheck.cs); unknown ids are left out. */
 function textOf(item: ExposureItem): string | null {
