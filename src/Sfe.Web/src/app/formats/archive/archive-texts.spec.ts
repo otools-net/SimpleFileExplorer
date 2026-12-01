@@ -1,4 +1,5 @@
 import { ArchiveItem } from '../../core/archive.models';
+import { ApiError } from '../../core/api.service';
 import { ArchiveListing } from '../format.models';
 import { archiveTexts as texts, entryHint, entrySize, entrySizeHint, folderCounts, foundStatus } from './archive-texts';
 
@@ -81,5 +82,14 @@ describe('archive texts', () => {
         expect(foundStatus({ ...found, rows: [1, 2], next: 'f2', searching: false })).toBe(
             '2 names hold “summ” so far. Scroll for more.',
         );
+    });
+});
+
+describe('passwordProblem', () => {
+    it('says why a password did not open the archive', () => {
+        expect(texts.passwordProblem(new ApiError(429, 'Too Many Requests'))).toBe(texts.tooManyTries());
+        expect(texts.passwordProblem(new ApiError(422, 'No', null, 'wrong-password'))).toBe(texts.wrongPassword());
+        expect(texts.passwordProblem(new ApiError(500, 'Boom'))).toBe('Boom');
+        expect(texts.passwordProblem('down')).toBe('down');
     });
 });

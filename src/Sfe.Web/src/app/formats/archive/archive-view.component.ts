@@ -626,15 +626,7 @@ export class ArchiveViewComponent {
                 await pause(READING_POLL_MS, new AbortController().signal);
             }
         } catch (error) {
-            this.passwordMessage.set(
-                error instanceof ApiError && error.status === 429
-                    ? archiveTexts.tooManyTries()
-                    : error instanceof ApiError && error.type === 'wrong-password'
-                      ? archiveTexts.wrongPassword()
-                      : error instanceof Error
-                        ? error.message
-                        : String(error),
-            );
+            this.passwordMessage.set(archiveTexts.passwordProblem(error));
         } finally {
             this.unlocking.set(false);
         }
