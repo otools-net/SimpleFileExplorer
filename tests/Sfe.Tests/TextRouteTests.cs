@@ -306,6 +306,30 @@ public sealed class TextRouteTests
     }
 
     [TestMethod]
+    public async Task SavingOverAMissingOrReadOnlyFileIsRefused()
+    {
+        var file = WriteText("Docs/locked.txt", "keep");
+        File.SetAttributes(file, FileAttributes.ReadOnly);
+        try
+        {
+            using var missing = await SaveAsync(_eve, "Docs/nothing.txt", "x", "*");
+            using var readOnly = await SaveAsync(_eve, "Docs/locked.txt", "x", "*");
+
+            Assert.AreEqual(HttpStatusCode.NotFound, missing.StatusCode);
+            Assert.AreEqual(HttpStatusCode.Conflict, readOnly.StatusCode);
+            Assert.AreEqual(
+                TextEndpoints.ReadOnlyType,
+                (await readOnly.Content.ReadFromJsonAsync<JsonElement>(Token)).GetProperty("type").GetString()
+            );
+        }
+        finally
+        {
+            File.SetAttributes(file, FileAttributes.Normal);
+        }
+        Assert.AreEqual("keep", File.ReadAllText(file));
+    }
+
+    [TestMethod]
     public async Task TextTheEncodingCantHoldIsRefusedWithTheCharacters()
     {
         var file = WriteText("Docs/old.txt", "caf\u00e9");
