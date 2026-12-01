@@ -5,6 +5,13 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ## Unreleased
 
+### Added
+
+- **Security log: a reverse proxy that doesn't say who its visitors are** is told once per start, naming the public
+  address its visitors use and the lines the proxy lacks (nginx's `proxy_set_header`, Apache's
+  `X-Forwarded-Proto`). Behind such a proxy every visitor has the proxy's address: one limit of wrong passwords for
+  everyone, and a sign-in cookie not marked secure.
+
 ### Fixed
 
 - **Security: a reverse proxy that doesn't say it is one no longer makes every visitor "this computer".** Behind

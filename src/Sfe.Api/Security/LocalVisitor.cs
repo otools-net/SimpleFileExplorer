@@ -58,6 +58,31 @@ public static class LocalVisitor
             );
     }
 
+    /// <summary>
+    /// The address (scheme, host, port) of the app's own page that isn't on a loopback host, as the browser gives it
+    /// in <c>Origin</c> or <c>Referer</c> of a same-origin request (another site's page doesn't count: it is not a
+    /// proxy); null otherwise.
+    /// </summary>
+    public static string? PageOfAnotherHost(IHeaderDictionary headers)
+    {
+        var site = headers["Sec-Fetch-Site"].ToString();
+        if (site.Length > 0 && !string.Equals(site, "same-origin", StringComparison.OrdinalIgnoreCase))
+            return null;
+        foreach (var value in new[] { headers.Origin.ToString(), headers.Referer.ToString() })
+        {
+            if (
+                Uri.TryCreate(value, UriKind.Absolute, out var uri)
+                && uri.Scheme is "http" or "https"
+                && !IsLoopbackName(uri.Host)
+            )
+            {
+                return uri.GetLeftPart(UriPartial.Authority);
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>An address whose host isn't loopback; one that can't be read counts as another host.</summary>
     private static bool NamesAnotherHost(string value) =>
         value.Length > 0

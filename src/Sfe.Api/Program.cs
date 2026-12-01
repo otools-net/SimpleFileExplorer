@@ -105,6 +105,7 @@ app.UseRouting();
 
 // The visitor's address and scheme behind a trusted reverse proxy, before anything reads them (sign-in limits, cookie).
 app.UseForwardedHeaders();
+app.UseMiddleware<ExposureNotes>();
 if (app.Services.GetRequiredService<IOptions<SecurityOptions>>().Value.RequireHttps)
     app.UseHsts();
 

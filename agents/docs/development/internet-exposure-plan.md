@@ -48,7 +48,10 @@ each**, in order. Delete this plan once its last step is ticked, moving what sta
   request with none of them (curl on the computer) passes as today. Tests in `LocalStartTests` (one per header, the
   setup link, the fast sign-in, Local mode's gate in `RequestGuard`); the proxy check of 0.1 run again. Changelog
   (a fix), [local-start](../features/local-start.md), [server-modes](../features/server-modes.md).
-- [ ] **1.2 An unannounced proxy is told** (B1, S; after 1.1). A singleton (memory only) notes a request on a
+- [x] **1.2 An unannounced proxy is told** (B1, S; after 1.1). Done 2026-12-01: `UnannouncedProxy`, fed by the
+  middleware `ExposureNotes` after `UseForwardedHeaders` (every request, not only `/api`); another site's page
+  (`Sec-Fetch-Site` other than `same-origin`) is not taken for a proxy. Seen live: the proxy check's bare nginx
+  gets the warning, naming `https://sfe.test:8001`; its browser-like visitor is refused there (1.1). A singleton (memory only) notes a request on a
   loopback connection, without forwarding headers, whose `Origin` / `Referer` host isn't loopback: one security
   warning per start naming the host and the lines to add to the proxy. A constant-time check per request, nothing
   kept per visitor. Read by 1.3. Tests with a clock.
@@ -207,7 +210,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 ## Handover (read first when resuming)
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
-  2.0.0). **0.1–1.1 done**, one commit per step (owner, 2026-12-01). Next: **1.2**.
+  2.0.0). **0.1–1.2 done**, one commit per step (owner, 2026-12-01). Next: **1.3**.
 - Traps known so far: 2.1 and the OpenAPI baseline; 1.4 needs a restart to take effect; 2.5 and the image rebuild
   are only seen working on GitHub; a model change needs two migrations of the same name plus the SQLite path;
   Docker Desktop and WSL are stopped after each live check (little memory here); in Git Bash, docker needs Windows

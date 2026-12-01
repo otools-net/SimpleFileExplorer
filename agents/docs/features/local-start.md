@@ -22,7 +22,8 @@ the `startup` tab (`settings/tabs/system-settings.ts`) (System › Start-up). Te
   2026-12 B1): nginx's bare `proxy_pass` sends none of the forwarding headers and rewrites `Host` to `localhost`, but
   passes the browser's headers, which name the public host. `Origin: null` names no host (the Flash viewer's frame
   of no origin sends it with `cross-site`). Requests without these headers (curl, an external player) pass as
-  before. Checked live: `agents/tools/proxy-check/`.
+  before. Checked live: `agents/tools/proxy-check/`. The same headers tell a silent proxy apart
+  (`PageOfAnotherHost`, `UnannouncedProxy`: one security warning per start, kept in memory).
 - **Modes** ([server-modes.md](server-modes.md)): fast sign-in is Local only; the waiver ends when the configuration
   (not the setup page) makes the server External.
 - **Setup link** (`LocalSetupLink`, audit 2026-11 A6): being on this computer is not enough to skip the code (a raw

@@ -51,6 +51,7 @@ public static class SecurityServiceCollectionExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<FastSignIn>();
         services.AddSingleton<LocalSetupLink>();
+        services.AddSingleton<UnannouncedProxy>();
         services.AddSingleton<CatalogBuildLimits>();
 
         AddRateLimits(services, security);
