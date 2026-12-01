@@ -69,8 +69,43 @@ export async function openPdf(
     // The viewer's components read the library from the global (pdfjs-dist/web/pdf_viewer.mjs).
     (globalThis as unknown as { pdfjsLib: unknown }).pdfjsLib = pdfjs;
     pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs/pdf.worker.min.mjs', document.baseURI).href;
-    const viewer = await import('pdfjs-dist/web/pdf_viewer.mjs');
+    const viewer = createViewer(pdfjs, await import('pdfjs-dist/web/pdf_viewer.mjs'), container);
 
+    const task = pdfjs.getDocument({
+        url,
+        cMapUrl: new URL('pdfjs/cmaps/', document.baseURI).href,
+        cMapPacked: true,
+        standardFontDataUrl: new URL('pdfjs/standard_fonts/', document.baseURI).href,
+        useWasm: false,
+        enableXfa: false,
+        withCredentials: true,
+    });
+    askPassword(pdfjs, task, events);
+    const document_ = await documentOf(task);
+
+    listen(viewer, document_, events, start);
+    viewer.pages.setDocument(document_);
+    viewer.linkService.setDocument(document_, null);
+
+    const [metadata, outline] = await Promise.all([
+        document_.getMetadata().catch(() => null),
+        document_.getOutline().catch(() => null),
+    ]);
+    const title = (metadata?.info as { Title?: unknown } | undefined)?.Title;
+    return handleOf(viewer, task, document_, {
+        title: typeof title === 'string' && title.trim() ? title.trim() : null,
+        outline: outlineOf(viewer.linkService, outline as RawOutline[] | null),
+    });
+}
+
+type PdfJs = typeof import('pdfjs-dist');
+type PdfViewerModule = typeof import('pdfjs-dist/web/pdf_viewer.mjs');
+type LoadingTask = ReturnType<PdfJs['getDocument']>;
+type PdfDocument = Awaited<LoadingTask['promise']>;
+type RawOutline = { title: string; dest: unknown; items: RawOutline[] };
+
+/** pdf.js' viewer of the pages in `container`, with its events, links and find. */
+function createViewer(pdfjs: PdfJs, viewer: PdfViewerModule, container: HTMLDivElement) {
     const eventBus = new viewer.EventBus();
     const linkService = new viewer.PDFLinkService({
         eventBus,
@@ -87,34 +122,37 @@ export async function openPdf(
         removePageBorders: false,
     });
     linkService.setViewer(pages);
+    return { eventBus, linkService, pages };
+}
 
-    const task = pdfjs.getDocument({
-        url,
-        cMapUrl: new URL('pdfjs/cmaps/', document.baseURI).href,
-        cMapPacked: true,
-        standardFontDataUrl: new URL('pdfjs/standard_fonts/', document.baseURI).href,
-        useWasm: false,
-        enableXfa: false,
-        withCredentials: true,
-    });
-    let wrong = false;
+type Viewer = ReturnType<typeof createViewer>;
+
+/** A locked document asks `events` for its password; none given stops the loading. */
+function askPassword(pdfjs: PdfJs, task: LoadingTask, events: PdfEvents): void {
     task.onPassword = (update: (password: string) => void, reason: number) => {
-        wrong = reason === pdfjs.PasswordResponses.INCORRECT_PASSWORD;
+        const wrong = reason === pdfjs.PasswordResponses.INCORRECT_PASSWORD;
         void events.password(wrong).then((password) => {
             if (password === null) void task.destroy();
             else update(password);
         });
     };
-    let document_;
+}
+
+/** The document loaded; NotPdfError or PdfLockedError when it can't be read. */
+async function documentOf(task: LoadingTask): Promise<PdfDocument> {
     try {
-        document_ = await task.promise;
+        return await task.promise;
     } catch (error) {
         const name = (error as Error)?.name;
         if (name === 'InvalidPDFException') throw new NotPdfError((error as Error).message);
         if (name === 'PasswordException' || task.destroyed) throw new PdfLockedError('locked');
         throw error;
     }
+}
 
+/** The viewer's events told to `events`; the first pages open at `start`. */
+function listen(viewer: Viewer, document_: PdfDocument, events: PdfEvents, start: number | null): void {
+    const { eventBus, pages } = viewer;
     eventBus.on('pagesinit', () => {
         pages.currentScaleValue = 'auto';
         if (start && start > 1 && start <= document_.numPages) pages.currentPageNumber = start;
@@ -123,28 +161,29 @@ export async function openPdf(
     eventBus.on('scalechanging', (event: { scale: number }) => events.scale(event.scale));
     eventBus.on('updatefindmatchescount', (event: { matchesCount: PdfMatches }) => events.matches(event.matchesCount));
     eventBus.on('updatefindcontrolstate', (event: { matchesCount: PdfMatches }) => events.matches(event.matchesCount));
-    pages.setDocument(document_);
-    linkService.setDocument(document_, null);
+}
 
-    const [metadata, outline] = await Promise.all([
-        document_.getMetadata().catch(() => null),
-        document_.getOutline().catch(() => null),
-    ]);
-    const title = (metadata?.info as { Title?: unknown } | undefined)?.Title;
-    type RawOutline = { title: string; dest: unknown; items: RawOutline[] };
-    const outlineOf = (items: RawOutline[] | null): PdfOutlineItem[] =>
-        (items ?? []).map((item) => ({
-            title: item.title,
-            items: outlineOf(item.items),
-            go: () => {
-                if (item.dest) void linkService.goToDestination(item.dest as string);
-            },
-        }));
+function outlineOf(linkService: Viewer['linkService'], items: RawOutline[] | null): PdfOutlineItem[] {
+    return (items ?? []).map((item) => ({
+        title: item.title,
+        items: outlineOf(linkService, item.items),
+        go: () => {
+            if (item.dest) void linkService.goToDestination(item.dest as string);
+        },
+    }));
+}
 
+/** What the view does with the open document. */
+function handleOf(
+    viewer: Viewer,
+    task: LoadingTask,
+    document_: PdfDocument,
+    about: Pick<PdfHandle, 'title' | 'outline'>,
+): PdfHandle {
+    const { eventBus, linkService, pages } = viewer;
     return {
         pages: document_.numPages,
-        title: typeof title === 'string' && title.trim() ? title.trim() : null,
-        outline: outlineOf(outline as RawOutline[] | null),
+        ...about,
         goTo: (page) => {
             pages.currentPageNumber = Math.min(Math.max(1, Math.round(page)), document_.numPages);
         },
