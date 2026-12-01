@@ -12,11 +12,12 @@ import { SignOutEverywhereComponent } from './sign-out-everywhere.component';
 import { MyShareLinksComponent } from './my-share-links.component';
 import { SessionsComponent } from './sessions.component';
 import { SecondStepComponent } from './second-step.component';
+import { OwnEmailComponent } from './own-email.component';
 
 /**
  * Administration › My account: the signed-in user's own preferences (the settings each user may set over the
  * library's: theme, page sizes, the player...), kept by the server for every device, the password of a local
- * account and its second step at sign-in, and the account's access tokens. The preferences have their own form, saved here.
+ * account, its e-mail address and second step at sign-in, and the account's access tokens. The preferences have their own form, saved here.
  */
 @Component({
     selector: 'sfe-account-section',
@@ -27,6 +28,7 @@ import { SecondStepComponent } from './second-step.component';
         MyShareLinksComponent,
         SessionsComponent,
         SecondStepComponent,
+        OwnEmailComponent,
     ],
     providers: [SettingsForm],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,7 +36,7 @@ import { SecondStepComponent } from './second-step.component';
     templateUrl: './account-section.component.html',
 })
 export class AccountSectionComponent {
-    /** `preferences`, `password`, `second-step`, `links` or `tokens`. */
+    /** `preferences`, `password`, `email`, `second-step`, `links` or `tokens`. */
     readonly tab = input.required<string>();
 
     protected readonly form = inject(SettingsForm).forUser();
@@ -62,7 +64,7 @@ export class AccountSectionComponent {
     constructor() {
         // The preferences load once shown (the section stays when moving to the password and back).
         effect(() => {
-            const preferences = !['password', 'second-step', 'tokens', 'links'].includes(this.tab());
+            const preferences = !['password', 'email', 'second-step', 'tokens', 'links'].includes(this.tab());
             if (preferences && !untracked(this.form.loaded)) untracked(() => void this.form.load());
         });
     }

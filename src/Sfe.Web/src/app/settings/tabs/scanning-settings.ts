@@ -16,28 +16,28 @@ export const SKIPPED_SETTINGS: SettingTab = {
                     label: $localize`Ignored folders`,
                     type: 'list',
                     placeholder: '$RECYCLE.BIN',
-                    hint: $localize`Folder names (not paths) that scans skip, with everything inside them. One per \
-line.`,
-                    help: $localize`Files of these folders already in the index stay there until the next scan of \
-the folder above them.`,
+                    hint: $localize`Scans skip every folder that has one of these names, with everything inside it. \
+Write names, not paths, one per line.`,
+                    help: $localize`Files of these folders that are already in the index stay there until the next \
+scan of the folder above them.`,
                 },
                 {
                     key: 'scan.ignoredFiles',
                     label: $localize`Ignored files`,
                     type: 'list',
                     placeholder: 'Thumbs.db',
-                    hint: $localize`File names that scans skip. One per line.`,
+                    hint: $localize`Scans skip every file that has one of these names. Write one name per line.`,
                 },
                 {
                     key: 'scan.excludedFolders',
                     label: $localize`Excluded folders`,
                     type: 'list',
                     placeholder: 'Downloads\nMovies/Old',
-                    hint: $localize`Folders that scans leave out, with the folders inside them: paths from the top \
-of the library, one per line.`,
-                    help: $localize`What the index already has of them stays as it is, never refreshed. “Scans and \
-previews…” in a folder's menu, or Scanning › Excluded folders, adds and removes them too; ⋮ › Remove from index \
-forgets a folder and can add it here as well.`,
+                    hint: $localize`Scans leave out these folders and the folders inside them. Write each folder as \
+a path from the top of the library, one per line.`,
+                    help: $localize`The index keeps what it already knows about these folders, but scans no longer \
+update it. You can also add and remove folders with “Scans and previews…” in a folder's menu, or in Scanning › \
+Excluded folders. ⋮ › Remove from index removes a folder from the index and can add it here as well.`,
                 },
             ],
         },
@@ -48,8 +48,8 @@ forgets a folder and can add it here as well.`,
                     key: 'showHiddenItems',
                     label: $localize`Show hidden files and folders`,
                     type: 'checkbox',
-                    hint: $localize`Includes items marked hidden or system (on Linux and macOS, names starting with \
-a dot), in listings and in scans.`,
+                    hint: $localize`Listings and scans then include the items that are marked hidden or system. On \
+Linux and macOS, these are the items whose names start with a dot.`,
                 },
             ],
         },
@@ -63,33 +63,35 @@ export const FILE_TYPE_SETTINGS: SettingTab = {
         {
             title: $localize`File types`,
             key: 'fileTypes',
-            hint: $localize`Which files are photos, videos, audio and text, by their extension.`,
+            hint: $localize`The extension of a file decides whether it is a photo, a video, audio or text.`,
             fields: [
                 {
                     key: 'fileTypes.images',
                     label: $localize`Photos`,
                     type: 'extensions',
-                    hint: $localize`Extensions opened in the photo viewer and given thumbnails, separated by \
-commas.`,
+                    hint: $localize`Files with these extensions open in the photo viewer and get thumbnails. \
+Separate the extensions with commas.`,
                 },
                 {
                     key: 'fileTypes.videos',
                     label: $localize`Videos`,
                     type: 'extensions',
-                    hint: $localize`Extensions played in the video player and given thumbnails and trickplay.`,
+                    hint: $localize`Files with these extensions play in the video player and get thumbnails and \
+trickplay.`,
                 },
                 {
                     key: 'fileTypes.audio',
                     label: $localize`Audio`,
                     type: 'extensions',
-                    hint: $localize`Extensions played in the audio player. Other extensions open in a new tab.`,
+                    hint: $localize`Files with these extensions play in the audio player. Files with other \
+extensions open in a new tab.`,
                 },
                 {
                     key: 'fileTypes.text',
                     label: $localize`More text files`,
                     type: 'extensions',
-                    hint: $localize`Extensions opened in the text viewer besides those it knows, e.g. dat, out, sub. \
-Not media extensions.`,
+                    hint: $localize`Files with these extensions open in the text viewer, in addition to those that \
+it already knows, for example dat, out, sub. You can't add media extensions.`,
                     help: $localize`The text viewer already knows .txt, .log, .md, .json, .xml, code and scripts.`,
                 },
             ],
@@ -110,16 +112,16 @@ export const INDEXING_SETTINGS: SettingTab = {
                     type: 'checkbox',
                     hint: $localize`Reads the start of each new or changed file to find duplicates and recognise \
 moved files.`,
-                    help: $localize`It makes scans slower, especially over the network.`,
+                    help: $localize`Fingerprinting makes scans slower, especially over the network.`,
                 },
                 {
                     key: 'scan.readResolution',
                     label: $localize`Read resolutions and durations`,
                     type: 'checkbox',
                     hint: $localize`Reads the size in pixels of photos and videos, and how long videos and audio \
-last, to show them and search by them (w:, h:, r:, d:).`,
-                    help: $localize`Files already in the index are read by the next scan. Videos and audio need \
-ffmpeg, which makes scanning new ones slower.`,
+last. SFE shows these values, and you can search by them (w:, h:, r:, d:).`,
+                    help: $localize`The next scan reads the files that are already in the index. Videos and audio \
+need ffmpeg, which makes scanning new videos and audio slower.`,
                 },
             ],
         },
@@ -130,11 +132,11 @@ ffmpeg, which makes scanning new ones slower.`,
                     key: 'scan.indexWhenListed',
                     label: $localize`Index folders as they are opened`,
                     type: 'checkbox',
-                    hint: $localize`Indexes a folder in the background when someone opens it, that folder only, at \
+                    hint: $localize`When someone opens a folder, SFE indexes that folder only, in the background, at \
 most once every 10 minutes.`,
-                    help: $localize`New files then show their tags, resolutions and durations, and searches find \
-them, without waiting for the next scan. The folders inside it are left to scans. Excluded folders are not \
-indexed.`,
+                    help: $localize`The new files of the folder then show their tags, resolutions and durations, \
+and searches find them, without waiting for the next scan. The folders inside the opened folder are left to scans. \
+Excluded folders are not indexed.`,
                 },
             ],
         },
@@ -147,8 +149,8 @@ indexed.`,
                     type: 'number',
                     min: 1,
                     max: 64,
-                    hint: $localize`Higher is faster on SSDs and fast network drives; lower is gentler on spinning \
-disks.`,
+                    hint: $localize`A higher number is faster on SSDs and fast network drives. A lower number is \
+gentler on spinning disks.`,
                 },
             ],
         },

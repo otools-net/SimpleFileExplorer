@@ -83,6 +83,15 @@ password.`,
             page('password', $localize`Password`, $localize`The password you sign in with.`, Rights.ownPassword),
             {
                 ...page(
+                    'email',
+                    $localize`E-mail`,
+                    $localize`Your e-mail address, which receives the code that resets a forgotten password.`,
+                    Rights.ownPassword,
+                ),
+                words: $localize`:search words of the account's e-mail address:email mail address`,
+            },
+            {
+                ...page(
                     'second-step',
                     $localize`Second step at sign-in`,
                     $localize`A code from an authenticator app on your phone, asked after your password, and its \

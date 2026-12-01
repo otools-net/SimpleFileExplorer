@@ -10,12 +10,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// in a space that keeps deleted files in the trash.</param>
 /// <param name="RestoreCopy">Restore a version as a copy next to it (<c>files.createFiles</c> in its folder).</param>
 /// <param name="Download">Download a version (<c>files.download</c> at the file).</param>
-public sealed record FileVersions(
-    IReadOnlyList<TrashItem> Items,
-    bool RestoreOver,
-    bool RestoreCopy,
-    bool Download
-);
+public sealed record FileVersions(IReadOnlyList<TrashItem> Items, bool RestoreOver, bool RestoreCopy, bool Download);
 
 /// <summary>A version restored over its file.</summary>
 /// <param name="Item">The file as it is now.</param>

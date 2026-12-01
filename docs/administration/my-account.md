@@ -1,7 +1,7 @@
 # My account
 
-**Administration › My account**: your own preferences, your password, its second step at sign-in and your access
-tokens. It is the only section an account without any right to change something sees. Clicking your name at the top of the ⋮ menu opens it directly.
+**Administration › My account**: your own preferences, your password, your e-mail address, the second step at
+sign-in and your access tokens. It is the only section an account without any right to change something sees. Clicking your name at the top of the ⋮ menu opens it directly.
 
 ## Settings
 
@@ -39,6 +39,27 @@ A new password needs at least 8 characters, 12 for an administrator (a server ad
 space's Administrators group), and may be neither one of the 10 000 most used passwords nor the account's name:
 guessers try those first. A password set before these rules still works; signing in with one that breaks them shows
 a notice asking you to change it, with a link here.
+
+## E-mail
+
+![My account › E-mail](../images/admin-account-email.png)
+
+SFE sends the messages about your account to your e-mail address, such as the code that resets a forgotten
+password, and a notice when the address changes. This page needs the right `account.password`.
+
+To add an address or change it, click **Add an address…** or **Change…**. Type the new address and your current
+password, then click **Send a code**. SFE mails a code to the new address. Type the code under **Code from the
+message** and click **Confirm** within 15 minutes. Until you confirm it, your address stays as it was, and SFE sends
+nothing else to the new address. You can ask for a new code once a minute. When your address changes, SFE sends a
+message about it to the old address.
+
+To remove your address, click **Remove…** and type your password. If you have no address, only an administrator can
+reset a forgotten password.
+
+This page works only if the server sends e-mail ([System › E-mail](system.md#e-mail)). If it doesn't, an
+administrator can set your address in your account's editor ([Accounts](spaces-and-accounts.md#accounts)). The same
+is true for an account that comes from a sign-in directory. Wrong passwords and wrong codes count as failed sign-ins.
+After too many of them, you must wait a few minutes before you try again.
 
 ## Second step at sign-in
 

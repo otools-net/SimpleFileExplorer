@@ -2,6 +2,7 @@
 #pragma warning disable CS0618
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.HomeFolder;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Preferences;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks;
@@ -22,6 +23,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class MeRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The email property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email.EmailRequestBuilder Email
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email.EmailRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The homeFolder property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.HomeFolder.HomeFolderRequestBuilder HomeFolder
         {

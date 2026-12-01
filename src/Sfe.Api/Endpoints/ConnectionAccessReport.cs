@@ -44,8 +44,7 @@ internal sealed class ConnectionAccessReport(
     {
         yield return Action(ItemAction.Open, Refusal(path, item, Rights.ViewFiles));
         yield return Action(ItemAction.Download, Refusal(path, item, Rights.Download));
-        var saveOver =
-            Refusal(path, item, Rights.DeleteFiles)
+        var saveOver = Refusal(path, item, Rights.DeleteFiles)
             ?? Refusal(RemotePaths.Parent(path), null, Rights.CreateFiles)
             ?? Provider(parentReadOnly || item.ReadOnly);
         yield return Action(ItemAction.SaveOver, saveOver);

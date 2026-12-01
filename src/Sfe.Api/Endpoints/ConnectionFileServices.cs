@@ -35,10 +35,8 @@ internal sealed record ConnectionFileServices(
         CancellationToken cancellationToken
     ) =>
         open.Capabilities.ReadOnlyItems
-            ? ReadOnlyFolders.IsReadOnlyAsync(
-                open.Connection.Id,
-                folder,
-                () => storage.GetAsync(folder, cancellationToken)
+            ? ReadOnlyFolders.IsReadOnlyAsync(open.Connection.Id, folder, () =>
+                storage.GetAsync(folder, cancellationToken)
             )
             : Task.FromResult(false);
 

@@ -15,6 +15,15 @@ Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, Accoun
   notice queued to the old address when it was confirmed (`AccountEmailNotices.Changed`: never names the new one).
   The account editor's field sends the address trimmed, empty to remove; a space administrator's update of a shared
   account sends no `email`, so it stays.
+- **Own address** (plan 2.3, `OwnEmailEndpoints`, `me/email`: GET, POST begin, `confirm`, `remove`; right
+  `account.password`, session-only, local accounts only): begin and remove need the password typed again. The new
+  address waits in `EmailConfirmations` (memory, one per account, 15 min, a code a minute at most, dropped after 5
+  wrong codes; `PendingEmail`), never in `Users`: so nothing reaches it before it is confirmed. The code mail is
+  `AccountEmailNotices.ConfirmationCode` (`GeneratedSetupCode` format); `Begin` keeps the address waiting only when
+  the queue took the mail. Wrong passwords and codes go to `SignInThrottle` under `name + "email"`, the routes
+  under the sign-in rate limit (10 a minute per address: tests stay under it). Confirm / remove go through
+  `AccessService.SetOwnEmailAsync` then `AccountEmailChanges.Report(byAdministrator: false)`. Remove is a `POST …/remove`
+  (as `me/second-step/off`), not a DELETE with a body. Client: `account/own-email.component`, sub-page `email`.
 - **Sessions as rows** (audit B6, plan 5.2a): table `Sessions` (32 random hex id, account, made, last use, address,
   browser in a few words: `BrowserNames`), the id in the cookie (`SfeSession.SessionClaim`). `SfeSession.SignInAsync`
   makes the row (a renewal keeps it), `SignOutAsync` removes it; the cookie's check (`ValidateAsync` →

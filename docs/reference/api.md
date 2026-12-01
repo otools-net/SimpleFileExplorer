@@ -32,8 +32,8 @@ once, as `sfe_` followed by two parts (`sfe_XXXX_...` below stands for yours). K
 - **Library:** a token made for one library works only there. Otherwise it works in the library named by the header
   `X-SFE-Tenant: <id>`, among those the account reaches, else in the account's first. `GET /api/v1/config` lists the
   account's libraries (`tenants`: `id`, `slug`, `name`) and tells which one the request works in (`tenant`).
-- **Routes refused to tokens** (403, problem type `session-only`): signing in and out, the password, account
-  recovery, switching space, the setup, installation and update pages, and the tokens themselves
+- **Routes refused to tokens** (403, problem type `session-only`): signing in and out, the password, the account's
+  own e-mail address (`/api/v1/me/email`), account recovery, switching space, the setup, installation and update pages, and the tokens themselves
   (`/api/v1/me/tokens`, `/api/v1/access/tokens`). A token never makes another token or changes a password.
 - **Jobs:** a move, copy, zip or extraction started with a token keeps the token's limits for each item, and stops
   at the next item once the token is revoked or expires.

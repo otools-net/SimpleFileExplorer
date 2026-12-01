@@ -145,6 +145,7 @@ public static class AccessServiceCollectionExtensions
             sp.GetRequiredService<TimeProvider>()
         ));
         services.AddSingleton<MailQueue>();
+        services.AddSingleton<EmailConfirmations>();
     }
 
     /// <summary>

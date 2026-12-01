@@ -96,6 +96,7 @@ const scenes = {
     'admin-account-preferences': page('admin?section=account&page=preferences'),
     'admin-account-password': page('admin?section=account&page=password'),
     'admin-account-second-step': page('admin?section=account&page=second-step'),
+    'admin-account-email': page('admin?section=account&page=email'),
     'admin-logs': page('admin?section=logs'),
     'admin-files-trash': page('admin?section=files&page=trash'),
     'admin-files-uploads': page('admin?section=files&page=uploads'),

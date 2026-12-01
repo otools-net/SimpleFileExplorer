@@ -45,6 +45,8 @@ photo/video/audio, index, search, tag, find duplicates and similar videos), with
   `tests/samples/` and copied, never made per run; a new sample, or a change to what makes one, updates them in the
   same commit with `agents/tools/samples/update-samples.mjs` ([test-samples](agents/docs/development/test-samples.md)).
 - **User docs:** user-visible changes go in `docs/` with screenshots ([user-docs](agents/docs/development/user-docs.md)).
+- **User texts:** every text a user reads (docs, hints, help, dialogs, toasts, error details) is written and
+  rewritten with the `user-texts` skill: complete, natural sentences ([ui-texts](agents/docs/development/ui-texts.md)).
 - **Rights:** every route names its right; new functions get one ([rights](agents/docs/features/rights.md)).
 - **Scale:** millions of files; nothing proportional to a folder or the index per request
   ([scale](agents/docs/development/scale.md)).
@@ -102,7 +104,7 @@ photo/video/audio, index, search, tag, find duplicates and similar videos), with
 | [security-audit-2026-11](agents/docs/development/security-audit-2026-11.md) | second security audit: findings A1–A13 with their status (fixed / open) and possible fixes, what was and wasn't reviewed | `Sfe.Api/Security/`, `LibraryPaths`, `Ffmpeg`, `WindowsServiceSetup` |
 | [security-audit-2026-12](agents/docs/development/security-audit-2026-12.md) | third security audit, for a server on the open internet: findings B1–B14 with their status (all fixed but A2, by decision), what was reviewed and attacked from outside, the checklist of settings for going online | `LocalVisitor`, `SecurityHeaders`, `SessionEndpoints`, `OutboundPolicy`, `docs/installation.md` |
 | [file-operations](agents/docs/development/file-operations.md) | rules for changing library files (planned), moving folder rules with folders | `FolderRuleService.BeginMoveAsync` |
-| [ui-texts](agents/docs/development/ui-texts.md) | texts users read: UK English, punctuation, tone, kinds of text (buttons, hints, toasts, errors), when to use `sfe-help`, the glossary of terms (and words not used) | `settings-schema.ts`, `toasts.*`, `RightCatalog`, `shared/help.component.ts` |
+| [ui-texts](agents/docs/development/ui-texts.md) | texts users read: UK English, punctuation, tone, kinds of text (buttons, hints, toasts, errors), when to use `sfe-help`, the glossary of terms (and words not used); the manner of writing is the `user-texts` skill, candidates found by `agents/tools/texts/` | `settings-schema.ts`, `toasts.*`, `RightCatalog`, `shared/help.component.ts`, `.claude/skills/user-texts/` |
 | [translations](agents/docs/development/translations.md) | texts marked for translation: why `@angular/localize` + `intl-messageformat`, `i18n` / `$localize` / `icu()` (ICU plurals), `translate="no"`, the English source file and its extraction, the test counting hard-coded template texts (baseline, writing it) | `core/i18n/`, `src/locale/`, `testing/template-texts.ts`, `agents/tools/i18n/` |
 | [user-docs](agents/docs/development/user-docs.md) | what goes in `docs/`, README, OpenAPI | `docs/` |
 | [testing](agents/docs/development/testing.md) | test rules and helpers | `tests/Sfe.Tests/Infrastructure/`, `src/testing/` |

@@ -9086,6 +9086,185 @@
         "x-sfe-session-only": true
       }
     },
+    "/api/v1/me/email": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "The account's e-mail address.",
+        "operationId": "GetOwnEmail",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnEmailStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.password"
+          ]
+        ],
+        "x-sfe-session-only": true
+      },
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Mails a code to a new address for the account, with its password typed again.",
+        "description": "The address replaces the account's once the code is typed back (`me/email/confirm`, 15 minutes); one code a minute at most.",
+        "operationId": "BeginOwnEmail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnEmailInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnEmailStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.password"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/me/email/confirm": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Makes the address waiting the account's, with the code mailed to it.",
+        "operationId": "ConfirmOwnEmail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnEmailCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnEmailStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.password"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/me/email/remove": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Removes the account's address (and one waiting), with its password typed again.",
+        "operationId": "RemoveOwnEmail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnEmailRemoval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnEmailStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.password"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
     "/api/v1/system/info": {
       "get": {
         "tags": [
@@ -17090,6 +17269,92 @@
           },
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "OwnEmailCode": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "OwnEmailInput": {
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "OwnEmailRemoval": {
+        "required": [
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "OwnEmailStatus": {
+        "required": [
+          "email",
+          "pending",
+          "pendingUntil",
+          "canSet",
+          "mailOn"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pending": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pendingUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "canSet": {
+            "type": "boolean"
+          },
+          "mailOn": {
+            "type": "boolean"
           }
         }
       },

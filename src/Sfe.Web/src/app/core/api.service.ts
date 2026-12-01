@@ -14,6 +14,7 @@ import type { ShareLinkPage } from '../account/my-share-links.component';
 import type { SessionRow } from '../account/sessions.component';
 import type { NewSignIn } from '../account/new-sign-ins';
 import type { SecondStepSetup, SecondStepStatus } from '../account/second-step.component';
+import type { OwnEmailStatus } from '../account/own-email.component';
 import {
     ExposureReport,
     GettingStartedView,
@@ -622,6 +623,11 @@ export class Api extends ApiRequests {
     beginSecondStep = () => this.post<SecondStepSetup>('me/second-step', {});
     confirmSecondStep = (code: string) => this.post<{ recoveryCodes: string[] }>('me/second-step/confirm', { code });
     turnOffSecondStep = (password: string, code: string) => this.post<void>('me/second-step/off', { password, code });
+    ownEmail = () => this.get<OwnEmailStatus>('me/email');
+    /** Mails a code to a new address of the account, with its password typed again. */
+    beginOwnEmail = (email: string, password: string) => this.post<OwnEmailStatus>('me/email', { email, password });
+    confirmOwnEmail = (code: string) => this.post<OwnEmailStatus>('me/email/confirm', { code });
+    removeOwnEmail = (password: string) => this.post<OwnEmailStatus>('me/email/remove', { password });
     /** Finishes a sign-in whose password was right with the second step's code (the ticket of its answer). */
     completeSecondStep = (ticket: string, code: string) =>
         this.post<SessionInfo>('session/second-step', { ticket, code }, undefined, false);

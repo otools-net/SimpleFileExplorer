@@ -1,0 +1,16 @@
+{
+  "name": "sfe-texts-tools",
+  "private": true,
+  "type": "module",
+  "description": "Finds sentences of the user texts that may be hard to read (see README.md).",
+  "dependencies": {
+    "compromise": "^14.21.0",
+    "mdast-util-to-string": "^4.0.0",
+    "nlcst-to-string": "^4.0.0",
+    "parse-english": "^7.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.0",
+    "unist-util-visit": "^5.2.0"
+  }
+}

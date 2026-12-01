@@ -570,6 +570,28 @@ public sealed class AccessService(
         return hash is not null && PasswordHashing.Verify(password ?? string.Empty, hash, out _);
     }
 
+    /// <summary>
+    /// Gives account <paramref name="id"/> the address <paramref name="email"/> (checked by the caller: confirmed by
+    /// the account, plan 2.3), or none when null; the account as it was before, null when it is gone.
+    /// </summary>
+    public async Task<UserInfo?> SetOwnEmailAsync(int id, string? email, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var user = await db
+            .Users.Include(u => u.Groups)
+                .ThenInclude(m => m.Group)
+            .FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
+        if (user is null)
+            return null;
+        var before = ToInfo(user);
+        if (AccountEmails.Apply(user, email ?? string.Empty, DateTime.UtcNow))
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            changes.Changed();
+        }
+        return before;
+    }
+
     /// <summary>Changes the password of a local account after checking its current one.</summary>
     public async Task<AccessResult<UserInfo>> ChangeOwnPasswordAsync(
         int id,

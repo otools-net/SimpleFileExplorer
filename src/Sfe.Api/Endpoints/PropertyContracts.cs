@@ -6,12 +6,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// <param name="Item">As listings show it, with what the index knows (tags, resolution, duration).</param>
 /// <param name="CanChecksum">The caller may read the file whole for a checksum (right `files.download`).</param>
 /// <param name="Access">What the caller may do with it and what the disk allows (Properties' Access section).</param>
-public sealed record ItemProperties(
-    LibraryItem Item,
-    ItemDetails Details,
-    bool CanChecksum,
-    ItemAccess? Access = null
-);
+public sealed record ItemProperties(LibraryItem Item, ItemDetails Details, bool CanChecksum, ItemAccess? Access = null);
 
 /// <param name="Actions">The actions that apply to the item (a file, a folder, the top), each allowed or not.</param>
 /// <param name="RuleFolder">

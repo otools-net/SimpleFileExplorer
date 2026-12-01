@@ -1402,6 +1402,21 @@ const scenes = {
      * Access tokens and the administration's list of every account's tokens. Run on a fresh seed: a rerun on the
      * same database (--shots-only) lists them twice.
      */
+    /**
+     * My account › E-mail: the administrator (the server is in Local mode: only administrators sign in) asks for a
+     * code to a new address, the page waiting for it. Mail is turned on for the shot (an SMTP server never reached:
+     * the code goes nowhere), then off again. A rerun within a minute is refused a new code (the shot is the same).
+     */
+    async 'own-email'() {
+        const b = await session({ height: 760 });
+        const smtp = { 'mail.transport': 'smtp', 'mail.host': 'smtp.example.com', 'mail.fromAddress': 'sfe@example.com' };
+        await b.eval(api('PATCH', 'api/v1/settings?level=server', { values: smtp }));
+        await b.eval(api('POST', 'api/v1/me/email', { email: 'admin@example.org', password: 'admin-password-1' }));
+        await b.open(admin('account', 'email'), 2000);
+        await b.shot(OUT + 'admin-account-email.png');
+        await b.eval(api('PATCH', 'api/v1/settings?level=server', { values: { 'mail.transport': 'none' } }));
+        await b.close();
+    },
     /** My account › Second step at sign-in: the second step being turned on (its QR code and key), then left off. */
     async 'second-step'() {
         const b = await session({ height: 1100 });

@@ -6,6 +6,9 @@
   and `docs/upgrading.md` for what an upgrade changes.
 - Every web-UI function is documented, with a screenshot in `docs/images/` where it shows something (regenerate:
   [docs-screenshots.md](../environment/docs-screenshots.md)).
+- The pages are written with the `user-texts` skill (`.claude/skills/user-texts/`): complete sentences that a person
+  would say, one idea each; the terse style of the agent notes is not for them. Glossary and spelling:
+  [ui-texts.md](ui-texts.md). `docs/administration/scanning.md` is the first page rewritten with it (2026-12-01).
 - `README.md` stays short: overview, quick start, links into `docs/`; add to it only what every user needs.
 - Implementation facts go in `agents/docs/`, not in `docs/`.
 - Routes are documented by OpenAPI, not in the docs: give every route `.WithName`, `.WithSummary`, `.WithTags` (and

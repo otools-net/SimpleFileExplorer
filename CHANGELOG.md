@@ -10,9 +10,14 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Accounts can have an e-mail address** (for password resets by e-mail, coming next): `email` and
   `emailConfirmed` in the accounts of `api/v1/access/users`; an address set by an administrator counts as confirmed.
   Leaving `email` out of an update keeps the address; an empty one removes it. Existing accounts have none.
-- **E-mail address in the account editor** (Administration › Access › Accounts): set or removed by an administrator
-  (a space's administrator for the accounts of their space alone), confirmed at once. When it changes, the old
-  address gets a message saying so (without naming the new one), and the server's log keeps a security line.
+- **E-mail address in the account editor** (Administration › Access › Accounts): an administrator can set or
+  remove an account's address, and the address counts as confirmed at once. A space's administrator can do this only
+  for the accounts that belong to their space alone. When the address changes, SFE sends a message about it to the
+  old address without naming the new one, and the server's log keeps a security line.
+- **My account › E-mail**: you can add, change or remove your own e-mail address. You type your password, and SFE
+  mails a code to the new address. The new address replaces the old one only after you type the code, and SFE tells
+  the old address. The API routes are `api/v1/me/email`, `me/email/confirm` and `me/email/remove`; access tokens
+  can't use them.
 - **E-mail settings** on Administration › System › E-mail (server administrators), and `Sfe:Mail:…` in the
   configuration: SFE can send mail through an SMTP server (STARTTLS or TLS required unless told otherwise) or write
   each message to a file. The page says what is missing, takes the SMTP password (kept protected, never shown

@@ -28,6 +28,14 @@ it from now on.
 
 ## Tone
 
+- **How to write them is in the `user-texts` skill** (`.claude/skills/user-texts/`): load it before writing or
+  rewriting a user text. It has the habits that made the texts hard to read (dropped "that / which / who", sentences
+  without a verb, chains of colons and semicolons, asides in the middle, pronouns far from their noun, things acting
+  in place of the reader), before/after pairs from this repository, and what a rewrite must update (translation ids,
+  tests, screenshots). `agents/tools/texts/` lists candidate sentences per file. This note keeps the words (the
+  glossary), the spelling and the rule per kind of text.
+- A hint's limit of 200 characters is never met by dropping words: one complete sentence stays, the rest goes in
+  `help`.
 - Plain words, **full sentences**, second person ("You can…", "Your account…") or the imperative for actions. Say
   what happens, not what the thing is: "Long lines continue on the next line instead of going off the side." rather
   than "Line wrapping".

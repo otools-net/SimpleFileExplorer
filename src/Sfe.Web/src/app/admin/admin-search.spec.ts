@@ -61,6 +61,17 @@ describe('searchAdmin', () => {
             });
     });
 
+    it("finds the account's own e-mail page by the words people type", () => {
+        for (const query of ['email', 'mail address'])
+            expect(searchAdmin(query, ADMIN_SECTIONS)).toContainEqual(
+                expect.objectContaining({
+                    title: 'E-mail',
+                    where: 'My account',
+                    subpage: expect.objectContaining({ id: 'email' }),
+                }),
+            );
+    });
+
     it('only looks in the sections given', () => {
         const account = ADMIN_SECTIONS.filter((section) => section.id === 'account');
         expect(searchAdmin('resolution', account)).toEqual([]);

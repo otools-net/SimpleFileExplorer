@@ -100,10 +100,14 @@ moving what stays true into [accounts](../features/accounts.md) and a new featur
   *Done:* `AccountEmailChanges` (Api) after `PUT access/users/{id}`, `AccountEmailNotices` (Core, reusable by 2.3
   with `byAdministrator: false`); the notice only to a confirmed old address, never naming the new one; no line nor
   notice on creation. No route change: OpenAPI and `Sfe.Client` untouched. The docs seed gives `sam` an address.
-- [ ] **2.3 Set by the account itself** (M). My account › E-mail (`me/email`: GET, `POST` begin → code mailed,
+- [x] **2.3 Set by the account itself** (M). My account › E-mail (`me/email`: GET, `POST` begin → code mailed,
   `POST confirm`, `DELETE`; right `account.password`, password typed again to change it). Unconfirmed address kept
   apart until confirmed (a pending address never receives resets). Code 15 min, memory, attempts under the sign-in
   rate limit. Admin search words (e-mail, mail, address). Docs `my-account.md` with screenshot.
+  *Done:* removal is `POST me/email/remove` with the password (as `me/second-step/off`), not `DELETE`; the address
+  waits in memory (`EmailConfirmations`), never in `Users.Email`, so `EmailConfirmed` stays set whenever there is an
+  address; directory accounts are refused (an administrator sets theirs). The new texts follow the `user-texts`
+  skill, and the 2.2 texts were rewritten to it.
 
 ### Phase 3: password reset by e-mail
 

@@ -628,6 +628,10 @@ h3.access-subhead,
 .account-password {
     max-width: 420px;
 }
+/* My account › E-mail: the code waiting, then the other actions, apart from its Confirm. */
+.own-email-code {
+    margin-bottom: 20px;
+}
 
 @media (max-width: 760px) {
     .access-row {

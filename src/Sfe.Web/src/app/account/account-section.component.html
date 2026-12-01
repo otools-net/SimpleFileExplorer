@@ -61,6 +61,9 @@
             <sfe-sign-out-everywhere (done)="sessions.load()" />
         }
     }
+    @case ('email') {
+        <sfe-own-email />
+    }
     @case ('second-step') {
         @if (config.user()?.local === false) {
             <p class="muted" i18n>

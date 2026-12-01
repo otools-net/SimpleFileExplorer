@@ -172,7 +172,7 @@ administrators, guest accounts, disabled and locked accounts, and accounts from 
 | **User name** | Typed on the sign-in page; upper and lower case don't matter |
 | **Display name** | Shown in the menu instead of the user name |
 | **Password** / **New password** | At least 8 characters (`Sfe:Security:MinimumPasswordLength`), 12 for an administrator (`AdministratorMinimumPasswordLength`); not one of the most used passwords nor the account's name ([Password](my-account.md#password)). A new password signs the account out everywhere |
-| **E-mail address** | Optional. Where the account will get its password resets and notices about it. Set here, it counts as confirmed: make sure it is the person's own. When it changes or is removed, the old address gets a message saying so (if e-mail is set up: [System › E-mail](system.md#e-mail)) |
+| **E-mail address** | Optional. SFE sends password resets and notices about the account to this address. An address that you set here counts as confirmed, so make sure that it belongs to this person. When the address changes or is removed, SFE sends a message about it to the old address, if the server sends e-mail ([System › E-mail](system.md#e-mail)) |
 | **Kind of account** | **Regular account**: does what its groups allow. **Guest account**: can only look, whatever its groups allow, never getting a right that changes something; handy as a shared account for visitors or children |
 | **Server administrator** | Every right in every space, plus the spaces themselves, every account and the server's settings |
 | **Spaces and groups** | The groups it belongs to, space by space |

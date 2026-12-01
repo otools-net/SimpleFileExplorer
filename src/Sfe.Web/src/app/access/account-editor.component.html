@@ -92,8 +92,9 @@
                     [value]="draft.email"
                     (input)="change({ email: valueOf($event) })"
                 >
-                <span class="field-hint" i18n>Where the account gets password resets and notices about it. Set here, it
-                    counts as confirmed: make sure it is theirs. When it changes, the old address is told.</span>
+                <span class="field-hint" i18n>SFE sends password resets and notices about the account to this
+                    address. An address that you set here counts as confirmed, so make sure that it belongs to this
+                    person. When the address changes, SFE tells the old address.</span>
                 @if (errors()['email']; as error) {
                     <span class="field-error">{{ error }}</span>
                 }
