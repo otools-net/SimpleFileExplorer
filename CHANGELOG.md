@@ -22,7 +22,8 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   sign-ins to storage providers are limited to 10 an hour per account: SFE can no longer be used to try passwords
   against any server. The connection rights say that the server itself contacts the addresses typed. See
   [docs/configuration.md](docs/configuration.md).
-- **A second step at sign-in**: on My account › Password, turn on a six-digit code from an authenticator app (Aegis,
+- **A second step at sign-in** (two-factor, TOTP): on its own page, My account › Second step at sign-in (found by
+  "2FA" or "TOTP" in the administration's search), turn on a six-digit code from an authenticator app (Aegis,
   Google Authenticator, 1Password…) asked after the password, with ten one-time recovery codes. An administrator
   turns an account's off (a lost phone); a server administrator's console recovery turns it off too. Access tokens
   and the fast sign-in link don't ask for it. `Sfe:Security:RequireSecondStep` (`Administrators` or `Everyone`)
@@ -72,9 +73,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Fixed
 
-- **The picture editor no longer holds a whole picture in memory while saving**: what the browser sends (up to
 - **Help links to a heading open the page at that heading** (`help?page=…#section`): it scrolled while the page
   was still hidden, and the pictures above, loading after, pushed the heading down.
+- **The picture editor no longer holds a whole picture in memory while saving**: what the browser sends (up to
   200 MB) goes through a temporary file of the work folder.
 - **Flash viewer on Safari (iPhone, iPad, Mac):** movies play; Ruffle's player was refused there and only an error
   showed.

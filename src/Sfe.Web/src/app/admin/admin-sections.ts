@@ -19,6 +19,8 @@ export interface AdminSubpage {
     settings?: string;
     /** Rights, one of which shows it. */
     rights: readonly Right[];
+    /** Other words the administration's search finds it by (abbreviations, other names), never shown. */
+    words?: string;
 }
 
 /** The groups of sections in the sidebar, by key (the key makes the overview's anchors: never translated). */
@@ -79,6 +81,17 @@ password.`,
                 Rights.ownPreferences,
             ),
             page('password', $localize`Password`, $localize`The password you sign in with.`, Rights.ownPassword),
+            {
+                ...page(
+                    'second-step',
+                    $localize`Second step at sign-in`,
+                    $localize`A code from an authenticator app on your phone, asked after your password, and its \
+recovery codes.`,
+                    Rights.ownPassword,
+                ),
+                words: $localize`:search words of the second step at sign-in:2FA TOTP MFA two-factor two-step \
+authentication one-time code`,
+            },
             page(
                 'connections',
                 $localize`Connections`,

@@ -28,7 +28,8 @@ Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, Accoun
   `second-step` and the address (or the known device); then `SignInCompletion` as after a password. Own:
   `me/second-step` (GET, POST begin, `confirm`, `off` with password + code; right `account.password`). Ways back:
   `DELETE access/users/{id}/second-step` (`AccountReach`), and the console's recovery turns it off. Tokens and the
-  fast sign-in link don't ask for it (D3). Client (5.3c): `account/second-step.component` on My account › Password
+  fast sign-in link don't ask for it (D3). Client (5.3c): `account/second-step.component` on its own page,
+  My account › Second step at sign-in (`page=second-step`; the search finds it by the sub-page's `words`: 2FA, TOTP…)
   (the QR code drawn by the `qrcode` package, loaded on demand: a CommonJS package, so its functions may sit under
   `default`; its own type declaration in `src/types/qrcode.d.ts`, since `@types/qrcode` brings Node's types into the
   app), the sign-in page's code form (`secondStep` of the answer), "Turn off its second step" in the account editor.

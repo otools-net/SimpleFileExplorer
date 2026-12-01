@@ -548,6 +548,8 @@ describe('AdminPageComponent search', () => {
 
         await search('password');
         expect(titles()).toEqual(['Password', 'My account']);
+        await search('2fa');
+        expect(titles()).toEqual(['Second step at sign-in']);
         await search('resolution');
         expect(results()).toHaveLength(0);
     });
@@ -799,7 +801,8 @@ describe('AdminPageComponent by rights and levels', () => {
         expect(
             [...element.querySelectorAll('.admin-nav > ul > li > a')].map((a) => a.querySelector('span')!.textContent),
         ).toEqual(['My account']);
-        expect(heading()).toBe('My account');
+        // Its password and second step at sign-in: two sub-pages, the first one open.
+        expect(heading()).toBe('Password');
         expect(element.querySelector('#password-current')).not.toBeNull();
     });
 

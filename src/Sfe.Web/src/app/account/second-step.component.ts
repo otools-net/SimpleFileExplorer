@@ -24,7 +24,7 @@ async function qrCode(address: string): Promise<string> {
 }
 
 /**
- * My account › Password › Second step at sign-in (audit B3, plan 5.3c): turned on with an authenticator app (its QR
+ * My account › Second step at sign-in (audit B3, plan 5.3c): turned on with an authenticator app (its QR
  * code, or the secret typed), confirmed with a code, then ten recovery codes shown once; turned off with the password
  * and a code.
  */

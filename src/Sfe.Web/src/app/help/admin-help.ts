@@ -16,6 +16,7 @@ export const ADMIN_HELP: Readonly<Record<string, SectionHelp>> = {
         subpages: {
             preferences: 'settings',
             password: 'password',
+            'second-step': 'second-step-at-sign-in',
             connections: 'connections',
             links: 'share-links',
             tokens: 'access-tokens',

@@ -545,6 +545,21 @@ describe('AccountSectionComponent', () => {
         expect(element.querySelector<HTMLInputElement>('#password-current')!.value).toBe('');
     });
 
+    it('shows the second step at sign-in on its own page, not under the password', async () => {
+        TestBed.configureTestingModule({ providers: testProviders(api) });
+        await loadConfig(api);
+        const fixture = TestBed.createComponent(AccountSectionComponent);
+        fixture.componentRef.setInput('tab', 'password');
+        element = fixture.nativeElement;
+        await settle();
+        expect(element.querySelector('sfe-second-step')).toBeNull();
+
+        fixture.componentRef.setInput('tab', 'second-step');
+        await settle();
+        expect(element.querySelector('sfe-second-step')).not.toBeNull();
+        expect(element.querySelector('#password-current')).toBeNull();
+    });
+
     it('edits only the preferences users set for themselves', async () => {
         api.preferences.mockResolvedValue({
             values: settingsValues(),

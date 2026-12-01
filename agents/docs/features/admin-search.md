@@ -20,4 +20,6 @@ Code: `src/app/admin/admin-search.ts` (`searchAdmin`, `markWords`), the search b
 - Wizards (`WIZARDS`, [wizards](wizards.md)) the session may open (`canOpenWizard`) are results too, under
   **Wizards**, in the section of their `home` (left out when the session doesn't see it); they link to
   `wizard?id=` as a new history entry (not `replaceUrl`).
+- A sub-page's `words` (`AdminSubpage.words`, translated, never shown) are other names it is found by: abbreviations
+  and terms the glossary avoids (Second step at sign-in: 2FA, TOTP, two-factor).
 - A new setting or section is searchable with no extra work; `admin-search.spec.ts` checks every key of `TABS` is found.

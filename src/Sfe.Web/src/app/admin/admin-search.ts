@@ -1,7 +1,7 @@
 /*
  * The search box of the administration page: finds the sections, sub-pages and settings (settings-schema.ts) of the
  * sections a session sees, and the wizards it may open, by every word typed (any case, accents ignored) in their
- * titles, descriptions, choices and configuration keys. Those whose title holds every word come first.
+ * titles, descriptions, search words, choices and configuration keys. Those whose title holds every word come first.
  */
 
 import { ADMIN_GROUP_TITLES, AdminSection, AdminSubpage } from './admin-sections';
@@ -75,13 +75,16 @@ export function searchAdmin(
         for (const subpage of section.subpages) {
             const where = single ? section.title : `${section.title} › ${subpage.title}`;
             if (!single)
-                add({
-                    section,
-                    subpage,
-                    title: subpage.title,
-                    where: section.title,
-                    text: subpage.description ?? section.description,
-                });
+                add(
+                    {
+                        section,
+                        subpage,
+                        title: subpage.title,
+                        where: section.title,
+                        text: subpage.description ?? section.description,
+                    },
+                    subpage.words ?? '',
+                );
             const tab = subpage.settings ? TABS.find((t) => t.id === subpage.settings) : undefined;
             for (const group of tab?.groups ?? [])
                 for (const field of group.fields)

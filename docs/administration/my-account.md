@@ -1,7 +1,7 @@
 # My account
 
-**Administration › My account**: your own preferences, your password and your access tokens. It is the only section an account without
-any right to change something sees. Clicking your name at the top of the ⋮ menu opens it directly.
+**Administration › My account**: your own preferences, your password, its second step at sign-in and your access
+tokens. It is the only section an account without any right to change something sees. Clicking your name at the top of the ⋮ menu opens it directly.
 
 ## Settings
 
@@ -24,24 +24,6 @@ and [Tags](tags.md#settings) pages.
 Changes your password (right `account.password`): your current one, then the new one twice, and **Change the password**.
 Your other sessions (other browsers and devices) end, and the links you gave to external players stop working.
 
-### Second step at sign-in
-
-![Turning the second step on](../images/admin-account-second-step.png)
-
-**Turn on…** asks, after the password, for a six-digit code from an authenticator app on your phone (Aegis, Google
-Authenticator, 1Password, Bitwarden…): a stolen or guessed password is then no longer enough. Scan the QR code with
-the app (or type the key into it), type the code it shows, and **Turn it on**. SFE then shows ten **recovery codes**,
-once: keep them somewhere safe, away from the phone; each one signs you in once if you lose the app. **Turn off…**
-needs your password and a code (or a recovery code).
-
-A server may require it (`Sfe:Security:RequireSecondStep`, for administrators or everyone): an account concerned
-without one is taken, right after its password, to a page turning it on, and reaches nothing else until it does.
-
-Lost the phone and the recovery codes? An administrator turns your second step off in your account's editor
-([Accounts](spaces-and-accounts.md#accounts)); a server administrator recovers through the console
-([Locked out](../first-start.md#locked-out-or-lost-administrator-password)), which turns it off too. Programs using an
-[access token](#access-tokens) and the fast sign-in link of the computer SFE runs on don't ask for it.
-
 ### Sessions
 
 Under **Sessions** (right `account.sessions`), the browsers and devices signed in to your account, the last used
@@ -57,6 +39,25 @@ A new password needs at least 8 characters, 12 for an administrator (a server ad
 space's Administrators group), and may be neither one of the 10 000 most used passwords nor the account's name:
 guessers try those first. A password set before these rules still works; signing in with one that breaks them shows
 a notice asking you to change it, with a link here.
+
+## Second step at sign-in
+
+![Turning the second step on](../images/admin-account-second-step.png)
+
+Also called two-factor authentication (2FA) or TOTP (right `account.password`). **Turn on…** asks, after the
+password, for a six-digit code from an authenticator app on your phone (Aegis, Google Authenticator, 1Password,
+Bitwarden…): a stolen or guessed password is then no longer enough. Scan the QR code with
+the app (or type the key into it), type the code it shows, and **Turn it on**. SFE then shows ten **recovery codes**,
+once: keep them somewhere safe, away from the phone; each one signs you in once if you lose the app. **Turn off…**
+needs your password and a code (or a recovery code).
+
+A server may require it (`Sfe:Security:RequireSecondStep`, for administrators or everyone): an account concerned
+without one is taken, right after its password, to a page turning it on, and reaches nothing else until it does.
+
+Lost the phone and the recovery codes? An administrator turns your second step off in your account's editor
+([Accounts](spaces-and-accounts.md#accounts)); a server administrator recovers through the console
+([Locked out](../first-start.md#locked-out-or-lost-administrator-password)), which turns it off too. Programs using an
+[access token](#access-tokens) and the fast sign-in link of the computer SFE runs on don't ask for it.
 
 ## Share links
 

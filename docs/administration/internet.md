@@ -18,7 +18,7 @@ gathers them. Once done, the [exposure check](README.md#exposure-check) on the a
   Guests group's rights and the [folder access](spaces-and-accounts.md#folder-access) of that space.
 - **Links read-only**: `Sfe:Security:LinksOutsideLibrary` = `ReadOnly`, so a link in a library can't be used to change
   files elsewhere on the server.
-- **A second step at sign-in** for administrators: each turns one on (My account › Password), and
+- **A second step at sign-in** for administrators: each turns one on (My account › Second step at sign-in), and
   `Sfe:Security:RequireSecondStep` = `Administrators` (or `Everyone`) makes it a rule.
 - **Long passwords**: `Sfe:Security:MinimumPasswordLength` = 12 or more (administrators already need 12:
   `AdministratorMinimumPasswordLength`; the most used passwords are always refused), long and unique passwords for

@@ -52,6 +52,15 @@ describe('searchAdmin', () => {
         expect(searchAdmin('my account', ADMIN_SECTIONS)[0]).toMatchObject({ title: 'My account', where: 'Account' });
     });
 
+    it('finds a sub-page by its search words, never shown', () => {
+        for (const query of ['2FA', 'totp', 'two-factor'])
+            expect(searchAdmin(query, ADMIN_SECTIONS)[0]).toMatchObject({
+                title: 'Second step at sign-in',
+                where: 'My account',
+                subpage: expect.objectContaining({ id: 'second-step' }),
+            });
+    });
+
     it('only looks in the sections given', () => {
         const account = ADMIN_SECTIONS.filter((section) => section.id === 'account');
         expect(searchAdmin('resolution', account)).toEqual([]);
