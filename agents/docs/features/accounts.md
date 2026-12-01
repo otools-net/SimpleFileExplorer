@@ -24,8 +24,8 @@ Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, Accoun
   code is taken once; ten recovery codes, SHA-256 hashes, each once). Sign-in (5.3b, `SecondStepEndpoints`): a right
   password of an account with one answers `SessionInfo.SecondStep`, a ticket (`SecondStepTickets`: account, stamp,
   remember, known device, password weak; 5 minutes, Data Protection), and no cookie; `POST session/second-step`
-  (anonymous, sign-in rate limit) takes it with a code or recovery code, wrong ones counted under the name +
-  `second-step` and the address (or the known device); then `SignInCompletion` as after a password. Own:
+  (anonymous, sign-in rate limit) takes it with a code or recovery code, wrong ones counted under the name and a control character +
+  `second-step` and the address (or the known device); then `SignInCompletion` as after a password. Own:
   `me/second-step` (GET, POST begin, `confirm`, `off` with password + code; right `account.password`). Ways back:
   `DELETE access/users/{id}/second-step` (`AccountReach`), and the console's recovery turns it off. Tokens and the
   fast sign-in link don't ask for it (D3).
