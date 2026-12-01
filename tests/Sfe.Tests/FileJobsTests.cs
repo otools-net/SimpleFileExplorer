@@ -126,6 +126,36 @@ public sealed class FileJobsTests
     }
 
     [TestMethod]
+    [DataRow("Nowhere")]
+    [DataRow("../Outside")]
+    [DataRow("Media/photo.jpg")]
+    public async Task EachItemSaysSoWhenTheTargetFolderIsNotThere(string target)
+    {
+        var job = await RunAsync(new FileJobRequest(FileJobKind.Copy, ["Media/photo.jpg", "RFile1.txt"], target));
+
+        CollectionAssert.AreEqual(new[] { "Media/photo.jpg", "RFile1.txt" }, job.Results.Select(r => r.Path).ToArray());
+        foreach (var result in job.Results)
+        {
+            Assert.AreEqual(FileOperationStatus.NotFound, result.Status);
+            Assert.AreEqual("The folder they would go to was not found.", result.Message);
+            Assert.IsNull(result.NewPath);
+        }
+        Assert.AreEqual(FileJobState.Running, job.State, "Pinned as it is: the job is not marked finished");
+        Assert.IsTrue(File.Exists(_library.FullPath("Media/photo.jpg")));
+    }
+
+    [TestMethod]
+    public async Task EachItemSaysSoWhenTheTargetFolderIsReadOnly()
+    {
+        Directory.CreateDirectory(_library.FullPath(".sfe-target"));
+
+        var job = await RunAsync(new FileJobRequest(FileJobKind.Move, ["RFile1.txt"], ".sfe-target"));
+
+        Assert.AreEqual(FileOperationStatus.NotFound, job.Results.Single().Status);
+        Assert.IsTrue(File.Exists(_library.FullPath("RFile1.txt")));
+    }
+
+    [TestMethod]
     public async Task ANameClashWaitsForTheAnswerWhichCanHoldForTheRest()
     {
         _library.AddFile("ChildDir/RFile1.txt", 5);
