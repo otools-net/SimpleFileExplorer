@@ -1378,6 +1378,24 @@ const scenes = {
         await b.shot(OUT + 'admin-system-startup.png');
         await b.close();
     },
+    /** System › E-mail: a provider's SMTP server typed in (no password: "Not set"), then mail turned off again. */
+    async mail() {
+        const b = await session({ height: 1350 });
+        const smtp = {
+            'mail.transport': 'smtp',
+            'mail.host': 'smtp.example.com',
+            'mail.port': 587,
+            'mail.userName': 'sfe@example.com',
+            'mail.fromAddress': 'sfe@example.com',
+        };
+        await b.eval(api('PATCH', 'api/v1/settings?level=server', { values: smtp }));
+        await b.open(admin('system', 'mail'), 2000);
+        await b.eval(`document.querySelector('#settings-level-server')?.click(); 1`);
+        await sleep(1500);
+        await b.shot(OUT + 'admin-system-mail.png');
+        await b.eval(api('PATCH', 'api/v1/settings?level=server', { values: { 'mail.transport': 'none' } }));
+        await b.close();
+    },
     /**
      * Access tokens of the administrator (the server is in Local mode: only administrators sign in), two used with a
      * Bearer request, one revoked; the dialog showing a new token's secret (made by this scratch server), My account ›

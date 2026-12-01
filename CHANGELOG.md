@@ -9,8 +9,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 - **E-mail settings** on Administration › System › E-mail (server administrators), and `Sfe:Mail:…` in the
   configuration: SFE can send mail through an SMTP server (STARTTLS or TLS required unless told otherwise) or write
-  each message to a file. Nothing uses it yet: password resets by e-mail and notices to accounts come next. Off by
-  default. See [docs/administration/system.md](docs/administration/system.md#e-mail).
+  each message to a file. The page says what is missing, takes the SMTP password (kept protected, never shown
+  again) and sends a test message showing the SMTP server's own answer. The exposure check mentions mail sent
+  unencrypted to another computer. Nothing uses it yet: password resets by e-mail and notices to accounts come next.
+  Off by default. Routes `GET api/v1/mail`, `PUT`/`DELETE api/v1/mail/password` (sessions only),
+  `POST api/v1/mail/test`. See [docs/administration/system.md](docs/administration/system.md#e-mail).
 - **Exposure check** on the administration overview, for server administrators: what SFE knows about how it is
   exposed to the internet, each point with the setting that changes it. A reverse proxy that doesn't say who its
   visitors are, plain http from the internet, https used but not required; on an External server also host names not

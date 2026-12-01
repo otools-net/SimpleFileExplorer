@@ -16,6 +16,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.IndexNamespace;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Installation;
 using Otools.Net.Sfe.Client.Generated.Api.V1.KeepAlive;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Logs;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Mail;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Migration;
 using Otools.Net.Sfe.Client.Generated.Api.V1.MissingFiles;
@@ -115,6 +116,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Logs.LogsRequestBuilder Logs
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Logs.LogsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The mail property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Mail.MailRequestBuilder Mail
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Mail.MailRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The me property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.MeRequestBuilder Me

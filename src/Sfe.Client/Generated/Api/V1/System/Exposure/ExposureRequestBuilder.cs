@@ -34,7 +34,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.System.Exposure
         {
         }
         /// <summary>
-        /// Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,`links-followed`, `service-local-system`, `old-ffmpeg`), a `level` (`warning`: to fix, `notice`: worth a look ona server for others), a `detail` (the proxy&apos;s public address, the spaces open to guests, the year of ffmpeg&apos;ssource) and the `setting` that changes it. A Local server only reports `unannounced-proxy`. What requests showed(https, plain http from the internet, a proxy that doesn&apos;t say so) is kept in memory since the start.
+        /// Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,`links-followed`, `service-local-system`, `old-ffmpeg`, `administrators-without-second-step`,`mail-without-tls`), a `level` (`warning`: to fix, `notice`: worth a look on a server for others), a `detail`(the proxy&apos;s public address, the spaces open to guests, the year of ffmpeg&apos;s source, the number ofadministrators, the SMTP server) and the `setting` that changes it. A Local server only reports`unannounced-proxy`. What requests showed (https, plain http from the internet, a proxy that doesn&apos;t say so) iskept in memory since the start.
         /// </summary>
         /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.ExposureReport"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -52,7 +52,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.System.Exposure
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.ExposureReport>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.ExposureReport.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,`links-followed`, `service-local-system`, `old-ffmpeg`), a `level` (`warning`: to fix, `notice`: worth a look ona server for others), a `detail` (the proxy&apos;s public address, the spaces open to guests, the year of ffmpeg&apos;ssource) and the `setting` that changes it. A Local server only reports `unannounced-proxy`. What requests showed(https, plain http from the internet, a proxy that doesn&apos;t say so) is kept in memory since the start.
+        /// Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,`links-followed`, `service-local-system`, `old-ffmpeg`, `administrators-without-second-step`,`mail-without-tls`), a `level` (`warning`: to fix, `notice`: worth a look on a server for others), a `detail`(the proxy&apos;s public address, the spaces open to guests, the year of ffmpeg&apos;s source, the number ofadministrators, the SMTP server) and the `setting` that changes it. A Local server only reports`unannounced-proxy`. What requests showed (https, plain http from the internet, a proxy that doesn&apos;t say so) iskept in memory since the start.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

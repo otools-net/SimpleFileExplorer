@@ -9118,7 +9118,7 @@
           "System"
         ],
         "summary": "What the server knows about how it is exposed to the internet, as items to look at.",
-        "description": "Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,\n`links-followed`, `service-local-system`, `old-ffmpeg`), a `level` (`warning`: to fix, `notice`: worth a look on\na server for others), a `detail` (the proxy's public address, the spaces open to guests, the year of ffmpeg's\nsource) and the `setting` that changes it. A Local server only reports `unannounced-proxy`. What requests showed\n(https, plain http from the internet, a proxy that doesn't say so) is kept in memory since the start.",
+        "description": "Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,\n`links-followed`, `service-local-system`, `old-ffmpeg`, `administrators-without-second-step`,\n`mail-without-tls`), a `level` (`warning`: to fix, `notice`: worth a look on a server for others), a `detail`\n(the proxy's public address, the spaces open to guests, the year of ffmpeg's source, the number of\nadministrators, the SMTP server) and the `setting` that changes it. A Local server only reports\n`unannounced-proxy`. What requests showed (https, plain http from the internet, a proxy that doesn't say so) is\nkept in memory since the start.",
         "operationId": "GetExposure",
         "responses": {
           "200": {
@@ -9543,6 +9543,142 @@
           },
           "404": {
             "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ]
+      }
+    },
+    "/api/v1/mail": {
+      "get": {
+        "tags": [
+          "Mail"
+        ],
+        "summary": "How the server sends e-mail: the transport, what is missing for mail to go, and where the SMTP password comes from (never the password itself).",
+        "operationId": "GetMailStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailStatusView"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ]
+      }
+    },
+    "/api/v1/mail/password": {
+      "put": {
+        "tags": [
+          "Mail"
+        ],
+        "summary": "Sets the SMTP password; kept protected in a file readable by the server only, never sent back. A password in the configuration (Sfe:Mail:Password) wins over it.",
+        "operationId": "SetMailPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailPasswordInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ],
+        "x-sfe-session-only": true
+      },
+      "delete": {
+        "tags": [
+          "Mail"
+        ],
+        "summary": "Removes the SMTP password typed on the administration page.",
+        "operationId": "RemoveMailPassword",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/mail/test": {
+      "post": {
+        "tags": [
+          "Mail"
+        ],
+        "summary": "Sends a test message now with the settings saved, waiting for the SMTP server: `sent`, or the error as the server gave it. 5 a minute per caller.",
+        "operationId": "SendTestMail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailTestInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailTestView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
           }
         },
         "x-sfe-rights": [
@@ -16524,6 +16660,20 @@
           }
         }
       },
+      "MailPasswordInput": {
+        "required": [
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "MailSecurity": {
         "enum": [
           "auto",
@@ -16569,6 +16719,67 @@
           },
           "fromName": {
             "type": "string"
+          }
+        }
+      },
+      "MailStatusView": {
+        "required": [
+          "transport",
+          "problem",
+          "password",
+          "folder"
+        ],
+        "type": "object",
+        "properties": {
+          "transport": {
+            "$ref": "#/components/schemas/MailTransport"
+          },
+          "problem": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "password": {
+            "type": "string"
+          },
+          "folder": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MailTestInput": {
+        "required": [
+          "to"
+        ],
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MailTestView": {
+        "required": [
+          "sent",
+          "error"
+        ],
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -22570,6 +22781,9 @@
     },
     {
       "name": "Help"
+    },
+    {
+      "name": "Mail"
     }
   ],
   "x-sfe-problem-types": [

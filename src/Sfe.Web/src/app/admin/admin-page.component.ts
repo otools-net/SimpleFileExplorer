@@ -44,6 +44,7 @@ import { TrackingSectionComponent } from '../tracking/tracking-section.component
 import { TrickplayActivityComponent } from '../trickplay/trickplay-activity.component';
 import { ConnectionsSectionComponent } from '../connections/connections-section.component';
 import { KeepAliveStatusComponent } from './keep-alive-status.component';
+import { MailSetupComponent } from './mail/mail-setup.component';
 import { AccountSectionComponent } from '../account/account-section.component';
 import { AccessSectionComponent } from '../access/access-section.component';
 import { ADMIN_SEARCH_LIMIT, AdminSearchResult, markWords, searchAdmin, searchWords } from './admin-search';
@@ -128,6 +129,7 @@ export class ChipInViewDirective {
         SyncJobsComponent,
         TrickplayActivityComponent,
         KeepAliveStatusComponent,
+        MailSetupComponent,
         GettingStartedComponent,
         SystemSectionComponent,
         AccessSectionComponent,

@@ -36,6 +36,14 @@ public static class RequestLimits
     /// </summary>
     public const string Connections = "connections";
 
+    /// <summary>
+    /// Test messages per minute and caller (Administration › System › E-mail): each reaches an SMTP server and a
+    /// mailbox, and holds the request up to a minute.
+    /// </summary>
+    public const string TestMail = "test-mail";
+
+    public const int TestMailsPerMinute = 5;
+
     public const int ConnectionConcurrency = 6;
     public const int ConnectionQueue = 100;
 
@@ -60,6 +68,13 @@ public static class RequestLimits
             RateLimitPartition.GetFixedWindowLimiter(Caller(context), _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = SearchesPerMinute,
+                Window = TimeSpan.FromMinutes(1),
+            })
+        );
+        options.AddPolicy(TestMail, context =>
+            RateLimitPartition.GetFixedWindowLimiter(Caller(context), _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = TestMailsPerMinute,
                 Window = TimeSpan.FromMinutes(1),
             })
         );

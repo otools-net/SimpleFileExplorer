@@ -370,6 +370,9 @@
                             [attr.role]="form.levels().length > 1 ? 'tabpanel' : null"
                             [attr.aria-labelledby]="form.levels().length > 1 ? 'settings-level-' + form.level() : null"
                         />
+                        @if (settings === 'mail') {
+                            <sfe-mail-setup />
+                        }
                     } @else {
                         @switch (section().id) {
                             @case ('tags') {

@@ -74,6 +74,23 @@ export interface ExposureReport {
     items: ExposureItem[];
 }
 
+/** `api/mail`: how the server sends e-mail (its settings are `mail.*` of the settings). */
+export interface MailStatus {
+    transport: 'none' | 'smtp' | 'folder';
+    /** What is missing for mail to go; null when it can, or when it is off. */
+    problem: string | null;
+    /** Where the SMTP password comes from; never the password. */
+    password: 'none' | 'page' | 'configuration';
+    /** Where the `folder` transport writes, on the server's disk. */
+    folder: string | null;
+}
+
+/** `api/mail/test`: sent, or the SMTP server's answer. */
+export interface MailTestResult {
+    sent: boolean;
+    error: string | null;
+}
+
 /** `api/access/getting-started`: the checklist's items the session sees, in order (getting-started-items.ts). */
 export interface GettingStartedView {
     items: { id: string; done: boolean }[];

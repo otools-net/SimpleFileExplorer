@@ -14,7 +14,15 @@ import type { ShareLinkPage } from '../account/my-share-links.component';
 import type { SessionRow } from '../account/sessions.component';
 import type { NewSignIn } from '../account/new-sign-ins';
 import type { SecondStepSetup, SecondStepStatus } from '../account/second-step.component';
-import { ExposureReport, GettingStartedView, KeepAliveView, StreamingStatus, SystemInfo } from '../admin/admin.models';
+import {
+    ExposureReport,
+    GettingStartedView,
+    KeepAliveView,
+    MailStatus,
+    MailTestResult,
+    StreamingStatus,
+    SystemInfo,
+} from '../admin/admin.models';
 import { EditedImageAccess } from '../editor/editor.models';
 import {
     AccessGain,
@@ -317,6 +325,10 @@ export class Api extends ApiRequests {
     /** Where the library is on the server's disk, and the ffmpeg found. */
     systemInfo = () => this.get<SystemInfo>('system/info');
     exposure = () => this.get<ExposureReport>('system/exposure');
+    mailStatus = () => this.get<MailStatus>('mail');
+    setMailPassword = (password: string) => this.put<void>('mail/password', { password });
+    removeMailPassword = () => this.delete<void>('mail/password');
+    testMail = (to: string) => this.post<MailTestResult>('mail/test', { to });
 
     /** Whether the space's library folder is kept alive on its file server, and what the last pings found. */
     keepAlive = () => this.get<KeepAliveView>('keep-alive');

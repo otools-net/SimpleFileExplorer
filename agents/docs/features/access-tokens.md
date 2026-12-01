@@ -67,7 +67,8 @@ Personal access tokens let a program call any v1 route with `Authorization: Bear
 
 - `.SessionOnly()` (`SessionOnlyMetadata`) on a group refuses a bearer with 403 `session-only`.
 - Session-only: the groups `session` (sign-in, password, fast sign-in, recovery, space switch), `setup`,
-  `installation`, `migration`, `me/tokens`, `access/tokens`. Sign-in directories have no route (configuration only).
+  `installation`, `migration`, `me/tokens`, `access/tokens`; `mail/password` (the SMTP account: a token must not
+  change whose mail the server sends). Sign-in directories have no route (configuration only).
 - `SessionOnlyRoutes` lists them; `AccessTokenRouteTests.EveryRouteLettingSomeoneInOrHandlingTokensIsForSessionsOnly`
   checks the list both ways: a new route letting someone in must be added.
 - In OpenAPI (`ApiDocument`) every operation asks for scheme `accessToken` (http bearer) or nothing (the cookie);

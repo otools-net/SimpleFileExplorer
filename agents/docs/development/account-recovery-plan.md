@@ -74,12 +74,16 @@ moving what stays true into [accounts](../features/accounts.md) and a new featur
   sub-page (System › E-mail) with a short docs section already there (no screenshot yet: 1.2 adds the password
   field and the test button, then the screenshot); `MailPassword` written, no route yet. Notes in
   [mail](../features/mail.md).
-- [ ] **1.2 Administration › E-mail page and test mail** (S–M). Form for 1.1's settings (server administrators),
+- [x] **1.2 Administration › E-mail page and test mail** (S–M). Form for 1.1's settings (server administrators),
   `POST admin/mail/test` (right `server.settings`, rate limited) sending to the caller's address or one typed, its
   error shown as SMTP said it. Live check in Docker with **Mailpit** (`agents/tools/mail-check/`, README; memory:
   providers checked on real servers): STARTTLS, TLS, auth, a refused login. Exposure item `mail-without-tls`
   (Notice) ([exposure-check](../features/exposure-check.md)). User docs: `docs/administration/mail.md` (a home
   provider's SMTP, an app password for Gmail / Outlook, the folder transport).
+  *Done:* routes `mail`, `mail/password` (session-only), `mail/test` (no `admin/` prefix in this API); the test sends
+  to an address typed (accounts have none before 2.x: prefill it then). Docs in `system.md#e-mail` (where the page's
+  help points), not a `mail.md`. Mailpit check: 5 live tests, all passed; certificates pinned through
+  `SmtpMailSender.CertificateCheck`.
 
 ### Phase 2: e-mail addresses on accounts
 

@@ -140,20 +140,34 @@ server administrators (`server.settings`). Both are settings of the whole server
 
 ## E-mail
 
+![Administration › System › E-mail](../images/admin-system-mail.png)
+
 How SFE sends e-mail to accounts (password resets and notices, coming with the next versions), for server
 administrators (`server.settings`). Settings of the whole server; all of them can also be set in the configuration
 (`Sfe:Mail:…`, [Configuration](../configuration.md#e-mail)). E-mail is off until **Send e-mail** says how:
 
-- **Through an SMTP server**: your provider's (most give an SMTP address and port in their help; Gmail and Outlook
-  want an *app password*), your router's, or a relay on your network. **Server**, **Port** (587 for most providers,
-  465 for some, 25 for a relay), **Encryption** and **User name** as the provider gives them. **By the port** uses TLS
-  on 465 and STARTTLS on any other port, and refuses a server that can't encrypt rather than send the password in
-  clear; choose **None** only for a relay on this computer or its network.
+- **Through an SMTP server**: your provider's (its help gives the SMTP server and port), your router's, or a relay on
+  your network. **Server**, **Port** (587 for most providers, 465 for some, 25 for a relay), **Encryption** and
+  **User name** as the provider gives them. **By the port** uses TLS on 465 and STARTTLS on any other port, and
+  refuses a server that can't encrypt rather than send the password in clear; choose **None** only for a relay on
+  this computer or its network (the [exposure check](README.md#exposure-check) mentions it otherwise).
 - **Write each message to a file**: each message is written as an `.eml` file to `data/mail` (`Sfe:Mail:Folder`),
   readable by the server's account only, for tests or another program sending them.
 
-**Sender's address** is required either way: most providers only accept their account's own. The SMTP password is set
-in the configuration for now (`Sfe:Mail:Password`, for Docker an environment variable).
+**Sender's address** is required either way: most providers only accept their account's own.
 
-Messages are sent in the background, one after the other: one that fails is tried again twice (after 10 seconds, then
-a minute), then given up with a line in the [log](logs.md). Messages still waiting when SFE stops are not sent.
+Under the settings, **Sending now** says whether mail can go with what is saved, or what is missing.
+
+- **SMTP password**: typed here, kept protected by the server and never shown again (only whether one is set);
+  **Remove password** forgets it. One in the configuration (`Sfe:Mail:Password`, for Docker an environment variable)
+  wins over it. Gmail and Outlook don't take the account's password: make an *app password* in the account's
+  security settings (it needs the second step turned on there) and type that. A backup doesn't carry the password:
+  type it again after restoring on another computer.
+- **Test message**: sends a message at once to the address typed, with the settings saved, and waits for the SMTP
+  server's answer: **Sent**, or its error as it gave it (a refused login, an unknown recipient, a certificate the
+  server's computer doesn't trust, no answer within 10 seconds). 5 a minute. Sent only means the SMTP server took it:
+  if it doesn't arrive, look in the spam folder.
+
+Other messages are sent in the background, one after the other: one that fails is tried again twice (after 10
+seconds, then a minute), then given up with a line in the [log](logs.md). Messages still waiting when SFE stops are
+not sent. Changing the password and sending a test message are written to the security log.

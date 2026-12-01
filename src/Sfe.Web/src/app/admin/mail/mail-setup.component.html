@@ -1,0 +1,138 @@
+@if (status(); as status) {
+    <section class="settings-group">
+        <header class="settings-group-head">
+            <h3 i18n>Sending now</h3>
+            <p data-mail-state [class.form-error]="status.problem" [class.field-hint]="!status.problem">
+                @if (status.problem) {
+                    <ng-container i18n>No e-mail can be sent: {{ status.problem }}</ng-container>
+                } @else {
+                    @switch (status.transport) {
+                        @case ('smtp') {
+                            <ng-container i18n>E-mail is sent through the SMTP server.</ng-container>
+                        }
+                        @case ('folder') {
+                            <ng-container i18n>Each message is written to a file in {{ status.folder }}.</ng-container>
+                        }
+                        @default {
+                            <ng-container i18n>E-mail is off: nothing is sent.</ng-container>
+                        }
+                    }
+                }
+            </p>
+        </header>
+        <div class="settings-grid">
+            <div class="field span">
+                <div class="help-row">
+                    <label class="field-label" for="mail-password" i18n>SMTP password</label>
+                </div>
+                <input
+                    id="mail-password"
+                    type="password"
+                    autocomplete="new-password"
+                    aria-describedby="mail-password-hint"
+                    data-mail-password
+                    [value]="password()"
+                    (input)="password.set(value($event))"
+                />
+                <span class="field-hint" id="mail-password-hint" data-password-state>
+                    @switch (status.password) {
+                        @case ('configuration') {
+                            <ng-container i18n
+                                >Set in the server's configuration, which wins over this one.</ng-container
+                            >
+                        }
+                        @case ('page') {
+                            <ng-container i18n>Set, and never shown again. Type a new one to replace it.</ng-container>
+                        }
+                        @default {
+                            <ng-container i18n
+                                >Not set. Gmail and Outlook want an app password, made in the account's security
+                                settings.</ng-container
+                            >
+                        }
+                    }
+                </span>
+                @if (passwordError(); as error) {
+                    <span class="field-error">{{ error }}</span>
+                }
+            </div>
+        </div>
+        <div class="settings-action">
+            <button
+                type="button"
+                class="button small"
+                data-save-password
+                title="Save the SMTP password (kept protected by the server, never shown again)"
+                i18n-title
+                [sfeBusy]="busy()"
+                [disabled]="busy() || !password()"
+                (click)="savePassword()"
+                i18n
+                >Save password</button
+            >
+            @if (status.password === 'page') {
+                <button
+                    type="button"
+                    class="button small"
+                    data-remove-password
+                    title="Remove the SMTP password (asks first)"
+                    i18n-title
+                    [disabled]="busy()"
+                    (click)="removePassword()"
+                    i18n
+                    >Remove password</button
+                >
+            }
+        </div>
+    </section>
+
+    <section class="settings-group">
+        <header class="settings-group-head">
+            <h3 i18n>Test message</h3>
+        </header>
+        <div class="settings-grid">
+            <div class="field span">
+                <div class="help-row">
+                    <label class="field-label" for="mail-test-to" i18n>Send to</label>
+                </div>
+                <input
+                    id="mail-test-to"
+                    type="email"
+                    autocomplete="email"
+                    placeholder="you@example.com"
+                    i18n-placeholder
+                    aria-describedby="mail-test-hint"
+                    data-test-to
+                    [value]="to()"
+                    (input)="to.set(value($event))"
+                />
+                <span class="field-hint" id="mail-test-hint" i18n
+                    >Sent at once with the settings saved; an error is the SMTP server's own answer.</span
+                >
+            </div>
+        </div>
+        <div class="settings-action">
+            <button
+                type="button"
+                class="button small"
+                data-send-test
+                title="Send a test message now, waiting for the SMTP server's answer"
+                i18n-title
+                [sfeBusy]="busy()"
+                [disabled]="busy() || !to().trim() || status.transport === 'none'"
+                (click)="test()"
+                i18n
+                >Send a test message</button
+            >
+        </div>
+        @if (result(); as result) {
+            @if (result.sent) {
+                <p class="field-hint" data-test-result i18n
+                    >Sent. If it doesn't arrive, look in the spam folder, then at the provider's limits.</p
+                >
+            } @else {
+                <p class="form-error" role="alert" data-test-result>{{ result.error }}</p>
+            }
+        }
+    </section>
+}

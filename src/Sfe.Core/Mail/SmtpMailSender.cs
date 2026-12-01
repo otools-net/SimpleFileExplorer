@@ -1,3 +1,4 @@
+using System.Net.Security;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using MimeKit;
@@ -23,6 +24,12 @@ public sealed class SmtpMailSender(MailPassword password) : IMailSender
 
     public MailTransport Transport => MailTransport.Smtp;
 
+    /// <summary>
+    /// Replaces the check of the server's certificate: for the live check only (a test server's self-signed
+    /// certificate, pinned). Null, as the server runs: MailKit's check, the system's authorities and the host name.
+    /// </summary>
+    internal RemoteCertificateValidationCallback? CertificateCheck { get; init; }
+
     public async Task SendAsync(MimeMessage message, MailOptions options, CancellationToken cancellationToken)
     {
         try
@@ -47,7 +54,11 @@ public sealed class SmtpMailSender(MailPassword password) : IMailSender
 
     private async Task SendOnceAsync(MimeMessage message, MailOptions options, CancellationToken cancellationToken)
     {
-        using var client = new SmtpClient { Timeout = (int)AnswerTimeout.TotalMilliseconds };
+        using var client = new SmtpClient
+        {
+            Timeout = (int)AnswerTimeout.TotalMilliseconds,
+            ServerCertificateValidationCallback = CertificateCheck,
+        };
         await ConnectAsync(client, options, cancellationToken);
         if (!string.IsNullOrWhiteSpace(options.UserName))
         {

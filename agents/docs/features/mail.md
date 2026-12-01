@@ -2,9 +2,10 @@
 
 Code: `src/Sfe.Core/Mail/` (`MailSending`, `MailQueue`, `SmtpMailSender`, `SmtpFailures`, `FolderMailSender`,
 `MailMessages`, `MailAddresses`, `MailPassword`), `Options/MailOptions.cs`, `Settings/MailSettings.cs`,
-`src/Sfe.Api/MailWorker.cs`, `Security/MailPasswordProtection.cs`; client `settings/tabs/mail-settings.ts`
-(Administration › System › E-mail). Tests: `MailSendingTests`, `MailQueueTests`, `SmtpMailSenderTests` (with
-`Infrastructure/FakeSmtpServer`), `MailSettingsTests`. Plan: [account-recovery-plan](../development/account-recovery-plan.md).
+`src/Sfe.Api/MailWorker.cs`, `Security/MailPasswordProtection.cs`, `Endpoints/MailEndpoints.cs`; client
+`settings/tabs/mail-settings.ts` and `admin/mail/mail-setup.component.ts` (Administration › System › E-mail). Tests:
+`MailSendingTests`, `MailQueueTests`, `SmtpMailSenderTests` (with `Infrastructure/FakeSmtpServer`),
+`MailSettingsTests`, `MailRouteTests`, `MailLiveTests` (Mailpit: [mail-check](../../tools/mail-check/README.md)). Plan: [account-recovery-plan](../development/account-recovery-plan.md).
 
 ## How it works
 
@@ -41,6 +42,21 @@ Code: `src/Sfe.Core/Mail/` (`MailSending`, `MailQueue`, `SmtpMailSender`, `SmtpF
   Data Protection purpose `Sfe.Mail.v1` (`IMailPasswordProtector` in Core, implemented in the Api as
   `ConnectionCredentials` is), owner-only. The configuration's `Password` wins (`MailPassword.Of`). Other keys (a
   restore elsewhere): reads as not set. Not in backups, never sent back.
+
+## The page and its routes
+
+- The E-mail sub-page is a settings tab (`mail`) with `sfe-mail-setup` under the panel (`admin-page.component.html`,
+  `settings === 'mail'`): the status, the password, the test. It reads `GET api/mail` again whenever the form is
+  loaded with nothing unsaved (after each save).
+- `GET mail` (status: transport, `problem`, `password` = `none` / `page` / `configuration`, the folder's full path),
+  `PUT` / `DELETE mail/password` (**session-only**: a token must not change whose account sends mail; security line),
+  `POST mail/test` (`RequestLimits.TestMail`, 5 a minute per caller; sends now through `MailSending`, not the queue,
+  and answers 200 `{sent, error}` with the server's sentence; a security line names the address and who asked). All
+  `server.settings`. No `admin/` prefix exists in this API: the routes are `mail/…`.
+- Exposure item `mail-without-tls` (Notice, External only): `Smtp` with `None` to a host that is not `localhost` /
+  loopback; added by the exposure route (`ExposureCheck.MailItem`), as the second step's item is.
+- `SmtpMailSender.CertificateCheck` (internal, init) replaces MailKit's certificate check: only the live tests set it
+  (a pinned self-signed certificate).
 
 ## Gotchas
 

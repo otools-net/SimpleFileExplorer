@@ -466,12 +466,16 @@ reference.`,
                 $localize`Start-up`,
                 'startup',
             ),
-            settingsPage(
-                'mail',
-                $localize`How SFE sends e-mail: password resets and notices to accounts.`,
-                $localize`E-mail`,
-                'mail',
-            ),
+            {
+                ...settingsPage(
+                    'mail',
+                    $localize`How SFE sends e-mail: password resets and notices to accounts.`,
+                    $localize`E-mail`,
+                    'mail',
+                ),
+                words: $localize`:search words of the e-mail settings:mail email SMTP address sender password \
+Gmail Outlook test message`,
+            },
             page(
                 'maintenance',
                 $localize`Maintenance`,

@@ -563,7 +563,7 @@
         <note category="location">src/app/access/group-editor.component.html:207</note>
         <note category="location">src/app/access/space-editor.component.html:205</note>
         <note category="location">src/app/account/account-section.component.html:91,92</note>
-        <note category="location">src/app/admin/admin-page.component.html:473,474</note>
+        <note category="location">src/app/admin/admin-page.component.html:476,477</note>
         <note category="location">src/app/admin/installation-section.component.html:57,58</note>
         <note category="location">src/app/connections/connections-section.component.html:58,59</note>
         <note category="location">src/app/connections/provider-setup.component.html:51,52</note>
@@ -3141,7 +3141,7 @@ Space “Holiday photos”
     <unit id="3823219296477075982">
       <notes>
         <note category="location">src/app/account/account-section.component.html:100,101</note>
-        <note category="location">src/app/admin/admin-page.component.html:470,471</note>
+        <note category="location">src/app/admin/admin-page.component.html:473,474</note>
       </notes>
       <segment>
         <source>Discard</source>
@@ -4776,7 +4776,7 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-page.component.html:161,162</note>
         <note category="location">src/app/admin/admin-page.component.html:225,226</note>
         <note category="location">src/app/admin/admin-page.component.html:234,235</note>
-        <note category="location">src/app/admin/admin-page.component.ts:273</note>
+        <note category="location">src/app/admin/admin-page.component.ts:275</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:39,40</note>
         <note category="location">src/app/help/help-search.ts:59</note>
         <note category="location">src/app/library/topbar/main-menu.component.html:160</note>
@@ -4900,7 +4900,7 @@ Space “Holiday photos”
     <unit id="2567928900463420486">
       <notes>
         <note category="location">src/app/admin/admin-page.component.html:301</note>
-        <note category="location">src/app/admin/admin-page.component.html:505</note>
+        <note category="location">src/app/admin/admin-page.component.html:508</note>
       </notes>
       <segment>
         <source> (needs fixing)</source>
@@ -4933,7 +4933,7 @@ Space “Holiday photos”
     <unit id="3857924785932255369">
       <notes>
         <note category="location">src/app/admin/admin-page.component.html:338</note>
-        <note category="location">src/app/admin/admin-page.component.ts:81</note>
+        <note category="location">src/app/admin/admin-page.component.ts:82</note>
         <note category="location">src/app/connections/connection-settings.ts:40</note>
         <note category="location">src/app/core/connection.models.ts:160</note>
       </notes>
@@ -4952,7 +4952,7 @@ Space “Holiday photos”
     <unit id="5552665062432999263">
       <notes>
         <note category="location">src/app/admin/admin-page.component.html:357</note>
-        <note category="location">src/app/admin/admin-page.component.ts:82</note>
+        <note category="location">src/app/admin/admin-page.component.ts:83</note>
       </notes>
       <segment>
         <source>Whole server</source>
@@ -4960,7 +4960,7 @@ Space “Holiday photos”
     </unit>
     <unit id="536610637334312079">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:445,446</note>
+        <note category="location">src/app/admin/admin-page.component.html:448,449</note>
         <note category="location">src/app/settings/settings-panel.component.html:28,29</note>
       </notes>
       <segment>
@@ -4969,7 +4969,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2294727580763071220">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:452,453</note>
+        <note category="location">src/app/admin/admin-page.component.html:455,456</note>
         <note category="location">src/app/settings/settings-panel.component.html:32,33</note>
       </notes>
       <segment>
@@ -4978,7 +4978,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7773671942343493215">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:461,462</note>
+        <note category="location">src/app/admin/admin-page.component.html:464,465</note>
       </notes>
       <segment>
         <source>Reset to defaults</source>
@@ -4986,8 +4986,8 @@ Space “Holiday photos”
     </unit>
     <unit id="5261447906628082484">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:492,493</note>
-        <note category="location">src/app/admin/admin-page.component.html:509,510</note>
+        <note category="location">src/app/admin/admin-page.component.html:495,496</note>
+        <note category="location">src/app/admin/admin-page.component.html:512,513</note>
       </notes>
       <segment>
         <source>Changed settings, not saved yet</source>
@@ -4995,8 +4995,8 @@ Space “Holiday photos”
     </unit>
     <unit id="8472403611476670392">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:494</note>
-        <note category="location">src/app/admin/admin-page.component.html:511</note>
+        <note category="location">src/app/admin/admin-page.component.html:497</note>
+        <note category="location">src/app/admin/admin-page.component.html:514</note>
       </notes>
       <segment>
         <source> (not saved)</source>
@@ -5004,7 +5004,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6454231238185442756">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:503,504</note>
+        <note category="location">src/app/admin/admin-page.component.html:506,507</note>
       </notes>
       <segment>
         <source>Some settings here need fixing</source>
@@ -5012,7 +5012,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4576117176436794057">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:202</note>
+        <note category="location">src/app/admin/admin-page.component.ts:204</note>
       </notes>
       <segment>
         <source>Back to the sections</source>
@@ -5020,7 +5020,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7236929489494486140">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:202</note>
+        <note category="location">src/app/admin/admin-page.component.ts:204</note>
       </notes>
       <segment>
         <source>Back to the library</source>
@@ -5028,7 +5028,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3968962107389212895">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:221</note>
+        <note category="location">src/app/admin/admin-page.component.ts:223</note>
       </notes>
       <segment>
         <source>The first {limit, number} of {count, number} found: add words to narrow them down.</source>
@@ -5036,7 +5036,7 @@ Space “Holiday photos”
     </unit>
     <unit id="9077841280946532318">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:225</note>
+        <note category="location">src/app/admin/admin-page.component.ts:227</note>
       </notes>
       <segment>
         <source>{count, plural, =0 {Nothing found} one {# found} other {# found}}</source>
@@ -5044,7 +5044,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5853220976119511648">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:230</note>
+        <note category="location">src/app/admin/admin-page.component.ts:232</note>
       </notes>
       <segment>
         <source>Open <ph id="0" equiv="place" disp="where"/></source>
@@ -5052,7 +5052,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6073458638608131210">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:231</note>
+        <note category="location">src/app/admin/admin-page.component.ts:233</note>
       </notes>
       <segment>
         <source>Open <ph id="0" equiv="place" disp="where"/> at this setting</source>
@@ -5060,7 +5060,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5556628535331352229">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:240</note>
+        <note category="location">src/app/admin/admin-page.component.ts:242</note>
       </notes>
       <segment>
         <source>Not saved yet: <ph id="0" equiv="pages" disp="changed.join(&apos;, &apos;)"/>; also in <ph id="1" equiv="levels" disp="others.join(&apos;, &apos;)"/></source>
@@ -5068,7 +5068,7 @@ Space “Holiday photos”
     </unit>
     <unit id="9044466139427444392">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:241</note>
+        <note category="location">src/app/admin/admin-page.component.ts:243</note>
       </notes>
       <segment>
         <source>Not saved yet: <ph id="0" equiv="pages" disp="changed.join(&apos;, &apos;)"/></source>
@@ -5076,7 +5076,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2353952272869974278">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:242</note>
+        <note category="location">src/app/admin/admin-page.component.ts:244</note>
       </notes>
       <segment>
         <source>Not saved yet in <ph id="0" equiv="levels" disp="others.join(&apos;, &apos;)"/></source>
@@ -5084,7 +5084,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8087235969397973279">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:246</note>
+        <note category="location">src/app/admin/admin-page.component.ts:248</note>
       </notes>
       <segment>
         <source>This space has settings of its own</source>
@@ -5092,7 +5092,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3856601031694131542">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:247</note>
+        <note category="location">src/app/admin/admin-page.component.ts:249</note>
       </notes>
       <segment>
         <source>Following the server&apos;s settings</source>
@@ -5100,7 +5100,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7530901117333047547">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:248</note>
+        <note category="location">src/app/admin/admin-page.component.ts:250</note>
       </notes>
       <segment>
         <source>Using saved settings</source>
@@ -5108,7 +5108,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5433172809500112054">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:248</note>
+        <note category="location">src/app/admin/admin-page.component.ts:250</note>
       </notes>
       <segment>
         <source>Using the server&apos;s configuration</source>
@@ -5116,7 +5116,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1464515136037050555">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:253</note>
+        <note category="location">src/app/admin/admin-page.component.ts:255</note>
       </notes>
       <segment>
         <source>Undo the changes not saved yet, on every page of both tabs</source>
@@ -5124,7 +5124,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6774866820039145160">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:254</note>
+        <note category="location">src/app/admin/admin-page.component.ts:256</note>
       </notes>
       <segment>
         <source>Undo the changes not saved yet, on every page</source>
@@ -5132,7 +5132,7 @@ Space “Holiday photos”
     </unit>
     <unit id="410830363757343395">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:258</note>
+        <note category="location">src/app/admin/admin-page.component.ts:260</note>
       </notes>
       <segment>
         <source>Nothing saved yet</source>
@@ -5140,7 +5140,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5828595803093106490">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:260</note>
+        <note category="location">src/app/admin/admin-page.component.ts:262</note>
       </notes>
       <segment>
         <source>Forget the space&apos;s own settings and use the server&apos;s again (asks first)</source>
@@ -5148,7 +5148,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6421739913374575258">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:261</note>
+        <note category="location">src/app/admin/admin-page.component.ts:263</note>
       </notes>
       <segment>
         <source>Forget the saved settings and go back to the server&apos;s configuration (asks first)</source>
@@ -5156,7 +5156,7 @@ Space “Holiday photos”
     </unit>
     <unit id="598239863654032311">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:265</note>
+        <note category="location">src/app/admin/admin-page.component.ts:267</note>
       </notes>
       <segment>
         <source>Save and apply the settings changed in both tabs: the whole server&apos;s, then this space&apos;s</source>
@@ -5164,7 +5164,7 @@ Space “Holiday photos”
     </unit>
     <unit id="336490905177668092">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:267</note>
+        <note category="location">src/app/admin/admin-page.component.ts:269</note>
       </notes>
       <segment>
         <source>Save and apply the settings of every page, for everyone using this space</source>
@@ -5172,7 +5172,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3477804007741549894">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:268</note>
+        <note category="location">src/app/admin/admin-page.component.ts:270</note>
       </notes>
       <segment>
         <source>Save and apply the settings of every page, for everyone using this server</source>
@@ -5180,7 +5180,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2123805987941487613">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:276</note>
+        <note category="location">src/app/admin/admin-page.component.ts:278</note>
       </notes>
       <segment>
         <source>Administration – SFE</source>
@@ -5188,7 +5188,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4721602624937320440">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:280</note>
+        <note category="location">src/app/admin/admin-page.component.ts:282</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="page" disp="this.subpage().title"/> – <ph id="1" equiv="section" disp="section.title"/> – Administration – SFE</source>
@@ -5196,7 +5196,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7714903196521167137">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:281</note>
+        <note category="location">src/app/admin/admin-page.component.ts:283</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="section" disp="section.title"/> – Administration – SFE</source>
@@ -5204,7 +5204,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6647749126777119100">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:343</note>
+        <note category="location">src/app/admin/admin-page.component.ts:345</note>
       </notes>
       <segment>
         <source>Leave without saving? The settings you changed are lost.</source>
@@ -6178,7 +6178,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7765443295373041222">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:471</note>
+        <note category="location">src/app/admin/admin-sections.ts:472</note>
       </notes>
       <segment>
         <source>How SFE sends e-mail: password resets and notices to accounts.</source>
@@ -6186,16 +6186,25 @@ Space “Holiday photos”
     </unit>
     <unit id="1890300073702152532">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:472</note>
+        <note category="location">src/app/admin/admin-sections.ts:473</note>
         <note category="location">src/app/settings/tabs/mail-settings.ts:10</note>
       </notes>
       <segment>
         <source>E-mail</source>
       </segment>
     </unit>
+    <unit id="9042664642683434728">
+      <notes>
+        <note category="location">src/app/admin/admin-sections.ts:476</note>
+        <note category="description">search words of the e-mail settings</note>
+      </notes>
+      <segment>
+        <source>mail email SMTP address sender password Gmail Outlook test message</source>
+      </segment>
+    </unit>
     <unit id="3465942650835858981">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:477</note>
+        <note category="location">src/app/admin/admin-sections.ts:481</note>
       </notes>
       <segment>
         <source>Maintenance</source>
@@ -6203,7 +6212,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8705453912255442572">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:478</note>
+        <note category="location">src/app/admin/admin-sections.ts:482</note>
       </notes>
       <segment>
         <source>A backup of the databases and configuration files.</source>
@@ -6305,9 +6314,17 @@ Space “Holiday photos”
         <source><ph id="0" equiv="count" disp="detail"/> administrators sign in with a password alone. Ask them to turn on a second step (My account › Second step at sign-in), or require it of them.</source>
       </segment>
     </unit>
-    <unit id="5448732588982801246">
+    <unit id="3372680766726581137">
       <notes>
         <note category="location">src/app/admin/exposure/exposure-texts.ts:45</note>
+      </notes>
+      <segment>
+        <source>E-mail goes to <ph id="0" equiv="server" disp="detail"/> unencrypted: the SMTP password and the reset codes cross the network in clear. Choose an encryption (System › E-mail).</source>
+      </segment>
+    </unit>
+    <unit id="5448732588982801246">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:47</note>
       </notes>
       <segment>
         <source>ffmpeg&apos;s source dates from <ph id="0" equiv="year" disp="detail"/>. Unless the system&apos;s updates keep it patched, use a newer build: it reads files people upload.</source>
@@ -6698,6 +6715,184 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Could not ping the network folders: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
+      </segment>
+    </unit>
+    <unit id="7485331401565675107">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:4,5</note>
+      </notes>
+      <segment>
+        <source>Sending now</source>
+      </segment>
+    </unit>
+    <unit id="8965480936525081140">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:7,8</note>
+      </notes>
+      <segment>
+        <source>No e-mail can be sent: <ph id="0" equiv="INTERPOLATION" disp="{{ status.problem }}"/></source>
+      </segment>
+    </unit>
+    <unit id="3542176895030352606">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:11</note>
+      </notes>
+      <segment>
+        <source>E-mail is sent through the SMTP server.</source>
+      </segment>
+    </unit>
+    <unit id="7703687714719041392">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:14,15</note>
+      </notes>
+      <segment>
+        <source>Each message is written to a file in <ph id="0" equiv="INTERPOLATION" disp="{{ status.folder }}"/>.</source>
+      </segment>
+    </unit>
+    <unit id="3199558925705156294">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:17</note>
+      </notes>
+      <segment>
+        <source>E-mail is off: nothing is sent.</source>
+      </segment>
+    </unit>
+    <unit id="7403808065666252186">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:26,27</note>
+      </notes>
+      <segment>
+        <source>SMTP password</source>
+      </segment>
+    </unit>
+    <unit id="316246699855619615">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:41</note>
+        <note category="location">src/app/connections/provider-setup.component.html:80,81</note>
+      </notes>
+      <segment>
+        <source>Set in the server&apos;s configuration, which wins over this one.</source>
+      </segment>
+    </unit>
+    <unit id="6335858859770523296">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:45</note>
+        <note category="location">src/app/connections/provider-setup.component.html:84,85</note>
+      </notes>
+      <segment>
+        <source>Set, and never shown again. Type a new one to replace it.</source>
+      </segment>
+    </unit>
+    <unit id="7631698253211273303">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:49,50</note>
+      </notes>
+      <segment>
+        <source>Not set. Gmail and Outlook want an app password, made in the account&apos;s security settings.</source>
+      </segment>
+    </unit>
+    <unit id="59173201136814493">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:65,66</note>
+      </notes>
+      <segment>
+        <source>Save the SMTP password (kept protected by the server, never shown again)</source>
+      </segment>
+    </unit>
+    <unit id="8052364348537655354">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:71,72</note>
+      </notes>
+      <segment>
+        <source>Save password</source>
+      </segment>
+    </unit>
+    <unit id="8890793170900305917">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:78,79</note>
+      </notes>
+      <segment>
+        <source>Remove the SMTP password (asks first)</source>
+      </segment>
+    </unit>
+    <unit id="1980007958971234231">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:83,84</note>
+      </notes>
+      <segment>
+        <source>Remove password</source>
+      </segment>
+    </unit>
+    <unit id="6617689225457432366">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:91,92</note>
+      </notes>
+      <segment>
+        <source>Test message</source>
+      </segment>
+    </unit>
+    <unit id="7303761131714824582">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:96,97</note>
+      </notes>
+      <segment>
+        <source>Send to</source>
+      </segment>
+    </unit>
+    <unit id="8494605922302746269">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:102,103</note>
+      </notes>
+      <segment>
+        <source>you@example.com</source>
+      </segment>
+    </unit>
+    <unit id="2765975349372749436">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:110,111</note>
+      </notes>
+      <segment>
+        <source>Sent at once with the settings saved; an error is the SMTP server&apos;s own answer.</source>
+      </segment>
+    </unit>
+    <unit id="1580055078904376371">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:119,120</note>
+      </notes>
+      <segment>
+        <source>Send a test message now, waiting for the SMTP server&apos;s answer</source>
+      </segment>
+    </unit>
+    <unit id="8286386665879349285">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:125,126</note>
+      </notes>
+      <segment>
+        <source>Send a test message</source>
+      </segment>
+    </unit>
+    <unit id="5203025637977207473">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.html:131,132</note>
+      </notes>
+      <segment>
+        <source>Sent. If it doesn&apos;t arrive, look in the spam folder, then at the provider&apos;s limits.</source>
+      </segment>
+    </unit>
+    <unit id="2249196138949878650">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.ts:47</note>
+      </notes>
+      <segment>
+        <source>SMTP password saved.</source>
+      </segment>
+    </unit>
+    <unit id="1120926231253838902">
+      <notes>
+        <note category="location">src/app/admin/mail/mail-setup.component.ts:55</note>
+      </notes>
+      <segment>
+        <source>Remove the SMTP password? Mail that needs it stops until one is set again.</source>
       </segment>
     </unit>
     <unit id="5621597867547268354">
@@ -7698,22 +7893,6 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>App secret</source>
-      </segment>
-    </unit>
-    <unit id="316246699855619615">
-      <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:80,81</note>
-      </notes>
-      <segment>
-        <source>Set in the server&apos;s configuration, which wins over this one.</source>
-      </segment>
-    </unit>
-    <unit id="6335858859770523296">
-      <notes>
-        <note category="location">src/app/connections/provider-setup.component.html:84,85</note>
-      </notes>
-      <segment>
-        <source>Set, and never shown again. Type a new one to replace it.</source>
       </segment>
     </unit>
     <unit id="986747150755257713">

@@ -110,6 +110,34 @@ public sealed class ExposureCheckTests
     }
 
     [TestMethod]
+    [DataRow(MailSecurity.None, "smtp.example.com", true)]
+    [DataRow(MailSecurity.None, "192.168.1.1", true)]
+    [DataRow(MailSecurity.None, "localhost", false)]
+    [DataRow(MailSecurity.None, "127.0.0.1", false)]
+    [DataRow(MailSecurity.None, "::1", false)]
+    [DataRow(MailSecurity.Auto, "smtp.example.com", false)]
+    [DataRow(MailSecurity.StartTls, "smtp.example.com", false)]
+    public void MailSentUnencryptedToAnotherComputerIsTold(MailSecurity security, string host, bool told)
+    {
+        var mail = new MailOptions
+        {
+            Transport = MailTransport.Smtp,
+            Security = security,
+            Host = host,
+        };
+        var local = new Dictionary<string, string?>(Safe()) { [ServerModes.Key] = "Local" };
+
+        var item = Check(Safe()).MailItem(mail);
+
+        Assert.AreEqual(
+            told,
+            item is { Id: ExposureCheck.MailWithoutTls, Level: ExposureLevel.Notice } && item.Detail == host
+        );
+        Assert.IsNull(Check(local).MailItem(mail));
+        Assert.IsNull(Check(Safe()).MailItem(new MailOptions { Transport = MailTransport.Folder, Host = host }));
+    }
+
+    [TestMethod]
     public void ALocalServerOnlyTellsAProxyBringingItTheInternet()
     {
         var settings = Safe();

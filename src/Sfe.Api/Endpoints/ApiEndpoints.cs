@@ -54,6 +54,7 @@ public static class ApiEndpoints
     private static void MapConnectionEndpoints(RouteGroupBuilder api)
     {
         api.MapConnectionProviderEndpoints();
+        api.MapMailEndpoints();
         api.MapConnectionSignInEndpoints();
         api.MapConnectionEndpoints();
         api.MapConnectionFileEndpoints();

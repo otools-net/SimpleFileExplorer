@@ -1,0 +1,38 @@
+# Three Mailpit servers for MailLiveTests (run.sh makes the certificate in $SFE_MAIL_KEYS). Each signs in
+# ann / pass-word-1 and keeps its messages in memory; its API (and web page) on 8025-8027.
+name: sfe-mail-check
+
+x-mailpit: &mailpit
+  image: axllent/mailpit:v1.33.1
+  mem_limit: 128m
+  volumes:
+    - ${SFE_MAIL_KEYS:?run.sh sets it}:/keys:ro
+
+services:
+  # STARTTLS required on port 2525 (what most providers offer on 587).
+  starttls:
+    <<: *mailpit
+    ports: ["2525:1025", "8025:8025"]
+    environment:
+      MP_SMTP_AUTH: "ann:pass-word-1"
+      MP_SMTP_TLS_CERT: /keys/server.crt
+      MP_SMTP_TLS_KEY: /keys/server.key
+      MP_SMTP_REQUIRE_STARTTLS: "true"
+
+  # TLS from the start on port 2465 (as on 465).
+  tls:
+    <<: *mailpit
+    ports: ["2465:1025", "8026:8025"]
+    environment:
+      MP_SMTP_AUTH: "ann:pass-word-1"
+      MP_SMTP_TLS_CERT: /keys/server.crt
+      MP_SMTP_TLS_KEY: /keys/server.key
+      MP_SMTP_REQUIRE_TLS: "true"
+
+  # No encryption on port 2526: a relay of the network.
+  plain:
+    <<: *mailpit
+    ports: ["2526:1025", "8027:8025"]
+    environment:
+      MP_SMTP_AUTH: "ann:pass-word-1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"

@@ -1,6 +1,7 @@
 using Otools.Net.Sfe.Api.Maintenance;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Mail;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Thumbnails;
 
@@ -18,10 +19,12 @@ public static class SystemEndpoints
 
     private const string ExposureDescription = """
         Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,
-        `links-followed`, `service-local-system`, `old-ffmpeg`), a `level` (`warning`: to fix, `notice`: worth a look on
-        a server for others), a `detail` (the proxy's public address, the spaces open to guests, the year of ffmpeg's
-        source) and the `setting` that changes it. A Local server only reports `unannounced-proxy`. What requests showed
-        (https, plain http from the internet, a proxy that doesn't say so) is kept in memory since the start.
+        `links-followed`, `service-local-system`, `old-ffmpeg`, `administrators-without-second-step`,
+        `mail-without-tls`), a `level` (`warning`: to fix, `notice`: worth a look on a server for others), a `detail`
+        (the proxy's public address, the spaces open to guests, the year of ffmpeg's source, the number of
+        administrators, the SMTP server) and the `setting` that changes it. A Local server only reports
+        `unannounced-proxy`. What requests showed (https, plain http from the internet, a proxy that doesn't say so) is
+        kept in memory since the start.
         """;
 
     public static RouteGroupBuilder MapSystemEndpoints(this RouteGroupBuilder api)
@@ -61,9 +64,9 @@ public static class SystemEndpoints
                     var count = await services
                         .GetRequiredService<SecondSteps>()
                         .AdministratorsWithoutAsync(cancellationToken);
-                    return TypedResults.Ok(
-                        new ExposureReport(check.SecondStepItem(count) is { } item ? [.. items, item] : items)
-                    );
+                    var mail = check.MailItem(services.GetRequiredService<MailSending>().Options);
+                    ExposureItem?[] more = [check.SecondStepItem(count), mail];
+                    return TypedResults.Ok(new ExposureReport([.. items, .. more.OfType<ExposureItem>()]));
                 }
             )
             .RequireRight(Rights.ServerSettings)

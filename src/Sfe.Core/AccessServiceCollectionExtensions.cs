@@ -136,7 +136,8 @@ public static class AccessServiceCollectionExtensions
             sp.GetRequiredService<IMailPasswordProtector>()
         ));
         services.AddSingleton<IMailSender, SmtpMailSender>();
-        services.AddSingleton<IMailSender>(new FolderMailSender(root));
+        services.AddSingleton(new FolderMailSender(root));
+        services.AddSingleton<IMailSender>(sp => sp.GetRequiredService<FolderMailSender>());
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton(sp => new MailSending(
             () => sp.GetRequiredService<SettingLayers>().ServerLevel().Mail,

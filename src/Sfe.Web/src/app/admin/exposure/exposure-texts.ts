@@ -41,6 +41,8 @@ function textOf(item: ExposureItem): string | null {
             return $localize`The Windows service runs as Local System, which may do anything on this computer. Give it an account of its own.`;
         case 'administrators-without-second-step':
             return $localize`${detail}:count: administrators sign in with a password alone. Ask them to turn on a second step (My account › Second step at sign-in), or require it of them.`;
+        case 'mail-without-tls':
+            return $localize`E-mail goes to ${detail}:server: unencrypted: the SMTP password and the reset codes cross the network in clear. Choose an encryption (System › E-mail).`;
         case 'old-ffmpeg':
             return $localize`ffmpeg's source dates from ${detail}:year:. Unless the system's updates keep it patched, use a newer build: it reads files people upload.`;
         default:

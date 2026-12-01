@@ -33,6 +33,7 @@ public sealed class ExposureCheck(
     public const string ServiceAsLocalSystem = "service-local-system";
     public const string OldFfmpeg = "old-ffmpeg";
     public const string AdministratorsWithoutSecondStep = "administrators-without-second-step";
+    public const string MailWithoutTls = "mail-without-tls";
 
     /// <summary>ffmpeg's source counts as old from this many years before the current one.</summary>
     public const int FfmpegAgeYears = 2;
@@ -95,6 +96,18 @@ public sealed class ExposureCheck(
                 count.ToString(CultureInfo.InvariantCulture),
                 "Sfe:Security:RequireSecondStep"
             )
+            : null;
+
+    /// <summary>
+    /// The item of mail sent unencrypted (<see cref="MailSecurity.None"/>) to an SMTP server that is not this
+    /// computer, on an External server: the SMTP password and the reset codes cross the network in clear. The SMTP
+    /// server's name is its detail.
+    /// </summary>
+    public ExposureItem? MailItem(MailOptions mail) =>
+        IsExternal
+        && mail is { Transport: MailTransport.Smtp, Security: MailSecurity.None, Host: { Length: > 0 } host }
+        && !IsThisComputer(host.Trim())
+            ? new ExposureItem(MailWithoutTls, ExposureLevel.Notice, host.Trim(), "Sfe:Mail:Security")
             : null;
 
     public IReadOnlyList<ExposureItem> List(IReadOnlyList<TenantInfo> tenants, int? ffmpegSourceYear, int year)
@@ -163,6 +176,10 @@ public sealed class ExposureCheck(
         if (OperatingSystem.IsWindows() && RunsAsLocalSystem())
             yield return new ExposureItem(ServiceAsLocalSystem, ExposureLevel.Notice);
     }
+
+    private static bool IsThisComputer(string host) =>
+        host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+        || (System.Net.IPAddress.TryParse(host, out var address) && System.Net.IPAddress.IsLoopback(address));
 
     [SupportedOSPlatform("windows")]
     private static bool RunsAsLocalSystem()
