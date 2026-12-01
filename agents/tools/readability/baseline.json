@@ -2,7 +2,6 @@
   "files": {
     "src/Sfe.Api/Endpoints/AccountResetEndpoints.cs": {"types":3,"manyParameterFunctions":1},
     "src/Sfe.Api/Endpoints/SecondStepEndpoints.cs": {"types":6},
-    "src/Sfe.Api/Endpoints/SessionEndpoints.cs": {"fileLines":402},
     "src/Sfe.Api/Endpoints/SessionListEndpoints.cs": {"types":2},
     "src/Sfe.Api/Endpoints/ShareLinkEndpoints.cs": {"manyParameterFunctions":2},
     "src/Sfe.Api/Security/SecondStepTickets.cs": {"types":2},
