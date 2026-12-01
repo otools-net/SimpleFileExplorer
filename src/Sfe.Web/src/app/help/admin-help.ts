@@ -17,6 +17,7 @@ export const ADMIN_HELP: Readonly<Record<string, SectionHelp>> = {
             preferences: 'settings',
             password: 'password',
             connections: 'connections',
+            links: 'share-links',
             tokens: 'access-tokens',
         },
     },

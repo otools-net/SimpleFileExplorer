@@ -41,6 +41,7 @@ public static class TenancyServiceCollectionExtensions
         services.AddHostedService(sp => sp.GetRequiredService<TenantRegistry>());
         // The server's log, written while the app runs (after the update gate: AuditLogWorker).
         services.AddHostedService<AuditLogWorker>();
+        services.AddHostedService<ShareLinkSweep>();
         // The connections' cache: its folder checked, its age limit and removed connections kept.
         services.AddHostedService<ConnectionCacheWorker>();
         // Unfinished uploads into connections: read back at start, the abandoned ones removed.

@@ -181,6 +181,9 @@ administrators, guest accounts, disabled and locked accounts, and accounts from 
 browsers and devices must sign in again and the links it gave to external players stop; its access tokens keep
 working. A space's administrator can do it for an account of that space alone, as for its password.
 
+**Revoke the links it gave** stops every link the account gave to external players
+([Share links](my-account.md#share-links)).
+
 A locked account (too many wrong passwords from many addresses) can be unlocked here. A locked-out server
 administrator recovers the account from the sign-in page with a code the server shows where it runs
 ([Locked out](../first-start.md#locked-out-or-lost-administrator-password)). The last server administrator cannot be

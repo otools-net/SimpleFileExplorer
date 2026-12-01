@@ -14,5 +14,6 @@ internal sealed record SharedFileServices(
     RightsEvaluator Rights,
     TenantRegistry Tenants,
     ServerFiles ServerFiles,
+    ShareLinkStore ShareLinks,
     HttpContext Context
 );

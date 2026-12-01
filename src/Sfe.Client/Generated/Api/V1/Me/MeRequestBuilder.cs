@@ -6,6 +6,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Me.HomeFolder;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Preferences;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.RecentFiles;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Me.ShareLinks;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Tokens;
 using System.Collections.Generic;
 using System.IO;
@@ -38,6 +39,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.RecentFiles.RecentFilesRequestBuilder RecentFiles
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.RecentFiles.RecentFilesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The shareLinks property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.ShareLinks.ShareLinksRequestBuilder ShareLinks
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.ShareLinks.ShareLinksRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The tokens property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Tokens.TokensRequestBuilder Tokens

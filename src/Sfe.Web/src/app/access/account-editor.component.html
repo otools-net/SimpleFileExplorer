@@ -79,6 +79,16 @@
             }
             @if (draft.id !== null && !limited()) {
                 <sfe-sign-out-everywhere [account]="{ id: draft.id, name: draft.userName }" />
+                <div class="field">
+                    <button
+                        type="button"
+                        class="button"
+                        title="Stop every link this account gave to external players"
+                        i18n-title
+                        (click)="revokeLinks(draft.id, draft.userName)"
+                        i18n
+                    >Revoke the links it gave</button>
+                </div>
             }
 
             <div class="access-subhead help-row">

@@ -2,6 +2,9 @@
     @case ('tokens') {
         <sfe-my-tokens />
     }
+    @case ('links') {
+        <sfe-my-share-links />
+    }
     @case ('password') {
         @if (config.user()?.local === false) {
             <p class="muted" i18n>Your password is kept by your sign-in directory: change it there.</p>

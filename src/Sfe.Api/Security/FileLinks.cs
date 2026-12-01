@@ -16,9 +16,10 @@ public sealed class FileLinks(IDataProtectionProvider protection)
         .CreateProtector("Sfe.FileLinks.v1")
         .ToTimeLimitedDataProtector();
 
-    public FileLink Create(int tenantId, SessionUser? user, string path, TimeSpan lifetime)
+    /// <param name="row">The link's row (<c>ShareLinkStore.CreateAsync</c>), so that it can be revoked.</param>
+    public FileLink Create(int tenantId, SessionUser? user, string path, TimeSpan lifetime, long? row = null)
     {
-        var claims = new FileLinkClaims(tenantId, user?.Id, user?.SecurityStamp, path);
+        var claims = new FileLinkClaims(tenantId, user?.Id, user?.SecurityStamp, path, row);
         var token = _protector.Protect(JsonSerializer.Serialize(claims), lifetime);
         var name = path[(path.LastIndexOf('/') + 1)..];
         var link = ApiRoutes.Link($"files/shared/{token}/{Uri.EscapeDataString(name)}");

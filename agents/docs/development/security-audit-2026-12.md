@@ -274,6 +274,10 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
   or folder rule takes the file away. On the internet they end up in chats, players' histories and proxy logs.
 - Possible fix (as proposed in A13): an id in the token and a small revocation table, a "links I gave" list with
   Revoke; the lifetime setting stays, so nothing saved is invalidated.
+- **Status: fixed** (2026-12-01, plan 5.1): table `ShareLinks` (migrations `ShareLinks` on SQL Server and
+  PostgreSQL, created by the model on SQLite), the row id in each new token (`FileLinkClaims.Link`), a revoked or
+  missing row refused; "Share links" on My account, "Revoke the links it gave" for administrators; expired rows swept
+  hourly. Flash links unchanged: 12 hours, ended by a new stamp (decided in the step).
 
 ### B10 — Isolation headers (Low)
 

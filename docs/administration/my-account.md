@@ -34,6 +34,16 @@ space's Administrators group), and may be neither one of the 10 000 most used pa
 guessers try those first. A password set before these rules still works; signing in with one that breaks them shows
 a notice asking you to change it, with a link here.
 
+## Share links
+
+![My account › Share links](../images/admin-account-links.png)
+
+The links you gave to [external players](playback.md#player) (VLC, Infuse…) that still work, newest first, each with
+**Revoke**: the player can no longer open the file with it. Links end by themselves when they expire
+(`Player:LinkLifetimeMinutes`), and all of them when you change your password or sign out everywhere. An
+administrator can revoke every link an account gave, from its editor in [Accounts](spaces-and-accounts.md#accounts).
+Links made before SFE 2.0 aren't listed; they work until they expire.
+
 ## Connections
 
 Your own connections to storage outside the libraries (Dropbox, Google Drive, Nextcloud, WebDAV, SFTP, FTP), seen only by you:

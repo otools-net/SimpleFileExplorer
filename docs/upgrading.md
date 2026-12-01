@@ -33,6 +33,8 @@ to the earlier version by installing it again.
 
 ## To 2.0
 
+- **Share links get a table** (`ShareLinks`, added by the update's migration; on SQLite at start). Links given to
+  external players before the update work until they expire, but aren't listed on My account › Share links.
 - **New passwords follow stricter rules**: never one of the 10 000 most used passwords nor the account's name, and at
   least 12 characters for administrators (`Sfe:Security:AdministratorMinimumPasswordLength`). Passwords set before
   keep working; signing in with one that breaks the rules shows a notice asking to change it.

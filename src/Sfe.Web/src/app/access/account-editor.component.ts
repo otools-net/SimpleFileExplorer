@@ -173,6 +173,17 @@ export class AccountEditorComponent {
         );
     }
 
+    /** Revokes every share link of the account (audit B9), after asking. */
+    protected async revokeLinks(id: number, name: string): Promise<void> {
+        if (!confirm($localize`Stop every link ${name}:name: gave to external players?`)) return;
+        try {
+            const count = await this.api.revokeAccountShareLinks(id);
+            this.toasts.success($localize`${count}:count: links of ${name}:name: no longer work.`);
+        } catch (error) {
+            this.toasts.error($localize`Could not revoke the links: ${(error as Error).message}:reason:`);
+        }
+    }
+
     protected async save(event?: Event): Promise<void> {
         event?.preventDefault();
         const draft = this.draft();

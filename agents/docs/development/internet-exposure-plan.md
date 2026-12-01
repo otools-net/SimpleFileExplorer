@@ -209,7 +209,11 @@ here for each finding**. May be taken any time after phase 1; before phase 5 is 
 Each step: the SQLite path, a SQL Server and a PostgreSQL migration of the same name, an upgrade test from 2.0, the
 whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 
-- [ ] **5.1 Share links listed and revoked** (B9, M–L). A row per link given (id, account, space, path, made,
+- [x] **5.1 Share links listed and revoked** (B9, M–L). Done 2026-12-01: rows checked by primary key on each use
+  (players' range requests: one indexed lookup each); listing for administrators by route (`GET
+  access/users/{id}/share-links`), the editor shows only "Revoke the links it gave"; migrations checked on LocalDB
+  (`SqlServerMigrationTests`) and PostgreSQL 18 (`tests.sh`); the docs' screenshot run also refreshed
+  `setup-page.png` (12 characters, from 4.1). A row per link given (id, account, space, path, made,
   expires, revoked), its id in the token; `Shared` refuses a revoked one; "Links I gave" with Revoke on the account
   page, all of an account's for its administrators; expired rows removed by an existing sweep, the list paged.
   Links made before carry no id: they work until they expire (7 days at most), then every link has one; tested.
@@ -263,7 +267,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
   2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2, 2.4, 2.5, 2.6: phase 2 done. Phase 3 done the same day: B13 (latent) and B14 found and fixed (3.1a, 3.2a).
-  Phase 4 done (4.1–4.3). Next: phase 5 (migrations).
+  Phase 4 done (4.1–4.3), 5.1 too. Next: 5.2.
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
   `api.service.ts` (+1, 1.3): both were already over their limits; phase 4 grew `SessionEndpoints.cs`,
   `AccessService.cs`, `AccessEndpoints.cs`, `RightCatalog.cs`, `api.service.ts` and `reader.css` (all over 400 lines

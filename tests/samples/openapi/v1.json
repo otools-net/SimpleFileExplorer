@@ -8482,6 +8482,183 @@
         ]
       }
     },
+    "/api/v1/me/share-links": {
+      "get": {
+        "tags": [
+          "Share links"
+        ],
+        "summary": "The links the signed-in account gave to external players that still work, newest first.",
+        "description": "Pages of 50: `before` is the `next` of the previous page.",
+        "operationId": "GetOwnShareLinks",
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLinkPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.external"
+          ]
+        ]
+      }
+    },
+    "/api/v1/me/share-links/{id}": {
+      "delete": {
+        "tags": [
+          "Share links"
+        ],
+        "summary": "Revokes one of the account's links: the player gets 403 from now on.",
+        "operationId": "RevokeOwnShareLink",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.external"
+          ]
+        ]
+      }
+    },
+    "/api/v1/access/users/{id}/share-links": {
+      "get": {
+        "tags": [
+          "Share links"
+        ],
+        "summary": "The links an account gave that still work (its administrators).",
+        "operationId": "GetAccountShareLinks",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLinkPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "tenant.members",
+            "server.users"
+          ]
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Share links"
+        ],
+        "summary": "Revokes every link an account gave (its administrators).",
+        "operationId": "RevokeAccountShareLinks",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "pattern": "^-?(?:0|[1-9]\\d*)$",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "format": "int32"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "tenant.members",
+            "server.users"
+          ]
+        ]
+      }
+    },
     "/api/v1/system/info": {
       "get": {
         "tags": [
@@ -18093,6 +18270,69 @@
           }
         }
       },
+      "ShareLinkInfo": {
+        "required": [
+          "id",
+          "tenantId",
+          "path",
+          "created",
+          "expires"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "tenantId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "path": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ShareLinkPage": {
+        "required": [
+          "links",
+          "next"
+        ],
+        "type": "object",
+        "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShareLinkInfo"
+            }
+          },
+          "next": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
       "SignInAgain": {
         "required": [
           "method"
@@ -21644,6 +21884,9 @@
     },
     {
       "name": "Recent files"
+    },
+    {
+      "name": "Share links"
     },
     {
       "name": "System"

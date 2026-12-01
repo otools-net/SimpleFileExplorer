@@ -1384,6 +1384,17 @@ const scenes = {
      * Access tokens and the administration's list of every account's tokens. Run on a fresh seed: a rerun on the
      * same database (--shots-only) lists them twice.
      */
+    /** My account › Share links: three links given to the external player, one of them revoked. */
+    async 'share-links'() {
+        const link = path => `fetch('api/v1/files/links', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-SFE-Request': '1' }, body: JSON.stringify({ path: ${JSON.stringify(path)} }) }).then(r => r.status)`;
+        const b = await session({ height: 700 });
+        await b.goto(BASE, 1500);
+        for (const path of ['Videos/Holidays/Beach walk.webm', 'Videos/Holidays/Campfire.webm', 'Videos/Holidays/Mountain drive.webm'])
+            console.log(`link: ${await b.eval(link(path))}`);
+        await b.open(admin('account', 'links'), 2500);
+        await b.shot(OUT + 'admin-account-links.png');
+        await b.close();
+    },
     async tokens() {
         const json = (method, url, data) => `fetch('${url}', { method: '${method}', headers: { 'Content-Type': 'application/json', 'X-SFE-Request': '1' }, body: JSON.stringify(${JSON.stringify(data)}) }).then(r => r.json())`;
         const use = secret => `fetch('api/v1/browse?path=Photos&limit=1', { credentials: 'omit', headers: { Authorization: 'Bearer ' + ${JSON.stringify(secret)} } }).then(r => r.status)`;

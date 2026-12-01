@@ -154,7 +154,7 @@
     <unit id="3588415639242079458">
       <notes>
         <note category="location">src/app/access/account-editor.component.html:57</note>
-        <note category="location">src/app/account/account-section.component.html:24,25</note>
+        <note category="location">src/app/account/account-section.component.html:27,28</note>
         <note category="location">src/app/account/login-page.component.html:70,71</note>
       </notes>
       <segment>
@@ -177,10 +177,26 @@
         <source>Its password is checked by the sign-in directory <ph id="0" equiv="INTERPOLATION" disp="{{ source() }}"/>, and changed there.</source>
       </segment>
     </unit>
+    <unit id="6215912030782837553">
+      <notes>
+        <note category="location">src/app/access/account-editor.component.html:86,87</note>
+      </notes>
+      <segment>
+        <source>Stop every link this account gave to external players</source>
+      </segment>
+    </unit>
+    <unit id="6705889775206801159">
+      <notes>
+        <note category="location">src/app/access/account-editor.component.html:90,91</note>
+      </notes>
+      <segment>
+        <source>Revoke the links it gave</source>
+      </segment>
+    </unit>
     <unit id="170514444358362591">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:85,86</note>
-        <note category="location">src/app/access/account-editor.component.html:96</note>
+        <note category="location">src/app/access/account-editor.component.html:95,96</note>
+        <note category="location">src/app/access/account-editor.component.html:106</note>
       </notes>
       <segment>
         <source>Kind of account</source>
@@ -188,7 +204,7 @@
     </unit>
     <unit id="133775413646785313">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:86</note>
+        <note category="location">src/app/access/account-editor.component.html:96</note>
       </notes>
       <segment>
         <source>Kinds of account</source>
@@ -196,7 +212,7 @@
     </unit>
     <unit id="7541871545329983313">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:87,88</note>
+        <note category="location">src/app/access/account-editor.component.html:97,98</note>
       </notes>
       <segment>
         <source>A <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">regular account</pc> gets exactly the rights of its groups.</source>
@@ -204,7 +220,7 @@
     </unit>
     <unit id="841211009660072337">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:88,91</note>
+        <note category="location">src/app/access/account-editor.component.html:98,101</note>
       </notes>
       <segment>
         <source>A <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">guest account</pc> signs in like any other but can only look: it never gets a right that changes something (tagging, scanning, settings, deleting duplicates…), even from a group that grants it. For example, a shared <pc id="1" equivStart="START_EMPHASISED_TEXT" equivEnd="CLOSE_EMPHASISED_TEXT" type="fmt" dispStart="&lt;em&gt;" dispEnd="&lt;/em&gt;">living-room-tv</pc> account for the family&apos;s television.</source>
@@ -212,7 +228,7 @@
     </unit>
     <unit id="2294918584874183316">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:92,93</note>
+        <note category="location">src/app/access/account-editor.component.html:102,103</note>
       </notes>
       <segment>
         <source>Not to be confused with <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">visitors without an account</pc>, who don&apos;t sign in at all: a space lets them in from its own page (Visitors), with the rights of its Guests group.</source>
@@ -220,7 +236,7 @@
     </unit>
     <unit id="8051304664641996501">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:105,106</note>
+        <note category="location">src/app/access/account-editor.component.html:115,116</note>
       </notes>
       <segment>
         <source>Regular account</source>
@@ -228,7 +244,7 @@
     </unit>
     <unit id="4123837856958655379">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:106</note>
+        <note category="location">src/app/access/account-editor.component.html:116</note>
       </notes>
       <segment>
         <source>Does what its groups allow.</source>
@@ -236,7 +252,7 @@
     </unit>
     <unit id="857962008573815606">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:116,117</note>
+        <note category="location">src/app/access/account-editor.component.html:126,127</note>
         <note category="location">src/app/access/accounts-page.component.html:81,82</note>
         <note category="location">src/app/access/space-members.component.html:70,71</note>
       </notes>
@@ -246,7 +262,7 @@
     </unit>
     <unit id="6079430457871940368">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:117</note>
+        <note category="location">src/app/access/account-editor.component.html:127</note>
       </notes>
       <segment>
         <source>Can only look, whatever its groups allow.</source>
@@ -254,7 +270,7 @@
     </unit>
     <unit id="7366038542992966593">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:132</note>
+        <note category="location">src/app/access/account-editor.component.html:142</note>
         <note category="location">src/app/access/accounts-page.component.html:73,74</note>
         <note category="location">src/app/access/space-members.component.html:62,63</note>
       </notes>
@@ -264,7 +280,7 @@
     </unit>
     <unit id="5538778025793216464">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:133,134</note>
+        <note category="location">src/app/access/account-editor.component.html:143,144</note>
       </notes>
       <segment>
         <source>Every right in every space, plus the spaces themselves, every account and the server&apos;s settings.</source>
@@ -272,7 +288,7 @@
     </unit>
     <unit id="3523887267695222141">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:136</note>
+        <note category="location">src/app/access/account-editor.component.html:146</note>
       </notes>
       <segment>
         <source>Server administrators</source>
@@ -280,7 +296,7 @@
     </unit>
     <unit id="3024521370348147188">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:137,139</note>
+        <note category="location">src/app/access/account-editor.component.html:147,149</note>
       </notes>
       <segment>
         <source>Server administrators stand above the spaces: they open any space with every right, create and delete spaces, manage every account and change the settings of the whole server. Their groups don&apos;t matter.</source>
@@ -288,7 +304,7 @@
     </unit>
     <unit id="5354189851607419169">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:140,142</note>
+        <note category="location">src/app/access/account-editor.component.html:150,152</note>
       </notes>
       <segment>
         <source>Keep at least one: the last one can&apos;t be removed. For someone who only looks after one space, put their account in that space&apos;s <pc id="0" equivStart="START_EMPHASISED_TEXT" equivEnd="CLOSE_EMPHASISED_TEXT" type="fmt" dispStart="&lt;em&gt;" dispEnd="&lt;/em&gt;">Administrators</pc> group instead.</source>
@@ -296,8 +312,8 @@
     </unit>
     <unit id="3695994680713899729">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:147,148</note>
-        <note category="location">src/app/access/account-editor.component.html:148</note>
+        <note category="location">src/app/access/account-editor.component.html:157,158</note>
+        <note category="location">src/app/access/account-editor.component.html:158</note>
       </notes>
       <segment>
         <source>Spaces and groups</source>
@@ -305,7 +321,7 @@
     </unit>
     <unit id="343780885990641295">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:149,151</note>
+        <note category="location">src/app/access/account-editor.component.html:159,161</note>
       </notes>
       <segment>
         <source>An account sees a space when it is in <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">at least one of the space&apos;s groups</pc>. The groups decide what it may do there; in several groups, it gets the rights of all of them.</source>
@@ -313,7 +329,7 @@
     </unit>
     <unit id="2032749583415117290">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:152,153</note>
+        <note category="location">src/app/access/account-editor.component.html:162,163</note>
       </notes>
       <segment>
         <source>For example:</source>
@@ -321,7 +337,7 @@
     </unit>
     <unit id="5880213271276825592">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:154,155</note>
+        <note category="location">src/app/access/account-editor.component.html:164,165</note>
       </notes>
       <segment>
         <source><pc id="0" equivStart="START_EMPHASISED_TEXT" equivEnd="CLOSE_EMPHASISED_TEXT" type="fmt" dispStart="&lt;em&gt;" dispEnd="&lt;/em&gt;">anna</pc>: Family › Administrators · Work › Users</source>
@@ -329,7 +345,7 @@
     </unit>
     <unit id="3079712737541574015">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:155,156</note>
+        <note category="location">src/app/access/account-editor.component.html:165,166</note>
       </notes>
       <segment>
         <source><pc id="0" equivStart="START_EMPHASISED_TEXT" equivEnd="CLOSE_EMPHASISED_TEXT" type="fmt" dispStart="&lt;em&gt;" dispEnd="&lt;/em&gt;">tom</pc>: Family › Users, Kids</source>
@@ -337,7 +353,7 @@
     </unit>
     <unit id="8232364005546470969">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:157,158</note>
+        <note category="location">src/app/access/account-editor.component.html:167,168</note>
       </notes>
       <segment>
         <source>Anna manages the Family space and uses the Work space; Tom only sees Family, with the rights of Users and Kids together. Someone in several spaces switches between them from the ⋮ menu.</source>
@@ -345,7 +361,7 @@
     </unit>
     <unit id="1102911265044212148">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:163,164</note>
+        <note category="location">src/app/access/account-editor.component.html:173,174</note>
       </notes>
       <segment>
         <source>As a server administrator, this account opens every space anyway; its groups only matter if it stops being one.</source>
@@ -353,7 +369,7 @@
     </unit>
     <unit id="7287325395812631972">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:176,177</note>
+        <note category="location">src/app/access/account-editor.component.html:186,187</note>
       </notes>
       <segment>
         <source>Take the account out of <ph id="0" equiv="INTERPOLATION" disp="{{ space.name }}"/></source>
@@ -361,7 +377,7 @@
     </unit>
     <unit id="1252524147631094855">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:180,181</note>
+        <note category="location">src/app/access/account-editor.component.html:190,191</note>
       </notes>
       <segment>
         <source>Remove from this space</source>
@@ -369,7 +385,7 @@
     </unit>
     <unit id="7960653928043346493">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:200,201</note>
+        <note category="location">src/app/access/account-editor.component.html:210,211</note>
       </notes>
       <segment>
         <source>In no group: the account won&apos;t see <ph id="0" equiv="INTERPOLATION" disp="{{ space.name }}"/>.</source>
@@ -377,7 +393,7 @@
     </unit>
     <unit id="1720065505642744089">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:204,205</note>
+        <note category="location">src/app/access/account-editor.component.html:214,215</note>
       </notes>
       <segment>
         <source>In no space yet: it can sign in but sees nothing.</source>
@@ -385,7 +401,7 @@
     </unit>
     <unit id="6605442706805537623">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:208,209</note>
+        <note category="location">src/app/access/account-editor.component.html:218,219</note>
       </notes>
       <segment>
         <source>Add to a space</source>
@@ -393,7 +409,7 @@
     </unit>
     <unit id="7446073591261348221">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:211,212</note>
+        <note category="location">src/app/access/account-editor.component.html:221,222</note>
       </notes>
       <segment>
         <source>Put the account in another space (in its Users group, to start with)</source>
@@ -401,7 +417,7 @@
     </unit>
     <unit id="7072743169125382971">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:215,216</note>
+        <note category="location">src/app/access/account-editor.component.html:225,226</note>
       </notes>
       <segment>
         <source>Choose a space…</source>
@@ -409,7 +425,7 @@
     </unit>
     <unit id="6216600006504361252">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:223,224</note>
+        <note category="location">src/app/access/account-editor.component.html:233,234</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, one {Also in another space, kept as it is.} other {Also in <ph id="0" equiv="INTERPOLATION"/> other spaces, kept as they are.}}</source>
@@ -417,8 +433,8 @@
     </unit>
     <unit id="5611592591303869712">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:232,233</note>
-        <note category="location">src/app/admin/admin-sections.ts:221</note>
+        <note category="location">src/app/access/account-editor.component.html:242,243</note>
+        <note category="location">src/app/admin/admin-sections.ts:227</note>
       </notes>
       <segment>
         <source>Status</source>
@@ -426,7 +442,7 @@
     </unit>
     <unit id="5769292297914455214">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:240</note>
+        <note category="location">src/app/access/account-editor.component.html:250</note>
         <note category="location">src/app/access/accounts-page.component.html:96,97</note>
         <note category="location">src/app/access/space-editor.component.html:114</note>
         <note category="location">src/app/access/space-members.component.html:78,79</note>
@@ -439,7 +455,7 @@
     </unit>
     <unit id="757482320951244310">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:241,242</note>
+        <note category="location">src/app/access/account-editor.component.html:251,252</note>
       </notes>
       <segment>
         <source>The account can&apos;t sign in and is signed out everywhere; the links it gave out stop working. Its tags stay.</source>
@@ -447,7 +463,7 @@
     </unit>
     <unit id="4764791555818251558">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:252</note>
+        <note category="location">src/app/access/account-editor.component.html:262</note>
       </notes>
       <segment>
         <source>Unlock now</source>
@@ -455,7 +471,7 @@
     </unit>
     <unit id="9107947071936731137">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:253,254</note>
+        <note category="location">src/app/access/account-editor.component.html:263,264</note>
       </notes>
       <segment>
         <source>The account is locked for a while after too many wrong passwords.</source>
@@ -463,7 +479,7 @@
     </unit>
     <unit id="7626757601054221580">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:268,269</note>
+        <note category="location">src/app/access/account-editor.component.html:278,279</note>
         <note category="location">src/app/access/group-editor.component.html:190,191</note>
         <note category="location">src/app/access/space-editor.component.html:188,189</note>
         <note category="location">src/app/sync/sync-job-editor.component.html:140,141</note>
@@ -474,7 +490,7 @@
     </unit>
     <unit id="2159130950882492111">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:272,273</note>
+        <note category="location">src/app/access/account-editor.component.html:282,283</note>
         <note category="location">src/app/access/folder-access.component.html:138,139</note>
         <note category="location">src/app/access/group-editor.component.html:194,195</note>
         <note category="location">src/app/access/space-editor.component.html:192,193</note>
@@ -512,7 +528,7 @@
     </unit>
     <unit id="5674286808255988565">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:283</note>
+        <note category="location">src/app/access/account-editor.component.html:293</note>
         <note category="location">src/app/access/group-editor.component.html:205</note>
         <note category="location">src/app/access/space-editor.component.html:203</note>
         <note category="location">src/app/files/name.dialog.ts:93</note>
@@ -524,10 +540,10 @@
     </unit>
     <unit id="3768927257183755959">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:285</note>
+        <note category="location">src/app/access/account-editor.component.html:295</note>
         <note category="location">src/app/access/group-editor.component.html:207</note>
         <note category="location">src/app/access/space-editor.component.html:205</note>
-        <note category="location">src/app/account/account-section.component.html:77,78</note>
+        <note category="location">src/app/account/account-section.component.html:80,81</note>
         <note category="location">src/app/admin/admin-page.component.html:473,474</note>
         <note category="location">src/app/admin/installation-section.component.html:57,58</note>
         <note category="location">src/app/connections/connections-section.component.html:58,59</note>
@@ -604,9 +620,33 @@
         <source>{count, plural, one {# right} other {# rights}}</source>
       </segment>
     </unit>
+    <unit id="408591587861003454">
+      <notes>
+        <note category="location">src/app/access/account-editor.component.ts:178</note>
+      </notes>
+      <segment>
+        <source>Stop every link <ph id="0" equiv="name" disp="name"/> gave to external players?</source>
+      </segment>
+    </unit>
+    <unit id="8946327171678798690">
+      <notes>
+        <note category="location">src/app/access/account-editor.component.ts:181</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> links of <ph id="1" equiv="name" disp="name"/> no longer work.</source>
+      </segment>
+    </unit>
+    <unit id="8703363788768155931">
+      <notes>
+        <note category="location">src/app/access/account-editor.component.ts:183</note>
+      </notes>
+      <segment>
+        <source>Could not revoke the links: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
+      </segment>
+    </unit>
     <unit id="1439063932737269246">
       <notes>
-        <note category="location">src/app/access/account-editor.component.ts:200</note>
+        <note category="location">src/app/access/account-editor.component.ts:211</note>
       </notes>
       <segment>
         <source>Account “<ph id="0" equiv="name" disp="input.userName"/>” created.</source>
@@ -614,7 +654,7 @@
     </unit>
     <unit id="8179038831956114343">
       <notes>
-        <note category="location">src/app/access/account-editor.component.ts:201</note>
+        <note category="location">src/app/access/account-editor.component.ts:212</note>
       </notes>
       <segment>
         <source>Account “<ph id="0" equiv="name" disp="input.userName"/>” saved.</source>
@@ -643,7 +683,7 @@
         <note category="location">src/app/access/space-detail.component.ts:31</note>
         <note category="location">src/app/access/space-members.component.html:5</note>
         <note category="location">src/app/access/spaces-page.component.ts:51,52</note>
-        <note category="location">src/app/admin/admin-sections.ts:329</note>
+        <note category="location">src/app/admin/admin-sections.ts:335</note>
       </notes>
       <segment>
         <source>Accounts</source>
@@ -961,7 +1001,7 @@
         <note category="location">src/app/access/folder-access.component.html:4</note>
         <note category="location">src/app/access/folder-access.component.html:5</note>
         <note category="location">src/app/access/space-detail.component.ts:38</note>
-        <note category="location">src/app/admin/admin-sections.ts:342</note>
+        <note category="location">src/app/admin/admin-sections.ts:348</note>
         <note category="location">src/app/admin/getting-started/getting-started-items.ts:42</note>
       </notes>
       <segment>
@@ -1132,7 +1172,7 @@
         <note category="location">src/app/access/space-groups.component.html:4</note>
         <note category="location">src/app/access/space-groups.component.html:5</note>
         <note category="location">src/app/access/spaces-page.component.ts:49,50</note>
-        <note category="location">src/app/admin/admin-sections.ts:336</note>
+        <note category="location">src/app/admin/admin-sections.ts:342</note>
         <note category="location">src/app/wizards/add-connection/add-connection-draft.ts:159</note>
       </notes>
       <segment>
@@ -1968,7 +2008,7 @@
       <notes>
         <note category="location">src/app/access/space-detail.component.ts:45</note>
         <note category="location">src/app/access/spaces-page.component.ts:53,54</note>
-        <note category="location">src/app/admin/admin-sections.ts:348</note>
+        <note category="location">src/app/admin/admin-sections.ts:354</note>
         <note category="location">src/app/wizards/new-space/new-space.wizard.ts:54</note>
         <note category="location">src/app/wizards/new-space/new-space.wizard.ts:63</note>
       </notes>
@@ -2947,7 +2987,7 @@ Space “Holiday photos”
     </unit>
     <unit id="234277611127241731">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:7,8</note>
+        <note category="location">src/app/account/account-section.component.html:10,11</note>
       </notes>
       <segment>
         <source>Your password is kept by your sign-in directory: change it there.</source>
@@ -2955,7 +2995,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5340498030552368470">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:11,12</note>
+        <note category="location">src/app/account/account-section.component.html:14,15</note>
       </notes>
       <segment>
         <source>Current password</source>
@@ -2963,7 +3003,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8631034221891290580">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:37,38</note>
+        <note category="location">src/app/account/account-section.component.html:40,41</note>
         <note category="location">src/app/account/login-page.component.html:78,79</note>
       </notes>
       <segment>
@@ -2972,7 +3012,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3749207389625433286">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:46,47</note>
+        <note category="location">src/app/account/account-section.component.html:49,50</note>
         <note category="location">src/app/account/login-page.component.html:82,83</note>
         <note category="location">src/app/account/setup-page.component.html:224,225</note>
         <note category="location">src/app/files/compress.dialog.ts:76</note>
@@ -2983,7 +3023,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1430530827917365221">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:49,50</note>
+        <note category="location">src/app/account/account-section.component.html:52,53</note>
       </notes>
       <segment>
         <source>You&apos;ll be signed out on your other browsers and devices, and the links you gave to external players will stop working.</source>
@@ -2991,7 +3031,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2728940565002372112">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:51</note>
+        <note category="location">src/app/account/account-section.component.html:54</note>
       </notes>
       <segment>
         <source>Change your account&apos;s password</source>
@@ -2999,7 +3039,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8065870978492486706">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:52,53</note>
+        <note category="location">src/app/account/account-section.component.html:55,56</note>
       </notes>
       <segment>
         <source>Change the password</source>
@@ -3007,7 +3047,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7973940751193029071">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:56,57</note>
+        <note category="location">src/app/account/account-section.component.html:59,60</note>
       </notes>
       <segment>
         <source>Other sessions</source>
@@ -3015,7 +3055,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1711746209821707547">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:62,63</note>
+        <note category="location">src/app/account/account-section.component.html:65,66</note>
       </notes>
       <segment>
         <source> Your own settings, used instead of the space&apos;s. The server keeps them, so they follow you on every device you sign in on. A setting locked by the space or the server can&apos;t be changed here. </source>
@@ -3023,7 +3063,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2111708170090393876">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:72,73</note>
+        <note category="location">src/app/account/account-section.component.html:75,76</note>
       </notes>
       <segment>
         <source>Save your settings</source>
@@ -3031,7 +3071,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3099510775775873563">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:82,83</note>
+        <note category="location">src/app/account/account-section.component.html:85,86</note>
       </notes>
       <segment>
         <source>Undo the changes you haven&apos;t saved yet</source>
@@ -3039,7 +3079,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3823219296477075982">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:86,87</note>
+        <note category="location">src/app/account/account-section.component.html:89,90</note>
         <note category="location">src/app/admin/admin-page.component.html:470,471</note>
       </notes>
       <segment>
@@ -3048,7 +3088,7 @@ Space “Holiday photos”
     </unit>
     <unit id="856135539933636932">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:92,93</note>
+        <note category="location">src/app/account/account-section.component.html:95,96</note>
       </notes>
       <segment>
         <source>Forget your settings and use the space&apos;s instead (asks first)</source>
@@ -3056,7 +3096,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6512167223260458974">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:96,97</note>
+        <note category="location">src/app/account/account-section.component.html:99,100</note>
       </notes>
       <segment>
         <source>Use the space&apos;s settings</source>
@@ -3064,7 +3104,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8666615009060969246">
       <notes>
-        <note category="location">src/app/account/account-section.component.ts:74</note>
+        <note category="location">src/app/account/account-section.component.ts:75</note>
       </notes>
       <segment>
         <source>Password changed.</source>
@@ -3072,7 +3112,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8512896278755149059">
       <notes>
-        <note category="location">src/app/account/account-section.component.ts:82</note>
+        <note category="location">src/app/account/account-section.component.ts:83</note>
       </notes>
       <segment>
         <source>Could not change the password: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -3633,6 +3673,81 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Your account isn&apos;t in any space yet: ask an administrator to add it to one.</source>
+      </segment>
+    </unit>
+    <unit id="2374265083673239312">
+      <notes>
+        <note category="location">src/app/account/my-share-links.component.ts:31,32</note>
+      </notes>
+      <segment>
+        <source> Links you gave to external players (VLC, Infuse…) that still work. Revoke one you no longer want used: the player can&apos;t open the file with it any more. They also end by themselves when they expire. </source>
+      </segment>
+    </unit>
+    <unit id="1282303784382158699">
+      <notes>
+        <note category="location">src/app/account/my-share-links.component.ts:35,36</note>
+      </notes>
+      <segment>
+        <source>No link works at the moment.</source>
+      </segment>
+    </unit>
+    <unit id="1908436140469593104">
+      <notes>
+        <note category="location">src/app/account/my-share-links.component.ts:41,42</note>
+      </notes>
+      <segment>
+        <source>until <ph id="0" equiv="INTERPOLATION" disp="{{ link.expires | date: &apos;short&apos; }}"/></source>
+      </segment>
+    </unit>
+    <unit id="3611391655232409923">
+      <notes>
+        <note category="location">src/app/account/my-share-links.component.ts:45,46</note>
+      </notes>
+      <segment>
+        <source>Stop this link from working</source>
+      </segment>
+    </unit>
+    <unit id="135077277733987408">
+      <notes>
+        <note category="location">src/app/account/my-share-links.component.ts:49,50</note>
+        <note category="location">src/app/tokens/token-row.component.ts:42,43</note>
+      </notes>
+      <segment>
+        <source>Revoke</source>
+      </segment>
+    </unit>
+    <unit id="7215101881367554791">
+      <notes>
+        <note category="location">src/app/account/my-share-links.component.ts:54,55</note>
+        <note category="location">src/app/library/everywhere/everywhere.component.html:71,72</note>
+        <note category="location">src/app/sync/sync-dry-run.component.ts:35,36</note>
+      </notes>
+      <segment>
+        <source>Show more</source>
+      </segment>
+    </unit>
+    <unit id="3592082608846268125">
+      <notes>
+        <note category="location">src/app/account/my-share-links.component.ts:76</note>
+      </notes>
+      <segment>
+        <source>Could not load your links: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
+      </segment>
+    </unit>
+    <unit id="1923872762575791360">
+      <notes>
+        <note category="location">src/app/account/my-share-links.component.ts:86</note>
+      </notes>
+      <segment>
+        <source>The link no longer works.</source>
+      </segment>
+    </unit>
+    <unit id="6974664702037323405">
+      <notes>
+        <note category="location">src/app/account/my-share-links.component.ts:88</note>
+      </notes>
+      <segment>
+        <source>Could not revoke the link: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
       </segment>
     </unit>
     <unit id="684538641027261122">
@@ -4819,8 +4934,8 @@ Space “Holiday photos”
     <unit id="2557623954339695776">
       <notes>
         <note category="location">src/app/admin/admin-sections.ts:84</note>
-        <note category="location">src/app/admin/admin-sections.ts:359</note>
-        <note category="location">src/app/admin/admin-sections.ts:366</note>
+        <note category="location">src/app/admin/admin-sections.ts:365</note>
+        <note category="location">src/app/admin/admin-sections.ts:372</note>
         <note category="location">src/app/connections/connection-settings.ts:10</note>
         <note category="location">src/app/dashboard/dashboard-widgets.ts:67</note>
         <note category="location">src/app/library/sidebar/connection-links.component.ts:25</note>
@@ -4837,9 +4952,25 @@ Space “Holiday photos”
         <source>Your own storage elsewhere (Dropbox, Google Drive, Nextcloud…), seen only by you.</source>
       </segment>
     </unit>
+    <unit id="434416984861296627">
+      <notes>
+        <note category="location">src/app/admin/admin-sections.ts:90</note>
+      </notes>
+      <segment>
+        <source>Share links</source>
+      </segment>
+    </unit>
+    <unit id="8868609638816390712">
+      <notes>
+        <note category="location">src/app/admin/admin-sections.ts:91</note>
+      </notes>
+      <segment>
+        <source>The links you gave to external players that still work, to revoke.</source>
+      </segment>
+    </unit>
     <unit id="7630362802781892981">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:94</note>
+        <note category="location">src/app/admin/admin-sections.ts:100</note>
       </notes>
       <segment>
         <source>Interface</source>
@@ -4847,7 +4978,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4076177529375333043">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:96</note>
+        <note category="location">src/app/admin/admin-sections.ts:102</note>
       </notes>
       <segment>
         <source>Colours, listings and the search box: the defaults of the space and of the server.</source>
@@ -4855,7 +4986,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2655039760925868187">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:100</note>
+        <note category="location">src/app/admin/admin-sections.ts:106</note>
       </notes>
       <segment>
         <source>The default theme, this browser&apos;s own theme, and how text files read.</source>
@@ -4863,7 +4994,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8671234314555525900">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:101</note>
+        <note category="location">src/app/admin/admin-sections.ts:107</note>
         <note category="location">src/app/settings/tabs/appearance-settings.ts:46</note>
       </notes>
       <segment>
@@ -4872,7 +5003,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3872970144078034681">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:106</note>
+        <note category="location">src/app/admin/admin-sections.ts:112</note>
       </notes>
       <segment>
         <source>How many items a listing loads, the pictures on folders, and the resolutions and durations shown.</source>
@@ -4880,7 +5011,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7824266831434362876">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:108</note>
+        <note category="location">src/app/admin/admin-sections.ts:114</note>
         <note category="location">src/app/settings/tabs/browsing-settings.ts:13</note>
       </notes>
       <segment>
@@ -4889,7 +5020,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7422081018251767997">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:113</note>
+        <note category="location">src/app/admin/admin-sections.ts:119</note>
       </notes>
       <segment>
         <source>How many results a search loads, how it&apos;s put into words as you type, and which searches are remembered.</source>
@@ -4897,7 +5028,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4580988005648117665">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:115</note>
+        <note category="location">src/app/admin/admin-sections.ts:121</note>
         <note category="location">src/app/library/topbar/search-box.component.html:11</note>
         <note category="location">src/app/library/topbar/search-box.component.ts:264</note>
         <note category="location">src/app/settings/tabs/browsing-settings.ts:133</note>
@@ -4908,7 +5039,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6321629750851370838">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:123</note>
+        <note category="location">src/app/admin/admin-sections.ts:129</note>
       </notes>
       <segment>
         <source>Playback</source>
@@ -4916,7 +5047,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5947864283754532329">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:125</note>
+        <note category="location">src/app/admin/admin-sections.ts:131</note>
       </notes>
       <segment>
         <source>The video player, an app to open videos in, and how videos reach the browser: from a data server, or converted by this one.</source>
@@ -4924,7 +5055,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6921475968201448007">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:130</note>
+        <note category="location">src/app/admin/admin-sections.ts:136</note>
       </notes>
       <segment>
         <source>The player&apos;s jumps and loop, and the app the viewer&apos;s ▶ button opens videos and audio in.</source>
@@ -4932,7 +5063,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7683705529753923369">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:131</note>
+        <note category="location">src/app/admin/admin-sections.ts:137</note>
         <note category="location">src/app/settings/tabs/playback-settings.ts:31</note>
       </notes>
       <segment>
@@ -4941,7 +5072,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4667633965811793809">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:136</note>
+        <note category="location">src/app/admin/admin-sections.ts:142</note>
       </notes>
       <segment>
         <source>Where files are streamed from, and how the server converts the videos a browser can&apos;t play.</source>
@@ -4949,7 +5080,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8872285976030977366">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:137</note>
+        <note category="location">src/app/admin/admin-sections.ts:143</note>
         <note category="location">src/app/settings/tabs/playback-settings.ts:116</note>
       </notes>
       <segment>
@@ -4958,7 +5089,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6964215951741243112">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:142</note>
+        <note category="location">src/app/admin/admin-sections.ts:148</note>
       </notes>
       <segment>
         <source>Video streams</source>
@@ -4966,7 +5097,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5913715834284744913">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:143</note>
+        <note category="location">src/app/admin/admin-sections.ts:149</note>
       </notes>
       <segment>
         <source>The videos the server is converting now, in every space, and who is watching them.</source>
@@ -4974,7 +5105,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2035140506994982921">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:151</note>
+        <note category="location">src/app/admin/admin-sections.ts:157</note>
       </notes>
       <segment>
         <source>Scanning</source>
@@ -4982,7 +5113,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8381397961931454716">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:153</note>
+        <note category="location">src/app/admin/admin-sections.ts:159</note>
       </notes>
       <segment>
         <source>What scans leave out, which files are photos, videos and audio, and what scans read from them.</source>
@@ -4990,7 +5121,7 @@ Space “Holiday photos”
     </unit>
     <unit id="827300122257957846">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:158</note>
+        <note category="location">src/app/admin/admin-sections.ts:164</note>
       </notes>
       <segment>
         <source>The folders and files scans leave out, and hidden items.</source>
@@ -4998,7 +5129,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3672402570538331121">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:159</note>
+        <note category="location">src/app/admin/admin-sections.ts:165</note>
         <note category="location">src/app/settings/tabs/scanning-settings.ts:9</note>
       </notes>
       <segment>
@@ -5007,7 +5138,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3372678468695151635">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:164</note>
+        <note category="location">src/app/admin/admin-sections.ts:170</note>
         <note category="location">src/app/settings/tabs/preview-settings.ts:72</note>
         <note category="location">src/app/settings/tabs/preview-settings.ts:135</note>
         <note category="location">src/app/settings/tabs/scanning-settings.ts:33</note>
@@ -5018,7 +5149,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5265870627763092658">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:165</note>
+        <note category="location">src/app/admin/admin-sections.ts:171</note>
       </notes>
       <segment>
         <source>The folders kept out of scans, trickplay or thumbnails: add, change and remove them.</source>
@@ -5026,7 +5157,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8803369453016977462">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:170</note>
+        <note category="location">src/app/admin/admin-sections.ts:176</note>
       </notes>
       <segment>
         <source>Which extensions are photos, videos and audio.</source>
@@ -5034,7 +5165,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6125391559813574136">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:171</note>
+        <note category="location">src/app/admin/admin-sections.ts:177</note>
         <note category="location">src/app/settings/tabs/scanning-settings.ts:61</note>
         <note category="location">src/app/settings/tabs/scanning-settings.ts:64</note>
       </notes>
@@ -5044,7 +5175,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2640945706484147387">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:176</note>
+        <note category="location">src/app/admin/admin-sections.ts:182</note>
       </notes>
       <segment>
         <source>What scans read from files (fingerprints, resolutions, durations), how many folders they read at once, and folders indexed as they are opened.</source>
@@ -5052,7 +5183,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4973087105311508591">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:178</note>
+        <note category="location">src/app/admin/admin-sections.ts:184</note>
         <note category="location">src/app/settings/tabs/scanning-settings.ts:102</note>
       </notes>
       <segment>
@@ -5061,7 +5192,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4730016237617113117">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:186</note>
+        <note category="location">src/app/admin/admin-sections.ts:192</note>
         <note category="location">src/app/settings/tabs/files-settings.ts:44</note>
       </notes>
       <segment>
@@ -5070,7 +5201,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5954338844679539430">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:188</note>
+        <note category="location">src/app/admin/admin-sections.ts:194</note>
       </notes>
       <segment>
         <source>The trash, uploads in progress, the names new files and folders may have, and where SFE keeps its work files.</source>
@@ -5078,7 +5209,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3418677553313974490">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:193</note>
+        <note category="location">src/app/admin/admin-sections.ts:199</note>
         <note category="location">src/app/library/sidebar/sidebar.component.html:81</note>
       </notes>
       <segment>
@@ -5087,7 +5218,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6178084694132721708">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:194</note>
+        <note category="location">src/app/admin/admin-sections.ts:200</note>
       </notes>
       <segment>
         <source>What was moved to the trash: restore it, or delete it for good.</source>
@@ -5095,7 +5226,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1604823060459595401">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:200</note>
+        <note category="location">src/app/admin/admin-sections.ts:206</note>
         <note category="location">src/app/dashboard/dashboard-widgets.ts:53</note>
       </notes>
       <segment>
@@ -5104,7 +5235,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6052368383063924253">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:201</note>
+        <note category="location">src/app/admin/admin-sections.ts:207</note>
       </notes>
       <segment>
         <source>Everyone&apos;s unfinished uploads: how far they got, and cancelling them.</source>
@@ -5112,7 +5243,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4762585341469932930">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:206</note>
+        <note category="location">src/app/admin/admin-sections.ts:212</note>
       </notes>
       <segment>
         <source>How deleting works, how long the trash keeps things, limits of copies, uploads and zips, names, and where SFE keeps its work files.</source>
@@ -5120,7 +5251,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3237669241623156165">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:214</note>
+        <note category="location">src/app/admin/admin-sections.ts:220</note>
         <note category="location">src/app/dashboard/dashboard-widgets.ts:95</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:95</note>
       </notes>
@@ -5130,7 +5261,7 @@ Space “Holiday photos”
     </unit>
     <unit id="388022409127324044">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:216</note>
+        <note category="location">src/app/admin/admin-sections.ts:222</note>
       </notes>
       <segment>
         <source>Stops the file server from dropping the library folder&apos;s connection while nobody uses it.</source>
@@ -5138,7 +5269,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3621289933744200424">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:222</note>
+        <note category="location">src/app/admin/admin-sections.ts:228</note>
       </notes>
       <segment>
         <source>Whether the library folder is on a network share and what the last pings found; ping it now.</source>
@@ -5146,7 +5277,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1627398470021783924">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:228</note>
+        <note category="location">src/app/admin/admin-sections.ts:234</note>
       </notes>
       <segment>
         <source>Whether the library folder is kept alive, how often, and how long a ping may take.</source>
@@ -5154,7 +5285,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7886570921510760899">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:235</note>
+        <note category="location">src/app/admin/admin-sections.ts:241</note>
         <note category="location">src/app/files/properties.dialog.html:79,80</note>
         <note category="location">src/app/library/selection-bar.component.html:145,146</note>
         <note category="location">src/app/library/topbar/search-box.component.ts:76</note>
@@ -5173,7 +5304,7 @@ Space “Holiday photos”
     </unit>
     <unit id="777572264505933722">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:237</note>
+        <note category="location">src/app/admin/admin-sections.ts:243</note>
       </notes>
       <segment>
         <source>Create, edit and delete tags; the tag sidebar and the tag history.</source>
@@ -5181,7 +5312,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5194865723601669076">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:239</note>
+        <note category="location">src/app/admin/admin-sections.ts:245</note>
       </notes>
       <segment>
         <source>All tags</source>
@@ -5189,7 +5320,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8720606184016040178">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:239</note>
+        <note category="location">src/app/admin/admin-sections.ts:245</note>
       </notes>
       <segment>
         <source>Create, edit and delete the space&apos;s tags.</source>
@@ -5197,7 +5328,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7449073064598000206">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:240</note>
+        <note category="location">src/app/admin/admin-sections.ts:246</note>
       </notes>
       <segment>
         <source>How many tags the sidebar shows, and the history of the tags given.</source>
@@ -5205,7 +5336,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3414857355250876097">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:246</note>
+        <note category="location">src/app/admin/admin-sections.ts:252</note>
         <note category="location">src/app/settings/tabs/library-settings.ts:9</note>
       </notes>
       <segment>
@@ -5214,7 +5345,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6398476499333338651">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:248</note>
+        <note category="location">src/app/admin/admin-sections.ts:254</note>
       </notes>
       <segment>
         <source>Identical files, similar videos, and tagged files that were moved or renamed.</source>
@@ -5222,7 +5353,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3587873128318078848">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:252</note>
+        <note category="location">src/app/admin/admin-sections.ts:258</note>
         <note category="location">src/app/settings/tabs/library-settings.ts:14</note>
       </notes>
       <segment>
@@ -5231,7 +5362,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7882849162220749183">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:253</note>
+        <note category="location">src/app/admin/admin-sections.ts:259</note>
       </notes>
       <segment>
         <source>Groups of identical files, and removing the extra copies.</source>
@@ -5239,7 +5370,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8714539619500735356">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:258</note>
+        <note category="location">src/app/admin/admin-sections.ts:264</note>
         <note category="location">src/app/settings/tabs/library-settings.ts:48</note>
         <note category="location">src/app/tasks/tasks.ts:14</note>
       </notes>
@@ -5249,7 +5380,7 @@ Space “Holiday photos”
     </unit>
     <unit id="810952790643026862">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:259</note>
+        <note category="location">src/app/admin/admin-sections.ts:265</note>
       </notes>
       <segment>
         <source>Videos showing the same pictures as other files: another resolution, quality or format, or trimmed.</source>
@@ -5257,7 +5388,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8792115987582122005">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:265</note>
+        <note category="location">src/app/admin/admin-sections.ts:271</note>
       </notes>
       <segment>
         <source>Moved files</source>
@@ -5265,7 +5396,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6687028346999576316">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:266</note>
+        <note category="location">src/app/admin/admin-sections.ts:272</note>
       </notes>
       <segment>
         <source>Tagged files that are no longer where they were, and where they went.</source>
@@ -5273,7 +5404,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8724943327882103372">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:271</note>
+        <note category="location">src/app/admin/admin-sections.ts:277</note>
       </notes>
       <segment>
         <source>The smallest duplicates, how alike similar videos must be, and how moved files keep their tags.</source>
@@ -5281,7 +5412,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6907161397537530258">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:279</note>
+        <note category="location">src/app/admin/admin-sections.ts:285</note>
         <note category="location">src/app/library/scan/exclusions-section.component.ts:20</note>
         <note category="location">src/app/settings/tabs/preview-settings.ts:13</note>
         <note category="location">src/app/tasks/tasks.ts:15</note>
@@ -5292,7 +5423,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8611217001439566979">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:281</note>
+        <note category="location">src/app/admin/admin-sections.ts:287</note>
       </notes>
       <segment>
         <source>The thumbnails of photos and videos in the listings and the viewer.</source>
@@ -5300,7 +5431,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8414932350776289558">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:287</note>
+        <note category="location">src/app/admin/admin-sections.ts:293</note>
         <note category="location">src/app/library/scan/exclusions-section.component.ts:17</note>
         <note category="location">src/app/settings/tabs/preview-settings.ts:109</note>
         <note category="location">src/app/tasks/tasks.ts:13</note>
@@ -5311,7 +5442,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1923887870753195881">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:289</note>
+        <note category="location">src/app/admin/admin-sections.ts:295</note>
       </notes>
       <segment>
         <source>Frames along each video, shown above the player&apos;s seek bar and when the pointer is over a video.</source>
@@ -5319,7 +5450,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5306473977542913614">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:294</note>
+        <note category="location">src/app/admin/admin-sections.ts:300</note>
       </notes>
       <segment>
         <source>Activity</source>
@@ -5327,7 +5458,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6443611490933727190">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:295</note>
+        <note category="location">src/app/admin/admin-sections.ts:301</note>
       </notes>
       <segment>
         <source>What the trickplay task is working on, what is waiting, and what it did last.</source>
@@ -5335,7 +5466,7 @@ Space “Holiday photos”
     </unit>
     <unit id="742254974842465624">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:300</note>
+        <note category="location">src/app/admin/admin-sections.ts:306</note>
       </notes>
       <segment>
         <source>Which videos get trickplay, its frames, and how much of the server it uses.</source>
@@ -5343,7 +5474,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7172558586224768124">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:307</note>
+        <note category="location">src/app/admin/admin-sections.ts:313</note>
         <note category="location">src/app/editor/image-editor.dialog.html:4,5</note>
         <note category="location">src/app/settings/tabs/files-settings.ts:9</note>
       </notes>
@@ -5353,7 +5484,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1481402924938113573">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:309</note>
+        <note category="location">src/app/admin/admin-sections.ts:315</note>
       </notes>
       <segment>
         <source>Where the pictures edited in the viewer are saved, and their quality.</source>
@@ -5361,7 +5492,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5039837485095030727">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:315</note>
+        <note category="location">src/app/admin/admin-sections.ts:321</note>
       </notes>
       <segment>
         <source>Spaces &amp; accounts</source>
@@ -5369,7 +5500,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7169552009858531231">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:317</note>
+        <note category="location">src/app/admin/admin-sections.ts:323</note>
       </notes>
       <segment>
         <source>Who can sign in, which spaces they see, and what they may do in each. A space is one library with its own groups and accounts.</source>
@@ -5377,7 +5508,7 @@ Space “Holiday photos”
     </unit>
     <unit id="660809762116764762">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:322</note>
+        <note category="location">src/app/admin/admin-sections.ts:328</note>
       </notes>
       <segment>
         <source>Spaces</source>
@@ -5385,7 +5516,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8707013908014975896">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:323</note>
+        <note category="location">src/app/admin/admin-sections.ts:329</note>
       </notes>
       <segment>
         <source>Each space&apos;s library, and the way to its groups, accounts, folder rules and visitors.</source>
@@ -5393,7 +5524,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7384320684082850891">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:330</note>
+        <note category="location">src/app/admin/admin-sections.ts:336</note>
       </notes>
       <segment>
         <source>Everyone who can sign in, with the spaces each one sees and their groups there.</source>
@@ -5401,7 +5532,7 @@ Space “Holiday photos”
     </unit>
     <unit id="338321956468987154">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:337</note>
+        <note category="location">src/app/admin/admin-sections.ts:343</note>
       </notes>
       <segment>
         <source>The groups of a space, each a set of rights: what its members may do there.</source>
@@ -5409,7 +5540,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4451069484559663506">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:343</note>
+        <note category="location">src/app/admin/admin-sections.ts:349</note>
       </notes>
       <segment>
         <source>What a group or one account may do in a folder: hidden, read only, or read and write.</source>
@@ -5417,7 +5548,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1190635544647595167">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:349</note>
+        <note category="location">src/app/admin/admin-sections.ts:355</note>
       </notes>
       <segment>
         <source>Whether people without an account may browse a space, with the rights of its Guests group.</source>
@@ -5425,7 +5556,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2992767064236665036">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:361</note>
+        <note category="location">src/app/admin/admin-sections.ts:367</note>
       </notes>
       <segment>
         <source>Storage outside the libraries (Dropbox, Google Drive, Nextcloud…): whether the server may connect to it, and how each kind is set up.</source>
@@ -5433,7 +5564,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4509181762723196018">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:367</note>
+        <note category="location">src/app/admin/admin-sections.ts:373</note>
       </notes>
       <segment>
         <source>The space&apos;s and the server&apos;s connections, and who uses them.</source>
@@ -5441,7 +5572,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3362033469957869127">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:373</note>
+        <note category="location">src/app/admin/admin-sections.ts:379</note>
       </notes>
       <segment>
         <source>Providers</source>
@@ -5449,7 +5580,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3074484501675462311">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:374</note>
+        <note category="location">src/app/admin/admin-sections.ts:380</note>
       </notes>
       <segment>
         <source>Each kind of storage this server knows: the app it signs in through, its secret, a test.</source>
@@ -5457,7 +5588,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3426490015982424811">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:377</note>
+        <note category="location">src/app/admin/admin-sections.ts:383</note>
       </notes>
       <segment>
         <source>Which kinds and levels of connections this server allows.</source>
@@ -5465,7 +5596,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3015544348988736098">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:383</note>
+        <note category="location">src/app/admin/admin-sections.ts:389</note>
         <note category="location">src/app/dashboard/dashboard-widgets.ts:88</note>
       </notes>
       <segment>
@@ -5474,7 +5605,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5089793497105466619">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:385</note>
+        <note category="location">src/app/admin/admin-sections.ts:391</note>
       </notes>
       <segment>
         <source>What is running now, when each task runs next, the schedules that start them, and their logs.</source>
@@ -5482,7 +5613,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6904866445262015585">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:390</note>
+        <note category="location">src/app/admin/admin-sections.ts:396</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:9</note>
       </notes>
       <segment>
@@ -5491,7 +5622,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1667315428606567828">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:391</note>
+        <note category="location">src/app/admin/admin-sections.ts:397</note>
       </notes>
       <segment>
         <source>What is running now and when each task runs next; start or cancel them.</source>
@@ -5499,7 +5630,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7988633056301568717">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:396</note>
+        <note category="location">src/app/admin/admin-sections.ts:402</note>
         <note category="location">src/app/sync/sync-jobs.component.html:54,55</note>
       </notes>
       <segment>
@@ -5508,7 +5639,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2627367526746377728">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:397</note>
+        <note category="location">src/app/admin/admin-sections.ts:403</note>
       </notes>
       <segment>
         <source>When the tasks start by themselves.</source>
@@ -5516,7 +5647,7 @@ Space “Holiday photos”
     </unit>
     <unit id="186236568870281953">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:400</note>
+        <note category="location">src/app/admin/admin-sections.ts:406</note>
         <note category="location">src/app/settings/tabs/library-settings.ts:134</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:14</note>
       </notes>
@@ -5526,7 +5657,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2076847359280339117">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:400</note>
+        <note category="location">src/app/admin/admin-sections.ts:406</note>
       </notes>
       <segment>
         <source>The tasks&apos; past runs, with their logs.</source>
@@ -5534,7 +5665,7 @@ Space “Holiday photos”
     </unit>
     <unit id="659847165899982536">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:402</note>
+        <note category="location">src/app/admin/admin-sections.ts:408</note>
       </notes>
       <segment>
         <source>How long runs and their logs are kept.</source>
@@ -5542,7 +5673,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4804785061014590286">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:408</note>
+        <note category="location">src/app/admin/admin-sections.ts:414</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:32</note>
       </notes>
       <segment>
@@ -5551,7 +5682,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6374694221782748275">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:410</note>
+        <note category="location">src/app/admin/admin-sections.ts:416</note>
       </notes>
       <segment>
         <source>The messages, warnings and errors the server logged, searchable by text, date and severity, and how long they are kept.</source>
@@ -5559,7 +5690,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1980504865097627824">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:415</note>
+        <note category="location">src/app/admin/admin-sections.ts:421</note>
       </notes>
       <segment>
         <source>Log</source>
@@ -5567,7 +5698,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7996783602753923716">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:416</note>
+        <note category="location">src/app/admin/admin-sections.ts:422</note>
       </notes>
       <segment>
         <source>The messages, warnings and errors the server logged, searchable by text, date and severity.</source>
@@ -5575,7 +5706,7 @@ Space “Holiday photos”
     </unit>
     <unit id="667099567228161735">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:419</note>
+        <note category="location">src/app/admin/admin-sections.ts:425</note>
       </notes>
       <segment>
         <source>How long the log is kept, and whether it&apos;s also saved to files.</source>
@@ -5583,7 +5714,7 @@ Space “Holiday photos”
     </unit>
     <unit id="29832309535656200">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:425</note>
+        <note category="location">src/app/admin/admin-sections.ts:431</note>
       </notes>
       <segment>
         <source>System</source>
@@ -5591,7 +5722,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3081024595317466043">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:427</note>
+        <note category="location">src/app/admin/admin-sections.ts:433</note>
       </notes>
       <segment>
         <source>The server&apos;s version, library folder and ffmpeg, what it does when it starts, its API and backups.</source>
@@ -5599,7 +5730,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1726363342938046830">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:432</note>
+        <note category="location">src/app/admin/admin-sections.ts:438</note>
       </notes>
       <segment>
         <source>About</source>
@@ -5607,7 +5738,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3939383637667321112">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:433</note>
+        <note category="location">src/app/admin/admin-sections.ts:439</note>
       </notes>
       <segment>
         <source>The server&apos;s version and mode, its library folder, the ffmpeg it found, and its API reference.</source>
@@ -5615,7 +5746,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7419787782755641631">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:440</note>
+        <note category="location">src/app/admin/admin-sections.ts:446</note>
         <note category="location">src/app/admin/installation-section.component.html:3,4</note>
       </notes>
       <segment>
@@ -5624,7 +5755,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3148007398244530942">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:441</note>
+        <note category="location">src/app/admin/admin-sections.ts:447</note>
       </notes>
       <segment>
         <source>The first space&apos;s library folder, who can open SFE, and ffmpeg, behind the setup code.</source>
@@ -5632,7 +5763,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7906550301772724948">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:446</note>
+        <note category="location">src/app/admin/admin-sections.ts:452</note>
       </notes>
       <segment>
         <source>What SFE does when it starts on this computer.</source>
@@ -5640,7 +5771,7 @@ Space “Holiday photos”
     </unit>
     <unit id="744533273062091875">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:447</note>
+        <note category="location">src/app/admin/admin-sections.ts:453</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:64</note>
       </notes>
       <segment>
@@ -5649,7 +5780,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3465942650835858981">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:452</note>
+        <note category="location">src/app/admin/admin-sections.ts:458</note>
       </notes>
       <segment>
         <source>Maintenance</source>
@@ -5657,7 +5788,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8705453912255442572">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:453</note>
+        <note category="location">src/app/admin/admin-sections.ts:459</note>
       </notes>
       <segment>
         <source>A backup of the databases and configuration files.</source>
@@ -16565,15 +16696,6 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Load more results from here.</source>
-      </segment>
-    </unit>
-    <unit id="7215101881367554791">
-      <notes>
-        <note category="location">src/app/library/everywhere/everywhere.component.html:71,72</note>
-        <note category="location">src/app/sync/sync-dry-run.component.ts:35,36</note>
-      </notes>
-      <segment>
-        <source>Show more</source>
       </segment>
     </unit>
     <unit id="2015852246085434647">
@@ -27889,14 +28011,6 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>Revoke <ph id="0" equiv="INTERPOLATION" disp="{{ token().name }}"/>: the programs using it are refused from now on</source>
-      </segment>
-    </unit>
-    <unit id="135077277733987408">
-      <notes>
-        <note category="location">src/app/tokens/token-row.component.ts:42,43</note>
-      </notes>
-      <segment>
-        <source>Revoke</source>
       </segment>
     </unit>
     <unit id="3638409606121030215">

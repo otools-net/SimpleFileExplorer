@@ -274,3 +274,24 @@
     color: var(--text-muted);
     font-size: 13px;
 }
+
+/* My account › Share links: one row per link, its path taking the room left, Revoke at the end (wraps on phones). */
+.share-links {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.share-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+}
+
+.share-link-path {
+    flex: 1 1 16rem;
+    overflow-wrap: anywhere;
+}

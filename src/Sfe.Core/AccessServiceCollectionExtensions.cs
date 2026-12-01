@@ -100,6 +100,7 @@ public static class AccessServiceCollectionExtensions
         services.AddSingleton<AccessChanges>();
         services.AddSingleton<AccessDatabaseInitializer>();
         services.AddSingleton<AccessService>();
+        services.AddSingleton<ShareLinkStore>();
         services.AddSingleton<RightsEvaluator>();
         services.AddSingleton<IUserDirectory, LocalUserDirectory>();
         services.AddSingleton<SignInService>();

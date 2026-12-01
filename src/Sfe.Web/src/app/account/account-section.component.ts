@@ -9,6 +9,7 @@ import { valueOf } from '../shared/events';
 import { MyTokensComponent } from '../tokens/my-tokens.component';
 import { Rights } from '../core/rights';
 import { SignOutEverywhereComponent } from './sign-out-everywhere.component';
+import { MyShareLinksComponent } from './my-share-links.component';
 
 /**
  * Administration › My account: the signed-in user's own preferences (the settings each user may set over the
@@ -17,7 +18,7 @@ import { SignOutEverywhereComponent } from './sign-out-everywhere.component';
  */
 @Component({
     selector: 'sfe-account-section',
-    imports: [SettingsPanelComponent, MyTokensComponent, SignOutEverywhereComponent],
+    imports: [SettingsPanelComponent, MyTokensComponent, SignOutEverywhereComponent, MyShareLinksComponent],
     providers: [SettingsForm],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'account-section' },
@@ -52,7 +53,7 @@ export class AccountSectionComponent {
     constructor() {
         // The preferences load once shown (the section stays when moving to the password and back).
         effect(() => {
-            const preferences = !['password', 'tokens'].includes(this.tab());
+            const preferences = !['password', 'tokens', 'links'].includes(this.tab());
             if (preferences && !untracked(this.form.loaded)) untracked(() => void this.form.load());
         });
     }

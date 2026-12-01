@@ -31,6 +31,7 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
     public DbSet<QuickLink> QuickLinks => Set<QuickLink>();
     public DbSet<HomeFolder> HomeFolders => Set<HomeFolder>();
     public DbSet<RecentFile> RecentFiles => Set<RecentFile>();
+    public DbSet<ShareLink> ShareLinks => Set<ShareLink>();
     public DbSet<FolderRule> FolderRules => Set<FolderRule>();
     public DbSet<LogEntry> LogEntries => Set<LogEntry>();
     public DbSet<Connection> Connections => Set<Connection>();
@@ -204,6 +205,18 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
             entity.HasIndex(h => h.TenantId);
             entity.HasOne<UserAccount>().WithMany().HasForeignKey(h => h.UserId).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne<Tenant>().WithMany().HasForeignKey(h => h.TenantId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ShareLink>(entity =>
+        {
+            entity.ToTable("ShareLinks");
+            entity.Property(l => l.Path).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
+            // "Links I gave", newest first, paged by id; the sweep by expiry.
+            entity.HasIndex(l => new { l.UserId, l.Id });
+            entity.HasIndex(l => l.Expires);
+            entity.HasIndex(l => l.TenantId);
+            entity.HasOne<UserAccount>().WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Tenant>().WithMany().HasForeignKey(l => l.TenantId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<RecentFile>(entity =>

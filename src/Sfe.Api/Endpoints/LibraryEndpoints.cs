@@ -382,6 +382,7 @@ public static class LibraryEndpoints
 
     private static async Task<Results<Ok<FileLink>, NotFound, ForbidHttpResult>> CreateLink(
         FileLinks links,
+        ShareLinkStore shareLinks,
         [AsParameters] LibraryRequest library,
         FileLinkRequest request
     )
@@ -406,7 +407,14 @@ public static class LibraryEndpoints
         var lifetime = TimeSpan.FromMinutes(
             Math.Clamp(options.CurrentValue.Player.LinkLifetimeMinutes, 1, SettingsService.MaxLinkLifetimeMinutes)
         );
-        return TypedResults.Ok(links.Create(state.TenantId, state.User, path, lifetime));
+        var row = await shareLinks.CreateAsync(
+            state.TenantId,
+            state.User?.Id,
+            path,
+            DateTime.UtcNow + lifetime,
+            CancellationToken.None
+        );
+        return TypedResults.Ok(links.Create(state.TenantId, state.User, path, lifetime, row));
     }
 
     private static async Task<Results<PhysicalFileHttpResult, NotFound, ProblemHttpResult>> Shared(
@@ -415,9 +423,17 @@ public static class LibraryEndpoints
         string name
     )
     {
-        var (links, accounts, rights, tenants, serverFiles, context) = services;
+        var (links, accounts, rights, tenants, serverFiles, shareLinks, context) = services;
         if (links.Read(token) is not { } claims)
             return TypedResults.NotFound();
+        // Revoked by its maker or an administrator (audit B9); a link made before the rows has no id.
+        if (claims.Link is { } row && !await shareLinks.WorksAsync(row, context.RequestAborted))
+        {
+            return TypedResults.Problem(
+                "This link no longer works: ask for a new one.",
+                statusCode: StatusCodes.Status403Forbidden
+            );
+        }
 
         // The account as it is now: a new password or a disabled account ends the links it gave out.
         if (claims.User is { } userId)

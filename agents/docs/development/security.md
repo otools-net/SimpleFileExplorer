@@ -121,6 +121,8 @@ input, LIKE escaped, no `innerHTML` in the client.
 - **More than one proxy:** a CDN's address and the visitor's behind it with `ForwardLimit` 2 (each visitor apart);
   the default 1 (the CDN for everyone); an address spoofed in front of the visitor's (ignored); an untrusted hop
   (ends the reading); a limit of 0 or 11 (the server doesn't start).
+- **Share links:** listed and one revoked (403 for it, the other works); another account's revoke (404);
+  an administrator's revoke-all; a token of 2.0 (no row id) still works; expired rows swept (`ShareLinkTests`).
 - **Known device:** the account locked by six addresses, its known browser signs in and a stranger with the password
   doesn't; a copied cookie waits after the limit; the administrator's cookie gives nothing for another account
   (`KnownDeviceTests`).

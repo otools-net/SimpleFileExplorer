@@ -10,6 +10,7 @@ import {
     UserInfo,
 } from '../access/access.models';
 import { InstallationInput, InstallationSaved, SetupInfo } from '../account/account.models';
+import type { ShareLinkPage } from '../account/my-share-links.component';
 import { ExposureReport, GettingStartedView, KeepAliveView, StreamingStatus, SystemInfo } from '../admin/admin.models';
 import { EditedImageAccess } from '../editor/editor.models';
 import {
@@ -592,6 +593,12 @@ export class Api extends ApiRequests {
     createUser = (user: UserInput) => this.post<UserInfo>('access/users', user);
     updateUser = (id: number, user: UserInput) => this.put<UserInfo>(`access/users/${id}`, user);
     deleteUser = (id: number) => this.delete<void>(`access/users/${id}`);
+    /** The links the account gave to external players that still work (`before`: the previous page's `next`). */
+    ownShareLinks = (before: number | null) =>
+        this.get<ShareLinkPage>('me/share-links', before === null ? {} : { before });
+    revokeOwnShareLink = (id: number) => this.delete<void>(`me/share-links/${id}`);
+    /** Revokes every link another account gave (its administrators); answers how many. */
+    revokeAccountShareLinks = (id: number) => this.delete<number>(`access/users/${id}/share-links`);
     /** Ends every session of another account (an administrator's action). */
     signOutAccount = (id: number) => this.post<void>(`access/users/${id}/sign-out`, {});
     /** `all`: the groups of every space (server administrators), else those of the space. */

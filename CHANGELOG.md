@@ -18,6 +18,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Use https only** on Administration › System › Installation (External servers): `Sfe:Security:RequireHttps`
   without editing a file, behind the setup code like the rest of the page. It applies once SFE starts again; SFE
   never turns it on by itself. See [docs/administration/system.md](docs/administration/system.md#installation).
+- **Share links listed and revoked**: My account › Share links lists the links you gave to external players that still
+  work, each with Revoke; an administrator can revoke every link an account gave. Links made before 2.0 work until
+  they expire. A new table `ShareLinks` (SQL Server and PostgreSQL migrations `ShareLinks`). See
+  [docs/administration/my-account.md](docs/administration/my-account.md#share-links).
 - **Your own browser is no longer locked out with the strangers.** A browser that signed in to an account before is
   known to it (a signed cookie, a year): others' wrong passwords no longer lock it out, neither the account's lock
   nor the waits of their addresses; its own wrong passwords make it wait as any address. A new password or Sign out
