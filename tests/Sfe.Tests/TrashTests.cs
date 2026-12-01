@@ -5,6 +5,7 @@ using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Tagging;
 using Otools.Net.Sfe.Core.Tasks;
 using Otools.Net.Sfe.Core.Thumbnails;
+using Otools.Net.Sfe.Core.Trickplay;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;
@@ -401,6 +402,102 @@ public sealed class TrashTests
 
         Assert.AreEqual(FileOperationStatus.Done, deleted.Status, deleted.Message);
         Assert.HasCount(1, (await Trash.ListAsync(null, null, _ => true, Token)).Items);
+    }
+
+    [TestMethod]
+    public async Task ARestoreIsRefusedWhenTheEntryOrItsFileIsGoneOrAScanRunsOverItsFolder()
+    {
+        var emptied = await Files.DeleteAsync("RFile1.txt", permanent: false, Me, Token);
+        var waiting = await Files.DeleteAsync("ChildDir/AFile1.txt", permanent: false, Me, Token);
+        var holder = Path.Combine(_library.Root, ".sfe", "trash", await HolderAsync(emptied.TrashId!.Value));
+        File.Delete(Path.Combine(holder, "RFile1.txt"));
+        var scans = _services.Get<ScanCoordinator>();
+        var operation = scans.TryBeginOperation(_library.FullPath("Media"))!;
+        Assert.IsTrue(scans.TryStart(""));
+
+        var unknown = await Trash.RestoreAsync(int.MaxValue, Me, Token);
+        var fileGone = await Trash.RestoreAsync(emptied.TrashId!.Value, Me, Token);
+        var scanning = await Trash.RestoreAsync(waiting.TrashId!.Value, Me, Token);
+        operation.Dispose();
+        await scans.Completion!;
+
+        Assert.AreEqual(FileOperationStatus.NotFound, unknown.Status);
+        Assert.AreEqual(FileOperationStatus.NotFound, fileGone.Status);
+        StringAssert.Contains(fileGone.Message, "no longer in the trash's folder");
+        Assert.AreEqual(FileOperationStatus.ScanRunning, scanning.Status);
+        Assert.IsFalse(File.Exists(_library.FullPath("ChildDir/AFile1.txt")));
+        Assert.HasCount(2, (await Trash.ListAsync(null, null, _ => true, Token)).Items, "Both stay in the trash");
+    }
+
+    [TestMethod]
+    public async Task PurgingAFolderDeletesTheCachedPreviewsOfItsFiles()
+    {
+        var file = _library.FullPath("RepeatedDir/ChildDir/AFile1.txt");
+        var thumbnail = _services.Get<ThumbnailService>().GetCachePath(file);
+        Directory.CreateDirectory(Path.GetDirectoryName(thumbnail)!);
+        await File.WriteAllBytesAsync(thumbnail, [1], Token);
+        var sheets = _services.Get<TrickplayService>().GetCacheFolder(file);
+        Directory.CreateDirectory(sheets);
+        await File.WriteAllBytesAsync(Path.Combine(sheets, "0.jpg"), [1], Token);
+        var deleted = await Files.DeleteAsync("RepeatedDir", permanent: false, Me, Token);
+        await Trash.CacheDeletes;
+        Assert.IsTrue(File.Exists(thumbnail), "Kept while the folder may come back");
+
+        Assert.IsTrue(await Trash.PurgeAsync(deleted.TrashId!.Value, Me, Token));
+        await Trash.CacheDeletes;
+
+        Assert.IsFalse(File.Exists(thumbnail));
+        Assert.IsFalse(Directory.Exists(sheets));
+        Assert.IsFalse(await Trash.PurgeAsync(deleted.TrashId!.Value, Me, Token), "Not there any more");
+    }
+
+    [TestMethod]
+    public async Task WithoutRetentionThePurgeRunSaysItKeepsEverything()
+    {
+        await UseServicesAsync(settings => settings["Sfe:Files:Trash:RetentionDays"] = "0");
+
+        Assert.IsTrue(Trash.TryStartPurge());
+        await Trash.Completion;
+
+        var runs = await _services.Get<TaskHistory>().ListAsync(BackgroundTaskKind.TrashPurge, null, 10, Token);
+        Assert.AreEqual(TaskOutcome.Completed, runs.Runs.Single().Outcome);
+        Assert.AreEqual("Nothing purged: the trash keeps everything until it is emptied.", runs.Runs.Single().Summary);
+    }
+
+    [TestMethod]
+    public async Task AnEntryThePurgeCannotDeleteIsCountedAndTheOthersGo()
+    {
+        if (!OperatingSystem.IsWindows())
+            Assert.Inconclusive("Only Windows keeps open files from being deleted.");
+        var locked = await Files.DeleteAsync("RFile1.txt", permanent: false, Me, Token);
+        await Files.DeleteAsync("RFile2", permanent: false, Me, Token);
+        await Trash.Completion;
+        await using (var db = await DbAsync())
+        {
+            await db.TrashEntries.ExecuteUpdateAsync(
+                s => s.SetProperty(t => t.DeletedAt, DateTime.UtcNow.AddDays(-31)),
+                Token
+            );
+        }
+        var stored = Path.Combine(
+            _library.Root,
+            ".sfe",
+            "trash",
+            await HolderAsync(locked.TrashId!.Value),
+            "RFile1.txt"
+        );
+
+        using (File.Open(stored, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Assert.IsTrue(Trash.TryStartPurge());
+            await Trash.Completion;
+        }
+
+        Assert.AreEqual(locked.TrashId, (await Trash.ListAsync(null, null, _ => true, Token)).Items.Single().Id);
+        var runs = await _services.Get<TaskHistory>().ListAsync(BackgroundTaskKind.TrashPurge, null, 10, Token);
+        var run = runs.Runs.Single(r => r.Trigger == TaskTrigger.Manual);
+        Assert.AreEqual(TaskOutcome.Completed, run.Outcome);
+        Assert.AreEqual("1 deleted for good after 30 days in the trash, 1 could not be", run.Summary);
     }
 
     /// <summary>The trash's own folder of an entry.</summary>
