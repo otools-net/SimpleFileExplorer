@@ -45,6 +45,8 @@ export class PasswordResetComponent implements OnInit {
     protected readonly error = signal<string | null>(null);
     protected readonly errors = signal<Record<string, string>>({});
     protected readonly mismatch = computed(() => this.confirm() !== '' && this.confirm() !== this.password());
+    protected readonly otherWaysTitle = $localize`Ask an administrator, or recover a server administrator's account \
+with a code the server shows where it runs`;
     protected readonly valueOf = valueOf;
 
     ngOnInit(): void {
