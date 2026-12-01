@@ -33,7 +33,12 @@ Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, Accoun
   `default`; its own type declaration in `src/types/qrcode.d.ts`, since `@types/qrcode` brings Node's types into the
   app), the sign-in page's code form (`secondStep` of the answer), "Turn off its second step" in the account editor.
   e2e: `tess` gets one in the global setup (`fixtures/totp.ts`); codes are taken once, so the spec waits for the next
-  step when another device took one.
+  step when another device took one. Required (5.3d): `Sfe:Security:RequireSecondStep` (configuration only, as
+  security options), `SecondStepGuard` after `RequestGuard`: a cookie session it concerns without one gets 403
+  `second-step-required` on every `/api/v1` route but session, config, help and `me/second-step`; the client opens
+  `/second-step` (`second-step-page.component`). `SecondSteps.IsOnAsync` keeps its answers in memory (set on confirm
+  and turn-off). Exposure item `administrators-without-second-step` (`SecondStepItem`, from the route; the checklist's
+  "ready" ignores it).
 - **Known device** (`KnownDevices`, audit B4, decision D4): each sign-in sets `sfe.device` (HttpOnly, SameSite
   Strict, a year), its payload protected: account id, security stamp, random device id, date. A sign-in carrying a
   valid one for the name typed (same account, same stamp, enabled, under a year) is counted under

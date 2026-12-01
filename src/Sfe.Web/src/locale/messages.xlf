@@ -3861,6 +3861,39 @@ Space “Holiday photos”
         <source>See your account&apos;s sessions</source>
       </segment>
     </unit>
+    <unit id="58406899606790366">
+      <notes>
+        <note category="location">src/app/account/second-step-page.component.ts:23,24</note>
+      </notes>
+      <segment>
+        <source>Turn on the second step</source>
+      </segment>
+    </unit>
+    <unit id="8538712828581929006">
+      <notes>
+        <note category="location">src/app/account/second-step-page.component.ts:26,27</note>
+      </notes>
+      <segment>
+        <source> This server asks every account like yours for a second step at sign-in: a code from an app on your phone after the password. Turn it on to go on. </source>
+      </segment>
+    </unit>
+    <unit id="2949848596707725099">
+      <notes>
+        <note category="location">src/app/account/second-step-page.component.ts:30,31</note>
+        <note category="location">src/app/library/topbar/main-menu.component.html:181</note>
+      </notes>
+      <segment>
+        <source>Sign out</source>
+      </segment>
+    </unit>
+    <unit id="5802795642921374434">
+      <notes>
+        <note category="location">src/app/account/second-step-page.component.ts:40</note>
+      </notes>
+      <segment>
+        <source>Second step – SFE</source>
+      </segment>
+    </unit>
     <unit id="618232256196021807">
       <notes>
         <note category="location">src/app/account/second-step.component.html:5,6</note>
@@ -3975,7 +4008,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7101255204604732970">
       <notes>
-        <note category="location">src/app/account/second-step.component.ts:82</note>
+        <note category="location">src/app/account/second-step.component.ts:84</note>
       </notes>
       <segment>
         <source>The second step is off: your password alone signs you in.</source>
@@ -3983,7 +4016,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3757683701745017753">
       <notes>
-        <note category="location">src/app/account/second-step.component.ts:99</note>
+        <note category="location">src/app/account/second-step.component.ts:106</note>
       </notes>
       <segment>
         <source>Recovery codes copied.</source>
@@ -3991,7 +4024,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3145477854076527294">
       <notes>
-        <note category="location">src/app/account/second-step.component.ts:101</note>
+        <note category="location">src/app/account/second-step.component.ts:108</note>
       </notes>
       <segment>
         <source>Could not copy: select the codes and copy them.</source>
@@ -3999,7 +4032,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3241831165350392449">
       <notes>
-        <note category="location">src/app/account/second-step.component.ts:109</note>
+        <note category="location">src/app/account/second-step.component.ts:116</note>
       </notes>
       <segment>
         <source>Could not load the second step: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -4007,7 +4040,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4955686515665266480">
       <notes>
-        <note category="location">src/app/account/second-step.component.ts:123</note>
+        <note category="location">src/app/account/second-step.component.ts:130</note>
       </notes>
       <segment>
         <source>Could not change the second step: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -6219,9 +6252,17 @@ Space “Holiday photos”
         <source>The Windows service runs as Local System, which may do anything on this computer. Give it an account of its own.</source>
       </segment>
     </unit>
-    <unit id="5448732588982801246">
+    <unit id="6221968743023477366">
       <notes>
         <note category="location">src/app/admin/exposure/exposure-texts.ts:43</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="detail"/> administrators sign in with a password alone. Ask them to turn on a second step (My account › Password), or require it of them.</source>
+      </segment>
+    </unit>
+    <unit id="5448732588982801246">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:45</note>
       </notes>
       <segment>
         <source>ffmpeg&apos;s source dates from <ph id="0" equiv="year" disp="detail"/>. Unless the system&apos;s updates keep it patched, use a newer build: it reads files people upload.</source>
@@ -20127,14 +20168,6 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>Sign out on this browser.</source>
-      </segment>
-    </unit>
-    <unit id="2949848596707725099">
-      <notes>
-        <note category="location">src/app/library/topbar/main-menu.component.html:181</note>
-      </notes>
-      <segment>
-        <source>Sign out</source>
       </segment>
     </unit>
     <unit id="7796345692884547147">

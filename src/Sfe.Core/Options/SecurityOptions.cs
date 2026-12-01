@@ -28,6 +28,13 @@ public sealed class SecurityOptions
     public int AdministratorMinimumPasswordLength { get; set; } = 12;
 
     /// <summary>
+    /// Who must have a second step at sign-in (plan 5.3d): nobody (default), administrators (server administrators and
+    /// members of a space's Administrators), or everyone with a local account. One without is led to turn it on and
+    /// reaches nothing else meanwhile. Access tokens are not concerned.
+    /// </summary>
+    public SecondStepRequirement RequireSecondStep { get; set; } = SecondStepRequirement.None;
+
+    /// <summary>
     /// Failed sign-ins in a row to one account from one address, after which that address can't sign in to it for
     /// <see cref="LockoutMinutes"/>. Others still can: a stranger can't lock the administrator out.
     /// </summary>

@@ -74,7 +74,8 @@ wrong. What it can find:
 - **https not required**: visitors use https but **Use https only** is off ([Installation](system.md#installation)
   turns it on).
 - **Any host name** (`AllowedHosts` is `*`), **spaces open to guests** (named), **links followed out of the libraries**
-  (`Sfe:Security:LinksOutsideLibrary` is `Follow`), **the Windows service running as Local System**, **an old ffmpeg**
+  (`Sfe:Security:LinksOutsideLibrary` is `Follow`), **the Windows service running as Local System**, **an old ffmpeg**,
+  **administrators without a second step at sign-in** (`Sfe:Security:RequireSecondStep` requires one)
   (its source two years old or more): choices that are fine at home, worth a second look on a server for others.
 
 The points about requests (a proxy, http, https) are what SFE saw since it started; the others come from its

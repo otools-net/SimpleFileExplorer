@@ -39,6 +39,8 @@ function textOf(item: ExposureItem): string | null {
             return $localize`Links in the libraries lead outside them, to change files there too. On a server for others, make them read-only.`;
         case 'service-local-system':
             return $localize`The Windows service runs as Local System, which may do anything on this computer. Give it an account of its own.`;
+        case 'administrators-without-second-step':
+            return $localize`${detail}:count: administrators sign in with a password alone. Ask them to turn on a second step (My account › Password), or require it of them.`;
         case 'old-ffmpeg':
             return $localize`ffmpeg's source dates from ${detail}:year:. Unless the system's updates keep it patched, use a newer build: it reads files people upload.`;
         default:

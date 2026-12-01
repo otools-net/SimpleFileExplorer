@@ -22543,6 +22543,7 @@
     "nothing-to-retry",
     "read-only",
     "scan-running",
+    "second-step-required",
     "session-only",
     "setup-required",
     "tenant-changed",

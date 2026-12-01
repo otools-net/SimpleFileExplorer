@@ -21,7 +21,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **A second step at sign-in**: on My account › Password, turn on a six-digit code from an authenticator app (Aegis,
   Google Authenticator, 1Password…) asked after the password, with ten one-time recovery codes. An administrator
   turns an account's off (a lost phone); a server administrator's console recovery turns it off too. Access tokens
-  and the fast sign-in link don't ask for it. Table `SecondSteps` (migrations `SecondSteps`). See
+  and the fast sign-in link don't ask for it. `Sfe:Security:RequireSecondStep` (`Administrators` or `Everyone`)
+  makes it a rule: an account without one turns it on before anything else. The exposure check tells of
+  administrators without one. Table `SecondSteps` (migrations `SecondSteps`). See
   [docs/administration/my-account.md](docs/administration/my-account.md#second-step-at-sign-in).
 - **Sessions are kept by the server**: each sign-in is a row (when, from where, which browser), and signing out ends
   it on the server too, so a copied cookie stops working with it. My account › Password lists your sessions, each

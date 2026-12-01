@@ -123,6 +123,7 @@ app.UseStatusCodePages();
 app.UseAuthentication();
 app.UseMiddleware<AccessTokenAudit>();
 app.UseMiddleware<RequestGuard>();
+app.UseMiddleware<SecondStepGuard>();
 app.UseAuthorization();
 app.UseRateLimiter();
 app.UseMiddleware<TenantMiddleware>();

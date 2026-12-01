@@ -186,9 +186,10 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
     working; a notice asks to change a weak one at the next sign-in.
   - A notification (the notification centre exists) "new sign-in from an address not seen before" to the account,
     and for administrators' sign-ins to the server administrators.
-- **Status:** partly **fixed** (2026-12-01, plan 4.1): the commonest passwords, the account's name and administrators'
-  passwords under 12 characters are refused as new ones; a weak password set before is told at sign-in. Left: the
-  second step (5.3); the notice of a new address done (5.2c).
+- **Status: fixed** (2026-12-01, plan 4.1, 5.2c, 5.3): the commonest passwords, the account's name and
+  administrators' passwords under 12 characters are refused as new ones, a weak password set before is told at
+  sign-in; a second step (TOTP, recovery codes; required by `Sfe:Security:RequireSecondStep`); a sign-in from a new
+  address told to the other sessions.
 
 ### B4 — Lockouts used against the owners (Low–Medium)
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, output, signal } from '@angular/core';
 import { Api, ApiError } from '../core/api.service';
 import { ToastService } from '../core/toast.service';
 import { valueOf } from '../shared/events';
@@ -47,6 +47,8 @@ export class SecondStepComponent implements OnInit {
     protected readonly errors = signal<Record<string, string>>({});
     protected readonly busy = signal(false);
     protected readonly valueOf = valueOf;
+    /** Once it is on and its recovery codes were kept. */
+    readonly turnedOn = output();
 
     ngOnInit(): void {
         void this.refresh();
@@ -91,6 +93,11 @@ export class SecondStepComponent implements OnInit {
         this.code.set('');
         this.password.set('');
         this.errors.set({});
+    }
+
+    protected keptCodes(): void {
+        this.recoveryCodes.set(null);
+        this.turnedOn.emit();
     }
 
     protected async copyCodes(): Promise<void> {

@@ -8,7 +8,10 @@ describe('SecondStepComponent', () => {
     let status: SecondStepStatus;
     const api = {
         secondStepStatus: vi.fn(async () => status),
-        beginSecondStep: vi.fn(async () => ({ secret: 'JBSWY3DPEHPK3PXP', address: 'otpauth://totp/SFE:sam?secret=X' })),
+        beginSecondStep: vi.fn(async () => ({
+            secret: 'JBSWY3DPEHPK3PXP',
+            address: 'otpauth://totp/SFE:sam?secret=X',
+        })),
         confirmSecondStep: vi.fn(async () => {
             status = { on: true, recoveryCodes: null, recoveryCodesLeft: 10 } as unknown as SecondStepStatus;
             return { recoveryCodes: ['abcde-fghjk', 'mnpqr-stuvw'] };

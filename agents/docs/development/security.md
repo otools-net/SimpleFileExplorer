@@ -123,6 +123,9 @@ input, LIKE escaped, no `innerHTML` in the client.
 - **More than one proxy:** a CDN's address and the visitor's behind it with `ForwardLimit` 2 (each visitor apart);
   the default 1 (the CDN for everyone); an address spoofed in front of the visitor's (ignored); an untrusted hop
   (ends the reading); a limit of 0 or 11 (the server doesn't start).
+- **Second step required:** an administrator without one reaches config and its setup only, then everything once on;
+  a user isn't concerned by `Administrators`; with `Everyone` a token still works; the exposure item
+  (`SecondStepRequiredTests`).
 - **Second step:** the password alone signs nobody in; wrong codes wait after the limit, also from another address
   for the same account; a recovery code once; a ticket ends with a new password; an administrator turns it off; one's
   own turned off only with the password and a code (`SecondStepRouteTests`, `TotpTests`).

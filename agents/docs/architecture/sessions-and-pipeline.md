@@ -6,7 +6,8 @@ client `src/Sfe.Web/src/app/core/api.service.ts`.
 - **Session:** a cookie (`sfe.session`: user id, security stamp, library id, session row id; `SfeSession`), because
   `<img>`/`<video>` send cookies and nothing else. `OnValidatePrincipal` rejects it when the stamp changed (password,
   disabled, kind, admin flag) through `AccessService.GetSessionUserAsync` (cached until `AccessChanges.Version`
-  moves), or when its row is gone (`SessionRows`, from memory; [accounts](../features/accounts.md)). Data Protection
+  moves), or when its row is gone (`SessionRows`, from memory; [accounts](../features/accounts.md)). After
+  `RequestGuard`, `SecondStepGuard` refuses an account the server requires a second step of until it has one. Data Protection
   keys persist in `Sfe:Security:KeysDirectory`.
 - **Access tokens:** the default scheme is a policy scheme (`Sfe`) choosing `AccessTokenAuthentication` when the
   request sends `Authorization: Bearer`, else the cookie: a bearer request ignores cookies and needs no

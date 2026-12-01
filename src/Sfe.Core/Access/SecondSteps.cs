@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
@@ -36,11 +37,31 @@ public sealed class SecondSteps(
     public const string Issuer = "SFE";
     public const int RecoveryCodeCount = 10;
 
+    /// <summary>Who has one on, once asked: the guard of <c>RequireSecondStep</c> asks on every request.</summary>
+    private readonly ConcurrentDictionary<int, bool> _on = new();
+
     /// <summary>Whether the account's second step is on (confirmed).</summary>
     public async Task<bool> IsOnAsync(int userId, CancellationToken cancellationToken)
     {
+        if (_on.TryGetValue(userId, out var known))
+            return known;
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        return await db.SecondSteps.AnyAsync(s => s.UserId == userId && s.Confirmed != null, cancellationToken);
+        var on = await db.SecondSteps.AnyAsync(s => s.UserId == userId && s.Confirmed != null, cancellationToken);
+        _on[userId] = on;
+        return on;
+    }
+
+    /// <summary>How many enabled local administrators have no second step on (the exposure check).</summary>
+    public async Task<int> AdministratorsWithoutAsync(CancellationToken cancellationToken)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        return await db
+            .Users.Where(u => !u.Disabled && u.Source == UserAccount.LocalSource)
+            .Where(u =>
+                u.IsServerAdmin
+                || db.GroupMembers.Any(m => m.UserId == u.Id && m.Group!.BuiltIn == BuiltInGroup.Administrators)
+            )
+            .CountAsync(u => !db.SecondSteps.Any(s => s.UserId == u.Id && s.Confirmed != null), cancellationToken);
     }
 
     /// <summary>
@@ -87,6 +108,7 @@ public sealed class SecondSteps(
         row.Confirmed = clock.GetUtcNow().UtcDateTime;
         row.RecoveryCodes = string.Join(',', codes.Select(Hash));
         await db.SaveChangesAsync(cancellationToken);
+        _on[userId] = true;
         return codes;
     }
 
@@ -140,6 +162,7 @@ public sealed class SecondSteps(
     public async Task<bool> TurnOffAsync(int userId, CancellationToken cancellationToken)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        _on[userId] = false;
         return await db.SecondSteps.Where(s => s.UserId == userId).ExecuteDeleteAsync(cancellationToken) > 0;
     }
 

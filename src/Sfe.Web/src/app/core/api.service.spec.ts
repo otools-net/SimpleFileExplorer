@@ -322,6 +322,19 @@ describe('Api', () => {
         expect(navigate).toHaveBeenCalledWith(['/local-only']);
     });
 
+    it('opens the second step page when the server requires one this account lacks', async () => {
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+        const browse = api.config();
+        http.expectOne('api/v1/config').flush(
+            { type: 'second-step-required', status: 403 },
+            { status: 403, statusText: 'Forbidden' },
+        );
+
+        await expect(browse).rejects.toMatchObject({ status: 403, type: 'second-step-required' });
+        expect(navigate).toHaveBeenCalledWith(['/second-step']);
+    });
+
     it('sends the setup code to start the update and to make a backup', () => {
         void api.startMigration('the-setup-code');
         void api.migrationBackup('the-setup-code');

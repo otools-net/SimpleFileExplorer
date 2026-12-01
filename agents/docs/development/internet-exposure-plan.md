@@ -227,7 +227,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
   before adopt a row at their first use. **b:** the account page lists the sessions with End, administrators see an
   account's; "sign out everywhere" (4.2) removes the rows. **c:** a sign-in from an address the account never used
   is told to its other sessions at their next load ("New sign-in from …, not you? Sign out everywhere").
-- [ ] **5.3 A second step at sign-in (TOTP)** (B3, L: four sessions; decisions D2, D3).
+- [x] **5.3 A second step at sign-in (TOTP)** (B3, L: four sessions; decisions D2, D3).
   - [x] **a: core.** Done 2026-12-01: no package (`Totp`, `Base32`: forty lines each, RFC 6238's vectors pass);
     recovery codes `xxxxx-xxxxx` of a 31-letter alphabet; migrations checked on LocalDB and PostgreSQL 18 (with
     5.2c's). RFC 6238 with a package (`Otp.NET`: check licence and upkeep first; else the forty lines over
@@ -246,7 +246,9 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
     (fixed) and the code field's missing `type`. Account page: turn on (a QR code drawn locally by an npm package, loaded lazily, and the secret
     as text), confirm with a code, recovery codes shown once, turn off (password and a code). The sign-in page's
     second step. Texts, translations, user docs with screenshots, e2e on phones (sign-in is a phone screen).
-  - **d: required.** `Sfe:Security:RequireSecondStep` = `None` (default) | `Administrators` | `Everyone`, a server
+  - [x] **d: required.** Done 2026-12-01: configuration only (as every security option), not the installation page;
+    the account is taken to a page of its own (`/second-step`), not the administration page (which loads many
+    routes the guard refuses); the checklist's "Ready for the internet" doesn't count it. `Sfe:Security:RequireSecondStep` = `None` (default) | `Administrators` | `Everyone`, a server
     setting, lockable: an account without one is led to turn it on right after its password, before anything else.
     The exposure check gains "administrators without a second step" on an External server.
 
@@ -275,7 +277,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
   2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2, 2.4, 2.5, 2.6: phase 2 done. Phase 3 done the same day: B13 (latent) and B14 found and fixed (3.1a, 3.2a).
-  Phase 4 done (4.1–4.3), 5.1, 5.2, 5.3a–c too. Next: 5.3d.
+  Phase 4 done (4.1–4.3), 5.1, 5.2, 5.3 too: phase 5 done. Next: phase 6.
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
   `api.service.ts` (+1, 1.3): both were already over their limits; phase 4 grew `SessionEndpoints.cs`,
   `AccessService.cs`, `AccessEndpoints.cs`, `RightCatalog.cs`, `api.service.ts` and `reader.css` (all over 400 lines

@@ -34,6 +34,9 @@ the app (or type the key into it), type the code it shows, and **Turn it on**. S
 once: keep them somewhere safe, away from the phone; each one signs you in once if you lose the app. **Turn off…**
 needs your password and a code (or a recovery code).
 
+A server may require it (`Sfe:Security:RequireSecondStep`, for administrators or everyone): an account concerned
+without one is taken, right after its password, to a page turning it on, and reaches nothing else until it does.
+
 Lost the phone and the recovery codes? An administrator turns your second step off in your account's editor
 ([Accounts](spaces-and-accounts.md#accounts)); a server administrator recovers through the console
 ([Locked out](../first-start.md#locked-out-or-lost-administrator-password)), which turns it off too. Programs using an

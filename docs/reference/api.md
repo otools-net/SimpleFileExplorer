@@ -138,6 +138,7 @@ their status.
 | `nothing-to-retry` | 409 | nothing of the job is left to start again |
 | `read-only` | 409 | the file is read-only: it isn't saved over |
 | `scan-running` | 409 | a scan runs there: try again once it ends |
+| `second-step-required` | 403 | the server requires a second step at sign-in of this account, which hasn't turned one on yet (My account › Password) |
 | `session-only` | 403 | the route needs a signed-in session: an access token may not call it |
 | `setup-required` | 503 | the server has no administrator yet (open the app) |
 | `tenant-changed` | 409 | the session is in another space now: reload |

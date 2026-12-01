@@ -32,6 +32,7 @@ public sealed class ExposureCheck(
     public const string LinksFollowed = "links-followed";
     public const string ServiceAsLocalSystem = "service-local-system";
     public const string OldFfmpeg = "old-ffmpeg";
+    public const string AdministratorsWithoutSecondStep = "administrators-without-second-step";
 
     /// <summary>ffmpeg's source counts as old from this many years before the current one.</summary>
     public const int FfmpegAgeYears = 2;
@@ -82,6 +83,20 @@ public sealed class ExposureCheck(
     /// What the check finds now. The spaces and the year of ffmpeg's source are read by the caller (they live in the
     /// database and in a space's services); <paramref name="year"/> is the current one.
     /// </summary>
+    /// <summary>
+    /// The item of administrators without a second step (plan 5.3d), on an External server while some have none and
+    /// it isn't required: <paramref name="count"/> of them.
+    /// </summary>
+    public ExposureItem? SecondStepItem(int count) =>
+        IsExternal && count > 0
+            ? new ExposureItem(
+                AdministratorsWithoutSecondStep,
+                ExposureLevel.Notice,
+                count.ToString(CultureInfo.InvariantCulture),
+                "Sfe:Security:RequireSecondStep"
+            )
+            : null;
+
     public IReadOnlyList<ExposureItem> List(IReadOnlyList<TenantInfo> tenants, int? ffmpegSourceYear, int year)
     {
         var items = new List<ExposureItem>();

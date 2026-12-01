@@ -64,6 +64,10 @@ export const routes: Routes = [
     },
     // A Local server opened from another computer: where to open it, and the way to External for its administrator.
     {
+        path: 'second-step',
+        loadComponent: () => import('./account/second-step-page.component').then((m) => m.SecondStepPageComponent),
+    },
+    {
         path: 'local-only',
         loadComponent: () => import('./account/local-only-page.component').then((m) => m.LocalOnlyPageComponent),
     },

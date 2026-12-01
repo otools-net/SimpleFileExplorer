@@ -48,18 +48,23 @@ public static class SystemEndpoints
                     ExposureCheck check,
                     AccessService accounts,
                     Ffmpeg ffmpeg,
-                    TimeProvider time,
+                    HttpContext context,
                     CancellationToken cancellationToken
                 ) =>
-                    TypedResults.Ok(
-                        new ExposureReport(
-                            check.List(
-                                await accounts.GetCachedTenantsAsync(cancellationToken),
-                                await ffmpeg.GetSourceYearAsync(),
-                                time.GetUtcNow().Year
-                            )
-                        )
-                    )
+                {
+                    var services = context.RequestServices;
+                    var items = check.List(
+                        await accounts.GetCachedTenantsAsync(cancellationToken),
+                        await ffmpeg.GetSourceYearAsync(),
+                        services.GetRequiredService<TimeProvider>().GetUtcNow().Year
+                    );
+                    var count = await services
+                        .GetRequiredService<SecondSteps>()
+                        .AdministratorsWithoutAsync(cancellationToken);
+                    return TypedResults.Ok(
+                        new ExposureReport(check.SecondStepItem(count) is { } item ? [.. items, item] : items)
+                    );
+                }
             )
             .RequireRight(Rights.ServerSettings)
             .WithName("GetExposure")
