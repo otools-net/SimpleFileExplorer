@@ -307,6 +307,37 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
   found is older than a year.
 - **First audit #9:** the picture editor still holds up to 200 MB per upload in memory (one at a time per caller).
 
+## The rest of the review (plan phase 3)
+
+Each area read as above (a visitor, a guest, an account of another space, an account with few rights), its
+security tests run. Findings continue the numbering; what was sound is said per area.
+
+### 3.1 Uploads, file jobs, the text and picture editors, trash and versions (2026-12-01)
+
+- **Read:** `UploadEndpoints`, `Uploads` (per space), `FileEndpoints` (jobs, trash), `FileJobAccess`,
+  `TextEndpoints`, `EditorEndpoints`, `VersionEndpoints`. **Run:** `EditorTests`, `FileJobRouteTests`,
+  `FileJobsTests`, `PreviousVersionsTests`, `TextRouteTests`, `TrashRouteTests`, `TrashTests`, `UploadRouteTests`,
+  `UploadsTests`, `VersionRouteTests` (135 passed).
+- **Sound:** uploads and file jobs live in each space's own container (ids never cross spaces); an upload is its
+  owner's only (`Mine`: account, `files.upload`), 200 per owner, free-space margin, swept; chunks limited in size and
+  rate. A job re-reads the caller's rights as it runs (revoked rights stop it), refuses the server's files and, with
+  `ReadOnly` links, places behind links. Versions are found in the space's trash by id and need `files.view` at their
+  file (download: `files.download`); restoring needs the rights of saving over it. Trash entries are shown to who
+  deleted them, to who may delete where they were, folders with rules only to who manages access; restore and purge
+  need the right where the item was, and refuse writes behind read-only links. Saves of text and pictures check the
+  Replace rule and the folder rules.
+
+### B13 — Guests' file jobs are every guest's (Low)
+
+- A file job (move, copy, extract, compress) remembers its owner as the account id: `null` for a visitor without an
+  account. `GetJob`, `AnswerJob` and `CancelJob` compare `job.OwnerId == User?.Id`: `null == null`, so **any guest
+  can read, answer the questions of, or cancel any other guest's job** by its small integer id (the list is empty
+  for guests: `ListJobs` uses -1). Guests share one group, so the paths shown are ones they may see anyway; the harm
+  is one visitor stopping or steering another's job.
+- Only where a space lets guests in **and** gives its Guests group a move, copy, extract or compress right.
+- Possible fix: a job without an account is nobody's to reach (the routes need an account, as uploads already do:
+  `Mine` needs one), or file jobs refused to callers without an account.
+
 ## Suggested order
 
 Cut into steps in [internet-exposure-plan.md](internet-exposure-plan.md).
