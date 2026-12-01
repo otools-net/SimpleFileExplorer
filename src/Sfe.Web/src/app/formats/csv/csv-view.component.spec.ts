@@ -164,6 +164,52 @@ describe('CsvViewComponent', () => {
         expect(writeText).toHaveBeenCalledWith('1,014');
     });
 
+    it('moves with the other keys, kept inside the table, from the first cell when none is selected', async () => {
+        await show();
+        const selected = () => element.querySelector('[data-selected-cell]')?.textContent;
+
+        expect((await keydown(scroller(), 'c', { ctrlKey: true })).defaultPrevented).toBe(false);
+        expect((await keydown(scroller(), 'ArrowDown', { altKey: true })).defaultPrevented).toBe(false);
+        expect(selected()).toBeUndefined();
+        await keydown(scroller(), 'ArrowLeft');
+        expect(selected()).toBe('Row 1 · day: 1');
+        await keydown(scroller(), 'ArrowUp');
+        expect(selected()).toBe('Row 1 · day: 1');
+        await keydown(scroller(), 'End');
+        expect(selected()).toBe('Row 1 · km: 12');
+        await keydown(scroller(), 'ArrowRight');
+        expect(selected()).toBe('Row 1 · km: 12');
+        // jsdom has no height: a page is one row.
+        await keydown(scroller(), 'PageDown');
+        expect(selected()).toBe('Row 2 · km: 18');
+        await keydown(scroller(), 'End', { ctrlKey: true });
+        expect(selected()).toBe('Row 4 · km: 9');
+        await keydown(scroller(), 'PageUp');
+        expect(selected()).toBe('Row 3 · km: 1,014');
+        await keydown(scroller(), 'Home');
+        expect(selected()).toBe('Row 3 · day: 3');
+        await keydown(scroller(), 'Home', { metaKey: true });
+        expect(selected()).toBe('Row 1 · day: 1');
+        expect((await keydown(scroller(), 'x')).defaultPrevented).toBe(false);
+        expect((await keydown(scroller(), 'Home')).defaultPrevented).toBe(true);
+    });
+
+    it('starts at the first cell with an arrow or a page when none is selected, at the row end with End', async () => {
+        await show();
+        const selected = () => element.querySelector('[data-selected-cell]')!.textContent;
+
+        await keydown(scroller(), 'ArrowDown');
+        expect(selected()).toBe('Row 1 · day: 1');
+        fixture.destroy();
+        await show();
+        await keydown(scroller(), 'PageDown');
+        expect(selected()).toBe('Row 1 · day: 1');
+        fixture.destroy();
+        await show();
+        await keydown(scroller(), 'End');
+        expect(selected()).toBe('Row 1 · km: 12');
+    });
+
     it('draws only the rows shown of a long table', async () => {
         const lines = ['n,square'];
         for (let n = 1; n <= 5000; n++) lines.push(`${n},${n * n}`);
