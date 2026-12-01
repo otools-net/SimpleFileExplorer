@@ -568,6 +568,52 @@ public sealed class FileJobs(
         CancellationToken token
     )
     {
+        var (archive, refusal) = await ArchiveToExtractAsync(job, path, targetPath);
+        if (archive is null)
+            return refusal!;
+
+        var stem = StemOf(archive.Name);
+        _partials.RemoveLeftovers(job, targetFull);
+        var partial = PartialItems.FreeName(targetFull, stem);
+        using var hold = scans.TryBeginOperation(partial);
+        if (hold is null)
+            return ScanRunning(path);
+        job.Partials.Add(partial);
+
+        var run = new ExtractionRun(job, path, archive, partial, stem, targetPath, targetFull);
+        var (extracted, failure) = await ExtractIntoPartialAsync(run, token);
+        if (extracted is null)
+            return failure!;
+
+        // What came out takes its place (the files are whole); a cancel while a clash is asked leaves the rest out.
+        var placed = new List<(string Full, bool IsFolder)>();
+        var (newPath, skipped, scanRunning) = await PlaceExtractedAsync(run, placed, token);
+        if (scanRunning is not null)
+            return scanRunning;
+
+        await IndexExtractedAsync(run, placed, extractedFolders);
+        logger.LogInformation(
+            "{Account} extracted {Path} to {Target}: {Files} files, {Folders} folders, {LeftOut} left out",
+            job.Actor.Name,
+            archive.SourcePath,
+            newPath ?? targetPath,
+            extracted.Files,
+            extracted.Folders,
+            extracted.LeftOutCount
+        );
+        return new FileJobItem(path, newPath, FileOperationStatus.Done, JobMessages.Extracted(extracted, skipped));
+    }
+
+    /// <summary>
+    /// The archive at <paramref name="path"/> when it may be extracted into <paramref name="targetPath"/>; else why
+    /// not (not found, not allowed, not an archive).
+    /// </summary>
+    private async Task<(ArchiveToExtract? Archive, FileJobItem? Refusal)> ArchiveToExtractAsync(
+        JobRun job,
+        string path,
+        string targetPath
+    )
+    {
         if (
             LibraryPaths.NormalizeRelative(path) is not { Length: > 0 }
             || !paths.TryResolve(path, out var source)
@@ -577,7 +623,7 @@ public sealed class FileJobs(
             || !await job.Access.MayAsync(sourcePath, Rights.Browse)
         )
         {
-            return new FileJobItem(path, null, FileOperationStatus.NotFound, "It was not found.");
+            return (null, new FileJobItem(path, null, FileOperationStatus.NotFound, "It was not found."));
         }
 
         var name = Path.GetFileName(source);
@@ -588,182 +634,199 @@ public sealed class FileJobs(
             || !await job.Access.MayAsync(targetPath, Rights.ExtractFiles)
         )
         {
-            return new FileJobItem(path, null, FileOperationStatus.Forbidden, $"You may not extract “{name}” there.");
+            var forbidden = $"You may not extract “{name}” there.";
+            return (null, new FileJobItem(path, null, FileOperationStatus.Forbidden, forbidden));
         }
 
         if (ArchiveFormats.Detect(source) is not { } format)
         {
-            return new FileJobItem(
-                path,
-                null,
-                FileOperationStatus.Invalid,
-                $"“{name}” is not an archive SFE extracts (zip, 7z, rar, tar, gz, bz2, xz)."
-            );
+            var invalid = $"“{name}” is not an archive SFE extracts (zip, 7z, rar, tar, gz, bz2, xz).";
+            return (null, new FileJobItem(path, null, FileOperationStatus.Invalid, invalid));
         }
 
-        var settings = options.CurrentValue;
-        var stem = StemOf(name);
-        _partials.RemoveLeftovers(job, targetFull);
-        var partial = PartialItems.FreeName(targetFull, stem);
-        using var hold = scans.TryBeginOperation(partial);
-        if (hold is null)
-            return ScanRunning(path);
-        job.Partials.Add(partial);
+        return (new ArchiveToExtract(source, sourcePath, name, format), null);
+    }
 
-        ExtractResult extracted;
+    /// <summary>
+    /// Extracts the archive into the run's partial folder; when the archive refuses (a password, a failure), the
+    /// partial folder goes and the result says why. The disk's errors and a cancel throw (the partial folder gone).
+    /// </summary>
+    private async Task<(ExtractResult? Extracted, FileJobItem? Failure)> ExtractIntoPartialAsync(
+        ExtractionRun run,
+        CancellationToken token
+    )
+    {
+        var (job, archive) = (run.Job, run.Archive);
+        var settings = options.CurrentValue;
         try
         {
-            Directory.CreateDirectory(partial);
-            _partials.Writes(job, partial, stem, SizeOf(source));
+            Directory.CreateDirectory(run.Partial);
+            _partials.Writes(job, run.Partial, run.Stem, SizeOf(archive.Source));
             int? maxFullPath = null;
             await using (var db = await dbFactory.CreateDbContextAsync(token))
                 maxFullPath = db.PathLengthLimit;
-            var archives = settings.Files.Archives;
-            var limits = new ExtractLimits(
-                archives.MaxDepth,
-                archives.MaxEntries,
-                archives.MaxCompressionRatio,
-                settings.Files.PortableNames,
-                maxFullPath,
-                archives.MaxSevenZipListMegabytes * 1024L * 1024
-            );
             var margin = Math.Max(0, settings.Files.MinimumFreeSpaceMegabytes) * 1024L * 1024;
-            var unchecked_ = FreeSpaceStep; // the first file: read at once
-            extracted = ArchiveExtractor.Extract(
-                source,
-                format,
+            var extracted = ArchiveExtractor.Extract(
+                archive.Source,
+                archive.Format,
                 job.Password,
-                partial,
+                run.Partial,
                 job.Request.Entries,
-                limits,
-                reserve: size =>
-                {
-                    // The free space, read before each big file and every 64 MB of small ones.
-                    unchecked_ += size;
-                    if (unchecked_ < FreeSpaceStep && size < FreeSpaceStep)
-                        return;
-                    unchecked_ = 0;
-                    if (DiskSpace.FreeBytes(partial) is { } free && free - size < margin)
-                    {
-                        throw new NoRoomException(
-                            $"“{name}” was not extracted: the drive would keep less than {margin / 1024 / 1024:N0} MB "
-                                + $"free."
-                        );
-                    }
-                },
+                LimitsOf(settings, maxFullPath),
+                reserve: FreeSpaceCheck(run.Partial, archive.Name, margin),
                 read: job.SetBytes,
                 cancel: token
             );
+            return (extracted, null);
         }
         catch (Exception ex)
         {
-            _partials.RemoveFolder(partial);
-            if (ex is ArchiveException { NeedsPassword: true })
-            {
-                return new FileJobItem(
-                    path,
-                    null,
-                    FileOperationStatus.NeedsPassword,
-                    string.IsNullOrEmpty(job.Password)
-                        ? $"“{name}” is protected by a password: extract it with its password."
-                        : $"That password doesn't open “{name}”: nothing was extracted."
-                );
-            }
-
-            if (ex is ArchiveException)
-            {
-                return new FileJobItem(
-                    path,
-                    null,
-                    FileOperationStatus.Failed,
-                    $"“{name}” could not be extracted: {JobMessages.Lower(ex.Message)}"
-                );
-            }
-
-            throw;
+            _partials.RemoveFolder(run.Partial);
+            if (ex is not ArchiveException archiveError)
+                throw;
+            return (null, ExtractFailure(run, archiveError));
         }
         finally
         {
             PartialItems.Wrote(job);
         }
+    }
 
-        // What came out takes its place (the files are whole); a cancel while a clash is asked leaves the rest out.
-        var placed = new List<(string Full, bool IsFolder)>();
-        var skipped = 0;
-        string? newPath = targetPath;
-        try
+    private static ExtractLimits LimitsOf(SfeOptions settings, int? maxFullPath)
+    {
+        var archives = settings.Files.Archives;
+        return new ExtractLimits(
+            archives.MaxDepth,
+            archives.MaxEntries,
+            archives.MaxCompressionRatio,
+            settings.Files.PortableNames,
+            maxFullPath,
+            archives.MaxSevenZipListMegabytes * 1024L * 1024
+        );
+    }
+
+    /// <summary>
+    /// Told each file's size before it is written: the free space, read before each big file and every 64 MB of small
+    /// ones, must keep <paramref name="margin"/> bytes.
+    /// </summary>
+    private static Action<long> FreeSpaceCheck(string partial, string name, long margin)
+    {
+        var unchecked_ = FreeSpaceStep; // the first file: read at once
+        return size =>
         {
-            var top = Directory.EnumerateFileSystemEntries(partial).Take(2).ToList();
-            if (top.Count == 0)
+            unchecked_ += size;
+            if (unchecked_ < FreeSpaceStep && size < FreeSpaceStep)
+                return;
+            unchecked_ = 0;
+            if (DiskSpace.FreeBytes(partial) is { } free && free - size < margin)
             {
-                newPath = null;
-            }
-            else if (job.Request.NewFolder && format != ArchiveFormat.Single)
-            {
-                // One folder at the top keeps its name ("trip.zip" holding "trip/" gives "trip", not "trip/trip").
-                var single = top.Count == 1 && Directory.Exists(top[0]) ? top[0] : null;
-                var folderName = single is null ? stem : Path.GetFileName(single);
-                var taken = (string n) => LibraryClashes.Taken(targetFull)(n) || clashes.Reserved(targetPath, n);
-                if (taken(folderName))
-                    folderName = FileNames.KeepBoth(folderName, true, taken) ?? throw new IOException("No free name.");
-                var destination = Path.Combine(targetFull, folderName);
-                using var place = scans.TryBeginOperation(destination);
-                if (place is null)
-                {
-                    _partials.RemoveFolder(partial);
-                    return ScanRunning(path);
-                }
-                Directory.Move(single ?? partial, destination);
-                placed.Add((destination, true));
-                newPath = Join(targetPath, folderName);
-            }
-            else
-            {
-                skipped = await PlaceAsync(
-                    job,
-                    path,
-                    new MergedFolder(partial, "", targetFull, targetPath),
-                    placed,
-                    token
+                throw new NoRoomException(
+                    $"“{name}” was not extracted: the drive would keep less than {margin / 1024 / 1024:N0} MB "
+                        + $"free."
                 );
             }
+        };
+    }
+
+    /// <summary>What a refusal of the archive says: a password needed or wrong, or the archive's failure.</summary>
+    private static FileJobItem ExtractFailure(ExtractionRun run, ArchiveException error)
+    {
+        var name = run.Archive.Name;
+        if (error.NeedsPassword)
+        {
+            return new FileJobItem(
+                run.Path,
+                null,
+                FileOperationStatus.NeedsPassword,
+                string.IsNullOrEmpty(run.Job.Password)
+                    ? $"“{name}” is protected by a password: extract it with its password."
+                    : $"That password doesn't open “{name}”: nothing was extracted."
+            );
+        }
+
+        return new FileJobItem(
+            run.Path,
+            null,
+            FileOperationStatus.Failed,
+            $"“{name}” could not be extracted: {JobMessages.Lower(error.Message)}"
+        );
+    }
+
+    /// <summary>
+    /// Places what came out into the target: into a new folder (named after the archive, or after its one top folder),
+    /// or item by item (clashes asked, folders merged). The partial folder goes in any case. The new path is null when
+    /// nothing came out; a scan running where it goes is the job's answer.
+    /// </summary>
+    private async Task<(string? NewPath, int Skipped, FileJobItem? ScanRunning)> PlaceExtractedAsync(
+        ExtractionRun run,
+        List<(string Full, bool IsFolder)> placed,
+        CancellationToken token
+    )
+    {
+        try
+        {
+            var top = Directory.EnumerateFileSystemEntries(run.Partial).Take(2).ToList();
+            if (top.Count == 0)
+                return (null, 0, null);
+            if (!run.Job.Request.NewFolder || run.Archive.Format == ArchiveFormat.Single)
+            {
+                var from = new MergedFolder(run.Partial, "", run.TargetFull, run.TargetPath);
+                return (run.TargetPath, await PlaceAsync(run.Job, run.Path, from, placed, token), null);
+            }
+
+            // One folder at the top keeps its name ("trip.zip" holding "trip/" gives "trip", not "trip/trip").
+            var single = top.Count == 1 && Directory.Exists(top[0]) ? top[0] : null;
+            var folderName = single is null ? run.Stem : Path.GetFileName(single);
+            var taken = (string n) => LibraryClashes.Taken(run.TargetFull)(n) || clashes.Reserved(run.TargetPath, n);
+            if (taken(folderName))
+                folderName = FileNames.KeepBoth(folderName, true, taken) ?? throw new IOException("No free name.");
+            var destination = Path.Combine(run.TargetFull, folderName);
+            using var place = scans.TryBeginOperation(destination);
+            if (place is null)
+            {
+                _partials.RemoveFolder(run.Partial);
+                return (null, 0, ScanRunning(run.Path));
+            }
+            Directory.Move(single ?? run.Partial, destination);
+            placed.Add((destination, true));
+            return (Join(run.TargetPath, folderName), 0, null);
         }
         finally
         {
-            _partials.RemoveFolder(partial);
+            _partials.RemoveFolder(run.Partial);
         }
+    }
 
+    /// <summary>
+    /// Indexes the files placed now and asks a scan of the folders placed (of the one folder, or of the target holding
+    /// several: one scan runs at a time); a failure leaves them to the next scan.
+    /// </summary>
+    private async Task IndexExtractedAsync(
+        ExtractionRun run,
+        List<(string Full, bool IsFolder)> placed,
+        List<string> extractedFolders
+    )
+    {
         try
         {
-            browser.Invalidate(targetFull);
+            browser.Invalidate(run.TargetFull);
             var files = placed.Where(p => !p.IsFolder).Select(p => p.Full).ToList();
             if (files.Count > 0)
                 await indexer.IndexFilesAsync(files, CancellationToken.None);
-            // Folders by a scan: of the one folder, or of the target holding several (one scan runs at a time).
             var folders = placed.Where(p => p.IsFolder).Select(p => paths.ToRelative(p.Full)!).ToList();
             if (folders.Count == 1)
                 extractedFolders.Add(folders[0]);
             else if (folders.Count > 1)
-                extractedFolders.Add(targetPath);
+                extractedFolders.Add(run.TargetPath);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogWarning(
                 ex,
                 "What was extracted from {Path} could not be indexed: the next scan does",
-                sourcePath
+                run.Archive.SourcePath
             );
         }
-        logger.LogInformation(
-            "{Account} extracted {Path} to {Target}: {Files} files, {Folders} folders, {LeftOut} left out",
-            job.Actor.Name,
-            sourcePath,
-            newPath ?? targetPath,
-            extracted.Files,
-            extracted.Folders,
-            extracted.LeftOutCount
-        );
-        return new FileJobItem(path, newPath, FileOperationStatus.Done, JobMessages.Extracted(extracted, skipped));
     }
 
     /// <summary>
