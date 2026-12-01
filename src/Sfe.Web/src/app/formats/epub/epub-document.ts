@@ -137,51 +137,175 @@ export async function openEpub(
         book.loaded.metadata.catch(() => null),
         book.loaded.navigation.catch(() => null),
     ]);
-
-    let style = options.style;
-    let mode = options.mode;
-    let located = false;
-    type Rendition = ReturnType<typeof book.renderTo>;
-    type Location = NonNullable<ReturnType<Rendition['currentLocation']>>;
-
-    const placeOf = (location: Location): EpubPlace => ({
-        cfi: location.start.cfi,
-        href: location.start.href,
-        percentage: located ? book.locations.percentageFromCfi(location.start.cfi) : null,
-        atStart: !!location.atStart,
-        atEnd: !!location.atEnd,
+    const reader = new EpubReader(book, stage, options, events, {
+        title: metadata?.title?.trim() || null,
+        author: metadata?.creator?.trim() || null,
+        toc: tocOf(navigation?.toc ?? [], 0, []),
     });
+    await reader.open();
+    return reader;
+}
 
-    const linkFonts = (contents: {
-        document: Document;
-        addStylesheet(src: string, key?: string): Promise<boolean>;
-    }) => {
-        if (style.fontsUrl && !contents.document.querySelector('link[data-reader-fonts]'))
-            void contents
-                .addStylesheet(style.fontsUrl, 'reader-fonts')
-                .then(() =>
-                    contents.document
-                        .querySelector(`link[href="${CSS.escape(style.fontsUrl!)}"]`)
-                        ?.setAttribute('data-reader-fonts', ''),
-                );
-    };
+type Book = ReturnType<(typeof import('@likecoin/epub-ts'))['default']>;
+type Rendition = ReturnType<Book['renderTo']>;
+type Location = NonNullable<ReturnType<Rendition['currentLocation']>>;
+/** A chapter's document, as the rendition's hooks give it. */
+interface Contents {
+    document: Document;
+    addStylesheet(src: string, key?: string): Promise<boolean>;
+}
 
-    const make = (layout: EpubMode): Rendition => {
-        const rendition = book.renderTo(stage, {
+/** The table of contents as one list, each heading with its depth. */
+function tocOf(
+    items: readonly { label: string; href: string; subitems?: unknown[] }[],
+    depth: number,
+    into: EpubTocItem[],
+): EpubTocItem[] {
+    for (const item of items) {
+        into.push({ label: item.label.trim(), href: item.href, depth });
+        tocOf((item.subitems ?? []) as typeof items, depth + 1, into);
+    }
+    return into;
+}
+
+/** The rendition's options of each layout. */
+function layoutOf(layout: EpubMode) {
+    return layout === 'scroll'
+        ? { flow: 'scrolled', manager: 'continuous' }
+        : layout === 'spread'
+          ? { flow: 'paginated', spread: 'auto', minSpreadWidth: 800 }
+          : { flow: 'paginated', spread: 'none' };
+}
+
+/** An open book: its rendition (made again for another layout), the reading style and how far through it is. */
+class EpubReader implements EpubHandle {
+    readonly title: string | null;
+    readonly author: string | null;
+    readonly toc: readonly EpubTocItem[];
+    private style: EpubStyle;
+    private mode: EpubMode;
+    /** How far through the book is known (every chapter read). */
+    private located = false;
+    private rendition: Rendition;
+
+    constructor(
+        private readonly book: Book,
+        private readonly stage: HTMLElement,
+        private readonly options: EpubOptions,
+        private readonly events: EpubEvents,
+        about: Pick<EpubHandle, 'title' | 'author' | 'toc'>,
+    ) {
+        ({ title: this.title, author: this.author, toc: this.toc } = about);
+        this.style = options.style;
+        this.mode = options.mode;
+        this.rendition = this.make(this.mode);
+    }
+
+    /** Shows the place read last (else the start), then counts the book's places in the background. */
+    async open(): Promise<void> {
+        const rendition = this.rendition;
+        await rendition.display(this.options.start ?? undefined).catch(() => rendition.display());
+        // How far through the book: counted once every chapter has been read (in the background).
+        void this.book.locations.generate(1600).then(
+            () => {
+                this.located = true;
+                const location = this.rendition.currentLocation();
+                if (location?.start) this.events.relocated(this.placeOf(location));
+            },
+            () => undefined,
+        );
+    }
+
+    next(): void {
+        void this.rendition.next();
+    }
+
+    prev(): void {
+        void this.rendition.prev();
+    }
+
+    display(target: string): void {
+        void this.rendition.display(target);
+    }
+
+    async setMode(layout: EpubMode): Promise<void> {
+        if (layout === this.mode) return;
+        const place = this.rendition.currentLocation()?.start?.cfi;
+        this.rendition.destroy();
+        this.mode = layout;
+        this.rendition = this.make(layout);
+        await this.rendition.display(place);
+    }
+
+    setStyle(next: EpubStyle): void {
+        this.style = next;
+        this.rendition.themes.register({ sfe: rulesOf(this.style) });
+        this.rendition.themes.select('sfe');
+        for (const contents of this.rendition.getContents()) this.linkFonts(contents);
+    }
+
+    scrollBy(pixels: number, pages = false): void {
+        const container = this.rendition.manager?.container;
+        container?.scrollBy({ top: pages ? pixels * container.clientHeight * 0.9 : pixels });
+    }
+
+    resize(): void {
+        if (!this.stage.clientWidth || !this.stage.clientHeight) return;
+        const rendition = this.rendition;
+        const place = rendition.currentLocation()?.start?.cfi ?? this.options.start ?? undefined;
+        rendition.resize();
+        // epub.js clears its pages on a new size and shows them again only once it knows where it is: a resize
+        // before that (the loading message going away, a phone's bar) left the book blank (e2e documents.spec.ts).
+        if (!rendition.getContents().length) void rendition.display(place).catch(() => rendition.display());
+    }
+
+    destroy(): void {
+        this.rendition.destroy();
+        this.book.destroy();
+    }
+
+    private placeOf(location: Location): EpubPlace {
+        return {
+            cfi: location.start.cfi,
+            href: location.start.href,
+            percentage: this.located ? this.book.locations.percentageFromCfi(location.start.cfi) : null,
+            atStart: !!location.atStart,
+            atEnd: !!location.atEnd,
+        };
+    }
+
+    /** The bundled fonts' stylesheet in a chapter, once. */
+    private linkFonts(contents: Contents): void {
+        const fontsUrl = this.style.fontsUrl;
+        if (!fontsUrl || contents.document.querySelector('link[data-reader-fonts]')) return;
+        void contents
+            .addStylesheet(fontsUrl, 'reader-fonts')
+            .then(() =>
+                contents.document
+                    .querySelector(`link[href="${CSS.escape(this.style.fontsUrl!)}"]`)
+                    ?.setAttribute('data-reader-fonts', ''),
+            );
+    }
+
+    /** A rendition of the book in `layout`, with the reading style, telling the view where it is and its keys. */
+    private make(layout: EpubMode): Rendition {
+        const rendition = this.book.renderTo(this.stage, {
             width: '100%',
             height: '100%',
             allowScriptedContent: false,
-            ...(layout === 'scroll'
-                ? { flow: 'scrolled', manager: 'continuous' }
-                : layout === 'spread'
-                  ? { flow: 'paginated', spread: 'auto', minSpreadWidth: 800 }
-                  : { flow: 'paginated', spread: 'none' }),
+            ...layoutOf(layout),
         });
-        rendition.hooks.content.register(linkFonts);
-        rendition.themes.register({ sfe: rulesOf(style) });
+        rendition.hooks.content.register((contents: Contents) => this.linkFonts(contents));
+        rendition.themes.register({ sfe: rulesOf(this.style) });
         rendition.themes.select('sfe');
-        rendition.on('relocated', (location: Location) => events.relocated(placeOf(location)));
-        rendition.on('keydown', (event: KeyboardEvent) => events.key(event));
+        rendition.on('relocated', (location: Location) => this.events.relocated(this.placeOf(location)));
+        rendition.on('keydown', (event: KeyboardEvent) => this.events.key(event));
+        this.listenToSwipes(rendition);
+        return rendition;
+    }
+
+    /** A horizontal swipe on the pages turns one. */
+    private listenToSwipes(rendition: Rendition): void {
         let touch: { x: number; y: number } | null = null;
         rendition.on('touchstart', (event: TouchEvent) => {
             touch = event.touches.length === 1 ? { x: event.touches[0].screenX, y: event.touches[0].screenY } : null;
@@ -194,72 +318,8 @@ export async function openEpub(
                 Math.abs(end.screenX - touch.x) > SWIPE_PIXELS &&
                 Math.abs(end.screenX - touch.x) > Math.abs(end.screenY - touch.y)
             )
-                events.swipe(end.screenX < touch.x ? 1 : -1);
+                this.events.swipe(end.screenX < touch.x ? 1 : -1);
             touch = null;
         });
-        return rendition;
-    };
-
-    let rendition = make(mode);
-    await rendition.display(options.start ?? undefined).catch(() => rendition.display());
-    // How far through the book: counted once every chapter has been read (in the background).
-    void book.locations.generate(1600).then(
-        () => {
-            located = true;
-            const location = rendition.currentLocation();
-            if (location?.start) events.relocated(placeOf(location));
-        },
-        () => undefined,
-    );
-
-    const flatten = (
-        items: readonly { label: string; href: string; subitems?: unknown[] }[],
-        depth: number,
-        into: EpubTocItem[],
-    ) => {
-        for (const item of items) {
-            into.push({ label: item.label.trim(), href: item.href, depth });
-            flatten((item.subitems ?? []) as typeof items, depth + 1, into);
-        }
-        return into;
-    };
-
-    return {
-        title: metadata?.title?.trim() || null,
-        author: metadata?.creator?.trim() || null,
-        toc: flatten(navigation?.toc ?? [], 0, []),
-        next: () => void rendition.next(),
-        prev: () => void rendition.prev(),
-        display: (target) => void rendition.display(target),
-        setMode: async (layout) => {
-            if (layout === mode) return;
-            const place = rendition.currentLocation()?.start?.cfi;
-            rendition.destroy();
-            mode = layout;
-            rendition = make(layout);
-            await rendition.display(place);
-        },
-        setStyle: (next) => {
-            style = next;
-            rendition.themes.register({ sfe: rulesOf(style) });
-            rendition.themes.select('sfe');
-            for (const contents of rendition.getContents()) linkFonts(contents);
-        },
-        scrollBy: (pixels, pages = false) => {
-            const container = rendition.manager?.container;
-            container?.scrollBy({ top: pages ? pixels * container.clientHeight * 0.9 : pixels });
-        },
-        resize: () => {
-            if (!stage.clientWidth || !stage.clientHeight) return;
-            const place = rendition.currentLocation()?.start?.cfi ?? options.start ?? undefined;
-            rendition.resize();
-            // epub.js clears its pages on a new size and shows them again only once it knows where it is: a resize
-            // before that (the loading message going away, a phone's bar) left the book blank (e2e documents.spec.ts).
-            if (!rendition.getContents().length) void rendition.display(place).catch(() => rendition.display());
-        },
-        destroy: () => {
-            rendition.destroy();
-            book.destroy();
-        },
-    };
+    }
 }
