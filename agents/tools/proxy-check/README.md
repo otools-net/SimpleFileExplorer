@@ -22,7 +22,9 @@ bash agents/tools/proxy-check/run.sh --keep     # leaves it up (then: docker com
   - IIS (ARR) can't run here: not checked.
 - Two visitors, `visitor-a` (172.31.250.10) and `visitor-b` (.11), call `https://sfe.test:<port>`. Per proxy the
   script reads:
-  - **Local gate:** anonymous `GET api/v1/browse`: 401 = Local mode's gate let the visitor through, 403 = refused.
+  - **Local gate:** anonymous `GET api/v1/browse`: 401 = Local mode's gate let the visitor through, 403 = refused;
+    once as curl sends it (no `Origin` / `Referer`), once as a browser on the app's page (`Referer` of the public
+    name, `Sec-Fetch-Site: same-origin`), which `LocalVisitor` refuses since plan step 1.1.
   - **Cookie Secure:** the sign-in's `Set-Cookie` (= SFE saw https).
   - **onThisComputer:** `GET api/v1/installation` signed in (what `LocalVisitor.IsOnThisComputer` answered).
   - **One sign-in limit for two visitors:** five wrong passwords from a for a name, then one from b: "Too many"

@@ -40,7 +40,8 @@ library by others). Keep these rules when changing it.
   ([work-folder.md](../features/work-folder.md)).
 - New expensive routes (ffmpeg, full scans of the index) get a limit per caller.
 - What only "this computer" may do (setup without code, fast sign-in) goes through `LocalVisitor.IsOnThisComputer`
-  (loopback, not forwarded, loopback `Host`), never a bare loopback check ([local-start.md](../features/local-start.md)).
+  (loopback, not forwarded, loopback `Host`, no `Origin` / `Referer` of another host, not `Sec-Fetch-Site:
+  cross-site`: a proxy that says nothing still lets the browser's headers through), never a bare loopback check ([local-start.md](../features/local-start.md)).
   It is never enough by itself to skip a secret (tunnels and other users of the computer are loopback visitors too):
   the visitor also shows a token only who started SFE has (`LocalSetupLink`, `FastSignIn`).
 - A route that writes to the library asks `FileEndpoints.ProtectedFromWrites` (jobs: `IFileJobAccess.IsReadOnly`),
@@ -56,8 +57,8 @@ library by others). Keep these rules when changing it.
 ## Audit (2026-10-16)
 
 A second audit (2026-11-11, findings A1–A13; fixed but A13 and what each finding lists as left) is in
-[security-audit-2026-11.md](security-audit-2026-11.md). A third (2026-12-01, findings B1–B12, all open), for a server
-on the open internet, with the settings to check before going online, is in
+[security-audit-2026-11.md](security-audit-2026-11.md). A third (2026-12-01, findings B1–B12; B1 partly fixed), for a
+server on the open internet, with the settings to check before going online, is in
 [security-audit-2026-12.md](security-audit-2026-12.md).
 
 Already sound: path normalisation, PBKDF2-SHA512 210k, constant-time code compare, `X-SFE-Request` + SameSite=Lax
@@ -88,10 +89,11 @@ input, LIKE escaped, no `innerHTML` in the client.
   (timing, lockout, disabled messages, a locked account with a wrong password), tampered cookies, stamp change ends sessions and links.
 - **Local only:** setup without code from this computer without the setup link, with a wrong one, and with the
   right one from another address; setup without code and `api/session/start` from another address, through a local proxy
-  (`X-Forwarded-For`), with a foreign `Host` (DNS rebinding), after an account exists; a start link reused, late, or
+  (`X-Forwarded-For`), through a silent proxy (nginx's bare `proxy_pass`: `Origin` / `Referer` of the public name,
+  `Sec-Fetch-Site: cross-site`), with a foreign `Host` (DNS rebinding), after an account exists; a start link reused, late, or
   after a second server administrator.
 - **Local mode** ([server-modes.md](../features/server-modes.md)): any route but setup/session/installation/migration
-  from another computer (also via a local proxy or a foreign `Host`); a non-administrator signing in, or keeping a
+  from another computer (also via a local proxy, a silent one, or a foreign `Host`); a non-administrator signing in, or keeping a
   session made before the switch or before losing the Administrators group; guest access with `AnonymousGuests` on in
   the configuration; switching External → Local from the web. Known gaps: an external player's file link made before
   the switch works until it expires (`LibraryEndpoints` checks its claims, not the session), and a file job started

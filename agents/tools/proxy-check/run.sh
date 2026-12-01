@@ -60,12 +60,15 @@ sign_in() {
 
 verdict() { case "$1" in 401) echo "passes (401)" ;; 403) echo "refuses (403)" ;; *) echo "$1" ;; esac; }
 
-printf '\n| Proxy | Host SFE is given | Address seen | Local gate | Cookie Secure |'
-printf ' One sign-in limit for two visitors |\n|---|---|---|---|---|---|\n'
+printf '\n| Proxy | Host SFE is given | Address seen | Local gate, curl | Local gate, a browser | Cookie Secure |'
+printf ' One sign-in limit for two visitors |\n|---|---|---|---|---|---|---|\n'
 for scenario in nginx-bare:8001 nginx-headers:8002 caddy:8003 traefik:8004 apache:8005 apache-preserve-host:8006; do
     name=${scenario%%:*} port=${scenario##*:}
     gate=$(visit a -o /dev/null -w '%{http_code}' "https://sfe.test:$port/api/v1/browse?probe=$name")
-    gate=$(verdict "$gate")
+    # A browser's request from the app's page: its Referer names the public host (LocalVisitor reads it).
+    browser=$(visit a -o /dev/null -w '%{http_code}' -H "Referer: https://sfe.test:$port/" \
+        -H 'Sec-Fetch-Site: same-origin' "https://sfe.test:$port/api/v1/browse?probe=$name-browser")
+    gate=$(verdict "$gate") browser=$(verdict "$browser")
     cookie=$(sign_in a owner "$password" -D - -o /dev/null | tr -d '\r' | grep -i '^set-cookie:' \
         | grep -ci '; secure' || true)
     [ "$cookie" -gt 0 ] && secure=yes || secure=no
@@ -78,7 +81,8 @@ for scenario in nginx-bare:8001 nginx-headers:8002 caddy:8003 traefik:8004 apach
         | sed 's#.* GET \([a-z]*://[^/]*\)/.*#\1#' || true)
     address=$(grep "Sign-in refused for probe-$name from" <<<"$logs" | head -1 \
         | sed 's/.* from \([^ ]*\): .*/\1/' || true)
-    printf '| %s | %s | %s | %s | %s | %s |\n' "$name" "${host:-?}" "${address:-?}" "$gate" "$secure" "$shared"
+    printf '| %s | %s | %s | %s | %s | %s | %s |\n' "$name" "${host:-?}" "${address:-?}" "$gate" "$browser" "$secure" \
+        "$shared"
 done
 echo
 echo "Visitors: a = 172.31.250.10, b = 172.31.250.11. 'Host SFE is given' is before UseForwardedHeaders."

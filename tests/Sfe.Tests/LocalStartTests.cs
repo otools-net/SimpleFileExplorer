@@ -195,6 +195,73 @@ public sealed class LocalStartTests
     }
 
     [TestMethod]
+    [DataRow("Origin", "https://files.example.org", DisplayName = "Origin of the public name")]
+    [DataRow("Referer", "https://files.example.org/library", DisplayName = "Referer of the public name")]
+    [DataRow("Sec-Fetch-Site", "cross-site", DisplayName = "another site's page")]
+    [DataRow("Origin", "not an address", DisplayName = "an Origin that can't be read")]
+    public async Task ASetupLinkBroughtByASilentProxyStillNeedsTheCode(string header, string value)
+    {
+        // nginx's bare proxy_pass: loopback connection, Host localhost, no forwarding header (audit 2026-12 B1).
+        var factory = Factory();
+        var client = ApiClients.CreateWithSetupLink(factory);
+        client.DefaultRequestHeaders.TryAddWithoutValidation(header, value);
+
+        var info = await GetAsync<SetupInfo>(client, $"{V1}/setup");
+        using var setup = await client.PostAsJsonAsync(
+            $"{V1}/setup",
+            new SetupInput(null, "admin", "admin-password"),
+            TestContext.CancellationToken
+        );
+
+        Assert.IsTrue(info.CodeRequired);
+        Assert.AreEqual(HttpStatusCode.BadRequest, setup.StatusCode);
+    }
+
+    [TestMethod]
+    [DataRow("Origin", "https://files.example.org", DisplayName = "Origin of the public name")]
+    [DataRow("Referer", "https://files.example.org/library", DisplayName = "Referer of the public name")]
+    [DataRow("Sec-Fetch-Site", "cross-site", DisplayName = "another site's page")]
+    public async Task ASilentProxyOpensNeitherLocalModeNorTheStartLink(string header, string value)
+    {
+        var factory = Factory(settings => settings["Sfe:FastSignIn"] = "true");
+        await ApiClients.SetUpAsync(factory, TestContext.CancellationToken);
+        var token = await factory.Services.GetRequiredService<FastSignIn>().IssueAsync(TestContext.CancellationToken);
+        var browser = Browser(factory, ThisComputer);
+        browser.DefaultRequestHeaders.TryAddWithoutValidation(header, value);
+
+        using var browse = await browser.GetAsync($"{V1}/browse", TestContext.CancellationToken);
+        using (await browser.GetAsync($"/{FastSignIn.Route}?token={token}", TestContext.CancellationToken)) { }
+        var session = await GetAsync<SessionInfo>(browser, $"{V1}/session");
+
+        Assert.AreEqual(HttpStatusCode.Forbidden, browse.StatusCode);
+        StringAssert.Contains(
+            await browse.Content.ReadAsStringAsync(TestContext.CancellationToken),
+            ServerModes.LocalOnlyType
+        );
+        Assert.IsNull(session.User, "The start link is refused");
+    }
+
+    [TestMethod]
+    [DataRow("Origin", "http://localhost:5080", DisplayName = "its own page by name")]
+    [DataRow("Referer", "http://127.0.0.1:5080/library?path=a", DisplayName = "its own page by address")]
+    [DataRow("Referer", "http://[::1]:5080/", DisplayName = "its own page in IPv6")]
+    [DataRow("Sec-Fetch-Site", "same-origin", DisplayName = "the app's own requests")]
+    [DataRow("Origin", "null", DisplayName = "the Flash viewer's frame of no origin")]
+    public async Task ThisComputersOwnPagesStillPass(string header, string value)
+    {
+        var factory = Factory();
+        await ApiClients.SetUpAsync(factory, TestContext.CancellationToken);
+        var browser = Browser(factory, ThisComputer);
+        browser.DefaultRequestHeaders.TryAddWithoutValidation(header, value);
+        if (value == "null")
+            browser.DefaultRequestHeaders.Add("Sec-Fetch-Site", "cross-site");
+
+        using var browse = await browser.GetAsync($"{V1}/browse", TestContext.CancellationToken);
+
+        Assert.AreEqual(HttpStatusCode.Unauthorized, browse.StatusCode, "Local mode's gate let it through");
+    }
+
+    [TestMethod]
     public async Task AnInstallWithAccountsOrTheSwitchOffNeedsTheCode()
     {
         // An account exists (the administrators were deleted or disabled, say): not a new install.

@@ -41,7 +41,9 @@ each**, in order. Delete this plan once its last step is ticked, moving what sta
 
 ### Phase 1: the exposure itself (B1, B2) — no stored data
 
-- [ ] **1.1 "This computer" refuses what a proxy brought** (B1, S; after 0.1). `LocalVisitor.IsOnThisComputer` also
+- [x] **1.1 "This computer" refuses what a proxy brought** (B1, S; after 0.1). Done 2026-12-01: `Origin: null`
+  (the Flash viewer's frame of no origin, sent with `cross-site`) names no host and passes; an `Origin` that can't
+  be read counts as another host. The proxy check gained a browser-like column (a `Referer` of the public name). `LocalVisitor.IsOnThisComputer` also
   answers false when `Origin` or `Referer` names a host that isn't loopback, or `Sec-Fetch-Site` is `cross-site`. A
   request with none of them (curl on the computer) passes as today. Tests in `LocalStartTests` (one per header, the
   setup link, the fast sign-in, Local mode's gate in `RequestGuard`); the proxy check of 0.1 run again. Changelog
@@ -205,8 +207,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 ## Handover (read first when resuming)
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
-  2.0.0). **0.1 done** (`agents/tools/proxy-check/`), one commit per step from here (owner, 2026-12-01). Next:
-  **1.1** (then its proxy check again with `--build`).
+  2.0.0). **0.1–1.1 done**, one commit per step (owner, 2026-12-01). Next: **1.2**.
 - Traps known so far: 2.1 and the OpenAPI baseline; 1.4 needs a restart to take effect; 2.5 and the image rebuild
   are only seen working on GitHub; a model change needs two migrations of the same name plus the SQLite path;
   Docker Desktop and WSL are stopped after each live check (little memory here); in Git Bash, docker needs Windows

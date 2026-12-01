@@ -68,7 +68,9 @@ tests), `ServerModeTests`, `account.spec.ts`. The Docker image (External): [dock
 - Mode in the configuration (`Sfe:Mode`), not a database row, not build-time, not inferred from `Urls` or a proxy.
 - Missing key = Local once the setup is done (the upgrade of existing installs: no upgrade step, no database change);
   before the setup nothing is restricted, so a headless server can still be set up from another computer with the code.
-- `LocalVisitor.IsOnThisComputer` needs a loopback connection, no forwarded headers and a loopback `Host`: in Local mode
+- `LocalVisitor.IsOnThisComputer` needs a loopback connection, no forwarded headers, a loopback `Host` and no browser
+  header naming another host (`Origin`, `Referer`, `Sec-Fetch-Site: cross-site`: a proxy without forwarding headers,
+  [local-start.md](local-start.md)): in Local mode
   `http://<machine-name>:port` is refused even from the same computer, so messages name `http://localhost:<port>`.
 - Local mode does not rewrite `Urls` (existing installs keep their files): the guard refuses other computers instead.
 - External locks the paths also during the setup: who wants to pick them on the page does it while still Local.

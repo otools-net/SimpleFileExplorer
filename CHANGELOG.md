@@ -3,6 +3,16 @@
 What each version of SFE added or fixed. What an upgrade changes for an existing install (database, settings, first
 scan) is in [docs/upgrading.md](docs/upgrading.md).
 
+## Unreleased
+
+### Fixed
+
+- **Security: a reverse proxy that doesn't say it is one no longer makes every visitor "this computer".** Behind
+  nginx with a bare `proxy_pass` (no `proxy_set_header` lines), a Local server answered the whole internet and the
+  setup link and fast sign-in counted strangers as the server's own computer. SFE now also reads what the browser
+  says about the page it comes from (`Origin`, `Referer`, `Sec-Fetch-Site`): a page of another host is not this
+  computer. Programs on the computer itself (curl, an external player) work as before.
+
 ## 2.0.0-rc.1
 
 ### Breaking
