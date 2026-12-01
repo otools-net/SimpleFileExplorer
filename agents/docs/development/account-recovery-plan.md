@@ -163,10 +163,15 @@ moving what stays true into [accounts](../features/accounts.md) and a new featur
 
 ### Phase 5: closing
 
+- [ ] **5.0 Owner's changes** (S). `Sfe:Mail:PublicAddress` → `Sfe:PublicAddress` (server setting, its own key and
+  right `server.settings`; the E-mail page may still show it), `POST me/email/remove` → `DELETE me/email` (both not
+  released yet: no alias needed, but the OpenAPI baseline's removal is written again). Before it, the
+  `formats.spec.ts` fix in its own commit.
 - [ ] **5.1 Review and docs** (S). Security note: add the reset flows to [security](security.md)'s vectors (enumeration,
   host header, code guessing, mail bombing a user) and attack them from outside as plan 7.1 of the exposure work did;
   [server-modes](../features/server-modes.md) matrix (mail resets in Local mode); feature notes written, this plan
-  deleted with its index line; version per D10.
+  deleted with its index line; version per D10 (2.0). Owner's choices: a scripted local attack tool, the whole .NET
+  suite on Windows, Linux (WSL) and PostgreSQL 18.
 
 ## Found on the way (not this plan's; keep when the plan goes)
 
@@ -176,5 +181,14 @@ moving what stays true into [accounts](../features/accounts.md) and a new featur
 
 ## Decisions
 
+- Owner, 2026-12-01: **D10 → 2.0** (not 2.1): these features ship with the 2.0 release. D5 (`ResetFor` default
+  `Everyone`) and D6 (an administrator's address confirmed at once) confirmed; the other defaults stand as built.
+- Owner, 2026-12-01, changes of the build undone (step 5.0 below): the address for links is **`Sfe:PublicAddress`**
+  (server level, as D3 said), not `Sfe:Mail:PublicAddress`; removing one's own address is **`DELETE me/email`**
+  (password in the body), not `POST me/email/remove`. Kept as built: dates `PasswordChangeAsked` /
+  `SecondStepAsked`, the flag on `GET session`.
+- Owner, 2026-12-01, for the closing: attacks scripted against a local server (a committed tool in
+  `agents/tools/`); the whole .NET suite on PostgreSQL 18, on Windows and on Linux (WSL); the flaky
+  `formats.spec.ts` fixed in its own commit first.
 - 1.1: `Sfe:Mail:Folder` is configuration only (a folder the server writes to is never chosen from the web), and
   `MailSecurity.Auto` never falls back to plain text (STARTTLS required unless `None`).
