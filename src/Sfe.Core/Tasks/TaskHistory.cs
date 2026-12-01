@@ -176,33 +176,7 @@ public sealed partial class TaskHistory(
         {
             try
             {
-                await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-                foreach (var kind in Enum.GetValues<BackgroundTaskKind>())
-                {
-                    var row = await db
-                        .TaskRuns.AsNoTracking()
-                        .Where(r => r.Task == kind && r.Outcome != TaskOutcome.Skipped)
-                        .OrderByDescending(r => r.Id)
-                        .FirstOrDefaultAsync(cancellationToken);
-                    if (row is not null)
-                    {
-                        _last.TryAdd(
-                            kind,
-                            new TaskRunSummary(
-                                row.Id,
-                                row.Task,
-                                row.Path,
-                                row.Trigger,
-                                row.ScheduleId,
-                                Utc(row.Started),
-                                Utc(row.Finished),
-                                row.Outcome,
-                                row.Summary
-                            )
-                        );
-                    }
-                }
-
+                await LoadLastRunsAsync(cancellationToken);
                 _lastLoaded = true;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -212,6 +186,38 @@ public sealed partial class TaskHistory(
         }
 
         return new Dictionary<BackgroundTaskKind, TaskRunSummary>(_last);
+    }
+
+    /// <summary>
+    /// Reads the last run of each task from the database, once: runs recorded since are added as they end.
+    /// </summary>
+    private async Task LoadLastRunsAsync(CancellationToken cancellationToken)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        foreach (var kind in Enum.GetValues<BackgroundTaskKind>())
+        {
+            var row = await db
+                .TaskRuns.AsNoTracking()
+                .Where(r => r.Task == kind && r.Outcome != TaskOutcome.Skipped)
+                .OrderByDescending(r => r.Id)
+                .FirstOrDefaultAsync(cancellationToken);
+            if (row is null)
+                continue;
+            _last.TryAdd(
+                kind,
+                new TaskRunSummary(
+                    row.Id,
+                    row.Task,
+                    row.Path,
+                    row.Trigger,
+                    row.ScheduleId,
+                    Utc(row.Started),
+                    Utc(row.Finished),
+                    row.Outcome,
+                    row.Summary
+                )
+            );
+        }
     }
 
     /// <summary>Deletes the finished runs; returns how many.</summary>
