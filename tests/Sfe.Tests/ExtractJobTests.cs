@@ -342,6 +342,56 @@ public sealed class ExtractJobTests
         Assert.IsEmpty(Directory.GetDirectories(_library.FullPath("Media"), "*" + FileJobs.PartialSuffix));
     }
 
+    [TestMethod]
+    public async Task AGzOfOneFileIsPlacedWithoutANewFolder()
+    {
+        using (var file = File.Create(_library.FullPath("Media/notes.txt.gz")))
+        using (var gzip = new System.IO.Compression.GZipStream(file, System.IO.Compression.CompressionLevel.Fastest))
+            gzip.Write("hello"u8);
+
+        var job = await RunAsync(Extract("Media/notes.txt.gz", "Media"));
+
+        var result = job.Results.Single();
+        Assert.AreEqual(FileOperationStatus.Done, result.Status, result.Message);
+        Assert.AreEqual("Media", result.NewPath);
+        Assert.AreEqual("hello", File.ReadAllText(_library.FullPath("Media/notes.txt")));
+        Assert.IsFalse(Directory.Exists(_library.FullPath("Media/notes.txt")));
+    }
+
+    [TestMethod]
+    public async Task AnEmptyArchiveGivesNoNewPath()
+    {
+        Archive("Media/empty.zip");
+
+        var job = await RunAsync(Extract("Media/empty.zip", "Media"));
+
+        var result = job.Results.Single();
+        Assert.AreEqual(FileOperationStatus.Done, result.Status, result.Message);
+        Assert.IsNull(result.NewPath);
+        Assert.IsFalse(Directory.Exists(_library.FullPath("Media/empty")));
+        Assert.IsEmpty(Directory.GetDirectories(_library.FullPath("Media"), "*" + FileJobs.PartialSuffix));
+    }
+
+    [TestMethod]
+    public async Task ACutZipSaysWhyNothingWasExtracted()
+    {
+        Archive("Media/cut.zip", ("first.txt", "first"), ("second.txt", new string('x', 100_000)));
+        var full = _library.FullPath("Media/cut.zip");
+        var bytes = File.ReadAllBytes(full);
+        File.WriteAllBytes(full, bytes[..(bytes.Length / 2)]);
+
+        var job = await RunAsync(Extract("Media/cut.zip", "Media"));
+
+        var result = job.Results.Single();
+        Assert.AreEqual(FileOperationStatus.Done, result.Status, result.Message);
+        Assert.IsNull(result.NewPath);
+        Assert.AreEqual(
+            "Nothing was extracted. The zip has no directory: it is broken or cut off. The extraction stopped there.",
+            result.Message
+        );
+        Assert.IsEmpty(Directory.GetDirectories(_library.FullPath("Media"), "*" + FileJobs.PartialSuffix));
+    }
+
     private static FileJobRequest Extract(string archive, string target) =>
         new(FileJobKind.Extract, [archive], target, NewFolder: true);
 
