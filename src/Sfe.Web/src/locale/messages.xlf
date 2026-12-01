@@ -22799,9 +22799,17 @@ The search index is updated in the background. This can take a while on large fo
         <source>Could not list the kinds this server knows.</source>
       </segment>
     </unit>
+    <unit id="3843003486998520193">
+      <notes>
+        <note category="location">src/app/settings/setting-values.ts:31</note>
+      </notes>
+      <segment>
+        <source>Enter a whole number.</source>
+      </segment>
+    </unit>
     <unit id="1395493186609386132">
       <notes>
-        <note category="location">src/app/settings/settings-form.service.ts:277</note>
+        <note category="location">src/app/settings/settings-form.service.ts:278</note>
       </notes>
       <segment>
         <source>Set by the server&apos;s configuration: it can&apos;t be changed here.</source>
@@ -22809,7 +22817,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3512545929449324465">
       <notes>
-        <note category="location">src/app/settings/settings-form.service.ts:279</note>
+        <note category="location">src/app/settings/settings-form.service.ts:280</note>
       </notes>
       <segment>
         <source>Locked by the server&apos;s settings.</source>
@@ -22817,7 +22825,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2715345408293244387">
       <notes>
-        <note category="location">src/app/settings/settings-form.service.ts:281</note>
+        <note category="location">src/app/settings/settings-form.service.ts:282</note>
       </notes>
       <segment>
         <source>Locked by the space&apos;s settings.</source>
@@ -22825,7 +22833,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6818824027193058857">
       <notes>
-        <note category="location">src/app/settings/settings-form.service.ts:285</note>
+        <note category="location">src/app/settings/settings-form.service.ts:286</note>
       </notes>
       <segment>
         <source>A setting of the whole server: server administrators change it in the server&apos;s settings.</source>
@@ -22833,7 +22841,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1103851981245316362">
       <notes>
-        <note category="location">src/app/settings/settings-form.service.ts:286</note>
+        <note category="location">src/app/settings/settings-form.service.ts:287</note>
       </notes>
       <segment>
         <source>Set in each space&apos;s own settings.</source>
@@ -22841,23 +22849,15 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5021897056852458039">
       <notes>
-        <note category="location">src/app/settings/settings-form.service.ts:287</note>
+        <note category="location">src/app/settings/settings-form.service.ts:288</note>
       </notes>
       <segment>
         <source>You don&apos;t have the right to change the settings of this section.</source>
       </segment>
     </unit>
-    <unit id="7669041811842935059">
-      <notes>
-        <note category="location">src/app/settings/settings-form.service.ts:431</note>
-      </notes>
-      <segment>
-        <source>Could not save the settings: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
-      </segment>
-    </unit>
     <unit id="4044950704486439850">
       <notes>
-        <note category="location">src/app/settings/settings-form.service.ts:438</note>
+        <note category="location">src/app/settings/settings-form.service.ts:407</note>
       </notes>
       <segment>
         <source>Your settings saved.</source>
@@ -22865,15 +22865,23 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2037812837109831482">
       <notes>
-        <note category="location">src/app/settings/settings-form.service.ts:438</note>
+        <note category="location">src/app/settings/settings-form.service.ts:407</note>
       </notes>
       <segment>
         <source>Settings saved.</source>
       </segment>
     </unit>
+    <unit id="7669041811842935059">
+      <notes>
+        <note category="location">src/app/settings/settings-form.service.ts:461</note>
+      </notes>
+      <segment>
+        <source>Could not save the settings: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
+      </segment>
+    </unit>
     <unit id="6343326352488497628">
       <notes>
-        <note category="location">src/app/settings/settings-form.service.ts:473</note>
+        <note category="location">src/app/settings/settings-form.service.ts:495</note>
       </notes>
       <segment>
         <source>Could not reset the settings: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -22881,7 +22889,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9071182601135285772">
       <notes>
-        <note category="location">src/app/settings/settings-form.service.ts:483</note>
+        <note category="location">src/app/settings/settings-form.service.ts:505</note>
       </notes>
       <segment>
         <source>Tag history cleared.</source>
@@ -22889,7 +22897,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7898088019118519948">
       <notes>
-        <note category="location">src/app/settings/settings-form.service.ts:485</note>
+        <note category="location">src/app/settings/settings-form.service.ts:507</note>
       </notes>
       <segment>
         <source>Could not clear the tag history: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -22897,7 +22905,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7655031372812103662">
       <notes>
-        <note category="location">src/app/settings/settings-form.service.ts:491</note>
+        <note category="location">src/app/settings/settings-form.service.ts:513</note>
       </notes>
       <segment>
         <source>Forget the searches made in this browser? The search box stops suggesting them.</source>
@@ -22905,7 +22913,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1316637874229988771">
       <notes>
-        <note category="location">src/app/settings/settings-form.service.ts:494</note>
+        <note category="location">src/app/settings/settings-form.service.ts:516</note>
       </notes>
       <segment>
         <source>Search history cleared.</source>
@@ -22913,7 +22921,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9218316787880943229">
       <notes>
-        <note category="location">src/app/settings/settings-form.service.ts:503</note>
+        <note category="location">src/app/settings/settings-form.service.ts:525</note>
       </notes>
       <segment>
         <source>Could not reload the settings: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -22921,7 +22929,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7192178365851802274">
       <notes>
-        <note category="location">src/app/settings/settings-form.service.ts:572</note>
+        <note category="location">src/app/settings/settings-form.service.ts:576</note>
       </notes>
       <segment>
         <source>Some settings need fixing (see the marked sections).</source>
@@ -22929,18 +22937,10 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3670837598205437602">
       <notes>
-        <note category="location">src/app/settings/settings-form.service.ts:573</note>
+        <note category="location">src/app/settings/settings-form.service.ts:577</note>
       </notes>
       <segment>
         <source>Could not save the settings.</source>
-      </segment>
-    </unit>
-    <unit id="3843003486998520193">
-      <notes>
-        <note category="location">src/app/settings/settings-form.service.ts:584</note>
-      </notes>
-      <segment>
-        <source>Enter a whole number.</source>
       </segment>
     </unit>
     <unit id="5706541971295412832">

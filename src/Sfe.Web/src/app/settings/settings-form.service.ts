@@ -13,6 +13,7 @@ import { SidebarService } from '../library/sidebar/sidebar.service';
 import { tagHistoryTexts } from './tag-history-texts';
 import { getValue, SettingField, SettingGroup, SIMPLE_SETTINGS, TABS } from './settings-schema';
 import { partlySaved, resetTexts } from './settings-texts';
+import { invalidNumbers, storedValue } from './setting-values';
 
 const SHOW_ALL_KEY = 'sfe.settings.showAll';
 const LEVEL_KEY = 'sfe.settings.level';
@@ -391,46 +392,14 @@ export class SettingsForm {
         const own = this.edits();
         if (own) all.set(shown, own);
         const levels = SAVE_ORDER.filter((level) => all.has(level));
-
-        // Numbers are checked here first, in the order the levels save.
-        for (const level of levels) {
-            const local = this.invalidNumbers(all.get(level)!);
-            if (local) {
-                await this.showLevel(level);
-                this.showErrors(local);
-                return 'invalid';
-            }
-        }
+        if (await this.refuseInvalidNumbers(levels, all)) return 'invalid';
 
         const saved: SettingLevel[] = [];
         this.saving.set(true);
         try {
             for (const level of levels) {
-                const changes = this.toChanges(all.get(level)!, level);
-                try {
-                    const view =
-                        level === 'user'
-                            ? await this.api.savePreferenceChanges(changes)
-                            : await this.api.saveSettingChanges(changes, this.states() ? level : undefined);
-                    saved.push(level);
-                    if (level === this.level()) this.fill(view);
-                    else
-                        this.pending.update((pending) => {
-                            const next = new Map(pending);
-                            next.delete(level);
-                            return next;
-                        });
-                } catch (error) {
-                    if (saved.length) await this.applied();
-                    if (error instanceof ApiError && error.errors) {
-                        await this.showLevel(level);
-                        this.showErrors(error.errors);
-                        if (saved.length) this.toasts.warning(partlySaved(level));
-                        return 'invalid';
-                    }
-                    this.toasts.error($localize`Could not save the settings: ${(error as Error).message}:reason:`);
-                    return 'failed';
-                }
+                const stopped = await this.saveLevel(level, all.get(level)!, saved);
+                if (stopped) return stopped;
             }
         } finally {
             this.saving.set(false);
@@ -438,6 +407,59 @@ export class SettingsForm {
         this.toasts.success(shown === 'user' ? $localize`Your settings saved.` : $localize`Settings saved.`);
         if (saved.length) await this.applied();
         return 'saved';
+    }
+
+    /** Checks the numbers first, in the order the levels save: the first level with a wrong one shows; true then. */
+    private async refuseInvalidNumbers(levels: SettingLevel[], all: Map<SettingLevel, LevelEdits>): Promise<boolean> {
+        for (const level of levels) {
+            const local = invalidNumbers(all.get(level)!.controls, this.fields);
+            if (local) {
+                await this.showLevel(level);
+                this.showErrors(local);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Saves the changes of one level, added to `saved` once done; the outcome when it stopped the save (refused or
+     * failed), else null. The level shown takes the server's answer; another one forgets its kept changes.
+     */
+    private async saveLevel(
+        level: SettingLevel,
+        edits: LevelEdits,
+        saved: SettingLevel[],
+    ): Promise<SaveOutcome | null> {
+        const changes = this.toChanges(edits, level);
+        try {
+            const view =
+                level === 'user'
+                    ? await this.api.savePreferenceChanges(changes)
+                    : await this.api.saveSettingChanges(changes, this.states() ? level : undefined);
+            saved.push(level);
+            if (level === this.level()) this.fill(view);
+            else this.pending.update((pending) => new Map([...pending].filter(([kept]) => kept !== level)));
+            return null;
+        } catch (error) {
+            return this.notSaved(level, error, saved.length > 0);
+        }
+    }
+
+    /**
+     * A level's save went wrong: refused values show by their fields (`invalid`), anything else is a toast
+     * (`failed`). The levels saved before it apply first.
+     */
+    private async notSaved(level: SettingLevel, error: unknown, someSaved: boolean): Promise<SaveOutcome> {
+        if (someSaved) await this.applied();
+        if (error instanceof ApiError && error.errors) {
+            await this.showLevel(level);
+            this.showErrors(error.errors);
+            if (someSaved) this.toasts.warning(partlySaved(level));
+            return 'invalid';
+        }
+        this.toasts.error($localize`Could not save the settings: ${(error as Error).message}:reason:`);
+        return 'failed';
     }
 
     /** Shows `level` (its kept changes over its settings) unless it shows already. */
@@ -450,7 +472,7 @@ export class SettingsForm {
         const values = Object.fromEntries(
             Object.entries(edits.controls)
                 .filter(([key]) => this.fields.has(key))
-                .map(([key, control]) => [key, this.toValue(this.fields.get(key)!, control)]),
+                .map(([key, control]) => [key, storedValue(this.fields.get(key)!, control)]),
         );
         return level === 'user' ? { values } : { values, lock: [...edits.locked], unlock: [...edits.unlocked] };
     }
@@ -537,24 +559,6 @@ export class SettingsForm {
         this.showErrors(null);
     }
 
-    /** A control's value as the server stores it (a `preset` choice only fills other fields: not called for one). */
-    private toValue(field: SettingField, control: ControlValue): unknown {
-        if (field.type === 'checkbox') return Boolean(control);
-        if (field.type === 'number' || (field.type === 'select' && field.numeric))
-            return String(control).trim() === '' ? NaN : Number(control);
-        if (field.type === 'list' || field.type === 'multi-select')
-            return String(control)
-                .split('\n')
-                .map((v) => v.trim())
-                .filter(Boolean);
-        if (field.type === 'extensions')
-            return String(control)
-                .split(/[,\s]+/)
-                .map((v) => v.trim())
-                .filter(Boolean);
-        return String(control).trim() || null;
-    }
-
     /** Shows `errors` (messages by setting key) next to their fields; messages for unknown keys go to the summary. */
     private showErrors(errors: Record<string, string[]> | null): void {
         const known: Record<string, string> = {};
@@ -573,16 +577,5 @@ export class SettingsForm {
                       : $localize`Could not save the settings.`) + (remaining.length ? ` ${remaining.join(' ')}` : '')
                 : null,
         );
-    }
-
-    /** The changed numbers that are not whole (or empty), checked before asking the server. */
-    private invalidNumbers(edits: LevelEdits): Record<string, string[]> | null {
-        const errors: Record<string, string[]> = {};
-        for (const [key, control] of Object.entries(edits.controls)) {
-            const field = this.fields.get(key);
-            if (field?.type === 'number' && !Number.isInteger(this.toValue(field, control)))
-                errors[key] = [$localize`Enter a whole number.`];
-        }
-        return Object.keys(errors).length ? errors : null;
     }
 }
