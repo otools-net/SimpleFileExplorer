@@ -11,7 +11,7 @@ public sealed class UploadArrivals(DirectoryIndexer indexer, LibraryBrowser brow
     /// Indexed at once (with the folders made on the way), so that it shows as indexed and can be tagged; best effort:
     /// the next scan does it otherwise.
     /// </summary>
-    internal async Task IndexAsync(string destination, CancellationToken cancellationToken)
+    internal async Task TryIndexAsync(string destination, CancellationToken cancellationToken)
     {
         try
         {

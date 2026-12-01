@@ -59,7 +59,7 @@ public sealed class Trash(
         }
         catch
         {
-            await storage.ForgetAsync(entry.Id, holder);
+            await storage.TryForgetAsync(entry.Id, holder);
             throw;
         }
 
@@ -111,7 +111,7 @@ public sealed class Trash(
         }
         catch
         {
-            await storage.ForgetAsync(entry.Id, holder);
+            await storage.TryForgetAsync(entry.Id, holder);
             throw;
         }
         changes.TellEntriesChanged();
@@ -136,9 +136,23 @@ public sealed class Trash(
         var cached = await index.FilesOfAsync(full, isFolder, cancellationToken);
         FileTree.Delete(full);
 
+        await TryForgetAsync(full, relative, isFolder);
+        previews.DeleteLater(cached);
+        changes.FolderChanged(full);
+        logger.LogInformation("{Account} deleted {Path} permanently", actor.Name, relative);
+    }
+
+    /// <summary>
+    /// What SFE kept about something deleted for good forgotten: its index rows, a folder's rules and default tags;
+    /// best effort (the next scan forgets the rows).
+    /// </summary>
+    private async Task TryForgetAsync(string full, string relative, bool isFolder)
+    {
         try
         {
-            await ForgetAsync(full, relative, isFolder);
+            await index.ForgetRowsAsync(full);
+            if (isFolder)
+                await folderSettings.ForgetAsync(relative);
         }
         catch (Exception ex)
         {
@@ -148,19 +162,6 @@ public sealed class Trash(
                 relative
             );
         }
-        previews.DeleteLater(cached);
-        changes.FolderChanged(full);
-        logger.LogInformation("{Account} deleted {Path} permanently", actor.Name, relative);
-    }
-
-    /// <summary>
-    /// What SFE kept about something deleted for good: its index rows, a folder's rules and default tags.
-    /// </summary>
-    private async Task ForgetAsync(string full, string relative, bool isFolder)
-    {
-        await index.ForgetRowsAsync(full);
-        if (isFolder)
-            await folderSettings.ForgetAsync(relative);
     }
 
     /// <summary>The entry of what is moved to the trash, measured and saved before the disk changes.</summary>

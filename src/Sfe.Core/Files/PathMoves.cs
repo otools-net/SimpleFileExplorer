@@ -37,14 +37,16 @@ public sealed class PathMoves(
     public async Task MoveAsync(string from, string to, bool isFolder, CancellationToken cancellationToken = default)
     {
         var move = PathMove.Of(paths, from, to, isFolder);
-        await StepAsync(move, "index rows", () => indexRows.MoveAsync(move.From, move.To, isFolder, cancellationToken));
+        await TryStepAsync(move, "index rows", () =>
+            indexRows.MoveAsync(move.From, move.To, isFolder, cancellationToken)
+        );
         if (isFolder)
             await MoveFolderPathsAsync(move, cancellationToken);
         // Moved into another folder: its files get the default tags of their new place.
-        await StepAsync(move, "default tags of the new place", () =>
+        await TryStepAsync(move, "default tags of the new place", () =>
             library.ApplyDefaultTagsAsync(move, cancellationToken)
         );
-        await StepAsync(move, "previous versions", () => library.MoveVersionsAsync(move, cancellationToken));
+        await TryStepAsync(move, "previous versions", () => library.MoveVersionsAsync(move, cancellationToken));
         await MoveAccountPathsAsync(move, cancellationToken);
 
         tags.InvalidateFileCounts();
@@ -67,6 +69,13 @@ public sealed class PathMoves(
     public async Task ForgetMergedAsync(string full, CancellationToken cancellationToken = default)
     {
         full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(full));
+        await TryForgetMergedAsync(full, cancellationToken);
+        browser.Invalidate(Path.GetDirectoryName(full)!);
+    }
+
+    /// <summary>The index row and default tags of a folder merged away forgotten; best effort.</summary>
+    private async Task TryForgetMergedAsync(string full, CancellationToken cancellationToken)
+    {
         try
         {
             await indexRows.ForgetAsync(full, cancellationToken);
@@ -81,27 +90,26 @@ public sealed class PathMoves(
                 full
             );
         }
-        browser.Invalidate(Path.GetDirectoryName(full)!);
     }
 
     /// <summary>The library's settings, task schedules and default tags naming a moved folder or below.</summary>
     private async Task MoveFolderPathsAsync(PathMove move, CancellationToken cancellationToken)
     {
-        await StepAsync(move, "settings", () => library.MoveSettingsAsync(move, cancellationToken));
-        await StepAsync(move, "task schedules", () => library.MoveSchedulesAsync(move, cancellationToken));
-        await StepAsync(move, "default tags", () => library.MoveDefaultTagsAsync(move, cancellationToken));
+        await TryStepAsync(move, "settings", () => library.MoveSettingsAsync(move, cancellationToken));
+        await TryStepAsync(move, "task schedules", () => library.MoveSchedulesAsync(move, cancellationToken));
+        await TryStepAsync(move, "default tags", () => library.MoveDefaultTagsAsync(move, cancellationToken));
     }
 
     /// <summary>What accounts keep by path here: quick links, home folders (of a folder), recent files.</summary>
     private async Task MoveAccountPathsAsync(PathMove move, CancellationToken cancellationToken)
     {
-        await StepAsync(move, "quick links", () => accounts.MoveQuickLinksAsync(move, cancellationToken));
-        await StepAsync(move, "home folders", () => accounts.MoveHomeFoldersAsync(move, cancellationToken));
-        await StepAsync(move, "recent files", () => accounts.MoveRecentFilesAsync(move, cancellationToken));
+        await TryStepAsync(move, "quick links", () => accounts.MoveQuickLinksAsync(move, cancellationToken));
+        await TryStepAsync(move, "home folders", () => accounts.MoveHomeFoldersAsync(move, cancellationToken));
+        await TryStepAsync(move, "recent files", () => accounts.MoveRecentFilesAsync(move, cancellationToken));
     }
 
     /// <summary>One part of a move, done on its own: a failure is logged and the next part goes on.</summary>
-    private async Task StepAsync(PathMove move, string what, Func<Task> step)
+    private async Task TryStepAsync(PathMove move, string what, Func<Task> step)
     {
         try
         {

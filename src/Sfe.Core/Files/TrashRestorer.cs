@@ -161,6 +161,15 @@ public sealed class TrashRestorer(
         storage.TryDeleteHolder(entry);
         if (entry.IsFolder)
             await folderSettings.GiveBackAsync(entry, restored.TargetPath);
+        await TryGiveTagsBackAsync(entry, restored);
+        await storage.DeleteRowAsync(entry.Id, CancellationToken.None);
+        changes.FolderChanged(restored.Target);
+        changes.TellEntriesChanged();
+    }
+
+    /// <summary>The restored files indexed and given their tags back; best effort.</summary>
+    private async Task TryGiveTagsBackAsync(TrashEntry entry, Restored restored)
+    {
         try
         {
             await index.IndexAndGiveTagsBackAsync(entry, restored.Target);
@@ -169,9 +178,6 @@ public sealed class TrashRestorer(
         {
             logger.LogWarning(ex, "The tags of {Path} could not be given back", restored.TargetPath);
         }
-        await storage.DeleteRowAsync(entry.Id, CancellationToken.None);
-        changes.FolderChanged(restored.Target);
-        changes.TellEntriesChanged();
     }
 
     /// <summary>An entry to restore: the entry, where its file is in the trash, the folder it was in.</summary>

@@ -54,17 +54,7 @@ public sealed class FileOperations(
             return DiskFailure(ex, $"The folder “{item.Name}” could not be created");
         }
 
-        // Indexed at once where its parent is, so that it isn't shown as "not indexed" until the next scan.
-        try
-        {
-            await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-            if (await indexer.FolderIdAsync(db, item.ParentFull, create: false, cancellationToken) is not null)
-                await indexer.FolderIdAsync(db, item.Target, create: true, cancellationToken);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            logger.LogWarning(ex, "Could not index the new folder {Name}", item.Target);
-        }
+        await TryIndexNewFolderAsync(item, cancellationToken);
 
         browser.Invalidate(item.ParentFull);
         var created = browser.ToItem(new DirectoryInfo(item.Target))!;
@@ -95,6 +85,35 @@ public sealed class FileOperations(
         if (await WriteNewAsync(item, stream, content, actor, cancellationToken) is { } notWritten)
             return notWritten;
 
+        await TryIndexNewFileAsync(item, cancellationToken);
+
+        browser.Invalidate(item.ParentFull);
+        var created = browser.ToItem(new FileInfo(item.Target))!;
+        logger.LogInformation("{Account} created the file {Path}", actor.Name, created.Path);
+        return new FileOperationResult(FileOperationStatus.Done, created);
+    }
+
+    /// <summary>
+    /// The new folder indexed at once where its parent is, so that it isn't shown as "not indexed" until the next scan;
+    /// best effort.
+    /// </summary>
+    private async Task TryIndexNewFolderAsync(NewItem item, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+            if (await indexer.FolderIdAsync(db, item.ParentFull, create: false, cancellationToken) is not null)
+                await indexer.FolderIdAsync(db, item.Target, create: true, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Could not index the new folder {Name}", item.Target);
+        }
+    }
+
+    /// <summary>The new file indexed at once; best effort (the next scan does it otherwise).</summary>
+    private async Task TryIndexNewFileAsync(NewItem item, CancellationToken cancellationToken)
+    {
         try
         {
             await indexer.IndexFilesAsync([item.Target], cancellationToken);
@@ -103,11 +122,6 @@ public sealed class FileOperations(
         {
             logger.LogWarning(ex, "Could not index the new file {Name}", item.Target);
         }
-
-        browser.Invalidate(item.ParentFull);
-        var created = browser.ToItem(new FileInfo(item.Target))!;
-        logger.LogInformation("{Account} created the file {Path}", actor.Name, created.Path);
-        return new FileOperationResult(FileOperationStatus.Done, created);
     }
 
     /// <summary>

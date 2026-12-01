@@ -50,7 +50,7 @@ public sealed class PreviewCacheMoves(
         {
             _cacheMoves = _cacheMoves
                 .ContinueWith(
-                    _ => MoveCachesAsync(from, to),
+                    _ => TryMoveCachesAsync(from, to),
                     CancellationToken.None,
                     TaskContinuationOptions.None,
                     TaskScheduler.Default
@@ -64,7 +64,7 @@ public sealed class PreviewCacheMoves(
     /// place): in the background, as a folder can hold a hundred thousand files. Files not indexed lose theirs, which
     /// are made again when needed.
     /// </summary>
-    private async Task MoveCachesAsync(string from, string to)
+    private async Task TryMoveCachesAsync(string from, string to)
     {
         try
         {

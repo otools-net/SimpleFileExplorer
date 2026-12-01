@@ -89,7 +89,7 @@ public sealed class UploadFinisher(
         if (MoveIntoPlace(upload, landing, request.Actor) is { } failed)
             return failed;
         records.Remove(upload);
-        await arrivals.IndexAsync(landing.Destination, cancellationToken);
+        await arrivals.TryIndexAsync(landing.Destination, cancellationToken);
         return arrivals.Landed(upload, landing.Destination, landing.Created, request.Actor);
     }
 

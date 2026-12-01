@@ -69,7 +69,7 @@ public sealed class TrashStorage(IDbContextFactory<SfeDbContext> dbFactory, Work
     }
 
     /// <summary>An entry whose disk step failed: nothing of it stays.</summary>
-    internal async Task ForgetAsync(int entryId, string holder)
+    internal async Task TryForgetAsync(int entryId, string holder)
     {
         try
         {

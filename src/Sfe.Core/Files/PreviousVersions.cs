@@ -96,7 +96,7 @@ public sealed class PreviousVersions(
             return FileOperations.DiskFailure(ex, "The previous version could not be copied");
         }
 
-        await IndexAsync(target, () => indexer.IndexFilesAsync([target], CancellationToken.None));
+        await TryIndexAsync(target, () => indexer.IndexFilesAsync([target], CancellationToken.None));
         logger.LogInformation("{Account} restored a previous version of {Path} as {Name}", actor.Name, canonical, name);
         return new FileOperationResult(FileOperationStatus.Done, browser.ToItem(new FileInfo(target)));
     }
@@ -148,7 +148,7 @@ public sealed class PreviousVersions(
 
         // Restored: what follows can't undo it.
         await purge.PurgeAsync(id, null, CancellationToken.None);
-        await IndexAsync(full, () => indexer.RefreshFileAsync(full, CancellationToken.None));
+        await TryIndexAsync(full, () => indexer.RefreshFileAsync(full, CancellationToken.None));
         logger.LogInformation("{Account} restored a previous version of {Path}", actor.Name, canonical);
         return new FileOperationResult(FileOperationStatus.Done, browser.ToItem(new FileInfo(full)), TrashId: keptId);
     }
@@ -186,7 +186,7 @@ public sealed class PreviousVersions(
     }
 
     /// <summary>The file indexed by <paramref name="index"/>, then the listings of its folder refreshed.</summary>
-    private async Task IndexAsync(string full, Func<Task> index)
+    private async Task TryIndexAsync(string full, Func<Task> index)
     {
         try
         {

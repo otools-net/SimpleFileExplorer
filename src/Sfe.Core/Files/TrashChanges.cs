@@ -26,6 +26,12 @@ public sealed class TrashChanges(LibraryBrowser browser, TagService tags, ILogge
     internal void TellEntriesChanged()
     {
         Interlocked.Increment(ref _entryChanges);
+        TryTellListeners();
+    }
+
+    /// <summary>The listeners of <see cref="EntriesChanged"/> told; one failing is only logged.</summary>
+    private void TryTellListeners()
+    {
         try
         {
             EntriesChanged?.Invoke();

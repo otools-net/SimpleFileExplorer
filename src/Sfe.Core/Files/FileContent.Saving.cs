@@ -282,8 +282,20 @@ public sealed partial class FileContent
         CancellationToken cancellationToken
     )
     {
+        await TryRefreshIndexAsync(file);
+        browser.Invalidate(Path.GetDirectoryName(file.Full)!);
+        logger.LogInformation("{Account} saved {Path}", actor.Name, file.Canonical);
+        // Read back from the disk: the same token as one computed from the bytes, without holding them.
+        var version = await FileVersion.OfFileAsync(file.Full, cancellationToken);
+        return new OverwriteResult(OverwriteStatus.Done, version, trashId);
+    }
+
+    /// <summary>The index row takes the new content; best effort (the next scan does it otherwise).</summary>
+    private async Task TryRefreshIndexAsync(SavedFile file)
+    {
         try
         {
+            // Saved: what follows can't undo it, so it no longer stops when the person leaves.
             await indexer.RefreshFileAsync(file.Full, CancellationToken.None);
         }
         catch (Exception ex)
@@ -294,11 +306,6 @@ public sealed partial class FileContent
                 file.Canonical
             );
         }
-        browser.Invalidate(Path.GetDirectoryName(file.Full)!);
-        logger.LogInformation("{Account} saved {Path}", actor.Name, file.Canonical);
-        // Read back from the disk: the same token as one computed from the bytes, without holding them.
-        var version = await FileVersion.OfFileAsync(file.Full, cancellationToken);
-        return new OverwriteResult(OverwriteStatus.Done, version, trashId);
     }
 
     /// <summary>A file being saved over: its full path and its path in the library.</summary>
