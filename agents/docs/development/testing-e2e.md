@@ -7,6 +7,11 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
   `Many photos/`: 600 copies of a 20 KB photo, made per run), starts the app on :5181 (External mode, SQLite) through
   Playwright's `webServer`, which stops it after; `setup/global-setup.ts` makes `admin` and `sam`, scans, saves their
   sign-ins. `SFE_E2E_SKIP_BUILD=1` reuses the build: ~10 s instead of ~45 s before the first test.
+- The full set (2026-12-01): 502 passed, `smoke.spec` on `desktop` failed once (the item menu didn't open) and passed
+  three times alone: a flake under load.
+- Accounts of the global setup: `admin`, `sam` (the specs' shared sessions: never end them everywhere), `pat` (signed
+  out everywhere by `accounts.spec`), `tess` (has a second step; its secret beside the auth files; a code works once,
+  so a spec waits for the next time step when another device took it: `fixtures/totp.ts`).
 - Devices (projects): `android` (Pixel 7, Edge), `android-small` (360 px), `android-slow` (CPU 4× slower, only
   `@timing` specs), `iphone` (WebKit, iPhone 13), `landscape` (800×360: menus are popups, not sheets), `desktop`
   (only `@desktop` specs).

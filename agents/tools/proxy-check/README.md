@@ -1,7 +1,8 @@
 # Proxy check: what SFE sees behind a reverse proxy
 
 What SFE takes for the visitor's address, scheme and host behind the usual reverse proxies, checked live in Docker
-(internet-exposure plan step 0.1, finding B1 of [security-audit-2026-12](../../docs/development/security-audit-2026-12.md)).
+(step 0.1 of the 2026-12 audit's plan, done; finding B1 of
+[security-audit-2026-12](../../docs/development/security-audit-2026-12.md)).
 How SFE reads a proxy: [security](../../docs/development/security.md), `LocalVisitor`, `UseForwardedHeaders`.
 
 ```sh

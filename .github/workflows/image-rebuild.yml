@@ -1,5 +1,5 @@
 # The newest release's Docker image built again every week (owner's decision D8 of
-# agents/docs/development/internet-exposure-plan.md, audit B11): the same SFE, from that version's git tag, on the
+# agents/docs/development/security.md, audit B11 of security-audit-2026-12.md): the same SFE, from that version's git tag, on the
 # base image and ffmpeg of the day, so their security fixes reach whoever pulls ghcr.io/otools-net/sfe:latest.
 # Republishes :latest, :<version> and :<major>.<minor> of the newest version without a pre-release part; :edge and
 # older versions are left as they are. "Run workflow" (Actions tab) does it at once.

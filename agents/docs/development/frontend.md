@@ -2,6 +2,9 @@
 
 Code: `src/Sfe.Web/src/app/`, styles in `src/Sfe.Web/src/styles/`. Build mechanics: [build.md](../environment/build.md).
 
+- A CommonJS npm package loaded with `import()` may put its functions under `default` once bundled (it worked in
+  Vitest, failed in the built app: `qrcode`, `account/second-step.component.ts`); a `@types/…` package that brings
+  Node's types into the app types its timers as Node's: declare the few functions used in `src/types/` instead.
 - Standalone components with `ChangeDetectionStrategy.OnPush`, `input()`/`output()`/`viewChild()`, state in signals
   (the app is zoneless: a change outside a signal is not drawn), `inject()`, built-in control flow
   (`@if`/`@for`/`@switch`), 4-space indents (root `.editorconfig`), `strict` + `strictTemplates`.

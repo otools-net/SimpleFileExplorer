@@ -113,3 +113,7 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
 - Tests read handlers by reflection (`AccessTests.EveryRouteTakingAPathSaysHowFolderRulesApply` looks for a path in
   parameters and in the records they bind): an `[AsParameters]` record can change what they see; run the full suite
   after each endpoints file, not only the route tests.
+- The 2026-12 security work grew files already over 400 lines without splitting them (a refactoring of its own, not
+  done): `SessionEndpoints.cs`, `AccessService.cs`, `AccessEndpoints.cs`, `RightCatalog.cs`, `FileEndpoints.cs`,
+  `InstallationSettings.cs`, `api.service.ts`, `reader.css`; `exposure-texts.ts` has 7 long `$localize` lines and
+  `exposure-check.component.html` 1. `measure.mjs --check` names them; the baseline was not rewritten.

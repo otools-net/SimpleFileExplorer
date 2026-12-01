@@ -274,3 +274,20 @@ Personal access tokens (`Authorization: Bearer`, [access-tokens.md](../features/
 | More tokens than allowed; a longer life; rights or a library the account doesn't hold | Service `AnAccountHoldsAtMostTheTokensAllowed`, `ATokenLivesNoLongerThanAllowed`, `ATokensRightsAndLibraryAreAmongTheAccounts` |
 | An access token limited in rights or library using connections | see [Connections](#connections) (by review only) |
 | External player and Flash links made with a token | known gap: they carry the account, not the token (see [access-tokens.md](../features/access-tokens.md#gotchas)) |
+
+## Decisions of the 2026-12 audit
+
+Taken while addressing [security-audit-2026-12](security-audit-2026-12.md) (its plan is done and removed; git keeps
+it). They hold for later work:
+
+- **Nothing protective is switched on silently on an existing install** (`RequireHttps`, `AllowedHosts`, the second
+  step, `LinksOutsideLibrary`): the exposure check proposes; new installs may start safer (links read-only).
+- **The second step is TOTP only** (offline, fully local): no SMS, e-mail or passkeys. Optional per account, required
+  only by `Sfe:Security:RequireSecondStep`.
+- **Access tokens and the fast sign-in link skip the second step**: a token is made by a signed-in account and is
+  itself a long secret; the link works once, from this computer, with a token only its starter has.
+- **The lock by failures stays**, softened by the known-device cookie rather than replaced by growing delays: no
+  stored state, and the owner keeps getting in.
+- **The internet server is the Docker image** (owner): proxies on the host or in another container come first in the
+  docs; the Windows service stays Local System (A2 open, documented).
+- **The weekly image rebuild republishes `latest` and the newest version's tags** (owner), built from its git tag.

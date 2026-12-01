@@ -30,3 +30,6 @@ wsl -d Ubuntu-24.04 -- bash /mnt/c/workspace/SimpleFileExplorer/agents/tools/lin
   PowerShell.
 - Shut WSL down after (`wsl --shutdown`): it holds the RAM it took.
 - The end-to-end suite on Linux has its own tool: [e2e-linux](../e2e-linux/README.md).
+- A whole run (2026-12-01) once failed 76 tests of the provider classes, each unable to load a framework assembly
+  (`System.Net.Security`, `System.Web.HttpUtility`): the environment, not the code. Those classes rerun alone
+  passed. Rerun the failed classes before looking further.

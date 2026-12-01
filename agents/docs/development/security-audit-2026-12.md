@@ -22,6 +22,9 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
 - Dependencies today: `dotnet list package --vulnerable --include-transitive` and `npm audit --omit=dev` report
   nothing.
 
+Every finding is fixed (2026-12-01, by the plan "internet-exposure", done and removed: git keeps it; its decisions are
+in [security.md](security.md#decisions-of-the-2026-12-audit)) but A2 of B12, open by decision.
+
 | # | Severity | Finding | Needs |
 |---|---|---|---|
 | B1 | Medium | A reverse proxy that sends no forwarding headers (nginx by default) makes every visitor "this computer": Local mode's gate opens, all visitors share one sign-in limit, the cookie isn't Secure (confirmed live; Apache never says https) | that proxy set-up |
@@ -127,7 +130,7 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
   - Not checked: IIS (ARR) cannot run here.
   - The documented Apache block (plan 1.5: `ProxyPreserveHost On` + `RequestHeader set X-Forwarded-Proto "https"`,
     port 8007 of the check): host `sfe.test:8007`, visitor's address, gate refuses, **cookie Secure**, limits apart.
-- **Status:** "this computer" part **fixed** (2026-12-01, plan 1.1): `IsOnThisComputer` also refuses an `Origin` /
+- **Status: fixed** (2026-12-01, plan 1.1–1.6). "This computer" part (1.1): `IsOnThisComputer` also refuses an `Origin` /
   `Referer` of another host and `Sec-Fetch-Site: cross-site`; the proxy check's browser-like visitor is refused
   behind bare nginx. Detection fixed (1.2, 1.3); documentation **fixed** (1.5:
   [docs/administration/internet.md](../../../docs/administration/internet.md), each block checked by proxy-check).
@@ -239,9 +242,9 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
   - Later: a session row per sign-in (id in the cookie, address, last use) so one session can be ended and sign-out
     ends it on the server. A new table: a migration.
   - A shorter life for administrators' sessions as a setting.
-- **Status:** partly **fixed** (2026-12-01, plan 4.2): sign out everywhere, for oneself (right `account.sessions`)
-  and by an administrator under the rule of passwords; a new stamp, the caller's session renewed. Left: sessions as
-  rows (5.2: done the same day, sessions listed and ended one by one, new addresses told).
+- **Status: fixed** (2026-12-01, plan 4.2, 5.2): sign out everywhere, for oneself (right `account.sessions`) and by
+  an administrator under the rule of passwords; sessions as rows (signing out ends one on the server; listed and
+  ended one by one; new addresses told).
 
 ### B7 — Private addresses hidden in other forms (Low)
 
@@ -321,8 +324,10 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
   the internet, the Docker image (not root) or a systemd unit with the hardening lines is the set-up to recommend;
   the `NT SERVICE\SFE` account for new installs is still to do.
 - **ffmpeg:** native decoders on files of strangers (uploads), limited to real media formats and local files (A4).
-  Keeping it current is the remaining defence: B11's image rebuild, and a line in the exposure check when the ffmpeg
-  found is older than a year.
+  Keeping it current is the remaining defence: B11's image rebuild (done, 2.5), and a line in the exposure check when
+  the ffmpeg found is older than a year (done, 1.3).
+- **Status:** A1 fixed for new installs (6.3), proposed to the others; A2 open by decision (D9: the Docker image or
+  systemd is the internet set-up, documented); ffmpeg kept current by the weekly image rebuild and told when old.
 - **First audit #9:** the picture editor still holds up to 200 MB per upload in memory (one at a time per caller).
   **Fixed** 2026-12-01 (plan 6.2): spooled to a file of the work folder.
 
@@ -441,7 +446,7 @@ the cookie Secure, HttpOnly and SameSite, a cross-site POST refused, no CORS gra
 
 ## Suggested order
 
-Cut into steps in [internet-exposure-plan.md](internet-exposure-plan.md).
+Cut into steps by the plan "internet-exposure" (done 2026-12-01 and removed; `git log -- agents/docs/development/internet-exposure-plan.md`).
 
 1. **B1** (the `Origin` check, the detection, the proxy samples) and **B2** (exposure check, compose example,
    documentation page): they decide whether the other protections work at all on the internet. No stored data.

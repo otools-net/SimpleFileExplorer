@@ -22,6 +22,9 @@ Code: `src/Sfe.Api/Endpoints/*Endpoints.cs` (one class per area), `Program.cs`.
 - Routes get library services through `TenantRequestServices` ([tenants.md](../architecture/tenants.md)).
 - A `Map…Endpoints` method only lists routes, one `Map<Group>` method per group or subject past 60 lines; long
   descriptions are fields named after the route (`ExploreArchiveDescription`), next to the method that maps it.
+- An endpoint filter that keeps state is the registered instance, reached through `RequestServices`
+  (`ProviderSignInLimit.Filter`): `AddEndpointFilter<T>()` made a new one per request here, which counted nothing.
+  A handler's `Results<…>` reaches a filter wrapped: unwrap `INestedHttpResult.Result` before reading its status.
 - A handler takes at most 5 parameters: the services its routes share go in one record bound with `[AsParameters]`
   (`ExploreServices`: services and `HttpContext`, none of it in the OpenAPI document), query and header values in a
   request record next to the contracts (`ArchiveListQuery`), each with its binding and its name

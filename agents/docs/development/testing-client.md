@@ -2,6 +2,8 @@
 
 Rules and helpers: [testing.md](testing.md). Code: `src/Sfe.Web/src/testing/setup.ts`, `fakes.ts`.
 
+- A spec fails now and then and passes on the rerun (seen with `formats.spec.ts`, December 2026): rerun once before
+  looking; twice failing is a real failure.
 - Angular runs Vitest with `isolate: false`: a worker's spec files share globals (window, storage, prototypes) and
   `src/testing/setup.ts` runs again for each file; which files share a worker varies per run, so a leak fails "only
   sometimes". setup.ts must replace what it installs (a `??=` IntersectionObserver once made `intersect()` miss every

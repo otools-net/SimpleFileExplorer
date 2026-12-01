@@ -1,8 +1,8 @@
 # Security check: the internet set-up attacked from outside
 
 SFE put online as [docs/administration/internet.md](../../../docs/administration/internet.md) says, then attacked by a
-container standing for the internet (internet-exposure plan step 7.1). One line per check, PASS or FAIL; the exit
-code is 1 when one failed.
+container standing for the internet (step 7.1 of the 2026-12 audit's plan, done). One line per check, PASS or FAIL;
+the exit code is 1 when one failed.
 
 ```sh
 bash agents/tools/security-check/run.sh            # Git Bash; Docker Desktop started first
