@@ -29,6 +29,7 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Fixed
 
+- **Flash viewer on phones:** the volume slider is as tall as a finger (it was 16 px high, hard to grab).
 - **Security: strangers are no longer told SFE's version and how it runs.** `GET api/v1/migration` and
   `GET api/v1/setup` give the version and the hosting (Docker, systemd, Windows service…) only while an update is due
   or the setup is open, with the setup code, or after sign-in; otherwise `appVersion` is empty, `databaseVersion`
