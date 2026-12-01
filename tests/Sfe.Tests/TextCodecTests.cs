@@ -118,6 +118,18 @@ public sealed class TextCodecTests
     }
 
     [TestMethod]
+    public void AtMostTenCharactersWindows1252CantHoldAreListed()
+    {
+        var encoded = TextCodec.Encode("αβγδεζηθικλμ", TextCodec.Windows1252, "lf");
+
+        Assert.IsNull(encoded.Bytes);
+        CollectionAssert.AreEqual(
+            new[] { "α", "β", "γ", "δ", "ε", "ζ", "η", "θ", "ι", "κ" },
+            encoded.Unrepresentable.ToArray()
+        );
+    }
+
+    [TestMethod]
     public void AFileCanBeReadInAnotherEncoding()
     {
         byte[] latin = [0x63, 0x61, 0x66, 0xC3, 0xA9]; // "café" in UTF-8, read as windows-1252: "cafÃ©"
