@@ -7,7 +7,7 @@ using Otools.Net.Sfe.Core.Options;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
-public static class SessionEndpoints
+public static partial class SessionEndpoints
 {
     public const string SignInRateLimit = "sign-in";
 
@@ -175,113 +175,6 @@ public static class SessionEndpoints
 
     private static SessionTenant ToSession(TenantInfo tenant) => new(tenant.Id, tenant.Slug, tenant.Name);
 
-    private static async Task<Results<Ok<SessionInfo>, ProblemHttpResult>> SignIn(
-        [AsParameters] SessionServices services,
-        SignInService signIn,
-        IConfiguration configuration,
-        SignInRequest request,
-        CancellationToken cancellationToken
-    )
-    {
-        var (context, accounts, _, throttle, loggers) = services;
-        // Counted per name and address (SignInThrottle): a stranger's failures don't lock the account's owner out.
-        // An IPv6 visitor counts as its /64 (AddressKeys); the log keeps the address whole. A browser that signed in
-        // to this account before counts as itself, wherever it is (KnownDevices).
-        var address = context.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
-        var devices = context.RequestServices.GetRequiredService<KnownDevices>();
-        var device = await devices.DeviceOfAsync(context.Request, request.UserName, accounts, cancellationToken);
-        var caller = device is null ? AddressKeys.Of(context) : KnownDevices.ThrottleKey(device);
-        var logger = loggers.CreateLogger(typeof(SessionEndpoints));
-        var name = request.UserName?.Trim();
-        if (throttle.LockedUntil(request.UserName, caller) is { } waiting)
-        {
-            logger.LogSecurityWarning(
-                "Sign-in refused for {User} from {Address}: that address is blocked for that account after wrong "
-                    + "passwords",
-                name,
-                address
-            );
-            return LockedOut(waiting.UtcDateTime);
-        }
-
-        var result = await signIn.SignInAsync(
-            request.UserName,
-            request.Password,
-            device is not null,
-            cancellationToken
-        );
-        switch (result.Status)
-        {
-            case SignInStatus.LockedOut:
-                logger.LogSecurityWarning(
-                    "Sign-in refused for {User} from {Address}: the account is locked",
-                    name,
-                    address
-                );
-                return LockedOut(result.LockedUntil);
-            case SignInStatus.Disabled:
-                logger.LogSecurityWarning(
-                    "Sign-in refused for {User} from {Address}: the account is disabled",
-                    name,
-                    address
-                );
-                return TypedResults.Problem("This account is disabled.", statusCode: StatusCodes.Status400BadRequest);
-            case not SignInStatus.Ok:
-                if (throttle.Failed(request.UserName, caller) is { } until)
-                {
-                    logger.LogSecurityWarning(
-                        "Sign-in refused for {User} from {Address}: wrong name or password; "
-                            + "that address is now blocked for that account until {Until:u}",
-                        name,
-                        address,
-                        until
-                    );
-                    return LockedOut(until.UtcDateTime);
-                }
-
-                logger.LogSecurityWarning(
-                    "Sign-in refused for {User} from {Address}: wrong name or password",
-                    name,
-                    address
-                );
-                return TypedResults.Problem("Wrong name or password.", statusCode: StatusCodes.Status400BadRequest);
-        }
-
-        throttle.Succeeded(request.UserName, caller);
-        if (
-            ServerModes.IsLocal(configuration)
-            && !await accounts.IsAdministratorAsync(result.User!.Id, cancellationToken)
-        )
-        {
-            logger.LogSecurityWarning(
-                "Sign-in refused for {User} from {Address}: SFE is in Local mode, only administrators sign in",
-                name,
-                address
-            );
-            return TypedResults.Problem(
-                LocalAdministratorsOnly,
-                statusCode: StatusCodes.Status400BadRequest,
-                type: LocalAdministratorsOnlyType
-            );
-        }
-
-        // The only moment the password is known: a weak one is told, never refused (audit B3).
-        var user = result.User!;
-        var administrator = await accounts.IsAdministratorAsync(user.Id, cancellationToken);
-        var weak =
-            PasswordRules.Error(request.Password, user.UserName, accounts.MinimumPasswordLength(administrator))
-            is not null;
-        // A second step: nobody is signed in until its code comes, with this ticket (SecondStepEndpoints).
-        if (await context.RequestServices.GetRequiredService<SecondSteps>().IsOnAsync(user.Id, cancellationToken))
-        {
-            var ticket = context
-                .RequestServices.GetRequiredService<SecondStepTickets>()
-                .Issue(user, request.Remember, device, weak);
-            return TypedResults.Ok(await DescribeAsync(context) with { SecondStep = ticket });
-        }
-        return TypedResults.Ok(await SignInCompletion.CompleteAsync(context, user, request.Remember, device, weak));
-    }
-
     private static async Task<RedirectHttpResult> StartWithLink(
         [AsParameters] SessionServices services,
         FastSignIn fastSignIn,
@@ -410,15 +303,6 @@ public static class SessionEndpoints
         await SfeSession.SignInAsync(context, result.Value!, context.User.TenantId(), input.Remember);
         context.Response.Cookies.Delete(SfeSession.GuestTenantCookieName(context.Request));
         return TypedResults.Ok(await DescribeAsync(context));
-    }
-
-    private static ProblemHttpResult LockedOut(DateTime? until)
-    {
-        var minutes = Math.Max(1, (int)Math.Ceiling(((until ?? DateTime.UtcNow) - DateTime.UtcNow).TotalMinutes));
-        return TypedResults.Problem(
-            $"Too many failed attempts: try again in {minutes} minute{(minutes == 1 ? "" : "s")}.",
-            statusCode: StatusCodes.Status400BadRequest
-        );
     }
 
     private static async Task<Ok<SessionInfo>> SignOut(HttpContext context, CancellationToken cancellationToken)
