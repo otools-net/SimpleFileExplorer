@@ -116,7 +116,12 @@ public sealed class ArchiveCatalogs(
                 if (DateTime.UtcNow - build.Asked > Abandoned)
                     cancel.Cancel();
             });
-            ArchiveCatalog.Build(fullPath, format, file, options.CurrentValue.Files.Archives, progress, cancel.Token);
+            ArchiveCatalog.Build(
+                new CatalogSource(fullPath, format, options.CurrentValue.Files.Archives),
+                file,
+                progress,
+                cancel.Token
+            );
             build.Done = true;
             Evict(file);
         }
@@ -202,10 +207,7 @@ public sealed class ArchiveCatalogs(
                 MaxDepth = settings.MaxDepth,
             };
             var catalog = ArchiveCatalog.BuildInMemory(
-                fullPath,
-                format,
-                password,
-                limited,
+                new CatalogSource(fullPath, format, limited, password),
                 out var keeper,
                 new Progress(read => list.Read = read),
                 list.Cancel.Token

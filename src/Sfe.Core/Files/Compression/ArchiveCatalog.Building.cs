@@ -1,5 +1,4 @@
 using Microsoft.Data.Sqlite;
-using Otools.Net.Sfe.Core.Options;
 
 namespace Otools.Net.Sfe.Core.Files.Compression;
 
@@ -12,10 +11,8 @@ public sealed partial class ArchiveCatalog
     /// bounded, and the archive is read as a stream.
     /// </summary>
     public static ArchiveCatalog Build(
-        string archivePath,
-        ArchiveFormat format,
+        CatalogSource source,
         string catalogPath,
-        ArchiveOptions options,
         IProgress<long>? progress = null,
         CancellationToken cancel = default
     )
@@ -26,7 +23,7 @@ public sealed partial class ArchiveCatalog
         try
         {
             using (var connection = Connect(building, SqliteOpenMode.ReadWriteCreate, inMemory: false))
-                Fill(connection, archivePath, format, options, null, progress, cancel);
+                Fill(connection, source, progress, cancel);
             File.Move(building, catalogPath, overwrite: true);
             return new ArchiveCatalog(catalogPath);
         }
@@ -38,14 +35,12 @@ public sealed partial class ArchiveCatalog
     }
 
     /// <summary>
-    /// Reads the list of an archive whose names are encrypted, with its <paramref name="password"/>, into a catalog in
-    /// memory: the names never reach the disk. The catalog lives as long as <paramref name="keeper"/> stays open.
+    /// Reads the list of an archive whose names are encrypted, with the password of <paramref name="source"/>, into a
+    /// catalog in memory: the names never reach the disk. The catalog lives as long as <paramref name="keeper"/> stays
+    /// open.
     /// </summary>
     public static ArchiveCatalog BuildInMemory(
-        string archivePath,
-        ArchiveFormat format,
-        string password,
-        ArchiveOptions options,
+        CatalogSource source,
         out SqliteConnection keeper,
         IProgress<long>? progress = null,
         CancellationToken cancel = default
@@ -55,7 +50,7 @@ public sealed partial class ArchiveCatalog
         keeper = Connect(name, SqliteOpenMode.Memory, inMemory: true);
         try
         {
-            Fill(keeper, archivePath, format, options, password, progress, cancel);
+            Fill(keeper, source, progress, cancel);
             return new ArchiveCatalog(name, inMemory: true);
         }
         catch
@@ -67,14 +62,20 @@ public sealed partial class ArchiveCatalog
 
     private static void Fill(
         SqliteConnection connection,
-        string archivePath,
-        ArchiveFormat format,
-        ArchiveOptions options,
-        string? password,
+        CatalogSource source,
         IProgress<long>? progress,
         CancellationToken cancel
     )
     {
+        CreateTables(connection);
+        var writer = new Writer(connection, source.Options.MaxDepth);
+        var (stopped, needsPassword) = WriteEntries(writer, source, progress, cancel);
+        writer.Commit();
+        writer.Finish(source.Format, stopped, needsPassword);
+        progress?.Report(writer.Entries);
+    }
+
+    private static void CreateTables(SqliteConnection connection) =>
         Execute(
             connection,
             """
@@ -97,26 +98,37 @@ public sealed partial class ArchiveCatalog
             INSERT INTO Folders (Id, ParentId, Name, Depth) VALUES (1, 0, '', 0);
             """
         );
-        var writer = new Writer(connection, options.MaxDepth);
-        string? stopped = null;
-        var needsPassword = false;
+
+    /// <summary>
+    /// Writes the archive's entries, committing a batch at a time, until its end, the entry limit or a read error.
+    /// </summary>
+    /// <returns>Why the list stopped early (null when it was read whole), and whether a password is needed.</returns>
+    private static (string? Stopped, bool NeedsPassword) WriteEntries(
+        Writer writer,
+        CatalogSource source,
+        IProgress<long>? progress,
+        CancellationToken cancel
+    )
+    {
+        var options = source.Options;
         try
         {
             foreach (
                 var entry in ArchiveReader.ReadEntries(
-                    archivePath,
-                    format,
+                    source.ArchivePath,
+                    source.Format,
                     cancel,
-                    password,
+                    source.Password,
                     options.MaxSevenZipListMegabytes * 1024L * 1024
                 )
             )
             {
                 if (writer.Entries >= options.MaxEntries)
                 {
-                    stopped =
-                        $"The archive holds more than {options.MaxEntries:N0} entries: only the first are listed.";
-                    break;
+                    return (
+                        $"The archive holds more than {options.MaxEntries:N0} entries: only the first are listed.",
+                        false
+                    );
                 }
                 writer.Add(entry);
                 if (writer.Entries % BatchRows == 0)
@@ -128,11 +140,9 @@ public sealed partial class ArchiveCatalog
         }
         catch (ArchiveException error)
         {
-            stopped = error.Message;
-            needsPassword = error.NeedsPassword;
+            return (error.Message, error.NeedsPassword);
         }
-        writer.Commit();
-        writer.Finish(format, stopped, needsPassword);
-        progress?.Report(writer.Entries);
+
+        return (null, false);
     }
 }

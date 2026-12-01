@@ -478,7 +478,12 @@ public sealed class ArchiveCatalogTests
         var progress = new Progress(() => cancel.Cancel());
 
         Assert.Throws<OperationCanceledException>(() =>
-            ArchiveCatalog.Build(zip, ArchiveFormat.Zip, target, new ArchiveOptions(), progress, cancel.Token)
+            ArchiveCatalog.Build(
+                new CatalogSource(zip, ArchiveFormat.Zip, new ArchiveOptions()),
+                target,
+                progress,
+                cancel.Token
+            )
         );
         Assert.IsFalse(File.Exists(target));
         Assert.IsFalse(File.Exists(target + ".building"));
@@ -521,10 +526,8 @@ public sealed class ArchiveCatalogTests
 
     private ArchiveCatalog Build(string archive, ArchiveFormat format, ArchiveOptions? options = null) =>
         ArchiveCatalog.Build(
-            archive,
-            format,
+            new CatalogSource(archive, format, options ?? new ArchiveOptions()),
             Path.Combine(_folder, "catalogs", Path.GetFileName(archive) + ".db"),
-            options ?? new ArchiveOptions(),
             cancel: TestContext.CancellationToken
         );
 
