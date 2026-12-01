@@ -103,4 +103,41 @@ public sealed class RightCatalogTests
         );
         Assert.IsTrue(SettingCatalog.Matches(key[..(key.IndexOf('.') + 1)] + "*", key));
     }
+
+    [TestMethod]
+    public void TheCatalogKeepsItsRightsInTheirOrder()
+    {
+        var actual = string.Join(
+            "\n",
+            RightCatalog.All.Select(r =>
+                string.Join(
+                    " | ",
+                    r.Id,
+                    r.Scope,
+                    r.GuestAllowed,
+                    string.Join(",", r.DefaultGroups),
+                    r.Area,
+                    r.Title,
+                    r.Description,
+                    r.Since,
+                    r.Kind,
+                    r.AtFolder?.ToString() ?? "-"
+                )
+            )
+        );
+
+        var expected = string.Join(
+            "\n",
+            File.ReadAllLines(Path.Combine(SourceFolder(), "RightCatalog", "catalog.txt"))
+        );
+        if (actual != expected)
+        {
+            var written = Path.Combine(Path.GetTempPath(), "right-catalog.actual.txt");
+            File.WriteAllText(written, actual + "\n");
+            Assert.Fail($"RightCatalog.All changed: the catalog as it is now is in {written}.");
+        }
+    }
+
+    private static string SourceFolder([System.Runtime.CompilerServices.CallerFilePath] string path = "") =>
+        Path.GetDirectoryName(path)!;
 }
