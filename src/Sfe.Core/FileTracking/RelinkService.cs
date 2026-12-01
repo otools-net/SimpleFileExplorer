@@ -8,8 +8,6 @@ using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Tagging;
-using Otools.Net.Sfe.Core.Thumbnails;
-using Otools.Net.Sfe.Core.Trickplay;
 using static Otools.Net.Sfe.Core.FileTracking.RelinkCandidates;
 
 namespace Otools.Net.Sfe.Core.FileTracking;
@@ -29,8 +27,7 @@ public sealed class RelinkService(
     DirectoryIndexer indexer,
     TagService tags,
     DuplicateFinder finder,
-    ThumbnailService thumbnails,
-    TrickplayService trickplay,
+    RelinkPreviews previews,
     IOptionsMonitor<SfeOptions> options,
     ILogger<RelinkService> logger
 )
@@ -331,39 +328,7 @@ public sealed class RelinkService(
         });
 
         tags.InvalidateFileCounts();
-        MoveCache(missing.FullName, target.FullName);
+        previews.Move(missing.FullName, target.FullName);
         logger.LogInformation("Relinked {Old} to {New}", missing.FullName, target.FullName);
-    }
-
-    /// <summary>
-    /// Moves the thumbnail and trickplay of the old path to the new one, so they are not rendered again. Both are
-    /// keyed by path and checked against the file's modification time, which a move keeps. Best effort.
-    /// </summary>
-    private void MoveCache(string oldPath, string newPath)
-    {
-        if (LibraryPaths.PathComparer.Equals(oldPath, newPath))
-            return;
-        try
-        {
-            var oldThumbnail = thumbnails.GetCachePath(oldPath);
-            var newThumbnail = thumbnails.GetCachePath(newPath);
-            if (File.Exists(oldThumbnail) && !File.Exists(newThumbnail))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(newThumbnail)!);
-                File.Move(oldThumbnail, newThumbnail);
-            }
-
-            var oldTrickplay = trickplay.GetCacheFolder(oldPath);
-            var newTrickplay = trickplay.GetCacheFolder(newPath);
-            if (Directory.Exists(oldTrickplay) && !Directory.Exists(newTrickplay))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(newTrickplay)!);
-                Directory.Move(oldTrickplay, newTrickplay);
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            logger.LogDebug(ex, "Could not move the cached previews of {Old} to {New}", oldPath, newPath);
-        }
     }
 }
