@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -50,88 +51,41 @@ public sealed partial class FileOperations(
         CancellationToken cancellationToken = default
     )
     {
-        if (
-            LibraryPaths.NormalizeRelative(path) is not { Length: > 0 } relative
-            || !paths.TryResolve(relative, out var full)
-            || paths.ToRelative(full) is not { Length: > 0 } canonical
-        )
-        {
-            return FileOperationResult.Fail(FileOperationStatus.NotFound, "The file or folder was not found.");
-        }
-
-        var isFolder = Directory.Exists(full);
-        if (!isFolder && !File.Exists(full))
+        if (!TryFindExisting(path, out var existing))
             return FileOperationResult.Fail(FileOperationStatus.NotFound, "The file or folder was not found.");
 
-        var parentPath = ParentOf(canonical);
+        var parentPath = ParentOf(existing.Canonical);
         if (Target(parentPath, name) is { Error: { } error })
             return error;
-        var target = Path.Join(Path.GetDirectoryName(full)!, name);
-        var targetPath = parentPath.Length == 0 ? name! : $"{parentPath}/{name}";
-        if (string.Equals(Path.GetFileName(full), name, StringComparison.Ordinal))
-            return new FileOperationResult(FileOperationStatus.Done, Item(full, isFolder));
+        var rename = new Rename(
+            existing,
+            Path.Join(Path.GetDirectoryName(existing.Full)!, name),
+            parentPath.Length == 0 ? name! : $"{parentPath}/{name}",
+            name!
+        );
+        if (string.Equals(Path.GetFileName(existing.Full), name, StringComparison.Ordinal))
+            return new FileOperationResult(FileOperationStatus.Done, Item(existing.Full, existing.IsFolder));
 
-        // On Windows "photo.jpg" → "Photo.jpg" is the same file: allowed (through a temporary name).
-        var caseOnly = LibraryPaths.PathComparer.Equals(full, target);
-        if (!caseOnly && (File.Exists(target) || Directory.Exists(target)))
+        if (!rename.CaseOnly && (File.Exists(rename.Target) || Directory.Exists(rename.Target)))
             return Exists(name!);
-        if (await TooLongForTheIndexAsync(full, target.Length - full.Length, cancellationToken) is { } tooLong)
+        var growth = rename.Target.Length - existing.Full.Length;
+        if (await TooLongForTheIndexAsync(existing.Full, growth, cancellationToken) is { } tooLong)
             return FileOperationResult.Fail(FileOperationStatus.Invalid, tooLong);
 
-        using var operation = scans.TryBeginOperation(full, target);
+        using var operation = scans.TryBeginOperation(existing.Full, rename.Target);
         if (operation is null)
             return ScanRunning();
-
-        FolderRuleMove? ruleMove = null;
-        if (isFolder && rules is not null && tenant.TenantId is { } tenantId)
-        {
-            var begun = await rules.BeginMoveAsync(
-                tenantId,
-                canonical,
-                targetPath,
-                keepAccess: false,
-                actor.AccountId,
-                cancellationToken
-            );
-            if (begun.Status != AccessStatus.Ok)
-            {
-                return FileOperationResult.Fail(
-                    FileOperationStatus.Conflict,
-                    begun.Problem is not null
-                        ? $"“{name}” can't be used here: folder rules are set for a folder of that name. "
-                            + $"An administrator can remove them or point them elsewhere (Folder access)."
-                        : begun.Errors?.Values.SelectMany(e => e).FirstOrDefault()
-                            ?? "The folder's rules can't follow it there."
-                );
-            }
-
-            ruleMove = begun.Value;
-        }
-
+        var (ruleMove, refused) = await BeginRuleMoveAsync(rename, actor, cancellationToken);
+        if (refused is not null)
+            return refused;
         await using (ruleMove)
         {
-            try
-            {
-                await MoveOnDiskAsync(full, target, isFolder, caseOnly, cancellationToken);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                if (ruleMove is not null)
-                    await ruleMove.AbortAsync(CancellationToken.None);
-                logger.LogWarning(ex, "{Account} could not rename {Path} to {Name}", actor.Name, canonical, name);
-                return File.Exists(target) || (!caseOnly && Directory.Exists(target))
-                    ? Exists(name!)
-                    : DiskFailure(ex, $"“{Path.GetFileName(full)}” could not be renamed");
-            }
-
-            // The disk has changed: what follows can't undo it, so it no longer stops when the person leaves.
-            await moves.MoveAsync(full, target, isFolder, CancellationToken.None);
-            if (ruleMove is not null)
-                await ruleMove.CompleteAsync(CancellationToken.None);
+            if (await RenameOnDiskAsync(rename, ruleMove, actor, cancellationToken) is { } failed)
+                return failed;
         }
 
-        logger.LogInformation("{Account} renamed {Path} to {Name}", actor.Name, canonical, name);
-        return new FileOperationResult(FileOperationStatus.Done, Item(target, isFolder));
+        logger.LogInformation("{Account} renamed {Path} to {Name}", actor.Name, existing.Canonical, name);
+        return new FileOperationResult(FileOperationStatus.Done, Item(rename.Target, existing.IsFolder));
     }
 
     /// <summary>
@@ -146,18 +100,9 @@ public sealed partial class FileOperations(
         CancellationToken cancellationToken = default
     )
     {
-        if (
-            LibraryPaths.NormalizeRelative(path) is not { Length: > 0 } relative
-            || !paths.TryResolve(relative, out var full)
-            || paths.ToRelative(full) is not { Length: > 0 } canonical
-        )
-        {
+        if (!TryFindExisting(path, out var existing))
             return FileOperationResult.Fail(FileOperationStatus.NotFound, "The file or folder was not found.");
-        }
-
-        var isFolder = Directory.Exists(full);
-        if (!isFolder && !File.Exists(full))
-            return FileOperationResult.Fail(FileOperationStatus.NotFound, "The file or folder was not found.");
+        var (full, canonical, isFolder) = existing;
 
         using var operation = scans.TryBeginOperation(full);
         if (operation is null)
@@ -328,4 +273,98 @@ public sealed partial class FileOperations(
 
     private static string ParentOf(string path) =>
         path.LastIndexOf('/') is var slash and >= 0 ? path[..slash] : string.Empty;
+
+    /// <summary>The file or folder at <paramref name="path"/>, there now; never the root.</summary>
+    private bool TryFindExisting(string? path, [NotNullWhen(true)] out ExistingItem? existing)
+    {
+        existing = null;
+        if (
+            LibraryPaths.NormalizeRelative(path) is not { Length: > 0 } relative
+            || !paths.TryResolve(relative, out var full)
+            || paths.ToRelative(full) is not { Length: > 0 } canonical
+        )
+        {
+            return false;
+        }
+
+        var isFolder = Directory.Exists(full);
+        if (!isFolder && !File.Exists(full))
+            return false;
+        existing = new ExistingItem(full, canonical, isFolder);
+        return true;
+    }
+
+    /// <summary>The folder rules of a folder renamed, ready to follow it; why they can't.</summary>
+    private async Task<(FolderRuleMove? Move, FileOperationResult? Refused)> BeginRuleMoveAsync(
+        Rename rename,
+        FileActor actor,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!rename.From.IsFolder || rules is null || tenant.TenantId is not { } tenantId)
+            return (null, null);
+        var begun = await rules.BeginMoveAsync(
+            tenantId,
+            rename.From.Canonical,
+            rename.TargetPath,
+            keepAccess: false,
+            actor.AccountId,
+            cancellationToken
+        );
+        if (begun.Status == AccessStatus.Ok)
+            return (begun.Value, null);
+        return (
+            null,
+            FileOperationResult.Fail(
+                FileOperationStatus.Conflict,
+                begun.Problem is not null
+                    ? $"“{rename.Name}” can't be used here: folder rules are set for a folder of that name. "
+                        + $"An administrator can remove them or point them elsewhere (Folder access)."
+                    : begun.Errors?.Values.SelectMany(e => e).FirstOrDefault()
+                        ?? "The folder's rules can't follow it there."
+            )
+        );
+    }
+
+    /// <summary>
+    /// The rename on the disk, then what SFE keeps by path moved after it: why not (the rules' move undone), or null.
+    /// </summary>
+    private async Task<FileOperationResult?> RenameOnDiskAsync(
+        Rename rename,
+        FolderRuleMove? ruleMove,
+        FileActor actor,
+        CancellationToken cancellationToken
+    )
+    {
+        var (from, target, _, name) = rename;
+        try
+        {
+            await MoveOnDiskAsync(from.Full, target, from.IsFolder, rename.CaseOnly, cancellationToken);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            if (ruleMove is not null)
+                await ruleMove.AbortAsync(CancellationToken.None);
+            logger.LogWarning(ex, "{Account} could not rename {Path} to {Name}", actor.Name, from.Canonical, name);
+            return File.Exists(target) || (!rename.CaseOnly && Directory.Exists(target))
+                ? Exists(name)
+                : DiskFailure(ex, $"“{Path.GetFileName(from.Full)}” could not be renamed");
+        }
+
+        // The disk has changed: what follows can't undo it, so it no longer stops when the person leaves.
+        await moves.MoveAsync(from.Full, target, from.IsFolder, CancellationToken.None);
+        if (ruleMove is not null)
+            await ruleMove.CompleteAsync(CancellationToken.None);
+        return null;
+    }
+
+    /// <summary>A file or folder of the library: its full path, its path in the library, whether a folder.</summary>
+    private sealed record ExistingItem(string Full, string Canonical, bool IsFolder);
+
+    /// <summary>A rename: what is renamed, its new full and relative paths and its new name.</summary>
+    private sealed record Rename(ExistingItem From, string Target, string TargetPath, string Name)
+    {
+        /// <summary>On Windows "photo.jpg" → "Photo.jpg" is one file: allowed (through a temporary name).</summary>
+        public bool CaseOnly => LibraryPaths.PathComparer.Equals(From.Full, Target);
+    }
 }
