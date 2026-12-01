@@ -16,24 +16,20 @@ import {
 } from '@angular/core';
 import { PinchGesture } from '@use-gesture/vanilla';
 import { ConfigService, withVersion } from '../../core/config.service';
-import { copyText, CopyPathService } from '../../core/copy-path.service';
-import { ToastService } from '../../core/toast.service';
 import { formatDate, formatSize, joinParts } from '../../core/format';
 import { LibraryItem } from '../../core/models';
 import { TagSummary } from '../../core/tag.models';
 import { FILE_VIEW_HOST, FileViewHost, formatOf } from '../../formats/formats';
-import { ItemMenu } from '../../files/item-menu';
-import { ContextMenu, ContextMenuDirective, MenuEntry, MenuTarget } from '../../menus/context-menu';
+import { ContextMenuDirective, MenuEntry, MenuTarget } from '../../menus/context-menu';
 import { IconComponent } from '../../shared/icon.component';
 import { TagChipComponent } from '../../tags/tag-chip.component';
 import { TagMenu } from '../../tags/tag-menu';
 import { tagQuery } from '../../tags/tags';
 import { TrickplayMarksService } from '../../trickplay/trickplay-marks.service';
-import { videoLinkTexts as links } from '../../player/player-texts';
 import { VideoPlayerComponent } from '../../player/video-player.component';
 import { Dialogs, registerDialog } from '../dialogs.service';
 import { ListingStore } from '../listing.store';
-import { QuickLinksService } from '../quick-links/quick-links.service';
+import { ViewerMenu } from './viewer-menu';
 
 // Mouse wheel (not over a view that scrolls itself, such as text): down = next, up = previous. A touchpad sends a long
 // burst of small deltas (with inertia), so they add up to a step and the rest of the gesture is ignored until it
@@ -78,16 +74,12 @@ export class ViewerComponent {
     private readonly dialogs = inject(Dialogs);
     private readonly marks = inject(TrickplayMarksService);
     protected readonly config = inject(ConfigService);
-    private readonly toasts = inject(ToastService);
-    protected readonly copyPaths = inject(CopyPathService);
-    private readonly quickLinks = inject(QuickLinksService);
     protected readonly urls = this.config.urls;
     private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
     private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
     private readonly player = viewChild(VideoPlayerComponent);
     private readonly picture = viewChild<ElementRef<HTMLImageElement>>('picture');
-    private readonly contextMenu = inject(ContextMenu);
-    private readonly itemMenu = inject(ItemMenu);
+    private readonly menu = inject(ViewerMenu);
     protected readonly tagMenu = inject(TagMenu);
     private readonly menuButton = viewChild<ElementRef<HTMLElement>>('menuButton');
 
@@ -227,136 +219,47 @@ export class ViewerComponent {
     protected readonly stageMenu = computed(() =>
         this.builtin() === 'image' || this.builtin() === 'video' ? this.menuTarget() : null,
     );
-    protected readonly menuOpen = computed(() => this.contextMenu.open()?.target.key === this.menuTarget()?.key);
+    protected readonly menuOpen = computed(() => this.menu.isOpen(this.menuTarget()));
     protected readonly menuEntries = computed((): MenuEntry[] => {
         const item = this.item();
         if (!item) return [];
-        // A video: the player's controls first (a right click on it), then what the viewer does with the file.
-        const entries: MenuEntry[] = item.kind === 'video' ? (this.player()?.menuEntries() ?? []) : [];
-        if (this.zoomed())
-            entries.push({
-                id: 'fit',
-                label: $localize`Fit to the screen`,
-                icon: 'zoom-out',
-                shortcut: 'Z',
-                title: $localize`Make the picture fit the screen. Z or a click on the picture does it too.`,
-                run: () => this.zoomOut(),
-            });
-        else if (this.zoomable())
-            entries.push({
-                id: 'actualSize',
-                label: $localize`Actual size`,
-                icon: 'zoom-in',
-                shortcut: 'Z',
-                title: $localize`Show the picture at its actual size (100%). Z or a click on the picture does it too.`,
-                run: () => this.zoomIn(),
-            });
-        if (this.editable())
-            entries.push({
-                id: 'crop',
-                label: $localize`Crop…`,
-                icon: 'crop',
-                shortcut: 'E',
-                title: $localize`Open the picture in the editor to crop it, then save it (E).`,
-                run: () => this.edit(),
-            });
-        if (this.quickLinks.addable()) {
-            const pinned = this.quickLinks.paths().has(item.path);
-            entries.push({
-                id: 'quickLink',
-                label: pinned ? $localize`Remove from quick links` : $localize`Add to quick links`,
-                icon: 'pin',
-                title: pinned
-                    ? $localize`Take “${item.name}:name:” out of your quick links.`
-                    : $localize`Show “${item.name}:name:” in your quick links, in the sidebar.`,
-                run: () => void this.quickLinks.toggle(item.path),
-            });
-        }
-        if (this.copyPaths.enabled())
-            entries.push({
-                id: 'copyPath',
-                label: $localize`Copy full path`,
-                icon: 'copy',
-                title: $localize`Copy where it is on the server.`,
-                run: () => this.copyPath(),
-            });
-        if (item.kind === 'video')
-            entries.push({
-                id: 'popOut',
-                label: $localize`Open in a new window`,
-                icon: 'window',
-                shortcut: 'W',
-                title: $localize`Play the video in a window of its own, from where it is now (W).`,
-                run: () => this.popOut(),
-            });
-        if (item.kind === 'video' && this.player())
-            entries.push({
-                id: 'copyTimeLink',
-                label: links.copyTimeLink(),
-                icon: 'clock',
-                title: links.copyTimeLinkHint(),
-                run: () => void this.copyTimeLink(),
-            });
-        if (this.external())
-            entries.push({
-                id: 'external',
-                label: links.external(this.urls()?.externalName),
-                icon: 'play',
-                title: links.externalHint(this.urls()?.externalName),
-                run: () => this.openExternal(),
-            });
-        entries.push({
-            id: 'newTab',
-            label: $localize`Open in new tab`,
-            icon: 'external',
-            title: $localize`Open “${item.name}:name:” in a tab of its own.`,
-            href: this.fileUrl() ?? undefined,
-            newTab: true,
+        return this.menu.entries({
+            item,
+            playerEntries: item.kind === 'video' ? (this.player()?.menuEntries() ?? []) : [],
+            zoomed: this.zoomed(),
+            zoomable: this.zoomable(),
+            editable: this.editable(),
+            playing: Boolean(this.player()),
+            external: this.external(),
+            fileUrl: this.fileUrl(),
+            downloadUrl: this.downloadUrl(),
+            canDownload: this.can('files.download'),
+            zoomIn: () => this.zoomIn(),
+            zoomOut: () => this.zoomOut(),
+            edit: () => this.edit(),
+            copyPath: () => this.copyPath(),
+            popOut: () => this.popOut(),
+            copyTimeLink: () => void this.copyTimeLink(),
+            openExternal: () => this.openExternal(),
         });
-        if (this.can('files.download'))
-            entries.push({
-                id: 'download',
-                label: $localize`Download`,
-                icon: 'download',
-                title: $localize`Save this file to this device.`,
-                href: this.downloadUrl() ?? undefined,
-            });
-        // Not what would change or take away the file shown (rename, delete, move): the viewer doesn't follow them.
-        const kept = new Set(['copy', 'copyTo', 'properties']);
-        // Their keys are the listing's (Ctrl+C, Alt+Enter), not the viewer's; its menu has no groups.
-        entries.push(
-            ...this.itemMenu
-                .entries(item, true)
-                .filter((entry) => kept.has(entry.id))
-                .map((entry) => ({ ...entry, shortcut: undefined, group: undefined })),
-        );
-        return entries;
     });
 
     protected toggleMenu(): void {
         const target = this.menuTarget();
         const button = this.menuButton()?.nativeElement;
-        if (target && button) this.contextMenu.toggle(target, button);
+        if (target && button) this.menu.toggle(target, button);
     }
 
     /** The address of the player page playing the video shown from where it is now. */
     private async copyTimeLink(): Promise<void> {
         const item = this.item();
         if (!item) return;
-        try {
-            await copyText(
-                new URL(this.urls()!.player(item.path, Math.floor(this.player()?.currentTime() ?? 0)), document.baseURI)
-                    .href,
-            );
-            this.toasts.show($localize`Link copied.`);
-        } catch {
-            this.toasts.show($localize`Could not copy the link.`, { level: 'error' });
-        }
+        await this.menu.copyTimeLink(item, Math.floor(this.player()?.currentTime() ?? 0));
     }
 
     /** The viewer's menu closes with the file it was for. */
     private closeMenu(): void {
-        if (this.menuOpen()) this.contextMenu.close();
+        if (this.menuOpen()) this.menu.close();
     }
 
     /** The session may use `right` on the item shown (a right of the space that the folder rules let through there). */
@@ -697,20 +600,12 @@ export class ViewerComponent {
 
     protected openExternal(): void {
         const item = this.item();
-        if (item)
-            this.config
-                .openExternal(item.path)
-                .catch((error: Error) =>
-                    this.toasts.error(
-                        $localize`Could not open “${item.name}:name:” in ${this.urls()?.externalName}:player:: \
-${error.message}:reason:`,
-                    ),
-                );
+        if (item) this.menu.openExternal(item);
     }
 
     protected copyPath(): void {
         const item = this.item();
-        if (item) void this.copyPaths.copy(item.path);
+        if (item) this.menu.copyPath(item);
     }
 
     protected searchTag(tag: TagSummary): void {

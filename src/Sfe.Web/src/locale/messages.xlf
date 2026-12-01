@@ -10045,7 +10045,7 @@ Space “Holiday photos”
         <note category="location">src/app/formats/text/text-view.component.html:130</note>
         <note category="location">src/app/formats/view-page.component.html:19,20</note>
         <note category="location">src/app/library/selection-bar.component.html:132,133</note>
-        <note category="location">src/app/library/viewer/viewer.component.ts:319</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:205</note>
         <note category="location">src/app/player/player-page.component.html:38</note>
         <note category="location">src/app/player/player-page.component.ts:88</note>
         <note category="location">src/app/tracking/tracking-parts.ts:121</note>
@@ -10350,7 +10350,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/files/archive-commands.ts:111</note>
         <note category="location">src/app/formats/view-page.component.html:17,18</note>
-        <note category="location">src/app/library/viewer/viewer.component.ts:321</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:207</note>
         <note category="location">src/app/tracking/tracking-parts.ts:123</note>
       </notes>
       <segment>
@@ -11682,7 +11682,7 @@ Space “Holiday photos”
         <note category="location">src/app/library/folder-menu.ts:146</note>
         <note category="location">src/app/library/quick-links/quick-link-menu.ts:87</note>
         <note category="location">src/app/library/topbar/search-box.component.ts:271</note>
-        <note category="location">src/app/library/viewer/viewer.component.ts:310</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:195</note>
         <note category="location">src/app/menus/context-menu.ts:312</note>
         <note category="location">src/app/menus/context-menu.ts:352</note>
         <note category="location">src/app/tracking/tracking-parts.ts:96</note>
@@ -11704,7 +11704,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/files/opening-commands.ts:67</note>
         <note category="location">src/app/library/quick-links/quick-link-menu.ts:89</note>
-        <note category="location">src/app/library/viewer/viewer.component.ts:312</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:197</note>
         <note category="location">src/app/tracking/tracking-parts.ts:98</note>
       </notes>
       <segment>
@@ -11771,7 +11771,7 @@ Space “Holiday photos”
     <unit id="4401326409179569796">
       <notes>
         <note category="location">src/app/files/opening-commands.ts:136</note>
-        <note category="location">src/app/library/viewer/viewer.component.ts:257</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:137</note>
       </notes>
       <segment>
         <source>Crop…</source>
@@ -12315,7 +12315,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/files/organising-commands.ts:89</note>
         <note category="location">src/app/files/organising-commands.ts:97</note>
-        <note category="location">src/app/library/viewer/viewer.component.ts:267</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:150</note>
       </notes>
       <segment>
         <source>Add to quick links</source>
@@ -12333,7 +12333,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/files/organising-commands.ts:97</note>
         <note category="location">src/app/library/quick-links/quick-link-menu.ts:133</note>
-        <note category="location">src/app/library/viewer/viewer.component.ts:267</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:150</note>
       </notes>
       <segment>
         <source>Remove from quick links</source>
@@ -12342,7 +12342,7 @@ Space “Holiday photos”
     <unit id="8753241111446069199">
       <notes>
         <note category="location">src/app/files/organising-commands.ts:100</note>
-        <note category="location">src/app/library/viewer/viewer.component.ts:270</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:153</note>
       </notes>
       <segment>
         <source>Take “<ph id="0" equiv="name" disp="item.name"/>” out of your quick links.</source>
@@ -12351,7 +12351,7 @@ Space “Holiday photos”
     <unit id="3323091261970520456">
       <notes>
         <note category="location">src/app/files/organising-commands.ts:101</note>
-        <note category="location">src/app/library/viewer/viewer.component.ts:271</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:154</note>
       </notes>
       <segment>
         <source>Show “<ph id="0" equiv="name" disp="item.name"/>” in your quick links, in the sidebar.</source>
@@ -12439,7 +12439,7 @@ Space “Holiday photos”
         <note category="location">src/app/files/organising-commands.ts:180</note>
         <note category="location">src/app/files/properties.dialog.html:188,189</note>
         <note category="location">src/app/library/quick-links/quick-link-menu.ts:97</note>
-        <note category="location">src/app/library/viewer/viewer.component.ts:278</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:72</note>
         <note category="location">src/app/player/player-page.component.ts:96</note>
         <note category="location">src/app/tracking/tracking-parts.ts:129</note>
       </notes>
@@ -12460,7 +12460,7 @@ Space “Holiday photos”
         <note category="location">src/app/files/organising-commands.ts:185</note>
         <note category="location">src/app/files/properties.dialog.html:184,185</note>
         <note category="location">src/app/library/quick-links/quick-link-menu.ts:99</note>
-        <note category="location">src/app/library/viewer/viewer.component.ts:280</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:74</note>
         <note category="location">src/app/player/player-page.component.ts:98</note>
         <note category="location">src/app/tracking/tracking-parts.ts:131</note>
       </notes>
@@ -18132,7 +18132,7 @@ Space “Holiday photos”
     <unit id="7574993740889368937">
       <notes>
         <note category="location">src/app/library/folder-menu.ts:296</note>
-        <note category="location">src/app/library/viewer/viewer.component.ts:351</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:98</note>
         <note category="location">src/app/menus/context-menu.ts:372</note>
         <note category="location">src/app/player/player-page.component.ts:148</note>
       </notes>
@@ -18143,7 +18143,7 @@ Space “Holiday photos”
     <unit id="6318906429616077378">
       <notes>
         <note category="location">src/app/library/folder-menu.ts:298</note>
-        <note category="location">src/app/library/viewer/viewer.component.ts:353</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:100</note>
         <note category="location">src/app/menus/context-menu.ts:374</note>
         <note category="location">src/app/player/player-page.component.ts:150</note>
       </notes>
@@ -21594,6 +21594,70 @@ The search index is updated in the background. This can take a while on large fo
         <source>Show the sidebar: quick links and tags.</source>
       </segment>
     </unit>
+    <unit id="2199151846913915004">
+      <notes>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:107,108</note>
+      </notes>
+      <segment>
+        <source>Could not open “<ph id="0" equiv="name" disp="item.name"/>” in <ph id="1" equiv="player" disp="this.urls()?.externalName"/>: <ph id="2" equiv="reason" disp="error.message"/></source>
+      </segment>
+    </unit>
+    <unit id="3777155993939830193">
+      <notes>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:119</note>
+      </notes>
+      <segment>
+        <source>Fit to the screen</source>
+      </segment>
+    </unit>
+    <unit id="8816396990333430278">
+      <notes>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:122</note>
+      </notes>
+      <segment>
+        <source>Make the picture fit the screen. Z or a click on the picture does it too.</source>
+      </segment>
+    </unit>
+    <unit id="1391318635220807024">
+      <notes>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:128</note>
+      </notes>
+      <segment>
+        <source>Actual size</source>
+      </segment>
+    </unit>
+    <unit id="5170175621114821948">
+      <notes>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:131</note>
+      </notes>
+      <segment>
+        <source>Show the picture at its actual size (100%). Z or a click on the picture does it too.</source>
+      </segment>
+    </unit>
+    <unit id="716547902763696929">
+      <notes>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:140</note>
+      </notes>
+      <segment>
+        <source>Open the picture in the editor to crop it, then save it (E).</source>
+      </segment>
+    </unit>
+    <unit id="3261835072235742785">
+      <notes>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:165</note>
+      </notes>
+      <segment>
+        <source>Open in a new window</source>
+      </segment>
+    </unit>
+    <unit id="7509820946474023407">
+      <notes>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:168</note>
+      </notes>
+      <segment>
+        <source>Play the video in a window of its own, from where it is now (W).</source>
+      </segment>
+    </unit>
     <unit id="6239936537351977310">
       <notes>
         <note category="location">src/app/library/viewer/viewer.component.html:5</note>
@@ -21681,70 +21745,6 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>Show the next file (→ or the wheel down).</source>
-      </segment>
-    </unit>
-    <unit id="3777155993939830193">
-      <notes>
-        <note category="location">src/app/library/viewer/viewer.component.ts:239</note>
-      </notes>
-      <segment>
-        <source>Fit to the screen</source>
-      </segment>
-    </unit>
-    <unit id="8816396990333430278">
-      <notes>
-        <note category="location">src/app/library/viewer/viewer.component.ts:242</note>
-      </notes>
-      <segment>
-        <source>Make the picture fit the screen. Z or a click on the picture does it too.</source>
-      </segment>
-    </unit>
-    <unit id="1391318635220807024">
-      <notes>
-        <note category="location">src/app/library/viewer/viewer.component.ts:248</note>
-      </notes>
-      <segment>
-        <source>Actual size</source>
-      </segment>
-    </unit>
-    <unit id="5170175621114821948">
-      <notes>
-        <note category="location">src/app/library/viewer/viewer.component.ts:251</note>
-      </notes>
-      <segment>
-        <source>Show the picture at its actual size (100%). Z or a click on the picture does it too.</source>
-      </segment>
-    </unit>
-    <unit id="716547902763696929">
-      <notes>
-        <note category="location">src/app/library/viewer/viewer.component.ts:260</note>
-      </notes>
-      <segment>
-        <source>Open the picture in the editor to crop it, then save it (E).</source>
-      </segment>
-    </unit>
-    <unit id="3261835072235742785">
-      <notes>
-        <note category="location">src/app/library/viewer/viewer.component.ts:286</note>
-      </notes>
-      <segment>
-        <source>Open in a new window</source>
-      </segment>
-    </unit>
-    <unit id="7509820946474023407">
-      <notes>
-        <note category="location">src/app/library/viewer/viewer.component.ts:289</note>
-      </notes>
-      <segment>
-        <source>Play the video in a window of its own, from where it is now (W).</source>
-      </segment>
-    </unit>
-    <unit id="2199151846913915004">
-      <notes>
-        <note category="location">src/app/library/viewer/viewer.component.ts:705,706</note>
-      </notes>
-      <segment>
-        <source>Could not open “<ph id="0" equiv="name" disp="item.name"/>” in <ph id="1" equiv="player" disp="this.urls()?.externalName"/>: <ph id="2" equiv="reason" disp="error.message"/></source>
       </segment>
     </unit>
     <unit id="8183561498065807804">
