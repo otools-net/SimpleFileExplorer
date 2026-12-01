@@ -25,7 +25,7 @@ namespace Otools.Net.Sfe.Core.Files;
 /// logged and left for the next scan (index rows of the old place become missing files, then relink) or for lazy
 /// rebuilding (caches).
 /// </remarks>
-public sealed class PathMoves(
+public sealed partial class PathMoves(
     IDbContextFactory<SfeDbContext> dbFactory,
     LibraryPaths paths,
     DirectoryIndexer indexer,
@@ -42,24 +42,8 @@ public sealed class PathMoves(
     RecentFileService? recentFiles = null
 )
 {
-    /// <summary>Index rows read per round trip when the caches of a folder's files move.</summary>
-    private const int CacheBatchSize = 1000;
-
     /// <summary>Longer than any path: what <c>SUBSTRING</c> keeps of the end of a path (the rest of it).</summary>
     private const int PathRest = 32767;
-
-    private readonly Lock _cacheGate = new();
-    private Task _cacheMoves = Task.CompletedTask;
-
-    /// <summary>The caches of moved folders still moving, in the background (for tests).</summary>
-    internal Task CacheMoves
-    {
-        get
-        {
-            lock (_cacheGate)
-                return _cacheMoves;
-        }
-    }
 
     /// <summary>
     /// What SFE keeps of <paramref name="from"/> (and below it, for a folder) follows it to <paramref name="to"/>
@@ -67,92 +51,104 @@ public sealed class PathMoves(
     /// </summary>
     public async Task MoveAsync(string from, string to, bool isFolder, CancellationToken cancellationToken = default)
     {
-        from = Path.TrimEndingDirectorySeparator(Path.GetFullPath(from));
-        to = Path.TrimEndingDirectorySeparator(Path.GetFullPath(to));
-        var fromRelative = paths.ToRelative(from)
-            ?? throw new ArgumentException("Not a path of the library.", nameof(from));
-        var toRelative = paths.ToRelative(to) ?? throw new ArgumentException("Not a path of the library.", nameof(to));
-
-        await Step("index rows", () => MoveIndexAsync(from, to, isFolder, cancellationToken));
+        var move = PathMove.Of(paths, from, to, isFolder);
+        await StepAsync(move, "index rows", () => MoveIndexAsync(move.From, move.To, isFolder, cancellationToken));
         if (isFolder)
-        {
-            await Step("settings", async () =>
-            {
-                if (
-                    (
-                        await settings.MoveFolderPathsAsync(
-                            fromRelative,
-                            toRelative,
-                            cancellationToken: cancellationToken
-                        )
-                    ) is
-                    { Count: > 0 } keys
-                )
-                {
-                    logger.LogInformation(
-                        "Settings {Keys} follow {From} to {To}",
-                        string.Join(", ", keys),
-                        fromRelative,
-                        toRelative
-                    );
-                }
-            });
-            await Step("task schedules", () => MoveSchedulesAsync(fromRelative, toRelative, cancellationToken));
-            await Step("default tags", () => defaultTags.MoveAsync(fromRelative, toRelative, cancellationToken));
-        }
+            await MoveFolderPathsAsync(move, cancellationToken);
         // Moved into another folder: its files get the default tags of their new place.
-        await Step("default tags of the new place", () =>
-            defaultTags.ApplyAfterMoveAsync(from, to, isFolder, cancellationToken)
+        await StepAsync(move, "default tags of the new place", () =>
+            defaultTags.ApplyAfterMoveAsync(move.From, move.To, isFolder, cancellationToken)
         );
-        await Step("previous versions", () => MoveVersionsAsync(fromRelative, toRelative, cancellationToken));
+        await StepAsync(move, "previous versions", () =>
+            MoveVersionsAsync(move.FromRelative, move.ToRelative, cancellationToken)
+        );
+        await MoveAccountPathsAsync(move, cancellationToken);
+
+        tags.InvalidateFileCounts();
+        foreach (
+            var folder in new[] { Path.GetDirectoryName(move.From), Path.GetDirectoryName(move.To), move.From, move.To }
+        )
+        {
+            if (folder is not null)
+                browser.Invalidate(folder);
+        }
+
+        if (isFolder)
+            QueueCacheMoves(move.From, move.To);
+        else
+            MoveCache(move.From, move.To);
+    }
+
+    /// <summary>The library's settings, task schedules and default tags naming a moved folder or below.</summary>
+    private async Task MoveFolderPathsAsync(PathMove move, CancellationToken cancellationToken)
+    {
+        await StepAsync(move, "settings", () => MoveSettingsAsync(move, cancellationToken));
+        await StepAsync(move, "task schedules", () =>
+            MoveSchedulesAsync(move.FromRelative, move.ToRelative, cancellationToken)
+        );
+        await StepAsync(move, "default tags", () =>
+            defaultTags.MoveAsync(move.FromRelative, move.ToRelative, cancellationToken)
+        );
+    }
+
+    private async Task MoveSettingsAsync(PathMove move, CancellationToken cancellationToken)
+    {
+        var keys = await settings.MoveFolderPathsAsync(
+            move.FromRelative,
+            move.ToRelative,
+            cancellationToken: cancellationToken
+        );
+        if (keys.Count > 0)
+        {
+            logger.LogInformation(
+                "Settings {Keys} follow {From} to {To}",
+                string.Join(", ", keys),
+                move.FromRelative,
+                move.ToRelative
+            );
+        }
+    }
+
+    /// <summary>What accounts keep by path here: quick links, home folders (of a folder), recent files.</summary>
+    private async Task MoveAccountPathsAsync(PathMove move, CancellationToken cancellationToken)
+    {
+        var (fromRelative, toRelative) = (move.FromRelative, move.ToRelative);
         if (quickLinks is not null && tenant.TenantId is { } tenantId)
         {
-            await Step("quick links", () =>
+            await StepAsync(move, "quick links", () =>
                 quickLinks.MovePathsAsync(tenantId, fromRelative, toRelative, cancellationToken)
             );
         }
-        if (isFolder && homeFolders is not null && tenant.TenantId is { } library)
+        if (move.IsFolder && homeFolders is not null && tenant.TenantId is { } library)
         {
-            await Step("home folders", () =>
+            await StepAsync(move, "home folders", () =>
                 homeFolders.MovePathsAsync(library, fromRelative, toRelative, cancellationToken)
             );
         }
         if (recentFiles is not null && tenant.TenantId is { } space)
         {
-            await Step("recent files", () =>
+            await StepAsync(move, "recent files", () =>
                 recentFiles.MovePathsAsync(space, fromRelative, toRelative, cancellationToken)
             );
         }
+    }
 
-        tags.InvalidateFileCounts();
-        foreach (
-            var folder in new[] { Path.GetDirectoryName(from), Path.GetDirectoryName(to), from, to }.OfType<string>()
-        )
+    /// <summary>One part of a move, done on its own: a failure is logged and the next part goes on.</summary>
+    private async Task StepAsync(PathMove move, string what, Func<Task> step)
+    {
+        try
         {
-            browser.Invalidate(folder);
+            await step();
         }
-
-        if (isFolder)
-            QueueCacheMoves(from, to);
-        else
-            MoveCache(from, to);
-
-        async Task Step(string what, Func<Task> step)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            try
-            {
-                await step();
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                logger.LogWarning(
-                    ex,
-                    "The {What} of {From} could not follow it to {To}",
-                    what,
-                    fromRelative,
-                    toRelative
-                );
-            }
+            logger.LogWarning(
+                ex,
+                "The {What} of {From} could not follow it to {To}",
+                what,
+                move.FromRelative,
+                move.ToRelative
+            );
         }
     }
 
@@ -172,63 +168,73 @@ public sealed class PathMoves(
         await strategy.ExecuteAsync(async () =>
         {
             await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-            var name = Path.GetFileName(to);
-            var parent = Path.GetDirectoryName(to);
-            var cut = from.Length;
             if (isFolder)
-            {
-                var parentId = parent is null
-                    ? null
-                    : await indexer.FolderIdAsync(db, parent, create: false, cancellationToken);
-                await db
-                    .Directories.Where(SearchPredicateBuilder.InTree<DirectoryEntry>(db, d => d.FullName, from))
-                    .ExecuteUpdateAsync(
-                        s => s.SetProperty(d => d.FullName, d => to + d.FullName.Substring(cut, PathRest)),
-                        cancellationToken
-                    );
-                await db
-                    .Directories.Where(d => d.FullName == to)
-                    .ExecuteUpdateAsync(
-                        s => s.SetProperty(d => d.Name, name).SetProperty(d => d.ParentId, parentId),
-                        cancellationToken
-                    );
-                await db
-                    .Files.Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, from))
-                    .ExecuteUpdateAsync(
-                        s => s.SetProperty(f => f.FullName, f => to + f.FullName.Substring(cut, PathRest)),
-                        cancellationToken
-                    );
-            }
+                await MoveFolderRowsAsync(db, from, to, cancellationToken);
             else
-            {
-                var file = db.Files.Where(f => f.FullName == from);
-                // A file's row needs its folder's: made when the folder has none yet (a file moved into a folder never
-                // scanned).
-                if (
-                    parent is not null
-                    && await file.AnyAsync(cancellationToken)
-                    && await indexer.FolderIdAsync(db, parent, create: true, cancellationToken) is { } folderId
-                )
-                {
-                    var stem = Path.GetFileNameWithoutExtension(name);
-                    var extension = Path.GetExtension(name);
-                    await file.ExecuteUpdateAsync(
-                        s =>
-                            s.SetProperty(f => f.FullName, to)
-                                .SetProperty(f => f.Name, stem)
-                                .SetProperty(f => f.Extension, extension)
-                                .SetProperty(f => f.DirectoryId, folderId),
-                        cancellationToken
-                    );
-                }
-                else
-                {
-                    // Its folder can't be indexed: the file isn't either, as after a scan.
-                    await file.ExecuteDeleteAsync(cancellationToken);
-                }
-            }
+                await MoveFileRowAsync(db, from, to, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         });
+    }
+
+    /// <summary>The folder's row and the rows below it take the new path; the folder its name and parent.</summary>
+    private async Task MoveFolderRowsAsync(SfeDbContext db, string from, string to, CancellationToken cancellationToken)
+    {
+        var name = Path.GetFileName(to);
+        var parent = Path.GetDirectoryName(to);
+        var cut = from.Length;
+        var parentId = parent is null
+            ? null
+            : await indexer.FolderIdAsync(db, parent, create: false, cancellationToken);
+        await db
+            .Directories.Where(SearchPredicateBuilder.InTree<DirectoryEntry>(db, d => d.FullName, from))
+            .ExecuteUpdateAsync(
+                s => s.SetProperty(d => d.FullName, d => to + d.FullName.Substring(cut, PathRest)),
+                cancellationToken
+            );
+        await db
+            .Directories.Where(d => d.FullName == to)
+            .ExecuteUpdateAsync(
+                s => s.SetProperty(d => d.Name, name).SetProperty(d => d.ParentId, parentId),
+                cancellationToken
+            );
+        await db
+            .Files.Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, from))
+            .ExecuteUpdateAsync(
+                s => s.SetProperty(f => f.FullName, f => to + f.FullName.Substring(cut, PathRest)),
+                cancellationToken
+            );
+    }
+
+    /// <summary>
+    /// The file's row takes the new path, name and folder; a file's row needs its folder's: made when the folder has
+    /// none yet (a file moved into a folder never scanned).
+    /// </summary>
+    private async Task MoveFileRowAsync(SfeDbContext db, string from, string to, CancellationToken cancellationToken)
+    {
+        var name = Path.GetFileName(to);
+        var parent = Path.GetDirectoryName(to);
+        var file = db.Files.Where(f => f.FullName == from);
+        if (
+            parent is null
+            || !await file.AnyAsync(cancellationToken)
+            || await indexer.FolderIdAsync(db, parent, create: true, cancellationToken) is not { } folderId
+        )
+        {
+            // Its folder can't be indexed: the file isn't either, as after a scan.
+            await file.ExecuteDeleteAsync(cancellationToken);
+            return;
+        }
+
+        var stem = Path.GetFileNameWithoutExtension(name);
+        var extension = Path.GetExtension(name);
+        await file.ExecuteUpdateAsync(
+            s =>
+                s.SetProperty(f => f.FullName, to)
+                    .SetProperty(f => f.Name, stem)
+                    .SetProperty(f => f.Extension, extension)
+                    .SetProperty(f => f.DirectoryId, folderId),
+            cancellationToken
+        );
     }
 
     /// <summary>Schedules scanning the folder (or one below it) scan it at its new place.</summary>
@@ -269,58 +275,6 @@ public sealed class PathMoves(
             logger.LogInformation("{Count} previous versions follow {From} to {To}", changed, from, to);
     }
 
-    private void QueueCacheMoves(string from, string to)
-    {
-        lock (_cacheGate)
-        {
-            _cacheMoves = _cacheMoves
-                .ContinueWith(
-                    _ => MoveCachesAsync(from, to),
-                    CancellationToken.None,
-                    TaskContinuationOptions.None,
-                    TaskScheduler.Default
-                )
-                .Unwrap();
-        }
-    }
-
-    /// <summary>
-    /// The caches of the files of a moved folder follow them, page by page of its index rows (already at their new
-    /// place): in the background, as a folder can hold a hundred thousand files. Files not indexed lose theirs, which
-    /// are made again when needed.
-    /// </summary>
-    private async Task MoveCachesAsync(string from, string to)
-    {
-        try
-        {
-            var lastId = 0;
-            while (true)
-            {
-                await using var db = await dbFactory.CreateDbContextAsync();
-                var batch = await db
-                    .Files.AsNoTracking()
-                    .Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, to))
-                    .Where(f => f.Id > lastId)
-                    .OrderBy(f => f.Id)
-                    .Select(f => new { f.Id, f.FullName })
-                    .Take(CacheBatchSize)
-                    .ToListAsync();
-                if (batch.Count == 0)
-                    break;
-                lastId = batch[^1].Id;
-                foreach (var file in batch)
-                {
-                    if (file.FullName.Length >= to.Length)
-                        MoveCache(from + file.FullName[to.Length..], file.FullName);
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "The cached previews of the files of {Folder} could not all follow it", to);
-        }
-    }
-
     /// <summary>
     /// The folder <paramref name="full"/>, emptied by a merge into another and taken off the disk: its index row and
     /// default tags go (what it held went with what SFE knew of each). Settings, schedules and quick links naming it
@@ -346,38 +300,19 @@ public sealed class PathMoves(
         browser.Invalidate(Path.GetDirectoryName(full)!);
     }
 
-    /// <summary>
-    /// The thumbnail and trickplay (with the video's fingerprint) of <paramref name="oldPath"/> become those of
-    /// <paramref name="newPath"/>: both are keyed by path and checked against the file's modification time, which a
-    /// rename or move keeps. Best effort.
-    /// </summary>
-    internal void MoveCache(string oldPath, string newPath)
+    /// <summary>A file or folder moved: its old and new full paths, the same in the library, if a folder.</summary>
+    private sealed record PathMove(string From, string To, string FromRelative, string ToRelative, bool IsFolder)
     {
-        if (string.Equals(oldPath, newPath, StringComparison.Ordinal))
-            return;
-        try
+        /// <summary>The move of <paramref name="from"/> to <paramref name="to"/>, full paths in the library.</summary>
+        public static PathMove Of(LibraryPaths paths, string from, string to, bool isFolder)
         {
-            var oldThumbnail = thumbnails.GetCachePath(oldPath);
-            var newThumbnail = thumbnails.GetCachePath(newPath);
-            if (oldThumbnail != newThumbnail && File.Exists(oldThumbnail))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(newThumbnail)!);
-                File.Move(oldThumbnail, newThumbnail, overwrite: true);
-            }
-
-            var oldTrickplay = trickplay.GetCacheFolder(oldPath);
-            var newTrickplay = trickplay.GetCacheFolder(newPath);
-            if (oldTrickplay != newTrickplay && Directory.Exists(oldTrickplay))
-            {
-                if (Directory.Exists(newTrickplay))
-                    Directory.Delete(newTrickplay, recursive: true);
-                Directory.CreateDirectory(Path.GetDirectoryName(newTrickplay)!);
-                Directory.Move(oldTrickplay, newTrickplay);
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            logger.LogDebug(ex, "Could not move the cached previews of {Old} to {New}", oldPath, newPath);
+            from = Path.TrimEndingDirectorySeparator(Path.GetFullPath(from));
+            to = Path.TrimEndingDirectorySeparator(Path.GetFullPath(to));
+            var fromRelative = paths.ToRelative(from)
+                ?? throw new ArgumentException("Not a path of the library.", nameof(from));
+            var toRelative = paths.ToRelative(to)
+                ?? throw new ArgumentException("Not a path of the library.", nameof(to));
+            return new PathMove(from, to, fromRelative, toRelative, isFolder);
         }
     }
 }
