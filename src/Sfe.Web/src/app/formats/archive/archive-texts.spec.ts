@@ -85,6 +85,14 @@ describe('archive texts', () => {
     });
 });
 
+describe('openProblem', () => {
+    it('says why a folder could not be shown', () => {
+        expect(texts.openProblem(new ApiError(404, 'Not Found'))).toBe(texts.noSuchFolder());
+        expect(texts.openProblem(new ApiError(500, 'Boom'))).toBe('Boom');
+        expect(texts.openProblem('down')).toBe('down');
+    });
+});
+
 describe('passwordProblem', () => {
     it('says why a password did not open the archive', () => {
         expect(texts.passwordProblem(new ApiError(429, 'Too Many Requests'))).toBe(texts.tooManyTries());

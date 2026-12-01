@@ -15,7 +15,7 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { Api, API_BASE, ApiError } from '../../core/api.service';
+import { Api, API_BASE } from '../../core/api.service';
 import { ConfigService } from '../../core/config.service';
 import { formatDate, formatSize } from '../../core/format';
 import { ArchiveItem } from '../../core/archive.models';
@@ -794,14 +794,7 @@ export class ArchiveViewComponent {
                     abort.signal,
                 );
                 if (abort.signal.aborted) return;
-                if (isListing(answer)) {
-                    this.shown.set({ listing: answer, rows: answer.items, next: answer.next });
-                    if (answer.needsPassword) this.asking.set(true);
-                    this.selected.set(-1);
-                    this.state.set('ready');
-                    this.scroller().nativeElement.scrollTop = 0;
-                    return;
-                }
+                if (isListing(answer)) return this.showListing(answer);
                 if (!isReading(answer)) {
                     this.fail(answer.detail ?? archiveTexts.cannotExplore());
                     return;
@@ -812,14 +805,17 @@ export class ArchiveViewComponent {
             }
         } catch (error) {
             if (abort.signal.aborted) return;
-            this.fail(
-                error instanceof ApiError && error.status === 404
-                    ? archiveTexts.noSuchFolder()
-                    : error instanceof Error
-                      ? error.message
-                      : String(error),
-            );
+            this.fail(archiveTexts.openProblem(error));
         }
+    }
+
+    /** A folder's first page, at the top, nothing selected; the password asked when the list needs it. */
+    private showListing(listing: ArchiveListing): void {
+        this.shown.set({ listing, rows: listing.items, next: listing.next });
+        if (listing.needsPassword) this.asking.set(true);
+        this.selected.set(-1);
+        this.state.set('ready');
+        this.scroller().nativeElement.scrollTop = 0;
     }
 
     private async loadMore(): Promise<void> {
