@@ -1,6 +1,5 @@
 using System.Text;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.Net.Http.Headers;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Files;
@@ -15,7 +14,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// time, in pages, from its catalog; one entry's data, for the viewer or to download. The archive's content is the
 /// file's content: listing needs <c>files.view</c> at it, opening an entry also <c>files.download</c>.
 /// </summary>
-public static class ExploreEndpoints
+public static partial class ExploreEndpoints
 {
     public const string NotExplorableType = ProblemTypes.NotExplorable;
     public const string UnreadableType = ProblemTypes.ArchiveUnreadable;
@@ -200,45 +199,14 @@ public static class ExploreEndpoints
         Results<Ok<ArchiveListing>, Accepted<ArchiveReading>, NotFound, ForbidHttpResult, ProblemHttpResult>
     > List([AsParameters] ExploreServices services, [AsParameters] ArchiveListQuery query)
     {
-        var (catalogs, options, _, _, _, unlocks, limits, media, current, context) = services;
-        var (path, folder, at, after, limit, unlock) = query;
-        var (full, canonical, refused) = await ResolveAsync(services, path, Rights.ViewFiles);
-        if (refused is { } forbidden)
-            return forbidden ? TypedResults.Forbid() : TypedResults.NotFound();
-        if (FormatOf(full, options.CurrentValue) is not { } format)
-            return NotExplorable();
-
-        context.Response.Headers.CacheControl = "no-store";
-        var password = unlocks.PasswordFor(
-            unlock,
-            (await current.GetAsync()).TenantId,
-            ArchiveUnlocks.OwnerOf(context),
-            full
-        );
-        var state = CatalogOf(catalogs, new(full, canonical, format), unlock, password, limits.For(context));
-        if (state.Status == ArchiveCatalogStatus.Building)
-            return TypedResults.Accepted((string?)null, new ArchiveReading(state.Read));
-        if (state.Status == ArchiveCatalogStatus.Limited)
-            return TooManyReads();
-        if (state.Catalog is not { } catalog)
-        {
-            return TypedResults.Problem(
-                state.Error,
-                statusCode: StatusCodes.Status422UnprocessableEntity,
-                type: UnreadableType
-            );
-        }
-
-        var id = folder ?? ArchiveCatalog.RootId;
-        if (at is not null)
-        {
-            if (catalog.FindFolder(at) is not { } found)
-                return TypedResults.NotFound();
-            id = found;
-        }
-        if (catalog.Folder(id) is not { } shown)
+        var opened = await OpenCatalogAsync(services, query.Path, query.Unlock);
+        if (opened.Refused is { } refused)
+            return Refused<ArchiveListing>(refused);
+        var catalog = opened.Catalog!;
+        var id = query.At is null ? query.Folder ?? ArchiveCatalog.RootId : catalog.FindFolder(query.At);
+        if (id is null || catalog.Folder(id.Value) is not { } shown)
             return TypedResults.NotFound();
-        if (after is not null && ParseCursor(after) is null)
+        if (query.After is not null && ParseCursor(query.After) is null)
         {
             return TypedResults.Problem(
                 "`after` is not a cursor of this listing.",
@@ -246,42 +214,50 @@ public static class ExploreEndpoints
             );
         }
 
+        return TypedResults.Ok(ListingOf(opened, shown, query, services.Media));
+    }
+
+    /// <summary>The page of <paramref name="shown"/> that <paramref name="query"/> asks for.</summary>
+    private static ArchiveListing ListingOf(
+        OpenedCatalog opened,
+        ArchiveFolder shown,
+        ArchiveListQuery query,
+        MediaClassifier media
+    )
+    {
+        var (catalog, format, password) = (opened.Catalog!, opened.Format, opened.Password);
+        var id = shown.Id;
         var summary = catalog.Summary();
-        var page = catalog.Children(id, ParseCursor(after), Math.Clamp(limit ?? PageSize, 1, MaxPageSize));
+        var page = catalog.Children(id, ParseCursor(query.After), Math.Clamp(query.Limit ?? PageSize, 1, MaxPageSize));
         var trail = catalog.Trail(id, 4)!;
         var items = page.Folders.Select(ToItem).Concat(page.Files.Select(file => ToItem(file, media))).ToList();
         var encryptedFiles = !catalog.InMemory && catalog.SmallestEncrypted() is not null;
-        return TypedResults.Ok(
-            new ArchiveListing(
-                FormatName(format),
-                summary.Complete,
-                summary.Stopped,
-                summary.NeedsPassword,
-                summary.Entries,
-                summary.LeftOut,
-                ToItem(shown),
-                new ArchiveTrail(
-                    trail.Skipped,
-                    [.. trail.Last.Select(crumb => new ArchiveCrumb(crumb.Id, crumb.Name))]
-                ),
-                items,
-                page.Next is { } next ? Cursor(next) : null,
-                Protected: catalog.InMemory || encryptedFiles,
-                Unlocked: password is not null,
-                Path: after is null && shown.Depth <= MaxPathDepth ? catalog.PathOf(id) : null
-            )
+        return new ArchiveListing(
+            FormatName(format),
+            summary.Complete,
+            summary.Stopped,
+            summary.NeedsPassword,
+            summary.Entries,
+            summary.LeftOut,
+            ToItem(shown),
+            new ArchiveTrail(trail.Skipped, [.. trail.Last.Select(crumb => new ArchiveCrumb(crumb.Id, crumb.Name))]),
+            items,
+            page.Next is { } next ? Cursor(next) : null,
+            Protected: catalog.InMemory || encryptedFiles,
+            Unlocked: password is not null,
+            Path: query.After is null && shown.Depth <= MaxPathDepth ? catalog.PathOf(id) : null
         );
     }
 
     public const int MinSearchLength = 2;
     public const int SearchPageSize = 100;
     public const int SearchBudgetMilliseconds = 1000;
+    private static readonly TimeSpan SearchBudget = TimeSpan.FromMilliseconds(SearchBudgetMilliseconds);
 
     private static async Task<
         Results<Ok<ArchiveSearch>, Accepted<ArchiveReading>, NotFound, ForbidHttpResult, ProblemHttpResult>
     > Search([AsParameters] ExploreServices services, [AsParameters] ArchiveSearchQuery query)
     {
-        var (catalogs, options, _, _, _, unlocks, limits, media, current, context) = services;
         var (path, q, folder, after, limit, unlock) = query;
         var text = q?.Trim() ?? "";
         if (text.Length < MinSearchLength || text.Length > 256)
@@ -292,12 +268,7 @@ public static class ExploreEndpoints
             );
         }
 
-        ArchiveSearchCursor? cursor = null;
-        ArchiveCursor? inFolder = null;
-        if (
-            after is not null
-            && (folder is null ? (cursor = ParseSearchCursor(after)) is null : (inFolder = ParseCursor(after)) is null)
-        )
+        if (!TryParseSearchCursors(after, folder, out var cursor, out var inFolder))
         {
             return TypedResults.Problem(
                 "`after` is not a cursor of this search.",
@@ -305,48 +276,54 @@ public static class ExploreEndpoints
             );
         }
 
-        var (full, canonical, refused) = await ResolveAsync(services, path, Rights.ViewFiles);
-        if (refused is { } forbidden)
-            return forbidden ? TypedResults.Forbid() : TypedResults.NotFound();
-        if (FormatOf(full, options.CurrentValue) is not { } format)
-            return NotExplorable();
-
-        context.Response.Headers.CacheControl = "no-store";
-        var password = unlocks.PasswordFor(
-            unlock,
-            (await current.GetAsync()).TenantId,
-            ArchiveUnlocks.OwnerOf(context),
-            full
-        );
-        var state = CatalogOf(catalogs, new(full, canonical, format), unlock, password, limits.For(context));
-        if (state.Status == ArchiveCatalogStatus.Building)
-            return TypedResults.Accepted((string?)null, new ArchiveReading(state.Read));
-        if (state.Status == ArchiveCatalogStatus.Limited)
-            return TooManyReads();
-        if (state.Catalog is not { } catalog)
-        {
-            return TypedResults.Problem(
-                state.Error,
-                statusCode: StatusCodes.Status422UnprocessableEntity,
-                type: UnreadableType
-            );
-        }
-
+        var opened = await OpenCatalogAsync(services, path, unlock);
+        if (opened.Refused is { } refused)
+            return Refused<ArchiveSearch>(refused);
+        var catalog = opened.Catalog!;
         var size = Math.Clamp(limit ?? SearchPageSize, 1, MaxPageSize);
-        var budget = TimeSpan.FromMilliseconds(SearchBudgetMilliseconds);
-        if (folder is { } id)
-        {
-            if (catalog.Folder(id) is null)
-                return TypedResults.NotFound();
-            var here = catalog.FindIn(id, text, inFolder, size, budget);
-            return TypedResults.Ok(
-                new ArchiveSearch(
-                    [.. here.Folders.Select(ToItem), .. here.Files.Select(file => ToItem(file, media))],
-                    here.Next is { } more ? Cursor(more) : null
-                )
-            );
-        }
-        var page = catalog.Search(text, cursor, size, budget);
+        if (folder is not { } id)
+            return TypedResults.Ok(SearchAll(catalog, text, cursor, size, services.Media));
+        if (catalog.Folder(id) is null)
+            return TypedResults.NotFound();
+        var here = catalog.FindIn(id, text, inFolder, size, SearchBudget);
+        return TypedResults.Ok(
+            new ArchiveSearch(
+                [.. here.Folders.Select(ToItem), .. here.Files.Select(file => ToItem(file, services.Media))],
+                here.Next is { } more ? Cursor(more) : null
+            )
+        );
+    }
+
+    /// <summary>
+    /// Reads <paramref name="after"/>: a search's cursor for the whole archive, a listing's within a
+    /// <paramref name="folder"/>; false when it is given and isn't one.
+    /// </summary>
+    private static bool TryParseSearchCursors(
+        string? after,
+        long? folder,
+        out ArchiveSearchCursor? cursor,
+        out ArchiveCursor? inFolder
+    )
+    {
+        cursor = null;
+        inFolder = null;
+        if (after is null)
+            return true;
+        if (folder is null)
+            return (cursor = ParseSearchCursor(after)) is not null;
+        return (inFolder = ParseCursor(after)) is not null;
+    }
+
+    /// <summary>A page of the search through the whole archive, each item with the folder it is in.</summary>
+    private static ArchiveSearch SearchAll(
+        ArchiveCatalog catalog,
+        string text,
+        ArchiveSearchCursor? cursor,
+        int size,
+        MediaClassifier media
+    )
+    {
+        var page = catalog.Search(text, cursor, size, SearchBudget);
         var items = page
             .Folders.Select(found => ToItem(found.Folder) with { Where = found.Where, In = found.Folder.ParentId })
             .Concat(
@@ -359,9 +336,7 @@ public static class ExploreEndpoints
                 )
             )
             .ToList();
-        return TypedResults.Ok(
-            new ArchiveSearch(items, page.Next is { } next ? $"{(next.InFiles ? 'f' : 'd')}{next.Id}" : null)
-        );
+        return new ArchiveSearch(items, page.Next is { } next ? $"{(next.InFiles ? 'f' : 'd')}{next.Id}" : null);
     }
 
     internal static ArchiveSearchCursor? ParseSearchCursor(string token) =>
@@ -397,133 +372,65 @@ public static class ExploreEndpoints
         return state;
     }
 
-    private static async Task<
-        Results<Accepted<FileJobView>, NotFound, ForbidHttpResult, ValidationProblem, ProblemHttpResult>
-    > Extract(
-        FileJobs jobs,
-        AccessService accounts,
-        RightsEvaluator rights,
-        [AsParameters] ExploreServices services,
-        ExtractRequest request
+    /// <summary>
+    /// The catalog a listing or a search answers from, with the archive's format and the unlock's password; or
+    /// <paramref name="Refused"/>, why there is none (404, 403, 202 while it is read, a problem).
+    /// </summary>
+    private sealed record OpenedCatalog(
+        ArchiveCatalog? Catalog,
+        ArchiveFormat Format,
+        string? Password,
+        IResult? Refused = null
+    );
+
+    /// <summary>
+    /// The archive at <paramref name="path"/> (<c>files.view</c> at it) and its catalog, its read started when it has
+    /// none yet (as the caller's limit allows); the answer is not to be cached.
+    /// </summary>
+    private static async Task<OpenedCatalog> OpenCatalogAsync(ExploreServices services, string? path, string? unlock)
+    {
+        var (catalogs, options, _, _, _, unlocks, limits, _, current, context) = services;
+        var (full, canonical, refused) = await ResolveAsync(services, path, Rights.ViewFiles);
+        if (refused is { } forbidden)
+            return new(null, default, null, forbidden ? TypedResults.Forbid() : TypedResults.NotFound());
+        if (FormatOf(full, options.CurrentValue) is not { } format)
+            return new(null, default, null, NotExplorable());
+
+        context.Response.Headers.CacheControl = "no-store";
+        var password = unlocks.PasswordFor(
+            unlock,
+            (await current.GetAsync()).TenantId,
+            ArchiveUnlocks.OwnerOf(context),
+            full
+        );
+        var state = CatalogOf(catalogs, new(full, canonical, format), unlock, password, limits.For(context));
+        if (state.Status == ArchiveCatalogStatus.Building)
+            return new(null, format, password, TypedResults.Accepted((string?)null, new ArchiveReading(state.Read)));
+        if (state.Status == ArchiveCatalogStatus.Limited)
+            return new(null, format, password, TooManyReads());
+        if (state.Catalog is not { } catalog)
+            return new(null, format, password, Unreadable(state.Error));
+        return new(catalog, format, password);
+    }
+
+    /// <summary>A refusal of <see cref="OpenCatalogAsync"/> as the answer of a listing or a search.</summary>
+    private static Results<Ok<T>, Accepted<ArchiveReading>, NotFound, ForbidHttpResult, ProblemHttpResult> Refused<T>(
+        IResult refused
     )
     {
-        var (catalogs, options, paths, serverFiles, work, unlocks, limits, _, current, context) = services;
-        var state = await current.GetAsync();
-        if (state.Tenant is not { } tenant || !state.Has(Rights.ExtractFiles))
-            return TypedResults.Forbid();
-        // "" is the library's root.
-        if (request.Target is null)
+        return refused switch
         {
-            return TypedResults.ValidationProblem(
-                new Dictionary<string, string[]> { ["target"] = ["Name the folder to extract into."] }
-            );
-        }
+            Accepted<ArchiveReading> reading => reading,
+            ForbidHttpResult forbid => forbid,
+            ProblemHttpResult problem => problem,
+            _ => TypedResults.NotFound(),
+        };
+    }
 
-        var chosen = (request.Folders?.Count ?? 0) + (request.Files?.Count ?? 0);
-        if (chosen > MaxExtractChosen)
-        {
-            return TypedResults.ValidationProblem(
-                new Dictionary<string, string[]>
-                {
-                    ["folders"] = [$"Choose at most {MaxExtractChosen} folders and files, or the folder holding them."],
-                }
-            );
-        }
-
-        var (full, canonical, refused) = await ResolveAsync(
-            services,
-            request.Archive,
-            Rights.ViewFiles,
-            Rights.Download
-        );
-        if (refused is { } forbidden)
-            return forbidden ? TypedResults.Forbid() : TypedResults.NotFound();
-
-        var password = unlocks.PasswordFor(request.Unlock, tenant.Id, ArchiveUnlocks.OwnerOf(context), full)
-            ?? (string.IsNullOrEmpty(request.Password) ? null : request.Password);
-        IReadOnlyList<string>? entries = null;
-        if (chosen > 0)
-        {
-            // Ids are those of the listing the person saw: its catalog says which paths they are.
-            if (FormatOf(full, options.CurrentValue) is not { } format)
-                return NotExplorable();
-            var catalogState = CatalogOf(
-                catalogs,
-                new(full, canonical, format),
-                request.Unlock,
-                password,
-                limits.For(context)
-            );
-            if (catalogState.Status == ArchiveCatalogStatus.Building)
-            {
-                return TypedResults.Problem(
-                    "The archive's list is still being read: try again in a moment.",
-                    statusCode: StatusCodes.Status409Conflict,
-                    type: ReadingType
-                );
-            }
-
-            if (catalogState.Status == ArchiveCatalogStatus.Limited)
-                return TooManyReads();
-            if (catalogState.Catalog is not { } catalog)
-            {
-                return TypedResults.Problem(
-                    catalogState.Error,
-                    statusCode: StatusCodes.Status422UnprocessableEntity,
-                    type: UnreadableType
-                );
-            }
-
-            if (catalog.Summary().NeedsPassword)
-            {
-                return TypedResults.Problem(
-                    "The archive's list is protected by a password: unlock it first.",
-                    statusCode: StatusCodes.Status403Forbidden,
-                    type: WrongPasswordType
-                );
-            }
-
-            var folderPaths = new Dictionary<long, string?>();
-            string? FolderPath(long id) =>
-                folderPaths.TryGetValue(id, out var known) ? known : folderPaths[id] = catalog.PathOf(id);
-            var list = new List<string>();
-            foreach (var id in request.Folders ?? [])
-            {
-                if (FolderPath(id) is not { } folder)
-                    return TypedResults.NotFound();
-                if (folder.Length == 0)
-                {
-                    // The root: all of it.
-                    list = null;
-                    break;
-                }
-                list.Add(folder);
-            }
-            foreach (var id in list is null ? [] : request.Files ?? [])
-            {
-                if (catalog.Entry(id) is not { } file || FolderPath(file.FolderId) is not { } folder)
-                    return TypedResults.NotFound();
-                list!.Add(folder.Length == 0 ? file.Name : $"{folder}/{file.Name}");
-            }
-            entries = list;
-        }
-
-        var jobToken = current.JobToken();
-        var access = new FileJobAccess(accounts, rights, paths, serverFiles, work, tenant, state.User?.Id, jobToken);
-        var view = jobs.Start(
-            new FileJobRequest(
-                FileJobKind.Extract,
-                [canonical],
-                request.Target,
-                request.Conflicts,
-                Entries: entries,
-                NewFolder: request.NewFolder
-            ),
-            FileEndpoints.Actor(state),
-            access,
-            password
-        );
-        return TypedResults.Accepted(ApiRoutes.Link($"files/jobs/{view.Id}"), view);
+    /// <summary>The archive can't be read (422): <paramref name="detail"/> says why.</summary>
+    private static ProblemHttpResult Unreadable(string? detail)
+    {
+        return TypedResults.Problem(detail, statusCode: StatusCodes.Status422UnprocessableEntity, type: UnreadableType);
     }
 
     private static async Task<
@@ -646,304 +553,6 @@ public static class ExploreEndpoints
         {
             // Garbage after the checks (a wrong ZipCrypto password passing its 1-byte check): not opened.
             return false;
-        }
-    }
-
-    private static async Task<Results<FileStreamHttpResult, NotFound, ForbidHttpResult, ProblemHttpResult>> GetEntry(
-        [AsParameters] ExploreServices services,
-        string archive,
-        long id,
-        string name,
-        [AsParameters] ArchiveEntryQuery query
-    )
-    {
-        var (_, options, _, _, _, _, _, _, _, context) = services;
-        var (download, unlock) = query;
-        var opened = await OpenEntryAsync(
-            services,
-            new EntryOpening(
-                EpubEntries.PathOf(archive),
-                new EntryKey(id, name, null),
-                download == true ? null : options.CurrentValue.Files.Archives.MaxPreviewMegabytes * 1024L * 1024,
-                unlock,
-                Stored: true
-            )
-        );
-        return Serve(context, opened, download);
-    }
-
-    private static async Task<Results<FileStreamHttpResult, NotFound, ForbidHttpResult, ProblemHttpResult>> GetEntryAt(
-        [AsParameters] ExploreServices services,
-        string archive,
-        string at,
-        [AsParameters] ArchiveEntryQuery query
-    )
-    {
-        var (_, options, _, _, _, _, _, _, _, context) = services;
-        var (download, unlock) = query;
-        var opened = await OpenEntryAsync(
-            services,
-            new EntryOpening(
-                EpubEntries.PathOf(archive),
-                new EntryKey(null, null, at),
-                download == true ? null : options.CurrentValue.Files.Archives.MaxPreviewMegabytes * 1024L * 1024,
-                unlock,
-                Stored: true
-            )
-        );
-        return Serve(context, opened, download);
-    }
-
-    private static Results<FileStreamHttpResult, NotFound, ForbidHttpResult, ProblemHttpResult> Serve(
-        HttpContext context,
-        OpenedEntry opened,
-        bool? download
-    )
-    {
-        if (opened.Refused is { } refused)
-            return refused;
-        var file = opened.File!;
-        var contentType = LibraryEndpoints.ContentTypeOf(file.Name);
-        var inline = download != true && LibraryEndpoints.OpensInline(contentType);
-        var info = new FileInfo(opened.Full);
-        context.Response.Headers[HeaderNames.ContentSecurityPolicy] = SecurityHeaders.FilePolicy;
-        context.Response.Headers[HeaderNames.CacheControl] = "private, no-cache";
-        // A stored zip entry is a slice of the archive: Range is answered (a video seeks in it).
-        return TypedResults.Stream(
-            opened.Data!,
-            contentType,
-            inline ? null : file.Name,
-            lastModified: info.LastWriteTimeUtc,
-            entityTag: new EntityTagHeaderValue($"\"{EntryTag(opened.Canonical, info, file.Id)}\""),
-            enableRangeProcessing: opened.Data!.CanSeek
-        );
-    }
-
-    private static async Task<Results<Ok<TextFile>, NotFound, ForbidHttpResult, ProblemHttpResult>> GetText(
-        [AsParameters] ExploreServices services,
-        [AsParameters] ArchiveTextQuery query,
-        CancellationToken cancellationToken
-    )
-    {
-        var (_, _, _, _, _, _, _, _, _, context) = services;
-        var (path, id, at, encoding, unlock) = query;
-        if (encoding is not null && !TextCodec.ReadEncodings.Contains(encoding))
-        {
-            return TypedResults.Problem(
-                $"`encoding` is one of {string.Join(", ", TextCodec.ReadEncodings)}.",
-                statusCode: StatusCodes.Status400BadRequest
-            );
-        }
-
-        if (id is null == at is null)
-        {
-            return TypedResults.Problem(
-                "Give the entry's `id` or its path `at`.",
-                statusCode: StatusCodes.Status400BadRequest
-            );
-        }
-
-        var opened = await OpenEntryAsync(
-            services,
-            new EntryOpening(path, new EntryKey(id, null, at), TextEndpoints.MaxBytes, unlock)
-        );
-        if (opened.Refused is { } refused)
-        {
-            return refused.Result switch
-            {
-                ForbidHttpResult forbid => forbid,
-                ProblemHttpResult { StatusCode: StatusCodes.Status413PayloadTooLarge } => TypedResults.Problem(
-                    $"It is too large to be shown as text (more than {TextEndpoints.MaxBytes / (1024 * 1024)} MB): "
-                        + $"download it instead.",
-                    statusCode: StatusCodes.Status413PayloadTooLarge,
-                    type: TooLargeType
-                ),
-                ProblemHttpResult problem => problem,
-                _ => TypedResults.NotFound(),
-            };
-        }
-
-        byte[] bytes;
-        try
-        {
-            await using var data = opened.Data!;
-            using var buffer = new MemoryStream();
-            await data.CopyToAsync(buffer, cancellationToken);
-            bytes = buffer.ToArray();
-        }
-        catch (ArchiveException error)
-        {
-            return TypedResults.Problem(
-                error.Message,
-                statusCode: StatusCodes.Status422UnprocessableEntity,
-                type: UnreadableType
-            );
-        }
-        if (TextCodec.Decode(bytes, encoding) is not { } decoded)
-        {
-            return TypedResults.Problem(
-                "It is not a text file.",
-                statusCode: StatusCodes.Status415UnsupportedMediaType,
-                type: TextEndpoints.NotTextType
-            );
-        }
-
-        var archive = new FileInfo(opened.Full);
-        context.Response.Headers.CacheControl = "no-store";
-        return TypedResults.Ok(
-            new TextFile(
-                decoded.Text,
-                decoded.Encoding,
-                decoded.LineEnding,
-                EntryTag(opened.Canonical, archive, opened.File!.Id),
-                bytes.Length,
-                opened.File!.Entry.Time ?? archive.LastWriteTimeUtc,
-                new TextAccess(false, false, false, false),
-                decoded.LineEnding == "mixed" ? TextCodec.DominantLineEnding(decoded.Text) : decoded.LineEnding
-            )
-        );
-    }
-
-    /// <summary>An entry's version: the archive as it is (its catalog's key) and the entry's id.</summary>
-    private static string EntryTag(string canonical, FileInfo archive, long id) =>
-        $"{ArchiveCatalogs.KeyOf(canonical, archive.Length, archive.LastWriteTimeUtc)[..16]}-{id:x}";
-
-    /// <summary>
-    /// An entry by its id (and its name, when given: it must be that), or by its path in the archive.
-    /// </summary>
-    private sealed record EntryKey(long? Id, string? Name, string? At);
-
-    /// <summary>What <see cref="OpenEntryAsync"/> opens, and how: see there.</summary>
-    private sealed record EntryOpening(string? Path, EntryKey Key, long? MaxSize, string? Unlock, bool Stored = false);
-
-    /// <param name="Refused">Why it isn't opened (404, 403, a problem); else <paramref name="Data"/> is the entry's
-    /// content, held to its declared size.</param>
-    private sealed record OpenedEntry(
-        Results<FileStreamHttpResult, NotFound, ForbidHttpResult, ProblemHttpResult>? Refused,
-        Stream? Data,
-        ArchiveFile? File,
-        string Full,
-        string Canonical
-    );
-
-    /// <summary>
-    /// A file of an archive opened to be read (<c>files.view</c> and <c>files.download</c> at the archive): only from a
-    /// list already read (it never starts one), found as <paramref name="key"/> says; refused larger than
-    /// <paramref name="maxSize"/> (413), claiming more than the compression ratio allows (422), encrypted without the
-    /// password (403), or when reaching it would unpack too much before it (413). <paramref name="stored"/>: a stored,
-    /// unencrypted zip entry comes as a seekable slice of the archive, whatever its size (nothing is unpacked).
-    /// </summary>
-    private static async Task<OpenedEntry> OpenEntryAsync(ExploreServices services, EntryOpening opening)
-    {
-        var (catalogs, _, _, _, _, unlocks, _, _, current, context) = services;
-        var options = services.Options.CurrentValue;
-        var (path, key, maxSize, unlock, stored) = opening;
-        var (full, canonical, refused) = await ResolveAsync(services, path, Rights.ViewFiles, Rights.Download);
-        if (refused is { } forbidden)
-            return new(forbidden ? TypedResults.Forbid() : TypedResults.NotFound(), null, null, full, canonical);
-        OpenedEntry Problem(string message, int status, string? type = null) =>
-            new(TypedResults.Problem(message, statusCode: status, type: type), null, null, full, canonical);
-
-        var settings = options.Files.Archives;
-        var password = unlocks.PasswordFor(
-            unlock,
-            (await current.GetAsync()).TenantId,
-            ArchiveUnlocks.OwnerOf(context),
-            full
-        );
-        if (
-            FormatOf(full, options) is not { } format
-            // An entry comes from a list already read: it never starts a read.
-            || CatalogOf(catalogs, new(full, canonical, format), unlock, password, static () => false)
-                is not { Status: ArchiveCatalogStatus.Ready, Catalog: { } catalog }
-            || (key.At is { } at ? catalog.FindFile(at) : catalog.Entry(key.Id ?? 0))
-                is not { Entry.Kind: ArchiveEntryKind.File } file
-            || key.Name is not null && !string.Equals(file.Name, key.Name, StringComparison.Ordinal)
-        )
-        {
-            return new(TypedResults.NotFound(), null, null, full, canonical);
-        }
-
-        var entry = file.Entry;
-        // Per-entry packed sizes exist only where the format keeps them (zip, non-solid): elsewhere the declared size
-        // holds.
-        if (entry.Packed > 0 && entry.Size / entry.Packed > settings.MaxCompressionRatio)
-        {
-            return Problem(
-                "This entry claims to be far larger than its packed data: the archive looks hostile.",
-                StatusCodes.Status422UnprocessableEntity,
-                UnreadableType
-            );
-        }
-
-        if (stored && !entry.Encrypted)
-        {
-            try
-            {
-                if (ArchiveReader.OpenStored(full, format, entry) is { } slice)
-                    return new(null, slice, file, full, canonical);
-            }
-            catch (ArchiveException error)
-            {
-                return Problem(error.Message, StatusCodes.Status422UnprocessableEntity, UnreadableType);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                return Problem(
-                    "The archive can't be read now (in use, or the server may not read it).",
-                    StatusCodes.Status500InternalServerError
-                );
-            }
-        }
-        if (maxSize is { } most && entry.Size > most)
-        {
-            return Problem(
-                $"It is too large to be opened from the archive (more than {most / (1024 * 1024)} MB): download it.",
-                StatusCodes.Status413PayloadTooLarge,
-                TooLargeType
-            );
-        }
-
-        if (entry.Encrypted && password is null)
-        {
-            return Problem(
-                "This file is protected by a password: open the archive with it first.",
-                StatusCodes.Status403Forbidden,
-                WrongPasswordType
-            );
-        }
-
-        try
-        {
-            return new(
-                null,
-                ArchiveReader.OpenEntry(
-                    full,
-                    format,
-                    entry,
-                    password,
-                    settings.MaxSkippedMegabytes * 1024L * 1024,
-                    settings.MaxSevenZipListMegabytes * 1024L * 1024
-                ),
-                file,
-                full,
-                canonical
-            );
-        }
-        catch (ArchiveException error) when (error.TooFar)
-        {
-            return Problem(error.Message, StatusCodes.Status413PayloadTooLarge, TooLargeType);
-        }
-        catch (ArchiveException error)
-        {
-            return Problem(error.Message, StatusCodes.Status422UnprocessableEntity, UnreadableType);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return Problem(
-                "The archive can't be read now (in use, or the server may not read it).",
-                StatusCodes.Status500InternalServerError
-            );
         }
     }
 
