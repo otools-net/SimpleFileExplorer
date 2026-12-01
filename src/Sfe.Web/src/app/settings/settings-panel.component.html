@@ -52,7 +52,7 @@
                                 }
                             </div>
                             <!-- A user's preferences only offer what concerns this browser. -->
-                            @switch (form.level() === 'user' && group.action !== 'browserTheme' && group.action !== 'clearSearchHistory' ? null : group.action) {
+                            @switch (actionAtLevel(form.level(), group.action)) {
                                 @case ('clearHistory') {
                                     <div class="settings-action">
                                         <button

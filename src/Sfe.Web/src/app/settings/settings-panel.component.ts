@@ -21,6 +21,7 @@ import { MultiSelectFieldComponent } from './multi-select-field.component';
 import { isSimpleGroup, settingFieldId, SettingsForm } from './settings-form.service';
 import { SettingField, TABS } from './settings-schema';
 import { tagHistoryTexts } from './tag-history-texts';
+import { actionAtLevel } from './group-actions';
 
 /**
  * One tab of settings-schema.ts, as a sub-page of its section of the administration page: its grouped fields,
@@ -66,6 +67,7 @@ export class SettingsPanelComponent {
     protected readonly valueOf = valueOf;
     protected readonly checkedOf = checkedOf;
     protected readonly fieldIdOf = settingFieldId;
+    protected readonly actionAtLevel = actionAtLevel;
 
     constructor() {
         // The trickplay job's state is refreshed while it is shown (it stops itself when destroyed).
