@@ -8723,6 +8723,22 @@ Space “Holiday photos”
         <source>Only in External mode: this server is in Local mode.</source>
       </segment>
     </unit>
+    <unit id="8116680209439535893">
+      <notes>
+        <note category="location">src/app/core/session-actions.ts:21</note>
+      </notes>
+      <segment>
+        <source>Could not sign out: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
+      </segment>
+    </unit>
+    <unit id="8138985905765663489">
+      <notes>
+        <note category="location">src/app/core/session-actions.ts:31</note>
+      </notes>
+      <segment>
+        <source>Could not switch to another space: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
+      </segment>
+    </unit>
     <unit id="5775346636203685655">
       <notes>
         <note category="location">src/app/core/undo-history.ts:60</note>
@@ -20907,7 +20923,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8038549977004386948">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu.component.ts:77</note>
+        <note category="location">src/app/library/topbar/main-menu.component.ts:75</note>
       </notes>
       <segment>
         <source>Network folder not answering</source>
@@ -20915,7 +20931,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4880366220057855644">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu.component.ts:77</note>
+        <note category="location">src/app/library/topbar/main-menu.component.ts:75</note>
       </notes>
       <segment>
         <source>Network folder answering</source>
@@ -20923,7 +20939,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6580335002142664714">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu.component.ts:82</note>
+        <note category="location">src/app/library/topbar/main-menu.component.ts:80</note>
       </notes>
       <segment>
         <source>Scanning, administration, your account and more. The server isn&apos;t answering.</source>
@@ -20931,7 +20947,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1795336273073681165">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu.component.ts:84</note>
+        <note category="location">src/app/library/topbar/main-menu.component.ts:82</note>
       </notes>
       <segment>
         <source>Scanning, administration, your account and more. The network folder isn&apos;t answering.</source>
@@ -20939,7 +20955,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7120700138984782826">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu.component.ts:86</note>
+        <note category="location">src/app/library/topbar/main-menu.component.ts:84</note>
       </notes>
       <segment>
         <source>Scanning, administration, your account and more. The network folder is answering.</source>
@@ -20947,7 +20963,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7606552201934391683">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu.component.ts:87</note>
+        <note category="location">src/app/library/topbar/main-menu.component.ts:85</note>
       </notes>
       <segment>
         <source>Scanning, administration, your account and more.</source>
@@ -20955,7 +20971,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9073837285264700749">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu.component.ts:91</note>
+        <note category="location">src/app/library/topbar/main-menu.component.ts:89</note>
       </notes>
       <segment>
         <source>More (server not answering)</source>
@@ -20963,7 +20979,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5199580876731394972">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu.component.ts:93</note>
+        <note category="location">src/app/library/topbar/main-menu.component.ts:91</note>
       </notes>
       <segment>
         <source>More (network folder not answering)</source>
@@ -20971,7 +20987,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5937251202465808296">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu.component.ts:94</note>
+        <note category="location">src/app/library/topbar/main-menu.component.ts:92</note>
       </notes>
       <segment>
         <source>More</source>
@@ -20979,8 +20995,8 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5841525798799437277">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu.component.ts:98</note>
-        <note category="location">src/app/library/topbar/main-menu.component.ts:103</note>
+        <note category="location">src/app/library/topbar/main-menu.component.ts:96</note>
+        <note category="location">src/app/library/topbar/main-menu.component.ts:101</note>
       </notes>
       <segment>
         <source>A scan is in progress.</source>
@@ -20988,7 +21004,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6945611625735267266">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu.component.ts:99</note>
+        <note category="location">src/app/library/topbar/main-menu.component.ts:97</note>
       </notes>
       <segment>
         <source>Bring the index of this folder and its sub-folders up to date, for search (asks first).</source>
@@ -20996,7 +21012,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1871527591521751416">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu.component.ts:104,105</note>
+        <note category="location">src/app/library/topbar/main-menu.component.ts:102,103</note>
       </notes>
       <segment>
         <source>Take this folder and its sub-folders out of the index; the files stay on the disk (asks first).</source>
@@ -21004,7 +21020,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1104712005000603856">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu.component.ts:110</note>
+        <note category="location">src/app/library/topbar/main-menu.component.ts:108</note>
       </notes>
       <segment>
         <source>Version <ph id="0" equiv="version" disp="config.version"/>, commit <ph id="1" equiv="commit" disp="config.commit"/></source>
@@ -21012,7 +21028,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2512296993220019688">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu.component.ts:111</note>
+        <note category="location">src/app/library/topbar/main-menu.component.ts:109</note>
       </notes>
       <segment>
         <source>Version <ph id="0" equiv="version" disp="config?.version"/></source>
@@ -21020,26 +21036,10 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7445918153818710913">
       <notes>
-        <note category="location">src/app/library/topbar/main-menu.component.ts:122</note>
+        <note category="location">src/app/library/topbar/main-menu.component.ts:120</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="hint" disp="hint"/> Shortcut: Ctrl+Z.</source>
-      </segment>
-    </unit>
-    <unit id="8116680209439535893">
-      <notes>
-        <note category="location">src/app/library/topbar/main-menu.component.ts:143</note>
-      </notes>
-      <segment>
-        <source>Could not sign out: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
-      </segment>
-    </unit>
-    <unit id="8138985905765663489">
-      <notes>
-        <note category="location">src/app/library/topbar/main-menu.component.ts:160</note>
-      </notes>
-      <segment>
-        <source>Could not switch to another space: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
       </segment>
     </unit>
     <unit id="409692318544913298">
