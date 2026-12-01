@@ -152,7 +152,12 @@ public sealed class PreviousVersionsTests
 
     private async Task SaveAsync(string path, string text, string session)
     {
-        var saved = await Content.OverwriteAsync(path, Encoding.UTF8.GetBytes(text), "*", session, true, Me, Token);
+        var saved = await Content.OverwriteAsync(
+            path,
+            Encoding.UTF8.GetBytes(text),
+            new OverwriteRequest("*", session, true, Me),
+            Token
+        );
         Assert.AreEqual(OverwriteStatus.Done, saved.Status, saved.Message);
     }
 

@@ -272,7 +272,13 @@ public sealed class FileContentTests
         string ifMatch,
         string session = "s",
         bool keepPrevious = true
-    ) => Content.OverwriteAsync(path, Encoding.UTF8.GetBytes(text), ifMatch, session, keepPrevious, Me, Token);
+    ) =>
+        Content.OverwriteAsync(
+            path,
+            Encoding.UTF8.GetBytes(text),
+            new OverwriteRequest(ifMatch, session, keepPrevious, Me),
+            Token
+        );
 
     [TestMethod]
     public async Task AnyPartOfALargeFileIsReadAtWholeLines()

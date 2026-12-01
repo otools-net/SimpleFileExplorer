@@ -109,16 +109,14 @@ public sealed class EditedImages(
 
     /// <summary>
     /// Saves <paramref name="content"/> over the picture <paramref name="path"/> itself, in its own format only, if it
-    /// is still the version <paramref name="ifMatch"/>; the previous version goes to the trash at the first save of an
-    /// editing <paramref name="session"/> (<see cref="FileContent.OverwriteAsync"/>). The routes check the rights.
+    /// is still the version the <paramref name="request"/> names; the previous version goes to the trash at the first
+    /// save of an editing session (<see cref="FileContent.OverwriteAsync(string, Stream, OverwriteRequest,
+    /// CancellationToken)"/>). The routes check the rights.
     /// </summary>
     public async Task<EditedImageResult> SaveOverAsync(
         string? path,
         Stream content,
-        string ifMatch,
-        string session,
-        bool keepPrevious,
-        FileActor actor,
+        OverwriteRequest request,
         CancellationToken cancellationToken = default
     )
     {
@@ -137,15 +135,7 @@ public sealed class EditedImages(
             );
         }
 
-        var written = await files.OverwriteAsync(
-            source,
-            buffer,
-            ifMatch,
-            session,
-            keepPrevious,
-            actor,
-            cancellationToken
-        );
+        var written = await files.OverwriteAsync(source, buffer, request, cancellationToken);
         if (written.Status != OverwriteStatus.Done)
             return new(EditedImageOutcome.NotWritten, Message: written.Message, Written: written);
         logger.LogInformation("Saved the edited picture over {Path}", source);
@@ -157,8 +147,8 @@ public sealed class EditedImages(
     }
 
     /// <summary>
-    /// A file of the work folder for what is sent (up to <see cref="MaxBytes"/>), deleted when closed: an edited picture
-    /// is never held in memory whole (first audit #9, plan 6.2).
+    /// A file of the work folder for what is sent (up to <see cref="MaxBytes"/>), deleted when closed: an edited
+    /// picture is never held in memory whole (first audit #9, plan 6.2).
     /// </summary>
     private FileStream Spool() =>
         new(

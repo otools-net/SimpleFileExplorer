@@ -195,10 +195,7 @@ public static class EditorEndpoints
         var result = await editor.SaveOverAsync(
             canonical,
             context.Request.Body,
-            ifMatch,
-            session,
-            keepPrevious: !trash.AlwaysPermanent,
-            FileEndpoints.Actor(state),
+            new OverwriteRequest(ifMatch, session, KeepPrevious: !trash.AlwaysPermanent, FileEndpoints.Actor(state)),
             cancellationToken
         );
         return result.Outcome == EditedImageOutcome.Saved ? SavedOver(result, context.Response) : NotSavedOver(result);

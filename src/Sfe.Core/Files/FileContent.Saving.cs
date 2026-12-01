@@ -10,29 +10,17 @@ public sealed partial class FileContent
 {
     /// <summary>
     /// Saves <paramref name="content"/> over the file <paramref name="relative"/>, as a text editor of the OS does, but
-    /// safely: only over the version <paramref name="ifMatch"/> (<c>*</c>: whatever is there), the previous version
-    /// kept in the trash once per editing <paramref name="session"/> (unless <paramref name="keepPrevious"/> is off: a
-    /// space that deletes for good), the new content written beside it and swapped in whole (never half a file), its
-    /// index row and the listings refreshed. The file keeps its tags, attributes and permissions.
+    /// safely: only over the version the <paramref name="request"/> names (<c>*</c>: whatever is there), the previous
+    /// version kept in the trash once per editing session (unless the request says not to: a space that deletes for
+    /// good), the new content written beside it and swapped in whole (never half a file), its index row and the
+    /// listings refreshed. The file keeps its tags, attributes and permissions.
     /// </summary>
     public Task<OverwriteResult> OverwriteAsync(
         string relative,
         byte[] content,
-        string ifMatch,
-        string session,
-        bool keepPrevious,
-        FileActor actor,
+        OverwriteRequest request,
         CancellationToken cancellationToken = default
-    ) =>
-        OverwriteAsync(
-            relative,
-            new MemoryStream(content, writable: false),
-            ifMatch,
-            session,
-            keepPrevious,
-            actor,
-            cancellationToken
-        );
+    ) => OverwriteAsync(relative, new MemoryStream(content, writable: false), request, cancellationToken);
 
     /// <summary>
     /// The same with what is written read from <paramref name="content"/> (from its start): the picture editor's
@@ -41,13 +29,11 @@ public sealed partial class FileContent
     public async Task<OverwriteResult> OverwriteAsync(
         string relative,
         Stream content,
-        string ifMatch,
-        string session,
-        bool keepPrevious,
-        FileActor actor,
+        OverwriteRequest request,
         CancellationToken cancellationToken = default
     )
     {
+        var (ifMatch, session, keepPrevious, actor) = request;
         if (!TryResolveFile(relative, out var file))
             return new OverwriteResult(OverwriteStatus.NotFound, Message: "The file is not there any more.");
         if (Unwritable(new FileInfo(file.Full)) is { } refused)

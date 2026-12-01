@@ -58,10 +58,7 @@ public static partial class TextEndpoints
         var result = await content.OverwriteAsync(
             canonical,
             bytes,
-            ifMatch,
-            session,
-            keepPrevious: !trash.AlwaysPermanent,
-            FileEndpoints.Actor(state),
+            new OverwriteRequest(ifMatch, session, KeepPrevious: !trash.AlwaysPermanent, FileEndpoints.Actor(state)),
             cancellationToken
         );
         return Saved(result, context.Response);

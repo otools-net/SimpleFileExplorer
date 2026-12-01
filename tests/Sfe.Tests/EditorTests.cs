@@ -314,19 +314,13 @@ public sealed class EditorTests
         var saved = await editor.SaveOverAsync(
             "Media/beach.jpg",
             new MemoryStream(Jpeg(20, 10)),
-            "*",
-            "s1",
-            keepPrevious: true,
-            actor,
+            new Otools.Net.Sfe.Core.Files.OverwriteRequest("*", "s1", KeepPrevious: true, actor),
             TestContext.CancellationToken
         );
         var png = await editor.SaveOverAsync(
             "Media/beach.jpg",
             new MemoryStream(Png(20, 10)),
-            "*",
-            "s1",
-            keepPrevious: true,
-            actor,
+            new Otools.Net.Sfe.Core.Files.OverwriteRequest("*", "s1", KeepPrevious: true, actor),
             TestContext.CancellationToken
         );
         var search = await core.Get<FileSearchService>()
