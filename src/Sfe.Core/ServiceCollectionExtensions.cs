@@ -156,6 +156,9 @@ public static class ServiceCollectionExtensions
         // Shared by every library's services when the server hosts several (the host registers its own first).
         services.TryAddSingleton<FfmpegLimits>();
         services.AddSingleton<ThumbnailService>();
+        services.AddSingleton<TrickplayCache>();
+        services.AddSingleton<TrickplayGenerator>();
+        services.AddSingleton<TrickplayVideos>();
         services.AddSingleton<TrickplayService>();
         // Shared by every library (the application's instance, handed to each one), like FfmpegLimits.
         services.TryAddSingleton<VideoStreams>();
