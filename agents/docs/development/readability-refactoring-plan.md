@@ -247,6 +247,9 @@ Tidy, one component per commit, worst first (add one line per component when sta
     `AccessDbContext.UserTables.cs`; EF models unchanged) (2026-12-01)
   - [x] Epub `GetEntry`, Archive `Download`, Library `Shared`, `MapSystemEndpoints`, `AuditLogWorker.ExecuteAsync`;
     the long doc comment lines of 17 mail, security and access files (2026-12-01)
+  - [x] `ArchiveCatalog.Fill` (`CreateTables`, `WriteEntries`; `Build`/`BuildInMemory` take a `CatalogSource`: 7 -> 4
+    and 6 -> 4 parameters), `Search` and `FindIn` in steps (`FindIn` keeps 6 parameters: `ExploreEndpoints` calls
+    it), `SevenZipList.EncodedSize` (pinned to the byte first, `SevenZipListTests`) (2026-12-02)
 - [x] Client (2026-12-01): `library-page.onKeydown` (81 -> 11), `openEpub` (`EpubReader`), `openPdf`, `openFlash`
   (`FlashFrame`), `trickplay-hover.attach` (`CardHover`), `search-explain.clausePhrase` (`parseGroup` and
   `item-menu.entries` were within limits); nested: `settings-form.save`, `listing.store.refresh`, `admin-search`,
@@ -279,8 +282,10 @@ Tidy, one component per commit, worst first (add one line per component when sta
 - [x] `DirectoryIndexer` (583 -> 370; 2026-12-01): partials `DirectoryIndexer.Single.cs` and `.Folders.cs`
 - [x] `TagEndpoints` (2026-12-01): the folder default tags' routes in `FolderDefaultTagEndpoints`,
   `ChangeFolderDefaultTags` in steps (its refusals pinned first); OpenAPI identical
-- [ ] `ArchiveCatalog`, `ArchiveReader`, `Archives`, `SettingsService`, `LibraryBrowser`, `KeepAliveService`,
-  `AccessService`, then the other server files over 400 lines (one item each when started)
+- [x] `ArchiveCatalog` (958 -> 368), `ArchiveReader` (619 -> 297), `Archives` (607 -> 249), `SettingsService`
+  (746 -> 375), `LibraryBrowser` (490 -> 344), `KeepAliveService` (418 -> 317) (2026-12-02): partial files by
+  subject (one class each: they share state or one database); the commit messages say what moved where
+- [ ] `AccessService`, then the other server files over 400 lines (one item each when started)
 - [ ] Client `LibraryPageComponent`, `ItemMenu`, `ViewerComponent`, `MainMenuComponent`, `FolderMenu`,
   `QuickLinksComponent`
 - [ ] Client files over 400 lines: `archive-view`, `video-player`, `admin-page`, `context-menu`, ~~`settings-schema`~~ (split in `settings/tabs/`, 2026-11-21),
