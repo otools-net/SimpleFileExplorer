@@ -41,19 +41,25 @@ public static class Subtitles
         {
             foreach (var extension in extensions)
             {
-                foreach (
-                    var spelling in new[] { extension, extension.ToUpperInvariant() }.Distinct(StringComparer.Ordinal)
-                )
-                {
-                    var candidate = Path.Combine(folder, $"{name}.{spelling}");
-                    // As it is written on disk (a file system ignoring case finds `film.MKV` for `film.mkv`).
-                    if (File.Exists(candidate))
-                    {
-                        return Directory.EnumerateFiles(folder, Path.GetFileName(candidate)).FirstOrDefault()
-                            ?? candidate;
-                    }
-                }
+                if (FindNamed(folder, name, extension) is { } video)
+                    return video;
             }
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// The video <paramref name="name"/>.<paramref name="extension"/> in <paramref name="folder"/>, the extension as
+    /// written or in capitals, as it is written on disk; null when there is none.
+    /// </summary>
+    private static string? FindNamed(string folder, string name, string extension)
+    {
+        foreach (var spelling in new[] { extension, extension.ToUpperInvariant() }.Distinct(StringComparer.Ordinal))
+        {
+            var candidate = Path.Combine(folder, $"{name}.{spelling}");
+            // As it is written on disk (a file system ignoring case finds `film.MKV` for `film.mkv`).
+            if (File.Exists(candidate))
+                return Directory.EnumerateFiles(folder, Path.GetFileName(candidate)).FirstOrDefault() ?? candidate;
         }
         return null;
     }
