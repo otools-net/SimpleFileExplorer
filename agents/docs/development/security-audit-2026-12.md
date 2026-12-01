@@ -382,6 +382,19 @@ security tests run. Findings continue the numbering; what was sound is said per 
 - Seen, not a finding: on a server switched from External to Local, a non-administrator's scheduled sync keeps
   running as them (they made it while allowed; they can no longer see it). Left as is.
 
+### 3.4 Accounts, settings, logs, tasks, tags (2026-12-01)
+
+- **Read:** `AccessEndpoints` (users, groups), `AccessService.UpdateUserAsync`, `SettingsEndpoints` (levels),
+  `LogEndpoints`, `TaskEndpoints`, `TaskRights`, `TenantEndpoints`. **Run:** access, settings, log, task, tenant,
+  tag, group, rights and folder-access tests (502 passed).
+- **Sound:** a space administrator changes only accounts that belong to their space alone; for an account shared
+  with another space or a server administrator, only its groups in this space (name, password, status, kind kept);
+  `IsServerAdmin` changes only through the server's own route (`users.manage`); the last server administrator can't be
+  removed or turned off; a change of password, status or kind renews the stamp (sessions and links end). Settings:
+  the server level needs a server administrator, locks are kept. Logs: a space's entries only, all of them for a
+  server administrator. Tasks: space rights, never a guest's, Administrators' by default. Spaces: `tenants.manage`.
+- No finding.
+
 ## Suggested order
 
 Cut into steps in [internet-exposure-plan.md](internet-exposure-plan.md).

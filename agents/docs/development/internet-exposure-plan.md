@@ -170,7 +170,7 @@ here for each finding**. May be taken any time after phase 1; before phase 5 is 
   sign-ins are not limited (6.1 adds it): each provider's own code (paths, names,
   redirects, answers parsed), uploads kept on disk, the caches, `ScheduledSyncRuns` (who a scheduled run acts as),
   whether failed provider sign-ins are limited (5.1 needs the answer).
-- [ ] **3.4 Accounts, settings, logs, tasks, tags** (M): `AccessEndpoints`, `SettingsEndpoints`, `TenantEndpoints`,
+- [x] **3.4 Accounts, settings, logs, tasks, tags** (M). Done 2026-12-01: no finding: `AccessEndpoints`, `SettingsEndpoints`, `TenantEndpoints`,
   `LogEndpoints`, `TaskEndpoints`; what a space administrator can do to the server or another space.
 - [ ] **3.5 The web client** (M): the viewers (PDF, EPUB, CSV, JSON, subtitles, Flash frame), links built from data,
   what is kept in the browser, the service of static files.
