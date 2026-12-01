@@ -91,6 +91,34 @@ public sealed class VideoMatcherTests
     }
 
     [TestMethod]
+    public void PicturesSharedByTooManyVideosCastNoVote()
+    {
+        var original = RandomVideo(20, seed: 1);
+        VideoFingerprint[] fewCopies = [.. Enumerable.Repeat(original, VideoMatcher.BucketLimit)];
+        VideoFingerprint[] manyCopies = [.. Enumerable.Repeat(original, VideoMatcher.BucketLimit + 1)];
+
+        var few = VideoMatcher.FindGroups(fewCopies, new long[fewCopies.Length], 80, TestContext.CancellationToken);
+        var many = VideoMatcher.FindGroups(manyCopies, new long[manyCopies.Length], 80, TestContext.CancellationToken);
+
+        Assert.HasCount(VideoMatcher.BucketLimit, few.Single().Members);
+        Assert.IsTrue(few.Single().Members.Skip(1).All(m => m.Percent == 100));
+        // Every band of every frame is shared by more videos than the limit: no pair is even compared.
+        Assert.IsEmpty(many);
+    }
+
+    [TestMethod]
+    public void ACancelledComparisonStops()
+    {
+        var original = RandomVideo(60, seed: 1);
+        using var cancelled = new CancellationTokenSource();
+        cancelled.Cancel();
+
+        Assert.ThrowsExactly<OperationCanceledException>(() =>
+            VideoMatcher.FindGroups([original, Blur(original, bits: 2, seed: 2)], [1, 1], 80, cancelled.Token)
+        );
+    }
+
+    [TestMethod]
     public void FingerprintFileRoundTrips()
     {
         var path = Path.Combine(Path.GetTempPath(), $"sfe-fingerprint-{Guid.NewGuid():N}.bin");
