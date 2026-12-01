@@ -121,8 +121,7 @@ where it runs`;
                 this.error.set($localize`Your account isn't in any space yet: ask an administrator to add it to one.`);
                 return;
             }
-            if (session.passwordWeak) tellWeakPassword(this.toasts, this.router);
-            this.done();
+            this.done(session);
         } catch (error) {
             this.error.set((error as Error).message);
             this.password.set('');
@@ -140,8 +139,7 @@ where it runs`;
         this.error.set(null);
         try {
             const session = await this.api.completeSecondStep(ticket, this.code().trim());
-            if (session.passwordWeak) tellWeakPassword(this.toasts, this.router);
-            this.done();
+            this.done(session);
         } catch (error) {
             this.error.set((error as Error).message);
             this.code.set('');
@@ -249,9 +247,17 @@ where it runs`;
         history.replaceState(history.state, '', location.pathname + location.search);
     }
 
-    /** Signed in (or browsing as a guest): where the page was asked from, with the new session's configuration. */
-    private done(): void {
+    /**
+     * Signed in (or browsing as a guest): where the page was asked from, with the new session's configuration; first
+     * the page changing the password when an administrator asked for a new one (nothing else would answer).
+     */
+    private done(session?: SessionInfo): void {
         this.config.clear();
+        if (session?.passwordChangeRequired) {
+            void this.router.navigate(['/password-change'], { replaceUrl: true });
+            return;
+        }
+        if (session?.passwordWeak) tellWeakPassword(this.toasts, this.router);
         void this.router.navigateByUrl(this.returnUrl && this.returnUrl.startsWith('/') ? this.returnUrl : '/', {
             replaceUrl: true,
         });

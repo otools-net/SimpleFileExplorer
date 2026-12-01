@@ -28,6 +28,12 @@ public sealed class UserAccount
     /// </summary>
     public DateTime? EmailConfirmed { get; set; }
 
+    /// <summary>
+    /// When an administrator who set the password asked for a new one at the next sign-in (plan 4.1); null when none
+    /// is asked. Until the account changes it, its session reaches only what changes it (<c>PasswordChangeGuard</c>).
+    /// </summary>
+    public DateTime? PasswordChangeAsked { get; set; }
+
     /// <summary>Where the password is checked: <see cref="LocalSource"/> or a directory's name.</summary>
     public string Source { get; set; } = LocalSource;
 

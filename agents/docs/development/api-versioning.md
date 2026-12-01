@@ -104,6 +104,7 @@ list (`x-sfe-problem-types`), so the baseline refuses a word removed.
 | `not-protected` | 409 | nothing in the archive has a password |
 | `not-text` | 415 | the file is not text |
 | `nothing-to-retry` | 409 | a retry of a job with nothing left to start again |
+| `password-change-required` | 403 | an administrator who set the account's password asked for a new one (`UserInput.AskPasswordChange`): only the session, configuration and help routes answer until `PUT session/password` |
 | `read-only` | 409 | the file is read-only: not saved over |
 | `scan-running` | 409 | a scan runs there: try again once it ends |
 | `second-step-required` | 403 | the server requires a second step at sign-in of this account (`Sfe:Security:RequireSecondStep`), which hasn't turned one on: only the session, configuration, help and second-step routes answer |

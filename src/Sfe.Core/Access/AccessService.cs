@@ -309,7 +309,8 @@ public sealed class AccessService(
                 u.Kind,
                 u.IsServerAdmin,
                 u.Disabled,
-                u.SecurityStamp
+                u.SecurityStamp,
+                u.PasswordChangeAsked != null && u.Source == UserAccount.LocalSource
             ))
             .FirstOrDefaultAsync(cancellationToken);
         _sessions[id] = (version, user);
@@ -411,6 +412,7 @@ public sealed class AccessService(
             SecurityStamp = PasswordHashing.NewStamp(),
             Created = DateTime.UtcNow,
         };
+        user.PasswordChangeAsked = AsksPasswordChange(input) ? user.Created : null;
         AccountEmails.Apply(user, input.Email, user.Created);
         db.Users.Add(user);
         if (await ReplaceGroupsAsync(db, user, input.GroupIds ?? [], tenantScope, cancellationToken) is { } groupError)
@@ -496,7 +498,10 @@ public sealed class AccessService(
         user.IsServerAdmin = isServerAdmin;
         user.Disabled = input.Disabled;
         if (input.Password is not null)
+        {
             user.PasswordHash = PasswordHashing.Hash(input.Password);
+            user.PasswordChangeAsked = AsksPasswordChange(input) ? DateTime.UtcNow : null;
+        }
         if (input.Unlock)
         {
             user.FailedSignIns = 0;
@@ -626,6 +631,7 @@ public sealed class AccessService(
 
         user.PasswordHash = PasswordHashing.Hash(password!);
         user.SecurityStamp = PasswordHashing.NewStamp();
+        user.PasswordChangeAsked = null;
         await db.SaveChangesAsync(cancellationToken);
         changes.Changed();
         return AccessResult<UserInfo>.Ok((await GetUserAsync(id, cancellationToken))!);
@@ -859,8 +865,15 @@ public sealed class AccessService(
                 .Select(m => new MembershipInfo(m.Group!.TenantId, m.GroupId, m.Group.Name))
                 .ToList(),
             u.Email,
-            u.EmailConfirmed
+            u.EmailConfirmed,
+            u.PasswordChangeAsked
         );
+
+    /// <summary>
+    /// A new password asked at the next sign-in (plan 4.1): never of a guest account, which can't change its password
+    /// (<c>account.password</c> is not a guest's right) and would be left with nothing it could open.
+    /// </summary>
+    private static bool AsksPasswordChange(UserInput input) => input.AskPasswordChange && input.Kind != UserKind.Guest;
 
     private static GroupInfo ToInfo(UserGroup g) =>
         new(

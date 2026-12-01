@@ -124,6 +124,7 @@ app.UseAuthentication();
 app.UseMiddleware<AccessTokenAudit>();
 app.UseMiddleware<RequestGuard>();
 app.UseMiddleware<SecondStepGuard>();
+app.UseMiddleware<PasswordChangeGuard>();
 app.UseAuthorization();
 app.UseRateLimiter();
 app.UseMiddleware<TenantMiddleware>();

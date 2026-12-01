@@ -697,6 +697,9 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                     b.Property<DateTime?>("LockedUntil")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("PasswordChangeAsked")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("PasswordHash")
                         .HasColumnType("nvarchar(max)");
 

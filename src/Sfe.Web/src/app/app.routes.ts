@@ -69,6 +69,12 @@ export const routes: Routes = [
         path: 'second-step',
         loadComponent: () => import('./account/second-step-page.component').then((m) => m.SecondStepPageComponent),
     },
+    // A new password an administrator asked for (403 `password-change-required`): nothing else answers until then.
+    {
+        path: 'password-change',
+        loadComponent: () =>
+            import('./account/password-change-page.component').then((m) => m.PasswordChangePageComponent),
+    },
     {
         path: 'local-only',
         loadComponent: () => import('./account/local-only-page.component').then((m) => m.LocalOnlyPageComponent),

@@ -138,12 +138,15 @@ moving what stays true into [accounts](../features/accounts.md) and a new featur
 
 ### Phase 4: resets by an administrator
 
-- [ ] **4.1 Change of password required** (M). `Users.MustChangePassword` (migrations); the editor's new-password
+- [x] **4.1 Change of password required** (M). `Users.MustChangePassword` (migrations); the editor's new-password
   field gets "Ask for a new password at next sign-in" (ticked by default when it is someone else's account). Sign-in
   answers `SessionInfo.PasswordChangeRequired`; a `PasswordChangeGuard` (as `SecondStepGuard`: 403
   `password-change-required` on every route but session, config, help and `PUT session/password`); the client opens a
   change page. Cleared by the account's own change. Tokens not concerned (as D3 of the second step). Tests both
   sides, e2e on a phone.
+  *Done:* the column is `PasswordChangeAsked` (a nullable date: SQLite adds nullable columns only, and it says
+  when); never for a guest account. The sign-in page opens the change page itself. No screenshot of the change page
+  (the docs server is Local: only administrators sign in); described in `signing-in.md`.
 - [ ] **4.2 Reset sent or handed over** (S–M; after 3.1). In the editor: "Send a reset e-mail" (account with a
   confirmed address) and, without mail, "Make a reset code" shown once to the administrator to pass on (same
   `ResetCodes`, 24 hours). `POST access/users/{id}/password-reset` (`AccountReach`, session-only, security line).

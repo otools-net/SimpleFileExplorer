@@ -19227,6 +19227,10 @@
           "passwordResetByMail": {
             "type": "boolean",
             "default": false
+          },
+          "passwordChangeRequired": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -23037,6 +23041,13 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "passwordChangeAsked": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -23098,6 +23109,10 @@
               "null",
               "string"
             ]
+          },
+          "askPasswordChange": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -23250,6 +23265,7 @@
     "not-protected",
     "not-text",
     "nothing-to-retry",
+    "password-change-required",
     "read-only",
     "scan-running",
     "second-step-required",

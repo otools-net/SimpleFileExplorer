@@ -33,6 +33,8 @@ export interface SessionInfo {
     secondStep?: string | null;
     /** The server mails codes to reset a forgotten password: the sign-in page offers it. */
     passwordResetByMail?: boolean;
+    /** An administrator asked the account for a new password: nothing else answers until it changes it. */
+    passwordChangeRequired?: boolean;
 }
 
 /**
@@ -142,6 +144,8 @@ export interface UserInput {
     unlock?: boolean;
     /** The account's e-mail address, confirmed at once; empty removes it; null or left out keeps it. */
     email?: string | null;
+    /** With `password`: the account must choose its own at the next sign-in (never a guest account). */
+    askPasswordChange?: boolean;
 }
 
 export interface GroupInput {

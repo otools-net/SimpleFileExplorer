@@ -3,6 +3,7 @@ import { Api, ApiError } from '../core/api.service';
 import { UserKind } from '../core/access.models';
 import { GroupInfo, UserInfo } from './access.models';
 import { ToastService } from '../core/toast.service';
+import { ConfigService } from '../core/config.service';
 import { checkedOf, valueOf } from '../shared/events';
 import { HelpComponent } from '../shared/help.component';
 import { SheetComponent } from '../shared/sheet.component';
@@ -20,6 +21,10 @@ interface AccountDraft {
     password: string;
     /** Its e-mail address; empty for none. */
     email: string;
+    /** With a new password: the account chooses its own at the next sign-in. */
+    askPasswordChange: boolean;
+    /** An administrator asked for a new password that the account hasn't chosen yet. */
+    passwordChangeAsked: boolean;
     kind: UserKind;
     isServerAdmin: boolean;
     disabled: boolean;
@@ -50,6 +55,7 @@ interface AccountDraft {
 export class AccountEditorComponent {
     private readonly api = inject(Api);
     private readonly toasts = inject(ToastService);
+    private readonly config = inject(ConfigService);
     protected readonly sheet = viewChild.required<SheetComponent>('sheet');
 
     /** The spaces this editor manages: every one for server administrators, else the session's. */
@@ -108,6 +114,9 @@ export class AccountEditorComponent {
             displayName: user?.displayName ?? '',
             password: '',
             email: user?.email ?? '',
+            // Someone else's account (a new one too) chooses its own password; one's own doesn't need to.
+            askPasswordChange: user?.id !== this.config.user()?.id,
+            passwordChangeAsked: Boolean(user?.passwordChangeAsked),
             kind: user?.kind ?? 'user',
             isServerAdmin: user?.isServerAdmin ?? false,
             disabled: user?.disabled ?? false,
@@ -215,6 +224,7 @@ export class AccountEditorComponent {
             displayName: draft.displayName.trim() || null,
             password: draft.password || null,
             email: draft.email.trim(),
+            askPasswordChange: Boolean(draft.password) && draft.askPasswordChange && draft.kind !== 'guest',
             kind: draft.kind,
             isServerAdmin: draft.isServerAdmin,
             disabled: draft.disabled,

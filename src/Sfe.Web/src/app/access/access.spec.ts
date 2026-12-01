@@ -147,6 +147,7 @@ describe('AccountsPageComponent', () => {
             displayName: null,
             password: 'bob-password',
             email: 'bob@example.com',
+            askPasswordChange: true,
             kind: 'user',
             isServerAdmin: false,
             disabled: false,
@@ -197,6 +198,29 @@ describe('AccountsPageComponent', () => {
 
         expect(api.updateUser).toHaveBeenNthCalledWith(1, 2, expect.objectContaining({ email: 'not an address' }));
         expect(api.updateUser).toHaveBeenLastCalledWith(2, expect.objectContaining({ email: '' }));
+    });
+
+    it("asks someone else's account for a new password unless unticked, and says when one is asked", async () => {
+        const anna = user(2, 'anna', { passwordChangeAsked: '2026-12-01T00:00:00Z' });
+        api.users.mockResolvedValue([anna]);
+        api.groups.mockResolvedValue(library);
+        api.tenants.mockResolvedValue([space(LIBRARY.id, 'Library')]);
+        api.updateUser.mockResolvedValue(anna);
+        await create(AccountsPageComponent);
+
+        buttonNamed(element, 'Edit')!.click();
+        await settle();
+        expect(element.textContent).toContain('must choose a new password at its next sign-in');
+        type('#account-password', 'given-password-1');
+        await settle();
+        const tick = checkbox('label.check', 'Ask for a new password at next sign-in');
+        expect(tick.checked).toBe(true);
+        tick.click();
+        await settle();
+        buttonNamed(element, 'Save')!.click();
+        await settle();
+
+        expect(api.updateUser).toHaveBeenCalledWith(2, expect.objectContaining({ askPasswordChange: false }));
     });
 
     it('warns about a space where the account is in no group', async () => {

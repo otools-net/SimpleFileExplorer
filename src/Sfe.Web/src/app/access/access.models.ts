@@ -67,6 +67,8 @@ export interface UserInfo {
     email: string | null;
     /** When the address was confirmed; null while it isn't (it then receives no password reset). */
     emailConfirmed: string | null;
+    /** When an administrator asked for a new password at the next sign-in; null when none is asked. */
+    passwordChangeAsked: string | null;
 }
 
 export interface GroupInfo {

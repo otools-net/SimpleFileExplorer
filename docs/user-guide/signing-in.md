@@ -20,6 +20,9 @@ Enter your name and password (names ignore case).
 - A new password, a disabled account or a deleted one ends its sessions at once, on every device.
 - With a [second step](../administration/my-account.md#second-step-at-sign-in), the page then asks for the code of
   your authenticator app, or one of your recovery codes. Wrong codes count as wrong passwords.
+- If an administrator set your password and asked you to choose your own, the page **Choose a new password** opens
+  after you sign in. Type the password that you were given, then your new password twice. Until you change it, SFE
+  opens nothing else. Programs that use an access token are not stopped.
 - When a space lets visitors in without an account, the page offers a button to browse it without signing in.
 
 ### Locked out, or forgot the password

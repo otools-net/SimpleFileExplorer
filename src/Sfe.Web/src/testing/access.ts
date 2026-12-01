@@ -29,6 +29,7 @@ export function user(id: number, userName: string, overrides: Partial<UserInfo> 
         groups: [],
         email: null,
         emailConfirmed: null,
+        passwordChangeAsked: null,
         ...overrides,
     };
 }

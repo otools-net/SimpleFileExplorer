@@ -14,6 +14,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The askPasswordChange property</summary>
+        public bool? AskPasswordChange { get; set; }
         /// <summary>The disabled property</summary>
         public bool? Disabled { get; set; }
         /// <summary>The displayName property</summary>
@@ -68,6 +70,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public UserInput()
         {
             AdditionalData = new Dictionary<string, object>();
+            AskPasswordChange = false;
             Disabled = false;
             IsServerAdmin = false;
             Unlock = false;
@@ -90,6 +93,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "askPasswordChange", n => { AskPasswordChange = n.GetBoolValue(); } },
                 { "disabled", n => { Disabled = n.GetBoolValue(); } },
                 { "displayName", n => { DisplayName = n.GetStringValue(); } },
                 { "email", n => { Email = n.GetStringValue(); } },
@@ -108,6 +112,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteBoolValue("askPasswordChange", AskPasswordChange);
             writer.WriteBoolValue("disabled", Disabled);
             writer.WriteStringValue("displayName", DisplayName);
             writer.WriteStringValue("email", Email);

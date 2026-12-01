@@ -32,6 +32,11 @@ public sealed record SessionTenant(int Id, string Slug, string Name);
 /// Only in the answer of a sign-in: the password just typed would be refused as a new one (too short for this account,
 /// among the commonest, its name). It still works; the client asks to change it.
 /// </param>
+/// <param name="PasswordChangeRequired">
+/// The signed-in account must choose a new password first (an administrator asked for it): every route but the
+/// session's, the configuration and the help answers 403 <c>password-change-required</c> until
+/// <c>PUT session/password</c>.
+/// </param>
 /// <param name="PasswordResetByMail">
 /// The server mails codes to reset a forgotten password (<c>POST session/password-reset</c>): the sign-in page offers
 /// it. False: only the console recovery of a server administrator.
@@ -46,7 +51,8 @@ public sealed record SessionInfo(
     bool CanBrowse,
     bool PasswordWeak = false,
     string? SecondStep = null,
-    bool PasswordResetByMail = false
+    bool PasswordResetByMail = false,
+    bool PasswordChangeRequired = false
 );
 
 public sealed record SignInRequest(string? UserName, string? Password, bool Remember = false);

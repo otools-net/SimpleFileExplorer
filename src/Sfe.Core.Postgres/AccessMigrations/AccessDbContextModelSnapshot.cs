@@ -698,6 +698,9 @@ namespace Otools.Net.Sfe.Core.Postgres.AccessMigrations
                     b.Property<DateTime?>("LockedUntil")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<DateTime?>("PasswordChangeAsked")
+                        .HasColumnType("timestamp without time zone");
+
                     b.Property<string>("PasswordHash")
                         .HasColumnType("text");
 

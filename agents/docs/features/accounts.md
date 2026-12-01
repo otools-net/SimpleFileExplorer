@@ -15,6 +15,14 @@ Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, Accoun
   notice queued to the old address when it was confirmed (`AccountEmailNotices.Changed`: never names the new one).
   The account editor's field sends the address trimmed, empty to remove; a space administrator's update of a shared
   account sends no `email`, so it stays.
+- **New password asked** (plan 4.1): `Users.PasswordChangeAsked` (nullable date, migrations `PasswordChangeAsked`,
+  SQLite at start), set by `UserInput.AskPasswordChange` with a password (never for a guest: `account.password` is not
+  a guest right, it would be stuck), cleared by any password set without it (the own change, a reset by mail, the
+  console recovery). `SessionUser.PasswordChangeRequired` (local accounts) feeds `PasswordChangeGuard` (after
+  `SecondStepGuard`; cookie sessions only, open: `session`, `config`, `help`) → 403 `password-change-required`, and
+  `SessionInfo.PasswordChangeRequired`. Client: the sign-in page goes straight to `password-change` (else the app
+  shell's first calls would all be refused first), `api-redirect` opens it on the 403. An account in no space can't
+  change its password either (no `account.password`): it waits until it is put in one, as it would to browse.
 - **Own address** (plan 2.3, `OwnEmailEndpoints`, `me/email`: GET, POST begin, `confirm`, `remove`; right
   `account.password`, session-only, local accounts only): begin and remove need the password typed again. The new
   address waits in `EmailConfirmations` (memory, one per account, 15 min, a code a minute at most, dropped after 5

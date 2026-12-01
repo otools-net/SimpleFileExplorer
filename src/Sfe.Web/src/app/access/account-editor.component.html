@@ -69,6 +69,22 @@
                     @if (draft.id !== null) {
                         <span class="field-hint" i18n>A new password signs the account out everywhere.</span>
                     }
+                    @if (draft.password && draft.kind !== 'guest') {
+                        <label class="check">
+                            <input
+                                type="checkbox"
+                                [disabled]="limited()"
+                                [checked]="draft.askPasswordChange"
+                                (change)="change({ askPasswordChange: checkedOf($event) })"
+                            >
+                            <span><ng-container i18n>Ask for a new password at next sign-in</ng-container>
+                                <span class="field-hint" i18n>The person chooses their own password before they can
+                                    do anything else, so you don't keep knowing it.</span></span>
+                        </label>
+                    } @else if (draft.passwordChangeAsked) {
+                        <span class="field-hint" i18n>The account must choose a new password at its next
+                            sign-in.</span>
+                    }
                     @if (errors()['password']; as error) {
                         <span class="field-error">{{ error }}</span>
                     }

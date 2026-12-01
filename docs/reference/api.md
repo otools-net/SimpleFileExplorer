@@ -136,6 +136,7 @@ their status.
 | `not-protected` | 409 | nothing in the archive has a password |
 | `not-text` | 415 | the file is not text |
 | `nothing-to-retry` | 409 | nothing of the job is left to start again |
+| `password-change-required` | 403 | an administrator asked this account to choose a new password: change it first (`PUT /api/v1/session/password`). Access tokens are not concerned |
 | `read-only` | 409 | the file is read-only: it isn't saved over |
 | `scan-running` | 409 | a scan runs there: try again once it ends |
 | `second-step-required` | 403 | the server requires a second step at sign-in of this account, which hasn't turned one on yet (My account › Second step at sign-in) |

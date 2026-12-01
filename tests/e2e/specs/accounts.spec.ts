@@ -25,13 +25,18 @@ async function signIn(page: Page, account: { userName: string; password: string 
         .tap();
 }
 
-/** Makes an account with a confirmed address (set by the administrator), its own for this test and device. */
-async function accountWithAddress(name: string, password: string): Promise<void> {
+/**
+ * Makes an account for this test and device, as an administrator does: with a confirmed address, and in `Users` (so
+ * that it sees the library) when `askPasswordChange`, which asks it for its own password at the next sign-in.
+ */
+async function makeAccount(name: string, password: string, askPasswordChange = false): Promise<void> {
     const admin = await request.newContext({
         baseURL,
         storageState: auth('admin'),
         extraHTTPHeaders: { 'X-SFE-Request': '1' },
     });
+    const groups = (await (await admin.get('api/v1/access/groups')).json()) as { id: number; builtIn: string }[];
+    const users = groups.find((group) => group.builtIn === 'users')!;
     const response = await admin.post('api/v1/access/users', {
         data: {
             userName: name,
@@ -40,6 +45,8 @@ async function accountWithAddress(name: string, password: string): Promise<void>
             isServerAdmin: false,
             disabled: false,
             email: `${name}@example.com`,
+            groupIds: askPasswordChange ? [users.id] : [],
+            askPasswordChange,
         },
     });
     expect(response.status(), await response.text()).toBe(201);
@@ -110,7 +117,7 @@ test.describe('accounts', () => {
     test('a forgotten password reset with the code mailed, by finger', async ({ page }, testInfo) => {
         // Its own account per device and run: the projects run at once, and a reset signs the account out everywhere.
         const name = `reset-${testInfo.project.name}-${Date.now() % 1_000_000}`;
-        await accountWithAddress(name, 'old-password-1');
+        await makeAccount(name, 'old-password-1');
         await page.goto('./login');
         await page.getByRole('link', { name: 'Reset the password' }).tap();
         const field = page.locator('#reset-name');
@@ -128,6 +135,24 @@ test.describe('accounts', () => {
         await page.getByRole('button', { name: 'Set the password and sign in' }).tap();
         // A new account is in no space: signed in, the page says so (the reset and the sign-in worked).
         await expect(page.getByRole('alert')).toContainText("isn't in any space");
+    });
+
+    test('a password set by an administrator: changed on its page before anything else, by finger', async ({
+        page,
+    }, testInfo) => {
+        const name = `asked-${testInfo.project.name}-${Date.now() % 1_000_000}`;
+        await makeAccount(name, 'given-by-admin-1', true);
+        await page.goto('./');
+        await signIn(page, { userName: name, password: 'given-by-admin-1' });
+        await expect(page.getByRole('heading', { name: 'Choose a new password' })).toBeVisible();
+        await expectFitsScreen(page);
+        await expectTapTargets(page, '.account-form');
+
+        await page.locator('#change-current').fill('given-by-admin-1');
+        await page.locator('#change-password').fill('my-own-password-2');
+        await page.locator('#change-confirm').fill('my-own-password-2');
+        await page.getByRole('button', { name: 'Change the password' }).tap();
+        await expect(page.locator('sfe-listing [data-path]').first()).toBeVisible();
     });
 
     test('sign out everywhere: the other browser signs in again, this one stays', async ({ page, browser }) => {

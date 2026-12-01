@@ -26,6 +26,8 @@ public sealed record MembershipInfo(int TenantId, int GroupId, string Group);
 /// <param name="Email">The account's e-mail address; null when it has none.</param>
 /// <param name="EmailConfirmed">When the address was confirmed (set by an administrator, or confirmed by the account
 /// with a code mailed to it); null while it isn't: it then receives no password reset.</param>
+/// <param name="PasswordChangeAsked">When an administrator asked for a new password at the next sign-in; null when
+/// none is asked (or the account changed it since).</param>
 public sealed record UserInfo(
     int Id,
     string UserName,
@@ -39,7 +41,8 @@ public sealed record UserInfo(
     DateTime? LastSignIn,
     IReadOnlyList<MembershipInfo> Groups,
     string? Email = null,
-    DateTime? EmailConfirmed = null
+    DateTime? EmailConfirmed = null,
+    DateTime? PasswordChangeAsked = null
 );
 
 /// <param name="HomeFolder">The home folder of its members who chose none (`{user}`: the account's name); null for
@@ -61,6 +64,8 @@ public sealed record GroupInfo(
 /// <param name="Unlock">Clears a lock left by failed sign-ins.</param>
 /// <param name="Email">The account's e-mail address, confirmed at once (set by an administrator); empty removes it;
 /// null keeps the current one.</param>
+/// <param name="AskPasswordChange">With <paramref name="Password"/>: the account must choose its own password at the
+/// next sign-in (plan 4.1). A password set without it asks for nothing; a guest account is never asked.</param>
 public sealed record UserInput(
     string? UserName,
     string? DisplayName = null,
@@ -70,7 +75,8 @@ public sealed record UserInput(
     bool Disabled = false,
     IReadOnlyList<int>? GroupIds = null,
     bool Unlock = false,
-    string? Email = null
+    string? Email = null,
+    bool AskPasswordChange = false
 );
 
 /// <param name="Rights">The group's rights, replacing its current ones; null keeps them.</param>
@@ -110,7 +116,8 @@ public sealed record SessionUser(
     UserKind Kind,
     bool IsServerAdmin,
     bool Disabled,
-    string SecurityStamp
+    string SecurityStamp,
+    bool PasswordChangeRequired = false
 )
 {
     public bool IsGuest => Kind == UserKind.Guest;

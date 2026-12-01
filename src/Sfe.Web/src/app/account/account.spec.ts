@@ -90,6 +90,26 @@ describe('LoginPageComponent', () => {
         expect(navigateByUrl).toHaveBeenCalledWith('/admin?section=tags', { replaceUrl: true });
     });
 
+    it('goes to the password change page first when an administrator asked for a new password', async () => {
+        await create(session(), '/admin');
+        api.signIn.mockResolvedValue(
+            session({
+                user: { id: 2, userName: 'ann', displayName: null, kind: 'user', isServerAdmin: false, local: true },
+                canBrowse: true,
+                passwordChangeRequired: true,
+            }),
+        );
+
+        type(element, '#login-name', 'ann');
+        type(element, '#login-password', 'given-by-admin-1');
+        await settle();
+        buttonNamed(element, 'Sign in')!.click();
+        await settle();
+
+        expect(navigate).toHaveBeenCalledWith(['/password-change'], { replaceUrl: true });
+        expect(navigateByUrl).not.toHaveBeenCalled();
+    });
+
     it('shows why a sign-in failed and empties the password', async () => {
         await create(session());
         api.signIn.mockRejectedValue(new ApiError(400, 'Wrong name or password.'));
