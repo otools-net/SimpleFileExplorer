@@ -19,7 +19,9 @@ const REFRESH_MS = 3000;
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'settings-status', 'aria-live': 'polite', '[attr.data-state]': 'status()?.state' },
     template: `
-        <div class="settings-status-line"><span class="settings-status-dot"></span><span class="settings-status-text">{{ text() }}</span></div>
+        <div class="settings-status-line">
+            <span class="settings-status-dot"></span><span class="settings-status-text">{{ text() }}</span>
+        </div>
         <span class="field-hint">{{ detail() }}</span>
         <div class="settings-action inline">
             <button

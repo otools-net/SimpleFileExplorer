@@ -17,7 +17,8 @@ import { OwnEmailComponent } from './own-email.component';
 /**
  * Administration › My account: the signed-in user's own preferences (the settings each user may set over the
  * library's: theme, page sizes, the player...), kept by the server for every device, the password of a local
- * account, its e-mail address and second step at sign-in, and the account's access tokens. The preferences have their own form, saved here.
+ * account, its e-mail address and second step at sign-in, and the account's access tokens. The preferences have their
+ * own form, saved here.
  */
 @Component({
     selector: 'sfe-account-section',

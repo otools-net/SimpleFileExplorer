@@ -5,7 +5,15 @@ import { highlightParts } from '../core/format';
 @Component({
     selector: 'sfe-highlight',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    template: `@for (part of parts(); track $index) {@if (part.mark) {<mark>{{ part.text }}</mark>} @else {<ng-container>{{ part.text }}</ng-container>}}`,
+    template: `
+        @for (part of parts(); track $index) {
+            @if (part.mark) {
+                <mark>{{ part.text }}</mark>
+            } @else {
+                <ng-container>{{ part.text }}</ng-container>
+            }
+        }
+    `,
 })
 export class HighlightComponent {
     readonly text = input.required<string>();

@@ -37,7 +37,12 @@ export class SearchBoxState {
         <ng-template #segments let-list>@for (segment of list; track $index) {@switch (segment.kind) {
             @case ('text') {<ng-container>{{ segment.text }}</ng-container>}
             @case ('strong') {<strong>{{ segment.text }}</strong>}
-            @case ('term') {<span class="q-term" [class]="'q-' + segment.type" [class.q-excluded]="segment.excluded" [attr.title]="segment.title">{{ segment.value }}</span>}
+            @case ('term') {<span
+                class="q-term"
+                [class]="'q-' + segment.type"
+                [class.q-excluded]="segment.excluded"
+                [attr.title]="segment.title"
+            >{{ segment.value }}</span>}
             @case ('op') {<span class="q-op" [class.q-not]="segment.negation">{{ segment.word }}</span>}
         }}</ng-template>
 
