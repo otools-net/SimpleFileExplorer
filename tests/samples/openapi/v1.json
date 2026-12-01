@@ -9304,20 +9304,18 @@
           ]
         ],
         "x-sfe-session-only": true
-      }
-    },
-    "/api/v1/me/email/confirm": {
-      "post": {
+      },
+      "delete": {
         "tags": [
           "Session"
         ],
-        "summary": "Makes the address waiting the account's, with the code mailed to it.",
-        "operationId": "ConfirmOwnEmail",
+        "summary": "Removes the account's address (and one waiting), with its password typed again.",
+        "operationId": "RemoveOwnEmail",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/OwnEmailCode"
+                "$ref": "#/components/schemas/OwnEmailRemoval"
               }
             }
           },
@@ -9356,18 +9354,18 @@
         "x-sfe-session-only": true
       }
     },
-    "/api/v1/me/email/remove": {
+    "/api/v1/me/email/confirm": {
       "post": {
         "tags": [
           "Session"
         ],
-        "summary": "Removes the account's address (and one waiting), with its password typed again.",
-        "operationId": "RemoveOwnEmail",
+        "summary": "Makes the address waiting the account's, with the code mailed to it.",
+        "operationId": "ConfirmOwnEmail",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/OwnEmailRemoval"
+                "$ref": "#/components/schemas/OwnEmailCode"
               }
             }
           },
@@ -14269,6 +14267,12 @@
           "fastSignIn": {
             "type": "boolean"
           },
+          "publicAddress": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "browse": {
             "$ref": "#/components/schemas/BrowseSettings"
           },
@@ -17084,12 +17088,6 @@
           },
           "resetFor": {
             "$ref": "#/components/schemas/MailResetFor"
-          },
-          "publicAddress": {
-            "type": [
-              "null",
-              "string"
-            ]
           }
         }
       },

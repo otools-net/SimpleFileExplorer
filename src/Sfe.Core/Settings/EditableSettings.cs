@@ -22,6 +22,9 @@ public sealed class EditableSettings
     /// <inheritdoc cref="SfeOptions.FastSignIn"/>
     public bool FastSignIn { get; set; }
 
+    /// <inheritdoc cref="SfeOptions.PublicAddress"/>
+    public string? PublicAddress { get; set; }
+
     public BrowseSettings Browse { get; set; } = new();
     public SearchSettings Search { get; set; } = new();
     public ScanSettings Scan { get; set; } = new();
@@ -50,6 +53,7 @@ public sealed class EditableSettings
             ShowHiddenItems = options.ShowHiddenItems,
             OpenBrowser = options.OpenBrowser,
             FastSignIn = options.FastSignIn,
+            PublicAddress = options.PublicAddress,
             Browse = new()
             {
                 DefaultPageSize = options.Browse.DefaultPageSize,
@@ -195,6 +199,7 @@ public sealed class EditableSettings
         options.ShowHiddenItems = ShowHiddenItems;
         options.OpenBrowser = OpenBrowser;
         options.FastSignIn = FastSignIn;
+        options.PublicAddress = PublicAddress;
         options.Browse.DefaultPageSize = Browse.DefaultPageSize;
         options.Browse.MaxPageSize = Browse.MaxPageSize;
         options.Browse.FolderPictures = Browse.FolderPictures;

@@ -43,6 +43,23 @@ describe('Api', () => {
         request.flush({});
     });
 
+    it('sends the own address routes with the right methods and bodies', () => {
+        void api.ownEmail();
+        void api.beginOwnEmail('ann@example.com', 'secret');
+        void api.confirmOwnEmail('ABCD-EFGH');
+        void api.removeOwnEmail('secret');
+
+        expect(http.expectOne((r) => r.url === 'api/v1/me/email' && r.method === 'GET')).toBeTruthy();
+        expect(http.expectOne((r) => r.url === 'api/v1/me/email' && r.method === 'POST').request.body).toEqual({
+            email: 'ann@example.com',
+            password: 'secret',
+        });
+        expect(http.expectOne('api/v1/me/email/confirm').request.body).toEqual({ code: 'ABCD-EFGH' });
+        const removal = http.expectOne((r) => r.url === 'api/v1/me/email' && r.method === 'DELETE');
+        expect(removal.request.body).toEqual({ password: 'secret' });
+        expect(removal.request.headers.get('X-SFE-Request')).toBe('1');
+    });
+
     it('sends the tag routes with the right methods and bodies', () => {
         void api.tags({ q: 'sh', limit: 40 });
         void api.tag(7);

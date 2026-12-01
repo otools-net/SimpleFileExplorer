@@ -71,12 +71,14 @@ public sealed partial class OwnEmailRouteTests
         await using var factory = MailFactory();
         var ann = await AnnAsync(factory, "ann@example.com");
 
-        using var wrong = await ann.PostAsJsonAsync($"{V1}/me/email/remove", new OwnEmailRemoval("guess"), Cancel);
-        var removed = await PostAsync<OwnEmailStatus>(ann, "/remove", new OwnEmailRemoval(AnnPassword));
+        using var wrong = await RemoveAsync(ann, "guess");
+        using var removing = await RemoveAsync(ann, AnnPassword);
+        var removed = (await removing.Content.ReadFromJsonAsync<OwnEmailStatus>(TokenClients.Json, Cancel))!;
         var notice = (await MailsAsync(1)).Single();
 
         Assert.AreEqual(HttpStatusCode.BadRequest, wrong.StatusCode);
         StringAssert.Contains(await wrong.Content.ReadAsStringAsync(Cancel), "password");
+        Assert.AreEqual(HttpStatusCode.OK, removing.StatusCode, await removing.Content.ReadAsStringAsync(Cancel));
         Assert.IsNull(removed.Email);
         StringAssert.Contains(notice.TextBody, "“ann” was removed.");
     }
@@ -131,6 +133,16 @@ public sealed partial class OwnEmailRouteTests
 
     private async Task<HttpResponseMessage> BeginAsync(HttpClient client, OwnEmailInput input) =>
         await client.PostAsJsonAsync($"{V1}/me/email", input, Cancel);
+
+    /// <summary><c>DELETE me/email</c>, the password in the body.</summary>
+    private async Task<HttpResponseMessage> RemoveAsync(HttpClient client, string password)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Delete, $"{V1}/me/email")
+        {
+            Content = JsonContent.Create(new OwnEmailRemoval(password)),
+        };
+        return await client.SendAsync(request, Cancel);
+    }
 
     private async Task<T> PostAsync<T>(HttpClient client, string path, object input)
     {

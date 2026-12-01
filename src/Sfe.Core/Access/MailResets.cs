@@ -4,6 +4,7 @@ using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Logs;
 using Otools.Net.Sfe.Core.Mail;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Settings;
 
 namespace Otools.Net.Sfe.Core.Access;
 
@@ -22,6 +23,7 @@ public sealed class MailResets(
     ResetCodes codes,
     MailSending sending,
     MailQueue queue,
+    SettingLayers layers,
     ILogger<MailResets> logger
 )
 {
@@ -71,7 +73,7 @@ public sealed class MailResets(
     {
         var (code, _) = codes.Issue(ResetKind.Mail, user.Id, user.UserName, Lifetime, user.SecurityStamp);
         var link = PublicAddresses.Link(
-            sending.Options.PublicAddress,
+            layers.ServerLevel().PublicAddress,
             "reset",
             $"u={Uri.EscapeDataString(user.UserName)}&c={code.Code}"
         );

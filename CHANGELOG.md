@@ -30,7 +30,7 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Forgot your password? Reset it by e-mail** from the sign-in page: when the server sends e-mail, the link under
   the form is **Reset the password**. You type the name of your account, SFE mails a code to its confirmed address,
   and the code with a new password signs you in. The second step at sign-in is still asked. **SFE's address for
-  links** (`Sfe:Mail:PublicAddress`, on System › E-mail) adds a link to the message, which opens the form filled in.
+  links** (`Sfe:PublicAddress`, on System › E-mail) adds a link to the message, which opens the form filled in.
   Server administrators can still recover their account with a code on the server's console.
 - **Password resets by e-mail in the API**: `POST api/v1/session/password-reset` mails a code to the account's
   confirmed address, and `…/password-reset/complete` sets the new password with it. The first route gives the same
@@ -41,8 +41,8 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   account except the server administrators, or none. The sign-in page offers these resets in a later step.
 - **My account › E-mail**: you can add, change or remove your own e-mail address. You type your password, and SFE
   mails a code to the new address. The new address replaces the old one only after you type the code, and SFE tells
-  the old address. The API routes are `api/v1/me/email`, `me/email/confirm` and `me/email/remove`; access tokens
-  can't use them.
+  the old address. The API routes are `api/v1/me/email`, `me/email/confirm` and `DELETE me/email` (with the
+  password); access tokens can't use them.
 - **E-mail settings** on Administration › System › E-mail (server administrators), and `Sfe:Mail:…` in the
   configuration: SFE can send mail through an SMTP server (STARTTLS or TLS required unless told otherwise) or write
   each message to a file. The page says what is missing, takes the SMTP password (kept protected, never shown

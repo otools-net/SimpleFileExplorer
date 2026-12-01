@@ -114,6 +114,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public global::Otools.Net.Sfe.Client.Generated.Models.PlayerSettings Player { get; set; }
 #endif
+        /// <summary>The publicAddress property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? PublicAddress { get; set; }
+#nullable restore
+#else
+        public string PublicAddress { get; set; }
+#endif
         /// <summary>The reading property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -227,6 +235,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "mail", n => { Mail = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.MailSettings>(global::Otools.Net.Sfe.Client.Generated.Models.MailSettings.CreateFromDiscriminatorValue); } },
                 { "openBrowser", n => { OpenBrowser = n.GetBoolValue(); } },
                 { "player", n => { Player = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.PlayerSettings>(global::Otools.Net.Sfe.Client.Generated.Models.PlayerSettings.CreateFromDiscriminatorValue); } },
+                { "publicAddress", n => { PublicAddress = n.GetStringValue(); } },
                 { "reading", n => { Reading = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ReadingOptions>(global::Otools.Net.Sfe.Client.Generated.Models.ReadingOptions.CreateFromDiscriminatorValue); } },
                 { "scan", n => { Scan = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ScanSettings>(global::Otools.Net.Sfe.Client.Generated.Models.ScanSettings.CreateFromDiscriminatorValue); } },
                 { "search", n => { Search = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SearchSettings>(global::Otools.Net.Sfe.Client.Generated.Models.SearchSettings.CreateFromDiscriminatorValue); } },
@@ -260,6 +269,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.MailSettings>("mail", Mail);
             writer.WriteBoolValue("openBrowser", OpenBrowser);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.PlayerSettings>("player", Player);
+            writer.WriteStringValue("publicAddress", PublicAddress);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ReadingOptions>("reading", Reading);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ScanSettings>("scan", Scan);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SearchSettings>("search", Search);

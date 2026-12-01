@@ -67,8 +67,9 @@ Code: `src/Sfe.Core/Mail/` (`MailSending`, `MailQueue`, `SmtpMailSender`, `SmtpF
   loads anyway) picks the link: "Reset the password" opens `sfe-password-reset` (`account/password-reset.component`),
   else the console recovery; "Other ways back in" goes from one to the other. After `complete`, the page signs in
   with the name and new password (`afterReset`), so the second step is asked there.
-- **Link** (D3): `Sfe:Mail:PublicAddress` / `mail.publicAddress` (http(s), no user, query or fragment:
-  `PublicAddresses`), never the request's Host. The mail then adds `{address}/reset#u=<name>&c=<code>`; route `reset`
+- **Link** (D3): `Sfe:PublicAddress` / `publicAddress` (a server setting, right `server.settings`, shown on
+  System › E-mail since only mail uses it so far; http(s), no user, query or fragment: `PublicAddresses`), never the
+  request's Host. The mail then adds `{address}/reset#u=<name>&c=<code>`; route `reset`
   is the sign-in page, which reads `#u`/`#c` whatever its path and takes them out of the address bar
   (`history.replaceState`). The fragment never reaches the server or a proxy log.
 - **By an administrator** (plan 4.2, `AccountResetEndpoints`, `POST access/users/{id}/password-reset`, the rule of

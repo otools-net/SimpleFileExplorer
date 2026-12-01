@@ -29,7 +29,7 @@ Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, Accoun
   doesn't). `SessionUser.SecondStepAsked` makes `SecondStepGuard` refuse whatever `RequireSecondStep` says.
   `AccountNotices` mails the confirmed address when an administrator resets the second step or sets the password
   (not one's own, from the editor).
-- **Own address** (plan 2.3, `OwnEmailEndpoints`, `me/email`: GET, POST begin, `confirm`, `remove`; right
+- **Own address** (plan 2.3, `OwnEmailEndpoints`, `me/email`: GET, POST begin, `confirm`, DELETE with the password in the body; right
   `account.password`, session-only, local accounts only): begin and remove need the password typed again. The new
   address waits in `EmailConfirmations` (memory, one per account, 15 min, a code a minute at most, dropped after 5
   wrong codes; `PendingEmail`), never in `Users`: so nothing reaches it before it is confirmed. The code mail is

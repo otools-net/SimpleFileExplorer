@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Logs;
@@ -39,7 +40,7 @@ public static class OwnEmailEndpoints
             .RequireRateLimiting(SessionEndpoints.SignInRateLimit)
             .WithName("ConfirmOwnEmail")
             .WithSummary("Makes the address waiting the account's, with the code mailed to it.");
-        mine.MapPost("/remove", RemoveAsync)
+        mine.MapDelete("/", RemoveAsync)
             .RequireRateLimiting(SessionEndpoints.SignInRateLimit)
             .WithName("RemoveOwnEmail")
             .WithSummary("Removes the account's address (and one waiting), with its password typed again.");
@@ -114,7 +115,7 @@ public static class OwnEmailEndpoints
     private static async Task<Answer> RemoveAsync(
         HttpContext context,
         EmailConfirmations confirmations,
-        OwnEmailRemoval input,
+        [FromBody] OwnEmailRemoval input,
         CancellationToken cancellationToken
     )
     {

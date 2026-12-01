@@ -40,6 +40,12 @@ public sealed class SfeOptions
     public bool FastSignIn { get; set; }
 
     /// <summary>
+    /// The address people open SFE at (<c>https://files.example.com/</c>), for the links in messages; none: messages
+    /// carry codes only. Never taken from a request (its Host header is the sender's to choose: plan D3).
+    /// </summary>
+    public string? PublicAddress { get; set; }
+
+    /// <summary>
     /// The configuration file the installation page writes (library folder, listening address, ffmpeg), between
     /// <c>appsettings*.json</c> and the environment. Relative paths are resolved against the content root.
     /// </summary>

@@ -1,7 +1,7 @@
 namespace Otools.Net.Sfe.Core.Mail;
 
 /// <summary>
-/// The address people open SFE at (<see cref="Options.MailOptions.PublicAddress"/>), and the links made on it for
+/// The address people open SFE at (<see cref="Options.SfeOptions.PublicAddress"/>), and the links made on it for
 /// messages.
 /// </summary>
 public static class PublicAddresses

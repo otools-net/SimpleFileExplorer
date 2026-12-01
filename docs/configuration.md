@@ -46,6 +46,7 @@ folder and ffmpeg are set here only.
 | `Urls` | Listening address, default `http://*:5080` (portable packages: `http://localhost:5080`) |
 | `Sfe:InstallationFile` | Where the installation page saves (default `data/installation.json`); see [above](#where-settings-come-from) |
 | `Sfe:OpenBrowser` | Portable packages started by hand open the app in the browser (default `true`; never as a service). Also in [System › Start-up](administration/system.md#start-up); `--no-browser` on the command line wins |
+| `Sfe:PublicAddress` | The address where people open SFE (`https://files.example.com/`). With it, the password reset messages also carry a link to the page that takes the code. SFE never takes this address from a request. Also in [System › E-mail](administration/system.md#e-mail) |
 | `Sfe:FastSignIn` | The browser opened at start signs the only server administrator in with a one-time link (default `false`). Also in [System › Start-up](administration/system.md#start-up); see [Fast sign-in](first-start.md#fast-sign-in) |
 
 ## Sign-in, accounts and spaces
@@ -124,7 +125,6 @@ also on the administration page ([System › E-mail](administration/system.md#e-
 | `Sfe:Mail:UserName`, `Password` | The SMTP account; empty user name: no sign-in. `Password` only here (for Docker: `Sfe__Mail__Password`); it wins over one typed on the administration page, which is kept protected beside the setup code (`mail/smtp-password.txt`), never shown again and not in backups |
 | `Sfe:Mail:FromAddress`, `FromName` | The sender's address (required to send; most providers only accept their account's own) and name (default `SFE`) |
 | `Sfe:Mail:ResetFor` | Which accounts can reset a forgotten password with a code that SFE mails to them: `Everyone` (default), `Users` (every account except the server administrators) or `Nobody`. Only accounts that sign in with a password kept by SFE, and that have a confirmed address, can do it |
-| `Sfe:Mail:PublicAddress` | The address where people open SFE (`https://files.example.com/`). With it, the reset messages also carry a link to the page that takes the code. SFE never takes this address from a request |
 | `Sfe:Mail:Folder` | Where `Folder` writes the messages (default `data/mail`, relative to the content root), readable by the server's account only: they hold reset codes |
 
 ## Libraries on a network share (keep alive)

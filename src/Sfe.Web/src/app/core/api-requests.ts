@@ -75,8 +75,9 @@ export abstract class ApiRequests {
         return this.send(this.http.patch<T>(API_BASE + url, body, { headers: this.headers(true) }));
     }
 
-    protected delete<T>(url: string): Promise<T> {
-        return this.send(this.http.delete<T>(API_BASE + url, { headers: this.headers(true) }));
+    /** A DELETE; `body` for one that takes it (a password typed again). */
+    protected delete<T>(url: string, body?: unknown): Promise<T> {
+        return this.send(this.http.delete<T>(API_BASE + url, { body, headers: this.headers(true) }));
     }
 
     /**

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
@@ -9,6 +10,7 @@ using MimeKit;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Mail;
+using Otools.Net.Sfe.Core.Settings;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;
@@ -168,6 +170,31 @@ public sealed partial class MailResetsTests
             StringAssert.Contains(text, link + CodeIn((await MailsAsync(1))[0]));
     }
 
+    /// <summary>
+    /// <c>publicAddress</c> is the whole server's (plan 5.0: <c>Sfe:PublicAddress</c>, not a mail setting): saved from
+    /// the web by server administrators, checked, trimmed, and read by the next message.
+    /// </summary>
+    [TestMethod]
+    public async Task ThePublicAddressIsAServerSettingSavedFromTheWeb()
+    {
+        await using var factory = MailFactory();
+        var admin = await ApiClients.SetUpAsync(factory, Cancel);
+        await CreateAsync(admin, "ann", "ann@example.com");
+
+        using var wrong = await PatchServerAsync(admin, "files.example.com");
+        using var saved = await PatchServerAsync(admin, " https://files.example.com/ ");
+        await factory.Services.GetRequiredService<MailResets>().RequestAsync("ann", Cancel);
+        var text = (await MailsAsync(1))[0].TextBody;
+
+        var definition = SettingCatalog.Find("publicAddress")!;
+        Assert.AreEqual((SettingLevel.Server, Rights.ServerSettings), (definition.Scope, definition.Right));
+        Assert.IsNull(SettingCatalog.Find("mail.publicAddress"));
+        Assert.AreEqual(HttpStatusCode.BadRequest, wrong.StatusCode);
+        StringAssert.Contains(await wrong.Content.ReadAsStringAsync(Cancel), "publicAddress");
+        Assert.AreEqual(HttpStatusCode.OK, saved.StatusCode, await saved.Content.ReadAsStringAsync(Cancel));
+        StringAssert.Contains(text, "https://files.example.com/reset#u=ann&c=");
+    }
+
     [TestMethod]
     [DataRow("https://files.example.com/", true)]
     [DataRow("http://192.168.1.2:5000/sfe", true)]
@@ -177,6 +204,13 @@ public sealed partial class MailResetsTests
     [DataRow("ftp://files.example.com/", false)]
     public void APublicAddressIsAnHttpAddressWithNothingAfterThePath(string address, bool valid) =>
         Assert.AreEqual(valid, PublicAddresses.IsAddress(address));
+
+    private Task<HttpResponseMessage> PatchServerAsync(HttpClient admin, string publicAddress) =>
+        admin.PatchAsJsonAsync(
+            $"{V1}/settings?level=server",
+            new SettingChanges(new Dictionary<string, JsonNode?> { ["publicAddress"] = publicAddress }, null, null),
+            Cancel
+        );
 
     private async Task<UserInfo> CreateAsync(HttpClient admin, string name, string? email, bool isServerAdmin = false)
     {
@@ -222,7 +256,7 @@ public sealed partial class MailResetsTests
             settings["Sfe:Mail:Folder"] = _mailFolder;
             settings["Sfe:Mail:FromAddress"] = "sfe@example.com";
             settings["Sfe:Mail:ResetFor"] = resetFor;
-            settings["Sfe:Mail:PublicAddress"] = publicAddress;
+            settings["Sfe:PublicAddress"] = publicAddress;
         });
 
     /// <summary>The messages of the mail folder, oldest first, once there are <paramref name="count"/>.</summary>

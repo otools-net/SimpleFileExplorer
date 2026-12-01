@@ -4,7 +4,6 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email.Confirm;
-using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email.Remove;
 using Otools.Net.Sfe.Client.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -24,11 +23,6 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email.Confirm.ConfirmRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The remove property</summary>
-        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email.Remove.RemoveRequestBuilder Remove
-        {
-            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email.Remove.RemoveRequestBuilder(PathParameters, RequestAdapter);
-        }
         /// <summary>
         /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email.EmailRequestBuilder"/> and sets the default values.
         /// </summary>
@@ -44,6 +38,31 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
         public EmailRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/me/email", rawUrl)
         {
+        }
+        /// <summary>
+        /// Removes the account&apos;s address (and one waiting), with its password typed again.
+        /// </summary>
+        /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.OwnEmailStatus"/></returns>
+        /// <param name="body">The request body</param>
+        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
+        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Otools.Net.Sfe.Client.Generated.Models.HttpValidationProblemDetails">When receiving a 400 status code</exception>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public async Task<global::Otools.Net.Sfe.Client.Generated.Models.OwnEmailStatus?> DeleteAsync(global::Otools.Net.Sfe.Client.Generated.Models.OwnEmailRemoval body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        {
+#nullable restore
+#else
+        public async Task<global::Otools.Net.Sfe.Client.Generated.Models.OwnEmailStatus> DeleteAsync(global::Otools.Net.Sfe.Client.Generated.Models.OwnEmailRemoval body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        {
+#endif
+            if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
+            var requestInfo = ToDeleteRequestInformation(body, requestConfiguration);
+            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
+            {
+                { "400", global::Otools.Net.Sfe.Client.Generated.Models.HttpValidationProblemDetails.CreateFromDiscriminatorValue },
+            };
+            return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.OwnEmailStatus>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.OwnEmailStatus.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// The account&apos;s e-mail address.
@@ -87,6 +106,28 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email
                 { "400", global::Otools.Net.Sfe.Client.Generated.Models.HttpValidationProblemDetails.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.OwnEmailStatus>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.OwnEmailStatus.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+        }
+        /// <summary>
+        /// Removes the account&apos;s address (and one waiting), with its password typed again.
+        /// </summary>
+        /// <returns>A <see cref="RequestInformation"/></returns>
+        /// <param name="body">The request body</param>
+        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public RequestInformation ToDeleteRequestInformation(global::Otools.Net.Sfe.Client.Generated.Models.OwnEmailRemoval body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        {
+#nullable restore
+#else
+        public RequestInformation ToDeleteRequestInformation(global::Otools.Net.Sfe.Client.Generated.Models.OwnEmailRemoval body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        {
+#endif
+            if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
+            var requestInfo = new RequestInformation(Method.DELETE, UrlTemplate, PathParameters);
+            requestInfo.Configure(requestConfiguration);
+            requestInfo.Headers.TryAdd("Accept", "application/json");
+            requestInfo.SetContentFromParsable(RequestAdapter, "application/json", body);
+            return requestInfo;
         }
         /// <summary>
         /// The account&apos;s e-mail address.

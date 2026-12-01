@@ -163,10 +163,14 @@ moving what stays true into [accounts](../features/accounts.md) and a new featur
 
 ### Phase 5: closing
 
-- [ ] **5.0 Owner's changes** (S). `Sfe:Mail:PublicAddress` → `Sfe:PublicAddress` (server setting, its own key and
+- [x] **5.0 Owner's changes** (S). `Sfe:Mail:PublicAddress` → `Sfe:PublicAddress` (server setting, its own key and
   right `server.settings`; the E-mail page may still show it), `POST me/email/remove` → `DELETE me/email` (both not
   released yet: no alias needed, but the OpenAPI baseline's removal is written again). Before it, the
   `formats.spec.ts` fix in its own commit.
+  *Done:* key `publicAddress` (`SfeOptions`, `EditableSettings`, checked in `SettingsService.Validate`), still on the
+  E-mail tab; `MailResets` reads it from `SettingLayers.ServerLevel()`. `DELETE me/email` takes `[FromBody]` (minimal
+  APIs infer no body for DELETE); the client's `delete()` takes an optional body. The flaky spec was module state, not
+  timing: a connection spec left `placeFormatsOnly` on.
 - [ ] **5.1 Review and docs** (S). Security note: add the reset flows to [security](security.md)'s vectors (enumeration,
   host header, code guessing, mail bombing a user) and attack them from outside as plan 7.1 of the exposure work did;
   [server-modes](../features/server-modes.md) matrix (mail resets in Local mode); feature notes written, this plan

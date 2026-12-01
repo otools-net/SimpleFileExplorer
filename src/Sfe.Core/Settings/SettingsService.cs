@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Library;
+using Otools.Net.Sfe.Core.Mail;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Paths;
 
@@ -790,6 +791,9 @@ public sealed class SettingsService(
     private static void Normalize(EditableSettings settings)
     {
         settings.DataServer = DataServerUrl.Normalize(settings.DataServer);
+        settings.PublicAddress = string.IsNullOrWhiteSpace(settings.PublicAddress)
+            ? null
+            : settings.PublicAddress.Trim();
         settings.Reading.CustomFont = settings.Reading.CustomFont?.Trim() ?? string.Empty;
         settings.Browse.Dashboard = settings.Browse.Dashboard?.Replace(" ", "") ?? string.Empty;
         settings.Player.ExternalName = string.IsNullOrWhiteSpace(settings.Player.ExternalName)
@@ -852,6 +856,11 @@ public sealed class SettingsService(
             s.DataServer is null || DataServerUrl.IsValid(s.DataServer),
             "dataServer",
             "The data server must be an http:// or https:// address (optionally with {url} or {encodedUrl}), or empty."
+        );
+        Check(
+            s.PublicAddress is null || PublicAddresses.IsAddress(s.PublicAddress),
+            "publicAddress",
+            "The address where people open SFE, starting with https:// (https://files.example.com/)."
         );
 
         foreach (var (pages, key) in new (PageSettings, string)[] { (s.Browse, "browse"), (s.Search, "search") })

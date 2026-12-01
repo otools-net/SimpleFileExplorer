@@ -64,7 +64,7 @@ not by a sign-in directory. A reset doesn't skip the second step at sign-in. A s
 recover their account with a code shown on the server's console.`,
                 },
                 {
-                    key: 'mail.publicAddress',
+                    key: 'publicAddress',
                     label: $localize`SFE's address for links`,
                     type: 'text',
                     placeholder: 'https://files.example.com/',
