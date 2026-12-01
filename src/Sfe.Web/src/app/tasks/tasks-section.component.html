@@ -17,7 +17,7 @@
                         @if (task.state === 'running') {
                             <span class="trickplay-spinner"></span>
                         }
-                        {{ states[task.state] }}{{ task.state === 'running' && task.startedAt ? ' · ' + elapsed(task.startedAt) : '' }}
+                        {{ states[task.state] }}{{ runningTime(task) }}
                     </span>
                 </div>
                 <div class="task-card-actions">

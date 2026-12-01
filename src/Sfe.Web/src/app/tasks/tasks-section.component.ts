@@ -182,8 +182,10 @@ export class TasksSectionComponent {
             : $localize`From the schedule “${when}:schedule:”`;
     }
 
-    protected elapsed(startedAt: string): string {
-        return formatElapsed((this.now() - Date.parse(startedAt)) / 1000);
+    /** How long a running task has run, put after its state (" · 2m 05s"); nothing for the others. */
+    protected runningTime(task: TaskInfo): string {
+        if (task.state !== 'running' || !task.startedAt) return '';
+        return ' · ' + formatElapsed((this.now() - Date.parse(task.startedAt)) / 1000);
     }
 
     protected startTitle(task: TaskInfo): string {

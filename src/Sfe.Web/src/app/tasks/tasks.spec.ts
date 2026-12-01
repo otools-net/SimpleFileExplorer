@@ -175,6 +175,23 @@ describe('TasksSectionComponent', () => {
         expect(element.querySelector('.task-summary')!.textContent).toContain('Next: Trickplay, ');
     });
 
+    it('says how long a running task has run, after its state', async () => {
+        const started = new Date(Date.now() - 125_000).toISOString();
+        await create(
+            overview({
+                tasks: [
+                    task({ task: 'scan', state: 'running', startedAt: started }),
+                    task({ task: 'trickplay', state: 'running' }),
+                    task({ task: 'similarVideos', startedAt: started }),
+                ],
+            }),
+        );
+
+        expect(card('Index scan').querySelector('.task-state')!.textContent!.trim()).toMatch(/^Running · 2m 0[5-9]s$/);
+        expect(card('Trickplay').querySelector('.task-state')!.textContent!.trim()).toBe('Running');
+        expect(card('Similar videos').querySelector('.task-state')!.textContent!.trim()).toBe('Idle');
+    });
+
     it('shows the tab asked for, and counts what runs and the schedules for the tab bar', async () => {
         await create(overview({ schedules: [schedule()] }), 'schedules');
 
