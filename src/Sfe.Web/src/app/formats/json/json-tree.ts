@@ -111,13 +111,21 @@ export interface RowOptions {
     readonly keep?: ReadonlySet<string> | null;
 }
 
+/** A node where it is in the tree: its id, and its key (an index in an array) in its container. */
+interface Placed {
+    node: Node;
+    id: string;
+    key: string | null;
+    index: boolean;
+}
+
 /** The rows shown: only open containers' members, `CHUNK` at a time; nothing proportional to what is closed. */
 export function rowsOf(root: Node | null, options: RowOptions): JsonRow[] {
     const rows: JsonRow[] = [];
     if (!root) return rows;
     const { expanded, shown, keep } = options;
     // `filtered`: only kept members; below a match that holds none, all of them (what the match is).
-    const visit = (node: Node, id: string, key: string | null, index: boolean, depth: number, filtered: boolean) => {
+    const visit = ({ node, id, key, index }: Placed, depth: number, filtered: boolean) => {
         const container = isContainer(node);
         const holds = filtered && !!keep && holdsKept(id, keep);
         const open = container && (expanded.has(id) || holds);
@@ -132,7 +140,7 @@ export function rowsOf(root: Node | null, options: RowOptions): JsonRow[] {
             total++;
             if (count < limit) {
                 count++;
-                visit(member.node, memberId, member.key, member.index, depth + 1, holds);
+                visit({ ...member, id: memberId }, depth + 1, holds);
             }
         }
         if (total > count)
@@ -147,7 +155,7 @@ export function rowsOf(root: Node | null, options: RowOptions): JsonRow[] {
                 more: { shown: count, total },
             });
     };
-    visit(root, '', null, false, 0, !!keep);
+    visit({ node: root, id: '', key: null, index: false }, 0, !!keep);
     return rows;
 }
 
