@@ -19,7 +19,12 @@ public sealed class FileTransfers(
     ILogger<FileJobs> logger
 )
 {
-    internal async Task<FileJobItem> ItemAsync(JobRun job, string path, JobTarget target, CancellationToken token)
+    internal async Task<FileJobItem> ItemAsync(
+        JobRun job,
+        string path,
+        JobTarget target,
+        CancellationToken cancellationToken
+    )
     {
         var move = job.Request.Kind == FileJobKind.Move;
         if (await SourceAsync(job, path) is not (var source, var sourcePath))
@@ -47,7 +52,7 @@ public sealed class FileTransfers(
             return refusal;
 
         // A name clash: the person's choice, asked when needed.
-        var (clash, refused, merge) = await clashes.ClashAsync(job, ClashOf(job, item, target), token);
+        var (clash, refused, merge) = await clashes.ClashAsync(job, ClashOf(job, item, target), cancellationToken);
         if (refused is not null)
             return refused;
         item = item with
@@ -58,13 +63,15 @@ public sealed class FileTransfers(
         if (merge)
         {
             var merged = new MergedFolder(item.Source, item.SourcePath, item.Destination, item.DestinationPath);
-            return await MergeAsync(job, path, merged, token);
+            return await MergeAsync(job, path, merged, cancellationToken);
         }
         var growth = item.Destination.Length - item.Source.Length;
-        if (await pathLength.TooLongAsync(item.Source, growth, token) is { } tooLong)
+        if (await pathLength.TooLongAsync(item.Source, growth, cancellationToken) is { } tooLong)
             return new FileJobItem(path, null, FileOperationStatus.Invalid, tooLong);
 
-        return move ? await moves.MoveAsync(job, item, token) : await copies.CopyAsync(job, item, token);
+        return move
+            ? await moves.MoveAsync(job, item, cancellationToken)
+            : await copies.CopyAsync(job, item, cancellationToken);
     }
 
     /// <summary>The item the request names (full path, library path), when it is there and may be seen.</summary>
@@ -144,7 +151,12 @@ public sealed class FileTransfers(
     /// the job (rights, clash questions, merged again); then, for a move, the folder goes once nothing is left in it.
     /// One result for the folder, saying what was left out.
     /// </summary>
-    private async Task<FileJobItem> MergeAsync(JobRun job, string path, MergedFolder folder, CancellationToken token)
+    private async Task<FileJobItem> MergeAsync(
+        JobRun job,
+        string path,
+        MergedFolder folder,
+        CancellationToken cancellationToken
+    )
     {
         var move = job.Request.Kind == FileJobKind.Move;
         if (!move)
@@ -156,7 +168,7 @@ public sealed class FileTransfers(
             .ToList();
         foreach (var entry in entries)
         {
-            token.ThrowIfCancellationRequested();
+            cancellationToken.ThrowIfCancellationRequested();
             var entryPath = LibraryClashes.Join(folder.SourcePath, entry.Name);
             // A copy never follows links (as a copied folder's).
             tally.Add(
@@ -167,7 +179,7 @@ public sealed class FileTransfers(
                         FileOperationStatus.Skipped,
                         $"“{entry.Name}” was left out: it is a link."
                     )
-                    : await MergeEntryAsync(job, entryPath, folder, token)
+                    : await MergeEntryAsync(job, entryPath, folder, cancellationToken)
             );
         }
         if (move)
@@ -185,13 +197,13 @@ public sealed class FileTransfers(
         JobRun job,
         string entryPath,
         MergedFolder folder,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         try
         {
             return await job.BeginAsync(entryPath)
-                ?? await ItemAsync(job, entryPath, new JobTarget(folder.IntoPath, folder.Into), token);
+                ?? await ItemAsync(job, entryPath, new JobTarget(folder.IntoPath, folder.Into), cancellationToken);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

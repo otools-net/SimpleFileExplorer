@@ -24,7 +24,7 @@ public sealed class ZipPlacing(
     internal async Task<(string? Destination, FileJobItem? Refusal)> PlaceAsync(
         CompressionRun run,
         string partial,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         var (finalName, clash, _) = await clashes.ClashAsync(
@@ -38,7 +38,7 @@ public sealed class ZipPlacing(
                 TargetFull = run.TargetFull,
                 Name = run.Name,
             },
-            token
+            cancellationToken
         );
         if (clash is not null)
         {

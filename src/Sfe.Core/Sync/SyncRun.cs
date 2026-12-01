@@ -35,70 +35,70 @@ internal sealed class SyncRun(SyncStart start, SyncRecords records, SyncProgress
     private bool DryRun => start.DryRun;
 
     /// <returns>Why a mirror's deletes were held (or would be, in a dry run); null when they weren't.</returns>
-    public async Task<string?> RunAsync(CancellationToken token)
+    public async Task<string?> RunAsync(CancellationToken cancellationToken)
     {
-        var (from, to) = await RootsAsync(token);
+        var (from, to) = await RootsAsync(cancellationToken);
         await using (_list = DryRun ? new SyncLineWriter<SyncListItem>(start.ListFile!) : null)
         await using (_deletes = Mirror && !DryRun ? new SyncLineWriter<SyncDeletion>(start.DeletesFile!) : null)
         {
             _scan = Mirror ? new SyncDeleteScan(start.Target, _exclusions, progress, FoundAsync, logger) : null;
-            await FolderAsync(new SyncFolder("", from.Path, to.Path, IsNew: false), token);
+            await FolderAsync(new SyncFolder("", from.Path, to.Path, IsNew: false), cancellationToken);
         }
         if (!Mirror)
             return null;
         var held = SyncGuards.Held(Job, progress.Tally(), start.AllowDeletes);
         if (held is null && !DryRun)
-            await new SyncDeletePass(start, records, progress, logger).RunAsync(start.DeletesFile!, token);
+            await new SyncDeletePass(start, records, progress, logger).RunAsync(start.DeletesFile!, cancellationToken);
         return held;
     }
 
-    private async Task<(TransferEntry From, TransferEntry To)> RootsAsync(CancellationToken token)
+    private async Task<(TransferEntry From, TransferEntry To)> RootsAsync(CancellationToken cancellationToken)
     {
-        var from = await start.Source.GetAsync(Job.SourcePath, token);
+        var from = await start.Source.GetAsync(Job.SourcePath, cancellationToken);
         if (from is not { IsFolder: true })
             throw new SyncStoppedException($"The folder to copy, “{Shown(Job.SourcePath)}”, was not found.");
-        var to = await start.Target.GetAsync(Job.TargetPath, token);
+        var to = await start.Target.GetAsync(Job.TargetPath, cancellationToken);
         if (to is not { IsFolder: true })
             throw new SyncStoppedException($"The folder to copy into, “{Shown(Job.TargetPath)}”, was not found.");
         return (from, to);
     }
 
     /// <summary>A folder's files compared, then its subfolders, one after the other.</summary>
-    private async Task FolderAsync(SyncFolder folder, CancellationToken token)
+    private async Task FolderAsync(SyncFolder folder, CancellationToken cancellationToken)
     {
         progress.Folder = folder.Relative;
-        var subfolders = await FilesAsync(folder, token);
+        var subfolders = await FilesAsync(folder, cancellationToken);
         foreach (var (sub, there) in subfolders)
         {
-            token.ThrowIfCancellationRequested();
-            await SubfolderAsync(folder, sub, there, token);
+            cancellationToken.ThrowIfCancellationRequested();
+            await SubfolderAsync(folder, sub, there, cancellationToken);
         }
     }
 
     /// <summary>The folder's files handled; its subfolders, each with what is at the target under its name.</summary>
     private async Task<List<(TransferEntry Sub, TransferEntry? There)>> FilesAsync(
         SyncFolder folder,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
-        var items = await SourceListAsync(folder.From, token);
-        List<TransferEntry> listed = folder.IsNew ? [] : await ListAsync(start.Target, folder.To, token);
+        var items = await SourceListAsync(folder.From, cancellationToken);
+        List<TransferEntry> listed = folder.IsNew ? [] : await ListAsync(start.Target, folder.To, cancellationToken);
         var there = ByName(listed, start.TargetNames);
         var names = StringComparer.FromComparison(start.SourceNames);
-        var known = await records.FolderAsync(Job.Id, folder.Relative, names, token);
+        var known = await records.FolderAsync(Job.Id, folder.Relative, names, cancellationToken);
         var files = new HashSet<string>(names);
         var kept = items.Where(i => !Skipped(LibraryClashes.Join(folder.Relative, i.Name), i)).ToList();
         foreach (var file in kept.Where(i => !i.IsFolder))
         {
-            token.ThrowIfCancellationRequested();
+            cancellationToken.ThrowIfCancellationRequested();
             files.Add(file.Name);
             progress.SourceFile();
             var (target, record) = (there.GetValueOrDefault(file.Name), known.GetValueOrDefault(file.Name));
-            await FileAsync(folder, file, target, record, token);
+            await FileAsync(folder, file, target, record, cancellationToken);
         }
-        await records.ForgetAsync([.. known.Values.Where(r => !files.Contains(r.Name))], token);
+        await records.ForgetAsync([.. known.Values.Where(r => !files.Contains(r.Name))], cancellationToken);
         if (_scan is not null && !folder.IsNew)
-            await ScanAsync(folder.Relative, items, listed, token);
+            await ScanAsync(folder.Relative, items, listed, cancellationToken);
         return [.. kept.Where(i => i.IsFolder).Select(sub => (sub, there.GetValueOrDefault(sub.Name)))];
     }
 
@@ -107,7 +107,7 @@ internal sealed class SyncRun(SyncStart start, SyncRecords records, SyncProgress
         string relative,
         List<TransferEntry> items,
         List<TransferEntry> listed,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         var counted = listed.Count(i => !i.IsFolder && !_scan!.LeftOut(LibraryClashes.Join(relative, i.Name), i));
@@ -116,7 +116,7 @@ internal sealed class SyncRun(SyncStart start, SyncRecords records, SyncProgress
             items.Select(i => i.Name),
             StringComparer.FromComparison(start.TargetNames)
         );
-        await _scan!.FolderAsync(relative, listed, sourceNames, token);
+        await _scan!.FolderAsync(relative, listed, sourceNames, cancellationToken);
     }
 
     /// <summary>A source item left out: a partial file (silently), or one the job's patterns name.</summary>
@@ -147,7 +147,7 @@ internal sealed class SyncRun(SyncStart start, SyncRecords records, SyncProgress
         SyncFolder folder,
         TransferEntry sub,
         TransferEntry? there,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         var path = LibraryClashes.Join(folder.Relative, sub.Name);
@@ -161,9 +161,10 @@ internal sealed class SyncRun(SyncStart start, SyncRecords records, SyncProgress
         try
         {
             // A dry run makes no folder: what it would hold is all new.
-            var made = there ?? (DryRun ? null : await start.Target.CreateFolderAsync(folder.To, sub.Name, token));
+            var made = there
+                ?? (DryRun ? null : await start.Target.CreateFolderAsync(folder.To, sub.Name, cancellationToken));
             var to = made?.Path ?? LibraryClashes.Join(folder.To, sub.Name);
-            await FolderAsync(new SyncFolder(path, sub.Path, to, IsNew: there is null), token);
+            await FolderAsync(new SyncFolder(path, sub.Path, to, IsNew: there is null), cancellationToken);
         }
         catch (RemoteStorageException failure) when (failure.Kind != RemoteErrorKind.CredentialsEnded)
         {
@@ -176,7 +177,7 @@ internal sealed class SyncRun(SyncStart start, SyncRecords records, SyncProgress
         TransferEntry file,
         TransferEntry? there,
         SyncRecord? record,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         var path = LibraryClashes.Join(folder.Relative, file.Name);
@@ -188,7 +189,7 @@ internal sealed class SyncRun(SyncStart start, SyncRecords records, SyncProgress
         var action = SyncDecision.Decide(file, there, record, _sameHashes);
         try
         {
-            await ActAsync(action, (folder, path), (file, there, record), token);
+            await ActAsync(action, (folder, path), (file, there, record), cancellationToken);
         }
         catch (RemoteStorageException failure) when (failure.Kind != RemoteErrorKind.CredentialsEnded)
         {
@@ -200,7 +201,7 @@ internal sealed class SyncRun(SyncStart start, SyncRecords records, SyncProgress
         SyncAction action,
         (SyncFolder Folder, string Path) where,
         (TransferEntry File, TransferEntry? There, SyncRecord? Record) item,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         var (file, there, record) = item;
@@ -211,16 +212,16 @@ internal sealed class SyncRun(SyncStart start, SyncRecords records, SyncProgress
                 await ListAsync(new SyncListItem(action, where.Path, Folder: false, file.Size, null));
                 return;
             case SyncAction.Adopt when !DryRun:
-                await records.SaveAsync(Job.Id, where.Folder.Relative, (file, there!), record, token);
+                await records.SaveAsync(Job.Id, where.Folder.Relative, (file, there!), record, cancellationToken);
                 break;
             case SyncAction.Replace or SyncAction.Copy when DryRun:
                 await ListAsync(new SyncListItem(action, where.Path, Folder: false, file.Size, null));
                 break;
             case SyncAction.Replace or SyncAction.Copy:
                 if (action == SyncAction.Replace)
-                    await start.Target.RemoveForReplaceAsync(there!, token);
-                var written = await _placer.PlaceAsync(file, where.Folder.To, file.Name, token);
-                await records.SaveAsync(Job.Id, where.Folder.Relative, (file, written), record, token);
+                    await start.Target.RemoveForReplaceAsync(there!, cancellationToken);
+                var written = await _placer.PlaceAsync(file, where.Folder.To, file.Name, cancellationToken);
+                await records.SaveAsync(Job.Id, where.Folder.Relative, (file, written), record, cancellationToken);
                 logger.LogInformation("{Action} {Path}", action == SyncAction.Copy ? "Copied" : "Replaced", where.Path);
                 break;
         }
@@ -250,11 +251,11 @@ internal sealed class SyncRun(SyncStart start, SyncRecords records, SyncProgress
     }
 
     /// <summary>A folder of the source; one that can't be listed leaves what it holds unknown (no deletes).</summary>
-    private async Task<List<TransferEntry>> SourceListAsync(string folder, CancellationToken token)
+    private async Task<List<TransferEntry>> SourceListAsync(string folder, CancellationToken cancellationToken)
     {
         try
         {
-            return await ListAsync(start.Source, folder, token);
+            return await ListAsync(start.Source, folder, cancellationToken);
         }
         catch (RemoteStorageException)
         {
@@ -267,11 +268,11 @@ internal sealed class SyncRun(SyncStart start, SyncRecords records, SyncProgress
     private static async Task<List<TransferEntry>> ListAsync(
         ITransferEndpoint side,
         string folder,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         var items = new List<TransferEntry>();
-        await foreach (var item in side.ListAsync(folder, token))
+        await foreach (var item in side.ListAsync(folder, cancellationToken))
             items.Add(item);
         return items;
     }

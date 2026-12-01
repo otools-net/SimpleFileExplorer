@@ -185,15 +185,19 @@ public sealed class ConnectionContentCache(
     }
 
     /// <summary>Opens the read in a turn of the connection's gate (given back once it answers).</summary>
-    private async Task<RemoteContent> ReadAsync(IRemoteStorage storage, ContentAsk ask, CancellationToken token)
+    private async Task<RemoteContent> ReadAsync(
+        IRemoteStorage storage,
+        ContentAsk ask,
+        CancellationToken cancellationToken
+    )
     {
         if (gates.WaitLeft(ask.ConnectionId) is { } left)
             throw new RemoteStorageException(RemoteErrorKind.RateLimited, "The storage service asks to wait.", left);
-        using var turn = await gates.EnterAsync(ask.ConnectionId, token)
+        using var turn = await gates.EnterAsync(ask.ConnectionId, cancellationToken)
             ?? throw new RemoteStorageException(RemoteErrorKind.RateLimited, "The connection is busy.");
         try
         {
-            return await storage.OpenReadAsync(ask.Item.Path, null, token);
+            return await storage.OpenReadAsync(ask.Item.Path, null, cancellationToken);
         }
         catch (RemoteStorageException error) when (error.Kind == RemoteErrorKind.RateLimited)
         {
@@ -205,18 +209,23 @@ public sealed class ConnectionContentCache(
     /// <summary>The bytes a download may write: the size told (a file growing meanwhile is another version).</summary>
     private long MaxBytesOf(RemoteItem item) => Math.Min(item.Size ?? long.MaxValue, store.MaxFileBytes);
 
-    private static async Task<long> CopyAsync(Stream source, string part, long maxBytes, CancellationToken token)
+    private static async Task<long> CopyAsync(
+        Stream source,
+        string part,
+        long maxBytes,
+        CancellationToken cancellationToken
+    )
     {
         await using var target = new FileStream(part, FileMode.CreateNew, FileAccess.Write, FileShare.None);
         var buffer = new byte[81920];
         long written = 0;
         int read;
-        while ((read = await source.ReadAsync(buffer, token)) > 0)
+        while ((read = await source.ReadAsync(buffer, cancellationToken)) > 0)
         {
             written += read;
             if (written > maxBytes)
                 throw new ConnectionCacheException(CacheRefusal.TooLarge);
-            await target.WriteAsync(buffer.AsMemory(0, read), token);
+            await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
         }
         return written;
     }

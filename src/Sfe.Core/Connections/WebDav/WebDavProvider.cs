@@ -91,22 +91,26 @@ public sealed class WebDavProvider(OutboundPolicy outbound, SpooledUploads spool
     public static OutboundRule RuleOf(ConnectionOptions options) =>
         new([], options.AllowPrivateAddresses, options.AllowedHosts);
 
-    private async Task CheckAsync(WebDavCredentials credentials, ConnectionOptions options, CancellationToken token)
+    private async Task CheckAsync(
+        WebDavCredentials credentials,
+        ConnectionOptions options,
+        CancellationToken cancellationToken
+    )
     {
         using var http = outbound.CreateClient(RuleOf(options));
-        await CheckFolderAsync(new WebDavApi(http, credentials), token);
+        await CheckFolderAsync(new WebDavApi(http, credentials), cancellationToken);
     }
 
     /// <summary>
     /// The connection's address is a folder the name and password open; <see cref="RemoteErrorKind.Refused"/>
     /// saying what is wrong otherwise.
     /// </summary>
-    internal static async Task CheckFolderAsync(WebDavApi api, CancellationToken token)
+    internal static async Task CheckFolderAsync(WebDavApi api, CancellationToken cancellationToken)
     {
         List<WebDavEntry>? found;
         try
         {
-            found = await api.PropFindAsync("", 0, token);
+            found = await api.PropFindAsync("", 0, cancellationToken);
         }
         catch (RemoteStorageException error) when (error.Kind == RemoteErrorKind.CredentialsEnded)
         {

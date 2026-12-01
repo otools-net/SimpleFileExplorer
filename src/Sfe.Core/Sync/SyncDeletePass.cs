@@ -11,15 +11,15 @@ namespace Otools.Net.Sfe.Core.Sync;
 /// </summary>
 internal sealed class SyncDeletePass(SyncStart start, SyncRecords records, SyncProgress progress, ILogger logger)
 {
-    public async Task RunAsync(string file, CancellationToken token)
+    public async Task RunAsync(string file, CancellationToken cancellationToken)
     {
-        await foreach (var deletion in SyncLines.ReadAsync<SyncDeletion>(file, token))
+        await foreach (var deletion in SyncLines.ReadAsync<SyncDeletion>(file, cancellationToken))
         {
-            token.ThrowIfCancellationRequested();
+            cancellationToken.ThrowIfCancellationRequested();
             progress.Folder = deletion.Path;
             try
             {
-                await DeleteAsync(deletion, token);
+                await DeleteAsync(deletion, cancellationToken);
             }
             catch (RemoteStorageException failure) when (failure.Kind != RemoteErrorKind.CredentialsEnded)
             {
@@ -29,13 +29,19 @@ internal sealed class SyncDeletePass(SyncStart start, SyncRecords records, SyncP
         }
     }
 
-    private async Task DeleteAsync(SyncDeletion deletion, CancellationToken token)
+    private async Task DeleteAsync(SyncDeletion deletion, CancellationToken cancellationToken)
     {
-        if (await start.Target.GetAsync(deletion.At, token) is not { } item || item.IsFolder != deletion.Folder)
+        if (
+            await start.Target.GetAsync(deletion.At, cancellationToken) is not { } item
+            || item.IsFolder != deletion.Folder
+        )
+        {
             return;
-        await start.Target.DeleteAsync(item, token);
+        }
+
+        await start.Target.DeleteAsync(item, cancellationToken);
         if (deletion.Folder)
-            await records.ForgetFolderAsync(start.Job.Id, deletion.Path, token);
+            await records.ForgetFolderAsync(start.Job.Id, deletion.Path, cancellationToken);
         progress.Deleted(deletion.Files);
         logger.LogInformation(
             "Deleted {Path}{Files} (not at the source any more)",

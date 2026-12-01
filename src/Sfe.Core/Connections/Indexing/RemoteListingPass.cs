@@ -38,20 +38,23 @@ internal sealed class RemoteListingPass(RemoteIndexTransactions store, RemoteInd
     }
 
     /// <summary>The folder the listing stopped in (and its next page), else the first one still to list.</summary>
-    private async Task<(RemoteDirectory Folder, string? Cursor)?> NextFolderAsync(int id, CancellationToken token)
+    private async Task<(RemoteDirectory Folder, string? Cursor)?> NextFolderAsync(
+        int id,
+        CancellationToken cancellationToken
+    )
     {
-        var state = await store.StateAsync(id, token);
-        await using var db = await store.ContextAsync(token);
+        var state = await store.StateAsync(id, cancellationToken);
+        await using var db = await store.ContextAsync(cancellationToken);
         var folders = db.RemoteDirectories.AsNoTracking().Where(d => d.ConnectionId == id && d.Pending && !d.Removed);
         if (
             state?.WalkFolderId is { } stopped
-            && await folders.FirstOrDefaultAsync(d => d.Id == stopped, token) is { } at
+            && await folders.FirstOrDefaultAsync(d => d.Id == stopped, cancellationToken) is { } at
         )
         {
             return (at, state.WalkCursor);
         }
 
-        var first = await folders.OrderBy(d => d.Id).FirstOrDefaultAsync(token);
+        var first = await folders.OrderBy(d => d.Id).FirstOrDefaultAsync(cancellationToken);
         return first is null ? null : (first, null);
     }
 
@@ -123,7 +126,12 @@ internal sealed class RemoteListingPass(RemoteIndexTransactions store, RemoteInd
     }
 
     /// <summary>The folder went away at the provider while it waited its turn: it and what is below it go.</summary>
-    private Task GoneAsync(ConnectionIndexTarget target, int pass, RemoteDirectory gone, CancellationToken token) =>
+    private Task GoneAsync(
+        ConnectionIndexTarget target,
+        int pass,
+        RemoteDirectory gone,
+        CancellationToken cancellationToken
+    ) =>
         store.WriteAsync(
             target.ConnectionId,
             async (db, inner) =>
@@ -135,7 +143,7 @@ internal sealed class RemoteListingPass(RemoteIndexTransactions store, RemoteInd
                 state.WalkCursor = null;
                 await new RemoteIndexWriter(db, ScopeOf(target, pass)).RemoveAsync(gone.DisplayPath, inner);
             },
-            token
+            cancellationToken
         );
 
     private static RemoteIndexScope ScopeOf(ConnectionIndexTarget target, int pass) =>

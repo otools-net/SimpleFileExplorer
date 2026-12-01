@@ -68,29 +68,37 @@ public sealed class ConnectionPreviews(
     /// A thumbnail made now: the provider's, else ffmpeg's from the content cache; <c>Final</c> when a missing one
     /// is missing for good (not a passing refusal of the cache, nor ffmpeg missing).
     /// </summary>
-    private async Task<(byte[]? Bytes, bool Final)> MakeAsync(PreviewAsk ask, int size, CancellationToken token)
+    private async Task<(byte[]? Bytes, bool Final)> MakeAsync(
+        PreviewAsk ask,
+        int size,
+        CancellationToken cancellationToken
+    )
     {
         if (ask.Capabilities.Thumbnails)
         {
-            var made = await batches.GetAsync(ask.ConnectionId, ask.Item.Path, size, token);
+            var made = await batches.GetAsync(ask.ConnectionId, ask.Item.Path, size, cancellationToken);
             if (made is not null)
             {
-                await KeepMediaAsync(ask, made.Media, token);
+                await KeepMediaAsync(ask, made.Media, cancellationToken);
                 return (made.Bytes, true);
             }
         }
         if (!renderer.IsAvailable)
             return (null, false);
-        return await FromContentAsync(ask, token);
+        return await FromContentAsync(ask, cancellationToken);
     }
 
     /// <summary>A picture downloaded into the cache, or a video already there, rendered by ffmpeg.</summary>
-    private async Task<(byte[]? Bytes, bool Final)> FromContentAsync(PreviewAsk ask, CancellationToken token)
+    private async Task<(byte[]? Bytes, bool Final)> FromContentAsync(
+        PreviewAsk ask,
+        CancellationToken cancellationToken
+    )
     {
         CachedContent? cached;
         try
         {
-            cached = ask.Kind == ItemKind.Image ? await ContentAsync(ask, token) : content.Find(ask.Content);
+            cached =
+                ask.Kind == ItemKind.Image ? await ContentAsync(ask, cancellationToken) : content.Find(ask.Content);
         }
         catch (ConnectionCacheException refused)
         {
@@ -101,26 +109,26 @@ public sealed class ConnectionPreviews(
         using (cached)
         {
             if (ask.Kind == ItemKind.Video)
-                await DescribeAsync(ask, cached, token);
-            var image = await renderer.RenderCachedAsync(cached, ask.Kind, token);
+                await DescribeAsync(ask, cached, cancellationToken);
+            var image = await renderer.RenderCachedAsync(cached, ask.Kind, cancellationToken);
             return (image.Length > 0 ? image : null, true);
         }
     }
 
     /// <summary>What the cached file is: kept beside it once, told to the library's row.</summary>
-    private async Task DescribeAsync(PreviewAsk ask, CachedContent cached, CancellationToken token)
+    private async Task DescribeAsync(PreviewAsk ask, CachedContent cached, CancellationToken cancellationToken)
     {
         if (thumbnails.MediaOf(ask.ConnectionId, cached.Key) is { } known)
         {
-            await TellAsync(ask, known, token);
+            await TellAsync(ask, known, cancellationToken);
             return;
         }
         if (cached.Media is null || !dimensions.CanRead(ask.Kind))
             return;
         try
         {
-            if (await dimensions.ReadCachedAsync(cached, ask.Kind, token) is { } read)
-                await KeepMediaAsync(ask, MediaOf(read), token);
+            if (await dimensions.ReadCachedAsync(cached, ask.Kind, cancellationToken) is { } read)
+                await KeepMediaAsync(ask, MediaOf(read), cancellationToken);
         }
         catch (InvalidOperationException ex)
         {
@@ -128,16 +136,16 @@ public sealed class ConnectionPreviews(
         }
     }
 
-    private async Task KeepMediaAsync(PreviewAsk ask, RemoteMedia? media, CancellationToken token)
+    private async Task KeepMediaAsync(PreviewAsk ask, RemoteMedia? media, CancellationToken cancellationToken)
     {
         if (media is not { IsKnown: true })
             return;
         thumbnails.SaveMedia(ask.ConnectionId, ask.Key, media);
-        await TellAsync(ask, media, token);
+        await TellAsync(ask, media, cancellationToken);
     }
 
     /// <summary>Writes what is known on the library's row of the file, once per file and version.</summary>
-    private async Task TellAsync(PreviewAsk ask, RemoteMedia? media, CancellationToken token)
+    private async Task TellAsync(PreviewAsk ask, RemoteMedia? media, CancellationToken cancellationToken)
     {
         if (media is not { IsKnown: true } || ask.Place is not { } place)
             return;
@@ -146,7 +154,7 @@ public sealed class ConnectionPreviews(
             return;
         if (_told.Count >= ToldLimit)
             _told.Clear();
-        await rows.FillAsync(place, ask.Item, media, token);
+        await rows.FillAsync(place, ask.Item, media, cancellationToken);
         _told[told] = 0;
     }
 

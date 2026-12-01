@@ -167,14 +167,22 @@ public sealed class ConnectionIndexer(
     /// A listing resumed: what its pass met before the restart, so the task's counts go on from there instead of 0.
     /// Once per resumed sync (a count over the connection's rows), never per page.
     /// </summary>
-    private async Task CountMetAsync(int id, int pass, ConnectionIndexProgress progress, CancellationToken token)
+    private async Task CountMetAsync(
+        int id,
+        int pass,
+        ConnectionIndexProgress progress,
+        CancellationToken cancellationToken
+    )
     {
-        await using var db = await store.ContextAsync(token);
+        await using var db = await store.ContextAsync(cancellationToken);
         var folders = await db.RemoteDirectories.CountAsync(
             d => d.ConnectionId == id && d.Pass == pass && !d.Pending && !d.Removed,
-            token
+            cancellationToken
         );
-        var files = await db.RemoteFiles.CountAsync(f => f.ConnectionId == id && f.Pass == pass && !f.Removed, token);
+        var files = await db.RemoteFiles.CountAsync(
+            f => f.ConnectionId == id && f.Pass == pass && !f.Removed,
+            cancellationToken
+        );
         progress.Listed(folders, files);
     }
 

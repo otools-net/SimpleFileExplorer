@@ -116,14 +116,14 @@ internal sealed class FtpSession(AsyncFtpClient client, string home) : IFileServ
 
     /// <summary>Without <c>MLST</c>: a folder when the server changes into it, else a file when it tells a size.
     /// </summary>
-    private async Task<FileServerEntry?> AskAsync(string path, string name, CancellationToken token)
+    private async Task<FileServerEntry?> AskAsync(string path, string name, CancellationToken cancellationToken)
     {
-        if (await FolderAsync(path, token) is { } folder)
+        if (await FolderAsync(path, cancellationToken) is { } folder)
             return folder with { Name = name };
-        var size = await client.GetFileSize(path, -1, token);
+        var size = await client.GetFileSize(path, -1, cancellationToken);
         if (size < 0)
             return null;
-        var modified = await client.GetModifiedTime(path, token);
+        var modified = await client.GetModifiedTime(path, cancellationToken);
         return new FileServerEntry(name, false, size, Utc(modified));
     }
 
@@ -131,26 +131,26 @@ internal sealed class FtpSession(AsyncFtpClient client, string home) : IFileServ
     /// A folder when the server changes into it: a link when it says it is elsewhere then (it resolves links), so
     /// that a link to a folder is deleted as a link, never what is in it. Back to the home after.
     /// </summary>
-    private async Task<FileServerEntry?> FolderAsync(string path, CancellationToken token)
+    private async Task<FileServerEntry?> FolderAsync(string path, CancellationToken cancellationToken)
     {
-        if (!(await client.Execute("CWD " + Checked(path), token)).Success)
+        if (!(await client.Execute("CWD " + Checked(path), cancellationToken)).Success)
             return null;
-        var where = await client.Execute("PWD", token);
-        await client.Execute("CWD " + Checked(Home), token);
+        var where = await client.Execute("PWD", cancellationToken);
+        await client.Execute("CWD " + Checked(Home), cancellationToken);
         var isLink = Quoted(where.Message) is { } now && now.TrimEnd('/') != path.TrimEnd('/');
         return new FileServerEntry("", true, IsLink: isLink);
     }
 
     /// <summary>What a link points at: a folder when the server changes into it, a file when it tells a size;
     /// null when broken.</summary>
-    private async Task<FileServerEntry?> FollowAsync(string path, string name, CancellationToken token)
+    private async Task<FileServerEntry?> FollowAsync(string path, string name, CancellationToken cancellationToken)
     {
-        if ((await client.Execute("CWD " + Checked(path), token)).Success)
+        if ((await client.Execute("CWD " + Checked(path), cancellationToken)).Success)
         {
-            await client.Execute("CWD " + Checked(Home), token);
+            await client.Execute("CWD " + Checked(Home), cancellationToken);
             return new FileServerEntry(name, true, IsLink: true);
         }
-        var size = await client.GetFileSize(path, -1, token);
+        var size = await client.GetFileSize(path, -1, cancellationToken);
         return size < 0 ? null : new FileServerEntry(name, false, size, IsLink: true);
     }
 

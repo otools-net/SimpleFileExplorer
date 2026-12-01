@@ -28,11 +28,11 @@ public sealed class JobCompressions(
     private const int CopyBuffer = 1 << 20;
 
     /// <summary>The job's one item: the zip made, or why not (a failure of the disk among them).</summary>
-    internal async Task<FileJobItem> RunAsync(JobRun job, JobTarget target, CancellationToken token)
+    internal async Task<FileJobItem> RunAsync(JobRun job, JobTarget target, CancellationToken cancellationToken)
     {
         try
         {
-            return await CompressAsync(job, target, token);
+            return await CompressAsync(job, target, cancellationToken);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -49,18 +49,18 @@ public sealed class JobCompressions(
         }
     }
 
-    private async Task<FileJobItem> CompressAsync(JobRun job, JobTarget target, CancellationToken token)
+    private async Task<FileJobItem> CompressAsync(JobRun job, JobTarget target, CancellationToken cancellationToken)
     {
-        var (run, refusal) = await CompressionAsync(job, target, token);
+        var (run, refusal) = await CompressionAsync(job, target, cancellationToken);
         if (run is null)
             return refusal!;
 
         // One compression at a time on the server: the others wait their turn (the panel shows them running).
         var gate = gates!.Compressions(run.Settings.Files.Archives.CompressJobs);
-        await gate.WaitAsync(token);
+        await gate.WaitAsync(cancellationToken);
         try
         {
-            return await CompressIntoTargetAsync(run, token);
+            return await CompressIntoTargetAsync(run, cancellationToken);
         }
         finally
         {
@@ -75,7 +75,7 @@ public sealed class JobCompressions(
     private async Task<(CompressionRun? Run, FileJobItem? Refusal)> CompressionAsync(
         JobRun job,
         JobTarget target,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         var request = job.Request;
@@ -107,7 +107,7 @@ public sealed class JobCompressions(
 
         // The index's sizes: an upper bound of the zip (files already compressed are stored, the rest shrinks).
         var margin = JobPaths.Margin(settings);
-        var bound = await archives.IndexedSizeAsync(chosen, token);
+        var bound = await archives.IndexedSizeAsync(chosen, cancellationToken);
         if (DiskSpace.FreeBytes(target.Full) is { } free && free - bound < margin)
         {
             var noRoom = $"“{name}” was not made: the drive would keep less than {margin / 1024 / 1024:N0} MB free.";
@@ -130,7 +130,7 @@ public sealed class JobCompressions(
     /// <summary>
     /// Writes the zip into a partial file, then gives it its name (a clash asked), indexes it and says what went in.
     /// </summary>
-    private async Task<FileJobItem> CompressIntoTargetAsync(CompressionRun run, CancellationToken token)
+    private async Task<FileJobItem> CompressIntoTargetAsync(CompressionRun run, CancellationToken cancellationToken)
     {
         var job = run.Job;
         partials.RemoveLeftovers(job, run.TargetFull);
@@ -139,9 +139,9 @@ public sealed class JobCompressions(
         if (hold is null)
             return LibraryClashes.ScanRunning(run.Label);
         job.Partials.Add(partial);
-        var (summary, zipLength) = await WriteZipAsync(run, partial, token);
+        var (summary, zipLength) = await WriteZipAsync(run, partial, cancellationToken);
 
-        var (destination, refusal) = await placing.PlaceAsync(run, partial, token);
+        var (destination, refusal) = await placing.PlaceAsync(run, partial, cancellationToken);
         if (destination is null)
             return refusal!;
         await placing.IndexAsync(run, destination);
@@ -173,7 +173,7 @@ public sealed class JobCompressions(
     private async Task<(ArchiveSummary Summary, long ZipLength)> WriteZipAsync(
         CompressionRun run,
         string partial,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         var job = run.Job;
@@ -195,7 +195,7 @@ public sealed class JobCompressions(
                 run.Access,
                 read: count => job.AddBytes(count),
                 written: SpaceWhileWriting(run),
-                cancellationToken: token
+                cancellationToken: cancellationToken
             );
             writer.Finish();
             return (summary, file.Length);

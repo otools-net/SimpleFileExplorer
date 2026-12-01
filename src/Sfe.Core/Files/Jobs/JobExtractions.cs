@@ -29,7 +29,12 @@ public sealed class JobExtractions(
     /// then gives what came out its place: the new folder (named after the archive, or after its one top folder), or
     /// each top item in the target with the clash questions.
     /// </summary>
-    internal async Task<FileJobItem> ExtractAsync(JobRun job, string path, JobTarget target, CancellationToken token)
+    internal async Task<FileJobItem> ExtractAsync(
+        JobRun job,
+        string path,
+        JobTarget target,
+        CancellationToken cancellationToken
+    )
     {
         var (archive, refusal) = await ArchiveToExtractAsync(job, path, target.Path);
         if (archive is null)
@@ -44,13 +49,13 @@ public sealed class JobExtractions(
         job.Partials.Add(partial);
 
         var run = new ExtractionRun(job, path, archive, partial, stem, target.Path, target.Full);
-        var (extracted, failure) = await ExtractIntoPartialAsync(run, token);
+        var (extracted, failure) = await ExtractIntoPartialAsync(run, cancellationToken);
         if (extracted is null)
             return failure!;
 
         // What came out takes its place (the files are whole); a cancel while a clash is asked leaves the rest out.
         var placed = new List<(string Full, bool IsFolder)>();
-        var (newPath, skipped, scanRunning) = await placing.PlaceAsync(run, placed, token);
+        var (newPath, skipped, scanRunning) = await placing.PlaceAsync(run, placed, cancellationToken);
         if (scanRunning is not null)
             return scanRunning;
 
@@ -116,7 +121,7 @@ public sealed class JobExtractions(
     /// </summary>
     private async Task<(ExtractResult? Extracted, FileJobItem? Failure)> ExtractIntoPartialAsync(
         ExtractionRun run,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         var (job, archive) = (run.Job, run.Archive);
@@ -125,7 +130,7 @@ public sealed class JobExtractions(
         {
             Directory.CreateDirectory(run.Partial);
             partials.Writes(job, run.Partial, run.Stem, JobPaths.SizeOf(archive.Source));
-            var maxFullPath = await pathLength.LimitAsync(token);
+            var maxFullPath = await pathLength.LimitAsync(cancellationToken);
             var request = new ExtractRequest(
                 archive.Source,
                 archive.Format,
@@ -138,7 +143,7 @@ public sealed class JobExtractions(
                 Reserve = FreeSpaceCheck(run.Partial, archive.Name, JobPaths.Margin(settings)),
                 Read = job.SetBytes,
             };
-            return (ArchiveExtractor.Extract(request, token), null);
+            return (ArchiveExtractor.Extract(request, cancellationToken), null);
         }
         catch (Exception ex)
         {

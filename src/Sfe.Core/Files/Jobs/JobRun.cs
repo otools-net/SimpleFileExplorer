@@ -92,7 +92,7 @@ internal sealed class JobRun(
             _results.Add(item);
     }
 
-    public async Task<ConflictChoice> ChooseAsync(FileJobConflict conflict, CancellationToken token)
+    public async Task<ConflictChoice> ChooseAsync(FileJobConflict conflict, CancellationToken cancellationToken)
     {
         Task<ConflictChoice> answer;
         lock (_gate)
@@ -107,7 +107,7 @@ internal sealed class JobRun(
         }
         try
         {
-            return await answer.WaitAsync(token);
+            return await answer.WaitAsync(cancellationToken);
         }
         finally
         {

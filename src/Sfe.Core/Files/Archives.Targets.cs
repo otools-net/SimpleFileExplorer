@@ -17,7 +17,7 @@ public sealed partial class Archives
     }
 
     /// <summary>A download (.NET's zip, streamed): text compressed fast, the rest stored.</summary>
-    private sealed class DownloadTarget(ZipArchive zip, CancellationToken token) : IZipTarget
+    private sealed class DownloadTarget(ZipArchive zip, CancellationToken cancellationToken) : IZipTarget
     {
         public Task AddFolderAsync(string name, DateTime modified)
         {
@@ -32,15 +32,15 @@ public sealed partial class Archives
                 Compressible.Contains(extension) ? CompressionLevel.Fastest : CompressionLevel.NoCompression
             );
             entry.LastWriteTime = ZipTime(modified);
-            await using var target = await entry.OpenAsync(token);
-            await input.CopyToAsync(target, CopyBuffer, token);
+            await using var target = await entry.OpenAsync(cancellationToken);
+            await input.CopyToAsync(target, CopyBuffer, cancellationToken);
         }
 
         public async Task AddNoteAsync(string name, byte[] text)
         {
             var entry = zip.CreateEntry(name, CompressionLevel.Fastest);
-            await using var target = await entry.OpenAsync(token);
-            await target.WriteAsync(text, token);
+            await using var target = await entry.OpenAsync(cancellationToken);
+            await target.WriteAsync(text, cancellationToken);
         }
     }
 
@@ -52,7 +52,7 @@ public sealed partial class Archives
         CompressOptions options,
         Action<int>? read,
         Action<long>? written,
-        CancellationToken token
+        CancellationToken cancellationToken
     ) : IZipTarget
     {
         public Task AddFolderAsync(string name, DateTime modified)
@@ -64,7 +64,7 @@ public sealed partial class Archives
         public async Task AddFileAsync(string name, DateTime modified, Stream input, string extension)
         {
             var level = options.SkipCompressed && AlreadyCompressed.Contains(extension) ? 0 : options.Level;
-            await writer.AddFileAsync(name, modified, input, level, read, token);
+            await writer.AddFileAsync(name, modified, input, level, read, cancellationToken);
             written?.Invoke(writer.Length);
         }
 
@@ -76,7 +76,7 @@ public sealed partial class Archives
                 new MemoryStream(text),
                 Math.Max(1, options.Level),
                 null,
-                token
+                cancellationToken
             );
         }
     }

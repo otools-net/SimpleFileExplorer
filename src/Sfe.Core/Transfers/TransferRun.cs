@@ -30,17 +30,17 @@ internal sealed class TransferRun(JobRun job, TransferStart start, ILogger logge
     private ITransferEndpoint Target => start.Target;
 
     /// <summary>The target folder, as the target names it; null when it is not there (or can't be reached).</summary>
-    public async Task<string?> TargetFolderAsync(CancellationToken token)
+    public async Task<string?> TargetFolderAsync(CancellationToken cancellationToken)
     {
         if (Normalize(start.To.Path, start.To.ConnectionId) is not { } folder)
             return null;
         try
         {
-            return await Target.GetAsync(folder, token) is { IsFolder: true } found ? found.Path : null;
+            return await Target.GetAsync(folder, cancellationToken) is { IsFolder: true } found ? found.Path : null;
         }
         catch (RemoteStorageException failure)
         {
-            await FailedAsync(failure, token);
+            await FailedAsync(failure, cancellationToken);
             return null;
         }
     }
@@ -52,41 +52,41 @@ internal sealed class TransferRun(JobRun job, TransferStart start, ILogger logge
             : new FileJobItem(path, null, FileOperationStatus.NotFound, "The folder they would go to was not found.");
 
     /// <summary>Transfers one asked item into <paramref name="folder"/>; its result.</summary>
-    public async Task<FileJobItem> ItemAsync(string path, string folder, CancellationToken token)
+    public async Task<FileJobItem> ItemAsync(string path, string folder, CancellationToken cancellationToken)
     {
         if (_signInEnded)
             return new FileJobItem(path, null, FileOperationStatus.Failed, SignInMessage);
         _tally = new TransferTally();
         try
         {
-            return await TransferAsync(path, folder, token);
+            return await TransferAsync(path, folder, cancellationToken);
         }
         catch (RemoteStorageException failure)
         {
-            await FailedAsync(failure, token);
+            await FailedAsync(failure, cancellationToken);
             var message = failure.Kind == RemoteErrorKind.CredentialsEnded ? SignInMessage : failure.Message;
             return new FileJobItem(path, null, TransferStatuses.Of(failure.Kind), message);
         }
     }
 
-    private async Task<FileJobItem> TransferAsync(string path, string folder, CancellationToken token)
+    private async Task<FileJobItem> TransferAsync(string path, string folder, CancellationToken cancellationToken)
     {
         var entry = Normalize(path, start.FromConnection) is { Length: > 0 } asked
-            ? await Source.GetAsync(asked, token)
+            ? await Source.GetAsync(asked, cancellationToken)
             : null;
         if (entry is null)
             return new FileJobItem(path, null, FileOperationStatus.NotFound, "It was not found.");
         if (TransferSamePlace.Refusal(start, path, entry, folder) is { } refused)
             return refused;
 
-        var (name, leftOut, merged) = await NameAsync(path, entry, folder, token);
+        var (name, leftOut, merged) = await NameAsync(path, entry, folder, cancellationToken);
         if (leftOut is { Status: FileOperationStatus.Done })
-            return await AlreadyThereAsync(path, entry, leftOut.NewPath!, token);
+            return await AlreadyThereAsync(path, entry, leftOut.NewPath!, cancellationToken);
         if (leftOut is not null)
             return leftOut;
         var placed = entry.IsFolder
-            ? await FolderAsync(entry, folder, name!, token)
-            : await TopFileAsync(entry, folder, name!, token);
+            ? await FolderAsync(entry, folder, name!, cancellationToken)
+            : await TopFileAsync(entry, folder, name!, cancellationToken);
         var result = _tally.Result(path, placed, merged);
         if (result.Status == FileOperationStatus.Done)
             Log(entry.Path, placed!);
@@ -98,42 +98,57 @@ internal sealed class TransferRun(JobRun job, TransferStart start, ILogger logge
         string path,
         TransferEntry file,
         string placed,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         if (Move)
-            await RemoveSourceAsync(file, token);
+            await RemoveSourceAsync(file, cancellationToken);
         return _tally.Result(path, placed);
     }
 
     /// <summary>An asked file: written, then (a move) taken away from the source.</summary>
-    private async Task<string?> TopFileAsync(TransferEntry file, string folder, string name, CancellationToken token)
+    private async Task<string?> TopFileAsync(
+        TransferEntry file,
+        string folder,
+        string name,
+        CancellationToken cancellationToken
+    )
     {
-        if (await FileAsync(file, folder, name, token) is not { } written)
+        if (await FileAsync(file, folder, name, cancellationToken) is not { } written)
             return null;
         if (Move)
-            await RemoveSourceAsync(file, token);
+            await RemoveSourceAsync(file, cancellationToken);
         return written.Path;
     }
 
     /// <summary>A folder made at the target (or the one there), then what it holds, page after page.</summary>
-    private async Task<string> FolderAsync(TransferEntry folder, string into, string name, CancellationToken token)
+    private async Task<string> FolderAsync(
+        TransferEntry folder,
+        string into,
+        string name,
+        CancellationToken cancellationToken
+    )
     {
-        var made = await Target.CreateFolderAsync(into, name, token);
+        var made = await Target.CreateFolderAsync(into, name, cancellationToken);
         var moved = new List<TransferEntry>();
-        await foreach (var child in Source.ListAsync(folder.Path, token))
-            await ChildAsync(child, made.Path, moved, token);
+        await foreach (var child in Source.ListAsync(folder.Path, cancellationToken))
+            await ChildAsync(child, made.Path, moved, cancellationToken);
         if (Move)
-            await EmptyAsync(folder, moved, token);
+            await EmptyAsync(folder, moved, cancellationToken);
         return made.Path;
     }
 
     /// <summary>A file or folder below an item; what fails is tallied and the walk goes on.</summary>
-    private async Task ChildAsync(TransferEntry child, string into, List<TransferEntry> moved, CancellationToken token)
+    private async Task ChildAsync(
+        TransferEntry child,
+        string into,
+        List<TransferEntry> moved,
+        CancellationToken cancellationToken
+    )
     {
         try
         {
-            await PlaceChildAsync(child, into, moved, token);
+            await PlaceChildAsync(child, into, moved, cancellationToken);
         }
         catch (RemoteStorageException failure) when (failure.Kind != RemoteErrorKind.CredentialsEnded)
         {
@@ -146,17 +161,17 @@ internal sealed class TransferRun(JobRun job, TransferStart start, ILogger logge
         TransferEntry child,
         string into,
         List<TransferEntry> moved,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
-        var (name, leftOut, _) = await NameAsync(child.Path, child, into, token);
+        var (name, leftOut, _) = await NameAsync(child.Path, child, into, cancellationToken);
         if (leftOut is { Status: FileOperationStatus.Done })
             AlreadyThere(child, moved);
         else if (leftOut is not null)
             _tally.LeftOut(leftOut);
         else if (child.IsFolder)
-            await FolderAsync(child, into, name!, token);
-        else if (await FileAsync(child, into, name!, token) is not null && Move)
+            await FolderAsync(child, into, name!, cancellationToken);
+        else if (await FileAsync(child, into, name!, cancellationToken) is not null && Move)
             moved.Add(child);
     }
 
@@ -168,14 +183,19 @@ internal sealed class TransferRun(JobRun job, TransferStart start, ILogger logge
     }
 
     /// <summary>A file written at the target and verified; null when it was left out.</summary>
-    private async Task<TransferEntry?> FileAsync(TransferEntry file, string into, string name, CancellationToken token)
+    private async Task<TransferEntry?> FileAsync(
+        TransferEntry file,
+        string into,
+        string name,
+        CancellationToken cancellationToken
+    )
     {
         if (!file.Downloadable)
         {
             _tally.Skip($"“{file.Name}” was left out: it has no content to transfer (an online document).");
             return null;
         }
-        return await _placer.PlaceAsync(file, into, name, token);
+        return await _placer.PlaceAsync(file, into, name, cancellationToken);
     }
 
     /// <summary>
@@ -187,13 +207,13 @@ internal sealed class TransferRun(JobRun job, TransferStart start, ILogger logge
         string path,
         TransferEntry entry,
         string into,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
-        if (await Target.GetAsync(LibraryClashes.Join(into, entry.Name), token) is not { } existing)
+        if (await Target.GetAsync(LibraryClashes.Join(into, entry.Name), cancellationToken) is not { } existing)
             return (entry.Name, null, false);
         if (TransferSamePlace.IsItself(start, entry, existing))
-            return (await Target.FreeNameAsync(into, entry.Name, entry.IsFolder, token), null, false);
+            return (await Target.FreeNameAsync(into, entry.Name, entry.IsFolder, cancellationToken), null, false);
         if (start.Retry && WrittenBefore(entry, existing))
         {
             return entry.IsFolder
@@ -203,14 +223,14 @@ internal sealed class TransferRun(JobRun job, TransferStart start, ILogger logge
 
         var canMerge = entry.IsFolder && existing.IsFolder;
         var conflict = new FileJobConflict(Side(entry), Side(existing), CanReplace: true, canMerge);
-        var choice = await job.ChooseAsync(conflict, token);
+        var choice = await job.ChooseAsync(conflict, cancellationToken);
         if (choice == ConflictChoice.KeepBoth)
-            return (await Target.FreeNameAsync(into, entry.Name, entry.IsFolder, token), null, false);
+            return (await Target.FreeNameAsync(into, entry.Name, entry.IsFolder, cancellationToken), null, false);
         return choice switch
         {
             ConflictChoice.Skip => (null, LeftOut(path, entry.Name), false),
             ConflictChoice.Merge when canMerge => (existing.Name, null, true),
-            _ => await ReplaceAsync(path, entry.Name, existing, token),
+            _ => await ReplaceAsync(path, entry.Name, existing, cancellationToken),
         };
     }
 
@@ -218,12 +238,12 @@ internal sealed class TransferRun(JobRun job, TransferStart start, ILogger logge
         string path,
         string name,
         TransferEntry existing,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         try
         {
-            await Target.RemoveForReplaceAsync(existing, token);
+            await Target.RemoveForReplaceAsync(existing, cancellationToken);
             return (name, null, false);
         }
         catch (RemoteStorageException failure) when (failure.Kind == RemoteErrorKind.Refused)
@@ -237,21 +257,21 @@ internal sealed class TransferRun(JobRun job, TransferStart start, ILogger logge
     }
 
     /// <summary>The moved files of a folder taken away, then the folder when nothing is left in it.</summary>
-    private async Task EmptyAsync(TransferEntry folder, List<TransferEntry> moved, CancellationToken token)
+    private async Task EmptyAsync(TransferEntry folder, List<TransferEntry> moved, CancellationToken cancellationToken)
     {
         foreach (var file in moved)
-            await RemoveSourceAsync(file, token);
-        await foreach (var _ in Source.ListAsync(folder.Path, token))
+            await RemoveSourceAsync(file, cancellationToken);
+        await foreach (var _ in Source.ListAsync(folder.Path, cancellationToken))
             return;
-        await RemoveSourceAsync(folder, token);
+        await RemoveSourceAsync(folder, cancellationToken);
     }
 
     /// <summary>A moved item taken away from the source (its trash); a failure leaves it there, told.</summary>
-    private async Task RemoveSourceAsync(TransferEntry entry, CancellationToken token)
+    private async Task RemoveSourceAsync(TransferEntry entry, CancellationToken cancellationToken)
     {
         try
         {
-            await Source.DeleteSourceAsync(entry, token);
+            await Source.DeleteSourceAsync(entry, cancellationToken);
         }
         catch (RemoteStorageException failure) when (failure.Kind != RemoteErrorKind.CredentialsEnded)
         {
@@ -265,12 +285,12 @@ internal sealed class TransferRun(JobRun job, TransferStart start, ILogger logge
     }
 
     /// <summary>A failure of either side; an ended sign-in marks its connection and stops the next items.</summary>
-    private async Task FailedAsync(RemoteStorageException failure, CancellationToken token)
+    private async Task FailedAsync(RemoteStorageException failure, CancellationToken cancellationToken)
     {
         if (failure.Kind != RemoteErrorKind.CredentialsEnded)
             return;
         _signInEnded = true;
-        foreach (var id in await TransferSignIns.EndedAsync(start, token))
+        foreach (var id in await TransferSignIns.EndedAsync(start, cancellationToken))
         {
             if (start.SignInEnded is { } mark)
                 await mark(id);

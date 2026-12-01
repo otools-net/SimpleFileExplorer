@@ -18,7 +18,7 @@ public sealed class JobCopies(
     ILogger<FileJobs> logger
 )
 {
-    internal async Task<FileJobItem> CopyAsync(JobRun job, JobItem item, CancellationToken token)
+    internal async Task<FileJobItem> CopyAsync(JobRun job, JobItem item, CancellationToken cancellationToken)
     {
         var needed = JobPaths.SizeOf(item.Source);
         if (NoRoom(item, needed) is { } noRoom)
@@ -29,9 +29,45 @@ public sealed class JobCopies(
         using var hold = scans.TryBeginOperation(partial, item.Destination);
         if (hold is null)
             return LibraryClashes.ScanRunning(item.Path);
-        var skipped = new List<string>();
+        var copy = new FolderCopy(item.Source, item.SourcePath, partial, []);
         job.Partials.Add(partial);
-        string destination;
+        var destination = await WriteAsync(job, item, copy, needed, cancellationToken);
+
+        var destinationPath = LibraryClashes.Join(JobPaths.Parent(item.DestinationPath), Path.GetFileName(destination));
+        await IndexCopyAsync(
+            job,
+            item with
+            {
+                Destination = destination,
+                DestinationPath = destinationPath,
+            },
+            cancellationToken
+        );
+        logger.LogInformation("{Account} copied {Path} to {Target}", job.Actor.Name, item.SourcePath, destinationPath);
+        return new FileJobItem(
+            item.Path,
+            destinationPath,
+            FileOperationStatus.Done,
+            copy.Skipped.Count == 0
+                ? null
+                : $"Left out: {string.Join(", ", copy.Skipped.Take(5))}{JobMessages.More(copy.Skipped.Count, 5)} "
+                    + "(links, or folders you may not see)."
+        );
+    }
+
+    /// <summary>
+    /// Writes the copy into its partial file or folder (<c>copy.Destination</c>), its progress told to open listings,
+    /// then gives it its name; the result is where it went. Cancelled or failed: nothing half copied stays.
+    /// </summary>
+    private async Task<string> WriteAsync(
+        JobRun job,
+        JobItem item,
+        FolderCopy copy,
+        long needed,
+        CancellationToken cancellationToken
+    )
+    {
+        var partial = copy.Destination;
         try
         {
             partials.Writes(
@@ -41,10 +77,10 @@ public sealed class JobCopies(
                 needed
             );
             if (item.IsFolder)
-                await copies.FolderAsync(job, new FolderCopy(item.Source, item.SourcePath, partial, skipped), token);
+                await copies.FolderAsync(job, copy, cancellationToken);
             else
-                await LibraryCopies.FileAsync(job, item.Source, partial, token);
-            destination = PartialItems.Place(partial, item.Destination, item.IsFolder);
+                await LibraryCopies.FileAsync(job, item.Source, partial, cancellationToken);
+            return PartialItems.Place(partial, item.Destination, item.IsFolder);
         }
         catch
         {
@@ -56,19 +92,6 @@ public sealed class JobCopies(
         {
             PartialItems.Wrote(job);
         }
-
-        var destinationPath = LibraryClashes.Join(JobPaths.Parent(item.DestinationPath), Path.GetFileName(destination));
-        await IndexCopyAsync(job, item with { Destination = destination, DestinationPath = destinationPath }, token);
-        logger.LogInformation("{Account} copied {Path} to {Target}", job.Actor.Name, item.SourcePath, destinationPath);
-        return new FileJobItem(
-            item.Path,
-            destinationPath,
-            FileOperationStatus.Done,
-            skipped.Count == 0
-                ? null
-                : $"Left out: {string.Join(", ", skipped.Take(5))}{JobMessages.More(skipped.Count, 5)} "
-                    + "(links, or folders you may not see)."
-        );
     }
 
     /// <summary>The item refused when <paramref name="needed"/> bytes would leave less than the margin.</summary>
@@ -90,11 +113,11 @@ public sealed class JobCopies(
     /// The copy indexed (a file now, a folder by a scan), with previews and, when asked, the originals' tags; a failure
     /// leaves it to the next scan.
     /// </summary>
-    private async Task IndexCopyAsync(JobRun job, JobItem copy, CancellationToken token)
+    private async Task IndexCopyAsync(JobRun job, JobItem copy, CancellationToken cancellationToken)
     {
         try
         {
-            await copies.AfterAsync(job, copy, token);
+            await copies.AfterAsync(job, copy, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

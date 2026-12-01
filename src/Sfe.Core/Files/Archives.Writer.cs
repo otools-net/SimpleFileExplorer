@@ -14,7 +14,7 @@ public sealed partial class Archives
         long maxBytes,
         string? exclude,
         ILogger logger,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         public int Files { get; private set; }
@@ -23,7 +23,7 @@ public sealed partial class Archives
 
         public async Task AddFolderAsync(string full, string real, string path, string entryName)
         {
-            token.ThrowIfCancellationRequested();
+            cancellationToken.ThrowIfCancellationRequested();
             // Its own entry, so that an empty folder is in the zip too.
             await target.AddFolderAsync(entryName, Directory.GetLastWriteTime(full));
             IEnumerable<FileSystemInfo> entries;
@@ -43,7 +43,7 @@ public sealed partial class Archives
 
             foreach (var entry in entries)
             {
-                token.ThrowIfCancellationRequested();
+                cancellationToken.ThrowIfCancellationRequested();
                 var entryPath = path.Length == 0 ? entry.Name : $"{path}/{entry.Name}";
                 var entryReal = Path.Join(real, entry.Name);
                 // The server's own files and the work folder: as if they weren't there. Nor the zip being written.

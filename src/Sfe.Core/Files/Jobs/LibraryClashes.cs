@@ -18,7 +18,7 @@ public sealed class LibraryClashes(LibraryPaths paths, ScanCoordinator scans, Tr
     internal async Task<(string? Name, FileJobItem? Refused, bool Merge)> ClashAsync(
         JobRun job,
         ClashCheck item,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         var (path, name) = (item.Path, item.Name);
@@ -46,7 +46,7 @@ public sealed class LibraryClashes(LibraryPaths paths, ScanCoordinator scans, Tr
             ? ConflictChoice.KeepBoth
             : await job.ChooseAsync(
                 new FileJobConflict(Side(item.Source), Side(destination), canReplace, canMerge),
-                token
+                cancellationToken
             );
         return choice switch
         {
@@ -58,7 +58,7 @@ public sealed class LibraryClashes(LibraryPaths paths, ScanCoordinator scans, Tr
                 false
             ),
             ConflictChoice.Merge when canMerge => (name, null, true),
-            ConflictChoice.Replace when canReplace => await ReplaceAsync(job, item, destination, token),
+            ConflictChoice.Replace when canReplace => await ReplaceAsync(job, item, destination, cancellationToken),
             _ => (
                 null,
                 new FileJobItem(path, null, FileOperationStatus.Forbidden, $"You may not replace “{name}” there."),
@@ -119,7 +119,7 @@ public sealed class LibraryClashes(LibraryPaths paths, ScanCoordinator scans, Tr
         JobRun job,
         ClashCheck item,
         string destination,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         var existingPath = Join(item.TargetPath, item.Name);
@@ -128,11 +128,23 @@ public sealed class LibraryClashes(LibraryPaths paths, ScanCoordinator scans, Tr
             return (null, ScanRunning(item.Path), false);
         if (trash.AlwaysPermanent)
         {
-            await trash.DeleteForGoodAsync(destination, existingPath, Directory.Exists(destination), job.Actor, token);
+            await trash.DeleteForGoodAsync(
+                destination,
+                existingPath,
+                Directory.Exists(destination),
+                job.Actor,
+                cancellationToken
+            );
         }
         else
         {
-            await trash.MoveInAsync(destination, existingPath, Directory.Exists(destination), job.Actor, token);
+            await trash.MoveInAsync(
+                destination,
+                existingPath,
+                Directory.Exists(destination),
+                job.Actor,
+                cancellationToken
+            );
         }
         return (item.Name, null, false);
     }

@@ -106,7 +106,7 @@ public static class RemoteArchives
         IRemoteStorage storage,
         ZipArchive zip,
         (long MaxBytes, ConnectionFolders Folders) limits,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         private readonly long _maxBytes = limits.MaxBytes;
@@ -129,7 +129,7 @@ public static class RemoteArchives
                 string? cursor = null;
                 do
                 {
-                    var page = await storage.ListAsync(folder.Path, cursor, token);
+                    var page = await storage.ListAsync(folder.Path, cursor, cancellationToken);
                     foreach (var item in page.Items.Where(item => Readable(limits.Folders, item)))
                     {
                         var entry = $"{folder.Entry}/{Archives.EntryName(item.Name)}";
@@ -162,9 +162,9 @@ public static class RemoteArchives
             var entry = zip.CreateEntry(entryName, level);
             if (file.Modified is { } modified)
                 entry.LastWriteTime = Archives.ZipTime(modified.ToLocalTime());
-            await using var content = await storage.OpenReadAsync(file.Path, null, token);
-            await using var target = await entry.OpenAsync(token);
-            await content.Stream.CopyToAsync(target, Archives.CopyBuffer, token);
+            await using var content = await storage.OpenReadAsync(file.Path, null, cancellationToken);
+            await using var target = await entry.OpenAsync(cancellationToken);
+            await content.Stream.CopyToAsync(target, Archives.CopyBuffer, cancellationToken);
             Files++;
             Bytes += file.Size ?? 0;
         }

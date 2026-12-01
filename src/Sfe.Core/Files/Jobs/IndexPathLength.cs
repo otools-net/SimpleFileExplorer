@@ -11,9 +11,9 @@ namespace Otools.Net.Sfe.Core.Files;
 public sealed class IndexPathLength(IDbContextFactory<SfeDbContext> dbFactory)
 {
     /// <summary>The index's limit of a full path, in characters; null when it has none.</summary>
-    internal async Task<int?> LimitAsync(CancellationToken token)
+    internal async Task<int?> LimitAsync(CancellationToken cancellationToken)
     {
-        await using var db = await dbFactory.CreateDbContextAsync(token);
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         return db.PathLengthLimit;
     }
 
@@ -21,21 +21,21 @@ public sealed class IndexPathLength(IDbContextFactory<SfeDbContext> dbFactory)
     /// Why <paramref name="full"/> can't go where its paths grow by <paramref name="growth"/> characters: the longest
     /// indexed path below it would pass the limit; null when it can.
     /// </summary>
-    internal async Task<string?> TooLongAsync(string full, int growth, CancellationToken token)
+    internal async Task<string?> TooLongAsync(string full, int growth, CancellationToken cancellationToken)
     {
         if (growth <= 0)
             return null;
-        await using var db = await dbFactory.CreateDbContextAsync(token);
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         if (db.PathLengthLimit is not { } limit)
             return null;
         var longest = Math.Max(
             await db
                 .Files.Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, full))
-                .MaxAsync(f => (int?)f.FullName.Length, token)
+                .MaxAsync(f => (int?)f.FullName.Length, cancellationToken)
                 ?? 0,
             await db
                 .Directories.Where(SearchPredicateBuilder.InTree<DirectoryEntry>(db, d => d.FullName, full))
-                .MaxAsync(d => (int?)d.FullName.Length, token)
+                .MaxAsync(d => (int?)d.FullName.Length, cancellationToken)
                 ?? 0
         );
         return longest > 0 && longest + growth > limit

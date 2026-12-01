@@ -29,7 +29,7 @@ public sealed class ExtractedPlacing(
     internal async Task<(string? NewPath, int Skipped, FileJobItem? ScanRunning)> PlaceAsync(
         ExtractionRun run,
         List<(string Full, bool IsFolder)> placed,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         try
@@ -40,7 +40,11 @@ public sealed class ExtractedPlacing(
             if (!run.Job.Request.NewFolder || run.Archive.Format == ArchiveFormat.Single)
             {
                 var from = new MergedFolder(run.Partial, "", run.TargetFull, run.TargetPath);
-                return (run.TargetPath, await PlaceItemsAsync(run.Job, run.Path, from, placed, token), null);
+                return (
+                    run.TargetPath,
+                    await PlaceItemsAsync(run.Job, run.Path, from, placed, cancellationToken),
+                    null
+                );
             }
 
             // One folder at the top keeps its name ("trip.zip" holding "trip/" gives "trip", not "trip/trip").
@@ -76,7 +80,7 @@ public sealed class ExtractedPlacing(
         string path,
         MergedFolder from,
         List<(string Full, bool IsFolder)> placed,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         var skipped = 0;
@@ -95,13 +99,13 @@ public sealed class ExtractedPlacing(
                     Name = Path.GetFileName(item),
                     MergeRight = Rights.ExtractFiles,
                 },
-                token
+                cancellationToken
             );
             var destination = refused is null ? Path.Combine(from.Into, itemName!) : null;
             if (destination is not null && merge)
             {
                 var into = new MergedFolder(item, "", destination, LibraryClashes.Join(from.IntoPath, itemName!));
-                skipped += await PlaceItemsAsync(job, path, into, placed, token);
+                skipped += await PlaceItemsAsync(job, path, into, placed, cancellationToken);
                 continue;
             }
             using var place = destination is null ? null : scans.TryBeginOperation(destination);

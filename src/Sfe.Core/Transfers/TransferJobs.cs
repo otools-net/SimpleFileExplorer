@@ -116,14 +116,14 @@ public sealed class TransferJobs(
         job.Finish(state);
     }
 
-    private async Task ItemsAsync(JobRun job, TransferRun run, CancellationToken token)
+    private async Task ItemsAsync(JobRun job, TransferRun run, CancellationToken cancellationToken)
     {
-        var folder = await run.TargetFolderAsync(token);
+        var folder = await run.TargetFolderAsync(cancellationToken);
         foreach (var path in job.Request.Paths.Distinct(StringComparer.Ordinal))
         {
-            token.ThrowIfCancellationRequested();
+            cancellationToken.ThrowIfCancellationRequested();
             var result = await job.BeginAsync(path)
-                ?? (folder is null ? run.NoTarget(path) : await run.ItemAsync(path, folder, token));
+                ?? (folder is null ? run.NoTarget(path) : await run.ItemAsync(path, folder, cancellationToken));
             job.Report(result);
             if (result.Status != FileOperationStatus.Done)
                 logger.LogWarning("{Path}: {Status}. {Problem}", path, result.Status, result.Message);

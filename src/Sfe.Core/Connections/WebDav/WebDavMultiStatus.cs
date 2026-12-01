@@ -23,7 +23,11 @@ internal static class WebDavMultiStatus
         IgnoreWhitespace = true,
     };
 
-    public static async Task<List<WebDavEntry>> ReadAsync(Stream answer, Uri address, CancellationToken token)
+    public static async Task<List<WebDavEntry>> ReadAsync(
+        Stream answer,
+        Uri address,
+        CancellationToken cancellationToken
+    )
     {
         var top = Decoded(address.AbsolutePath);
         List<WebDavEntry> entries = [];
@@ -31,14 +35,14 @@ internal static class WebDavMultiStatus
         await reader.MoveToContentAsync();
         while (!reader.EOF)
         {
-            token.ThrowIfCancellationRequested();
+            cancellationToken.ThrowIfCancellationRequested();
             if (
                 reader.NodeType == XmlNodeType.Element
                 && reader.LocalName == "response"
                 && reader.NamespaceURI == "DAV:"
             )
             {
-                var response = (XElement)await XNode.ReadFromAsync(reader, token);
+                var response = (XElement)await XNode.ReadFromAsync(reader, cancellationToken);
                 if (EntryOf(response, address, top) is { } entry)
                     entries.Add(entry);
             }

@@ -115,20 +115,20 @@ public sealed class FileJobs(
     }
 
     /// <summary>Each item moved, copied or extracted in turn; a failure of the disk is that item's result.</summary>
-    private async Task ItemsAsync(JobRun job, JobTarget target, CancellationToken token)
+    private async Task ItemsAsync(JobRun job, JobTarget target, CancellationToken cancellationToken)
     {
         var request = job.Request;
         foreach (var path in request.Paths.Distinct(StringComparer.Ordinal))
         {
-            token.ThrowIfCancellationRequested();
+            cancellationToken.ThrowIfCancellationRequested();
             FileJobItem result;
             try
             {
                 result = await job.BeginAsync(path)
                     ?? (
                         request.Kind == FileJobKind.Extract
-                            ? await extractions.ExtractAsync(job, path, target, token)
-                            : await transfers.ItemAsync(job, path, target, token)
+                            ? await extractions.ExtractAsync(job, path, target, cancellationToken)
+                            : await transfers.ItemAsync(job, path, target, cancellationToken)
                     );
             }
             catch (OperationCanceledException)

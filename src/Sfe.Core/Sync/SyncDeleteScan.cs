@@ -27,7 +27,7 @@ internal sealed class SyncDeleteScan(
         string relative,
         IEnumerable<TransferEntry> there,
         IReadOnlySet<string> sourceNames,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         foreach (var item in there)
@@ -35,7 +35,7 @@ internal sealed class SyncDeleteScan(
             var path = LibraryClashes.Join(relative, item.Name);
             if (sourceNames.Contains(item.Name) || LeftOut(path, item))
                 continue;
-            token.ThrowIfCancellationRequested();
+            cancellationToken.ThrowIfCancellationRequested();
             if (!item.IsFolder)
             {
                 await found(new SyncDeletion(item.Path, path, Folder: false, 1, item.Size ?? 0));
@@ -43,7 +43,7 @@ internal sealed class SyncDeleteScan(
             }
             try
             {
-                if (await WalkAsync(item, path, token) is { } whole)
+                if (await WalkAsync(item, path, cancellationToken) is { } whole)
                     await found(whole);
             }
             catch (RemoteStorageException failure) when (failure.Kind != RemoteErrorKind.CredentialsEnded)
@@ -62,10 +62,10 @@ internal sealed class SyncDeleteScan(
     /// A folder to delete: the whole of it when nothing in it is left out; else null, its other items told one by
     /// one.
     /// </summary>
-    private async Task<SyncDeletion?> WalkAsync(TransferEntry folder, string path, CancellationToken token)
+    private async Task<SyncDeletion?> WalkAsync(TransferEntry folder, string path, CancellationToken cancellationToken)
     {
         var (parts, whole) = (new List<SyncDeletion>(), true);
-        await foreach (var item in target.ListAsync(folder.Path, token))
+        await foreach (var item in target.ListAsync(folder.Path, cancellationToken))
         {
             var itemPath = LibraryClashes.Join(path, item.Name);
             if (LeftOut(itemPath, item))
@@ -77,7 +77,7 @@ internal sealed class SyncDeleteScan(
                 progress.TargetFiles(1);
                 parts.Add(new SyncDeletion(item.Path, itemPath, Folder: false, 1, item.Size ?? 0));
             }
-            else if (await WalkAsync(item, itemPath, token) is { } sub)
+            else if (await WalkAsync(item, itemPath, cancellationToken) is { } sub)
             {
                 parts.Add(sub);
             }

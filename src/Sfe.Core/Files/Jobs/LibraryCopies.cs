@@ -32,7 +32,7 @@ public sealed class LibraryCopies(
     /// Copies the folder <c>copy.Source</c> into <c>copy.Destination</c>, made here; what is left out (links, work
     /// folders, folders the person may not see) is added to <c>copy.Skipped</c>.
     /// </summary>
-    internal async Task FolderAsync(JobRun job, FolderCopy copy, CancellationToken token)
+    internal async Task FolderAsync(JobRun job, FolderCopy copy, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(copy.Destination);
         foreach (
@@ -42,7 +42,7 @@ public sealed class LibraryCopies(
             )
         )
         {
-            token.ThrowIfCancellationRequested();
+            cancellationToken.ThrowIfCancellationRequested();
             var entryPath = LibraryClashes.Join(copy.SourcePath, entry.Name);
             // Links are never followed (nor made, which needs a privilege on Windows); work folders never copied.
             if (entry.LinkTarget is not null || work.Contains(entry.FullName))
@@ -64,13 +64,13 @@ public sealed class LibraryCopies(
                     SourcePath = entryPath,
                     Destination = Path.Combine(copy.Destination, entry.Name),
                 };
-                await FolderAsync(job, below, token);
+                await FolderAsync(job, below, cancellationToken);
             }
             else
             {
                 try
                 {
-                    await FileAsync(job, entry.FullName, Path.Combine(copy.Destination, entry.Name), token);
+                    await FileAsync(job, entry.FullName, Path.Combine(copy.Destination, entry.Name), cancellationToken);
                 }
                 catch (UnreadableException ex) when (ex.Inside is null)
                 {
@@ -84,7 +84,12 @@ public sealed class LibraryCopies(
     /// Copies the file <paramref name="source"/> to <paramref name="destination"/>, counting its bytes, with its
     /// modification time; nothing half written stays.
     /// </summary>
-    internal static async Task FileAsync(JobRun job, string source, string destination, CancellationToken token)
+    internal static async Task FileAsync(
+        JobRun job,
+        string source,
+        string destination,
+        CancellationToken cancellationToken
+    )
     {
         await using var input = OpenSource(source);
         try
@@ -99,9 +104,9 @@ public sealed class LibraryCopies(
             );
             var buffer = new byte[CopyBuffer];
             int read;
-            while ((read = await input.ReadAsync(buffer, token)) > 0)
+            while ((read = await input.ReadAsync(buffer, cancellationToken)) > 0)
             {
-                await output.WriteAsync(buffer.AsMemory(0, read), token);
+                await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
                 job.AddBytes(read);
             }
         }
@@ -138,26 +143,26 @@ public sealed class LibraryCopies(
     /// the job's <see cref="JobRun.CopiedFolders"/> for a scan), with the originals' previews and, when asked, their
     /// tags.
     /// </summary>
-    internal async Task AfterAsync(JobRun job, JobItem copy, CancellationToken token)
+    internal async Task AfterAsync(JobRun job, JobItem copy, CancellationToken cancellationToken)
     {
         var (source, destination) = (copy.Source, copy.Destination);
         browser.Invalidate(Path.GetDirectoryName(destination)!);
-        await using var db = await dbFactory.CreateDbContextAsync(token);
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         // Previews and tags come from the originals' index rows (at most what was indexed).
         var originals = await db
             .Files.AsNoTracking()
             .Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, source))
             .Select(f => new Original(f.Id, f.FullName))
-            .ToListAsync(token);
+            .ToListAsync(cancellationToken);
         foreach (var original in originals)
             CopyCache(original.FullName, destination + original.FullName[source.Length..]);
         if (job.Request.KeepTags)
-            await CopyTagsAsync(db, originals, source, destination, token);
+            await CopyTagsAsync(db, originals, source, destination, cancellationToken);
 
         if (copy.IsFolder)
             job.CopiedFolders.Add(copy.DestinationPath);
         else
-            await indexer.IndexFilesAsync([destination], token);
+            await indexer.IndexFilesAsync([destination], cancellationToken);
     }
 
     /// <summary>
@@ -169,10 +174,10 @@ public sealed class LibraryCopies(
         List<Original> originals,
         string source,
         string destination,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
-        var tagged = (await TagLinksAsync(db, [.. originals.Select(o => o.Id)], token))
+        var tagged = (await TagLinksAsync(db, [.. originals.Select(o => o.Id)], cancellationToken))
             .GroupBy(l => l.FileId)
             .ToDictionary(
                 g => destination + originals.First(o => o.Id == g.Key).FullName[source.Length..],
@@ -182,9 +187,9 @@ public sealed class LibraryCopies(
         if (tagged.Count == 0)
             return;
 
-        var copies = await indexer.IndexFilesAsync([.. tagged.Keys], token);
+        var copies = await indexer.IndexFilesAsync([.. tagged.Keys], cancellationToken);
         // Indexed, the copies may have the default tags of their folder already.
-        var existing = (await TagLinksAsync(db, [.. copies.Values], token)).ToHashSet();
+        var existing = (await TagLinksAsync(db, [.. copies.Values], cancellationToken)).ToHashSet();
         foreach (var (file, tagIds) in tagged)
         {
             if (!copies.TryGetValue(file, out var fileId))
@@ -192,21 +197,21 @@ public sealed class LibraryCopies(
             foreach (var tagId in tagIds.Where(t => !existing.Contains((fileId, t))))
                 db.FileTags.Add(new FileTag { FileId = fileId, TagId = tagId });
         }
-        await db.SaveChangesAsync(token);
+        await db.SaveChangesAsync(cancellationToken);
     }
 
     /// <summary>The tag links of the files <paramref name="fileIds"/>.</summary>
     private static async Task<List<(int FileId, int TagId)>> TagLinksAsync(
         SfeDbContext db,
         List<int> fileIds,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         var links = await db
             .FileTags.AsNoTracking()
             .Where(l => fileIds.Contains(l.FileId))
             .Select(l => new { l.FileId, l.TagId })
-            .ToListAsync(token);
+            .ToListAsync(cancellationToken);
         return [.. links.Select(l => (l.FileId, l.TagId))];
     }
 

@@ -11,14 +11,14 @@ internal static class TransferSignIns
     /// <summary>
     /// The connections whose sign-in ended: the one side that is a connection; with two, those that refuse a call.
     /// </summary>
-    public static Task<List<int>> EndedAsync(TransferStart start, CancellationToken token) =>
-        EndedAsync((start.FromConnection, start.Source), (start.To.ConnectionId, start.Target), token);
+    public static Task<List<int>> EndedAsync(TransferStart start, CancellationToken cancellationToken) =>
+        EndedAsync((start.FromConnection, start.Source), (start.To.ConnectionId, start.Target), cancellationToken);
 
     /// <summary>As above, for any two sides (a sync run's): each with its connection, null for the library.</summary>
     public static async Task<List<int>> EndedAsync(
         (int? Id, ITransferEndpoint Side) source,
         (int? Id, ITransferEndpoint Side) target,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         var sides = new List<(int Id, ITransferEndpoint Side)>();
@@ -31,17 +31,17 @@ internal static class TransferSignIns
         var ended = new List<int>();
         foreach (var (id, side) in sides)
         {
-            if (await HasEndedAsync(side, token))
+            if (await HasEndedAsync(side, cancellationToken))
                 ended.Add(id);
         }
         return ended;
     }
 
-    private static async Task<bool> HasEndedAsync(ITransferEndpoint side, CancellationToken token)
+    private static async Task<bool> HasEndedAsync(ITransferEndpoint side, CancellationToken cancellationToken)
     {
         try
         {
-            await side.GetAsync("", token);
+            await side.GetAsync("", cancellationToken);
             return false;
         }
         catch (RemoteStorageException failure)

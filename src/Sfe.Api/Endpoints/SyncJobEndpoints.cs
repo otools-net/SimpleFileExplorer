@@ -109,11 +109,11 @@ public static class SyncJobEndpoints
         SyncJobStore store,
         SyncRunner runner,
         TaskScheduleService schedules,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
-        var jobs = await store.ListAsync(token);
-        var all = await schedules.ListAsync(token);
+        var jobs = await store.ListAsync(cancellationToken);
+        var all = await schedules.ListAsync(cancellationToken);
         return TypedResults.Ok(jobs.Select(job => SyncJobView.Of(job, runner.Status(job.Id), all)).ToList());
     }
 
@@ -122,10 +122,10 @@ public static class SyncJobEndpoints
         SyncJobStore store,
         SyncRunner runner,
         TaskScheduleService schedules,
-        CancellationToken token
+        CancellationToken cancellationToken
     ) =>
-        await store.GetAsync(id, token) is { } job
-            ? TypedResults.Ok(SyncJobView.Of(job, runner.Status(id), await schedules.ListAsync(token)))
+        await store.GetAsync(id, cancellationToken) is { } job
+            ? TypedResults.Ok(SyncJobView.Of(job, runner.Status(id), await schedules.ListAsync(cancellationToken)))
             : TypedResults.NotFound();
 
     private static async Task<IResult> Create(
@@ -133,14 +133,14 @@ public static class SyncJobEndpoints
         [AsParameters] SyncRouteServices services,
         [AsParameters] ConnectionFileServices connections,
         [AsParameters] TransferServices transfers,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         var sync = services.With(connections, transfers);
         var state = await sync.Connections.Current.GetAsync();
-        if (await CheckAsync(input, sync, token) is { } refused)
+        if (await CheckAsync(input, sync, cancellationToken) is { } refused)
             return refused;
-        var (job, errors) = await sync.Store.CreateAsync(input, state.User!.Id, token);
+        var (job, errors) = await sync.Store.CreateAsync(input, state.User!.Id, cancellationToken);
         return job is null
             ? TypedResults.ValidationProblem(errors!)
             : TypedResults.Created(ApiRoutes.Link($"sync-jobs/{job.Id}"), SyncJobView.Of(job, null, []));
@@ -176,12 +176,12 @@ public static class SyncJobEndpoints
         SyncJobStore store,
         SyncRunner runner,
         SyncFiles files,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         if (runner.IsRunning(id))
             return Running();
-        if (!await store.DeleteAsync(id, token))
+        if (!await store.DeleteAsync(id, cancellationToken))
             return TypedResults.NotFound();
         files.Forget(id);
         return TypedResults.NoContent();
@@ -192,24 +192,24 @@ public static class SyncJobEndpoints
         [AsParameters] SyncDryRunQuery query,
         SyncJobStore store,
         SyncFiles files,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         var list = files.DryRunList(id);
-        if (await store.GetAsync(id, token) is null || !File.Exists(list))
+        if (await store.GetAsync(id, cancellationToken) is null || !File.Exists(list))
             return TypedResults.NotFound();
         var limit = Math.Clamp(query.Limit ?? 200, 1, 1000);
-        var (items, next) = await SyncLines.PageAsync<SyncListItem>(list, query.After ?? 0, limit, token);
-        var end = await DryRunEndAsync(files.DryRunEnd(id), token);
+        var (items, next) = await SyncLines.PageAsync<SyncListItem>(list, query.After ?? 0, limit, cancellationToken);
+        var end = await DryRunEndAsync(files.DryRunEnd(id), cancellationToken);
         return TypedResults.Ok(new SyncDryRunPage(end?.Ended, end?.Summary, items, next));
     }
 
-    private static async Task<SyncDryRunEnd?> DryRunEndAsync(string path, CancellationToken token)
+    private static async Task<SyncDryRunEnd?> DryRunEndAsync(string path, CancellationToken cancellationToken)
     {
         try
         {
             await using var stream = File.OpenRead(path);
-            return await JsonSerializer.DeserializeAsync<SyncDryRunEnd>(stream, SyncLines.Json, token);
+            return await JsonSerializer.DeserializeAsync<SyncDryRunEnd>(stream, SyncLines.Json, cancellationToken);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -261,11 +261,15 @@ public static class SyncJobEndpoints
     }
 
     /// <summary>The words, then the places: usable, the target written to, its trash or the tick.</summary>
-    private static async Task<IResult?> CheckAsync(SyncJobInput input, SyncServices sync, CancellationToken token)
+    private static async Task<IResult?> CheckAsync(
+        SyncJobInput input,
+        SyncServices sync,
+        CancellationToken cancellationToken
+    )
     {
         if (SyncJobStore.Check(input) is { } errors)
             return TypedResults.ValidationProblem(errors);
-        return await CheckPlacesAsync(input, Opening(sync, token), sync);
+        return await CheckPlacesAsync(input, Opening(sync, cancellationToken), sync);
     }
 
     private static async Task<IResult?> CheckPlacesAsync(SyncJobInput input, TransferOpening sides, SyncServices sync)
@@ -345,8 +349,8 @@ public static class SyncJobEndpoints
         return TypedResults.Accepted(ApiRoutes.Link($"sync-jobs/{job.Id}"), SyncJobView.Of(job, run, schedules));
     }
 
-    private static TransferOpening Opening(SyncServices sync, CancellationToken token) =>
-        new(sync.Connections, sync.Transfers, sync.Access, Rights.CopyFiles, token);
+    private static TransferOpening Opening(SyncServices sync, CancellationToken cancellationToken) =>
+        new(sync.Connections, sync.Transfers, sync.Access, Rights.CopyFiles, cancellationToken);
 
     private static IResult Running() =>
         TypedResults.Problem(

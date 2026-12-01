@@ -16,13 +16,13 @@ public sealed class JobMoves(
     FolderRuleService? rules = null
 )
 {
-    internal async Task<FileJobItem> MoveAsync(JobRun job, JobItem item, CancellationToken token)
+    internal async Task<FileJobItem> MoveAsync(JobRun job, JobItem item, CancellationToken cancellationToken)
     {
         using var hold = scans.TryBeginOperation(item.Source, item.Destination);
         if (hold is null)
             return LibraryClashes.ScanRunning(item.Path);
 
-        var (ruleMove, refusal) = await BeginRuleMoveAsync(job, item, token);
+        var (ruleMove, refusal) = await BeginRuleMoveAsync(job, item, cancellationToken);
         if (refusal is not null)
             return refusal;
 
@@ -59,7 +59,7 @@ public sealed class JobMoves(
     private async Task<(FolderRuleMove? Move, FileJobItem? Refusal)> BeginRuleMoveAsync(
         JobRun job,
         JobItem item,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         if (!item.IsFolder || rules is null || tenant.TenantId is not { } tenantId)
@@ -70,7 +70,7 @@ public sealed class JobMoves(
             item.DestinationPath,
             job.Request.KeepAccess,
             job.Actor.AccountId,
-            token
+            cancellationToken
         );
         if (begun.Status == AccessStatus.Ok)
             return (begun.Value, null);

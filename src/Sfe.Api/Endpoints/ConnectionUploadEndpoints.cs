@@ -366,8 +366,11 @@ public static class ConnectionUploadEndpoints
         return ConnectionWriteChecks.NewItem(open, RemotePaths.Parent(path), path, Rights.UploadFiles);
     }
 
-    private static async Task<bool> IsFolderAsync(IRemoteStorage storage, string path, CancellationToken token) =>
-        path.Length == 0 || await storage.GetAsync(path, token) is { IsFolder: true };
+    private static async Task<bool> IsFolderAsync(
+        IRemoteStorage storage,
+        string path,
+        CancellationToken cancellationToken
+    ) => path.Length == 0 || await storage.GetAsync(path, cancellationToken) is { IsFolder: true };
 
     private static IResult Invalid(string field, string message) =>
         TypedResults.ValidationProblem(new Dictionary<string, string[]> { [field] = [message] });
