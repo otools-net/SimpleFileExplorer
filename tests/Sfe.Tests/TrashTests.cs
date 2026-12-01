@@ -25,7 +25,11 @@ public sealed class TrashTests
 
     private CancellationToken Token => TestContext.CancellationToken;
     private FileOperations Files => _services.Get<FileOperations>();
-    private Trash Trash => _services.Get<Trash>();
+    private DeletedPreviews Previews => _services.Get<DeletedPreviews>();
+    private TrashChanges Changes => _services.Get<TrashChanges>();
+    private TrashListing Listing => _services.Get<TrashListing>();
+    private TrashPurge Purge => _services.Get<TrashPurge>();
+    private TrashRestorer Restorer => _services.Get<TrashRestorer>();
     private TagService Tags => _services.Get<TagService>();
 
     [TestInitialize]
@@ -66,14 +70,14 @@ public sealed class TrashTests
     public async Task EntriesComingAndGoingAreTold()
     {
         var told = 0;
-        Trash.EntriesChanged += () => told++;
+        Changes.EntriesChanged += () => told++;
 
         var deleted = await Files.DeleteAsync("Media/photo.jpg", permanent: false, Me, Token);
         Assert.AreEqual(1, told, "Deleted to the trash");
-        await Trash.RestoreAsync(deleted.TrashId!.Value, Me, Token);
+        await Restorer.RestoreAsync(deleted.TrashId!.Value, Me, Token);
         Assert.AreEqual(2, told, "Restored");
         deleted = await Files.DeleteAsync("Media/photo.jpg", permanent: false, Me, Token);
-        await Trash.PurgeAsync(deleted.TrashId!.Value, Me, Token);
+        await Purge.PurgeAsync(deleted.TrashId!.Value, Me, Token);
         Assert.AreEqual(4, told, "Deleted, then purged");
         await Files.DeleteAsync("ChildDir/AFile1.txt", permanent: true, Me, Token);
         Assert.AreEqual(4, told, "Deleted for good: the trash didn't change");
@@ -82,7 +86,7 @@ public sealed class TrashTests
     [TestMethod]
     public async Task TheCountStopsAtItsCap()
     {
-        Assert.AreEqual(new TrashCount(0, false), await Trash.CountAsync(_ => true, Token));
+        Assert.AreEqual(new TrashCount(0, false), await Listing.CountAsync(_ => true, Token));
         await using (var db = await DbAsync())
         {
             db.TrashEntries.AddRange(
@@ -99,14 +103,14 @@ public sealed class TrashTests
             await db.SaveChangesAsync(Token);
         }
 
-        Assert.AreEqual(new TrashCount(Trash.CountCap, true), await Trash.CountAsync(_ => true, Token));
+        Assert.AreEqual(new TrashCount(Trash.CountCap, true), await Listing.CountAsync(_ => true, Token));
         Assert.AreEqual(
             new TrashCount(Trash.CountCap, false),
-            await Trash.CountAsync(item => int.Parse(item.Name[1..]) < Trash.CountCap, Token)
+            await Listing.CountAsync(item => int.Parse(item.Name[1..]) < Trash.CountCap, Token)
         );
         Assert.AreEqual(
             new TrashCount(3, false),
-            await Trash.CountAsync(item => item.Name is "f0" or "f1" or "f200", Token),
+            await Listing.CountAsync(item => item.Name is "f0" or "f1" or "f200", Token),
             "Read past the first batches to find them"
         );
     }
@@ -122,7 +126,7 @@ public sealed class TrashTests
         Assert.AreEqual(FileOperationStatus.Done, deleted.Status, deleted.Message);
         Assert.IsNotNull(deleted.TrashId);
         Assert.IsFalse(File.Exists(_library.FullPath("Media/photo.jpg")));
-        var page = await Trash.ListAsync(null, null, _ => true, Token);
+        var page = await Listing.ListAsync(null, null, _ => true, Token);
         var entry = page.Items.Single();
         Assert.AreEqual("Media/photo.jpg", entry.Path);
         Assert.AreEqual(3 * 1024, entry.Size);
@@ -138,13 +142,13 @@ public sealed class TrashTests
             Assert.AreEqual(0, await db.MissingFiles.CountAsync(Token), "Deleted, not missing");
         }
 
-        var restored = await Trash.RestoreAsync(entry.Id, Me, Token);
+        var restored = await Restorer.RestoreAsync(entry.Id, Me, Token);
 
         Assert.AreEqual(FileOperationStatus.Done, restored.Status, restored.Message);
         Assert.AreEqual("Media/photo.jpg", restored.Item!.Path);
         Assert.IsTrue(File.Exists(_library.FullPath("Media/photo.jpg")));
         CollectionAssert.AreEqual(new[] { tag }, await TagIdsAsync("Media/photo.jpg"));
-        Assert.IsEmpty((await Trash.ListAsync(null, null, _ => true, Token)).Items);
+        Assert.IsEmpty((await Listing.ListAsync(null, null, _ => true, Token)).Items);
         Assert.IsFalse(Directory.Exists(holder));
     }
 
@@ -156,7 +160,7 @@ public sealed class TrashTests
 
         var deleted = await Files.DeleteAsync("RepeatedDir", permanent: false, Me, Token);
         Directory.CreateDirectory(_library.FullPath("RepeatedDir"));
-        var restored = await Trash.RestoreAsync(deleted.TrashId!.Value, Me, Token);
+        var restored = await Restorer.RestoreAsync(deleted.TrashId!.Value, Me, Token);
         await _services.Get<ScanCoordinator>().Completion!;
 
         Assert.AreEqual(FileOperationStatus.Done, restored.Status, restored.Message);
@@ -176,7 +180,7 @@ public sealed class TrashTests
         var file = await Files.DeleteAsync("ChildDir/AFile1.txt", permanent: false, Me, Token);
         await Files.DeleteAsync("ChildDir", permanent: true, Me, Token);
 
-        var restored = await Trash.RestoreAsync(file.TrashId!.Value, Me, Token);
+        var restored = await Restorer.RestoreAsync(file.TrashId!.Value, Me, Token);
 
         Assert.AreEqual(FileOperationStatus.Done, restored.Status, restored.Message);
         Assert.IsTrue(File.Exists(_library.FullPath("ChildDir/AFile1.txt")));
@@ -198,7 +202,7 @@ public sealed class TrashTests
 
         var file = await Files.DeleteAsync("Media/photo.jpg", permanent: true, Me, Token);
         var folder = await Files.DeleteAsync("RepeatedDir", permanent: true, Me, Token);
-        await Trash.CacheDeletes;
+        await Previews.CacheDeletes;
 
         Assert.AreEqual(FileOperationStatus.Done, file.Status, file.Message);
         Assert.IsNull(file.TrashId);
@@ -206,7 +210,7 @@ public sealed class TrashTests
         Assert.IsFalse(File.Exists(_library.FullPath("Media/photo.jpg")));
         Assert.IsFalse(Directory.Exists(_library.FullPath("RepeatedDir")));
         Assert.IsFalse(File.Exists(thumbnail));
-        Assert.IsEmpty((await Trash.ListAsync(null, null, _ => true, Token)).Items);
+        Assert.IsEmpty((await Listing.ListAsync(null, null, _ => true, Token)).Items);
         await using var db = await DbAsync();
         Assert.IsFalse(
             await db.Directories.AnyAsync(
@@ -232,7 +236,7 @@ public sealed class TrashTests
         Assert.IsTrue(File.Exists(_library.FullPath("Media/photo.jpg")), "What the trashed link led to stays");
         Assert.IsFalse(Directory.Exists(_library.FullPath("Shortcut")));
 
-        var restored = await Trash.RestoreAsync(link.TrashId!.Value, Me, Token);
+        var restored = await Restorer.RestoreAsync(link.TrashId!.Value, Me, Token);
         Assert.AreEqual(FileOperationStatus.Done, restored.Status, restored.Message);
         Assert.IsTrue(FileTree.IsLink(_library.FullPath("Shortcut")));
         Assert.IsTrue(File.Exists(_library.FullPath("Shortcut/photo.jpg")));
@@ -251,7 +255,10 @@ public sealed class TrashTests
         Assert.AreEqual(FileOperationStatus.Failed, result.Status);
         StringAssert.Contains(result.Message, "in use");
         Assert.IsTrue(File.Exists(_library.FullPath("RFile1.txt")));
-        Assert.IsEmpty((await Trash.ListAsync(null, null, _ => true, Token)).Items, "No entry left for what didn't go");
+        Assert.IsEmpty(
+            (await Listing.ListAsync(null, null, _ => true, Token)).Items,
+            "No entry left for what didn't go"
+        );
     }
 
     [TestMethod]
@@ -279,7 +286,7 @@ public sealed class TrashTests
     {
         var old = await Files.DeleteAsync("RFile1.txt", permanent: false, Me, Token);
         var recent = await Files.DeleteAsync("ChildDir", permanent: false, Me, Token);
-        await Trash.Completion;
+        await Purge.Completion;
         var holder = Path.Combine(_library.Root, ".sfe", "trash", await HolderAsync(old.TrashId!.Value));
         await using (var db = await DbAsync())
         {
@@ -288,12 +295,12 @@ public sealed class TrashTests
                 .ExecuteUpdateAsync(s => s.SetProperty(t => t.DeletedAt, DateTime.UtcNow.AddDays(-31)), Token);
         }
 
-        Assert.IsTrue(Trash.TryStartPurge());
-        await Trash.Completion;
+        Assert.IsTrue(Purge.TryStartPurge());
+        await Purge.Completion;
 
         CollectionAssert.AreEqual(
             new[] { recent.TrashId!.Value },
-            (await Trash.ListAsync(null, null, _ => true, Token)).Items.Select(i => i.Id).ToArray()
+            (await Listing.ListAsync(null, null, _ => true, Token)).Items.Select(i => i.Id).ToArray()
         );
         Assert.IsFalse(Directory.Exists(holder));
         var runs = await _services.Get<TaskHistory>().ListAsync(BackgroundTaskKind.TrashPurge, null, 10, Token);
@@ -316,10 +323,10 @@ public sealed class TrashTests
             );
         }
 
-        Assert.IsTrue(Trash.TryStartPurge());
-        await Trash.Completion;
+        Assert.IsTrue(Purge.TryStartPurge());
+        await Purge.Completion;
 
-        Assert.AreEqual(old.TrashId, (await Trash.ListAsync(null, null, _ => true, Token)).Items.Single().Id);
+        Assert.AreEqual(old.TrashId, (await Listing.ListAsync(null, null, _ => true, Token)).Items.Single().Id);
     }
 
     [TestMethod]
@@ -340,7 +347,10 @@ public sealed class TrashTests
         Assert.IsFalse(Directory.Exists(Path.Combine(_library.Root, ".sfe")));
         // The setting changing meanwhile: the entry knows where it is.
         await UseServicesAsync(settings => settings["Sfe:Files:WorkFolder"] = "Library");
-        Assert.AreEqual(FileOperationStatus.Done, (await Trash.RestoreAsync(deleted.TrashId!.Value, Me, Token)).Status);
+        Assert.AreEqual(
+            FileOperationStatus.Done,
+            (await Restorer.RestoreAsync(deleted.TrashId!.Value, Me, Token)).Status
+        );
         Assert.IsTrue(File.Exists(_library.FullPath("ChildDir/AFile2")));
     }
 
@@ -350,8 +360,8 @@ public sealed class TrashTests
         foreach (var name in new[] { "RFile1.txt", "RFile2", "ChildDir", "Media" })
             await Files.DeleteAsync(name, permanent: false, Me, Token);
 
-        var first = await Trash.ListAsync(null, 2, item => item.Name != "ChildDir", Token);
-        var second = await Trash.ListAsync(first.Next, 2, item => item.Name != "ChildDir", Token);
+        var first = await Listing.ListAsync(null, 2, item => item.Name != "ChildDir", Token);
+        var second = await Listing.ListAsync(first.Next, 2, item => item.Name != "ChildDir", Token);
 
         CollectionAssert.AreEqual(new[] { "Media", "RFile2" }, first.Items.Select(i => i.Name).ToArray());
         Assert.IsTrue(first.HasMore);
@@ -401,7 +411,7 @@ public sealed class TrashTests
         var deleted = await Files.DeleteAsync("RFile1.txt", permanent: false, Me, Token);
 
         Assert.AreEqual(FileOperationStatus.Done, deleted.Status, deleted.Message);
-        Assert.HasCount(1, (await Trash.ListAsync(null, null, _ => true, Token)).Items);
+        Assert.HasCount(1, (await Listing.ListAsync(null, null, _ => true, Token)).Items);
     }
 
     [TestMethod]
@@ -415,9 +425,9 @@ public sealed class TrashTests
         var operation = scans.TryBeginOperation(_library.FullPath("Media"))!;
         Assert.IsTrue(scans.TryStart(""));
 
-        var unknown = await Trash.RestoreAsync(int.MaxValue, Me, Token);
-        var fileGone = await Trash.RestoreAsync(emptied.TrashId!.Value, Me, Token);
-        var scanning = await Trash.RestoreAsync(waiting.TrashId!.Value, Me, Token);
+        var unknown = await Restorer.RestoreAsync(int.MaxValue, Me, Token);
+        var fileGone = await Restorer.RestoreAsync(emptied.TrashId!.Value, Me, Token);
+        var scanning = await Restorer.RestoreAsync(waiting.TrashId!.Value, Me, Token);
         operation.Dispose();
         await scans.Completion!;
 
@@ -426,7 +436,7 @@ public sealed class TrashTests
         StringAssert.Contains(fileGone.Message, "no longer in the trash's folder");
         Assert.AreEqual(FileOperationStatus.ScanRunning, scanning.Status);
         Assert.IsFalse(File.Exists(_library.FullPath("ChildDir/AFile1.txt")));
-        Assert.HasCount(2, (await Trash.ListAsync(null, null, _ => true, Token)).Items, "Both stay in the trash");
+        Assert.HasCount(2, (await Listing.ListAsync(null, null, _ => true, Token)).Items, "Both stay in the trash");
     }
 
     [TestMethod]
@@ -440,15 +450,15 @@ public sealed class TrashTests
         Directory.CreateDirectory(sheets);
         await File.WriteAllBytesAsync(Path.Combine(sheets, "0.jpg"), [1], Token);
         var deleted = await Files.DeleteAsync("RepeatedDir", permanent: false, Me, Token);
-        await Trash.CacheDeletes;
+        await Previews.CacheDeletes;
         Assert.IsTrue(File.Exists(thumbnail), "Kept while the folder may come back");
 
-        Assert.IsTrue(await Trash.PurgeAsync(deleted.TrashId!.Value, Me, Token));
-        await Trash.CacheDeletes;
+        Assert.IsTrue(await Purge.PurgeAsync(deleted.TrashId!.Value, Me, Token));
+        await Previews.CacheDeletes;
 
         Assert.IsFalse(File.Exists(thumbnail));
         Assert.IsFalse(Directory.Exists(sheets));
-        Assert.IsFalse(await Trash.PurgeAsync(deleted.TrashId!.Value, Me, Token), "Not there any more");
+        Assert.IsFalse(await Purge.PurgeAsync(deleted.TrashId!.Value, Me, Token), "Not there any more");
     }
 
     [TestMethod]
@@ -456,8 +466,8 @@ public sealed class TrashTests
     {
         await UseServicesAsync(settings => settings["Sfe:Files:Trash:RetentionDays"] = "0");
 
-        Assert.IsTrue(Trash.TryStartPurge());
-        await Trash.Completion;
+        Assert.IsTrue(Purge.TryStartPurge());
+        await Purge.Completion;
 
         var runs = await _services.Get<TaskHistory>().ListAsync(BackgroundTaskKind.TrashPurge, null, 10, Token);
         Assert.AreEqual(TaskOutcome.Completed, runs.Runs.Single().Outcome);
@@ -471,7 +481,7 @@ public sealed class TrashTests
             Assert.Inconclusive("Only Windows keeps open files from being deleted.");
         var locked = await Files.DeleteAsync("RFile1.txt", permanent: false, Me, Token);
         await Files.DeleteAsync("RFile2", permanent: false, Me, Token);
-        await Trash.Completion;
+        await Purge.Completion;
         await using (var db = await DbAsync())
         {
             await db.TrashEntries.ExecuteUpdateAsync(
@@ -489,11 +499,11 @@ public sealed class TrashTests
 
         using (File.Open(stored, FileMode.Open, FileAccess.Read, FileShare.None))
         {
-            Assert.IsTrue(Trash.TryStartPurge());
-            await Trash.Completion;
+            Assert.IsTrue(Purge.TryStartPurge());
+            await Purge.Completion;
         }
 
-        Assert.AreEqual(locked.TrashId, (await Trash.ListAsync(null, null, _ => true, Token)).Items.Single().Id);
+        Assert.AreEqual(locked.TrashId, (await Listing.ListAsync(null, null, _ => true, Token)).Items.Single().Id);
         var runs = await _services.Get<TaskHistory>().ListAsync(BackgroundTaskKind.TrashPurge, null, 10, Token);
         var run = runs.Runs.Single(r => r.Trigger == TaskTrigger.Manual);
         Assert.AreEqual(TaskOutcome.Completed, run.Outcome);

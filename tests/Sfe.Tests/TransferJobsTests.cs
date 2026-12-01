@@ -228,7 +228,7 @@ public sealed class TransferJobsTests
         AssertDone(up, "RepeatedDir");
         Assert.IsFalse(Directory.Exists(_library.FullPath("RepeatedDir")));
         Assert.IsFalse(File.Exists(_library.FullPath("RFile1.txt")));
-        var trashed = (await _services.Get<Trash>().ListAsync(null, null, _ => true, Token)).Items;
+        var trashed = (await _services.Get<TrashListing>().ListAsync(null, null, _ => true, Token)).Items;
         CollectionAssert.IsSubsetOf(
             new[] { "RepeatedDir", "RepeatedDir/RDFile1.txt", "RFile1.txt" },
             trashed.Select(i => i.Path).ToArray()

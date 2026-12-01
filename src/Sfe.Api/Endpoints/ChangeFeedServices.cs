@@ -18,7 +18,7 @@ internal sealed record ChangeFeedServices(
     FolderWatchers Watchers,
     ConnectionWatchers ConnectionWatchers,
     KeepAliveService KeepAlive,
-    Trash Trash,
+    TrashChanges Trash,
     ItemsBeingWritten Writing,
     TaskEndings TaskEndings,
     LibraryPaths Paths,

@@ -25,7 +25,6 @@ public sealed class FileContentTests
 
     private CancellationToken Token => TestContext.CancellationToken;
     private FileContent Content => _services.Get<FileContent>();
-    private Trash Trash => _services.Get<Trash>();
 
     [TestInitialize]
     public async Task InitializeAsync()
@@ -98,12 +97,12 @@ public sealed class FileContentTests
         Assert.IsNull(second.TrashId, "Once per session");
         Assert.IsNotNull(otherSession.TrashId);
         Assert.IsNull(permanent.TrashId, "A space deleting for good keeps none");
-        var page = await Trash.ListAsync(null, null, _ => true, Token);
+        var page = await _services.Get<TrashListing>().ListAsync(null, null, _ => true, Token);
         Assert.HasCount(2, page.Items);
         Assert.IsTrue(page.Items.All(item => item.PreviousVersion && item.Path == "Docs/notes.txt"));
 
         // Restored, a previous version comes back next to the file.
-        var restored = await Trash.RestoreAsync(first.TrashId!.Value, Me, Token);
+        var restored = await _services.Get<TrashRestorer>().RestoreAsync(first.TrashId!.Value, Me, Token);
         Assert.AreEqual(FileOperationStatus.Done, restored.Status, restored.Message);
         Assert.AreEqual("Docs/notes (2).txt", restored.Item!.Path);
         Assert.AreEqual("original", File.ReadAllText(_library.FullPath("Docs/notes (2).txt")));
@@ -159,8 +158,8 @@ public sealed class FileContentTests
         File.WriteAllText(preview, "thumbnail");
 
         var saved = await SaveAsync("Media/notes.txt", "new", "*");
-        Assert.IsTrue(await Trash.PurgeAsync(saved.TrashId!.Value, Me, Token));
-        await Trash.CacheDeletes;
+        Assert.IsTrue(await _services.Get<TrashPurge>().PurgeAsync(saved.TrashId!.Value, Me, Token));
+        await _services.Get<DeletedPreviews>().CacheDeletes;
 
         Assert.IsTrue(File.Exists(preview));
         Assert.AreEqual("new", File.ReadAllText(file));
@@ -191,7 +190,7 @@ public sealed class FileContentTests
         Assert.AreEqual(OverwriteStatus.NotFound, (await SaveAsync("../outside.txt", "x", "*")).Status);
         Assert.AreEqual("keep", File.ReadAllText(file));
         Assert.IsEmpty(
-            (await Trash.ListAsync(null, null, _ => true, Token)).Items,
+            (await _services.Get<TrashListing>().ListAsync(null, null, _ => true, Token)).Items,
             "Nothing kept for what wasn't saved"
         );
     }
@@ -224,7 +223,7 @@ public sealed class FileContentTests
         Assert.AreEqual("before", File.ReadAllText(file));
         Assert.IsEmpty(Directory.GetFiles(Path.GetDirectoryName(file)!, "*.sfe-tmp"), "No temporary file left");
         Assert.IsEmpty(
-            (await Trash.ListAsync(null, null, _ => true, Token)).Items,
+            (await _services.Get<TrashListing>().ListAsync(null, null, _ => true, Token)).Items,
             "No previous version kept for a save that didn't happen"
         );
     }
@@ -257,7 +256,7 @@ public sealed class FileContentTests
         WriteText("Docs/notes.txt", "original");
         var saved = await SaveAsync("Docs/notes.txt", "new", "*");
 
-        var items = (await Trash.ListAsync(null, null, _ => true, Token)).Items;
+        var items = (await _services.Get<TrashListing>().ListAsync(null, null, _ => true, Token)).Items;
         Assert.AreEqual(OverwriteStatus.Done, saved.Status, saved.Message);
         Assert.IsTrue(items.Single(item => item.Id == saved.TrashId).PreviousVersion);
         Assert.AreEqual(FileOperationStatus.Done, deleted.Status, deleted.Message);

@@ -99,7 +99,7 @@ public sealed partial class FileContent
     {
         try
         {
-            await trash.PurgeAsync(trashId, null);
+            await purge.PurgeAsync(trashId, null);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

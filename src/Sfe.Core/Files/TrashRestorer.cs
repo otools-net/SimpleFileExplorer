@@ -1,17 +1,28 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
+using Otools.Net.Sfe.Core.Indexing;
+using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Paths;
-using Otools.Net.Sfe.Core.Tagging;
 using Otools.Net.Sfe.Core.Tasks;
 
 namespace Otools.Net.Sfe.Core.Files;
 
-/// <summary>Restoring an entry: the disk, then what it had (rules, default tags, tags) given back.</summary>
-public sealed partial class Trash
+/// <summary>
+/// Restoring trash entries: the file or folder put back where it was, then what it had (a folder's rules and default
+/// tags, its files' tags) given back.
+/// </summary>
+public sealed class TrashRestorer(
+    LibraryPaths paths,
+    LibraryBrowser browser,
+    ScanCoordinator scans,
+    TrashStorage storage,
+    TrashIndex index,
+    TrashFolderSettings folderSettings,
+    TrashChanges changes,
+    ILogger<Trash> logger
+)
 {
     /// <summary>
     /// Puts an entry back where it was (its folder made again if it is gone; " (2)" added when the name is taken
@@ -23,9 +34,9 @@ public sealed partial class Trash
         CancellationToken cancellationToken = default
     )
     {
-        if (await FindEntryWithTagsAsync(id, cancellationToken) is not { } entry)
+        if (await storage.FindWithTagsAsync(id, cancellationToken) is not { } entry)
             return FileOperationResult.Fail(FileOperationStatus.NotFound, "It is no longer in the trash.");
-        var stored = StoragePath(entry);
+        var stored = storage.StoragePath(entry);
         if (!File.Exists(stored) && !Directory.Exists(stored))
         {
             return FileOperationResult.Fail(
@@ -73,46 +84,6 @@ public sealed partial class Trash
             FileOperationStatus.Done,
             browser.ToItem(entry.IsFolder ? new DirectoryInfo(restored.Target) : new FileInfo(restored.Target))
         );
-    }
-
-    /// <summary>The tagged files of a restored entry are indexed at once and get their tags back.</summary>
-    private async Task GiveTagsBackAsync(TrashEntry entry, string target, CancellationToken cancellationToken)
-    {
-        if (entry.Tags.Count == 0)
-            return;
-        var byFile = entry
-            .Tags.GroupBy(
-                t =>
-                    t.Path.Length == 0
-                        ? target
-                        : Path.Combine(target, t.Path.Replace('/', Path.DirectorySeparatorChar)),
-                LibraryPaths.PathComparer
-            )
-            .ToDictionary(g => g.Key, g => g.Select(t => t.TagId).Distinct().ToList(), LibraryPaths.PathComparer);
-        var ids = await indexer.IndexFilesAsync([.. byFile.Keys], cancellationToken);
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var known = (await db.Tags.Select(t => t.Id).ToListAsync(cancellationToken)).ToHashSet();
-        foreach (var (file, tagIds) in byFile)
-        {
-            if (!ids.TryGetValue(file, out var fileId))
-                continue;
-            var existing = await db
-                .FileTags.Where(l => l.FileId == fileId)
-                .Select(l => l.TagId)
-                .ToListAsync(cancellationToken);
-            foreach (var tagId in tagIds.Where(known.Contains).Except(existing))
-                db.FileTags.Add(new FileTag { FileId = fileId, TagId = tagId });
-        }
-        await db.SaveChangesAsync(cancellationToken);
-    }
-
-    private async Task<TrashEntry?> FindEntryWithTagsAsync(int id, CancellationToken cancellationToken)
-    {
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        return await db
-            .TrashEntries.Include(t => t.Tags)
-            .AsNoTracking()
-            .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
     }
 
     /// <summary>
@@ -178,73 +149,29 @@ public sealed partial class Trash
 
     private static bool IsTaken(string full) => File.Exists(full) || Directory.Exists(full);
 
+    private static string ParentOf(string path) =>
+        path.LastIndexOf('/') is var slash and >= 0 ? path[..slash] : string.Empty;
+
     /// <summary>
     /// What a restored entry had, given back: its trash folder deleted, a folder's rules and default tags, its files'
     /// tags (each best effort), then the entry forgotten.
     /// </summary>
     private async Task GiveBackWhatItHadAsync(TrashEntry entry, Restored restored)
     {
-        TryDeleteHolder(entry);
+        storage.TryDeleteHolder(entry);
         if (entry.IsFolder)
-            await GiveFolderSettingsBackAsync(entry, restored.TargetPath);
+            await folderSettings.GiveBackAsync(entry, restored.TargetPath);
         try
         {
-            await IndexAndGiveTagsBackAsync(entry, restored.Target);
+            await index.IndexAndGiveTagsBackAsync(entry, restored.Target);
         }
         catch (Exception ex)
         {
             logger.LogWarning(ex, "The tags of {Path} could not be given back", restored.TargetPath);
         }
-        await using (var forget = await dbFactory.CreateDbContextAsync())
-            await forget.TrashEntries.Where(t => t.Id == entry.Id).ExecuteDeleteAsync();
-        Changed(restored.Target);
-        TellEntriesChanged();
-    }
-
-    /// <summary>A file is indexed at once (one file); a folder by the scan after the restore.</summary>
-    private async Task IndexAndGiveTagsBackAsync(TrashEntry entry, string target)
-    {
-        if (!entry.IsFolder)
-            await indexer.IndexFilesAsync([target], CancellationToken.None);
-        await GiveTagsBackAsync(entry, target, CancellationToken.None);
-    }
-
-    /// <summary>A restored folder's rules and default tags put back, each best effort.</summary>
-    private async Task GiveFolderSettingsBackAsync(TrashEntry entry, string targetPath)
-    {
-        if (rules is not null && tenant.TenantId is { } tenantId)
-        {
-            await TryGiveBackAsync<KeptFolderRule>(
-                entry.Rules,
-                kept => rules.PutBackAsync(tenantId, targetPath, kept, CancellationToken.None),
-                ex => logger.LogWarning(ex, "The folder rules of {Path} could not be given back", targetPath)
-            );
-        }
-        // Before indexing: the files restored get them, as they had.
-        await TryGiveBackAsync<KeptDefaultTag>(
-            entry.DefaultTags,
-            kept => defaultTags.PutBackAsync(targetPath, kept, CancellationToken.None),
-            ex => logger.LogWarning(ex, "The default tags of {Path} could not be given back", targetPath)
-        );
-    }
-
-    /// <summary>What was kept as JSON in the entry (when anything was) handed to <paramref name="putBack"/>.</summary>
-    private static async Task TryGiveBackAsync<T>(
-        string? json,
-        Func<List<T>, Task> putBack,
-        Action<Exception> logFailure
-    )
-    {
-        if (json is null)
-            return;
-        try
-        {
-            await putBack(JsonSerializer.Deserialize<List<T>>(json) ?? []);
-        }
-        catch (Exception ex)
-        {
-            logFailure(ex);
-        }
+        await storage.DeleteRowAsync(entry.Id, CancellationToken.None);
+        changes.FolderChanged(restored.Target);
+        changes.TellEntriesChanged();
     }
 
     /// <summary>An entry to restore: the entry, where its file is in the trash, the folder it was in.</summary>

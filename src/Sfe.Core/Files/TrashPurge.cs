@@ -1,44 +1,41 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Data;
+using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Tasks;
 
 namespace Otools.Net.Sfe.Core.Files;
 
-/// <summary>Purging: one entry for good, and the task purging what stayed longer than the retention.</summary>
-public sealed partial class Trash
+/// <summary>
+/// Deleting trash entries for good: one at a time (the trash page, a previous version), and the background task
+/// purging what stayed longer than <see cref="TrashOptions.RetentionDays"/> (run by itself when the trash is used).
+/// </summary>
+public sealed class TrashPurge(
+    LibraryPaths paths,
+    TaskHistory history,
+    IOptionsMonitor<SfeOptions> options,
+    TrashStorage storage,
+    DeletedPreviews previews,
+    TrashChanges changes,
+    ILogger<Trash> logger
+) : IDisposable
 {
-    /// <summary>Deletes an entry for good: its file or folder in the trash, the previews it had, its row.</summary>
-    /// <returns>false when it was not in the trash any more.</returns>
-    public async Task<bool> PurgeAsync(int id, FileActor? actor, CancellationToken cancellationToken = default)
-    {
-        TrashEntry? entry;
-        await using (var db = await dbFactory.CreateDbContextAsync(cancellationToken))
-            entry = await db.TrashEntries.AsNoTracking().FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
-        if (entry is null)
-            return false;
+    /// <summary>The purge runs by itself when the trash is used, at most this often.</summary>
+    private static readonly TimeSpan AutomaticPurgeInterval = TimeSpan.FromHours(12);
 
-        var stored = StoragePath(entry);
-        // The previews were kept by the original paths (a previous version's are the live file's: they stay).
-        if (entry.Kind != TrashEntryKind.PreviousVersion && paths.TryResolve(entry.Path, out var original))
-        {
-            DeleteCachesLater(
-                entry.IsFolder
-                    ? [.. FileTree.Files(stored).Select(file => original + file[stored.Length..])]
-                    : [original]
-            );
-        }
+    private readonly Lock _gate = new();
+    private readonly CancellationTokenSource _shutdown = new();
+    private CancellationTokenSource? _current;
+    private TrashPurgeState _state = TrashPurgeState.Idle;
+    private int _purged;
+    private DateTimeOffset? _started;
+    private DateTimeOffset? _lastAutomatic;
 
-        if (File.Exists(stored) || Directory.Exists(stored))
-            FileTree.Delete(stored);
-        TryDeleteHolder(entry);
-        await using (var db = await dbFactory.CreateDbContextAsync(cancellationToken))
-            await db.TrashEntries.Where(t => t.Id == id).ExecuteDeleteAsync(cancellationToken);
-        TellEntriesChanged();
-        if (actor is not null)
-            logger.LogInformation("{Account} deleted {Path} from the trash for good", actor.Name, entry.Path);
-        return true;
-    }
+    /// <summary>The purge running; for tests.</summary>
+    internal Task Completion { get; private set; } = Task.CompletedTask;
+
+    public int RetentionDays => Math.Max(0, options.CurrentValue.Files.Trash.RetentionDays);
 
     public TrashPurgeStatus PurgeStatus
     {
@@ -47,6 +44,34 @@ public sealed partial class Trash
             lock (_gate)
                 return new TrashPurgeStatus(_state, _purged, _started);
         }
+    }
+
+    /// <summary>Deletes an entry for good: its file or folder in the trash, the previews it had, its row.</summary>
+    /// <returns>false when it was not in the trash any more.</returns>
+    public async Task<bool> PurgeAsync(int id, FileActor? actor, CancellationToken cancellationToken = default)
+    {
+        if (await storage.FindAsync(id, cancellationToken) is not { } entry)
+            return false;
+
+        var stored = storage.StoragePath(entry);
+        // The previews were kept by the original paths (a previous version's are the live file's: they stay).
+        if (entry.Kind != TrashEntryKind.PreviousVersion && paths.TryResolve(entry.Path, out var original))
+        {
+            previews.DeleteLater(
+                entry.IsFolder
+                    ? [.. FileTree.Files(stored).Select(file => original + file[stored.Length..])]
+                    : [original]
+            );
+        }
+
+        if (File.Exists(stored) || Directory.Exists(stored))
+            FileTree.Delete(stored);
+        storage.TryDeleteHolder(entry);
+        await storage.DeleteRowAsync(id, cancellationToken);
+        changes.TellEntriesChanged();
+        if (actor is not null)
+            logger.LogInformation("{Account} deleted {Path} from the trash for good", actor.Name, entry.Path);
+        return true;
     }
 
     /// <summary>Starts deleting for good what has been in the trash longer than <see cref="RetentionDays"/>.</summary>
@@ -77,6 +102,27 @@ public sealed partial class Trash
             _current?.Cancel();
             return true;
         }
+    }
+
+    /// <summary>The purge starts by itself when the trash is used and it hasn't run for a while.</summary>
+    internal void PurgeWhenDue()
+    {
+        if (RetentionDays == 0)
+            return;
+        lock (_gate)
+        {
+            if (_lastAutomatic is { } last && DateTimeOffset.Now - last < AutomaticPurgeInterval)
+                return;
+            _lastAutomatic = DateTimeOffset.Now;
+        }
+        TryStartPurge(TaskTrigger.Automatic);
+    }
+
+    public void Dispose()
+    {
+        _shutdown.Cancel();
+        _shutdown.Dispose();
+        _current?.Dispose();
     }
 
     private async Task PurgeExpiredAsync(TaskTrigger trigger, int? scheduleId, CancellationToken cancellationToken)
@@ -112,7 +158,7 @@ public sealed partial class Trash
         if (days == 0)
             return "Nothing purged: the trash keeps everything until it is emptied.";
 
-        var expired = await ExpiredAsync(days, cancellationToken);
+        var expired = await storage.ExpiredAsync(days, cancellationToken);
         var failed = 0;
         foreach (var id in expired)
         {
@@ -126,18 +172,6 @@ public sealed partial class Trash
         if (_purged > 0)
             logger.LogInformation("Trash purge: {Summary}", summary);
         return summary;
-    }
-
-    /// <summary>The ids of the entries deleted more than <paramref name="days"/> ago, oldest first.</summary>
-    private async Task<List<int>> ExpiredAsync(int days, CancellationToken cancellationToken)
-    {
-        var limit = DateTime.UtcNow.AddDays(-days);
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        return await db
-            .TrashEntries.Where(t => t.DeletedAt < limit)
-            .OrderBy(t => t.Id)
-            .Select(t => t.Id)
-            .ToListAsync(cancellationToken);
     }
 
     /// <summary>One expired entry purged and counted; false when the disk refused (logged).</summary>
@@ -160,19 +194,5 @@ public sealed partial class Trash
                 _purged++;
         }
         return true;
-    }
-
-    /// <summary>The purge starts by itself when the trash is used and it hasn't run for a while.</summary>
-    private void PurgeWhenDue()
-    {
-        if (RetentionDays == 0)
-            return;
-        lock (_gate)
-        {
-            if (_lastAutomatic is { } last && DateTimeOffset.Now - last < AutomaticPurgeInterval)
-                return;
-            _lastAutomatic = DateTimeOffset.Now;
-        }
-        TryStartPurge(TaskTrigger.Automatic);
     }
 }

@@ -13,6 +13,6 @@ internal sealed record StorageServices(
     LibraryPaths Paths,
     CurrentAccess Current,
     LibraryBrowser Browser,
-    Trash Trash,
+    TrashChanges Trash,
     StorageUsageCache Cache
 );

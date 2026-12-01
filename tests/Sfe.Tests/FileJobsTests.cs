@@ -179,7 +179,7 @@ public sealed class FileJobsTests
         Assert.AreEqual(10, new FileInfo(_library.FullPath("ChildDir/RFile1.txt")).Length);
         Assert.AreEqual(
             "ChildDir/RFile1.txt",
-            (await _services.Get<Trash>().ListAsync(null, null, _ => true, Token)).Items.Single().Path
+            (await _services.Get<TrashListing>().ListAsync(null, null, _ => true, Token)).Items.Single().Path
         );
         Assert.AreEqual(FileOperationStatus.Forbidden, refused.Results.Single().Status);
         Assert.IsTrue(File.Exists(_library.FullPath("RFile2")));

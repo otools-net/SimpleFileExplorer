@@ -25,7 +25,6 @@ public sealed class FileTrackingTests
     private DuplicateFinder Duplicates => _services.Get<DuplicateFinder>();
     private DuplicateRemover Remover => _services.Get<DuplicateRemover>();
     private RelinkService Relink => _services.Get<RelinkService>();
-    private Trash Trash => _services.Get<Trash>();
     private TagService Tags => _services.Get<TagService>();
 
     [TestInitialize]
@@ -168,13 +167,13 @@ public sealed class FileTrackingTests
 
         // In the trash, with its own tags for a restore.
         var entry = Assert.ContainsSingle(
-            (await Trash.ListAsync(null, null, _ => true, TestContext.CancellationToken)).Items
+            (await _services.Get<TrashListing>().ListAsync(null, null, _ => true, TestContext.CancellationToken)).Items
         );
         Assert.AreEqual(result.TrashId, entry.Id);
         Assert.AreEqual("Copies/photo (1).jpg", entry.Path);
         Assert.AreEqual(
             FileOperationStatus.Done,
-            (await Trash.RestoreAsync(entry.Id, Actor, TestContext.CancellationToken)).Status
+            (await _services.Get<TrashRestorer>().RestoreAsync(entry.Id, Actor, TestContext.CancellationToken)).Status
         );
         Assert.IsTrue(File.Exists(_library.FullPath("Copies/photo (1).jpg")));
         CollectionAssert.AreEquivalent(new[] { beach }, await TagIdsAsync("Copies/photo (1).jpg"));
@@ -199,7 +198,9 @@ public sealed class FileTrackingTests
         Assert.AreEqual(DuplicateRemovalStatus.Removed, result.Status, result.Error);
         Assert.IsNull(result.TrashId);
         Assert.IsFalse(File.Exists(_library.FullPath("Copies/photo.jpg")));
-        Assert.IsEmpty((await Trash.ListAsync(null, null, _ => true, TestContext.CancellationToken)).Items);
+        Assert.IsEmpty(
+            (await _services.Get<TrashListing>().ListAsync(null, null, _ => true, TestContext.CancellationToken)).Items
+        );
     }
 
     [TestMethod]

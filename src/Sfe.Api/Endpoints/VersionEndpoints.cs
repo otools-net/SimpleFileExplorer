@@ -68,7 +68,7 @@ public static class VersionEndpoints
         CancellationToken cancellationToken
     )
     {
-        var (versions, trash, paths, serverFiles, work, current) = services;
+        var (versions, trash, paths, serverFiles, work, current, _) = services;
         if (
             !paths.TryResolve(path, out var full)
             || paths.ToRelative(full) is not { Length: > 0 } canonical
@@ -119,7 +119,7 @@ public static class VersionEndpoints
     {
         if (await FindAsync(services, id, cancellationToken) is not { } found)
             return TypedResults.NotFound();
-        var (versions, trash, paths, serverFiles, work, _) = services;
+        var (versions, trash, paths, serverFiles, work, _, _) = services;
         var folder = Path.GetDirectoryName(found.Full)!;
         if (!TextEndpoints.AccessTo(found.State, paths, trash, found.Canonical).SaveCopy)
             return TypedResults.Forbid();
@@ -142,7 +142,7 @@ public static class VersionEndpoints
     {
         if (await FindAsync(services, id, cancellationToken) is not { } found)
             return TypedResults.NotFound();
-        var (versions, trash, paths, serverFiles, work, _) = services;
+        var (versions, trash, paths, serverFiles, work, _, _) = services;
         var access = TextEndpoints.AccessTo(found.State, paths, trash, found.Canonical);
         if (!access.Overwrite || access.Permanent)
             return TypedResults.Forbid();
@@ -172,9 +172,9 @@ public static class VersionEndpoints
         CancellationToken cancellationToken
     )
     {
-        var (_, trash, paths, serverFiles, _, current) = services;
+        var (_, _, paths, serverFiles, _, current, listing) = services;
         if (
-            await trash.FindAsync(id, cancellationToken) is not { PreviousVersion: true } item
+            await listing.FindAsync(id, cancellationToken) is not { PreviousVersion: true } item
             || !paths.TryResolve(item.Path, out var full)
             || paths.ToRelative(full) is not { Length: > 0 } canonical
             || serverFiles.Contains(full)

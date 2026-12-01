@@ -15,6 +15,7 @@ public sealed partial class FileContent(
     LibraryPaths paths,
     ScanCoordinator scans,
     Trash trash,
+    TrashPurge purge,
     DirectoryIndexer indexer,
     LibraryBrowser browser,
     ILogger<FileContent> logger

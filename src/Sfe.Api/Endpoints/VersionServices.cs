@@ -14,5 +14,6 @@ internal sealed record VersionServices(
     LibraryPaths Paths,
     ServerFiles ServerFiles,
     WorkFolder Work,
-    CurrentAccess Current
+    CurrentAccess Current,
+    TrashListing Listing
 );

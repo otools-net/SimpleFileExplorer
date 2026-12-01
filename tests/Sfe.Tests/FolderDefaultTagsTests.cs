@@ -221,7 +221,7 @@ public sealed class FolderDefaultTagsTests
             "A new folder of that name doesn't get them."
         );
 
-        var restored = await _services.Get<Trash>().RestoreAsync(deleted.TrashId!.Value, Me, Token);
+        var restored = await _services.Get<TrashRestorer>().RestoreAsync(deleted.TrashId!.Value, Me, Token);
         await _services.Get<ScanCoordinator>().Completion!;
 
         Assert.AreEqual("RepeatedDir (2)", restored.Item!.Path);
@@ -305,7 +305,7 @@ public sealed class FolderDefaultTagsTests
         await ScanAsync();
         Assert.HasCount(6, await TaggedAsync(BuiltInTags.Favorite));
         var deleted = await Files.DeleteAsync("RepeatedDir", permanent: false, Me, Token);
-        await _services.Get<Trash>().RestoreAsync(deleted.TrashId!.Value, Me, Token);
+        await _services.Get<TrashRestorer>().RestoreAsync(deleted.TrashId!.Value, Me, Token);
         Assert.IsFalse((await Defaults.GetAsync("RepeatedDir", Token)).IsEmpty);
     }
 

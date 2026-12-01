@@ -9,9 +9,11 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// is in the OpenAPI document).
 /// </summary>
 internal sealed record TrashServices(
-    Trash Trash,
+    TrashListing Trash,
     LibraryPaths Paths,
     ServerFiles ServerFiles,
     WorkFolder WorkFolder,
-    CurrentAccess Current
+    CurrentAccess Current,
+    TrashRestorer Restorer,
+    TrashPurge Purge
 );

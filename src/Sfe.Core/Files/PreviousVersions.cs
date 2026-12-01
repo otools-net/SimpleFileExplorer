@@ -16,6 +16,8 @@ namespace Otools.Net.Sfe.Core.Files;
 public sealed class PreviousVersions(
     IDbContextFactory<SfeDbContext> dbFactory,
     Trash trash,
+    TrashStorage storage,
+    TrashPurge purge,
     ScanCoordinator scans,
     DirectoryIndexer indexer,
     LibraryBrowser browser,
@@ -45,7 +47,7 @@ public sealed class PreviousVersions(
             .OrderByDescending(t => t.DeletedAt)
             .ThenByDescending(t => t.Id)
             .Take(MaxListed)
-            .Select(Trash.ToItem)
+            .Select(TrashListing.ToItem)
             .ToList();
     }
 
@@ -53,7 +55,7 @@ public sealed class PreviousVersions(
     public async Task<string?> ContentPathAsync(int id, CancellationToken cancellationToken = default)
     {
         var entry = await FindAsync(id, cancellationToken);
-        return entry is not null && trash.StoragePath(entry) is var stored && File.Exists(stored) ? stored : null;
+        return entry is not null && storage.StoragePath(entry) is var stored && File.Exists(stored) ? stored : null;
     }
 
     /// <summary>
@@ -139,13 +141,13 @@ public sealed class PreviousVersions(
         }
         if (await SwapInAsync(stored, full) is { } failure)
         {
-            await trash.PurgeAsync(keptId, null, CancellationToken.None);
+            await purge.PurgeAsync(keptId, null, CancellationToken.None);
             logger.LogWarning(failure, "{Account} could not restore a version of {Path}", actor.Name, canonical);
             return FileOperations.DiskFailure(failure, "The previous version could not be restored");
         }
 
         // Restored: what follows can't undo it.
-        await trash.PurgeAsync(id, null, CancellationToken.None);
+        await purge.PurgeAsync(id, null, CancellationToken.None);
         await IndexAsync(full, () => indexer.RefreshFileAsync(full, CancellationToken.None));
         logger.LogInformation("{Account} restored a previous version of {Path}", actor.Name, canonical);
         return new FileOperationResult(FileOperationStatus.Done, browser.ToItem(new FileInfo(full)), TrashId: keptId);

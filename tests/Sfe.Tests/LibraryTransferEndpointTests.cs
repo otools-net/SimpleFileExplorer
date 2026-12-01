@@ -155,7 +155,7 @@ public sealed class LibraryTransferEndpointTests
 
         Assert.IsFalse(File.Exists(_library.FullPath("ChildDir/AFile1.txt")));
         Assert.IsFalse(Directory.Exists(_library.FullPath("RepeatedDir/ChildDir")));
-        var trashed = await _services.Get<Trash>().ListAsync(null, null, _ => true, Token);
+        var trashed = await _services.Get<TrashListing>().ListAsync(null, null, _ => true, Token);
         CollectionAssert.AreEquivalent(
             new[] { "ChildDir/AFile1.txt", "RepeatedDir/ChildDir" },
             trashed.Items.Select(i => i.Path).ToArray()

@@ -70,7 +70,7 @@ public sealed class FolderMergeTests
         Assert.IsTrue(Directory.Exists(_library.FullPath("Source")));
         Assert.AreEqual(
             "Target/folder1/text1.txt",
-            (await _services.Get<Trash>().ListAsync(null, null, _ => true, Token)).Items.Single().Path
+            (await _services.Get<TrashListing>().ListAsync(null, null, _ => true, Token)).Items.Single().Path
         );
         await using var db = await DbAsync();
         var gone = _library.FullPath("Source/folder1");

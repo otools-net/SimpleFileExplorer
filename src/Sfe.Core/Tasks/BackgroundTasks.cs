@@ -17,7 +17,7 @@ public sealed class BackgroundTasks(
     TrickplayService trickplay,
     SimilarVideoFinder similarVideos,
     ThumbnailService thumbnails,
-    Trash trash,
+    TrashPurge trashPurge,
     TaskHistory history,
     ConnectionIndexes connectionIndexes
 )
@@ -56,9 +56,9 @@ public sealed class BackgroundTasks(
 
     private TaskInfo DescribeTrashPurge(TaskRunSummary? last)
     {
-        var status = trash.PurgeStatus;
+        var status = trashPurge.PurgeStatus;
         var running = status.State == TrashPurgeState.Running;
-        var days = trash.RetentionDays;
+        var days = trashPurge.RetentionDays;
         var detail =
             running ? $"{status.Purged:N0} deleted for good so far"
             : last is null
@@ -272,7 +272,7 @@ public sealed class BackgroundTasks(
                     ? TaskStartResult.Started
                     : TaskStartResult.AlreadyRunning;
             case BackgroundTaskKind.TrashPurge:
-                return trash.TryStartPurge(trigger, scheduleId)
+                return trashPurge.TryStartPurge(trigger, scheduleId)
                     ? TaskStartResult.Started
                     : TaskStartResult.AlreadyRunning;
             case BackgroundTaskKind.ConnectionIndex:
@@ -289,7 +289,7 @@ public sealed class BackgroundTasks(
             BackgroundTaskKind.Scan => scan.Cancel(),
             BackgroundTaskKind.Trickplay => trickplay.Cancel(),
             BackgroundTaskKind.SimilarVideos => similarVideos.Cancel(),
-            BackgroundTaskKind.TrashPurge => trash.CancelPurge(),
+            BackgroundTaskKind.TrashPurge => trashPurge.CancelPurge(),
             BackgroundTaskKind.Transfer or BackgroundTaskKind.Sync => false,
             BackgroundTaskKind.ConnectionIndex => connectionIndexes.Cancel(),
             _ => thumbnails.CancelAll(),

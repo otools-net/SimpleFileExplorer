@@ -178,7 +178,15 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<EditedImages>();
         services.AddSingleton<WorkFolder>();
         services.AddSingleton<PathMoves>();
+        services.AddSingleton<TrashChanges>();
+        services.AddSingleton<DeletedPreviews>();
+        services.AddSingleton<TrashStorage>();
+        services.AddSingleton<TrashIndex>();
+        services.AddSingleton<TrashFolderSettings>();
+        services.AddSingleton<TrashPurge>();
         services.AddSingleton<Trash>();
+        services.AddSingleton<TrashListing>();
+        services.AddSingleton<TrashRestorer>();
         services.AddSingleton<PreviousVersions>();
         services.AddSingleton<JobBoard>();
         services.AddSingleton<ItemsBeingWritten>();

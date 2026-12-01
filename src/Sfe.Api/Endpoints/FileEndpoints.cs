@@ -300,7 +300,7 @@ public static class FileEndpoints
         int? limit = null
     )
     {
-        var (trash, paths, _, _, current) = services;
+        var (trash, paths, _, _, current, _, _) = services;
         var state = await current.GetAsync();
         var page = await trash.ListAsync(before, limit, item => SeesInTrash(state, paths, item), cancellationToken);
         if (before is null && SeesWholeTrash(state))
@@ -309,7 +309,7 @@ public static class FileEndpoints
     }
 
     private static async Task<Ok<TrashCount>> CountTrash(
-        Trash trash,
+        TrashListing trash,
         LibraryPaths paths,
         CurrentAccess current,
         CancellationToken cancellationToken
@@ -326,7 +326,7 @@ public static class FileEndpoints
         CancellationToken cancellationToken
     )
     {
-        var (trash, paths, serverFiles, workFolder, current) = services;
+        var (trash, paths, serverFiles, workFolder, current, restorer, _) = services;
         var state = await current.GetAsync();
         if (await trash.FindAsync(id, cancellationToken) is not { } item || !SeesInTrash(state, paths, item))
             return TypedResults.NotFound();
@@ -335,7 +335,7 @@ public static class FileEndpoints
         // Deleted before links leaving the library became read only: it is not put back through one.
         if (paths.TryResolve(item.Path, out var original) && ProtectedFromWrites(original, serverFiles, workFolder))
             return TypedResults.Problem(ReadOnlyThroughLink, statusCode: StatusCodes.Status403Forbidden);
-        var result = await trash.RestoreAsync(id, Actor(state), cancellationToken);
+        var result = await restorer.RestoreAsync(id, Actor(state), cancellationToken);
         return result.Status switch
         {
             FileOperationStatus.Done => TypedResults.Ok(
@@ -360,30 +360,28 @@ public static class FileEndpoints
     }
 
     private static async Task<Results<NoContent, NotFound, ForbidHttpResult>> Purge(
-        Trash trash,
-        LibraryPaths paths,
-        CurrentAccess current,
+        [AsParameters] TrashServices services,
         int id,
         CancellationToken cancellationToken
     )
     {
+        var (trash, paths, _, _, current, _, purge) = services;
         var state = await current.GetAsync();
         if (await trash.FindAsync(id, cancellationToken) is not { } item || !SeesInTrash(state, paths, item))
             return TypedResults.NotFound();
         if (state.Check(paths, ParentOf(item.Path), Rights.DeletePermanently) != PathVerdict.Allowed)
             return TypedResults.Forbid();
-        return await trash.PurgeAsync(id, Actor(state), cancellationToken)
+        return await purge.PurgeAsync(id, Actor(state), cancellationToken)
             ? TypedResults.NoContent()
             : TypedResults.NotFound();
     }
 
     private static async Task<Ok<EmptiedTrash>> Empty(
-        Trash trash,
-        LibraryPaths paths,
-        CurrentAccess current,
+        [AsParameters] TrashServices services,
         CancellationToken cancellationToken
     )
     {
+        var (trash, paths, _, _, current, _, purge) = services;
         var state = await current.GetAsync();
         var purged = 0;
         // What the caller sees and may delete for good where it was, page by page (each page's rows go as it is
@@ -401,7 +399,7 @@ public static class FileEndpoints
             var before = purged;
             foreach (var item in page.Items)
             {
-                if (await trash.PurgeAsync(item.Id, Actor(state), cancellationToken))
+                if (await purge.PurgeAsync(item.Id, Actor(state), cancellationToken))
                     purged++;
             }
             if (!page.HasMore || purged == before)

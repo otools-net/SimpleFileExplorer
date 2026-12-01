@@ -151,7 +151,7 @@ public sealed class UploadsTests
         Assert.AreEqual(3, new FileInfo(_library.FullPath("ChildDir/x.txt")).Length);
         Assert.AreEqual(
             "ChildDir/x.txt",
-            (await _services.Get<Trash>().ListAsync(null, null, _ => true, Token)).Items.Single().Path,
+            (await _services.Get<TrashListing>().ListAsync(null, null, _ => true, Token)).Items.Single().Path,
             "The file replaced is in the trash"
         );
         Assert.AreEqual(FileOperationStatus.Skipped, skipped.Status);
@@ -436,7 +436,7 @@ public sealed class UploadsTests
         Assert.AreEqual(FileOperationStatus.Forbidden, refused.Status);
         Assert.AreEqual(FileOperationStatus.Done, replaced.Status, replaced.Message);
         Assert.AreEqual(2, new FileInfo(_library.FullPath("ChildDir/x.txt")).Length);
-        Assert.IsEmpty((await _services.Get<Trash>().ListAsync(null, null, _ => true, Token)).Items);
+        Assert.IsEmpty((await _services.Get<TrashListing>().ListAsync(null, null, _ => true, Token)).Items);
     }
 
     [TestMethod]

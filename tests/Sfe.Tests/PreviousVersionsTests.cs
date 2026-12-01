@@ -21,7 +21,6 @@ public sealed class PreviousVersionsTests
     private CancellationToken Token => TestContext.CancellationToken;
     private FileContent Content => _services.Get<FileContent>();
     private PreviousVersions Versions => _services.Get<PreviousVersions>();
-    private Trash Trash => _services.Get<Trash>();
 
     [TestInitialize]
     public async Task InitializeAsync()
@@ -87,7 +86,7 @@ public sealed class PreviousVersionsTests
         Assert.HasCount(1, versions, "The version restored leaves the list");
         Assert.AreEqual(restored.TrashId, versions[0].Id);
         Assert.AreEqual("edited", await ContentOfAsync(versions[0].Id));
-        Assert.IsNull(await Trash.FindAsync(version.Id, Token));
+        Assert.IsNull(await _services.Get<TrashListing>().FindAsync(version.Id, Token));
         Assert.IsEmpty(
             Directory.GetFiles(Path.GetDirectoryName(file)!, "*.sfe-tmp", SearchOption.TopDirectoryOnly),
             "Nothing left beside the file"
@@ -112,7 +111,7 @@ public sealed class PreviousVersionsTests
         {
             File.SetAttributes(file, FileAttributes.Normal);
         }
-        await Trash.PurgeAsync(version.Id, null, Token);
+        await _services.Get<TrashPurge>().PurgeAsync(version.Id, null, Token);
 
         var gone = await Versions.RestoreOverAsync(version.Id, file, "Docs/notes.txt", Me, Token);
 
@@ -125,7 +124,7 @@ public sealed class PreviousVersionsTests
     {
         WriteText("Docs/notes.txt", "original");
         await _services.Get<FileOperations>().DeleteAsync("Docs/notes.txt", false, Me, Token);
-        var deleted = (await Trash.ListAsync(null, null, _ => true, Token)).Items.Single();
+        var deleted = (await _services.Get<TrashListing>().ListAsync(null, null, _ => true, Token)).Items.Single();
 
         Assert.IsNull(await Versions.ContentPathAsync(deleted.Id, Token));
         Assert.IsEmpty(await Versions.ListAsync("Docs/notes.txt", Token));
