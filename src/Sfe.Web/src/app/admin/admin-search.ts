@@ -54,55 +54,74 @@ export function searchAdmin(
     if (!words.length) return [];
     const titled: AdminSearchResult[] = [];
     const others: AdminSearchResult[] = [];
-    const add = (result: AdminSearchResult, ...more: string[]) => {
+    const candidates = [
+        ...sections.flatMap(sectionCandidates),
+        ...wizardResults(sections, wizards).map((result) => ({ result, more: [result.text!, result.words] })),
+    ];
+    for (const { result, more } of candidates) {
         const title = normalize(result.title);
         const all = normalize([result.title, result.where, ...more].join('\n'));
         if (words.every((word) => title.includes(word))) titled.push(result);
         else if (words.every((word) => all.includes(word))) others.push(result);
-    };
-    for (const section of sections) {
-        const single = section.subpages.length === 1;
-        add(
-            {
+    }
+    return [...titled, ...others];
+}
+
+/** What a search may find, with the texts it looks in besides the title and the place. */
+interface Candidate {
+    result: AdminSearchResult;
+    more: string[];
+}
+
+/** A section, its sub-pages (when it has several) and the settings on them, in this order. */
+function sectionCandidates(section: AdminSection): Candidate[] {
+    const single = section.subpages.length === 1;
+    const found: Candidate[] = [
+        {
+            result: {
                 section,
                 subpage: section.subpages[0],
                 title: section.title,
                 where: ADMIN_GROUP_TITLES[section.group],
                 text: section.description,
             },
-            section.description,
-        );
-        for (const subpage of section.subpages) {
-            const where = single ? section.title : `${section.title} › ${subpage.title}`;
-            if (!single)
-                add(
-                    {
-                        section,
-                        subpage,
-                        title: subpage.title,
-                        where: section.title,
-                        text: subpage.description ?? section.description,
-                    },
-                    subpage.words ?? '',
-                );
-            const tab = subpage.settings ? TABS.find((t) => t.id === subpage.settings) : undefined;
-            for (const group of tab?.groups ?? [])
-                for (const field of group.fields)
-                    add(
-                        {
-                            section,
-                            subpage,
-                            setting: field.key,
-                            title: field.label,
-                            where: `${where} › ${group.title}`,
-                            text: field.hint,
-                        },
-                        ...fieldText(field, group),
-                    );
-        }
+            more: [section.description],
+        },
+    ];
+    for (const subpage of section.subpages) {
+        const where = single ? section.title : `${section.title} › ${subpage.title}`;
+        if (!single)
+            found.push({
+                result: {
+                    section,
+                    subpage,
+                    title: subpage.title,
+                    where: section.title,
+                    text: subpage.description ?? section.description,
+                },
+                more: [subpage.words ?? ''],
+            });
+        found.push(...settingCandidates(section, subpage, where));
     }
-    for (const result of wizardResults(sections, wizards)) add(result, result.text!, result.words);
-    return [...titled, ...others];
+    return found;
+}
+
+/** The settings of a sub-page's tab, placed at `where` › their group. */
+function settingCandidates(section: AdminSection, subpage: AdminSubpage, where: string): Candidate[] {
+    const tab = subpage.settings ? TABS.find((t) => t.id === subpage.settings) : undefined;
+    return (tab?.groups ?? []).flatMap((group) =>
+        group.fields.map((field) => ({
+            result: {
+                section,
+                subpage,
+                setting: field.key,
+                title: field.label,
+                where: `${where} › ${group.title}`,
+                text: field.hint,
+            },
+            more: fieldText(field, group),
+        })),
+    );
 }
 
 /** The wizards as results, under the section each belongs to (none when the session doesn't see it). */
