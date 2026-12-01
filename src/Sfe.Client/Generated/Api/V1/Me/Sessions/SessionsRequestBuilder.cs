@@ -4,6 +4,7 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Sessions.Item;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Sessions.NewSignIns;
 using Otools.Net.Sfe.Client.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -18,6 +19,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.Sessions
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SessionsRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The newSignIns property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Sessions.NewSignIns.NewSignInsRequestBuilder NewSignIns
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Sessions.NewSignIns.NewSignInsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>Gets an item from the Otools.Net.Sfe.Client.Generated.api.v1.me.sessions.item collection</summary>
         /// <param name="position">Unique identifier of the item</param>
         /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Sessions.Item.WithSessionItemRequestBuilder"/></returns>

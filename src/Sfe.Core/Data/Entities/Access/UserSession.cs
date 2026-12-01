@@ -20,4 +20,10 @@ public sealed class UserSession
 
     /// <summary>The browser and system in a few words ("Firefox on Windows").</summary>
     public string? Browser { get; set; }
+
+    /// <summary>
+    /// Signed in from an address none of the account's other sessions came from: told to them at their next load
+    /// (plan 5.2c). Null for rows made before (as false).
+    /// </summary>
+    public bool? FromNewAddress { get; set; }
 }

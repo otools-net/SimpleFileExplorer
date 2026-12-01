@@ -188,7 +188,7 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
     and for administrators' sign-ins to the server administrators.
 - **Status:** partly **fixed** (2026-12-01, plan 4.1): the commonest passwords, the account's name and administrators'
   passwords under 12 characters are refused as new ones; a weak password set before is told at sign-in. Left: the
-  second step (5.3), the notice of a new address (5.2c).
+  second step (5.3); the notice of a new address done (5.2c).
 
 ### B4 — Lockouts used against the owners (Low–Medium)
 
@@ -240,7 +240,7 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
   - A shorter life for administrators' sessions as a setting.
 - **Status:** partly **fixed** (2026-12-01, plan 4.2): sign out everywhere, for oneself (right `account.sessions`)
   and by an administrator under the rule of passwords; a new stamp, the caller's session renewed. Left: sessions as
-  rows (5.2).
+  rows (5.2: done the same day, sessions listed and ended one by one, new addresses told).
 
 ### B7 — Private addresses hidden in other forms (Low)
 

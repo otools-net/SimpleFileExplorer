@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular
 import { RouterOutlet } from '@angular/router';
 import { trackScrollbarWidth } from './core/scrollbar-width';
 import { UndoHistory } from './core/undo-history';
+import { NewSignInNotices } from './account/new-sign-ins';
 import { ContextMenuComponent } from './menus/context-menu';
 import { IconSpriteComponent } from './shared/icon-sprite.component';
 import { ToastsComponent } from './shared/toasts.component';
@@ -31,6 +32,7 @@ export class App {
 
     constructor() {
         inject(DestroyRef).onDestroy(trackScrollbarWidth());
+        inject(NewSignInNotices).start();
     }
 
     protected onKeydown(event: KeyboardEvent): void {

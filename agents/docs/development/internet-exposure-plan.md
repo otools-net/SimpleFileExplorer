@@ -220,7 +220,8 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
   Flash links: decide in the step (short-lived, tied to the stamp). [external-player](../features/external-player.md).
 - [x] **5.2 Sessions as rows** (B6, L: split before starting). a and b done 2026-12-01 (one commit): rows checked
   from memory (`SessionRows`), a 2.0 cookie adopts a row by a ticket rewritten with the claim; the whole suite passed
-  with 5.2a (2 791); the Password page's screenshot is left to 7.2's full docs run. c below. **a:** table (id, account, made, last use, address,
+  with 5.2a (2 791); the Password page's screenshot is left to 7.2's full docs run. c done the same day (migration
+  `SessionAddresses`; the notice is a toast per browser, ids in local storage). **a:** table (id, account, made, last use, address,
   browser in a few words), the id in the cookie, sign-out removes the row, a missing row ends the session; the check
   per request from memory, never a query per request, last use written at most every few minutes; cookies made
   before adopt a row at their first use. **b:** the account page lists the sessions with End, administrators see an
@@ -269,7 +270,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
   2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2, 2.4, 2.5, 2.6: phase 2 done. Phase 3 done the same day: B13 (latent) and B14 found and fixed (3.1a, 3.2a).
-  Phase 4 done (4.1–4.3), 5.1, 5.2a, 5.2b too. Next: 5.2c.
+  Phase 4 done (4.1–4.3), 5.1, 5.2 too. Next: 5.3.
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
   `api.service.ts` (+1, 1.3): both were already over their limits; phase 4 grew `SessionEndpoints.cs`,
   `AccessService.cs`, `AccessEndpoints.cs`, `RightCatalog.cs`, `api.service.ts` and `reader.css` (all over 400 lines

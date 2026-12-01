@@ -8692,6 +8692,39 @@
         "x-sfe-session-only": true
       }
     },
+    "/api/v1/me/sessions/new-sign-ins": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "The account's sessions of the last two weeks signed in from an address its others never used (not this one): the client tells them once per browser.",
+        "operationId": "GetNewSignIns",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessionInfoRow"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.sessions"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
     "/api/v1/me/sessions/{sessionId}": {
       "delete": {
         "tags": [
@@ -18166,6 +18199,41 @@
           "passwordWeak": {
             "type": "boolean",
             "default": false
+          }
+        }
+      },
+      "SessionInfoRow": {
+        "required": [
+          "id",
+          "created",
+          "lastUsed",
+          "address",
+          "browser"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsed": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "browser": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

@@ -15,6 +15,9 @@ Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, Accoun
   (`account.sessions`, `current` marks the caller's) and `access/users/{id}/sessions` (`AccountReach`: the rule of
   passwords). Sign out everywhere, one's own new password and an administrator's applied change of password, status
   or kind remove the rows too (the caller's kept when it is theirs). Client: `account/sessions.component.ts`.
+  New addresses (5.2c): `UserSession.FromNewAddress` (migration `SessionAddresses`) set at creation when the account
+  has other sessions and none from that address; `GET me/sessions/new-sign-ins` (two weeks, five, not the caller's);
+  the client's `NewSignInNotices` (started by `App`) tells each once per browser (ids kept in local storage).
 - **Known device** (`KnownDevices`, audit B4, decision D4): each sign-in sets `sfe.device` (HttpOnly, SameSite
   Strict, a year), its payload protected: account id, security stamp, random device id, date. A sign-in carrying a
   valid one for the name typed (same account, same stamp, enabled, under a year) is counted under

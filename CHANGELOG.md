@@ -21,7 +21,8 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Sessions are kept by the server**: each sign-in is a row (when, from where, which browser), and signing out ends
   it on the server too, so a copied cookie stops working with it. My account › Password lists your sessions, each
   with End; an administrator sees and ends an account's in its editor. Routes `api/v1/me/sessions` and
-  `api/v1/access/users/{id}/sessions`. Sessions from before the update are kept and get
+  `api/v1/access/users/{id}/sessions`. A sign-in from an address your other sessions never used is told to them at
+  their next load, with a link to the sessions (`api/v1/me/sessions/new-sign-ins`). Sessions from before the update are kept and get
   their row at their next request. A new table `Sessions` (SQL Server and PostgreSQL migrations `Sessions`).
 - **Share links listed and revoked**: My account › Share links lists the links you gave to external players that still
   work, each with Revoke; an administrator can revoke every link an account gave. Links made before 2.0 work until

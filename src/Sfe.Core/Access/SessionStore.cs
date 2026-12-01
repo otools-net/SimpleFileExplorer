@@ -24,8 +24,14 @@ public sealed class SessionStore(IDbContextFactory<AccessDbContext> dbFactory, T
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var now = clock.GetUtcNow().UtcDateTime;
+        // New only for an account that has sessions elsewhere: the first sign-in ever (or after a sweep) is no news.
+        var fromNewAddress =
+            address is not null
+            && await db.Sessions.AnyAsync(s => s.UserId == userId, cancellationToken)
+            && !await db.Sessions.AnyAsync(s => s.UserId == userId && s.Address == address, cancellationToken);
         var session = new UserSession
         {
+            FromNewAddress = fromNewAddress,
             Id = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16)),
             UserId = userId,
             Created = now,
@@ -94,13 +100,26 @@ public sealed class SessionStore(IDbContextFactory<AccessDbContext> dbFactory, T
             .ToListAsync(cancellationToken);
     }
 
-    /// <summary>Whether the account signed in from <paramref name="address"/> before (5.2c's notice).</summary>
-    public async Task<bool> UsedAddressAsync(int userId, string address, CancellationToken cancellationToken)
+    /// <summary>
+    /// The account's sessions signed in from a new address within <paramref name="within"/>, but
+    /// <paramref name="except"/> (the asker's own), the newest first, five at most.
+    /// </summary>
+    public async Task<IReadOnlyList<SessionInfoRow>> NewAddressesAsync(
+        int userId,
+        string? except,
+        TimeSpan within,
+        CancellationToken cancellationToken
+    )
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var since = clock.GetUtcNow().UtcDateTime - within;
         return await db
             .Sessions.AsNoTracking()
-            .AnyAsync(s => s.UserId == userId && s.Address == address, cancellationToken);
+            .Where(s => s.UserId == userId && s.FromNewAddress == true && s.Created > since && s.Id != except)
+            .OrderByDescending(s => s.Created)
+            .Take(5)
+            .Select(s => new SessionInfoRow(s.Id, s.Created, s.LastUsed, s.Address, s.Browser))
+            .ToListAsync(cancellationToken);
     }
 
     /// <summary>Removes the sessions unused for longer than <paramref name="unused"/>; answers their ids.</summary>

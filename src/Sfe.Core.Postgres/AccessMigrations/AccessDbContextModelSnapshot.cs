@@ -749,6 +749,9 @@ namespace Otools.Net.Sfe.Core.Postgres.AccessMigrations
                     b.Property<DateTime>("Created")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<bool?>("FromNewAddress")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime>("LastUsed")
                         .HasColumnType("timestamp without time zone");
 

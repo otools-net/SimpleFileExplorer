@@ -12,6 +12,7 @@ import {
 import { InstallationInput, InstallationSaved, SetupInfo } from '../account/account.models';
 import type { ShareLinkPage } from '../account/my-share-links.component';
 import type { SessionRow } from '../account/sessions.component';
+import type { NewSignIn } from '../account/new-sign-ins';
 import { ExposureReport, GettingStartedView, KeepAliveView, StreamingStatus, SystemInfo } from '../admin/admin.models';
 import { EditedImageAccess } from '../editor/editor.models';
 import {
@@ -603,6 +604,8 @@ export class Api extends ApiRequests {
     /** The signed-in account's sessions, the last used first. */
     ownSessions = () => this.get<SessionRow[]>('me/sessions');
     endOwnSession = (id: string) => this.delete<void>(`me/sessions/${id}`);
+    /** The account's recent sign-ins from addresses its other sessions never used. */
+    newSignIns = () => this.get<NewSignIn[]>('me/sessions/new-sign-ins');
     /** Another account's sessions (its administrators). */
     accountSessions = (account: number) => this.get<SessionRow[]>(`access/users/${account}/sessions`);
     endAccountSession = (account: number, id: string) => this.delete<void>(`access/users/${account}/sessions/${id}`);

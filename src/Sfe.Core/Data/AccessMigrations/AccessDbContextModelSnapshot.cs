@@ -747,6 +747,9 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool?>("FromNewAddress")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("LastUsed")
                         .HasColumnType("datetime2");
 

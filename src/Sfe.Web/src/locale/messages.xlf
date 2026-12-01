@@ -3048,6 +3048,7 @@ Space “Holiday photos”
     <unit id="721963055036507192">
       <notes>
         <note category="location">src/app/account/account-section.component.html:59,60</note>
+        <note category="location">src/app/account/new-sign-ins.ts:62</note>
       </notes>
       <segment>
         <source>Sessions</source>
@@ -3748,6 +3749,38 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Could not revoke the link: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
+      </segment>
+    </unit>
+    <unit id="2691690628512847630">
+      <notes>
+        <note category="location">src/app/account/new-sign-ins.ts:55</note>
+      </notes>
+      <segment>
+        <source>an unknown address</source>
+      </segment>
+    </unit>
+    <unit id="7597674108248746796">
+      <notes>
+        <note category="location">src/app/account/new-sign-ins.ts:56</note>
+      </notes>
+      <segment>
+        <source>an unknown browser</source>
+      </segment>
+    </unit>
+    <unit id="3397118550000856834">
+      <notes>
+        <note category="location">src/app/account/new-sign-ins.ts:58</note>
+      </notes>
+      <segment>
+        <source>New sign-in to your account from <ph id="0" equiv="address" disp="where"/> (<ph id="1" equiv="browser" disp="browser"/>). Not you? End that session, or sign out everywhere and change your password.</source>
+      </segment>
+    </unit>
+    <unit id="4861345390814050912">
+      <notes>
+        <note category="location">src/app/account/new-sign-ins.ts:62</note>
+      </notes>
+      <segment>
+        <source>See your account&apos;s sessions</source>
       </segment>
     </unit>
     <unit id="8104126891695336909">

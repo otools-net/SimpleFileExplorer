@@ -104,6 +104,39 @@ public sealed class SessionListTests
         Assert.IsEmpty(afterPassword);
     }
 
+    [TestMethod]
+    public async Task ASignInFromANewAddressIsToldToTheOtherSessions()
+    {
+        await UserAsync("sam");
+        var home = await SignInFromAsync("sam", "198.51.100.1");
+        var stranger = await SignInFromAsync("sam", "203.0.113.9");
+        var homeAgain = await SignInFromAsync("sam", "198.51.100.1");
+
+        var toldHome = await ListNewAsync(home);
+        var toldStranger = await ListNewAsync(stranger);
+        var toldHomeAgain = await ListNewAsync(homeAgain);
+
+        Assert.AreEqual("203.0.113.9", toldHome.Single().Address, "The first sign-in ever is no news");
+        Assert.IsEmpty(toldStranger, "Not told to itself");
+        Assert.HasCount(1, toldHomeAgain, "A known address is no news either");
+    }
+
+    private async Task<HttpClient> SignInFromAsync(string name, string address)
+    {
+        var client = ApiClients.CreateFrom(_factory, address);
+        _disposables.Add(client);
+        using var answer = await client.PostAsJsonAsync(
+            $"{V1}/session/login",
+            new SignInRequest(name, $"{name}-password"),
+            Token
+        );
+        Assert.AreEqual(HttpStatusCode.OK, answer.StatusCode);
+        return client;
+    }
+
+    private async Task<List<SessionInfoRow>> ListNewAsync(HttpClient client) =>
+        (await client.GetFromJsonAsync<List<SessionInfoRow>>($"{V1}/me/sessions/new-sign-ins", Json, Token))!;
+
     private async Task<UserInfo> UserAsync(string name) =>
         await CreateUserAsync(_admin, name, [(await GroupAsync(_admin, BuiltInGroup.Users, Token)).Id], Token);
 

@@ -29,6 +29,12 @@ public static class SessionListEndpoints
         mine.MapGet("/", ListOwn)
             .WithName("GetOwnSessions")
             .WithSummary("The signed-in account's sessions, the last used first (`current`: this one).");
+        mine.MapGet("/new-sign-ins", NewSignIns)
+            .WithName("GetNewSignIns")
+            .WithSummary(
+                "The account's sessions of the last two weeks signed in from an address its others never used (not "
+                    + "this one): the client tells them once per browser."
+            );
         mine.MapDelete("/{sessionId}", EndOwn)
             .WithName("EndOwnSession")
             .WithSummary("Ends one of the account's sessions: that browser must sign in again.");
@@ -51,6 +57,24 @@ public static class SessionListEndpoints
         CurrentAccess current,
         CancellationToken cancellationToken
     ) => TypedResults.Ok(await ViewsAsync(context, store, (await current.GetAsync()).User!.Id, cancellationToken));
+
+    /// <summary>How long a sign-in from a new address is told.</summary>
+    public static readonly TimeSpan NewSignInsTold = TimeSpan.FromDays(14);
+
+    private static async Task<Ok<IReadOnlyList<SessionInfoRow>>> NewSignIns(
+        HttpContext context,
+        SessionStore store,
+        CurrentAccess current,
+        CancellationToken cancellationToken
+    ) =>
+        TypedResults.Ok(
+            await store.NewAddressesAsync(
+                (await current.GetAsync()).User!.Id,
+                context.User.SessionId(),
+                NewSignInsTold,
+                cancellationToken
+            )
+        );
 
     private static async Task<Results<NoContent, NotFound>> EndOwn(
         HttpContext context,
