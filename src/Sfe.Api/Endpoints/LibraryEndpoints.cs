@@ -422,39 +422,15 @@ public static class LibraryEndpoints
         string name
     )
     {
-        var (links, accounts, rights, tenants, serverFiles, shareLinks, context) = services;
+        var (links, _, rights, tenants, serverFiles, _, context) = services;
         if (links.Read(token) is not { } claims)
             return TypedResults.NotFound();
-        // Revoked by its maker or an administrator (audit B9); a link made before the rows has no id.
-        if (claims.Link is { } row && !await shareLinks.WorksAsync(row, context.RequestAborted))
-        {
-            return TypedResults.Problem(
-                "This link no longer works: ask for a new one.",
-                statusCode: StatusCodes.Status403Forbidden
-            );
-        }
-
-        // The account as it is now: a new password or a disabled account ends the links it gave out.
-        if (claims.User is { } userId)
-        {
-            var user = await accounts.GetSessionUserAsync(userId, context.RequestAborted);
-            if (user is null || user.Disabled || user.SecurityStamp != claims.Stamp)
-            {
-                return TypedResults.Problem(
-                    "This link no longer works: ask for a new one.",
-                    statusCode: StatusCodes.Status403Forbidden
-                );
-            }
-        }
+        if (!await StillGivenAsync(services, claims))
+            return LinkEnded();
 
         var access = await rights.GetAsync(new AccessSubject(claims.Tenant, claims.User), context.RequestAborted);
         if (!access.Has(Rights.ViewFiles) || !access.Has(Rights.ExternalPlayer))
-        {
-            return TypedResults.Problem(
-                "This link no longer works: ask for a new one.",
-                statusCode: StatusCodes.Status403Forbidden
-            );
-        }
+            return LinkEnded();
 
         var paths = (
             await tenants.GetAsync(claims.Tenant, context.RequestAborted)
@@ -475,13 +451,32 @@ public static class LibraryEndpoints
             || subject.Check(paths, claims.Path, Rights.ExternalPlayer) != PathVerdict.Allowed
         )
         {
-            return TypedResults.Problem(
-                "This link no longer works: ask for a new one.",
-                statusCode: StatusCodes.Status403Forbidden
-            );
+            return LinkEnded();
         }
 
         return ServeFile(context, fullPath, download: false);
+    }
+
+    /// <summary>Whether the link is still given: not revoked, and its maker's account as it was.</summary>
+    private static async Task<bool> StillGivenAsync(SharedFileServices services, FileLinkClaims claims)
+    {
+        var cancellationToken = services.Context.RequestAborted;
+        // Revoked by its maker or an administrator (audit B9); a link made before the rows has no id.
+        if (claims.Link is { } row && !await services.ShareLinks.WorksAsync(row, cancellationToken))
+            return false;
+        // The account as it is now: a new password or a disabled account ends the links it gave out.
+        if (claims.User is not { } userId)
+            return true;
+        var user = await services.Accounts.GetSessionUserAsync(userId, cancellationToken);
+        return user is not null && !user.Disabled && user.SecurityStamp == claims.Stamp;
+    }
+
+    private static ProblemHttpResult LinkEnded()
+    {
+        return TypedResults.Problem(
+            "This link no longer works: ask for a new one.",
+            statusCode: StatusCodes.Status403Forbidden
+        );
     }
 
     /// <summary>

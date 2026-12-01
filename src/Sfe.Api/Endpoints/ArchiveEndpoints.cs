@@ -129,26 +129,11 @@ public static class ArchiveEndpoints
         }
 
         var plan = result.Plan!;
-        var response = context.Response;
-        context.Features.Get<IHttpResponseBodyFeature>()?.DisableBuffering();
-        response.ContentType = "application/zip";
-        var disposition = new ContentDispositionHeaderValue("attachment");
-        disposition.SetHttpFileName(plan.FileName);
-        response.Headers.ContentDisposition = disposition.ToString();
-        response.Headers.CacheControl = "no-store";
-
+        PrepareZipResponse(context, plan.FileName);
         var who = state.User is { } user ? user.DisplayName ?? user.UserName : "A visitor";
-        var cancellationToken = context.RequestAborted;
         try
         {
-            await response.StartAsync(cancellationToken);
-            var summary = await archives.WriteAsync(
-                plan,
-                new ResponseStream(response.BodyWriter, cancellationToken),
-                access,
-                cancellationToken
-            );
-            await response.BodyWriter.FlushAsync(cancellationToken);
+            var summary = await SendZipAsync(context, archives, plan, access);
             logger.LogInformation(
                 "{Account} downloaded {Name}: {Files} files, {Bytes:N0} bytes, {LeftOut} left out",
                 who,
@@ -170,6 +155,39 @@ public static class ArchiveEndpoints
             context.Abort();
         }
         return TypedResults.Empty;
+    }
+
+    /// <summary>The headers of a zip downloaded as it is written: never buffered, never cached.</summary>
+    private static void PrepareZipResponse(HttpContext context, string fileName)
+    {
+        var response = context.Response;
+        context.Features.Get<IHttpResponseBodyFeature>()?.DisableBuffering();
+        response.ContentType = "application/zip";
+        var disposition = new ContentDispositionHeaderValue("attachment");
+        disposition.SetHttpFileName(fileName);
+        response.Headers.ContentDisposition = disposition.ToString();
+        response.Headers.CacheControl = "no-store";
+    }
+
+    /// <summary>The zip written into the response as its files are read; what it held.</summary>
+    private static async Task<ArchiveSummary> SendZipAsync(
+        HttpContext context,
+        Archives archives,
+        ArchivePlan plan,
+        ArchiveAccess access
+    )
+    {
+        var response = context.Response;
+        var cancellationToken = context.RequestAborted;
+        await response.StartAsync(cancellationToken);
+        var summary = await archives.WriteAsync(
+            plan,
+            new ResponseStream(response.BodyWriter, cancellationToken),
+            access,
+            cancellationToken
+        );
+        await response.BodyWriter.FlushAsync(cancellationToken);
+        return summary;
     }
 
     /// <summary>The caller's access in this request.</summary>

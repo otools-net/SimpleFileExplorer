@@ -14,31 +14,47 @@ public sealed class AuditLogWorker(AuditLogService log, MigrationCoordinator mig
     public static readonly TimeSpan FlushInterval = TimeSpan.FromSeconds(2);
     public static readonly TimeSpan PurgeInterval = TimeSpan.FromHours(1);
 
+    private DateTime _nextPurge;
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var nextPurge = DateTime.UtcNow;
+        _nextPurge = DateTime.UtcNow;
         using var timer = new PeriodicTimer(FlushInterval);
         try
         {
             do
             {
-                try
-                {
-                    var database = !migration.IsBlocking;
-                    await log.FlushAsync(database, stoppingToken);
-                    if (database && DateTime.UtcNow >= nextPurge)
-                    {
-                        nextPurge = DateTime.UtcNow + PurgeInterval;
-                        await log.PurgeAsync(stoppingToken);
-                    }
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    logger.LogError(ex, "Cannot write the server's log");
-                }
+                await TryWriteAsync(stoppingToken);
             } while (await timer.WaitForNextTickAsync(stoppingToken));
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
+    }
+
+    /// <summary>One round, its failure logged: the next round tries again.</summary>
+    private async Task TryWriteAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            await WriteAsync(stoppingToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "Cannot write the server's log");
+        }
+    }
+
+    /// <summary>
+    /// The entries written (to the database once the update allows), the old ones forgotten when due.
+    /// </summary>
+    private async Task WriteAsync(CancellationToken stoppingToken)
+    {
+        var database = !migration.IsBlocking;
+        await log.FlushAsync(database, stoppingToken);
+        if (database && DateTime.UtcNow >= _nextPurge)
+        {
+            _nextPurge = DateTime.UtcNow + PurgeInterval;
+            await log.PurgeAsync(stoppingToken);
+        }
     }
 
     public override async Task StopAsync(CancellationToken cancellationToken)

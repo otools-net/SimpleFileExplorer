@@ -62,23 +62,7 @@ public static class EpubEndpoints
         ZipArchive archive;
         try
         {
-            var stream = new FileStream(
-                full,
-                FileMode.Open,
-                FileAccess.Read,
-                FileShare.ReadWrite | FileShare.Delete,
-                64 * 1024,
-                useAsync: true
-            );
-            try
-            {
-                archive = new ZipArchive(stream, ZipArchiveMode.Read);
-            }
-            catch
-            {
-                await stream.DisposeAsync();
-                throw;
-            }
+            archive = await OpenBookAsync(full);
         }
         catch (InvalidDataException)
         {
@@ -108,5 +92,27 @@ public static class EpubEndpoints
             lastModified: info.LastWriteTimeUtc,
             entityTag: new EntityTagHeaderValue($"\"{info.Length:x}-{info.LastWriteTimeUtc.Ticks:x}\"")
         );
+    }
+
+    /// <summary>The book's zip, read from a stream that is closed again when it isn't one.</summary>
+    private static async Task<ZipArchive> OpenBookAsync(string full)
+    {
+        var stream = new FileStream(
+            full,
+            FileMode.Open,
+            FileAccess.Read,
+            FileShare.ReadWrite | FileShare.Delete,
+            64 * 1024,
+            useAsync: true
+        );
+        try
+        {
+            return new ZipArchive(stream, ZipArchiveMode.Read);
+        }
+        catch
+        {
+            await stream.DisposeAsync();
+            throw;
+        }
     }
 }

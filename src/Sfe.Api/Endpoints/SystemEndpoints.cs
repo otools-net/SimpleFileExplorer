@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Maintenance;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
@@ -45,30 +46,7 @@ public static class SystemEndpoints
             .WithSummary("Where the library browsed is on the server's disk, and the ffmpeg executable found.");
 
         system
-            .MapGet(
-                "/exposure",
-                async (
-                    ExposureCheck check,
-                    AccessService accounts,
-                    Ffmpeg ffmpeg,
-                    HttpContext context,
-                    CancellationToken cancellationToken
-                ) =>
-                {
-                    var services = context.RequestServices;
-                    var items = check.List(
-                        await accounts.GetCachedTenantsAsync(cancellationToken),
-                        await ffmpeg.GetSourceYearAsync(),
-                        services.GetRequiredService<TimeProvider>().GetUtcNow().Year
-                    );
-                    var count = await services
-                        .GetRequiredService<SecondSteps>()
-                        .AdministratorsWithoutAsync(cancellationToken);
-                    var mail = check.MailItem(services.GetRequiredService<MailSending>().Options);
-                    ExposureItem?[] more = [check.SecondStepItem(count), mail];
-                    return TypedResults.Ok(new ExposureReport([.. items, .. more.OfType<ExposureItem>()]));
-                }
-            )
+            .MapGet("/exposure", GetExposure)
             .RequireRight(Rights.ServerSettings)
             .WithName("GetExposure")
             .WithSummary("What the server knows about how it is exposed to the internet, as items to look at.")
@@ -88,5 +66,25 @@ public static class SystemEndpoints
             .WithDescription(DownloadBackupDescription);
 
         return api;
+    }
+
+    private static async Task<Ok<ExposureReport>> GetExposure(
+        ExposureCheck check,
+        AccessService accounts,
+        Ffmpeg ffmpeg,
+        HttpContext context,
+        CancellationToken cancellationToken
+    )
+    {
+        var services = context.RequestServices;
+        var items = check.List(
+            await accounts.GetCachedTenantsAsync(cancellationToken),
+            await ffmpeg.GetSourceYearAsync(),
+            services.GetRequiredService<TimeProvider>().GetUtcNow().Year
+        );
+        var count = await services.GetRequiredService<SecondSteps>().AdministratorsWithoutAsync(cancellationToken);
+        var mail = check.MailItem(services.GetRequiredService<MailSending>().Options);
+        ExposureItem?[] more = [check.SecondStepItem(count), mail];
+        return TypedResults.Ok(new ExposureReport([.. items, .. more.OfType<ExposureItem>()]));
     }
 }
