@@ -66,34 +66,18 @@ public sealed class ZipWriter : IDisposable, IAsyncDisposable
     /// </summary>
     public void AddFolder(string name, DateTime modified)
     {
-        var entryName = Encoding.UTF8.GetBytes(name.TrimEnd('/') + "/");
+        var header = new EntryHeader(
+            Encoding.UTF8.GetBytes(name.TrimEnd('/') + "/"),
+            Version: 20,
+            Flags: Utf8Flag,
+            Method: 0,
+            DataMethod: 0,
+            modified,
+            Folder: true
+        );
         var offset = _output.Position;
-        var extra = Extras(zip64: false, modified, aes: false, method: 0);
-        WriteLocal(
-            entryName,
-            extra,
-            version: 20,
-            flags: Utf8Flag,
-            method: 0,
-            modified,
-            crc: 0,
-            packed: 0,
-            size: 0,
-            zip64: false
-        );
-        AddCentral(
-            entryName,
-            version: 20,
-            flags: Utf8Flag,
-            method: 0,
-            modified,
-            crc: 0,
-            packed: 0,
-            size: 0,
-            offset,
-            folder: true,
-            aes: false
-        );
+        WriteLocal(header, Extras(zip64: false, modified, aes: false, method: 0), zip64: false);
+        AddCentral(header, new EntryData(Crc: 0, Packed: 0, Size: 0), offset);
     }
 
     /// <summary>
@@ -112,55 +96,91 @@ public sealed class ZipWriter : IDisposable, IAsyncDisposable
     {
         if (level is < 0 or > 9)
             throw new ArgumentOutOfRangeException(nameof(level), "A level is 0 (stored) to 9.");
-        var entryName = Encoding.UTF8.GetBytes(name);
-        var method = (ushort)(level == 0 ? 0 : 8);
         var aes = _password is not null;
         // Known before writing: the local header has room for the Zip64 sizes only when they may be needed.
         var zip64 = !input.CanSeek || input.Length - input.Position >= Zip64Threshold;
+        var header = FileHeader(name, modified, level, zip64);
+        var offset = _output.Position;
+        WriteLocal(header, Extras(zip64, modified, aes, header.DataMethod), zip64);
+        var dataStart = _output.Position;
+
+        var cipher = aes ? StartEncryption() : null;
+        var (crc, size) = await WriteDataAsync(input, cipher, level, read, cancel).ConfigureAwait(false);
+        if (cipher is not null)
+        {
+            _output.Write(cipher.AuthenticationCode());
+            cipher.Dispose();
+        }
+        var end = _output.Position;
+        var packed = end - dataStart;
+        if (!zip64 && (packed >= uint.MaxValue || size >= uint.MaxValue))
+            throw new IOException($"“{name}” grew while it was compressed: try again.");
+
+        // AE-2 keeps no CRC: the authentication code checks the data.
+        var data = new EntryData(aes ? 0u : crc, packed, size);
+        PatchLocal(offset, header, data, zip64);
+        _output.Position = end;
+        AddCentral(header, data, offset);
+        return packed;
+    }
+
+    /// <summary>A file entry's header: deflate or stored, AES or not, Zip64 room or not.</summary>
+    private EntryHeader FileHeader(string name, DateTime modified, int level, bool zip64)
+    {
+        var aes = _password is not null;
+        var method = (ushort)(level == 0 ? 0 : 8);
         var version = (ushort)(
             aes ? 51
             : zip64 ? 45
             : 20
         );
         var flags = (ushort)(Utf8Flag | (aes ? EncryptedFlag : 0));
-        var offset = _output.Position;
-        var extra = Extras(zip64, modified, aes, method);
-        WriteLocal(
-            entryName,
-            extra,
+        return new EntryHeader(
+            Encoding.UTF8.GetBytes(name),
             version,
             flags,
             aes ? AesMethod : method,
+            method,
             modified,
-            crc: 0,
-            packed: 0,
-            size: 0,
-            zip64
+            Folder: false
         );
-        var dataStart = _output.Position;
+    }
 
+    /// <summary>Writes a new salt and the password's verifier; the cipher the entry's data then goes through.</summary>
+    private AesCtrWriter StartEncryption()
+    {
+        var salt = RandomNumberGenerator.GetBytes(ZipEncryption.SaltLength(AesStrength));
+        var keyLength = ZipEncryption.KeyLength(AesStrength);
+        var keys = Rfc2898DeriveBytes.Pbkdf2(
+            _password!,
+            salt,
+            ZipEncryption.AesIterations,
+            HashAlgorithmName.SHA1,
+            keyLength * 2 + ZipEncryption.AesVerifier
+        );
+        _output.Write(salt);
+        _output.Write(keys.AsSpan(keyLength * 2, ZipEncryption.AesVerifier));
+        return new AesCtrWriter(new KeptOpen(_output), keys[..keyLength], keys[keyLength..(keyLength * 2)]);
+    }
+
+    /// <summary>
+    /// Copies <paramref name="input"/> into the zip (through the cipher when there is one), deflated unless the level
+    /// is 0; the data's CRC and size.
+    /// </summary>
+    private async Task<(uint Crc, long Size)> WriteDataAsync(
+        Stream input,
+        AesCtrWriter? cipher,
+        int level,
+        Action<int>? read,
+        CancellationToken cancel
+    )
+    {
         var crc = new System.IO.Hashing.Crc32();
         long size = 0;
-        AesCtrWriter? cipher = null;
-        Stream sink = new KeptOpen(_output);
-        if (aes)
-        {
-            var salt = RandomNumberGenerator.GetBytes(ZipEncryption.SaltLength(AesStrength));
-            var keyLength = ZipEncryption.KeyLength(AesStrength);
-            var keys = Rfc2898DeriveBytes.Pbkdf2(
-                _password!,
-                salt,
-                ZipEncryption.AesIterations,
-                HashAlgorithmName.SHA1,
-                keyLength * 2 + ZipEncryption.AesVerifier
-            );
-            _output.Write(salt);
-            _output.Write(keys.AsSpan(keyLength * 2, ZipEncryption.AesVerifier));
-            sink = cipher = new AesCtrWriter(sink, keys[..keyLength], keys[keyLength..(keyLength * 2)]);
-        }
+        Stream sink = (Stream?)cipher ?? new KeptOpen(_output);
         var payloadStart = _output.Position;
         var deflate =
-            method == 8
+            level != 0
                 ? new DeflateStream(sink, new ZLibCompressionOptions { CompressionLevel = level }, leaveOpen: true)
                 : null;
         var top = deflate ?? sink;
@@ -184,49 +204,26 @@ public sealed class ZipWriter : IDisposable, IAsyncDisposable
         // .NET writes nothing for no data; a deflate stream holds at least its last, empty block (7-Zip says so).
         if (deflate is not null && _output.Position == payloadStart)
             sink.Write([0x03, 0x00]);
-        if (cipher is not null)
-        {
-            _output.Write(cipher.AuthenticationCode());
-            cipher.Dispose();
-        }
-        var end = _output.Position;
-        var packed = end - dataStart;
-        if (!zip64 && (packed >= uint.MaxValue || size >= uint.MaxValue))
-            throw new IOException($"“{name}” grew while it was compressed: try again.");
+        return (crc.GetCurrentHashAsUInt32(), size);
+    }
 
-        // AE-2 keeps no CRC: the authentication code checks the data.
-        var stored = aes ? 0u : crc.GetCurrentHashAsUInt32();
+    /// <summary>Writes the entry's CRC and sizes back into its local header (Zip64 sizes in its extra).</summary>
+    private void PatchLocal(long offset, EntryHeader header, EntryData data, bool zip64)
+    {
         _output.Position = offset + 14;
         Span<byte> sizes = stackalloc byte[12];
-        BinaryPrimitives.WriteUInt32LittleEndian(sizes, stored);
-        BinaryPrimitives.WriteUInt32LittleEndian(sizes[4..], zip64 ? uint.MaxValue : (uint)packed);
-        BinaryPrimitives.WriteUInt32LittleEndian(sizes[8..], zip64 ? uint.MaxValue : (uint)size);
+        BinaryPrimitives.WriteUInt32LittleEndian(sizes, data.Crc);
+        BinaryPrimitives.WriteUInt32LittleEndian(sizes[4..], zip64 ? uint.MaxValue : (uint)data.Packed);
+        BinaryPrimitives.WriteUInt32LittleEndian(sizes[8..], zip64 ? uint.MaxValue : (uint)data.Size);
         _output.Write(sizes);
-        if (zip64)
-        {
-            // The Zip64 extra is the first: after the name and its 4-byte head.
-            _output.Position = offset + 30 + entryName.Length + 4;
-            Span<byte> large = stackalloc byte[16];
-            BinaryPrimitives.WriteInt64LittleEndian(large, size);
-            BinaryPrimitives.WriteInt64LittleEndian(large[8..], packed);
-            _output.Write(large);
-        }
-        _output.Position = end;
-        AddCentral(
-            entryName,
-            version,
-            flags,
-            aes ? AesMethod : method,
-            modified,
-            stored,
-            packed,
-            size,
-            offset,
-            folder: false,
-            aes,
-            method
-        );
-        return packed;
+        if (!zip64)
+            return;
+        // The Zip64 extra is the first: after the name and its 4-byte head.
+        _output.Position = offset + 30 + header.Name.Length + 4;
+        Span<byte> large = stackalloc byte[16];
+        BinaryPrimitives.WriteInt64LittleEndian(large, data.Size);
+        BinaryPrimitives.WriteInt64LittleEndian(large[8..], data.Packed);
+        _output.Write(large);
     }
 
     /// <summary>Writes the central directory and its end: the zip is complete.</summary>
@@ -270,53 +267,31 @@ public sealed class ZipWriter : IDisposable, IAsyncDisposable
         _output.Flush();
     }
 
-    private void WriteLocal(
-        byte[] name,
-        byte[] extra,
-        ushort version,
-        ushort flags,
-        ushort method,
-        DateTime modified,
-        uint crc,
-        long packed,
-        long size,
-        bool zip64
-    )
+    /// <summary>A local header, its CRC and sizes zero until <see cref="PatchLocal"/> writes them back.</summary>
+    private void WriteLocal(EntryHeader entry, byte[] extra, bool zip64)
     {
         Span<byte> header = stackalloc byte[30];
         BinaryPrimitives.WriteUInt32LittleEndian(header, LocalSignature);
-        BinaryPrimitives.WriteUInt16LittleEndian(header[4..], version);
-        BinaryPrimitives.WriteUInt16LittleEndian(header[6..], flags);
-        BinaryPrimitives.WriteUInt16LittleEndian(header[8..], method);
-        var (time, date) = DosTime(modified);
+        BinaryPrimitives.WriteUInt16LittleEndian(header[4..], entry.Version);
+        BinaryPrimitives.WriteUInt16LittleEndian(header[6..], entry.Flags);
+        BinaryPrimitives.WriteUInt16LittleEndian(header[8..], entry.Method);
+        var (time, date) = DosTime(entry.Modified);
         BinaryPrimitives.WriteUInt16LittleEndian(header[10..], time);
         BinaryPrimitives.WriteUInt16LittleEndian(header[12..], date);
-        BinaryPrimitives.WriteUInt32LittleEndian(header[14..], crc);
-        BinaryPrimitives.WriteUInt32LittleEndian(header[18..], zip64 ? uint.MaxValue : (uint)packed);
-        BinaryPrimitives.WriteUInt32LittleEndian(header[22..], zip64 ? uint.MaxValue : (uint)size);
-        BinaryPrimitives.WriteUInt16LittleEndian(header[26..], (ushort)name.Length);
+        BinaryPrimitives.WriteUInt32LittleEndian(header[14..], 0);
+        BinaryPrimitives.WriteUInt32LittleEndian(header[18..], zip64 ? uint.MaxValue : 0u);
+        BinaryPrimitives.WriteUInt32LittleEndian(header[22..], zip64 ? uint.MaxValue : 0u);
+        BinaryPrimitives.WriteUInt16LittleEndian(header[26..], (ushort)entry.Name.Length);
         BinaryPrimitives.WriteUInt16LittleEndian(header[28..], (ushort)extra.Length);
         _output.Write(header);
-        _output.Write(name);
+        _output.Write(entry.Name);
         _output.Write(extra);
     }
 
-    private void AddCentral(
-        byte[] name,
-        ushort version,
-        ushort flags,
-        ushort method,
-        DateTime modified,
-        uint crc,
-        long packed,
-        long size,
-        long offset,
-        bool folder,
-        bool aes,
-        ushort realMethod = 0
-    )
+    /// <summary>The entry's record of the central directory (kept in the temporary file until the end).</summary>
+    private void AddCentral(EntryHeader entry, EntryData data, long offset)
     {
-        var largeSize = size >= uint.MaxValue || packed >= uint.MaxValue;
+        var largeSize = data.Size >= uint.MaxValue || data.Packed >= uint.MaxValue;
         var largeOffset = offset >= uint.MaxValue;
         var extra = new List<byte>();
         if (largeSize || largeOffset)
@@ -324,8 +299,8 @@ public sealed class ZipWriter : IDisposable, IAsyncDisposable
             var fields = new List<byte>();
             if (largeSize)
             {
-                fields.AddRange(BitConverter.GetBytes(size));
-                fields.AddRange(BitConverter.GetBytes(packed));
+                fields.AddRange(BitConverter.GetBytes(data.Size));
+                fields.AddRange(BitConverter.GetBytes(data.Packed));
             }
             if (largeOffset)
                 fields.AddRange(BitConverter.GetBytes(offset));
@@ -333,31 +308,48 @@ public sealed class ZipWriter : IDisposable, IAsyncDisposable
             extra.AddRange(BitConverter.GetBytes((ushort)fields.Count));
             extra.AddRange(fields);
         }
-        extra.AddRange(Extras(zip64: false, modified, aes, realMethod));
-        if (largeSize || largeOffset)
-            version = Math.Max(version, (ushort)45);
+        var aes = (entry.Flags & EncryptedFlag) != 0;
+        extra.AddRange(Extras(zip64: false, entry.Modified, aes, entry.DataMethod));
+        var version = largeSize || largeOffset ? Math.Max(entry.Version, (ushort)45) : entry.Version;
 
         Span<byte> record = stackalloc byte[46];
         BinaryPrimitives.WriteUInt32LittleEndian(record, CentralSignature);
         BinaryPrimitives.WriteUInt16LittleEndian(record[4..], 63); // made by: MS-DOS attributes, spec 6.3
         BinaryPrimitives.WriteUInt16LittleEndian(record[6..], version);
-        BinaryPrimitives.WriteUInt16LittleEndian(record[8..], flags);
-        BinaryPrimitives.WriteUInt16LittleEndian(record[10..], method);
-        var (time, date) = DosTime(modified);
+        BinaryPrimitives.WriteUInt16LittleEndian(record[8..], entry.Flags);
+        BinaryPrimitives.WriteUInt16LittleEndian(record[10..], entry.Method);
+        var (time, date) = DosTime(entry.Modified);
         BinaryPrimitives.WriteUInt16LittleEndian(record[12..], time);
         BinaryPrimitives.WriteUInt16LittleEndian(record[14..], date);
-        BinaryPrimitives.WriteUInt32LittleEndian(record[16..], crc);
-        BinaryPrimitives.WriteUInt32LittleEndian(record[20..], largeSize ? uint.MaxValue : (uint)packed);
-        BinaryPrimitives.WriteUInt32LittleEndian(record[24..], largeSize ? uint.MaxValue : (uint)size);
-        BinaryPrimitives.WriteUInt16LittleEndian(record[28..], (ushort)name.Length);
+        BinaryPrimitives.WriteUInt32LittleEndian(record[16..], data.Crc);
+        BinaryPrimitives.WriteUInt32LittleEndian(record[20..], largeSize ? uint.MaxValue : (uint)data.Packed);
+        BinaryPrimitives.WriteUInt32LittleEndian(record[24..], largeSize ? uint.MaxValue : (uint)data.Size);
+        BinaryPrimitives.WriteUInt16LittleEndian(record[28..], (ushort)entry.Name.Length);
         BinaryPrimitives.WriteUInt16LittleEndian(record[30..], (ushort)extra.Count);
-        BinaryPrimitives.WriteUInt32LittleEndian(record[38..], folder ? 0x10u : 0x20u);
+        BinaryPrimitives.WriteUInt32LittleEndian(record[38..], entry.Folder ? 0x10u : 0x20u);
         BinaryPrimitives.WriteUInt32LittleEndian(record[42..], largeOffset ? uint.MaxValue : (uint)offset);
         _directory.Write(record);
-        _directory.Write(name);
+        _directory.Write(entry.Name);
         _directory.Write(extra.ToArray());
         _entries++;
     }
+
+    /// <summary>What an entry's local header and its central record share.</summary>
+    /// <param name="Name">UTF-8; a folder's ends with <c>/</c>.</param>
+    /// <param name="Method">As written in the headers: 99 for AES.</param>
+    /// <param name="DataMethod">The data's: 0 stored, 8 deflate (named in AES' extra field).</param>
+    private readonly record struct EntryHeader(
+        byte[] Name,
+        ushort Version,
+        ushort Flags,
+        ushort Method,
+        ushort DataMethod,
+        DateTime Modified,
+        bool Folder
+    );
+
+    /// <summary>An entry's data once written: its CRC (0 with AES), its bytes in the zip and its size.</summary>
+    private readonly record struct EntryData(uint Crc, long Packed, long Size);
 
     /// <summary>
     /// The extra fields: Zip64 room (local headers that may need it), the time in UTC, AES' description.
