@@ -1,8 +1,12 @@
 namespace Otools.Net.Sfe.Core.Files;
 
+/// <summary>How saving over a file ended.</summary>
 public enum OverwriteStatus
 {
+    /// <summary>Saved.</summary>
     Done,
+
+    /// <summary>The file is not there any more.</summary>
     NotFound,
 
     /// <summary>Its content is not the version the editor started from (changed elsewhere meanwhile).</summary>

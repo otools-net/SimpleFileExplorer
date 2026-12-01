@@ -9,6 +9,7 @@ public enum ConflictChoice
     /// <summary>The item there goes to the trash (needs the right to delete there), this one takes its place.</summary>
     Replace,
 
+    /// <summary>This one is left out; the item there stays.</summary>
     Skip,
 
     /// <summary>This one gets a free name: <c>name (2).ext</c>.</summary>

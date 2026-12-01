@@ -88,6 +88,7 @@ public sealed class TrashListing(IDbContextFactory<SfeDbContext> dbFactory, Tras
         return new TrashSize(bytes, unknown);
     }
 
+    /// <summary>The entry <paramref name="id"/>; null when it is no longer in the trash.</summary>
     public async Task<TrashItem?> FindAsync(int id, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);

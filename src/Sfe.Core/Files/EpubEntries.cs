@@ -67,6 +67,7 @@ public static class EpubEntries
         }
     }
 
+    /// <summary>The media type a book's file is served with, by its extension.</summary>
     public static string ContentTypeOf(string entry) =>
         Types.TryGetValue(Path.GetExtension(entry), out var type) ? type : "application/octet-stream";
 

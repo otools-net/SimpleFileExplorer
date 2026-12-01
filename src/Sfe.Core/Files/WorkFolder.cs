@@ -13,6 +13,7 @@ namespace Otools.Net.Sfe.Core.Files;
 /// </summary>
 public sealed class WorkFolder(LibraryPaths paths, IOptionsMonitor<SfeOptions> options)
 {
+    /// <summary>The work folder's name at the library's root.</summary>
     public const string Name = LibraryPaths.WorkFolderName;
 
     /// <summary>
@@ -21,6 +22,7 @@ public sealed class WorkFolder(LibraryPaths paths, IOptionsMonitor<SfeOptions> o
     /// </summary>
     public const string ServerFolderName = "work";
 
+    /// <summary>Where the work folder is: at the library's root or in the server's data folder.</summary>
     public WorkFolderLocation Location => options.CurrentValue.Files.WorkFolder;
 
     /// <summary>The library this work folder belongs to.</summary>

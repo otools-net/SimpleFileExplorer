@@ -7,6 +7,7 @@ namespace Otools.Net.Sfe.Core.Files;
 /// </summary>
 public sealed record StorageUsage(bool Reported, long? Used, long? Total, long? Free)
 {
+    /// <summary>Nothing known: the place does not tell its space.</summary>
     public static StorageUsage NotReported { get; } = new(false, null, null, null);
 
     /// <summary>A drive's space: what isn't free is used.</summary>

@@ -1,7 +1,9 @@
 namespace Otools.Net.Sfe.Core.Files;
 
+/// <summary>How a change to the library's files ended.</summary>
 public enum FileOperationStatus
 {
+    /// <summary>It was done.</summary>
     Done,
 
     /// <summary>The file or folder (or the folder to create one in) is not in the library.</summary>

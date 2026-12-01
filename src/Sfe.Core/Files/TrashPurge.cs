@@ -35,8 +35,10 @@ public sealed class TrashPurge(
     /// <summary>The purge running; for tests.</summary>
     internal Task Completion { get; private set; } = Task.CompletedTask;
 
+    /// <summary>The days an entry stays in the trash before the purge deletes it; 0: until it is emptied.</summary>
     public int RetentionDays => Math.Max(0, options.CurrentValue.Files.Trash.RetentionDays);
 
+    /// <summary>Whether the purge runs, since when, and how many entries it deleted.</summary>
     public TrashPurgeStatus PurgeStatus
     {
         get
@@ -93,6 +95,7 @@ public sealed class TrashPurge(
         }
     }
 
+    /// <summary>Stops the purge running; false when none runs.</summary>
     public bool CancelPurge()
     {
         lock (_gate)
@@ -118,6 +121,7 @@ public sealed class TrashPurge(
         TryStartPurge(TaskTrigger.Automatic);
     }
 
+    /// <summary>Stops the purge running, at the server's shutdown.</summary>
     public void Dispose()
     {
         _shutdown.Cancel();

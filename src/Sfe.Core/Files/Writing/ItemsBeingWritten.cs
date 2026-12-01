@@ -123,6 +123,7 @@ public sealed class ItemsBeingWritten(LibraryPaths paths) : IDisposable
         }
     }
 
+    /// <summary>Stops telling progress, at the library's end.</summary>
     public void Dispose()
     {
         lock (_gate)

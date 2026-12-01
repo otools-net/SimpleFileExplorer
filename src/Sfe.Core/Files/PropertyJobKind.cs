@@ -1,5 +1,6 @@
 namespace Otools.Net.Sfe.Core.Files;
 
+/// <summary>What a property job works out.</summary>
 public enum PropertyJobKind
 {
     /// <summary>Counts a folder's files, folders and bytes on the disk.</summary>

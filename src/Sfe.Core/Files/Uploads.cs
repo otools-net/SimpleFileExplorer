@@ -22,6 +22,7 @@ public sealed class Uploads(
     ILogger<Uploads> logger
 )
 {
+    /// <summary>The uploads' folder in the work folder.</summary>
     public const string FolderName = UploadRecords.FolderName;
 
     /// <summary>
@@ -91,6 +92,7 @@ public sealed class Uploads(
         return [.. records.All().Values.Where(u => all || u.OwnerId == ownerId).OrderBy(u => u.Started)];
     }
 
+    /// <summary>The unfinished upload <paramref name="id"/>; null when there is none.</summary>
     public UploadInfo? Find(string? id) => records.Find(id);
 
     /// <summary>Removes an unfinished upload and what it received.</summary>

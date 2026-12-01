@@ -9,10 +9,19 @@ namespace Otools.Net.Sfe.Core.Files;
 /// </summary>
 public static class TextCodec
 {
+    /// <summary>UTF-8 without a byte order mark.</summary>
     public const string Utf8 = "utf-8";
+
+    /// <summary>UTF-8 with its byte order mark (EF BB BF).</summary>
     public const string Utf8Bom = "utf-8-bom";
+
+    /// <summary>UTF-16, little-endian, with its mark (FF FE).</summary>
     public const string Utf16Le = "utf-16le";
+
+    /// <summary>UTF-16, big-endian, with its mark (FE FF).</summary>
     public const string Utf16Be = "utf-16be";
+
+    /// <summary>The western Windows code page ("ANSI").</summary>
     public const string Windows1252 = "windows-1252";
 
     /// <summary>How many bytes at the start are looked at for a NUL (as git and grep do).</summary>

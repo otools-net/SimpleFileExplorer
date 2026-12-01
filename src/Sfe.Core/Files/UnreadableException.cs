@@ -8,5 +8,6 @@ namespace Otools.Net.Sfe.Core.Files;
 public sealed class UnreadableException(string? inside, Exception inner)
     : UnauthorizedAccessException(inner.Message, inner)
 {
+    /// <summary>The library path of the item refused inside the one acted on; null when it is that one.</summary>
     public string? Inside { get; } = inside;
 }

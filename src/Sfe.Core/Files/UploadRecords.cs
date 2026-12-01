@@ -12,6 +12,7 @@ namespace Otools.Net.Sfe.Core.Files;
 /// </summary>
 public sealed class UploadRecords(WorkFolder work, ILogger<Uploads> logger)
 {
+    /// <summary>The uploads' folder in the work folder.</summary>
     public const string FolderName = "uploads";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -27,6 +28,7 @@ public sealed class UploadRecords(WorkFolder work, ILogger<Uploads> logger)
     /// <summary>Every unfinished upload, by id.</summary>
     public ConcurrentDictionary<string, UploadInfo> All() => Load();
 
+    /// <summary>The unfinished upload <paramref name="id"/>; null when there is none.</summary>
     public UploadInfo? Find(string? id) => id is not null && Load().TryGetValue(id, out var upload) ? upload : null;
 
     /// <summary>Writes the record and keeps it in memory.</summary>

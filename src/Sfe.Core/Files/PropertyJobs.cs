@@ -15,6 +15,7 @@ public sealed class PropertyJobs(ILogger<PropertyJobs> logger)
     /// <summary>Files and folders one count goes through at most.</summary>
     public const int MaxCountedEntries = 2_000_000;
 
+    /// <summary>How long a job that ended is kept for the person to read its answer.</summary>
     public static readonly TimeSpan Keep = TimeSpan.FromMinutes(10);
 
     private const int ReadBuffer = 1024 * 1024;

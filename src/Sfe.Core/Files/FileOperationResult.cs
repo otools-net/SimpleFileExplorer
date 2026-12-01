@@ -12,5 +12,6 @@ public sealed record FileOperationResult(
     int? TrashId = null
 )
 {
+    /// <summary>Not done, and why.</summary>
     public static FileOperationResult Fail(FileOperationStatus status, string message) => new(status, Message: message);
 }

@@ -10,6 +10,7 @@ namespace Otools.Net.Sfe.Core.Files;
 /// </summary>
 public static class MountPoints
 {
+    /// <summary>How long the list of mounts read is used before it is read again.</summary>
     public static readonly TimeSpan KeptFor = TimeSpan.FromMinutes(2);
 
     private const string MountInfo = "/proc/self/mountinfo";

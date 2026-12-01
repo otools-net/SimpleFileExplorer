@@ -26,7 +26,10 @@ public sealed class Trash(
     ILogger<Trash> logger
 )
 {
+    /// <summary>The trash's folder in the work folder.</summary>
     public const string FolderName = "trash";
+
+    /// <summary>The most entries a page of the trash holds.</summary>
     public const int MaxPageSize = 200;
 
     /// <summary>The count of the sidebar's Trash link stops here (shown "99+").</summary>

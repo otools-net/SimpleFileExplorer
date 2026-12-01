@@ -30,6 +30,7 @@ public sealed class ItemWrite : IDisposable
     /// <summary>The bytes written so far.</summary>
     public long Done => Interlocked.Read(ref _done);
 
+    /// <summary>More bytes written.</summary>
     public void Add(long bytes) => Interlocked.Add(ref _done, bytes);
 
     /// <summary>How far it is (an extraction: how far in the archive).</summary>
@@ -42,5 +43,6 @@ public sealed class ItemWrite : IDisposable
         return Interlocked.Exchange(ref _told, done) != done;
     }
 
+    /// <summary>The write ended: it is no longer shown as being written.</summary>
     public void Dispose() => _owner.End(this);
 }

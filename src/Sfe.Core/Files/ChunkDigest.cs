@@ -10,6 +10,7 @@ namespace Otools.Net.Sfe.Core.Files;
 /// </summary>
 public static class ChunkDigest
 {
+    /// <summary>The header that carries a chunk's digest.</summary>
     public const string Header = "Content-Digest";
 
     private const string Algorithm = "sha-256";

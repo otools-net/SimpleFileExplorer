@@ -9,6 +9,7 @@ namespace Otools.Net.Sfe.Core.Files;
 /// <param name="Token">Size, time and a hash of the bytes, compared as a whole (an HTTP entity tag).</param>
 public sealed record FileVersion(string Token, long Size, DateTime Modified)
 {
+    /// <summary>The version of <paramref name="bytes"/>, read with the time <paramref name="modified"/>.</summary>
     public static FileVersion Of(ReadOnlySpan<byte> bytes, DateTime modified) =>
         new(
             $"{bytes.Length:x}-{modified.Ticks:x}-{Convert.ToHexStringLower(SHA256.HashData(bytes))[..16]}",
