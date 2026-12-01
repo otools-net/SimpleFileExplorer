@@ -277,69 +277,74 @@ export class LibraryPageComponent implements OnInit {
     }
 
     protected onKeydown(event: KeyboardEvent): void {
-        const target = event.target as Element;
         // A selection checkbox is an input, but not one being typed in.
-        const typing = target.closest?.('input:not([type="checkbox"]), select, textarea, dialog');
-        if (
-            !typing &&
-            (event.ctrlKey || event.metaKey) &&
-            event.key.toLowerCase() === 'a' &&
-            this.store.items().length
-        ) {
+        if ((event.target as Element).closest?.('input:not([type="checkbox"]), select, textarea, dialog')) return;
+        if (this.selectAllByKey(event) || this.onListingKey(event) || this.clipboardByKey(event)) return;
+        if (this.newFolderByKey(event) || event.ctrlKey || event.metaKey) return;
+        if (event.key === 'Delete' && !event.altKey) this.deleteByKey(event);
+        // Properties: Alt+Enter as in Explorer.
+        else if (event.key === 'Enter' && event.altKey && !event.shiftKey) this.propertiesByKey(event);
+        else if (event.key === 'F2') this.renameByKey(event);
+        else this.onPlaceKey(event);
+    }
+
+    /** Ctrl+A selects every item listed; true when done. */
+    private selectAllByKey(event: KeyboardEvent): boolean {
+        const ctrl = event.ctrlKey || event.metaKey;
+        if (!ctrl || event.key.toLowerCase() !== 'a' || !this.store.items().length) return false;
+        event.preventDefault();
+        this.store.selectAll();
+        return true;
+    }
+
+    /** Ctrl+C, Ctrl+X, Ctrl+V (without Alt or Shift): the clipboard of items; true when done. */
+    private clipboardByKey(event: KeyboardEvent): boolean {
+        const ctrl = event.ctrlKey || event.metaKey;
+        if (!ctrl || event.altKey || event.shiftKey || !this.onClipboardKey(event.key.toLowerCase())) return false;
+        event.preventDefault();
+        return true;
+    }
+
+    /** New folder: Ctrl+Shift+N as in Explorer where the browser leaves it to the page (Chrome keeps it), Shift+N. */
+    private newFolderByKey(event: KeyboardEvent): boolean {
+        if (!event.shiftKey || event.altKey || event.key.toLowerCase() !== 'n' || !this.canCreateFolder()) return false;
+        event.preventDefault();
+        this.dialogs.name()?.newFolder();
+        return true;
+    }
+
+    /** Delete: the selection, else the item with the focus; Shift: for good. */
+    private deleteByKey(event: KeyboardEvent): void {
+        const items = this.store.selection().size
+            ? this.store.selectedItems()
+            : [this.focusedItem()].filter((item): item is LibraryItem => item !== null);
+        if (items.length && this.fileActions.delete(items, event.shiftKey)) event.preventDefault();
+    }
+
+    /** The properties of the item with the focus, else of the only one selected. */
+    private propertiesByKey(event: KeyboardEvent): void {
+        const selected = this.store.selectedItems();
+        const item = this.focusedItem() ?? (selected.length === 1 ? selected[0] : null);
+        if (!item || !this.menu.canSeeProperties()) return;
+        event.preventDefault();
+        void this.dialogs.properties()?.open(item);
+    }
+
+    /** F2 renames the item with the focus; several selected are renamed together. */
+    private renameByKey(event: KeyboardEvent): void {
+        if (this.menu.renameSelection()) {
             event.preventDefault();
-            this.store.selectAll();
             return;
         }
-        if (!typing && this.onListingKey(event)) return;
-        if (
-            !typing &&
-            (event.ctrlKey || event.metaKey) &&
-            !event.altKey &&
-            !event.shiftKey &&
-            this.onClipboardKey(event.key.toLowerCase())
-        ) {
-            event.preventDefault();
-            return;
-        }
-        // New folder: Ctrl+Shift+N as in Explorer where the browser leaves it to the page (Chrome keeps it), Shift+N.
-        if (!typing && event.shiftKey && !event.altKey && event.key.toLowerCase() === 'n' && this.canCreateFolder()) {
-            event.preventDefault();
-            this.dialogs.name()?.newFolder();
-            return;
-        }
-        if (typing || event.ctrlKey || event.metaKey) return;
+        const item = this.focusedItem();
+        if (!item || !this.menu.canRename(item)) return;
+        event.preventDefault();
+        this.dialogs.name()?.rename(item);
+    }
+
+    /** The keys of the page: search (/), its help (?), the parent and sibling folders, Escape. */
+    private onPlaceKey(event: KeyboardEvent): void {
         const { path, q } = this.store.route();
-        if (event.key === 'Delete' && !event.altKey) {
-            // The selection, else the item with the focus; Shift: for good.
-            const items = this.store.selection().size
-                ? this.store.selectedItems()
-                : [this.focusedItem()].filter((item): item is LibraryItem => item !== null);
-            if (items.length && this.fileActions.delete(items, event.shiftKey)) event.preventDefault();
-            return;
-        }
-        // Properties: Alt+Enter as in Explorer, of the item with the focus (else the only one selected).
-        if (event.key === 'Enter' && event.altKey && !event.shiftKey) {
-            const selected = this.store.selectedItems();
-            const item = this.focusedItem() ?? (selected.length === 1 ? selected[0] : null);
-            if (item && this.menu.canSeeProperties()) {
-                event.preventDefault();
-                void this.dialogs.properties()?.open(item);
-            }
-            return;
-        }
-        if (event.key === 'F2') {
-            // Several selected: renamed together.
-            if (this.menu.renameSelection()) {
-                event.preventDefault();
-                return;
-            }
-            const item = this.focusedItem();
-            if (item && this.menu.canRename(item)) {
-                event.preventDefault();
-                this.dialogs.name()?.rename(item);
-            }
-            return;
-        }
         if (event.key === '/') {
             event.preventDefault();
             this.topbar()?.searchBox().focus();
