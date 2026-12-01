@@ -3,7 +3,6 @@ using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
@@ -19,7 +18,7 @@ namespace Otools.Net.Sfe.Core.Files;
 /// work folder (<c>uploads/{id}.part</c> and its <c>{id}.json</c>), so they survive restarts and the uploader's reload;
 /// those idle longer than <c>Files:Uploads:KeepUnfinishedHours</c> are removed.
 /// </summary>
-public sealed class Uploads(
+public sealed partial class Uploads(
     IDbContextFactory<SfeDbContext> dbFactory,
     LibraryPaths paths,
     UploadRecords records,
@@ -63,38 +62,12 @@ public sealed class Uploads(
         Sweep();
         if (await places.CheckAsync(start.Target, start.Name, access) is { Error: { } error })
             return new UploadChunkResult(error.Status, null, error.Message);
-        if (start.Size < 0)
-            return new UploadChunkResult(FileOperationStatus.Invalid, null, "The size is not valid.");
-        var name = Base(start.Name!);
-        if (Settings.Uploads.MaxFileSizeMegabytes is > 0 and var max && start.Size > max * 1024L * 1024)
-        {
-            return new UploadChunkResult(
-                FileOperationStatus.Invalid,
-                null,
-                $"“{name}” is larger than the {max:N0} MB a file may have here."
-            );
-        }
-
+        if (SizeRefusal(start) is { } sizeRefused)
+            return sizeRefused;
         if (!paths.TryResolve(start.Target, out var targetFull))
             return new UploadChunkResult(FileOperationStatus.NotFound, null, "The folder was not found.");
-        if (!HasRoom(records.Folder, start.Size) || !HasRoom(targetFull, start.Size))
-        {
-            return new UploadChunkResult(
-                FileOperationStatus.Failed,
-                null,
-                $"“{name}” can't be uploaded: the drive would keep less than {Margin / 1024 / 1024:N0} MB free."
-            );
-        }
-
-        var all = records.All();
-        if (all.Values.Count(u => u.OwnerId == actor.AccountId) >= MaxPerOwner)
-        {
-            return new UploadChunkResult(
-                FileOperationStatus.Conflict,
-                null,
-                $"You have {MaxPerOwner} unfinished uploads: finish or cancel some first."
-            );
-        }
+        if (RoomOrCountRefusal(start, targetFull, actor) is { } refused)
+            return refused;
 
         var now = DateTimeOffset.UtcNow;
         var upload = new UploadInfo(
@@ -179,171 +152,6 @@ public sealed class Uploads(
         }
     }
 
-    /// <summary>
-    /// Puts a fully received upload into the library: the folders of a folder upload are made, a name taken is answered
-    /// as <paramref name="conflicts"/> says (<see cref="ConflictChoice.Ask"/>:
-    /// <see cref="FileOperationStatus.Exists"/>, to ask the person and finish again), the file is indexed. A skipped
-    /// upload is removed.
-    /// </summary>
-    public async Task<FileOperationResult> FinishAsync(
-        string id,
-        ConflictChoice conflicts,
-        FileActor actor,
-        IUploadAccess access,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var gate = _gates.GetOrAdd(id, _ => new SemaphoreSlim(1, 1));
-        await gate.WaitAsync(cancellationToken);
-        try
-        {
-            if (Find(id) is not { } upload || !File.Exists(PartPath(id)))
-            {
-                return FileOperationResult.Fail(
-                    FileOperationStatus.NotFound,
-                    "This upload is not there any more: start it again."
-                );
-            }
-
-            if (upload.Received != upload.Size || new FileInfo(PartPath(id)).Length != upload.Size)
-            {
-                return FileOperationResult.Fail(
-                    FileOperationStatus.Invalid,
-                    $"“{Base(upload.Name)}” is not fully uploaded yet."
-                );
-            }
-            // The person's access now (it may have changed since the start), and the place still there.
-            if (await places.CheckAsync(upload.Target, upload.Name, access) is { Error: { } error })
-                return error;
-
-            var segments = upload.Name.Split('/');
-            if (!paths.TryResolve(upload.Target, out var folder))
-                return FileOperationResult.Fail(FileOperationStatus.NotFound, "The folder was not found.");
-            var folderPath = paths.ToRelative(folder)!;
-            var created = new List<string>();
-            foreach (var segment in segments[..^1])
-            {
-                folder = Path.Join(folder, segment);
-                folderPath = Join(folderPath, segment);
-                if (File.Exists(folder))
-                {
-                    return FileOperationResult.Fail(
-                        FileOperationStatus.Exists,
-                        $"There is a file named “{segment}” where its folder would go."
-                    );
-                }
-
-                if (!Directory.Exists(folder))
-                    created.Add(folder);
-            }
-
-            var name = segments[^1];
-            var destination = Path.Join(folder, name);
-            if (File.Exists(destination) || Directory.Exists(destination))
-            {
-                var existingPath = Join(folderPath, name);
-                switch (conflicts)
-                {
-                    case ConflictChoice.Skip:
-                        Remove(upload);
-                        return FileOperationResult.Fail(
-                            FileOperationStatus.Skipped,
-                            $"“{name}” was left out: there is one of that name there."
-                        );
-                    case ConflictChoice.KeepBoth:
-                        name = FileNames.KeepBoth(name, false, n =>
-                            File.Exists(Path.Join(folder, n)) || Directory.Exists(Path.Join(folder, n))
-                        ) ?? throw new IOException("No free name.");
-                        destination = Path.Join(folder, name);
-                        break;
-                    case ConflictChoice.Replace when File.Exists(destination):
-                        var right = trash.AlwaysPermanent ? Rights.DeletePermanently : Rights.DeleteFiles;
-                        if (!await access.MayAsync(existingPath, right))
-                        {
-                            return FileOperationResult.Fail(
-                                FileOperationStatus.Forbidden,
-                                $"You may not replace “{name}” there."
-                            );
-                        }
-
-                        using (var hold = scans.TryBeginOperation(destination))
-                        {
-                            if (hold is null)
-                                return ScanRunning();
-                            if (trash.AlwaysPermanent)
-                            {
-                                await trash.DeleteForGoodAsync(
-                                    destination,
-                                    existingPath,
-                                    false,
-                                    actor,
-                                    cancellationToken
-                                );
-                            }
-                            else
-                            {
-                                await trash.MoveInAsync(destination, existingPath, false, actor, cancellationToken);
-                            }
-                        }
-                        break;
-                    default:
-                        return FileOperationResult.Fail(
-                            FileOperationStatus.Exists,
-                            $"There is already a file or folder named “{name}” here."
-                        );
-                }
-            }
-            if (await TooLongForTheIndexAsync(destination, cancellationToken) is { } tooLong)
-                return FileOperationResult.Fail(FileOperationStatus.Invalid, tooLong);
-
-            using (var hold = scans.TryBeginOperation(destination))
-            {
-                if (hold is null)
-                    return ScanRunning();
-                try
-                {
-                    foreach (var made in created)
-                        Directory.CreateDirectory(made);
-                    File.Move(PartPath(id), destination, overwrite: false);
-                    if (upload.Modified is { } modified)
-                        File.SetLastWriteTimeUtc(destination, modified.UtcDateTime);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    logger.LogWarning(
-                        ex,
-                        "{Account} could not finish uploading {Name} to {Target}",
-                        actor.Name,
-                        upload.Name,
-                        Display(upload.Target)
-                    );
-                    return FileOperations.DiskFailure(ex, $"“{name}” could not be saved");
-                }
-            }
-            Remove(upload);
-
-            try
-            {
-                // Indexed at once (with the folders made on the way), so that it shows as indexed and can be tagged.
-                await indexer.IndexFilesAsync([destination], cancellationToken);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                logger.LogWarning(ex, "The upload {Path} could not be indexed: the next scan does", destination);
-            }
-            browser.Invalidate(Path.GetDirectoryName(destination)!);
-            if (created.Count > 0 && Path.GetDirectoryName(created[0]) is { } top)
-                browser.Invalidate(top);
-            var item = browser.ToItem(new FileInfo(destination))!;
-            logger.LogInformation("{Account} uploaded {Path} ({Size} bytes)", actor.Name, item.Path, upload.Size);
-            return new FileOperationResult(FileOperationStatus.Done, item);
-        }
-        finally
-        {
-            gate.Release();
-        }
-    }
-
     /// <summary>Removes an unfinished upload and what it received.</summary>
     public bool Cancel(string id, FileActor actor)
     {
@@ -399,13 +207,41 @@ public sealed class Uploads(
         return removed;
     }
 
-    private async Task<string?> TooLongForTheIndexAsync(string full, CancellationToken cancellationToken)
+    /// <summary>Why <paramref name="start"/>'s size is refused: not a size, or over the largest allowed.</summary>
+    private UploadChunkResult? SizeRefusal(UploadStart start)
     {
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        return db.PathLengthLimit is { } limit && full.Length > limit
-            ? $"“{Path.GetFileName(full)}” can't go there: its full path would pass the {limit} characters the index "
-                + $"can keep."
-            : null;
+        if (start.Size < 0)
+            return new UploadChunkResult(FileOperationStatus.Invalid, null, "The size is not valid.");
+        var max = Settings.Uploads.MaxFileSizeMegabytes;
+        if (max <= 0 || start.Size <= max * 1024L * 1024)
+            return null;
+        return new UploadChunkResult(
+            FileOperationStatus.Invalid,
+            null,
+            $"“{Base(start.Name!)}” is larger than the {max:N0} MB a file may have here."
+        );
+    }
+
+    /// <summary>Why an upload can't start: too little free space, or too many unfinished uploads.</summary>
+    private UploadChunkResult? RoomOrCountRefusal(UploadStart start, string targetFull, FileActor actor)
+    {
+        if (!HasRoom(records.Folder, start.Size) || !HasRoom(targetFull, start.Size))
+        {
+            return new UploadChunkResult(
+                FileOperationStatus.Failed,
+                null,
+                $"“{Base(start.Name!)}” can't be uploaded: the drive would keep less than "
+                    + $"{Margin / 1024 / 1024:N0} MB free."
+            );
+        }
+
+        if (records.All().Values.Count(u => u.OwnerId == actor.AccountId) < MaxPerOwner)
+            return null;
+        return new UploadChunkResult(
+            FileOperationStatus.Conflict,
+            null,
+            $"You have {MaxPerOwner} unfinished uploads: finish or cancel some first."
+        );
     }
 
     private void Remove(UploadInfo upload)
@@ -498,12 +334,6 @@ public sealed class Uploads(
     // The part grows in the work folder, then moves to its target folder: each may be on another volume.
     private bool HasRoom(string folder, long size) =>
         DiskSpace.FreeBytes(folder) is not { } free || free - size >= Margin;
-
-    private static FileOperationResult ScanRunning() =>
-        FileOperationResult.Fail(
-            FileOperationStatus.ScanRunning,
-            "A scan is running over this folder: try again when it has finished."
-        );
 
     private static string Clean(string name) => string.Join('/', name.Replace('\\', '/').Split('/'));
 
