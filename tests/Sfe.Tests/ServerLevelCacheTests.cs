@@ -39,7 +39,12 @@ public sealed class ServerLevelCacheTests
         await using var factory = ApiClients.CreateFactory(_library);
         var layers = factory.Services.GetRequiredService<SettingLayers>();
 
-        Assert.AreSame(layers.ServerLevel(), layers.ServerLevel());
+        // A configuration reload while the host starts (its watched files) rightly drops the cache between two calls:
+        // seen once in the whole suite on PostgreSQL. Without a cache, no try would ever answer the same object.
+        Assert.IsTrue(
+            Enumerable.Range(0, 3).Any(_ => ReferenceEquals(layers.ServerLevel(), layers.ServerLevel())),
+            "ServerLevel() resolved the settings again with nothing changed"
+        );
     }
 
     [TestMethod]
