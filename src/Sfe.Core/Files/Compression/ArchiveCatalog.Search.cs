@@ -26,15 +26,13 @@ public sealed partial class ArchiveCatalog
         using var connection = Open();
         AddHolds(connection);
         var started = System.Diagnostics.Stopwatch.StartNew();
-        var folders = new List<ArchiveFolder>();
-        var files = new List<ArchiveFile>();
+        var found = new Found();
         var inFiles = after?.InFiles ?? false;
         var from = after?.Id ?? (inFiles ? 0 : RootId);
         ArchiveSearchCursor? next = null;
         while (true)
         {
-            var table = inFiles ? "Entries" : "Folders";
-            var last = MaxId(connection, table);
+            var last = MaxId(connection, inFiles ? "Entries" : "Folders");
             if (from >= last)
             {
                 if (inFiles)
@@ -43,35 +41,11 @@ public sealed partial class ArchiveCatalog
                 continue;
             }
             var to = Math.Min(from + chunk, last);
-            var room = limit - folders.Count - files.Count;
-            using (
-                var command = Command(
-                    connection,
-                    $"""
-                    SELECT {(inFiles ? FileColumns : FolderColumns)} FROM {table}
-                    WHERE Id > $from AND Id <= $to AND holds(Name, $text)
-                    ORDER BY Id LIMIT $room
-                    """
-                )
-            )
-            {
-                command.Parameters.AddWithValue("$from", from);
-                command.Parameters.AddWithValue("$to", to);
-                command.Parameters.AddWithValue("$text", text);
-                command.Parameters.AddWithValue("$room", room);
-                using var reader = command.ExecuteReader();
-                while (reader.Read())
-                {
-                    if (inFiles)
-                        files.Add(ReadFile(reader));
-                    else
-                        folders.Add(ReadFolder(reader));
-                }
-            }
-            if (folders.Count + files.Count >= limit)
+            found.Read(SearchRange(connection, inFiles, (from, to), text, limit - found.Count), inFiles);
+            if (found.Count >= limit)
             {
                 // Full: the next page starts after the last one found (the rest of this range is looked at again).
-                next = new ArchiveSearchCursor(inFiles, inFiles ? files[^1].Id : folders[^1].Id);
+                next = new ArchiveSearchCursor(inFiles, inFiles ? found.Files[^1].Id : found.Folders[^1].Id);
                 break;
             }
             from = to;
@@ -84,10 +58,36 @@ public sealed partial class ArchiveCatalog
 
         var paths = new Dictionary<long, string>();
         return new ArchiveSearchPage(
-            [.. folders.Select(folder => (folder, PathOf(connection, folder.ParentId, paths)))],
-            [.. files.Select(file => (file, PathOf(connection, file.FolderId, paths)))],
+            [.. found.Folders.Select(folder => (folder, PathOf(connection, folder.ParentId, paths)))],
+            [.. found.Files.Select(file => (file, PathOf(connection, file.FolderId, paths)))],
             next
         );
+    }
+
+    /// <summary>
+    /// The rows of ids in <paramref name="ids"/> (after its start, up to its end) whose name holds the text.
+    /// </summary>
+    private static SqliteCommand SearchRange(
+        SqliteConnection connection,
+        bool inFiles,
+        (long From, long To) ids,
+        string text,
+        int room
+    )
+    {
+        var command = Command(
+            connection,
+            $"""
+            SELECT {(inFiles ? FileColumns : FolderColumns)} FROM {(inFiles ? "Entries" : "Folders")}
+            WHERE Id > $from AND Id <= $to AND holds(Name, $text)
+            ORDER BY Id LIMIT $room
+            """
+        );
+        command.Parameters.AddWithValue("$from", ids.From);
+        command.Parameters.AddWithValue("$to", ids.To);
+        command.Parameters.AddWithValue("$text", text);
+        command.Parameters.AddWithValue("$room", room);
+        return command;
     }
 
     /// <summary>
@@ -109,79 +109,110 @@ public sealed partial class ArchiveCatalog
         using var connection = Open();
         AddHolds(connection);
         var started = System.Diagnostics.Stopwatch.StartNew();
-        var folders = new List<ArchiveFolder>();
-        var files = new List<ArchiveFile>();
+        var found = new Found();
         var inFiles = after?.InFiles ?? false;
         var (name, id) = (after?.Name ?? "", after?.Id ?? 0);
         while (true)
         {
-            var (table, parent) = inFiles ? ("Entries", "FolderId") : ("Folders", "ParentId");
+            var range = new FolderRange(folderId, inFiles, name, id);
             // The range's end: the chunk-th name after the cursor (on the index alone); none, the folder's end.
-            (string Name, long Id)? end = null;
-            using (
-                var command = Command(
-                    connection,
-                    $"""
-                    SELECT Name, Id FROM {table} WHERE {parent} = $folder AND (Name, Id) > ($name, $id)
-                    ORDER BY Name, Id LIMIT 1 OFFSET $skip
-                    """
-                )
-            )
-            {
-                command.Parameters.AddWithValue("$folder", folderId);
-                command.Parameters.AddWithValue("$name", name);
-                command.Parameters.AddWithValue("$id", id);
-                command.Parameters.AddWithValue("$skip", chunk - 1);
-                using var reader = command.ExecuteReader();
-                if (reader.Read())
-                    end = (reader.GetString(0), reader.GetInt64(1));
-            }
-            using (
-                var command = Command(
-                    connection,
-                    $"""
-                    SELECT {(inFiles ? FileColumns : FolderColumns)} FROM {table}
-                    WHERE {parent} = $folder AND (Name, Id) > ($name, $id) {(
-                        end is null ? "" : "AND (Name, Id) <= ($endName, $endId)"
-                    )}
-                        AND holds(Name, $text)
-                    ORDER BY Name, Id LIMIT $room
-                    """
-                )
-            )
-            {
-                command.Parameters.AddWithValue("$folder", folderId);
-                command.Parameters.AddWithValue("$name", name);
-                command.Parameters.AddWithValue("$id", id);
-                command.Parameters.AddWithValue("$endName", end?.Name ?? "");
-                command.Parameters.AddWithValue("$endId", end?.Id ?? 0);
-                command.Parameters.AddWithValue("$text", text);
-                command.Parameters.AddWithValue("$room", limit - folders.Count - files.Count);
-                using var reader = command.ExecuteReader();
-                while (reader.Read())
-                {
-                    if (inFiles)
-                        files.Add(ReadFile(reader));
-                    else
-                        folders.Add(ReadFolder(reader));
-                }
-            }
-            if (folders.Count + files.Count >= limit)
+            var end = RangeEnd(connection, range, chunk);
+            found.Read(FindInRange(connection, range, end, text, limit - found.Count), inFiles);
+            if (found.Count >= limit)
             {
                 // Full: the next page starts after the last one found.
                 var next = inFiles
-                    ? new ArchiveCursor(true, files[^1].Name, files[^1].Id)
-                    : new ArchiveCursor(false, folders[^1].Name, folders[^1].Id);
-                return new ArchivePage(folders, files, next);
+                    ? new ArchiveCursor(true, found.Files[^1].Name, found.Files[^1].Id)
+                    : new ArchiveCursor(false, found.Folders[^1].Name, found.Folders[^1].Id);
+                return new ArchivePage(found.Folders, found.Files, next);
             }
             if (end is { } reached)
                 (name, id) = reached;
             else if (inFiles)
-                return new ArchivePage(folders, files, null);
+                return new ArchivePage(found.Folders, found.Files, null);
             else
                 (inFiles, name, id) = (true, "", 0);
             if (started.Elapsed >= budget)
-                return new ArchivePage(folders, files, new ArchiveCursor(inFiles, name, id));
+                return new ArchivePage(found.Folders, found.Files, new ArchiveCursor(inFiles, name, id));
+        }
+    }
+
+    /// <summary>Where <see cref="FindIn"/> looks: one folder's folders or files, after a name and id.</summary>
+    private sealed record FolderRange(long FolderId, bool InFiles, string Name, long Id)
+    {
+        public string Table => InFiles ? "Entries" : "Folders";
+        public string Parent => InFiles ? "FolderId" : "ParentId";
+    }
+
+    /// <summary>The <paramref name="chunk"/>-th name after the range's start; null past the folder's end.</summary>
+    private static (string Name, long Id)? RangeEnd(SqliteConnection connection, FolderRange range, int chunk)
+    {
+        using var command = Command(
+            connection,
+            $"""
+            SELECT Name, Id FROM {range.Table} WHERE {range.Parent} = $folder AND (Name, Id) > ($name, $id)
+            ORDER BY Name, Id LIMIT 1 OFFSET $skip
+            """
+        );
+        command.Parameters.AddWithValue("$folder", range.FolderId);
+        command.Parameters.AddWithValue("$name", range.Name);
+        command.Parameters.AddWithValue("$id", range.Id);
+        command.Parameters.AddWithValue("$skip", chunk - 1);
+        using var reader = command.ExecuteReader();
+        return reader.Read() ? (reader.GetString(0), reader.GetInt64(1)) : null;
+    }
+
+    /// <summary>The rows of the range, up to <paramref name="end"/>, whose name holds the text.</summary>
+    private static SqliteCommand FindInRange(
+        SqliteConnection connection,
+        FolderRange range,
+        (string Name, long Id)? end,
+        string text,
+        int room
+    )
+    {
+        var command = Command(
+            connection,
+            $"""
+            SELECT {(range.InFiles ? FileColumns : FolderColumns)} FROM {range.Table}
+            WHERE {range.Parent} = $folder AND (Name, Id) > ($name, $id) {(
+                end is null ? "" : "AND (Name, Id) <= ($endName, $endId)"
+            )}
+                AND holds(Name, $text)
+            ORDER BY Name, Id LIMIT $room
+            """
+        );
+        command.Parameters.AddWithValue("$folder", range.FolderId);
+        command.Parameters.AddWithValue("$name", range.Name);
+        command.Parameters.AddWithValue("$id", range.Id);
+        command.Parameters.AddWithValue("$endName", end?.Name ?? "");
+        command.Parameters.AddWithValue("$endId", end?.Id ?? 0);
+        command.Parameters.AddWithValue("$text", text);
+        command.Parameters.AddWithValue("$room", room);
+        return command;
+    }
+
+    /// <summary>The folders and files a search page has found so far.</summary>
+    private sealed class Found
+    {
+        public List<ArchiveFolder> Folders { get; } = [];
+        public List<ArchiveFile> Files { get; } = [];
+        public int Count => Folders.Count + Files.Count;
+
+        /// <summary>Runs <paramref name="command"/> (then disposes it) and keeps the rows it reads.</summary>
+        public void Read(SqliteCommand command, bool inFiles)
+        {
+            using (command)
+            {
+                using var reader = command.ExecuteReader();
+                while (reader.Read())
+                {
+                    if (inFiles)
+                        Files.Add(ReadFile(reader));
+                    else
+                        Folders.Add(ReadFolder(reader));
+                }
+            }
         }
     }
 
