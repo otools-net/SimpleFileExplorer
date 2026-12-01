@@ -389,7 +389,7 @@ security tests run. Findings continue the numbering; what was sound is said per 
   tag, group, rights and folder-access tests (502 passed).
 - **Sound:** a space administrator changes only accounts that belong to their space alone; for an account shared
   with another space or a server administrator, only its groups in this space (name, password, status, kind kept);
-  `IsServerAdmin` changes only through the server's own route (`users.manage`); the last server administrator can't be
+  `IsServerAdmin` changes only with the server right `server.users`; the last server administrator can't be
   removed or turned off; a change of password, status or kind renews the stamp (sessions and links end). Settings:
   the server level needs a server administrator, locks are kept. Logs: a space's entries only, all of them for a
   server administrator. Tasks: space rights, never a guest's, Administrators' by default. Spaces: `tenants.manage`.
