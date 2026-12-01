@@ -1,3 +1,4 @@
+using Otools.Net.Sfe.Core.Tasks;
 using Otools.Net.Sfe.Core.Thumbnails;
 using Otools.Net.Sfe.Core.Trickplay;
 using Otools.Net.Sfe.Tests.Infrastructure;
@@ -190,6 +191,51 @@ public sealed class TrickplayTests
 
         await WaitAsync(_ => Trickplay.Get("Media/later.mp4")?.Count == 5);
         Assert.AreEqual(failed, Trickplay.Status.Failed);
+    }
+
+    [TestMethod]
+    public async Task PassesAreRecordedAndFailuresRememberedUntilTheVideoChanges()
+    {
+        AddVideo("Media/clip.mp4", seconds: 2);
+
+        _worker = Trickplay.RunAsync(_stop.Token);
+        // Its run is recorded once the pass is over (PassStarted gone).
+        var first = await WaitAsync(s => s.LastPassFinished is not null && s.PassStarted is null);
+
+        // What the video and its sheets left: the settings that made them, a fingerprint, no temporary folder.
+        var cache = Trickplay.GetCacheFolder(_library.FullPath("Media/clip.mp4"));
+        StringAssert.Contains(File.ReadAllText(Path.Combine(cache, "info.json")), "\"key\":\"1|64|3|2|True\"");
+        Assert.IsTrue(File.Exists(Path.Combine(cache, "fingerprint.bin")));
+        Assert.IsFalse(Directory.Exists(cache + ".tmp"));
+        // A fake video: its failure is written down with the settings it failed with, and no sheets.
+        var failedCache = Trickplay.GetCacheFolder(_library.FullPath("Media/Episode 2.mkv"));
+        var failure = File.ReadAllText(Path.Combine(failedCache, "info.json"));
+        StringAssert.Contains(failure, "\"key\":\"1|64|3|2|True|");
+        StringAssert.Contains(failure, "\"manifest\":null");
+        Assert.IsEmpty(Directory.GetFiles(failedCache, "*.jpg"));
+        Assert.IsFalse(Directory.Exists(failedCache + ".tmp"));
+        StringAssert.StartsWith(
+            Trickplay.GetActivity(10).Recent.Single(r => r.Path == "Media/Episode 2.mkv").Error,
+            "ffmpeg exited with "
+        );
+
+        // The next pass checks every video again, and makes nothing: failures are not tried again.
+        Assert.IsTrue(Trickplay.RequestPass(TaskTrigger.Manual));
+        var second = await WaitAsync(s => s.LastPassFinished > first.LastPassFinished && s.PassStarted is null);
+        Assert.AreEqual(first.Checked, second.Checked);
+        Assert.AreEqual(0, second.Generated);
+        Assert.AreEqual(0, second.Failed);
+
+        var runs = (
+            await _services
+                .Get<TaskHistory>()
+                .ListAsync(BackgroundTaskKind.Trickplay, null, null, TestContext.CancellationToken)
+        ).Runs;
+        Assert.HasCount(2, runs);
+        Assert.IsTrue(runs.All(r => r.Outcome == TaskOutcome.Completed));
+        Assert.AreEqual(TaskTrigger.Manual, runs[0].Trigger);
+        Assert.AreEqual($"{first.Checked:N0} videos checked, {0:N0} created, {0:N0} failed", runs[0].Summary);
+        Assert.AreEqual($"{first.Checked:N0} videos checked, {1:N0} created, {3:N0} failed", runs[1].Summary);
     }
 
     private Task<TrickplayStatus> WaitAsync(Func<TrickplayStatus, bool> condition) =>
