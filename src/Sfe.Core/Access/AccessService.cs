@@ -10,7 +10,7 @@ namespace Otools.Net.Sfe.Core.Access;
 /// Libraries (tenants), accounts and groups. Checks what keeps the server usable (a name per account, a last
 /// administrator, the built-in groups) but not who asks: the Api decides that from the caller's rights.
 /// </summary>
-public sealed class AccessService(
+public sealed partial class AccessService(
     IDbContextFactory<AccessDbContext> dbFactory,
     AccessChanges changes,
     IOptionsMonitor<SecurityOptions> security
@@ -422,106 +422,6 @@ public sealed class AccessService(
         await db.SaveChangesAsync(cancellationToken);
         changes.Changed();
         return AccessResult<UserInfo>.Ok((await GetUserAsync(user.Id, cancellationToken))!);
-    }
-
-    /// <param name="tenantScope">
-    /// A library's own administrator: only the account's groups in that library change, and the server administrator
-    /// status stays as it is.
-    /// </param>
-    public async Task<AccessResult<UserInfo>> UpdateUserAsync(
-        int id,
-        UserInput input,
-        int? tenantScope,
-        CancellationToken cancellationToken = default
-    )
-    {
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var user = await db
-            .Users.Include(u => u.Groups)
-                .ThenInclude(m => m.Group)
-            .FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
-        if (user is null)
-            return AccessResult<UserInfo>.Missing();
-
-        var userName = input.UserName?.Trim() ?? string.Empty;
-        if (UserNameError(userName) is { } nameError)
-            return AccessResult<UserInfo>.Invalid("userName", nameError);
-        if (
-            !string.Equals(userName, user.UserName, StringComparison.Ordinal)
-            && await db.Users.AnyAsync(u => u.Id != id && u.UserName == userName, cancellationToken)
-        )
-        {
-            return AccessResult<UserInfo>.Invalid("userName", $"There is already an account named “{userName}”.");
-        }
-
-        if (input.Password is not null && !IsLocal(user))
-            return AccessResult<UserInfo>.Invalid("password", "Its sign-in directory keeps this account's password.");
-        var isServerAdmin = tenantScope is null ? input.IsServerAdmin : user.IsServerAdmin;
-        if (
-            input.Password is not null
-            && await _newPasswords.ErrorAsync(
-                db,
-                new(input.Password, userName, isServerAdmin, input.GroupIds ?? [.. user.Groups.Select(m => m.GroupId)]),
-                cancellationToken
-            )
-                is { } passwordError
-        )
-        {
-            return AccessResult<UserInfo>.Invalid("password", passwordError);
-        }
-        if (KindError(input with { IsServerAdmin = isServerAdmin }) is { } kindError)
-            return AccessResult<UserInfo>.Invalid("kind", kindError);
-        if (DisplayNameError(input.DisplayName) is { } displayError)
-            return AccessResult<UserInfo>.Invalid("displayName", displayError);
-        if (AccountEmails.Error(input.Email) is { } emailError)
-            return AccessResult<UserInfo>.Invalid("email", emailError);
-
-        var losesAdmin = user.IsServerAdmin && !user.Disabled && (!isServerAdmin || input.Disabled);
-        if (
-            losesAdmin && !await db.Users.AnyAsync(u => u.Id != id && u.IsServerAdmin && !u.Disabled, cancellationToken)
-        )
-        {
-            return AccessResult<UserInfo>.Conflict("This is the last server administrator: make another one first.");
-        }
-
-        // A new status or password ends the account's sessions and the links it gave out.
-        var changesAccess =
-            input.Password is not null
-            || input.Disabled != user.Disabled
-            || isServerAdmin != user.IsServerAdmin
-            || input.Kind != user.Kind;
-        if (!IsLocal(user))
-            userName = user.UserName;
-        user.UserName = userName;
-        user.DisplayName = Clean(input.DisplayName);
-        AccountEmails.Apply(user, input.Email, DateTime.UtcNow);
-        user.Kind = input.Kind;
-        user.IsServerAdmin = isServerAdmin;
-        user.Disabled = input.Disabled;
-        if (input.Password is not null)
-        {
-            user.PasswordHash = PasswordHashing.Hash(input.Password);
-            user.PasswordChangeAsked = AsksPasswordChange(input) ? DateTime.UtcNow : null;
-        }
-        if (input.Unlock)
-        {
-            user.FailedSignIns = 0;
-            user.LockedUntil = null;
-        }
-
-        if (changesAccess)
-            user.SecurityStamp = PasswordHashing.NewStamp();
-        if (
-            input.GroupIds is { } groupIds
-            && await ReplaceGroupsAsync(db, user, groupIds, tenantScope, cancellationToken) is { } groupError
-        )
-        {
-            return AccessResult<UserInfo>.Invalid("groupIds", groupError);
-        }
-
-        await db.SaveChangesAsync(cancellationToken);
-        changes.Changed();
-        return AccessResult<UserInfo>.Ok((await GetUserAsync(id, cancellationToken))!);
     }
 
     public async Task<AccessResult<UserInfo>> DeleteUserAsync(int id, CancellationToken cancellationToken = default)

@@ -56,27 +56,7 @@ public sealed class LocalUserDirectory(
             // the account.
             if (knownDevice)
                 return new DirectoryResult(DirectoryStatus.Invalid);
-            var options = security.CurrentValue;
-            user.FailedSignIns++;
-            // From every address together: the Api counts each address's own (SignInThrottle), far fewer.
-            if (options.AccountLockoutFailures > 0 && user.FailedSignIns >= options.AccountLockoutFailures)
-            {
-                user.FailedSignIns = 0;
-                user.LockedUntil = now.AddMinutes(Math.Max(1, options.LockoutMinutes));
-                logger.LogSecurityWarning(
-                    "The account {User} is locked until {Until:u}: {Failures} wrong passwords in a row, "
-                        + "from all addresses",
-                    user.UserName,
-                    user.LockedUntil,
-                    options.AccountLockoutFailures
-                );
-            }
-
-            await db.SaveChangesAsync(cancellationToken);
-            changes.Changed();
-            return user.LockedUntil > now
-                ? new DirectoryResult(DirectoryStatus.LockedOut, LockedUntil: user.LockedUntil)
-                : new DirectoryResult(DirectoryStatus.Invalid);
+            return await WrongPasswordAsync(db, user, now, cancellationToken);
         }
 
         user.FailedSignIns = 0;
@@ -94,6 +74,37 @@ public sealed class LocalUserDirectory(
                 []
             )
         );
+    }
+
+    /// <summary>A wrong password counted on the account, which it locks past the limit.</summary>
+    private async Task<DirectoryResult> WrongPasswordAsync(
+        AccessDbContext db,
+        UserAccount user,
+        DateTime now,
+        CancellationToken cancellationToken
+    )
+    {
+        var options = security.CurrentValue;
+        user.FailedSignIns++;
+        // From every address together: the Api counts each address's own (SignInThrottle), far fewer.
+        if (options.AccountLockoutFailures > 0 && user.FailedSignIns >= options.AccountLockoutFailures)
+        {
+            user.FailedSignIns = 0;
+            user.LockedUntil = now.AddMinutes(Math.Max(1, options.LockoutMinutes));
+            logger.LogSecurityWarning(
+                "The account {User} is locked until {Until:u}: {Failures} wrong passwords in a row, "
+                    + "from all addresses",
+                user.UserName,
+                user.LockedUntil,
+                options.AccountLockoutFailures
+            );
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        changes.Changed();
+        return user.LockedUntil > now
+            ? new DirectoryResult(DirectoryStatus.LockedOut, LockedUntil: user.LockedUntil)
+            : new DirectoryResult(DirectoryStatus.Invalid);
     }
 
     private static readonly string DummyHash = PasswordHashing.Hash(Guid.NewGuid().ToString());
