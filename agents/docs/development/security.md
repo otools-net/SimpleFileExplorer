@@ -44,6 +44,9 @@ library by others). Keep these rules when changing it.
   cross-site`: a proxy that says nothing still lets the browser's headers through), never a bare loopback check ([local-start.md](../features/local-start.md)).
   It is never enough by itself to skip a secret (tunnels and other users of the computer are loopback visitors too):
   the visitor also shows a token only who started SFE has (`LocalSetupLink`, `FastSignIn`).
+- Forwarded headers are read through `Sfe:Security:ForwardLimit` proxies at most (default 1), each hop after the
+  connection only if trusted (`TrustedProxies`): never `ForwardLimit = null`, never `KnownProxies` cleared
+  (`ForwardLimitTests`).
 - The proxy blocks and the fail2ban filter of [docs/administration/internet.md](../../../docs/administration/internet.md)
   are the files of [proxy-check](../../tools/proxy-check/README.md) (nginx 8002, Caddy, Traefik, Apache 8007,
   `fail2ban/`): a change to one is made to the other and the check run again.
@@ -97,6 +100,9 @@ input, LIKE escaped, no `innerHTML` in the client.
   (`X-Forwarded-For`), through a silent proxy (nginx's bare `proxy_pass`: `Origin` / `Referer` of the public name,
   `Sec-Fetch-Site: cross-site`), with a foreign `Host` (DNS rebinding), after an account exists; a start link reused, late, or
   after a second server administrator.
+- **More than one proxy:** a CDN's address and the visitor's behind it with `ForwardLimit` 2 (each visitor apart);
+  the default 1 (the CDN for everyone); an address spoofed in front of the visitor's (ignored); an untrusted hop
+  (ends the reading); a limit of 0 or 11 (the server doesn't start).
 - **Exposure check** ([exposure-check](../features/exposure-check.md)): a silent proxy noticed from `Origin` /
   `Referer` and told once, not from another site's page (`cross-site`), nor a proxy that says so, nor a page of
   this computer; http from a public address vs. a private one; https seen without "use https only"; the route

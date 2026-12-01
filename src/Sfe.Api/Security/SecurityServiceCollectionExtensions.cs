@@ -15,6 +15,9 @@ namespace Otools.Net.Sfe.Api.Security;
 
 public static class SecurityServiceCollectionExtensions
 {
+    /// <summary>The most proxies in a row <see cref="SecurityOptions.ForwardLimit"/> may name.</summary>
+    private const int MaxForwardLimit = 10;
+
     /// <summary>
     /// Sign-in cookie, rights, and the keys signing both the cookie and the external players' links. Media are loaded
     /// by <c>&lt;img&gt;</c> and <c>&lt;video&gt;</c>, which send cookies but no other credentials: hence a cookie.
@@ -122,6 +125,11 @@ public static class SecurityServiceCollectionExtensions
         services.Configure<ForwardedHeadersOptions>(options =>
         {
             options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.ForwardLimit = security.ForwardLimit is >= 1 and <= MaxForwardLimit
+                ? security.ForwardLimit
+                : throw new InvalidOperationException(
+                    $"Sfe:Security:ForwardLimit: {security.ForwardLimit} is not between 1 and {MaxForwardLimit}."
+                );
             var proxies = security.TrustedProxies.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p.Trim());
             foreach (var proxy in proxies)
                 Trust(options, proxy);

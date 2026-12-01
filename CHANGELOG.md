@@ -23,6 +23,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   in front, a fail2ban filter for refused sign-ins, the firewall. The exposure check links there.
   `docker-compose.yml` shows the port bound to `127.0.0.1` behind a proxy (Docker's ports pass by the host's
   firewall). See [docs/administration/internet.md](docs/administration/internet.md).
+- **`Sfe:Security:ForwardLimit`** (default 1): a CDN in front of a reverse proxy, its ranges in `TrustedProxies` and
+  the limit at 2, gives each visitor their own address again instead of the CDN's. See
+  [docs/configuration.md](docs/configuration.md#sign-in-accounts-and-spaces).
 
 ### Fixed
 

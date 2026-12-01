@@ -43,6 +43,13 @@ public sealed class SecurityOptions
     public List<string> TrustedProxies { get; set; } = [];
 
     /// <summary>
+    /// How many proxies in a row SFE reads <c>X-Forwarded-For</c> back through (1 to 10, default 1): 2 for a CDN in
+    /// front of a proxy on this computer, the CDN's ranges then in <see cref="TrustedProxies"/>. A hop that isn't
+    /// trusted ends the reading, so a visitor can't put an address of their choice in front.
+    /// </summary>
+    public int ForwardLimit { get; set; } = 1;
+
+    /// <summary>
     /// What a link in a library (symbolic link, junction) leading outside it allows: <c>Follow</c> (reads and writes,
     /// as always) or <c>ReadOnly</c> (nothing is written behind it). Only in the configuration: it decides what the
     /// server's account may be made to write.

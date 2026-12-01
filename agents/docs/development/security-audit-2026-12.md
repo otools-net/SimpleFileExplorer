@@ -131,8 +131,8 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
   `Referer` of another host and `Sec-Fetch-Site: cross-site`; the proxy check's browser-like visitor is refused
   behind bare nginx. Detection fixed (1.2, 1.3); documentation **fixed** (1.5:
   [docs/administration/internet.md](../../../docs/administration/internet.md), each block checked by proxy-check).
-  Still open: more than one proxy (1.6), and the shared sign-in limit behind a silent proxy (only the documentation
-  and the warning address it).
+  More than one proxy **fixed** (1.6: `Sfe:Security:ForwardLimit`). Left by choice: the shared sign-in limit behind
+  a silent proxy (only the documentation and the warning address it).
 - Possible fixes:
   - `IsOnThisComputer` also refuses a request whose `Origin` or `Referer` names a host that isn't loopback (a
     browser reaching SFE through a proxy sends the public name there on every POST and sub-request), and whose

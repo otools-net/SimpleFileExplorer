@@ -159,8 +159,14 @@ the compose network, and publish no port of SFE at all. [Docker](../docker.md) h
 ## A CDN in front
 
 A CDN (Cloudflare and the like) in front of your proxy adds a hop: the address your proxy sees is the CDN's, and the
-visitor's comes in the CDN's own header. Have your proxy take the visitor's address from the CDN, for its addresses
-only, and pass that on. With nginx:
+visitor's comes before it in `X-Forwarded-For`. Two ways to give SFE the visitor's address:
+
+- **SFE reads two hops**: `Sfe:Security:ForwardLimit` = `2`, and the CDN's published address ranges in
+  `Sfe:Security:TrustedProxies` (one per entry: `Sfe__Security__TrustedProxies__0=173.245.48.0/20`, `__1`…). SFE
+  then reads back through your proxy and the CDN, and stops at the first address that is neither: what a visitor
+  writes in the header themselves is never taken. Keep the list of ranges up to date.
+- **Your proxy takes the visitor's address** from the CDN, for the CDN's addresses only, and passes that on. With
+  nginx:
 
 ```nginx
 # The CDN's published address ranges, one line each:
@@ -170,7 +176,7 @@ real_ip_header CF-Connecting-IP;
 proxy_set_header X-Forwarded-For $remote_addr;
 ```
 
-Without this, all the visitors coming through one CDN node share a limit of wrong passwords. Check the CDN's limits
+Without either, all the visitors coming through one CDN node share a limit of wrong passwords. Check the CDN's limits
 too: requests of at least 16 MB (uploads), and a long request kept open (the change feed pings every 25 seconds).
 Keep its cache to what SFE marks as cacheable (the default).
 

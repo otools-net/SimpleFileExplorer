@@ -91,7 +91,9 @@ each**, in order. Delete this plan once its last step is ticked, moving what sta
   Point `EXPOSURE_HELP` (`admin/exposure/exposure-texts.ts`) and the user docs' links at the new page.
   `docker-compose.yml`: a "behind a proxy" variant binding `127.0.0.1:8080:8080`, explained in
   [docs/docker.md](../../../docs/docker.md). `docs/installation.md` keeps a short section linking there.
-- [ ] **1.6 More than one proxy in front** (B1, S). `Sfe:Security:ForwardLimit` (configuration only, default 1 as
+- [x] **1.6 More than one proxy in front** (B1, S). Done 2026-12-01: 1 to 10, else the server doesn't start;
+  `ForwardLimitTests` (own class: `AccessTests` is over its size). The docs' CDN section offers both ways (SFE reads
+  two hops, or the proxy rewrites from the CDN's header). `Sfe:Security:ForwardLimit` (configuration only, default 1 as
   today) for a CDN before a local proxy, with `TrustedProxies` naming the CDN's ranges; documented in 1.5's page and
   `docs/configuration.md`. Tests: two hops trusted, a spoofed first hop ignored.
 
@@ -222,7 +224,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 ## Handover (read first when resuming)
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
-  2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). Next: 1.6.
+  2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too. Next: phase 2.
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
   `api.service.ts` (+1, 1.3): both were already over their limits; `ApiTests.cs` was over before this plan. The
   baseline was not rewritten.
