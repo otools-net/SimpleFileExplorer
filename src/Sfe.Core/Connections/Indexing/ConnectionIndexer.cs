@@ -91,7 +91,10 @@ public sealed class ConnectionIndexer(
             || state.RootPath != target.RootPath
             || state.AccountKey != target.AccountKey
         )
+        {
             return null;
+        }
+
         var progress = new ConnectionIndexProgress();
         var reader = new RemoteChangeReader(store, cleanup, _report, logger) { PurgeWhenUnchanged = false };
         if (!await reader.RunAsync(target, source, state, progress, cancellationToken))

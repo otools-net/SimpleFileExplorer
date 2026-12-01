@@ -19,9 +19,12 @@ public static class DiskSpace
         {
             var full = Path.GetFullPath(folder);
             if (OperatingSystem.IsWindows())
+            {
                 return NativeMethods.GetDiskFreeSpaceExW(EndingInSeparator(full), out var free, out var total, out _)
                     ? StorageUsage.OfDrive((long)total, (long)free)
                     : StorageUsage.NotReported;
+            }
+
             var drive = new DriveInfo(full);
             return StorageUsage.OfDrive(drive.TotalSize, drive.AvailableFreeSpace);
         }

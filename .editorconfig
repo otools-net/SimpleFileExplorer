@@ -58,6 +58,11 @@ generated_code = true
 dotnet_analyzer_diagnostic.severity = none
 max_line_length = unset
 
+[src/Sfe.Core.Postgres/{Migrations,AccessMigrations}/**.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none
+max_line_length = unset
+
 [*.cs]
 
 # --- Usings -----------------------------------------------------------------------------------------------------

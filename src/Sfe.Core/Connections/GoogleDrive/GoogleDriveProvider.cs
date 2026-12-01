@@ -80,10 +80,13 @@ public sealed class GoogleDriveProvider(OutboundPolicy outbound, ProviderSecrets
     public Task<SignInStep> BeginSignInAsync(SignInStart start, CancellationToken cancellationToken)
     {
         if (start.Kind != SignInKind.OAuthRedirect)
+        {
             throw new RemoteStorageException(
                 RemoteErrorKind.NotSupported,
                 "Google Drive signs in by the redirect only."
             );
+        }
+
         var returnAddress = start.ReturnAddress
             ?? throw new RemoteStorageException(RemoteErrorKind.Refused, "No return address.");
         var verifier = GoogleOAuth.NewVerifier();

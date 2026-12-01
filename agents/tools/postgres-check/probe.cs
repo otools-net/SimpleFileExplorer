@@ -7,6 +7,7 @@ using Npgsql;
 
 var server = Environment.GetEnvironmentVariable("SFE_CHECK_POSTGRES")
     ?? throw new InvalidOperationException("SFE_CHECK_POSTGRES is not set");
+
 // The collations live in schema sfe (since 15, only the database owner may create in public): found by the search path
 // (lowercase: an unquoted name in it is folded).
 var connection = server + ";Database=sfe_probe;Search Path=sfe";
@@ -19,11 +20,21 @@ await using (var db = new ProbeDb(connection))
 
     Console.WriteLine("== DateTime kinds into timestamp without time zone");
     foreach (var kind in new[] { DateTimeKind.Local, DateTimeKind.Unspecified, DateTimeKind.Utc })
-        await Try($"write Kind={kind}", async () =>
-        {
-            db.Rows.Add(new Row { Name = $"k-{kind}", Written = DateTime.SpecifyKind(new DateTime(2026, 11, 30, 12, 0, 0), kind) });
-            await db.SaveChangesAsync();
-        }, () => db.ChangeTracker.Clear());
+        await Try(
+            $"write Kind={kind}",
+            async () =>
+            {
+                db.Rows.Add(
+                    new Row
+                    {
+                        Name = $"k-{kind}",
+                        Written = DateTime.SpecifyKind(new DateTime(2026, 11, 30, 12, 0, 0), kind),
+                    }
+                );
+                await db.SaveChangesAsync();
+            },
+            () => db.ChangeTracker.Clear()
+        );
     var read = await db.Rows.AsNoTracking().FirstAsync();
     Console.WriteLine($"   read back: Kind={read.Written.Kind}");
     await Try("query with a Local parameter", async () =>
@@ -49,9 +60,11 @@ await using (var db = new ProbeDb(connection))
     Show(db.Rows.OrderBy(r => r.Key).Take(10));
     await Try("50,000 ids in Contains", () => db.Rows.CountAsync(r => ids.Contains(r.Id)));
     await Try("ILIKE on the nondeterministic column through Collate", () =>
-        db.Rows.CountAsync(r => EF.Functions.ILike(EF.Functions.Collate(r.Name, "und-x-icu"), "%K-%")));
+        db.Rows.CountAsync(r => EF.Functions.ILike(EF.Functions.Collate(r.Name, "und-x-icu"), "%K-%"))
+    );
     await Try("EF.Functions.Like on the nondeterministic column", () =>
-        db.Rows.CountAsync(r => EF.Functions.Like(r.Name, "%k-%")));
+        db.Rows.CountAsync(r => EF.Functions.Like(r.Name, "%k-%"))
+    );
     Console.WriteLine($"   equality ignoring case: {await db.Rows.CountAsync(r => r.Name == "K-LOCAL")}");
 }
 
@@ -121,6 +134,8 @@ class ProbeDb(string connection) : DbContext
     }
 }
 
-class AsWritten() : Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<DateTime, DateTime>(
-    v => DateTime.SpecifyKind(v, DateTimeKind.Unspecified),
-    v => v);
+class AsWritten()
+    : Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<DateTime, DateTime>(
+        v => DateTime.SpecifyKind(v, DateTimeKind.Unspecified),
+        v => v
+    );

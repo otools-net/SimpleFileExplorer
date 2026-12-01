@@ -69,16 +69,22 @@ internal sealed class SyncDeleteScan(
         {
             var itemPath = LibraryClashes.Join(path, item.Name);
             if (LeftOut(itemPath, item))
+            {
                 whole = false;
+            }
             else if (!item.IsFolder)
             {
                 progress.TargetFiles(1);
                 parts.Add(new SyncDeletion(item.Path, itemPath, Folder: false, 1, item.Size ?? 0));
             }
             else if (await WalkAsync(item, itemPath, token) is { } sub)
+            {
                 parts.Add(sub);
+            }
             else
+            {
                 whole = false;
+            }
         }
         if (whole)
             return new SyncDeletion(folder.Path, path, Folder: true, parts.Sum(p => p.Files), parts.Sum(p => p.Bytes));

@@ -171,8 +171,8 @@ public sealed class SecondSteps(
     /// </summary>
     private static string NewRecoveryCode()
     {
-        const string letters = "abcdefghjkmnpqrstuvwxyz23456789";
-        var code = RandomNumberGenerator.GetString(letters, 10);
+        const string Letters = "abcdefghjkmnpqrstuvwxyz23456789";
+        var code = RandomNumberGenerator.GetString(Letters, 10);
         return $"{code[..5]}-{code[5..]}";
     }
 

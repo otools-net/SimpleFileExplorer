@@ -78,11 +78,17 @@ public sealed class SyncExclusions
                 i++;
             }
             else if (c == '*')
+            {
                 text.Append("[^/]*");
+            }
             else if (c == '?')
+            {
                 text.Append("[^/]");
+            }
             else
+            {
                 text.Append(Regex.Escape(c.ToString()));
+            }
         }
         return new Regex(text.Append('$').ToString(), Options);
     }

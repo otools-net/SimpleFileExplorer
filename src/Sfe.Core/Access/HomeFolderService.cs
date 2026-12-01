@@ -39,6 +39,7 @@ public sealed class HomeFolderService(IDbContextFactory<AccessDbContext> dbFacto
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var row = await db.HomeFolders.FindAsync([userId, tenantId], cancellationToken);
         if (row is null)
+        {
             db.HomeFolders.Add(
                 new HomeFolder
                 {
@@ -47,8 +48,11 @@ public sealed class HomeFolderService(IDbContextFactory<AccessDbContext> dbFacto
                     Path = path,
                 }
             );
+        }
         else
+        {
             row.Path = path;
+        }
         await db.SaveChangesAsync(cancellationToken);
         return new HomeFolderChoice(path, await GroupDefaultAsync(db, userId, tenantId, cancellationToken));
     }

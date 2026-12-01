@@ -49,10 +49,13 @@ public sealed class FileServerStorage : IRemoteStorage
         var total = entry.Length;
         var from = range?.From ?? 0;
         if (from > 0 && from >= total)
+        {
             throw new RemoteStorageException(
                 RemoteErrorKind.Refused,
                 "The part asked for starts after the file's end."
             );
+        }
+
         var session = await _tree.SessionAsync(cancellationToken);
         var stream = await session.OpenReadAsync(_tree.Full(path), from, cancellationToken);
         if (range is null)

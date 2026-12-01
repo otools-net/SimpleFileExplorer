@@ -98,6 +98,9 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
 - `npm test` from Git Bash fails every suite ("Vitest failed to find the runner") after `cd /c/workspace/…`; use
   `cd C:/workspace/…` or PowerShell ([testing-client](testing-client.md)).
 - A background `dotnet test | grep` exits 0 when the build fails: `set -o pipefail`, and read the output.
+- Don't edit sources while `run.mjs dotnet` builds, and don't stop it then: its build runs `npm ci` in `src/Sfe.Web`,
+  and a stop in the middle leaves `node_modules` emptied (the next build fails with EACCES; `npm ci` again, which
+  needs the npm registry). Finish the edits first, then start the run.
 - `dotnet test --no-build` lets you edit sources while it runs, but not build (the tests' DLLs are locked).
 - Runs over 10 minutes report every 30 minutes through a cron task ([long-runs](../environment/long-runs.md)).
 - Python heredocs in Git Bash mangle `\n` and `\\`: write a script file, or use the editor's edit tool.

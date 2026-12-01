@@ -87,10 +87,13 @@ public sealed class RemoteTransferEndpoint(
         try
         {
             if (served > offset)
+            {
                 throw new RemoteStorageException(
                     RemoteErrorKind.Unavailable,
                     "The storage service sent another part of the file."
                 );
+            }
+
             await SkipAsync(content.Stream, offset - served, cancellationToken);
             return content.Stream;
         }

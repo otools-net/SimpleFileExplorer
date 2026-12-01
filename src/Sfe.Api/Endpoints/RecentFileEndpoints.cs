@@ -71,7 +71,10 @@ public static class RecentFileEndpoints
             || !paths.TryResolve(path, out var full)
             || !File.Exists(full)
         )
+        {
             return TypedResults.NotFound();
+        }
+
         await service.RecordAsync(user.Id, state.TenantId, path, cancellationToken);
         return TypedResults.NoContent();
     }

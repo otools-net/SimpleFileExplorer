@@ -58,10 +58,13 @@ internal sealed class PartialItems(JobBoard board, LibraryBrowser browser, ILogg
         var taken = LibraryClashes.Taken(folder);
         var name = Path.GetFileName(destination);
         if (taken(name))
+        {
             destination = Path.Combine(
                 folder,
                 FileNames.KeepBoth(name, isFolder, taken) ?? throw new IOException("No free name.")
             );
+        }
+
         if (isFolder)
             Directory.Move(partial, destination);
         else

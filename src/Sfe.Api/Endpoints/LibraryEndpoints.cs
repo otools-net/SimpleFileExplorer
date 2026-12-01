@@ -8,7 +8,6 @@ using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Search;
 using Otools.Net.Sfe.Core.Settings;
-using Otools.Net.Sfe.Core.Tagging;
 using Otools.Net.Sfe.Core.Thumbnails;
 
 namespace Otools.Net.Sfe.Api.Endpoints;

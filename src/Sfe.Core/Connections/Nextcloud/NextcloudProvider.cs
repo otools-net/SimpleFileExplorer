@@ -82,10 +82,13 @@ public sealed class NextcloudProvider(OutboundPolicy outbound, SpooledUploads sp
     {
         var read = WebDavCredentials.Read(credentials);
         if (read.Server is not { } server)
+        {
             throw new RemoteStorageException(
                 RemoteErrorKind.CredentialsEnded,
                 "The connection's sign-in can't be read."
             );
+        }
+
         var http = outbound.CreateClient(WebDavProvider.RuleOf(options));
         var api = new WebDavApi(http, read);
         return new WebDavStorage(api, spools, http, rootPath, new NextcloudPreviews(api, new Uri(server)));

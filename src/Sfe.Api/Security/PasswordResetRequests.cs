@@ -50,11 +50,14 @@ public sealed class PasswordResetRequests(
         if (name.Length > 0 && !limits.Allows(name))
         {
             if (_notices.LogRepeat(name))
+            {
                 logger.LogSecurityWarning(
                     "Password reset by e-mail asked for {User} from {Address}: too soon, nothing mailed",
                     name,
                     address
                 );
+            }
+
             return;
         }
 
@@ -62,11 +65,13 @@ public sealed class PasswordResetRequests(
         {
             limits.Sent(name);
             if (_notices.LogRepeat(name))
+            {
                 logger.LogSecurityWarning(
                     "Password reset by e-mail asked for {User} from {Address}: a code was mailed",
                     name,
                     address
                 );
+            }
         }
         else if (_notices.LogOther() is { } leftOut)
         {

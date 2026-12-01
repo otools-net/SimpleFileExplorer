@@ -46,10 +46,12 @@ internal static class ConnectionListings
         // The provider refusing changes to it (a folder shared for viewing only): its lock in listings.
         bool? readOnly = item.ReadOnly ? true : null;
         if (item.IsFolder)
+        {
             return new LibraryItem(item.Name, item.Path, ItemKind.Directory, null, null, modified) with
             {
                 ReadOnly = readOnly,
             };
+        }
 
         var extension = RemoteSort.ExtensionOf(item);
         var kind = classifier.Classify(extension);

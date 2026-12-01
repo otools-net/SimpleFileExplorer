@@ -8,8 +8,6 @@ using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
-using SetResult = Results<Ok<IReadOnlyList<FolderRuleView>>, NoContent, ValidationProblem, NotFound, ProblemHttpResult>;
-
 /// <summary>
 /// Folder rules of a space (agents/docs/features/folder-access.md): who may see or change each folder. For those who
 /// manage the space's groups (<see cref="Rights.ManageMembers"/>); server administrators name any space with
@@ -101,7 +99,9 @@ public static class FolderRuleEndpoints
         return TypedResults.Ok(await ViewsAsync(rules, accounts, space, cancellationToken));
     }
 
-    private static async Task<SetResult> Set(
+    private static async Task<
+        Results<Ok<IReadOnlyList<FolderRuleView>>, NoContent, ValidationProblem, NotFound, ProblemHttpResult>
+    > Set(
         [AsParameters] FolderRuleServices services,
         FolderRuleChange change,
         CancellationToken cancellationToken,
@@ -161,7 +161,13 @@ public static class FolderRuleEndpoints
     }
 
     /// <summary>The answer to a refused rule change; null when it was not refused.</summary>
-    private static SetResult? Refusal(AccessResult<FolderRuleInfo?> result) =>
+    private static Results<
+        Ok<IReadOnlyList<FolderRuleView>>,
+        NoContent,
+        ValidationProblem,
+        NotFound,
+        ProblemHttpResult
+    >? Refusal(AccessResult<FolderRuleInfo?> result) =>
         result.Status switch
         {
             AccessStatus.Invalid => TypedResults.ValidationProblem(result.Errors!),

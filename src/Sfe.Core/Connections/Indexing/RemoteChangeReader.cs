@@ -69,6 +69,7 @@ internal sealed class RemoteChangeReader(
                 break;
         }
         if (listingDue)
+        {
             await new RemoteListingPass(store, report, logger).RunAsync(
                 target,
                 source,
@@ -76,6 +77,8 @@ internal sealed class RemoteChangeReader(
                 progress,
                 cancellationToken
             );
+        }
+
         if (PurgeWhenUnchanged || progress.Changes > 0)
             await cleanup.PurgeRemovedAsync(target.ConnectionId, cancellationToken);
         return true;

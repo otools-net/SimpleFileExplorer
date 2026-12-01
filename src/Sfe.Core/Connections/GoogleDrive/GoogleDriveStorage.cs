@@ -61,10 +61,12 @@ public sealed class GoogleDriveStorage : IRemoteStorage
         if (file is null || file.IsFolder)
             throw new RemoteStorageException(RemoteErrorKind.NotFound, "No such file in Google Drive.");
         if (!file.Downloadable)
+        {
             throw new RemoteStorageException(
                 RemoteErrorKind.Refused,
                 "Google's own documents (Docs, Sheets, Slides…) can't be downloaded from SFE yet."
             );
+        }
 
         var response = await _api.DownloadAsync(file.Id, range, cancellationToken);
         var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
