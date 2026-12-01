@@ -14,7 +14,8 @@ export function tellWeakPassword(toasts: ToastService, router: Router): void {
         router.createUrlTree(['/admin'], { queryParams: { section: 'account', page: 'password' } }),
     );
     toasts.show(
-        $localize`Your password is easy to guess: it is short or one of the most used. Choose a longer one, unlike any other you use.`,
+        $localize`Your password is easy to guess: it is short or one of the most used. Choose a longer one, unlike \
+any other you use.`,
         {
             level: 'warning',
             timeout: WEAK_PASSWORD_TIMEOUT,

@@ -55,7 +55,8 @@ export class NewSignInNotices {
             const where = signIn.address ?? $localize`an unknown address`;
             const browser = signIn.browser ?? $localize`an unknown browser`;
             this.toasts.show(
-                $localize`New sign-in to your account from ${where}:address: (${browser}:browser:). Not you? End that session, or sign out everywhere and change your password.`,
+                $localize`New sign-in to your account from ${where}:address: (${browser}:browser:). Not you? End that \
+session, or sign out everywhere and change your password.`,
                 {
                     level: 'warning',
                     timeout: 30_000,
