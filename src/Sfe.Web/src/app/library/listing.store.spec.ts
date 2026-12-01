@@ -68,6 +68,26 @@ describe('ListingStore', () => {
 
     afterEach(() => vi.restoreAllMocks());
 
+    it('refreshes what was loaded page by page, an item met twice listed once, the selection kept for what is left', async () => {
+        api.browse.mockResolvedValue(listing([folder, a, b], { total: 5 }));
+        await store.load();
+        store.select(a, true);
+        store.select(b, true);
+        api.browse
+            .mockResolvedValueOnce(listing([folder, a], { total: 5, limit: 3 }))
+            .mockResolvedValueOnce(listing([a, c, d], { offset: 2, total: 5 }));
+
+        await store.refresh();
+
+        expect(api.browse.mock.calls.slice(1).map(([query]) => [query.offset, query.limit])).toEqual([
+            [0, 3],
+            [2, 1],
+        ]);
+        expect(store.items()).toEqual([folder, a, c, d]);
+        expect([...store.selection()]).toEqual([a.path]);
+        expect(store.hasMore()).toBe(false);
+    });
+
     describe('folder rules', () => {
         it('narrows the rights of the space to those the folder rules give here and on each entry', async () => {
             api.browse.mockResolvedValue(
