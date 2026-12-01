@@ -121,14 +121,16 @@ Tidy, one component per commit, worst first (add one line per component when sta
 - [x] Mechanical part, all templates (`break-template-lines.mjs`): long tags one attribute per line, long text
   wrapped, inline templates too; the 20 inline templates this took past 40 lines moved as well. Client build
   identical (content hashes) after each commit. Lines over 120 in templates: 886 -> 120; client `.ts` 153 -> 11
-- [ ] By hand, what is left (2026-11-13): about 49 lines with a long `{{ }}` and 41 with one long binding (a
+- [x] By hand, what is left (2026-11-13): about 49 lines with a long `{{ }}` and 41 with one long binding (a
   `computed()` each, with its spec), 41 SVG path lines of `icon-sprite` (a constant per path, or an exception),
-  2 control-flow lines; `admin-page.component.html` (467 lines) and `archive-view.component.html` (403) over 400
-- [ ] `admin-page` (298 lines)
-- [ ] `archive-view` (181)
-- [ ] `space-detail`, `setup-page`, `account-editor`, `settings-panel`, `migration-page`, `folder-access`,
-  `tasks-section`
-- [ ] the rest, from `measure.mjs --area client` (templates with tags over 120 characters)
+  2 control-flow lines; `admin-page.component.html` (467 lines) and `archive-view.component.html` (403) over 400.
+  Done 2026-12-01: computeds, methods or `$localize` fields (a long static `title` can't wrap), the rest broken
+  between elements (build identical); `icon-sprite`'s path data wrapped at spaces (SVG separators), no constants
+- [x] `admin-page` (2026-12-01): level tabs, save bar, search box and search results in child components on their
+  own elements (attribute selectors); 516 -> 386 lines
+- [x] `archive-view` (2026-12-01): the password form in `ArchivePasswordComponent`; 401 -> 377
+- [x] `space-detail`, `setup-page`, `account-editor`, `settings-panel`, `migration-page`, `folder-access`,
+  `tasks-section`, and the rest: template lines over 120 characters 73 -> 0, client `.ts` 16 -> 0 (2026-12-01)
 
 ### Phase 5: long, deep and many-parameter functions
 
@@ -199,21 +201,28 @@ Tidy, one component per commit, worst first (add one line per component when sta
 - [x] `SettingsService.SaveChangesAsync` (129 lines; 2026-12-01): its refusals pinned first (`SettingChangeRefusalTests`:
   each message, the first of a key kept); its steps in `LevelChange` (`Of`, `Read`, `WriteOver`, `TenantRows`) and
   `SaveLayerAsync`
-- [ ] `Uploads.FinishAsync`, `AppendAsync`
+- [x] `Uploads.FinishAsync`, `StartAsync` (2026-12-01): pinned first; the finish in `Uploads.Finish.cs`; `AppendAsync`
+  was already within limits
 - [x] `SimilarVideoFinder.RunAsync` (139, nested 4) and `FindAsync` (70) (2026-12-01): steps, the groups in
   `SimilarVideoGroups`; pinned without ffmpeg by fake trickplay files (`SimilarVideoFinderTests`)
 - [x] `TagService.AttachIndexDataAsync` (111) into `ItemIndexData`; the 83-line function at `TagService.cs:491` was
   `ChangeFileTagsAsync`, now in steps (2026-12-01; `TagService.cs` 710 -> 606)
-- [ ] `Trash.RestoreAsync`, `PurgeExpiredAsync`, `DeleteCachesLater`
+- [x] `Trash.RestoreAsync`, `PurgeExpiredAsync`, `DeleteCachesLater`, `MoveInAsync` (2026-12-01): partial files by
+  section (`Trash.Deleting.cs`, `.Restoring.cs`, `.Purging.cs`); rules and default tags kept and given back by one
+  generic function each
 - [x] `TrickplayService.GenerateAsync` (117) and `PassAsync` (61) (2026-12-01): steps, the ffmpeg command lines in
   `TrickplayArguments`; its constructor's 8 parameters left (its `OnChange` subscription can't move to a primary
   constructor without changing when it is made): phase 6's split
-- [ ] `ZipDirectory.Read`
+- [x] `ZipDirectory.Read` (108, nested 4) and `Locate` (77) (2026-12-01): pinned first (`ZipDirectoryTests`: each
+  refusal, a stub before the zip, the extended timestamp); `EndRecord`, `CentralRecord` with its extra fields applied
+  one by one; partials `ZipDirectory.Entries.cs` and `.Data.cs` (436 -> 152 lines)
 - [x] `ZipWriter.AddFileAsync` (+ `AddCentral`, `WriteLocal` parameters) (2026-12-01): `EntryHeader` and `EntryData`;
   `FileHeader`, `StartEncryption`, `WriteDataAsync`, `PatchLocal`. Checked by zips byte for byte the same before and
   after (a probe test, not kept: every level, empty files, a folder, a Unicode name, unknown length, 70 000 entries)
-- [ ] `FileContent.OverwriteAsync`
-- [ ] `InstallationSettings`
+- [x] `FileContent.OverwriteAsync`, `ReadPartAsync` (2026-12-01): the saving in `FileContent.Saving.cs`; an
+  `OverwriteRequest` record (`EditedImages.SaveOverAsync` too, 7 parameters down to 4)
+- [x] `InstallationSettings.Save` (2026-12-01): each value checked in its own method into a `SaveChecks` record,
+  in the partial `InstallationSettings.Save.cs` (450 -> 313 lines)
 - [ ] The rest of the server list (`measure.mjs --area server`), nested ones included; done so far:
   - [x] `DuplicateRemover.RemoveAsync`, `DuplicateFinder.FindAsync`, `VideoMatcher.FindPairs` (nested 4),
     `RelinkService.RunAsync` in steps, the relink candidates in `RelinkCandidates` (2026-12-01)
@@ -221,10 +230,28 @@ Tidy, one component per commit, worst first (add one line per component when sta
     record, the files' part in the partial `DirectoryIndexer.Files.cs` (2026-12-01)
   - [x] `ScopeTagger.ChangeAsync` (70), `TaskHistory.LastRunsAsync` (nested 4; `TaskHistory.Run` in its own partial
     file), `ShardCacheLayout.Move` (nested 4: an upgrade step, same order and results) (2026-12-01)
-- [ ] Client: `item-menu.entries`, `library-page.onKeydown`
-- [ ] Client: `openEpub`, `openPdf`, `flash-player`, `trickplay-hover.attach`, `search-explain.parseGroup`
-- [ ] Client nested: `settings-form.save`, `uploads.add`/`upload`, `listing.store.refresh`, `admin-search`,
+  - [x] `FileOperations.CreateFileAsync`, `RenameAsync`, `MoveOnDiskAsync` (create in `FileOperations.Create.cs`),
+    `PathMoves.MoveAsync`, `MoveIndexAsync` (caches in `PathMoves.Caches.cs`) (2026-12-01)
+  - [x] `TextEndpoints.Save` (saving routes in `TextEndpoints.Saving.cs`), `EditorEndpoints.SaveOver`; OpenAPI
+    identical (2026-12-01)
+  - [x] `LibraryCopies.AfterAsync` (nesting; its 7 parameters and `FolderAsync`'s 6 wait for the `FileJobs` split),
+    `TextCodec.Encode`, `Subtitles.FindVideo` (2026-12-01)
+  - [x] `ExploreEndpoints` Extract, OpenEntryAsync, Search, GetText, List (`OpenCatalogAsync`, `EntryOpener`;
+    partials `.Extract.cs`, `.Entries.cs`: 1085 -> 694 lines), `GetConfig`, `SignIn` (`SignInAttempt`,
+    `SessionEndpoints.SignIn.cs`), `SetExclusions`; each pinned first, OpenAPI and routes identical (2026-12-01)
+  - [x] `MigrationCoordinator.CheckAsync`, `BackupSources.WriteAsync`, `BackupWriter.WriteAsync` and
+    `AddSqlServerAsync`, `AccessService.UpdateUserAsync` (`UserUpdate`, `AccessService.UpdateUser.cs`),
+    `SetupService.CompleteAsync`, `LocalUserDirectory.ValidateAsync`, `RequestGuard.InvokeAsync` (`RefusalAsync`),
+    `ServerFiles.Collect`, `AccessDbContext.ConfigureQuickLinks` (`ConfigureUserTables`,
+    `AccessDbContext.UserTables.cs`; EF models unchanged) (2026-12-01)
+  - [x] Epub `GetEntry`, Archive `Download`, Library `Shared`, `MapSystemEndpoints`, `AuditLogWorker.ExecuteAsync`;
+    the long doc comment lines of 17 mail, security and access files (2026-12-01)
+- [x] Client (2026-12-01): `library-page.onKeydown` (81 -> 11), `openEpub` (`EpubReader`), `openPdf`, `openFlash`
+  (`FlashFrame`), `trickplay-hover.attach` (`CardHover`), `search-explain.clausePhrase` (`parseGroup` and
+  `item-menu.entries` were within limits); nested: `settings-form.save`, `listing.store.refresh`, `admin-search`,
   `archive-view.open`, `csv-table.columnsOf`; parameters: `crop.dragRect`, `json-tree.visit`
+- [ ] Client: `uploads.add`/`upload` (nested 4; `uploads.ts` is 460 lines, so after its split), `viewer` computed
+  (104 lines), `csv-view.onTableKeydown` (67), `quick-links.targetEntries` (62)
 
 ### Phase 6: classes (one item each; its split written here before starting)
 
@@ -233,10 +260,20 @@ Tidy, one component per commit, worst first (add one line per component when sta
 - [ ] `Trash`
 - [ ] `PathMoves`
 - [ ] `FileOperations` (with `MoveOnDiskAsync`)
-- [ ] `RelinkService`, `Uploads`
+- [x] `RelinkService` (2026-12-01): its cached previews moved into `RelinkPreviews` (9 -> 8 dependencies)
+- [ ] `Uploads`
 - [ ] The 10 optional services in constructors
-- [ ] `TrickplayService`, `ArchiveCatalog`, `SettingsService`, `AccessService`, `TagService`, then the other server
-  files over 400 lines (one item each when started)
+- [x] `TrickplayService` (998 -> ~360 lines; 2026-12-01): `TrickplayCache` (folder, `info.json`, keys, deletes),
+  `TrickplayGenerator` (ffmpeg runs), `TrickplayVideos` (folder walk), the pass loop in the partial
+  `TrickplayService.Passes.cs`; new classes log as `TrickplayService`. Its constructor keeps 8 parameters (the
+  `OnChange` subscription)
+- [x] `TagService` (606 -> 306; 2026-12-01): `TagFileCounts` (the cache of files per tag), partials
+  `TagService.Sidebar.cs` and `TagService.Files.cs` (they share the service's state)
+- [x] `DirectoryIndexer` (583 -> 370; 2026-12-01): partials `DirectoryIndexer.Single.cs` and `.Folders.cs`
+- [x] `TagEndpoints` (2026-12-01): the folder default tags' routes in `FolderDefaultTagEndpoints`,
+  `ChangeFolderDefaultTags` in steps (its refusals pinned first); OpenAPI identical
+- [ ] `ArchiveCatalog`, `ArchiveReader`, `Archives`, `SettingsService`, `LibraryBrowser`, `KeepAliveService`,
+  `AccessService`, then the other server files over 400 lines (one item each when started)
 - [ ] Client `LibraryPageComponent`, `ItemMenu`, `ViewerComponent`, `MainMenuComponent`, `FolderMenu`,
   `QuickLinksComponent`
 - [ ] Client files over 400 lines: `archive-view`, `video-player`, `admin-page`, `context-menu`, ~~`settings-schema`~~ (split in `settings/tabs/`, 2026-11-21),
@@ -250,8 +287,12 @@ Tidy, one component per commit, worst first (add one line per component when sta
 - [ ] Section banners gone with their splits (check what's left)
 - [ ] Client: `)!` assertions, `any`, member order, `protected`/`readonly`, return types
 - [ ] Async: suffixes and `CancellationToken`
-- [ ] Test files over 800 lines split: `TaggingTests`, `ApiTests`, `AccessTests`, `SearchCombinationTests`,
-  `items.spec.ts`, `admin-page.spec.ts`, `access.spec.ts`
+- [x] Server test files over 800 lines split (2026-12-01): `ApiTests` into 7 classes by subject and `AccessTests`
+  into 4 (`SignInRouteTests`, `SessionRouteTests`, `RightsRouteTests`; each with its own fixture, as the route test
+  classes are written); `TaggingTests` and `SearchCombinationTests` into 4 partial files each (one fixture whose
+  fields the bodies use); names and bodies unchanged, same `--list-tests`
+- [ ] Test files over 800 lines left: `admin-page.spec.ts` (1152), `items.spec.ts` (1018), `ExploreRouteTests`
+  (893); `access.spec.ts` by component
 - [ ] `reader.css` split; repeated CSS values as custom properties
 
 ### Phase 8: checks
@@ -260,7 +301,27 @@ Tidy, one component per commit, worst first (add one line per component when sta
 - [ ] ESLint rules made errors
 - [ ] `EnforceCodeStyleInBuild`; CA1502/CA1505/CA1506 as warnings
 - [ ] CI workflow on `edge` and pull requests
-- [ ] Notes moved into [readability](readability.md), plan deleted, index line and links removed
+- [ ] Notes moved into [readability](readability.md), plan deleted, index line and links removed (after phase 9)
+
+### Phase 9: folders and namespaces (after phase 6; before phase 8's last item)
+
+Folders holding too many files are grouped into subfolders by subject, and each moved file's namespace follows its
+folder. One folder per item; its grouping is written here before starting.
+
+- [ ] Tool: `agents/tools/readability/move-to-folder.mjs` (`git mv`, namespace line, `using`s of the files that use
+  the moved types); `dotnet_style_namespace_match_folder` / IDE0130 made a warning once the moves are done
+- [ ] Log categories of moved classes kept for users' `Logging` keys (`LegacyLogCategories` maps old full names to
+  new ones), with its test, before the first move
+- [ ] `src/Sfe.Api/Endpoints` (196 files)
+- [ ] `src/Sfe.Core/Files` (79)
+- [ ] `src/Sfe.Core/Access` (78)
+- [ ] `src/Sfe.Api/Security` (71)
+- [ ] `src/Sfe.Core/Connections` (64), `Connections/Indexing` (53)
+- [ ] `src/Sfe.Core/Options` (48)
+- [ ] `src/Sfe.Core/Files/Compression` (35), `Transfers` (33), `Sync` (33), `Settings` (26)
+- [ ] `tests/Sfe.Tests` (249 files at its root): by area, mirroring `src/`
+- [ ] Client: `app/files` (69), `app/core` (44), `app/account` (26)
+- [ ] Notes: `source-layout`, the `Code` columns of `AGENTS.md`'s index and the feature notes name the new folders
 
 ## Rules for every step
 
@@ -513,9 +574,49 @@ the new classes are registered where the old one was (per library container or r
    over" column to 0 or remove it, delete this plan, its line in `AGENTS.md` and the links to it
    (`node agents/tools/docs-screenshots/check-links.mjs`).
 
+## Phase 9: folders and namespaces (one folder per change)
+
+Many files side by side in one folder (`Sfe.Core/Access`: 78, `Sfe.Api/Endpoints`: 196) make a folder hard to
+scan. Each such folder gets subfolders by subject, and a moved C# file's namespace names its new folder
+(`Otools.Net.Sfe.Core.Access.Tokens`).
+
+- **When:** after phase 6 for the folder (the class splits decide the groups and add files) and while no other work
+  edits it: a move conflicts with every open change in that folder. Before phase 8's last item, so IDE0130 can
+  check what was moved.
+- **Which folders:** about 20 files or more, counting `.cs` (or `.ts` with its `.html`, `.css` and spec as one
+  item); generated code stays as it is (`Sfe.Client/Generated`, `Migrations`, `AccessMigrations`).
+- **Groups:** by subject, as a reader looks for it (`Access/Users`, `Access/Tokens`, `Access/Directories`…), each
+  with at least 3 files; a file used by every group stays at the folder's root. The grouping is written in the plan
+  before the move, as phase 6's splits are.
+- **One commit per folder, nothing else in it:** `git mv` only, so `git log --follow` and blame keep the history;
+  namespace lines and `using`s changed by the tool, `dotnet format` for the order of `using`s.
+- **Namespaces and what reads them:**
+  - Log categories of `ILogger<T>` are the type's full name: a user's `Logging` key naming a moved class (or its
+    old namespace with the class) would stop applying. `LegacyLogCategories` (which already maps `Sfe…` to
+    `Otools.Net.Sfe…`) maps each moved type's old full name to the new one; keys naming a folder's namespace still
+    cover its subfolders. Categories given by hand (`"Sfe.Api.Problems"`…) don't change.
+  - Nothing may store a type's full name (a discriminator, a JSON `$type`, a task or setting key): checked per
+    folder with a search for `FullName`, `AssemblyQualifiedName`, `GetType()`, `nameof` in stored values.
+  - EF: `dotnet ef migrations has-pending-model-changes` says no changes for both contexts (the snapshots name the
+    old types until the next migration; that is history, not read at run time).
+  - OpenAPI: schema names are the type names without namespace; `references.mjs` must stay identical
+    (openapi, routes, ef, client).
+  - `Sfe.Client` is a published package: its namespaces are its public API and stay (a change there is a major
+    version), so only its internal files move.
+  - Tests: classes moved into `tests/Sfe.Tests/<Area>/` get `Otools.Net.Sfe.Tests.<Area>`; `--filter
+    FullyQualifiedName~ClassName` still finds them.
+- **Client:** imports rewritten by the tool, lazy routes (`loadComponent`/`loadChildren` paths), a component's
+  `.html`, `.css` and spec move with it; the translation source file (`extract.mjs --check`, it records source
+  files) and any baseline keyed by path (`measure.mjs` baseline, the template-texts count) rewritten in the same
+  commit; client build identical apart from chunk names.
+- **Checks per folder:** the build, the three format checks, `measure.mjs --write-baseline` (paths change, numbers
+  don't: `--check` before writing shows only moved files), `references.mjs` identical, the full .NET suite (tests
+  find types by reflection) and `npm test` for client moves, `check-links.mjs` (notes name the moved files).
+
 ## Order and size
 
 Phases 0–1 are a day and unblock everything. Phases 2–4 are mechanical and can be done in any order area by area;
 phase 3 before 6 on the server (a class is easier to split once its records have left the file). Phases 5 and 6
 interleave per class: name the steps (5), then split by what the steps share (6). Phase 7 goes with whichever phase
-touches the file. Phase 8.1 can start as soon as phase 4 is done for the client, with the rules as warnings.
+touches the file. Phase 8.1 can start as soon as phase 4 is done for the client, with the rules as warnings. Phase 9 follows phase 6 folder by folder, when no other work is open in the
+folder; the plan is deleted after it.

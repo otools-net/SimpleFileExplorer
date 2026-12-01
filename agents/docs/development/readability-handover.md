@@ -79,13 +79,23 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
   `before`, `limit`), so the order is unchanged.
 - **Tool for these:** `agents/tools/readability/handler_params.py` (rewrites a handler's parameter list and adds
   the deconstruction; a short script per endpoints file uses it).
+- **File over its baseline after steps:** steps add lines, and a file already over 400 lines can't grow: split the
+  file by subject into partial files first (`Trash.Restoring.cs`, `FileContent.Saving.cs`), or in the client move
+  pure helpers to a new file or into an existing texts object (`archiveTexts.x`, no import line). Partials shorten
+  files, not classes: the class split stays a phase 6 item.
+- **Class split (phase 6):** new classes take the old class's `ILogger<Old>` (log categories and their level
+  settings unchanged), are registered next to it with the same lifetime, and a static helper that moved is called
+  by its type name (CS0176). A part sharing mutable state with the rest stays a partial file.
+- **Long `Results<…>` types:** a fully qualified `using` alias at the top of the file lets helpers return the
+  handler's union without changing what OpenAPI shows.
 
 ## Open work outside phase 5 (left on purpose)
 
-- **Phase 4, tidy by hand:** about 49 template lines with a long `{{ }}` and 41 with one long binding (a
-  `computed()` each, with its spec), 41 SVG path lines of `icon-sprite` (one constant per path, or a written
-  exception), and the two templates over 400 lines (child components).
-- **11 client `.ts` lines** over 120, and the client's long functions (phase 5's client items).
+- **Phase 4** is done (2026-12-01): template and client `.ts` lines over 120 are at 0, no template over 400 lines.
+- **Client functions left:** `uploads.add`/`upload` (after `uploads.ts` is split), the `viewer` computed (104),
+  `csv-view.onTableKeydown` (67), `quick-links.targetEntries` (62).
+- **Constructors kept over 5 parameters:** `TrickplayService` (8: its `OnChange` subscription would move with a
+  primary constructor).
 
 ## Environment traps that cost time
 
@@ -131,3 +141,39 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
   `InstallationSettings.cs`, `api.service.ts`, `reader.css`; `exposure-texts.ts` has 7 long `$localize` lines and
   `exposure-check.component.html` 1. `measure.mjs --check` named them; the baseline took them in on 2026-12-01
   (`7f9ea5f4`).
+- Test slots (`agents/tools/tests/slots.mjs`): 2 runs at once on the machine; a run waits for a slot (more than 10
+  minutes when agents work in parallel), and a worktree can't be built while its run waits. `run.mjs` keeps the run
+  folders of the last 6 hours (it kept 10 before, and parallel runs deleted each other's reports).
+- `measure.mjs --check` prints "Better than the baseline" after "Worse than…": a `tail -1` hides a failure; read
+  the whole output.
+- `git add -N` entries block `git stash` and `git cherry-pick`: back the files up and `git reset <file>` first.
+  `git add -p` is interactive (not available to agents): to commit one of several changes to a shared file, save
+  it, remove the other changes, commit, then restore it.
+- `dotnet format style --diagnostics IDE0005 --severity warn` removes the `using`s a split left unused in one pass.
+- `references.mjs` builds and runs tests itself: run it before the next edit.
+- `StringAssert.Contains(body, ProblemTypes.ReadOnly)` passes with the wrong problem type (the message says
+  "read-only" too): compare the JSON `type` property.
+- Client: Angular drops whitespace-only text nodes (inside `@if`/`@for` too), so breaking template lines between
+  elements keeps the build identical (`references.mjs --only client`). A long static `title` can't wrap (the
+  newline stays in the value): a `$localize` field with `\` continuations keeps the message id, then
+  `extract.mjs` rewrites the source file.
+- Prettier `--check` in a CRLF worktree flags every file: `--end-of-line auto`.
+- Under load, `wizard-page.component.spec` "opens the wizard named in its address" (a fixed few turns) and the
+  e2e change feed's 429 fail now and then; `ExploreRouteTests.AnArchiveWhoseNamesAreEncryptedIsExtractedWithItsUnlock`
+  failed once in a full run (access denied moving the partial folder) and passed 5 times alone. Rerun before
+  looking for a cause.
+- A `sed -i` in Git Bash turns a CRLF file into LF, and raw-string descriptions then change in the OpenAPI document
+  (`\r\n` to `\n`): edit with Python (`newline=''`) or the editor, and check the file is still CRLF before
+  `references.mjs`.
+- `rewrap-comments.mjs` on a folder rewraps files outside the commit's subject too: pass it file paths.
+- A run that waits for a test slot builds when it gets one: files written meanwhile are compiled into that run.
+- `%TEMP%/sfe-tests` is the .NET suite's own temp folder: name test worktrees otherwise (`sfe-rtests`).
+- A test base class can't share `_name` fields (`.editorconfig` warns on visible fields not in PascalCase): give
+  each class its own fixture, or split one fixture's tests into partial files.
+- `dotnet format style Sfe.slnx --diagnostics IDE0005 --severity info --include <files>` cleans `using`s of new
+  files not committed yet. `dotnet test --list-tests` output is binary to grep: `grep -a`.
+- Under load, connection-index tests fail now and then with `ObjectDisposedException … SQLitePCL.sqlite3` in
+  `SqliteOpenGate.Open` (or "The connection's index was not synced"); they pass alone (seen 3 times on
+  2026-12-01, not caused by the refactoring). Worth a look as a race of its own.
+- `SFE_LINUX_COPY` takes an absolute Linux path (`/home/<user>/sfe-<name>`): a quoted `$HOME/…` passed through
+  `WSLENV` is not expanded, and the script then copies the repository into a folder named `$HOME` inside it.
