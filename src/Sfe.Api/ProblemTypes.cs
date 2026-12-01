@@ -105,7 +105,9 @@ public static class ProblemTypes
     /// <summary>409: a scan of the library runs; try again once it ends.</summary>
     public const string ScanRunning = "scan-running";
 
-    /// <summary>403: the server requires a second step at sign-in of this account, which hasn't turned one on yet.</summary>
+    /// <summary>
+    /// 403: the server requires a second step at sign-in of this account, which hasn't turned one on yet.
+    /// </summary>
     public const string SecondStepRequired = "second-step-required";
 
     /// <summary>403: a route for signed-in sessions only, called with an access token.</summary>

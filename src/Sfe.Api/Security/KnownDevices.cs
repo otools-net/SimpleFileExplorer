@@ -6,11 +6,11 @@ using Otools.Net.Sfe.Core.Access;
 namespace Otools.Net.Sfe.Api.Security;
 
 /// <summary>
-/// The "known device" cookie (audit B4, plan decision D4): after a sign-in, a long-lived signed cookie names the account
-/// and a random device id. A sign-in carrying it, for that account, is counted apart: the account's lock and the
-/// blocks other addresses earned don't refuse it, and its own wrong passwords are counted per device, so the owner
-/// keeps getting in while strangers are locked out. It holds the account's security stamp: a new password or "sign
-/// out everywhere" ends it. Nothing is stored on the server.
+/// The "known device" cookie (audit B4, plan decision D4): after a sign-in, a long-lived signed cookie names the
+/// account and a random device id. A sign-in carrying it, for that account, is counted apart: the account's lock and
+/// the blocks other addresses earned don't refuse it, and its own wrong passwords are counted per device, so the owner
+/// keeps getting in while strangers are locked out. It holds the account's security stamp: a new password or "sign out
+/// everywhere" ends it. Nothing is stored on the server.
 /// </summary>
 public sealed class KnownDevices(IDataProtectionProvider protection, TimeProvider clock)
 {

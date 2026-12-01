@@ -9,7 +9,8 @@ namespace Otools.Net.Sfe.Api.Security;
 /// rights).</param>
 /// <param name="Stamp">The account's security stamp then: a new password or a disabled account ends every link it gave
 /// out.</param>
-/// <param name="Link">Its row (<c>ShareLinkStore</c>), revocable one by one; null for links made before the rows.</param>
+/// <param name="Link">Its row (<c>ShareLinkStore</c>), revocable one by one; null for links made before the
+/// rows.</param>
 public sealed record FileLinkClaims(
     [property: JsonPropertyName("t")] int Tenant,
     [property: JsonPropertyName("u")] int? User,

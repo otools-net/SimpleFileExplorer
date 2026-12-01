@@ -4,8 +4,8 @@ namespace Otools.Net.Sfe.Core.Mail;
 
 /// <summary>
 /// Sends one message now, with the settings in effect (<paramref name="options"/>: the server level, read at each
-/// message so a change applies to the next) and the sender of their <see cref="MailTransport"/>. Requests don't call it:
-/// they queue (<see cref="MailQueue"/>); the administration page's test mail does, to show the error as it is.
+/// message so a change applies to the next) and the sender of their <see cref="MailTransport"/>. Requests don't call
+/// it: they queue (<see cref="MailQueue"/>); the administration page's test mail does, to show the error as it is.
 /// </summary>
 public sealed class MailSending(Func<MailOptions> options, IEnumerable<IMailSender> senders, TimeProvider clock)
 {

@@ -123,7 +123,9 @@ public static class MailEndpoints
         }
     }
 
-    /// <summary>A security line: who changed how the server sends mail (<paramref name="message"/> names {User}).</summary>
+    /// <summary>
+    /// A security line: who changed how the server sends mail (<paramref name="message"/> names {User}).
+    /// </summary>
     private static async Task LogAsync(MailServices services, string message)
     {
         var state = await services.Current.GetAsync();

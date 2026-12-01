@@ -71,7 +71,9 @@ public sealed class SessionStore(IDbContextFactory<AccessDbContext> dbFactory, T
         return await db.Sessions.Where(s => s.Id == id && s.UserId == userId).ExecuteDeleteAsync(cancellationToken) > 0;
     }
 
-    /// <summary>Ends every session of the account but <paramref name="kept"/> (none when null); answers their ids.</summary>
+    /// <summary>
+    /// Ends every session of the account but <paramref name="kept"/> (none when null); answers their ids.
+    /// </summary>
     public async Task<IReadOnlyList<string>> RemoveAllAsync(
         int userId,
         string? kept,

@@ -42,7 +42,9 @@ public sealed class SmtpMailSender(MailPassword password) : IMailSender
         }
     }
 
-    /// <summary>The MailKit choice for <paramref name="options"/> (<see cref="MailSecurity.Auto"/>: by the port).</summary>
+    /// <summary>
+    /// The MailKit choice for <paramref name="options"/> (<see cref="MailSecurity.Auto"/>: by the port).
+    /// </summary>
     public static SecureSocketOptions SocketOptions(MailOptions options) =>
         options.Security switch
         {

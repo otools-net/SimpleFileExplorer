@@ -20,7 +20,9 @@ public sealed class MailQueue(MailSending sending, ILogger<MailQueue> logger, Ti
         new BoundedChannelOptions(Capacity) { SingleReader = true, FullMode = BoundedChannelFullMode.Wait }
     );
 
-    /// <summary>The waits before the second try and the next ones; a message is tried once more than there are.</summary>
+    /// <summary>
+    /// The waits before the second try and the next ones; a message is tried once more than there are.
+    /// </summary>
     public IReadOnlyList<TimeSpan> RetryDelays { get; set; } = [TimeSpan.FromSeconds(10), TimeSpan.FromMinutes(1)];
 
     /// <summary>Messages queued and not yet taken by the worker.</summary>

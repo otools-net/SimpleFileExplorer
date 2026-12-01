@@ -14,7 +14,9 @@ internal sealed class FolderAccessReports(
     ManagedSpace space
 )
 {
-    /// <summary>The report of <paramref name="folder"/> (root-relative), whose full path is <paramref name="full"/>.</summary>
+    /// <summary>
+    /// The report of <paramref name="folder"/> (root-relative), whose full path is <paramref name="full"/>.
+    /// </summary>
     public async Task<FolderAccessReport> BuildAsync(string folder, string full, CancellationToken cancellationToken)
     {
         var all = await rules.GetAsync(space.Id, cancellationToken);

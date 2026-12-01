@@ -37,7 +37,9 @@ public sealed class OutboundPolicy(Func<HttpMessageHandler>? transport = null)
     /// </summary>
     public static bool IsPublic(IPAddress address) => PublicAddresses.Contains(address);
 
-    /// <summary>Refuses a host typed by a person that <c>Sfe:Connections:AllowedHosts</c> doesn't name (audit B8).</summary>
+    /// <summary>
+    /// Refuses a host typed by a person that <c>Sfe:Connections:AllowedHosts</c> doesn't name (audit B8).
+    /// </summary>
     /// <exception cref="RemoteStorageException"><see cref="RemoteErrorKind.Refused"/>.</exception>
     public static void CheckTypedHost(string host, Options.ConnectionOptions options)
     {

@@ -12,7 +12,9 @@ public enum MailSecurity
     /// </summary>
     Auto,
 
-    /// <summary>Plain connection made encrypted by STARTTLS (port 587); refused when the server doesn't offer it.</summary>
+    /// <summary>
+    /// Plain connection made encrypted by STARTTLS (port 587); refused when the server doesn't offer it.
+    /// </summary>
     StartTls,
 
     /// <summary>TLS from the start (port 465).</summary>

@@ -28,7 +28,9 @@ public sealed record SecondStepConfirmed(IReadOnlyList<string> RecoveryCodes);
 /// </summary>
 public static class SecondStepEndpoints
 {
-    /// <summary>The name a second step's wrong codes are counted under (no account name holds a control character).</summary>
+    /// <summary>
+    /// The name a second step's wrong codes are counted under (no account name holds a control character).
+    /// </summary>
     private const string ThrottleSuffix = "\u0001second-step";
 
     public static RouteGroupBuilder MapSecondStepEndpoints(this RouteGroupBuilder api)

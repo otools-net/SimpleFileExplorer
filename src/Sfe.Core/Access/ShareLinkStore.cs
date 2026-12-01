@@ -42,7 +42,9 @@ public sealed class ShareLinkStore(IDbContextFactory<AccessDbContext> dbFactory,
         return link.Id;
     }
 
-    /// <summary>Whether the link still works: its row is there and not revoked (an account deleted takes its rows).</summary>
+    /// <summary>
+    /// Whether the link still works: its row is there and not revoked (an account deleted takes its rows).
+    /// </summary>
     public async Task<bool> WorksAsync(long id, CancellationToken cancellationToken)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);

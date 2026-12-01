@@ -12,8 +12,8 @@ namespace Otools.Net.Sfe.Core.Mail;
 public static class SmtpFailures
 {
     /// <summary>
-    /// <paramref name="ex"/> as a <see cref="MailSendException"/>; null for a cancellation by the caller and for what is
-    /// not a failure of the mail (a bug, left to propagate).
+    /// <paramref name="ex"/> as a <see cref="MailSendException"/>; null for a cancellation by the caller and for what
+    /// is not a failure of the mail (a bug, left to propagate).
     /// </summary>
     public static MailSendException? Of(Exception ex, MailOptions options, CancellationToken cancellationToken)
     {
