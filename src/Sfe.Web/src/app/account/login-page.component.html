@@ -101,7 +101,7 @@
                     class="button primary account-submit"
                     title="Set the new password, unlock the account and sign in"
                     i18n-title
-                    [disabled]="busy() || !userName().trim() || !code().trim() || !password() || password() !== confirm()"
+                    [disabled]="!canSetPassword()"
                     i18n
                 >Set the password and sign in</button>
             }
@@ -123,8 +123,15 @@
                 codes.</p>
             <div class="field">
                 <label class="field-label" for="login-code" i18n>Code</label>
-                <input id="login-code" type="text" inputmode="text" autocomplete="one-time-code" required [value]="code()"
-                       (input)="code.set(valueOf($event))">
+                <input
+                    id="login-code"
+                    type="text"
+                    inputmode="text"
+                    autocomplete="one-time-code"
+                    required
+                    [value]="code()"
+                    (input)="code.set(valueOf($event))"
+                >
             </div>
             @if (error(); as error) {
                 <p class="field-error" role="alert">{{ error }}</p>

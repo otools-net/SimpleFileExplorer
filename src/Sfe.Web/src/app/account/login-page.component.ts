@@ -55,6 +55,15 @@ export class LoginPageComponent implements OnInit {
     protected readonly confirm = signal('');
     protected readonly errors = signal<Record<string, string>>({});
     protected readonly mismatch = computed(() => this.confirm() !== '' && this.confirm() !== this.password());
+    /** The recovery's form is complete: a name, a code and the new password typed twice the same. */
+    protected readonly canSetPassword = computed(
+        () =>
+            !this.busy() &&
+            !!this.userName().trim() &&
+            !!this.code().trim() &&
+            !!this.password() &&
+            this.password() === this.confirm(),
+    );
 
     protected readonly resetTitle = $localize`Reset the password with a code that SFE mails to the account's address`;
     protected readonly recoverTitle = $localize`Recover a server administrator's account with a code the server shows \
