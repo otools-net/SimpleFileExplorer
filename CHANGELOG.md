@@ -14,6 +14,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   remove an account's address, and the address counts as confirmed at once. A space's administrator can do this only
   for the accounts that belong to their space alone. When the address changes, SFE sends a message about it to the
   old address without naming the new one, and the server's log keeps a security line.
+- **Reset its second step** in the account editor (it was **Turn off its second step**): with **Ask them to set up
+  a new one at next sign-in**, ticked by default, the person must turn a new second step on before anything else
+  (`?askNew=true` on `DELETE api/v1/access/users/{id}/second-step`, `secondStepAsked` in the accounts). The account's
+  confirmed address is told when an administrator resets its second step or sets its password.
 - **Send a reset e-mail** and **Make a reset code** in the account editor: an administrator lets the person choose a
   new password themselves. The e-mail goes to the account's confirmed address. The code is shown once, with a link, to
   give to the person; it works once, for 24 hours, on the sign-in page under **Have a code from an administrator?**.

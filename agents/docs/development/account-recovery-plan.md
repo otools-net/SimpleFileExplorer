@@ -154,10 +154,12 @@ moving what stays true into [accounts](../features/accounts.md) and a new featur
   *Done:* body `{byMail}`; the mail ignores ResetFor; completing takes either kind (`ResetKind.Handed`); the editor
   shows the code with a link; "Have a code from an administrator?" on both sign-in forms. No e2e of its own (the
   sign-in side is the reset's, covered by 3.3's).
-- [ ] **4.3 Second step reset** (S). "Turn off its second step" becomes "Reset its second step" with a tick "Ask them
+- [x] **4.3 Second step reset** (S). "Turn off its second step" becomes "Reset its second step" with a tick "Ask them
   to set up a new one at next sign-in" (`Users.MustSetUpSecondStep`, migrations; `SecondStepGuard` honours it besides
   `RequireSecondStep`; cleared on confirm). Mail to the account when an administrator changed its password or reset
   its second step (if it has an address). Docs: `docs/administration/` accounts page.
+  *Done:* the column is `SecondStepAsked` (nullable date, as 4.1's); `askNew` is a query parameter of the existing
+  `DELETE` (additive); it may ask an account that has none. Notices only to a confirmed address.
 
 ### Phase 5: closing
 
@@ -165,6 +167,12 @@ moving what stays true into [accounts](../features/accounts.md) and a new featur
   host header, code guessing, mail bombing a user) and attack them from outside as plan 7.1 of the exposure work did;
   [server-modes](../features/server-modes.md) matrix (mail resets in Local mode); feature notes written, this plan
   deleted with its index line; version per D10.
+
+## Found on the way (not this plan's; keep when the plan goes)
+
+- `src/app/formats/formats.spec.ts` fails now and then in the full client suite ("expected null to be { id: 'flash'
+  …}", "backup.zip: expected null …", on 2026-12-01: 2 runs of 5), never alone: a timing of its lazy format
+  imports under load. Make it wait for them, or give it a longer timeout.
 
 ## Decisions
 

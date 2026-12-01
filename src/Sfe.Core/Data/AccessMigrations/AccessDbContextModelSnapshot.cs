@@ -703,6 +703,9 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                     b.Property<string>("PasswordHash")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("SecondStepAsked")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("SecurityStamp")
                         .IsRequired()
                         .HasMaxLength(64)

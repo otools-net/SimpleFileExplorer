@@ -21,7 +21,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SecondStep
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public SecondStepRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/access/users/{id}/second-step", pathParameters)
+        public SecondStepRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/access/users/{id}/second-step{?askNew*}", pathParameters)
         {
         }
         /// <summary>
@@ -29,38 +29,38 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SecondStep
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public SecondStepRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/access/users/{id}/second-step", rawUrl)
+        public SecondStepRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/access/users/{id}/second-step{?askNew*}", rawUrl)
         {
         }
         /// <summary>
-        /// Turns an account&apos;s second step off (its administrators): the way back of a lost phone.
+        /// `askNew=true`: the account must set up a new one at its next sign-in (403 `second-step-required` until then), even if it had none. The account&apos;s confirmed address is told.
         /// </summary>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task DeleteAsync(Action<RequestConfiguration<global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SecondStep.SecondStepRequestBuilder.SecondStepRequestBuilderDeleteQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task DeleteAsync(Action<RequestConfiguration<global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SecondStep.SecondStepRequestBuilder.SecondStepRequestBuilderDeleteQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToDeleteRequestInformation(requestConfiguration);
             await RequestAdapter.SendNoContentAsync(requestInfo, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Turns an account&apos;s second step off (its administrators): the way back of a lost phone.
+        /// `askNew=true`: the account must set up a new one at its next sign-in (403 `second-step-required` until then), even if it had none. The account&apos;s confirmed address is told.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToDeleteRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToDeleteRequestInformation(Action<RequestConfiguration<global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SecondStep.SecondStepRequestBuilder.SecondStepRequestBuilderDeleteQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToDeleteRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToDeleteRequestInformation(Action<RequestConfiguration<global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SecondStep.SecondStepRequestBuilder.SecondStepRequestBuilderDeleteQueryParameters>> requestConfiguration = default)
         {
 #endif
             var requestInfo = new RequestInformation(Method.DELETE, UrlTemplate, PathParameters);
@@ -75,6 +75,17 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SecondStep
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SecondStep.SecondStepRequestBuilder WithUrl(string rawUrl)
         {
             return new global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SecondStep.SecondStepRequestBuilder(rawUrl, RequestAdapter);
+        }
+        /// <summary>
+        /// `askNew=true`: the account must set up a new one at its next sign-in (403 `second-step-required` until then), even if it had none. The account&apos;s confirmed address is told.
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class SecondStepRequestBuilderDeleteQueryParameters 
+        {
+            #pragma warning disable CS1591
+            [QueryParameter("askNew")]
+            public bool? AskNew { get; set; }
+            #pragma warning restore CS1591
         }
     }
 }

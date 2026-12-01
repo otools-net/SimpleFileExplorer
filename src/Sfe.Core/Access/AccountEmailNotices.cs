@@ -18,6 +18,38 @@ public static class AccountEmailNotices
 
     public const string PasswordChangedSubject = "SFE: your password was changed";
 
+    public const string SecondStepResetSubject = "SFE: your second step at sign-in was reset";
+
+    /// <summary>The notice that an administrator set <paramref name="account"/>'s password.</summary>
+    public static OutgoingMail PasswordSetByAdministrator(string to, UserInfo account) =>
+        new(
+            to,
+            account.DisplayName ?? account.UserName,
+            PasswordChangedSubject,
+            $"An administrator set a new password for the SFE account “{account.UserName}”. The account was signed out "
+                + "everywhere."
+                + (account.PasswordChangeAsked is null ? "" : " You will choose your own password at the next sign-in.")
+                + "\r\n\r\nIf you didn't expect this, ask the server's administrator why.\r\n"
+        );
+
+    /// <summary>
+    /// The notice that an administrator reset <paramref name="account"/>'s second step at sign-in;
+    /// <paramref name="askedNew"/> when it must set up a new one.
+    /// </summary>
+    public static OutgoingMail SecondStepReset(string to, UserInfo account, bool askedNew) =>
+        new(
+            to,
+            account.DisplayName ?? account.UserName,
+            SecondStepResetSubject,
+            $"An administrator reset the second step at sign-in of the SFE account “{account.UserName}”. "
+                + (
+                    askedNew
+                        ? "You will set up a new one at the next sign-in."
+                        : "The password alone signs the account in now."
+                )
+                + "\r\n\r\nIf you didn't expect this, ask the server's administrator why.\r\n"
+        );
+
     /// <summary>
     /// The notice that <paramref name="account"/>'s password was set with a code mailed to <paramref name="to"/>.
     /// </summary>

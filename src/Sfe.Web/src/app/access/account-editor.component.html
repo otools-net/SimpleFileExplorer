@@ -133,11 +133,21 @@
                     <button
                         type="button"
                         class="button"
-                        title="Turn off this account's second step at sign-in (a lost phone): its password alone signs it in"
+                        title="Reset this account's second step at sign-in, for a lost phone"
                         i18n-title
-                        (click)="turnOffSecondStep(draft.id, draft.userName)"
+                        (click)="resetSecondStep(draft.id, draft.userName)"
                         i18n
-                    >Turn off its second step</button>
+                    >Reset its second step</button>
+                    <label class="check">
+                        <input
+                            type="checkbox"
+                            [checked]="askNewSecondStep()"
+                            (change)="askNewSecondStep.set(checkedOf($event))"
+                        >
+                        <span><ng-container i18n>Ask them to set up a new one at next sign-in</ng-container>
+                            <span class="field-hint" i18n>Without it, the password alone signs the account in until
+                                the person turns the second step on again.</span></span>
+                    </label>
                 </div>
                 @if (draft.local) {
                     <sfe-account-reset [account]="resetTarget()!" />

@@ -704,6 +704,9 @@ namespace Otools.Net.Sfe.Core.Postgres.AccessMigrations
                     b.Property<string>("PasswordHash")
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("SecondStepAsked")
+                        .HasColumnType("timestamp without time zone");
+
                     b.Property<string>("SecurityStamp")
                         .IsRequired()
                         .HasMaxLength(64)

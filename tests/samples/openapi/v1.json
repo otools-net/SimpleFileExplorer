@@ -3391,6 +3391,7 @@
           "Session"
         ],
         "summary": "Turns an account's second step off (its administrators): the way back of a lost phone.",
+        "description": "`askNew=true`: the account must set up a new one at its next sign-in (403 `second-step-required` until then), even if it had none. The account's confirmed address is told.",
         "operationId": "TurnOffAccountSecondStep",
         "parameters": [
           {
@@ -3401,6 +3402,14 @@
               "pattern": "^-?(?:0|[1-9]\\d*)$",
               "type": "integer",
               "format": "int32"
+            }
+          },
+          {
+            "name": "askNew",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -23135,6 +23144,13 @@
             "format": "date-time"
           },
           "passwordChangeAsked": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "secondStepAsked": {
             "type": [
               "null",
               "string"

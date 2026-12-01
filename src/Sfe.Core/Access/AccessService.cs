@@ -310,7 +310,8 @@ public sealed class AccessService(
                 u.IsServerAdmin,
                 u.Disabled,
                 u.SecurityStamp,
-                u.PasswordChangeAsked != null && u.Source == UserAccount.LocalSource
+                u.PasswordChangeAsked != null && u.Source == UserAccount.LocalSource,
+                u.SecondStepAsked != null && u.Source == UserAccount.LocalSource
             ))
             .FirstOrDefaultAsync(cancellationToken);
         _sessions[id] = (version, user);
@@ -597,6 +598,23 @@ public sealed class AccessService(
         return before;
     }
 
+    /// <summary>
+    /// Asks account <paramref name="id"/> to set up a second step at its next sign-in (an administrator reset it,
+    /// plan 4.3), or stops asking (<paramref name="asked"/> false: one was set up). False when the account is gone.
+    /// </summary>
+    public async Task<bool> SetSecondStepAskedAsync(int id, bool asked, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        if (await db.Users.FirstOrDefaultAsync(u => u.Id == id, cancellationToken) is not { } user)
+            return false;
+        if ((user.SecondStepAsked is not null) == asked)
+            return true;
+        user.SecondStepAsked = asked ? DateTime.UtcNow : null;
+        await db.SaveChangesAsync(cancellationToken);
+        changes.Changed();
+        return true;
+    }
+
     /// <summary>Changes the password of a local account after checking its current one.</summary>
     public async Task<AccessResult<UserInfo>> ChangeOwnPasswordAsync(
         int id,
@@ -866,7 +884,8 @@ public sealed class AccessService(
                 .ToList(),
             u.Email,
             u.EmailConfirmed,
-            u.PasswordChangeAsked
+            u.PasswordChangeAsked,
+            u.SecondStepAsked
         );
 
     /// <summary>

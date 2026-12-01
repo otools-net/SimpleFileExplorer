@@ -34,6 +34,13 @@ public sealed class UserAccount
     /// </summary>
     public DateTime? PasswordChangeAsked { get; set; }
 
+    /// <summary>
+    /// When an administrator who reset the account's second step asked it to set up a new one at the next sign-in
+    /// (plan 4.3); null when none is asked. Until it does, its session reaches only what sets one up
+    /// (<c>SecondStepGuard</c>).
+    /// </summary>
+    public DateTime? SecondStepAsked { get; set; }
+
     /// <summary>Where the password is checked: <see cref="LocalSource"/> or a directory's name.</summary>
     public string Source { get; set; } = LocalSource;
 

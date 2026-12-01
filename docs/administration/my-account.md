@@ -75,9 +75,10 @@ needs your password and a code (or a recovery code).
 A server may require it (`Sfe:Security:RequireSecondStep`, for administrators or everyone): an account concerned
 without one is taken, right after its password, to a page turning it on, and reaches nothing else until it does.
 
-Lost the phone and the recovery codes? An administrator turns your second step off in your account's editor
-([Accounts](spaces-and-accounts.md#accounts)); a server administrator recovers through the console
-([Locked out](../first-start.md#locked-out-or-lost-administrator-password)), which turns it off too. Programs using an
+Lost the phone and the recovery codes? An administrator resets your second step in your account's editor
+([Accounts](spaces-and-accounts.md#accounts)). They can ask you to set up a new one: then, after your password, SFE
+opens the page that turns it on, and nothing else until you do. A server administrator can also recover through the
+console ([Locked out](../first-start.md#locked-out-or-lost-administrator-password)), which turns it off too. Programs using an
 [access token](#access-tokens) and the fast sign-in link of the computer SFE runs on don't ask for it.
 
 ## Share links

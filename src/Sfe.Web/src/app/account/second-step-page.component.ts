@@ -23,8 +23,9 @@ import { SecondStepComponent } from './second-step.component';
                 <h1 i18n>Turn on the second step</h1>
             </header>
             <p class="account-hint" i18n>
-                This server asks every account like yours for a second step at sign-in: a code from an app on your
-                phone after the password. Turn it on to go on.
+                Your account needs a second step at sign-in: this server asks it of accounts like yours, or an
+                administrator asked you for a new one. It is a code from an app on your phone, typed after the
+                password. Turn it on to go on.
             </p>
             <sfe-second-step (turnedOn)="goOn()" />
             <button type="button" class="button" (click)="signOut()" i18n>Sign out</button>

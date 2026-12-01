@@ -270,7 +270,11 @@ public static class AccessEndpoints
             await context.RequestServices.GetRequiredService<SessionRows>().EndAllAsync(id, kept, cancellationToken);
         }
         if (result.Status == AccessStatus.Ok)
+        {
             AccountEmailChanges.Report(context, target, result.Value!, state.User?.UserName);
+            if (passwordSet && state.User?.Id != id)
+                AccountNotices.PasswordSet(context, result.Value!);
+        }
 
         return result.Status switch
         {

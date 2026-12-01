@@ -28,6 +28,8 @@ public sealed record MembershipInfo(int TenantId, int GroupId, string Group);
 /// with a code mailed to it); null while it isn't: it then receives no password reset.</param>
 /// <param name="PasswordChangeAsked">When an administrator asked for a new password at the next sign-in; null when
 /// none is asked (or the account changed it since).</param>
+/// <param name="SecondStepAsked">When an administrator who reset the account's second step asked it to set up a new
+/// one; null when none is asked (or it did since).</param>
 public sealed record UserInfo(
     int Id,
     string UserName,
@@ -42,7 +44,8 @@ public sealed record UserInfo(
     IReadOnlyList<MembershipInfo> Groups,
     string? Email = null,
     DateTime? EmailConfirmed = null,
-    DateTime? PasswordChangeAsked = null
+    DateTime? PasswordChangeAsked = null,
+    DateTime? SecondStepAsked = null
 );
 
 /// <param name="HomeFolder">The home folder of its members who chose none (`{user}`: the account's name); null for
@@ -117,7 +120,8 @@ public sealed record SessionUser(
     bool IsServerAdmin,
     bool Disabled,
     string SecurityStamp,
-    bool PasswordChangeRequired = false
+    bool PasswordChangeRequired = false,
+    bool SecondStepAsked = false
 )
 {
     public bool IsGuest => Kind == UserKind.Guest;

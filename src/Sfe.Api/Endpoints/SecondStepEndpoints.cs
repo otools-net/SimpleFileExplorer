@@ -66,7 +66,11 @@ public static class SecondStepEndpoints
             .SessionOnly()
             .WithTags("Session")
             .WithName("TurnOffAccountSecondStep")
-            .WithSummary("Turns an account's second step off (its administrators): the way back of a lost phone.");
+            .WithSummary("Turns an account's second step off (its administrators): the way back of a lost phone.")
+            .WithDescription(
+                "`askNew=true`: the account must set up a new one at its next sign-in (403 `second-step-required` "
+                    + "until then), even if it had none. The account's confirmed address is told."
+            );
         return api;
     }
 
@@ -164,6 +168,9 @@ public static class SecondStepEndpoints
         var user = (await current.GetAsync()).User!;
         if (await steps.ConfirmAsync(user.Id, input.Code, cancellationToken) is not { } codes)
             return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["code"] = [WrongCode] });
+        await context
+            .RequestServices.GetRequiredService<AccessService>()
+            .SetSecondStepAskedAsync(user.Id, false, cancellationToken);
         Logger(context).LogSecurityWarning("Second step: {User} turned theirs on", user.UserName);
         return TypedResults.Ok(new SecondStepConfirmed(codes));
     }
@@ -196,20 +203,26 @@ public static class SecondStepEndpoints
         SecondSteps steps,
         AccessService accounts,
         int id,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool askNew = false
     )
     {
         var current = context.RequestServices.GetRequiredService<CurrentAccess>();
         if (await AccountReach.CheckAsync(accounts, current, id, cancellationToken) is { } refused)
             return refused is NotFound notFound ? notFound : (ForbidHttpResult)refused;
-        if (!await steps.TurnOffAsync(id, cancellationToken))
+        if (!await steps.TurnOffAsync(id, cancellationToken) && !askNew)
             return TypedResults.NotFound();
+        if (askNew)
+            await accounts.SetSecondStepAskedAsync(id, true, cancellationToken);
         Logger(context)
             .LogSecurityWarning(
-                "Second step: account {Account}'s turned off by {Actor}",
+                "Second step: account {Account}'s reset by {Actor}; a new one asked: {Asked}",
                 id,
-                (await current.GetAsync()).User?.UserName
+                (await current.GetAsync()).User?.UserName,
+                askNew
             );
+        if (await accounts.GetUserAsync(id, cancellationToken) is { } account)
+            AccountNotices.SecondStepReset(context, account, askNew);
         return TypedResults.NoContent();
     }
 

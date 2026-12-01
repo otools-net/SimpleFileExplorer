@@ -5,10 +5,11 @@ using Otools.Net.Sfe.Core.Options;
 namespace Otools.Net.Sfe.Api.Security;
 
 /// <summary>
-/// <c>Sfe:Security:RequireSecondStep</c> (plan 5.3d): a signed-in account it concerns that hasn't turned its second step
-/// on reaches only what turns it on (the session, the configuration, the help, its second step's routes); every other
-/// API route answers 403 <c>second-step-required</c>, and the client opens the page that sets it up. Access tokens
-/// are not concerned (decision D3). Checked from memory (<see cref="SecondSteps.IsOnAsync"/> keeps the answers).
+/// <c>Sfe:Security:RequireSecondStep</c> (plan 5.3d), or an administrator who reset the account's second step and asked
+/// for a new one (account-recovery plan 4.3): a signed-in account concerned that hasn't turned its second step on
+/// reaches only what turns it on (the session, the configuration, the help, its second step's routes); every other API
+/// route answers 403 <c>second-step-required</c>, and the client opens the page that sets it up. Access tokens are not
+/// concerned (decision D3). Checked from memory (<see cref="SecondSteps.IsOnAsync"/> and the session's account).
 /// </summary>
 public sealed class SecondStepGuard(RequestDelegate next)
 {
@@ -30,8 +31,7 @@ public sealed class SecondStepGuard(RequestDelegate next)
     {
         var requirement = security.CurrentValue.RequireSecondStep;
         if (
-            requirement != SecondStepRequirement.None
-            && context.User.UserId() is { } userId
+            context.User.UserId() is { } userId
             && context.User.SessionId() is not null
             && context.Request.Path.StartsWithSegments(ApiRoutes.Base)
             && !Open.Any(path => context.Request.Path.StartsWithSegments(path))
@@ -40,7 +40,8 @@ public sealed class SecondStepGuard(RequestDelegate next)
         {
             await TypedResults
                 .Problem(
-                    "This server asks for a second step at sign-in: turn yours on first (My account › Password).",
+                    "A second step at sign-in is required for this account: turn yours on first "
+                        + "(My account › Second step at sign-in).",
                     statusCode: StatusCodes.Status403Forbidden,
                     type: ProblemTypes.SecondStepRequired
                 )
@@ -62,6 +63,10 @@ public sealed class SecondStepGuard(RequestDelegate next)
             return false;
         var user = await accounts.GetSessionUserAsync(userId, cancellationToken);
         if (user is not { IsLocal: true })
+            return false;
+        if (user.SecondStepAsked)
+            return true;
+        if (requirement == SecondStepRequirement.None)
             return false;
         return requirement == SecondStepRequirement.Everyone
             || await accounts.IsAdministratorAsync(userId, cancellationToken);

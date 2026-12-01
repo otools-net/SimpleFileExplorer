@@ -56,6 +56,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public bool? LockedOut { get; set; }
         /// <summary>The passwordChangeAsked property</summary>
         public DateTimeOffset? PasswordChangeAsked { get; set; }
+        /// <summary>The secondStepAsked property</summary>
+        public DateTimeOffset? SecondStepAsked { get; set; }
         /// <summary>The source property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -109,6 +111,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "lastSignIn", n => { LastSignIn = n.GetDateTimeOffsetValue(); } },
                 { "lockedOut", n => { LockedOut = n.GetBoolValue(); } },
                 { "passwordChangeAsked", n => { PasswordChangeAsked = n.GetDateTimeOffsetValue(); } },
+                { "secondStepAsked", n => { SecondStepAsked = n.GetDateTimeOffsetValue(); } },
                 { "source", n => { Source = n.GetStringValue(); } },
                 { "userName", n => { UserName = n.GetStringValue(); } },
             };
@@ -132,6 +135,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteDateTimeOffsetValue("lastSignIn", LastSignIn);
             writer.WriteBoolValue("lockedOut", LockedOut);
             writer.WriteDateTimeOffsetValue("passwordChangeAsked", PasswordChangeAsked);
+            writer.WriteDateTimeOffsetValue("secondStepAsked", SecondStepAsked);
             writer.WriteStringValue("source", Source);
             writer.WriteStringValue("userName", UserName);
             writer.WriteAdditionalData(AdditionalData);

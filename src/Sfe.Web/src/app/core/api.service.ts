@@ -644,7 +644,9 @@ export class Api extends ApiRequests {
             `access/users/${account}/password-reset`,
             { byMail },
         );
-    turnOffAccountSecondStep = (account: number) => this.delete<void>(`access/users/${account}/second-step`);
+    /** Resets an account's second step; `askNew`: it sets up a new one at its next sign-in. */
+    turnOffAccountSecondStep = (account: number, askNew = false) =>
+        this.delete<void>(`access/users/${account}/second-step${askNew ? '?askNew=true' : ''}`);
     /** The account's recent sign-ins from addresses its other sessions never used. */
     newSignIns = () => this.get<NewSignIn[]>('me/sessions/new-sign-ins');
     /** Another account's sessions (its administrators). */

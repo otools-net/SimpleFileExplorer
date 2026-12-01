@@ -23,6 +23,12 @@ Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, Accoun
   `SessionInfo.PasswordChangeRequired`. Client: the sign-in page goes straight to `password-change` (else the app
   shell's first calls would all be refused first), `api-redirect` opens it on the 403. An account in no space can't
   change its password either (no `account.password`): it waits until it is put in one, as it would to browse.
+- **Second step reset** (plan 4.3): `Users.SecondStepAsked` (nullable date, migrations `SecondStepAsked`), set by
+  `DELETE access/users/{id}/second-step?askNew=true` (even with none: then 204, not 404), cleared by
+  `me/second-step/confirm` (`AccessService.SetSecondStepAskedAsync`, which renews the session cache: `SecondSteps`
+  doesn't). `SessionUser.SecondStepAsked` makes `SecondStepGuard` refuse whatever `RequireSecondStep` says.
+  `AccountNotices` mails the confirmed address when an administrator resets the second step or sets the password
+  (not one's own, from the editor).
 - **Own address** (plan 2.3, `OwnEmailEndpoints`, `me/email`: GET, POST begin, `confirm`, `remove`; right
   `account.password`, session-only, local accounts only): begin and remove need the password typed again. The new
   address waits in `EmailConfirmations` (memory, one per account, 15 min, a code a minute at most, dropped after 5

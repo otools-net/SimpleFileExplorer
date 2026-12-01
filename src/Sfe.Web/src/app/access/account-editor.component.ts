@@ -74,6 +74,8 @@ export class AccountEditorComponent {
     protected readonly errors = signal<Record<string, string>>({});
     protected readonly problem = signal<string | null>(null);
     protected readonly saving = signal(false);
+    /** A reset second step asks for a new one at the next sign-in. */
+    protected readonly askNewSecondStep = signal(true);
 
     /** A space's administrator editing an account other spaces share (or a server administrator): groups only. */
     protected readonly limited = computed(() => {
@@ -195,18 +197,26 @@ export class AccountEditorComponent {
         );
     }
 
-    /** Turns the account's second step off (a lost phone), after asking. */
-    protected async turnOffSecondStep(id: number, name: string): Promise<void> {
-        if (!confirm($localize`Turn off the second step of ${name}:name:? Its password alone will sign it in.`)) return;
+    /** Resets the account's second step (a lost phone), after asking; a new one asked unless unticked. */
+    protected async resetSecondStep(id: number, name: string): Promise<void> {
+        const askNew = this.askNewSecondStep();
+        const question = askNew
+            ? $localize`Reset the second step of ${name}:name:? They must set up a new one at their next sign-in.`
+            : $localize`Reset the second step of ${name}:name:? Its password alone will sign it in.`;
+        if (!confirm(question)) return;
         try {
-            await this.api.turnOffAccountSecondStep(id);
-            this.toasts.success($localize`${name}:name: signs in with the password alone now.`);
+            await this.api.turnOffAccountSecondStep(id, askNew);
+            this.toasts.success(
+                askNew
+                    ? $localize`${name}:name: sets up a new second step at the next sign-in.`
+                    : $localize`${name}:name: signs in with the password alone now.`,
+            );
         } catch (error) {
             if (error instanceof ApiError && error.status === 404) {
                 this.toasts.show($localize`${name}:name: has no second step.`);
                 return;
             }
-            this.toasts.error($localize`Could not turn it off: ${(error as Error).message}:reason:`);
+            this.toasts.error($localize`Could not reset it: ${(error as Error).message}:reason:`);
         }
     }
 
