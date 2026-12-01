@@ -28,65 +28,10 @@ public sealed class BackupWriter(IOptionsMonitor<BackupOptions> options, ILogger
         var version = contents.Version ?? "before-1.37.0";
         var fileName = $"SFE-backup-{version}-{created:yyyyMMdd-HHmmss}.zip";
         var path = Path.Combine(Path.GetTempPath(), $"sfe-backup-{Guid.NewGuid():N}.zip");
-        var databases = new List<object>();
-        var notes = contents.Notes.ToList();
 
         try
         {
-            await using (
-                var stream = new FileStream(
-                    path,
-                    FileMode.CreateNew,
-                    FileAccess.ReadWrite,
-                    FileShare.None,
-                    1 << 16,
-                    FileOptions.Asynchronous
-                )
-            )
-            using (var zip = new ZipArchive(stream, ZipArchiveMode.Create))
-            {
-                foreach (var database in contents.Databases)
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    databases.Add(
-                        database.Provider switch
-                        {
-                            DatabaseProvider.Sqlite => AddSqlite(zip, database, notes),
-                            DatabaseProvider.Postgres => AddPostgres(database, notes),
-                            _ => await AddSqlServerAsync(zip, database, created, notes, cancellationToken),
-                        }
-                    );
-                }
-
-                var files = new List<object>();
-                foreach (var file in contents.Files)
-                {
-                    if (!File.Exists(file.Path))
-                        continue;
-                    zip.CreateEntryFromFile(file.Path, file.Entry, CompressionLevel.Optimal);
-                    files.Add(new { entry = file.Entry, original = file.Path });
-                }
-
-                var manifest = new
-                {
-                    application = "SFE",
-                    version = contents.Version,
-                    madeBy = contents.MadeBy,
-                    created = created.ToUniversalTime(),
-                    machine = Environment.MachineName,
-                    databases,
-                    files,
-                    notes,
-                };
-                await WriteEntryAsync(zip, ManifestEntry, JsonSerializer.Serialize(manifest, Json), cancellationToken);
-                await WriteEntryAsync(
-                    zip,
-                    ReadmeEntry,
-                    Readme(contents.Version ?? "(before 1.37.0)", created, notes),
-                    cancellationToken
-                );
-            }
-
+            await WriteZipAsync(path, new BackupRun(contents, created, contents.Notes.ToList()), cancellationToken);
             logger.LogInformation(
                 "Backup written: {Databases} databases, {Files} configuration files",
                 contents.Databases.Count,
@@ -99,6 +44,83 @@ public sealed class BackupWriter(IOptionsMonitor<BackupOptions> options, ILogger
             TryDelete(path);
             throw;
         }
+    }
+
+    /// <summary>One backup being written: what goes in it, when it was made, the notes its steps add.</summary>
+    private sealed record BackupRun(BackupContents Contents, DateTime Created, List<string> Notes);
+
+    /// <summary>The zip at <paramref name="path"/>: the databases, the files, the manifest and the README.</summary>
+    private async Task WriteZipAsync(string path, BackupRun run, CancellationToken cancellationToken)
+    {
+        await using var stream = new FileStream(
+            path,
+            FileMode.CreateNew,
+            FileAccess.ReadWrite,
+            FileShare.None,
+            1 << 16,
+            FileOptions.Asynchronous
+        );
+        using var zip = new ZipArchive(stream, ZipArchiveMode.Create);
+        var databases = await AddDatabasesAsync(zip, run, cancellationToken);
+        var files = AddFiles(zip, run.Contents.Files);
+        var (contents, created, notes) = run;
+        var manifest = new
+        {
+            application = "SFE",
+            version = contents.Version,
+            madeBy = contents.MadeBy,
+            created = created.ToUniversalTime(),
+            machine = Environment.MachineName,
+            databases,
+            files,
+            notes,
+        };
+        await WriteEntryAsync(zip, ManifestEntry, JsonSerializer.Serialize(manifest, Json), cancellationToken);
+        await WriteEntryAsync(
+            zip,
+            ReadmeEntry,
+            Readme(contents.Version ?? "(before 1.37.0)", created, notes),
+            cancellationToken
+        );
+    }
+
+    /// <summary>Each database as its provider allows: in the zip, or named in it to be saved apart.</summary>
+    private async Task<List<object>> AddDatabasesAsync(
+        ZipArchive zip,
+        BackupRun run,
+        CancellationToken cancellationToken
+    )
+    {
+        var databases = new List<object>();
+        foreach (var database in run.Contents.Databases)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            databases.Add(
+                database.Provider switch
+                {
+                    DatabaseProvider.Sqlite => AddSqlite(zip, database, run.Notes),
+                    DatabaseProvider.Postgres => AddPostgres(database, run.Notes),
+                    _ => await AddSqlServerAsync(zip, database, run.Created, run.Notes, cancellationToken),
+                }
+            );
+        }
+
+        return databases;
+    }
+
+    /// <summary>The files that exist, each under its entry name.</summary>
+    private static List<object> AddFiles(ZipArchive zip, IReadOnlyList<BackupFile> files)
+    {
+        var added = new List<object>();
+        foreach (var file in files)
+        {
+            if (!File.Exists(file.Path))
+                continue;
+            zip.CreateEntryFromFile(file.Path, file.Entry, CompressionLevel.Optimal);
+            added.Add(new { entry = file.Entry, original = file.Path });
+        }
+
+        return added;
     }
 
     /// <summary>The online backup API copies a consistent state (the WAL included) while scans keep writing.</summary>
@@ -166,36 +188,11 @@ public sealed class BackupWriter(IOptionsMonitor<BackupOptions> options, ILogger
         await using var connection = new SqlConnection(database.ConnectionString);
         await connection.OpenAsync(cancellationToken);
         var name = connection.Database;
-        var folder = options.CurrentValue.SqlServerFolder;
-        if (string.IsNullOrWhiteSpace(folder))
-        {
-            await using var ask = new SqlCommand(
-                "SELECT CAST(SERVERPROPERTY('InstanceDefaultBackupPath') AS nvarchar(4000))",
-                connection
-            );
-            folder = await ask.ExecuteScalarAsync(cancellationToken) as string;
-        }
-        if (string.IsNullOrWhiteSpace(folder))
-        {
-            throw new InvalidOperationException(
-                $"SQL Server has no default backup folder for {name}: set Sfe:Backup:SqlServerFolder."
-            );
-        }
-
+        var folder = await BackupFolderAsync(connection, cancellationToken);
         // The path is the database server's: its separator, whatever this computer uses.
         var separator = folder.Contains('\\') || !folder.Contains('/') ? '\\' : '/';
         var file = folder.TrimEnd('\\', '/') + separator + $"SFE-{name}-{created:yyyyMMdd-HHmmss}.bak";
-        await using (
-            var backup = new SqlCommand("BACKUP DATABASE @database TO DISK = @file WITH COPY_ONLY, INIT", connection)
-            {
-                CommandTimeout = 0,
-            }
-        )
-        {
-            backup.Parameters.AddWithValue("@database", name);
-            backup.Parameters.AddWithValue("@file", file);
-            await backup.ExecuteNonQueryAsync(cancellationToken);
-        }
+        await BackupOnServerAsync(connection, file, cancellationToken);
 
         var entry = database.Entry + ".bak";
         if (File.Exists(file))
@@ -223,6 +220,47 @@ public sealed class BackupWriter(IOptionsMonitor<BackupOptions> options, ILogger
             database = name,
             serverFile = file,
         };
+    }
+
+    /// <summary>Where SQL Server writes the backup: the folder set, else its own default one.</summary>
+    private async Task<string> BackupFolderAsync(SqlConnection connection, CancellationToken cancellationToken)
+    {
+        var folder = options.CurrentValue.SqlServerFolder;
+        if (string.IsNullOrWhiteSpace(folder))
+        {
+            await using var ask = new SqlCommand(
+                "SELECT CAST(SERVERPROPERTY('InstanceDefaultBackupPath') AS nvarchar(4000))",
+                connection
+            );
+            folder = await ask.ExecuteScalarAsync(cancellationToken) as string;
+        }
+        if (string.IsNullOrWhiteSpace(folder))
+        {
+            throw new InvalidOperationException(
+                $"SQL Server has no default backup folder for {connection.Database}: set Sfe:Backup:SqlServerFolder."
+            );
+        }
+
+        return folder;
+    }
+
+    /// <summary>A copy-only backup of the connection's database into <paramref name="file"/>, on its server.</summary>
+    private static async Task BackupOnServerAsync(
+        SqlConnection connection,
+        string file,
+        CancellationToken cancellationToken
+    )
+    {
+        await using var backup = new SqlCommand(
+            "BACKUP DATABASE @database TO DISK = @file WITH COPY_ONLY, INIT",
+            connection
+        )
+        {
+            CommandTimeout = 0,
+        };
+        backup.Parameters.AddWithValue("@database", connection.Database);
+        backup.Parameters.AddWithValue("@file", file);
+        await backup.ExecuteNonQueryAsync(cancellationToken);
     }
 
     /// <summary>

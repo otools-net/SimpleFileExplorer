@@ -8,7 +8,7 @@ namespace Otools.Net.Sfe.Core.Data;
 /// server, in the database of <c>ConnectionStrings:Sfe</c> next to the first library's index. A context of its own,
 /// with its own migrations (<c>Data/AccessMigrations</c>), so that the other libraries' index databases don't carry it.
 /// </summary>
-public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbContext(options)
+public partial class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbContext(options)
 {
     public const string MigrationsHistoryTable = "__AccessMigrationsHistory";
     public const int MaxUserNameLength = 100;
@@ -51,7 +51,7 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
         ConfigureAccounts(modelBuilder, dialect);
         ConfigureGroups(modelBuilder, dialect);
         ConfigureSettings(modelBuilder);
-        ConfigureQuickLinks(modelBuilder);
+        ConfigureUserTables(modelBuilder);
         ConfigureFolderRules(modelBuilder, dialect);
         ConfigureConnections(modelBuilder, dialect);
         ConfigureAccessTokens(modelBuilder);
@@ -182,85 +182,6 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
             entity.HasKey(p => p.Key);
             entity.Property(p => p.Key).HasMaxLength(64).IsUnicode(false);
             entity.Property(p => p.Value).HasMaxLength(400).IsRequired();
-        });
-    }
-
-    /// <summary>Each user's quick links, home folder and recent files, by library.</summary>
-    private static void ConfigureQuickLinks(ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<QuickLink>(entity =>
-        {
-            entity.ToTable("QuickLinks");
-            entity.Property(l => l.Path).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
-            // Not unique: paths compare as the host file system does (case-sensitive on Linux), which SQL Server's
-            // collation doesn't; QuickLinkService keeps one row per path.
-            entity.HasIndex(l => new { l.UserId, l.TenantId });
-            entity.HasIndex(l => l.TenantId);
-            entity.HasOne<UserAccount>().WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);
-            entity.HasOne<Tenant>().WithMany().HasForeignKey(l => l.TenantId).OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<HomeFolder>(entity =>
-        {
-            entity.ToTable("HomeFolders");
-            entity.HasKey(h => new { h.UserId, h.TenantId });
-            entity.Property(h => h.Path).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
-            entity.HasIndex(h => h.TenantId);
-            entity.HasOne<UserAccount>().WithMany().HasForeignKey(h => h.UserId).OnDelete(DeleteBehavior.Cascade);
-            entity.HasOne<Tenant>().WithMany().HasForeignKey(h => h.TenantId).OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<SecondStep>(entity =>
-        {
-            entity.ToTable("SecondSteps");
-            entity.HasKey(s => s.UserId);
-            entity.Property(s => s.Secret).HasMaxLength(2000).IsRequired();
-            entity.Property(s => s.RecoveryCodes).HasMaxLength(1000).IsRequired();
-            entity
-                .HasOne<UserAccount>()
-                .WithOne()
-                .HasForeignKey<SecondStep>(s => s.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<UserSession>(entity =>
-        {
-            entity.ToTable("Sessions");
-            entity.Property(s => s.Id).HasMaxLength(32);
-            entity.Property(s => s.Address).HasMaxLength(64);
-            entity.Property(s => s.Browser).HasMaxLength(100);
-            // An account's sessions, the newest used first; the sweep by last use.
-            entity.HasIndex(s => new { s.UserId, s.LastUsed });
-            entity.HasIndex(s => s.LastUsed);
-            entity.HasOne<UserAccount>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<ShareLink>(entity =>
-        {
-            entity.ToTable("ShareLinks");
-            entity.Property(l => l.Path).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
-            // "Links I gave", newest first, paged by id; the sweep by expiry.
-            entity.HasIndex(l => new { l.UserId, l.Id });
-            entity.HasIndex(l => l.Expires);
-            entity.HasIndex(l => l.TenantId);
-            entity.HasOne<UserAccount>().WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);
-            entity.HasOne<Tenant>().WithMany().HasForeignKey(l => l.TenantId).OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<RecentFile>(entity =>
-        {
-            entity.ToTable("RecentFiles");
-            entity.Property(r => r.Path).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
-            // Not unique, as quick links: RecentFileService keeps one row per path as the host compares them.
-            entity.HasIndex(r => new
-            {
-                r.UserId,
-                r.TenantId,
-                r.OpenedAt,
-            });
-            entity.HasIndex(r => r.TenantId);
-            entity.HasOne<UserAccount>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
-            entity.HasOne<Tenant>().WithMany().HasForeignKey(r => r.TenantId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 
