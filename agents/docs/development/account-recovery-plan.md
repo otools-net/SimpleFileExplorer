@@ -173,12 +173,6 @@ moving what stays true into [accounts](../features/accounts.md) and a new featur
   deleted with its index line; version per D10 (2.0). Owner's choices: a scripted local attack tool, the whole .NET
   suite on Windows, Linux (WSL) and PostgreSQL 18.
 
-## Found on the way (not this plan's; keep when the plan goes)
-
-- `src/app/formats/formats.spec.ts` fails now and then in the full client suite ("expected null to be { id: 'flash'
-  …}", "backup.zip: expected null …", on 2026-12-01: 2 runs of 5), never alone: a timing of its lazy format
-  imports under load. Make it wait for them, or give it a longer timeout.
-
 ## Decisions
 
 - Owner, 2026-12-01: **D10 → 2.0** (not 2.1): these features ship with the 2.0 release. D5 (`ResetFor` default

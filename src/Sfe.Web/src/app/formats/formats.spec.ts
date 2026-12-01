@@ -9,6 +9,7 @@ import {
     isExplorable,
     setArchives,
     setFlashMovies,
+    setPlaceFormatsOnly,
     formatOf,
     FORMATS,
     isViewable,
@@ -21,6 +22,13 @@ import {
 } from './formats';
 
 describe('formats', () => {
+    // The module's state is shared by the specs of a worker: one that lists a connection leaves only its formats on.
+    beforeEach(() => {
+        setPlaceFormatsOnly(false);
+        setFlashMovies(false);
+        setArchives(null);
+    });
+
     it('keeps the viewer of the media the server classified', () => {
         expect(formatOf(item('a/photo.jpg', { kind: 'image' }))?.view).toEqual({ builtin: 'image' });
         expect(formatOf(item('a/clip.mkv', { kind: 'video' }))?.view).toEqual({ builtin: 'video' });
@@ -127,8 +135,6 @@ describe('formats', () => {
 
     it('explores archives only where it works: never one file compressed alone, nor a big compressed tar', () => {
         const zip = item('a/backup.zip', { kind: 'file' });
-        // A module's state: a configuration loaded by another spec in this worker may have set it.
-        setArchives(null);
         expect(formatOf(zip), 'off until the configuration says so (the right to view files)').toBeNull();
 
         setArchives({ maxCompressedTarMegabytes: 10 });
