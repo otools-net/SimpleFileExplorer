@@ -215,6 +215,8 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
 - Possible fix: both values only while an update is due or the setup is open (when the pages show them), or with the
   setup code or a session; otherwise null. The client reads the version from `config` after sign-in. A change of an
   answer's content, not of its shape: no API break ([api-versioning](api-versioning.md)).
+- **Status: fixed** (2026-12-01, plan 2.1): `appVersion` `""`, `databaseVersion` null and `hosting` `other` for a
+  stranger once nothing is due / the setup is closed; told with the setup code or a session. No schema change.
 
 ### B6 — Sessions end only with the password (Low)
 

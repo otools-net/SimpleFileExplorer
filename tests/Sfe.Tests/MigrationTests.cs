@@ -51,6 +51,8 @@ public sealed class MigrationTests
     {
         var factory = Factory();
         var client = ApiClients.Create(factory);
+        // Nothing due: only who has the setup code (or a session) is told the versions (VersionDisclosureTests).
+        client.DefaultRequestHeaders.Add(MigrationEndpoints.SetupCodeHeader, TestLibrary.SetupCode);
 
         var info = await MigrationAsync(client);
         await ApiClients.SetUpAsync(factory, TestContext.CancellationToken);

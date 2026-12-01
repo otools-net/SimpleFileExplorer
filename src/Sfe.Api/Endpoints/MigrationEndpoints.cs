@@ -29,6 +29,8 @@ public static class MigrationEndpoints
         (`newer`), every other route answers 503 `migration-required`. `log` and the text of `error` name
         folders and servers: they are given only with the setup code in the header `X-SFE-Setup-Code` (as the
         update page sends it once typed); without it `log` is empty and `error` only says that there is one.
+        `appVersion`, `databaseVersion` and `hosting` are told only while an update is due or the install is
+        `newer`, with the setup code, or to a signed-in caller; otherwise `""`, null and `other`.
         """;
 
     private const string CreateMigrationBackupDescription =
@@ -80,6 +82,7 @@ public static class MigrationEndpoints
     }
 
     private static Ok<MigrationInfo> GetMigration(
+        HttpContext context,
         MigrationCoordinator migration,
         IOptionsMonitor<SetupOptions> setup,
         GeneratedSetupCode generated,
@@ -110,8 +113,17 @@ public static class MigrationEndpoints
         }
 
         var options = setup.CurrentValue;
-        return TypedResults.Ok(Describe(migration, options, detailed: options.HasUsableCode && options.Matches(code)));
+        var detailed = options.HasUsableCode && options.Matches(code);
+        var told = detailed || IsDueOrNewer(migration.Status) || context.User.Identity?.IsAuthenticated == true;
+        return TypedResults.Ok(Describe(migration, options, detailed, told));
     }
+
+    private static bool IsDueOrNewer(MigrationStatus status) =>
+        status
+            is MigrationStatus.Required
+                or MigrationStatus.Running
+                or MigrationStatus.Failed
+                or MigrationStatus.Newer;
 
     private static async Task<Results<Ok<MigrationInfo>, ValidationProblem, ProblemHttpResult>> StartMigration(
         MigrationCoordinator migration,
@@ -130,7 +142,7 @@ public static class MigrationEndpoints
             );
         }
 
-        return TypedResults.Ok(Describe(migration, setup.CurrentValue, detailed: true));
+        return TypedResults.Ok(Describe(migration, setup.CurrentValue, detailed: true, told: true));
     }
 
     private static async Task<Results<Ok<BackupLink>, ValidationProblem, ProblemHttpResult>> CreateBackup(
@@ -197,7 +209,16 @@ public static class MigrationEndpoints
     }
 
     /// <param name="detailed">The asker gave the setup code: the log and the error's text are theirs to read.</param>
-    private static MigrationInfo Describe(MigrationCoordinator migration, SetupOptions setup, bool detailed)
+    /// <summary>
+    /// The update's state. Without <paramref name="told"/> (a stranger, nothing due), no version nor hosting: a
+    /// scanner would learn which servers run a version with a known hole, and on which system.
+    /// </summary>
+    private static MigrationInfo Describe(
+        MigrationCoordinator migration,
+        SetupOptions setup,
+        bool detailed,
+        bool told
+    )
     {
         var log = detailed ? migration.Log : [];
         var error = detailed || migration.Error is null ? migration.Error : ErrorWithoutCode;
@@ -213,15 +234,15 @@ public static class MigrationEndpoints
         // Where the code is kept tells about the server: only while the update page needs it.
         return new MigrationInfo(
             migration.Status,
-            MigrationCoordinator.AppVersion.ToString(),
-            migration.DatabaseVersion,
+            told ? MigrationCoordinator.AppVersion.ToString() : "",
+            told ? migration.DatabaseVersion : null,
             changes,
             log,
             error,
             setup.HasUsableCode,
             !string.IsNullOrEmpty(code) && code.Length < SetupOptions.MinimumCodeLength,
             SetupOptions.MinimumCodeLength,
-            SetupEndpoints.DetectHosting(),
+            told ? SetupEndpoints.DetectHosting() : HostingKind.Other,
             setup.CodeIsGenerated,
             setup.CodeIsGenerated && (due || migration.Status == MigrationStatus.Newer) ? setup.CodeFile : null
         );

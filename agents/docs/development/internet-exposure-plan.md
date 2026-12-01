@@ -99,7 +99,9 @@ each**, in order. Delete this plan once its last step is ticked, moving what sta
 
 ### Phase 2: small hardenings — no migration
 
-- [ ] **2.1 Version and hosting not told to strangers** (B5, S). `GET migration` and `GET setup` give the version
+- [x] **2.1 Version and hosting not told to strangers** (B5, S). Done 2026-12-01: no schema change (empty version,
+  null database version, hosting `Other`); the OpenAPI baseline unchanged; the client shows the version before
+  sign-in only on the update page, which is told. `VersionDisclosureTests`. `GET migration` and `GET setup` give the version
   and the hosting kind only while an update is due or the setup is open, or with the setup code or a session.
   **Trap:** a field turning nullable may be a break for `Sfe.Client` and the OpenAPI baseline
   ([api-versioning](api-versioning.md)): read the note first; an empty value or an "unknown" word may be the way.
@@ -226,7 +228,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 ## Handover (read first when resuming)
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
-  2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3. Next: the rest of phase 2.
+  2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1. Next: the rest of phase 2.
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
   `api.service.ts` (+1, 1.3): both were already over their limits; `exposure-texts.ts` (7 long `$localize` lines)
   and `exposure-check.component.html` (1) came with 1.3; `ApiTests.cs` was over before this plan. The

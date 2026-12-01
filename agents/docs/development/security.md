@@ -59,6 +59,9 @@ library by others). Keep these rules when changing it.
   (`LibraryPaths.RealPath`), never by spelling.
 - A route that lets someone into an account or the server, or handles tokens, is marked `.SessionOnly()`: an access
   token may not call it ([access-tokens.md](../features/access-tokens.md); `AccessTokenRouteTests` checks the list).
+- An anonymous answer doesn't tell the version nor how SFE is hosted, except while the page needing it is open (an
+  update due, the setup open): `GET migration` / `GET setup` answer `""` / `other` otherwise
+  (`VersionDisclosureTests`).
 - Security events (failed or refused sign-ins, lockouts, wrong codes, recoveries, changes of what runs) are logged
   with `LogSecurityWarning` ([logs.md](../features/logs.md)), with the name and address, never a secret.
 

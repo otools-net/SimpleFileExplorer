@@ -31,6 +31,10 @@ public static class SetupEndpoints
             .WithSummary(
                 "Whether the server still needs its first administrator, and whether its environment gives the setup "
                     + "code."
+            )
+            .WithDescription(
+                "`hosting` is told only while the setup can be used (`available`) or to a signed-in caller; "
+                    + "otherwise `other`."
             );
 
         setup
@@ -52,6 +56,10 @@ public static class SetupEndpoints
     )
     {
         var state = await setup.GetStateAsync(cancellationToken);
+        // How the server runs tells a scanner on which system: only while the setup page can be used.
+        var hosting = state.Available || context.User.Identity?.IsAuthenticated == true
+            ? DetectHosting()
+            : HostingKind.Other;
         return TypedResults.Ok(
             new SetupInfo(
                 state.Required,
@@ -62,7 +70,7 @@ public static class SetupEndpoints
                 state.MinimumCodeLength,
                 Math.Max(1, security.CurrentValue.MinimumPasswordLength),
                 state.LibraryName,
-                DetectHosting(),
+                hosting,
                 // Where the code is kept tells about the server: only while the setup page can be used.
                 state.CodeGenerated,
                 state.CodeGenerated && state.Available ? state.CodeFile : null,

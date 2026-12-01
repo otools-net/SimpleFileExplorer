@@ -29,6 +29,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Fixed
 
+- **Security: strangers are no longer told SFE's version and how it runs.** `GET api/v1/migration` and
+  `GET api/v1/setup` give the version and the hosting (Docker, systemd, Windows service…) only while an update is due
+  or the setup is open, with the setup code, or after sign-in; otherwise `appVersion` is empty, `databaseVersion`
+  null and `hosting` `other`. A scanner can't pick out the servers of one version.
 - **Security: connections refuse private addresses written in other forms.** An address typed for a WebDAV, SFTP or
   FTP connection that carries a private IPv4 address in IPv6 (NAT64 `64:ff9b::`, 6to4, Teredo, `::a.b.c.d`), or falls
   in a range kept for special uses (benchmarking, documentation), is refused like `10.0.0.0/8` unless
