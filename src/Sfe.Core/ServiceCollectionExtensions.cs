@@ -209,6 +209,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<UploadRecords>();
         services.AddSingleton<UploadPlaces>();
         services.AddSingleton<Uploads>();
+        services.AddSingleton<UploadChunks>();
+        services.AddSingleton<UploadArrivals>();
+        services.AddSingleton<UploadFinisher>();
         services.AddSingleton<Archives>();
         // Shared by every library (the application's instance, handed to each one), like FfmpegLimits.
         services.TryAddSingleton<Files.Compression.ArchiveBuildGate>();

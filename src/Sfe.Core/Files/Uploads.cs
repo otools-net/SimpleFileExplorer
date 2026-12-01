@@ -1,11 +1,7 @@
-using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Otools.Net.Sfe.Core.Data;
-using Otools.Net.Sfe.Core.Indexing;
-using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Paths;
 
@@ -13,20 +9,15 @@ namespace Otools.Net.Sfe.Core.Files;
 
 /// <summary>
 /// Resumable uploads (agents/docs/features/uploads.md): a start answers an id, chunks are appended at the offset the
-/// server has (a chunk at another offset is refused with the current one, so a browser that lost a reply resends from
-/// there), and the finish moves the file into the library, asking about a name taken. Unfinished uploads live in the
+/// server has (<see cref="UploadChunks"/>), and the finish moves the file into the library, asking about a name taken
+/// (<see cref="UploadFinisher"/>). Unfinished uploads live in the
 /// work folder (<c>uploads/{id}.part</c> and its <c>{id}.json</c>), so they survive restarts and the uploader's reload;
 /// those idle longer than <c>Files:Uploads:KeepUnfinishedHours</c> are removed.
 /// </summary>
-public sealed partial class Uploads(
-    IDbContextFactory<SfeDbContext> dbFactory,
+public sealed class Uploads(
     LibraryPaths paths,
     UploadRecords records,
     UploadPlaces places,
-    LibraryBrowser browser,
-    DirectoryIndexer indexer,
-    ScanCoordinator scans,
-    Trash trash,
     IOptionsMonitor<SfeOptions> options,
     ILogger<Uploads> logger
 )
@@ -46,7 +37,6 @@ public sealed partial class Uploads(
 
     private static readonly TimeSpan SweepEvery = TimeSpan.FromMinutes(10);
 
-    private readonly ConcurrentDictionary<string, SemaphoreSlim> _gates = new();
     private DateTimeOffset _lastSweep;
 
     private FileManagementOptions Settings => options.CurrentValue.Files;
@@ -103,61 +93,12 @@ public sealed partial class Uploads(
 
     public UploadInfo? Find(string? id) => records.Find(id);
 
-    /// <summary>
-    /// Appends <paramref name="body"/> at <paramref name="offset"/>: refused
-    /// (<see cref="FileOperationStatus.Conflict"/>, with the upload) when the server has another offset, or when it
-    /// would pass the size; dropped (<see cref="UploadChunkResult.Damaged"/>) when its bytes don't match
-    /// <paramref name="sha256"/> (<see cref="ChunkDigest"/>).
-    /// </summary>
-    public async Task<UploadChunkResult> AppendAsync(
-        string id,
-        long offset,
-        Stream body,
-        CancellationToken cancellationToken = default,
-        byte[]? sha256 = null
-    )
-    {
-        var gate = _gates.GetOrAdd(id, _ => new SemaphoreSlim(1, 1));
-        await gate.WaitAsync(cancellationToken);
-        try
-        {
-            if (Find(id) is not { } upload || !File.Exists(PartPath(id)))
-            {
-                return new UploadChunkResult(
-                    FileOperationStatus.NotFound,
-                    null,
-                    "This upload is not there any more: start it again."
-                );
-            }
-
-            if (offset != upload.Received)
-            {
-                return new UploadChunkResult(
-                    FileOperationStatus.Conflict,
-                    upload,
-                    $"The server has {upload.Received} bytes of it."
-                );
-            }
-
-            var (received, refused) = await WriteAsync(upload, body, sha256, cancellationToken);
-            if (refused is not null)
-                return refused;
-            upload = upload with { Received = received, LastActivity = DateTimeOffset.UtcNow };
-            records.Save(upload);
-            return new UploadChunkResult(FileOperationStatus.Done, upload);
-        }
-        finally
-        {
-            gate.Release();
-        }
-    }
-
     /// <summary>Removes an unfinished upload and what it received.</summary>
     public bool Cancel(string id, FileActor actor)
     {
         if (Find(id) is not { } upload)
             return false;
-        Remove(upload);
+        records.Remove(upload);
         logger.LogInformation(
             "{Account} cancelled the upload of {Name} to {Target}",
             actor.Name,
@@ -178,7 +119,7 @@ public sealed partial class Uploads(
         var removed = 0;
         foreach (var idle in records.All().Values.Where(u => u.LastActivity < limit).ToList())
         {
-            var gate = _gates.GetOrAdd(idle.Id, _ => new SemaphoreSlim(1, 1));
+            var gate = records.GateOf(idle.Id);
             if (!gate.Wait(0))
                 continue;
             try
@@ -186,7 +127,7 @@ public sealed partial class Uploads(
                 // Read again under the gate: a chunk may have come since the list was made.
                 if (Find(idle.Id) is { } upload && upload.LastActivity < limit)
                 {
-                    Remove(upload);
+                    records.Remove(upload);
                     removed++;
                 }
             }
@@ -244,79 +185,6 @@ public sealed partial class Uploads(
         );
     }
 
-    private void Remove(UploadInfo upload)
-    {
-        records.Remove(upload);
-        _gates.TryRemove(upload.Id, out _);
-    }
-
-    /// <summary>
-    /// Writes a chunk after what the upload has, flushed to the disk: the bytes the upload has then, or why the chunk
-    /// was refused (too large, past the size, not matching <paramref name="sha256"/>: nothing of it kept).
-    /// </summary>
-    private async Task<(long Received, UploadChunkResult? Refused)> WriteAsync(
-        UploadInfo upload,
-        Stream body,
-        byte[]? sha256,
-        CancellationToken cancellationToken
-    )
-    {
-        var received = upload.Received;
-        var buffer = new byte[81920];
-        using var hash = sha256 is null ? null : IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        await using var part = new FileStream(
-            PartPath(upload.Id),
-            FileMode.Open,
-            FileAccess.Write,
-            FileShare.None,
-            1,
-            FileOptions.Asynchronous
-        );
-        // Bytes past what was stored (a write cut off before the record was saved) are dropped.
-        part.SetLength(received);
-        part.Position = received;
-        try
-        {
-            int read;
-            while ((read = await body.ReadAsync(buffer, cancellationToken)) > 0)
-            {
-                if (received + read > upload.Size || received + read - upload.Received > MaxChunkBytes)
-                {
-                    part.SetLength(upload.Received);
-                    return (upload.Received, TooMuch(upload, received + read - upload.Received > MaxChunkBytes));
-                }
-                hash?.AppendData(buffer, 0, read);
-                await part.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
-                received += read;
-            }
-            if (sha256 is not null && !ChunkDigest.Matches(sha256, hash!.GetHashAndReset()))
-            {
-                part.SetLength(upload.Received);
-                logger.LogWarning("A chunk of the upload of {Name} was damaged on the way: asked again", upload.Name);
-                var damaged = new UploadChunkResult(FileOperationStatus.Invalid, upload, ChunkDigest.Mismatch, true);
-                return (upload.Received, damaged);
-            }
-            await part.FlushAsync(cancellationToken);
-            part.Flush(flushToDisk: true);
-            return (received, null);
-        }
-        catch
-        {
-            // A connection lost mid-chunk: only what was stored before it counts.
-            part.SetLength(upload.Received);
-            throw;
-        }
-    }
-
-    private static UploadChunkResult TooMuch(UploadInfo upload, bool chunkTooLarge) =>
-        new(
-            FileOperationStatus.Invalid,
-            upload,
-            chunkTooLarge
-                ? $"A chunk may carry {MaxChunkBytes / 1024 / 1024} MB at most."
-                : "This is more bytes than the size given at the start."
-        );
-
     /// <summary>Removes abandoned uploads, at most every few minutes (when uploads are started or listed).</summary>
     private void Sweep()
     {
@@ -337,9 +205,9 @@ public sealed partial class Uploads(
 
     private static string Clean(string name) => string.Join('/', name.Replace('\\', '/').Split('/'));
 
-    private static string Base(string name) => name.Replace('\\', '/').Split('/')[^1];
+    internal static string Base(string name) => name.Replace('\\', '/').Split('/')[^1];
 
-    private static string Join(string folder, string name) => folder.Length == 0 ? name : $"{folder}/{name}";
+    internal static string Join(string folder, string name) => folder.Length == 0 ? name : $"{folder}/{name}";
 
     private string Display(string relative) => relative.Length == 0 ? paths.RootName : relative;
 }

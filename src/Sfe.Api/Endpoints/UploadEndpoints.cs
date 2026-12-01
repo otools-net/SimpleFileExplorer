@@ -109,7 +109,7 @@ public static class UploadEndpoints
         UploadCheckRequest request
     )
     {
-        var (_, paths, serverFiles, work, current) = services;
+        var (_, paths, serverFiles, work, current, _, _) = services;
         var state = await current.GetAsync();
         if (request.Names is not { Count: > 0 and <= MaxCheckNames } names)
         {
@@ -154,7 +154,7 @@ public static class UploadEndpoints
         Results<Created<UploadInfo>, ProblemHttpResult, ValidationProblem, NotFound, ForbidHttpResult>
     > Start([AsParameters] UploadServices services, UploadStart request, CancellationToken cancellationToken)
     {
-        var (uploads, paths, serverFiles, work, current) = services;
+        var (uploads, paths, serverFiles, work, current, _, _) = services;
         var state = await current.GetAsync();
         var result = await uploads.StartAsync(
             request,
@@ -211,12 +211,12 @@ public static class UploadEndpoints
         CancellationToken cancellationToken
     )
     {
-        var (uploads, _, _, _, current) = services;
+        var (uploads, _, _, _, current, chunks, _) = services;
         if (Mine(uploads.Find(id), await current.GetAsync()) is null)
             return TypedResults.NotFound();
         if (!ChunkDigest.TryParse(request.Headers[ChunkDigest.Header], out var sha256))
             return DigestUnreadable();
-        var result = await uploads.AppendAsync(id, offset, request.Body, cancellationToken, sha256);
+        var result = await chunks.AppendAsync(id, offset, request.Body, cancellationToken, sha256);
         return result.Status switch
         {
             FileOperationStatus.Done => TypedResults.Ok(result.Upload!),
@@ -237,11 +237,11 @@ public static class UploadEndpoints
         CancellationToken cancellationToken
     )
     {
-        var (uploads, paths, serverFiles, work, current) = services;
+        var (uploads, paths, serverFiles, work, current, _, finisher) = services;
         var state = await current.GetAsync();
         if (Mine(uploads.Find(id), state) is null)
             return TypedResults.NotFound();
-        var result = await uploads.FinishAsync(
+        var result = await finisher.FinishAsync(
             id,
             request?.Conflicts ?? ConflictChoice.Ask,
             Actor(state),

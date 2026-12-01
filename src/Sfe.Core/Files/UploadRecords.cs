@@ -7,7 +7,8 @@ namespace Otools.Net.Sfe.Core.Files;
 /// <summary>
 /// Where the unfinished uploads of <see cref="Uploads"/> live: <c>uploads/{id}.part</c> (the bytes received) and its
 /// <c>{id}.json</c> (the <see cref="UploadInfo"/>, written through a temporary file) in the work folder, read into
-/// memory on first use, and again when the work folder moves (uploads in the old place are then forgotten).
+/// memory on first use, and again when the work folder moves (uploads in the old place are then forgotten). Each
+/// upload has a gate: a chunk, a finish or a sweep works on it one at a time.
 /// </summary>
 public sealed class UploadRecords(WorkFolder work, ILogger<Uploads> logger)
 {
@@ -18,6 +19,7 @@ public sealed class UploadRecords(WorkFolder work, ILogger<Uploads> logger)
     private readonly Lock _loadGate = new();
     private ConcurrentDictionary<string, UploadInfo>? _uploads;
     private string? _loadedFrom;
+    private readonly ConcurrentDictionary<string, SemaphoreSlim> _gates = new();
 
     /// <summary>The folder holding the uploads' files.</summary>
     public string Folder => work.Get(FolderName);
@@ -37,7 +39,10 @@ public sealed class UploadRecords(WorkFolder work, ILogger<Uploads> logger)
         Load()[upload.Id] = upload;
     }
 
-    /// <summary>Forgets the upload and removes its files.</summary>
+    /// <summary>The gate of the upload <paramref name="id"/>: one chunk, finish or sweep at a time.</summary>
+    public SemaphoreSlim GateOf(string id) => _gates.GetOrAdd(id, _ => new SemaphoreSlim(1, 1));
+
+    /// <summary>Forgets the upload and removes its files and its gate.</summary>
     public void Remove(UploadInfo upload)
     {
         Load().TryRemove(upload.Id, out _);
@@ -52,6 +57,7 @@ public sealed class UploadRecords(WorkFolder work, ILogger<Uploads> logger)
                 logger.LogWarning(ex, "Could not remove {File}", Path.GetFileName(file));
             }
         }
+        _gates.TryRemove(upload.Id, out _);
     }
 
     /// <summary>The file holding the bytes received.</summary>

@@ -27,6 +27,8 @@ public sealed class UploadsTests
 
     private CancellationToken Token => TestContext.CancellationToken;
     private Uploads Uploads => _services.Get<Uploads>();
+    private UploadChunks Chunks => _services.Get<UploadChunks>();
+    private UploadFinisher Finisher => _services.Get<UploadFinisher>();
 
     [TestInitialize]
     public async Task InitializeAsync()
@@ -60,7 +62,7 @@ public sealed class UploadsTests
             File.Exists(Path.Combine(_library.Root, ".sfe", "uploads", upload.Id + ".part")),
             "Kept in the work folder until finished"
         );
-        var done = await Uploads.FinishAsync(upload.Id, ConflictChoice.Ask, Me, new FakeAccess(), Token);
+        var done = await Finisher.FinishAsync(upload.Id, ConflictChoice.Ask, Me, new FakeAccess(), Token);
 
         Assert.AreEqual(FileOperationStatus.Done, done.Status, done.Message);
         Assert.AreEqual("Media/new clip.mp4", done.Item!.Path);
@@ -87,8 +89,8 @@ public sealed class UploadsTests
 
         var again = await SendAsync(upload.Id, content, 0, 400);
         var gap = await SendAsync(upload.Id, content, 600, 400);
-        var tooMuch = await Uploads.AppendAsync(upload.Id, 400, new MemoryStream(new byte[700]), Token);
-        var early = await Uploads.FinishAsync(upload.Id, ConflictChoice.Ask, Me, new FakeAccess(), Token);
+        var tooMuch = await Chunks.AppendAsync(upload.Id, 400, new MemoryStream(new byte[700]), Token);
+        var early = await Finisher.FinishAsync(upload.Id, ConflictChoice.Ask, Me, new FakeAccess(), Token);
 
         Assert.AreEqual(FileOperationStatus.Conflict, again.Status, "A reply lost: resend from the server's offset");
         Assert.AreEqual(400, again.Upload!.Received);
@@ -113,7 +115,7 @@ public sealed class UploadsTests
         _services = await CoreServices.CreateAsync(_library, InTheLibrary, _log.AddTo);
         var listed = Uploads.List(Me.AccountId).Single();
         await SendAsync(upload.Id, content, 2000, 3000);
-        var done = await Uploads.FinishAsync(upload.Id, ConflictChoice.Ask, Me, new FakeAccess(), Token);
+        var done = await Finisher.FinishAsync(upload.Id, ConflictChoice.Ask, Me, new FakeAccess(), Token);
 
         Assert.AreEqual(2000, listed.Received);
         Assert.AreEqual("resumed.bin", listed.Name);
@@ -132,7 +134,7 @@ public sealed class UploadsTests
         {
             var upload = await StartAsync(new UploadStart("ChildDir", "x.txt", 3));
             await SendAsync(upload.Id, [1, 2, 3], 0, 3);
-            return await Uploads.FinishAsync(upload.Id, choice, Me, access ?? new FakeAccess(), Token);
+            return await Finisher.FinishAsync(upload.Id, choice, Me, access ?? new FakeAccess(), Token);
         }
 
         var asked = await UploadAsync(ConflictChoice.Ask);
@@ -167,7 +169,7 @@ public sealed class UploadsTests
     {
         var upload = await StartAsync(new UploadStart("Media", "Trip/Day 1/a.jpg", 2));
         await SendAsync(upload.Id, [1, 2], 0, 2);
-        var done = await Uploads.FinishAsync(upload.Id, ConflictChoice.Ask, Me, new FakeAccess(), Token);
+        var done = await Finisher.FinishAsync(upload.Id, ConflictChoice.Ask, Me, new FakeAccess(), Token);
 
         Assert.AreEqual(FileOperationStatus.Done, done.Status, done.Message);
         Assert.IsTrue(File.Exists(_library.FullPath("Media/Trip/Day 1/a.jpg")));
@@ -289,7 +291,7 @@ public sealed class UploadsTests
         var damaged = await SendAsync(upload.Id, content, 1000, 1000, Digest(other, 0, 1000));
         var again = await SendAsync(upload.Id, content, 1000, 1000, Digest(content, 1000, 1000));
         var withoutDigest = await SendAsync(upload.Id, content, 2000, 1000);
-        var done = await Uploads.FinishAsync(upload.Id, ConflictChoice.Ask, Me, new FakeAccess(), Token);
+        var done = await Finisher.FinishAsync(upload.Id, ConflictChoice.Ask, Me, new FakeAccess(), Token);
 
         Assert.AreEqual(FileOperationStatus.Done, first.Status, first.Message);
         Assert.IsTrue(damaged.Damaged);
@@ -306,7 +308,7 @@ public sealed class UploadsTests
         var upload = await StartAsync(new UploadStart("", "slow.bin", 10));
         var pipe = new Pipe();
 
-        var append = Uploads.AppendAsync(upload.Id, 0, pipe.Reader.AsStream(), Token);
+        var append = Chunks.AppendAsync(upload.Id, 0, pipe.Reader.AsStream(), Token);
         var removedMeanwhile = Uploads.RemoveAbandoned(DateTimeOffset.UtcNow.AddHours(49));
         await pipe.Writer.WriteAsync(Bytes(10), Token);
         await pipe.Writer.CompleteAsync();
@@ -369,8 +371,8 @@ public sealed class UploadsTests
     {
         var upload = await ReceivedAsync(new UploadStart("Media", "late.bin", 2));
 
-        var missing = await Uploads.FinishAsync("nothere", ConflictChoice.Ask, Me, new FakeAccess(), Token);
-        var refused = await Uploads.FinishAsync(
+        var missing = await Finisher.FinishAsync("nothere", ConflictChoice.Ask, Me, new FakeAccess(), Token);
+        var refused = await Finisher.FinishAsync(
             upload.Id,
             ConflictChoice.Ask,
             Me,
@@ -391,14 +393,14 @@ public sealed class UploadsTests
         _library.AddFile("Media/Trip", 1);
         var overFolder = await ReceivedAsync(new UploadStart("", "ChildDir", 2));
 
-        var fileOnTheWay = await Uploads.FinishAsync(
+        var fileOnTheWay = await Finisher.FinishAsync(
             throughFile.Id,
             ConflictChoice.KeepBoth,
             Me,
             new FakeAccess(),
             Token
         );
-        var folderKept = await Uploads.FinishAsync(overFolder.Id, ConflictChoice.Replace, Me, new FakeAccess(), Token);
+        var folderKept = await Finisher.FinishAsync(overFolder.Id, ConflictChoice.Replace, Me, new FakeAccess(), Token);
 
         Assert.AreEqual(FileOperationStatus.Exists, fileOnTheWay.Status);
         StringAssert.Contains(fileOnTheWay.Message, "file named “Trip” where its folder would go");
@@ -424,14 +426,14 @@ public sealed class UploadsTests
         _library.AddFile("ChildDir/x.txt", 5);
         var upload = await ReceivedAsync(new UploadStart("ChildDir", "x.txt", 2));
 
-        var refused = await Uploads.FinishAsync(
+        var refused = await Finisher.FinishAsync(
             upload.Id,
             ConflictChoice.Replace,
             Me,
             new FakeAccess { Refuse = (_, right) => right == Rights.DeletePermanently },
             Token
         );
-        var replaced = await Uploads.FinishAsync(upload.Id, ConflictChoice.Replace, Me, new FakeAccess(), Token);
+        var replaced = await Finisher.FinishAsync(upload.Id, ConflictChoice.Replace, Me, new FakeAccess(), Token);
 
         Assert.AreEqual(FileOperationStatus.Forbidden, refused.Status);
         Assert.AreEqual(FileOperationStatus.Done, replaced.Status, replaced.Message);
@@ -449,8 +451,8 @@ public sealed class UploadsTests
         var operation = scans.TryBeginOperation(_library.FullPath("Media"))!;
         Assert.IsTrue(scans.TryStart(""));
 
-        var replace = await Uploads.FinishAsync(replacing.Id, ConflictChoice.Replace, Me, new FakeAccess(), Token);
-        var land = await Uploads.FinishAsync(landing.Id, ConflictChoice.Ask, Me, new FakeAccess(), Token);
+        var replace = await Finisher.FinishAsync(replacing.Id, ConflictChoice.Replace, Me, new FakeAccess(), Token);
+        var land = await Finisher.FinishAsync(landing.Id, ConflictChoice.Ask, Me, new FakeAccess(), Token);
         operation.Dispose();
         await scans.Completion!;
 
@@ -483,7 +485,7 @@ public sealed class UploadsTests
         int offset,
         int count,
         byte[]? sha256 = null
-    ) => Uploads.AppendAsync(id, offset, new MemoryStream(content, offset, count), Token, sha256);
+    ) => Chunks.AppendAsync(id, offset, new MemoryStream(content, offset, count), Token, sha256);
 
     private static byte[] Digest(byte[] content, int offset, int count) =>
         SHA256.HashData(content.AsSpan(offset, count));

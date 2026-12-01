@@ -1,14 +1,27 @@
 using System.Diagnostics.CodeAnalysis;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Data;
+using Otools.Net.Sfe.Core.Indexing;
+using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Core.Files;
 
 /// <summary>
 /// The finish of an upload (<see cref="FinishAsync"/>): the file placed in the library, a name taken answered, the file
-/// indexed.
+/// indexed (<see cref="UploadArrivals"/>).
 /// </summary>
-public sealed partial class Uploads
+public sealed class UploadFinisher(
+    IDbContextFactory<SfeDbContext> dbFactory,
+    LibraryPaths paths,
+    UploadRecords records,
+    UploadPlaces places,
+    ScanCoordinator scans,
+    Trash trash,
+    UploadArrivals arrivals,
+    ILogger<Uploads> logger
+)
 {
     /// <summary>
     /// Puts a fully received upload into the library: the folders of a folder upload are made, a name taken is answered
@@ -24,7 +37,7 @@ public sealed partial class Uploads
         CancellationToken cancellationToken = default
     )
     {
-        var gate = _gates.GetOrAdd(id, _ => new SemaphoreSlim(1, 1));
+        var gate = records.GateOf(id);
         await gate.WaitAsync(cancellationToken);
         try
         {
@@ -43,7 +56,7 @@ public sealed partial class Uploads
         CancellationToken cancellationToken
     )
     {
-        if (Find(id) is not { } upload || !File.Exists(PartPath(id)))
+        if (records.Find(id) is not { } upload || !File.Exists(records.PartPath(id)))
         {
             return FileOperationResult.Fail(
                 FileOperationStatus.NotFound,
@@ -51,11 +64,11 @@ public sealed partial class Uploads
             );
         }
 
-        if (upload.Received != upload.Size || new FileInfo(PartPath(id)).Length != upload.Size)
+        if (upload.Received != upload.Size || new FileInfo(records.PartPath(id)).Length != upload.Size)
         {
             return FileOperationResult.Fail(
                 FileOperationStatus.Invalid,
-                $"“{Base(upload.Name)}” is not fully uploaded yet."
+                $"“{Uploads.Base(upload.Name)}” is not fully uploaded yet."
             );
         }
         // The person's access now (it may have changed since the start), and the place still there.
@@ -75,9 +88,9 @@ public sealed partial class Uploads
             return FileOperationResult.Fail(FileOperationStatus.Invalid, tooLong);
         if (MoveIntoPlace(upload, landing, request.Actor) is { } failed)
             return failed;
-        Remove(upload);
-        await IndexAsync(landing.Destination, cancellationToken);
-        return Landed(upload, landing, request.Actor);
+        records.Remove(upload);
+        await arrivals.IndexAsync(landing.Destination, cancellationToken);
+        return arrivals.Landed(upload, landing.Destination, landing.Created, request.Actor);
     }
 
     /// <summary>
@@ -104,7 +117,7 @@ public sealed partial class Uploads
         foreach (var segment in segments[..^1])
         {
             folder = Path.Join(folder, segment);
-            folderPath = Join(folderPath, segment);
+            folderPath = Uploads.Join(folderPath, segment);
             if (File.Exists(folder))
             {
                 refusal = FileOperationResult.Fail(
@@ -142,7 +155,7 @@ public sealed partial class Uploads
         switch (request.Conflicts)
         {
             case ConflictChoice.Skip:
-                Remove(upload);
+                records.Remove(upload);
                 return FileOperationResult.Fail(
                     FileOperationStatus.Skipped,
                     $"“{landing.Name}” was left out: there is one of that name there."
@@ -164,7 +177,7 @@ public sealed partial class Uploads
         CancellationToken cancellationToken
     )
     {
-        var existingPath = Join(landing.FolderPath, landing.Name);
+        var existingPath = Uploads.Join(landing.FolderPath, landing.Name);
         var right = trash.AlwaysPermanent ? Rights.DeletePermanently : Rights.DeleteFiles;
         if (!await request.Access.MayAsync(existingPath, right))
         {
@@ -212,36 +225,9 @@ public sealed partial class Uploads
     {
         foreach (var made in landing.Created)
             Directory.CreateDirectory(made);
-        File.Move(PartPath(upload.Id), landing.Destination, overwrite: false);
+        File.Move(records.PartPath(upload.Id), landing.Destination, overwrite: false);
         if (upload.Modified is { } modified)
             File.SetLastWriteTimeUtc(landing.Destination, modified.UtcDateTime);
-    }
-
-    /// <summary>
-    /// Indexed at once (with the folders made on the way), so that it shows as indexed and can be tagged; best effort:
-    /// the next scan does it otherwise.
-    /// </summary>
-    private async Task IndexAsync(string destination, CancellationToken cancellationToken)
-    {
-        try
-        {
-            await indexer.IndexFilesAsync([destination], cancellationToken);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            logger.LogWarning(ex, "The upload {Path} could not be indexed: the next scan does", destination);
-        }
-    }
-
-    /// <summary>The listings that changed told, the upload logged: the file as the library shows it.</summary>
-    private FileOperationResult Landed(UploadInfo upload, Landing landing, FileActor actor)
-    {
-        browser.Invalidate(Path.GetDirectoryName(landing.Destination)!);
-        if (landing.Created.Count > 0 && Path.GetDirectoryName(landing.Created[0]) is { } top)
-            browser.Invalidate(top);
-        var item = browser.ToItem(new FileInfo(landing.Destination))!;
-        logger.LogInformation("{Account} uploaded {Path} ({Size} bytes)", actor.Name, item.Path, upload.Size);
-        return new FileOperationResult(FileOperationStatus.Done, item);
     }
 
     /// <summary>What a finish was asked with: the answer to a name taken, who asks, and what they may do.</summary>
@@ -269,4 +255,6 @@ public sealed partial class Uploads
             FileOperationStatus.ScanRunning,
             "A scan is running over this folder: try again when it has finished."
         );
+
+    private string Display(string relative) => relative.Length == 0 ? paths.RootName : relative;
 }

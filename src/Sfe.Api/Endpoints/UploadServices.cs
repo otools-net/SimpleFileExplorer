@@ -13,5 +13,7 @@ internal sealed record UploadServices(
     LibraryPaths Paths,
     ServerFiles ServerFiles,
     WorkFolder Work,
-    CurrentAccess Current
+    CurrentAccess Current,
+    UploadChunks Chunks,
+    UploadFinisher Finisher
 );
