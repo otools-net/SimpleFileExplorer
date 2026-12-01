@@ -52,26 +52,16 @@ public sealed class DuplicateFinder(
     {
         if (!paths.TryResolve(relativeDirectory, out var directory))
             return null;
-        (long Size, string Sha1)? cursor = null;
-        if (after is not null)
-        {
-            if (ParseCursor(after) is not { } parsed)
-                return null;
-            cursor = parsed;
-        }
+        var cursor = after is null ? null : ParseCursor(after);
+        if (after is not null && cursor is null)
+            return null;
 
         var pageSize = Math.Clamp(limit ?? Settings.GroupsPerPage, 1, MaxGroupsPerPage);
         var minimumSize = Math.Max(0, Settings.MinimumKilobytes) * 1024L;
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
 
-        var files = db.Files.AsNoTracking().Where(f => f.Sha1 != null && f.Size >= minimumSize);
-        // The whole library needs no path test: leaving it out keeps the query on the index. Rows of another root
-        // (the setting changed) are dropped below.
         var isRoot = paths.ToRelative(directory) is "";
-        if (!isRoot)
-            files = files.Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, directory));
-        files = files.WhereVisible(db, visible, f => f.FullName, paths);
-
+        var files = FilesCompared(db, directory, isRoot, minimumSize, visible);
         var groups = files
             .GroupBy(f => new { f.Size, f.Sha1 })
             .Where(g => g.Count() > 1)
@@ -88,12 +78,7 @@ public sealed class DuplicateFinder(
             // Groups only (few next to the files): the totals are added up here.
             var all = await groups.Select(g => new { g.Size, g.Count }).ToListAsync(cancellationToken);
             var unfingerprinted = await db.Files.CountAsync(f => f.Sha1 == null, cancellationToken);
-            summary = new DuplicateSummary(
-                all.Count,
-                all.Sum(g => g.Count),
-                all.Sum(g => g.Size * (g.Count - 1)),
-                unfingerprinted
-            );
+            summary = Summarize([.. all.Select(g => (g.Size, g.Count))], unfingerprinted);
         }
 
         var paged = groups;
@@ -110,46 +95,110 @@ public sealed class DuplicateFinder(
             .Take(pageSize + 1)
             .ToListAsync(cancellationToken);
 
-        var graph = await TagGraph.LoadAsync(db, cancellationToken);
-        var results = new List<DuplicateGroup>(Math.Min(page.Count, pageSize));
-        foreach (var group in page.Take(pageSize))
-        {
-            var groupFiles = files.Where(f => f.Size == group.Size && f.Sha1 == group.Sha1);
-            var rows = await groupFiles
-                .OrderBy(f => f.FullName)
-                .Take(MaxFilesPerGroup)
-                .Select(f => new
-                {
-                    f.FullName,
-                    f.Extension,
-                    f.Size,
-                    f.LastWriteTime,
-                    TagIds = f.TagLinks.Select(l => l.TagId).ToList(),
-                })
-                .ToListAsync(cancellationToken);
-            var items = rows.Select(r =>
-                    ToItem(r.FullName, r.Extension, r.Size, r.LastWriteTime, TagService.Summaries(graph, r.TagIds))
-                )
-                .OfType<LibraryItem>()
-                .ToList();
-            var count = isRoot ? group.Count - (rows.Count - items.Count) : group.Count;
-            if (count > 1)
-                results.Add(new DuplicateGroup(group.Size, group.Sha1!, count, group.Size * (count - 1), items));
-        }
+        List<(long Size, string Sha1, int Count)> shown =
+        [
+            .. page.Take(pageSize).Select(g => (g.Size, g.Sha1!, g.Count)),
+        ];
+        var results = await LoadGroupsAsync(db, files, shown, isRoot, cancellationToken);
 
         var hasMore = page.Count > pageSize;
-        return new DuplicateResults(
+        var next = hasMore ? FormatCursor(page[pageSize - 1].Size, page[pageSize - 1].Sha1!) : null;
+        return Results(directory, results, next, summary, minimumSize);
+    }
+
+    private static DuplicateSummary Summarize(List<(long Size, int Count)> groups, int unfingerprinted) =>
+        new(groups.Count, groups.Sum(g => g.Count), groups.Sum(g => g.Size * (g.Count - 1)), unfingerprinted);
+
+    /// <summary>The groups of a page, with their first files; those left with fewer than two are left out.</summary>
+    private async Task<List<DuplicateGroup>> LoadGroupsAsync(
+        SfeDbContext db,
+        IQueryable<FileEntry> files,
+        List<(long Size, string Sha1, int Count)> groups,
+        bool isRoot,
+        CancellationToken cancellationToken
+    )
+    {
+        var graph = await TagGraph.LoadAsync(db, cancellationToken);
+        var results = new List<DuplicateGroup>(groups.Count);
+        foreach (var group in groups)
+        {
+            if (await LoadGroupAsync(files, group, isRoot, graph, cancellationToken) is { } found)
+                results.Add(found);
+        }
+
+        return results;
+    }
+
+    /// <summary>
+    /// The fingerprinted files of <paramref name="minimumSize"/> or more in <paramref name="directory"/>, where the
+    /// asker may see them.
+    /// </summary>
+    private IQueryable<FileEntry> FilesCompared(
+        SfeDbContext db,
+        string directory,
+        bool isRoot,
+        long minimumSize,
+        PathFilter? visible
+    )
+    {
+        var files = db.Files.AsNoTracking().Where(f => f.Sha1 != null && f.Size >= minimumSize);
+        // The whole library needs no path test: leaving it out keeps the query on the index. Rows of another root
+        // (the setting changed) are dropped below.
+        if (!isRoot)
+            files = files.Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, directory));
+        return files.WhereVisible(db, visible, f => f.FullName, paths);
+    }
+
+    /// <summary>The first files of a group, with their tags.</summary>
+    /// <returns>null when fewer than two of its files are in the library.</returns>
+    private async Task<DuplicateGroup?> LoadGroupAsync(
+        IQueryable<FileEntry> files,
+        (long Size, string Sha1, int Count) group,
+        bool isRoot,
+        TagGraph graph,
+        CancellationToken cancellationToken
+    )
+    {
+        var groupFiles = files.Where(f => f.Size == group.Size && f.Sha1 == group.Sha1);
+        var rows = await groupFiles
+            .OrderBy(f => f.FullName)
+            .Take(MaxFilesPerGroup)
+            .Select(f => new
+            {
+                f.FullName,
+                f.Extension,
+                f.Size,
+                f.LastWriteTime,
+                TagIds = f.TagLinks.Select(l => l.TagId).ToList(),
+            })
+            .ToListAsync(cancellationToken);
+        var items = rows.Select(r =>
+                ToItem(r.FullName, r.Extension, r.Size, r.LastWriteTime, TagService.Summaries(graph, r.TagIds))
+            )
+            .OfType<LibraryItem>()
+            .ToList();
+        var count = isRoot ? group.Count - (rows.Count - items.Count) : group.Count;
+        return count > 1 ? new DuplicateGroup(group.Size, group.Sha1, count, group.Size * (count - 1), items) : null;
+    }
+
+    private DuplicateResults Results(
+        string directory,
+        List<DuplicateGroup> groups,
+        string? next,
+        DuplicateSummary? summary,
+        long minimumSize
+    ) =>
+        new(
             Path: paths.ToRelative(directory) ?? string.Empty,
-            Groups: results,
-            HasMore: hasMore,
-            Next: hasMore ? FormatCursor(page[pageSize - 1].Size, page[pageSize - 1].Sha1!) : null,
+            Groups: groups,
+            HasMore: next is not null,
+            Next: next,
             Summary: summary,
             Fingerprinting: options.CurrentValue.Scan.ComputeHashes,
             MinimumSize: minimumSize,
             CanRemove: Settings.AllowRemove,
             RemovesPermanently: options.CurrentValue.Files.DeletePermanently
         );
-    }
 
     /// <summary>A file of the index as a listing item; null when it is outside the library.</summary>
     internal LibraryItem? ToItem(
