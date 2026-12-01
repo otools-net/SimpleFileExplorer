@@ -57,9 +57,8 @@ public static class SetupEndpoints
     {
         var state = await setup.GetStateAsync(cancellationToken);
         // How the server runs tells a scanner on which system: only while the setup page can be used.
-        var hosting = state.Available || context.User.Identity?.IsAuthenticated == true
-            ? DetectHosting()
-            : HostingKind.Other;
+        var hosting =
+            state.Available || context.User.Identity?.IsAuthenticated == true ? DetectHosting() : HostingKind.Other;
         return TypedResults.Ok(
             new SetupInfo(
                 state.Required,

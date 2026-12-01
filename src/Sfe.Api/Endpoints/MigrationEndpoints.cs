@@ -213,12 +213,7 @@ public static class MigrationEndpoints
     /// The update's state. Without <paramref name="told"/> (a stranger, nothing due), no version nor hosting: a
     /// scanner would learn which servers run a version with a known hole, and on which system.
     /// </summary>
-    private static MigrationInfo Describe(
-        MigrationCoordinator migration,
-        SetupOptions setup,
-        bool detailed,
-        bool told
-    )
+    private static MigrationInfo Describe(MigrationCoordinator migration, SetupOptions setup, bool detailed, bool told)
     {
         var log = detailed ? migration.Log : [];
         var error = detailed || migration.Error is null ? migration.Error : ErrorWithoutCode;

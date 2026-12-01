@@ -55,14 +55,7 @@ public static class RequestLimits
                 QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
             })
         );
-        options.AddPolicy(Connections, context =>
-            RateLimitPartition.GetConcurrencyLimiter(Caller(context), _ => new ConcurrencyLimiterOptions
-            {
-                PermitLimit = ConnectionConcurrency,
-                QueueLimit = ConnectionQueue,
-                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
-            })
-        );
+        options.AddPolicy(Connections, context => ConnectionsPartition(Caller(context)));
         options.AddPolicy(Search, context =>
             RateLimitPartition.GetFixedWindowLimiter(Caller(context), _ => new FixedWindowRateLimiterOptions
             {
@@ -94,6 +87,15 @@ public static class RequestLimits
             })
         );
     }
+
+    /// <summary>The <see cref="Connections"/> limit of one caller (<see cref="Caller"/>).</summary>
+    internal static RateLimitPartition<string> ConnectionsPartition(string caller) =>
+        RateLimitPartition.GetConcurrencyLimiter(caller, _ => new ConcurrencyLimiterOptions
+        {
+            PermitLimit = ConnectionConcurrency,
+            QueueLimit = ConnectionQueue,
+            QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+        });
 
     /// <summary>
     /// The account when signed in (wherever it connects from), else the address (<see cref="AddressKeys"/>).

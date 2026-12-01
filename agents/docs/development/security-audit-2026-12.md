@@ -291,7 +291,6 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
 - Possible fix: a scheduled workflow (weekly, and on `edge`) running `dotnet list package --vulnerable
   --include-transitive` and `npm audit --omit=dev`, failing on a finding; the Docker image's base and its `ffmpeg`
   package rebuilt on a schedule too, since an image built once keeps its old ffmpeg.
-
 - **Status: fixed** (2026-12-01, plan 2.5): `.github/workflows/dependencies.yml` and `image-rebuild.yml`; both
   commands checked locally (no finding), the workflows seen only once pushed.
 

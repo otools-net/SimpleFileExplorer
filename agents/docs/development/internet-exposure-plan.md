@@ -134,7 +134,13 @@ each**, in order. Delete this plan once its last step is ticked, moving what sta
   --vulnerable --include-transitive` and `npm audit --omit=dev`, failing on a finding. The image rebuilt on a
   schedule so its base and ffmpeg follow their fixes (which tags: see "Open questions"). **Cannot be run here:**
   seen working only once pushed; say so in the tick.
-- [ ] **2.6 Tests found missing by the audit** (S–M). `AnonymousRouteTests`: the list of `AllowAnonymous` routes
+- [x] **2.6 Tests found missing by the audit** (S–M). Done 2026-12-01: `AnonymousRouteTests` (23 routes, each with
+  its reason), `ServerModeTests.ALocalServersConnectionsAnswerOnlyItsOwnComputer`, `ConnectionLimitTests` (the
+  partition made reachable: `RequestLimits.ConnectionsPartition`), `SecretFilesTests` seen passing in WSL (its mode
+  tests ran). Left "by review only", none worth a test now: the transfer's memory (needs a provider of millions of
+  items), connection secrets in logs / backups / the job view, a token limited in rights using connections, the
+  token check's timing, a bearer on `<img>` routes, a token's secret in backups and problem answers, the recovery
+  box only for a new code (console). `AnonymousRouteTests`: the list of `AllowAnonymous` routes
   pinned both ways, as `AccessTokenRouteTests` does for session-only routes, so a new one is a choice. Local mode
   with connections (security.md: "not automated"). The per-caller limit `RequestLimits.Connections` and the
   transfer's memory ("by review only"). `SecretFilesTests`' mode tests seen passing in WSL. Any other "by review
@@ -238,7 +244,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 ## Handover (read first when resuming)
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
-  2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2, 2.4, 2.5. Next: 2.6.
+  2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2, 2.4, 2.5, 2.6: phase 2 done. Next: phase 3 (the review), then 4.
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
   `api.service.ts` (+1, 1.3): both were already over their limits; `exposure-texts.ts` (7 long `$localize` lines)
   and `exposure-check.component.html` (1) came with 1.3; `ApiTests.cs` was over before this plan. The

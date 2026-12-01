@@ -1,0 +1,72 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+using Otools.Net.Sfe.Tests.Infrastructure;
+
+namespace Otools.Net.Sfe.Tests;
+
+/// <summary>
+/// The routes anyone may call without signing in, pinned both ways (as <see cref="AccessTokenRouteTests"/> pins the
+/// session-only ones): a new anonymous route is a choice made here, with the reason, never an accident of a missing
+/// right. Each of these checks its own secret or answers only what a stranger may know
+/// (agents/docs/development/security.md).
+/// </summary>
+[TestClass]
+public sealed class AnonymousRouteTests
+{
+    /// <summary>"METHOD pattern" of every anonymous route, and why it may be.</summary>
+    private static readonly Dictionary<string, string> Anonymous = new(StringComparer.Ordinal)
+    {
+        ["ANY /api/{*path:nonfile}"] = "an unknown API path: 404, not the client's page",
+        ["GET /api/v1/files/flash/{token}/{**entry}"] = "the Flash frame of no origin: the signed link is the key",
+        ["GET /api/v1/files/shared/{token}/{**name}"] = "a share link: the signed token is the key",
+        ["GET /api/v1/help/"] = "the help before sign-in (sign-in, setup pages); its own reader rule",
+        ["GET /api/v1/help/files/{**path}"] = "the help's pages and pictures, same rule",
+        ["GET /api/v1/installation/"] = "the installation page: answers only with the setup code or from this computer",
+        ["GET /api/v1/installation/folders"] = "the installation page's folder picker, same gate",
+        ["POST /api/v1/installation/check"] = "the installation page's checks, same gate",
+        ["PUT /api/v1/installation/"] = "the installation page's save, same gate",
+        ["GET /api/v1/migration/"] = "the update page; version and log only while due, with the code or a session",
+        ["POST /api/v1/migration/"] = "starts the update: the setup code",
+        ["POST /api/v1/migration/backup"] = "the update page's backup: the setup code",
+        ["GET /api/v1/migration/backup/{token}"] = "that backup's one-time link",
+        ["GET /api/v1/session/"] = "who is signed in (nobody: the sign-in page)",
+        ["GET /api/v1/session/start"] = "fast sign-in: the link's token, from this computer",
+        ["POST /api/v1/session/login"] = "signing in: throttled and rate-limited",
+        ["POST /api/v1/session/guest"] = "a space's guests, when that space lets them in",
+        ["POST /api/v1/session/logout"] = "signing out ends only the caller's own session",
+        ["POST /api/v1/session/recovery"] = "a recovery code to the console: same answer for any name",
+        ["POST /api/v1/session/recovery/complete"] = "that code and a new password",
+        ["POST /api/v1/session/tenant"] = "the space a guest or account works in, checked against its access",
+        ["GET /api/v1/setup/"] = "the setup page; hosting only while the setup is open",
+        ["POST /api/v1/setup/"] = "the first administrator: the setup code, or the setup link from this computer",
+    };
+
+    public TestContext TestContext { get; set; } = null!;
+
+    [TestMethod]
+    public async Task OnlyTheRoutesChosenHereAnswerStrangers()
+    {
+        using var library = new TestLibrary();
+        await using var factory = ApiClients.CreateFactory(library);
+        (await ApiClients.SetUpAsync(factory, TestContext.CancellationToken)).Dispose();
+
+        var anonymous = factory
+            .Services.GetRequiredService<EndpointDataSource>()
+            .Endpoints.OfType<RouteEndpoint>()
+            .Where(e => e.Metadata.GetMetadata<IAllowAnonymous>() is not null)
+            .SelectMany(e =>
+                (e.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods ?? ["ANY"]).Select(method =>
+                    $"{method} {e.RoutePattern.RawText}"
+                )
+            )
+            .Distinct()
+            .Order(StringComparer.Ordinal)
+            .ToList();
+        var unexpected = anonymous.Where(route => !Anonymous.ContainsKey(route)).ToList();
+        var gone = Anonymous.Keys.Where(route => !anonymous.Contains(route)).ToList();
+
+        Assert.IsEmpty(unexpected, "Anonymous routes not chosen here:\n" + string.Join("\n", unexpected));
+        Assert.IsEmpty(gone, "Routes listed here that are no longer anonymous:\n" + string.Join("\n", gone));
+    }
+}

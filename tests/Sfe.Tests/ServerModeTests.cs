@@ -84,6 +84,40 @@ public sealed class ServerModeTests
     }
 
     [TestMethod]
+    public async Task ALocalServersConnectionsAnswerOnlyItsOwnComputer()
+    {
+        var factory = LocalFactory();
+        (await ApiClients.SetUpAsync(factory, TestContext.CancellationToken)).Dispose();
+        var admin = ApiClients.CreateFrom(factory, Localhost);
+        _disposables.Add(admin);
+        using (var signIn = await SignInAsync(admin, ApiClients.AdminName, ApiClients.AdminPassword)) { }
+        string[] routes = ["connections", "connections/providers"];
+
+        var here = new List<HttpStatusCode>();
+        foreach (var route in routes)
+        {
+            using var answer = await admin.GetAsync($"{V1}/{route}", TestContext.CancellationToken);
+            here.Add(answer.StatusCode);
+        }
+        // The same session, brought from another computer (a copied cookie, a tunnel that says so).
+        admin.DefaultRequestHeaders.Remove(ApiClients.AddressHeader);
+        admin.DefaultRequestHeaders.Add(ApiClients.AddressHeader, "203.0.113.7");
+        var elsewhere = new List<(HttpStatusCode Status, string Body)>();
+        foreach (var route in routes)
+        {
+            using var answer = await admin.GetAsync($"{V1}/{route}", TestContext.CancellationToken);
+            elsewhere.Add((answer.StatusCode, await answer.Content.ReadAsStringAsync(TestContext.CancellationToken)));
+        }
+
+        Assert.IsTrue(here.All(status => status == HttpStatusCode.OK), string.Join(", ", here));
+        foreach (var (status, body) in elsewhere)
+        {
+            Assert.AreEqual(HttpStatusCode.Forbidden, status, body);
+            StringAssert.Contains(body, ServerModes.LocalOnlyType);
+        }
+    }
+
+    [TestMethod]
     public async Task ALocalServerLetsOnlyAdministratorsSignIn()
     {
         var factory = LocalFactory();
@@ -235,6 +269,9 @@ public sealed class ServerModeTests
         );
         return (await created.Content.ReadFromJsonAsync<UserInfo>(Json, TestContext.CancellationToken))!.Id;
     }
+
+    private Task<HttpResponseMessage> SignInAsync(HttpClient client, string name, string password) =>
+        client.PostAsJsonAsync($"{V1}/session/login", new SignInRequest(name, password), TestContext.CancellationToken);
 
     private Task<HttpResponseMessage> SignInAsync(WebApplicationFactory<Program> factory, string name) =>
         ApiClients
