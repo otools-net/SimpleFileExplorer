@@ -9,6 +9,7 @@ namespace Otools.Net.Sfe.Core.Sync;
 /// </summary>
 public static class SyncGuards
 {
+    /// <summary>The share of the target's files a mirror run may delete, unless the job sets another.</summary>
     public const int DefaultPercent = 50;
 
     /// <summary>Below this many files to delete, the share is not looked at (a small target).</summary>

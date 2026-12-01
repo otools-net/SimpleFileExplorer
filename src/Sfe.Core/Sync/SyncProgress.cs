@@ -6,6 +6,7 @@ namespace Otools.Net.Sfe.Core.Sync;
 /// </summary>
 public sealed class SyncProgress
 {
+    /// <summary>The most problems kept with their paths.</summary>
     public const int KeptProblems = 100;
 
     private readonly Lock _gate = new();
@@ -24,11 +25,13 @@ public sealed class SyncProgress
     private long _toDelete;
     private volatile bool _sourceIncomplete;
 
+    /// <summary>When the run started.</summary>
     public DateTimeOffset Started { get; } = DateTimeOffset.Now;
 
     /// <summary>The folder compared now, relative to the job's folders.</summary>
     public string? Folder { get; set; }
 
+    /// <summary>Counts an item the run did (or found to do) with <paramref name="action"/>.</summary>
     public void Count(SyncAction action)
     {
         switch (action)

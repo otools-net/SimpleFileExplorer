@@ -15,10 +15,13 @@ public sealed record SyncStart
     /// <summary>The job as saved (not tracked).</summary>
     public required SyncJob Job { get; init; }
 
+    /// <summary>The side the job reads from.</summary>
     public required ITransferEndpoint Source { get; init; }
 
+    /// <summary>The side the job writes into.</summary>
     public required ITransferEndpoint Target { get; init; }
 
+    /// <summary>The account the run acts for (its owner, for a scheduled run).</summary>
     public required FileActor Actor { get; init; }
 
     /// <summary>The person's access in the library, read again as the run goes (as file jobs read it).</summary>

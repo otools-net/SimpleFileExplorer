@@ -9,8 +9,10 @@ namespace Otools.Net.Sfe.Core.Sync;
 /// </summary>
 public sealed class SyncFiles(IOptionsMonitor<SfeOptions> options)
 {
+    /// <summary>The folder of the sync jobs' files, in the server's cache folder.</summary>
     public const string FolderName = "sync";
 
+    /// <summary>The folder of the job's files.</summary>
     public string Folder(int jobId) =>
         Path.Combine(options.CurrentValue.Thumbnails.CacheDirectory, FolderName, jobId.ToString());
 

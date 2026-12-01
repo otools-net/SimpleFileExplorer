@@ -12,14 +12,17 @@ namespace Otools.Net.Sfe.Core.Sync;
 /// </summary>
 public sealed class SyncJobStore(IDbContextFactory<SfeDbContext> dbFactory)
 {
+    /// <summary>The most sync jobs a library keeps.</summary>
     public const int MaxJobs = 100;
 
+    /// <summary>The jobs, by name (not tracked).</summary>
     public async Task<List<SyncJob>> ListAsync(CancellationToken cancellationToken)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         return await db.SyncJobs.AsNoTracking().OrderBy(j => j.Name).ThenBy(j => j.Id).ToListAsync(cancellationToken);
     }
 
+    /// <summary>The job of that id (not tracked); null when there is none.</summary>
     public async Task<SyncJob?> GetAsync(int id, CancellationToken cancellationToken)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);

@@ -59,6 +59,7 @@ public sealed class SyncRunner(
     /// <summary>The job's run going on; null when it doesn't run.</summary>
     public SyncRunView? Status(int jobId) => _running.TryGetValue(jobId, out var running) ? running.View() : null;
 
+    /// <summary>Whether the job runs now.</summary>
     public bool IsRunning(int jobId) => _running.ContainsKey(jobId);
 
     /// <returns>false when the job wasn't running.</returns>
@@ -80,6 +81,7 @@ public sealed class SyncRunner(
     /// <summary>The run's task; for tests.</summary>
     internal Task? Completion(int jobId) => _running.TryGetValue(jobId, out var running) ? running.Completion : null;
 
+    /// <summary>Stops the runs going on (the server stops).</summary>
     public void Dispose()
     {
         _shutdown.Cancel();

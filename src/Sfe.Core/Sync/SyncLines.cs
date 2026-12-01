@@ -12,6 +12,7 @@ public static class SyncLines
 {
     private const int ChunkSize = 64 * 1024;
 
+    /// <summary>How the lines are written and read: web defaults, enums as camel-case words.</summary>
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },

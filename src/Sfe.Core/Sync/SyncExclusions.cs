@@ -12,7 +12,10 @@ namespace Otools.Net.Sfe.Core.Sync;
 /// </summary>
 public sealed class SyncExclusions
 {
+    /// <summary>The most patterns a job keeps.</summary>
     public const int MaxPatterns = 100;
+
+    /// <summary>The longest pattern, in characters.</summary>
     public const int MaxPatternLength = 200;
 
     private const RegexOptions Options =
@@ -21,6 +24,7 @@ public sealed class SyncExclusions
     private readonly Regex[] _names;
     private readonly Regex[] _paths;
 
+    /// <summary>The patterns given, each trimmed; empty ones dropped.</summary>
     public SyncExclusions(IEnumerable<string> patterns)
     {
         var kept = patterns.Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
@@ -28,8 +32,10 @@ public sealed class SyncExclusions
         _paths = [.. kept.Where(p => p.Contains('/')).Select(p => ToRegex(p.TrimStart('/')))];
     }
 
+    /// <summary>No pattern: nothing left out.</summary>
     public static SyncExclusions None { get; } = new([]);
 
+    /// <summary>Whether no pattern leaves anything out.</summary>
     public bool IsEmpty => _names.Length == 0 && _paths.Length == 0;
 
     /// <summary>The job's patterns as stored (one per line); none for null.</summary>

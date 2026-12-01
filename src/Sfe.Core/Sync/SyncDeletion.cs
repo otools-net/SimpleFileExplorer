@@ -8,5 +8,6 @@ namespace Otools.Net.Sfe.Core.Sync;
 /// <param name="Bytes">Bytes of its files.</param>
 public sealed record SyncDeletion(string At, string Path, bool Folder, long Files, long Bytes)
 {
+    /// <summary>The item as the dry run lists it.</summary>
     public SyncListItem ToListItem() => new(SyncAction.Delete, Path, Folder, Bytes, Folder ? Files : null);
 }
