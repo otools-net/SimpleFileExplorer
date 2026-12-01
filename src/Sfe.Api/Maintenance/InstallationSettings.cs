@@ -339,6 +339,24 @@ public sealed class InstallationSettings
             _ => "ffmpegPath",
         };
 
+    /// <summary>
+    /// What a new install starts with when nothing in the configuration says otherwise: written to the file once, by
+    /// the setup (plan 6.3, decision D9), so that installs made before keep what they had.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string> NewInstallDefaults = new Dictionary<string, string>
+    {
+        ["Sfe:Security:LinksOutsideLibrary"] = "ReadOnly",
+    };
+
+    /// <summary>Writes <see cref="NewInstallDefaults"/> the configuration doesn't set already; answers those written.</summary>
+    public IReadOnlyList<string> WriteNewInstallDefaults()
+    {
+        var missing = NewInstallDefaults.Where(pair => _configuration[pair.Key] is null).ToList();
+        if (missing.Count > 0)
+            Write(missing.ToDictionary(pair => pair.Key, pair => (string?)pair.Value));
+        return [.. missing.Select(pair => pair.Key)];
+    }
+
     /// <summary>Merges <paramref name="values"/> into the file (null removes a key) and reloads it at once.</summary>
     private void Write(Dictionary<string, string?> values)
     {

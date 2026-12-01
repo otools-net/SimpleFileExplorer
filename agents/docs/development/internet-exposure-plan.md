@@ -262,9 +262,10 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 - [x] **6.2 The picture editor no longer holds 200 MB per upload** (first audit #9, M): streamed to a file of the
   work folder, limits unchanged. [picture-editor](../features/picture-editor.md). Done 2026-12-01: `editor/` of the
   work folder, `DeleteOnClose`; the text editor's byte[] save goes through the same stream overload.
-- [ ] **6.3 Links read-only for new installs** (A1, S–M; D9). New installs get `LinksOutsideLibrary: ReadOnly`
+- [x] **6.3 Links read-only for new installs** (A1, S–M; D9). New installs get `LinksOutsideLibrary: ReadOnly`
   (written by the setup, so existing installs keep `Follow`); the exposure check keeps proposing it to the others.
-  The service account (A2) stays Local System: the audit notes say why.
+  The service account (A2) stays Local System: the audit notes say why. Done 2026-12-01: written only when the
+  configuration doesn't set it; read-only links answer 404 to writes (as before with `ReadOnly`).
 
 ### Phase 7: closing
 
@@ -280,7 +281,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
   2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2, 2.4, 2.5, 2.6: phase 2 done. Phase 3 done the same day: B13 (latent) and B14 found and fixed (3.1a, 3.2a).
-  Phase 4 done (4.1–4.3), 5.1, 5.2, 5.3 too: phase 5 done; 6.1, 6.2 done. Next: 6.3.
+  Phase 4 done (4.1–4.3), 5.1, 5.2, 5.3 too: phase 5 done; phase 6 done. Next: phase 7.
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
   `api.service.ts` (+1, 1.3): both were already over their limits; phase 4 grew `SessionEndpoints.cs`,
   `AccessService.cs`, `AccessEndpoints.cs`, `RightCatalog.cs`, `api.service.ts` and `reader.css` (all over 400 lines

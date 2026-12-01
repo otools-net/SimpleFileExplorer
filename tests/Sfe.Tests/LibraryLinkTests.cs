@@ -47,9 +47,22 @@ public sealed class LibraryLinkTests
     }
 
     [TestMethod]
-    public async Task ByDefaultLinksLeavingTheLibraryAreWrittenThrough()
+    public async Task ANewInstallKeepsLinksLeavingTheLibraryReadOnly()
     {
+        // The setup writes LinksOutsideLibrary: ReadOnly for a new install (plan 6.3, decision D9).
         var admin = await AdminAsync();
+
+        Assert.AreEqual(
+            HttpStatusCode.NotFound,
+            await PostAsync(admin, $"{V1}/files/folders", new CreateFolderRequest(Link, "made"))
+        );
+        Assert.IsFalse(Directory.Exists(Path.Combine(_outside, "made")));
+    }
+
+    [TestMethod]
+    public async Task AnInstallFromBeforeWritesThroughLinksLeavingTheLibrary()
+    {
+        var admin = await AdminAsync(FromBefore);
 
         Assert.AreEqual(
             HttpStatusCode.OK,
@@ -59,9 +72,9 @@ public sealed class LibraryLinkTests
     }
 
     [TestMethod]
-    public async Task ByDefaultUploadsAndCopiesGoThroughToo()
+    public async Task AnInstallFromBeforeLetsUploadsAndCopiesThroughToo()
     {
-        var admin = await AdminAsync();
+        var admin = await AdminAsync(FromBefore);
 
         var upload = await PostAsync(
             admin,
@@ -196,6 +209,10 @@ public sealed class LibraryLinkTests
 
     private static void ReadOnly(IDictionary<string, string?> settings) =>
         settings["Sfe:Security:LinksOutsideLibrary"] = "ReadOnly";
+
+    /// <summary>An install from before 2.0: its configuration keeps links followed (the setup writes nothing then).</summary>
+    private static void FromBefore(IDictionary<string, string?> settings) =>
+        settings["Sfe:Security:LinksOutsideLibrary"] = "Follow";
 
     private async Task<HttpClient> AdminAsync(Action<IDictionary<string, string?>>? configure = null)
     {

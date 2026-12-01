@@ -6,6 +6,10 @@ Installation step: [installation-page.md](installation-page.md).
 
 - The page's requests go through `runRequest` (`wizards/wizard-run.ts`, shared with the wizards), and it uses the
   wizards' `.wizard-progress` / `.wizard-actions` styles; it is not built on the wizard framework.
+- **New-install defaults** (plan 6.3, decision D9): `CompleteSetup` of a new install (not a recovery) calls
+  `InstallationSettings.WriteNewInstallDefaults`, which writes to `data/installation.json` each of
+  `NewInstallDefaults` the configuration doesn't set (`Sfe:Security:LinksOutsideLibrary: ReadOnly`). Installs made
+  before keep their configuration (`Follow` by default). Tests wanting the old behaviour configure `Follow`.
 - `SetupService`: required while no enabled server administrator exists; needs `Sfe:Setup:Code` (≥ 12, constant-time
   compare, `SetupOptions.Matches`), except a new install set up from the server's own computer
   ([local-start.md](local-start.md)); creates the local admin in the first library's Administrators group, renames the

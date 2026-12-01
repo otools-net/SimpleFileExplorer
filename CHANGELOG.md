@@ -63,6 +63,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Changed
 
+- **New installs keep links leading out of a library read-only** (`Sfe:Security:LinksOutsideLibrary: ReadOnly`,
+  written by the setup): a link someone puts in a library can't be used to change files elsewhere on the server.
+  Existing installs keep `Follow`. See [docs/configuration.md](docs/configuration.md).
+
 - **The Docker image of the last release is rebuilt every week** on the newest base system and ffmpeg (same SFE):
   pulling `latest` brings their security fixes. See [docs/docker.md](docs/docker.md#image-tags).
 

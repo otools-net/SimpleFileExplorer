@@ -390,7 +390,11 @@ public sealed class InstallationTests
         Assert.AreEqual(HttpStatusCode.Unauthorized, visitorFolders.StatusCode);
         Assert.AreEqual(HttpStatusCode.Forbidden, spaceAdminGet.StatusCode);
         Assert.AreEqual(HttpStatusCode.OK, adminGet.StatusCode);
-        Assert.IsFalse(File.Exists(InstallationFile));
+        // The refused saves wrote nothing: the file holds only what a new install starts with (plan 6.3).
+        var written = File.ReadAllText(InstallationFile);
+        Assert.DoesNotContain("Root", written);
+        Assert.DoesNotContain("Urls", written);
+        StringAssert.Contains(written, "LinksOutsideLibrary");
     }
 
     [TestMethod]

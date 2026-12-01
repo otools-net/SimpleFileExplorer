@@ -312,7 +312,9 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
 
 ### B12 — Open from the earlier audits, seen from the internet
 
-- **A1, links followed out of the library (default `Follow`):** with uploads open to accounts from the internet, the
+- **A1, links followed out of the library (default `Follow`):** new installs get `ReadOnly` since plan 6.3 (written by
+  the setup); existing installs keep `Follow` and the exposure check proposes `ReadOnly`; A2 stays open by decision
+  D9 (documented). Before: with uploads open to accounts from the internet, the
   precondition is still someone able to place a link by other means (SFE makes none). `ReadOnly` should be the
   advice for an internet server, and part of B2's exposure check.
 - **A2, Windows service as Local System:** on an internet server, whatever goes wrong in SFE or ffmpeg is SYSTEM. For

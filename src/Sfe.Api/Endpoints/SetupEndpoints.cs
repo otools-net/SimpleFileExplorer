@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Hosting.Systemd;
 using Microsoft.Extensions.Hosting.WindowsServices;
 using Microsoft.Extensions.Options;
+using Otools.Net.Sfe.Api.Maintenance;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Options;
@@ -87,6 +88,7 @@ public static class SetupEndpoints
     )
     {
         var (setup, accounts, settings, loggers) = services;
+        var before = await setup.GetStateAsync(cancellationToken);
         var result = await setup.CompleteAsync(
             input,
             await LocalVisitor.SetupCodeWaivedAsync(context),
@@ -110,6 +112,9 @@ public static class SetupEndpoints
                 .LogWarning("Fast sign-in stays off: the server's configuration locks it (Sfe:Locked)");
         }
 
+        // A new install starts with the safer defaults (links read-only, plan 6.3); a recovery changes nothing.
+        if (before.Required && !before.Recover)
+            context.RequestServices.GetRequiredService<InstallationSettings>().WriteNewInstallDefaults();
         await SfeSession.SignInAsync(context, result.Value!, null, persistent: false);
         await accounts.RecordSignInAsync(result.Value!.Id, cancellationToken);
         return TypedResults.Ok(await SessionEndpoints.DescribeAsync(context));

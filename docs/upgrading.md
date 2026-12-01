@@ -33,6 +33,9 @@ to the earlier version by installing it again.
 
 ## To 2.0
 
+- **Links leading out of a library are read-only on new installs** (`Sfe:Security:LinksOutsideLibrary`: `ReadOnly`,
+  written by the setup). An existing install keeps writing through them (`Follow`); the exposure check proposes
+  `ReadOnly` on a server for others.
 - **Second steps get a table** (`SecondSteps`): nothing changes until an account turns one on. Its secrets need the
   server's keys (`data/keys`): restoring a backup without them turns second steps into something only an
   administrator can turn off.
