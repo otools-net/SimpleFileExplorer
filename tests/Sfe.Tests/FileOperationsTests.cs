@@ -433,6 +433,26 @@ public sealed class FileOperationsTests
         Assert.IsFalse(File.Exists(_library.FullPath("ChildDir/notes.txt")));
     }
 
+    [TestMethod]
+    public async Task AFileMovedIntoAFolderNeverScannedKeepsItsRowAndGivesTheFolderOne()
+    {
+        await ScanAsync();
+        var from = _library.FullPath("RFile1.txt");
+        var to = _library.FullPath("Unscanned/moved.log");
+        Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+        int id;
+        await using (var before = await DbAsync())
+            id = (await before.Files.SingleAsync(f => f.FullName == from, Token)).Id;
+
+        File.Move(from, to);
+        await _services.Get<PathMoves>().MoveAsync(from, to, isFolder: false, Token);
+
+        await using var db = await DbAsync();
+        var row = await db.Files.SingleAsync(f => f.Id == id, Token);
+        var folder = await db.Directories.SingleAsync(d => d.FullName == _library.FullPath("Unscanned"), Token);
+        Assert.AreEqual((to, "moved", ".log", folder.Id), (row.FullName, row.Name, row.Extension, row.DirectoryId));
+    }
+
     /* ---------- Work folder ---------- */
 
     [TestMethod]
