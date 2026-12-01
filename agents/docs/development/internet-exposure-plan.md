@@ -109,7 +109,9 @@ each**, in order. Delete this plan once its last step is ticked, moving what sta
   loads; decide for the file routes when a data server is set), `Permissions-Policy` closing camera, microphone,
   geolocation, payment, USB. Checked in a browser ([visual-check](../environment/visual-check.md)): the Flash
   viewer, PDF, EPUB, an external player link, fullscreen video, picture-in-picture. Tests beside `AppPolicyTests`.
-- [ ] **2.3 Private addresses in other forms** (B7, S). `OutboundPolicy.IsPublic` refuses NAT64 `64:ff9b::/96`,
+- [x] **2.3 Private addresses in other forms** (B7, S). Done 2026-12-01: in a type of its own, `PublicAddresses`
+  (`OutboundPolicy.IsPublic` delegates); also `2001:db8::/32`, `64:ff9b:1::/48`, `100::/64`. `ExposureCheckTests`
+  now uses `1.1.1.1` as the public visitor (a documentation address no longer is one). `OutboundPolicy.IsPublic` refuses NAT64 `64:ff9b::/96`,
   6to4 `2002::/16`, Teredo `2001::/32` and IPv4-compatible addresses when the IPv4 address they carry isn't public,
   and `192.0.0.0/24`, `198.18.0.0/15`, the documentation nets. Cases in `OutboundPolicyTests`.
 - [ ] **2.4 Lockout noise** (B4, S). The recovery box is printed only when the code is new (`RequestAsync` tells:
@@ -224,9 +226,10 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 ## Handover (read first when resuming)
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
-  2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too. Next: phase 2.
+  2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3. Next: the rest of phase 2.
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
-  `api.service.ts` (+1, 1.3): both were already over their limits; `ApiTests.cs` was over before this plan. The
+  `api.service.ts` (+1, 1.3): both were already over their limits; `exposure-texts.ts` (7 long `$localize` lines)
+  and `exposure-check.component.html` (1) came with 1.3; `ApiTests.cs` was over before this plan. The
   baseline was not rewritten.
 - Traps known so far: 2.1 and the OpenAPI baseline; 1.4 needs a restart to take effect; 2.5 and the image rebuild
   are only seen working on GitHub; a model change needs two migrations of the same name plus the SQLite path;

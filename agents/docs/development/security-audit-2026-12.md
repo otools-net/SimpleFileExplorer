@@ -239,6 +239,9 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
   addresses: rare. Only who may make connections can try (Administrators by default).
 - Possible fix: refuse those prefixes too (for the embedding ones: extract the IPv4 address and ask `IsPublic`
   again); cases in `OutboundPolicyTests`.
+- **Status: fixed** (2026-12-01, plan 2.3): `PublicAddresses` reads the IPv4 address NAT64, 6to4, Teredo (server and
+  inverted client) and IPv4-compatible addresses carry; refuses `192.0.0.0/24`, `198.18.0.0/15`, the documentation
+  nets (IPv4 and `2001:db8::/32`), local-use NAT64 `64:ff9b:1::/48` and discard-only `100::/64`.
 
 ### B8 — The server as a relay to other hosts (Low)
 

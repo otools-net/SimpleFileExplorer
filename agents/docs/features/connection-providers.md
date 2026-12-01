@@ -1,7 +1,7 @@
 # Connection providers: adding a kind of storage
 
 Code: `src/Sfe.Core/Connections/` `IConnectionProvider`, `IRemoteStorage`, `ProviderCapabilities`, `RemoteItem`,
-`RemoteContent`, `RemoteStorageException`, `RemoteErrorKind`, `RemotePaths`, `OutboundPolicy`, `OutboundRule`,
+`RemoteContent`, `RemoteStorageException`, `RemoteErrorKind`, `RemotePaths`, `OutboundPolicy`, `PublicAddresses`, `OutboundRule`,
 `OutboundGuard`, `ConnectionProviders`, `ProviderApp`, `ProviderApps`, `SignInModels`; registration in
 `Sfe.Core/ServiceCollectionExtensions.cs` (`AddSfeAccess`). Tests: `FakeStorageTests` (the contract),
 `OutboundPolicyTests`, `RemotePathsTests`; `tests/Sfe.Tests/Infrastructure/Connections/FakeProvider.cs` (with

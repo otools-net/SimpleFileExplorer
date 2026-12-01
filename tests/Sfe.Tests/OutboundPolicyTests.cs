@@ -38,7 +38,10 @@ public sealed class OutboundPolicyTests
 
     [TestMethod]
     [DataRow("8.8.8.8", true)]
-    [DataRow("203.0.113.7", true)]
+    [DataRow("203.0.112.7", true)]
+    [DataRow("198.17.255.255", true)]
+    [DataRow("198.20.0.1", true)]
+    [DataRow("192.0.1.1", true)]
     [DataRow("172.15.0.1", true)]
     [DataRow("172.32.0.1", true)]
     [DataRow("100.63.0.1", true)]
@@ -61,6 +64,30 @@ public sealed class OutboundPolicyTests
     [DataRow("::ffff:127.0.0.1", false)]
     [DataRow("::ffff:192.168.1.1", false)]
     [DataRow("::ffff:8.8.8.8", true)]
+    // Kept for special uses: IETF assignments, benchmarking, documentation.
+    [DataRow("192.0.0.170", false)]
+    [DataRow("192.0.2.7", false)]
+    [DataRow("198.18.0.1", false)]
+    [DataRow("198.19.255.255", false)]
+    [DataRow("198.51.100.7", false)]
+    [DataRow("203.0.113.7", false)]
+    [DataRow("2001:db8::1", false)]
+    [DataRow("100::1", false)]
+    // IPv6 carrying an IPv4 address: NAT64, 6to4, Teredo (server; client inverted), IPv4-compatible.
+    [DataRow("64:ff9b::127.0.0.1", false)]
+    [DataRow("64:ff9b::10.0.0.1", false)]
+    [DataRow("64:ff9b::169.254.169.254", false)]
+    [DataRow("64:ff9b::8.8.8.8", true)]
+    [DataRow("64:ff9b:1::8.8.8.8", false)]
+    [DataRow("2002:7f00:1::", false)]
+    [DataRow("2002:c0a8:101::1", false)]
+    [DataRow("2002:808:808::1", true)]
+    [DataRow("2001:0:a00:1::f7f7:f7f7", false)]
+    [DataRow("2001:0:808:808::80ff:fffe", false)]
+    [DataRow("2001:0:808:808::f7f7:f7f7", true)]
+    [DataRow("::127.0.0.1", false)]
+    [DataRow("::192.168.1.1", false)]
+    [DataRow("::8.8.8.8", true)]
     public void TellsPublicAddressesFromThisComputerAndItsNetwork(string address, bool isPublic) =>
         Assert.AreEqual(isPublic, OutboundPolicy.IsPublic(IPAddress.Parse(address)), address);
 

@@ -30,7 +30,7 @@ public sealed class ExposureCheckTests
     {
         var check = Check(Safe());
 
-        check.Note(Request("198.51.100.4", https: true));
+        check.Note(Request("1.1.1.1", https: true));
 
         Assert.IsEmpty(check.List([Closed], Year - 1, Year));
     }
@@ -42,7 +42,7 @@ public sealed class ExposureCheckTests
 
         check.Note(Request("192.168.1.20", https: false));
         var fromHome = Ids(check);
-        check.Note(Request("198.51.100.4", https: false));
+        check.Note(Request("1.1.1.1", https: false));
 
         Assert.IsEmpty(fromHome, "A visitor of the local network isn't the internet");
         CollectionAssert.AreEqual(new[] { ExposureCheck.HttpFromInternet }, Ids(check));
@@ -54,7 +54,7 @@ public sealed class ExposureCheckTests
         var off = Check(Safe(), security => security.RequireHttps = false);
 
         var beforeHttps = Ids(off);
-        off.Note(Request("198.51.100.4", https: true));
+        off.Note(Request("1.1.1.1", https: true));
 
         Assert.IsEmpty(beforeHttps, "Nothing is known before a request over https");
         var item = off.List([Closed], null, Year).Single();
@@ -118,7 +118,7 @@ public sealed class ExposureCheckTests
         var proxy = new UnannouncedProxy(TimeProvider.System, NullLogger<UnannouncedProxy>.Instance);
         var check = Check(settings, security => security.LinksOutsideLibrary = LinksOutsideLibrary.Follow, proxy);
 
-        check.Note(Request("198.51.100.4", https: false));
+        check.Note(Request("1.1.1.1", https: false));
         var quiet = Ids(check);
         var behindProxy = Request("127.0.0.1", https: false);
         behindProxy.Request.Headers.Referer = "https://files.example.org/";

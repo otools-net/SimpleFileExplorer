@@ -32,38 +32,10 @@ public sealed class OutboundPolicy(Func<HttpMessageHandler>? transport = null)
         };
 
     /// <summary>
-    /// An address the server may call for a person who typed a host name: not this computer, not its network.
+    /// An address the server may call for a person who typed a host name: not this computer, not its network, nor an
+    /// IPv6 address carrying one of those (<see cref="PublicAddresses"/>).
     /// </summary>
-    public static bool IsPublic(IPAddress address)
-    {
-        if (address.IsIPv4MappedToIPv6)
-            address = address.MapToIPv4();
-        if (IPAddress.IsLoopback(address) || address.Equals(IPAddress.Any) || address.Equals(IPAddress.IPv6Any))
-            return false;
-
-        if (address.AddressFamily == AddressFamily.InterNetworkV6)
-        {
-            // Unique local fc00::/7, link-local fe80::/10, site-local, multicast.
-            return !(
-                address.IsIPv6LinkLocal
-                || address.IsIPv6SiteLocal
-                || address.IsIPv6UniqueLocal
-                || address.IsIPv6Multicast
-            );
-        }
-
-        var bytes = address.GetAddressBytes();
-        return bytes[0] switch
-        {
-            0 or 10 or 127 => false,
-            100 => bytes[1] is < 64 or > 127, // carrier-grade NAT 100.64.0.0/10
-            169 => bytes[1] != 254, // link-local, cloud metadata
-            172 => bytes[1] is < 16 or > 31,
-            192 => bytes[1] != 168,
-            >= 224 => false, // multicast, reserved, broadcast
-            _ => true,
-        };
-    }
+    public static bool IsPublic(IPAddress address) => PublicAddresses.Contains(address);
 
     /// <summary>
     /// The addresses to try, in order, for a host typed by a person: its public ones, or with

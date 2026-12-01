@@ -29,6 +29,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Fixed
 
+- **Security: connections refuse private addresses written in other forms.** An address typed for a WebDAV, SFTP or
+  FTP connection that carries a private IPv4 address in IPv6 (NAT64 `64:ff9b::`, 6to4, Teredo, `::a.b.c.d`), or falls
+  in a range kept for special uses (benchmarking, documentation), is refused like `10.0.0.0/8` unless
+  `Sfe:Connections:AllowPrivateAddresses` is on.
 - **Security: a reverse proxy that doesn't say it is one no longer makes every visitor "this computer".** Behind
   nginx with a bare `proxy_pass` (no `proxy_set_header` lines), a Local server answered the whole internet and the
   setup link and fast sign-in counted strangers as the server's own computer. SFE now also reads what the browser
