@@ -192,6 +192,8 @@ export class AdminPageComponent implements OnInit {
      */
     protected readonly phone = signal(false);
     protected readonly sectionList = computed(() => this.phone() && !this.params().has('section'));
+    /** Phones show a section's sub-pages as chips, a tab list over the panel. */
+    protected readonly subpageChips = computed(() => this.phone() && this.section().subpages.length > 1);
     /** Computers, without a section: the sections as cards, by group (a session seeing one section gets it instead). */
     protected readonly overview = computed(
         () => !this.phone() && !this.params().has('section') && this.sections().length > 1,

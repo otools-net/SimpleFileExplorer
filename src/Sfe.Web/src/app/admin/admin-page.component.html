@@ -170,7 +170,8 @@
                 </div>
             } @else if (!sectionList()) {
                 <header class="admin-head">
-                    <!-- Where this page is: Administration › group › section › sub-page (phones leave the group out). -->
+                    <!-- Where this page is: Administration › group › section › sub-page (phones leave the group
+                         out). -->
                     <nav class="admin-crumbs" aria-label="Breadcrumb" i18n-aria-label>
                         <ol>
                             <li>
@@ -232,7 +233,7 @@
                     <p>{{ subpage().description ?? section().description }}</p>
                 </header>
                 <!-- Phones have no sidebar: the sub-pages are chips. -->
-                @if (phone() && section().subpages.length > 1) {
+                @if (subpageChips()) {
                     <div
                         class="settings-tabs admin-chips"
                         role="tablist"
@@ -268,8 +269,8 @@
                 <div
                     id="admin-panel"
                     class="admin-panel"
-                    [attr.role]="phone() && section().subpages.length > 1 ? 'tabpanel' : null"
-                    [attr.aria-labelledby]="phone() && section().subpages.length > 1 ? 'admin-chip-' + subpage().id : null"
+                    [attr.role]="subpageChips() ? 'tabpanel' : null"
+                    [attr.aria-labelledby]="subpageChips() ? 'admin-chip-' + subpage().id : null"
                 >
                     @if (subpage().settings; as settings) {
                         @if (form.levels().length > 1) {
