@@ -170,25 +170,7 @@ public sealed partial class FileOperations(
         {
             try
             {
-                if (caseOnly)
-                {
-                    // Some systems take a move to the same path (other case) as nothing to do: go through another name.
-                    var temporary = Path.Join(Path.GetDirectoryName(from)!, $".sfe-rename-{Guid.NewGuid():N}");
-                    Move(from, temporary);
-                    try
-                    {
-                        Move(temporary, to);
-                    }
-                    catch
-                    {
-                        Move(temporary, from);
-                        throw;
-                    }
-                }
-                else
-                {
-                    Move(from, to);
-                }
+                MoveOnce(from, to, isFolder, caseOnly);
                 return;
             }
             catch (IOException ex) when (attempt < InUseAttempts && IsInUse(ex))
@@ -197,14 +179,36 @@ public sealed partial class FileOperations(
                 await Task.Delay(InUseDelay, cancellationToken);
             }
         }
+    }
 
-        void Move(string source, string destination)
+    private static void MoveOnce(string from, string to, bool isFolder, bool caseOnly)
+    {
+        if (!caseOnly)
         {
-            if (isFolder)
-                Directory.Move(source, destination);
-            else
-                File.Move(source, destination, overwrite: false);
+            Move(from, to, isFolder);
+            return;
         }
+
+        // Some systems take a move to the same path (other case) as nothing to do: go through another name.
+        var temporary = Path.Join(Path.GetDirectoryName(from)!, $".sfe-rename-{Guid.NewGuid():N}");
+        Move(from, temporary, isFolder);
+        try
+        {
+            Move(temporary, to, isFolder);
+        }
+        catch
+        {
+            Move(temporary, from, isFolder);
+            throw;
+        }
+    }
+
+    private static void Move(string source, string destination, bool isFolder)
+    {
+        if (isFolder)
+            Directory.Move(source, destination);
+        else
+            File.Move(source, destination, overwrite: false);
     }
 
     /// <summary>
