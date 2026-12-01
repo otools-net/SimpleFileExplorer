@@ -87,56 +87,69 @@ public static class SevenZipList
     /// <summary>The largest unpack size of the streams describing a compressed list (its output: the list).</summary>
     private static long? EncodedSize(Reader reader)
     {
-        long? largest = null;
         for (var id = reader.Byte(); id != End; id = reader.Byte())
         {
             switch (id)
             {
                 case PackInfo:
-                {
-                    reader.Number();
-                    var packStreams = reader.Number();
-                    for (var part = reader.Byte(); part != End; part = reader.Byte())
-                    {
-                        if (part == Size)
-                        {
-                            for (var i = 0L; i < packStreams; i++)
-                                reader.Number();
-                        }
-                        else if (part == Crc)
-                        {
-                            reader.Digests(packStreams);
-                        }
-                        else
-                        {
-                            return null;
-                        }
-                    }
+                    if (!SkipPackInfo(reader))
+                        return null;
                     break;
-                }
                 case UnpackInfo:
-                {
-                    if (reader.Byte() != Folder)
-                        return null;
-                    var folders = reader.Number();
-                    if (reader.Byte() != 0 || folders is < 1 or > 64)
-                        return null;
-                    var outputs = new long[folders];
-                    for (var f = 0; f < folders; f++)
-                        outputs[f] = reader.FolderOutputs();
-                    if (reader.Byte() != CodersUnpackSize)
-                        return null;
-                    foreach (var count in outputs)
-                    {
-                        for (var i = 0L; i < count; i++)
-                            largest = Math.Max(largest ?? 0, reader.Number());
-                    }
                     // The CRCs and the end follow: not needed.
-                    return largest;
-                }
+                    return LargestUnpackSize(reader);
                 default:
                     return null;
             }
+        }
+        return null;
+    }
+
+    /// <summary>Reads past the pack streams' sizes and digests.</summary>
+    /// <returns>false on a property it doesn't know.</returns>
+    private static bool SkipPackInfo(Reader reader)
+    {
+        reader.Number();
+        var packStreams = reader.Number();
+        for (var part = reader.Byte(); part != End; part = reader.Byte())
+        {
+            if (part == Size)
+            {
+                for (var i = 0L; i < packStreams; i++)
+                    reader.Number();
+            }
+            else if (part == Crc)
+            {
+                reader.Digests(packStreams);
+            }
+            else
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// The largest unpack size of the folders' outputs; null when the description isn't one it reads.
+    /// </summary>
+    private static long? LargestUnpackSize(Reader reader)
+    {
+        if (reader.Byte() != Folder)
+            return null;
+        var folders = reader.Number();
+        if (reader.Byte() != 0 || folders is < 1 or > 64)
+            return null;
+        var outputs = new long[folders];
+        for (var f = 0; f < folders; f++)
+            outputs[f] = reader.FolderOutputs();
+        if (reader.Byte() != CodersUnpackSize)
+            return null;
+        long? largest = null;
+        foreach (var count in outputs)
+        {
+            for (var i = 0L; i < count; i++)
+                largest = Math.Max(largest ?? 0, reader.Number());
         }
         return largest;
     }
