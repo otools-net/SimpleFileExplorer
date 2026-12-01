@@ -248,7 +248,7 @@ public sealed class FileContentTests
     {
         TestLibrary.RequireSqlite();
         // The trash as 1.66 created it: what was deleted before stays a deletion.
-        var deleted = await _services.Get<FileOperations>().DeleteAsync("RFile1.txt", permanent: false, Me, Token);
+        var deleted = await _services.Get<FileDeletes>().DeleteAsync("RFile1.txt", permanent: false, Me, Token);
         await using (var db = await DbAsync())
             await db.Database.ExecuteSqlAsync($"ALTER TABLE TrashEntries DROP COLUMN Kind", Token);
 

@@ -1,251 +1,260 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
-using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Paths;
-using Otools.Net.Sfe.Core.Search;
 
 namespace Otools.Net.Sfe.Core.Files;
 
 /// <summary>
-/// The changes the web client makes to the library's files (agents/docs/development/file-management-plan.md): new
-/// folders and renames for now. Paths are root-relative; the routes have checked the rights and folder rules of the
-/// person (<see cref="FolderPolicy.AllowsThroughout"/> for a folder renamed). New names never replace anything: an
-/// existing name, even one the person can't see, answers <see cref="FileOperationStatus.Exists"/>.
+/// New folders and files the web client makes in the library (agents/docs/development/file-management-plan.md), and
+/// the answers file changes share; renames are <see cref="FileRenames"/>, deletes <see cref="FileDeletes"/>. Paths are
+/// root-relative; the routes have checked the rights and folder rules of the person. New names never replace
+/// anything: an existing name, even one the person can't see, answers <see cref="FileOperationStatus.Exists"/>.
 /// </summary>
-public sealed partial class FileOperations(
+public sealed class FileOperations(
     IDbContextFactory<SfeDbContext> dbFactory,
     LibraryPaths paths,
     LibraryBrowser browser,
     DirectoryIndexer indexer,
     ScanCoordinator scans,
-    PathMoves moves,
-    Trash trash,
-    TenantBinding tenant,
-    IOptionsMonitor<SfeOptions> options,
-    ILogger<FileOperations> logger,
-    FolderRuleService? rules = null
+    NewNameChecks names,
+    ILogger<FileOperations> logger
 )
 {
-    /// <summary>
-    /// Tries of a rename refused because a file is in use (a thumbnail being made...), and the wait between them.
-    /// </summary>
-    private const int InUseAttempts = 3;
-    private static readonly TimeSpan InUseDelay = TimeSpan.FromMilliseconds(250);
-
-    private bool PortableNames => options.CurrentValue.Files.PortableNames;
-
-    /// <summary>
-    /// Renames the file or folder <paramref name="path"/> to <paramref name="name"/>, in the same folder: what SFE
-    /// keeps by path (index rows and tags, folder rules, settings, quick links, caches) follows it.
-    /// </summary>
-    public async Task<FileOperationResult> RenameAsync(
-        string? path,
+    /// <summary>Creates the folder <paramref name="name"/> in <paramref name="parent"/>.</summary>
+    public async Task<FileOperationResult> CreateFolderAsync(
+        string? parent,
         string? name,
         FileActor actor,
         CancellationToken cancellationToken = default
     )
     {
-        if (!TryFindExisting(path, out var existing))
-            return FileOperationResult.Fail(FileOperationStatus.NotFound, "The file or folder was not found.");
+        if (!TryPlaceNew(parent, name, out var item, out var refusal))
+            return refusal;
 
-        var parentPath = ParentOf(existing.Canonical);
-        if (Target(parentPath, name) is { Error: { } error })
-            return error;
-        var rename = new Rename(
-            existing,
-            Path.Join(Path.GetDirectoryName(existing.Full)!, name),
-            parentPath.Length == 0 ? name! : $"{parentPath}/{name}",
-            name!
-        );
-        if (string.Equals(Path.GetFileName(existing.Full), name, StringComparison.Ordinal))
-            return new FileOperationResult(FileOperationStatus.Done, Item(existing.Full, existing.IsFolder));
-
-        if (!rename.CaseOnly && (File.Exists(rename.Target) || Directory.Exists(rename.Target)))
-            return Exists(name!);
-        var growth = rename.Target.Length - existing.Full.Length;
-        if (await TooLongForTheIndexAsync(existing.Full, growth, cancellationToken) is { } tooLong)
-            return FileOperationResult.Fail(FileOperationStatus.Invalid, tooLong);
-
-        using var operation = scans.TryBeginOperation(existing.Full, rename.Target);
+        using var operation = scans.TryBeginOperation(item.Target);
         if (operation is null)
             return ScanRunning();
-        var (ruleMove, refused) = await BeginRuleMoveAsync(rename, actor, cancellationToken);
-        if (refused is not null)
-            return refused;
-        await using (ruleMove)
-        {
-            if (await RenameOnDiskAsync(rename, ruleMove, actor, cancellationToken) is { } failed)
-                return failed;
-        }
-
-        logger.LogInformation("{Account} renamed {Path} to {Name}", actor.Name, existing.Canonical, name);
-        return new FileOperationResult(FileOperationStatus.Done, Item(rename.Target, existing.IsFolder));
-    }
-
-    /// <summary>
-    /// Deletes the file or folder <paramref name="path"/>: to the trash, or for good with <paramref name="permanent"/>
-    /// (the routes decide it from the request and <see cref="FileManagementOptions.DeletePermanently"/>). A link is
-    /// deleted as a link.
-    /// </summary>
-    public async Task<FileOperationResult> DeleteAsync(
-        string? path,
-        bool permanent,
-        FileActor actor,
-        CancellationToken cancellationToken = default
-    )
-    {
-        if (!TryFindExisting(path, out var existing))
-            return FileOperationResult.Fail(FileOperationStatus.NotFound, "The file or folder was not found.");
-        var (full, canonical, isFolder) = existing;
-
-        using var operation = scans.TryBeginOperation(full);
-        if (operation is null)
-            return ScanRunning();
-        var name = Path.GetFileName(full);
         try
         {
-            if (permanent)
-            {
-                await trash.DeleteForGoodAsync(full, canonical, isFolder, actor, cancellationToken);
-                return new FileOperationResult(FileOperationStatus.Done);
-            }
-            return new FileOperationResult(
-                FileOperationStatus.Done,
-                TrashId: await trash.MoveInAsync(full, canonical, isFolder, actor, cancellationToken)
-            );
-        }
-        catch (LinksInsideException)
-        {
-            return FileOperationResult.Fail(
-                FileOperationStatus.TrashUnavailable,
-                $"“{name}” can't go to the trash: it is on another drive and holds links. "
-                    + $"Delete it permanently instead?"
-            );
+            Directory.CreateDirectory(item.Target);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            logger.LogWarning(ex, "{Account} could not delete {Path}", actor.Name, canonical);
-            return DiskFailure(ex, $"“{name}” could not be deleted");
+            logger.LogWarning(
+                ex,
+                "{Account} could not create the folder {Name} in {Folder}",
+                actor.Name,
+                item.Name,
+                Display(item.ParentPath)
+            );
+            return DiskFailure(ex, $"The folder “{item.Name}” could not be created");
         }
+
+        // Indexed at once where its parent is, so that it isn't shown as "not indexed" until the next scan.
+        try
+        {
+            await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+            if (await indexer.FolderIdAsync(db, item.ParentFull, create: false, cancellationToken) is not null)
+                await indexer.FolderIdAsync(db, item.Target, create: true, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Could not index the new folder {Name}", item.Target);
+        }
+
+        browser.Invalidate(item.ParentFull);
+        var created = browser.ToItem(new DirectoryInfo(item.Target))!;
+        logger.LogInformation("{Account} created the folder {Path}", actor.Name, created.Path);
+        return new FileOperationResult(FileOperationStatus.Done, created);
     }
 
     /// <summary>
-    /// Why <paramref name="name"/> can't be a new name in the folder <paramref name="parent"/>; null when it can.
+    /// Creates the file <paramref name="name"/> in the folder <paramref name="parent"/>, empty or with
+    /// <paramref name="content"/> (an editor's "Save a copy"), indexed at once.
     /// </summary>
-    private (FileOperationResult? Error, string? Path) Target(string parent, string? name)
+    public async Task<FileOperationResult> CreateFileAsync(
+        string? parent,
+        string? name,
+        FileActor actor,
+        CancellationToken cancellationToken = default,
+        byte[]? content = null
+    )
     {
-        if (FileNames.Check(name, PortableNames) is { } message)
-            return (FileOperationResult.Fail(FileOperationStatus.Invalid, message), null);
-        var path = parent.Length == 0 ? name! : $"{parent}/{name}";
-        // SFE's work folder at the root, or a name the system would read as another one.
-        if (!paths.TryResolve(path, out var full) || !LibraryPaths.PathComparer.Equals(Path.GetFileName(full), name))
+        if (!TryPlaceNew(parent, name, out var item, out var refusal))
+            return refusal;
+
+        using var operation = scans.TryBeginOperation(item.Target);
+        if (operation is null)
+            return ScanRunning();
+        if (!TryCreateNew(item, actor, out var stream, out var notCreated))
+            return notCreated;
+        if (await WriteNewAsync(item, stream, content, actor, cancellationToken) is { } notWritten)
+            return notWritten;
+
+        try
         {
-            return (
-                FileOperationResult.Fail(
-                    FileOperationStatus.Invalid,
-                    $"“{name}” is reserved for SFE's own files: pick another name."
-                ),
-                null
-            );
+            await indexer.IndexFilesAsync([item.Target], cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Could not index the new file {Name}", item.Target);
         }
 
-        return (null, path);
+        browser.Invalidate(item.ParentFull);
+        var created = browser.ToItem(new FileInfo(item.Target))!;
+        logger.LogInformation("{Account} created the file {Path}", actor.Name, created.Path);
+        return new FileOperationResult(FileOperationStatus.Done, created);
     }
 
-    private static async Task MoveOnDiskAsync(
-        string from,
-        string to,
-        bool isFolder,
-        bool caseOnly,
+    /// <summary>
+    /// Where a new file or folder named <paramref name="name"/> goes in <paramref name="parent"/>; refused when the
+    /// folder is not there, the name can't be used or is taken.
+    /// </summary>
+    private bool TryPlaceNew(
+        string? parent,
+        string? name,
+        [NotNullWhen(true)] out NewItem? item,
+        [NotNullWhen(false)] out FileOperationResult? refusal
+    )
+    {
+        item = null;
+        refusal = null;
+        if (
+            LibraryPaths.NormalizeRelative(parent) is not { } parentPath
+            || !paths.TryResolve(parentPath, out var parentFull)
+            || !Directory.Exists(parentFull)
+        )
+        {
+            refusal = FileOperationResult.Fail(FileOperationStatus.NotFound, "The folder was not found.");
+            return false;
+        }
+
+        if (names.Check(parentPath, name) is { Error: { } error })
+        {
+            refusal = error;
+            return false;
+        }
+
+        var target = Path.Join(parentFull, name);
+        if (File.Exists(target) || Directory.Exists(target))
+        {
+            refusal = Exists(name!);
+            return false;
+        }
+
+        item = new NewItem(parentPath, parentFull, name!, target);
+        return true;
+    }
+
+    /// <summary>The new file made, never over something that appeared since the check; why not.</summary>
+    private bool TryCreateNew(
+        NewItem item,
+        FileActor actor,
+        [NotNullWhen(true)] out FileStream? stream,
+        [NotNullWhen(false)] out FileOperationResult? refusal
+    )
+    {
+        stream = null;
+        refusal = null;
+        try
+        {
+            stream = new FileStream(
+                item.Target,
+                FileMode.CreateNew,
+                FileAccess.Write,
+                FileShare.None,
+                64 * 1024,
+                useAsync: true
+            );
+            return true;
+        }
+        catch (IOException) when (File.Exists(item.Target) || Directory.Exists(item.Target))
+        {
+            refusal = Exists(item.Name);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(
+                ex,
+                "{Account} could not create the file {Name} in {Folder}",
+                actor.Name,
+                item.Name,
+                Display(item.ParentPath)
+            );
+            refusal = DiskFailure(ex, $"The file “{item.Name}” could not be created");
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// The content written into the new file and the file closed: why not (the half-written file deleted), or null.
+    /// </summary>
+    private async Task<FileOperationResult?> WriteNewAsync(
+        NewItem item,
+        FileStream stream,
+        byte[]? content,
+        FileActor actor,
         CancellationToken cancellationToken
     )
     {
-        for (var attempt = 1; ; attempt++)
-        {
-            try
-            {
-                MoveOnce(from, to, isFolder, caseOnly);
-                return;
-            }
-            catch (IOException ex) when (attempt < InUseAttempts && IsInUse(ex))
-            {
-                // A thumbnail or a fingerprint being made holds the file for a moment.
-                await Task.Delay(InUseDelay, cancellationToken);
-            }
-        }
-    }
-
-    private static void MoveOnce(string from, string to, bool isFolder, bool caseOnly)
-    {
-        if (!caseOnly)
-        {
-            Move(from, to, isFolder);
-            return;
-        }
-
-        // Some systems take a move to the same path (other case) as nothing to do: go through another name.
-        var temporary = Path.Join(Path.GetDirectoryName(from)!, $".sfe-rename-{Guid.NewGuid():N}");
-        Move(from, temporary, isFolder);
         try
         {
-            Move(temporary, to, isFolder);
+            await WriteAndCloseAsync(stream, content, cancellationToken);
+            return null;
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
         {
-            Move(temporary, from, isFolder);
-            throw;
+            // Half a file is no copy: what was made goes.
+            TryDeleteHalfWritten(item.Target);
+            if (ex is OperationCanceledException)
+                throw;
+            logger.LogWarning(
+                ex,
+                "{Account} could not write the file {Name} in {Folder}",
+                actor.Name,
+                item.Name,
+                Display(item.ParentPath)
+            );
+            return DiskFailure(ex, $"The file “{item.Name}” could not be written");
         }
     }
 
-    private static void Move(string source, string destination, bool isFolder)
+    private static async Task WriteAndCloseAsync(
+        FileStream stream,
+        byte[]? content,
+        CancellationToken cancellationToken
+    )
     {
-        if (isFolder)
-            Directory.Move(source, destination);
-        else
-            File.Move(source, destination, overwrite: false);
+        await using (stream)
+        {
+            if (content is { Length: > 0 })
+                await stream.WriteAsync(content, cancellationToken);
+        }
     }
 
-    /// <summary>
-    /// Why the index could not hold the new paths of what is at <paramref name="full"/> once longer by
-    /// <paramref name="growth"/> characters (SQL Server keeps paths to <see cref="SfeDbContext.MaxPathLength"/>); null
-    /// when it can.
-    /// </summary>
-    private async Task<string?> TooLongForTheIndexAsync(string full, int growth, CancellationToken cancellationToken)
+    private void TryDeleteHalfWritten(string target)
     {
-        if (growth <= 0)
-            return null;
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        if (db.PathLengthLimit is not { } limit)
-            return null;
-        var longest = Math.Max(
-            await db
-                .Files.Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, full))
-                .MaxAsync(f => (int?)f.FullName.Length, cancellationToken)
-                ?? 0,
-            await db
-                .Directories.Where(SearchPredicateBuilder.InTree<DirectoryEntry>(db, d => d.FullName, full))
-                .MaxAsync(d => (int?)d.FullName.Length, cancellationToken)
-                ?? 0
-        );
-        return longest > 0 && longest + growth > limit
-            ? $"The new name is too long: the full paths of some files would pass the {limit} characters the index can "
-                + $"keep. Pick a shorter name."
-            : null;
+        try
+        {
+            File.Delete(target);
+        }
+        catch (Exception cleanup) when (cleanup is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(cleanup, "Could not delete the half-written file {Name}", target);
+        }
     }
 
-    private LibraryItem Item(string full, bool isFolder) =>
-        browser.ToItem(isFolder ? new DirectoryInfo(full) : new FileInfo(full))!;
+    /// <summary>A new file or folder: its folder (relative and full), its name, its full path.</summary>
+    private sealed record NewItem(string ParentPath, string ParentFull, string Name, string Target);
 
-    private static FileOperationResult Exists(string name) =>
+    internal static FileOperationResult Exists(string name) =>
         FileOperationResult.Fail(FileOperationStatus.Exists, $"There is already a file or folder named “{name}” here.");
 
-    private static FileOperationResult ScanRunning() =>
+    internal static FileOperationResult ScanRunning() =>
         FileOperationResult.Fail(
             FileOperationStatus.ScanRunning,
             "A scan is running over this folder: try again when it has finished."
@@ -271,104 +280,7 @@ public sealed partial class FileOperations(
     private const int AccessDenied = unchecked((int)0x80070005);
 
     /// <summary>A sharing or lock violation (Windows): another program has the file open.</summary>
-    private static bool IsInUse(IOException ex) => (ex.HResult & 0xFFFF) is 32 or 33;
+    internal static bool IsInUse(IOException ex) => (ex.HResult & 0xFFFF) is 32 or 33;
 
     private string Display(string relative) => relative.Length == 0 ? paths.RootName : relative;
-
-    private static string ParentOf(string path) =>
-        path.LastIndexOf('/') is var slash and >= 0 ? path[..slash] : string.Empty;
-
-    /// <summary>The file or folder at <paramref name="path"/>, there now; never the root.</summary>
-    private bool TryFindExisting(string? path, [NotNullWhen(true)] out ExistingItem? existing)
-    {
-        existing = null;
-        if (
-            LibraryPaths.NormalizeRelative(path) is not { Length: > 0 } relative
-            || !paths.TryResolve(relative, out var full)
-            || paths.ToRelative(full) is not { Length: > 0 } canonical
-        )
-        {
-            return false;
-        }
-
-        var isFolder = Directory.Exists(full);
-        if (!isFolder && !File.Exists(full))
-            return false;
-        existing = new ExistingItem(full, canonical, isFolder);
-        return true;
-    }
-
-    /// <summary>The folder rules of a folder renamed, ready to follow it; why they can't.</summary>
-    private async Task<(FolderRuleMove? Move, FileOperationResult? Refused)> BeginRuleMoveAsync(
-        Rename rename,
-        FileActor actor,
-        CancellationToken cancellationToken
-    )
-    {
-        if (!rename.From.IsFolder || rules is null || tenant.TenantId is not { } tenantId)
-            return (null, null);
-        var begun = await rules.BeginMoveAsync(
-            tenantId,
-            rename.From.Canonical,
-            rename.TargetPath,
-            keepAccess: false,
-            actor.AccountId,
-            cancellationToken
-        );
-        if (begun.Status == AccessStatus.Ok)
-            return (begun.Value, null);
-        return (
-            null,
-            FileOperationResult.Fail(
-                FileOperationStatus.Conflict,
-                begun.Problem is not null
-                    ? $"“{rename.Name}” can't be used here: folder rules are set for a folder of that name. "
-                        + $"An administrator can remove them or point them elsewhere (Folder access)."
-                    : begun.Errors?.Values.SelectMany(e => e).FirstOrDefault()
-                        ?? "The folder's rules can't follow it there."
-            )
-        );
-    }
-
-    /// <summary>
-    /// The rename on the disk, then what SFE keeps by path moved after it: why not (the rules' move undone), or null.
-    /// </summary>
-    private async Task<FileOperationResult?> RenameOnDiskAsync(
-        Rename rename,
-        FolderRuleMove? ruleMove,
-        FileActor actor,
-        CancellationToken cancellationToken
-    )
-    {
-        var (from, target, _, name) = rename;
-        try
-        {
-            await MoveOnDiskAsync(from.Full, target, from.IsFolder, rename.CaseOnly, cancellationToken);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            if (ruleMove is not null)
-                await ruleMove.AbortAsync(CancellationToken.None);
-            logger.LogWarning(ex, "{Account} could not rename {Path} to {Name}", actor.Name, from.Canonical, name);
-            return File.Exists(target) || (!rename.CaseOnly && Directory.Exists(target))
-                ? Exists(name)
-                : DiskFailure(ex, $"“{Path.GetFileName(from.Full)}” could not be renamed");
-        }
-
-        // The disk has changed: what follows can't undo it, so it no longer stops when the person leaves.
-        await moves.MoveAsync(from.Full, target, from.IsFolder, CancellationToken.None);
-        if (ruleMove is not null)
-            await ruleMove.CompleteAsync(CancellationToken.None);
-        return null;
-    }
-
-    /// <summary>A file or folder of the library: its full path, its path in the library, whether a folder.</summary>
-    private sealed record ExistingItem(string Full, string Canonical, bool IsFolder);
-
-    /// <summary>A rename: what is renamed, its new full and relative paths and its new name.</summary>
-    private sealed record Rename(ExistingItem From, string Target, string TargetPath, string Name)
-    {
-        /// <summary>On Windows "photo.jpg" → "Photo.jpg" is one file: allowed (through a temporary name).</summary>
-        public bool CaseOnly => LibraryPaths.PathComparer.Equals(From.Full, Target);
-    }
 }

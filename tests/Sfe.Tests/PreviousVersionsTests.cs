@@ -44,7 +44,7 @@ public sealed class PreviousVersionsTests
         await SaveAsync("Docs/notes.txt", "two", "a");
         await SaveAsync("Docs/notes.txt", "three", "b");
         await SaveAsync("Docs/other.txt", "changed", "c");
-        await _services.Get<FileOperations>().DeleteAsync("Docs/other.txt", false, Me, Token);
+        await _services.Get<FileDeletes>().DeleteAsync("Docs/other.txt", false, Me, Token);
 
         var versions = await Versions.ListAsync("Docs/notes.txt", Token);
 
@@ -123,7 +123,7 @@ public sealed class PreviousVersionsTests
     public async Task DeletedFilesAreNotVersions()
     {
         WriteText("Docs/notes.txt", "original");
-        await _services.Get<FileOperations>().DeleteAsync("Docs/notes.txt", false, Me, Token);
+        await _services.Get<FileDeletes>().DeleteAsync("Docs/notes.txt", false, Me, Token);
         var deleted = (await _services.Get<TrashListing>().ListAsync(null, null, _ => true, Token)).Items.Single();
 
         Assert.IsNull(await Versions.ContentPathAsync(deleted.Id, Token));
@@ -135,7 +135,7 @@ public sealed class PreviousVersionsTests
     {
         WriteText("Docs/notes.txt", "original");
         await SaveAsync("Docs/notes.txt", "edited", "a");
-        var files = _services.Get<FileOperations>();
+        var files = _services.Get<FileRenames>();
 
         var renamed = await files.RenameAsync("Docs/notes.txt", "plans.txt", Me, Token);
         var moved = await files.RenameAsync("Docs", "Papers", Me, Token);

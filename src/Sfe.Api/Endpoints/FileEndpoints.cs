@@ -244,7 +244,7 @@ public static class FileEndpoints
         CancellationToken cancellationToken
     )
     {
-        var (operations, _, _, _, current, _) = services;
+        var (_, _, _, _, current, _, _, deletes) = services;
         var state = await current.GetAsync();
         var permanent = request.Permanent || options.CurrentValue.Files.DeletePermanently;
         var right = permanent ? Rights.DeletePermanently : Rights.DeleteFiles;
@@ -256,7 +256,7 @@ public static class FileEndpoints
                 results.Add(new DeletedItem(path, refused));
                 continue;
             }
-            var result = await operations.DeleteAsync(path, permanent, Actor(state), cancellationToken);
+            var result = await deletes.DeleteAsync(path, permanent, Actor(state), cancellationToken);
             results.Add(new DeletedItem(path, result.Status, result.Message, result.TrashId));
         }
         return TypedResults.Ok(new DeleteResults(results, permanent));
@@ -272,7 +272,7 @@ public static class FileEndpoints
         string right
     )
     {
-        var (_, paths, serverFiles, workFolder, _, loggers) = services;
+        var (_, paths, serverFiles, workFolder, _, loggers, _, _) = services;
         if (state.Check(paths, path, right) is var verdict and not PathVerdict.Allowed)
         {
             Refused(verdict, new(state, path, "delete"), paths, loggers);
@@ -637,7 +637,7 @@ public static class FileEndpoints
         CancellationToken cancellationToken
     )
     {
-        var (operations, paths, serverFiles, workFolder, current, loggers) = services;
+        var (operations, paths, serverFiles, workFolder, current, loggers, _, _) = services;
         var state = await current.GetAsync();
         if (state.Check(paths, request.Path, Rights.CreateFiles) is var verdict and not PathVerdict.Allowed)
             return Refused(verdict, new(state, request.Path, "create a file in"), paths, loggers);
@@ -668,7 +668,7 @@ public static class FileEndpoints
         CancellationToken cancellationToken
     )
     {
-        var (operations, paths, serverFiles, workFolder, current, loggers) = services;
+        var (operations, paths, serverFiles, workFolder, current, loggers, _, _) = services;
         var state = await current.GetAsync();
         if (state.Check(paths, request.Path, Rights.CreateFolders) is var verdict and not PathVerdict.Allowed)
             return Refused(verdict, new(state, request.Path, "create a folder in"), paths, loggers);
@@ -699,7 +699,7 @@ public static class FileEndpoints
         CancellationToken cancellationToken
     )
     {
-        var (operations, paths, serverFiles, workFolder, current, loggers) = services;
+        var (_, paths, serverFiles, workFolder, current, loggers, renames, _) = services;
         var state = await current.GetAsync();
         if (state.Check(paths, request.Path, Rights.RenameFiles) is var verdict and not PathVerdict.Allowed)
             return Refused(verdict, new(state, request.Path, "rename"), paths, loggers);
@@ -736,7 +736,7 @@ public static class FileEndpoints
         }
 
         return await ResultAsync(
-            await operations.RenameAsync(request.Path, request.Name, Actor(state), cancellationToken),
+            await renames.RenameAsync(request.Path, request.Name, Actor(state), cancellationToken),
             tags,
             cancellationToken
         );

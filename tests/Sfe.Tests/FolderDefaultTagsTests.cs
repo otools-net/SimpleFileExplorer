@@ -26,6 +26,8 @@ public sealed class FolderDefaultTagsTests
     private FolderDefaultTags Defaults => _services.Get<FolderDefaultTags>();
     private TagService Tags => _services.Get<TagService>();
     private FileOperations Files => _services.Get<FileOperations>();
+    private FileRenames Renames => _services.Get<FileRenames>();
+    private FileDeletes Deletes => _services.Get<FileDeletes>();
 
     [TestInitialize]
     public async Task InitializeAsync()
@@ -139,7 +141,7 @@ public sealed class FolderDefaultTagsTests
         await ScanAsync();
         await Tags.ChangeFileTagsAsync(new FileTagChange(["RepeatedDir/ChildDir/new.jpg"], Remove: [holiday]), Token);
 
-        var renamed = await Files.RenameAsync("RepeatedDir", "Renamed", Me, Token);
+        var renamed = await Renames.RenameAsync("RepeatedDir", "Renamed", Me, Token);
 
         Assert.AreEqual(FileOperationStatus.Done, renamed.Status, renamed.Message);
         CollectionAssert.AreEqual(
@@ -214,7 +216,7 @@ public sealed class FolderDefaultTagsTests
         await SetAsync("RepeatedDir/ChildDir", family);
         await SetAsync("ChildDir", family);
 
-        var deleted = await Files.DeleteAsync("RepeatedDir", permanent: false, Me, Token);
+        var deleted = await Deletes.DeleteAsync("RepeatedDir", permanent: false, Me, Token);
         Directory.CreateDirectory(_library.FullPath("RepeatedDir"));
         Assert.IsTrue(
             (await Defaults.GetAsync("RepeatedDir", Token)).IsEmpty,
@@ -239,7 +241,7 @@ public sealed class FolderDefaultTagsTests
             "Other folders keep theirs."
         );
 
-        await Files.DeleteAsync("RepeatedDir (2)", permanent: true, Me, Token);
+        await Deletes.DeleteAsync("RepeatedDir (2)", permanent: true, Me, Token);
         await using var db = await DbAsync();
         CollectionAssert.AreEqual(
             new[] { "ChildDir" },
@@ -304,7 +306,7 @@ public sealed class FolderDefaultTagsTests
         await SetAsync("RepeatedDir", BuiltInTags.Favorite);
         await ScanAsync();
         Assert.HasCount(6, await TaggedAsync(BuiltInTags.Favorite));
-        var deleted = await Files.DeleteAsync("RepeatedDir", permanent: false, Me, Token);
+        var deleted = await Deletes.DeleteAsync("RepeatedDir", permanent: false, Me, Token);
         await _services.Get<TrashRestorer>().RestoreAsync(deleted.TrashId!.Value, Me, Token);
         Assert.IsFalse((await Defaults.GetAsync("RepeatedDir", Token)).IsEmpty);
     }

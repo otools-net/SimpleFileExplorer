@@ -216,7 +216,10 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Properties>();
         services.AddSingleton<FileContent>();
         services.AddSingleton<PropertyJobs>();
+        services.AddSingleton<NewNameChecks>();
         services.AddSingleton<FileOperations>();
+        services.AddSingleton<FileRenames>();
+        services.AddSingleton<FileDeletes>();
     }
 
     /// <summary>The background tasks, what they run (duplicates, similar videos, relinking), their schedules.</summary>

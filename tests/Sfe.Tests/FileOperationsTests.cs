@@ -29,6 +29,8 @@ public sealed class FileOperationsTests
 
     private CancellationToken Token => TestContext.CancellationToken;
     private FileOperations Files => _services.Get<FileOperations>();
+    private FileRenames Renames => _services.Get<FileRenames>();
+    private FileDeletes Deletes => _services.Get<FileDeletes>();
     private TagService Tags => _services.Get<TagService>();
 
     [TestInitialize]
@@ -146,10 +148,13 @@ public sealed class FileOperationsTests
             (await Files.CreateFolderAsync("../outside", "x", Me, Token)).Status
         );
         Assert.IsFalse(Directory.Exists(Path.Combine(_library.BasePath, "outside")));
-        Assert.AreEqual(FileOperationStatus.Invalid, (await Files.RenameAsync("RFile1.txt", "x:y", Me, Token)).Status);
+        Assert.AreEqual(
+            FileOperationStatus.Invalid,
+            (await Renames.RenameAsync("RFile1.txt", "x:y", Me, Token)).Status
+        );
         Assert.AreEqual(
             FileOperationStatus.NotFound,
-            (await Files.RenameAsync("", "Root2", Me, Token)).Status,
+            (await Renames.RenameAsync("", "Root2", Me, Token)).Status,
             "The root is not renamed"
         );
         Assert.IsTrue(File.Exists(_library.FullPath("RFile1.txt")));
@@ -160,8 +165,8 @@ public sealed class FileOperationsTests
     {
         var folder = await Files.CreateFolderAsync("", "ChildDir", Me, Token);
         var file = await Files.CreateFolderAsync("", "RFile1.txt", Me, Token);
-        var renamedFile = await Files.RenameAsync("RFile1.txt", "RFile2", Me, Token);
-        var renamedFolder = await Files.RenameAsync("ChildDir", "RepeatedDir", Me, Token);
+        var renamedFile = await Renames.RenameAsync("RFile1.txt", "RFile2", Me, Token);
+        var renamedFolder = await Renames.RenameAsync("ChildDir", "RepeatedDir", Me, Token);
         var otherCase = await Files.CreateFolderAsync("", "childdir", Me, Token);
 
         Assert.AreEqual(FileOperationStatus.Exists, folder.Status);
@@ -190,7 +195,7 @@ public sealed class FileOperationsTests
         await using var before = await DbAsync();
         var id = (await before.Files.SingleAsync(f => f.FullName == _library.FullPath("Media/photo.jpg"), Token)).Id;
 
-        var result = await Files.RenameAsync("Media/photo.jpg", "beach day.jpeg", Me, Token);
+        var result = await Renames.RenameAsync("Media/photo.jpg", "beach day.jpeg", Me, Token);
 
         Assert.AreEqual(FileOperationStatus.Done, result.Status, result.Message);
         Assert.AreEqual("Media/beach day.jpeg", result.Item!.Path);
@@ -263,7 +268,7 @@ public sealed class FileOperationsTests
         ).Id;
         var rows = await before.Files.CountAsync(Token);
 
-        var result = await Files.RenameAsync("RepeatedDir", "Renamed", Me, Token);
+        var result = await Renames.RenameAsync("RepeatedDir", "Renamed", Me, Token);
         await _services.Get<PreviewCacheMoves>().CacheMoves;
 
         Assert.AreEqual(FileOperationStatus.Done, result.Status, result.Message);
@@ -318,7 +323,7 @@ public sealed class FileOperationsTests
     {
         await ScanAsync();
 
-        var result = await Files.RenameAsync("ChildDir", "childDIR", Me, Token);
+        var result = await Renames.RenameAsync("ChildDir", "childDIR", Me, Token);
 
         Assert.AreEqual(FileOperationStatus.Done, result.Status, result.Message);
         Assert.AreEqual("childDIR", result.Item!.Name);
@@ -352,13 +357,13 @@ public sealed class FileOperationsTests
         Assert.IsNotNull(operation);
 
         Assert.IsTrue(scans.TryStart(""));
-        var refused = await Files.RenameAsync("ChildDir", "Other", Me, Token);
+        var refused = await Renames.RenameAsync("ChildDir", "Other", Me, Token);
         var created = await Files.CreateFolderAsync("", "New", Me, Token);
         await Task.Delay(100, Token);
         var waiting = scans.Completion!.IsCompleted;
         operation.Dispose();
         await scans.Completion;
-        var afterwards = await Files.RenameAsync("ChildDir", "Other", Me, Token);
+        var afterwards = await Renames.RenameAsync("ChildDir", "Other", Me, Token);
 
         Assert.AreEqual(FileOperationStatus.ScanRunning, refused.Status);
         Assert.AreEqual(FileOperationStatus.ScanRunning, created.Status);
@@ -377,9 +382,9 @@ public sealed class FileOperationsTests
         FileOperationResult file,
             folder;
         using (File.Open(_library.FullPath("RFile1.txt"), FileMode.Open, FileAccess.Read, FileShare.None))
-            file = await Files.RenameAsync("RFile1.txt", "Other.txt", Me, Token);
+            file = await Renames.RenameAsync("RFile1.txt", "Other.txt", Me, Token);
         using (File.Open(_library.FullPath("ChildDir/AFile1.txt"), FileMode.Open, FileAccess.Read, FileShare.None))
-            folder = await Files.RenameAsync("ChildDir", "Other", Me, Token);
+            folder = await Renames.RenameAsync("ChildDir", "Other", Me, Token);
 
         Assert.AreEqual(FileOperationStatus.Failed, file.Status);
         StringAssert.Contains(file.Message, "in use");
@@ -405,9 +410,9 @@ public sealed class FileOperationsTests
         var operation = scans.TryBeginOperation(_library.FullPath("Media"))!;
         Assert.IsTrue(scans.TryStart(""));
 
-        var same = await Files.RenameAsync("ChildDir/AFile1.txt", "AFile1.txt", Me, Token);
-        var missing = await Files.RenameAsync("ChildDir/Nothing.txt", "Other.txt", Me, Token);
-        var deleted = await Files.DeleteAsync("ChildDir/Nothing.txt", permanent: false, Me, Token);
+        var same = await Renames.RenameAsync("ChildDir/AFile1.txt", "AFile1.txt", Me, Token);
+        var missing = await Renames.RenameAsync("ChildDir/Nothing.txt", "Other.txt", Me, Token);
+        var deleted = await Deletes.DeleteAsync("ChildDir/Nothing.txt", permanent: false, Me, Token);
         operation.Dispose();
         await scans.Completion!;
 

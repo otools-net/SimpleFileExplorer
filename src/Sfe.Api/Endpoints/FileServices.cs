@@ -14,5 +14,7 @@ internal sealed record FileServices(
     ServerFiles ServerFiles,
     WorkFolder WorkFolder,
     CurrentAccess Current,
-    ILoggerFactory Loggers
+    ILoggerFactory Loggers,
+    FileRenames Renames,
+    FileDeletes Deletes
 );

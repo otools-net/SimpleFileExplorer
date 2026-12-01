@@ -24,7 +24,7 @@ public sealed class TrashTests
     public TestContext TestContext { get; set; } = null!;
 
     private CancellationToken Token => TestContext.CancellationToken;
-    private FileOperations Files => _services.Get<FileOperations>();
+    private FileDeletes Deletes => _services.Get<FileDeletes>();
     private DeletedPreviews Previews => _services.Get<DeletedPreviews>();
     private TrashChanges Changes => _services.Get<TrashChanges>();
     private TrashListing Listing => _services.Get<TrashListing>();
@@ -72,14 +72,14 @@ public sealed class TrashTests
         var told = 0;
         Changes.EntriesChanged += () => told++;
 
-        var deleted = await Files.DeleteAsync("Media/photo.jpg", permanent: false, Me, Token);
+        var deleted = await Deletes.DeleteAsync("Media/photo.jpg", permanent: false, Me, Token);
         Assert.AreEqual(1, told, "Deleted to the trash");
         await Restorer.RestoreAsync(deleted.TrashId!.Value, Me, Token);
         Assert.AreEqual(2, told, "Restored");
-        deleted = await Files.DeleteAsync("Media/photo.jpg", permanent: false, Me, Token);
+        deleted = await Deletes.DeleteAsync("Media/photo.jpg", permanent: false, Me, Token);
         await Purge.PurgeAsync(deleted.TrashId!.Value, Me, Token);
         Assert.AreEqual(4, told, "Deleted, then purged");
-        await Files.DeleteAsync("ChildDir/AFile1.txt", permanent: true, Me, Token);
+        await Deletes.DeleteAsync("ChildDir/AFile1.txt", permanent: true, Me, Token);
         Assert.AreEqual(4, told, "Deleted for good: the trash didn't change");
     }
 
@@ -121,7 +121,7 @@ public sealed class TrashTests
         await ScanAsync();
         var tag = await TagAsync("Beach", "Media/photo.jpg");
 
-        var deleted = await Files.DeleteAsync("Media/photo.jpg", permanent: false, Me, Token);
+        var deleted = await Deletes.DeleteAsync("Media/photo.jpg", permanent: false, Me, Token);
 
         Assert.AreEqual(FileOperationStatus.Done, deleted.Status, deleted.Message);
         Assert.IsNotNull(deleted.TrashId);
@@ -158,7 +158,7 @@ public sealed class TrashTests
         await ScanAsync();
         var tag = await TagAsync("Kept", "RepeatedDir/ChildDir/AFile1.txt");
 
-        var deleted = await Files.DeleteAsync("RepeatedDir", permanent: false, Me, Token);
+        var deleted = await Deletes.DeleteAsync("RepeatedDir", permanent: false, Me, Token);
         Directory.CreateDirectory(_library.FullPath("RepeatedDir"));
         var restored = await Restorer.RestoreAsync(deleted.TrashId!.Value, Me, Token);
         await _services.Get<ScanCoordinator>().Completion!;
@@ -177,8 +177,8 @@ public sealed class TrashTests
     [TestMethod]
     public async Task ARestoreMakesTheFolderItWasInAgain()
     {
-        var file = await Files.DeleteAsync("ChildDir/AFile1.txt", permanent: false, Me, Token);
-        await Files.DeleteAsync("ChildDir", permanent: true, Me, Token);
+        var file = await Deletes.DeleteAsync("ChildDir/AFile1.txt", permanent: false, Me, Token);
+        await Deletes.DeleteAsync("ChildDir", permanent: true, Me, Token);
 
         var restored = await Restorer.RestoreAsync(file.TrashId!.Value, Me, Token);
 
@@ -200,8 +200,8 @@ public sealed class TrashTests
         Directory.CreateDirectory(Path.GetDirectoryName(thumbnail)!);
         await File.WriteAllBytesAsync(thumbnail, [1], Token);
 
-        var file = await Files.DeleteAsync("Media/photo.jpg", permanent: true, Me, Token);
-        var folder = await Files.DeleteAsync("RepeatedDir", permanent: true, Me, Token);
+        var file = await Deletes.DeleteAsync("Media/photo.jpg", permanent: true, Me, Token);
+        var folder = await Deletes.DeleteAsync("RepeatedDir", permanent: true, Me, Token);
         await Previews.CacheDeletes;
 
         Assert.AreEqual(FileOperationStatus.Done, file.Status, file.Message);
@@ -227,8 +227,8 @@ public sealed class TrashTests
         if (!TryLinkFolder("ChildDir/Into", "SpecialDir") || !TryLinkFolder("Shortcut", "Media"))
             Assert.Inconclusive("Folder links can't be made here.");
 
-        var inside = await Files.DeleteAsync("ChildDir", permanent: true, Me, Token);
-        var link = await Files.DeleteAsync("Shortcut", permanent: false, Me, Token);
+        var inside = await Deletes.DeleteAsync("ChildDir", permanent: true, Me, Token);
+        var link = await Deletes.DeleteAsync("Shortcut", permanent: false, Me, Token);
 
         Assert.AreEqual(FileOperationStatus.Done, inside.Status, inside.Message);
         Assert.AreEqual(FileOperationStatus.Done, link.Status, link.Message);
@@ -250,7 +250,7 @@ public sealed class TrashTests
 
         FileOperationResult result;
         using (File.Open(_library.FullPath("RFile1.txt"), FileMode.Open, FileAccess.Read, FileShare.None))
-            result = await Files.DeleteAsync("RFile1.txt", permanent: false, Me, Token);
+            result = await Deletes.DeleteAsync("RFile1.txt", permanent: false, Me, Token);
 
         Assert.AreEqual(FileOperationStatus.Failed, result.Status);
         StringAssert.Contains(result.Message, "in use");
@@ -268,7 +268,7 @@ public sealed class TrashTests
         var hold = scans.TryBeginOperation(_library.FullPath("Media"))!;
         Assert.IsTrue(scans.TryStart(""));
 
-        var result = await Files.DeleteAsync("ChildDir", permanent: false, Me, Token);
+        var result = await Deletes.DeleteAsync("ChildDir", permanent: false, Me, Token);
         hold.Dispose();
         await scans.Completion!;
 
@@ -276,7 +276,7 @@ public sealed class TrashTests
         Assert.IsTrue(Directory.Exists(_library.FullPath("ChildDir")));
         Assert.AreEqual(
             FileOperationStatus.NotFound,
-            (await Files.DeleteAsync("", permanent: true, Me, Token)).Status,
+            (await Deletes.DeleteAsync("", permanent: true, Me, Token)).Status,
             "Never the root"
         );
     }
@@ -284,8 +284,8 @@ public sealed class TrashTests
     [TestMethod]
     public async Task ThePurgeDeletesWhatStayedTooLong()
     {
-        var old = await Files.DeleteAsync("RFile1.txt", permanent: false, Me, Token);
-        var recent = await Files.DeleteAsync("ChildDir", permanent: false, Me, Token);
+        var old = await Deletes.DeleteAsync("RFile1.txt", permanent: false, Me, Token);
+        var recent = await Deletes.DeleteAsync("ChildDir", permanent: false, Me, Token);
         await Purge.Completion;
         var holder = Path.Combine(_library.Root, ".sfe", "trash", await HolderAsync(old.TrashId!.Value));
         await using (var db = await DbAsync())
@@ -314,7 +314,7 @@ public sealed class TrashTests
     public async Task WithoutRetentionNothingIsPurged()
     {
         await UseServicesAsync(settings => settings["Sfe:Files:Trash:RetentionDays"] = "0");
-        var old = await Files.DeleteAsync("RFile1.txt", permanent: false, Me, Token);
+        var old = await Deletes.DeleteAsync("RFile1.txt", permanent: false, Me, Token);
         await using (var db = await DbAsync())
         {
             await db.TrashEntries.ExecuteUpdateAsync(
@@ -334,7 +334,7 @@ public sealed class TrashTests
     {
         await UseServicesAsync(settings => settings["Sfe:Files:WorkFolder"] = "Server");
 
-        var deleted = await Files.DeleteAsync("ChildDir", permanent: false, Me, Token);
+        var deleted = await Deletes.DeleteAsync("ChildDir", permanent: false, Me, Token);
         var stored = Path.Combine(
             _library.ThumbnailPath,
             WorkFolder.ServerFolderName,
@@ -358,7 +358,7 @@ public sealed class TrashTests
     public async Task TheTrashPagesNewestFirstWithWhatTheAskerMaySee()
     {
         foreach (var name in new[] { "RFile1.txt", "RFile2", "ChildDir", "Media" })
-            await Files.DeleteAsync(name, permanent: false, Me, Token);
+            await Deletes.DeleteAsync(name, permanent: false, Me, Token);
 
         var first = await Listing.ListAsync(null, 2, item => item.Name != "ChildDir", Token);
         var second = await Listing.ListAsync(first.Next, 2, item => item.Name != "ChildDir", Token);
@@ -408,7 +408,7 @@ public sealed class TrashTests
         }
 
         await _services.Get<DatabaseInitializer>().InitializeAsync(Token);
-        var deleted = await Files.DeleteAsync("RFile1.txt", permanent: false, Me, Token);
+        var deleted = await Deletes.DeleteAsync("RFile1.txt", permanent: false, Me, Token);
 
         Assert.AreEqual(FileOperationStatus.Done, deleted.Status, deleted.Message);
         Assert.HasCount(1, (await Listing.ListAsync(null, null, _ => true, Token)).Items);
@@ -417,8 +417,8 @@ public sealed class TrashTests
     [TestMethod]
     public async Task ARestoreIsRefusedWhenTheEntryOrItsFileIsGoneOrAScanRunsOverItsFolder()
     {
-        var emptied = await Files.DeleteAsync("RFile1.txt", permanent: false, Me, Token);
-        var waiting = await Files.DeleteAsync("ChildDir/AFile1.txt", permanent: false, Me, Token);
+        var emptied = await Deletes.DeleteAsync("RFile1.txt", permanent: false, Me, Token);
+        var waiting = await Deletes.DeleteAsync("ChildDir/AFile1.txt", permanent: false, Me, Token);
         var holder = Path.Combine(_library.Root, ".sfe", "trash", await HolderAsync(emptied.TrashId!.Value));
         File.Delete(Path.Combine(holder, "RFile1.txt"));
         var scans = _services.Get<ScanCoordinator>();
@@ -449,7 +449,7 @@ public sealed class TrashTests
         var sheets = _services.Get<TrickplayService>().GetCacheFolder(file);
         Directory.CreateDirectory(sheets);
         await File.WriteAllBytesAsync(Path.Combine(sheets, "0.jpg"), [1], Token);
-        var deleted = await Files.DeleteAsync("RepeatedDir", permanent: false, Me, Token);
+        var deleted = await Deletes.DeleteAsync("RepeatedDir", permanent: false, Me, Token);
         await Previews.CacheDeletes;
         Assert.IsTrue(File.Exists(thumbnail), "Kept while the folder may come back");
 
@@ -479,8 +479,8 @@ public sealed class TrashTests
     {
         if (!OperatingSystem.IsWindows())
             Assert.Inconclusive("Only Windows keeps open files from being deleted.");
-        var locked = await Files.DeleteAsync("RFile1.txt", permanent: false, Me, Token);
-        await Files.DeleteAsync("RFile2", permanent: false, Me, Token);
+        var locked = await Deletes.DeleteAsync("RFile1.txt", permanent: false, Me, Token);
+        await Deletes.DeleteAsync("RFile2", permanent: false, Me, Token);
         await Purge.Completion;
         await using (var db = await DbAsync())
         {
