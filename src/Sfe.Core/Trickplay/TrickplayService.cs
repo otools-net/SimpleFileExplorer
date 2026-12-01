@@ -322,13 +322,7 @@ public sealed class TrickplayService : IDisposable
         using var found = new SemaphoreSlim(0);
         var settings = Options;
         var workers = Math.Max(1, settings.Parallelism);
-        _checked = 0;
-        _generated = 0;
-        _failed = 0;
-        _discovering = true;
-        _cancelRequested = false;
-        _passStarted = DateTimeOffset.Now;
-        _pass = pass;
+        Begin(pass);
         // From here on, what the pass logs goes into the run's log.
         var run = _history.Begin(BackgroundTaskKind.Trickplay, null, trigger, scheduleId);
         var outcome = TaskOutcome.Interrupted;
@@ -336,12 +330,7 @@ public sealed class TrickplayService : IDisposable
         _logger.LogInformation("Trickplay pass started");
         try
         {
-            // One task lists the videos to do (cheap: only their info.json is read), the workers take them in order.
-            var discovery = Task.Run(() => Discover(settings, found, workers, pass.Token), pass.Token);
-            await Task.WhenAll([
-                discovery,
-                .. Enumerable.Range(0, workers).Select(_ => WorkAsync(settings, found, pass.Token)),
-            ]);
+            await DiscoverAndWorkAsync(settings, found, workers, pass.Token);
             _lastPassFinished = DateTimeOffset.Now;
             _logger.LogInformation(
                 "Trickplay pass finished: {Checked} videos checked, {Generated} generated, {Failed} failed",
@@ -371,12 +360,47 @@ public sealed class TrickplayService : IDisposable
         }
         finally
         {
-            var counts = $"{_checked:N0} videos checked, {_generated:N0} created, {_failed:N0} failed";
-            await run.CompleteAsync(outcome, note is null ? counts : $"{note}. {counts}");
+            await run.CompleteAsync(outcome, PassSummary(note));
             _discovering = false;
             _pending.Clear();
             _pass = null;
         }
+    }
+
+    /// <summary>Starts counting a new pass.</summary>
+    private void Begin(CancellationTokenSource pass)
+    {
+        _checked = 0;
+        _generated = 0;
+        _failed = 0;
+        _discovering = true;
+        _cancelRequested = false;
+        _passStarted = DateTimeOffset.Now;
+        _pass = pass;
+    }
+
+    /// <summary>
+    /// One task lists the videos to do (cheap: only their info.json is read), the workers take them in order.
+    /// </summary>
+    private async Task DiscoverAndWorkAsync(
+        TrickplayOptions settings,
+        SemaphoreSlim found,
+        int workers,
+        CancellationToken cancellationToken
+    )
+    {
+        var discovery = Task.Run(() => Discover(settings, found, workers, cancellationToken), cancellationToken);
+        await Task.WhenAll([
+            discovery,
+            .. Enumerable.Range(0, workers).Select(_ => WorkAsync(settings, found, cancellationToken)),
+        ]);
+    }
+
+    /// <summary>The summary of the pass's run: its counts, after why it stopped when it did not complete.</summary>
+    private string PassSummary(string? note)
+    {
+        var counts = $"{_checked:N0} videos checked, {_generated:N0} created, {_failed:N0} failed";
+        return note is null ? counts : $"{note}. {counts}";
     }
 
     /// <summary>
@@ -629,49 +653,18 @@ public sealed class TrickplayService : IDisposable
             DeleteFolder(temp);
             Directory.CreateDirectory(frames);
 
-            List<string> extract = ["-hide_banner", "-loglevel", "error", "-nostdin"];
-            if (settings.KeyFramesOnly)
-                extract.AddRange(["-skip_frame", "nokey"]);
-            // round=up: frame n is the picture at n × interval (the default rounding would take it half an interval
-            // early).
-            extract.AddRange(await _ffmpeg.LibraryInputAsync(video.FullName));
-            extract.AddRange([
-                "-an",
-                "-sn",
-                "-dn",
-                "-vf",
-                $"fps=1/{settings.IntervalSeconds}:round=up,scale='min({settings.Width},iw)':-2",
-                "-q:v",
-                "5",
-                Path.Combine(frames, "%05d.jpg"),
-            ]);
+            var input = await _ffmpeg.LibraryInputAsync(video.FullName);
+            var extract = TrickplayArguments.Extract(settings, input, frames);
             var (exitCode, errors) = await _ffmpeg.RunAsync(extract, timeout, cancellationToken: cancellationToken);
             var pictures = Directory.GetFiles(frames, "*.jpg");
             if (pictures.Length == 0 || JpegSize(pictures[0]) is not var (tileWidth, tileHeight))
-                return Fail($"ffmpeg exited with {exitCode}: {errors.Trim()}");
+                return Fail(video, folder, settings, $"ffmpeg exited with {exitCode}: {errors.Trim()}");
 
-            List<string> tile =
-            [
-                "-hide_banner",
-                "-loglevel",
-                "error",
-                "-nostdin",
-                "-framerate",
-                "1",
-                "-i",
-                Path.Combine(frames, "%05d.jpg"),
-                "-vf",
-                $"tile={settings.Columns}x{settings.Rows}",
-                "-q:v",
-                "5",
-                "-start_number",
-                "0",
-                Path.Combine(temp, "%d.jpg"),
-            ];
+            var tile = TrickplayArguments.Tile(settings, frames, temp);
             (exitCode, errors) = await _ffmpeg.RunAsync(tile, timeout, cancellationToken: cancellationToken);
             var sheets = (pictures.Length + settings.Columns * settings.Rows - 1) / (settings.Columns * settings.Rows);
             if (exitCode != 0 || !File.Exists(Path.Combine(temp, $"{sheets - 1}.jpg")))
-                return Fail($"ffmpeg could not tile the frames ({exitCode}): {errors.Trim()}");
+                return Fail(video, folder, settings, $"ffmpeg could not tile the frames ({exitCode}): {errors.Trim()}");
 
             DeleteFolder(frames);
             var manifest = new TrickplayManifest(
@@ -684,24 +677,7 @@ public sealed class TrickplayService : IDisposable
                 sheets,
                 DateTime.UtcNow.Ticks
             );
-            // A failure only costs the fingerprint: the trickplay is fine for the player.
-            await FingerprintAsync(temp, manifest, settings, cancellationToken);
-            WriteInfo(temp, new StoredInfo(video.Length, video.LastWriteTimeUtc.Ticks, ImageKey(settings), manifest));
-            if (await ReplaceAsync(temp, folder, cancellationToken) is { } cacheError)
-            {
-                // The cache's fault, not the video's: not remembered, the next request or pass tries again.
-                _logger.LogWarning(cacheError, "Cannot replace the trickplay of {File}", video.FullName);
-                TryDeleteFolder(temp);
-                return cacheError.Message;
-            }
-
-            _logger.LogDebug(
-                "Trickplay of {File}: {Count} frames on {Sheets} sheets",
-                video.FullName,
-                pictures.Length,
-                sheets
-            );
-            return null;
+            return await StoreAsync(video, folder, settings, manifest, cancellationToken);
         }
         catch (OperationCanceledException)
         {
@@ -711,31 +687,67 @@ public sealed class TrickplayService : IDisposable
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Trickplay generation failed for {File}", video.FullName);
-            return Fail(ex.Message);
+            return Fail(video, folder, settings, ex.Message);
         }
+    }
 
-        string Fail(string reason)
+    /// <summary>
+    /// Adds the fingerprint and <c>info.json</c> to the trickplay made in <c><paramref name="folder"/>.tmp</c>, and
+    /// puts it in place of <paramref name="folder"/>.
+    /// </summary>
+    /// <returns>null when done, otherwise why not.</returns>
+    private async Task<string?> StoreAsync(
+        FileInfo video,
+        string folder,
+        TrickplayOptions settings,
+        TrickplayManifest manifest,
+        CancellationToken cancellationToken
+    )
+    {
+        var temp = folder + ".tmp";
+        // A failure only costs the fingerprint: the trickplay is fine for the player.
+        await FingerprintAsync(temp, manifest, settings, cancellationToken);
+        WriteInfo(temp, new StoredInfo(video.Length, video.LastWriteTimeUtc.Ticks, ImageKey(settings), manifest));
+        if (await ReplaceAsync(temp, folder, cancellationToken) is { } cacheError)
         {
-            _logger.LogInformation("No trickplay for {File}: {Reason}", video.FullName, reason);
+            // The cache's fault, not the video's: not remembered, the next request or pass tries again.
+            _logger.LogWarning(cacheError, "Cannot replace the trickplay of {File}", video.FullName);
             TryDeleteFolder(temp);
-            try
-            {
-                // Remembered, so that the next passes skip the file until it or the settings change.
-                Directory.CreateDirectory(folder);
-                foreach (var sheet in Directory.EnumerateFiles(folder, "*.jpg"))
-                    File.Delete(sheet);
-                WriteInfo(
-                    folder,
-                    new StoredInfo(video.Length, video.LastWriteTimeUtc.Ticks, FailureKey(settings), null)
-                );
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                _logger.LogWarning(ex, "Cannot record the trickplay failure of {File}", video.FullName);
-            }
-
-            return reason;
+            return cacheError.Message;
         }
+
+        _logger.LogDebug(
+            "Trickplay of {File}: {Count} frames on {Sheets} sheets",
+            video.FullName,
+            manifest.Count,
+            manifest.Sheets
+        );
+        return null;
+    }
+
+    /// <summary>
+    /// Records that no trickplay could be made of <paramref name="video"/>, so that the next passes skip it until it
+    /// or the settings change.
+    /// </summary>
+    /// <returns><paramref name="reason"/>.</returns>
+    private string Fail(FileInfo video, string folder, TrickplayOptions settings, string reason)
+    {
+        _logger.LogInformation("No trickplay for {File}: {Reason}", video.FullName, reason);
+        TryDeleteFolder(folder + ".tmp");
+        try
+        {
+            // Remembered, so that the next passes skip the file until it or the settings change.
+            Directory.CreateDirectory(folder);
+            foreach (var sheet in Directory.EnumerateFiles(folder, "*.jpg"))
+                File.Delete(sheet);
+            WriteInfo(folder, new StoredInfo(video.Length, video.LastWriteTimeUtc.Ticks, FailureKey(settings), null));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogWarning(ex, "Cannot record the trickplay failure of {File}", video.FullName);
+        }
+
+        return reason;
     }
 
     /// <summary>Waits between attempts to put new trickplay in place of the old one; the last one gives up.</summary>
@@ -791,27 +803,7 @@ public sealed class TrickplayService : IDisposable
         string error;
         try
         {
-            List<string> arguments =
-            [
-                "-hide_banner",
-                "-loglevel",
-                "error",
-                "-nostdin",
-                "-start_number",
-                "0",
-                "-i",
-                Path.Combine(folder, "%d.jpg"),
-                "-vf",
-                $"format=gray,untile={manifest.Columns}x{manifest.Rows},"
-                    + $"scale={VideoFingerprint.PixelWidth}:{VideoFingerprint.PixelHeight}:flags=area",
-                "-frames:v",
-                manifest.Count.ToString(),
-                "-f",
-                "rawvideo",
-                "-pix_fmt",
-                "gray",
-                "pipe:1",
-            ];
+            var arguments = TrickplayArguments.Fingerprint(folder, manifest);
             using var output = new MemoryStream();
             var (exitCode, errors) = await _ffmpeg.RunAsync(
                 arguments,
