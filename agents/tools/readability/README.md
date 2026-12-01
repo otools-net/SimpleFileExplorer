@@ -235,7 +235,8 @@ writes such a line with `_` for the names the body does not use; `services_recor
 file. A short script per endpoints file uses it (the pattern: [api-routes](../../docs/development/api-routes.md)).
 Then CSharpier, `dotnet format style` (usings), a build, and `references.mjs --only openapi,routes`.
 
-## Test classes split by subject (C#)
+## Test files split by subject (C#, client specs)
 
-`split-test-class/` (Python 3): one test class moved, member by member, into classes or partial files by subject,
-and the check that every member arrived unchanged ([its README](split-test-class/README.md)).
+`split-test-class/` (Python 3): one C# test class moved, member by member, into classes or partial files by
+subject; one client spec moved, `describe` by `describe`, into specs by component; the checks that everything
+arrived unchanged ([its README](split-test-class/README.md)).
