@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -23,31 +24,11 @@ public sealed partial class Trash
         CancellationToken cancellationToken
     )
     {
-        var (size, files) = await MeasureAsync(full, isFolder, cancellationToken);
-        var entry = new TrashEntry
-        {
-            Path = relative,
-            Name = Path.GetFileName(full),
-            IsFolder = isFolder,
-            Size = size,
-            Files = files,
-            DeletedAt = DateTime.UtcNow,
-            DeletedById = actor.AccountId,
-            DeletedBy = actor.Name,
-            Location = work.Location,
-            Folder = Guid.NewGuid().ToString("N"),
-        };
-        await using (var db = await dbFactory.CreateDbContextAsync(cancellationToken))
-        {
-            db.TrashEntries.Add(entry);
-            await db.SaveChangesAsync(cancellationToken);
-        }
-
+        var entry = await AddEntryAsync(full, relative, isFolder, actor, cancellationToken);
         var holder = Path.Combine(work.Get(FolderName), entry.Folder);
         try
         {
-            Directory.CreateDirectory(holder);
-            FileTree.Move(full, Path.Combine(holder, entry.Name), isFolder);
+            MoveToHolder(full, holder, entry);
         }
         catch
         {
@@ -56,54 +37,9 @@ public sealed partial class Trash
         }
 
         // The disk has changed: what follows can't undo it.
-        try
-        {
-            await KeepTagsAndForgetRowsAsync(entry.Id, full, CancellationToken.None);
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(
-                ex,
-                "The index rows of {Path} could not be moved to the trash: the next scan forgets them",
-                relative
-            );
-        }
-        if (isFolder && rules is not null && tenant.TenantId is { } tenantId)
-        {
-            try
-            {
-                var kept = await rules.TakeTreeAsync(tenantId, relative, CancellationToken.None);
-                if (kept.Count > 0)
-                {
-                    await using var db = await dbFactory.CreateDbContextAsync();
-                    await db
-                        .TrashEntries.Where(t => t.Id == entry.Id)
-                        .ExecuteUpdateAsync(s => s.SetProperty(t => t.Rules, JsonSerializer.Serialize(kept)));
-                }
-            }
-            catch (Exception ex)
-            {
-                logger.LogWarning(ex, "The folder rules of {Path} could not be kept with it in the trash", relative);
-            }
-        }
+        await TryKeepTagsAndForgetRowsAsync(entry.Id, full, relative);
         if (isFolder)
-        {
-            try
-            {
-                var kept = await defaultTags.TakeTreeAsync(relative, CancellationToken.None);
-                if (kept.Count > 0)
-                {
-                    await using var db = await dbFactory.CreateDbContextAsync();
-                    await db
-                        .TrashEntries.Where(t => t.Id == entry.Id)
-                        .ExecuteUpdateAsync(s => s.SetProperty(t => t.DefaultTags, JsonSerializer.Serialize(kept)));
-                }
-            }
-            catch (Exception ex)
-            {
-                logger.LogWarning(ex, "The default tags of {Path} could not be kept with it in the trash", relative);
-            }
-        }
+            await KeepFolderSettingsAsync(entry.Id, relative);
 
         Changed(full);
         TellEntriesChanged();
@@ -287,5 +223,115 @@ public sealed partial class Trash
         {
             logger.LogWarning(ex, "Could not forget trash entry {Id}", entryId);
         }
+    }
+
+    /// <summary>The entry of what is moved to the trash, measured and saved before the disk changes.</summary>
+    private async Task<TrashEntry> AddEntryAsync(
+        string full,
+        string relative,
+        bool isFolder,
+        FileActor actor,
+        CancellationToken cancellationToken
+    )
+    {
+        var (size, files) = await MeasureAsync(full, isFolder, cancellationToken);
+        var entry = new TrashEntry
+        {
+            Path = relative,
+            Name = Path.GetFileName(full),
+            IsFolder = isFolder,
+            Size = size,
+            Files = files,
+            DeletedAt = DateTime.UtcNow,
+            DeletedById = actor.AccountId,
+            DeletedBy = actor.Name,
+            Location = work.Location,
+            Folder = Guid.NewGuid().ToString("N"),
+        };
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        db.TrashEntries.Add(entry);
+        await db.SaveChangesAsync(cancellationToken);
+        return entry;
+    }
+
+    private static void MoveToHolder(string full, string holder, TrashEntry entry)
+    {
+        Directory.CreateDirectory(holder);
+        FileTree.Move(full, Path.Combine(holder, entry.Name), entry.IsFolder);
+    }
+
+    /// <summary>The tags into the entry, the index rows out; best effort (the next scan forgets the rows).</summary>
+    private async Task TryKeepTagsAndForgetRowsAsync(int entryId, string full, string relative)
+    {
+        try
+        {
+            await KeepTagsAndForgetRowsAsync(entryId, full, CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(
+                ex,
+                "The index rows of {Path} could not be moved to the trash: the next scan forgets them",
+                relative
+            );
+        }
+    }
+
+    /// <summary>A folder's rules and default tags, of it and below, taken into its entry; each best effort.</summary>
+    private async Task KeepFolderSettingsAsync(int entryId, string relative)
+    {
+        if (rules is not null && tenant.TenantId is { } tenantId)
+        {
+            await TryKeepWithEntryAsync(
+                entryId,
+                () => rules.TakeTreeAsync(tenantId, relative, CancellationToken.None),
+                t => t.Rules,
+                ex =>
+                    logger.LogWarning(ex, "The folder rules of {Path} could not be kept with it in the trash", relative)
+            );
+        }
+
+        await TryKeepWithEntryAsync(
+            entryId,
+            () => defaultTags.TakeTreeAsync(relative, CancellationToken.None),
+            t => t.DefaultTags,
+            ex => logger.LogWarning(ex, "The default tags of {Path} could not be kept with it in the trash", relative)
+        );
+    }
+
+    /// <summary>
+    /// What <paramref name="take"/> takes off the folder kept as JSON in the entry's <paramref name="column"/>;
+    /// a failure is only logged.
+    /// </summary>
+    private async Task TryKeepWithEntryAsync<T>(
+        int entryId,
+        Func<Task<IReadOnlyList<T>>> take,
+        Expression<Func<TrashEntry, string?>> column,
+        Action<Exception> logFailure
+    )
+    {
+        try
+        {
+            await KeepWithEntryAsync(entryId, take, column);
+        }
+        catch (Exception ex)
+        {
+            logFailure(ex);
+        }
+    }
+
+    private async Task KeepWithEntryAsync<T>(
+        int entryId,
+        Func<Task<IReadOnlyList<T>>> take,
+        Expression<Func<TrashEntry, string?>> column
+    )
+    {
+        var kept = await take();
+        if (kept.Count == 0)
+            return;
+        await using var db = await dbFactory.CreateDbContextAsync();
+        await db
+            .TrashEntries.Where(t => t.Id == entryId)
+            .ExecuteUpdateAsync(s => s.SetProperty(column, JsonSerializer.Serialize(kept)));
     }
 }
