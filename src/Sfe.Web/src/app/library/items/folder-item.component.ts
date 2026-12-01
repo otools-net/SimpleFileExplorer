@@ -92,6 +92,8 @@ other {# indexed items directly in this folder (files and sub-folders, as of the
         ),
     );
     protected readonly tagsLabel = computed(() => $localize`Tags of the files in “${this.item().name}:name:”`);
+    protected readonly tagsTitle = $localize`Add or remove tags on the files of this folder or of its sub-folders too \
+(asks first), or set the tags new files get.`;
     private readonly dialogs = inject(Dialogs);
 
     constructor() {

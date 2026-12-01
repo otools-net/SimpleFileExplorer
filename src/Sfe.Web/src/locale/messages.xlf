@@ -1088,7 +1088,7 @@
         <note category="location">src/app/account/own-email.component.html:106,107</note>
         <note category="location">src/app/connections/connections-section.component.html:230,231</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:175</note>
-        <note category="location">src/app/library/scan/exclusions-section.component.html:125,126</note>
+        <note category="location">src/app/library/scan/exclusions-section.component.html:124,125</note>
         <note category="location">src/app/notifications/notifications.component.html:61</note>
         <note category="location">src/app/tracking/duplicate-group.component.html:16,17</note>
       </notes>
@@ -11400,7 +11400,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/files/folder-browser.component.ts:169</note>
         <note category="location">src/app/files/upload-texts.ts:118</note>
-        <note category="location">src/app/library/scan/exclusions-section.component.ts:61</note>
+        <note category="location">src/app/library/scan/exclusions-section.component.ts:63</note>
       </notes>
       <segment>
         <source>Open “<ph id="0" equiv="folder" disp="name"/>”.</source>
@@ -18340,14 +18340,6 @@ Space “Holiday photos”
         <source>This file has no extension.</source>
       </segment>
     </unit>
-    <unit id="5498773795356243812">
-      <notes>
-        <note category="location">src/app/library/items/folder-item.component.html:61,62</note>
-      </notes>
-      <segment>
-        <source>Add or remove tags on the files of this folder or of its sub-folders too (asks first), or set the tags new files get.</source>
-      </segment>
-    </unit>
     <unit id="5732236286841029588">
       <notes>
         <note category="location">src/app/library/items/folder-item.component.ts:88,90</note>
@@ -18362,6 +18354,14 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Tags of the files in “<ph id="0" equiv="name" disp="this.item().name"/>”</source>
+      </segment>
+    </unit>
+    <unit id="5498773795356243812">
+      <notes>
+        <note category="location">src/app/library/items/folder-item.component.ts:95,96</note>
+      </notes>
+      <segment>
+        <source>Add or remove tags on the files of this folder or of its sub-folders too (asks first), or set the tags new files get.</source>
       </segment>
     </unit>
     <unit id="5510149221958907101">
@@ -19272,17 +19272,9 @@ Space “Holiday photos”
         <source>Actions</source>
       </segment>
     </unit>
-    <unit id="1958488500698802559">
-      <notes>
-        <note category="location">src/app/library/scan/exclusions-section.component.html:97,98</note>
-      </notes>
-      <segment>
-        <source>Not on the disk any more (renamed or deleted outside SFE): it can only be removed.</source>
-      </segment>
-    </unit>
     <unit id="3474436093010676803">
       <notes>
-        <note category="location">src/app/library/scan/exclusions-section.component.html:100,101</note>
+        <note category="location">src/app/library/scan/exclusions-section.component.html:99,100</note>
       </notes>
       <segment>
         <source>folder not found</source>
@@ -19320,9 +19312,17 @@ Space “Holiday photos”
         <source>Its photos and videos get no new thumbnails.</source>
       </segment>
     </unit>
+    <unit id="1958488500698802559">
+      <notes>
+        <note category="location">src/app/library/scan/exclusions-section.component.ts:59,60</note>
+      </notes>
+      <segment>
+        <source>Not on the disk any more (renamed or deleted outside SFE): it can only be removed.</source>
+      </segment>
+    </unit>
     <unit id="6758645465574969720">
       <notes>
-        <note category="location">src/app/library/scan/exclusions-section.component.ts:66</note>
+        <note category="location">src/app/library/scan/exclusions-section.component.ts:68</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="kind" disp="kind"/> of “<ph id="1" equiv="folder" disp="path"/>”</source>
@@ -19330,7 +19330,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7355994846346427422">
       <notes>
-        <note category="location">src/app/library/scan/exclusions-section.component.ts:70</note>
+        <note category="location">src/app/library/scan/exclusions-section.component.ts:72</note>
       </notes>
       <segment>
         <source>Let scans, trickplay and thumbnails into “<ph id="0" equiv="folder" disp="path"/>” again.</source>
@@ -19338,7 +19338,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4891748292494255541">
       <notes>
-        <note category="location">src/app/library/scan/exclusions-section.component.ts:104</note>
+        <note category="location">src/app/library/scan/exclusions-section.component.ts:106</note>
       </notes>
       <segment>
         <source>Could not list the excluded folders: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -19346,7 +19346,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4912599411031365690">
       <notes>
-        <note category="location">src/app/library/scan/exclusions-section.component.ts:172</note>
+        <note category="location">src/app/library/scan/exclusions-section.component.ts:174</note>
       </notes>
       <segment>
         <source>Could not change what “<ph id="0" equiv="folder" disp="folder.path"/>” is kept out of: <ph id="1" equiv="reason" disp="reason"/></source>

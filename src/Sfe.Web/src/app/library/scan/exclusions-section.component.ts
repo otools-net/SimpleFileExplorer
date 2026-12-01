@@ -56,6 +56,8 @@ export class ExclusionsSectionComponent implements OnInit {
     });
     protected readonly saving = signal(false);
     protected readonly problem = signal<string | null>(null);
+    protected readonly missingTitle = $localize`Not on the disk any more (renamed or deleted outside SFE): it can \
+only be removed.`;
 
     protected openTitle(path: string): string {
         return $localize`Open “${path}:folder:”.`;
