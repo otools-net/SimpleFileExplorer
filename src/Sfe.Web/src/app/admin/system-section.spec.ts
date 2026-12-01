@@ -115,11 +115,12 @@ describe('System section', () => {
                 section,
                 visibleSections((wanted) => wanted.some((r) => rights.includes(r))),
             ).subpages.map((p) => p.id);
-        expect(pages('system', [Rights.serverSettings])).toEqual(['about', 'installation', 'startup']);
+        expect(pages('system', [Rights.serverSettings])).toEqual(['about', 'installation', 'startup', 'mail']);
         expect(pages('system', [Rights.serverSettings, Rights.backup])).toEqual([
             'about',
             'installation',
             'startup',
+            'mail',
             'maintenance',
         ]);
         expect(pages('system', [Rights.backup])).toEqual(['maintenance']);

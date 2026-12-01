@@ -78,6 +78,7 @@
     <unit id="5312727456282218392">
       <notes>
         <note category="location">src/app/access/account-editor.component.html:14,15</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:83</note>
       </notes>
       <segment>
         <source>User name</source>
@@ -3316,6 +3317,7 @@ Space “Holiday photos”
     <unit id="6117946241126833991">
       <notes>
         <note category="location">src/app/account/installation-form.component.html:102,103</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:60</note>
       </notes>
       <segment>
         <source>Port</source>
@@ -5252,6 +5254,7 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-sections.ts:33</note>
         <note category="location">src/app/admin/system-section.component.html:27</note>
         <note category="location">src/app/logs/logs-section.component.ts:175</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:53</note>
         <note category="description">administration group</note>
       </notes>
       <segment>
@@ -6115,12 +6118,12 @@ Space “Holiday photos”
         <source>System</source>
       </segment>
     </unit>
-    <unit id="3081024595317466043">
+    <unit id="7667748813885145958">
       <notes>
         <note category="location">src/app/admin/admin-sections.ts:446</note>
       </notes>
       <segment>
-        <source>The server&apos;s version, library folder and ffmpeg, what it does when it starts, its API and backups.</source>
+        <source>The server&apos;s version, library folder and ffmpeg, what it does when it starts, how it sends e-mail, its API and backups.</source>
       </segment>
     </unit>
     <unit id="1726363342938046830">
@@ -6173,9 +6176,26 @@ Space “Holiday photos”
         <source>Start-up</source>
       </segment>
     </unit>
-    <unit id="3465942650835858981">
+    <unit id="7765443295373041222">
       <notes>
         <note category="location">src/app/admin/admin-sections.ts:471</note>
+      </notes>
+      <segment>
+        <source>How SFE sends e-mail: password resets and notices to accounts.</source>
+      </segment>
+    </unit>
+    <unit id="1890300073702152532">
+      <notes>
+        <note category="location">src/app/admin/admin-sections.ts:472</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:10</note>
+      </notes>
+      <segment>
+        <source>E-mail</source>
+      </segment>
+    </unit>
+    <unit id="3465942650835858981">
+      <notes>
+        <note category="location">src/app/admin/admin-sections.ts:477</note>
       </notes>
       <segment>
         <source>Maintenance</source>
@@ -6183,7 +6203,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8705453912255442572">
       <notes>
-        <note category="location">src/app/admin/admin-sections.ts:472</note>
+        <note category="location">src/app/admin/admin-sections.ts:478</note>
       </notes>
       <segment>
         <source>A backup of the databases and configuration files.</source>
@@ -10650,7 +10670,7 @@ Space “Holiday photos”
         <note category="location">src/app/formats/pdf/pdf-view.component.html:170,171</note>
         <note category="location">src/app/formats/subtitles/subtitles-view.component.html:123,125</note>
         <note category="location">src/app/formats/text/text-view.component.html:124,126</note>
-        <note category="location">src/app/help/help-page.component.html:74,75</note>
+        <note category="location">src/app/help/help-page.component.html:80,81</note>
       </notes>
       <segment>
         <source>Loading…</source>
@@ -15829,6 +15849,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/formats/reading/reading-texts.ts:14</note>
         <note category="location">src/app/settings/tabs/appearance-settings.ts:29</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:74</note>
         <note category="location">src/app/tags/tag-editor.dialog.html:60,61</note>
         <note category="location">src/app/tags/tag-editor.dialog.ts:57</note>
         <note category="description">no margins</note>
@@ -16880,7 +16901,7 @@ Space “Holiday photos”
     <unit id="462716559755708870">
       <notes>
         <note category="location">src/app/formats/view-page.component.html:48,49</note>
-        <note category="location">src/app/help/help-page.component.html:85,86</note>
+        <note category="location">src/app/help/help-page.component.html:91,92</note>
         <note category="location">src/app/player/player-page.component.html:48,49</note>
       </notes>
       <segment>
@@ -16906,7 +16927,7 @@ Space “Holiday photos”
     <unit id="4898923093014464285">
       <notes>
         <note category="location">src/app/help/help-page.component.html:11,12</note>
-        <note category="location">src/app/help/help-page.component.html:52,53</note>
+        <note category="location">src/app/help/help-page.component.html:58,59</note>
       </notes>
       <segment>
         <source>Search the help</source>
@@ -16930,7 +16951,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2395453779760617474">
       <notes>
-        <note category="location">src/app/help/help-page.component.html:67,68</note>
+        <note category="location">src/app/help/help-page.component.html:73,74</note>
       </notes>
       <segment>
         <source>No title or heading of the help holds these words.</source>
@@ -16938,7 +16959,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4955646074409541874">
       <notes>
-        <note category="location">src/app/help/help-page.component.html:77,79</note>
+        <note category="location">src/app/help/help-page.component.html:83,85</note>
       </notes>
       <segment>
         <source>The help has no such page. <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/help&quot;&gt;" dispEnd="&lt;/a&gt;">Open its first page</pc>.</source>
@@ -16946,7 +16967,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7555174570668707405">
       <notes>
-        <note category="location">src/app/help/help-page.component.html:81,83</note>
+        <note category="location">src/app/help/help-page.component.html:87,89</note>
       </notes>
       <segment>
         <source>Sign in to read the help. <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/login&quot; [queryParams]=&quot;{ return: signInReturn() }&quot;&gt;" dispEnd="&lt;/a&gt;">Sign in</pc></source>
@@ -16954,7 +16975,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8229093579785086993">
       <notes>
-        <note category="location">src/app/help/help-page.component.ts:147</note>
+        <note category="location">src/app/help/help-page.component.ts:157</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="title" disp="title"/> · SFE help</source>
@@ -16962,7 +16983,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5842374632018003025">
       <notes>
-        <note category="location">src/app/help/help-page.component.ts:147</note>
+        <note category="location">src/app/help/help-page.component.ts:157</note>
       </notes>
       <segment>
         <source>SFE help</source>
@@ -23623,6 +23644,168 @@ The search index is updated in the background. This can take a while on large fo
         <source>Off: nothing new is recorded, and those lists are hidden. “Last searched” shows only when switched on under Sidebar; searches are recorded while it is hidden, so its list is ready then.</source>
       </segment>
     </unit>
+    <unit id="5312585101515918266">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:11</note>
+      </notes>
+      <segment>
+        <source>SFE sends e-mail to accounts that have an address: a code to reset a forgotten password, and a notice when their sign-in details change. These settings are the whole server&apos;s.</source>
+      </segment>
+    </unit>
+    <unit id="5548366871187814561">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:15</note>
+      </notes>
+      <segment>
+        <source>Sending</source>
+      </segment>
+    </unit>
+    <unit id="6656300551413281313">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:19</note>
+      </notes>
+      <segment>
+        <source>Send e-mail</source>
+      </segment>
+    </unit>
+    <unit id="8372007266188249803">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:22</note>
+        <note category="location">src/app/settings/tabs/playback-settings.ts:146</note>
+        <note category="description">send e-mail</note>
+      </notes>
+      <segment>
+        <source>Never</source>
+      </segment>
+    </unit>
+    <unit id="8215360391280716955">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:23</note>
+      </notes>
+      <segment>
+        <source>Through an SMTP server</source>
+      </segment>
+    </unit>
+    <unit id="8149604637516217210">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:24</note>
+      </notes>
+      <segment>
+        <source>Write each message to a file</source>
+      </segment>
+    </unit>
+    <unit id="5017155948302260764">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:26</note>
+      </notes>
+      <segment>
+        <source>An SMTP server: your provider&apos;s, your router&apos;s or a relay. Files: for tests, or another program sending them.</source>
+      </segment>
+    </unit>
+    <unit id="1339805547178524121">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:28,29</note>
+      </notes>
+      <segment>
+        <source>Files are written as .eml to the folder the server&apos;s configuration names (data/mail unless it says otherwise). They hold reset codes: only the server&apos;s account can read them.</source>
+      </segment>
+    </unit>
+    <unit id="406784662841482675">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:33</note>
+      </notes>
+      <segment>
+        <source>Sender&apos;s address</source>
+      </segment>
+    </unit>
+    <unit id="2817167381578349586">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:36</note>
+      </notes>
+      <segment>
+        <source>The address the messages come from. Most providers only accept their account&apos;s own.</source>
+      </segment>
+    </unit>
+    <unit id="7969892012476825440">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:41</note>
+      </notes>
+      <segment>
+        <source>Sender&apos;s name</source>
+      </segment>
+    </unit>
+    <unit id="7584821273592636170">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:44</note>
+      </notes>
+      <segment>
+        <source>The name mail programs show for the sender.</source>
+      </segment>
+    </unit>
+    <unit id="1982578223532505324">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:49</note>
+      </notes>
+      <segment>
+        <source>SMTP server</source>
+      </segment>
+    </unit>
+    <unit id="4649988187248204088">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:56</note>
+      </notes>
+      <segment>
+        <source>The SMTP server&apos;s name, as your provider gives it.</source>
+      </segment>
+    </unit>
+    <unit id="6434954934343038022">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:64</note>
+      </notes>
+      <segment>
+        <source>587 for most providers, 465 for some, 25 for a relay on your network.</source>
+      </segment>
+    </unit>
+    <unit id="8255877266497322342">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:68</note>
+      </notes>
+      <segment>
+        <source>Encryption</source>
+      </segment>
+    </unit>
+    <unit id="1865526531116064987">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:71</note>
+      </notes>
+      <segment>
+        <source>By the port</source>
+      </segment>
+    </unit>
+    <unit id="1319629901244550284">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:76</note>
+      </notes>
+      <segment>
+        <source>“By the port”: TLS on 465, STARTTLS on any other. A server that can&apos;t encrypt is refused unless None is chosen.</source>
+      </segment>
+    </unit>
+    <unit id="1311047440860850289">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:78</note>
+      </notes>
+      <segment>
+        <source>Choose None only for a relay on this computer or its network: the password and the messages, reset codes included, would cross the network unencrypted.</source>
+      </segment>
+    </unit>
+    <unit id="9191712698086366300">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:85</note>
+      </notes>
+      <segment>
+        <source>The SMTP account, often your e-mail address. Empty: the server takes mail without signing in.</source>
+      </segment>
+    </unit>
     <unit id="8579781627982869129">
       <notes>
         <note category="location">src/app/settings/tabs/playback-settings.ts:12</note>
@@ -23937,15 +24120,6 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>Always</source>
-      </segment>
-    </unit>
-    <unit id="8372007266188249803">
-      <notes>
-        <note category="location">src/app/settings/tabs/playback-settings.ts:146</note>
-        <note category="description">convert videos</note>
-      </notes>
-      <segment>
-        <source>Never</source>
       </segment>
     </unit>
     <unit id="718316380968264241">

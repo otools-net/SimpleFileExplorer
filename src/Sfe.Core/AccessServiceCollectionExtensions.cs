@@ -15,6 +15,7 @@ using Otools.Net.Sfe.Core.Connections.Sftp;
 using Otools.Net.Sfe.Core.Connections.WebDav;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Logs;
+using Otools.Net.Sfe.Core.Mail;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Settings;
@@ -57,6 +58,7 @@ public static class AccessServiceCollectionExtensions
 
         AddAccounts(services, codePath);
         AddConnections(services, section, codePath, root);
+        AddMail(services, codePath, root);
         // The version the install belongs to (read before anything else at start-up), and its backups.
         services.AddSingleton<InstalledVersion>();
         services.AddSingleton<BackupWriter>();
@@ -120,6 +122,28 @@ public static class AccessServiceCollectionExtensions
         services.AddSingleton<FolderRuleService>();
         services.AddSingleton<AccessTokens>();
         services.AddSingleton<GettingStarted>();
+    }
+
+    /// <summary>
+    /// Sending e-mail (agents/docs/features/mail.md): the transports, the settings of the server level read at each
+    /// message, the queue the Api's worker sends from, and the SMTP password typed on the administration page, kept
+    /// beside the setup code and protected by the Api's keys (<see cref="IMailPasswordProtector"/>, AddSfeSecurity).
+    /// </summary>
+    private static void AddMail(IServiceCollection services, string codePath, string root)
+    {
+        services.AddSingleton(sp => new MailPassword(
+            Path.Combine(Path.GetDirectoryName(codePath)!, "mail", "smtp-password.txt"),
+            sp.GetRequiredService<IMailPasswordProtector>()
+        ));
+        services.AddSingleton<IMailSender, SmtpMailSender>();
+        services.AddSingleton<IMailSender>(new FolderMailSender(root));
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton(sp => new MailSending(
+            () => sp.GetRequiredService<SettingLayers>().ServerLevel().Mail,
+            sp.GetServices<IMailSender>(),
+            sp.GetRequiredService<TimeProvider>()
+        ));
+        services.AddSingleton<MailQueue>();
     }
 
     /// <summary>

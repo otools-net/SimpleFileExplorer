@@ -85,7 +85,13 @@ export const ADMIN_HELP: Readonly<Record<string, SectionHelp>> = {
     logs: { page: 'administration/logs.md', subpages: { entries: 'log', settings: 'settings' } },
     system: {
         page: 'administration/system.md',
-        subpages: { about: 'about', installation: 'installation', startup: 'start-up', maintenance: 'maintenance' },
+        subpages: {
+            about: 'about',
+            installation: 'installation',
+            startup: 'start-up',
+            mail: 'e-mail',
+            maintenance: 'maintenance',
+        },
     },
 };
 

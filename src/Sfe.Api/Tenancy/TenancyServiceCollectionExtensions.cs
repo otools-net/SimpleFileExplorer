@@ -46,6 +46,8 @@ public static class TenancyServiceCollectionExtensions
         services.AddHostedService<ConnectionCacheWorker>();
         // Unfinished uploads into connections: read back at start, the abandoned ones removed.
         services.AddHostedService<RemoteUploadSweepWorker>();
+        // E-mail: the queued messages sent one after the other, requests never waiting for the SMTP server.
+        services.AddHostedService<MailWorker>();
         services.AddScoped<TenantScope>();
 
         // The types a library's services register, but those the whole server shares (registered here already).

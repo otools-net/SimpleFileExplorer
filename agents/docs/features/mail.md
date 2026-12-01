@@ -1,0 +1,51 @@
+# Mail sending
+
+Code: `src/Sfe.Core/Mail/` (`MailSending`, `MailQueue`, `SmtpMailSender`, `SmtpFailures`, `FolderMailSender`,
+`MailMessages`, `MailAddresses`, `MailPassword`), `Options/MailOptions.cs`, `Settings/MailSettings.cs`,
+`src/Sfe.Api/MailWorker.cs`, `Security/MailPasswordProtection.cs`; client `settings/tabs/mail-settings.ts`
+(Administration › System › E-mail). Tests: `MailSendingTests`, `MailQueueTests`, `SmtpMailSenderTests` (with
+`Infrastructure/FakeSmtpServer`), `MailSettingsTests`. Plan: [account-recovery-plan](../development/account-recovery-plan.md).
+
+## How it works
+
+- **Library: MailKit 5** (MimeKit.Core, no BouncyCastle). 5.0 changed `SmtpClient.SendAsync`: it takes
+  `new MailKit.SendRequest(message)` (and `MailTransport` clashes with MailKit's: qualify).
+- **`Sfe:Mail` / `mail.*`**: `Transport` (`None` default, `Smtp`, `Folder`), `Host`, `Port` (587), `Security`
+  (`Auto`, `StartTls`, `Tls`, `None`), `UserName`, `FromAddress` (not `From`: it clashes with the settings classes'
+  `From(options)`), `FromName` (`SFE`). Server level, right `server.settings` (`SettingCatalog.IsServerKey`, prefix
+  `mail.`). **Configuration only:** `Password` and `Folder` (where the server writes files is never set from the
+  web, [settings-new-key](settings-new-key.md)).
+- **Read at each message** from `SettingLayers.ServerLevel().Mail` (`MailSending`'s options function): a save applies
+  to the next message, no restart.
+- **`MailSettings.Errors` checks each value alone**: every save of any setting at any level validates every setting,
+  so a rule like "host required with SMTP" would let a half-written configuration block every user's saves.
+  Completeness is `MailOptions.Problem()` (a sentence, null when mail can go); `MailSending.IsOn` = a transport and no
+  problem.
+- **`Auto` never sends in clear:** TLS on 465, STARTTLS **required** on any other port (MailKit's own `Auto` falls
+  back to plain text when STARTTLS isn't offered: a downgrade giving away the password). Plain only with `None`.
+- **Failures** (`SmtpFailures.Of`) become `MailSendException` with `Permanent`: a refused login, a 5xx answer, a TLS
+  handshake refused, STARTTLS missing are permanent; unreachable, 4xx, timeouts are not. The message is the server's
+  answer as it gave it (the test mail of the administration page shows it). Connect 10 s, each answer 60 s
+  (`OutboundPolicy`'s).
+- **Queue** (`MailQueue`, `MailWorker` runs it): bounded channel of 100; `Enqueue` returns false (and logs, but not
+  for mail off) when off, incomplete, full or stopping. Requests never wait for SMTP: the answer's time must not tell
+  whether a mail went (password resets answer alike for every name). One message at a time, tried 3 times (after 10 s,
+  then 1 min: `RetryDelays`, zero in tests), then an error line. Nothing on disk: messages left at stop are counted
+  in the log and lost.
+- **Messages** (`MailMessages.Build`): plain text + optional HTML, `Message-Id` on the sender's domain (MimeKit's
+  default names this computer), `Auto-Submitted: auto-generated` (no holiday replies). Logs name the recipient, never
+  the subject or body (codes).
+- **Folder transport**: `.eml` files in `Folder` (content root relative), written as `.partial` then renamed, created
+  owner-only (`SecretFiles.CreateNew`): they hold codes. The e2e reset (plan 3.3) reads them.
+- **Password typed on the page** (`MailPassword`): `mail/smtp-password.txt` beside the setup code, protected with
+  Data Protection purpose `Sfe.Mail.v1` (`IMailPasswordProtector` in Core, implemented in the Api as
+  `ConnectionCredentials` is), owner-only. The configuration's `Password` wins (`MailPassword.Of`). Other keys (a
+  restore elsewhere): reads as not set. Not in backups, never sent back.
+
+## Gotchas
+
+- `JsonStringEnumConverter<T>` on the enums; the API writes them camelCase (`startTls`): the client's select values
+  must match.
+- `FakeSmtpServer` is plain text only and advertises `AUTH PLAIN` without STARTTLS: tests set `Security = None`; the
+  `Auto` test checks that nothing (no AUTH, no message) is sent to it. TLS is checked on real servers (Mailpit, plan
+  1.2).

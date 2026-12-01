@@ -13834,6 +13834,9 @@
           },
           "security": {
             "$ref": "#/components/schemas/SecuritySettings"
+          },
+          "mail": {
+            "$ref": "#/components/schemas/MailSettings"
           }
         }
       },
@@ -16520,6 +16523,61 @@
             "type": "boolean"
           }
         }
+      },
+      "MailSecurity": {
+        "enum": [
+          "auto",
+          "startTls",
+          "tls",
+          "none"
+        ]
+      },
+      "MailSettings": {
+        "type": "object",
+        "properties": {
+          "transport": {
+            "$ref": "#/components/schemas/MailTransport"
+          },
+          "host": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "port": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "security": {
+            "$ref": "#/components/schemas/MailSecurity"
+          },
+          "userName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fromAddress": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fromName": {
+            "type": "string"
+          }
+        }
+      },
+      "MailTransport": {
+        "enum": [
+          "none",
+          "smtp",
+          "folder"
+        ]
       },
       "ManagedConnection": {
         "required": [

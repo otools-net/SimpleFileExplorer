@@ -96,6 +96,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public global::Otools.Net.Sfe.Client.Generated.Models.LogSettings Logs { get; set; }
 #endif
+        /// <summary>The mail property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.MailSettings? Mail { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.MailSettings Mail { get; set; }
+#endif
         /// <summary>The openBrowser property</summary>
         public bool? OpenBrowser { get; set; }
         /// <summary>The player property</summary>
@@ -216,6 +224,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "files", n => { Files = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.FileSettings>(global::Otools.Net.Sfe.Client.Generated.Models.FileSettings.CreateFromDiscriminatorValue); } },
                 { "keepAlive", n => { KeepAlive = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.KeepAliveSettings>(global::Otools.Net.Sfe.Client.Generated.Models.KeepAliveSettings.CreateFromDiscriminatorValue); } },
                 { "logs", n => { Logs = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.LogSettings>(global::Otools.Net.Sfe.Client.Generated.Models.LogSettings.CreateFromDiscriminatorValue); } },
+                { "mail", n => { Mail = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.MailSettings>(global::Otools.Net.Sfe.Client.Generated.Models.MailSettings.CreateFromDiscriminatorValue); } },
                 { "openBrowser", n => { OpenBrowser = n.GetBoolValue(); } },
                 { "player", n => { Player = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.PlayerSettings>(global::Otools.Net.Sfe.Client.Generated.Models.PlayerSettings.CreateFromDiscriminatorValue); } },
                 { "reading", n => { Reading = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ReadingOptions>(global::Otools.Net.Sfe.Client.Generated.Models.ReadingOptions.CreateFromDiscriminatorValue); } },
@@ -248,6 +257,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.FileTypeSettings>("fileTypes", FileTypes);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.KeepAliveSettings>("keepAlive", KeepAlive);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.LogSettings>("logs", Logs);
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.MailSettings>("mail", Mail);
             writer.WriteBoolValue("openBrowser", OpenBrowser);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.PlayerSettings>("player", Player);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ReadingOptions>("reading", Reading);

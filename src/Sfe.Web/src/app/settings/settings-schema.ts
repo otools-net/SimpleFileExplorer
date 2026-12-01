@@ -13,6 +13,7 @@ import { APPEARANCE_SETTINGS } from './tabs/appearance-settings';
 import { BROWSING_SETTINGS, SEARCH_SETTINGS } from './tabs/browsing-settings';
 import { EDITOR_SETTINGS, FILE_SETTINGS } from './tabs/files-settings';
 import { TAG_SETTINGS, TRACKING_SETTINGS } from './tabs/library-settings';
+import { MAIL_SETTINGS } from './tabs/mail-settings';
 import { PLAYER_SETTINGS, STREAMING_SETTINGS } from './tabs/playback-settings';
 import { THUMBNAIL_SETTINGS, TRICKPLAY_SETTINGS } from './tabs/preview-settings';
 import { FILE_TYPE_SETTINGS, INDEXING_SETTINGS, SKIPPED_SETTINGS } from './tabs/scanning-settings';
@@ -130,6 +131,11 @@ export const SIMPLE_SETTINGS: ReadonlySet<string> = new Set([
     'connections.enabled',
     'connections.providers',
     'connections.levels',
+    'mail.transport',
+    'mail.fromAddress',
+    'mail.host',
+    'mail.port',
+    'mail.userName',
 ]);
 
 /** The tabs, in the order of the administration page; each one's file says what it holds. */
@@ -148,6 +154,7 @@ export const TABS: SettingTab[] = [
     TASK_SETTINGS,
     LOG_SETTINGS,
     STARTUP_SETTINGS,
+    MAIL_SETTINGS,
     CONNECTION_SETTINGS,
     TAG_SETTINGS,
     EDITOR_SETTINGS,

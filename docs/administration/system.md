@@ -1,8 +1,8 @@
 # System
 
 **Administration › System**: the server's version, library folder, ffmpeg and API (**About**), the library folder,
-network address and ffmpeg of the installation (**Installation**), what SFE does when it starts (**Start-up**), and
-backups (**Maintenance**). The videos the server converts are in
+network address and ffmpeg of the installation (**Installation**), what SFE does when it starts (**Start-up**), how
+it sends e-mail (**E-mail**), and backups (**Maintenance**). The videos the server converts are in
 [Playback › Video streams](playback.md#video-streams).
 
 ## About
@@ -137,3 +137,23 @@ server administrators (`server.settings`). Both are settings of the whole server
   opened at start signs the server administrator in without a password, with a link that works once, for a minute,
   from that computer only. Only while the server has a single administrator. Leave it off unless SFE is used on that
   computer alone. Local mode only: greyed out on an External server.
+
+## E-mail
+
+How SFE sends e-mail to accounts (password resets and notices, coming with the next versions), for server
+administrators (`server.settings`). Settings of the whole server; all of them can also be set in the configuration
+(`Sfe:Mail:…`, [Configuration](../configuration.md#e-mail)). E-mail is off until **Send e-mail** says how:
+
+- **Through an SMTP server**: your provider's (most give an SMTP address and port in their help; Gmail and Outlook
+  want an *app password*), your router's, or a relay on your network. **Server**, **Port** (587 for most providers,
+  465 for some, 25 for a relay), **Encryption** and **User name** as the provider gives them. **By the port** uses TLS
+  on 465 and STARTTLS on any other port, and refuses a server that can't encrypt rather than send the password in
+  clear; choose **None** only for a relay on this computer or its network.
+- **Write each message to a file**: each message is written as an `.eml` file to `data/mail` (`Sfe:Mail:Folder`),
+  readable by the server's account only, for tests or another program sending them.
+
+**Sender's address** is required either way: most providers only accept their account's own. The SMTP password is set
+in the configuration for now (`Sfe:Mail:Password`, for Docker an environment variable).
+
+Messages are sent in the background, one after the other: one that fails is tried again twice (after 10 seconds, then
+a minute), then given up with a line in the [log](logs.md). Messages still waiting when SFE stops are not sent.

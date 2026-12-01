@@ -41,6 +41,7 @@ public sealed class EditableSettings
     public KeepAliveSettings KeepAlive { get; set; } = new();
     public ConnectionSettings Connections { get; set; } = new();
     public SecuritySettings Security { get; set; } = new();
+    public MailSettings Mail { get; set; } = new();
 
     public static EditableSettings From(SfeOptions options) =>
         new()
@@ -185,6 +186,7 @@ public sealed class EditableSettings
             },
             Connections = ConnectionSettings.From(options.Connections),
             Security = SecuritySettings.From(options.Security),
+            Mail = MailSettings.From(options.Mail),
         };
 
     public void ApplyTo(SfeOptions options)
@@ -286,5 +288,6 @@ public sealed class EditableSettings
         options.KeepAlive.Method = KeepAlive.Method;
         Connections.ApplyTo(options.Connections);
         Security.ApplyTo(options.Security);
+        Mail.ApplyTo(options.Mail);
     }
 }

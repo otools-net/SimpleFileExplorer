@@ -443,8 +443,8 @@ severity, and how long they are kept.`,
         group: 'server',
         title: $localize`System`,
         icon: 'power',
-        description: $localize`The server's version, library folder and ffmpeg, what it does when it starts, its API \
-and backups.`,
+        description: $localize`The server's version, library folder and ffmpeg, what it does when it starts, how it \
+sends e-mail, its API and backups.`,
         subpages: [
             page(
                 'about',
@@ -465,6 +465,12 @@ reference.`,
                 $localize`What SFE does when it starts on this computer.`,
                 $localize`Start-up`,
                 'startup',
+            ),
+            settingsPage(
+                'mail',
+                $localize`How SFE sends e-mail: password resets and notices to accounts.`,
+                $localize`E-mail`,
+                'mail',
             ),
             page(
                 'maintenance',

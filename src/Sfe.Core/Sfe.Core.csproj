@@ -9,6 +9,8 @@
   <ItemGroup>
     <PackageReference Include="Dropbox.Api" Version="7.4.0" />
     <PackageReference Include="FluentFTP" Version="55.1.0" />
+    <!-- Mail sending (account recovery): the maintained SMTP client, MimeKit.Core for the messages. -->
+    <PackageReference Include="MailKit" Version="5.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>

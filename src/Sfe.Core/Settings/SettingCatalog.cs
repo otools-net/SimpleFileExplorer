@@ -110,6 +110,7 @@ public static class SettingCatalog
         ("fastSignIn", Rights.ServerSettings),
         ("connections.", Rights.ServerSettings),
         ("security.", Rights.ServerSettings),
+        ("mail.", Rights.ServerSettings),
     ];
 
     public static IReadOnlyList<SettingDefinition> All { get; } =
@@ -133,11 +134,13 @@ public static class SettingCatalog
     public static SettingDefinition? Find(string key) => ByKey.GetValueOrDefault(key);
 
     /// <summary>
-    /// Server resources, and every connection setting (the providers' apps included,
-    /// <c>connections.dropbox.appKey</c>): whether the server calls other storage at all, whoever runs it decides.
+    /// Server resources, every connection setting (the providers' apps included, <c>connections.dropbox.appKey</c>):
+    /// whether the server calls other storage at all, whoever runs it decides; and how it sends e-mail.
     /// </summary>
     private static bool IsServerKey(string key) =>
-        ServerKeys.Contains(key) || key.StartsWith("connections.", StringComparison.Ordinal);
+        ServerKeys.Contains(key)
+        || key.StartsWith("connections.", StringComparison.Ordinal)
+        || key.StartsWith("mail.", StringComparison.Ordinal);
 
     /// <summary>
     /// <paramref name="pattern"/> names <paramref name="key"/>: equal, or a prefix ending with <c>*</c>

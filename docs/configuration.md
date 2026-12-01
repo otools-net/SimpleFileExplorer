@@ -110,6 +110,21 @@ These have a default in `appsettings.json` and can be changed on the page named;
 | `Sfe:Tasks:LogRetentionDays` | [Background tasks › Settings](administration/background-tasks.md#settings) |
 | `Sfe:Logs:RetentionDays`, `WriteFiles` | [Logs › Settings](administration/logs.md#settings) |
 
+## E-mail
+
+How SFE sends e-mail to accounts (password resets and notices). Off by default. All but `Password` and `Folder` are
+also on the administration page ([System › E-mail](administration/system.md#e-mail)), as server settings;
+`Sfe:Locked` (`mail.*`) fixes them.
+
+| Setting | Notes |
+|---|---|
+| `Sfe:Mail:Transport` | `None` (default: no mail), `Smtp`, or `Folder` (each message written as an `.eml` file to `Folder`) |
+| `Sfe:Mail:Host`, `Port` | The SMTP server and its port (default `587`) |
+| `Sfe:Mail:Security` | `Auto` (default: TLS on port 465, STARTTLS on any other, refused when the server can't encrypt), `StartTls`, `Tls`, or `None` (only for a relay on this computer or its network) |
+| `Sfe:Mail:UserName`, `Password` | The SMTP account; empty user name: no sign-in. `Password` only here (for Docker: `Sfe__Mail__Password`); it wins over one typed on the administration page, which is kept protected beside the setup code (`mail/smtp-password.txt`), never shown again and not in backups |
+| `Sfe:Mail:FromAddress`, `FromName` | The sender's address (required to send; most providers only accept their account's own) and name (default `SFE`) |
+| `Sfe:Mail:Folder` | Where `Folder` writes the messages (default `data/mail`, relative to the content root), readable by the server's account only: they hold reset codes |
+
 ## Libraries on a network share (keep alive)
 
 A file server drops the connection to a share nobody used for a while (Windows file servers after 15 minutes, many

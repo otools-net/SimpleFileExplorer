@@ -80,6 +80,7 @@ public static class SecurityServiceCollectionExtensions
         TryCreatePrivate(keys);
         services.AddDataProtection().SetApplicationName("SFE").PersistKeysToFileSystem(new DirectoryInfo(keys));
         services.AddSingleton<Otools.Net.Sfe.Core.Connections.ICredentialProtector, ConnectionCredentials>();
+        services.AddSingleton<Otools.Net.Sfe.Core.Mail.IMailPasswordProtector, MailPasswordProtection>();
     }
 
     /// <summary>The sign-in cookie, or the access token of a request that carries a bearer.</summary>

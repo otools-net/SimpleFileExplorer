@@ -37,6 +37,25 @@ public static class SecretFiles
     }
 
     /// <summary>
+    /// Creates the new file <paramref name="path"/> for writing, readable by the server's account only from the moment
+    /// it exists.
+    /// </summary>
+    /// <exception cref="IOException">It exists, or the folder is not writable.</exception>
+    public static FileStream CreateNew(string path)
+    {
+        var options = new FileStreamOptions
+        {
+            Mode = FileMode.CreateNew,
+            Access = FileAccess.Write,
+            Share = FileShare.None,
+            Options = FileOptions.Asynchronous,
+        };
+        if (!OperatingSystem.IsWindows())
+            options.UnixCreateMode = OwnerFile;
+        return new FileStream(path, options);
+    }
+
+    /// <summary>
     /// Creates the folder <paramref name="path"/> (and those above it that are missing) for the server's account only.
     /// A folder that exists is left as it is: its administrator may have opened it on purpose
     /// (<see cref="IsOpenToOthers"/>).
