@@ -77,7 +77,6 @@
     "src/Sfe.Core/Mail/SmtpMailSender.cs": {"longLines":1},
     "src/Sfe.Core/Options/MailSecurity.cs": {"longLines":1},
     "src/Sfe.Core/Search/FileSearchService.cs": {"manyParameterFunctions":1},
-    "src/Sfe.Core/Settings/EditableSettings.cs": {"longFunctions":1},
     "src/Sfe.Core/Settings/SettingsService.cs": {"fileLines":1149,"longLines":1,"longFunctions":2,"manyParameterFunctions":1},
     "src/Sfe.Core/Streaming/VideoStreams.cs": {"manyParameterFunctions":2},
     "src/Sfe.Core/Tagging/ScopeTagger.cs": {"longFunctions":1},

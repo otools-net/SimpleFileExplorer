@@ -20,12 +20,62 @@ public sealed class BrowseSettings : PageSettings
     public bool ResolutionMark { get; set; }
     public int ImageHighResolutionPixels { get; set; }
     public int VideoHighResolutionPixels { get; set; }
+
+    public static BrowseSettings From(BrowseOptions options) =>
+        new()
+        {
+            DefaultPageSize = options.DefaultPageSize,
+            MaxPageSize = options.MaxPageSize,
+            FolderPictures = options.FolderPictures,
+            CopyPaths = options.CopyPaths,
+            LiveChanges = options.LiveChanges,
+            StartPage = options.StartPage,
+            Dashboard = options.Dashboard,
+            ShowResolution = options.ShowResolution,
+            ShowDuration = options.ShowDuration,
+            ResolutionMark = options.ResolutionMark,
+            ImageHighResolutionPixels = options.ImageHighResolutionPixels,
+            VideoHighResolutionPixels = options.VideoHighResolutionPixels,
+        };
+
+    public void ApplyTo(BrowseOptions options)
+    {
+        options.DefaultPageSize = DefaultPageSize;
+        options.MaxPageSize = MaxPageSize;
+        options.FolderPictures = FolderPictures;
+        options.CopyPaths = CopyPaths;
+        options.LiveChanges = LiveChanges;
+        options.StartPage = StartPage;
+        options.Dashboard = Dashboard;
+        options.ShowResolution = ShowResolution;
+        options.ShowDuration = ShowDuration;
+        options.ResolutionMark = ResolutionMark;
+        options.ImageHighResolutionPixels = ImageHighResolutionPixels;
+        options.VideoHighResolutionPixels = VideoHighResolutionPixels;
+    }
 }
 
 public sealed class SearchSettings : PageSettings
 {
     public bool Explain { get; set; }
     public int HistorySize { get; set; }
+
+    public static SearchSettings From(SearchOptions options) =>
+        new()
+        {
+            DefaultPageSize = options.DefaultPageSize,
+            MaxPageSize = options.MaxPageSize,
+            Explain = options.Explain,
+            HistorySize = options.HistorySize,
+        };
+
+    public void ApplyTo(SearchOptions options)
+    {
+        options.DefaultPageSize = DefaultPageSize;
+        options.MaxPageSize = MaxPageSize;
+        options.Explain = Explain;
+        options.HistorySize = HistorySize;
+    }
 }
 
 public sealed class ScanSettings
@@ -39,6 +89,29 @@ public sealed class ScanSettings
     public bool ComputeHashes { get; set; }
     public bool ReadResolution { get; set; }
     public bool IndexWhenListed { get; set; }
+
+    public static ScanSettings From(ScanOptions options) =>
+        new()
+        {
+            IgnoredDirectories = [.. options.IgnoredDirectories],
+            IgnoredFiles = [.. options.IgnoredFiles],
+            ExcludedFolders = [.. options.ExcludedFolders],
+            Parallelism = options.Parallelism,
+            ComputeHashes = options.ComputeHashes,
+            ReadResolution = options.ReadResolution,
+            IndexWhenListed = options.IndexWhenListed,
+        };
+
+    public void ApplyTo(ScanOptions options)
+    {
+        options.IgnoredDirectories = [.. IgnoredDirectories];
+        options.IgnoredFiles = [.. IgnoredFiles];
+        options.ExcludedFolders = [.. ExcludedFolders];
+        options.Parallelism = Parallelism;
+        options.ComputeHashes = ComputeHashes;
+        options.ReadResolution = ReadResolution;
+        options.IndexWhenListed = IndexWhenListed;
+    }
 }
 
 public sealed class FileTypeSettings
@@ -47,100 +120,32 @@ public sealed class FileTypeSettings
     public List<string> Videos { get; set; } = [];
     public List<string> Audio { get; set; } = [];
     public List<string> Text { get; set; } = [];
-}
 
-public sealed class ThumbnailSettings
-{
-    public bool Enabled { get; set; }
-    public int VideoSeekSeconds { get; set; }
-    public int Width { get; set; }
-    public int LargeImageKilobytes { get; set; }
-    public bool SingleViewOriginals { get; set; }
-    public bool AnimatedHover { get; set; }
+    public static FileTypeSettings From(FileTypeOptions options) =>
+        new()
+        {
+            Images = [.. options.Images],
+            Videos = [.. options.Videos],
+            Audio = [.. options.Audio],
+            Text = [.. options.Text],
+        };
 
-    /// <summary>Library folders, relative to the root and separated by <c>/</c>.</summary>
-    public List<string> ExcludedFolders { get; set; } = [];
-    public int MaxConcurrency { get; set; }
-    public int TimeoutSeconds { get; set; }
-}
-
-public sealed class TrickplaySettings
-{
-    public bool Enabled { get; set; }
-
-    /// <summary>Library folders, relative to the root and separated by <c>/</c>.</summary>
-    public List<string> Folders { get; set; } = [];
-
-    /// <summary>Library folders, relative to the root and separated by <c>/</c>.</summary>
-    public List<string> ExcludedFolders { get; set; } = [];
-    public int IntervalSeconds { get; set; }
-    public int Width { get; set; }
-    public int Columns { get; set; }
-    public int Rows { get; set; }
-    public bool KeyFramesOnly { get; set; }
-    public int Parallelism { get; set; }
-    public int TimeoutMinutes { get; set; }
-    public int RecheckHours { get; set; }
-    public bool HoverPreview { get; set; }
-}
-
-public sealed class TagSettings
-{
-    public bool RecordHistory { get; set; }
-    public int SidebarCount { get; set; }
-    public bool SidebarPopular { get; set; }
-    public bool SidebarSearched { get; set; }
-    public bool SidebarLucky { get; set; }
-}
-
-public sealed class PlayerSettings
-{
-    public int SeekSeconds { get; set; }
-    public bool Loop { get; set; }
-    public string? ExternalName { get; set; }
-    public string? ExternalUrl { get; set; }
-    public int LinkLifetimeMinutes { get; set; }
-    public bool Flash { get; set; }
-}
-
-public sealed class StreamingSettings
-{
-    public StreamingMode Mode { get; set; }
-    public int MaxStreams { get; set; }
-    public int Quality { get; set; }
-    public int MaxHeight { get; set; }
-    public bool CopyVideo { get; set; }
+    public void ApplyTo(FileTypeOptions options)
+    {
+        options.Images = [.. Images];
+        options.Videos = [.. Videos];
+        options.Audio = [.. Audio];
+        options.Text = [.. Text];
+    }
 }
 
 public sealed class AppearanceSettings
 {
     public Theme Theme { get; set; }
-}
 
-public sealed class FileTrackingSettings
-{
-    public DuplicateSettings Duplicates { get; set; } = new();
-    public RelinkSettings Relink { get; set; } = new();
-    public SimilarVideoSettings SimilarVideos { get; set; } = new();
-}
+    public static AppearanceSettings From(AppearanceOptions options) => new() { Theme = options.Theme };
 
-public sealed class DuplicateSettings
-{
-    public int MinimumKilobytes { get; set; }
-    public int GroupsPerPage { get; set; }
-    public bool AllowRemove { get; set; }
-}
-
-public sealed class SimilarVideoSettings
-{
-    public int MinimumPercent { get; set; }
-}
-
-public sealed class RelinkSettings
-{
-    public bool Enabled { get; set; }
-    public bool MatchByName { get; set; }
-    public int RetentionDays { get; set; }
+    public void ApplyTo(AppearanceOptions options) => options.Theme = Theme;
 }
 
 /// <param name="Values">Settings in effect at <paramref name="Level"/>.</param>
@@ -159,6 +164,10 @@ public sealed record SettingsView(
 public sealed class TaskSettings
 {
     public int LogRetentionDays { get; set; }
+
+    public static TaskSettings From(TaskOptions options) => new() { LogRetentionDays = options.LogRetentionDays };
+
+    public void ApplyTo(TaskOptions options) => options.LogRetentionDays = LogRetentionDays;
 }
 
 /// <summary>
@@ -168,6 +177,15 @@ public sealed class LogSettings
 {
     public int RetentionDays { get; set; }
     public bool WriteFiles { get; set; }
+
+    public static LogSettings From(LogOptions options) =>
+        new() { RetentionDays = options.RetentionDays, WriteFiles = options.WriteFiles };
+
+    public void ApplyTo(LogOptions options)
+    {
+        options.RetentionDays = RetentionDays;
+        options.WriteFiles = WriteFiles;
+    }
 }
 
 public sealed class EditorSettings
@@ -177,37 +195,13 @@ public sealed class EditorSettings
     /// </summary>
     public string? OutputFolder { get; set; }
     public int Quality { get; set; }
-}
 
-public sealed class FileSettings
-{
-    public bool PortableNames { get; set; }
-    public WorkFolderLocation WorkFolder { get; set; }
-    public bool DeletePermanently { get; set; }
-    public TrashSettings Trash { get; set; } = new();
-    public int MinimumFreeSpaceMegabytes { get; set; }
-    public UploadSettings Uploads { get; set; } = new();
-    public int MaxArchiveMegabytes { get; set; }
-}
+    public static EditorSettings From(EditorOptions options) =>
+        new() { OutputFolder = options.OutputFolder, Quality = options.Quality };
 
-public sealed class UploadSettings
-{
-    public int MaxFileSizeMegabytes { get; set; }
-    public int KeepUnfinishedHours { get; set; }
-}
-
-public sealed class TrashSettings
-{
-    public int RetentionDays { get; set; }
-}
-
-public sealed class KeepAliveSettings
-{
-    public KeepAliveMode Mode { get; set; }
-    public int IntervalSeconds { get; set; }
-    public int TimeoutSeconds { get; set; }
-
-    /// <summary>Library folders, relative to the root and separated by <c>/</c>.</summary>
-    public List<string> Folders { get; set; } = [];
-    public KeepAliveMethod Method { get; set; }
+    public void ApplyTo(EditorOptions options)
+    {
+        options.OutputFolder = OutputFolder;
+        options.Quality = Quality;
+    }
 }

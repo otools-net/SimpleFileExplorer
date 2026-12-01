@@ -187,7 +187,11 @@ Tidy, one component per commit, worst first (add one line per component when sta
   `Extraction` (state in `init` properties, steps `Take`, `Write`, `PathOf`, `Copy`, `MakeFolder`), no longer long
   or deep. Its 10 parameters are left: fewer means changing the 26 test calls (an item of its own, below)
 - [ ] `ArchiveExtractor.Extract`'s 10 parameters (a request record; the tests' calls change with it)
-- [ ] `EditableSettings.From`, `ApplyTo`; `SettingsService.Validate` and its 99-line lambda
+- [x] `EditableSettings.From`, `ApplyTo` (2026-12-01): a round-trip test first (every setting by reflection, bools and
+  enums both ways); each section converts itself (`BrowseSettings.From` / `ApplyTo`…, as `Connections`, `Security`,
+  `Mail` did), the models split by subject (`EditableSettingsModels`, `MediaSettingsModels`, `FileSettingsModels`,
+  each under 400 lines); OpenAPI identical
+- [ ] `SettingsService.Validate` (305 lines measured on 2026-12-01) and its 99-line lambda
 - [ ] `Uploads.FinishAsync`, `AppendAsync`
 - [ ] `SimilarVideoFinder.RunAsync`, `TagService.AttachIndexDataAsync` (`ChangeEndpoints.StreamAsync` done above)
 - [ ] `Trash.RestoreAsync`, `PurgeExpiredAsync`, `DeleteCachesLater`
