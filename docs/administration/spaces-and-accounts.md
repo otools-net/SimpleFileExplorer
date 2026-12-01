@@ -182,6 +182,9 @@ The account's **sessions** are listed in its editor (browser, address, last use)
 browsers and devices must sign in again and the links it gave to external players stop; its access tokens keep
 working. A space's administrator can do it for an account of that space alone, as for its password.
 
+**Turn off its second step** lets the account sign in with its password alone again, when its phone and recovery
+codes are lost ([Second step](my-account.md#second-step-at-sign-in)).
+
 **Revoke the links it gave** stops every link the account gave to external players
 ([Share links](my-account.md#share-links)).
 

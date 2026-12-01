@@ -13,6 +13,7 @@ import { InstallationInput, InstallationSaved, SetupInfo } from '../account/acco
 import type { ShareLinkPage } from '../account/my-share-links.component';
 import type { SessionRow } from '../account/sessions.component';
 import type { NewSignIn } from '../account/new-sign-ins';
+import type { SecondStepSetup, SecondStepStatus } from '../account/second-step.component';
 import { ExposureReport, GettingStartedView, KeepAliveView, StreamingStatus, SystemInfo } from '../admin/admin.models';
 import { EditedImageAccess } from '../editor/editor.models';
 import {
@@ -604,6 +605,16 @@ export class Api extends ApiRequests {
     /** The signed-in account's sessions, the last used first. */
     ownSessions = () => this.get<SessionRow[]>('me/sessions');
     endOwnSession = (id: string) => this.delete<void>(`me/sessions/${id}`);
+    /** The account's second step at sign-in (audit B3). */
+    secondStepStatus = () => this.get<SecondStepStatus>('me/second-step');
+    beginSecondStep = () => this.post<SecondStepSetup>('me/second-step', {});
+    confirmSecondStep = (code: string) => this.post<{ recoveryCodes: string[] }>('me/second-step/confirm', { code });
+    turnOffSecondStep = (password: string, code: string) => this.post<void>('me/second-step/off', { password, code });
+    /** Finishes a sign-in whose password was right with the second step's code (the ticket of its answer). */
+    completeSecondStep = (ticket: string, code: string) =>
+        this.post<SessionInfo>('session/second-step', { ticket, code }, undefined, false);
+    /** Turns another account's second step off (its administrators: a lost phone). */
+    turnOffAccountSecondStep = (account: number) => this.delete<void>(`access/users/${account}/second-step`);
     /** The account's recent sign-ins from addresses its other sessions never used. */
     newSignIns = () => this.get<NewSignIn[]>('me/sessions/new-sign-ins');
     /** Another account's sessions (its administrators). */

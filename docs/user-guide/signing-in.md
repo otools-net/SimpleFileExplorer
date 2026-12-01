@@ -18,6 +18,8 @@ Enter your name and password (names ignore case).
   sign-in): strangers' wrong passwords never lock it out, neither the account's lock nor their addresses' waits; its
   own five wrong passwords make it wait as any address would. A new password or **Sign out everywhere** forgets it.
 - A new password, a disabled account or a deleted one ends its sessions at once, on every device.
+- With a [second step](../administration/my-account.md#second-step-at-sign-in), the page then asks for the code of
+  your authenticator app, or one of your recovery codes. Wrong codes count as wrong passwords.
 - When a space lets visitors in without an account, the page offers a button to browse it without signing in.
 
 ### Locked out, or forgot the password

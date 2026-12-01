@@ -92,6 +92,14 @@
                         (click)="revokeLinks(draft.id, draft.userName)"
                         i18n
                     >Revoke the links it gave</button>
+                    <button
+                        type="button"
+                        class="button"
+                        title="Turn off this account's second step at sign-in (a lost phone): its password alone signs it in"
+                        i18n-title
+                        (click)="turnOffSecondStep(draft.id, draft.userName)"
+                        i18n
+                    >Turn off its second step</button>
                 </div>
             }
 

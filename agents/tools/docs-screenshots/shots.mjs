@@ -1384,6 +1384,17 @@ const scenes = {
      * Access tokens and the administration's list of every account's tokens. Run on a fresh seed: a rerun on the
      * same database (--shots-only) lists them twice.
      */
+    /** My account › Password: the second step being turned on (its QR code and key), then left off. */
+    async 'second-step'() {
+        const b = await session({ height: 1100 });
+        await b.open(admin('account', 'password'), 2500);
+        await b.eval(`[...document.querySelectorAll('sfe-second-step button')].find(b => b.textContent.includes('Turn on')).click()`);
+        await sleep(1500);
+        await b.eval(`document.querySelector('sfe-second-step').scrollIntoView({ block: 'start' })`);
+        await sleep(300);
+        await b.shot(OUT + 'admin-account-second-step.png');
+        await b.close();
+    },
     /** My account › Share links: three links given to the external player, one of them revoked. */
     async 'share-links'() {
         const link = path => `fetch('api/v1/files/links', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-SFE-Request': '1' }, body: JSON.stringify({ path: ${JSON.stringify(path)} }) }).then(r => r.status)`;

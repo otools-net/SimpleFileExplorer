@@ -319,3 +319,25 @@
 .session-current {
     font-weight: 600;
 }
+
+/* The second step's setup: its QR code on white (phones' cameras read dark on light), the key and recovery codes. */
+.second-step-qr {
+    display: block;
+    background: #fff;
+    border-radius: 6px;
+    margin: 8px 0;
+}
+
+.second-step-secret code,
+.recovery-codes code {
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.recovery-codes {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 6px 16px;
+}

@@ -103,6 +103,21 @@
                 i18n
             >Back</button>
         </form>
+    } @else if (secondStep()) {
+        <form class="account-form" novalidate (submit)="completeSecondStep($event)">
+            <p class="account-hint" i18n>Type the code your authenticator app shows for SFE, or one of your recovery
+                codes.</p>
+            <div class="field">
+                <label class="field-label" for="login-code" i18n>Code</label>
+                <input id="login-code" type="text" inputmode="text" autocomplete="one-time-code" required [value]="code()"
+                       (input)="code.set(valueOf($event))">
+            </div>
+            @if (error(); as error) {
+                <p class="field-error" role="alert">{{ error }}</p>
+            }
+            <button type="submit" class="button primary" [disabled]="busy() || !code().trim()" i18n>Sign in</button>
+            <button type="button" class="button" (click)="leaveSecondStep()" i18n>Back</button>
+        </form>
     } @else {
         <form class="account-form" novalidate (submit)="signIn($event)">
             <div class="field">

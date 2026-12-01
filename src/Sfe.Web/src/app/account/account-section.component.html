@@ -55,6 +55,10 @@
                         [disabled]="busy() || mismatch() || !current() || !password()" i18n>Change the password</button>
             </form>
         }
+        @if (config.user()?.local !== false) {
+            <h3 class="access-subhead" i18n>Second step at sign-in</h3>
+            <sfe-second-step />
+        }
         @if (config.can(rights.ownSessions)) {
             <h3 class="access-subhead" i18n>Sessions</h3>
             <sfe-sessions #sessions />

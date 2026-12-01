@@ -4,10 +4,12 @@
 import type { Page } from '@playwright/test';
 import { expect, openFolder, test } from '../fixtures/test';
 import { expectFitsScreen, expectTapTargets } from '../fixtures/layout';
-import { accounts } from '../paths';
+import fs from 'node:fs';
+import { accounts, secondStepSecret } from '../paths';
+import { totp } from '../fixtures/totp';
 
 /** Signs `sam` (or `account`) in through the page, by finger. */
-async function signIn(page: Page, account = accounts.sam): Promise<void> {
+async function signIn(page: Page, account: { userName: string; password: string } = accounts.sam): Promise<void> {
     const name = page.getByLabel(/user name|name/i).first();
     await expect(name).toBeVisible();
     await name.tap();
@@ -23,8 +25,9 @@ async function signIn(page: Page, account = accounts.sam): Promise<void> {
 }
 
 test.describe('accounts', () => {
-    // Signed out: the app's requests are refused (401) until the sign-in page shows.
-    test.use({ storageState: { cookies: [], origins: [] }, allowedErrors: /status of 401/ });
+    // Signed out: the app's requests are refused (401) until the sign-in page shows; 400: a second step's code that
+    // another device of the run took first.
+    test.use({ storageState: { cookies: [], origins: [] }, allowedErrors: /status of 40[01]/ });
 
     test('sign out from the main menu', async ({ page }) => {
         await page.goto('./');
@@ -46,6 +49,27 @@ test.describe('accounts', () => {
         await signIn(page);
         await expect.poll(() => new URL(page.url()).searchParams.get('path')).toBe('Photos/2025 Mountains');
         await expect(page.locator('sfe-listing [data-path]').first()).toBeVisible();
+    });
+
+    test('a second step: the code after the password, typed by finger', async ({ page }) => {
+        await page.goto('./');
+        await signIn(page, accounts.tess);
+        const code = page.getByLabel('Code', { exact: true });
+        await expect(code).toBeVisible();
+        await expectFitsScreen(page);
+        await expectTapTargets(page, '.account-form');
+        // Each code works once: another device of the run may have taken this time step's, then the next one comes.
+        const secret = fs.readFileSync(secondStepSecret, 'utf8');
+        const listing = page.locator('sfe-listing [data-path]').first();
+        for (let attempt = 0; attempt < 4 && !(await listing.isVisible()); attempt++) {
+            if (attempt > 0) await page.waitForTimeout(30_000 - (Date.now() % 30_000) + 500);
+            await code.tap();
+            await code.fill(totp(secret, Date.now(), 1));
+            await page.getByRole('button', { name: 'Sign in', exact: true }).tap();
+            const answered = [listing, page.getByRole('alert')].map((shown) => shown.waitFor({ timeout: 5_000 }));
+            await Promise.race(answered).catch(() => {});
+        }
+        await expect(listing).toBeVisible();
     });
 
     test('sign out everywhere: the other browser signs in again, this one stays', async ({ page, browser }) => {

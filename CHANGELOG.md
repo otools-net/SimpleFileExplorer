@@ -18,6 +18,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Use https only** on Administration › System › Installation (External servers): `Sfe:Security:RequireHttps`
   without editing a file, behind the setup code like the rest of the page. It applies once SFE starts again; SFE
   never turns it on by itself. See [docs/administration/system.md](docs/administration/system.md#installation).
+- **A second step at sign-in**: on My account › Password, turn on a six-digit code from an authenticator app (Aegis,
+  Google Authenticator, 1Password…) asked after the password, with ten one-time recovery codes. An administrator
+  turns an account's off (a lost phone); a server administrator's console recovery turns it off too. Access tokens
+  and the fast sign-in link don't ask for it. Table `SecondSteps` (migrations `SecondSteps`). See
+  [docs/administration/my-account.md](docs/administration/my-account.md#second-step-at-sign-in).
 - **Sessions are kept by the server**: each sign-in is a row (when, from where, which browser), and signing out ends
   it on the server too, so a copied cookie stops working with it. My account › Password lists your sessions, each
   with End; an administrator sees and ends an account's in its editor. Routes `api/v1/me/sessions` and

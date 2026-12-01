@@ -33,6 +33,9 @@ to the earlier version by installing it again.
 
 ## To 2.0
 
+- **Second steps get a table** (`SecondSteps`): nothing changes until an account turns one on. Its secrets need the
+  server's keys (`data/keys`): restoring a backup without them turns second steps into something only an
+  administrator can turn off.
 - **Sessions get a table** (`Sessions`): browsers signed in before the update stay signed in; each gets its row at
   its next request.
 - **Share links get a table** (`ShareLinks`, added by the update's migration; on SQLite at start). Links given to

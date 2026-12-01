@@ -1,0 +1,93 @@
+@if (status(); as status) {
+    @if (recoveryCodes(); as codes) {
+        <div class="second-step-codes">
+            <p i18n>
+                The second step is on. Keep these recovery codes somewhere safe, away from your phone: each one signs you
+                in once if you lose the app. They won't be shown again.
+            </p>
+            <ul class="recovery-codes" translate="no">
+                @for (code of codes; track code) {
+                    <li><code>{{ code }}</code></li>
+                }
+            </ul>
+            <div class="access-actions">
+                <button type="button" class="button" (click)="copyCodes()" i18n>Copy the codes</button>
+                <button type="button" class="button primary" (click)="recoveryCodes.set(null)" i18n>I kept them</button>
+            </div>
+        </div>
+    } @else if (setup(); as setup) {
+        <form class="access-form account-password second-step-setup" novalidate (submit)="confirm($event)">
+            <p i18n>
+                Scan this code with an authenticator app (Aegis, Google Authenticator, 1Password, Bitwarden…), or type
+                the key into it. Then type the six digits it shows.
+            </p>
+            @if (qr(); as qr) {
+                <img class="second-step-qr" [src]="qr" width="220" height="220" alt="QR code of the key" i18n-alt>
+            }
+            <p class="second-step-secret"><span class="muted" i18n>Key:</span>&nbsp;<code translate="no">{{ setup.secret }}</code></p>
+            <div class="field">
+                <label class="field-label" for="second-step-code" i18n>Code from the app</label>
+                <input
+                    id="second-step-code"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    [value]="code()"
+                    (input)="code.set(valueOf($event))"
+                >
+                @if (errors()['code']; as error) {
+                    <span class="field-error">{{ error }}</span>
+                }
+            </div>
+            <div class="access-actions">
+                <button type="submit" class="button primary" [disabled]="busy() || !code()" i18n>Turn it on</button>
+                <button type="button" class="button" (click)="cancel()" i18n>Cancel</button>
+            </div>
+        </form>
+    } @else if (turningOff()) {
+        <form class="access-form account-password" novalidate (submit)="turnOff($event)">
+            <div class="field">
+                <label class="field-label" for="second-step-password" i18n>Current password</label>
+                <input
+                    id="second-step-password"
+                    type="password"
+                    autocomplete="current-password"
+                    [value]="password()"
+                    (input)="password.set(valueOf($event))"
+                >
+                @if (errors()['password']; as error) {
+                    <span class="field-error">{{ error }}</span>
+                }
+            </div>
+            <div class="field">
+                <label class="field-label" for="second-step-off-code" i18n>Code from the app, or a recovery code</label>
+                <input
+                    id="second-step-off-code"
+                    type="text"
+                    autocomplete="one-time-code"
+                    [value]="code()"
+                    (input)="code.set(valueOf($event))"
+                >
+                @if (errors()['code']; as error) {
+                    <span class="field-error">{{ error }}</span>
+                }
+            </div>
+            <div class="access-actions">
+                <button type="submit" class="button" [disabled]="busy() || !password() || !code()" i18n>Turn it off</button>
+                <button type="button" class="button" (click)="cancel()" i18n>Cancel</button>
+            </div>
+        </form>
+    } @else if (status.on) {
+        <p i18n>
+            On: signing in asks for a code of your authenticator app after the password.
+            {{ status.recoveryCodesLeft }} recovery codes left.
+        </p>
+        <button type="button" class="button" (click)="turningOff.set(true)" i18n>Turn off…</button>
+    } @else {
+        <p class="field-hint" i18n>
+            Off. Turned on, signing in also asks for a six-digit code from an app on your phone: a stolen or guessed
+            password is no longer enough.
+        </p>
+        <button type="button" class="button" [disabled]="busy()" (click)="begin()" i18n>Turn on…</button>
+    }
+}

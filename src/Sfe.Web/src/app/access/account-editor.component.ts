@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api, ApiError } from '../core/api.service';
 import { UserKind } from '../core/access.models';
 import { GroupInfo, UserInfo } from './access.models';
 import { ToastService } from '../core/toast.service';
@@ -172,6 +172,21 @@ export class AccountEditorComponent {
                     groupIds: new Set([...draft.groupIds].filter((id) => !ids.has(id))),
                 },
         );
+    }
+
+    /** Turns the account's second step off (a lost phone), after asking. */
+    protected async turnOffSecondStep(id: number, name: string): Promise<void> {
+        if (!confirm($localize`Turn off the second step of ${name}:name:? Its password alone will sign it in.`)) return;
+        try {
+            await this.api.turnOffAccountSecondStep(id);
+            this.toasts.success($localize`${name}:name: signs in with the password alone now.`);
+        } catch (error) {
+            if (error instanceof ApiError && error.status === 404) {
+                this.toasts.show($localize`${name}:name: has no second step.`);
+                return;
+            }
+            this.toasts.error($localize`Could not turn it off: ${(error as Error).message}:reason:`);
+        }
     }
 
     /** Revokes every share link of the account (audit B9), after asking. */

@@ -140,7 +140,7 @@
     <unit id="1431416938026210429">
       <notes>
         <note category="location">src/app/access/account-editor.component.html:55</note>
-        <note category="location">src/app/account/login-page.component.html:122,123</note>
+        <note category="location">src/app/account/login-page.component.html:137,138</note>
         <note category="location">src/app/account/setup-page.component.html:194,195</note>
         <note category="location">src/app/admin/admin-sections.ts:81</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:128</note>
@@ -193,10 +193,26 @@
         <source>Revoke the links it gave</source>
       </segment>
     </unit>
+    <unit id="2163179729223468692">
+      <notes>
+        <note category="location">src/app/access/account-editor.component.html:98,99</note>
+      </notes>
+      <segment>
+        <source>Turn off this account&apos;s second step at sign-in (a lost phone): its password alone signs it in</source>
+      </segment>
+    </unit>
+    <unit id="3578933058667421983">
+      <notes>
+        <note category="location">src/app/access/account-editor.component.html:102,103</note>
+      </notes>
+      <segment>
+        <source>Turn off its second step</source>
+      </segment>
+    </unit>
     <unit id="170514444358362591">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:99,100</note>
-        <note category="location">src/app/access/account-editor.component.html:110</note>
+        <note category="location">src/app/access/account-editor.component.html:107,108</note>
+        <note category="location">src/app/access/account-editor.component.html:118</note>
       </notes>
       <segment>
         <source>Kind of account</source>
@@ -204,7 +220,7 @@
     </unit>
     <unit id="133775413646785313">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:100</note>
+        <note category="location">src/app/access/account-editor.component.html:108</note>
       </notes>
       <segment>
         <source>Kinds of account</source>
@@ -212,7 +228,7 @@
     </unit>
     <unit id="7541871545329983313">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:101,102</note>
+        <note category="location">src/app/access/account-editor.component.html:109,110</note>
       </notes>
       <segment>
         <source>A <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">regular account</pc> gets exactly the rights of its groups.</source>
@@ -220,7 +236,7 @@
     </unit>
     <unit id="841211009660072337">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:102,105</note>
+        <note category="location">src/app/access/account-editor.component.html:110,113</note>
       </notes>
       <segment>
         <source>A <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">guest account</pc> signs in like any other but can only look: it never gets a right that changes something (tagging, scanning, settings, deleting duplicates…), even from a group that grants it. For example, a shared <pc id="1" equivStart="START_EMPHASISED_TEXT" equivEnd="CLOSE_EMPHASISED_TEXT" type="fmt" dispStart="&lt;em&gt;" dispEnd="&lt;/em&gt;">living-room-tv</pc> account for the family&apos;s television.</source>
@@ -228,7 +244,7 @@
     </unit>
     <unit id="2294918584874183316">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:106,107</note>
+        <note category="location">src/app/access/account-editor.component.html:114,115</note>
       </notes>
       <segment>
         <source>Not to be confused with <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">visitors without an account</pc>, who don&apos;t sign in at all: a space lets them in from its own page (Visitors), with the rights of its Guests group.</source>
@@ -236,7 +252,7 @@
     </unit>
     <unit id="8051304664641996501">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:119,120</note>
+        <note category="location">src/app/access/account-editor.component.html:127,128</note>
       </notes>
       <segment>
         <source>Regular account</source>
@@ -244,7 +260,7 @@
     </unit>
     <unit id="4123837856958655379">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:120</note>
+        <note category="location">src/app/access/account-editor.component.html:128</note>
       </notes>
       <segment>
         <source>Does what its groups allow.</source>
@@ -252,7 +268,7 @@
     </unit>
     <unit id="857962008573815606">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:130,131</note>
+        <note category="location">src/app/access/account-editor.component.html:138,139</note>
         <note category="location">src/app/access/accounts-page.component.html:81,82</note>
         <note category="location">src/app/access/space-members.component.html:70,71</note>
       </notes>
@@ -262,7 +278,7 @@
     </unit>
     <unit id="6079430457871940368">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:131</note>
+        <note category="location">src/app/access/account-editor.component.html:139</note>
       </notes>
       <segment>
         <source>Can only look, whatever its groups allow.</source>
@@ -270,7 +286,7 @@
     </unit>
     <unit id="7366038542992966593">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:146</note>
+        <note category="location">src/app/access/account-editor.component.html:154</note>
         <note category="location">src/app/access/accounts-page.component.html:73,74</note>
         <note category="location">src/app/access/space-members.component.html:62,63</note>
       </notes>
@@ -280,7 +296,7 @@
     </unit>
     <unit id="5538778025793216464">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:147,148</note>
+        <note category="location">src/app/access/account-editor.component.html:155,156</note>
       </notes>
       <segment>
         <source>Every right in every space, plus the spaces themselves, every account and the server&apos;s settings.</source>
@@ -288,7 +304,7 @@
     </unit>
     <unit id="3523887267695222141">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:150</note>
+        <note category="location">src/app/access/account-editor.component.html:158</note>
       </notes>
       <segment>
         <source>Server administrators</source>
@@ -296,7 +312,7 @@
     </unit>
     <unit id="3024521370348147188">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:151,153</note>
+        <note category="location">src/app/access/account-editor.component.html:159,161</note>
       </notes>
       <segment>
         <source>Server administrators stand above the spaces: they open any space with every right, create and delete spaces, manage every account and change the settings of the whole server. Their groups don&apos;t matter.</source>
@@ -304,7 +320,7 @@
     </unit>
     <unit id="5354189851607419169">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:154,156</note>
+        <note category="location">src/app/access/account-editor.component.html:162,164</note>
       </notes>
       <segment>
         <source>Keep at least one: the last one can&apos;t be removed. For someone who only looks after one space, put their account in that space&apos;s <pc id="0" equivStart="START_EMPHASISED_TEXT" equivEnd="CLOSE_EMPHASISED_TEXT" type="fmt" dispStart="&lt;em&gt;" dispEnd="&lt;/em&gt;">Administrators</pc> group instead.</source>
@@ -312,8 +328,8 @@
     </unit>
     <unit id="3695994680713899729">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:161,162</note>
-        <note category="location">src/app/access/account-editor.component.html:162</note>
+        <note category="location">src/app/access/account-editor.component.html:169,170</note>
+        <note category="location">src/app/access/account-editor.component.html:170</note>
       </notes>
       <segment>
         <source>Spaces and groups</source>
@@ -321,7 +337,7 @@
     </unit>
     <unit id="343780885990641295">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:163,165</note>
+        <note category="location">src/app/access/account-editor.component.html:171,173</note>
       </notes>
       <segment>
         <source>An account sees a space when it is in <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">at least one of the space&apos;s groups</pc>. The groups decide what it may do there; in several groups, it gets the rights of all of them.</source>
@@ -329,7 +345,7 @@
     </unit>
     <unit id="2032749583415117290">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:166,167</note>
+        <note category="location">src/app/access/account-editor.component.html:174,175</note>
       </notes>
       <segment>
         <source>For example:</source>
@@ -337,7 +353,7 @@
     </unit>
     <unit id="5880213271276825592">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:168,169</note>
+        <note category="location">src/app/access/account-editor.component.html:176,177</note>
       </notes>
       <segment>
         <source><pc id="0" equivStart="START_EMPHASISED_TEXT" equivEnd="CLOSE_EMPHASISED_TEXT" type="fmt" dispStart="&lt;em&gt;" dispEnd="&lt;/em&gt;">anna</pc>: Family › Administrators · Work › Users</source>
@@ -345,7 +361,7 @@
     </unit>
     <unit id="3079712737541574015">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:169,170</note>
+        <note category="location">src/app/access/account-editor.component.html:177,178</note>
       </notes>
       <segment>
         <source><pc id="0" equivStart="START_EMPHASISED_TEXT" equivEnd="CLOSE_EMPHASISED_TEXT" type="fmt" dispStart="&lt;em&gt;" dispEnd="&lt;/em&gt;">tom</pc>: Family › Users, Kids</source>
@@ -353,7 +369,7 @@
     </unit>
     <unit id="8232364005546470969">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:171,172</note>
+        <note category="location">src/app/access/account-editor.component.html:179,180</note>
       </notes>
       <segment>
         <source>Anna manages the Family space and uses the Work space; Tom only sees Family, with the rights of Users and Kids together. Someone in several spaces switches between them from the ⋮ menu.</source>
@@ -361,7 +377,7 @@
     </unit>
     <unit id="1102911265044212148">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:177,178</note>
+        <note category="location">src/app/access/account-editor.component.html:185,186</note>
       </notes>
       <segment>
         <source>As a server administrator, this account opens every space anyway; its groups only matter if it stops being one.</source>
@@ -369,7 +385,7 @@
     </unit>
     <unit id="7287325395812631972">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:190,191</note>
+        <note category="location">src/app/access/account-editor.component.html:198,199</note>
       </notes>
       <segment>
         <source>Take the account out of <ph id="0" equiv="INTERPOLATION" disp="{{ space.name }}"/></source>
@@ -377,7 +393,7 @@
     </unit>
     <unit id="1252524147631094855">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:194,195</note>
+        <note category="location">src/app/access/account-editor.component.html:202,203</note>
       </notes>
       <segment>
         <source>Remove from this space</source>
@@ -385,7 +401,7 @@
     </unit>
     <unit id="7960653928043346493">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:214,215</note>
+        <note category="location">src/app/access/account-editor.component.html:222,223</note>
       </notes>
       <segment>
         <source>In no group: the account won&apos;t see <ph id="0" equiv="INTERPOLATION" disp="{{ space.name }}"/>.</source>
@@ -393,7 +409,7 @@
     </unit>
     <unit id="1720065505642744089">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:218,219</note>
+        <note category="location">src/app/access/account-editor.component.html:226,227</note>
       </notes>
       <segment>
         <source>In no space yet: it can sign in but sees nothing.</source>
@@ -401,7 +417,7 @@
     </unit>
     <unit id="6605442706805537623">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:222,223</note>
+        <note category="location">src/app/access/account-editor.component.html:230,231</note>
       </notes>
       <segment>
         <source>Add to a space</source>
@@ -409,7 +425,7 @@
     </unit>
     <unit id="7446073591261348221">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:225,226</note>
+        <note category="location">src/app/access/account-editor.component.html:233,234</note>
       </notes>
       <segment>
         <source>Put the account in another space (in its Users group, to start with)</source>
@@ -417,7 +433,7 @@
     </unit>
     <unit id="7072743169125382971">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:229,230</note>
+        <note category="location">src/app/access/account-editor.component.html:237,238</note>
       </notes>
       <segment>
         <source>Choose a space…</source>
@@ -425,7 +441,7 @@
     </unit>
     <unit id="6216600006504361252">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:237,238</note>
+        <note category="location">src/app/access/account-editor.component.html:245,246</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, one {Also in another space, kept as it is.} other {Also in <ph id="0" equiv="INTERPOLATION"/> other spaces, kept as they are.}}</source>
@@ -433,7 +449,7 @@
     </unit>
     <unit id="5611592591303869712">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:246,247</note>
+        <note category="location">src/app/access/account-editor.component.html:254,255</note>
         <note category="location">src/app/admin/admin-sections.ts:227</note>
       </notes>
       <segment>
@@ -442,7 +458,7 @@
     </unit>
     <unit id="5769292297914455214">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:254</note>
+        <note category="location">src/app/access/account-editor.component.html:262</note>
         <note category="location">src/app/access/accounts-page.component.html:96,97</note>
         <note category="location">src/app/access/space-editor.component.html:114</note>
         <note category="location">src/app/access/space-members.component.html:78,79</note>
@@ -455,7 +471,7 @@
     </unit>
     <unit id="757482320951244310">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:255,256</note>
+        <note category="location">src/app/access/account-editor.component.html:263,264</note>
       </notes>
       <segment>
         <source>The account can&apos;t sign in and is signed out everywhere; the links it gave out stop working. Its tags stay.</source>
@@ -463,7 +479,7 @@
     </unit>
     <unit id="4764791555818251558">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:266</note>
+        <note category="location">src/app/access/account-editor.component.html:274</note>
       </notes>
       <segment>
         <source>Unlock now</source>
@@ -471,7 +487,7 @@
     </unit>
     <unit id="9107947071936731137">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:267,268</note>
+        <note category="location">src/app/access/account-editor.component.html:275,276</note>
       </notes>
       <segment>
         <source>The account is locked for a while after too many wrong passwords.</source>
@@ -479,7 +495,7 @@
     </unit>
     <unit id="7626757601054221580">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:282,283</note>
+        <note category="location">src/app/access/account-editor.component.html:290,291</note>
         <note category="location">src/app/access/group-editor.component.html:190,191</note>
         <note category="location">src/app/access/space-editor.component.html:188,189</note>
         <note category="location">src/app/sync/sync-job-editor.component.html:140,141</note>
@@ -490,10 +506,12 @@
     </unit>
     <unit id="2159130950882492111">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:286,287</note>
+        <note category="location">src/app/access/account-editor.component.html:294,295</note>
         <note category="location">src/app/access/folder-access.component.html:138,139</note>
         <note category="location">src/app/access/group-editor.component.html:194,195</note>
         <note category="location">src/app/access/space-editor.component.html:192,193</note>
+        <note category="location">src/app/account/second-step.component.html:44,45</note>
+        <note category="location">src/app/account/second-step.component.html:77,78</note>
         <note category="location">src/app/connections/connect.dialog.html:120,121</note>
         <note category="location">src/app/files/batch-rename.dialog.html:85,86</note>
         <note category="location">src/app/files/compress.dialog.html:102,103</note>
@@ -528,7 +546,7 @@
     </unit>
     <unit id="5674286808255988565">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:297</note>
+        <note category="location">src/app/access/account-editor.component.html:305</note>
         <note category="location">src/app/access/group-editor.component.html:205</note>
         <note category="location">src/app/access/space-editor.component.html:203</note>
         <note category="location">src/app/files/name.dialog.ts:93</note>
@@ -540,10 +558,10 @@
     </unit>
     <unit id="3768927257183755959">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:299</note>
+        <note category="location">src/app/access/account-editor.component.html:307</note>
         <note category="location">src/app/access/group-editor.component.html:207</note>
         <note category="location">src/app/access/space-editor.component.html:205</note>
-        <note category="location">src/app/account/account-section.component.html:81,82</note>
+        <note category="location">src/app/account/account-section.component.html:85,86</note>
         <note category="location">src/app/admin/admin-page.component.html:473,474</note>
         <note category="location">src/app/admin/installation-section.component.html:57,58</note>
         <note category="location">src/app/connections/connections-section.component.html:58,59</note>
@@ -620,9 +638,41 @@
         <source>{count, plural, one {# right} other {# rights}}</source>
       </segment>
     </unit>
-    <unit id="408591587861003454">
+    <unit id="5388032858397029891">
       <notes>
         <note category="location">src/app/access/account-editor.component.ts:179</note>
+      </notes>
+      <segment>
+        <source>Turn off the second step of <ph id="0" equiv="name" disp="name"/>? Its password alone will sign it in.</source>
+      </segment>
+    </unit>
+    <unit id="4589633732861737222">
+      <notes>
+        <note category="location">src/app/access/account-editor.component.ts:182</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="name"/> signs in with the password alone now.</source>
+      </segment>
+    </unit>
+    <unit id="5987024396004963">
+      <notes>
+        <note category="location">src/app/access/account-editor.component.ts:185</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="name"/> has no second step.</source>
+      </segment>
+    </unit>
+    <unit id="4147417316966248975">
+      <notes>
+        <note category="location">src/app/access/account-editor.component.ts:188</note>
+      </notes>
+      <segment>
+        <source>Could not turn it off: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
+      </segment>
+    </unit>
+    <unit id="408591587861003454">
+      <notes>
+        <note category="location">src/app/access/account-editor.component.ts:194</note>
       </notes>
       <segment>
         <source>Stop every link <ph id="0" equiv="name" disp="name"/> gave to external players?</source>
@@ -630,7 +680,7 @@
     </unit>
     <unit id="8946327171678798690">
       <notes>
-        <note category="location">src/app/access/account-editor.component.ts:182</note>
+        <note category="location">src/app/access/account-editor.component.ts:197</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="count"/> links of <ph id="1" equiv="name" disp="name"/> no longer work.</source>
@@ -638,7 +688,7 @@
     </unit>
     <unit id="8703363788768155931">
       <notes>
-        <note category="location">src/app/access/account-editor.component.ts:184</note>
+        <note category="location">src/app/access/account-editor.component.ts:199</note>
       </notes>
       <segment>
         <source>Could not revoke the links: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -646,7 +696,7 @@
     </unit>
     <unit id="1439063932737269246">
       <notes>
-        <note category="location">src/app/access/account-editor.component.ts:212</note>
+        <note category="location">src/app/access/account-editor.component.ts:227</note>
       </notes>
       <segment>
         <source>Account “<ph id="0" equiv="name" disp="input.userName"/>” created.</source>
@@ -654,7 +704,7 @@
     </unit>
     <unit id="8179038831956114343">
       <notes>
-        <note category="location">src/app/access/account-editor.component.ts:213</note>
+        <note category="location">src/app/access/account-editor.component.ts:228</note>
       </notes>
       <segment>
         <source>Account “<ph id="0" equiv="name" disp="input.userName"/>” saved.</source>
@@ -1533,7 +1583,7 @@
         <note category="location">src/app/access/group-editor.component.html:12,13</note>
         <note category="location">src/app/access/space-editor.component.html:12,13</note>
         <note category="location">src/app/account/login-page.component.html:21,22</note>
-        <note category="location">src/app/account/login-page.component.html:109,110</note>
+        <note category="location">src/app/account/login-page.component.html:124,125</note>
         <note category="location">src/app/connections/connect.dialog.html:39</note>
         <note category="location">src/app/files/batch-rename.dialog.html:46,47</note>
         <note category="location">src/app/files/compress.dialog.html:23,24</note>
@@ -2996,6 +3046,7 @@ Space “Holiday photos”
     <unit id="5340498030552368470">
       <notes>
         <note category="location">src/app/account/account-section.component.html:14,15</note>
+        <note category="location">src/app/account/second-step.component.html:50,51</note>
       </notes>
       <segment>
         <source>Current password</source>
@@ -3045,9 +3096,17 @@ Space “Holiday photos”
         <source>Change the password</source>
       </segment>
     </unit>
-    <unit id="721963055036507192">
+    <unit id="7771719092981221487">
       <notes>
         <note category="location">src/app/account/account-section.component.html:59,60</note>
+      </notes>
+      <segment>
+        <source>Second step at sign-in</source>
+      </segment>
+    </unit>
+    <unit id="721963055036507192">
+      <notes>
+        <note category="location">src/app/account/account-section.component.html:63,64</note>
         <note category="location">src/app/account/new-sign-ins.ts:62</note>
       </notes>
       <segment>
@@ -3056,7 +3115,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1711746209821707547">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:66,67</note>
+        <note category="location">src/app/account/account-section.component.html:70,71</note>
       </notes>
       <segment>
         <source> Your own settings, used instead of the space&apos;s. The server keeps them, so they follow you on every device you sign in on. A setting locked by the space or the server can&apos;t be changed here. </source>
@@ -3064,7 +3123,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2111708170090393876">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:76,77</note>
+        <note category="location">src/app/account/account-section.component.html:80,81</note>
       </notes>
       <segment>
         <source>Save your settings</source>
@@ -3072,7 +3131,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3099510775775873563">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:86,87</note>
+        <note category="location">src/app/account/account-section.component.html:90,91</note>
       </notes>
       <segment>
         <source>Undo the changes you haven&apos;t saved yet</source>
@@ -3080,7 +3139,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3823219296477075982">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:90,91</note>
+        <note category="location">src/app/account/account-section.component.html:94,95</note>
         <note category="location">src/app/admin/admin-page.component.html:470,471</note>
       </notes>
       <segment>
@@ -3089,7 +3148,7 @@ Space “Holiday photos”
     </unit>
     <unit id="856135539933636932">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:96,97</note>
+        <note category="location">src/app/account/account-section.component.html:100,101</note>
       </notes>
       <segment>
         <source>Forget your settings and use the space&apos;s instead (asks first)</source>
@@ -3097,7 +3156,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6512167223260458974">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:100,101</note>
+        <note category="location">src/app/account/account-section.component.html:104,105</note>
       </notes>
       <segment>
         <source>Use the space&apos;s settings</source>
@@ -3105,7 +3164,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8666615009060969246">
       <notes>
-        <note category="location">src/app/account/account-section.component.ts:82</note>
+        <note category="location">src/app/account/account-section.component.ts:84</note>
       </notes>
       <segment>
         <source>Password changed.</source>
@@ -3113,7 +3172,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8512896278755149059">
       <notes>
-        <note category="location">src/app/account/account-section.component.ts:90</note>
+        <note category="location">src/app/account/account-section.component.ts:92</note>
       </notes>
       <segment>
         <source>Could not change the password: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -3460,7 +3519,8 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/account/local-only-page.component.ts:63,64</note>
         <note category="location">src/app/account/login-page.component.html:8</note>
-        <note category="location">src/app/account/login-page.component.html:135,136</note>
+        <note category="location">src/app/account/login-page.component.html:118,119</note>
+        <note category="location">src/app/account/login-page.component.html:150,151</note>
         <note category="location">src/app/library/topbar/main-menu.component.html:189</note>
         <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:133</note>
       </notes>
@@ -3479,7 +3539,7 @@ Space “Holiday photos”
     <unit id="6802536849847579382">
       <notes>
         <note category="location">src/app/account/login-page.component.html:6</note>
-        <note category="location">src/app/account/login-page.component.html:145,146</note>
+        <note category="location">src/app/account/login-page.component.html:160,161</note>
       </notes>
       <segment>
         <source>Recover the account</source>
@@ -3561,6 +3621,7 @@ Space “Holiday photos”
     <unit id="8890553633144307762">
       <notes>
         <note category="location">src/app/account/login-page.component.html:104,105</note>
+        <note category="location">src/app/account/login-page.component.html:119,120</note>
         <note category="location">src/app/account/setup-page.component.html:138,139</note>
         <note category="location">src/app/account/setup-page.component.html:278,279</note>
         <note category="location">src/app/menus/context-menu.html:28,29</note>
@@ -3571,9 +3632,26 @@ Space “Holiday photos”
         <source>Back</source>
       </segment>
     </unit>
+    <unit id="2819932914998566847">
+      <notes>
+        <note category="location">src/app/account/login-page.component.html:108,109</note>
+      </notes>
+      <segment>
+        <source>Type the code your authenticator app shows for SFE, or one of your recovery codes.</source>
+      </segment>
+    </unit>
+    <unit id="8186013988289067040">
+      <notes>
+        <note category="location">src/app/account/login-page.component.html:111,112</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-sign-in.step.html:44,45</note>
+      </notes>
+      <segment>
+        <source>Code</source>
+      </segment>
+    </unit>
     <unit id="1945532763583496027">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:128</note>
+        <note category="location">src/app/account/login-page.component.html:143</note>
       </notes>
       <segment>
         <source>Keep me signed in on this device</source>
@@ -3581,7 +3659,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3357903561006976328">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:129</note>
+        <note category="location">src/app/account/login-page.component.html:144</note>
       </notes>
       <segment>
         <source>Leave it off on a shared computer.</source>
@@ -3589,7 +3667,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1537319718681161672">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:134,135</note>
+        <note category="location">src/app/account/login-page.component.html:149,150</note>
       </notes>
       <segment>
         <source>Sign in with this name and password</source>
@@ -3597,7 +3675,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6485607522426743439">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:138</note>
+        <note category="location">src/app/account/login-page.component.html:153</note>
       </notes>
       <segment>
         <source>Locked out, or forgot your password?</source>
@@ -3605,7 +3683,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3023454570444833683">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:141,142</note>
+        <note category="location">src/app/account/login-page.component.html:156,157</note>
       </notes>
       <segment>
         <source>Recover a server administrator&apos;s account with a code the server shows where it runs</source>
@@ -3613,7 +3691,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2940637820502273007">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:149,150</note>
+        <note category="location">src/app/account/login-page.component.html:164,165</note>
       </notes>
       <segment>
         <source>Or browse without an account</source>
@@ -3621,7 +3699,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1447298750255731521">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:155,156</note>
+        <note category="location">src/app/account/login-page.component.html:170,171</note>
       </notes>
       <segment>
         <source>Browse <ph id="0" equiv="INTERPOLATION" disp="{{ tenant.name }}"/> as a visitor: you can look, not change anything</source>
@@ -3629,7 +3707,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2238421228809512523">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:167</note>
+        <note category="location">src/app/account/login-page.component.html:182</note>
       </notes>
       <segment>
         <source>The server is in recovery mode.</source>
@@ -3637,7 +3715,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1620381608079040741">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:169,170</note>
+        <note category="location">src/app/account/login-page.component.html:184,185</note>
       </notes>
       <segment>
         <source>Reset an administrator&apos;s password, or create an administrator</source>
@@ -3645,7 +3723,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4418331024118293418">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:172,173</note>
+        <note category="location">src/app/account/login-page.component.html:187,188</note>
         <note category="location">src/app/account/setup-page.component.html:6</note>
       </notes>
       <segment>
@@ -3654,7 +3732,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6591690340135816417">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:52</note>
+        <note category="location">src/app/account/login-page.component.ts:54</note>
       </notes>
       <segment>
         <source>Sign in – SFE</source>
@@ -3662,7 +3740,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1566931777753257559">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:77</note>
+        <note category="location">src/app/account/login-page.component.ts:79</note>
       </notes>
       <segment>
         <source>Could not load the sign-in page: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -3670,7 +3748,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5772075302796591639">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:89</note>
+        <note category="location">src/app/account/login-page.component.ts:97</note>
       </notes>
       <segment>
         <source>Your account isn&apos;t in any space yet: ask an administrator to add it to one.</source>
@@ -3781,6 +3859,158 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>See your account&apos;s sessions</source>
+      </segment>
+    </unit>
+    <unit id="618232256196021807">
+      <notes>
+        <note category="location">src/app/account/second-step.component.html:5,6</note>
+      </notes>
+      <segment>
+        <source> The second step is on. Keep these recovery codes somewhere safe, away from your phone: each one signs you in once if you lose the app. They won&apos;t be shown again. </source>
+      </segment>
+    </unit>
+    <unit id="6451524707740726673">
+      <notes>
+        <note category="location">src/app/account/second-step.component.html:14,15</note>
+      </notes>
+      <segment>
+        <source>Copy the codes</source>
+      </segment>
+    </unit>
+    <unit id="43083800115802141">
+      <notes>
+        <note category="location">src/app/account/second-step.component.html:15,16</note>
+      </notes>
+      <segment>
+        <source>I kept them</source>
+      </segment>
+    </unit>
+    <unit id="633480230781653173">
+      <notes>
+        <note category="location">src/app/account/second-step.component.html:21,22</note>
+      </notes>
+      <segment>
+        <source> Scan this code with an authenticator app (Aegis, Google Authenticator, 1Password, Bitwarden…), or type the key into it. Then type the six digits it shows. </source>
+      </segment>
+    </unit>
+    <unit id="1339949544893116108">
+      <notes>
+        <note category="location">src/app/account/second-step.component.html:25</note>
+      </notes>
+      <segment>
+        <source>QR code of the key</source>
+      </segment>
+    </unit>
+    <unit id="2426670095217837155">
+      <notes>
+        <note category="location">src/app/account/second-step.component.html:27</note>
+      </notes>
+      <segment>
+        <source>Key:</source>
+      </segment>
+    </unit>
+    <unit id="625732490159439254">
+      <notes>
+        <note category="location">src/app/account/second-step.component.html:29,30</note>
+      </notes>
+      <segment>
+        <source>Code from the app</source>
+      </segment>
+    </unit>
+    <unit id="857379832182429172">
+      <notes>
+        <note category="location">src/app/account/second-step.component.html:43,44</note>
+      </notes>
+      <segment>
+        <source>Turn it on</source>
+      </segment>
+    </unit>
+    <unit id="3341839014713231086">
+      <notes>
+        <note category="location">src/app/account/second-step.component.html:63,64</note>
+      </notes>
+      <segment>
+        <source>Code from the app, or a recovery code</source>
+      </segment>
+    </unit>
+    <unit id="5740977739837303434">
+      <notes>
+        <note category="location">src/app/account/second-step.component.html:76,77</note>
+      </notes>
+      <segment>
+        <source>Turn it off</source>
+      </segment>
+    </unit>
+    <unit id="7001720560219954191">
+      <notes>
+        <note category="location">src/app/account/second-step.component.html:82,85</note>
+      </notes>
+      <segment>
+        <source> On: signing in asks for a code of your authenticator app after the password. <ph id="0" equiv="INTERPOLATION" disp="{{ status.recoveryCodesLeft }}"/> recovery codes left. </source>
+      </segment>
+    </unit>
+    <unit id="2983704080693315729">
+      <notes>
+        <note category="location">src/app/account/second-step.component.html:85,86</note>
+      </notes>
+      <segment>
+        <source>Turn off…</source>
+      </segment>
+    </unit>
+    <unit id="3614604934446659552">
+      <notes>
+        <note category="location">src/app/account/second-step.component.html:88,89</note>
+      </notes>
+      <segment>
+        <source> Off. Turned on, signing in also asks for a six-digit code from an app on your phone: a stolen or guessed password is no longer enough. </source>
+      </segment>
+    </unit>
+    <unit id="5569410632901526054">
+      <notes>
+        <note category="location">src/app/account/second-step.component.html:91,92</note>
+      </notes>
+      <segment>
+        <source>Turn on…</source>
+      </segment>
+    </unit>
+    <unit id="7101255204604732970">
+      <notes>
+        <note category="location">src/app/account/second-step.component.ts:82</note>
+      </notes>
+      <segment>
+        <source>The second step is off: your password alone signs you in.</source>
+      </segment>
+    </unit>
+    <unit id="3757683701745017753">
+      <notes>
+        <note category="location">src/app/account/second-step.component.ts:99</note>
+      </notes>
+      <segment>
+        <source>Recovery codes copied.</source>
+      </segment>
+    </unit>
+    <unit id="3145477854076527294">
+      <notes>
+        <note category="location">src/app/account/second-step.component.ts:101</note>
+      </notes>
+      <segment>
+        <source>Could not copy: select the codes and copy them.</source>
+      </segment>
+    </unit>
+    <unit id="3241831165350392449">
+      <notes>
+        <note category="location">src/app/account/second-step.component.ts:109</note>
+      </notes>
+      <segment>
+        <source>Could not load the second step: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
+      </segment>
+    </unit>
+    <unit id="4955686515665266480">
+      <notes>
+        <note category="location">src/app/account/second-step.component.ts:123</note>
+      </notes>
+      <segment>
+        <source>Could not change the second step: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
       </segment>
     </unit>
     <unit id="8104126891695336909">
@@ -29329,14 +29559,6 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>Open the sign-in page</source>
-      </segment>
-    </unit>
-    <unit id="8186013988289067040">
-      <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection-sign-in.step.html:44,45</note>
-      </notes>
-      <segment>
-        <source>Code</source>
       </segment>
     </unit>
     <unit id="6335507621370522035">

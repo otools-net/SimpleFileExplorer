@@ -11,6 +11,7 @@ import { Rights } from '../core/rights';
 import { SignOutEverywhereComponent } from './sign-out-everywhere.component';
 import { MyShareLinksComponent } from './my-share-links.component';
 import { SessionsComponent } from './sessions.component';
+import { SecondStepComponent } from './second-step.component';
 
 /**
  * Administration › My account: the signed-in user's own preferences (the settings each user may set over the
@@ -25,6 +26,7 @@ import { SessionsComponent } from './sessions.component';
         SignOutEverywhereComponent,
         MyShareLinksComponent,
         SessionsComponent,
+        SecondStepComponent,
     ],
     providers: [SettingsForm],
     changeDetection: ChangeDetectionStrategy.OnPush,

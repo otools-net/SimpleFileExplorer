@@ -29,6 +29,8 @@ export interface SessionInfo {
     canBrowse: boolean;
     /** Only in a sign-in's answer: the password just typed would be refused as a new one (it still works). */
     passwordWeak?: boolean;
+    /** Only in a sign-in's answer for an account with a second step: the ticket to send with its code. */
+    secondStep?: string | null;
 }
 
 /**

@@ -41,6 +41,8 @@ export class LoginPageComponent implements OnInit {
     /** How long the code works, once asked for; null before. */
     protected readonly codeMinutes = signal<number | null>(null);
     protected readonly code = signal('');
+    /** The ticket of a right password, while the second step's code is asked. */
+    protected readonly secondStep = signal<string | null>(null);
     protected readonly confirm = signal('');
     protected readonly errors = signal<Record<string, string>>({});
     protected readonly mismatch = computed(() => this.confirm() !== '' && this.confirm() !== this.password());
@@ -85,6 +87,12 @@ export class LoginPageComponent implements OnInit {
         this.error.set(null);
         try {
             const session = await this.api.signIn(this.userName().trim(), this.password(), this.remember());
+            if (session.secondStep) {
+                // The password was right: the second step's code finishes the sign-in (5.3b).
+                this.secondStep.set(session.secondStep);
+                this.password.set('');
+                return;
+            }
             if (!session.canBrowse) {
                 this.error.set($localize`Your account isn't in any space yet: ask an administrator to add it to one.`);
                 return;
@@ -97,6 +105,33 @@ export class LoginPageComponent implements OnInit {
         } finally {
             this.busy.set(false);
         }
+    }
+
+    /** The second step's code, with the ticket the right password gave. */
+    protected async completeSecondStep(event: Event): Promise<void> {
+        event.preventDefault();
+        const ticket = this.secondStep();
+        if (!ticket || !this.code().trim()) return;
+        this.busy.set(true);
+        this.error.set(null);
+        try {
+            const session = await this.api.completeSecondStep(ticket, this.code().trim());
+            if (session.passwordWeak) tellWeakPassword(this.toasts, this.router);
+            this.done();
+        } catch (error) {
+            this.error.set((error as Error).message);
+            this.code.set('');
+            // An expired sign-in starts again from the password.
+            if ((error as Error).message.includes('expired')) this.secondStep.set(null);
+        } finally {
+            this.busy.set(false);
+        }
+    }
+
+    protected leaveSecondStep(): void {
+        this.secondStep.set(null);
+        this.code.set('');
+        this.error.set(null);
     }
 
     protected startRecovery(event: Event): void {

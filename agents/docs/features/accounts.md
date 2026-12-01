@@ -28,7 +28,12 @@ Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, Accoun
   `second-step` and the address (or the known device); then `SignInCompletion` as after a password. Own:
   `me/second-step` (GET, POST begin, `confirm`, `off` with password + code; right `account.password`). Ways back:
   `DELETE access/users/{id}/second-step` (`AccountReach`), and the console's recovery turns it off. Tokens and the
-  fast sign-in link don't ask for it (D3).
+  fast sign-in link don't ask for it (D3). Client (5.3c): `account/second-step.component` on My account › Password
+  (the QR code drawn by the `qrcode` package, loaded on demand: a CommonJS package, so its functions may sit under
+  `default`; its own type declaration in `src/types/qrcode.d.ts`, since `@types/qrcode` brings Node's types into the
+  app), the sign-in page's code form (`secondStep` of the answer), "Turn off its second step" in the account editor.
+  e2e: `tess` gets one in the global setup (`fixtures/totp.ts`); codes are taken once, so the spec waits for the next
+  step when another device took one.
 - **Known device** (`KnownDevices`, audit B4, decision D4): each sign-in sets `sfe.device` (HttpOnly, SameSite
   Strict, a year), its payload protected: account id, security stamp, random device id, date. A sign-in carrying a
   valid one for the name typed (same account, same stamp, enabled, under a year) is counted under

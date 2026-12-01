@@ -242,7 +242,8 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
     like passwords (throttle, lock). Ways back: an administrator turns another account's off; the console recovery
     of a server administrator turns it off too (whoever reads the console runs the server). Access tokens and the
     fast sign-in link are not asked (documented; D3). Session-only routes, audit lines, the attack vectors.
-  - **c: client.** Account page: turn on (a QR code drawn locally by an npm package, loaded lazily, and the secret
+  - [x] **c: client.** Done 2026-12-01: QR by `qrcode` (MIT, 1.5.4); the screenshot run caught the CommonJS import
+    (fixed) and the code field's missing `type`. Account page: turn on (a QR code drawn locally by an npm package, loaded lazily, and the secret
     as text), confirm with a code, recovery codes shown once, turn off (password and a code). The sign-in page's
     second step. Texts, translations, user docs with screenshots, e2e on phones (sign-in is a phone screen).
   - **d: required.** `Sfe:Security:RequireSecondStep` = `None` (default) | `Administrators` | `Everyone`, a server
@@ -274,7 +275,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
   2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2, 2.4, 2.5, 2.6: phase 2 done. Phase 3 done the same day: B13 (latent) and B14 found and fixed (3.1a, 3.2a).
-  Phase 4 done (4.1–4.3), 5.1, 5.2, 5.3a, 5.3b too. Next: 5.3c (client).
+  Phase 4 done (4.1–4.3), 5.1, 5.2, 5.3a–c too. Next: 5.3d.
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
   `api.service.ts` (+1, 1.3): both were already over their limits; phase 4 grew `SessionEndpoints.cs`,
   `AccessService.cs`, `AccessEndpoints.cs`, `RightCatalog.cs`, `api.service.ts` and `reader.css` (all over 400 lines
@@ -283,7 +284,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
   and `exposure-check.component.html` (1) came with 1.3; `ApiTests.cs` was over before this plan. The
   baseline was not rewritten.
 - 4.1, 4.2 and 4.3 share one commit (their texts, notes and docs touch the same files and were written together).
-  A `formats.spec.ts` client test failed once and passed on the rerun: watch for it.
+  A client test (once `formats.spec.ts`) fails now and then and passes on the rerun: seen three times; watch for it.
 - Traps known so far: 2.1 and the OpenAPI baseline; 1.4 needs a restart to take effect; 2.5 and the image rebuild
   are only seen working on GitHub; a model change needs two migrations of the same name plus the SQLite path;
   Docker Desktop and WSL are stopped after each live check (little memory here); in Git Bash, docker needs Windows
