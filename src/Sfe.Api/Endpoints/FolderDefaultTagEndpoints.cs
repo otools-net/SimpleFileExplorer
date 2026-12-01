@@ -3,6 +3,13 @@ using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Tagging;
+using DefaultTagsChanged = Microsoft.AspNetCore.Http.HttpResults.Results<
+    Microsoft.AspNetCore.Http.HttpResults.Ok<Otools.Net.Sfe.Core.Tagging.FolderDefaultTagsResult>,
+    Microsoft.AspNetCore.Http.HttpResults.ValidationProblem,
+    Microsoft.AspNetCore.Http.HttpResults.NotFound,
+    Microsoft.AspNetCore.Http.HttpResults.ForbidHttpResult,
+    Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult
+>;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
@@ -70,9 +77,7 @@ public static class FolderDefaultTagEndpoints
         return TypedResults.Ok(await defaults.GetAsync(folder, cancellationToken));
     }
 
-    private static async Task<
-        Results<Ok<FolderDefaultTagsResult>, ValidationProblem, NotFound, ForbidHttpResult, ProblemHttpResult>
-    > ChangeFolderDefaultTags(
+    private static async Task<DefaultTagsChanged> ChangeFolderDefaultTags(
         [AsParameters] TagServices services,
         FolderDefaultTagsChange change,
         CancellationToken cancellationToken
@@ -96,36 +101,16 @@ public static class FolderDefaultTagEndpoints
         var add = (change.Add ?? []).Distinct().ToList();
         var remove = (change.Remove ?? []).Distinct().Where(id => !add.Contains(id)).ToList();
         if (add.Count + remove.Count == 0)
-        {
-            return TypedResults.ValidationProblem(
-                new Dictionary<string, string[]> { ["add"] = ["No tag to add or remove."] }
-            );
-        }
+            return Invalid("add", "No tag to add or remove.");
         // The files first: indexed on the way, they would otherwise get the new default tags without being counted;
         // a scan running refuses it before anything changed.
         ScopeTagChangeResult? files = null;
-        var addToFiles = change.AddToFiles ? add : [];
-        var removeFromFiles = change.RemoveFromFiles ? remove : [];
-        if (addToFiles.Count + removeFromFiles.Count > 0)
+        if (FilesChange(change, folder, add, remove) is { } filesChange)
         {
             var where = state.Access.FilterFor(Rights.AssignTags) is { IsEverything: false } filter ? filter : null;
-            var outcome = await tagger.ChangeAsync(
-                new ScopeTagChange(folder, Recursive: true, Add: addToFiles, Remove: removeFromFiles),
-                cancellationToken,
-                where
-            );
-            switch (outcome.Status)
-            {
-                case ScopeTagStatus.ScanRunning:
-                    return TypedResults.Problem(
-                        "A scan is running: try again when it has finished.",
-                        statusCode: StatusCodes.Status409Conflict
-                    );
-                case ScopeTagStatus.Invalid:
-                    return TypedResults.ValidationProblem(outcome.Errors!);
-                case ScopeTagStatus.NotFound:
-                    return TypedResults.NotFound();
-            }
+            var outcome = await tagger.ChangeAsync(filesChange, cancellationToken, where);
+            if (Refused(outcome) is { } refused)
+                return refused;
             files = outcome.Result;
         }
 
@@ -133,11 +118,7 @@ public static class FolderDefaultTagEndpoints
         if (status == DefaultTagChangeStatus.NotFound)
             return TypedResults.NotFound();
         if (status == DefaultTagChangeStatus.Invalid)
-        {
-            return TypedResults.ValidationProblem(
-                new Dictionary<string, string[]> { [add.Count > 0 ? "add" : "remove"] = [error!] }
-            );
-        }
+            return Invalid(add.Count > 0 ? "add" : "remove", error!);
 
         loggerFactory
             .CreateLogger(typeof(TagEndpoints))
@@ -149,4 +130,35 @@ public static class FolderDefaultTagEndpoints
             );
         return TypedResults.Ok(new FolderDefaultTagsResult(await defaults.GetAsync(folder, cancellationToken), files));
     }
+
+    /// <summary>The change of the files already in the folder tree; null when they don't change.</summary>
+    private static ScopeTagChange? FilesChange(
+        FolderDefaultTagsChange change,
+        string folder,
+        List<int> add,
+        List<int> remove
+    )
+    {
+        var addToFiles = change.AddToFiles ? add : [];
+        var removeFromFiles = change.RemoveFromFiles ? remove : [];
+        return addToFiles.Count + removeFromFiles.Count > 0
+            ? new ScopeTagChange(folder, Recursive: true, Add: addToFiles, Remove: removeFromFiles)
+            : null;
+    }
+
+    /// <summary>The answer to a change of the files that was refused; null when it was made.</summary>
+    private static DefaultTagsChanged? Refused(ScopeTagOutcome outcome) =>
+        outcome.Status switch
+        {
+            ScopeTagStatus.ScanRunning => TypedResults.Problem(
+                "A scan is running: try again when it has finished.",
+                statusCode: StatusCodes.Status409Conflict
+            ),
+            ScopeTagStatus.Invalid => TypedResults.ValidationProblem(outcome.Errors!),
+            ScopeTagStatus.NotFound => TypedResults.NotFound(),
+            _ => null,
+        };
+
+    private static DefaultTagsChanged Invalid(string field, string message) =>
+        TypedResults.ValidationProblem(new Dictionary<string, string[]> { [field] = [message] });
 }
