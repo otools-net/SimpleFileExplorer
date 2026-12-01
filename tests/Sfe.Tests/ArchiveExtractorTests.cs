@@ -395,6 +395,113 @@ public sealed class ArchiveExtractorTests
     }
 
     [TestMethod]
+    public void EachEntryInTheWaySaysWhy()
+    {
+        var zip = TestArchives.Zip(
+            _folder,
+            "twice.zip",
+            ("same.txt", "first"),
+            ("same.txt", "second"),
+            ("x", "a file"),
+            ("x/inside.txt", "below a file"),
+            ("x/", null)
+        );
+
+        var result = ArchiveExtractor.Extract(zip, ArchiveFormat.Zip, null, _into, null, Limits);
+
+        Assert.Contains(l => l.Name == "same.txt" && l.Reason.Contains("extracted before it"), result.LeftOut);
+        Assert.Contains(l => l.Name == "x/inside.txt" && l.Reason.Contains("one of its folders"), result.LeftOut);
+        Assert.Contains(l => l.Name == "x" && l.Reason.Contains("one of its folders"), result.LeftOut, "a folder entry");
+        Assert.AreEqual((2, 0, 3), (result.Files, result.Folders, result.LeftOutCount));
+    }
+
+    [TestMethod]
+    public void FolderEntriesAreCounted()
+    {
+        var zip = TestArchives.Zip(
+            _folder,
+            "folders.zip",
+            ("Empty/", null),
+            ("Photos/", null),
+            ("Photos/a.txt", "a"),
+            ("Photos/2024/b.txt", "b")
+        );
+
+        var result = ArchiveExtractor.Extract(zip, ArchiveFormat.Zip, null, _into, null, Limits);
+
+        Assert.AreEqual((2, 2), (result.Files, result.Folders), "folders made on the way are not entries");
+        Assert.IsTrue(Directory.Exists(Path.Combine(_into, "Photos", "2024")));
+    }
+
+    [TestMethod]
+    public void EntriesNeitherFilesNorFoldersAreLeftOut()
+    {
+        var zip = TestArchives.Zip(_folder, "fifo.zip", ("pipe", "x"), ("ok.txt", "fine"));
+        TestArchives.PatchDirectory(zip, 4, [0x14, 3]); // made by: Unix
+        TestArchives.PatchDirectory(zip, 38, BitConverter.GetBytes(0x11A4u << 16)); // mode: a named pipe
+
+        var result = ArchiveExtractor.Extract(zip, ArchiveFormat.Zip, null, _into, null, Limits);
+
+        Assert.IsFalse(File.Exists(Path.Combine(_into, "pipe")));
+        Assert.Contains(l => l.Name == "pipe" && l.Reason.Contains("neither a file nor a folder"), result.LeftOut);
+        Assert.AreEqual("fine", File.ReadAllText(Path.Combine(_into, "ok.txt")));
+    }
+
+    [TestMethod]
+    public void RefusedNamesOutsideTheEntriesChosenAreNotListed()
+    {
+        var zip = TestArchives.Zip(
+            _folder,
+            "chosen.zip",
+            ("../escaped.txt", "x"),
+            ("Other/CON.txt", "x"),
+            ("Photos/a.txt", "a")
+        );
+
+        var result = ArchiveExtractor.Extract(zip, ArchiveFormat.Zip, null, _into, ["Photos"], Limits);
+
+        Assert.AreEqual((1, 0), (result.Files, result.LeftOutCount));
+        Assert.AreEqual("a", File.ReadAllText(Path.Combine(_into, "Photos", "a.txt")));
+    }
+
+    [TestMethod]
+    public void TimesBefore1980AreNotKept()
+    {
+        var tar = Path.Combine(_folder, "old.tar");
+        using (var file = File.Create(tar))
+        using (var writer = new TarWriter(file, TarEntryFormat.Pax))
+        {
+            writer.WriteEntry(
+                new PaxTarEntry(TarEntryType.RegularFile, "old.txt")
+                {
+                    DataStream = new MemoryStream("old"u8.ToArray()),
+                    ModificationTime = new DateTimeOffset(1975, 6, 1, 12, 0, 0, TimeSpan.Zero),
+                }
+            );
+            writer.WriteEntry(
+                new PaxTarEntry(TarEntryType.RegularFile, "kept.txt")
+                {
+                    DataStream = new MemoryStream("kept"u8.ToArray()),
+                    ModificationTime = new DateTimeOffset(2001, 6, 1, 12, 0, 0, TimeSpan.Zero),
+                }
+            );
+        }
+
+        var result = ArchiveExtractor.Extract(tar, ArchiveFormat.Tar, null, _into, null, Limits);
+
+        Assert.AreEqual(2, result.Files);
+        Assert.IsLessThan(
+            TimeSpan.FromMinutes(5),
+            (DateTime.UtcNow - File.GetLastWriteTimeUtc(Path.Combine(_into, "old.txt"))).Duration(),
+            "the time it was written"
+        );
+        Assert.AreEqual(
+            new DateTime(2001, 6, 1, 12, 0, 0, DateTimeKind.Utc),
+            File.GetLastWriteTimeUtc(Path.Combine(_into, "kept.txt"))
+        );
+    }
+
+    [TestMethod]
     public void TooManyEntriesStopIt()
     {
         var zip = TestArchives.Zip(
