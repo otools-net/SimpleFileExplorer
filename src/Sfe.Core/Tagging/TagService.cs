@@ -491,21 +491,8 @@ public sealed class TagService(
     {
         var add = (change.Add ?? []).Distinct().ToList();
         var remove = (change.Remove ?? []).Distinct().Where(id => !add.Contains(id)).ToList();
-        var requested = change.Paths ?? [];
-        if (requested.Count == 0)
-            return (null, Error("paths", "Name at least one file."));
-        if (requested.Count > MaxFilesPerChange)
-            return (null, Error("paths", $"At most {MaxFilesPerChange} files can be tagged at once."));
-
-        var files = new List<string>();
-        foreach (var path in requested)
-        {
-            if (!TryResolveFile(path, out var fullPath))
-                return (null, Error("paths", $"“{path}” is not a file of the library."));
-            files.Add(fullPath);
-        }
-
-        files = files.Distinct(LibraryPaths.PathComparer).ToList();
+        if (ResolveFiles(change.Paths ?? [], out var files) is { } invalid)
+            return (null, invalid);
 
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var graph = await TagGraph.LoadAsync(db, cancellationToken);
@@ -514,43 +501,11 @@ public sealed class TagService(
 
         var fileIds = await indexer.IndexFilesAsync(files, cancellationToken);
         if (fileIds.Count < files.Count)
-        {
-            var missing = files.First(f => !fileIds.ContainsKey(f));
-            return (
-                null,
-                Error(
-                    "paths",
-                    $"“{paths.ToRelative(missing)}” cannot be indexed (ignored, or its path is too long), "
-                        + $"so it cannot be tagged."
-                )
-            );
-        }
+            return (null, NotIndexed(files.First(f => !fileIds.ContainsKey(f))));
 
         var ids = fileIds.Values.ToList();
-        var added = 0;
+        var added = add.Count > 0 ? await FileTagRows.AddAsync(db, ids, add, cancellationToken) : 0;
         var removed = 0;
-        if (add.Count > 0)
-        {
-            var existing = (
-                await db
-                    .FileTags.Where(l => ids.Contains(l.FileId) && add.Contains(l.TagId))
-                    .Select(l => new { l.FileId, l.TagId })
-                    .ToListAsync(cancellationToken)
-            )
-                .Select(l => (l.FileId, l.TagId))
-                .ToHashSet();
-            foreach (var fileId in ids)
-            {
-                foreach (var tagId in add.Where(t => !existing.Contains((fileId, t))))
-                {
-                    db.FileTags.Add(new FileTag { FileId = fileId, TagId = tagId });
-                    added++;
-                }
-            }
-
-            await db.SaveChangesAsync(cancellationToken);
-        }
-
         if (remove.Count > 0)
         {
             removed = await db
@@ -571,6 +526,34 @@ public sealed class TagService(
 
         return (new FileTagChangeResult(added, removed, results), null);
     }
+
+    /// <summary>The files of a change, each once, by their full paths.</summary>
+    /// <returns>The error when there are none, too many, or one is not a file of the library; else null.</returns>
+    private Dictionary<string, string[]>? ResolveFiles(IReadOnlyList<string> requested, out List<string> files)
+    {
+        files = [];
+        if (requested.Count == 0)
+            return Error("paths", "Name at least one file.");
+        if (requested.Count > MaxFilesPerChange)
+            return Error("paths", $"At most {MaxFilesPerChange} files can be tagged at once.");
+
+        foreach (var path in requested)
+        {
+            if (!TryResolveFile(path, out var fullPath))
+                return Error("paths", $"“{path}” is not a file of the library.");
+            files.Add(fullPath);
+        }
+
+        files = files.Distinct(LibraryPaths.PathComparer).ToList();
+        return null;
+    }
+
+    private Dictionary<string, string[]> NotIndexed(string fullPath) =>
+        Error(
+            "paths",
+            $"“{paths.ToRelative(fullPath)}” cannot be indexed (ignored, or its path is too long), "
+                + $"so it cannot be tagged."
+        );
 
     /// <summary>
     /// Fills what the index knows of the files among <paramref name="items"/>: their <see cref="LibraryItem.Tags"/>,
@@ -600,97 +583,10 @@ public sealed class TagService(
                 i.Kind == ItemKind.Directory ? i with { Indexed = false } : i with { Tags = [], Indexed = false }
             )
             .ToList();
-
         if (folderByFullName.Count > 0)
-        {
-            var folderNames = folderByFullName.Keys.ToList();
-            var indexedFolders = await db
-                .Directories.Where(d => folderNames.Contains(d.FullName))
-                .Select(d => new { d.Id, d.FullName })
-                .ToListAsync(cancellationToken);
-
-            // What each indexed folder holds directly: two GROUP BYs on the parent keys' indexes, never the whole tree.
-            var ids = indexedFolders.Select(f => f.Id).ToList();
-            var counts = new Dictionary<int, int>();
-            if (ids.Count > 0)
-            {
-                var files = await db
-                    .Files.Where(f => ids.Contains(f.DirectoryId))
-                    .GroupBy(f => f.DirectoryId)
-                    .Select(g => new { Id = g.Key, Count = g.Count() })
-                    .ToListAsync(cancellationToken);
-                var folders = await db
-                    .Directories.Where(d => d.ParentId != null && ids.Contains(d.ParentId.Value))
-                    .GroupBy(d => d.ParentId!.Value)
-                    .Select(g => new { Id = g.Key, Count = g.Count() })
-                    .ToListAsync(cancellationToken);
-                foreach (var row in files.Concat(folders))
-                    counts[row.Id] = counts.GetValueOrDefault(row.Id) + row.Count;
-            }
-
-            foreach (var folder in indexedFolders)
-            {
-                if (folderByFullName.TryGetValue(folder.FullName, out var index))
-                {
-                    result[index] = result[index] with
-                    {
-                        Indexed = true,
-                        IndexedItems = counts.GetValueOrDefault(folder.Id),
-                    };
-                }
-            }
-        }
-
-        if (byFullName.Count == 0)
-            return result;
-
-        var names = byFullName.Keys.ToList();
-        var links = await db
-            .FileTags.Where(l => names.Contains(l.File!.FullName))
-            .Select(l => new { l.File!.FullName, l.TagId })
-            .ToListAsync(cancellationToken);
-
-        // One row per indexed file (the page's files at most): its presence, and the resolution and duration of media.
-        var rows = await db
-            .Files.Where(f => names.Contains(f.FullName))
-            .Select(f => new
-            {
-                f.FullName,
-                f.Width,
-                f.Height,
-                f.Duration,
-            })
-            .ToListAsync(cancellationToken);
-        foreach (var row in rows)
-        {
-            if (!byFullName.TryGetValue(row.FullName, out var index))
-                continue;
-            if (items[index].Kind is not (ItemKind.Image or ItemKind.Video or ItemKind.Audio))
-            {
-                result[index] = result[index] with { Indexed = true };
-                continue;
-            }
-
-            var known = row.Width > 0 && row.Height > 0;
-            result[index] = result[index] with
-            {
-                Indexed = true,
-                Width = known ? row.Width : null,
-                Height = known ? row.Height : null,
-                Duration = row.Duration > 0 ? row.Duration : null,
-            };
-        }
-
-        if (links.Count > 0)
-        {
-            var graph = await TagGraph.LoadAsync(db, cancellationToken);
-            foreach (var file in links.GroupBy(l => l.FullName, LibraryPaths.PathComparer))
-            {
-                if (byFullName.TryGetValue(file.Key, out var index))
-                    result[index] = result[index] with { Tags = Summaries(graph, file.Select(l => l.TagId)) };
-            }
-        }
-
+            await ItemIndexData.MarkFoldersAsync(db, folderByFullName, result, cancellationToken);
+        if (byFullName.Count > 0)
+            await ItemIndexData.MarkFilesAsync(db, byFullName, items, result, cancellationToken);
         return result;
     }
 
