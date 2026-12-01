@@ -80,13 +80,9 @@ public sealed class ScanCoordinator(
             _finishedAt = null;
             _message = null;
 
-            var progress = _progress;
+            var scan = new ScanAsked(fullPath, _path, _progress, trigger, scheduleId);
             var token = _current.Token;
-            var relative = _path;
-            Completion = Task.Run(
-                () => RunAsync(fullPath, relative, progress, trigger, scheduleId, token),
-                CancellationToken.None
-            );
+            Completion = Task.Run(() => RunAsync(scan, token), CancellationToken.None);
             return true;
         }
     }
@@ -103,38 +99,18 @@ public sealed class ScanCoordinator(
         }
     }
 
-    private async Task RunAsync(
-        string fullPath,
-        string? relativePath,
-        ScanProgress progress,
-        TaskTrigger trigger,
-        int? scheduleId,
-        CancellationToken cancellationToken
-    )
+    private async Task RunAsync(ScanAsked scan, CancellationToken cancellationToken)
     {
+        var (fullPath, progress) = (scan.FullPath, scan.Progress);
         // From here on, what the scan logs goes into the run's log.
-        var run = history.Begin(BackgroundTaskKind.Scan, relativePath ?? string.Empty, trigger, scheduleId);
+        var run = history.Begin(
+            BackgroundTaskKind.Scan,
+            scan.RelativePath ?? string.Empty,
+            scan.Trigger,
+            scan.ScheduleId
+        );
         logger.LogInformation("Scan of {Path} started", fullPath);
-        ScanState outcome;
-        string? message = null;
-        try
-        {
-            await WaitForOperationsAsync(fullPath, cancellationToken);
-            await indexer.IndexAsync(fullPath, recursive: true, progress, cancellationToken);
-            // Files moved during the scan are only all indexed now, at their old and new places: match them up.
-            await RelinkAsync(progress, cancellationToken);
-            outcome = ScanState.Completed;
-        }
-        catch (OperationCanceledException)
-        {
-            outcome = ScanState.Cancelled;
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Scan of {Path} failed", fullPath);
-            outcome = ScanState.Failed;
-            message = ex.Message;
-        }
+        var (outcome, message) = await ScanAsync(fullPath, progress, cancellationToken);
 
         lock (_gate)
         {
@@ -165,6 +141,32 @@ public sealed class ScanCoordinator(
             },
             outcome == ScanState.Failed ? message : Describe(progress)
         );
+    }
+
+    /// <summary>The scan itself: its outcome, and the failure's message.</summary>
+    private async Task<(ScanState Outcome, string? Message)> ScanAsync(
+        string fullPath,
+        ScanProgress progress,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            await WaitForOperationsAsync(fullPath, cancellationToken);
+            await indexer.IndexAsync(fullPath, recursive: true, progress, cancellationToken);
+            // Files moved during the scan are only all indexed now, at their old and new places: match them up.
+            await RelinkAsync(progress, cancellationToken);
+            return (ScanState.Completed, null);
+        }
+        catch (OperationCanceledException)
+        {
+            return (ScanState.Cancelled, null);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Scan of {Path} failed", fullPath);
+            return (ScanState.Failed, ex.Message);
+        }
     }
 
     /// <summary>The counts of a scan in words, for the task list and the run history.</summary>
