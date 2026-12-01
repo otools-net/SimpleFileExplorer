@@ -266,6 +266,25 @@ public sealed class FolderExclusionRouteTests
         CollectionAssert.AreEqual(new[] { "Media" }, (await ListAsync(_ada)).Select(f => f.Path).ToArray());
     }
 
+    [TestMethod]
+    public async Task AListSetByTheServersConfigurationIsNotChanged()
+    {
+        using var library = new TestLibrary();
+        using var factory = ApiClients.CreateFactory(library, settings => settings["Sfe:Locked:0"] = "scan.*");
+        using var admin = await ApiClients.SetUpAsync(factory, Token);
+
+        using var response = await admin.PutAsJsonAsync(
+            $"{V1}/index/exclusions",
+            new FolderExclusionChange("Media", Scan: true, Trickplay: null, Thumbnails: true),
+            Token
+        );
+
+        Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync(Token);
+        StringAssert.Contains(body, "\"scan\"");
+        StringAssert.Contains(body, "This list is set by the server's configuration: it can't be changed here.");
+    }
+
     private async Task<ExcludedFolder[]> ListAsync(HttpClient client) =>
         (await client.GetFromJsonAsync<ExcludedFolder[]>($"{V1}/index/exclusions", Json, Token))!;
 
