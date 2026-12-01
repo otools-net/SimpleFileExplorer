@@ -188,7 +188,8 @@ Tidy, one component per commit, worst first (add one line per component when sta
   folder count, a named pipe, refused names outside the chosen ones, times before 1980); the body is a nested
   `Extraction` (state in `init` properties, steps `Take`, `Write`, `PathOf`, `Copy`, `MakeFolder`), no longer long
   or deep. Its 10 parameters are left: fewer means changing the 26 test calls (an item of its own, below)
-- [ ] `ArchiveExtractor.Extract`'s 10 parameters (a request record; the tests' calls change with it)
+- [x] `ArchiveExtractor.Extract`'s 10 parameters (2026-12-01): an `ExtractRequest` record, its callbacks as optional
+  init properties, the token a parameter; `FileJobs` and the tests build it
 - [x] `EditableSettings.From`, `ApplyTo` (2026-12-01): a round-trip test first (every setting by reflection, bools and
   enums both ways); each section converts itself (`BrowseSettings.From` / `ApplyTo`…, as `Connections`, `Security`,
   `Mail` did), the models split by subject (`EditableSettingsModels`, `MediaSettingsModels`, `FileSettingsModels`,
@@ -257,12 +258,18 @@ Tidy, one component per commit, worst first (add one line per component when sta
 
 - [ ] `FileJobs` (with `ExtractAsync`, `CompressAsync`): both in steps since 2026-12-01 (`ExtractionRun`, `CompressionRun`;
   pinned: a .gz of one file, an empty archive, a cut zip); the class itself (1190 lines, 13+ dependencies) is left
-- [ ] `Trash`
-- [ ] `PathMoves`
-- [ ] `FileOperations` (with `MoveOnDiskAsync`)
+- [x] `Trash` (15 deps; 2026-12-01): `Trash` keeps the deletes; `TrashListing`, `TrashRestorer`, `TrashPurge` (the
+  purge task, `IDisposable`), `TrashStorage` (rows and folders), `TrashIndex`, `TrashFolderSettings`,
+  `DeletedPreviews`, `TrashChanges`; each logs as `Trash`
+- [x] `PathMoves` (14; 2026-12-01): the coordinator stays; `IndexRowMoves`, `LibraryPathMoves`, `AccountPathMoves`,
+  `PreviewCacheMoves`, the `PathMove` record
+- [x] `FileOperations` (11; 2026-12-01): creating stays; `FileRenames`, `FileDeletes`, `NewNameChecks`, `DiskMoves`
+  (the retried move), `ExistingItem`
 - [x] `RelinkService` (2026-12-01): its cached previews moved into `RelinkPreviews` (9 -> 8 dependencies)
-- [ ] `Uploads`
-- [ ] The 10 optional services in constructors
+- [x] `Uploads` (10; 2026-12-01): the sessions stay; `UploadChunks`, `UploadFinisher`, `UploadArrivals`, the gates in
+  `UploadRecords`
+- [ ] The 10 optional services in constructors: `Trash`, `PathMoves`, `FileOperations` done (2026-12-01: the
+  container always had them; the tests' `CoreServices` registers them); the others with their folders' splits
 - [x] `TrickplayService` (998 -> ~360 lines; 2026-12-01): `TrickplayCache` (folder, `info.json`, keys, deletes),
   `TrickplayGenerator` (ffmpeg runs), `TrickplayVideos` (folder walk), the pass loop in the partial
   `TrickplayService.Passes.cs`; new classes log as `TrickplayService`. Its constructor keeps 8 parameters (the
@@ -291,8 +298,9 @@ Tidy, one component per commit, worst first (add one line per component when sta
   into 4 (`SignInRouteTests`, `SessionRouteTests`, `RightsRouteTests`; each with its own fixture, as the route test
   classes are written); `TaggingTests` and `SearchCombinationTests` into 4 partial files each (one fixture whose
   fields the bodies use); names and bodies unchanged, same `--list-tests`
-- [ ] Test files over 800 lines left: `admin-page.spec.ts` (1152), `items.spec.ts` (1018), `ExploreRouteTests`
-  (893); `access.spec.ts` by component
+- [x] Test files over 800 lines left (2026-12-01): `ExploreRouteTests` into 4 partial files; `admin-page.spec.ts`
+  into 4 specs, `items.spec.ts` into 6, `access.spec.ts` by component into 4; same 1696 tests by name
+  (`agents/tools/readability/split-test-class/`)
 - [ ] `reader.css` split; repeated CSS values as custom properties
 
 ### Phase 8: checks

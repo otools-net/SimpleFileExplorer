@@ -195,8 +195,8 @@ On top of [frontend](frontend.md); from the Angular style guide and Google's Typ
   blank lines.
 - Tests may repeat values to stay readable alone, but not machinery: setup shared by three tests is a helper
   ([testing](testing.md)).
-- One test file per file or feature under test, with its name (`access.spec.ts` covering a whole folder is split
-  along the components it tests). Limit 800 lines.
+- One test file per file or feature under test, with its name (a spec covering a whole folder is split along the
+  components it tests, as `access.spec.ts` was). Limit 800 lines.
 
 ## Refactoring existing code
 

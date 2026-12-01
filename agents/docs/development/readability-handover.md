@@ -5,39 +5,69 @@ Files: [readability-refactoring-plan](readability-refactoring-plan.md) (the chec
 [README](../../tools/readability/README.md)). For the next session that continues the plan; delete it with the plan
 (phase 8).
 
-## Where it stands (2026-12-01, `edge`)
+## Where it stands (2026-12-01 evening, `edge`)
 
 | Phase | State |
 |---|---|
-| 0 Safety net | done |
-| 1 Formatting | done (`dotnet format`) |
-| 2 Long lines | done: CSharpier (C#) and Prettier (client) at 120 columns, comments and strings by scripts |
-| 3 One type per file, `models.ts` by area | done |
-| 4 Templates | moves and line breaks done; the **tidy by hand** is open (see below) |
-| 5 Functions | **in progress**: route maps, `[AsParameters]`, EF, DI, `ArchiveExtractor.Extract`, `EditableSettings`, `Validate` done; the core functions next |
-| 6–8 | not started |
+| 0–3 | done |
+| 4 Templates | done (template and client `.ts` lines over 120 at 0, no template over 400 lines) |
+| 5 Functions | nearly done: the server list except `FileJobs` (`RunAsync` 108, `ItemAsync` 96, `CopyAsync` 9 params, `MoveAsync` 8) and a few listed in the plan; the client except `uploads.add`/`upload`, `viewer`'s computed, `csv-view.onTableKeydown`, `quick-links.targetEntries` |
+| 6 Classes | in progress: `Trash`, `PathMoves`, `FileOperations`, `Uploads`, `TrickplayService`, `TagService`, `DirectoryIndexer`, `RelinkService` done; `ArchiveCatalog`, `ArchiveReader`, `Archives`, `SettingsService`, `LibraryBrowser`, `KeepAliveService` done on `readability-media` (see below); `FileJobs`, `AccessService`, `RightCatalog`, the big endpoints files and the client components open |
+| 7 Rules no tool measures | server test files over 800 lines split, client specs too; `catch (Exception)`, doc comments, async, client assertions open |
+| 8 Checks | not started |
+| 9 Folders and namespaces | planned (after 6) |
 
-What is still over the limits (`node agents/tools/readability/measure.mjs`):
+Still over the limits on `edge` (`measure.mjs`, before `readability-media` is in): server 15 files over 400 lines,
+5 functions over 60 lines, 31 with more than 5 parameters, 1 class over 8 dependencies; client 17 files over 400,
+3 long functions, 5 heavy classes; 8 style files over 400 (`reader.css` first).
 
-| | server | client | templates |
-|---|---|---|---|
-| lines over 120 | 22 | 16 | 73 |
-| functions over 60 lines | 62 | 9 | |
-| nested deeper than 3 | 16 | 7 | |
-| more than 5 parameters | 41 | 2 | |
-| classes over 8 dependencies | 6 | 5 | |
-| files over 400 lines | 29 | 17 | 2 (`admin-page`, `archive-view`) |
+## Work paused on 2026-12-01 (resume here)
+
+The session ran 4–5 agents in parallel, each in its own git worktree (`<tmp>` = the system temp folder), and the lead
+integrated their branches. Paused for usage limits; nothing pushed.
+
+| Branch (worktree `<tmp>/sfe-<name>`) | State at the pause | To do first |
+|---|---|---|
+| `readability-media` | 10 commits ready (`ArchiveCatalog` …`KeepAliveService`), rebased on `edge`, full suite passed on the branch | fast-forward `edge`, full suite, tick the plan (lines in its commit messages), `--write-baseline` |
+| `readability-files` | phase 7: `3901e3d6`, 4 commits after its phase 6 batch (on `edge`): broad catches in `Try…` methods (none narrowed), doc comments of `Core/Files`; targeted tests passed, no full suite yet | full suite and Linux, integrate; then docs of `Transfers` (49) and `Sync` (24), async names (`token` → `cancellationToken`, ~56), `ItemsBeingWritten.Raise` drops a listener's exception unlogged (decide) |
+| `readability-api` | `fdf54a04`, 5 commits: 6-parameter functions (services records, `MovedRules`), `RightCatalog` pinned (`RightCatalog/catalog.txt`) and split by area (655 → 79), `AccessService` partials (808 → 141), `LibraryEndpoints` split (no full suite on that one); the stash "api: AccessEndpoints split" (builds, references identical, untested) | full suite, then integrate; open: `FileSearchService.SearchAsync`, `FolderRuleService.SetAsync`/`BeginMoveAsync` (callers in `FileJobs`, `FileOperations`, ~60 tests), `SessionEndpoints`/`FileEndpoints`/`ExploreEndpoints` splits (drafts in the agent's temp folder, not building) |
+| `readability-client` | `e4e3431b`, 7 commits: `uploads.ts` split and `add`/`upload` in steps, `QuickLinksComponent`, `MainMenuComponent`, `FolderMenu`, `LibraryPageComponent` (dependencies ≤ 8); unit specs passed per commit | full web suite and the e2e quick set, then integrate; open: `ViewerComponent` (12), 15 files over 400 lines, the viewer computed, `csv-view.onTableKeydown`, client phase 7, the "Copy link" toast code written 3 times |
+| `readability-tests` | nothing new after batch 2 (on `edge`); the stash "batch3 wip" (`git stash list`): a `Recurrence` record for `ScheduleCalculator.Next`/`NextRuns` and `TaskHistory.Run(row)`, builds, untested | check and commit the stash; `catch (Exception)` in Connections, Mail, Tasks, Logs reviewed: none to narrow, the logged ones to move into `Try…` methods; ~386 public members without doc comments (many `<inheritdoc/>`) |
+| `readability-lead` | equal to `edge`; next: `FileJobs` (below) | |
+
+Stashes are shared by all worktrees: pick them by message from `git stash list`, apply each in its own
+worktree. Uncommitted on the main checkout at the pause: the plan, `readability.md` and this file (ticks of the last round),
+committed with the pause if the suite on `edge` passed; else check `git status` first.
+
+**Integrating a branch:** `git -C <worktree> status` clean, `git branch -f int-x <last checked commit>`,
+`git rebase edge int-x` (commits already on `edge` drop out), `git merge --ff-only int-x` on `edge`, then the full
+suite with the web client (`run.mjs dotnet web`; the first .NET build after client changes may fail with "No file
+exists for the asset": run it again), tick the plan, `measure.mjs --write-baseline`, commit. Never fast-forward to
+commits the agent hasn't reported as checked.
+
+**`FileJobs` (the lead's next item, phase 5 + 6 together):** pin `RunAsync`'s "the folder they would go to was not
+found" first (no test has it). Split planned: `FileJobs` keeps `Start`, `RunAsync` in steps and `Dispose`;
+`FileTransfers` (`ItemAsync`, merges), `JobMoves` (`MoveAsync`, `RemoveEmptiedAsync`), `JobCopies` (`CopyAsync`),
+`JobExtractions` (+ `ExtractedPlacing`), `JobCompressions` (+ zip placing), `IndexPathLength` (the index's path
+limit), `NoRoomException` in its own file; a `JobItem` record (path, source, destination, their library paths,
+folder) and a `JobTarget` (path, full) for the parameters; the copied folders kept on `JobRun`; `PartialItems`
+registered once and shared; every new class logs as `FileJobs`. Then `LibraryCopies.AfterAsync` (7) and
+`FolderAsync` (6) take the record.
+
+**Sub-agents (if used again):** one batch per agent, then a fresh agent for the next (contexts fill up). Each works
+in its own worktree on its own files, commits there as `dev@otools.net`, runs the checks below, never edits
+`baseline.json`, the plan, this file or `AGENTS.md`, and ends with a report: commits, items done and left, lines for
+the plan, traps. Test runs share 2 slots machine-wide (`slots.mjs`); Linux runs need an absolute
+`SFE_LINUX_COPY` per agent.
 
 ## How to resume
 
-1. Read the plan's Progress list: take the **first unticked item of phase 5**, then the core functions in the order
-   listed. Tick each item in the commit that does it. Paused 2026-12-01 after
-   `SettingsService.Validate` (tree clean); next: `SettingsService.SaveChangesAsync` (pin its paths first).
-2. One function (or one endpoints file for `[AsParameters]`) per commit, message `claude: refactoring: …`; no
-   `CHANGELOG.md` line, no version bump.
-3. Before a function whose paths no test pins (most core functions of phase 5: `ArchiveExtractor.Extract`,
-   `FileJobs.ExtractAsync`, `SettingsService.Validate`…), add the tests that pin them **in a commit before** the
-   refactoring.
+1. Integrate `readability-media` (table above), then each other branch as its agent's report or its last commits
+   show it checked.
+2. Take the open items of phases 5–7 from the plan's Progress list; tick each in the commit that does it.
+3. One function or one class per commit, message `claude: refactoring: …`; no `CHANGELOG.md` line, no version bump.
+4. Before a function whose paths no test pins, add the tests that pin them **in a commit before** the refactoring,
+   and break the code once to see them fail.
 
 ## Checks for every commit
 
@@ -177,3 +207,11 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
   2026-12-01, not caused by the refactoring). Worth a look as a race of its own.
 - `SFE_LINUX_COPY` takes an absolute Linux path (`/home/<user>/sfe-<name>`): a quoted `$HOME/…` passed through
   `WSLENV` is not expanded, and the script then copies the repository into a folder named `$HOME` inside it.
+- Never run `rewrap-comments.mjs` on `src` or `tests`: it rewraps every comment paragraph in hundreds of files.
+  Name the files.
+- `npx prettier --write <glob>` rewrites the line endings of other specs in a CRLF working copy: name the files.
+  `prettier --check` flags untouched files there for the same reason.
+- `measure.mjs` counts characters; `awk length` counts bytes (curly quotes count 3).
+- `run.mjs web` leaves a `vitest.json` in its run folder: two runs' tests can be compared by name.
+- To integrate an agent's batch while it keeps working: `git branch -f int-x <its last reported commit>`,
+  `git rebase edge int-x`, fast-forward `edge`. Its later rebase drops those commits as already applied.
