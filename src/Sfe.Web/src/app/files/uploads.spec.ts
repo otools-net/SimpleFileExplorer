@@ -364,4 +364,88 @@ describe('UploadQueue behind a proxy', () => {
         expect(sizes.slice(1)).toEqual([4 * 1024 * 1024, 4 * 1024 * 1024, 1024 * 1024]);
         expect(queue.batches()[0].items[0].state).toBe('done');
     });
+
+    it('marks every file failed when the names can not be checked, and sends nothing', async () => {
+        await setUp();
+        const queue = TestBed.inject(UploadQueue);
+        api.checkUploads.mockRejectedValue(new ApiError(0, 'The server is not reachable'));
+
+        await queue.add(
+            [
+                { file: file('a.txt'), name: 'a.txt' },
+                { file: file('b.txt'), name: 'b.txt' },
+            ],
+            'Media',
+        );
+        await settle();
+
+        expect(queue.batches()[0].items.map((i) => [i.state, i.message])).toEqual([
+            ['failed', 'The server is not reachable'],
+            ['failed', 'The server is not reachable'],
+        ]);
+        expect(api.startUpload).not.toHaveBeenCalled();
+    });
+
+    it('starts again an upload the server no longer has', async () => {
+        await setUp();
+        const queue = TestBed.inject(UploadQueue);
+        api.checkUploads.mockResolvedValue({ existing: [], canReplace: false });
+        api.startUpload.mockResolvedValueOnce(upload({ id: 'old' })).mockResolvedValueOnce(upload({ id: 'new' }));
+        api.sendUploadChunk
+            .mockRejectedValueOnce(new ApiError(404, 'Not Found'))
+            .mockResolvedValueOnce(upload({ received: 10 }));
+        api.finishUpload.mockResolvedValue(item('Media/new.txt'));
+
+        await queue.add([{ file: file('new.txt'), name: 'new.txt' }], 'Media');
+        await settle();
+
+        expect(api.sendUploadChunk.mock.calls.map((call) => [call[0], call[1]])).toEqual([
+            ['old', 0],
+            ['new', 0],
+        ]);
+        expect(api.finishUpload).toHaveBeenCalledWith('new', 'ask', null);
+        expect(queue.batches()[0].items[0].state).toBe('done');
+    });
+
+    it('asks when the name was taken since the check, skips, or says why the server refused it', async () => {
+        await setUp();
+        const queue = TestBed.inject(UploadQueue);
+        api.checkUploads.mockResolvedValue({ existing: [], canReplace: false });
+        api.startUpload.mockResolvedValue(upload());
+        api.sendUploadChunk.mockResolvedValue(upload({ received: 10 }));
+        api.finishUpload
+            .mockResolvedValueOnce({ type: 'file-exists' })
+            .mockResolvedValueOnce(null)
+            .mockResolvedValueOnce({ type: 'scan-running', detail: 'A scan runs there.' });
+
+        const files = ['a.txt', 'b.txt', 'c.txt'].map((name) => ({ file: file(name), name }));
+        await queue.add(files, 'Media');
+        await settle();
+
+        const states = queue.batches()[0].items.map((i) => [i.name, i.state, i.exists, i.message]);
+        expect(states).toEqual([
+            ['a.txt', 'asking', true, null],
+            ['b.txt', 'skipped', false, null],
+            ['c.txt', 'failed', false, 'A scan runs there.'],
+        ]);
+    });
+
+    it('stops sending a file paused between two chunks', async () => {
+        await setUp();
+        const queue = TestBed.inject(UploadQueue);
+        const size = 9 * 1024 * 1024;
+        api.checkUploads.mockResolvedValue({ existing: [], canReplace: false });
+        api.startUpload.mockResolvedValue(upload({ size }));
+        api.sendUploadChunk.mockImplementation((_id, offset, chunk) => {
+            queue.pause(queue.batches()[0].items[0]);
+            return Promise.resolve(upload({ size, received: offset + chunk.bytes.size }));
+        });
+
+        await queue.add([{ file: new File([new Uint8Array(size)], 'big.bin'), name: 'big.bin' }], 'Media');
+        await settle();
+
+        expect(api.sendUploadChunk).toHaveBeenCalledTimes(1);
+        expect(api.finishUpload).not.toHaveBeenCalled();
+        expect(queue.batches()[0].items[0].state).toBe('paused');
+    });
 });
