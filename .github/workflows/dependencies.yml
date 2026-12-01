@@ -1,0 +1,56 @@
+# Known vulnerabilities in what SFE ships (audit B11 of agents/docs/development/security-audit-2026-12.md): the
+# NuGet packages of the solution, transitive ones included, and the web client's npm packages that end up in the app
+# (dev tools left out). A finding fails the run, which GitHub tells the repository's owner by e-mail.
+# - weekly (Monday morning): a hole found in a package already used;
+# - a push to edge: a package just added or updated;
+# - "Run workflow" (Actions tab).
+name: Dependencies
+
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  push:
+    branches: [edge]
+  workflow_dispatch:
+
+concurrency:
+  group: dependencies-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nuget:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Vulnerable NuGet packages
+        run: |
+          dotnet restore Sfe.slnx -p:SfeSkipWebClient=true --nologo
+          dotnet list Sfe.slnx package --vulnerable --include-transitive | tee vulnerable.txt
+          # The command answers 0 either way: a project with findings says "has the following vulnerable packages".
+          if grep -q 'has the following vulnerable packages' vulnerable.txt; then
+            echo "::error::Vulnerable NuGet packages: update them (the list above names each with its advisory)."
+            exit 1
+          fi
+
+  npm:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Vulnerable npm packages of the web client
+        working-directory: src/Sfe.Web
+        # npm audit reads the lock file against the registry's advisories: nothing is installed. Non-zero on a finding.
+        run: npm audit --omit=dev

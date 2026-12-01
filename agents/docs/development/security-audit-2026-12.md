@@ -292,6 +292,9 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
   --include-transitive` and `npm audit --omit=dev`, failing on a finding; the Docker image's base and its `ffmpeg`
   package rebuilt on a schedule too, since an image built once keeps its old ffmpeg.
 
+- **Status: fixed** (2026-12-01, plan 2.5): `.github/workflows/dependencies.yml` and `image-rebuild.yml`; both
+  commands checked locally (no finding), the workflows seen only once pushed.
+
 ### B12 — Open from the earlier audits, seen from the internet
 
 - **A1, links followed out of the library (default `Follow`):** with uploads open to accounts from the internet, the

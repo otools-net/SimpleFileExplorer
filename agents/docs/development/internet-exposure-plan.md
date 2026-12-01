@@ -127,7 +127,10 @@ each**, in order. Delete this plan once its last step is ticked, moving what sta
   `New`), repeats logged at most once a minute per name. Wrong access tokens count per address **and** lookup part;
   the address as a whole is blocked only after many different wrong lookups. Tests: `SignInLimitTests`,
   `AccessTokenAuthenticationTests` (a wrong token no longer blocks a right one from the same address).
-- [ ] **2.5 Dependencies checked in CI** (B11, S). A workflow run weekly and on `edge`: `dotnet list package
+- [x] **2.5 Dependencies checked in CI** (B11, S). Done 2026-12-01: `dependencies.yml` (weekly, `edge`, manual;
+  the dotnet command exits 0 with findings: the output is searched), `image-rebuild.yml` (weekly, from the newest
+  `vX.Y.Z` tag, no cache, pull; `latest`, version, `X.Y`). **Not run here:** both commands pass locally; the
+  workflows themselves are seen working only once pushed (check the Actions tab after the next push). A workflow run weekly and on `edge`: `dotnet list package
   --vulnerable --include-transitive` and `npm audit --omit=dev`, failing on a finding. The image rebuilt on a
   schedule so its base and ffmpeg follow their fixes (which tags: see "Open questions"). **Cannot be run here:**
   seen working only once pushed; say so in the tick.
@@ -235,7 +238,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 ## Handover (read first when resuming)
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
-  2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2, 2.4. Next: 2.5, 2.6.
+  2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2, 2.4, 2.5. Next: 2.6.
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
   `api.service.ts` (+1, 1.3): both were already over their limits; `exposure-texts.ts` (7 long `$localize` lines)
   and `exposure-check.component.html` (1) came with 1.3; `ApiTests.cs` was over before this plan. The

@@ -44,9 +44,13 @@ of the checklist.
 | Tag | What |
 |---|---|
 | `latest` | The last release |
-| `1.80.0` | That release, never changed: pin it to update only when you choose |
+| `1.80.0` | That release: pin it to update only when you choose |
 | `1.80` | The last fix of 1.80 |
 | `edge` | The work not released yet (each change to the main branch): to try, not for your library |
+
+The last release (`latest` and its two tags) is built again every week from the same source, on the newest base
+system and ffmpeg: `docker compose pull` then brings their security fixes without changing SFE. Older versions'
+tags stay as they were.
 
 ### Building it yourself
 

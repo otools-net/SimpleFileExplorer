@@ -27,6 +27,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   the limit at 2, gives each visitor their own address again instead of the CDN's. See
   [docs/configuration.md](docs/configuration.md#sign-in-accounts-and-spaces).
 
+### Changed
+
+- **The Docker image of the last release is rebuilt every week** on the newest base system and ffmpeg (same SFE):
+  pulling `latest` brings their security fixes. See [docs/docker.md](docs/docker.md#image-tags).
+
 ### Fixed
 
 - **Flash viewer on Safari (iPhone, iPad, Mac):** movies play; Ruffle's player was refused there and only an error

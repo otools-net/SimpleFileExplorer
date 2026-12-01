@@ -30,7 +30,11 @@ Files: `Dockerfile`, `build/docker/entrypoint.sh`, `.dockerignore`, `docker-comp
 - Never built by `build/build.sh` / `build.ps1` (decided 2026-10-19); published by GitHub Actions
   (`.github/workflows/docker-image.yml`: tests, then `ghcr.io/otools-net/sfe` for both platforms; tags `vX.Y.Z` →
   version, `X.Y`, `latest`; `main` → `edge`; the `edge` branch → nothing; a manual run may add a tag of its own):
-  `.github/workflows/docker-image.yml`.
+  `.github/workflows/docker-image.yml`. Every Monday `.github/workflows/image-rebuild.yml` rebuilds the newest
+  release tag without pre-release (no cache, base pulled) and republishes its version, `X.Y` and `latest` (owner's
+  decision, 2026-12-01). `.github/workflows/dependencies.yml` (Mondays and each push to `edge`) fails on a
+  vulnerable NuGet package (`dotnet list … --vulnerable --include-transitive`) or npm package of the client
+  (`npm audit --omit=dev`).
 - `SFE_COMMIT` (build argument) → `-p:SourceRevisionId`: the commit shown next to the version, as `.git` isn't in the
   build context.
 - Docker Desktop not running gives "failed to connect … docker_engine": start it and wait for `docker version` to
