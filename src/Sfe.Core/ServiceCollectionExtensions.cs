@@ -196,6 +196,16 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ItemsBeingWritten>();
         services.AddSingleton<LibraryClashes>();
         services.AddSingleton<LibraryCopies>();
+        services.AddSingleton<PartialItems>();
+        services.AddSingleton<IndexPathLength>();
+        services.AddSingleton<JobMoves>();
+        services.AddSingleton<JobCopies>();
+        services.AddSingleton<FileTransfers>();
+        services.AddSingleton<ExtractedPlacing>();
+        services.AddSingleton<JobExtractions>();
+        services.AddSingleton<ZipPlacing>();
+        services.AddSingleton<JobCompressions>();
+        services.AddSingleton<JobEndings>();
         services.AddSingleton<FileJobs>();
         services.AddSingleton<Transfers.LibraryTransfers>();
         services.AddSingleton<Transfers.LibraryTransferTags>();

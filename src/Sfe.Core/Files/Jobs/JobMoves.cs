@@ -1,0 +1,118 @@
+using Microsoft.Extensions.Logging;
+using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Indexing;
+
+namespace Otools.Net.Sfe.Core.Files;
+
+/// <summary>
+/// The moves of the library's file jobs (<see cref="FileJobs"/>): an item moved on the disk, what SFE knows by its
+/// path moved with it (<see cref="PathMoves"/>, folder rules), and a merged folder removed once a move emptied it.
+/// </summary>
+public sealed class JobMoves(
+    ScanCoordinator scans,
+    PathMoves moves,
+    TenantBinding tenant,
+    ILogger<FileJobs> logger,
+    FolderRuleService? rules = null
+)
+{
+    internal async Task<FileJobItem> MoveAsync(JobRun job, JobItem item, CancellationToken token)
+    {
+        using var hold = scans.TryBeginOperation(item.Source, item.Destination);
+        if (hold is null)
+            return LibraryClashes.ScanRunning(item.Path);
+
+        var (ruleMove, refusal) = await BeginRuleMoveAsync(job, item, token);
+        if (refusal is not null)
+            return refusal;
+
+        await using (ruleMove)
+        {
+            try
+            {
+                FileTree.Move(item.Source, item.Destination, item.IsFolder);
+            }
+            catch
+            {
+                if (ruleMove is not null)
+                    await ruleMove.AbortAsync(CancellationToken.None);
+                throw;
+            }
+            // The disk has changed: what follows is not stopped by a cancel.
+            await moves.MoveAsync(item.Source, item.Destination, item.IsFolder, CancellationToken.None);
+            if (ruleMove is not null)
+                await ruleMove.CompleteAsync(CancellationToken.None);
+        }
+        logger.LogInformation(
+            "{Account} moved {Path} to {Target}",
+            job.Actor.Name,
+            item.SourcePath,
+            item.DestinationPath
+        );
+        return new FileJobItem(item.Path, item.DestinationPath, FileOperationStatus.Done);
+    }
+
+    /// <summary>
+    /// The move of a folder's rules begun (none for a file, or without rules); refused when rules are set for a folder
+    /// of its name where it goes.
+    /// </summary>
+    private async Task<(FolderRuleMove? Move, FileJobItem? Refusal)> BeginRuleMoveAsync(
+        JobRun job,
+        JobItem item,
+        CancellationToken token
+    )
+    {
+        if (!item.IsFolder || rules is null || tenant.TenantId is not { } tenantId)
+            return (null, null);
+        var begun = await rules.BeginMoveAsync(
+            tenantId,
+            item.SourcePath,
+            item.DestinationPath,
+            job.Request.KeepAccess,
+            job.Actor.AccountId,
+            token
+        );
+        if (begun.Status == AccessStatus.Ok)
+            return (begun.Value, null);
+
+        return (
+            null,
+            new FileJobItem(
+                item.Path,
+                null,
+                FileOperationStatus.Conflict,
+                begun.Problem is not null
+                    ? $"“{JobPaths.Base(item.DestinationPath)}” can't go there: folder rules are set for a folder of "
+                        + $"that name. An administrator can remove them or point them elsewhere."
+                    : begun.Errors?.Values.SelectMany(e => e).FirstOrDefault()
+            )
+        );
+    }
+
+    /// <summary>
+    /// The folder a move merged goes when nothing is left in it: its index row, its own folder rules and default tags
+    /// with it (what it held took what SFE knew of each). One still holding what was left out stays.
+    /// </summary>
+    internal async Task RemoveEmptiedAsync(JobRun job, MergedFolder folder)
+    {
+        using var hold = scans.TryBeginOperation(folder.Source);
+        try
+        {
+            if (hold is null || Directory.EnumerateFileSystemEntries(folder.Source).Any())
+                return;
+            Directory.Delete(folder.Source);
+            if (rules is not null && tenant.TenantId is { } tenantId)
+                await rules.TakeTreeAsync(tenantId, folder.SourcePath, CancellationToken.None);
+            await moves.ForgetMergedAsync(folder.Source, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(
+                ex,
+                "{Account} merged {Path}, which stays: it could not be removed",
+                job.Actor.Name,
+                folder.SourcePath
+            );
+        }
+    }
+}

@@ -259,8 +259,12 @@ Tidy, one component per commit, worst first (add one line per component when sta
 
 ### Phase 6: classes (one item each; its split written here before starting)
 
-- [ ] `FileJobs` (with `ExtractAsync`, `CompressAsync`): both in steps since 2026-12-01 (`ExtractionRun`, `CompressionRun`;
-  pinned: a .gz of one file, an empty archive, a cut zip); the class itself (1190 lines, 13+ dependencies) is left
+- [x] `FileJobs` (1190 lines, 16 dependencies; 2026-12-02; `RunAsync` pinned first: the target folder not found or
+  read-only): `FileJobs` keeps `Start`, `RunAsync` in steps and `Dispose` (160 lines, 8 dependencies);
+  `FileTransfers` (one item in steps, merges), `JobMoves`, `JobCopies`, `JobExtractions` + `ExtractedPlacing`,
+  `JobCompressions` + `ZipPlacing`, `JobEndings` (what a job's end refreshes), `IndexPathLength`; records `JobItem`,
+  `JobTarget`; the copied folders on `JobRun`; `PartialItems` registered once; `NoRoomException` in its file. Each
+  logs as `FileJobs`. `LibraryCopies.AfterAsync` (7) and `FolderAsync` (6) are next
 - [x] `Trash` (15 deps; 2026-12-01): `Trash` keeps the deletes; `TrashListing`, `TrashRestorer`, `TrashPurge` (the
   purge task, `IDisposable`), `TrashStorage` (rows and folders), `TrashIndex`, `TrashFolderSettings`,
   `DeletedPreviews`, `TrashChanges`; each logs as `Trash`

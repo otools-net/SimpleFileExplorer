@@ -63,6 +63,11 @@ internal sealed class JobRun(
     /// <summary>The partial folders the job writes into.</summary>
     public ConcurrentBag<string> Partials { get; init; } = [];
 
+    /// <summary>
+    /// The folders a library job copied or extracted, in the library: each scanned when the job ends.
+    /// </summary>
+    public List<string> CopiedFolders { get; } = [];
+
     /// <summary>A transfer's connection it reads from; null for the library.</summary>
     public int? FromConnection { get; init; }
 

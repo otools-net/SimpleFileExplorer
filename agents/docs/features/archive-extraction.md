@@ -1,7 +1,7 @@
 # Archive extraction
 
 Code: `Core/Files/Compression/ArchiveExtractor.cs` (writing entries), `ArchiveReader.ReadThrough` (one pass),
-`FileJobs.ExtractAsync` (the job: partial folder, placing, rights, indexing), `ExploreEndpoints.Extract`
+`Files/Jobs/JobExtractions.cs` (the job: partial folder, rights; `ExtractedPlacing`: placing, indexing), `ExploreEndpoints.Extract`
 (`POST api/files/jobs/extract`: ids → paths, unlock → password); client `files/extract.dialog.ts`,
 `FileTransfers.extract`/`canExtract`, `ItemMenu` (`extractBeside`, `extract`), the archive viewer's **Extract…**,
 `isExtractable` in `formats/formats.ts`. Tests: `ArchiveExtractorTests`, `ExtractJobTests`, `ExploreRouteTests`
@@ -50,7 +50,7 @@ Code: `Core/Files/Compression/ArchiveExtractor.cs` (writing entries), `ArchiveRe
 - Then placed: `NewFolder` (default) → the one top folder keeps its name, else the stem (`StemOf`: `.tar.gz` too); a
   taken name gets `KeepBoth`. Not `NewFolder` → each top item through `ClashAsync` (asked, `forAll`). A `.gz` alone
   never gets a folder of its own.
-- Names no route reaches (`.sfe` at the root, its 8.3 name `SFE~1`): `FileJobs.Reserved` (`TryResolve` of the
+- Names no route reaches (`.sfe` at the root, its 8.3 name `SFE~1`): `LibraryClashes.Reserved` (`TryResolve` of the
   target-relative path) — `ClashAsync` refuses them for every job kind (never placed, never replacing the work folder),
   the new folder's name takes another (`.sfe (2)`). Test: `ExtractJobTests.NothingIsPlacedIntoTheWorkFolderNorReplacesIt`.
 - Any failure while extracting (wrong password, disk full `NoRoomException`, cancel) deletes the partial folder.

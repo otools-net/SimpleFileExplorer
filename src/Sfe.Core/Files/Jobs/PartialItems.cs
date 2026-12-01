@@ -9,13 +9,13 @@ namespace Otools.Net.Sfe.Core.Files;
 /// jobs write into: a free name for one, the one written now told to open listings, its final name, removing one, and
 /// removing those a stopped job left.
 /// </summary>
-internal sealed class PartialItems(JobBoard board, LibraryBrowser browser, ILogger logger)
+public sealed class PartialItems(JobBoard board, LibraryBrowser browser, ILogger<FileJobs> logger)
 {
     /// <summary>
     /// The job writes <paramref name="partial"/> now, to be named <paramref name="name"/>: listed again, its progress
     /// told to open listings (<see cref="ItemsBeingWritten"/>) until <see cref="Wrote"/>.
     /// </summary>
-    public void Writes(JobRun job, string partial, string name, long total)
+    internal void Writes(JobRun job, string partial, string name, long total)
     {
         job.Writing = browser.Writing.Begin(partial, name, total);
         browser.Invalidate(Path.GetDirectoryName(partial)!);
@@ -24,7 +24,7 @@ internal sealed class PartialItems(JobBoard board, LibraryBrowser browser, ILogg
     /// <summary>
     /// Creates <paramref name="partial"/> (a file: never one another job made); the result is its path.
     /// </summary>
-    public static string Create(string partial, bool isFolder)
+    internal static string Create(string partial, bool isFolder)
     {
         if (isFolder)
             Directory.CreateDirectory(partial);
@@ -34,7 +34,7 @@ internal sealed class PartialItems(JobBoard board, LibraryBrowser browser, ILogg
     }
 
     /// <summary>Removes the partial file or folder <paramref name="partial"/>, whichever it is.</summary>
-    public void Remove(string partial)
+    internal void Remove(string partial)
     {
         if (Directory.Exists(partial))
             RemoveFolder(partial);
@@ -42,7 +42,7 @@ internal sealed class PartialItems(JobBoard board, LibraryBrowser browser, ILogg
             RemoveFile(partial);
     }
 
-    public static void Wrote(JobRun job)
+    internal static void Wrote(JobRun job)
     {
         job.Writing?.Dispose();
         job.Writing = null;
@@ -52,7 +52,7 @@ internal sealed class PartialItems(JobBoard board, LibraryBrowser browser, ILogg
     /// The whole copy <paramref name="partial"/> takes its name, or a keep-both one when an item of that name came
     /// meanwhile; the result is where it went.
     /// </summary>
-    public static string Place(string partial, string destination, bool isFolder)
+    internal static string Place(string partial, string destination, bool isFolder)
     {
         var folder = Path.GetDirectoryName(destination)!;
         var taken = LibraryClashes.Taken(folder);
@@ -76,7 +76,7 @@ internal sealed class PartialItems(JobBoard board, LibraryBrowser browser, ILogg
     /// A free <c>name.sfe-partial</c> in <paramref name="folder"/> (its name cut to stay a valid one), for a folder or
     /// a file.
     /// </summary>
-    public static string FreeName(string folder, string stem)
+    internal static string FreeName(string folder, string stem)
     {
         stem = stem.Length > 200 ? stem[..200].TrimEnd('.', ' ') : stem;
         for (var n = 1; n <= FileNames.MaxKeepBothAttempts; n++)
@@ -92,7 +92,7 @@ internal sealed class PartialItems(JobBoard board, LibraryBrowser browser, ILogg
     /// Partial folders an extraction left in <paramref name="folder"/> when the server stopped during it: removed at
     /// the next extraction there, unless a running job writes into one.
     /// </summary>
-    public void RemoveLeftovers(JobRun job, string folder)
+    internal void RemoveLeftovers(JobRun job, string folder)
     {
         try
         {
@@ -115,7 +115,7 @@ internal sealed class PartialItems(JobBoard board, LibraryBrowser browser, ILogg
         }
     }
 
-    public void RemoveFolder(string partial)
+    internal void RemoveFolder(string partial)
     {
         try
         {
@@ -132,7 +132,7 @@ internal sealed class PartialItems(JobBoard board, LibraryBrowser browser, ILogg
         }
     }
 
-    public void RemoveFile(string partial)
+    internal void RemoveFile(string partial)
     {
         try
         {

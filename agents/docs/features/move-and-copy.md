@@ -1,7 +1,8 @@
 # Move and copy (file management, phase 4)
 
-Code: `src/Sfe.Core/Files/FileJobs.cs` (jobs, `IFileJobAccess`), `Files/Jobs/` (`JobRun` answers, `LibraryClashes`,
-`LibraryCopies` writing copies, `MergeTally`), `Api/Security/FileJobAccess.cs`,
+Code: `src/Sfe.Core/Files/FileJobs.cs` (jobs, `IFileJobAccess`), `Files/Jobs/` (`FileTransfers`: one item and
+merges; `JobMoves`, `JobCopies`, `JobRun` answers, `LibraryClashes`, `LibraryCopies` writing copies, `MergeTally`,
+`PartialItems`, `IndexPathLength`, `JobEndings`), `Api/Security/FileJobAccess.cs`,
 `Api/Endpoints/FileEndpoints.cs` (`api/files/jobs…`); client `app/files/` (`file-transfers.ts` service and clipboard,
 `transfer.dialog.ts` picker and confirmations, `operations-panel.component.ts` panel and drops). Tests: `FileJobsTests`,
 `FileJobRouteTests`, `FolderMergeTests`, `transfer.spec.ts`. User docs:
@@ -58,7 +59,7 @@ Extractions are jobs of the same kind: [archive-extraction](archive-extraction.m
 - **Merge** (`ConflictChoice.Merge`, step 4.1): offered (`canMerge`) only between two folders, neither a link, the one
   there not holding the one coming, and with the job's right (move, copy, extract: `ClashCheck.MergeRight`) in the
   folder there. `answer` with `merge` when it can't: 409.
-  - Moves and copies: `FileJobs.MergeAsync` runs each entry of the folder through `ItemAsync` with the folder there as
+  - Moves and copies: `FileTransfers.MergeAsync` runs each entry of the folder through `ItemAsync` with the folder there as
     target, so every rule of a single item holds (rights read again, scan gate, partial copies, a clash asked, merged
     again below); a copy leaves links out. One result for the folder (`MergeTally`): done, or the first problem's
     status (failed if any failed) with "N items were left out" and its reason; `newPath` the folder there, `merged`.
@@ -66,7 +67,7 @@ Extractions are jobs of the same kind: [archive-extraction](archive-extraction.m
     (`TakeTreeAsync`, dropped: its sub-folders took theirs along, `keepAccess` pinned them), its index row and default
     tags (`PathMoves.ForgetMergedAsync`); settings, schedules and quick links naming it stay, as for a deleted folder.
     One still holding what was left out stays with its rules.
-  - Extraction: `FileJobs.PlaceAsync` places a merged folder's entries recursively with the same questions.
+  - Extraction: `ExtractedPlacing.PlaceItemsAsync` places a merged folder's entries recursively with the same questions.
   - Transfers: the name is kept; `CreateFolderAsync` of both sides returns the folder there, and each child is
     already asked. Moves inside a connection (provider moves, `PlaceConflict`) don't merge.
   - Uploads are files: `merge` behaves as `ask`.
