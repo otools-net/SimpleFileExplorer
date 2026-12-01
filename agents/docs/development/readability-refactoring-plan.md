@@ -247,6 +247,8 @@ Tidy, one component per commit, worst first (add one line per component when sta
     `AccessDbContext.UserTables.cs`; EF models unchanged) (2026-12-01)
   - [x] Epub `GetEntry`, Archive `Download`, Library `Shared`, `MapSystemEndpoints`, `AuditLogWorker.ExecuteAsync`;
     the long doc comment lines of 17 mail, security and access files (2026-12-01)
+  - [x] `ScheduleCalculator.Next`/`NextRuns` (a `Recurrence` record), `TaskHistory.Run` (made from its started
+    row) (2026-12-02)
   - [x] `ArchiveCatalog.Fill` (`CreateTables`, `WriteEntries`; `Build`/`BuildInMemory` take a `CatalogSource`: 7 -> 4
     and 6 -> 4 parameters), `Search` and `FindIn` in steps (`FindIn` keeps 6 parameters: `ExploreEndpoints` calls
     it), `SevenZipList.EncodedSize` (pinned to the byte first, `SevenZipListTests`) (2026-12-02)
@@ -254,8 +256,10 @@ Tidy, one component per commit, worst first (add one line per component when sta
   (`FlashFrame`), `trickplay-hover.attach` (`CardHover`), `search-explain.clausePhrase` (`parseGroup` and
   `item-menu.entries` were within limits); nested: `settings-form.save`, `listing.store.refresh`, `admin-search`,
   `archive-view.open`, `csv-table.columnsOf`; parameters: `crop.dragRect`, `json-tree.visit`
-- [ ] Client: `uploads.add`/`upload` (nested 4; `uploads.ts` is 460 lines, so after its split), `viewer` computed
-  (104 lines), `csv-view.onTableKeydown` (67), `quick-links.targetEntries` (62)
+- [x] Client (2026-12-02): `uploads.add`/`upload` (pinned first; steps, the items in `upload-parts.ts`), the
+  `viewer`'s menu computed (104, into `ViewerMenu`), `csv-view.onTableKeydown` (pinned first; 67 -> 22, the move in
+  `csv-keys.ts`), `quick-links.targetEntries` (62 -> 3, in `QuickLinkMenu`): the client has no function over the
+  limits left
 
 ### Phase 6: classes (one item each; its split written here before starting)
 
@@ -289,20 +293,30 @@ Tidy, one component per commit, worst first (add one line per component when sta
 - [x] `ArchiveCatalog` (958 -> 368), `ArchiveReader` (619 -> 297), `Archives` (607 -> 249), `SettingsService`
   (746 -> 375), `LibraryBrowser` (490 -> 344), `KeepAliveService` (418 -> 317) (2026-12-02): partial files by
   subject (one class each: they share state or one database); the commit messages say what moved where
-- [ ] `AccessService`, then the other server files over 400 lines (one item each when started)
-- [ ] Client `LibraryPageComponent`, `ItemMenu`, `ViewerComponent`, `MainMenuComponent`, `FolderMenu`,
-  `QuickLinksComponent`
+- [x] `AccessService` (808 -> 141; 2026-12-02): partials `.Tenants.cs`, `.Accounts.cs`, `.Groups.cs` (one class
+  still: 70 callers; services of its own would be a design change); `RightCatalog` (655 -> 79; every right pinned
+  in order first, `RightCatalogTests`): one internal class per area, `RightBuilders`; `LibraryEndpoints` (567 ->
+  126): `BrowseEndpoints`, `FileLinkEndpoints`; `AccessEndpoints`: `AccessUserEndpoints`, `AccessGroupEndpoints`
+  (OpenAPI and routes identical)
+- [ ] The other server files over 400 lines (one item each when started)
+- [x] Client `LibraryPageComponent` (13 -> 8: `LibraryPageKeys`, `ListingNavigation`), `ViewerComponent` (12 -> 8:
+  `ViewerMenu`), `MainMenuComponent` (11 -> 8: `SessionActions`), `FolderMenu` (9 -> 8: `FolderLinkMenu`),
+  `QuickLinksComponent` (10 -> 6: `QuickLinkMenu`) (2026-12-02); `ItemMenu` was within limits
 - [ ] Client files over 400 lines: `archive-view`, `video-player`, `admin-page`, `context-menu`, ~~`settings-schema`~~ (split in `settings/tabs/`, 2026-11-21),
   `json-view`, `listing.store`, `settings-form.service`, `csv-view`, `api.service`, `image-editor`, `subtitles-view`,
   `text-view`, `uploads`, `scope-tags` (one item each when started)
 
 ### Phase 7: rules no tool measures
 
-- [ ] `catch (Exception)` reviewed by folder (narrowing = a fix commit with its test)
-- [ ] Doc comments on public members and exported functions, by folder
+- [ ] `catch (Exception)` reviewed by folder (narrowing = a fix commit with its test): `Files`, `Transfers`, `Sync`
+  done (2026-12-02: none narrowed; best-effort catches moved into `Try…` methods); `Connections`, `Mail`, `Tasks`,
+  `Logs` reviewed, none to narrow, their logged catches still to move into `Try…` methods
+- [ ] Doc comments on public members and exported functions, by folder: `Core/Files` done (2026-12-02;
+  `Compression` aside); `Transfers` (49 missing), `Sync` (24), then the rest (~386 public members, many
+  `<inheritdoc/>`)
 - [ ] Section banners gone with their splits (check what's left)
 - [ ] Client: `)!` assertions, `any`, member order, `protected`/`readonly`, return types
-- [ ] Async: suffixes and `CancellationToken`
+- [ ] Async: suffixes and `CancellationToken` (~56 parameters named `token` to rename `cancellationToken`)
 - [x] Server test files over 800 lines split (2026-12-01): `ApiTests` into 7 classes by subject and `AccessTests`
   into 4 (`SignInRouteTests`, `SessionRouteTests`, `RightsRouteTests`; each with its own fixture, as the route test
   classes are written); `TaggingTests` and `SearchCombinationTests` into 4 partial files each (one fixture whose
