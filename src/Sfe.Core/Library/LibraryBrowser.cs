@@ -58,11 +58,11 @@ public sealed partial class LibraryBrowser(
         string? relativePath,
         int offset,
         int limit,
-        SortField sort = SortField.Name,
-        bool descending = false,
+        ListingOrder? order = null,
         ListingFilter? filter = null
     )
     {
+        var (sort, descending) = order ?? ListingOrder.Default;
         if (!paths.TryResolve(relativePath, out var fullPath))
             return null;
 

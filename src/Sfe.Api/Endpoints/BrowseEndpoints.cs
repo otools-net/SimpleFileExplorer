@@ -102,8 +102,7 @@ internal static class BrowseEndpoints
             path,
             Math.Max(0, offset),
             Clamp(limit, page.DefaultPageSize, page.MaxPageSize),
-            sortField,
-            desc,
+            new ListingOrder(sortField, desc),
             folder.Filter
         );
         if (listing is null)
