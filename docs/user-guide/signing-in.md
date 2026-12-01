@@ -24,9 +24,23 @@ Enter your name and password (names ignore case).
 
 ### Locked out, or forgot the password
 
+![Resetting a forgotten password by e-mail](../images/login-reset.png)
+
+If the server sends e-mail, the link under the form is **Reset the password**. Type the name of your account and
+click **Send a code by e-mail**. If the account has a confirmed e-mail address
+([My account › E-mail](../administration/my-account.md#e-mail)), SFE sends a code to it. The page says the same thing
+for every name, so it doesn't tell anyone which accounts exist. Type the code and a new password twice, then click
+**Set the password and sign in**. The code works once, for 30 minutes. If the server knows its own address, the
+message also has a link that opens this form with the name and code already filled in.
+
+The reset unlocks the account and signs it out everywhere, and SFE sends a message about it to the account's address.
+Then SFE signs you in with the new password. If your account has a second step, the page still asks for its code.
+An administrator chooses which accounts can do this on [System › E-mail](../administration/system.md#e-mail).
+
 ![Recovering an administrator's account](../images/login-recover.png)
 
-**Recover the account** under the form is for server administrators: SFE shows a one-time code where it runs (its
+If your account has no address, click **Other ways back in**. If the server doesn't send e-mail, the link under the
+form is **Recover the account**. This way is for server administrators: SFE shows a one-time code where it runs (its
 console window, or `recovery-code.txt` in its data folder for a service), and that code with a new password unlocks the
 account and signs you in; your other sessions end. Other accounts: ask an administrator to unlock them or set a new
 password. Details: [First start](../first-start.md#locked-out-or-lost-administrator-password).

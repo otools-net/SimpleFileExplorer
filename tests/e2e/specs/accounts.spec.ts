@@ -1,11 +1,12 @@
 // Accounts and the connection on a phone: sign out from the main menu, a session
 // that ended (back to the sign-in page, then where it was), the server not answering (the ⋮ warning), saving a
 // preference. Each signs in on its own: signing out ends the session the other specs share.
-import type { Page } from '@playwright/test';
+import { request, type Page } from '@playwright/test';
 import { expect, openFolder, test } from '../fixtures/test';
 import { expectFitsScreen, expectTapTargets } from '../fixtures/layout';
 import fs from 'node:fs';
-import { accounts, secondStepSecret } from '../paths';
+import path from 'node:path';
+import { accounts, auth, baseURL, mailFolder, secondStepSecret } from '../paths';
 import { totp } from '../fixtures/totp';
 
 /** Signs `sam` (or `account`) in through the page, by finger. */
@@ -22,6 +23,40 @@ async function signIn(page: Page, account: { userName: string; password: string 
         .getByRole('button', { name: /sign in/i })
         .first()
         .tap();
+}
+
+/** Makes an account with a confirmed address (set by the administrator), its own for this test and device. */
+async function accountWithAddress(name: string, password: string): Promise<void> {
+    const admin = await request.newContext({
+        baseURL,
+        storageState: auth('admin'),
+        extraHTTPHeaders: { 'X-SFE-Request': '1' },
+    });
+    const response = await admin.post('api/v1/access/users', {
+        data: {
+            userName: name,
+            password,
+            kind: 'user',
+            isServerAdmin: false,
+            disabled: false,
+            email: `${name}@example.com`,
+        },
+    });
+    expect(response.status(), await response.text()).toBe(201);
+    await admin.dispose();
+}
+
+/** The reset code mailed to `to`, read from the `.eml` files the app writes (scripts/server.mjs). */
+async function mailedCode(to: string): Promise<string> {
+    let code = '';
+    await expect(async () => {
+        const files = fs.existsSync(mailFolder) ? fs.readdirSync(mailFolder).filter((f) => f.endsWith('.eml')) : [];
+        const texts = files.map((f) => fs.readFileSync(path.join(mailFolder, f), 'utf8'));
+        const mail = texts.find((text) => text.includes(`<${to}>`) && text.includes('reset your password'));
+        code = /[A-Z2-9]{4}(-[A-Z2-9]{4}){3}/.exec(mail ?? '')?.[0] ?? '';
+        expect(code).not.toBe('');
+    }).toPass({ timeout: 15_000 });
+    return code;
 }
 
 test.describe('accounts', () => {
@@ -70,6 +105,29 @@ test.describe('accounts', () => {
             await Promise.race(answered).catch(() => {});
         }
         await expect(listing).toBeVisible();
+    });
+
+    test('a forgotten password reset with the code mailed, by finger', async ({ page }, testInfo) => {
+        // Its own account per device and run: the projects run at once, and a reset signs the account out everywhere.
+        const name = `reset-${testInfo.project.name}-${Date.now() % 1_000_000}`;
+        await accountWithAddress(name, 'old-password-1');
+        await page.goto('./login');
+        await page.getByRole('link', { name: 'Reset the password' }).tap();
+        const field = page.locator('#reset-name');
+        await field.tap();
+        await field.fill(name);
+        await page.getByRole('button', { name: 'Send a code by e-mail' }).tap();
+        await expect(page.locator('#reset-code')).toBeVisible();
+        await expectFitsScreen(page);
+        await expectTapTargets(page, '.account-form');
+
+        const code = await mailedCode(`${name}@example.com`);
+        await page.locator('#reset-code').fill(code);
+        await page.locator('#reset-password').fill('new-password-2');
+        await page.locator('#reset-confirm').fill('new-password-2');
+        await page.getByRole('button', { name: 'Set the password and sign in' }).tap();
+        // A new account is in no space: signed in, the page says so (the reset and the sign-in worked).
+        await expect(page.getByRole('alert')).toContainText("isn't in any space");
     });
 
     test('sign out everywhere: the other browser signs in again, this one stays', async ({ page, browser }) => {

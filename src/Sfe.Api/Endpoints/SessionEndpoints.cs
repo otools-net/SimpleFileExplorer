@@ -167,7 +167,8 @@ public static class SessionEndpoints
                 : [],
             setup.Required,
             setup.Available,
-            state.Has(Rights.Browse)
+            state.Has(Rights.Browse),
+            PasswordResetByMail: services.GetRequiredService<MailResets>().IsOn
         );
     }
 

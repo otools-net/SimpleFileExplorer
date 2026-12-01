@@ -129,7 +129,8 @@ itself got locked (guesses from many addresses, 50 by default) or you forgot the
 page, without restarting anything:
 
 1. **Recover the account** under the sign-in form; enter the administrator's name and **Show a recovery code on the
-   server**.
+   server**. If the server sends e-mail, the link is **Reset the password** instead: click it, then **Other ways back
+   in** ([Signing in](user-guide/signing-in.md#locked-out-or-forgot-the-password)).
 2. The code appears where SFE runs, as the [setup code](#the-setup-code) does: its console window or the service's
    output, and the file `recovery-code.txt` beside `setup-code.txt` in SFE's data folder (for a Windows service).
    Only whoever runs the server can read it, which is what it proves.

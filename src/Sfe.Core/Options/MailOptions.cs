@@ -46,6 +46,12 @@ public sealed class MailOptions
     /// </summary>
     public string Folder { get; set; } = "data/mail";
 
+    /// <summary>
+    /// The address people open SFE at (<c>https://files.example.com/</c>), for the links in messages; none: messages
+    /// carry codes only. Never taken from a request (its Host header is the sender's to choose: plan D3).
+    /// </summary>
+    public string? PublicAddress { get; set; }
+
     /// <summary>Which accounts may reset a forgotten password by e-mail (plan D5).</summary>
     public MailResetFor ResetFor { get; set; } = MailResetFor.Everyone;
 

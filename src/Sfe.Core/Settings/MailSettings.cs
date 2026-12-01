@@ -34,6 +34,9 @@ public sealed class MailSettings
     /// <inheritdoc cref="MailOptions.ResetFor"/>
     public MailResetFor ResetFor { get; set; }
 
+    /// <inheritdoc cref="MailOptions.PublicAddress"/>
+    public string? PublicAddress { get; set; }
+
     public static MailSettings From(MailOptions options) =>
         new()
         {
@@ -45,6 +48,7 @@ public sealed class MailSettings
             FromAddress = options.FromAddress,
             FromName = options.FromName,
             ResetFor = options.ResetFor,
+            PublicAddress = options.PublicAddress,
         };
 
     public void ApplyTo(MailOptions options)
@@ -57,6 +61,7 @@ public sealed class MailSettings
         options.FromAddress = FromAddress;
         options.FromName = FromName;
         options.ResetFor = ResetFor;
+        options.PublicAddress = PublicAddress;
     }
 
     /// <summary>Trimmed; empty texts as null (the sender's name as empty).</summary>
@@ -65,6 +70,7 @@ public sealed class MailSettings
         Host = Text(Host);
         UserName = Text(UserName);
         FromAddress = Text(FromAddress);
+        PublicAddress = Text(PublicAddress);
         FromName = FromName?.Trim() ?? string.Empty;
 
         static string? Text(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
@@ -89,6 +95,13 @@ public sealed class MailSettings
             yield return ("mail.host", "The SMTP server's name, as the provider gives it (smtp.example.com).");
         if (FromAddress is not null && !MailAddresses.IsAddress(FromAddress))
             yield return ("mail.fromAddress", "One e-mail address (sfe@example.com), often the SMTP account's own.");
+        if (PublicAddress is not null && !PublicAddresses.IsAddress(PublicAddress))
+        {
+            yield return (
+                "mail.publicAddress",
+                "The address where people open SFE, starting with https:// (https://files.example.com/)."
+            );
+        }
         if (!IsLine(FromName, MailOptions.MaxNameLength))
             yield return ("mail.fromName", $"A name of at most {MailOptions.MaxNameLength} characters, on one line.");
         if (!IsLine(UserName, MailOptions.MaxUserNameLength))

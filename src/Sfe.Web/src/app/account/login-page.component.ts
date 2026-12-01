@@ -8,16 +8,18 @@ import { SessionInfo } from '../core/access.models';
 import { checkedOf, valueOf } from '../shared/events';
 import { IconComponent } from '../shared/icon.component';
 import { tellWeakPassword } from './weak-password';
+import { PasswordResetComponent, PasswordResetDone } from './password-reset.component';
 
 /**
  * The sign-in page (`login?return=`): a name and password, and the libraries open to visitors without an account.
  * Opened by the Api when a request needs a session; back to `return` once signed in. A server administrator locked
  * out (or without the password) recovers the account there: the server shows a one-time code where it runs, and the
- * code with a new password unlocks the account and signs it in.
+ * code with a new password unlocks the account and signs it in. When the server mails reset codes, "Forgot your
+ * password?" opens that reset instead (`sfe-password-reset`); the message's link (`reset#u=…&c=…`) opens it filled in.
  */
 @Component({
     selector: 'sfe-login-page',
-    imports: [IconComponent, RouterLink],
+    imports: [IconComponent, RouterLink, PasswordResetComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'account-page' },
     templateUrl: './login-page.component.html',
@@ -41,12 +43,20 @@ export class LoginPageComponent implements OnInit {
     /** How long the code works, once asked for; null before. */
     protected readonly codeMinutes = signal<number | null>(null);
     protected readonly code = signal('');
+    /** Resetting the password with a code mailed (plan 3.3). */
+    protected readonly resetting = signal(false);
+    /** The name and code of the message's link (`#u=…&c=…`), read once and taken out of the address. */
+    protected readonly linkName = signal('');
+    protected readonly linkCode = signal('');
     /** The ticket of a right password, while the second step's code is asked. */
     protected readonly secondStep = signal<string | null>(null);
     protected readonly confirm = signal('');
     protected readonly errors = signal<Record<string, string>>({});
     protected readonly mismatch = computed(() => this.confirm() !== '' && this.confirm() !== this.password());
 
+    protected readonly resetTitle = $localize`Reset the password with a code that SFE mails to the account's address`;
+    protected readonly recoverTitle = $localize`Recover a server administrator's account with a code the server shows \
+where it runs`;
     protected readonly valueOf = valueOf;
     protected readonly checkedOf = checkedOf;
 
@@ -66,6 +76,7 @@ export class LoginPageComponent implements OnInit {
                 return;
             }
             this.session.set(session);
+            this.readResetLink();
         } catch (error) {
             this.session.set({
                 user: null,
@@ -82,6 +93,19 @@ export class LoginPageComponent implements OnInit {
 
     protected async signIn(event: Event): Promise<void> {
         event.preventDefault();
+        await this.signInWithForm();
+    }
+
+    /** A reset worked: signs in with the new password, the second step asked as at any sign-in. */
+    protected async afterReset(reset: PasswordResetDone): Promise<void> {
+        this.resetting.set(false);
+        this.userName.set(reset.userName);
+        this.password.set(reset.password);
+        this.toasts.success($localize`Your password is changed. Your other sessions were signed out.`);
+        await this.signInWithForm();
+    }
+
+    private async signInWithForm(): Promise<void> {
         if (!this.userName().trim() || !this.password()) return;
         this.busy.set(true);
         this.error.set(null);
@@ -134,11 +158,26 @@ export class LoginPageComponent implements OnInit {
         this.error.set(null);
     }
 
+    /** "Forgot your password?": the reset by e-mail when the server offers it, else the console recovery. */
     protected startRecovery(event: Event): void {
         event.preventDefault();
-        this.recovering.set(true);
+        if (this.session()?.passwordResetByMail) this.resetting.set(true);
+        else this.recovering.set(true);
         this.password.set('');
         this.error.set(null);
+    }
+
+    /** From the reset by e-mail to the console recovery (no address on the account). */
+    protected recoverOnConsole(): void {
+        this.resetting.set(false);
+        this.recovering.set(true);
+        this.error.set(null);
+    }
+
+    protected leaveReset(): void {
+        this.resetting.set(false);
+        this.linkName.set('');
+        this.linkCode.set('');
     }
 
     protected leaveRecovery(): void {
@@ -197,6 +236,17 @@ export class LoginPageComponent implements OnInit {
         } catch (error) {
             this.error.set((error as Error).message);
         }
+    }
+
+    /** The message's link: `#u=name&c=code`, read then taken out of the address bar and the history. */
+    private readResetLink(): void {
+        const fragment = new URLSearchParams(location.hash.replace(/^#/, ''));
+        const code = fragment.get('c');
+        if (!code) return;
+        this.linkName.set(fragment.get('u') ?? '');
+        this.linkCode.set(code);
+        this.resetting.set(true);
+        history.replaceState(history.state, '', location.pathname + location.search);
     }
 
     /** Signed in (or browsing as a guest): where the page was asked from, with the new session's configuration. */

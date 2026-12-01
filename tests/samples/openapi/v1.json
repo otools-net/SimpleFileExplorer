@@ -16983,6 +16983,12 @@
           },
           "resetFor": {
             "$ref": "#/components/schemas/MailResetFor"
+          },
+          "publicAddress": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -19217,6 +19223,10 @@
               "null",
               "string"
             ]
+          },
+          "passwordResetByMail": {
+            "type": "boolean",
+            "default": false
           }
         }
       },

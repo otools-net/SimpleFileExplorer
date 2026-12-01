@@ -169,6 +169,60 @@ describe('LoginPageComponent', () => {
         expect(navigateByUrl).toHaveBeenCalledWith('/admin', { replaceUrl: true });
     });
 
+    it('resets a forgotten password by e-mail, then signs in with it', async () => {
+        await create(session({ passwordResetByMail: true }), '/admin');
+        api.requestPasswordReset.mockResolvedValue({ minutes: 30 });
+        api.completePasswordReset.mockResolvedValue(undefined);
+        api.signIn.mockResolvedValue(
+            session({
+                user: { id: 2, userName: 'ann', displayName: null, kind: 'user', isServerAdmin: false, local: true },
+                canBrowse: true,
+            }),
+        );
+
+        type(element, '#login-name', 'ann');
+        element.querySelector<HTMLAnchorElement>('a[title^="Reset the password"]')!.click();
+        await settle();
+        expect(element.querySelector('h1')!.textContent).toContain('Reset your password');
+        expect(element.querySelector<HTMLInputElement>('#reset-name')!.value).toBe('ann');
+        buttonNamed(element, 'Send a code by e-mail')!.click();
+        await settle();
+        expect(api.requestPasswordReset).toHaveBeenCalledWith('ann');
+        expect(element.textContent).toContain('works once, for 30 minutes');
+
+        type(element, '#reset-code', ' ab2c-de3f-gh4j-km5n ');
+        type(element, '#reset-password', 'new-password-1');
+        type(element, '#reset-confirm', 'new-password-1');
+        await settle();
+        buttonNamed(element, 'Set the password and sign in')!.click();
+        await settle();
+
+        expect(api.completePasswordReset).toHaveBeenCalledWith('ann', 'ab2c-de3f-gh4j-km5n', 'new-password-1');
+        expect(api.signIn).toHaveBeenCalledWith('ann', 'new-password-1', false);
+        expect(navigateByUrl).toHaveBeenCalledWith('/admin', { replaceUrl: true });
+    });
+
+    it("opens the reset filled in from the message's link, and takes the code out of the address", async () => {
+        history.replaceState(null, '', '/reset#u=ann&c=AB2C-DE3F-GH4J-KM5N');
+        await create(session({ passwordResetByMail: true }));
+
+        expect(element.querySelector<HTMLInputElement>('#reset-code-name')!.value).toBe('ann');
+        expect(element.querySelector<HTMLInputElement>('#reset-code')!.value).toBe('AB2C-DE3F-GH4J-KM5N');
+        expect(location.hash).toBe('');
+    });
+
+    it('leads an account without an address from the reset to the console recovery', async () => {
+        await create(session({ passwordResetByMail: true }));
+
+        element.querySelector<HTMLAnchorElement>('a[title^="Reset the password"]')!.click();
+        await settle();
+        element.querySelector<HTMLAnchorElement>('a[title^="Ask an administrator"]')!.click();
+        await settle();
+
+        expect(element.querySelector('h1')!.textContent).toContain('Recover the account');
+        expect(buttonNamed(element, 'Show a recovery code on the server')).toBeDefined();
+    });
+
     it('shows a wrong recovery code by its field and stays', async () => {
         await create(session());
         api.requestRecovery.mockResolvedValue({ minutes: 15 });

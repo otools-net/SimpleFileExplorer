@@ -108,6 +108,19 @@ public sealed partial class PasswordResetRouteTests
     }
 
     [TestMethod]
+    public async Task TheSignInPageIsToldWhenResetsByMailAreOffered()
+    {
+        await using var off = ApiClients.CreateFactory(_library);
+        await ApiClients.SetUpAsync(off, Cancel);
+        var withoutMail = await TokenClients.GetAsync<SessionInfo>(ApiClients.Create(off), $"{V1}/session", Cancel);
+        await off.DisposeAsync();
+        await using var on = MailFactory();
+        var withMail = await TokenClients.GetAsync<SessionInfo>(ApiClients.Create(on), $"{V1}/session", Cancel);
+
+        Assert.AreEqual((false, true), (withoutMail.PasswordResetByMail, withMail.PasswordResetByMail));
+    }
+
+    [TestMethod]
     public async Task TheCodeIsNeverWrittenToTheLog()
     {
         await using var factory = MailFactory();

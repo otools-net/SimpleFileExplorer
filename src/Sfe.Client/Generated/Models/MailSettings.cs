@@ -40,6 +40,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #endif
         /// <summary>The port property</summary>
         public int? Port { get; set; }
+        /// <summary>The publicAddress property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? PublicAddress { get; set; }
+#nullable restore
+#else
+        public string PublicAddress { get; set; }
+#endif
         /// <summary>The resetFor property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Models.MailResetFor? ResetFor { get; set; }
         /// <summary>The security property</summary>
@@ -83,6 +91,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "fromName", n => { FromName = n.GetStringValue(); } },
                 { "host", n => { Host = n.GetStringValue(); } },
                 { "port", n => { Port = n.GetIntValue(); } },
+                { "publicAddress", n => { PublicAddress = n.GetStringValue(); } },
                 { "resetFor", n => { ResetFor = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.MailResetFor>(); } },
                 { "security", n => { Security = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.MailSecurity>(); } },
                 { "transport", n => { Transport = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.MailTransport>(); } },
@@ -100,6 +109,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteStringValue("fromName", FromName);
             writer.WriteStringValue("host", Host);
             writer.WriteIntValue("port", Port);
+            writer.WriteStringValue("publicAddress", PublicAddress);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.MailResetFor>("resetFor", ResetFor);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.MailSecurity>("security", Security);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.MailTransport>("transport", Transport);

@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MimeKit;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
+using Otools.Net.Sfe.Core.Mail;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;
@@ -148,6 +149,35 @@ public sealed partial class MailResetsTests
         Assert.IsFalse(await resets.RequestAsync("ann", Cancel));
     }
 
+    [TestMethod]
+    [DataRow(null, null)]
+    [DataRow("https://files.example.com/sfe/", "https://files.example.com/sfe/reset#u=ann%20b&c=")]
+    [DataRow("https://files.example.com", "https://files.example.com/reset#u=ann%20b&c=")]
+    public async Task TheMessageLinksToTheResetPageOnlyAtThePublicAddress(string? publicAddress, string? link)
+    {
+        await using var factory = MailFactory(publicAddress: publicAddress);
+        var admin = await ApiClients.SetUpAsync(factory, Cancel);
+        await CreateAsync(admin, "ann b", "ann@example.com");
+
+        await factory.Services.GetRequiredService<MailResets>().RequestAsync("ann b", Cancel);
+        var text = (await MailsAsync(1))[0].TextBody;
+
+        if (link is null)
+            Assert.IsFalse(text.Contains("reset#", StringComparison.Ordinal), text);
+        else
+            StringAssert.Contains(text, link + CodeIn((await MailsAsync(1))[0]));
+    }
+
+    [TestMethod]
+    [DataRow("https://files.example.com/", true)]
+    [DataRow("http://192.168.1.2:5000/sfe", true)]
+    [DataRow("files.example.com", false)]
+    [DataRow("https://files.example.com/?x=1", false)]
+    [DataRow("https://user@files.example.com/", false)]
+    [DataRow("ftp://files.example.com/", false)]
+    public void APublicAddressIsAnHttpAddressWithNothingAfterThePath(string address, bool valid) =>
+        Assert.AreEqual(valid, PublicAddresses.IsAddress(address));
+
     private async Task<UserInfo> CreateAsync(HttpClient admin, string name, string? email, bool isServerAdmin = false)
     {
         using var response = await admin.PostAsJsonAsync(
@@ -185,13 +215,14 @@ public sealed partial class MailResetsTests
     [GeneratedRegex("[A-Z2-9]{4}(-[A-Z2-9]{4}){3}")]
     private static partial Regex CodePattern();
 
-    private WebApplicationFactory<Program> MailFactory(string resetFor = "Everyone") =>
+    private WebApplicationFactory<Program> MailFactory(string resetFor = "Everyone", string? publicAddress = null) =>
         ApiClients.CreateFactory(_library, settings =>
         {
             settings["Sfe:Mail:Transport"] = "Folder";
             settings["Sfe:Mail:Folder"] = _mailFolder;
             settings["Sfe:Mail:FromAddress"] = "sfe@example.com";
             settings["Sfe:Mail:ResetFor"] = resetFor;
+            settings["Sfe:Mail:PublicAddress"] = publicAddress;
         });
 
     /// <summary>The messages of the mail folder, oldest first, once there are <paramref name="count"/>.</summary>

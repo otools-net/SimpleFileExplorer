@@ -14,6 +14,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   remove an account's address, and the address counts as confirmed at once. A space's administrator can do this only
   for the accounts that belong to their space alone. When the address changes, SFE sends a message about it to the
   old address without naming the new one, and the server's log keeps a security line.
+- **Forgot your password? Reset it by e-mail** from the sign-in page: when the server sends e-mail, the link under
+  the form is **Reset the password**. You type the name of your account, SFE mails a code to its confirmed address,
+  and the code with a new password signs you in. The second step at sign-in is still asked. **SFE's address for
+  links** (`Sfe:Mail:PublicAddress`, on System › E-mail) adds a link to the message, which opens the form filled in.
+  Server administrators can still recover their account with a code on the server's console.
 - **Password resets by e-mail in the API**: `POST api/v1/session/password-reset` mails a code to the account's
   confirmed address, and `…/password-reset/complete` sets the new password with it. The first route gives the same
   answer for every name, and mails one account at most once a minute. A reset unlocks the account, signs it out

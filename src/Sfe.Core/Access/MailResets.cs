@@ -39,7 +39,12 @@ public sealed class MailResets(
         if (await FindAsync(userName, cancellationToken) is not { } user)
             return false;
         var (code, _) = codes.Issue(ResetKind.Mail, user.Id, user.UserName, Lifetime, user.SecurityStamp);
-        return queue.Enqueue(AccountEmailNotices.PasswordReset(user.Email!, user.DisplayName, code));
+        var link = PublicAddresses.Link(
+            sending.Options.PublicAddress,
+            "reset",
+            $"u={Uri.EscapeDataString(user.UserName)}&c={code.Code}"
+        );
+        return queue.Enqueue(AccountEmailNotices.PasswordReset(user.Email!, user.DisplayName, code, link));
     }
 
     /// <summary>

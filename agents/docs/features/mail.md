@@ -63,6 +63,16 @@ Code: `src/Sfe.Core/Mail/` (`MailSending`, `MailQueue`, `SmtpMailSender`, `SmtpF
   `SignInThrottle` (name + address), success ends the session rows, mails `PasswordResetDone` to a confirmed address,
   answers 204 and **doesn't sign in** (the client signs in next: the second step is asked there, D4). The console
   recovery keeps `session/recovery[/complete]`.
+- **Sign-in page** (plan 3.3): `SessionInfo.PasswordResetByMail` (= `MailResets.IsOn`, on `GET session`, which the page
+  loads anyway) picks the link: "Reset the password" opens `sfe-password-reset` (`account/password-reset.component`),
+  else the console recovery; "Other ways back in" goes from one to the other. After `complete`, the page signs in
+  with the name and new password (`afterReset`), so the second step is asked there.
+- **Link** (D3): `Sfe:Mail:PublicAddress` / `mail.publicAddress` (http(s), no user, query or fragment:
+  `PublicAddresses`), never the request's Host. The mail then adds `{address}/reset#u=<name>&c=<code>`; route `reset`
+  is the sign-in page, which reads `#u`/`#c` whatever its path and takes them out of the address bar
+  (`history.replaceState`). The fragment never reaches the server or a proxy log.
+- **e2e:** `scripts/server.mjs` turns on the folder transport (`paths.ts` `mailFolder`); `accounts.spec.ts` makes an
+  account per device and run with an address, resets it by finger and reads the code from the `.eml` files.
 
 ## The page and its routes
 

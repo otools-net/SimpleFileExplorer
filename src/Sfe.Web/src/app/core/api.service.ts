@@ -351,6 +351,12 @@ export class Api extends ApiRequests {
     /** A new password with the code: unlocks the account and signs it in. */
     completeRecovery = (userName: string, code: string, password: string, remember: boolean) =>
         this.post<SessionInfo>('session/recovery/complete', { userName, code, password, remember }, undefined, false);
+    /** Asks for a reset code by e-mail: the same answer for every name. */
+    requestPasswordReset = (userName: string) =>
+        this.post<{ minutes: number }>('session/password-reset', { userName }, undefined, false);
+    /** A new password with the code mailed: doesn't sign in (sign in next, the second step included). */
+    completePasswordReset = (userName: string, code: string, password: string) =>
+        this.post<void>('session/password-reset/complete', { userName, code, password }, undefined, false);
     switchTenant = (tenant: string) => this.post<SessionInfo>('session/tenant', { tenant }, undefined, false);
     changePassword = (current: string, password: string) =>
         this.put<SessionInfo>('session/password', { current, password });

@@ -95,6 +95,27 @@ const scenes = {
         await b.shot(OUT + 'login-recover.png');
         await b.close();
     },
+    /**
+     * The reset of a forgotten password by e-mail: mail turned on for the shot (an SMTP server never reached), a code
+     * asked for sam, the form waiting for it; then mail off again.
+     */
+    async 'login-reset'() {
+        const admin1 = await session({ height: 600 });
+        const smtp = { 'mail.transport': 'smtp', 'mail.host': 'smtp.example.com', 'mail.fromAddress': 'sfe@example.com' };
+        await admin1.eval(api('PATCH', 'api/v1/settings?level=server', { values: smtp }));
+        const b = await session({ user: null, height: 900 });
+        await b.goto(BASE + 'login', 2500);
+        await b.click('a[title^="Reset the password"]');
+        await sleep(300);
+        await b.eval(`(() => { const i = document.querySelector('#reset-name'); i.value = 'sam'; i.dispatchEvent(new Event('input')); })()`);
+        await sleep(200);
+        await b.clickText('button', 'Send a code by e-mail');
+        await sleep(1000);
+        await b.shot(OUT + 'login-reset.png');
+        await b.close();
+        await admin1.eval(api('PATCH', 'api/v1/settings?level=server', { values: { 'mail.transport': 'none' } }));
+        await admin1.close();
+    },
     async library() {
         const b = await session();
         // `?path=`: the top of the library; the address alone opens the start page (the dashboard).

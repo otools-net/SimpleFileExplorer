@@ -24,6 +24,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public List<global::Otools.Net.Sfe.Client.Generated.Models.SessionTenant> GuestTenants { get; set; }
 #endif
+        /// <summary>The passwordResetByMail property</summary>
+        public bool? PasswordResetByMail { get; set; }
         /// <summary>The passwordWeak property</summary>
         public bool? PasswordWeak { get; set; }
         /// <summary>The secondStep property</summary>
@@ -68,6 +70,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public SessionInfo()
         {
             AdditionalData = new Dictionary<string, object>();
+            PasswordResetByMail = false;
             PasswordWeak = false;
         }
         /// <summary>
@@ -90,6 +93,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             {
                 { "canBrowse", n => { CanBrowse = n.GetBoolValue(); } },
                 { "guestTenants", n => { GuestTenants = n.GetCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.SessionTenant>(global::Otools.Net.Sfe.Client.Generated.Models.SessionTenant.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "passwordResetByMail", n => { PasswordResetByMail = n.GetBoolValue(); } },
                 { "passwordWeak", n => { PasswordWeak = n.GetBoolValue(); } },
                 { "secondStep", n => { SecondStep = n.GetStringValue(); } },
                 { "setupAvailable", n => { SetupAvailable = n.GetBoolValue(); } },
@@ -108,6 +112,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("canBrowse", CanBrowse);
             writer.WriteCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.SessionTenant>("guestTenants", GuestTenants);
+            writer.WriteBoolValue("passwordResetByMail", PasswordResetByMail);
             writer.WriteBoolValue("passwordWeak", PasswordWeak);
             writer.WriteStringValue("secondStep", SecondStep);
             writer.WriteBoolValue("setupAvailable", SetupAvailable);

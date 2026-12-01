@@ -16,6 +16,8 @@ export const setupCode = 'e2e-setup-code-1';
 export const auth = (account: string) => path.join(work, 'auth', `${account}.json`);
 /** The base-32 secret of `tess`'s second step, written by the global setup. */
 export const secondStepSecret = path.join(work, 'auth', 'tess-second-step.txt');
+/** Where the app writes the e-mail it sends, as `.eml` files (scripts/server.mjs: the folder transport). */
+export const mailFolder = path.join(work, 'data', 'mail');
 /** The copy of tests/samples/library the app serves (scripts/server.mjs). */
 export const library = path.join(work, 'library');
 

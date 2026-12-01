@@ -57,8 +57,21 @@ own.`,
                         ['users', $localize`For every account except server administrators`],
                         ['nobody', $localize`:password resets by e-mail:Never`],
                     ],
-                    hint: $localize`Which accounts can reset a forgotten password with a code that SFE mails to their address.`,
-                    help: $localize`An account also needs a confirmed address, and its password must be kept by SFE, not by a sign-in directory. A reset doesn't skip the second step at sign-in. A server administrator can always recover their account with a code shown on the server's console.`,
+                    hint: $localize`Which accounts can reset a forgotten password with a code that SFE mails to their \
+address.`,
+                    help: $localize`An account also needs a confirmed address, and its password must be kept by SFE, \
+not by a sign-in directory. A reset doesn't skip the second step at sign-in. A server administrator can always \
+recover their account with a code shown on the server's console.`,
+                },
+                {
+                    key: 'mail.publicAddress',
+                    label: $localize`SFE's address for links`,
+                    type: 'text',
+                    placeholder: 'https://files.example.com/',
+                    hint: $localize`The address where people open SFE. With it, the reset messages also carry a link; \
+without it, they carry the code only.`,
+                    help: $localize`SFE never takes this address from a request, because a stranger could then make \
+the links point at their own server. Use the address that people type in their browser, with https://.`,
                 },
             ],
         },

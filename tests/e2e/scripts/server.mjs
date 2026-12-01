@@ -58,6 +58,10 @@ const app = spawn('dotnet', [dll, '--contentRoot', path.join(repo, 'src/Sfe.Api'
         Sfe__Setup__Code: 'e2e-setup-code-1',
         // Specs that sign in through the page, in parallel: the per-address limit would refuse them.
         Sfe__Security__SignInsPerMinute: '1000',
+        // Mail written as files (paths.ts `mailFolder`): the reset spec reads its code there.
+        Sfe__Mail__Transport: 'Folder',
+        Sfe__Mail__Folder: path.join(data, 'mail'),
+        Sfe__Mail__FromAddress: 'sfe@example.com',
         // With ffmpeg (found by playwright.config.ts): trickplay of the timelapses only, for the `@ffmpeg` specs (one
         // frame a second: the samples are seconds long); WebM converted for browsers that can't play it.
         ...(process.env.SFE_E2E_FFMPEG ? {

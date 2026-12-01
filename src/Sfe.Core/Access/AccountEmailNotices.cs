@@ -31,9 +31,11 @@ public static class AccountEmailNotices
                 + "If you didn't do this, tell the server's administrator.\r\n"
         );
 
-    /// <summary>The code resetting the password of <paramref name="code"/>'s account, mailed to <paramref name="to"/>.
+    /// <summary>
+    /// The code resetting the password of <paramref name="code"/>'s account, mailed to <paramref name="to"/>, with a
+    /// link to the page that takes it when <paramref name="link"/> is given.
     /// </summary>
-    public static OutgoingMail PasswordReset(string to, string? displayName, ResetCode code) =>
+    public static OutgoingMail PasswordReset(string to, string? displayName, ResetCode code, string? link = null) =>
         new(
             to,
             displayName ?? code.UserName,
@@ -41,6 +43,7 @@ public static class AccountEmailNotices
             $"Someone asked to reset the password of the SFE account “{code.UserName}”. To choose a new password, "
                 + "type this code on the sign-in page:"
                 + $"\r\n\r\n    {code.Code}\r\n\r\n"
+                + (link is null ? "" : $"You can also open this link instead:\r\n\r\n    {link}\r\n\r\n")
                 + $"The code works once, for {(int)MailResets.Lifetime.TotalMinutes} minutes. If you didn't ask for "
                 + "it, ignore this message: your password stays as it is.\r\n"
         );

@@ -162,6 +162,11 @@ address ([My account › E-mail](my-account.md#e-mail)), and its password must b
 directory. A reset doesn't skip the second step at sign-in. A server administrator can always recover their account
 with a code shown on the server's console ([Locked out](../first-start.md#locked-out-or-lost-administrator-password)).
 
+**SFE's address for links** is the address where people open SFE, such as `https://files.example.com/`. With it, the
+reset messages also carry a link that opens the reset form with the name and code filled in. Without it, they carry
+the code only. SFE never takes this address from a request, because a stranger could then make the links point at
+their own server.
+
 Under the settings, **Sending now** says whether mail can go with what is saved, or what is missing.
 
 - **SMTP password**: typed here, kept protected by the server and never shown again (only whether one is set);

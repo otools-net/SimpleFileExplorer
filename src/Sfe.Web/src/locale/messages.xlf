@@ -78,7 +78,7 @@
     <unit id="5312727456282218392">
       <notes>
         <note category="location">src/app/access/account-editor.component.html:14,15</note>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:100</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:113</note>
       </notes>
       <segment>
         <source>User name</source>
@@ -142,7 +142,7 @@
     <unit id="1431416938026210429">
       <notes>
         <note category="location">src/app/access/account-editor.component.html:55</note>
-        <note category="location">src/app/account/login-page.component.html:137,138</note>
+        <note category="location">src/app/account/login-page.component.html:147,148</note>
         <note category="location">src/app/account/setup-page.component.html:194,195</note>
         <note category="location">src/app/admin/admin-sections.ts:83</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:128</note>
@@ -157,7 +157,8 @@
       <notes>
         <note category="location">src/app/access/account-editor.component.html:57</note>
         <note category="location">src/app/account/account-section.component.html:27,28</note>
-        <note category="location">src/app/account/login-page.component.html:70,71</note>
+        <note category="location">src/app/account/login-page.component.html:80,81</note>
+        <note category="location">src/app/account/password-reset.component.html:71,72</note>
       </notes>
       <segment>
         <source>New password</source>
@@ -1611,8 +1612,10 @@
       <notes>
         <note category="location">src/app/access/group-editor.component.html:12,13</note>
         <note category="location">src/app/access/space-editor.component.html:12,13</note>
-        <note category="location">src/app/account/login-page.component.html:21,22</note>
-        <note category="location">src/app/account/login-page.component.html:124,125</note>
+        <note category="location">src/app/account/login-page.component.html:31,32</note>
+        <note category="location">src/app/account/login-page.component.html:134,135</note>
+        <note category="location">src/app/account/password-reset.component.html:7,8</note>
+        <note category="location">src/app/account/password-reset.component.html:42,43</note>
         <note category="location">src/app/connections/connect.dialog.html:39</note>
         <note category="location">src/app/files/batch-rename.dialog.html:46,47</note>
         <note category="location">src/app/files/compress.dialog.html:23,24</note>
@@ -3086,7 +3089,8 @@ Space “Holiday photos”
     <unit id="8631034221891290580">
       <notes>
         <note category="location">src/app/account/account-section.component.html:40,41</note>
-        <note category="location">src/app/account/login-page.component.html:78,79</note>
+        <note category="location">src/app/account/login-page.component.html:88,89</note>
+        <note category="location">src/app/account/password-reset.component.html:85,86</note>
       </notes>
       <segment>
         <source>New password again</source>
@@ -3095,7 +3099,8 @@ Space “Holiday photos”
     <unit id="3749207389625433286">
       <notes>
         <note category="location">src/app/account/account-section.component.html:49,50</note>
-        <note category="location">src/app/account/login-page.component.html:82,83</note>
+        <note category="location">src/app/account/login-page.component.html:92,93</note>
+        <note category="location">src/app/account/password-reset.component.html:95,96</note>
         <note category="location">src/app/account/setup-page.component.html:224,225</note>
         <note category="location">src/app/files/compress.dialog.ts:76</note>
       </notes>
@@ -3347,7 +3352,7 @@ Space “Holiday photos”
     <unit id="6117946241126833991">
       <notes>
         <note category="location">src/app/account/installation-form.component.html:102,103</note>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:77</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:90</note>
       </notes>
       <segment>
         <source>Port</source>
@@ -3550,9 +3555,9 @@ Space “Holiday photos”
     <unit id="5207635742003539443">
       <notes>
         <note category="location">src/app/account/local-only-page.component.ts:63,64</note>
-        <note category="location">src/app/account/login-page.component.html:8</note>
-        <note category="location">src/app/account/login-page.component.html:118,119</note>
-        <note category="location">src/app/account/login-page.component.html:150,151</note>
+        <note category="location">src/app/account/login-page.component.html:10</note>
+        <note category="location">src/app/account/login-page.component.html:128,129</note>
+        <note category="location">src/app/account/login-page.component.html:160,161</note>
         <note category="location">src/app/library/topbar/main-menu.component.html:189</note>
         <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:133</note>
       </notes>
@@ -3571,15 +3576,23 @@ Space “Holiday photos”
     <unit id="6802536849847579382">
       <notes>
         <note category="location">src/app/account/login-page.component.html:6</note>
-        <note category="location">src/app/account/login-page.component.html:160,161</note>
+        <note category="location">src/app/account/login-page.component.html:171</note>
       </notes>
       <segment>
         <source>Recover the account</source>
       </segment>
     </unit>
+    <unit id="4371680625121499898">
+      <notes>
+        <note category="location">src/app/account/login-page.component.html:8</note>
+      </notes>
+      <segment>
+        <source>Reset your password</source>
+      </segment>
+    </unit>
     <unit id="3892930114007180187">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:17,18</note>
+        <note category="location">src/app/account/login-page.component.html:27,28</note>
       </notes>
       <segment>
         <source> For a server administrator who is locked out or forgot their password: the server shows a one-time code where it runs, for whoever runs it. For other accounts, ask an administrator. </source>
@@ -3587,7 +3600,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6744680104995488982">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:40,41</note>
+        <note category="location">src/app/account/login-page.component.html:50,51</note>
       </notes>
       <segment>
         <source>Show a recovery code for this account where the server runs</source>
@@ -3595,7 +3608,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2236426001254668946">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:45,46</note>
+        <note category="location">src/app/account/login-page.component.html:55,56</note>
       </notes>
       <segment>
         <source>Show a recovery code on the server</source>
@@ -3603,7 +3616,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2368055465450923155">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:48,53</note>
+        <note category="location">src/app/account/login-page.component.html:58,63</note>
       </notes>
       <segment>
         <source> If this is a server administrator&apos;s account, its code is now shown in SFE&apos;s console window (for a service, in <pc id="0" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">recovery-code.txt</pc>, next to <pc id="1" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">setup-code.txt</pc> in SFE&apos;s data folder). It works once, for <ph id="2" equiv="ICU" disp="{codeMinutes(), plural, one {{{ codeMinutes() }} minute} other
@@ -3612,7 +3625,8 @@ Space “Holiday photos”
     </unit>
     <unit id="3023394972653842807">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:50,51</note>
+        <note category="location">src/app/account/login-page.component.html:60,61</note>
+        <note category="location">src/app/account/password-reset.component.html:35</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, one {<ph id="0" equiv="INTERPOLATION"/> minute} other {<ph id="1" equiv="INTERPOLATION"/> minutes}}</source>
@@ -3620,7 +3634,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6972572680647013293">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:54,55</note>
+        <note category="location">src/app/account/login-page.component.html:64,65</note>
       </notes>
       <segment>
         <source>Recovery code</source>
@@ -3628,7 +3642,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8117382979747921797">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:91,92</note>
+        <note category="location">src/app/account/login-page.component.html:101,102</note>
       </notes>
       <segment>
         <source>Set the new password, unlock the account and sign in</source>
@@ -3636,7 +3650,8 @@ Space “Holiday photos”
     </unit>
     <unit id="7295185204079889321">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:95,96</note>
+        <note category="location">src/app/account/login-page.component.html:105,106</note>
+        <note category="location">src/app/account/password-reset.component.html:106,107</note>
       </notes>
       <segment>
         <source>Set the password and sign in</source>
@@ -3644,7 +3659,7 @@ Space “Holiday photos”
     </unit>
     <unit id="365978614960155220">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:100,101</note>
+        <note category="location">src/app/account/login-page.component.html:110,111</note>
       </notes>
       <segment>
         <source>Go back to signing in</source>
@@ -3652,8 +3667,9 @@ Space “Holiday photos”
     </unit>
     <unit id="8890553633144307762">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:104,105</note>
-        <note category="location">src/app/account/login-page.component.html:119,120</note>
+        <note category="location">src/app/account/login-page.component.html:114,115</note>
+        <note category="location">src/app/account/login-page.component.html:129,130</note>
+        <note category="location">src/app/account/password-reset.component.html:28,29</note>
         <note category="location">src/app/account/setup-page.component.html:138,139</note>
         <note category="location">src/app/account/setup-page.component.html:278,279</note>
         <note category="location">src/app/menus/context-menu.html:28,29</note>
@@ -3666,7 +3682,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2819932914998566847">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:108,109</note>
+        <note category="location">src/app/account/login-page.component.html:118,119</note>
       </notes>
       <segment>
         <source>Type the code your authenticator app shows for SFE, or one of your recovery codes.</source>
@@ -3674,7 +3690,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8186013988289067040">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:111,112</note>
+        <note category="location">src/app/account/login-page.component.html:121,122</note>
         <note category="location">src/app/wizards/add-connection/add-connection-sign-in.step.html:44,45</note>
       </notes>
       <segment>
@@ -3683,7 +3699,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1945532763583496027">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:143</note>
+        <note category="location">src/app/account/login-page.component.html:153</note>
       </notes>
       <segment>
         <source>Keep me signed in on this device</source>
@@ -3691,7 +3707,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3357903561006976328">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:144</note>
+        <note category="location">src/app/account/login-page.component.html:154</note>
       </notes>
       <segment>
         <source>Leave it off on a shared computer.</source>
@@ -3699,7 +3715,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1537319718681161672">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:149,150</note>
+        <note category="location">src/app/account/login-page.component.html:159,160</note>
       </notes>
       <segment>
         <source>Sign in with this name and password</source>
@@ -3707,23 +3723,23 @@ Space “Holiday photos”
     </unit>
     <unit id="6485607522426743439">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:153</note>
+        <note category="location">src/app/account/login-page.component.html:163</note>
       </notes>
       <segment>
         <source>Locked out, or forgot your password?</source>
       </segment>
     </unit>
-    <unit id="3023454570444833683">
+    <unit id="8968304501713396863">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:156,157</note>
+        <note category="location">src/app/account/login-page.component.html:169</note>
       </notes>
       <segment>
-        <source>Recover a server administrator&apos;s account with a code the server shows where it runs</source>
+        <source>Reset the password</source>
       </segment>
     </unit>
     <unit id="2940637820502273007">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:164,165</note>
+        <note category="location">src/app/account/login-page.component.html:177,178</note>
       </notes>
       <segment>
         <source>Or browse without an account</source>
@@ -3731,7 +3747,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1447298750255731521">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:170,171</note>
+        <note category="location">src/app/account/login-page.component.html:183,184</note>
       </notes>
       <segment>
         <source>Browse <ph id="0" equiv="INTERPOLATION" disp="{{ tenant.name }}"/> as a visitor: you can look, not change anything</source>
@@ -3739,7 +3755,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2238421228809512523">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:182</note>
+        <note category="location">src/app/account/login-page.component.html:195</note>
       </notes>
       <segment>
         <source>The server is in recovery mode.</source>
@@ -3747,7 +3763,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1620381608079040741">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:184,185</note>
+        <note category="location">src/app/account/login-page.component.html:197,198</note>
       </notes>
       <segment>
         <source>Reset an administrator&apos;s password, or create an administrator</source>
@@ -3755,16 +3771,32 @@ Space “Holiday photos”
     </unit>
     <unit id="4418331024118293418">
       <notes>
-        <note category="location">src/app/account/login-page.component.html:187,188</note>
+        <note category="location">src/app/account/login-page.component.html:200,201</note>
         <note category="location">src/app/account/setup-page.component.html:6</note>
       </notes>
       <segment>
         <source>Recover an administrator</source>
       </segment>
     </unit>
+    <unit id="2959413430999396534">
+      <notes>
+        <note category="location">src/app/account/login-page.component.ts:57</note>
+      </notes>
+      <segment>
+        <source>Reset the password with a code that SFE mails to the account&apos;s address</source>
+      </segment>
+    </unit>
+    <unit id="3023454570444833683">
+      <notes>
+        <note category="location">src/app/account/login-page.component.ts:58,59</note>
+      </notes>
+      <segment>
+        <source>Recover a server administrator&apos;s account with a code the server shows where it runs</source>
+      </segment>
+    </unit>
     <unit id="6591690340135816417">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:54</note>
+        <note category="location">src/app/account/login-page.component.ts:64</note>
       </notes>
       <segment>
         <source>Sign in – SFE</source>
@@ -3772,15 +3804,23 @@ Space “Holiday photos”
     </unit>
     <unit id="1566931777753257559">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:79</note>
+        <note category="location">src/app/account/login-page.component.ts:90</note>
       </notes>
       <segment>
         <source>Could not load the sign-in page: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
       </segment>
     </unit>
+    <unit id="7319262880742741702">
+      <notes>
+        <note category="location">src/app/account/login-page.component.ts:104</note>
+      </notes>
+      <segment>
+        <source>Your password is changed. Your other sessions were signed out.</source>
+      </segment>
+    </unit>
     <unit id="5772075302796591639">
       <notes>
-        <note category="location">src/app/account/login-page.component.ts:97</note>
+        <note category="location">src/app/account/login-page.component.ts:121</note>
       </notes>
       <segment>
         <source>Your account isn&apos;t in any space yet: ask an administrator to add it to one.</source>
@@ -3936,6 +3976,7 @@ Space “Holiday photos”
     <unit id="2571839889678394928">
       <notes>
         <note category="location">src/app/account/own-email.component.html:25,26</note>
+        <note category="location">src/app/account/password-reset.component.html:55,56</note>
       </notes>
       <segment>
         <source>Code from the message</source>
@@ -4054,6 +4095,70 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Could not change your e-mail address: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
+      </segment>
+    </unit>
+    <unit id="1451316328102119437">
+      <notes>
+        <note category="location">src/app/account/password-reset.component.html:4</note>
+      </notes>
+      <segment>
+        <source> Type the name of your account. If the account has a confirmed e-mail address, SFE sends a code to it. </source>
+      </segment>
+    </unit>
+    <unit id="554877266568506379">
+      <notes>
+        <note category="location">src/app/account/password-reset.component.html:27,28</note>
+      </notes>
+      <segment>
+        <source>Send a code by e-mail</source>
+      </segment>
+    </unit>
+    <unit id="2914492261096469554">
+      <notes>
+        <note category="location">src/app/account/password-reset.component.html:34,37</note>
+      </notes>
+      <segment>
+        <source> If this account has a confirmed e-mail address, SFE has sent a code to it. The code works once, for <ph id="0" equiv="ICU" disp="{minutes, plural, one {{{ minutes }} minute} other {{{ minutes }} minutes}}" subFlows="374669861833161383"/>. If no message arrives, look in the spam folder. </source>
+      </segment>
+    </unit>
+    <unit id="6612554646475729475">
+      <notes>
+        <note category="location">src/app/account/password-reset.component.html:39,40</note>
+      </notes>
+      <segment>
+        <source>Choose a new password for your account.</source>
+      </segment>
+    </unit>
+    <unit id="4781769333551267998">
+      <notes>
+        <note category="location">src/app/account/password-reset.component.html:107,108</note>
+      </notes>
+      <segment>
+        <source>Ask for a new code</source>
+      </segment>
+    </unit>
+    <unit id="4722391665540833502">
+      <notes>
+        <note category="location">src/app/account/password-reset.component.html:111</note>
+      </notes>
+      <segment>
+        <source>No e-mail address on your account?</source>
+      </segment>
+    </unit>
+    <unit id="7273318553344731458">
+      <notes>
+        <note category="location">src/app/account/password-reset.component.html:113,114</note>
+      </notes>
+      <segment>
+        <source>Ask an administrator, or recover a server administrator&apos;s account with a code the server shows where it runs</source>
+      </segment>
+    </unit>
+    <unit id="2484311153700935456">
+      <notes>
+        <note category="location">src/app/account/password-reset.component.html:117,119</note>
+      </notes>
+      <segment>
+        <source>Other ways back in</source>
       </segment>
     </unit>
     <unit id="58406899606790366">
@@ -5447,7 +5552,7 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-sections.ts:33</note>
         <note category="location">src/app/admin/system-section.component.html:27</note>
         <note category="location">src/app/logs/logs-section.component.ts:175</note>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:70</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:83</note>
         <note category="description">administration group</note>
       </notes>
       <segment>
@@ -16239,7 +16344,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/formats/reading/reading-texts.ts:14</note>
         <note category="location">src/app/settings/tabs/appearance-settings.ts:29</note>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:91</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:104</note>
         <note category="location">src/app/tags/tag-editor.dialog.html:60,61</note>
         <note category="location">src/app/tags/tag-editor.dialog.ts:57</note>
         <note category="description">no margins</note>
@@ -24175,15 +24280,39 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9157000667662414262">
       <notes>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:61</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:62</note>
       </notes>
       <segment>
         <source>An account also needs a confirmed address, and its password must be kept by SFE, not by a sign-in directory. A reset doesn&apos;t skip the second step at sign-in. A server administrator can always recover their account with a code shown on the server&apos;s console.</source>
       </segment>
     </unit>
+    <unit id="8517602793043455571">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:68</note>
+      </notes>
+      <segment>
+        <source>SFE&apos;s address for links</source>
+      </segment>
+    </unit>
+    <unit id="942957024967636121">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:71</note>
+      </notes>
+      <segment>
+        <source>The address where people open SFE. With it, the reset messages also carry a link; without it, they carry the code only.</source>
+      </segment>
+    </unit>
+    <unit id="8603956819442882117">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:73,74</note>
+      </notes>
+      <segment>
+        <source>SFE never takes this address from a request, because a stranger could then make the links point at their own server. Use the address that people type in their browser, with https://.</source>
+      </segment>
+    </unit>
     <unit id="1982578223532505324">
       <notes>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:66</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:79</note>
       </notes>
       <segment>
         <source>SMTP server</source>
@@ -24191,7 +24320,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4649988187248204088">
       <notes>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:73</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:86</note>
       </notes>
       <segment>
         <source>The SMTP server&apos;s name, as your provider gives it.</source>
@@ -24199,7 +24328,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6434954934343038022">
       <notes>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:81</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:94</note>
       </notes>
       <segment>
         <source>587 for most providers, 465 for some, 25 for a relay on your network.</source>
@@ -24207,7 +24336,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8255877266497322342">
       <notes>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:85</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:98</note>
       </notes>
       <segment>
         <source>Encryption</source>
@@ -24215,7 +24344,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1865526531116064987">
       <notes>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:88</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:101</note>
       </notes>
       <segment>
         <source>By the port</source>
@@ -24223,7 +24352,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1319629901244550284">
       <notes>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:93</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:106</note>
       </notes>
       <segment>
         <source>“By the port”: TLS on 465, STARTTLS on any other. A server that can&apos;t encrypt is refused unless None is chosen.</source>
@@ -24231,7 +24360,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1311047440860850289">
       <notes>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:95</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:108</note>
       </notes>
       <segment>
         <source>Choose None only for a relay on this computer or its network: the password and the messages, reset codes included, would cross the network unencrypted.</source>
@@ -24239,7 +24368,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9191712698086366300">
       <notes>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:102</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:115</note>
       </notes>
       <segment>
         <source>The SMTP account, often your e-mail address. Empty: the server takes mail without signing in.</source>

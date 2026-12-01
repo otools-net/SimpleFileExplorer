@@ -31,6 +31,8 @@ export interface SessionInfo {
     passwordWeak?: boolean;
     /** Only in a sign-in's answer for an account with a second step: the ticket to send with its code. */
     secondStep?: string | null;
+    /** The server mails codes to reset a forgotten password: the sign-in page offers it. */
+    passwordResetByMail?: boolean;
 }
 
 /**

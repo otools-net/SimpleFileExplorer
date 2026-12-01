@@ -28,6 +28,7 @@ public sealed class MailSettingsTests
         "mail.fromAddress",
         "mail.fromName",
         "mail.resetFor",
+        "mail.publicAddress",
     ];
 
     private TestLibrary _library = null!;

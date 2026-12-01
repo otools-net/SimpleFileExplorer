@@ -75,7 +75,9 @@
 .account-foot {
     margin: 0;
 }
+/* The link after its sentence: templates drop the space between them. */
 .account-foot a {
+    margin-left: 0.25em;
     color: var(--accent);
 }
 

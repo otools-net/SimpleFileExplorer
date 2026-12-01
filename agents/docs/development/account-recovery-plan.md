@@ -128,10 +128,13 @@ moving what stays true into [accounts](../features/accounts.md) and a new featur
   *Done:* own routes (`PasswordResetEndpoints`), the console recovery's kept; `complete` answers 204 without signing
   in (simplest way to keep D4: the client signs in next). Known devices follow the stamp (`KnownDevices`), so the
   new stamp forgets them; no test of its own. Tests in `PasswordResetRouteTests` (not `ApiTests`).
-- [ ] **3.3 Sign-in page** (M). "Forgot your password?" shows the reset form when mail resets are on
+- [x] **3.3 Sign-in page** (M). "Forgot your password?" shows the reset form when mail resets are on
   (`GET config` tells it, additive), the console recovery otherwise (as today) and when the account has no address;
   the code form; `Sfe:PublicAddress` setting (D3) and the `/reset#code` page. Phone e2e: the whole reset with the
   `Folder` transport reading the code ([testing-e2e](testing-e2e.md)). Docs + screenshots.
+  *Done:* the flag is on `GET session` (`PasswordResetByMail`), not `GET config`: the sign-in page loads the session
+  only. The address is `Sfe:Mail:PublicAddress` (with the mail settings, on the E-mail page), not `Sfe:PublicAddress`.
+  The link carries the name too (`#u=…&c=…`). Notes in [mail](../features/mail.md).
 
 ### Phase 4: resets by an administrator
 

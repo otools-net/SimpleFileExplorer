@@ -4,6 +4,8 @@
         <h1>
             @if (recovering()) {
                 <ng-container i18n>Recover the account</ng-container>
+            } @else if (resetting()) {
+                <ng-container i18n>Reset your password</ng-container>
             } @else {
                 <ng-container i18n>Sign in</ng-container>
             }
@@ -11,6 +13,14 @@
     </header>
     @if (!session()) {
         <div class="tag-loading"><span class="spinner"></span></div>
+    } @else if (resetting()) {
+        <sfe-password-reset
+            [initialName]="linkName() || userName()"
+            [initialCode]="linkCode()"
+            (done)="afterReset($event)"
+            (back)="leaveReset()"
+            (consoleRecovery)="recoverOnConsole()"
+        />
     } @else if (recovering()) {
         <form class="account-form" novalidate (submit)="recover($event)">
             <p class="field-hint" i18n>
@@ -150,14 +160,17 @@
                     i18n-title [disabled]="busy() || !userName().trim() || !password()" i18n>Sign in</button>
         </form>
         <p class="field-hint account-foot">
-            <ng-container i18n>Locked out, or forgot your password?</ng-container>
-            <a
+            <ng-container i18n>Locked out, or forgot your password?</ng-container> <a
                 href=""
-                title="Recover a server administrator's account with a code the server shows where it runs"
-                i18n-title
+                [title]="session()!.passwordResetByMail ? resetTitle : recoverTitle"
                 (click)="startRecovery($event)"
-                i18n
-            >Recover the account</a>
+            >
+                @if (session()!.passwordResetByMail) {
+                    <ng-container i18n>Reset the password</ng-container>
+                } @else {
+                    <ng-container i18n>Recover the account</ng-container>
+                }
+            </a>
         </p>
         @if (session()!.guestTenants.length) {
             <section class="account-guest">

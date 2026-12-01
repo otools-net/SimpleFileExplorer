@@ -32,6 +32,10 @@ public sealed record SessionTenant(int Id, string Slug, string Name);
 /// Only in the answer of a sign-in: the password just typed would be refused as a new one (too short for this account,
 /// among the commonest, its name). It still works; the client asks to change it.
 /// </param>
+/// <param name="PasswordResetByMail">
+/// The server mails codes to reset a forgotten password (<c>POST session/password-reset</c>): the sign-in page offers
+/// it. False: only the console recovery of a server administrator.
+/// </param>
 public sealed record SessionInfo(
     SessionAccount? User,
     SessionTenant? Tenant,
@@ -41,7 +45,8 @@ public sealed record SessionInfo(
     bool SetupAvailable,
     bool CanBrowse,
     bool PasswordWeak = false,
-    string? SecondStep = null
+    string? SecondStep = null,
+    bool PasswordResetByMail = false
 );
 
 public sealed record SignInRequest(string? UserName, string? Password, bool Remember = false);
