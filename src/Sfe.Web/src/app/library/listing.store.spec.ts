@@ -68,7 +68,7 @@ describe('ListingStore', () => {
 
     afterEach(() => vi.restoreAllMocks());
 
-    it('refreshes what was loaded page by page, an item met twice listed once, the selection kept for what is left', async () => {
+    it('refreshes what was loaded page by page, an item met twice once, the selection of what is left', async () => {
         api.browse.mockResolvedValue(listing([folder, a, b], { total: 5 }));
         await store.load();
         store.select(a, true);
