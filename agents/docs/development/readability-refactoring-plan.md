@@ -198,11 +198,25 @@ Tidy, one component per commit, worst first (add one line per component when sta
   (`SettingsService.cs:235`) is `SaveChangesAsync`, an item of its own below
 - [ ] `SettingsService.SaveChangesAsync` (129 lines)
 - [ ] `Uploads.FinishAsync`, `AppendAsync`
-- [ ] `SimilarVideoFinder.RunAsync`, `TagService.AttachIndexDataAsync` (`ChangeEndpoints.StreamAsync` done above)
+- [x] `SimilarVideoFinder.RunAsync` (139, nested 4) and `FindAsync` (70) (2026-12-01): steps, the groups in
+  `SimilarVideoGroups`; pinned without ffmpeg by fake trickplay files (`SimilarVideoFinderTests`)
+- [x] `TagService.AttachIndexDataAsync` (111) into `ItemIndexData`; the 83-line function at `TagService.cs:491` was
+  `ChangeFileTagsAsync`, now in steps (2026-12-01; `TagService.cs` 710 -> 606)
 - [ ] `Trash.RestoreAsync`, `PurgeExpiredAsync`, `DeleteCachesLater`
-- [ ] `TrickplayService.GenerateAsync`, `ZipDirectory.Read`, `ZipWriter.AddFileAsync` (+ `AddCentral`,
-  `WriteLocal` parameters), `FileContent.OverwriteAsync`, `InstallationSettings`
-- [ ] The rest of the server list (`measure.mjs --area server`), nested ones included
+- [x] `TrickplayService.GenerateAsync` (117) and `PassAsync` (61) (2026-12-01): steps, the ffmpeg command lines in
+  `TrickplayArguments`; its constructor's 8 parameters left (its `OnChange` subscription can't move to a primary
+  constructor without changing when it is made): phase 6's split
+- [ ] `ZipDirectory.Read`
+- [ ] `ZipWriter.AddFileAsync` (+ `AddCentral`, `WriteLocal` parameters)
+- [ ] `FileContent.OverwriteAsync`
+- [ ] `InstallationSettings`
+- [ ] The rest of the server list (`measure.mjs --area server`), nested ones included; done so far:
+  - [x] `DuplicateRemover.RemoveAsync`, `DuplicateFinder.FindAsync`, `VideoMatcher.FindPairs` (nested 4),
+    `RelinkService.RunAsync` in steps, the relink candidates in `RelinkCandidates` (2026-12-01)
+  - [x] `DirectoryIndexer.SynchronizeFilesAsync` (115, 7 parameters) and `IndexAsync` (nested 4): a parameter
+    record, the files' part in the partial `DirectoryIndexer.Files.cs` (2026-12-01)
+  - [x] `ScopeTagger.ChangeAsync` (70), `TaskHistory.LastRunsAsync` (nested 4; `TaskHistory.Run` in its own partial
+    file), `ShardCacheLayout.Move` (nested 4: an upgrade step, same order and results) (2026-12-01)
 - [ ] Client: `item-menu.entries`, `library-page.onKeydown`
 - [ ] Client: `openEpub`, `openPdf`, `flash-player`, `trickplay-hover.attach`, `search-explain.parseGroup`
 - [ ] Client nested: `settings-form.save`, `uploads.add`/`upload`, `listing.store.refresh`, `admin-search`,
