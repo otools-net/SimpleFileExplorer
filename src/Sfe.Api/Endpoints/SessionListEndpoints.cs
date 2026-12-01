@@ -92,29 +92,27 @@ public static class SessionListEndpoints
     }
 
     private static async Task<Results<Ok<IReadOnlyList<SessionView>>, NotFound, ForbidHttpResult>> ListTheirs(
-        HttpContext context,
+        [AsParameters] AccountSessionServices services,
         SessionStore store,
-        AccessService accounts,
-        CurrentAccess current,
         int id,
         CancellationToken cancellationToken
     )
     {
+        var (context, accounts, current) = services;
         if (await AccountReach.CheckAsync(accounts, current, id, cancellationToken) is { } refused)
             return refused is NotFound notFound ? notFound : (ForbidHttpResult)refused;
         return TypedResults.Ok(await ViewsAsync(context, store, id, cancellationToken));
     }
 
     private static async Task<Results<NoContent, NotFound, ForbidHttpResult>> EndTheirs(
-        HttpContext context,
+        [AsParameters] AccountSessionServices services,
         SessionRows rows,
-        AccessService accounts,
         int id,
         string sessionId,
         CancellationToken cancellationToken
     )
     {
-        var current = context.RequestServices.GetRequiredService<CurrentAccess>();
+        var (context, accounts, current) = services;
         if (await AccountReach.CheckAsync(accounts, current, id, cancellationToken) is { } refused)
             return refused is NotFound notFound ? notFound : (ForbidHttpResult)refused;
         if (!await rows.EndAsync(id, sessionId, cancellationToken))

@@ -201,14 +201,13 @@ public static class SecondStepEndpoints
     }
 
     private static async Task<Results<NoContent, NotFound, ForbidHttpResult>> TurnOffTheirsAsync(
-        HttpContext context,
-        SecondSteps steps,
-        AccessService accounts,
+        [AsParameters] SecondStepResetServices services,
         int id,
         CancellationToken cancellationToken,
         bool askNew = false
     )
     {
+        var (context, steps, accounts) = services;
         var current = context.RequestServices.GetRequiredService<CurrentAccess>();
         if (await AccountReach.CheckAsync(accounts, current, id, cancellationToken) is { } refused)
             return refused is NotFound notFound ? notFound : (ForbidHttpResult)refused;

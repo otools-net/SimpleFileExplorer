@@ -14,21 +14,28 @@ public sealed class FolderRuleMove : IAsyncDisposable
     private readonly IReadOnlyDictionary<int, string>? _previousPaths;
     private int _released;
 
-    internal FolderRuleMove(
-        FolderRuleMoves moves,
-        SemaphoreSlim gate,
-        int tenantId,
-        IReadOnlyList<int> originals,
-        IReadOnlyList<int> copies,
-        IReadOnlyDictionary<int, string>? previousPaths
-    )
+    internal FolderRuleMove(FolderRuleMoves moves, SemaphoreSlim gate, int tenantId, MovedRules rules)
     {
         _moves = moves;
         _gate = gate;
         _tenantId = tenantId;
-        _originals = originals;
-        _copies = copies;
-        _previousPaths = previousPaths;
+        (_originals, _copies, _previousPaths) = rules;
+    }
+
+    /// <summary>
+    /// What the move did to the rules, to undo or finish it: the rules renamed in place (their previous paths), or
+    /// the rules copied to the new paths (the originals and their copies).
+    /// </summary>
+    internal sealed record MovedRules(
+        IReadOnlyList<int> Originals,
+        IReadOnlyList<int> Copies,
+        IReadOnlyDictionary<int, string>? PreviousPaths
+    )
+    {
+        public static MovedRules Renamed(IReadOnlyDictionary<int, string> previousPaths) => new([], [], previousPaths);
+
+        public static MovedRules Copied(IReadOnlyList<int> originals, IReadOnlyList<int> copies) =>
+            new(originals, copies, null);
     }
 
     /// <summary>The folder moved on the disk: the rules at the old paths go.</summary>

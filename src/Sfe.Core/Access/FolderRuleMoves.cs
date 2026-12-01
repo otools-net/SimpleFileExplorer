@@ -63,17 +63,16 @@ internal sealed class FolderRuleMoves(
                     this,
                     lockOfLibrary,
                     tenantId,
-                    [],
-                    [],
-                    await RenameInPlaceAsync(db, renamed, cancellationToken)
+                    FolderRuleMove.MovedRules.Renamed(await RenameInPlaceAsync(db, renamed, cancellationToken))
                 )
                 : new FolderRuleMove(
                     this,
                     lockOfLibrary,
                     tenantId,
-                    [.. renamed.Select(m => m.Rule.Id)],
-                    await CopyAsync(db, tenantId, renamed, pins, cancellationToken),
-                    null
+                    FolderRuleMove.MovedRules.Copied(
+                        [.. renamed.Select(m => m.Rule.Id)],
+                        await CopyAsync(db, tenantId, renamed, pins, cancellationToken)
+                    )
                 );
             changes.Changed();
             handed = true;
