@@ -120,6 +120,15 @@ function wizardResults(
     });
 }
 
+/** The address of a result: its wizard's page, or its section and sub-page (none for the section's first one). */
+export function resultParams(result: AdminSearchResult): Record<string, string | null> {
+    if (result.wizard) return { id: result.wizard };
+    return {
+        section: result.section.id,
+        page: result.subpage.id === result.section.subpages[0].id ? null : result.subpage.id,
+    };
+}
+
 /** `text` cut into the parts matching one of `words` and the others, to mark the first ones. */
 export function markWords(text: string, words: string[]): { text: string; match: boolean }[] {
     // Normalizing keeps the length of the usual letters (é becomes e plus a mark, removed): compare letter by letter.

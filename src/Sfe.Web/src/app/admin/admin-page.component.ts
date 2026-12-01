@@ -46,7 +46,8 @@ import { KeepAliveStatusComponent } from './keep-alive-status.component';
 import { MailSetupComponent } from './mail/mail-setup.component';
 import { AccountSectionComponent } from '../account/account-section.component';
 import { AccessSectionComponent } from '../access/access-section.component';
-import { ADMIN_SEARCH_LIMIT, AdminSearchResult, markWords, searchAdmin, searchWords } from './admin-search';
+import { ADMIN_SEARCH_LIMIT, AdminSearchResult, resultParams, searchAdmin, searchWords } from './admin-search';
+import { AdminSearchResultsComponent } from './admin-search-results.component';
 import {
     ADMIN_SECTIONS,
     AdminSection,
@@ -138,6 +139,7 @@ export class ChipInViewDirective {
         NotificationsComponent,
         SettingLevelsComponent,
         AdminSavebarComponent,
+        AdminSearchResultsComponent,
     ],
     providers: [SettingsForm],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -207,7 +209,7 @@ export class AdminPageComponent implements OnInit {
 
     /** The search box's text, and what it finds among the sections the session sees. */
     protected readonly query = signal('');
-    private readonly words = computed(() => searchWords(this.query()));
+    protected readonly words = computed(() => searchWords(this.query()));
     protected readonly searching = computed(() => this.words().length > 0);
     private readonly wizards = computed(() =>
         WIZARDS.filter((w) => canOpenWizard(w, (right) => this.config.can(right), this.config.config()?.mode)),
@@ -226,8 +228,6 @@ export class AdminPageComponent implements OnInit {
     /** The setting picked among the results, brought into view once its sub-page shows it. */
     private readonly reveal = signal<string | null>(null);
     protected readonly valueOf = valueOf;
-    protected readonly openPlace = (where: string) => $localize`Open ${where}:place:`;
-    protected readonly openAtSetting = (where: string) => $localize`Open ${where}:place: at this setting`;
 
     protected readonly groupTitle = computed(() => ADMIN_GROUP_TITLES[this.section().group]);
 
@@ -323,18 +323,6 @@ export class AdminPageComponent implements OnInit {
         return badges[page] ?? '';
     }
 
-    protected marked(text: string): { text: string; match: boolean }[] {
-        return markWords(text, this.words());
-    }
-
-    protected resultParams(result: AdminSearchResult): Record<string, string | null> {
-        if (result.wizard) return { id: result.wizard };
-        return {
-            section: result.section.id,
-            page: result.subpage.id === result.section.subpages[0].id ? null : result.subpage.id,
-        };
-    }
-
     /** A result is opened: a setting is brought into view, in the full view when the simple one hides it. */
     protected found(result: AdminSearchResult): void {
         if (!result.setting) return;
@@ -354,7 +342,7 @@ export class AdminPageComponent implements OnInit {
             if (!first) return;
             this.found(first);
             void this.router.navigate([first.wizard ? '/wizard' : '/admin'], {
-                queryParams: this.resultParams(first),
+                queryParams: resultParams(first),
                 state: this.linkState(),
                 replaceUrl: !this.phone() && !first.wizard,
             });

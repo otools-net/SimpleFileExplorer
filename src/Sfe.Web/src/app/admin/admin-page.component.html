@@ -61,32 +61,18 @@
                 </div>
                 @if (searching()) {
                     <p class="admin-search-count" role="status">{{ resultsCount() }}</p>
-                    <ul class="admin-search-results" id="admin-search-results" aria-label="Found" i18n-aria-label>
-                        @for (result of shownResults(); track $index) {
-                            <li>
-                                <a
-                                    [routerLink]="result.wizard ? '/wizard' : '/admin'"
-                                    [queryParams]="resultParams(result)"
-                                    [state]="linkState()"
-                                    [replaceUrl]="!phone() && !result.wizard"
-                                    [title]="result.setting ? openAtSetting(result.where) : openPlace(result.where)"
-                                    (click)="found(result)"
-                                >
-                                    <span class="admin-search-title"><ng-container
-                                        [ngTemplateOutlet]="markedText"
-                                        [ngTemplateOutletContext]="{ $implicit: result.title }"
-                                    /></span>
-                                    <small class="admin-search-where">{{ result.where }}</small>
-                                    @if (result.text) {
-                                        <small class="admin-search-text"><ng-container
-                                            [ngTemplateOutlet]="markedText"
-                                            [ngTemplateOutletContext]="{ $implicit: result.text }"
-                                        /></small>
-                                    }
-                                </a>
-                            </li>
-                        }
-                    </ul>
+                    <ul
+                        class="admin-search-results"
+                        id="admin-search-results"
+                        aria-label="Found"
+                        i18n-aria-label
+                        sfeAdminSearchResults
+                        [results]="shownResults()"
+                        [words]="words()"
+                        [linkState]="linkState()"
+                        [phone]="phone()"
+                        (found)="found($event)"
+                    ></ul>
                 }
                 @if (sectionList() && !searching()) {
                     <sfe-getting-started [state]="linkState()" [replaceUrl]="false" />
@@ -407,12 +393,6 @@
     </div>
     <sfe-tag-editor />
 }
-
-<!-- Text with the words searched for marked. -->
-<ng-template #markedText let-text>
-    <!-- On one line: no spaces between the parts. -->
-    @for (part of marked(text); track $index) {@if (part.match) {<mark>{{ part.text }}</mark>} @else {<span>{{ part.text }}</span>}}
-</ng-template>
 
 <!-- A dot for settings changed and not saved yet in these sub-pages, red when some need fixing. -->
 <ng-template #mark let-pages>

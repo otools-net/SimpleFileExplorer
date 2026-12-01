@@ -1,0 +1,35 @@
+@for (result of results(); track $index) {
+    <li>
+        <a
+            [routerLink]="result.wizard ? '/wizard' : '/admin'"
+            [queryParams]="resultParams(result)"
+            [state]="linkState()"
+            [replaceUrl]="!phone() && !result.wizard"
+            [title]="titleOf(result)"
+            (click)="found.emit(result)"
+        >
+            <span class="admin-search-title"><ng-container
+                [ngTemplateOutlet]="markedText"
+                [ngTemplateOutletContext]="{ $implicit: result.title }"
+            /></span>
+            <small class="admin-search-where">{{ result.where }}</small>
+            @if (result.text) {
+                <small class="admin-search-text"><ng-container
+                    [ngTemplateOutlet]="markedText"
+                    [ngTemplateOutletContext]="{ $implicit: result.text }"
+                /></small>
+            }
+        </a>
+    </li>
+}
+
+<!-- Text with the words searched for marked. -->
+<ng-template #markedText let-text>
+    @for (part of marked(text); track $index) {
+        @if (part.match) {
+            <mark>{{ part.text }}</mark>
+        } @else {
+            <span>{{ part.text }}</span>
+        }
+    }
+</ng-template>
