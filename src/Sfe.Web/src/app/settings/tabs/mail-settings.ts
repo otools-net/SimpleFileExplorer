@@ -67,7 +67,7 @@ recover their account with a code shown on the server's console.`,
                     key: 'publicAddress',
                     label: $localize`SFE's address for links`,
                     type: 'text',
-                    placeholder: 'https://files.example.com/',
+                    placeholder: 'https://example.com/',
                     hint: $localize`The address where people open SFE. With it, the reset messages also carry a link; \
 without it, they carry the code only.`,
                     help: $localize`SFE never takes this address from a request, because a stranger could then make \

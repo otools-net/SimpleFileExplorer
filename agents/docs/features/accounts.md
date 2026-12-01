@@ -29,15 +29,16 @@ Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, Accoun
   doesn't). `SessionUser.SecondStepAsked` makes `SecondStepGuard` refuse whatever `RequireSecondStep` says.
   `AccountNotices` mails the confirmed address when an administrator resets the second step or sets the password
   (not one's own, from the editor).
-- **Own address** (plan 2.3, `OwnEmailEndpoints`, `me/email`: GET, POST begin, `confirm`, DELETE with the password in the body; right
-  `account.password`, session-only, local accounts only): begin and remove need the password typed again. The new
-  address waits in `EmailConfirmations` (memory, one per account, 15 min, a code a minute at most, dropped after 5
+- **Own address** (plan 2.3, `OwnEmailEndpoints`, `me/email`: GET, POST begin, `confirm`, DELETE with the password
+  in the body; right `account.password`, session-only, local accounts only): begin and remove need the password
+  typed again. The new address waits in `EmailConfirmations` (memory, one per account, 15 min, a code a minute at most, dropped after 5
   wrong codes; `PendingEmail`), never in `Users`: so nothing reaches it before it is confirmed. The code mail is
   `AccountEmailNotices.ConfirmationCode` (`GeneratedSetupCode` format); `Begin` keeps the address waiting only when
   the queue took the mail. Wrong passwords and codes go to `SignInThrottle` under `name + "email"`, the routes
   under the sign-in rate limit (10 a minute per address: tests stay under it). Confirm / remove go through
-  `AccessService.SetOwnEmailAsync` then `AccountEmailChanges.Report(byAdministrator: false)`. Remove is a `POST …/remove`
-  (as `me/second-step/off`), not a DELETE with a body. Client: `account/own-email.component`, sub-page `email`.
+  `AccessService.SetOwnEmailAsync` then `AccountEmailChanges.Report(byAdministrator: false)`. Remove is a `DELETE`
+  with the password in the body (the owner's choice): `[FromBody]` on the route (minimal APIs infer no body for
+  DELETE), the client's `delete()` takes a body. Client: `account/own-email.component`, sub-page `email`.
 - **Sessions as rows** (audit B6, plan 5.2a): table `Sessions` (32 random hex id, account, made, last use, address,
   browser in a few words: `BrowserNames`), the id in the cookie (`SfeSession.SessionClaim`). `SfeSession.SignInAsync`
   makes the row (a renewal keeps it), `SignOutAsync` removes it; the cookie's check (`ValidateAsync` →

@@ -62,6 +62,8 @@ tests), `ServerModeTests`, `account.spec.ts`. The Docker image (External): [dock
   ignores it there (`FastSignIn` checks `ServerModes.IsLocal`), and its saved value is kept for a return. Today only
   `fastSignIn`. Visitors were already greyed by `anonymousGuestsAllowed`, the paths by the installation form's locks.
 - No file action of the item menus depends on the mode, so 2.9's greyed menu entries have no mode reason yet.
+- Password resets by e-mail have no mode check of their own: `session/password-reset` is a session route, reached
+  in Local mode from this computer only, and only an administrator signs in afterwards (account-recovery plan 5.1).
 
 ## Decisions kept from the epic (1.76.0–1.79.0)
 

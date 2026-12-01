@@ -115,6 +115,7 @@ same in both. The server enforces each line; a setting that only one mode uses i
 |---|---|---|
 | Who opens SFE | This computer only, at `http://localhost:<port>`; other devices get a page saying so | Any device the address reaches (**Who can open SFE**) |
 | Who signs in | Administrators only: server administrators and members of a space's Administrators group | Every enabled account |
+| [Password resets by e-mail](#e-mail) | From this computer only, like every page. Only administrators can then sign in with the new password | From any device, for the accounts that **Reset by e-mail** allows |
 | Access tokens | Administrators' tokens only | Every account's, with its rights |
 | Visitors without an account | Never: spaces open to them are closed until the server is External | When the configuration allows them (`Sfe:Security:AnonymousGuests`) and the space opens to them |
 | Library folder and ffmpeg | Chosen in Installation | From the server's configuration only (`Sfe__Root`, `Sfe__Thumbnails__FfmpegPath`) |

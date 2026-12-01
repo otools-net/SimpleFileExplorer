@@ -1324,8 +1324,9 @@ public sealed class ApiTests
         // (www.idpf.org, purl.org), jszip and the bundler's CommonJS shim link their docs in error messages
         // (stuk.github.io, rolldown.rs). Ruffle (flash/ruffle/) links its site and its project (ruffle.rs, github.com)
         // in its error panel: links, not requests, which its frame can't even follow (no allow-popups). Hosts are
-        // matched whole (the pattern doesn't take paths).
-        var offenders = ExternalUrls(Path.Combine(web, "src"), [".ts", ".html", ".css"], [])
+        // matched whole (the pattern doesn't take paths). The sources may name example.com (reserved for examples,
+        // RFC 2606): the placeholder of SFE's address for links.
+        var offenders = ExternalUrls(Path.Combine(web, "src"), [".ts", ".html", ".css"], ["example.com/"])
             .Concat(ExternalUrls(Path.Combine(web, "public"), [".html", ".js", ".css", ".svg"], []))
             .Concat(
                 Directory.Exists(wwwroot)

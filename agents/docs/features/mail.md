@@ -5,7 +5,10 @@ Code: `src/Sfe.Core/Mail/` (`MailSending`, `MailQueue`, `SmtpMailSender`, `SmtpF
 `src/Sfe.Api/MailWorker.cs`, `Security/MailPasswordProtection.cs`, `Endpoints/MailEndpoints.cs`; client
 `settings/tabs/mail-settings.ts` and `admin/mail/mail-setup.component.ts` (Administration › System › E-mail). Tests:
 `MailSendingTests`, `MailQueueTests`, `SmtpMailSenderTests` (with `Infrastructure/FakeSmtpServer`),
-`MailSettingsTests`, `MailRouteTests`, `MailLiveTests` (Mailpit: [mail-check](../../tools/mail-check/README.md)). Plan: [account-recovery-plan](../development/account-recovery-plan.md).
+`MailSettingsTests`, `MailRouteTests`, `MailLiveTests` (Mailpit: [mail-check](../../tools/mail-check/README.md)); the
+resets attacked on a local server: [reset-attacks](../../tools/reset-attacks/README.md). "Plan 1.1 … 5.1" and "D1 …
+D10" in the code and these notes are the account-recovery plan's steps and decisions (done 2026-12-01, removed; git
+history keeps it): the decisions are under [Decisions](#decisions).
 
 ## How it works
 
@@ -96,6 +99,31 @@ Code: `src/Sfe.Core/Mail/` (`MailSending`, `MailQueue`, `SmtpMailSender`, `SmtpF
   loopback; added by the exposure route (`ExposureCheck.MailItem`), as the second step's item is.
 - `SmtpMailSender.CertificateCheck` (internal, init) replaces MailKit's certificate check: only the live tests set it
   (a pinned self-signed certificate).
+
+## Decisions
+
+The account-recovery plan's, confirmed by the owner on 2026-12-01; shipped in 2.0 (D10).
+
+- **D1** MailKit (`System.Net.Mail.SmtpClient` is obsolete for new code); transports `Smtp` and `Folder`.
+- **D2** The reset form asks for the account's name, not its address (addresses aren't unique), and answers the same,
+  as fast, whatever is typed: the work runs after the answer.
+- **D3** The mail always carries a code; a link only when `Sfe:PublicAddress` is set (a server setting: the owner
+  undid `Sfe:Mail:PublicAddress`), never built from the request's `Host`. The code and the name travel in the
+  fragment.
+- **D4** E-mail never skips the second step: `complete` doesn't sign in, the next sign-in asks for it. A reset unlocks
+  the account and renews its stamp (sessions end, known devices forgotten).
+- **D5** `Sfe:Mail:ResetFor` (`Everyone` default, `Users`, `Nobody`): enabled local accounts with a confirmed address;
+  never a sign-in directory's. An administrator's "Send a reset e-mail" ignores it.
+- **D6** An address set by an administrator is confirmed at once; one the account sets is confirmed by a code. A
+  change is told to the old confirmed address, never naming the new one.
+- **D7** One's own address under `account.password`; an administrator's side under the account editor's rights
+  (`AccountReach`).
+- **D8** Mail settings on System › E-mail (server administrators) and in the configuration; the SMTP password
+  protected (`Sfe.Mail.v1`), never sent back; `Folder` configuration only.
+- **D9** Mail texts in UK English, plain text, no external URL.
+- Removing one's own address is `DELETE me/email` with the password in the body (the owner undid
+  `POST me/email/remove`); the "asked" flags are nullable dates (`PasswordChangeAsked`, `SecondStepAsked`: SQLite
+  adds nullable columns only).
 
 ## Gotchas
 

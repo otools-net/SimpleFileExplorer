@@ -151,6 +151,15 @@ input, LIKE escaped, no `innerHTML` in the client.
 - **Lockout noise:** five wrong tokens of one lookup from an address, then another token of that address (works),
   then many different lookups (the address refused); repeated recovery asks (`RecoveryNoticesTests`; the console box
   only for a new code: by review).
+- **Password resets by e-mail** ([mail](../features/mail.md)): enumeration (the same answer, as fast, for an
+  account with an address, without, disabled, unknown; a wrong code the same for a real and an unknown name), a
+  hostile `Host` / `X-Forwarded-Host` (the link only at `Sfe:PublicAddress`, the code in the fragment), code guessing
+  (wrong codes count as wrong sign-ins, the right one waits too), a code used twice or after a new password, mail
+  bombing one mailbox (case and spaces varied: one message a minute, 5 an hour) and a flood of names (the mail still
+  goes): [reset-attacks](../../tools/reset-attacks/README.md), local, about two minutes (2026-12-01: 15 of 15
+  passed); run it after a change to the
+  reset routes, `MailResets`, `ResetCodes` or the limits (`PasswordResetRouteTests`, `PasswordResetLimitsTests`,
+  `ResetCodesTests`).
 - **From outside, all at once:** [security-check](../../tools/security-check/README.md) (Docker, the documented
   proxy): run it after a change to the pipeline, the headers, the cookie or the sign-in limits.
 - **Exposure check** ([exposure-check](../features/exposure-check.md)): a silent proxy noticed from `Origin` /
