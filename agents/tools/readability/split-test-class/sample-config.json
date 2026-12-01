@@ -1,0 +1,24 @@
+{
+  "classes": [
+    {
+      "file": "TaggingTests.cs",
+      "keep_doc": true,
+      "attributes": "[TestClass]",
+      "declaration": "public sealed partial class TaggingTests",
+      "members": ["_library", "TestContext", "Tags", "Scope", "InitializeAsync", "CleanupAsync", "CreateAsync", "TagAsync"]
+    },
+    {
+      "file": "TaggingTests.Search.cs",
+      "doc": "/// <summary>Searching by tags (<see cref=\"TaggingTests\"/>).</summary>",
+      "declaration": "public sealed partial class TaggingTests",
+      "members": ["UntaggedFindsFilesWithoutTags", "AFileIsFoundOnceThroughSeveralParents"]
+    },
+    {
+      "file": "TagRouteTests.cs",
+      "doc": "/// <summary>Tags through HTTP: a class of its own, with its own copy of the fixture.</summary>",
+      "attributes": "[TestClass]",
+      "declaration": "public sealed class TagRouteTests",
+      "members": ["Json", "_library", "TestContext", "Token", "InitializeAsync", "CleanupAsync", "TagEndpointsReportProblems"]
+    }
+  ]
+}

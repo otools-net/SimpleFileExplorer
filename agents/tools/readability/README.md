@@ -234,3 +234,8 @@ parameter list and puts `var (…) = record;` lines first in its body; `deconstr
 writes such a line with `_` for the names the body does not use; `services_record(…)` the text of a services record
 file. A short script per endpoints file uses it (the pattern: [api-routes](../../docs/development/api-routes.md)).
 Then CSharpier, `dotnet format style` (usings), a build, and `references.mjs --only openapi,routes`.
+
+## Test classes split by subject (C#)
+
+`split-test-class/` (Python 3): one test class moved, member by member, into classes or partial files by subject,
+and the check that every member arrived unchanged ([its README](split-test-class/README.md)).
