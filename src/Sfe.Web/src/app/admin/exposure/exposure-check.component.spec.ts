@@ -18,7 +18,7 @@ describe('Exposure check', () => {
     const REPORT: ExposureReport = {
         items: [
             { id: 'links-followed', level: 'notice', setting: 'Sfe:Security:LinksOutsideLibrary' },
-            { id: 'unannounced-proxy', level: 'warning', detail: 'https://files.example.org' },
+            { id: 'unannounced-proxy', level: 'warning', detail: 'https://myserver' },
         ],
     };
 
@@ -42,7 +42,7 @@ describe('Exposure check', () => {
 
         const items = [...element().querySelectorAll('li')];
         expect(items.map((item) => item.classList.contains('warning'))).toEqual([true, false]);
-        expect(items[0].textContent).toContain('https://files.example.org');
+        expect(items[0].textContent).toContain('https://myserver');
         expect(items[1].querySelector('code')!.textContent).toBe('Sfe:Security:LinksOutsideLibrary');
         expect(element().querySelector('.exposure-check-help')!.getAttribute('href')).toBe(
             'help?page=installation.md#reaching-it-from-outside-https-and-a-reverse-proxy',
