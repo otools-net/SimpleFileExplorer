@@ -21,7 +21,6 @@ import { icu } from '../core/i18n/icu';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { redirected } from '../core/api.service';
-import { SettingLevel } from '../core/setting.models';
 import { ConfigService } from '../core/config.service';
 import { ThemeService } from '../core/theme.service';
 import { routeParams } from '../library/library-route';
@@ -63,6 +62,7 @@ import {
 } from './admin-sections';
 import { SystemSectionComponent } from './system-section.component';
 import { SettingLevelsComponent } from './setting-levels.component';
+import { AdminSavebarComponent } from './admin-savebar.component';
 import { TrashSectionComponent } from '../files/trash-section.component';
 import { UploadsSectionComponent } from '../files/uploads-section.component';
 import { VideoStreamsComponent } from './video-streams.component';
@@ -77,12 +77,6 @@ const FROM_LIBRARY = 'sfeFromLibrary';
 const FROM_LIST = 'sfeFromList';
 /** Phones: the sections are a list of their own instead of a sidebar (the breakpoint of admin.css). */
 const PHONE = '(max-width: 760px)';
-
-/** The level tabs' names, in the save bar. */
-const LEVEL_TITLES: Partial<Record<SettingLevel, string>> = {
-    tenant: $localize`:settings level:This space`,
-    server: $localize`:settings level:Whole server`,
-};
 
 export { leaveAdminPage } from './leave-admin-page';
 
@@ -143,6 +137,7 @@ export class ChipInViewDirective {
         ExclusionsSectionComponent,
         NotificationsComponent,
         SettingLevelsComponent,
+        AdminSavebarComponent,
     ],
     providers: [SettingsForm],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -234,43 +229,7 @@ export class AdminPageComponent implements OnInit {
     protected readonly openPlace = (where: string) => $localize`Open ${where}:place:`;
     protected readonly openAtSetting = (where: string) => $localize`Open ${where}:place: at this setting`;
 
-    protected readonly saveStatus = computed(() => {
-        const changed = [...this.form.changedTabs()].map((id) => this.titleOfSettings(id)).filter(Boolean);
-        const others = [...this.form.changedLevels()]
-            .filter((level) => level !== this.form.level())
-            .map((level) => LEVEL_TITLES[level]);
-        if (changed.length)
-            return others.length
-                ? $localize`Not saved yet: ${changed.join(', ')}:pages:; also in ${others.join(', ')}:levels:`
-                : $localize`Not saved yet: ${changed.join(', ')}:pages:`;
-        if (others.length) return $localize`Not saved yet in ${others.join(', ')}:levels:`;
-        // Servers without levels answer without states: their settings are the server's.
-        if (this.form.states() && this.form.level() === 'tenant')
-            return this.form.customized()
-                ? $localize`This space has settings of its own`
-                : $localize`Following the server's settings`;
-        return this.form.customized() ? $localize`Using saved settings` : $localize`Using the server's configuration`;
-    });
     protected readonly groupTitle = computed(() => ADMIN_GROUP_TITLES[this.section().group]);
-    protected readonly discardHint = computed(() =>
-        this.form.levels().length > 1
-            ? $localize`Undo the changes not saved yet, on every page of both tabs`
-            : $localize`Undo the changes not saved yet, on every page`,
-    );
-    protected readonly resetHint = computed(() =>
-        !this.form.customized()
-            ? $localize`Nothing saved yet`
-            : this.form.states() && this.form.level() === 'tenant'
-              ? $localize`Forget the space's own settings and use the server's again (asks first)`
-              : $localize`Forget the saved settings and go back to the server's configuration (asks first)`,
-    );
-    protected readonly saveHint = computed(() =>
-        this.form.changedLevels().size > 1
-            ? $localize`Save and apply the settings changed in both tabs: the whole server's, then this space's`
-            : this.form.states() && this.form.level() === 'tenant'
-              ? $localize`Save and apply the settings of every page, for everyone using this space`
-              : $localize`Save and apply the settings of every page, for everyone using this server`,
-    );
 
     constructor() {
         // A right click on the page (not on a link, a field or a menu of its own): back, reload, its address.
@@ -364,10 +323,6 @@ export class AdminPageComponent implements OnInit {
         return badges[page] ?? '';
     }
 
-    protected checked(event: Event): boolean {
-        return (event.target as HTMLInputElement).checked;
-    }
-
     protected marked(text: string): { text: string; match: boolean }[] {
         return markWords(text, this.words());
     }
@@ -419,17 +374,6 @@ export class AdminPageComponent implements OnInit {
         void field.offsetWidth;
         field.classList.add('setting-found');
         field.addEventListener('animationend', () => field.classList.remove('setting-found'), { once: true });
-    }
-
-    /** "Section › Sub-page" of the tab `settings` of settings-schema.ts, the section alone when it has one sub-page. */
-    private titleOfSettings(settings: string): string | undefined {
-        const found = locateSettings(settings);
-        return (
-            found &&
-            (found.section.subpages.length > 1
-                ? `${found.section.title} › ${found.subpage.title}`
-                : found.section.title)
-        );
     }
 
     /** Shows the sub-page `page` of the current section. */

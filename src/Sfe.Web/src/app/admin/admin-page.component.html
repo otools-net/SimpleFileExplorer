@@ -395,45 +395,13 @@
             }
 
             @if (settingsShown() || form.changed() || form.summary()) {
-                <footer class="admin-savebar" [class.changed]="form.changed()">
-                    @if (form.summary(); as summary) {
-                        <p class="form-error settings-summary" role="alert">{{ summary }}</p>
-                    }
-                    <span class="admin-savebar-status">{{ saveStatus() }}</span>
-                    <span class="spacer"></span>
-                    @if (settingsShown()) {
-                        <label
-                            class="check settings-show-all"
-                            title="Show every setting instead of only the most used ones"
-                            i18n-title
-                        >
-                            <input
-                                type="checkbox"
-                                [checked]="form.showAll()"
-                                (change)="form.setShowAll(checked($event))"
-                            ><span i18n>Show all settings</span>
-                        </label>
-                        <button
-                            type="button"
-                            class="button"
-                            [disabled]="!form.customized()"
-                            [title]="resetHint()"
-                            (click)="form.reset()"
-                            i18n
-                        >Reset to defaults</button>
-                    }
-                    @if (form.changed()) {
-                        <button
-                            type="button"
-                            class="button"
-                            [title]="discardHint()"
-                            (click)="form.discard()"
-                            i18n
-                        >Discard</button>
-                    }
-                    <button type="button" class="button primary" [title]="saveHint()"
-                            [disabled]="form.saving() || !form.changed()" (click)="save()" i18n>Save</button>
-                </footer>
+                <footer
+                    class="admin-savebar"
+                    sfeAdminSavebar
+                    [class.changed]="form.changed()"
+                    [settingsShown]="settingsShown()"
+                    (save)="save()"
+                ></footer>
             }
         </main>
     </div>

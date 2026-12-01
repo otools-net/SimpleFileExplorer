@@ -632,7 +632,7 @@
         <note category="location">src/app/access/group-editor.component.html:208</note>
         <note category="location">src/app/access/space-editor.component.html:205</note>
         <note category="location">src/app/account/account-section.component.html:94,95</note>
-        <note category="location">src/app/admin/admin-page.component.html:435,436</note>
+        <note category="location">src/app/admin/admin-savebar.component.html:43,44</note>
         <note category="location">src/app/admin/installation-section.component.html:57,58</note>
         <note category="location">src/app/connections/connections-section.component.html:58,59</note>
         <note category="location">src/app/connections/provider-setup.component.html:51,52</note>
@@ -3325,7 +3325,7 @@ Space “Holiday photos”
     <unit id="3823219296477075982">
       <notes>
         <note category="location">src/app/account/account-section.component.html:103,104</note>
-        <note category="location">src/app/admin/admin-page.component.html:432,433</note>
+        <note category="location">src/app/admin/admin-savebar.component.html:34,35</note>
       </notes>
       <segment>
         <source>Discard</source>
@@ -5258,7 +5258,7 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-page.component.html:161,162</note>
         <note category="location">src/app/admin/admin-page.component.html:225,226</note>
         <note category="location">src/app/admin/admin-page.component.html:234,235</note>
-        <note category="location">src/app/admin/admin-page.component.ts:277</note>
+        <note category="location">src/app/admin/admin-page.component.ts:236</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:39,40</note>
         <note category="location">src/app/help/help-search.ts:59</note>
         <note category="location">src/app/library/topbar/main-menu.component.html:160</note>
@@ -5382,7 +5382,7 @@ Space “Holiday photos”
     <unit id="2567928900463420486">
       <notes>
         <note category="location">src/app/admin/admin-page.component.html:301</note>
-        <note category="location">src/app/admin/admin-page.component.html:456</note>
+        <note category="location">src/app/admin/admin-page.component.html:424</note>
       </notes>
       <segment>
         <source> (needs fixing)</source>
@@ -5396,35 +5396,9 @@ Space “Holiday photos”
         <source>Settings of</source>
       </segment>
     </unit>
-    <unit id="536610637334312079">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.html:407,408</note>
-        <note category="location">src/app/settings/settings-panel.component.html:28,29</note>
-      </notes>
-      <segment>
-        <source>Show every setting instead of only the most used ones</source>
-      </segment>
-    </unit>
-    <unit id="2294727580763071220">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.html:414,415</note>
-        <note category="location">src/app/settings/settings-panel.component.html:32,33</note>
-      </notes>
-      <segment>
-        <source>Show all settings</source>
-      </segment>
-    </unit>
-    <unit id="7773671942343493215">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.html:423,424</note>
-      </notes>
-      <segment>
-        <source>Reset to defaults</source>
-      </segment>
-    </unit>
     <unit id="6454231238185442756">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:454,455</note>
+        <note category="location">src/app/admin/admin-page.component.html:422,423</note>
       </notes>
       <segment>
         <source>Some settings here need fixing</source>
@@ -5432,7 +5406,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5261447906628082484">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:460,461</note>
+        <note category="location">src/app/admin/admin-page.component.html:428,429</note>
         <note category="location">src/app/admin/setting-levels.component.html:45,46</note>
       </notes>
       <segment>
@@ -5441,16 +5415,122 @@ Space “Holiday photos”
     </unit>
     <unit id="8472403611476670392">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:462</note>
+        <note category="location">src/app/admin/admin-page.component.html:430</note>
         <note category="location">src/app/admin/setting-levels.component.html:47</note>
       </notes>
       <segment>
         <source> (not saved)</source>
       </segment>
     </unit>
+    <unit id="4576117176436794057">
+      <notes>
+        <note category="location">src/app/admin/admin-page.component.ts:201</note>
+      </notes>
+      <segment>
+        <source>Back to the sections</source>
+      </segment>
+    </unit>
+    <unit id="7236929489494486140">
+      <notes>
+        <note category="location">src/app/admin/admin-page.component.ts:201</note>
+      </notes>
+      <segment>
+        <source>Back to the library</source>
+      </segment>
+    </unit>
+    <unit id="3968962107389212895">
+      <notes>
+        <note category="location">src/app/admin/admin-page.component.ts:220</note>
+      </notes>
+      <segment>
+        <source>The first {limit, number} of {count, number} found: add words to narrow them down.</source>
+      </segment>
+    </unit>
+    <unit id="9077841280946532318">
+      <notes>
+        <note category="location">src/app/admin/admin-page.component.ts:224</note>
+      </notes>
+      <segment>
+        <source>{count, plural, =0 {Nothing found} one {# found} other {# found}}</source>
+      </segment>
+    </unit>
+    <unit id="5853220976119511648">
+      <notes>
+        <note category="location">src/app/admin/admin-page.component.ts:229</note>
+      </notes>
+      <segment>
+        <source>Open <ph id="0" equiv="place" disp="where"/></source>
+      </segment>
+    </unit>
+    <unit id="6073458638608131210">
+      <notes>
+        <note category="location">src/app/admin/admin-page.component.ts:230</note>
+      </notes>
+      <segment>
+        <source>Open <ph id="0" equiv="place" disp="where"/> at this setting</source>
+      </segment>
+    </unit>
+    <unit id="2123805987941487613">
+      <notes>
+        <note category="location">src/app/admin/admin-page.component.ts:239</note>
+      </notes>
+      <segment>
+        <source>Administration – SFE</source>
+      </segment>
+    </unit>
+    <unit id="4721602624937320440">
+      <notes>
+        <note category="location">src/app/admin/admin-page.component.ts:243</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="page" disp="this.subpage().title"/> – <ph id="1" equiv="section" disp="section.title"/> – Administration – SFE</source>
+      </segment>
+    </unit>
+    <unit id="7714903196521167137">
+      <notes>
+        <note category="location">src/app/admin/admin-page.component.ts:244</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="section" disp="section.title"/> – Administration – SFE</source>
+      </segment>
+    </unit>
+    <unit id="6647749126777119100">
+      <notes>
+        <note category="location">src/app/admin/admin-page.component.ts:306</note>
+      </notes>
+      <segment>
+        <source>Leave without saving? The settings you changed are lost.</source>
+      </segment>
+    </unit>
+    <unit id="536610637334312079">
+      <notes>
+        <note category="location">src/app/admin/admin-savebar.component.html:9,10</note>
+        <note category="location">src/app/settings/settings-panel.component.html:28,29</note>
+      </notes>
+      <segment>
+        <source>Show every setting instead of only the most used ones</source>
+      </segment>
+    </unit>
+    <unit id="2294727580763071220">
+      <notes>
+        <note category="location">src/app/admin/admin-savebar.component.html:16,17</note>
+        <note category="location">src/app/settings/settings-panel.component.html:32,33</note>
+      </notes>
+      <segment>
+        <source>Show all settings</source>
+      </segment>
+    </unit>
+    <unit id="7773671942343493215">
+      <notes>
+        <note category="location">src/app/admin/admin-savebar.component.html:25,26</note>
+      </notes>
+      <segment>
+        <source>Reset to defaults</source>
+      </segment>
+    </unit>
     <unit id="3857924785932255369">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:83</note>
+        <note category="location">src/app/admin/admin-savebar.component.ts:9</note>
         <note category="location">src/app/admin/setting-levels.component.html:15</note>
         <note category="location">src/app/connections/connection-settings.ts:40</note>
         <note category="location">src/app/core/connection.models.ts:160</note>
@@ -5462,7 +5542,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5552665062432999263">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:84</note>
+        <note category="location">src/app/admin/admin-savebar.component.ts:10</note>
         <note category="location">src/app/admin/setting-levels.component.html:33</note>
         <note category="description">settings level</note>
       </notes>
@@ -5470,57 +5550,9 @@ Space “Holiday photos”
         <source>Whole server</source>
       </segment>
     </unit>
-    <unit id="4576117176436794057">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:206</note>
-      </notes>
-      <segment>
-        <source>Back to the sections</source>
-      </segment>
-    </unit>
-    <unit id="7236929489494486140">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:206</note>
-      </notes>
-      <segment>
-        <source>Back to the library</source>
-      </segment>
-    </unit>
-    <unit id="3968962107389212895">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:225</note>
-      </notes>
-      <segment>
-        <source>The first {limit, number} of {count, number} found: add words to narrow them down.</source>
-      </segment>
-    </unit>
-    <unit id="9077841280946532318">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:229</note>
-      </notes>
-      <segment>
-        <source>{count, plural, =0 {Nothing found} one {# found} other {# found}}</source>
-      </segment>
-    </unit>
-    <unit id="5853220976119511648">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:234</note>
-      </notes>
-      <segment>
-        <source>Open <ph id="0" equiv="place" disp="where"/></source>
-      </segment>
-    </unit>
-    <unit id="6073458638608131210">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:235</note>
-      </notes>
-      <segment>
-        <source>Open <ph id="0" equiv="place" disp="where"/> at this setting</source>
-      </segment>
-    </unit>
     <unit id="5556628535331352229">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:244</note>
+        <note category="location">src/app/admin/admin-savebar.component.ts:38</note>
       </notes>
       <segment>
         <source>Not saved yet: <ph id="0" equiv="pages" disp="changed.join(&apos;, &apos;)"/>; also in <ph id="1" equiv="levels" disp="others.join(&apos;, &apos;)"/></source>
@@ -5528,7 +5560,7 @@ Space “Holiday photos”
     </unit>
     <unit id="9044466139427444392">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:245</note>
+        <note category="location">src/app/admin/admin-savebar.component.ts:39</note>
       </notes>
       <segment>
         <source>Not saved yet: <ph id="0" equiv="pages" disp="changed.join(&apos;, &apos;)"/></source>
@@ -5536,7 +5568,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2353952272869974278">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:246</note>
+        <note category="location">src/app/admin/admin-savebar.component.ts:40</note>
       </notes>
       <segment>
         <source>Not saved yet in <ph id="0" equiv="levels" disp="others.join(&apos;, &apos;)"/></source>
@@ -5544,7 +5576,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8087235969397973279">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:250</note>
+        <note category="location">src/app/admin/admin-savebar.component.ts:44</note>
       </notes>
       <segment>
         <source>This space has settings of its own</source>
@@ -5552,7 +5584,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3856601031694131542">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:251</note>
+        <note category="location">src/app/admin/admin-savebar.component.ts:45</note>
       </notes>
       <segment>
         <source>Following the server&apos;s settings</source>
@@ -5560,7 +5592,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7530901117333047547">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:252</note>
+        <note category="location">src/app/admin/admin-savebar.component.ts:46</note>
       </notes>
       <segment>
         <source>Using saved settings</source>
@@ -5568,7 +5600,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5433172809500112054">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:252</note>
+        <note category="location">src/app/admin/admin-savebar.component.ts:46</note>
       </notes>
       <segment>
         <source>Using the server&apos;s configuration</source>
@@ -5576,7 +5608,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1464515136037050555">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:257</note>
+        <note category="location">src/app/admin/admin-savebar.component.ts:50</note>
       </notes>
       <segment>
         <source>Undo the changes not saved yet, on every page of both tabs</source>
@@ -5584,7 +5616,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6774866820039145160">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:258</note>
+        <note category="location">src/app/admin/admin-savebar.component.ts:51</note>
       </notes>
       <segment>
         <source>Undo the changes not saved yet, on every page</source>
@@ -5592,7 +5624,7 @@ Space “Holiday photos”
     </unit>
     <unit id="410830363757343395">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:262</note>
+        <note category="location">src/app/admin/admin-savebar.component.ts:55</note>
       </notes>
       <segment>
         <source>Nothing saved yet</source>
@@ -5600,7 +5632,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5828595803093106490">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:264</note>
+        <note category="location">src/app/admin/admin-savebar.component.ts:57</note>
       </notes>
       <segment>
         <source>Forget the space&apos;s own settings and use the server&apos;s again (asks first)</source>
@@ -5608,7 +5640,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6421739913374575258">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:265</note>
+        <note category="location">src/app/admin/admin-savebar.component.ts:58</note>
       </notes>
       <segment>
         <source>Forget the saved settings and go back to the server&apos;s configuration (asks first)</source>
@@ -5616,7 +5648,7 @@ Space “Holiday photos”
     </unit>
     <unit id="598239863654032311">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:269</note>
+        <note category="location">src/app/admin/admin-savebar.component.ts:62</note>
       </notes>
       <segment>
         <source>Save and apply the settings changed in both tabs: the whole server&apos;s, then this space&apos;s</source>
@@ -5624,7 +5656,7 @@ Space “Holiday photos”
     </unit>
     <unit id="336490905177668092">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:271</note>
+        <note category="location">src/app/admin/admin-savebar.component.ts:64</note>
       </notes>
       <segment>
         <source>Save and apply the settings of every page, for everyone using this space</source>
@@ -5632,42 +5664,10 @@ Space “Holiday photos”
     </unit>
     <unit id="3477804007741549894">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:272</note>
+        <note category="location">src/app/admin/admin-savebar.component.ts:65</note>
       </notes>
       <segment>
         <source>Save and apply the settings of every page, for everyone using this server</source>
-      </segment>
-    </unit>
-    <unit id="2123805987941487613">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:280</note>
-      </notes>
-      <segment>
-        <source>Administration – SFE</source>
-      </segment>
-    </unit>
-    <unit id="4721602624937320440">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:284</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="page" disp="this.subpage().title"/> – <ph id="1" equiv="section" disp="section.title"/> – Administration – SFE</source>
-      </segment>
-    </unit>
-    <unit id="7714903196521167137">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:285</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="section" disp="section.title"/> – Administration – SFE</source>
-      </segment>
-    </unit>
-    <unit id="6647749126777119100">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:347</note>
-      </notes>
-      <segment>
-        <source>Leave without saving? The settings you changed are lost.</source>
       </segment>
     </unit>
     <unit id="4397159745325787278">
