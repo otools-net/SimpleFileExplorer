@@ -327,16 +327,17 @@ security tests run. Findings continue the numbering; what was sound is said per 
   need the right where the item was, and refuse writes behind read-only links. Saves of text and pictures check the
   Replace rule and the folder rules.
 
-### B13 — Guests' file jobs are every guest's (Low)
+### B13 — Guests' file jobs would be every guest's (none today: latent)
 
 - A file job (move, copy, extract, compress) remembers its owner as the account id: `null` for a visitor without an
   account. `GetJob`, `AnswerJob` and `CancelJob` compare `job.OwnerId == User?.Id`: `null == null`, so **any guest
   can read, answer the questions of, or cancel any other guest's job** by its small integer id (the list is empty
   for guests: `ListJobs` uses -1). Guests share one group, so the paths shown are ones they may see anyway; the harm
   is one visitor stopping or steering another's job.
-- Only where a space lets guests in **and** gives its Guests group a move, copy, extract or compress right.
-- Possible fix: a job without an account is nobody's to reach (the routes need an account, as uploads already do:
-  `Mine` needs one), or file jobs refused to callers without an account.
+- **Not reachable today:** those four rights are never a guest's (`GuestAllowed` false, enforced by
+  `RightsEvaluator`), so no guest starts a job. A latent comparison, harmful if one of them became guest-allowed.
+- **Status: fixed** (2026-12-01, plan 3.1a): `FileEndpoints.IsOwner` needs an account; `FileJobRouteTests` pins the
+  four rights as never a guest's.
 
 ## Suggested order
 

@@ -238,6 +238,17 @@ public sealed class FileJobRouteTests
     }
 
     [TestMethod]
+    [DataRow(Rights.MoveFiles)]
+    [DataRow(Rights.CopyFiles)]
+    [DataRow(Rights.ExtractFiles)]
+    [DataRow(Rights.CompressFiles)]
+    public void AJobsRightIsNeverAGuests(string right)
+    {
+        // A job of no account would be every guest's (audit B13): guests must never start one.
+        Assert.IsFalse(RightCatalog.Find(right)!.GuestAllowed, right);
+    }
+
+    [TestMethod]
     public async Task MovingAndCopyingNeedTheirRights()
     {
         using (

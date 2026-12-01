@@ -156,9 +156,9 @@ here for each finding**. May be taken any time after phase 1; before phase 5 is 
 - [x] **3.1 Uploads, file jobs, the text and picture editors** (M): `UploadEndpoints`, `Uploads`, `FileJobs`,
   `FileJobAccess`, `TextEndpoints`, `EditorEndpoints`, trash and versions. Done 2026-12-01: one finding, B13 (step
   3.1a); the rest sound (the audit note's "The rest of the review").
-  - [ ] **3.1a Guests' file jobs** (B13, S). A job of no account answers 404 to every caller of no account on its
-    routes (as uploads: `Mine` needs an account); test in `FileJobRouteTests` (two guests, one's job not reachable
-    by the other). Changelog (a fix).
+  - [x] **3.1a Guests' file jobs** (B13, S). Done 2026-12-01: found latent (guests never hold a job's right), so
+    the fix is defensive: `IsOwner` needs an account; the test pins `GuestAllowed` false for the four rights (two
+    guests can't make jobs to compare). No changelog line: nothing changes for anyone.
 - [ ] **3.2 Archives and search** (M): reading, extraction, compression, the explore routes; the search parser and
   its queries (cost of a hostile query, `Visible()` everywhere).
 - [ ] **3.3 Connections behind the policy, transfers and sync** (M–L): each provider's own code (paths, names,

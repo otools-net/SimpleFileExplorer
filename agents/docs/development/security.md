@@ -27,6 +27,8 @@ library by others). Keep these rules when changing it.
   whoever runs the server, never by a right alone.
 - Secrets (setup code, Data Protection keys, link tokens, passwords) never go to the log store, error messages, or a
   folder served by the app.
+- Something kept per caller (jobs, uploads) is matched by account id, never by a nullable id that two callers
+  without an account share.
 - A new anonymous route (`AllowAnonymous`) is added to `AnonymousRouteTests` with why a stranger may call it: the
   test pins the list both ways.
 - Every route names its right; every check of a path goes through `LibraryPaths` (lexical) **and** the served file

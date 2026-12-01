@@ -575,9 +575,16 @@ public static class FileEndpoints
         CurrentAccess current,
         int id
     ) =>
-        jobs.Find(id) is { } job && job.OwnerId == (await current.GetAsync()).User?.Id
+        jobs.Find(id) is { } job && IsOwner(job, await current.GetAsync())
             ? TypedResults.Ok(job)
             : TypedResults.NotFound();
+
+    /// <summary>
+    /// The caller started the job. A job of no account is nobody's to reach: two callers without one would otherwise
+    /// match (<c>null == null</c>). Guests can't hold a job's rights anyway (<c>GuestAllowed</c> false, audit B13).
+    /// </summary>
+    private static bool IsOwner(FileJobView job, AccessState state) =>
+        state.User is { } user && job.OwnerId == user.Id;
 
     private static async Task<Results<NoContent, NotFound, Conflict>> AnswerJob(
         JobBoard jobs,
@@ -586,7 +593,7 @@ public static class FileEndpoints
         JobAnswer answer
     )
     {
-        if (jobs.Find(id) is not { } job || job.OwnerId != (await current.GetAsync()).User?.Id)
+        if (jobs.Find(id) is not { } job || !IsOwner(job, await current.GetAsync()))
             return TypedResults.NotFound();
         return jobs.Answer(id, answer.Choice, answer.ForAll) ? TypedResults.NoContent() : TypedResults.Conflict();
     }
@@ -598,7 +605,7 @@ public static class FileEndpoints
         CancellationToken cancellationToken
     )
     {
-        if (jobs.Find(id) is not { } job || job.OwnerId != (await current.GetAsync()).User?.Id)
+        if (jobs.Find(id) is not { } job || !IsOwner(job, await current.GetAsync()))
             return TypedResults.NotFound();
         jobs.Cancel(id);
         return TypedResults.NoContent();
