@@ -1,9 +1,7 @@
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Access;
-using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;
-using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Core.Settings;
 
@@ -12,55 +10,13 @@ namespace Otools.Net.Sfe.Core.Settings;
 /// (<see cref="SettingLevel"/>). Without the accounts' database (<paramref name="layers"/> null: the Core alone, in
 /// tests) there is only the server level, saved whole as before levels existed.
 /// </summary>
-public sealed class SettingsService(
+public sealed partial class SettingsService(
     IOptionsMonitor<SfeOptions> options,
     SettingsStore store,
     SettingLayers? layers = null,
     TenantBinding? binding = null
 )
 {
-    public const int MaxPageSize = 10_000;
-
-    /// <summary>Most searches a browser remembers (<c>Search:HistorySize</c>).</summary>
-    public const int MaxSearchHistory = 100;
-
-    /// <summary>Largest high resolution threshold, in pixels (a 16K picture is 15360×8640).</summary>
-    public const int MaxHighResolutionPixels = 20000;
-
-    /// <summary>1 GB: no photo is that large, so a bigger value is a typo.</summary>
-    public const int MaxLargeImageKilobytes = 1_048_576;
-
-    /// <summary>Ten years: longer is the same as keeping them until found (0).</summary>
-    public const int MaxRetentionDays = 3650;
-
-    /// <summary>Room for an Android intent link with a few extras.</summary>
-    public const int MaxExternalUrlLength = 1000;
-
-    /// <summary>A week: an external player's link is meant for watching now, not for sharing.</summary>
-    public const int MaxLinkLifetimeMinutes = 10_080;
-
-    /// <summary>Leaves room under SQL Server's 260 characters for the originals' folders and names.</summary>
-    public const int MaxEditorFolderLength = 100;
-
-    /// <summary>Longest name of a font of the reader's device (<c>reading.customFont</c>).</summary>
-    public const int MaxCustomFontLength = 100;
-
-    /// <summary>The longest dashboard layout (<c>browse.dashboard</c>): far more than every widget's id.</summary>
-    public const int MaxDashboardLength = 1000;
-
-    /// <summary>Videos converted at once (<c>Streaming:MaxStreams</c>).</summary>
-    public const int MaxStreams = 32;
-
-    /// <summary>
-    /// Range of x264's constant rate factor (<c>Streaming:Quality</c>): beyond it, files grow for nothing or look bad.
-    /// </summary>
-    public const int MinStreamQuality = 15,
-        MaxStreamQuality = 40;
-
-    /// <summary>Range of <c>Streaming:MaxHeight</c> (besides 0, the video's own).</summary>
-    public const int MinStreamHeight = 144,
-        MaxStreamHeight = 4320;
-
     /// <summary>The server level: the configuration with the server settings page's values over it.</summary>
     public SettingsView Get()
     {
@@ -284,257 +240,6 @@ public sealed class SettingsService(
         }
     }
 
-    /// <summary>
-    /// Locks <paramref name="keys"/> at a level (the levels below cannot change them) and unlocks the others it may
-    /// lock. A newly locked setting keeps the value in effect.
-    /// </summary>
-    public async Task<(SettingsView? View, Dictionary<string, string[]>? Errors)> SaveLocksAsync(
-        SettingLevel level,
-        int? tenantId,
-        IReadOnlyCollection<string> keys,
-        Func<SettingDefinition, bool>? canChange,
-        CancellationToken cancellationToken = default
-    )
-    {
-        if (layers is null || level is not (SettingLevel.Server or SettingLevel.Tenant))
-            throw new InvalidOperationException("Only the server and library levels lock settings.");
-
-        var sources =
-            level == SettingLevel.Server
-                ? ServerSources()
-                : await layers.LoadAsync(Tenant(tenantId), null, cancellationToken);
-        var resolved = SettingLayers.Resolve(sources, level);
-        var states = SettingLayers.States(resolved, level, canChange);
-        var wanted = keys.ToHashSet(StringComparer.Ordinal);
-        var errors = new Dictionary<string, string[]>();
-        foreach (
-            var key in wanted.Where(k => !states.TryGetValue(k, out var state) || !state.Lockable && !state.Locked)
-        )
-        {
-            errors[key] = ["This setting cannot be locked here."];
-        }
-
-        if (errors.Count > 0)
-            return (null, errors);
-
-        // Locks the person may not change stay as they are.
-        var locked = states
-            .Where(s => s.Value.Lockable ? wanted.Contains(s.Key) : s.Value.Locked)
-            .Select(s => s.Key)
-            .ToHashSet(StringComparer.Ordinal);
-        if (level == SettingLevel.Server)
-        {
-            await store.SaveLayerAsync(store.Values, locked, cancellationToken);
-            layers.NotifyChanged();
-        }
-        else
-        {
-            var tenant = Tenant(tenantId) ?? throw new InvalidOperationException("No library yet.");
-            var rows = sources.Tenant.ToDictionary(
-                r => r.Key,
-                r => r.Value with { Locked = locked.Contains(r.Key) },
-                StringComparer.Ordinal
-            );
-            foreach (var key in locked.Where(k => !rows.ContainsKey(k)))
-                rows[key] = new StoredSetting(resolved[key].Value, true);
-            // An unlocked setting with the inherited value needs no row any more.
-            foreach (
-                var key in rows.Where(r =>
-                        !r.Value.Locked && SettingKeys.Same(r.Value.Value, resolved[r.Key].Inherited)
-                    )
-                    .Select(r => r.Key)
-                    .ToList()
-            )
-            {
-                rows.Remove(key);
-            }
-
-            await layers.Rows.SaveTenantAsync(tenant, rows, cancellationToken);
-        }
-
-        return (await GetAsync(level, tenantId, null, canChange, cancellationToken), null);
-    }
-
-    /// <summary>
-    /// Adds a library folder to <see cref="ScanOptions.ExcludedFolders"/> (saved like the other settings, for the
-    /// library).
-    /// </summary>
-    public Task ExcludeFolderAsync(
-        string relativePath,
-        int? tenantId = null,
-        CancellationToken cancellationToken = default
-    ) =>
-        SetExclusionsAsync(
-            relativePath,
-            new Dictionary<ExclusionKind, bool> { [ExclusionKind.Scan] = true },
-            tenantId,
-            cancellationToken
-        );
-
-    /// <summary>
-    /// Puts a library folder (root-relative, canonical) on the folder lists of <paramref name="changes"/> (true) or
-    /// takes it off (false): <see cref="FolderExclusions"/>. Saved for the library, keeping each row's lock; the
-    /// lists not named are left alone.
-    /// </summary>
-    /// <returns>The keys changed.</returns>
-    public async Task<IReadOnlyList<string>> SetExclusionsAsync(
-        string relativePath,
-        IReadOnlyDictionary<ExclusionKind, bool> changes,
-        int? tenantId = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        if (layers is null)
-        {
-            var settings = EditableSettings.From(options.CurrentValue);
-            var changed = SetExclusions(settings, relativePath, changes);
-            if (changed.Count > 0)
-            {
-                Normalize(settings);
-                await store.SaveAsync(settings, cancellationToken);
-            }
-            return changed;
-        }
-
-        var tenant = Tenant(tenantId) ?? throw new InvalidOperationException("No library yet.");
-        var sources = await layers.LoadAsync(tenant, null, cancellationToken);
-        var current = SettingLayers.ToSettings(SettingLayers.Resolve(sources, SettingLevel.Tenant));
-        var keys = SetExclusions(current, relativePath, changes);
-        if (keys.Count == 0)
-            return keys;
-
-        Normalize(current);
-        var values = SettingKeys.Flatten(SettingKeys.ToJson(current));
-        var rows = sources.Tenant.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal);
-        foreach (var key in keys)
-            rows[key] = new StoredSetting(values[key], rows.GetValueOrDefault(key)?.Locked ?? false);
-        await layers.Rows.SaveTenantAsync(tenant, rows, cancellationToken);
-        return keys;
-    }
-
-    /// <returns>The keys of the settings changed.</returns>
-    private static List<string> SetExclusions(
-        EditableSettings settings,
-        string relativePath,
-        IReadOnlyDictionary<ExclusionKind, bool> changes
-    )
-    {
-        var changed = new List<string>();
-        foreach (var (kind, excluded) in changes)
-        {
-            var list = FolderExclusions.List(settings, kind);
-            var present = list.Contains(relativePath, LibraryPaths.PathComparer);
-            if (present == excluded)
-                continue;
-            if (excluded)
-            {
-                list.Add(relativePath);
-            }
-            else
-            {
-                list.RemoveAll(f =>
-                    LibraryPaths.PathComparer.Equals(LibraryPaths.NormalizeRelative(f) ?? f, relativePath)
-                );
-            }
-
-            changed.Add(FolderExclusions.Key(kind));
-        }
-        return changed;
-    }
-
-    /// <summary>
-    /// The library's settings naming folders (<see cref="SettingCatalog"/>'s per-library keys: excluded folders,
-    /// trickplay folders, the editor's folder) follow the folder <paramref name="from"/>, renamed or moved to
-    /// <paramref name="to"/> (root-relative, canonical), with what is below it. Saved for the library, like
-    /// <see cref="ExcludeFolderAsync"/>.
-    /// </summary>
-    /// <returns>The keys changed.</returns>
-    public async Task<IReadOnlyList<string>> MoveFolderPathsAsync(
-        string from,
-        string to,
-        int? tenantId = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        if (layers is null)
-        {
-            var settings = EditableSettings.From(options.CurrentValue);
-            var changed = MoveFolderPaths(settings, from, to);
-            if (changed.Count > 0)
-            {
-                Normalize(settings);
-                await store.SaveAsync(settings, cancellationToken);
-            }
-            return changed;
-        }
-
-        var tenant = Tenant(tenantId);
-        if (tenant is null)
-            return [];
-        var sources = await layers.LoadAsync(tenant, null, cancellationToken);
-        var current = SettingLayers.ToSettings(SettingLayers.Resolve(sources, SettingLevel.Tenant));
-        var keys = MoveFolderPaths(current, from, to);
-        if (keys.Count == 0)
-            return keys;
-
-        Normalize(current);
-        var values = SettingKeys.Flatten(SettingKeys.ToJson(current));
-        var rows = sources.Tenant.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal);
-        foreach (var key in keys)
-            rows[key] = new StoredSetting(values[key], rows.GetValueOrDefault(key)?.Locked ?? false);
-        await layers.Rows.SaveTenantAsync(tenant.Value, rows, cancellationToken);
-        return keys;
-    }
-
-    /// <returns>The keys of the settings changed.</returns>
-    private static List<string> MoveFolderPaths(EditableSettings settings, string from, string to)
-    {
-        var changed = new List<string>();
-        if (Moved(settings.Scan.ExcludedFolders) is { } excluded)
-        {
-            settings.Scan.ExcludedFolders = excluded;
-            changed.Add("scan.excludedFolders");
-        }
-        if (Moved(settings.Trickplay.Folders) is { } trickplay)
-        {
-            settings.Trickplay.Folders = trickplay;
-            changed.Add("trickplay.folders");
-        }
-        if (Moved(settings.Trickplay.ExcludedFolders) is { } noTrickplay)
-        {
-            settings.Trickplay.ExcludedFolders = noTrickplay;
-            changed.Add("trickplay.excludedFolders");
-        }
-        if (Moved(settings.Thumbnails.ExcludedFolders) is { } noThumbnails)
-        {
-            settings.Thumbnails.ExcludedFolders = noThumbnails;
-            changed.Add("thumbnails.excludedFolders");
-        }
-        if (Moved(settings.KeepAlive.Folders) is { } keepAlive)
-        {
-            settings.KeepAlive.Folders = keepAlive;
-            changed.Add("keepAlive.folders");
-        }
-        if (settings.Editor.OutputFolder is { } output && Move(output) is { } moved)
-        {
-            settings.Editor.OutputFolder = moved;
-            changed.Add("editor.outputFolder");
-        }
-        return changed;
-
-        List<string>? Moved(List<string> folders)
-        {
-            var result = folders.Select(f => Move(f) ?? f).ToList();
-            return result.SequenceEqual(folders, StringComparer.Ordinal) ? null : result;
-        }
-
-        // The new path of a folder at or below `from`; null for the others.
-        string? Move(string folder) =>
-            LibraryPaths.NormalizeRelative(folder) is { Length: > 0 } path && FolderPolicy.IsSameOrBelow(path, from)
-                ? to + path[from.Length..]
-                : null;
-    }
-
     /// <summary>Back to the values of the configuration files.</summary>
     public SettingsView Reset()
     {
@@ -586,19 +291,6 @@ public sealed class SettingsService(
         }
 
         return await GetAsync(level, tenantId, userId, canChange, cancellationToken);
-    }
-
-    internal static Dictionary<string, JsonNode?> Normalized(
-        Dictionary<string, ResolvedSetting> resolved,
-        Func<ResolvedSetting, JsonNode?> pick
-    )
-    {
-        var json = new JsonObject();
-        foreach (var (key, setting) in resolved)
-            SettingKeys.Set(json, key, pick(setting));
-        var settings = SettingKeys.FromJson(json);
-        Normalize(settings);
-        return SettingKeys.Flatten(SettingKeys.ToJson(settings));
     }
 
     /// <summary>The library named, else the one these services work for, else the first one.</summary>
@@ -674,71 +366,6 @@ public sealed class SettingsService(
             default:
                 throw new InvalidOperationException("The environment level is set in the configuration only.");
         }
-    }
-
-    internal static string Unchangeable(SettingDefinition definition, SettingState state, SettingLevel level) =>
-        state.LockedBy switch
-        {
-            SettingLevel.Environment => "Set by the server's configuration: it cannot be changed here.",
-            SettingLevel.Server => "Locked by the server's settings: it cannot be changed here.",
-            SettingLevel.Tenant => "Locked by the space's settings: it cannot be changed here.",
-            _ when definition.PerLibrary && level == SettingLevel.Server => "Set for each space, in its own settings.",
-            _ when level > definition.Scope => definition.Scope == SettingLevel.Server
-                ? "A setting of the whole server: only server administrators change it."
-                : "A setting of the space: only its administrators change it.",
-            _ => "You don't have the right to change this setting.",
-        };
-
-    private static void Normalize(EditableSettings settings)
-    {
-        settings.DataServer = DataServerUrl.Normalize(settings.DataServer);
-        settings.PublicAddress = string.IsNullOrWhiteSpace(settings.PublicAddress)
-            ? null
-            : settings.PublicAddress.Trim();
-        settings.Reading.CustomFont = settings.Reading.CustomFont?.Trim() ?? string.Empty;
-        settings.Browse.Dashboard = settings.Browse.Dashboard?.Replace(" ", "") ?? string.Empty;
-        settings.Player.ExternalName = string.IsNullOrWhiteSpace(settings.Player.ExternalName)
-            ? null
-            : settings.Player.ExternalName.Trim();
-        settings.Player.ExternalUrl = string.IsNullOrWhiteSpace(settings.Player.ExternalUrl)
-            ? null
-            : settings.Player.ExternalUrl.Trim();
-        settings.Scan.IgnoredDirectories = Names(settings.Scan.IgnoredDirectories);
-        settings.Scan.IgnoredFiles = Names(settings.Scan.IgnoredFiles);
-        settings.FileTypes.Images = Extensions(settings.FileTypes.Images);
-        settings.FileTypes.Videos = Extensions(settings.FileTypes.Videos);
-        settings.FileTypes.Audio = Extensions(settings.FileTypes.Audio);
-        settings.FileTypes.Text = Extensions(settings.FileTypes.Text);
-        settings.Scan.ExcludedFolders = Folders(settings.Scan.ExcludedFolders);
-        settings.Trickplay.Folders = Folders(settings.Trickplay.Folders);
-        settings.Trickplay.ExcludedFolders = Folders(settings.Trickplay.ExcludedFolders);
-        settings.Thumbnails.ExcludedFolders = Folders(settings.Thumbnails.ExcludedFolders);
-        settings.KeepAlive.Folders = Folders(settings.KeepAlive.Folders);
-        settings.Connections.Normalize();
-        settings.Mail.Normalize();
-        settings.Editor.OutputFolder = string.IsNullOrWhiteSpace(settings.Editor.OutputFolder)
-            ? null
-            : LibraryPaths.NormalizeRelative(settings.Editor.OutputFolder.Trim())
-                ?? settings.Editor.OutputFolder.Trim();
-
-        static List<string> Names(IEnumerable<string>? names) =>
-            (names ?? [])
-                .Select(n => n?.Trim())
-                .OfType<string>()
-                .Where(n => n.Length > 0)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToList();
-
-        // Kept as typed when invalid, so that the error shows next to the value.
-        static List<string> Folders(IEnumerable<string>? folders) =>
-            Names(folders)
-                .Select(f => LibraryPaths.NormalizeRelative(f) ?? f)
-                .Where(f => f.Length > 0)
-                .Distinct(LibraryPaths.PathComparer)
-                .ToList();
-
-        static List<string> Extensions(IEnumerable<string>? extensions) =>
-            Names((extensions ?? []).Select(e => e?.Trim().TrimStart('.').ToLowerInvariant() ?? string.Empty));
     }
 
     /// <summary>The errors of <paramref name="s"/> by key; none when it can be saved.</summary>
