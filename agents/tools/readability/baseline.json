@@ -52,7 +52,7 @@
     "src/Sfe.Core/FileTracking/VideoMatcher.cs": {"longFunctions":1,"deepFunctions":1},
     "src/Sfe.Core/Files/Archives.cs": {"fileLines":607,"manyParameterFunctions":1},
     "src/Sfe.Core/Files/Compression/ArchiveCatalog.cs": {"fileLines":958,"longFunctions":3,"manyParameterFunctions":4},
-    "src/Sfe.Core/Files/Compression/ArchiveExtractor.cs": {"longFunctions":2,"deepFunctions":1,"manyParameterFunctions":1},
+    "src/Sfe.Core/Files/Compression/ArchiveExtractor.cs": {"manyParameterFunctions":1},
     "src/Sfe.Core/Files/Compression/ArchiveReader.cs": {"fileLines":619,"manyParameterFunctions":2},
     "src/Sfe.Core/Files/Compression/SevenZipList.cs": {"deepFunctions":1},
     "src/Sfe.Core/Files/Compression/ZipDirectory.cs": {"fileLines":436,"longFunctions":2,"deepFunctions":1},

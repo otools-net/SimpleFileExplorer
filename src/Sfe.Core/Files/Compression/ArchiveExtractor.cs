@@ -42,166 +42,32 @@ public static class ArchiveExtractor
         CancellationToken cancel = default
     )
     {
-        var root = Path.GetFullPath(into).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        var picked = chosen is null ? null : new HashSet<string>(chosen, StringComparer.OrdinalIgnoreCase);
-        var pickedDepth = chosen is null || chosen.Count == 0 ? 0 : chosen.Max(path => path.Count(c => c == '/') + 1);
-        var result = new ExtractResult();
-        var buffer = new byte[BufferSize];
-        long seen = 0;
+        var extraction = new Extraction
+        {
+            Archive = archive,
+            Format = format,
+            Root = Path.GetFullPath(into).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+            Limits = limits,
+            Picked = chosen is null ? null : new HashSet<string>(chosen, StringComparer.OrdinalIgnoreCase),
+            PickedDepth = chosen is null || chosen.Count == 0 ? 0 : chosen.Max(path => path.Count(c => c == '/') + 1),
+            Reserve = reserve,
+            Written = written,
+            Cancel = cancel,
+        };
         try
         {
-            ArchiveReader.ReadThrough(
-                archive,
-                format,
-                password,
-                (entry, open) =>
-                {
-                    if (++seen > limits.MaxEntries)
-                    {
-                        throw new Stop(
-                            $"The archive holds more than {limits.MaxEntries:N0} entries: the extraction stopped there."
-                        );
-                    }
-                    // A .gz (or .bz2, .xz) of one file: the file is the archive's name without its extension.
-                    string? refused = null;
-                    var segments =
-                        format == ArchiveFormat.Single
-                            ? [Path.GetFileNameWithoutExtension(archive)]
-                            : ArchiveEntryNames.Split(entry.Name, limits.MaxDepth, out refused);
-                    if (segments is null)
-                    {
-                        if (picked is null)
-                            result.Leave(entry.Name, refused ?? "the name is refused");
-                        return;
-                    }
-                    var start = 0;
-                    if (picked is not null && (start = PickedAt(segments, picked, pickedDepth)) < 0)
-                        return;
-                    Write(entry, segments, start, open);
-                },
-                read,
-                cancel,
-                limits.MaxSevenZipList
-            );
+            ArchiveReader.ReadThrough(archive, format, password, extraction.Take, read, cancel, limits.MaxSevenZipList);
         }
         catch (Stop stop)
         {
-            result.Stopped = stop.Message;
+            extraction.Result.Stopped = stop.Message;
         }
         catch (ArchiveException error) when (!error.NeedsPassword)
         {
             // The archive breaks here (cut off, damaged): what was written before is whole.
-            result.Stopped = $"{error.Message} The extraction stopped there.";
+            extraction.Result.Stopped = $"{error.Message} The extraction stopped there.";
         }
-        return result;
-
-        void Write(ArchiveEntry entry, string[] segments, int start, Func<Stream> open)
-        {
-            var shown = string.Join('/', segments);
-            foreach (var segment in segments.AsSpan(start))
-            {
-                if (FileNames.Check(segment, limits.PortableNames) is { } wrong)
-                {
-                    result.Leave(shown, wrong.TrimEnd('.'));
-                    return;
-                }
-            }
-
-            var full = Path.Combine([root, .. segments[start..]]);
-            // Checked names can't leave the folder; checked again whatever comes.
-            if (!full.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-            {
-                result.Leave(shown, "it would be written outside of the folder");
-                return;
-            }
-            if (limits.MaxFullPath is { } max && full.Length > max)
-            {
-                result.Leave(shown, $"its path would be longer than the {max} characters the index keeps");
-                return;
-            }
-            switch (entry.Kind)
-            {
-                case ArchiveEntryKind.Link:
-                    result.Leave(shown, "a link: links are never made");
-                    return;
-                case ArchiveEntryKind.Other:
-                    result.Leave(shown, "neither a file nor a folder");
-                    return;
-                case ArchiveEntryKind.Folder:
-                    // Its time isn't kept: the files written into it change it anyway.
-                    if (MakeFolder(full, shown))
-                        result.Folders++;
-                    return;
-            }
-            if (entry.Packed > 0 && entry.Size / (double)entry.Packed > limits.MaxCompressionRatio)
-            {
-                result.Leave(shown, $"it claims to be more than {limits.MaxCompressionRatio:N0} times its packed size");
-                return;
-            }
-            if (!MakeFolder(Path.GetDirectoryName(full)!, shown))
-                return;
-            if (File.Exists(full) || Directory.Exists(full))
-            {
-                result.Leave(shown, "an entry of the same name was extracted before it");
-                return;
-            }
-            reserve?.Invoke(Math.Max(0, entry.Size));
-            var output = new FileStream(full, FileMode.CreateNew, FileAccess.Write, FileShare.None, BufferSize);
-            try
-            {
-                using (output)
-                using (var data = open())
-                {
-                    int count;
-                    while ((count = data.Read(buffer)) > 0)
-                    {
-                        cancel.ThrowIfCancellationRequested();
-                        output.Write(buffer, 0, count);
-                        written?.Invoke(count);
-                    }
-                }
-            }
-            catch (Exception error)
-            {
-                File.Delete(full);
-                // A protected entry that doesn't decrypt: the password is wrong (not one damaged file among others).
-                if (error is ArchiveException { NeedsPassword: true } || (error is ArchiveException && entry.Encrypted))
-                    throw new ArchiveException("That password doesn't open this archive.", error, needsPassword: true);
-                if (error is not ArchiveException)
-                    throw;
-                result.Leave(shown, error.Message.TrimEnd('.'));
-                return;
-            }
-            SetTime(full, entry.Time);
-            result.Files++;
-            result.Bytes += Math.Max(0, entry.Size);
-        }
-
-        // Folders on the way (their own entries may come later, or never); a file in the way leaves the entry out.
-        bool MakeFolder(string folder, string shown)
-        {
-            try
-            {
-                Directory.CreateDirectory(folder);
-                return true;
-            }
-            catch (IOException) when (FileInTheWay(folder))
-            {
-                result.Leave(shown, "a file of the same name as one of its folders was extracted before it");
-                return false;
-            }
-        }
-
-        bool FileInTheWay(string folder)
-        {
-            for (var at = folder; at.Length > root.Length; at = Path.GetDirectoryName(at)!)
-            {
-                if (File.Exists(at))
-                    return true;
-            }
-
-            return false;
-        }
+        return extraction.Result;
     }
 
     /// <summary>
@@ -235,6 +101,182 @@ public static class ArchiveExtractor
         catch (Exception error) when (error is ArgumentException or IOException or UnauthorizedAccessException)
         {
             // A time the system refuses: the file keeps the time it was written.
+        }
+    }
+
+    /// <summary>One extraction: what it was asked, what it wrote and left out, each entry's way in.</summary>
+    private sealed class Extraction
+    {
+        public required string Archive { get; init; }
+        public required ArchiveFormat Format { get; init; }
+
+        /// <summary>The folder written into, full, without a separator at its end.</summary>
+        public required string Root { get; init; }
+        public required ExtractLimits Limits { get; init; }
+
+        /// <summary>The paths chosen (null: everything) and the most segments one of them has.</summary>
+        public HashSet<string>? Picked { get; init; }
+        public int PickedDepth { get; init; }
+        public Action<long>? Reserve { get; init; }
+        public Action<long>? Written { get; init; }
+        public CancellationToken Cancel { get; init; }
+        public ExtractResult Result { get; } = new();
+
+        private readonly byte[] _buffer = new byte[BufferSize];
+        private long _seen;
+
+        /// <summary>One entry of the pass: counted, its name split, written when chosen.</summary>
+        public void Take(ArchiveEntry entry, Func<Stream> open)
+        {
+            if (++_seen > Limits.MaxEntries)
+            {
+                throw new Stop(
+                    $"The archive holds more than {Limits.MaxEntries:N0} entries: the extraction stopped there."
+                );
+            }
+            // A .gz (or .bz2, .xz) of one file: the file is the archive's name without its extension.
+            string? refused = null;
+            var segments =
+                Format == ArchiveFormat.Single
+                    ? [Path.GetFileNameWithoutExtension(Archive)]
+                    : ArchiveEntryNames.Split(entry.Name, Limits.MaxDepth, out refused);
+            if (segments is null)
+            {
+                if (Picked is null)
+                    Result.Leave(entry.Name, refused ?? "the name is refused");
+                return;
+            }
+            var start = 0;
+            if (Picked is not null && (start = PickedAt(segments, Picked, PickedDepth)) < 0)
+                return;
+            Write(entry, segments, start, open);
+        }
+
+        private void Write(ArchiveEntry entry, string[] segments, int start, Func<Stream> open)
+        {
+            var shown = string.Join('/', segments);
+            if (PathOf(segments, start, shown) is not { } full)
+                return;
+            switch (entry.Kind)
+            {
+                case ArchiveEntryKind.Link:
+                    Result.Leave(shown, "a link: links are never made");
+                    return;
+                case ArchiveEntryKind.Other:
+                    Result.Leave(shown, "neither a file nor a folder");
+                    return;
+                case ArchiveEntryKind.Folder:
+                    // Its time isn't kept: the files written into it change it anyway.
+                    if (MakeFolder(full, shown))
+                        Result.Folders++;
+                    return;
+            }
+            if (entry.Packed > 0 && entry.Size / (double)entry.Packed > Limits.MaxCompressionRatio)
+            {
+                Result.Leave(shown, $"it claims to be more than {Limits.MaxCompressionRatio:N0} times its packed size");
+                return;
+            }
+            if (!MakeFolder(Path.GetDirectoryName(full)!, shown))
+                return;
+            if (File.Exists(full) || Directory.Exists(full))
+            {
+                Result.Leave(shown, "an entry of the same name was extracted before it");
+                return;
+            }
+            Reserve?.Invoke(Math.Max(0, entry.Size));
+            if (!Copy(entry, full, shown, open))
+                return;
+            SetTime(full, entry.Time);
+            Result.Files++;
+            Result.Bytes += Math.Max(0, entry.Size);
+        }
+
+        /// <summary>
+        /// Where the entry is written, from its segments at <paramref name="start"/>; null when its names or its path
+        /// leave it out (listed).
+        /// </summary>
+        private string? PathOf(string[] segments, int start, string shown)
+        {
+            foreach (var segment in segments.AsSpan(start))
+            {
+                if (FileNames.Check(segment, Limits.PortableNames) is { } wrong)
+                    return LeftOut(shown, wrong.TrimEnd('.'));
+            }
+
+            var full = Path.Combine([Root, .. segments[start..]]);
+            // Checked names can't leave the folder; checked again whatever comes.
+            if (!full.StartsWith(Root + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                return LeftOut(shown, "it would be written outside of the folder");
+            if (Limits.MaxFullPath is { } max && full.Length > max)
+                return LeftOut(shown, $"its path would be longer than the {max} characters the index keeps");
+            return full;
+        }
+
+        private string? LeftOut(string shown, string reason)
+        {
+            Result.Leave(shown, reason);
+            return null;
+        }
+
+        /// <summary>
+        /// Writes the entry's data into <paramref name="full"/> (a new file); false when the entry turned out broken
+        /// (the file removed, the entry listed). A wrong password and the disk's errors throw.
+        /// </summary>
+        private bool Copy(ArchiveEntry entry, string full, string shown, Func<Stream> open)
+        {
+            var output = new FileStream(full, FileMode.CreateNew, FileAccess.Write, FileShare.None, BufferSize);
+            try
+            {
+                using (output)
+                using (var data = open())
+                {
+                    int count;
+                    while ((count = data.Read(_buffer)) > 0)
+                    {
+                        Cancel.ThrowIfCancellationRequested();
+                        output.Write(_buffer, 0, count);
+                        Written?.Invoke(count);
+                    }
+                }
+                return true;
+            }
+            catch (Exception error)
+            {
+                File.Delete(full);
+                // A protected entry that doesn't decrypt: the password is wrong (not one damaged file among others).
+                if (error is ArchiveException { NeedsPassword: true } || (error is ArchiveException && entry.Encrypted))
+                    throw new ArchiveException("That password doesn't open this archive.", error, needsPassword: true);
+                if (error is not ArchiveException)
+                    throw;
+                Result.Leave(shown, error.Message.TrimEnd('.'));
+                return false;
+            }
+        }
+
+        // Folders on the way (their own entries may come later, or never); a file in the way leaves the entry out.
+        private bool MakeFolder(string folder, string shown)
+        {
+            try
+            {
+                Directory.CreateDirectory(folder);
+                return true;
+            }
+            catch (IOException) when (FileInTheWay(folder))
+            {
+                Result.Leave(shown, "a file of the same name as one of its folders was extracted before it");
+                return false;
+            }
+        }
+
+        private bool FileInTheWay(string folder)
+        {
+            for (var at = folder; at.Length > Root.Length; at = Path.GetDirectoryName(at)!)
+            {
+                if (File.Exists(at))
+                    return true;
+            }
+
+            return false;
         }
     }
 

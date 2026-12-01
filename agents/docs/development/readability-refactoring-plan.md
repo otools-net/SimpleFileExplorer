@@ -182,7 +182,11 @@ Tidy, one component per commit, worst first (add one line per component when sta
 - [x] `AddSfeCore`, `AddSfeSecurity` (and `AddSfeAccess`, 109): one `Add<Area>` method per area, order kept;
   `AddSfeAccess` moved to `AccessServiceCollectionExtensions` (server-wide services; the file was 416 lines), the
   connection string read once (`ConnectionStringOf`)
-- [ ] `ArchiveExtractor.Extract`
+- [x] `ArchiveExtractor.Extract` (2026-12-01): its paths pinned by tests first (reasons of entries in the way,
+  folder count, a named pipe, refused names outside the chosen ones, times before 1980); the body is a nested
+  `Extraction` (state in `init` properties, steps `Take`, `Write`, `PathOf`, `Copy`, `MakeFolder`), no longer long
+  or deep. Its 10 parameters are left: fewer means changing the 26 test calls (an item of its own, below)
+- [ ] `ArchiveExtractor.Extract`'s 10 parameters (a request record; the tests' calls change with it)
 - [ ] `EditableSettings.From`, `ApplyTo`; `SettingsService.Validate` and its 99-line lambda
 - [ ] `Uploads.FinishAsync`, `AppendAsync`
 - [ ] `SimilarVideoFinder.RunAsync`, `TagService.AttachIndexDataAsync` (`ChangeEndpoints.StreamAsync` done above)
