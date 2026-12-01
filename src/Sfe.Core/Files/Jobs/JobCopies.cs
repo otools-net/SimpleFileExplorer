@@ -41,7 +41,7 @@ public sealed class JobCopies(
                 needed
             );
             if (item.IsFolder)
-                await copies.FolderAsync(job, item.Source, item.SourcePath, partial, skipped, token);
+                await copies.FolderAsync(job, new FolderCopy(item.Source, item.SourcePath, partial, skipped), token);
             else
                 await LibraryCopies.FileAsync(job, item.Source, partial, token);
             destination = PartialItems.Place(partial, item.Destination, item.IsFolder);
@@ -94,15 +94,7 @@ public sealed class JobCopies(
     {
         try
         {
-            await copies.AfterAsync(
-                job,
-                copy.Source,
-                copy.Destination,
-                copy.IsFolder,
-                job.CopiedFolders,
-                copy.DestinationPath,
-                token
-            );
+            await copies.AfterAsync(job, copy, token);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

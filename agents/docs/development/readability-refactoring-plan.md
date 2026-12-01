@@ -268,7 +268,7 @@ Tidy, one component per commit, worst first (add one line per component when sta
   `FileTransfers` (one item in steps, merges), `JobMoves`, `JobCopies`, `JobExtractions` + `ExtractedPlacing`,
   `JobCompressions` + `ZipPlacing`, `JobEndings` (what a job's end refreshes), `IndexPathLength`; records `JobItem`,
   `JobTarget`; the copied folders on `JobRun`; `PartialItems` registered once; `NoRoomException` in its file. Each
-  logs as `FileJobs`. `LibraryCopies.AfterAsync` (7) and `FolderAsync` (6) are next
+  logs as `FileJobs`. `LibraryCopies.AfterAsync` takes the `JobItem` (7 -> 3 parameters), `FolderAsync` a `FolderCopy` (6 -> 3)
 - [x] `Trash` (15 deps; 2026-12-01): `Trash` keeps the deletes; `TrashListing`, `TrashRestorer`, `TrashPurge` (the
   purge task, `IDisposable`), `TrashStorage` (rows and folders), `TrashIndex`, `TrashFolderSettings`,
   `DeletedPreviews`, `TrashChanges`; each logs as `Trash`

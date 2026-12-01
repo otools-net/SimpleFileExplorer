@@ -17,7 +17,6 @@
     "src/Sfe.Core/Files/Compression/ArchiveCatalog.Search.cs": {"manyParameterFunctions":1},
     "src/Sfe.Core/Files/Compression/ArchiveReader.cs": {"manyParameterFunctions":2},
     "src/Sfe.Core/Files/Compression/ZipWriter.cs": {"fileLines":517,"manyParameterFunctions":1},
-    "src/Sfe.Core/Files/Jobs/LibraryCopies.cs": {"manyParameterFunctions":2},
     "src/Sfe.Core/Indexing/ListingIndexer.cs": {"manyParameterFunctions":1},
     "src/Sfe.Core/Indexing/ScanCoordinator.cs": {"manyParameterFunctions":1},
     "src/Sfe.Core/Library/LibraryBrowser.cs": {"manyParameterFunctions":1},

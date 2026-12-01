@@ -29,32 +29,25 @@ public sealed class LibraryCopies(
     private const int CopyBuffer = 1 << 20;
 
     /// <summary>
-    /// Copies the folder <paramref name="source"/> into <paramref name="destination"/>, made here; what is left out
-    /// (links, work folders, folders the person may not see) is added to <paramref name="skipped"/>.
+    /// Copies the folder <c>copy.Source</c> into <c>copy.Destination</c>, made here; what is left out (links, work
+    /// folders, folders the person may not see) is added to <c>copy.Skipped</c>.
     /// </summary>
-    internal async Task FolderAsync(
-        JobRun job,
-        string source,
-        string sourcePath,
-        string destination,
-        List<string> skipped,
-        CancellationToken token
-    )
+    internal async Task FolderAsync(JobRun job, FolderCopy copy, CancellationToken token)
     {
-        Directory.CreateDirectory(destination);
+        Directory.CreateDirectory(copy.Destination);
         foreach (
-            var entry in new DirectoryInfo(source).EnumerateFileSystemInfos(
+            var entry in new DirectoryInfo(copy.Source).EnumerateFileSystemInfos(
                 "*",
                 new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = true }
             )
         )
         {
             token.ThrowIfCancellationRequested();
-            var entryPath = LibraryClashes.Join(sourcePath, entry.Name);
+            var entryPath = LibraryClashes.Join(copy.SourcePath, entry.Name);
             // Links are never followed (nor made, which needs a privilege on Windows); work folders never copied.
             if (entry.LinkTarget is not null || work.Contains(entry.FullName))
             {
-                skipped.Add(entryPath);
+                copy.Skipped.Add(entryPath);
                 continue;
             }
             if (entry is DirectoryInfo)
@@ -62,23 +55,22 @@ public sealed class LibraryCopies(
                 // A folder the person may not see (or whose files they may not open) is left out.
                 if (!await job.Access.MayAsync(entryPath, Rights.ViewFiles))
                 {
-                    skipped.Add(entryPath);
+                    copy.Skipped.Add(entryPath);
                     continue;
                 }
-                await FolderAsync(
-                    job,
-                    entry.FullName,
-                    entryPath,
-                    Path.Combine(destination, entry.Name),
-                    skipped,
-                    token
-                );
+                var below = copy with
+                {
+                    Source = entry.FullName,
+                    SourcePath = entryPath,
+                    Destination = Path.Combine(copy.Destination, entry.Name),
+                };
+                await FolderAsync(job, below, token);
             }
             else
             {
                 try
                 {
-                    await FileAsync(job, entry.FullName, Path.Combine(destination, entry.Name), token);
+                    await FileAsync(job, entry.FullName, Path.Combine(copy.Destination, entry.Name), token);
                 }
                 catch (UnreadableException ex) when (ex.Inside is null)
                 {
@@ -142,20 +134,13 @@ public sealed class LibraryCopies(
     }
 
     /// <summary>
-    /// The copy <paramref name="destination"/> of <paramref name="source"/>, whole and named: indexed (a file now, a
-    /// folder added to <paramref name="copiedFolders"/> for a scan), with the originals' previews and, when asked,
-    /// their tags.
+    /// The copy <c>copy.Destination</c> of <c>copy.Source</c>, whole and named: indexed (a file now, a folder added to
+    /// the job's <see cref="JobRun.CopiedFolders"/> for a scan), with the originals' previews and, when asked, their
+    /// tags.
     /// </summary>
-    internal async Task AfterAsync(
-        JobRun job,
-        string source,
-        string destination,
-        bool isFolder,
-        List<string> copiedFolders,
-        string destinationPath,
-        CancellationToken token
-    )
+    internal async Task AfterAsync(JobRun job, JobItem copy, CancellationToken token)
     {
+        var (source, destination) = (copy.Source, copy.Destination);
         browser.Invalidate(Path.GetDirectoryName(destination)!);
         await using var db = await dbFactory.CreateDbContextAsync(token);
         // Previews and tags come from the originals' index rows (at most what was indexed).
@@ -169,8 +154,8 @@ public sealed class LibraryCopies(
         if (job.Request.KeepTags)
             await CopyTagsAsync(db, originals, source, destination, token);
 
-        if (isFolder)
-            copiedFolders.Add(destinationPath);
+        if (copy.IsFolder)
+            job.CopiedFolders.Add(copy.DestinationPath);
         else
             await indexer.IndexFilesAsync([destination], token);
     }
