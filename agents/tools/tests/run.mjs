@@ -13,6 +13,7 @@ import { dotnetSuite } from './dotnet.mjs';
 import { webSuite } from './web.mjs';
 import { e2eQuickSuite, e2eSuite } from './e2e.mjs';
 import { printReport } from './report.mjs';
+import { takeSlot } from './slots.mjs';
 
 // The drive letter in capitals: from `c:\…` (VS Code's, this script started as `node c:/…/run.mjs`) every spec file of
 // `ng test` fails with "Vitest failed to find the runner" (README.md).
@@ -76,9 +77,12 @@ function newRunFolder() {
 }
 
 const { names, extra } = parseArguments(process.argv.slice(2));
+// A test slot first: a few runs at once on this machine, the others waiting (slots.mjs, README.md).
+const freeSlot = await takeSlot({ label: `${path.basename(root)}: ${names.join(' ')} ${extra.join(' ')}`.trim() });
 const work = newRunFolder();
 let failed = false;
 for (const name of names) {
     failed = !(await runSuite(name, extra, work)) || failed;
 }
+freeSlot();
 process.exit(failed ? 1 : 0);

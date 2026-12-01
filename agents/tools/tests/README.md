@@ -43,6 +43,11 @@ dotnet: FAILED: 2412 passed, 1 failed, 5 skipped (311 s)
   every run of the last 6 hours (several runs at once, from worktrees or agents, removed each other's folders while
   they ran: the report then failed with ENOENT on `output.log`).
   Not `%TEMP%/sfe-tests`: the backend tests' libraries live there.
+- **Test slots** (`slots.mjs`): at most 2 runs of `run.mjs` go at once on the machine (worktrees, agents), any suite;
+  the others print `tests: waiting for one of 2 test slots (held by: …)` and start when one is freed. A slot is a file
+  in `%TEMP%/sfe-test-slots/` (the run's process id, start and arguments), removed when the run ends and taken over
+  when its process is gone or it is older than 3 hours. `SFE_TEST_SLOTS=<n>` changes the count (`0`: no limit);
+  `SFE_TEST_SLOTS_DIR` the folder (the tool's tests use their own).
 - A message is cut after 20 lines and a stack after 6 of the test's own frames (runner frames left out): the rest is in
   the log.
 - A lower-case drive letter in the client's folder (`c:\workspace\…`, which VS Code and its terminals give) makes every
