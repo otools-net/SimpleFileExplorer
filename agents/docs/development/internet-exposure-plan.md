@@ -269,11 +269,12 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 
 ### Phase 7: closing
 
-- [ ] **7.1 The internet set-up attacked for real** (M; after phases 1, 2, 4). `agents/tools/security-check/`: the
+- [x] **7.1 The internet set-up attacked for real** (M; after phases 1, 2, 4). `agents/tools/security-check/`: the
   Docker image behind 0.1's nginx, then the vectors of security.md that a script can try from outside (anonymous
   routes, the setup and installation routes after setup, sign-in floods from one and many addresses, a spoofed
   `X-Forwarded-For`, a foreign `Host`, cross-site POSTs, the headers of every kind of answer). Its findings become
-  steps here.
+  steps here. Done 2026-12-01: 32 checks, all passed, no finding (the flood's last answer may be the rate limit's 429
+  with no text; the spoofed-header check waits out the minute first).
 - [ ] **7.2 Close** (S). Whole .NET suite on Linux and PostgreSQL, the e2e set; every finding's status in the audit
   note; what stays true moved to security.md and the feature notes; this plan, its index line and its links removed.
 
@@ -281,7 +282,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
   2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2, 2.4, 2.5, 2.6: phase 2 done. Phase 3 done the same day: B13 (latent) and B14 found and fixed (3.1a, 3.2a).
-  Phase 4 done (4.1–4.3), 5.1, 5.2, 5.3 too: phase 5 done; phase 6 done. Next: phase 7.
+  Phase 4 done (4.1–4.3), 5.1, 5.2, 5.3 too: phase 5 done; phase 6 done, 7.1 too. Next: 7.2 (closing).
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
   `api.service.ts` (+1, 1.3): both were already over their limits; phase 4 grew `SessionEndpoints.cs`,
   `AccessService.cs`, `AccessEndpoints.cs`, `RightCatalog.cs`, `api.service.ts` and `reader.css` (all over 400 lines

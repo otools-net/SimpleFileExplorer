@@ -151,6 +151,8 @@ input, LIKE escaped, no `innerHTML` in the client.
 - **Lockout noise:** five wrong tokens of one lookup from an address, then another token of that address (works),
   then many different lookups (the address refused); repeated recovery asks (`RecoveryNoticesTests`; the console box
   only for a new code: by review).
+- **From outside, all at once:** [security-check](../../tools/security-check/README.md) (Docker, the documented
+  proxy): run it after a change to the pipeline, the headers, the cookie or the sign-in limits.
 - **Exposure check** ([exposure-check](../features/exposure-check.md)): a silent proxy noticed from `Origin` /
   `Referer` and told once, not from another site's page (`cross-site`), nor a proxy that says so, nor a page of
   this computer; http from a public address vs. a private one; https seen without "use https only"; the route

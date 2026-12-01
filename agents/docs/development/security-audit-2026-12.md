@@ -430,6 +430,15 @@ security tests run. Findings continue the numbering; what was sound is said per 
   docs say so ("Each browser keeps its own", [browsing](../../../docs/user-guide/browsing.md)).
 - No finding.
 
+## Attacked from outside (plan 7.1, 2026-12-01)
+
+[security-check](../../tools/security-check/README.md): the Docker image of this checkout behind the documented nginx
+block, set up as the checklist says, attacked from another container. **32 checks, all passed**: anonymous routes
+refused (401), the setup and the installation page closed, no version nor hosting told; http redirected, every header
+on pages and errors (HSTS, CSP, nosniff, frame, referrer, COOP, CORP, Permissions-Policy), a foreign `Host` refused;
+the cookie Secure, HttpOnly and SameSite, a cross-site POST refused, no CORS granted; a sign-in flood waits, a spoofed
+`X-Forwarded-For` spreads nothing, the owner still signs in from elsewhere. No new finding.
+
 ## Suggested order
 
 Cut into steps in [internet-exposure-plan.md](internet-exposure-plan.md).
