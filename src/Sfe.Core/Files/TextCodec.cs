@@ -164,32 +164,52 @@ public static class TextCodec
             case Utf16Be:
                 return new EncodedText([0xFE, 0xFF, .. Encoding.BigEndianUnicode.GetBytes(lines)], []);
             default:
-                var strict = StrictAnsi;
-                try
-                {
-                    return new EncodedText(strict.GetBytes(lines), []);
-                }
-                catch (EncoderFallbackException)
-                {
-                    var missing = new List<string>();
-                    foreach (var rune in lines.EnumerateRunes())
-                    {
-                        var character = rune.ToString();
-                        if (missing.Contains(character))
-                            continue;
-                        try
-                        {
-                            strict.GetBytes(character);
-                        }
-                        catch (EncoderFallbackException)
-                        {
-                            missing.Add(character);
-                            if (missing.Count == 10)
-                                break;
-                        }
-                    }
-                    return new EncodedText(null, missing);
-                }
+                return EncodeAnsi(lines);
+        }
+    }
+
+    /// <summary>The bytes of <paramref name="lines"/> in windows-1252, or the characters it has no byte for.</summary>
+    private static EncodedText EncodeAnsi(string lines)
+    {
+        var strict = StrictAnsi;
+        try
+        {
+            return new EncodedText(strict.GetBytes(lines), []);
+        }
+        catch (EncoderFallbackException)
+        {
+            return new EncodedText(null, Unrepresentable(lines, strict));
+        }
+    }
+
+    /// <summary>
+    /// The characters of <paramref name="lines"/> <paramref name="strict"/> can't write: ten at most, once each.
+    /// </summary>
+    private static List<string> Unrepresentable(string lines, Encoding strict)
+    {
+        var missing = new List<string>();
+        foreach (var rune in lines.EnumerateRunes())
+        {
+            var character = rune.ToString();
+            if (missing.Contains(character) || CanWrite(strict, character))
+                continue;
+            missing.Add(character);
+            if (missing.Count == 10)
+                break;
+        }
+        return missing;
+    }
+
+    private static bool CanWrite(Encoding strict, string character)
+    {
+        try
+        {
+            strict.GetBytes(character);
+            return true;
+        }
+        catch (EncoderFallbackException)
+        {
+            return false;
         }
     }
 
