@@ -33,9 +33,16 @@ recognise moved files." names what the setting does in one clear sentence.
 - Before: Every folder kept out of scans, trickplay or thumbnails in the space, in one table (right `index.exclude`):
   the same lists as **Scans and previews…** in a folder's menu and the **Excluded folders** settings of Scanning,
   Thumbnails and Trickplay.
-- After: This table shows every folder of the space that is kept out of scans, trickplay or thumbnails. It needs the
-  right `index.exclude`. The table holds the same lists as **Scans and previews…** in a folder's menu and as the
+- After: This table shows every folder of the space that is kept out of scans, trickplay or thumbnail generation. It
+  needs the right `index.exclude`. The table holds the same lists as **Scans and previews…** in a folder's menu and as the
   **Excluded folders** settings of Scanning, Thumbnails and Trickplay.
+
+**A setting described as a fact, and a list item that lacks its activity** (corrections by the owner, 2026-12-01).
+
+- Before: **Administration › Scanning** sets what scans leave out […]. This table shows every folder of the space
+  that is kept out of scans, trickplay or thumbnails.
+- After: **Administration › Scanning** sets what scans should leave out […]. This table shows every folder of the
+  space that is kept out of scans, trickplay or thumbnail generation.
 
 **Several ideas joined by a colon, brackets and "and".**
 

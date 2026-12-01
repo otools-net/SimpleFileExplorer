@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Data;
@@ -17,13 +16,13 @@ namespace Otools.Net.Sfe.Core.Access;
 public sealed class AccountRecovery(
     IDbContextFactory<AccessDbContext> dbFactory,
     AccessService accounts,
+    ResetCodes codes,
     string filePath,
     ILogger<AccountRecovery> logger
 )
 {
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(15);
 
-    private readonly ConcurrentDictionary<int, RecoveryCode> _codes = new();
     private readonly Lock _fileLock = new();
 
     /// <summary>Where the pending codes are also written, for a server without a console (a Windows service).</summary>
@@ -35,7 +34,7 @@ public sealed class AccountRecovery(
     /// local server administrator (the caller answers the same either way).
     /// </summary>
     /// <returns>The code, and whether it was just made.</returns>
-    public async Task<(RecoveryCode Code, bool New)?> RequestAsync(
+    public async Task<(ResetCode Code, bool New)?> RequestAsync(
         string? userName,
         CancellationToken cancellationToken = default
     )
@@ -43,14 +42,10 @@ public sealed class AccountRecovery(
         if (await FindAsync(userName, cancellationToken) is not { } user)
             return null;
 
-        var now = DateTime.UtcNow;
-        if (_codes.TryGetValue(user.Id, out var pending) && pending.Expires > now)
-            return (pending, false);
-
-        var code = new RecoveryCode(user.Id, user.UserName, GeneratedSetupCode.Generate(), now + Lifetime);
-        _codes[user.Id] = code;
-        WriteFile();
-        return (code, true);
+        var issued = codes.Issue(ResetKind.Console, user.Id, user.UserName, Lifetime);
+        if (issued.New)
+            WriteFile();
+        return issued;
     }
 
     /// <summary>
@@ -65,15 +60,8 @@ public sealed class AccountRecovery(
     )
     {
         var user = await FindAsync(userName, cancellationToken);
-        if (
-            user is null
-            || !_codes.TryGetValue(user.Id, out var pending)
-            || pending.Expires <= DateTime.UtcNow
-            || !PasswordHashing.SameSecret(
-                GeneratedSetupCode.Normalize(code),
-                GeneratedSetupCode.Normalize(pending.Code)
-            )
-        )
+        var pending = user is null ? null : codes.Check(ResetKind.Console, user.Id, code);
+        if (user is null || pending is null)
         {
             logger.LogSecurityWarning("Account recovery refused for {User}: wrong or expired code", userName);
             return AccessResult<SessionUser>.Invalid(
@@ -99,7 +87,7 @@ public sealed class AccountRecovery(
         if (result.Status != AccessStatus.Ok)
             return result.As<SessionUser>();
 
-        _codes.TryRemove(user.Id, out _);
+        codes.Use(pending);
         WriteFile();
         logger.LogSecurityWarning(
             "Account recovery: {User} has a new password and is unlocked; its other sessions ended",
@@ -127,9 +115,8 @@ public sealed class AccountRecovery(
     {
         lock (_fileLock)
         {
-            var now = DateTime.UtcNow;
-            var lines = _codes
-                .Values.Where(c => c.Expires > now)
+            var lines = codes
+                .Working(ResetKind.Console)
                 .OrderBy(c => c.UserName, StringComparer.Ordinal)
                 .Select(c => $"{c.UserName}: {c.Code} (until {c.Expires:HH:mm} UTC)")
                 .ToList();

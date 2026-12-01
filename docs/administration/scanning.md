@@ -1,7 +1,7 @@
 # Scanning
 
-**Administration › Scanning** sets what [scans](../user-guide/scanning.md) leave out, which files are photos, videos
-and audio, and what scans read from the files. This page needs the right `settings.scanning`.
+**Administration › Scanning** sets what [scans](../user-guide/scanning.md) should leave out, which files are photos,
+videos and audio, and what scans should read from the files. This page needs the right `settings.scanning`.
 
 ## What to scan
 
@@ -20,8 +20,8 @@ and audio, and what scans read from the files. This page needs the right `settin
 
 ![Scanning › Excluded folders](../images/admin-scanning-exclusions.png)
 
-This table shows every folder of the space that is kept out of scans, trickplay or thumbnails. It needs the right
-`index.exclude`. The table holds the same lists as **Scans and previews…** in a folder's menu
+This table shows every folder of the space that is kept out of scans, trickplay or thumbnail generation. It needs
+the right `index.exclude`. The table holds the same lists as **Scans and previews…** in a folder's menu
 ([Excluded folders](../user-guide/scanning.md#excluded-folders)) and as the **Excluded folders** settings of Scanning,
 [Thumbnails](thumbnails.md) and [Trickplay](trickplay.md#settings).
 

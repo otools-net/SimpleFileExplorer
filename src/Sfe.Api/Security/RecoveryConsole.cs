@@ -8,7 +8,7 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </summary>
 internal static class RecoveryConsole
 {
-    public static void Show(RecoveryCode code, string? address)
+    public static void Show(ResetCode code, string? address)
     {
         Console.Out.WriteLine(
             $"""

@@ -66,6 +66,19 @@ notes.
 - Before: several selected: renamed together
 - After: If several items are selected, they are renamed together.
 
+**Say that a setting decides, not that something happens.** After "sets", "decides" or "chooses", the clause needs
+"should" or "to". Without it, the clause reads as a plain fact, and the reader loses the link to the setting.
+
+- Before: This page sets what scans leave out.
+- After: This page sets what scans should leave out.
+
+**Name the activity, not only the thing.** When a text is about work that SFE does, finish the phrase with the word
+for that work ("generation", "scanning", "indexing"). Check every item of a list: each one must fit the words that
+introduce the list.
+
+- Before: every folder that is kept out of scans, trickplay or thumbnails
+- After: every folder that is kept out of scans, trickplay or thumbnail generation
+
 ### Too much in one sentence
 
 **One idea per sentence.** A sentence over about 25 words, or one with two colons, or with a semicolon, usually holds

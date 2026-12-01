@@ -109,10 +109,13 @@ public static class AccessServiceCollectionExtensions
         services.AddSingleton<IUserDirectory, LocalUserDirectory>();
         services.AddSingleton<SignInService>();
         services.AddSingleton<SetupService>();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<ResetCodes>();
         // Its codes are kept beside the setup code (a service has no console to show them in).
         services.AddSingleton(sp => new AccountRecovery(
             sp.GetRequiredService<IDbContextFactory<AccessDbContext>>(),
             sp.GetRequiredService<AccessService>(),
+            sp.GetRequiredService<ResetCodes>(),
             Path.Combine(Path.GetDirectoryName(codePath)!, "recovery-code.txt"),
             sp.GetRequiredService<ILogger<AccountRecovery>>()
         ));
