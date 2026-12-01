@@ -7,6 +7,7 @@ using Otools.Net.Sfe.Api;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;
@@ -336,6 +337,137 @@ public sealed class UploadsTests
 
         Assert.IsNull(Uploads.Find(upload.Id));
         Assert.IsEmpty(Directory.GetFiles(Path.Combine(_library.Root, ".sfe", "uploads")));
+    }
+
+    [TestMethod]
+    public async Task ANegativeSizeAndTooManyUnfinishedUploadsAreRefusedAtTheStart()
+    {
+        var negative = await Uploads.StartAsync(new UploadStart("Media", "a.bin", -1), Me, new FakeAccess(), Token);
+        for (var i = 0; i < Uploads.MaxPerOwner; i++)
+            await StartAsync(new UploadStart("Media", $"f{i}.bin", 1));
+        var tooMany = await Uploads.StartAsync(
+            new UploadStart("Media", "one more.bin", 1),
+            Me,
+            new FakeAccess(),
+            Token
+        );
+        var someoneElse = await Uploads.StartAsync(
+            new UploadStart("Media", "theirs.bin", 1),
+            new FileActor(8, "other"),
+            new FakeAccess(),
+            Token
+        );
+
+        Assert.AreEqual(FileOperationStatus.Invalid, negative.Status);
+        Assert.AreEqual(FileOperationStatus.Conflict, tooMany.Status);
+        StringAssert.Contains(tooMany.Message, $"{Uploads.MaxPerOwner} unfinished uploads");
+        Assert.AreEqual(FileOperationStatus.Done, someoneElse.Status, "Counted per person");
+    }
+
+    [TestMethod]
+    public async Task AtTheFinishAMissingUploadIsNotFoundAndAccessIsCheckedAgain()
+    {
+        var upload = await ReceivedAsync(new UploadStart("Media", "late.bin", 2));
+
+        var missing = await Uploads.FinishAsync("nothere", ConflictChoice.Ask, Me, new FakeAccess(), Token);
+        var refused = await Uploads.FinishAsync(
+            upload.Id,
+            ConflictChoice.Ask,
+            Me,
+            new FakeAccess { Refuse = (_, right) => right == Rights.UploadFiles },
+            Token
+        );
+
+        Assert.AreEqual(FileOperationStatus.NotFound, missing.Status);
+        Assert.AreEqual(FileOperationStatus.Forbidden, refused.Status, "Her access changed since the start");
+        Assert.IsFalse(File.Exists(_library.FullPath("Media/late.bin")));
+        Assert.HasCount(1, Uploads.List(null, all: true), "It waits for another finish");
+    }
+
+    [TestMethod]
+    public async Task AtTheFinishAFileOnTheWayOrAFolderOfTheNameIsNotReplaced()
+    {
+        var throughFile = await ReceivedAsync(new UploadStart("Media", "Trip/a.jpg", 2));
+        _library.AddFile("Media/Trip", 1);
+        var overFolder = await ReceivedAsync(new UploadStart("", "ChildDir", 2));
+
+        var fileOnTheWay = await Uploads.FinishAsync(
+            throughFile.Id,
+            ConflictChoice.KeepBoth,
+            Me,
+            new FakeAccess(),
+            Token
+        );
+        var folderKept = await Uploads.FinishAsync(overFolder.Id, ConflictChoice.Replace, Me, new FakeAccess(), Token);
+
+        Assert.AreEqual(FileOperationStatus.Exists, fileOnTheWay.Status);
+        StringAssert.Contains(fileOnTheWay.Message, "file named “Trip” where its folder would go");
+        Assert.AreEqual(FileOperationStatus.Exists, folderKept.Status);
+        StringAssert.Contains(folderKept.Message, "already a file or folder named “ChildDir”");
+        Assert.IsTrue(Directory.Exists(_library.FullPath("ChildDir")));
+        Assert.HasCount(2, Uploads.List(null, all: true));
+    }
+
+    [TestMethod]
+    public async Task WithDeletesForGoodTheFileReplacedIsDeletedAndNeedsThatRight()
+    {
+        await _services.DisposeAsync();
+        _services = await CoreServices.CreateAsync(
+            _library,
+            s =>
+            {
+                InTheLibrary(s);
+                s["Sfe:Files:DeletePermanently"] = "true";
+            },
+            _log.AddTo
+        );
+        _library.AddFile("ChildDir/x.txt", 5);
+        var upload = await ReceivedAsync(new UploadStart("ChildDir", "x.txt", 2));
+
+        var refused = await Uploads.FinishAsync(
+            upload.Id,
+            ConflictChoice.Replace,
+            Me,
+            new FakeAccess { Refuse = (_, right) => right == Rights.DeletePermanently },
+            Token
+        );
+        var replaced = await Uploads.FinishAsync(upload.Id, ConflictChoice.Replace, Me, new FakeAccess(), Token);
+
+        Assert.AreEqual(FileOperationStatus.Forbidden, refused.Status);
+        Assert.AreEqual(FileOperationStatus.Done, replaced.Status, replaced.Message);
+        Assert.AreEqual(2, new FileInfo(_library.FullPath("ChildDir/x.txt")).Length);
+        Assert.IsEmpty((await _services.Get<Trash>().ListAsync(null, null, _ => true, Token)).Items);
+    }
+
+    [TestMethod]
+    public async Task AScanRunningOverTheFolderRefusesTheFinishAndTheUploadWaits()
+    {
+        _library.AddFile("ChildDir/x.txt", 5);
+        var replacing = await ReceivedAsync(new UploadStart("ChildDir", "x.txt", 2));
+        var landing = await ReceivedAsync(new UploadStart("ChildDir", "new.txt", 2));
+        var scans = _services.Get<ScanCoordinator>();
+        var operation = scans.TryBeginOperation(_library.FullPath("Media"))!;
+        Assert.IsTrue(scans.TryStart(""));
+
+        var replace = await Uploads.FinishAsync(replacing.Id, ConflictChoice.Replace, Me, new FakeAccess(), Token);
+        var land = await Uploads.FinishAsync(landing.Id, ConflictChoice.Ask, Me, new FakeAccess(), Token);
+        operation.Dispose();
+        await scans.Completion!;
+
+        Assert.AreEqual(FileOperationStatus.ScanRunning, replace.Status);
+        Assert.AreEqual(FileOperationStatus.ScanRunning, land.Status);
+        Assert.AreEqual(5, new FileInfo(_library.FullPath("ChildDir/x.txt")).Length);
+        Assert.IsFalse(File.Exists(_library.FullPath("ChildDir/new.txt")));
+        Assert.HasCount(2, Uploads.List(null, all: true));
+    }
+
+    /// <summary>An upload started and sent whole, not finished.</summary>
+    private async Task<UploadInfo> ReceivedAsync(UploadStart start)
+    {
+        var upload = await StartAsync(start);
+        var sent = await SendAsync(upload.Id, Bytes((int)start.Size), 0, (int)start.Size);
+        Assert.AreEqual(FileOperationStatus.Done, sent.Status, sent.Message);
+        return upload;
     }
 
     private async Task<UploadInfo> StartAsync(UploadStart start)
