@@ -307,9 +307,12 @@ public sealed class FlashRouteTests
         using var api = await _alice.GetAsync($"{V1}/config", Token);
 
         Assert.AreEqual("SAMEORIGIN", page.Headers.GetValues("X-Frame-Options").Single());
-        Assert.AreEqual(SecurityHeaders.FlashPolicy, page.Headers.GetValues("Content-Security-Policy").Single());
-        StringAssert.Contains(SecurityHeaders.FlashPolicy, "sandbox allow-scripts");
-        Assert.DoesNotContain("allow-same-origin", SecurityHeaders.FlashPolicy, "the frame must have no origin");
+        var policy = page.Headers.GetValues("Content-Security-Policy").Single();
+        // WebKit matches 'self' to nothing in a frame of no origin: the app is also named.
+        Assert.AreEqual(SecurityHeaders.FlashPolicyFor("http://localhost"), policy);
+        StringAssert.Contains(policy, "connect-src 'self' http://localhost;");
+        StringAssert.Contains(policy, "sandbox allow-scripts");
+        Assert.DoesNotContain("allow-same-origin", policy, "the frame must have no origin");
         Assert.AreEqual("*", ruffle.Headers.GetValues("Access-Control-Allow-Origin").Single());
         foreach (var other in new[] { app, api })
         {

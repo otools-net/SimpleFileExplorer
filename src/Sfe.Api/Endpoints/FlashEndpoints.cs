@@ -8,7 +8,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 
 /// <summary>
 /// Flash movies for the viewer of the web client (agents/docs/features/flash-viewer.md). Ruffle plays them in a frame
-/// of no origin (<see cref="SecurityHeaders.FlashPolicy"/>): a movie can't send the session's cookie, so it loads its
+/// of no origin (<see cref="SecurityHeaders.FlashPolicyFor"/>): a movie can't send the session's cookie, so it loads its
 /// files through a link of <see cref="FlashLinks"/>, read only and limited to its folder.
 /// </summary>
 public static class FlashEndpoints

@@ -29,6 +29,8 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Fixed
 
+- **Flash viewer on Safari (iPhone, iPad, Mac):** movies play; Ruffle's player was refused there and only an error
+  showed.
 - **Flash viewer on phones:** the volume slider is as tall as a finger (it was 16 px high, hard to grab).
 - **Security: isolation headers.** Every answer says that other sites may not keep a handle on SFE's windows
   (`Cross-Origin-Opener-Policy`) nor load its answers into their pages (`Cross-Origin-Resource-Policy`; the same site

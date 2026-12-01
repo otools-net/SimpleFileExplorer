@@ -4,7 +4,7 @@ Code: client `app/formats/flash/` (`flash-player.ts`: the frame behind `FLASH_LO
 `FLASH_FORMAT` + `setFlashMovies` in `formats/formats.ts`, `angular.json` (assets `flash/ruffle/`), the frame's page
 `public/flash/player.html` + `player.js`, the Flash part of `styles/reader.css`. Server: `Security/FlashLinks.cs`,
 `Endpoints/FlashEndpoints.cs` (`POST api/files/flash-links`, `GET api/files/flash/{token}/{**entry}`),
-`SecurityHeaders.FlashPolicy`, setting `Player:Flash`. Tests: `FlashRouteTests`, `flash-view.component.spec.ts` (a
+`SecurityHeaders.FlashPolicyFor`, setting `Player:Flash`. Tests: `FlashRouteTests`, `flash-view.component.spec.ts` (a
 fake loader: jsdom runs no WebAssembly), `flash-player.spec.ts` (messages), a row in `formats.spec.ts`; the real Ruffle
 runs in the docs screenshots (scene `flash`, `make-swf.mjs`). User docs: `docs/user-guide/viewer.md#flash-movies`,
 `docs/administration/playback.md#flash-movies`.
@@ -41,7 +41,9 @@ runs in the docs screenshots (scene `flash`, `make-swf.mjs`). User docs: `docs/u
   the session cookie and could add `X-SFE-Request`: any SWF in a library could act as whoever opens it. So Ruffle runs
   only in `flash/player.html`, framed with `sandbox="allow-scripts allow-pointer-lock"` (no `allow-same-origin`,
   no `allow-popups`), and the page's own CSP sandboxes it too (opened alone, it still has no origin).
-- `SecurityHeaders`: `FlashPolicy` (`'wasm-unsafe-eval'`, which WebAssembly needs, on this page only; `'self'` still
+- `SecurityHeaders`: `FlashPolicyFor` (`connect-src` also names the app's origin as the request reached it: WebKit
+  matches `'self'` to nothing for fetches in a frame of no origin, which refused Ruffle's `.wasm` on Safari until
+  2026-12-01; `'wasm-unsafe-eval'`, which WebAssembly needs, on this page only; `'self'` still
   matches the app in an opaque frame) and `X-Frame-Options: SAMEORIGIN` + `frame-ancestors 'self'` for
   `/flash/player.html`; `Access-Control-Allow-Origin: *` for `/flash/ruffle/*` (the frame fetches the `.wasm` in CORS
   mode); `Cross-Origin-Resource-Policy: cross-origin` for `/flash/*` and `files/flash/*` (to the frame every answer
@@ -84,7 +86,7 @@ runs in the docs screenshots (scene `flash`, `make-swf.mjs`). User docs: `docs/u
 
 ## Gotchas
 
-- `ng serve`: the frame's page comes from the dev server, without `FlashPolicy` (still sandboxed by the iframe's
+- `ng serve`: the frame's page comes from the dev server, without `FlashPolicyFor` (still sandboxed by the iframe's
   attribute); its `headers` option (`angular.json`) adds `Access-Control-Allow-Origin: *`, without which the opaque
   frame can't fetch Ruffle's `.wasm`.
 - jsdom: an `<iframe>` with a `src` logs "Not implemented: navigation to another Document" (harmless).

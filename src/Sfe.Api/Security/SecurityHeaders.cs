@@ -72,14 +72,16 @@ public sealed class SecurityHeaders(RequestDelegate next, AppPolicySource appPol
     public const string RuffleFiles = "/flash/ruffle";
 
     /// <summary>
-    /// The Flash viewer's frame (agents/docs/features/flash-viewer.md): Ruffle compiles WebAssembly
-    /// (<c>'wasm-unsafe-eval'</c>, on this page only), and the page is sandboxed without <c>allow-same-origin</c>: it
-    /// has no origin, so neither Ruffle nor a movie can send the session's cookie, read the app's storage or reach the
-    /// page around it. It loads only the app's files; only the app may frame it.
+    /// The Flash viewer's frame (agents/docs/features/flash-viewer.md) on the app at <paramref name="origin"/>:
+    /// Ruffle compiles WebAssembly (<c>'wasm-unsafe-eval'</c>, on this page only), and the page is sandboxed without
+    /// <c>allow-same-origin</c>: it has no origin, so neither Ruffle nor a movie can send the session's cookie, read
+    /// the app's storage or reach the page around it. It loads only the app's files; only the app may frame it.
+    /// <c>connect-src</c> names the app's origin besides <c>'self'</c>: in a frame of no origin WebKit matches
+    /// <c>'self'</c> to nothing for fetches, which refused Ruffle's <c>.wasm</c> and the movie.
     /// </summary>
-    public const string FlashPolicy =
-        "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; "
-        + "media-src 'self' blob:; "
+    public static string FlashPolicyFor(string origin) =>
+        $"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' {origin}; "
+        + "img-src 'self' data: blob:; media-src 'self' blob:; "
         + "font-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; "
         + "frame-ancestors 'self'; sandbox allow-scripts allow-pointer-lock";
 
@@ -120,11 +122,14 @@ public sealed class SecurityHeaders(RequestDelegate next, AppPolicySource appPol
             if (ruffle)
                 headers.AccessControlAllowOrigin = "*";
             if (flash)
-                headers[HeaderNames.ContentSecurityPolicy] = FlashPolicy;
+                headers[HeaderNames.ContentSecurityPolicy] = FlashPolicyFor(OriginOf(context.Request));
             else if (!headers.ContainsKey(HeaderNames.ContentSecurityPolicy))
                 headers[HeaderNames.ContentSecurityPolicy] = docs ? DocsPolicy : appPolicy.Current;
             return Task.CompletedTask;
         });
         return next(context);
     }
+
+    /// <summary>The app's origin as the visitor reached it (behind a proxy, as it forwards it).</summary>
+    private static string OriginOf(HttpRequest request) => $"{request.Scheme}://{request.Host.ToUriComponent()}";
 }

@@ -22,7 +22,7 @@ const documents: [file: string, view: string, allowed?: RegExp][] = [
 for (const [file, view, allowed] of documents) {
     test.describe('document viewers', () => {
         test.use({ allowedErrors: allowed ?? null });
-        test(`${file.split('/').pop()} (${view})`, async ({ page, browserName }) => {
+        test(`${file.split('/').pop()} (${view})`, async ({ page }) => {
             const folder = file.slice(0, file.lastIndexOf('/'));
             await openFolder(page, folder);
             await item(page, file).locator('.item-link').first().tap();
@@ -31,10 +31,6 @@ for (const [file, view, allowed] of documents) {
             await expect(shown).toBeVisible();
             // Something in it: text, a page drawn (PDF), a book's page (EPUB). Not the status line's words: a blank
             // book passed on them (found 2026-10-29: epub-document.ts, a resize before the first page was placed).
-            test.fixme(
-                view === 'sfe-flash-view' && browserName === 'webkit',
-                "WebKit doesn't match 'self' in the frame of no origin: Ruffle's .wasm is refused (connect-src)",
-            );
             if (view === 'sfe-flash-view')
                 await expect(shown.locator('footer.text-status')).toContainText(/SWF \d+/, { timeout: 15_000 });
             const content =
