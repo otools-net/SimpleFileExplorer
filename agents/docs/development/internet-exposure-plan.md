@@ -159,8 +159,12 @@ here for each finding**. May be taken any time after phase 1; before phase 5 is 
   - [x] **3.1a Guests' file jobs** (B13, S). Done 2026-12-01: found latent (guests never hold a job's right), so
     the fix is defensive: `IsOwner` needs an account; the test pins `GuestAllowed` false for the four rights (two
     guests can't make jobs to compare). No changelog line: nothing changes for anyone.
-- [ ] **3.2 Archives and search** (M): reading, extraction, compression, the explore routes; the search parser and
-  its queries (cost of a hostile query, `Visible()` everywhere).
+- [x] **3.2 Archives and search** (M): reading, extraction, compression, the explore routes; the search parser and
+  its queries (cost of a hostile query, `Visible()` everywhere). Done 2026-12-01: archives sound; B14 found (step
+  3.2a).
+  - [ ] **3.2a A search's terms bounded** (B14, S). `SearchQuery.MaxTerms` (40) and `MaxLength` (1 000) checked in
+    `Parse`, a 400 with the reason under `q` from one exception handler for every route; tests; changelog; the
+    search syntax page says so.
 - [ ] **3.3 Connections behind the policy, transfers and sync** (M–L): each provider's own code (paths, names,
   redirects, answers parsed), uploads kept on disk, the caches, `ScheduledSyncRuns` (who a scheduled run acts as),
   whether failed provider sign-ins are limited (5.1 needs the answer).

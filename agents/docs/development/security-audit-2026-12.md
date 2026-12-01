@@ -339,6 +339,28 @@ security tests run. Findings continue the numbering; what was sound is said per 
 - **Status: fixed** (2026-12-01, plan 3.1a): `FileEndpoints.IsOwner` needs an account; `FileJobRouteTests` pins the
   four rights as never a guest's.
 
+### 3.2 Archives and search (2026-12-01)
+
+- **Read:** `ExploreEndpoints`, `ArchiveCatalogs`, `ArchiveBuildGate`, `ArchiveExtractor`, `ExtractLimits`,
+  `ArchiveEntryNames`, the archive notes; `SearchQuery`, `SearchPredicateBuilder`, `FileSearchService`, the routes
+  that search (library, tags, connections). **Run:** the archive, explore, extract, compress, zip writer and search
+  tests (649 passed, 6 skipped: SQL Server).
+- **Sound:** every entry's data goes through `DeclaredSizeStream` (a directory that lies can't make a bomb), the
+  ratio limit, depth and name limits, links never made, entries never written over; catalogs built through a gate
+  shared by every library, queued, a per-caller limit, the routes rate-limited (`unlock`, `media`, `search`) and
+  folder-scoped. Search: no SQL from input (`LIKE` with escaped parameters), every query filtered by folder rules
+  (`WhereVisible`, tags too), cursors and counts bounded (`CountLimit`).
+
+### B14 — A search's terms are not bounded (Low–Medium)
+
+- `SearchQuery.Parse` takes any number of terms and groups (`a b c`, `a,b,c`): each is one more `LIKE '%term%'` of
+  every file, in one statement. A query of a few hundred terms costs a few hundred searches; with the `search` limit
+  (240 a minute per caller) one caller keeps the database busy. Search needs only `files.browse`, which **guests may
+  hold**: in a space open to guests, anyone on the internet can.
+- On SQL Server a query of ~2 100 terms passes the parameter limit: a 500 and an error line each time.
+- Bounded so far only by the request line (8 KB: ~2 000 one-letter terms).
+- Possible fix: at most 40 terms in all the groups and 1 000 characters, answered 400 with the reason under `q`.
+
 ## Suggested order
 
 Cut into steps in [internet-exposure-plan.md](internet-exposure-plan.md).
