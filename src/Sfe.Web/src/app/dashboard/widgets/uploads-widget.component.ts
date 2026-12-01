@@ -5,7 +5,8 @@ import { baseName } from '../../core/paths';
 import { UsableConnections } from '../../core/usable-connections';
 import { quoted } from '../../files/file-dialog-texts';
 import { uploadStatus, uploadTitle } from '../../files/upload-texts';
-import { UploadBatch, UploadItem, UploadQueue } from '../../files/uploads';
+import { UploadBatch, UploadItem } from '../../files/upload.models';
+import { UploadQueue } from '../../files/uploads';
 import { ListingStore } from '../../library/listing.store';
 
 /** What a batch's progress counts: the files not left out. */

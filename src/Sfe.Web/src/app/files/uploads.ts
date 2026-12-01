@@ -13,6 +13,7 @@ import { ListingStore } from '../library/listing.store';
 import { showsTarget, uploadConnection } from './upload-places';
 import { quoted } from './file-dialog-texts';
 import { notSaved, tooLargeToast, uploadedToast } from './upload-texts';
+import { PickedFile, UploadBatch, UploadItem, UploadState } from './upload.models';
 
 /** Bytes per chunk: well under the server's 16 MB and the usual proxy limits once raised from their defaults. */
 export const CHUNK_BYTES = 8 * 1024 * 1024;
@@ -25,48 +26,6 @@ const TRIES = 5;
 const RETRY_DELAY = 1000;
 /** Names asked about in one check (the server's limit). */
 const CHECK_BATCH = 1000;
-
-export type UploadState =
-    'asking' | 'queued' | 'uploading' | 'paused' | 'done' | 'skipped' | 'failed' | 'cancelled' | 'interrupted';
-
-/** A file to upload, picked or dropped: its name is a path below the folder for a folder upload. */
-export interface PickedFile {
-    file: File;
-    name: string;
-}
-
-/** One file of an upload batch. */
-export interface UploadItem {
-    key: number;
-    /** Null for an upload interrupted by a reload, until the file is picked or dropped again. */
-    file: File | null;
-    name: string;
-    size: number;
-    modified: number | null;
-    id: string | null;
-    sent: number;
-    state: UploadState;
-    /** The name is taken there (from the check, or at the finish). */
-    exists: boolean;
-    /** The answer about the name taken. */
-    choice: ConflictChoice;
-    message: string | null;
-    tries: number;
-}
-
-/** Files uploaded together into a folder. */
-export interface UploadBatch {
-    key: number;
-    target: string;
-    /** The connection it goes to, kept while the person goes elsewhere; null: the library (see `uploadConnection`). */
-    connection: number | null;
-    items: UploadItem[];
-    /** The session may replace files there (they go to the trash). */
-    canReplace: boolean;
-    started: number;
-    /** Bytes sent in this page, for the speed. */
-    sentHere: number;
-}
 
 /**
  * Uploads (agents/docs/features/uploads.md): files and folders picked or dropped from the computer are checked for
@@ -421,40 +380,4 @@ export class UploadQueue {
 
 function delay(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-/**
- * The files of a drop, folders walked (their files named by their path below the drop): from `DataTransferItem`s
- * where the browser can read folders, else the plain file list.
- */
-export async function droppedFiles(data: DataTransfer): Promise<PickedFile[]> {
-    const entries = [...(data.items ?? [])].map((item) =>
-        item.kind === 'file' ? (item.webkitGetAsEntry?.() ?? null) : null,
-    );
-    if (!entries.length || entries.some((entry) => entry === null))
-        return [...data.files].map((file) => ({ file, name: file.name }));
-    const files: PickedFile[] = [];
-    for (const entry of entries) await walk(entry!, '', files);
-    return files;
-}
-
-async function walk(entry: FileSystemEntry, prefix: string, files: PickedFile[]): Promise<void> {
-    const name = prefix + entry.name;
-    if (entry.isFile) {
-        const file = await new Promise<File>((resolve, reject) => (entry as FileSystemFileEntry).file(resolve, reject));
-        files.push({ file, name });
-        return;
-    }
-    const reader = (entry as FileSystemDirectoryEntry).createReader();
-    // readEntries answers a hundred or so at a time, then an empty list.
-    for (;;) {
-        const batch = await new Promise<FileSystemEntry[]>((resolve, reject) => reader.readEntries(resolve, reject));
-        if (!batch.length) break;
-        for (const child of batch) await walk(child, `${name}/`, files);
-    }
-}
-
-/** The files of an `<input type="file">`, named by their path below the folder picked for a folder upload. */
-export function pickedFiles(input: HTMLInputElement): PickedFile[] {
-    return [...(input.files ?? [])].map((file) => ({ file, name: file.webkitRelativePath || file.name }));
 }

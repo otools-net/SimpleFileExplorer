@@ -8,7 +8,7 @@ import {
     uploadStatus,
     uploadTitle,
 } from './upload-texts';
-import { UploadItem } from './uploads';
+import { UploadItem } from './upload.models';
 
 function item(values: Partial<UploadItem>): UploadItem {
     return {

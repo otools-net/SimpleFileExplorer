@@ -5,7 +5,8 @@ import { IconComponent } from '../shared/icon.component';
 import { FolderMenu } from '../library/folder-menu';
 import { ContextMenuDirective, MenuEntry, MenuTarget } from '../menus/context-menu';
 import { ConfigService } from '../core/config.service';
-import { UploadBatch, UploadItem, UploadQueue } from './uploads';
+import { UploadBatch, UploadItem } from './upload.models';
+import { UploadQueue } from './uploads';
 import { quoted } from './file-dialog-texts';
 import { cancelFileLabel, uploadState, uploadStatus, uploadTitle } from './upload-texts';
 

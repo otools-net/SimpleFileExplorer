@@ -4,7 +4,7 @@ import { baseName } from '../core/paths';
 import { quoted } from './file-dialog-texts';
 import { UploadInfo } from './file.models';
 import { countOf, sizeOf } from './operations-texts';
-import type { UploadItem } from './uploads';
+import type { UploadItem } from './upload.models';
 
 /**
  * The sentences of uploads (the uploads in the operations panel, their toasts, Administration › File management ›
