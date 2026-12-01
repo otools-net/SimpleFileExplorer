@@ -6,7 +6,9 @@ namespace Otools.Net.Sfe.Api.Security;
 /// Headers every answer carries, so that a page of another site cannot frame the app (clickjacking), the browser never
 /// guesses a type, links don't tell other sites the app's addresses, and the app's pages run only the app's own
 /// scripts. A route that sets its own <c>Content-Security-Policy</c> (the library's files: <see cref="FilePolicy"/>)
-/// keeps it.
+/// keeps it. Isolation: the app's windows share nothing with another site's (<c>Cross-Origin-Opener-Policy</c>),
+/// another site's page can't load the app's answers into its process (<c>Cross-Origin-Resource-Policy</c>), and
+/// devices the app never uses stay closed to whatever it shows (<see cref="PermissionsPolicy"/>).
 /// </summary>
 public sealed class SecurityHeaders(RequestDelegate next, AppPolicySource appPolicy)
 {
@@ -81,18 +83,40 @@ public sealed class SecurityHeaders(RequestDelegate next, AppPolicySource appPol
         + "font-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; "
         + "frame-ancestors 'self'; sandbox allow-scripts allow-pointer-lock";
 
+    /// <summary>What the app's pages, and anything framed in them, may never ask for.</summary>
+    public const string PermissionsPolicy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
+
+    /// <summary>The Flash viewer's files and the movie's (flash links), loaded by the frame of no origin.</summary>
+    private static readonly PathString[] LoadedByFlashFrame =
+    [
+        "/flash",
+        ApiRoutes.Base + "/files/flash",
+        ApiRoutes.LegacyBase + "/files/flash",
+    ];
+
+    /// <summary>
+    /// The <c>Cross-Origin-Resource-Policy</c> of the app's answers: its own origin only, or its own site when a data
+    /// server is set (<paramref name="dataServer"/>, null for none), which may be this server under a sibling name.
+    /// A server of another site gets no session cookie anyway. The Flash frame's files are always open.
+    /// </summary>
+    public static string ResourcePolicyFor(string? dataServer) => dataServer is null ? "same-origin" : "same-site";
+
     public Task InvokeAsync(HttpContext context)
     {
         var path = context.Request.Path;
         var docs = ApiRoutes.IsDocs(path);
         var flash = path.Equals(FlashPlayerPage, StringComparison.OrdinalIgnoreCase);
         var ruffle = path.StartsWithSegments(RuffleFiles, StringComparison.OrdinalIgnoreCase);
+        var openToFlash = LoadedByFlashFrame.Any(p => path.StartsWithSegments(p, StringComparison.OrdinalIgnoreCase));
         context.Response.OnStarting(() =>
         {
             var headers = context.Response.Headers;
             headers[HeaderNames.XContentTypeOptions] = "nosniff";
             headers[HeaderNames.XFrameOptions] = flash ? "SAMEORIGIN" : "DENY";
             headers["Referrer-Policy"] = "same-origin";
+            headers["Cross-Origin-Opener-Policy"] = "same-origin";
+            headers["Cross-Origin-Resource-Policy"] = openToFlash ? "cross-origin" : appPolicy.ResourcePolicy;
+            headers["Permissions-Policy"] = PermissionsPolicy;
             if (ruffle)
                 headers.AccessControlAllowOrigin = "*";
             if (flash)

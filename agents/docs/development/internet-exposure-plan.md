@@ -106,7 +106,11 @@ each**, in order. Delete this plan once its last step is ticked, moving what sta
   **Trap:** a field turning nullable may be a break for `Sfe.Client` and the OpenAPI baseline
   ([api-versioning](api-versioning.md)): read the note first; an empty value or an "unknown" word may be the way.
   Check where the client shows the version before sign-in. Tests: an anonymous answer after setup carries neither.
-- [ ] **2.2 Isolation headers** (B10, S–M). `Cross-Origin-Opener-Policy: same-origin`,
+- [x] **2.2 Isolation headers** (B10, S–M). Done 2026-12-01: decided `same-site` on every answer while a data
+  server is set. Browser checks: the e2e viewers (PDF, EPUB…), video (full screen) and a Flash movie (new case) on
+  Chromium and WebKit; it found the Flash slider too small on phones (fixed) and Flash refused on WebKit by
+  `connect-src 'self'` in the opaque frame (pre-existing, fixed apart). Picture-in-picture is not closed by the
+  policy; external player links aren't browser loads. `Cross-Origin-Opener-Policy: same-origin`,
   `Cross-Origin-Resource-Policy` (`same-origin`; `cross-origin` on Ruffle's files, which the frame of no origin
   loads; decide for the file routes when a data server is set), `Permissions-Policy` closing camera, microphone,
   geolocation, payment, USB. Checked in a browser ([visual-check](../environment/visual-check.md)): the Flash
@@ -228,7 +232,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 ## Handover (read first when resuming)
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
-  2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1. Next: the rest of phase 2.
+  2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2. Next: the rest of phase 2.
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
   `api.service.ts` (+1, 1.3): both were already over their limits; `exposure-texts.ts` (7 long `$localize` lines)
   and `exposure-check.component.html` (1) came with 1.3; `ApiTests.cs` was over before this plan. The

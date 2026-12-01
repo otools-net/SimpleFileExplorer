@@ -44,7 +44,8 @@ runs in the docs screenshots (scene `flash`, `make-swf.mjs`). User docs: `docs/u
 - `SecurityHeaders`: `FlashPolicy` (`'wasm-unsafe-eval'`, which WebAssembly needs, on this page only; `'self'` still
   matches the app in an opaque frame) and `X-Frame-Options: SAMEORIGIN` + `frame-ancestors 'self'` for
   `/flash/player.html`; `Access-Control-Allow-Origin: *` for `/flash/ruffle/*` (the frame fetches the `.wasm` in CORS
-  mode). Every other answer is unchanged.
+  mode); `Cross-Origin-Resource-Policy: cross-origin` for `/flash/*` and `files/flash/*` (to the frame every answer
+  is another origin's: `same-origin` would block its scripts and the movie). Every other answer keeps `same-origin`.
 - From the frame, requests carry `Origin: null` and no cookie (`SameSite=Lax`); a non-GET would need a CORS preflight
   the app never grants. `localStorage` throws there: Ruffle copes (no saved games across visits).
 

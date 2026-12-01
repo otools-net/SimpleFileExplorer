@@ -275,6 +275,11 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
 - Possible fix: three lines in `SecurityHeaders`, to check in a browser with the Flash frame (no origin: it loads
   Ruffle's files, which already answer `Access-Control-Allow-Origin: *` and need CORP `cross-origin`), the PDF and
   EPUB viewers, an external player link and a data server.
+- **Status: fixed** (2026-12-01, plan 2.2): COOP `same-origin`, CORP `same-origin` (`same-site` while a data server
+  is set: it may be this SFE under a sibling name; a server of another site gets no cookie anyway), `cross-origin` for
+  `/flash/*` and `files/flash/*` (all the frame of no origin loads), `Permissions-Policy` closing the five.
+  `IsolationHeadersTests`; the viewers' e2e spec now plays a Flash movie (Chromium; WebKit was already refused by
+  `connect-src 'self'` in the opaque frame: fixed apart).
 
 ### B11 — No dependency check in CI (Low)
 

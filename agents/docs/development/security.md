@@ -44,6 +44,10 @@ library by others). Keep these rules when changing it.
   cross-site`: a proxy that says nothing still lets the browser's headers through), never a bare loopback check ([local-start.md](../features/local-start.md)).
   It is never enough by itself to skip a secret (tunnels and other users of the computer are loopback visitors too):
   the visitor also shows a token only who started SFE has (`LocalSetupLink`, `FastSignIn`).
+- Every answer carries COOP `same-origin`, CORP (`same-origin`; `same-site` with a data server; `cross-origin` only
+  for what the Flash frame loads: `/flash/*`, `files/flash/*`) and `Permissions-Policy` (camera, microphone,
+  geolocation, payment, USB closed; never full screen nor picture-in-picture). Something new loaded by a frame of no
+  origin joins `SecurityHeaders.LoadedByFlashFrame`.
 - Forwarded headers are read through `Sfe:Security:ForwardLimit` proxies at most (default 1), each hop after the
   connection only if trusted (`TrustedProxies`): never `ForwardLimit = null`, never `KnownProxies` cleared
   (`ForwardLimitTests`).

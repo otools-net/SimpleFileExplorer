@@ -14,6 +14,7 @@ public sealed class AppPolicySource : IDisposable
     private readonly SettingLayers _settings;
     private readonly IDisposable[] _watches;
     private string? _policy;
+    private string? _resourcePolicy;
 
     public AppPolicySource(SettingLayers settings, IConfiguration configuration)
     {
@@ -26,8 +27,12 @@ public sealed class AppPolicySource : IDisposable
     }
 
     /// <summary>The <c>Content-Security-Policy</c> of the app's pages.</summary>
-    public string Current =>
-        _policy ??= SecurityHeaders.AppPolicyFor(DataServerUrl.Normalize(_settings.ServerLevel().DataServer));
+    public string Current => _policy ??= SecurityHeaders.AppPolicyFor(DataServer());
+
+    /// <summary>
+    /// The <c>Cross-Origin-Resource-Policy</c> of the app's answers (<see cref="SecurityHeaders.ResourcePolicyFor"/>).
+    /// </summary>
+    public string ResourcePolicy => _resourcePolicy ??= SecurityHeaders.ResourcePolicyFor(DataServer());
 
     public void Dispose()
     {
@@ -35,5 +40,11 @@ public sealed class AppPolicySource : IDisposable
             watch.Dispose();
     }
 
-    private void Forget() => _policy = null;
+    private string? DataServer() => DataServerUrl.Normalize(_settings.ServerLevel().DataServer);
+
+    private void Forget()
+    {
+        _policy = null;
+        _resourcePolicy = null;
+    }
 }
