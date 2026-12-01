@@ -1,3 +1,5 @@
+using Otools.Net.Sfe.Core.Data;
+
 namespace Otools.Net.Sfe.Core.Tasks;
 
 /// <summary>A run of <see cref="TaskHistory"/> in progress.</summary>
@@ -9,23 +11,17 @@ public sealed partial class TaskHistory
         private readonly TaskHistory _history;
         private int _completed;
 
-        internal Run(
-            TaskHistory history,
-            long id,
-            BackgroundTaskKind task,
-            string? path,
-            TaskTrigger trigger,
-            int? scheduleId,
-            DateTime started
-        )
+        /// <param name="id">Its row's id; negative when the row could not be written.</param>
+        /// <param name="started">The run's row as it started: task, path, trigger, schedule, time.</param>
+        internal Run(TaskHistory history, long id, TaskRun started)
         {
             _history = history;
             Id = id;
-            Task = task;
-            Path = path;
-            Trigger = trigger;
-            ScheduleId = scheduleId;
-            Started = started;
+            Task = started.Task;
+            Path = started.Path;
+            Trigger = started.Trigger;
+            ScheduleId = started.ScheduleId;
+            Started = started.Started;
         }
 
         /// <summary>Row id; negative when the run could not be written (kept in memory while it runs).</summary>

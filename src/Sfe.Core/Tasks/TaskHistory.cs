@@ -36,20 +36,18 @@ public sealed partial class TaskHistory(
     /// </summary>
     public Run Begin(BackgroundTaskKind task, string? path, TaskTrigger trigger, int? scheduleId = null)
     {
-        var started = DateTime.UtcNow;
-        var id = Insert(
-            new TaskRun
-            {
-                Task = task,
-                Path = path,
-                Trigger = trigger,
-                ScheduleId = scheduleId,
-                Started = started,
-                Outcome = TaskOutcome.Running,
-            }
-        );
+        var row = new TaskRun
+        {
+            Task = task,
+            Path = path,
+            Trigger = trigger,
+            ScheduleId = scheduleId,
+            Started = DateTime.UtcNow,
+            Outcome = TaskOutcome.Running,
+        };
+        var id = Insert(row);
         var startedBy = trigger == TaskTrigger.Manual ? TaskStarter.Current : null;
-        var run = new Run(this, id, task, path, trigger, scheduleId, started) { StartedBy = startedBy };
+        var run = new Run(this, id, row) { StartedBy = startedBy };
         _active[id] = run;
         _last[task] = run.Summary(TaskOutcome.Running, null, null);
         TaskLogProvider.Current = run.Log;
