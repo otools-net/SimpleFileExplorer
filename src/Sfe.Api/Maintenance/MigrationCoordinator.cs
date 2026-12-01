@@ -161,35 +161,12 @@ public sealed class MigrationCoordinator(
     {
         if (!MigrateOnStartup)
         {
-            // Whoever runs the server updates the schema: its version is neither checked nor recorded.
-            Status = MigrationStatus.None;
-            await UpdateAsync(strict: false, cancellationToken);
-            // Nothing tells which steps this install had: all of them, which do nothing when already done.
-            await RunStepsAsync(null, strict: false, cancellationToken);
+            await UpdateUnmanagedAsync(cancellationToken);
             return;
         }
 
-        InstalledVersionInfo info;
-        try
-        {
-            info = await installed.ReadAsync(cancellationToken);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            if (Status != MigrationStatus.Unavailable || Error != ex.Message)
-            {
-                logger.LogError(
-                    ex,
-                    "Cannot read the database; SFE stays closed until it can (checked again every {Seconds} s)",
-                    RetryInterval.TotalSeconds
-                );
-            }
-
-            Status = MigrationStatus.Unavailable;
-            Error = ex.Message;
-            _nextCheck = DateTime.UtcNow + RetryInterval;
+        if (await TryReadInstalledAsync(cancellationToken) is not { } info)
             return;
-        }
 
         Error = null;
         DatabaseVersion = info.Version;
@@ -209,19 +186,64 @@ public sealed class MigrationCoordinator(
         Status = MigrationStatus.None;
         await UpdateAsync(strict: false, cancellationToken);
         if (known is null)
-        {
-            try
-            {
-                await installed.RecordAsync(AppVersion.ToString(), cancellationToken);
-                DatabaseVersion = AppVersion.ToString();
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                logger.LogError(ex, "Cannot record the version of the new install");
-            }
-        }
+            await TryRecordVersionAsync(cancellationToken);
         if (startLibraries)
             await StartLibrariesAsync(strict: false, cancellationToken);
+    }
+
+    /// <summary>Whoever runs the server updates the schema: its version is neither checked nor recorded.</summary>
+    private async Task UpdateUnmanagedAsync(CancellationToken cancellationToken)
+    {
+        Status = MigrationStatus.None;
+        await UpdateAsync(strict: false, cancellationToken);
+        // Nothing tells which steps this install had: all of them, which do nothing when already done.
+        await RunStepsAsync(null, strict: false, cancellationToken);
+    }
+
+    /// <summary>
+    /// The version the database holds; null when it can't be read (SFE then stays closed, and tries again).
+    /// </summary>
+    private async Task<InstalledVersionInfo?> TryReadInstalledAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await installed.ReadAsync(cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            MarkUnavailable(ex);
+            return null;
+        }
+    }
+
+    private void MarkUnavailable(Exception ex)
+    {
+        if (Status != MigrationStatus.Unavailable || Error != ex.Message)
+        {
+            logger.LogError(
+                ex,
+                "Cannot read the database; SFE stays closed until it can (checked again every {Seconds} s)",
+                RetryInterval.TotalSeconds
+            );
+        }
+
+        Status = MigrationStatus.Unavailable;
+        Error = ex.Message;
+        _nextCheck = DateTime.UtcNow + RetryInterval;
+    }
+
+    /// <summary>Records this version as the new install's; a failure is logged, and the install goes on.</summary>
+    private async Task TryRecordVersionAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await installed.RecordAsync(AppVersion.ToString(), cancellationToken);
+            DatabaseVersion = AppVersion.ToString();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "Cannot record the version of the new install");
+        }
     }
 
     /// <summary>

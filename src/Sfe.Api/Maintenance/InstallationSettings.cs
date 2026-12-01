@@ -17,7 +17,7 @@ namespace Otools.Net.Sfe.Api.Maintenance;
 /// command line (Program.cs): what whoever runs the server sets there still wins, and shows as locked. Only
 /// <see cref="Keys"/> may be written; the database, caches, keys and security stay in the configuration files.
 /// </summary>
-public sealed class InstallationSettings
+public sealed partial class InstallationSettings
 {
     public const string FileKey = $"{SfeOptions.SectionName}:InstallationFile";
     public const string DefaultFile = "data/installation.json";
@@ -128,145 +128,6 @@ public sealed class InstallationSettings
         );
     }
 
-    /// <summary>Checks and writes the changed values.</summary>
-    /// <param name="libraryRoots"> The libraries' folders: ffmpeg is never taken from one, where whoever can add files
-    /// would choose the program SFE runs.
-    /// </param>
-    /// <param name="visitor">Who saves: the mode's rules depend on it.</param>
-    /// <returns>The errors by field (<c>root</c>, <c>port</c>, <c>ffmpegPath</c>, <c>mode</c>), or the keys that
-    /// changed.</returns>
-    public (Dictionary<string, string[]>? Errors, IReadOnlyList<string> Changed) Save(
-        InstallationInput input,
-        IReadOnlyList<string> libraryRoots,
-        InstallationVisitorInfo visitor
-    )
-    {
-        var errors = new Dictionary<string, string[]>();
-        var values = new Dictionary<string, string?>();
-
-        if (input.Root is not null)
-        {
-            var root = input.Root.Trim() is { Length: > 0 } typed ? Full(typed) : null;
-            if (root is null || !Directory.Exists(root))
-                errors["root"] = ["This folder does not exist on the server."];
-            else if (!CanList(root))
-                errors["root"] = ["SFE cannot read this folder: check that the server's account may read it."];
-            else
-                values[RootKey] = root;
-        }
-
-        if (input.Network is not null || input.Port is not null)
-        {
-            var (port, network) = ParseUrls(_configuration[UrlsKey] ?? DefaultUrls);
-            port = input.Port ?? port;
-            network = input.Network ?? network;
-            if (port is < 1 or > 65535)
-                errors["port"] = ["A port is a number from 1 to 65535."];
-            else
-                values[UrlsKey] = $"http://{(network ? "*" : "localhost")}:{port}";
-        }
-
-        if (input.FfmpegPath is not null)
-        {
-            var typed = input.FfmpegPath.Trim();
-            if (typed.Length == 0)
-            {
-                values[FfmpegKey] = null;
-            }
-            else if (Ffmpeg.Find(LibraryPaths.ExpandHome(typed)) is { } found)
-            {
-                var full = Path.GetFullPath(found);
-                if (!Ffmpeg.IsFfmpegName(full))
-                {
-                    errors["ffmpegPath"] = ["This program is not ffmpeg: pick ffmpeg itself, or the folder it is in."];
-                }
-                else if (
-                    libraryRoots.Any(root =>
-                        LibraryPaths.NormalizeRoot(root) is var folder
-                        && full.StartsWith(folder, LibraryPaths.PathComparison)
-                    )
-                )
-                {
-                    errors["ffmpegPath"] =
-                    [
-                        "ffmpeg cannot be taken from a library folder: install it elsewhere on the server.",
-                    ];
-                }
-                else
-                {
-                    values[FfmpegKey] = found;
-                }
-            }
-            else
-            {
-                errors["ffmpegPath"] = ["No ffmpeg there: pick its program, or the folder it is in."];
-            }
-        }
-
-        if (input.Mode is { } mode)
-        {
-            var configured = ServerModes.Configured(_configuration);
-            if (!Enum.IsDefined(mode))
-            {
-                errors["mode"] = ["Choose Local or External."];
-            }
-            // An External server's administrator must not re-open, from the web, what External closes.
-            else if (mode == ServerMode.Local && visitor.SetupDone && configured == ServerMode.External)
-            {
-                errors["mode"] =
-                [
-                    $"SFE is in External mode: it goes back to Local only in the server's configuration ({ModeKey} in "
-                        + $"{Path.GetFileName(FilePath)}, or the environment).",
-                ];
-            }
-            // Local lets only this computer in: chosen from elsewhere, it would shut out whoever chose it.
-            else if (mode == ServerMode.Local && configured != ServerMode.Local && !visitor.OnThisComputer)
-            {
-                errors["mode"] =
-                [
-                    "Local only lets this computer in: choose it from a browser on the server itself, "
-                        + "at http://localhost.",
-                ];
-            }
-            else
-            {
-                values[ModeKey] = mode.ToString();
-            }
-        }
-
-        if (input.RequireHttps is { } https) // never by SFE itself: only its administrator knows the proxy gives https
-            values[RequireHttpsKey] = https.ToString();
-
-        foreach (var key in values.Keys)
-        {
-            if (Field(key) is { Locked: true, LockedBy: var by })
-            {
-                errors[FieldName(key)] = [$"Set by {by}: change it there."];
-            }
-            // Local → External with a new folder or ffmpeg in the same save: External decides, as it would a moment
-            // later.
-            else if (key is RootKey or FfmpegKey && input.Mode == ServerMode.External)
-            {
-                errors[FieldName(key)] =
-                [
-                    "An External server takes its library folder and ffmpeg from its configuration only: "
-                        + "save them while Local, or set them there.",
-                ];
-            }
-        }
-
-        if (errors.Count > 0)
-            return (errors, []);
-
-        var changed = values
-            .Where(v => !string.Equals(v.Value, _configuration[v.Key], StringComparison.Ordinal))
-            .Select(v => v.Key)
-            .ToList();
-        if (changed.Count > 0)
-            Write(values);
-        return (null, changed);
-    }
-
     /// <summary>
     /// The value of a key and whether something else decides it: a source after the file, or, on an External server,
     /// the configuration alone for the library folder and ffmpeg (what runs and where data lives is not chosen from the
@@ -348,7 +209,9 @@ public sealed class InstallationSettings
         ["Sfe:Security:LinksOutsideLibrary"] = "ReadOnly",
     };
 
-    /// <summary>Writes <see cref="NewInstallDefaults"/> the configuration doesn't set already; answers those written.</summary>
+    /// <summary>
+    /// Writes <see cref="NewInstallDefaults"/> the configuration doesn't set already; answers those written.
+    /// </summary>
     public IReadOnlyList<string> WriteNewInstallDefaults()
     {
         var missing = NewInstallDefaults.Where(pair => _configuration[pair.Key] is null).ToList();

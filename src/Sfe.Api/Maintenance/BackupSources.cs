@@ -31,6 +31,17 @@ public sealed class BackupSources(
     /// (<see cref="MigrationCoordinator.DatabaseVersion"/>).</param>
     public async Task<BackupArchive> WriteAsync(string? installedVersion, CancellationToken cancellationToken = default)
     {
+        var notes = new List<string>();
+        var databases = await DatabasesAsync(notes, cancellationToken);
+        return await writer.WriteAsync(
+            new BackupContents(installedVersion, Api.AppVersion.Version, databases, ConfigFiles(), notes),
+            cancellationToken
+        );
+    }
+
+    /// <summary>The first space's database (accounts, spaces, settings, its index), then the other spaces'.</summary>
+    private async Task<List<BackupDatabase>> DatabasesAsync(List<string> notes, CancellationToken cancellationToken)
+    {
         var contentRoot = environment.ContentRootPath;
         var provider = configuration
             .GetSection($"{SfeOptions.SectionName}:{nameof(SfeOptions.Database)}")
@@ -41,7 +52,6 @@ public sealed class BackupSources(
             ?? throw new InvalidOperationException(
                 $"Connection string '{ServiceCollectionExtensions.ConnectionStringName}' is not configured."
             );
-        var notes = new List<string>();
         var databases = new List<BackupDatabase>
         {
             new(
@@ -69,6 +79,12 @@ public sealed class BackupSources(
             );
         }
 
+        return databases;
+    }
+
+    /// <summary>The settings files and the installation file, and the appsettings files beside the server.</summary>
+    private List<BackupFile> ConfigFiles()
+    {
         var files = new List<BackupFile>
         {
             new("config/settings.json", settings.FilePath),
@@ -83,13 +99,10 @@ public sealed class BackupSources(
             }.Distinct()
         )
         {
-            files.Add(new BackupFile("config/" + name, Path.Combine(contentRoot, name)));
+            files.Add(new BackupFile("config/" + name, Path.Combine(environment.ContentRootPath, name)));
         }
 
-        return await writer.WriteAsync(
-            new BackupContents(installedVersion, Api.AppVersion.Version, databases, files, notes),
-            cancellationToken
-        );
+        return files;
     }
 
     /// <summary>The libraries but the first; none before 1.34.0 (no such table).</summary>
