@@ -209,7 +209,8 @@
                             @if (row.expanded) {
                                 <span class="json-size">{{ size(row) }}</span>
                             } @else {
-                                <span class="json-preview">{{ preview(row) }}</span><span class="json-size">{{ size(row) }}</span>
+                                <span class="json-preview">{{ preview(row) }}</span>
+                                <span class="json-size">{{ size(row) }}</span>
                             }
                         } @else {
                             <span class="json-value" [class]="valueClass(row)">{{ value(row) }}</span>

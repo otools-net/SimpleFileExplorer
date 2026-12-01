@@ -26,7 +26,11 @@
             @case ('ready') {
                 @if (component(); as shown) {
                     <ng-container
-                        *ngComponentOutlet="shown; inputs: { item: item(), format: format(), edit: edit }; injector: viewInjector"
+                        *ngComponentOutlet="
+                            shown;
+                            inputs: { item: item(), format: format(), edit: edit };
+                            injector: viewInjector
+                        "
                     />
                 }
             }

@@ -15,7 +15,8 @@
     }
 </button>
 @if (open()) {
-    <!-- The layer is the popover (the top layer); it lets the pointer through but to its panel, and on phones to the backdrop. -->
+    <!-- The layer is the popover (the top layer); it lets the pointer through but to its panel, and on phones to
+         the backdrop. -->
     <div #panel class="default-tags-layer" popover="manual">
     <div class="sheet-backdrop" aria-hidden="true" (click)="close(false)"></div>
     <div

@@ -77,7 +77,9 @@
                                         other {{{ details.omitted }} lines}} left out …</li>
                                     }
                                     <li [class]="'level-' + line.level.toLowerCase()">
-                                        <time>{{ time(line.time) }}</time><span class="task-log-level">{{ line.level }}</span><span>{{ line.message }}</span>
+                                        <time>{{ time(line.time) }}</time>
+                                        <span class="task-log-level">{{ line.level }}</span>
+                                        <span>{{ line.message }}</span>
                                     </li>
                                 }
                             </ol>

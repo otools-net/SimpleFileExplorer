@@ -24,8 +24,8 @@
                         [value]="shorthand()"
                         (input)="shorthand.set(valueOf($event))"
                     >
-                    <span class="field-hint" i18n>Found by searches like the name, and shown when this tag tells another one
-                    apart.</span>
+                    <span class="field-hint" i18n>Found by searches like the name, and shown when this tag tells
+                    another one apart.</span>
                 </label>
                 <label class="field">
                     <span class="field-label" i18n>Aliases</span>
@@ -47,8 +47,8 @@
                     </div>
                     <sfe-tag-picker placeholder="Add a parent tag…" i18n-placeholder [exclude]="excludeFromParents"
                                     [pick]="addParent" />
-                    <span class="field-hint" i18n>This tag “is a” parent tag: files with it are also found by searching for its
-                    parents.</span>
+                    <span class="field-hint" i18n>This tag “is a” parent tag: files with it are also found by searching
+                    for its parents.</span>
                 </div>
                 <label class="field">
                     <span class="field-label" i18n>Tell apart with</span>
@@ -99,8 +99,10 @@
                         [checked]="isCategory()"
                         (change)="isCategory.set(checkedOf($event))"
                     >
-                    <span><strong i18n>Category</strong><span class="field-hint" i18n>Tags inheriting from this one are grouped
-                        under it.</span></span>
+                    <span>
+                        <strong i18n>Category</strong><span class="field-hint" i18n>Tags inheriting from this one are
+                            grouped under it.</span>
+                    </span>
                 </label>
                 <label class="check">
                     <input
@@ -109,8 +111,10 @@
                         [checked]="isHidden()"
                         (change)="isHidden.set(checkedOf($event))"
                     >
-                    <span><strong i18n>Hidden</strong><span class="field-hint" i18n>Files with this tag are left out of search
-                        results unless the search asks for it.</span></span>
+                    <span>
+                        <strong i18n>Hidden</strong><span class="field-hint" i18n>Files with this tag are left out of
+                            search results unless the search asks for it.</span>
+                    </span>
                 </label>
                 @if (error()) {
                     <p class="form-error" role="alert">{{ error() }}</p>

@@ -146,7 +146,11 @@
                     @default {
                         @if (viewComponent(); as component) {
                             <ng-container
-                                *ngComponentOutlet="component; inputs: { item: shown, format: format(), edit: editRequested() }; injector: viewInjector"
+                                *ngComponentOutlet="
+                                    component;
+                                    inputs: { item: shown, format: format(), edit: editRequested() };
+                                    injector: viewInjector
+                                "
                             />
                         } @else if (viewFailed()) {
                             <div class="viewer-message"><p i18n>Could not load the viewer of this file. Reload the
