@@ -107,24 +107,32 @@ export function columnsOf(rows: readonly (readonly string[])[], header: boolean)
         let name = (names[index] ?? '').trim();
         if (!name || seen.has(name)) name = columnLetters(index);
         seen.add(name);
-        let longest = name.length + 2;
-        let filled = 0;
-        let numbers = 0;
-        for (const record of records) {
-            const cell = record[index] ?? '';
-            longest = Math.max(longest, cell.length);
-            if (cell.trim()) {
-                filled++;
-                if (isNumber(cell)) numbers++;
-            }
-        }
-        columns.push({
-            name,
-            width: Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, longest)) + 1,
-            numeric: filled > 0 && numbers >= filled * 0.9,
-        });
+        columns.push(
+            columnOf(
+                name,
+                records.map((record) => record[index] ?? ''),
+            ),
+        );
     }
     return columns;
+}
+
+/** A column named `name` holding `cells` (its first ones): width from the longest, numeric by nine in ten. */
+function columnOf(name: string, cells: readonly string[]): CsvColumn {
+    let longest = name.length + 2;
+    let filled = 0;
+    let numbers = 0;
+    for (const cell of cells) {
+        longest = Math.max(longest, cell.length);
+        if (!cell.trim()) continue;
+        filled++;
+        if (isNumber(cell)) numbers++;
+    }
+    return {
+        name,
+        width: Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, longest)) + 1,
+        numeric: filled > 0 && numbers >= filled * 0.9,
+    };
 }
 
 /** The records (positions in `rows`) holding `query` in any cell, any case; all of them without one. */
