@@ -102,6 +102,7 @@ public static class AccessServiceCollectionExtensions
         services.AddSingleton<AccessService>();
         services.AddSingleton<ShareLinkStore>();
         services.AddSingleton<SessionStore>();
+        services.AddSingleton<SecondSteps>();
         services.AddSingleton<RightsEvaluator>();
         services.AddSingleton<IUserDirectory, LocalUserDirectory>();
         services.AddSingleton<SignInService>();

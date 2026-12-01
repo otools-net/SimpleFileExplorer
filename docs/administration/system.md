@@ -40,7 +40,9 @@ Shown to those with the right to download backups or to run a server command.
 - `manifest.json` (where each file came from, and the version the databases belong to) and a `README.txt`.
 
 Thumbnails and trickplay are left out: they are made again when needed. The file holds password hashes and connection
-strings: keep it somewhere safe. The [update page](../upgrading.md#the-update-page-137-and-later) offers the same
+strings: keep it somewhere safe. The server's keys (`data/keys`) are not in it: restored on a server without them,
+everyone signs in again, connections ask for their sign-in again, and second steps at sign-in no longer work (an
+administrator turns an account's off, and a server administrator's own through the console's recovery). The [update page](../upgrading.md#the-update-page-137-and-later) offers the same
 backup, with the setup code, before an update.
 
 SQLite databases are copied while the app keeps working. On SQL Server, SFE asks the database server for a backup

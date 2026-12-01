@@ -480,6 +480,35 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                     b.ToTable("RecentFiles", "SFE");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.SecondStep", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("Confirmed")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastStep")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RecoveryCodes")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Secret")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("SecondSteps", "SFE");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.ServerProperty", b =>
                 {
                     b.Property<string>("Key")
@@ -968,6 +997,15 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                     b.HasOne("Otools.Net.Sfe.Core.Data.UserAccount", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.SecondStep", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.UserAccount", null)
+                        .WithOne()
+                        .HasForeignKey("Otools.Net.Sfe.Core.Data.SecondStep", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

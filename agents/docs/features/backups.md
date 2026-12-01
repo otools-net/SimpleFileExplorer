@@ -11,4 +11,6 @@ Code: `src/Sfe.Api/Maintenance/BackupSources.cs`, `BackupDownloads.cs`; `src/Sfe
 - Served with `FileOptions.DeleteOnClose`: `GET api/system/backup` (`server.backup`) directly, the update page through
   `POST api/migration/backup` (code) → a one-time `GET api/migration/backup/{token}` link (`BackupDownloads`, 15 min),
   so the browser streams it to disk.
+- The Data Protection keys are never in the zip: what they protect (sessions, connections' credentials, second-step
+  secrets, plan 5.3) is lost on a restore without them; second steps then need turning off (5.3b's ways back).
 - The manifest's `version` is the install's (`DatabaseVersion`), `madeBy` the running one.

@@ -33,6 +33,7 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
     public DbSet<RecentFile> RecentFiles => Set<RecentFile>();
     public DbSet<ShareLink> ShareLinks => Set<ShareLink>();
     public DbSet<UserSession> Sessions => Set<UserSession>();
+    public DbSet<SecondStep> SecondSteps => Set<SecondStep>();
     public DbSet<FolderRule> FolderRules => Set<FolderRule>();
     public DbSet<LogEntry> LogEntries => Set<LogEntry>();
     public DbSet<Connection> Connections => Set<Connection>();
@@ -206,6 +207,19 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
             entity.HasIndex(h => h.TenantId);
             entity.HasOne<UserAccount>().WithMany().HasForeignKey(h => h.UserId).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne<Tenant>().WithMany().HasForeignKey(h => h.TenantId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<SecondStep>(entity =>
+        {
+            entity.ToTable("SecondSteps");
+            entity.HasKey(s => s.UserId);
+            entity.Property(s => s.Secret).HasMaxLength(2000).IsRequired();
+            entity.Property(s => s.RecoveryCodes).HasMaxLength(1000).IsRequired();
+            entity
+                .HasOne<UserAccount>()
+                .WithOne()
+                .HasForeignKey<SecondStep>(s => s.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<UserSession>(entity =>

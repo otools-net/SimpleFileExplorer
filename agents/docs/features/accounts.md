@@ -18,6 +18,10 @@ Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, Accoun
   New addresses (5.2c): `UserSession.FromNewAddress` (migration `SessionAddresses`) set at creation when the account
   has other sessions and none from that address; `GET me/sessions/new-sign-ins` (two weeks, five, not the caller's);
   the client's `NewSignInNotices` (started by `App`) tells each once per browser (ids kept in local storage).
+- **Second step** (audit B3, plan 5.3): `Totp` (RFC 6238 by hand, HMAC-SHA1, 6 digits, 30 s, ±1 step; RFC vectors in
+  `TotpTests`), `Base32`, `SecondSteps` (table `SecondSteps`, migration `SecondSteps`: the secret protected by
+  `ISecondStepProtector` = `SecondStepSecrets`, purpose `Sfe.SecondStep.v1`; on once `Confirmed`; `LastStep` so a
+  code is taken once; ten recovery codes, SHA-256 hashes, each once). Sign-in, client and the setting: 5.3b–d.
 - **Known device** (`KnownDevices`, audit B4, decision D4): each sign-in sets `sfe.device` (HttpOnly, SameSite
   Strict, a year), its payload protected: account id, security stamp, random device id, date. A sign-in carrying a
   valid one for the name typed (same account, same stamp, enabled, under a year) is counted under

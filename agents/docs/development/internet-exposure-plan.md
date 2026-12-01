@@ -228,7 +228,9 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
   account's; "sign out everywhere" (4.2) removes the rows. **c:** a sign-in from an address the account never used
   is told to its other sessions at their next load ("New sign-in from …, not you? Sign out everywhere").
 - [ ] **5.3 A second step at sign-in (TOTP)** (B3, L: four sessions; decisions D2, D3).
-  - **a: core.** RFC 6238 with a package (`Otp.NET`: check licence and upkeep first; else the forty lines over
+  - [x] **a: core.** Done 2026-12-01: no package (`Totp`, `Base32`: forty lines each, RFC 6238's vectors pass);
+    recovery codes `xxxxx-xxxxx` of a 31-letter alphabet; migrations checked on LocalDB and PostgreSQL 18 (with
+    5.2c's). RFC 6238 with a package (`Otp.NET`: check licence and upkeep first; else the forty lines over
     `HMACSHA1`). A table for the secret (protected with the server's keys, as connections' credentials), the last
     time step accepted (a code is never taken twice), ten recovery codes (hashed, each once). Migrations, upgrade
     test, [backups](../features/backups.md): the keys are not in the backup, so a restore without them loses the
@@ -270,7 +272,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
   2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2, 2.4, 2.5, 2.6: phase 2 done. Phase 3 done the same day: B13 (latent) and B14 found and fixed (3.1a, 3.2a).
-  Phase 4 done (4.1–4.3), 5.1, 5.2 too. Next: 5.3.
+  Phase 4 done (4.1–4.3), 5.1, 5.2, 5.3a too. Next: 5.3b.
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
   `api.service.ts` (+1, 1.3): both were already over their limits; phase 4 grew `SessionEndpoints.cs`,
   `AccessService.cs`, `AccessEndpoints.cs`, `RightCatalog.cs`, `api.service.ts` and `reader.css` (all over 400 lines

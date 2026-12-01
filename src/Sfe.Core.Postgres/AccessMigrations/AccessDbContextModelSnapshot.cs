@@ -480,6 +480,35 @@ namespace Otools.Net.Sfe.Core.Postgres.AccessMigrations
                     b.ToTable("RecentFiles", "sfe");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.SecondStep", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("Confirmed")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<long?>("LastStep")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RecoveryCodes")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Secret")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("SecondSteps", "sfe");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.ServerProperty", b =>
                 {
                     b.Property<string>("Key")
@@ -970,6 +999,15 @@ namespace Otools.Net.Sfe.Core.Postgres.AccessMigrations
                     b.HasOne("Otools.Net.Sfe.Core.Data.UserAccount", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.SecondStep", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.UserAccount", null)
+                        .WithOne()
+                        .HasForeignKey("Otools.Net.Sfe.Core.Data.SecondStep", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
