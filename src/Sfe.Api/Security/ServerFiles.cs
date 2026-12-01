@@ -79,27 +79,37 @@ public sealed class ServerFiles
             Full(Setting($"{section}:{nameof(SfeOptions.SettingsFile)}", new SfeOptions().SettingsFile)),
         ];
 
+        if (SqliteFileOf(configuration, contentRoot) is { } database)
+        {
+            var full = Full(database);
+            files.AddRange([full, full + "-wal", full + "-shm", full + "-journal"]);
+            // The other libraries' indexes (TenantHost.ConnectionString).
+            folders.Add(Path.Combine(Path.GetDirectoryName(full) ?? contentRoot, "tenants"));
+        }
+
+        return ([.. folders.Select(LibraryPaths.RealPath)], [.. files.Select(LibraryPaths.RealPath)]);
+    }
+
+    /// <summary>
+    /// The SQLite database's file, as its connection string names it; null for another provider or memory.
+    /// </summary>
+    private static string? SqliteFileOf(IConfiguration configuration, string contentRoot)
+    {
         var provider = configuration
-            .GetSection($"{section}:{nameof(SfeOptions.Database)}")
+            .GetSection($"{SfeOptions.SectionName}:{nameof(SfeOptions.Database)}")
             .Get<DatabaseOptions>()
             ?.Provider
             ?? DatabaseProvider.SqlServer;
         if (
-            provider == DatabaseProvider.Sqlite
-            && configuration.GetConnectionString(ServiceCollectionExtensions.ConnectionStringName)
-                is { Length: > 0 } main
+            provider != DatabaseProvider.Sqlite
+            || configuration.GetConnectionString(ServiceCollectionExtensions.ConnectionStringName)
+                is not { Length: > 0 } main
         )
         {
-            var database = new SqliteConnectionStringBuilder(SfeDatabase.PrepareSqlite(main, contentRoot)).DataSource;
-            if (!string.IsNullOrEmpty(database) && database != ":memory:")
-            {
-                var full = Full(database);
-                files.AddRange([full, full + "-wal", full + "-shm", full + "-journal"]);
-                // The other libraries' indexes (TenantHost.ConnectionString).
-                folders.Add(Path.Combine(Path.GetDirectoryName(full) ?? contentRoot, "tenants"));
-            }
+            return null;
         }
 
-        return ([.. folders.Select(LibraryPaths.RealPath)], [.. files.Select(LibraryPaths.RealPath)]);
+        var database = new SqliteConnectionStringBuilder(SfeDatabase.PrepareSqlite(main, contentRoot)).DataSource;
+        return string.IsNullOrEmpty(database) || database == ":memory:" ? null : database;
     }
 }
