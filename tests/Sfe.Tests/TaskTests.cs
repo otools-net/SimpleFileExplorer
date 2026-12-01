@@ -43,26 +43,22 @@ public sealed class TaskTests
     public void OnceRunsAtItsStartOnly()
     {
         var start = Utc(2026, 10, 10, 12);
-        Assert.AreEqual(start, ScheduleCalculator.Next(ScheduleKind.Once, start, 0, 0, Utc(2026, 10, 10, 11), PlusTwo));
-        Assert.IsNull(ScheduleCalculator.Next(ScheduleKind.Once, start, 0, 0, start, PlusTwo));
+        var once = new Recurrence(ScheduleKind.Once, start, 0, 0);
+        Assert.AreEqual(start, ScheduleCalculator.Next(once, Utc(2026, 10, 10, 11), PlusTwo));
+        Assert.IsNull(ScheduleCalculator.Next(once, start, PlusTwo));
     }
 
     [TestMethod]
     public void IntervalCountsFromItsStart()
     {
         var start = Utc(2026, 10, 10, 3);
-        Assert.AreEqual(
-            start,
-            ScheduleCalculator.Next(ScheduleKind.Interval, start, 360, 0, Utc(2026, 10, 9), PlusTwo)
-        );
+        var everySixHours = new Recurrence(ScheduleKind.Interval, start, 360, 0);
+        Assert.AreEqual(start, ScheduleCalculator.Next(everySixHours, Utc(2026, 10, 9), PlusTwo));
         // Strictly after: at 09:00 the next one is 15:00.
+        Assert.AreEqual(Utc(2026, 10, 10, 15), ScheduleCalculator.Next(everySixHours, Utc(2026, 10, 10, 9), PlusTwo));
         Assert.AreEqual(
             Utc(2026, 10, 10, 15),
-            ScheduleCalculator.Next(ScheduleKind.Interval, start, 360, 0, Utc(2026, 10, 10, 9), PlusTwo)
-        );
-        Assert.AreEqual(
-            Utc(2026, 10, 10, 15),
-            ScheduleCalculator.Next(ScheduleKind.Interval, start, 360, 0, Utc(2026, 10, 10, 10, 30), PlusTwo)
+            ScheduleCalculator.Next(everySixHours, Utc(2026, 10, 10, 10, 30), PlusTwo)
         );
     }
 
@@ -72,17 +68,10 @@ public sealed class TaskTests
         // 03:00 at UTC+2 is 01:00 UTC. 10 October 2026 is a Saturday.
         var start = Utc(2026, 10, 1, 1);
         const int MondayAndSaturday = 1 << 1 | 1 << 6;
-        var runs = ScheduleCalculator.NextRuns(
-            ScheduleKind.Weekly,
-            start,
-            0,
-            MondayAndSaturday,
-            Utc(2026, 10, 10, 2),
-            PlusTwo,
-            3
-        );
+        var weekly = new Recurrence(ScheduleKind.Weekly, start, 0, MondayAndSaturday);
+        var runs = ScheduleCalculator.NextRuns(weekly, Utc(2026, 10, 10, 2), PlusTwo, 3);
         CollectionAssert.AreEqual(new[] { Utc(2026, 10, 12, 1), Utc(2026, 10, 17, 1), Utc(2026, 10, 19, 1) }, runs);
-        Assert.IsNull(ScheduleCalculator.Next(ScheduleKind.Weekly, start, 0, 0, start, PlusTwo));
+        Assert.IsNull(ScheduleCalculator.Next(weekly with { Days = 0 }, start, PlusTwo));
     }
 
     [TestMethod]
@@ -91,15 +80,8 @@ public sealed class TaskTests
         var paris = TimeZoneInfo.FindSystemTimeZoneById("Europe/Paris");
         // 02:30 in Paris on 20 March 2026 (UTC+1); the clocks go forward at 02:00 on 29 March, so 02:30 doesn't exist.
         var start = Utc(2026, 3, 20, 1, 30);
-        var runs = ScheduleCalculator.NextRuns(
-            ScheduleKind.Weekly,
-            start,
-            0,
-            ScheduleCalculator.AllDays,
-            Utc(2026, 3, 28, 12),
-            paris,
-            3
-        );
+        var everyDay = new Recurrence(ScheduleKind.Weekly, start, 0, ScheduleCalculator.AllDays);
+        var runs = ScheduleCalculator.NextRuns(everyDay, Utc(2026, 3, 28, 12), paris, 3);
         CollectionAssert.AreEqual(
             new[]
             {

@@ -152,15 +152,7 @@ public sealed class TaskScheduleService(
         var (schedule, errors) = Validate(input, null, now, requireFuture: false);
         if (errors.Count > 0)
             return (null, errors);
-        var runs = ScheduleCalculator.NextRuns(
-            schedule!.Kind,
-            schedule.Start,
-            schedule.IntervalMinutes,
-            schedule.Days,
-            now,
-            Zone,
-            PreviewCount
-        );
+        var runs = ScheduleCalculator.NextRuns(RecurrenceOf(schedule!), now, Zone, PreviewCount);
         return ([.. runs.Select(Utc)], null);
     }
 
@@ -273,7 +265,9 @@ public sealed class TaskScheduleService(
     }
 
     private DateTime? Next(TaskSchedule s, DateTime afterUtc) =>
-        ScheduleCalculator.Next(s.Kind, s.Start, s.IntervalMinutes, s.Days, afterUtc, Zone);
+        ScheduleCalculator.Next(RecurrenceOf(s), afterUtc, Zone);
+
+    private static Recurrence RecurrenceOf(TaskSchedule s) => new(s.Kind, s.Start, s.IntervalMinutes, s.Days);
 
     private TaskScheduleView View(TaskSchedule s, DateTime now) =>
         new(
