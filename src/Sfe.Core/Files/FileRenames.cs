@@ -18,8 +18,8 @@ public sealed class FileRenames(
     PathMoves moves,
     NewNameChecks names,
     TenantBinding tenant,
-    ILogger<FileOperations> logger,
-    FolderRuleService? rules = null
+    FolderRuleService rules,
+    ILogger<FileOperations> logger
 )
 {
     /// <summary>
@@ -77,7 +77,7 @@ public sealed class FileRenames(
         CancellationToken cancellationToken
     )
     {
-        if (!rename.From.IsFolder || rules is null || tenant.TenantId is not { } tenantId)
+        if (!rename.From.IsFolder || tenant.TenantId is not { } tenantId)
             return (null, null);
         var begun = await rules.BeginMoveAsync(
             tenantId,

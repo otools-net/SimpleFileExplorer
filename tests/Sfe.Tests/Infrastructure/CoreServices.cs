@@ -1,8 +1,11 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core;
+using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
+using Otools.Net.Sfe.Core.Options;
 
 namespace Otools.Net.Sfe.Tests.Infrastructure;
 
@@ -23,13 +26,33 @@ public sealed class CoreServices : IAsyncDisposable
         configure?.Invoke(settings);
 
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
-        var services = new ServiceCollection()
+        var collection = new ServiceCollection()
             .AddLogging(builder => logging?.Invoke(builder))
-            .AddSfeCore(configuration)
-            .BuildServiceProvider(validateScopes: true);
+            .AddSfeCore(configuration);
+        AddAccountServices(collection, configuration);
+        var services = collection.BuildServiceProvider(validateScopes: true);
 
         await services.GetRequiredService<DatabaseInitializer>().InitializeAsync();
         return new CoreServices(services);
+    }
+
+    /// <summary>
+    /// The services of the accounts' database the application hands each library (TenantHost.AddServerServices): the
+    /// file classes take them, and use them only when the container is bound to a library, which these never are.
+    /// </summary>
+    private static void AddAccountServices(IServiceCollection services, IConfiguration configuration)
+    {
+        var provider = configuration.GetSection("Sfe:Database").Get<DatabaseOptions>()?.Provider
+            ?? DatabaseProvider.SqlServer;
+        var connectionString = ServiceCollectionExtensions.ConnectionStringOf(configuration, provider, null);
+        services.AddDbContextFactory<AccessDbContext>(options =>
+            SfeDatabase.Configure(options, provider, connectionString, AccessDbContext.MigrationsHistoryTable)
+        );
+        services.AddSingleton<AccessChanges>();
+        services.AddSingleton<FolderRuleService>();
+        services.AddSingleton<QuickLinkService>();
+        services.AddSingleton<HomeFolderService>();
+        services.AddSingleton<RecentFileService>();
     }
 
     public T Get<T>()

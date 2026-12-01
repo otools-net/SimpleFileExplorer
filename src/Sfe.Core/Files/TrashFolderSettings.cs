@@ -16,14 +16,14 @@ public sealed class TrashFolderSettings(
     IDbContextFactory<SfeDbContext> dbFactory,
     FolderDefaultTags defaultTags,
     TenantBinding tenant,
-    ILogger<Trash> logger,
-    FolderRuleService? rules = null
+    FolderRuleService rules,
+    ILogger<Trash> logger
 )
 {
     /// <summary>A folder's rules and default tags, of it and below, taken into its entry; each best effort.</summary>
     internal async Task KeepAsync(int entryId, string relative)
     {
-        if (rules is not null && tenant.TenantId is { } tenantId)
+        if (tenant.TenantId is { } tenantId)
         {
             await TryKeepWithEntryAsync(
                 entryId,
@@ -45,7 +45,7 @@ public sealed class TrashFolderSettings(
     /// <summary>A restored folder's rules and default tags put back, each best effort.</summary>
     internal async Task GiveBackAsync(TrashEntry entry, string targetPath)
     {
-        if (rules is not null && tenant.TenantId is { } tenantId)
+        if (tenant.TenantId is { } tenantId)
         {
             await TryGiveBackAsync<KeptFolderRule>(
                 entry.Rules,
@@ -66,7 +66,7 @@ public sealed class TrashFolderSettings(
     /// </summary>
     internal async Task ForgetAsync(string relative)
     {
-        if (rules is not null && tenant.TenantId is { } tenantId)
+        if (tenant.TenantId is { } tenantId)
             await rules.TakeTreeAsync(tenantId, relative, CancellationToken.None);
         await defaultTags.TakeTreeAsync(relative, CancellationToken.None);
     }
