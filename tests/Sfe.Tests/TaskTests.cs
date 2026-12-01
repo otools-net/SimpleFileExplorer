@@ -184,6 +184,71 @@ public sealed class TaskTests
     }
 
     [TestMethod]
+    public async Task TheLastRunOfEachTaskIsReadFromTheIndexOnce()
+    {
+        var started = new DateTime(2026, 11, 30, 10, 0, 0, DateTimeKind.Utc);
+        await using (var db = await CreateDbAsync())
+        {
+            db.TaskRuns.AddRange(
+                new TaskRun
+                {
+                    Task = BackgroundTaskKind.Scan,
+                    Path = "Old",
+                    Started = started.AddHours(-1),
+                    Outcome = TaskOutcome.Completed,
+                },
+                new TaskRun
+                {
+                    Task = BackgroundTaskKind.Scan,
+                    Path = "Media",
+                    Trigger = TaskTrigger.Schedule,
+                    ScheduleId = 7,
+                    Started = started,
+                    Finished = started.AddMinutes(2),
+                    Outcome = TaskOutcome.Failed,
+                    Summary = "It failed",
+                },
+                // Skipped runs are not the last run of their task.
+                new TaskRun
+                {
+                    Task = BackgroundTaskKind.Scan,
+                    Started = started.AddHours(1),
+                    Outcome = TaskOutcome.Skipped,
+                }
+            );
+            await db.SaveChangesAsync(TestContext.CancellationToken);
+        }
+
+        var history = _services.Get<TaskHistory>();
+        var last = await history.LastRunsAsync(TestContext.CancellationToken);
+
+        var scan = Assert.ContainsSingle(last).Value;
+        Assert.AreEqual("Media", scan.Path);
+        Assert.AreEqual(TaskTrigger.Schedule, scan.Trigger);
+        Assert.AreEqual(7, scan.ScheduleId);
+        Assert.AreEqual(new DateTimeOffset(started), scan.Started);
+        Assert.AreEqual(new DateTimeOffset(started.AddMinutes(2)), scan.Finished);
+        Assert.AreEqual(TaskOutcome.Failed, scan.Outcome);
+        Assert.AreEqual("It failed", scan.Summary);
+
+        // Read once: rows written behind its back are not seen.
+        await using (var db = await CreateDbAsync())
+        {
+            db.TaskRuns.Add(
+                new TaskRun
+                {
+                    Task = BackgroundTaskKind.Trickplay,
+                    Started = started,
+                    Outcome = TaskOutcome.Completed,
+                }
+            );
+            await db.SaveChangesAsync(TestContext.CancellationToken);
+        }
+
+        Assert.ContainsSingle(await history.LastRunsAsync(TestContext.CancellationToken));
+    }
+
+    [TestMethod]
     public async Task ScheduleStartsItsTaskWhenDue()
     {
         var schedules = _services.Get<TaskScheduleService>();
