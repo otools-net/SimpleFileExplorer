@@ -44,6 +44,7 @@ import {
     sortRecords,
 } from './csv-table';
 import { FILE_SOURCE } from '../file-source';
+import { CellPlace, movedCell } from './csv-keys';
 import { csvTexts, problemLine, separatorHint, separatorLabel, sortHint, tableCounts } from './csv-texts';
 
 export type CsvMode = 'table' | 'source' | 'split';
@@ -404,8 +405,8 @@ export class CsvViewComponent {
         const order = this.order();
         const columns = this.columns().length;
         if (!order.length || !columns || event.altKey) return;
-        const key = event.key;
-        if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === 'c') {
+        const ctrl = event.ctrlKey || event.metaKey;
+        if (ctrl && event.key.toLowerCase() === 'c') {
             if (this.selectedValue() && !window.getSelection()?.toString()) {
                 event.preventDefault();
                 void this.copyCell();
@@ -413,56 +414,26 @@ export class CsvViewComponent {
             return;
         }
         const current = this.selected();
-        let row = current ? Math.max(0, order.indexOf(current.record)) : 0;
-        let column = current?.column ?? 0;
-        const page = Math.max(
-            1,
-            Math.floor((this.scroller()?.nativeElement.clientHeight ?? 0) / this.virtual.height) - 1,
-        );
-        const ctrl = event.ctrlKey || event.metaKey;
-        switch (key) {
-            case 'ArrowDown':
-                row++;
-                break;
-            case 'ArrowUp':
-                row--;
-                break;
-            case 'ArrowRight':
-                column++;
-                break;
-            case 'ArrowLeft':
-                column--;
-                break;
-            case 'PageDown':
-                row += page;
-                break;
-            case 'PageUp':
-                row -= page;
-                break;
-            case 'Home':
-                if (ctrl) row = 0;
-                column = 0;
-                break;
-            case 'End':
-                if (ctrl) row = order.length - 1;
-                column = columns - 1;
-                break;
-            default:
-                return;
-        }
+        const from = current ? { row: Math.max(0, order.indexOf(current.record)), column: current.column } : null;
+        const to = movedCell(event.key, ctrl, from, { rows: order.length, columns, page: this.pageRows() });
+        if (!to) return;
         event.preventDefault();
-        // Nothing selected yet: the arrows and pages start at the first cell.
-        if (!current && (key.startsWith('Arrow') || key.startsWith('Page'))) {
-            row = 0;
-            column = 0;
-        }
-        row = Math.max(0, Math.min(order.length - 1, row));
-        column = Math.max(0, Math.min(columns - 1, column));
-        this.selected.set({ record: order[row], column });
+        this.selectCell(order[to.row], to);
+    }
+
+    /** The rows a page key moves by: a screen less one, at least one. */
+    private pageRows(): number {
+        const height = this.scroller()?.nativeElement.clientHeight ?? 0;
+        return Math.max(1, Math.floor(height / this.virtual.height) - 1);
+    }
+
+    /** Selects the cell of `record` at `place` (its row shown, its column), scrolled into view. */
+    private selectCell(record: number, { row, column }: CellPlace): void {
+        this.selected.set({ record, column });
         this.virtual.scrollTo(row);
         setTimeout(() => {
             const cell = this.scroller()?.nativeElement.querySelector(
-                `[data-record="${order[row]}"] [data-column="${column}"]`,
+                `[data-record="${record}"] [data-column="${column}"]`,
             );
             cell?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
         });
