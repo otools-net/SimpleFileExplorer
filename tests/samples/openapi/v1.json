@@ -3274,6 +3274,81 @@
         ]
       }
     },
+    "/api/v1/session/second-step": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Finishes a sign-in whose password was right with the code of the account's second step.",
+        "description": "`ticket` is the `secondStep` of the sign-in's answer (5 minutes); `code` is the authenticator's, or one of the recovery codes. Wrong codes are counted as wrong passwords.",
+        "operationId": "CompleteSecondStep",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondStepInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionInfo"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/access/users/{id}/second-step": {
+      "delete": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Turns an account's second step off (its administrators): the way back of a lost phone.",
+        "operationId": "TurnOffAccountSecondStep",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "tenant.members",
+            "server.users"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
     "/api/v1/access/getting-started": {
       "get": {
         "tags": [
@@ -8852,6 +8927,160 @@
           [
             "tenant.members",
             "server.users"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/me/second-step": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Whether the account's second step is on.",
+        "operationId": "GetOwnSecondStep",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecondStepStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.password"
+          ]
+        ],
+        "x-sfe-session-only": true
+      },
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Starts setting up a second step: its secret, as text and as an otpauth address for a QR code.",
+        "operationId": "BeginOwnSecondStep",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecondStepSetup"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.password"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/me/second-step/confirm": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Turns it on with a code of the app; answers ten recovery codes, shown once.",
+        "operationId": "ConfirmOwnSecondStep",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondStepCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecondStepConfirmed"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.password"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/me/second-step/off": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Turns it off, with the password and a code (or a recovery code).",
+        "operationId": "TurnOffOwnSecondStep",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondStepOff"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.password"
           ]
         ],
         "x-sfe-session-only": true
@@ -18036,6 +18265,112 @@
           }
         }
       },
+      "SecondStepCode": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SecondStepConfirmed": {
+        "required": [
+          "recoveryCodes"
+        ],
+        "type": "object",
+        "properties": {
+          "recoveryCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "SecondStepInput": {
+        "required": [
+          "ticket",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "ticket": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SecondStepOff": {
+        "required": [
+          "password",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SecondStepSetup": {
+        "required": [
+          "secret",
+          "address"
+        ],
+        "type": "object",
+        "properties": {
+          "secret": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          }
+        }
+      },
+      "SecondStepStatus": {
+        "required": [
+          "on",
+          "recoveryCodesLeft"
+        ],
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          },
+          "recoveryCodesLeft": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "SecuritySettings": {
         "type": "object",
         "properties": {
@@ -18199,6 +18534,12 @@
           "passwordWeak": {
             "type": "boolean",
             "default": false
+          },
+          "secondStep": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

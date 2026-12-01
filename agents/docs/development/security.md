@@ -123,6 +123,9 @@ input, LIKE escaped, no `innerHTML` in the client.
 - **More than one proxy:** a CDN's address and the visitor's behind it with `ForwardLimit` 2 (each visitor apart);
   the default 1 (the CDN for everyone); an address spoofed in front of the visitor's (ignored); an untrusted hop
   (ends the reading); a limit of 0 or 11 (the server doesn't start).
+- **Second step:** the password alone signs nobody in; wrong codes wait after the limit, also from another address
+  for the same account; a recovery code once; a ticket ends with a new password; an administrator turns it off; one's
+  own turned off only with the password and a code (`SecondStepRouteTests`, `TotpTests`).
 - **Sessions as rows:** a copied cookie after sign-out (401); a session whose row was ended (401); a 2.0 cookie adopts
   a row (`SessionRowTests`); one's other session ended, an administrator ending an account's, someone without the
   right refused, rows gone after sign out everywhere and a new password, a new address told to the other sessions

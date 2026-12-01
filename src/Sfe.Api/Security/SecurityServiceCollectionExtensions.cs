@@ -54,6 +54,7 @@ public static class SecurityServiceCollectionExtensions
         services.AddSingleton<KnownDevices>();
         services.AddSingleton<SessionRows>();
         services.AddSingleton<ISecondStepProtector, SecondStepSecrets>();
+        services.AddSingleton<SecondStepTickets>();
         services.AddSingleton<AppPolicySource>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<FastSignIn>();

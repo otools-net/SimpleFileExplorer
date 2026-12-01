@@ -6,6 +6,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Me.HomeFolder;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Preferences;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.RecentFiles;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Me.SecondStep;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Sessions;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.ShareLinks;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Tokens;
@@ -40,6 +41,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.RecentFiles.RecentFilesRequestBuilder RecentFiles
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.RecentFiles.RecentFilesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The secondStep property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.SecondStep.SecondStepRequestBuilder SecondStep
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.SecondStep.SecondStepRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The sessions property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Sessions.SessionsRequestBuilder Sessions

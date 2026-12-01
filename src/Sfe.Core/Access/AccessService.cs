@@ -553,6 +553,17 @@ public sealed class AccessService(
         return true;
     }
 
+    /// <summary>Whether <paramref name="password"/> is the local account's current one (no sign-in recorded).</summary>
+    public async Task<bool> IsPasswordAsync(int id, string? password, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var hash = await db
+            .Users.Where(u => u.Id == id)
+            .Select(u => u.PasswordHash)
+            .FirstOrDefaultAsync(cancellationToken);
+        return hash is not null && PasswordHashing.Verify(password ?? string.Empty, hash, out _);
+    }
+
     /// <summary>Changes the password of a local account after checking its current one.</summary>
     public async Task<AccessResult<UserInfo>> ChangeOwnPasswordAsync(
         int id,

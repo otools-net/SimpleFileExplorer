@@ -41,6 +41,7 @@ public static class ApiEndpoints
         api.MapRecentFileEndpoints();
         api.MapShareLinkEndpoints();
         api.MapSessionListEndpoints();
+        api.MapSecondStepEndpoints();
         api.MapSystemEndpoints();
         api.MapLogEndpoints();
         api.MapKeepAliveEndpoints();

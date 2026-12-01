@@ -235,7 +235,9 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
     time step accepted (a code is never taken twice), ten recovery codes (hashed, each once). Migrations, upgrade
     test, [backups](../features/backups.md): the keys are not in the backup, so a restore without them loses the
     second steps; the way back is 5.3b's.
-  - **b: sign-in.** A right password of an account with a second step answers "second step" with a short-lived
+  - [x] **b: sign-in.** Done 2026-12-01: the account's own routes are here too (`me/second-step`, under
+    `account.password`); wrong codes count under the account's name with a suffix, not towards the account's lock
+    (a phone's clock off would lock the owner); the client comes with c. A right password of an account with a second step answers "second step" with a short-lived
     ticket instead of the cookie; `POST session/second-step` takes the code or a recovery code, limited and counted
     like passwords (throttle, lock). Ways back: an administrator turns another account's off; the console recovery
     of a server administrator turns it off too (whoever reads the console runs the server). Access tokens and the
@@ -272,7 +274,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
   2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2, 2.4, 2.5, 2.6: phase 2 done. Phase 3 done the same day: B13 (latent) and B14 found and fixed (3.1a, 3.2a).
-  Phase 4 done (4.1–4.3), 5.1, 5.2, 5.3a too. Next: 5.3b.
+  Phase 4 done (4.1–4.3), 5.1, 5.2, 5.3a, 5.3b too. Next: 5.3c (client).
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
   `api.service.ts` (+1, 1.3): both were already over their limits; phase 4 grew `SessionEndpoints.cs`,
   `AccessService.cs`, `AccessEndpoints.cs`, `RightCatalog.cs`, `api.service.ts` and `reader.css` (all over 400 lines

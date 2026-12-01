@@ -24,6 +24,10 @@ public sealed record SessionTenant(int Id, string Slug, string Name);
 /// <c>Sfe:Setup:Recover</c>).</param>
 /// <param name="CanBrowse">The library can be browsed in this session (otherwise the client shows the sign-in
 /// page).</param>
+/// <param name="SecondStep">
+/// Only in the answer of a sign-in whose password was right, for an account with a second step: the ticket to send
+/// with its code to <c>POST session/second-step</c> (5 minutes). Nobody is signed in yet.
+/// </param>
 /// <param name="PasswordWeak">
 /// Only in the answer of a sign-in: the password just typed would be refused as a new one (too short for this account,
 /// among the commonest, its name). It still works; the client asks to change it.
@@ -36,7 +40,8 @@ public sealed record SessionInfo(
     bool SetupRequired,
     bool SetupAvailable,
     bool CanBrowse,
-    bool PasswordWeak = false
+    bool PasswordWeak = false,
+    string? SecondStep = null
 );
 
 public sealed record SignInRequest(string? UserName, string? Password, bool Remember = false);

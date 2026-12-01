@@ -21,7 +21,14 @@ Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, Accoun
 - **Second step** (audit B3, plan 5.3): `Totp` (RFC 6238 by hand, HMAC-SHA1, 6 digits, 30 s, ±1 step; RFC vectors in
   `TotpTests`), `Base32`, `SecondSteps` (table `SecondSteps`, migration `SecondSteps`: the secret protected by
   `ISecondStepProtector` = `SecondStepSecrets`, purpose `Sfe.SecondStep.v1`; on once `Confirmed`; `LastStep` so a
-  code is taken once; ten recovery codes, SHA-256 hashes, each once). Sign-in, client and the setting: 5.3b–d.
+  code is taken once; ten recovery codes, SHA-256 hashes, each once). Sign-in (5.3b, `SecondStepEndpoints`): a right
+  password of an account with one answers `SessionInfo.SecondStep`, a ticket (`SecondStepTickets`: account, stamp,
+  remember, known device, password weak; 5 minutes, Data Protection), and no cookie; `POST session/second-step`
+  (anonymous, sign-in rate limit) takes it with a code or recovery code, wrong ones counted under the name +
+  `second-step` and the address (or the known device); then `SignInCompletion` as after a password. Own:
+  `me/second-step` (GET, POST begin, `confirm`, `off` with password + code; right `account.password`). Ways back:
+  `DELETE access/users/{id}/second-step` (`AccountReach`), and the console's recovery turns it off. Tokens and the
+  fast sign-in link don't ask for it (D3).
 - **Known device** (`KnownDevices`, audit B4, decision D4): each sign-in sets `sfe.device` (HttpOnly, SameSite
   Strict, a year), its payload protected: account id, security stamp, random device id, date. A sign-in carrying a
   valid one for the name typed (same account, same stamp, enabled, under a year) is counted under

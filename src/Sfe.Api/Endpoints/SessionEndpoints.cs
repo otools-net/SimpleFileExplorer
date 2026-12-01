@@ -262,15 +262,21 @@ public static class SessionEndpoints
             );
         }
 
-        await SfeSession.SignInAsync(context, result.User!, context.User.TenantId(), request.Remember);
-        context.Response.Cookies.Delete(SfeSession.GuestTenantCookieName(context.Request));
-        devices.Issue(context, result.User!, device);
         // The only moment the password is known: a weak one is told, never refused (audit B3).
-        var administrator = await accounts.IsAdministratorAsync(result.User!.Id, cancellationToken);
+        var user = result.User!;
+        var administrator = await accounts.IsAdministratorAsync(user.Id, cancellationToken);
         var weak =
-            PasswordRules.Error(request.Password, result.User.UserName, accounts.MinimumPasswordLength(administrator))
+            PasswordRules.Error(request.Password, user.UserName, accounts.MinimumPasswordLength(administrator))
             is not null;
-        return TypedResults.Ok(await DescribeAsync(context) with { PasswordWeak = weak });
+        // A second step: nobody is signed in until its code comes, with this ticket (SecondStepEndpoints).
+        if (await context.RequestServices.GetRequiredService<SecondSteps>().IsOnAsync(user.Id, cancellationToken))
+        {
+            var ticket = context
+                .RequestServices.GetRequiredService<SecondStepTickets>()
+                .Issue(user, request.Remember, device, weak);
+            return TypedResults.Ok(await DescribeAsync(context) with { SecondStep = ticket });
+        }
+        return TypedResults.Ok(await SignInCompletion.CompleteAsync(context, user, request.Remember, device, weak));
     }
 
     private static async Task<RedirectHttpResult> StartWithLink(
@@ -383,6 +389,21 @@ public static class SessionEndpoints
         }
 
         throttle.Succeeded(input.UserName, AddressKeys.Of(context));
+        // Whoever reads the server's console runs the server: its recovery turns the second step off too (5.3b).
+        if (
+            await context
+                .RequestServices.GetRequiredService<SecondSteps>()
+                .TurnOffAsync(result.Value!.Id, cancellationToken)
+        )
+        {
+            context
+                .RequestServices.GetRequiredService<ILoggerFactory>()
+                .CreateLogger(typeof(SessionEndpoints))
+                .LogSecurityWarning(
+                    "Second step: {User}'s turned off by the account's recovery",
+                    result.Value.UserName
+                );
+        }
         await SfeSession.SignInAsync(context, result.Value!, context.User.TenantId(), input.Remember);
         context.Response.Cookies.Delete(SfeSession.GuestTenantCookieName(context.Request));
         return TypedResults.Ok(await DescribeAsync(context));

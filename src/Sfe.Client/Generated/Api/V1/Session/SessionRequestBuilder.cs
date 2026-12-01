@@ -8,6 +8,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Login;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Logout;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Password;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Recovery;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Session.SecondStep;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.SignOutEverywhere;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Start;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Tenant;
@@ -49,6 +50,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Session
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.Recovery.RecoveryRequestBuilder Recovery
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.Recovery.RecoveryRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The secondStep property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.SecondStep.SecondStepRequestBuilder SecondStep
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.SecondStep.SecondStepRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The signOutEverywhere property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.SignOutEverywhere.SignOutEverywhereRequestBuilder SignOutEverywhere

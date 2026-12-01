@@ -3,6 +3,7 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SecondStep;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.Sessions;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.ShareLinks;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SignOut;
@@ -20,6 +21,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class UsersItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The secondStep property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SecondStep.SecondStepRequestBuilder SecondStep
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SecondStep.SecondStepRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The sessions property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.Sessions.SessionsRequestBuilder Sessions
         {

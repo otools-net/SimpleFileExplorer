@@ -33,6 +33,8 @@ public sealed class AccessTokenRouteTests
         "access/users/{id:int}/sign-out",
         "me/sessions",
         "access/users/{id:int}/sessions",
+        "me/second-step",
+        "access/users/{id:int}/second-step",
     ];
 
     private TestLibrary _library = null!;
