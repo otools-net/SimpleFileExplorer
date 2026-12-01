@@ -1,0 +1,49 @@
+<button
+    type="button"
+    role="tab"
+    class="settings-tab"
+    id="settings-level-tenant"
+    aria-controls="settings-level-panel"
+    [attr.aria-selected]="form.level() === 'tenant'"
+    [tabIndex]="form.level() === 'tenant' ? 0 : -1"
+    [title]="spaceTitle"
+    (click)="form.useLevel('tenant')"
+>
+    @if (config.tenant(); as tenant) {
+        <ng-container i18n>This space ({{ tenant.name }})</ng-container>
+    } @else {
+        <ng-container i18n>This space</ng-container>
+    }
+    <ng-container
+        [ngTemplateOutlet]="levelMark"
+        [ngTemplateOutletContext]="{ $implicit: 'tenant' }"
+    />
+</button>
+<button
+    type="button"
+    role="tab"
+    class="settings-tab"
+    id="settings-level-server"
+    aria-controls="settings-level-panel"
+    [attr.aria-selected]="form.level() === 'server'"
+    [tabIndex]="form.level() === 'server' ? 0 : -1"
+    [title]="serverTitle"
+    (click)="form.useLevel('server')"
+>
+    <ng-container i18n>Whole server</ng-container>
+    <ng-container
+        [ngTemplateOutlet]="levelMark"
+        [ngTemplateOutletContext]="{ $implicit: 'server' }"
+    />
+</button>
+
+<!-- A dot on a level's tab while it has changes not saved yet (they stay while the other level shows). -->
+<ng-template #levelMark let-level>
+    @if (form.changedLevels().has(level)) {
+        <span
+            class="admin-mark"
+            title="Changed settings, not saved yet"
+            i18n-title
+        ><span class="visually-hidden" i18n> (not saved)</span></span>
+    }
+</ng-template>

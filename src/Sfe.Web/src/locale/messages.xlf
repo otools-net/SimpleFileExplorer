@@ -632,7 +632,7 @@
         <note category="location">src/app/access/group-editor.component.html:208</note>
         <note category="location">src/app/access/space-editor.component.html:205</note>
         <note category="location">src/app/account/account-section.component.html:94,95</note>
-        <note category="location">src/app/admin/admin-page.component.html:476,477</note>
+        <note category="location">src/app/admin/admin-page.component.html:435,436</note>
         <note category="location">src/app/admin/installation-section.component.html:57,58</note>
         <note category="location">src/app/connections/connections-section.component.html:58,59</note>
         <note category="location">src/app/connections/provider-setup.component.html:51,52</note>
@@ -3325,7 +3325,7 @@ Space “Holiday photos”
     <unit id="3823219296477075982">
       <notes>
         <note category="location">src/app/account/account-section.component.html:103,104</note>
-        <note category="location">src/app/admin/admin-page.component.html:473,474</note>
+        <note category="location">src/app/admin/admin-page.component.html:432,433</note>
       </notes>
       <segment>
         <source>Discard</source>
@@ -5258,7 +5258,7 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-page.component.html:161,162</note>
         <note category="location">src/app/admin/admin-page.component.html:225,226</note>
         <note category="location">src/app/admin/admin-page.component.html:234,235</note>
-        <note category="location">src/app/admin/admin-page.component.ts:275</note>
+        <note category="location">src/app/admin/admin-page.component.ts:277</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:39,40</note>
         <note category="location">src/app/help/help-search.ts:59</note>
         <note category="location">src/app/library/topbar/main-menu.component.html:160</note>
@@ -5382,7 +5382,7 @@ Space “Holiday photos”
     <unit id="2567928900463420486">
       <notes>
         <note category="location">src/app/admin/admin-page.component.html:301</note>
-        <note category="location">src/app/admin/admin-page.component.html:508</note>
+        <note category="location">src/app/admin/admin-page.component.html:456</note>
       </notes>
       <segment>
         <source> (needs fixing)</source>
@@ -5396,53 +5396,9 @@ Space “Holiday photos”
         <source>Settings of</source>
       </segment>
     </unit>
-    <unit id="8329910461142884035">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.html:331,332</note>
-      </notes>
-      <segment>
-        <source>This space&apos;s own settings, used instead of the server&apos;s: they apply to this space only</source>
-      </segment>
-    </unit>
-    <unit id="4349270100415141379">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.html:336,337</note>
-      </notes>
-      <segment>
-        <source>This space (<ph id="0" equiv="INTERPOLATION" disp="{{ tenant.name }}"/>)</source>
-      </segment>
-    </unit>
-    <unit id="3857924785932255369">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.html:338</note>
-        <note category="location">src/app/admin/admin-page.component.ts:82</note>
-        <note category="location">src/app/connections/connection-settings.ts:40</note>
-        <note category="location">src/app/core/connection.models.ts:160</note>
-      </notes>
-      <segment>
-        <source>This space</source>
-      </segment>
-    </unit>
-    <unit id="1081733523517002856">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.html:353,354</note>
-      </notes>
-      <segment>
-        <source>The server&apos;s settings: the defaults of every space, and what the whole server shares</source>
-      </segment>
-    </unit>
-    <unit id="5552665062432999263">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.html:357</note>
-        <note category="location">src/app/admin/admin-page.component.ts:83</note>
-      </notes>
-      <segment>
-        <source>Whole server</source>
-      </segment>
-    </unit>
     <unit id="536610637334312079">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:448,449</note>
+        <note category="location">src/app/admin/admin-page.component.html:407,408</note>
         <note category="location">src/app/settings/settings-panel.component.html:28,29</note>
       </notes>
       <segment>
@@ -5451,7 +5407,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2294727580763071220">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:455,456</note>
+        <note category="location">src/app/admin/admin-page.component.html:414,415</note>
         <note category="location">src/app/settings/settings-panel.component.html:32,33</note>
       </notes>
       <segment>
@@ -5460,16 +5416,24 @@ Space “Holiday photos”
     </unit>
     <unit id="7773671942343493215">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:464,465</note>
+        <note category="location">src/app/admin/admin-page.component.html:423,424</note>
       </notes>
       <segment>
         <source>Reset to defaults</source>
       </segment>
     </unit>
+    <unit id="6454231238185442756">
+      <notes>
+        <note category="location">src/app/admin/admin-page.component.html:454,455</note>
+      </notes>
+      <segment>
+        <source>Some settings here need fixing</source>
+      </segment>
+    </unit>
     <unit id="5261447906628082484">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:495,496</note>
-        <note category="location">src/app/admin/admin-page.component.html:512,513</note>
+        <note category="location">src/app/admin/admin-page.component.html:460,461</note>
+        <note category="location">src/app/admin/setting-levels.component.html:45,46</note>
       </notes>
       <segment>
         <source>Changed settings, not saved yet</source>
@@ -5477,24 +5441,38 @@ Space “Holiday photos”
     </unit>
     <unit id="8472403611476670392">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:497</note>
-        <note category="location">src/app/admin/admin-page.component.html:514</note>
+        <note category="location">src/app/admin/admin-page.component.html:462</note>
+        <note category="location">src/app/admin/setting-levels.component.html:47</note>
       </notes>
       <segment>
         <source> (not saved)</source>
       </segment>
     </unit>
-    <unit id="6454231238185442756">
+    <unit id="3857924785932255369">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:506,507</note>
+        <note category="location">src/app/admin/admin-page.component.ts:83</note>
+        <note category="location">src/app/admin/setting-levels.component.html:15</note>
+        <note category="location">src/app/connections/connection-settings.ts:40</note>
+        <note category="location">src/app/core/connection.models.ts:160</note>
+        <note category="description">settings level</note>
       </notes>
       <segment>
-        <source>Some settings here need fixing</source>
+        <source>This space</source>
+      </segment>
+    </unit>
+    <unit id="5552665062432999263">
+      <notes>
+        <note category="location">src/app/admin/admin-page.component.ts:84</note>
+        <note category="location">src/app/admin/setting-levels.component.html:33</note>
+        <note category="description">settings level</note>
+      </notes>
+      <segment>
+        <source>Whole server</source>
       </segment>
     </unit>
     <unit id="4576117176436794057">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:204</note>
+        <note category="location">src/app/admin/admin-page.component.ts:206</note>
       </notes>
       <segment>
         <source>Back to the sections</source>
@@ -5502,7 +5480,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7236929489494486140">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:204</note>
+        <note category="location">src/app/admin/admin-page.component.ts:206</note>
       </notes>
       <segment>
         <source>Back to the library</source>
@@ -5510,7 +5488,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3968962107389212895">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:223</note>
+        <note category="location">src/app/admin/admin-page.component.ts:225</note>
       </notes>
       <segment>
         <source>The first {limit, number} of {count, number} found: add words to narrow them down.</source>
@@ -5518,7 +5496,7 @@ Space “Holiday photos”
     </unit>
     <unit id="9077841280946532318">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:227</note>
+        <note category="location">src/app/admin/admin-page.component.ts:229</note>
       </notes>
       <segment>
         <source>{count, plural, =0 {Nothing found} one {# found} other {# found}}</source>
@@ -5526,7 +5504,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5853220976119511648">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:232</note>
+        <note category="location">src/app/admin/admin-page.component.ts:234</note>
       </notes>
       <segment>
         <source>Open <ph id="0" equiv="place" disp="where"/></source>
@@ -5534,7 +5512,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6073458638608131210">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:233</note>
+        <note category="location">src/app/admin/admin-page.component.ts:235</note>
       </notes>
       <segment>
         <source>Open <ph id="0" equiv="place" disp="where"/> at this setting</source>
@@ -5542,7 +5520,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5556628535331352229">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:242</note>
+        <note category="location">src/app/admin/admin-page.component.ts:244</note>
       </notes>
       <segment>
         <source>Not saved yet: <ph id="0" equiv="pages" disp="changed.join(&apos;, &apos;)"/>; also in <ph id="1" equiv="levels" disp="others.join(&apos;, &apos;)"/></source>
@@ -5550,7 +5528,7 @@ Space “Holiday photos”
     </unit>
     <unit id="9044466139427444392">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:243</note>
+        <note category="location">src/app/admin/admin-page.component.ts:245</note>
       </notes>
       <segment>
         <source>Not saved yet: <ph id="0" equiv="pages" disp="changed.join(&apos;, &apos;)"/></source>
@@ -5558,7 +5536,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2353952272869974278">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:244</note>
+        <note category="location">src/app/admin/admin-page.component.ts:246</note>
       </notes>
       <segment>
         <source>Not saved yet in <ph id="0" equiv="levels" disp="others.join(&apos;, &apos;)"/></source>
@@ -5566,7 +5544,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8087235969397973279">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:248</note>
+        <note category="location">src/app/admin/admin-page.component.ts:250</note>
       </notes>
       <segment>
         <source>This space has settings of its own</source>
@@ -5574,7 +5552,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3856601031694131542">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:249</note>
+        <note category="location">src/app/admin/admin-page.component.ts:251</note>
       </notes>
       <segment>
         <source>Following the server&apos;s settings</source>
@@ -5582,7 +5560,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7530901117333047547">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:250</note>
+        <note category="location">src/app/admin/admin-page.component.ts:252</note>
       </notes>
       <segment>
         <source>Using saved settings</source>
@@ -5590,7 +5568,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5433172809500112054">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:250</note>
+        <note category="location">src/app/admin/admin-page.component.ts:252</note>
       </notes>
       <segment>
         <source>Using the server&apos;s configuration</source>
@@ -5598,7 +5576,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1464515136037050555">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:255</note>
+        <note category="location">src/app/admin/admin-page.component.ts:257</note>
       </notes>
       <segment>
         <source>Undo the changes not saved yet, on every page of both tabs</source>
@@ -5606,7 +5584,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6774866820039145160">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:256</note>
+        <note category="location">src/app/admin/admin-page.component.ts:258</note>
       </notes>
       <segment>
         <source>Undo the changes not saved yet, on every page</source>
@@ -5614,7 +5592,7 @@ Space “Holiday photos”
     </unit>
     <unit id="410830363757343395">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:260</note>
+        <note category="location">src/app/admin/admin-page.component.ts:262</note>
       </notes>
       <segment>
         <source>Nothing saved yet</source>
@@ -5622,7 +5600,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5828595803093106490">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:262</note>
+        <note category="location">src/app/admin/admin-page.component.ts:264</note>
       </notes>
       <segment>
         <source>Forget the space&apos;s own settings and use the server&apos;s again (asks first)</source>
@@ -5630,7 +5608,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6421739913374575258">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:263</note>
+        <note category="location">src/app/admin/admin-page.component.ts:265</note>
       </notes>
       <segment>
         <source>Forget the saved settings and go back to the server&apos;s configuration (asks first)</source>
@@ -5638,7 +5616,7 @@ Space “Holiday photos”
     </unit>
     <unit id="598239863654032311">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:267</note>
+        <note category="location">src/app/admin/admin-page.component.ts:269</note>
       </notes>
       <segment>
         <source>Save and apply the settings changed in both tabs: the whole server&apos;s, then this space&apos;s</source>
@@ -5646,7 +5624,7 @@ Space “Holiday photos”
     </unit>
     <unit id="336490905177668092">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:269</note>
+        <note category="location">src/app/admin/admin-page.component.ts:271</note>
       </notes>
       <segment>
         <source>Save and apply the settings of every page, for everyone using this space</source>
@@ -5654,7 +5632,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3477804007741549894">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:270</note>
+        <note category="location">src/app/admin/admin-page.component.ts:272</note>
       </notes>
       <segment>
         <source>Save and apply the settings of every page, for everyone using this server</source>
@@ -5662,7 +5640,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2123805987941487613">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:278</note>
+        <note category="location">src/app/admin/admin-page.component.ts:280</note>
       </notes>
       <segment>
         <source>Administration – SFE</source>
@@ -5670,7 +5648,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4721602624937320440">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:282</note>
+        <note category="location">src/app/admin/admin-page.component.ts:284</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="page" disp="this.subpage().title"/> – <ph id="1" equiv="section" disp="section.title"/> – Administration – SFE</source>
@@ -5678,7 +5656,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7714903196521167137">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:283</note>
+        <note category="location">src/app/admin/admin-page.component.ts:285</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="section" disp="section.title"/> – Administration – SFE</source>
@@ -5686,7 +5664,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6647749126777119100">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:345</note>
+        <note category="location">src/app/admin/admin-page.component.ts:347</note>
       </notes>
       <segment>
         <source>Leave without saving? The settings you changed are lost.</source>
@@ -7393,6 +7371,30 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Remove the SMTP password? Mail that needs it stops until one is set again.</source>
+      </segment>
+    </unit>
+    <unit id="4349270100415141379">
+      <notes>
+        <note category="location">src/app/admin/setting-levels.component.html:13,14</note>
+      </notes>
+      <segment>
+        <source>This space (<ph id="0" equiv="INTERPOLATION" disp="{{ tenant.name }}"/>)</source>
+      </segment>
+    </unit>
+    <unit id="8329910461142884035">
+      <notes>
+        <note category="location">src/app/admin/setting-levels.component.ts:22,23</note>
+      </notes>
+      <segment>
+        <source>This space&apos;s own settings, used instead of the server&apos;s: they apply to this space only</source>
+      </segment>
+    </unit>
+    <unit id="1081733523517002856">
+      <notes>
+        <note category="location">src/app/admin/setting-levels.component.ts:24,25</note>
+      </notes>
+      <segment>
+        <source>The server&apos;s settings: the defaults of every space, and what the whole server shares</source>
       </segment>
     </unit>
     <unit id="5621597867547268354">
@@ -23064,7 +23066,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2190748617181785426">
       <notes>
-        <note category="location">src/app/settings/settings-panel.component.ts:53</note>
+        <note category="location">src/app/settings/settings-panel.component.ts:54</note>
       </notes>
       <segment>
         <source>Lock for spaces and users</source>
@@ -23072,7 +23074,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="802728675683839672">
       <notes>
-        <note category="location">src/app/settings/settings-panel.component.ts:53</note>
+        <note category="location">src/app/settings/settings-panel.component.ts:54</note>
       </notes>
       <segment>
         <source>Lock for users</source>
@@ -23080,7 +23082,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5735988931181446884">
       <notes>
-        <note category="location">src/app/settings/settings-panel.component.ts:57</note>
+        <note category="location">src/app/settings/settings-panel.component.ts:58</note>
       </notes>
       <segment>
         <source>Spaces and users can&apos;t change it: the value above applies everywhere.</source>
@@ -23088,7 +23090,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4666631475627052654">
       <notes>
-        <note category="location">src/app/settings/settings-panel.component.ts:58</note>
+        <note category="location">src/app/settings/settings-panel.component.ts:59</note>
       </notes>
       <segment>
         <source>Users of this space can&apos;t change it for themselves.</source>
@@ -28427,7 +28429,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7774249371380200834">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:192</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:194</note>
       </notes>
       <segment>
         <source>It is already running.</source>
@@ -28435,7 +28437,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5199695120219177398">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:193</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:195</note>
       </notes>
       <segment>
         <source>It is turned off, or ffmpeg is missing.</source>
@@ -28443,7 +28445,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1528266021531355615">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:195</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:197</note>
       </notes>
       <segment>
         <source>Scan the folder browsed last and its sub-folders (asks first)</source>
@@ -28451,7 +28453,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3303205619454851715">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:196</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:198</note>
       </notes>
       <segment>
         <source>Start the task “<ph id="0" equiv="task" disp="TASK_NAMES[task.task]"/>” now</source>
@@ -28459,7 +28461,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6753390850377143273">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:202</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:204</note>
       </notes>
       <segment>
         <source>Stop the task “<ph id="0" equiv="task" disp="name"/>” (asks first)</source>
@@ -28467,7 +28469,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7991231813592400304">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:203</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:205</note>
       </notes>
       <segment>
         <source>Stop the task “<ph id="0" equiv="task" disp="name"/>”</source>
@@ -28475,7 +28477,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="14377876625881960">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:207</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:209</note>
       </notes>
       <segment>
         <source>Plan runs of the task “<ph id="0" equiv="task" disp="TASK_NAMES[task.task]"/>” at set times</source>
@@ -28483,7 +28485,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7423053306716420120">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:224</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:226</note>
       </notes>
       <segment>
         <source>Could not start the task “<ph id="0" equiv="task" disp="name"/>”: it is turned off, or ffmpeg is missing.</source>
@@ -28491,7 +28493,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4306935204840033197">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:229</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:231</note>
       </notes>
       <segment>
         <source>A new check starts when the one running has finished.</source>
@@ -28499,7 +28501,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2127900760887756297">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:230</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:232</note>
       </notes>
       <segment>
         <source>The task “<ph id="0" equiv="task" disp="name"/>” is already running.</source>
@@ -28507,7 +28509,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2424936927016600587">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:233</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:235</note>
       </notes>
       <segment>
         <source>Could not start the task “<ph id="0" equiv="task" disp="name"/>”: <ph id="1" equiv="reason" disp="error as Error).message"/></source>
@@ -28515,7 +28517,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1378128956005362817">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:248</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:250</note>
       </notes>
       <segment>
         <source>Could not stop the task “<ph id="0" equiv="task" disp="name"/>”: <ph id="1" equiv="reason" disp="reason"/></source>
@@ -28523,7 +28525,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3759944717858588835">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:274</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:276</note>
       </notes>
       <segment>
         <source>Schedule of “<ph id="0" equiv="task" disp="name"/>” saved. Next run <ph id="1" equiv="when" disp="formatMoment(schedule.nextRun)"/>.</source>
@@ -28531,7 +28533,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8259699453380869843">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:275</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:277</note>
       </notes>
       <segment>
         <source>Schedule of “<ph id="0" equiv="task" disp="name"/>” saved.</source>
@@ -28539,7 +28541,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8553251465285979961">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:284</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:286</note>
       </notes>
       <segment>
         <source>Could not change the schedule: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -28547,7 +28549,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5083440820638919590">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:293,294</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:295,296</note>
       </notes>
       <segment>
         <source>Delete the schedule “<ph id="0" equiv="task" disp="name"/>: <ph id="1" equiv="when" disp="when"/>”? Its past runs stay in the history. This cannot be undone.</source>
@@ -28555,7 +28557,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9110281020758733844">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:302</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:304</note>
       </notes>
       <segment>
         <source>Could not delete the schedule: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -28563,7 +28565,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8978792193885106752">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:332</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:334</note>
       </notes>
       <segment>
         <source>Next: <ph id="0" equiv="task" disp="name"/>, <ph id="1" equiv="moment" disp="when"/></source>
@@ -28571,7 +28573,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4089869072298847927">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.ts:333</note>
+        <note category="location">src/app/tasks/tasks-section.component.ts:335</note>
       </notes>
       <segment>
         <source>Next: <ph id="0" equiv="task" disp="name"/> of <ph id="1" equiv="folder" disp="target(&apos;scan&apos;, next.schedule.path)"/>, <ph id="2" equiv="moment" disp="when"/></source>

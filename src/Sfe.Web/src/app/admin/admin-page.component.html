@@ -318,49 +318,8 @@
                                 role="tablist"
                                 aria-label="Settings of"
                                 i18n-aria-label
-                                (keydown)="onLevelKey($event)"
-                            >
-                                <button
-                                    type="button"
-                                    role="tab"
-                                    class="settings-tab"
-                                    id="settings-level-tenant"
-                                    aria-controls="settings-level-panel"
-                                    [attr.aria-selected]="form.level() === 'tenant'"
-                                    [tabIndex]="form.level() === 'tenant' ? 0 : -1"
-                                    title="This space's own settings, used instead of the server's: they apply to this space only"
-                                    i18n-title
-                                    (click)="form.useLevel('tenant')"
-                                >
-                                    @if (config.tenant(); as tenant) {
-                                        <ng-container i18n>This space ({{ tenant.name }})</ng-container>
-                                    } @else {
-                                        <ng-container i18n>This space</ng-container>
-                                    }
-                                    <ng-container
-                                        [ngTemplateOutlet]="levelMark"
-                                        [ngTemplateOutletContext]="{ $implicit: 'tenant' }"
-                                    />
-                                </button>
-                                <button
-                                    type="button"
-                                    role="tab"
-                                    class="settings-tab"
-                                    id="settings-level-server"
-                                    aria-controls="settings-level-panel"
-                                    [attr.aria-selected]="form.level() === 'server'"
-                                    [tabIndex]="form.level() === 'server' ? 0 : -1"
-                                    title="The server's settings: the defaults of every space, and what the whole server shares"
-                                    i18n-title
-                                    (click)="form.useLevel('server')"
-                                >
-                                    <ng-container i18n>Whole server</ng-container>
-                                    <ng-container
-                                        [ngTemplateOutlet]="levelMark"
-                                        [ngTemplateOutletContext]="{ $implicit: 'server' }"
-                                    />
-                                </button>
-                            </div>
+                                sfeSettingLevels
+                            ></div>
                         }
                         <sfe-settings-panel
                             [tab]="settings"
@@ -485,17 +444,6 @@
 <ng-template #markedText let-text>
     <!-- On one line: no spaces between the parts. -->
     @for (part of marked(text); track $index) {@if (part.match) {<mark>{{ part.text }}</mark>} @else {<span>{{ part.text }}</span>}}
-</ng-template>
-
-<!-- A dot on a level's tab while it has changes not saved yet (they stay while the other level shows). -->
-<ng-template #levelMark let-level>
-    @if (form.changedLevels().has(level)) {
-        <span
-            class="admin-mark"
-            title="Changed settings, not saved yet"
-            i18n-title
-        ><span class="visually-hidden" i18n> (not saved)</span></span>
-    }
 </ng-template>
 
 <!-- A dot for settings changed and not saved yet in these sub-pages, red when some need fixing. -->

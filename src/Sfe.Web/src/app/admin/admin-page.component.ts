@@ -62,6 +62,7 @@ import {
     visibleSections,
 } from './admin-sections';
 import { SystemSectionComponent } from './system-section.component';
+import { SettingLevelsComponent } from './setting-levels.component';
 import { TrashSectionComponent } from '../files/trash-section.component';
 import { UploadsSectionComponent } from '../files/uploads-section.component';
 import { VideoStreamsComponent } from './video-streams.component';
@@ -141,6 +142,7 @@ export class ChipInViewDirective {
         UploadsSectionComponent,
         ExclusionsSectionComponent,
         NotificationsComponent,
+        SettingLevelsComponent,
     ],
     providers: [SettingsForm],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -493,19 +495,6 @@ export class AdminPageComponent implements OnInit {
     }
 
     /** Arrow keys, Home and End move between the level tabs (this space, whole server), as between the chips. */
-    protected onLevelKey(event: KeyboardEvent): void {
-        const levels = this.form.levels();
-        const index = levels.indexOf(this.form.level());
-        const target = (
-            { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: levels.length - 1 } as Record<string, number>
-        )[event.key];
-        if (target === undefined) return;
-        event.preventDefault();
-        const level = levels[(target + levels.length) % levels.length];
-        void this.form.useLevel(level);
-        (event.currentTarget as HTMLElement).querySelector<HTMLElement>('#settings-level-' + level)?.focus();
-    }
-
     /**
      * Saves the settings of every sub-page. Errors show by their fields: when the settings shown have none, the first
      * sub-page with errors opens; the first error is brought into view.
