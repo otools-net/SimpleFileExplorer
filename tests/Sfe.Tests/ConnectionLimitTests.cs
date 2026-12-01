@@ -63,9 +63,11 @@ public sealed class ConnectionLimitTests
 
         Assert.IsNotEmpty(routes, pattern);
         foreach (var route in routes)
+        {
             Assert.AreEqual(
                 RequestLimits.Connections,
                 route.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName
             );
+        }
     }
 }

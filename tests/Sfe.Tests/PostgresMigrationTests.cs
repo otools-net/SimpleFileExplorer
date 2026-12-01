@@ -86,8 +86,11 @@ public sealed class PostgresMigrationTests
         Assert.AreEqual(3, await index.TaskRuns.CountAsync(r => r.Started < later, Token), "a Utc parameter");
     }
 
+    // The SQL is the tests' own constant text, never a value from outside.
+#pragma warning disable EF1003
     private static async Task<bool> AskAsync(DbContext db, string sql) =>
-        await db.Database.SqlQueryRaw<bool>($"SELECT ({sql}) AS \"Value\"").SingleAsync();
+        await db.Database.SqlQueryRaw<bool>("SELECT (" + sql + ") AS \"Value\"").SingleAsync();
+#pragma warning restore EF1003
 
     private static ScratchDatabase Scratch()
     {

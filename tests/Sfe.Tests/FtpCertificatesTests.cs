@@ -40,15 +40,15 @@ public sealed class FtpCertificatesTests
     [TestMethod]
     public void ACertificateIsTakenWhenTrustedForTheNameOrAccepted()
     {
-        const string seen = "SHA256:" + Digits;
+        const string Seen = "SHA256:" + Digits;
         var mismatch = SslPolicyErrors.RemoteCertificateNameMismatch;
         var chain = SslPolicyErrors.RemoteCertificateChainErrors;
 
-        Assert.IsTrue(FtpCertificates.Trusts(mismatch, true, seen, null), "the address connected to isn't the name");
-        Assert.IsFalse(FtpCertificates.Trusts(SslPolicyErrors.None, false, seen, null), "another name");
-        Assert.IsFalse(FtpCertificates.Trusts(chain, true, seen, null), "made by the server itself");
-        Assert.IsTrue(FtpCertificates.Trusts(chain | mismatch, false, seen, seen), "accepted by the person");
-        Assert.IsFalse(FtpCertificates.Trusts(chain, true, seen, "SHA256:00"), "another one accepted");
+        Assert.IsTrue(FtpCertificates.Trusts(mismatch, true, Seen, null), "the address connected to isn't the name");
+        Assert.IsFalse(FtpCertificates.Trusts(SslPolicyErrors.None, false, Seen, null), "another name");
+        Assert.IsFalse(FtpCertificates.Trusts(chain, true, Seen, null), "made by the server itself");
+        Assert.IsTrue(FtpCertificates.Trusts(chain | mismatch, false, Seen, Seen), "accepted by the person");
+        Assert.IsFalse(FtpCertificates.Trusts(chain, true, Seen, "SHA256:00"), "another one accepted");
     }
 
     [TestMethod]

@@ -126,7 +126,7 @@ public sealed class MailQueueTests
         Assert.IsEmpty(_log.Entries, "mail off is not a warning");
         Assert.IsFalse(incomplete.Enqueue(Mail("incomplete")));
         Assert.AreEqual(0, off.Waiting + incomplete.Waiting);
-        Assert.IsTrue(_log.Entries.Single().Contains("No sender address"), _log.ToString());
+        Assert.Contains("No sender address", _log.Entries.Single(), _log.ToString());
     }
 
     [TestMethod]
@@ -139,7 +139,7 @@ public sealed class MailQueueTests
 
         Assert.IsFalse(queue.Enqueue(Mail("one too many")));
         Assert.AreEqual(MailQueue.Capacity, queue.Waiting);
-        Assert.IsTrue(_log.Entries.Single().Contains("already waiting"), _log.ToString());
+        Assert.Contains("already waiting", _log.Entries.Single(), _log.ToString());
     }
 
     [TestMethod]

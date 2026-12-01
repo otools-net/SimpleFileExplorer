@@ -95,7 +95,9 @@ public sealed class RateLimiterDisposal : IStartupFilter
                     BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly
                 )
             )
+            {
                 yield return field;
+            }
         }
     }
 }

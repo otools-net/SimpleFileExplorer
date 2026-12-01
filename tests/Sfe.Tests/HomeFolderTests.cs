@@ -183,7 +183,10 @@ public sealed class HomeFolderTests
         using (
             var renamed = await admin.PostAsJsonAsync($"{V1}/files/rename", new RenameRequest("Homes", "People"), Token)
         )
+        {
             Assert.AreEqual(HttpStatusCode.OK, renamed.StatusCode);
+        }
+
         using (
             var renamed = await admin.PostAsJsonAsync(
                 $"{V1}/files/rename",
@@ -191,7 +194,9 @@ public sealed class HomeFolderTests
                 Token
             )
         )
+        {
             Assert.AreEqual(HttpStatusCode.OK, renamed.StatusCode);
+        }
 
         Assert.AreEqual("People/{user}", (await BuiltInAsync(admin, BuiltInGroup.Users)).HomeFolder);
         Assert.AreEqual("People/alice", (await GetAsync<HomeFolderView>(alice, Url)).Path);
@@ -213,7 +218,10 @@ public sealed class HomeFolderTests
         using (
             var open = await admin.PutAsJsonAsync($"{V1}/access/tenant/guest-access", new { guestAccess = true }, Token)
         )
+        {
             Assert.AreEqual(HttpStatusCode.OK, open.StatusCode);
+        }
+
         var visitor = ApiClients.Create(factory);
         _disposables.Add(visitor);
 

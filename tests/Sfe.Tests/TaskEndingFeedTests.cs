@@ -65,11 +65,13 @@ public sealed class TaskEndingFeedTests
         using var aliceFeed = await OpenAsync(_alice);
 
         using (var started = await _admin.PostAsync($"{V1}/tasks/trashPurge/start", null, Token))
+        {
             Assert.AreEqual(
                 HttpStatusCode.Accepted,
                 started.StatusCode,
                 await started.Content.ReadAsStringAsync(Token)
             );
+        }
 
         var told = await ServerEvents.NextAsync<TaskEnded>(adminFeed, "task", Token);
         Assert.AreEqual(BackgroundTaskKind.TrashPurge, told.Task);
@@ -108,10 +110,12 @@ public sealed class TaskEndingFeedTests
         await EndAsync(BackgroundTaskKind.Trickplay, TaskOutcome.Failed);
 
         using (var since = await OpenAsync(_admin, before))
+        {
             Assert.AreEqual(
                 BackgroundTaskKind.Trickplay,
                 (await ServerEvents.NextAsync<TaskEnded>(since, "task", Token)).Task
             );
+        }
 
         // Without a time, or with a later one: only what comes next.
         foreach (var feed in new[] { await OpenAsync(_admin), await OpenAsync(_admin, DateTimeOffset.UtcNow) })

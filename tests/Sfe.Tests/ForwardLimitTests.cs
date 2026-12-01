@@ -105,16 +105,13 @@ public sealed class ForwardLimitTests
 
     private async Task<WebApplicationFactory<Program>> FactoryAsync(int? forwardLimit)
     {
-        var factory = ApiClients.CreateFactory(
-            _library,
-            settings =>
-            {
-                settings["Sfe:Security:SignInsPerMinute"] = "1";
-                settings["Sfe:Security:TrustedProxies:0"] = Cdn;
-                if (forwardLimit is { } limit)
-                    settings["Sfe:Security:ForwardLimit"] = limit.ToString(CultureInfo.InvariantCulture);
-            }
-        );
+        var factory = ApiClients.CreateFactory(_library, settings =>
+        {
+            settings["Sfe:Security:SignInsPerMinute"] = "1";
+            settings["Sfe:Security:TrustedProxies:0"] = Cdn;
+            if (forwardLimit is { } limit)
+                settings["Sfe:Security:ForwardLimit"] = limit.ToString(CultureInfo.InvariantCulture);
+        });
         _disposables.Add(factory);
         (await ApiClients.SetUpAsync(factory, Token)).Dispose();
         return factory;

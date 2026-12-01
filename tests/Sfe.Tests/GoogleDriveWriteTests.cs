@@ -136,7 +136,7 @@ public sealed class GoogleDriveWriteTests
         var innerCopy = _google.IdOf(folder.Id!, "Inner");
         Assert.AreNotEqual(inner, innerCopy);
         Assert.AreEqual("2", _google.TextOf(_google.IdOf(innerCopy, "two.jpg")));
-        Assert.AreEqual(2, _google.ChildrenOf(album).Count);
+        Assert.HasCount(2, _google.ChildrenOf(album));
     }
 
     [TestMethod]

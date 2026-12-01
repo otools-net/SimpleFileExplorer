@@ -141,16 +141,16 @@ public sealed class ConnectionIndexRouteTests
         using (await _admin.GetAsync($"{V1}/connections/{_id}/browse", Token)) { }
         await SyncedAsync();
         Library<ConnectionWatchers>().PollEvery = TimeSpan.FromMilliseconds(100);
-        const string tab = "connection-watch-1";
+        const string Tab = "connection-watch-1";
         using var feed = await _admin.GetAsync(
-            $"{V1}/files/changes?tab={tab}",
+            $"{V1}/files/changes?tab={Tab}",
             HttpCompletionOption.ResponseHeadersRead,
             Token
         );
         using var reader = new StreamReader(await feed.Content.ReadAsStreamAsync(Token));
 
-        Assert.IsTrue(await WatchAsync(_admin, tab, "photos"), "Dropbox-like names: the case doesn't matter.");
-        Assert.IsFalse(await WatchAsync(_bob, tab, "Photos"), "Bob has no feed of that tab, nor the connection.");
+        Assert.IsTrue(await WatchAsync(_admin, Tab, "photos"), "Dropbox-like names: the case doesn't matter.");
+        Assert.IsFalse(await WatchAsync(_bob, Tab, "Photos"), "Bob has no feed of that tab, nor the connection.");
         _provider.Account("acct").WithFile("elsewhere.txt", "not watched").WithFile("Photos/outside.txt", "new");
 
         var change = await NextChangeAsync(reader);
@@ -171,20 +171,20 @@ public sealed class ConnectionIndexRouteTests
         using (await _admin.GetAsync($"{V1}/connections/{_id}/browse", Token)) { }
         await SyncedAsync();
         var watchers = Library<ConnectionWatchers>();
-        const string tab = "connection-watch-2";
+        const string Tab = "connection-watch-2";
         using (
             var feed = await _admin.GetAsync(
-                $"{V1}/files/changes?tab={tab}",
+                $"{V1}/files/changes?tab={Tab}",
                 HttpCompletionOption.ResponseHeadersRead,
                 Token
             )
         )
         {
-            Assert.IsTrue(await WatchAsync(_admin, tab, ""));
+            Assert.IsTrue(await WatchAsync(_admin, Tab, ""));
             CollectionAssert.AreEqual(new[] { _id }, watchers.Connections.ToArray());
-            Assert.IsFalse(await WatchAsync(_admin, tab, null), "The tab shows no connection's folder any more.");
+            Assert.IsFalse(await WatchAsync(_admin, Tab, null), "The tab shows no connection's folder any more.");
             Assert.IsEmpty(watchers.Connections);
-            Assert.IsTrue(await WatchAsync(_admin, tab, "Photos"));
+            Assert.IsTrue(await WatchAsync(_admin, Tab, "Photos"));
         }
 
         var until = DateTime.UtcNow.AddSeconds(10);

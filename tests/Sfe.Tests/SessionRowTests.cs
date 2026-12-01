@@ -101,7 +101,7 @@ public sealed class SessionRowTests
         var old = cookie with { Value = options.TicketDataFormat.Protect(ticket) };
 
         Assert.AreEqual(HttpStatusCode.OK, await WithCookieAsync(old));
-        Assert.AreEqual(before + 1, (await RowsAsync()).Count);
+        Assert.HasCount(before + 1, await RowsAsync());
     }
 
     [TestMethod]

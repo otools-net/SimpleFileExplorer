@@ -240,9 +240,9 @@ public sealed class AccessTokenAuthenticationTests
         var (_, adminId) = await AdminAsync(factory);
         var guessed = await CreateAsync(factory, adminId, new("Guessed"), Token);
         var other = await CreateAsync(factory, adminId, new("Other"), Token);
-        const string office = "192.0.2.60";
+        const string Office = "192.0.2.60";
         Task<HttpResponseMessage> ConfigAsync(string secret) =>
-            Program(factory, secret, office).GetAsync($"{V1}/config", Token);
+            Program(factory, secret, Office).GetAsync($"{V1}/config", Token);
 
         for (var i = 0; i < 5; i++)
             (await ConfigAsync(guessed.Secret[..^4] + "AAAA")).Dispose();

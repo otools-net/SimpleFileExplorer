@@ -57,7 +57,7 @@ public sealed class GoogleDriveChangeTests
 
         Assert.IsEmpty(start.Changes);
         Assert.IsFalse(read.HasMore || read.Reset);
-        Assert.AreEqual(4, read.Changes.Count);
+        Assert.HasCount(4, read.Changes);
         var file = read.Changes.Single(c => c.Item is { IsFolder: false });
         Assert.AreEqual(("Photos/New.jpg", added, 3L), (file.Path, file.Item!.Id, file.Item.Size));
         var folder = read.Changes.Single(c => c.Item is { IsFolder: true });

@@ -149,10 +149,13 @@ public sealed partial class FakeGoogleDrive : HttpMessageHandler
         if (path == "/drive/v3/about")
             return About();
         if (path == "/drive/v3/drives")
+        {
             return Json(
                 HttpStatusCode.OK,
                 new JsonObject { ["drives"] = new JsonArray([.. _drives.Select(DriveJson)]) }
             );
+        }
+
         if (path == "/drive/v3/files")
             return List(query);
         if (FileId().Match(path) is { Success: true } match)

@@ -158,7 +158,10 @@ public sealed class RecentFileTests
         using (
             var open = await admin.PutAsJsonAsync($"{V1}/access/tenant/guest-access", new { guestAccess = true }, Token)
         )
+        {
             Assert.AreEqual(HttpStatusCode.OK, open.StatusCode);
+        }
+
         var visitor = ApiClients.Create(factory);
         _disposables.Add(visitor);
 
