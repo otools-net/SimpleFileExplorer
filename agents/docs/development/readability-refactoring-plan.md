@@ -191,7 +191,12 @@ Tidy, one component per commit, worst first (add one line per component when sta
   enums both ways); each section converts itself (`BrowseSettings.From` / `ApplyTo`…, as `Connections`, `Security`,
   `Mail` did), the models split by subject (`EditableSettingsModels`, `MediaSettingsModels`, `FileSettingsModels`,
   each under 400 lines); OpenAPI identical
-- [ ] `SettingsService.Validate` (305 lines measured on 2026-12-01) and its 99-line lambda
+- [x] `SettingsService.Validate` (2026-12-01; 305 lines): its whole answer pinned first (`SettingsValidationTests`,
+  the answers in `SettingsValidation/*.txt`); the checks moved, in their order, into `SettingsValidation` and
+  `ViewingChecks` (one method per group of settings) with `SettingErrors` keeping the first message of a key;
+  `SettingsService.Validate` calls it (`SettingsService.cs` 1149 -> 840 lines). The "99-line lambda"
+  (`SettingsService.cs:235`) is `SaveChangesAsync`, an item of its own below
+- [ ] `SettingsService.SaveChangesAsync` (129 lines)
 - [ ] `Uploads.FinishAsync`, `AppendAsync`
 - [ ] `SimilarVideoFinder.RunAsync`, `TagService.AttachIndexDataAsync` (`ChangeEndpoints.StreamAsync` done above)
 - [ ] `Trash.RestoreAsync`, `PurgeExpiredAsync`, `DeleteCachesLater`

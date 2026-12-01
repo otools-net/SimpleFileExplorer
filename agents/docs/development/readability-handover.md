@@ -14,7 +14,7 @@ Files: [readability-refactoring-plan](readability-refactoring-plan.md) (the chec
 | 2 Long lines | done: CSharpier (C#) and Prettier (client) at 120 columns, comments and strings by scripts |
 | 3 One type per file, `models.ts` by area | done |
 | 4 Templates | moves and line breaks done; the **tidy by hand** is open (see below) |
-| 5 Functions | **in progress**: route maps, `[AsParameters]`, EF, DI, `ArchiveExtractor.Extract`, `EditableSettings` done; the core functions next |
+| 5 Functions | **in progress**: route maps, `[AsParameters]`, EF, DI, `ArchiveExtractor.Extract`, `EditableSettings`, `Validate` done; the core functions next |
 | 6–8 | not started |
 
 What is still over the limits (`node agents/tools/readability/measure.mjs`):
@@ -32,7 +32,7 @@ What is still over the limits (`node agents/tools/readability/measure.mjs`):
 
 1. Read the plan's Progress list: take the **first unticked item of phase 5**, then the core functions in the order
    listed. Tick each item in the commit that does it. Paused 2026-12-01 after
-   `EditableSettings.From`, `ApplyTo` (tree clean); next: `SettingsService.Validate` (pin its paths first).
+   `SettingsService.Validate` (tree clean); next: `SettingsService.SaveChangesAsync` (pin its paths first).
 2. One function (or one endpoints file for `[AsParameters]`) per commit, message `claude: refactoring: …`; no
    `CHANGELOG.md` line, no version bump.
 3. Before a function whose paths no test pins (most core functions of phase 5: `ArchiveExtractor.Extract`,
@@ -108,6 +108,9 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
   with `NODE_PATH=<repo>/src/Sfe.Web/node_modules`, the Linux tests with `SFE_REPO` naming the worktree.
 - A mutation check (a line removed to see a pinning test fail) restored with `mv` or `cp -p` gives the file back its
   old time: the next build skips it and tests the mutated code. `touch` it, or restore with plain `cp`.
+- `measure.mjs` reads only the files git tracks: a new file is not measured (nor counted in `--check`) until
+  `git add` (or `git add -N`). `SettingsValidation.cs` passed at 411 lines that way; add new files first.
+- While a suite runs in the worktree, don't build there: the test host holds its DLLs (the build fails to copy them).
 - `dotnet test --no-build` lets you edit sources while it runs, but not build (the tests' DLLs are locked).
 - Runs over 10 minutes report every 30 minutes through a cron task ([long-runs](../environment/long-runs.md)).
 - Python heredocs in Git Bash mangle `\n` and `\\`: write a script file, or use the editor's edit tool.
@@ -126,4 +129,5 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
 - The 2026-12 security work grew files already over 400 lines without splitting them (a refactoring of its own, not
   done): `SessionEndpoints.cs`, `AccessService.cs`, `AccessEndpoints.cs`, `RightCatalog.cs`, `FileEndpoints.cs`,
   `InstallationSettings.cs`, `api.service.ts`, `reader.css`; `exposure-texts.ts` has 7 long `$localize` lines and
-  `exposure-check.component.html` 1. `measure.mjs --check` names them; the baseline was not rewritten.
+  `exposure-check.component.html` 1. `measure.mjs --check` named them; the baseline took them in on 2026-12-01
+  (`7f9ea5f4`).
