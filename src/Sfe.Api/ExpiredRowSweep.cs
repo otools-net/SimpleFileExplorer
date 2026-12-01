@@ -1,0 +1,40 @@
+using Microsoft.Extensions.Options;
+using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Options;
+
+namespace Otools.Net.Sfe.Api;
+
+/// <summary>
+/// Every hour, the accounts' rows that outlived what they stand for: share links expired a day
+/// (<see cref="ShareLinkStore.SweepAsync"/>), sessions unused for longer than the longest session plus a day
+/// (<see cref="SessionRows.SweepAsync"/>).
+/// </summary>
+internal sealed class ExpiredRowSweep(
+    ShareLinkStore links,
+    SessionRows sessions,
+    IOptionsMonitor<SecurityOptions> security,
+    ILogger<ExpiredRowSweep> logger
+) : BackgroundService
+{
+    public static readonly TimeSpan Interval = TimeSpan.FromHours(1);
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        using var timer = new PeriodicTimer(Interval);
+        while (await timer.WaitForNextTickAsync(stoppingToken))
+        {
+            try
+            {
+                await links.SweepAsync(stoppingToken);
+                var days = Math.Max(1, security.CurrentValue.SessionDays) + 1;
+                await sessions.SweepAsync(TimeSpan.FromDays(days), stoppingToken);
+            }
+            catch (Exception error) when (error is not OperationCanceledException)
+            {
+                // The database may be away (an update due, a server restarting): the next hour tries again.
+                logger.LogWarning(error, "Could not remove the expired share links and sessions");
+            }
+        }
+    }
+}

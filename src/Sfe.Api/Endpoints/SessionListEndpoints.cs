@@ -1,0 +1,130 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Logs;
+
+namespace Otools.Net.Sfe.Api.Endpoints;
+
+/// <summary>A session as its account and administrators see it.</summary>
+/// <param name="Current">The session of the browser asking.</param>
+public sealed record SessionView(
+    string Id,
+    DateTime Created,
+    DateTime LastUsed,
+    string? Address,
+    string? Browser,
+    bool Current
+);
+
+/// <summary>
+/// The sessions of an account listed and ended one by one (audit B6, plan 5.2b, <see cref="SessionRows"/>): one's own
+/// (right <c>account.sessions</c>), another account's by its administrators under the rule of passwords. Session-only:
+/// a token never reaches them.
+/// </summary>
+public static class SessionListEndpoints
+{
+    public static RouteGroupBuilder MapSessionListEndpoints(this RouteGroupBuilder api)
+    {
+        var mine = api.MapGroup("/me/sessions").WithTags("Session").RequireRight(Rights.OwnSessions).SessionOnly();
+        mine.MapGet("/", ListOwn)
+            .WithName("GetOwnSessions")
+            .WithSummary("The signed-in account's sessions, the last used first (`current`: this one).");
+        mine.MapDelete("/{sessionId}", EndOwn)
+            .WithName("EndOwnSession")
+            .WithSummary("Ends one of the account's sessions: that browser must sign in again.");
+
+        var theirs = api.MapGroup("/access/users/{id:int}/sessions")
+            .WithTags("Session")
+            .RequireRight(Rights.ManageMembers, Rights.ManageUsers)
+            .SessionOnly();
+        theirs.MapGet("/", ListTheirs).WithName("GetAccountSessions").WithSummary("An account's sessions.");
+        theirs
+            .MapDelete("/{sessionId}", EndTheirs)
+            .WithName("EndAccountSession")
+            .WithSummary("Ends one session of an account (its administrators).");
+        return api;
+    }
+
+    private static async Task<Ok<IReadOnlyList<SessionView>>> ListOwn(
+        HttpContext context,
+        SessionStore store,
+        CurrentAccess current,
+        CancellationToken cancellationToken
+    ) => TypedResults.Ok(await ViewsAsync(context, store, (await current.GetAsync()).User!.Id, cancellationToken));
+
+    private static async Task<Results<NoContent, NotFound>> EndOwn(
+        HttpContext context,
+        SessionRows rows,
+        CurrentAccess current,
+        string sessionId,
+        CancellationToken cancellationToken
+    )
+    {
+        var user = (await current.GetAsync()).User!;
+        if (!await rows.EndAsync(user.Id, sessionId, cancellationToken))
+            return TypedResults.NotFound();
+        Logger(context).LogSecurityWarning("Session ended: {User} ended one of its sessions", user.UserName);
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<Results<Ok<IReadOnlyList<SessionView>>, NotFound, ForbidHttpResult>> ListTheirs(
+        HttpContext context,
+        SessionStore store,
+        AccessService accounts,
+        CurrentAccess current,
+        int id,
+        CancellationToken cancellationToken
+    )
+    {
+        if (await AccountReach.CheckAsync(accounts, current, id, cancellationToken) is { } refused)
+            return refused is NotFound notFound ? notFound : (ForbidHttpResult)refused;
+        return TypedResults.Ok(await ViewsAsync(context, store, id, cancellationToken));
+    }
+
+    private static async Task<Results<NoContent, NotFound, ForbidHttpResult>> EndTheirs(
+        HttpContext context,
+        SessionRows rows,
+        AccessService accounts,
+        int id,
+        string sessionId,
+        CancellationToken cancellationToken
+    )
+    {
+        var current = context.RequestServices.GetRequiredService<CurrentAccess>();
+        if (await AccountReach.CheckAsync(accounts, current, id, cancellationToken) is { } refused)
+            return refused is NotFound notFound ? notFound : (ForbidHttpResult)refused;
+        if (!await rows.EndAsync(id, sessionId, cancellationToken))
+            return TypedResults.NotFound();
+        Logger(context)
+            .LogSecurityWarning(
+                "Session ended: one session of account {Account} ended by {Actor}",
+                id,
+                (await current.GetAsync()).User?.UserName
+            );
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<IReadOnlyList<SessionView>> ViewsAsync(
+        HttpContext context,
+        SessionStore store,
+        int userId,
+        CancellationToken cancellationToken
+    )
+    {
+        var mine = context.User.UserId() == userId ? context.User.SessionId() : null;
+        return
+        [
+            .. (await store.ListAsync(userId, cancellationToken)).Select(s => new SessionView(
+                s.Id,
+                s.Created,
+                s.LastUsed,
+                s.Address,
+                s.Browser,
+                s.Id == mine
+            )),
+        ];
+    }
+
+    private static ILogger Logger(HttpContext context) =>
+        context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(SessionListEndpoints));
+}

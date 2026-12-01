@@ -52,6 +52,7 @@ public static class SecurityServiceCollectionExtensions
         services.AddSingleton<SignInThrottle>();
         services.AddSingleton<RecoveryNotices>();
         services.AddSingleton<KnownDevices>();
+        services.AddSingleton<SessionRows>();
         services.AddSingleton<AppPolicySource>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<FastSignIn>();

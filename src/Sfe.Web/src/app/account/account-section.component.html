@@ -56,8 +56,9 @@
             </form>
         }
         @if (config.can(rights.ownSessions)) {
-            <h3 class="access-subhead" i18n>Other sessions</h3>
-            <sfe-sign-out-everywhere />
+            <h3 class="access-subhead" i18n>Sessions</h3>
+            <sfe-sessions #sessions />
+            <sfe-sign-out-everywhere (done)="sessions.load()" />
         }
     }
     @default {

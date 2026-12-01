@@ -29,6 +29,8 @@ library by others). Keep these rules when changing it.
   folder served by the app.
 - Something kept per caller (jobs, uploads) is matched by account id, never by a nullable id that two callers
   without an account share.
+- A session's row is removed only through `SessionRows` (it keeps the live ids in memory): removing rows with
+  `SessionStore` alone would leave their cookies working until the server restarts.
 - A known device (`KnownDevices`, cookie `sfe.device`: account id, stamp, random device id, date; Data Protection
   purpose `Sfe.KnownDevice.v1`) changes only how a sign-in is counted, never what it needs: the password is checked
   as always; its failures count under `device:<id>`, not the address, and not towards the account's lock.
@@ -121,6 +123,9 @@ input, LIKE escaped, no `innerHTML` in the client.
 - **More than one proxy:** a CDN's address and the visitor's behind it with `ForwardLimit` 2 (each visitor apart);
   the default 1 (the CDN for everyone); an address spoofed in front of the visitor's (ignored); an untrusted hop
   (ends the reading); a limit of 0 or 11 (the server doesn't start).
+- **Sessions as rows:** a copied cookie after sign-out (401); a session whose row was ended (401); a 2.0 cookie adopts
+  a row (`SessionRowTests`); one's other session ended, an administrator ending an account's, someone without the
+  right refused, rows gone after sign out everywhere and a new password (`SessionListTests`).
 - **Share links:** listed and one revoked (403 for it, the other works); another account's revoke (404);
   an administrator's revoke-all; a token of 2.0 (no row id) still works; expired rows swept (`ShareLinkTests`).
 - **Known device:** the account locked by six addresses, its known browser signs in and a stranger with the password

@@ -730,6 +730,38 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                     b.ToTable("Groups", "SFE");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.UserSession", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Browser")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("LastUsed")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LastUsed");
+
+                    b.HasIndex("UserId", "LastUsed");
+
+                    b.ToTable("Sessions", "SFE");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.UserSetting", b =>
                 {
                     b.Property<int>("UserId")
@@ -980,6 +1012,15 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                         .IsRequired();
 
                     b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.UserSession", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.UserSetting", b =>

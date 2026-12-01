@@ -11,6 +11,7 @@ import {
 } from '../access/access.models';
 import { InstallationInput, InstallationSaved, SetupInfo } from '../account/account.models';
 import type { ShareLinkPage } from '../account/my-share-links.component';
+import type { SessionRow } from '../account/sessions.component';
 import { ExposureReport, GettingStartedView, KeepAliveView, StreamingStatus, SystemInfo } from '../admin/admin.models';
 import { EditedImageAccess } from '../editor/editor.models';
 import {
@@ -599,6 +600,12 @@ export class Api extends ApiRequests {
     revokeOwnShareLink = (id: number) => this.delete<void>(`me/share-links/${id}`);
     /** Revokes every link another account gave (its administrators); answers how many. */
     revokeAccountShareLinks = (id: number) => this.delete<number>(`access/users/${id}/share-links`);
+    /** The signed-in account's sessions, the last used first. */
+    ownSessions = () => this.get<SessionRow[]>('me/sessions');
+    endOwnSession = (id: string) => this.delete<void>(`me/sessions/${id}`);
+    /** Another account's sessions (its administrators). */
+    accountSessions = (account: number) => this.get<SessionRow[]>(`access/users/${account}/sessions`);
+    endAccountSession = (account: number, id: string) => this.delete<void>(`access/users/${account}/sessions/${id}`);
     /** Ends every session of another account (an administrator's action). */
     signOutAccount = (id: number) => this.post<void>(`access/users/${id}/sign-out`, {});
     /** `all`: the groups of every space (server administrators), else those of the space. */

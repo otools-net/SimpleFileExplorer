@@ -24,7 +24,9 @@ and [Tags](tags.md#settings) pages.
 Changes your password (right `account.password`): your current one, then the new one twice, and **Change the password**.
 Your other sessions (other browsers and devices) end, and the links you gave to external players stop working.
 
-Under **Other sessions**, **Sign out everywhere** (right `account.sessions`) ends your sessions on every other
+Under **Sessions** (right `account.sessions`), the browsers and devices signed in to your account, the last used
+first: which browser, from which address, when it was last used. **End** signs one of them out; this browser is
+marked **This browser** (sign out from the ⋮ menu instead). **Sign out everywhere** ends your sessions on every other
 browser and device at once, without changing the password: use it after signing in on a computer that isn't yours,
 or when a device is lost. This browser stays signed in. The links you gave to external players stop working; your
 [access tokens](#access-tokens) don't (revoke them on their page).

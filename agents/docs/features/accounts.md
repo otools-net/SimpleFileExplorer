@@ -5,6 +5,16 @@ Code: `src/Sfe.Core/Access/` (`AccessService`, `SignInService`, `IUserDirectory`
 Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, AccountSection). Sessions:
 [sessions-and-pipeline.md](../architecture/sessions-and-pipeline.md).
 
+- **Sessions as rows** (audit B6, plan 5.2a): table `Sessions` (32 random hex id, account, made, last use, address,
+  browser in a few words: `BrowserNames`), the id in the cookie (`SfeSession.SessionClaim`). `SfeSession.SignInAsync`
+  makes the row (a renewal keeps it), `SignOutAsync` removes it; the cookie's check (`ValidateAsync` →
+  `CheckRowAsync`) asks `SessionRows` from memory, the database only for an id not seen since start, the last use
+  written at most every 5 minutes; a cookie of 2.0 (no claim) adopts a row and is written again. Every removal goes
+  through `SessionRows` (its memory), never `SessionStore` alone. `ExpiredRowSweep` removes rows unused for
+  `SessionDays` + 1, hourly. Listed and ended one by one (5.2b, `SessionListEndpoints`, session-only): `me/sessions`
+  (`account.sessions`, `current` marks the caller's) and `access/users/{id}/sessions` (`AccountReach`: the rule of
+  passwords). Sign out everywhere, one's own new password and an administrator's applied change of password, status
+  or kind remove the rows too (the caller's kept when it is theirs). Client: `account/sessions.component.ts`.
 - **Known device** (`KnownDevices`, audit B4, decision D4): each sign-in sets `sfe.device` (HttpOnly, SameSite
   Strict, a year), its payload protected: account id, security stamp, random device id, date. A sign-in carrying a
   valid one for the name typed (same account, same stamp, enabled, under a year) is counted under

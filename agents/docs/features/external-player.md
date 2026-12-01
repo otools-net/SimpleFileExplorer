@@ -14,7 +14,7 @@ Code: `src/Sfe.Core/Options/SfeOptions.cs` (`PlayerOptions.IsAllowedExternalUrl`
   path, made, expires) and puts its id in the token (`FileLinkClaims.Link`, `"i"`); `Shared` refuses a revoked or
   missing row (an account deleted takes its rows). Tokens made before (no id) work until they expire.
   `GET/DELETE api/v1/me/share-links[/{id}]` (`files.external`; My account › Share links, `my-share-links.component`),
-  `GET/DELETE api/v1/access/users/{id}/share-links` (administrators, rule of passwords: `OwnedBy`). `ShareLinkSweep`
+  `GET/DELETE api/v1/access/users/{id}/share-links` (administrators, rule of passwords: `OwnedBy`). `ExpiredRowSweep`
   removes rows expired a day, hourly. Flash links (`FlashLinks`) have no rows: 12 hours, ended by a new stamp.
 - `PlayerOptions.IsAllowedExternalUrl` refuses `javascript:`/`data:`… schemes (the link runs in every user's page);
   the config endpoint checks it again for values from appsettings.

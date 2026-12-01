@@ -26,6 +26,9 @@ public static class SfeSession
     public static string GuestTenantCookieName(HttpRequest request) => InstanceCookies.Name(request, GuestTenantCookie);
 
     public const string StampClaim = "sfe:stamp";
+
+    /// <summary>The session's row (<see cref="SessionRows"/>): a cookie whose row is gone is refused.</summary>
+    public const string SessionClaim = "sfe:session";
     public const string TenantClaim = "sfe:tenant";
 
     public static int? UserId(this ClaimsPrincipal principal) =>
@@ -44,14 +47,26 @@ public static class SfeSession
             ? id
             : null;
 
+    /// <summary>The session's row id the cookie holds; null for a cookie made before the rows.</summary>
+    public static string? SessionId(this ClaimsPrincipal principal) => principal.FindFirstValue(SessionClaim);
+
     /// <summary>Writes the cookie, and makes the rest of the request see the new session.</summary>
-    public static async Task SignInAsync(HttpContext context, SessionUser user, int? tenantId, bool persistent)
+    /// <param name="sessionId">The session's row when it goes on (a renewal); a new one is made otherwise.</param>
+    public static async Task SignInAsync(
+        HttpContext context,
+        SessionUser user,
+        int? tenantId,
+        bool persistent,
+        string? sessionId = null
+    )
     {
+        sessionId ??= await context.RequestServices.GetRequiredService<SessionRows>().StartAsync(context, user.Id);
         List<Claim> claims =
         [
             new(ClaimTypes.NameIdentifier, user.Id.ToString(CultureInfo.InvariantCulture)),
             new(ClaimTypes.Name, user.UserName),
             new(StampClaim, user.SecurityStamp),
+            new(SessionClaim, sessionId),
         ];
         if (tenantId is { } tenant)
             claims.Add(new Claim(TenantClaim, tenant.ToString(CultureInfo.InvariantCulture)));
@@ -73,6 +88,12 @@ public static class SfeSession
     {
         // The archives' passwords given in this session go with it.
         context.RequestServices.GetService<ArchiveUnlocks>()?.Forget(ArchiveUnlocks.OwnerOf(context));
+        if (context.User.UserId() is { } userId && context.User.SessionId() is { } sessionId)
+        {
+            await context
+                .RequestServices.GetRequiredService<SessionRows>()
+                .EndAsync(userId, sessionId, context.RequestAborted);
+        }
         await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         context.User = new ClaimsPrincipal(new ClaimsIdentity());
         context.RequestServices.GetRequiredService<CurrentAccess>().Reset();
@@ -84,7 +105,37 @@ public static class SfeSession
     public static async Task RenewAsync(HttpContext context, SessionUser user, int? tenantId)
     {
         var current = await context.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        await SignInAsync(context, user, tenantId, current.Properties?.IsPersistent ?? false);
+        var sessionId = current.Principal?.UserId() == user.Id ? current.Principal.SessionId() : null;
+        await SignInAsync(context, user, tenantId, current.Properties?.IsPersistent ?? false, sessionId);
+    }
+
+    /// <summary>
+    /// The session's row: refused when it is gone (ended from another device, signed out everywhere, swept); a cookie
+    /// made before the rows adopts one now (its cookie is written again with it).
+    /// </summary>
+    private static async Task<bool> CheckRowAsync(
+        CookieValidatePrincipalContext context,
+        ClaimsPrincipal principal,
+        int userId
+    )
+    {
+        var http = context.HttpContext;
+        var rows = http.RequestServices.GetRequiredService<SessionRows>();
+        if (principal.SessionId() is { } id)
+        {
+            if (await rows.IsLiveAsync(id, userId, http.RequestAborted))
+                return true;
+            context.RejectPrincipal();
+            await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return false;
+        }
+
+        var adopted = await rows.StartAsync(http, userId);
+        var identity = new ClaimsIdentity(principal.Claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        identity.AddClaim(new Claim(SessionClaim, adopted));
+        context.ReplacePrincipal(new ClaimsPrincipal(identity));
+        context.ShouldRenew = true;
+        return true;
     }
 
     /// <summary>Ends the session of an account disabled since, or whose password or status changed.</summary>
@@ -113,6 +164,8 @@ public static class SfeSession
             await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return;
         }
+        if (!await CheckRowAsync(context, principal, userId))
+            return;
         InstanceCookieManager.RenameShared(context);
     }
 }

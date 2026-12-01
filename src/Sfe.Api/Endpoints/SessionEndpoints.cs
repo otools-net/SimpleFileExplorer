@@ -485,6 +485,9 @@ public static class SessionEndpoints
 
         // The new stamp ended every session of the account, this one included: sign it in again.
         var user = (await accounts.GetSessionUserAsync(state.User.Id, cancellationToken))!;
+        await context
+            .RequestServices.GetRequiredService<SessionRows>()
+            .EndAllAsync(user.Id, context.User.SessionId(), cancellationToken);
         await SfeSession.RenewAsync(context, user, state.TenantId);
         return TypedResults.Ok(await DescribeAsync(context));
     }

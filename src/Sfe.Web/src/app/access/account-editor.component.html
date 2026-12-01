@@ -78,7 +78,11 @@
                     there.</p>
             }
             @if (draft.id !== null && !limited()) {
-                <sfe-sign-out-everywhere [account]="{ id: draft.id, name: draft.userName }" />
+                <sfe-sessions #sessions [account]="draft.id" />
+                <sfe-sign-out-everywhere
+                    [account]="{ id: draft.id, name: draft.userName }"
+                    (done)="sessions.load()"
+                />
                 <div class="field">
                     <button
                         type="button"

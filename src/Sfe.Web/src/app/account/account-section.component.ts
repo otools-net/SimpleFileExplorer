@@ -10,6 +10,7 @@ import { MyTokensComponent } from '../tokens/my-tokens.component';
 import { Rights } from '../core/rights';
 import { SignOutEverywhereComponent } from './sign-out-everywhere.component';
 import { MyShareLinksComponent } from './my-share-links.component';
+import { SessionsComponent } from './sessions.component';
 
 /**
  * Administration › My account: the signed-in user's own preferences (the settings each user may set over the
@@ -18,7 +19,13 @@ import { MyShareLinksComponent } from './my-share-links.component';
  */
 @Component({
     selector: 'sfe-account-section',
-    imports: [SettingsPanelComponent, MyTokensComponent, SignOutEverywhereComponent, MyShareLinksComponent],
+    imports: [
+        SettingsPanelComponent,
+        MyTokensComponent,
+        SignOutEverywhereComponent,
+        MyShareLinksComponent,
+        SessionsComponent,
+    ],
     providers: [SettingsForm],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'account-section' },

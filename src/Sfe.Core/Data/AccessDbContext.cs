@@ -32,6 +32,7 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
     public DbSet<HomeFolder> HomeFolders => Set<HomeFolder>();
     public DbSet<RecentFile> RecentFiles => Set<RecentFile>();
     public DbSet<ShareLink> ShareLinks => Set<ShareLink>();
+    public DbSet<UserSession> Sessions => Set<UserSession>();
     public DbSet<FolderRule> FolderRules => Set<FolderRule>();
     public DbSet<LogEntry> LogEntries => Set<LogEntry>();
     public DbSet<Connection> Connections => Set<Connection>();
@@ -205,6 +206,18 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
             entity.HasIndex(h => h.TenantId);
             entity.HasOne<UserAccount>().WithMany().HasForeignKey(h => h.UserId).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne<Tenant>().WithMany().HasForeignKey(h => h.TenantId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<UserSession>(entity =>
+        {
+            entity.ToTable("Sessions");
+            entity.Property(s => s.Id).HasMaxLength(32);
+            entity.Property(s => s.Address).HasMaxLength(64);
+            entity.Property(s => s.Browser).HasMaxLength(100);
+            // An account's sessions, the newest used first; the sweep by last use.
+            entity.HasIndex(s => new { s.UserId, s.LastUsed });
+            entity.HasIndex(s => s.LastUsed);
+            entity.HasOne<UserAccount>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<ShareLink>(entity =>

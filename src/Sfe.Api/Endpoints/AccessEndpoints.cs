@@ -218,14 +218,14 @@ public static class AccessEndpoints
     }
 
     private static async Task<Results<Ok<UserInfo>, ValidationProblem, NotFound, ProblemHttpResult>> UpdateUser(
+        HttpContext context,
         AccessService accounts,
-        CurrentAccess current,
         int id,
         UserInput input,
         CancellationToken cancellationToken
     )
     {
-        var state = await current.GetAsync();
+        var state = await context.RequestServices.GetRequiredService<CurrentAccess>().GetAsync();
         if (await accounts.GetUserAsync(id, cancellationToken) is not { } target)
             return TypedResults.NotFound();
 
@@ -255,6 +255,19 @@ public static class AccessEndpoints
                 input.GroupIds
             );
             result = await accounts.UpdateUserAsync(id, kept, state.TenantId, cancellationToken);
+        }
+
+        // A new password, status or kind renewed the stamp: its sessions' rows go too (the list stays true). Only what
+        // was applied counts: a space's administrator changes only the groups of a shared account.
+        var passwordSet =
+            input.Password is not null && (state.Has(Rights.ManageUsers) || OwnedBy(target, state.TenantId));
+        if (
+            result.Status == AccessStatus.Ok
+            && (passwordSet || result.Value!.Disabled != target.Disabled || result.Value.Kind != target.Kind)
+        )
+        {
+            var kept = state.User?.Id == id ? context.User.SessionId() : null;
+            await context.RequestServices.GetRequiredService<SessionRows>().EndAllAsync(id, kept, cancellationToken);
         }
 
         return result.Status switch

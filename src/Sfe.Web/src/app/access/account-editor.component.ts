@@ -7,6 +7,7 @@ import { checkedOf, valueOf } from '../shared/events';
 import { HelpComponent } from '../shared/help.component';
 import { SheetComponent } from '../shared/sheet.component';
 import { SignOutEverywhereComponent } from '../account/sign-out-everywhere.component';
+import { SessionsComponent } from '../account/sessions.component';
 import { fieldErrors, SpaceRef, toggled } from './access-parts';
 import { icu } from '../core/i18n/icu';
 
@@ -40,7 +41,7 @@ interface AccountDraft {
  */
 @Component({
     selector: 'sfe-account-editor',
-    imports: [SheetComponent, HelpComponent, SignOutEverywhereComponent],
+    imports: [SheetComponent, HelpComponent, SignOutEverywhereComponent, SessionsComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './account-editor.component.html',
 })

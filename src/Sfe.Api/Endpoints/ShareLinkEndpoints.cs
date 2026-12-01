@@ -70,7 +70,7 @@ public static class ShareLinkEndpoints
         long? before = null
     )
     {
-        if (await ReachAsync(accounts, current, id, cancellationToken) is { } refused)
+        if (await AccountReach.CheckAsync(accounts, current, id, cancellationToken) is { } refused)
             return refused is NotFound notFound ? notFound : (ForbidHttpResult)refused;
         return TypedResults.Ok(await links.ListAsync(id, before, cancellationToken));
     }
@@ -84,7 +84,7 @@ public static class ShareLinkEndpoints
         CancellationToken cancellationToken
     )
     {
-        if (await ReachAsync(accounts, current, id, cancellationToken) is { } refused)
+        if (await AccountReach.CheckAsync(accounts, current, id, cancellationToken) is { } refused)
             return refused is NotFound notFound ? notFound : (ForbidHttpResult)refused;
         var revoked = await links.RevokeAllAsync(id, cancellationToken);
         context
@@ -97,23 +97,5 @@ public static class ShareLinkEndpoints
                 (await current.GetAsync()).User?.UserName
             );
         return TypedResults.Ok(revoked);
-    }
-
-    /// <summary>Null when the caller may manage the account's links; else 404 (not theirs to see) or 403.</summary>
-    private static async Task<IResult?> ReachAsync(
-        AccessService accounts,
-        CurrentAccess current,
-        int id,
-        CancellationToken cancellationToken
-    )
-    {
-        var state = await current.GetAsync();
-        if (await accounts.GetUserAsync(id, cancellationToken) is not { } target)
-            return TypedResults.NotFound();
-        if (state.Has(Rights.ManageUsers))
-            return null;
-        if (!AccessEndpoints.IsInTenant(target, state.TenantId))
-            return TypedResults.NotFound();
-        return AccessEndpoints.OwnedBy(target, state.TenantId) ? null : TypedResults.Forbid();
     }
 }

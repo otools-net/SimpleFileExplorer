@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { Api } from '../core/api.service';
 import { ToastService } from '../core/toast.service';
 
@@ -30,6 +30,8 @@ import { ToastService } from '../core/toast.service';
 export class SignOutEverywhereComponent {
     /** Another account (an administrator's action); none for one's own. */
     readonly account = input<{ id: number; name: string } | null>(null);
+    /** Once the sessions ended (a list of them shows them again). */
+    readonly done = output();
 
     private readonly api = inject(Api);
     private readonly toasts = inject(ToastService);
@@ -50,6 +52,7 @@ export class SignOutEverywhereComponent {
                     ? $localize`${account.name}:name: is signed out everywhere.`
                     : $localize`Signed out on your other browsers and devices.`,
             );
+            this.done.emit();
         } catch (error) {
             this.toasts.error($localize`Could not sign out everywhere: ${(error as Error).message}:reason:`);
         } finally {

@@ -122,7 +122,7 @@ test('the exposure check fits beside the sections, its links big enough for a fi
     await expectTapTargets(page, '.exposure-check header');
     await expect(card.getByRole('link', { name: 'Putting SFE online' })).toHaveAttribute(
         'href',
-        /help\?page=installation\.md#reaching-it-from-outside/,
+        /help\?page=administration%2Finternet\.md$/,
     );
 });
 

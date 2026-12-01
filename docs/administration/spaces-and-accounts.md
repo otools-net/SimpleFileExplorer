@@ -177,6 +177,7 @@ administrators, guest accounts, disabled and locked accounts, and accounts from 
 | **Spaces and groups** | The groups it belongs to, space by space |
 | **Disabled** | Can't sign in; signed out everywhere, and the links it gave out stop working. Its tags stay |
 
+The account's **sessions** are listed in its editor (browser, address, last use), each with **End**.
 **Sign out everywhere** ends every session of the account at once, as a new password would, without changing it: its
 browsers and devices must sign in again and the links it gave to external players stop; its access tokens keep
 working. A space's administrator can do it for an account of that space alone, as for its password.

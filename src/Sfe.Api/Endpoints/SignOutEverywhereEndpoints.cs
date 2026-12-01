@@ -23,6 +23,7 @@ internal static class SignOutEverywhereEndpoints
         var state = await current.GetAsync();
         if (!await accounts.EndSessionsAsync(state.User!.Id, cancellationToken))
             return TypedResults.NotFound();
+        await Rows(context).EndAllAsync(state.User.Id, context.User.SessionId(), cancellationToken);
         Logger(context)
             .LogSecurityWarning(
                 "Sign out everywhere: {User} ended its other sessions from {Address}",
@@ -46,17 +47,13 @@ internal static class SignOutEverywhereEndpoints
     )
     {
         var state = await current.GetAsync();
-        if (await accounts.GetUserAsync(id, cancellationToken) is not { } target)
-            return TypedResults.NotFound();
-        if (!state.Has(Rights.ManageUsers))
-        {
-            if (!AccessEndpoints.IsInTenant(target, state.TenantId))
-                return TypedResults.NotFound();
-            if (!AccessEndpoints.OwnedBy(target, state.TenantId))
-                return TypedResults.Forbid();
-        }
+        if (await AccountReach.CheckAsync(accounts, current, id, cancellationToken) is { } refused)
+            return refused is NotFound notFound ? notFound : (ForbidHttpResult)refused;
+        var target = (await accounts.GetUserAsync(id, cancellationToken))!;
 
         await accounts.EndSessionsAsync(id, cancellationToken);
+        var kept = state.User?.Id == id ? context.User.SessionId() : null;
+        await Rows(context).EndAllAsync(id, kept, cancellationToken);
         Logger(context)
             .LogSecurityWarning(
                 "Sign out everywhere: {User} was signed out of every session by {Actor}",
@@ -79,6 +76,8 @@ internal static class SignOutEverywhereEndpoints
         var user = (await accounts.GetSessionUserAsync(state.User!.Id, cancellationToken))!;
         await SfeSession.RenewAsync(context, user, state.TenantId);
     }
+
+    private static SessionRows Rows(HttpContext context) => context.RequestServices.GetRequiredService<SessionRows>();
 
     private static ILogger Logger(HttpContext context) =>
         context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(SignOutEverywhereEndpoints));
