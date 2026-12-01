@@ -164,6 +164,7 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton<VideoStreams>();
         services.AddSingleton<VideoStreamer>();
         services.AddSingleton<KeepAliveService>();
+        services.AddSingleton<TagFileCounts>();
         services.AddSingleton<TagService>();
         services.AddSingleton<ScopeTagger>();
     }
