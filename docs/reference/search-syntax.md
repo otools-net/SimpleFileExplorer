@@ -20,6 +20,9 @@ sub-folders; it only finds indexed files.
 | `-t:work`, `-e:jpg`, `-s:>1gb`, `-r:1920x1080`, `-d:>1h`, `-type:video`, `-special:untagged` | a `-` before any term finds the files that term doesn't: not tagged with it, any other extension, not larger than 1 GB, not exactly 1920×1080, not longer than an hour, not a video, with at least one tag |
 | `"a, b"` | double quotes keep spaces and commas in a term |
 
+A search holds at most 40 terms in all (words, filters and tags, every alternative counted; a quoted phrase is one)
+and 1 000 characters: a longer one is refused with that reason. Each term is one more comparison of every file.
+
 ## Names and paths
 
 - A file's name is searched without its extension: use `e:` for the extension (`clip.mp4` as a name finds nothing; the

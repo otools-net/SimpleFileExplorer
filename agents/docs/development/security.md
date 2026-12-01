@@ -29,6 +29,8 @@ library by others). Keep these rules when changing it.
   folder served by the app.
 - Something kept per caller (jobs, uploads) is matched by account id, never by a nullable id that two callers
   without an account share.
+- Anything a request parses into work per item (search terms, paths, names) has a count limit, refused with the
+  reason, never left to the request line's size.
 - A new anonymous route (`AllowAnonymous`) is added to `AnonymousRouteTests` with why a stranger may call it: the
   test pins the list both ways.
 - Every route names its right; every check of a path goes through `LibraryPaths` (lexical) **and** the served file
@@ -114,6 +116,8 @@ input, LIKE escaped, no `innerHTML` in the client.
 - **More than one proxy:** a CDN's address and the visitor's behind it with `ForwardLimit` 2 (each visitor apart);
   the default 1 (the CDN for everyone); an address spoofed in front of the visitor's (ignored); an untrusted hop
   (ends the reading); a limit of 0 or 11 (the server doesn't start).
+- **Hostile searches:** 41 terms, or 1 001 characters, in the library's search (400 with the reason under `q`,
+  `SearchLimitRouteTests`, `SearchQueryTests`).
 - **Lockout noise:** five wrong tokens of one lookup from an address, then another token of that address (works),
   then many different lookups (the address refused); repeated recovery asks (`RecoveryNoticesTests`; the console box
   only for a new code: by review).

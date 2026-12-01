@@ -77,9 +77,17 @@ public sealed record SearchQuery(bool MatchFullPath, IReadOnlyList<SearchGroup> 
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled
     );
 
+    /// <summary>The longest search taken, in characters.</summary>
+    public const int MaxLength = 1000;
+
+    /// <summary>The most terms (words, filters, tags, in all the groups) a search may hold.</summary>
+    public const int MaxTerms = 40;
+
+    /// <exception cref="SearchTooLargeException">Over <see cref="MaxLength"/> or <see cref="MaxTerms"/>.</exception>
     public static SearchQuery Parse(string? query)
     {
         query = (query ?? string.Empty).Trim();
+        CheckSize(query);
         var matchFullPath = query.StartsWith(FullPathMarker);
         if (matchFullPath)
             query = query.Replace(FullPathMarker.ToString(), string.Empty);
@@ -87,6 +95,16 @@ public sealed record SearchQuery(bool MatchFullPath, IReadOnlyList<SearchGroup> 
         var groups = SplitOutsideQuotes(query, Or).Select(ParseGroup).Where(g => !g.IsEmpty).ToList();
 
         return new SearchQuery(matchFullPath, groups);
+    }
+
+    /// <summary>Refuses a search whose cost would be many searches' (audit B14).</summary>
+    private static void CheckSize(string query)
+    {
+        if (query.Length > MaxLength)
+            throw new SearchTooLargeException($"A search holds at most {MaxLength} characters.");
+        var terms = SplitOutsideQuotes(query, Or).Sum(group => SplitOutsideQuotes(group, And).Count());
+        if (terms > MaxTerms)
+            throw new SearchTooLargeException($"A search holds at most {MaxTerms} words, filters and tags.");
     }
 
     /// <summary>

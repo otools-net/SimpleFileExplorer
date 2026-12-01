@@ -18,6 +18,23 @@ public sealed class SearchQueryTests
     }
 
     [TestMethod]
+    public void ASearchOfManyTermsOrCharactersIsRefused()
+    {
+        // Each term is one more comparison of every file (audit B14): a few dozen at most, in all the groups.
+        var most = string.Join(' ', Enumerable.Range(0, SearchQuery.MaxTerms).Select(i => $"w{i}"));
+        var spread = string.Join(',', Enumerable.Range(0, SearchQuery.MaxTerms + 1).Select(i => $"w{i}"));
+        var quoted = "\"" + string.Join(' ', Enumerable.Range(0, 100).Select(i => $"w{i}")) + "\"";
+
+        Assert.HasCount(SearchQuery.MaxTerms, SearchQuery.Parse(most).Groups.Single().Include);
+        Assert.ThrowsExactly<SearchTooLargeException>(() => SearchQuery.Parse(most + " one-more"));
+        Assert.ThrowsExactly<SearchTooLargeException>(() => SearchQuery.Parse(spread), "Groups count together");
+        Assert.HasCount(1, SearchQuery.Parse(quoted).Groups.Single().Include, "A quoted phrase is one term");
+        Assert.ThrowsExactly<SearchTooLargeException>(() =>
+            SearchQuery.Parse(new string('a', SearchQuery.MaxLength + 1))
+        );
+    }
+
+    [TestMethod]
     public void DashExcludesTerm()
     {
         var group = SearchQuery.Parse("RDFile -1 -df").Groups.Single();

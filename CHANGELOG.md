@@ -37,6 +37,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Flash viewer on Safari (iPhone, iPad, Mac):** movies play; Ruffle's player was refused there and only an error
   showed.
 - **Flash viewer on phones:** the volume slider is as tall as a finger (it was 16 px high, hard to grab).
+- **Security: a search holds at most 40 terms and 1 000 characters.** Each term costs one more pass over the index,
+  and anyone allowed to search (guests too) could send hundreds at once; a longer search is refused with the reason.
+  See [docs/reference/search-syntax.md](docs/reference/search-syntax.md).
 - **Security: a wrong access token no longer blocks the right ones from the same address.** Wrong tokens are counted
   per token; an address is refused every token only after trying 20 different wrong ones. Asking again and again for
   an administrator's recovery code no longer floods the console (the code is shown when new) nor the log (once a

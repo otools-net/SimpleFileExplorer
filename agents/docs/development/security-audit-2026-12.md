@@ -360,6 +360,8 @@ security tests run. Findings continue the numbering; what was sound is said per 
 - On SQL Server a query of ~2 100 terms passes the parameter limit: a 500 and an error line each time.
 - Bounded so far only by the request line (8 KB: ~2 000 one-letter terms).
 - Possible fix: at most 40 terms in all the groups and 1 000 characters, answered 400 with the reason under `q`.
+- **Status: fixed** (2026-12-01, plan 3.2a): `SearchQuery.MaxTerms` / `MaxLength` in `Parse`
+  (`SearchTooLargeException`), `SearchProblems` answers 400 for every route and logs nothing.
 
 ## Suggested order
 

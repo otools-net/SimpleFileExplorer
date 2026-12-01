@@ -162,7 +162,8 @@ here for each finding**. May be taken any time after phase 1; before phase 5 is 
 - [x] **3.2 Archives and search** (M): reading, extraction, compression, the explore routes; the search parser and
   its queries (cost of a hostile query, `Visible()` everywhere). Done 2026-12-01: archives sound; B14 found (step
   3.2a).
-  - [ ] **3.2a A search's terms bounded** (B14, S). `SearchQuery.MaxTerms` (40) and `MaxLength` (1 000) checked in
+  - [x] **3.2a A search's terms bounded** (B14, S). Done 2026-12-01: `SearchProblems` (an `IExceptionHandler`,
+    quiet through `SuppressDiagnosticsCallback`); the client shows the validation message as the error. `SearchQuery.MaxTerms` (40) and `MaxLength` (1 000) checked in
     `Parse`, a 400 with the reason under `q` from one exception handler for every route; tests; changelog; the
     search syntax page says so.
 - [ ] **3.3 Connections behind the policy, transfers and sync** (M–L): each provider's own code (paths, names,

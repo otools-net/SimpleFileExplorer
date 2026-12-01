@@ -84,6 +84,10 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase))
 );
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<SearchProblems>();
+builder.Services.Configure<ExceptionHandlerOptions>(options =>
+    options.SuppressDiagnosticsCallback = context => SearchProblems.IsQuiet(context.Exception)
+);
 builder.Services.AddSingleton<LegacyPathLog>();
 builder.Services.AddSingleton<StorageUsageCache>();
 
