@@ -106,6 +106,8 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
   `edge`'s run has passed. In the worktree: builds and `run.mjs dotnet` with `-p:SfeSkipWebClient=true` (no
   `node_modules` there: never a junction to the main one, a build's `npm ci` would empty it), the readability tools
   with `NODE_PATH=<repo>/src/Sfe.Web/node_modules`, the Linux tests with `SFE_REPO` naming the worktree.
+- A mutation check (a line removed to see a pinning test fail) restored with `mv` or `cp -p` gives the file back its
+  old time: the next build skips it and tests the mutated code. `touch` it, or restore with plain `cp`.
 - `dotnet test --no-build` lets you edit sources while it runs, but not build (the tests' DLLs are locked).
 - Runs over 10 minutes report every 30 minutes through a cron task ([long-runs](../environment/long-runs.md)).
 - Python heredocs in Git Bash mangle `\n` and `\\`: write a script file, or use the editor's edit tool.

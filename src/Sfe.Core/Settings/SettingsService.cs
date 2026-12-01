@@ -840,7 +840,7 @@ public sealed class SettingsService(
             Names((extensions ?? []).Select(e => e?.Trim().TrimStart('.').ToLowerInvariant() ?? string.Empty));
     }
 
-    private static Dictionary<string, string[]> Validate(EditableSettings s)
+    internal static Dictionary<string, string[]> Validate(EditableSettings s)
     {
         var errors = new Dictionary<string, string[]>();
         void Check(bool valid, string key, string message)
