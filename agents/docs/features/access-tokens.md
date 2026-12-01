@@ -85,9 +85,11 @@ Personal access tokens let a program call any v1 route with `Authorization: Bear
 
 ## Throttle and logs
 
-- Wrong tokens go through `SignInThrottle` under a reserved name (`AccessTokenAuthentication.ThrottleName`) per
-  `AddressKeys.Of`: `MaxFailedSignIns` wrong tokens lock the address (IPv6: its /64) out of every token for
-  `LockoutMinutes`.
+- Wrong tokens go through `SignInThrottle` per `AddressKeys.Of` (IPv6: its /64), under reserved names: per lookup
+  part (`LookupThrottleName`; all unparsable tokens share one), `MaxFailedSignIns` wrong tokens lock the address out
+  of that lookup for `LockoutMinutes`; the address as a whole (`ThrottleName`) counts each lookup part once, and is
+  locked out of every token after `DifferentLookups` (4) times `MaxFailedSignIns` different ones. A shared address
+  (an office, a proxy) keeps its right tokens while one of them is guessed (audit B4, plan 2.4).
 - The security warning names a wrong token by `sfe_<lookup>` only, with the address, never a secret character.
 - `AccessTokenAudit` (after authentication) logs every bearer request but GET/HEAD/OPTIONS at information
   (`Otools.Net.Sfe.Api.Security.AccessTokenAudit`): "POST /api/v1/tags answered 201 to admin through access token 5

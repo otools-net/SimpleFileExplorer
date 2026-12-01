@@ -42,7 +42,7 @@ once, as `sfe_` followed by two parts (`sfe_XXXX_...` below stands for yours). K
 
 | Answer | When |
 |---|---|
-| 401 | the token is wrong, expired or revoked; its account is disabled or deleted; tokens are switched off; or too many wrong tokens came from this address (it is refused every token for a while). `WWW-Authenticate: Bearer error="invalid_token"` |
+| 401 | the token is wrong, expired or revoked; its account is disabled or deleted; tokens are switched off; or too many wrong tokens came from this address (it is refused that token for a while, and every token after many different ones). `WWW-Authenticate: Bearer error="invalid_token"` |
 | 403 | the token or its account lacks the route's right; the library named isn't the token's or the account's; the route is session-only (`session-only`); a Local server answered another computer (`local-only`) |
 | 429 | too many requests of one kind (thumbnails, searches…) from the account in a short time: wait and try again. A token shares its account's budget |
 

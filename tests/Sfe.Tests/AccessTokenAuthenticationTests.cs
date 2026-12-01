@@ -222,7 +222,7 @@ public sealed class AccessTokenAuthenticationTests
             .GetAsync($"{V1}/config", Token);
         using var elsewhere = await Program(factory, token.Secret, "192.0.2.51").GetAsync($"{V1}/config", Token);
 
-        Assert.AreEqual(HttpStatusCode.Unauthorized, blocked.StatusCode, "The address is refused every token a while");
+        Assert.AreEqual(HttpStatusCode.Unauthorized, blocked.StatusCode, "The address is refused that token a while");
         Assert.AreEqual(HttpStatusCode.Unauthorized, sameNetwork.StatusCode, "An IPv6 visitor counts as its /64");
         Assert.AreEqual(HttpStatusCode.OK, elsewhere.StatusCode);
 
@@ -231,6 +231,32 @@ public sealed class AccessTokenAuthenticationTests
         StringAssert.Contains(log, AccessTokenSecret.Scheme + token.Token.Prefix[4..20]);
         Assert.DoesNotContain(token.Secret[(token.Token.Prefix.Length - 4)..], log);
         Assert.DoesNotContain(wrong[(token.Token.Prefix.Length - 4)..], log);
+    }
+
+    [TestMethod]
+    public async Task AWrongTokenDoesNotBlockTheOthersOfItsAddressUntilManyAreTried()
+    {
+        var factory = Factory();
+        var (_, adminId) = await AdminAsync(factory);
+        var guessed = await CreateAsync(factory, adminId, new("Guessed"), Token);
+        var other = await CreateAsync(factory, adminId, new("Other"), Token);
+        const string office = "192.0.2.60";
+        Task<HttpResponseMessage> ConfigAsync(string secret) =>
+            Program(factory, secret, office).GetAsync($"{V1}/config", Token);
+
+        for (var i = 0; i < 5; i++)
+            (await ConfigAsync(guessed.Secret[..^4] + "AAAA")).Dispose();
+        using var guessedRight = await ConfigAsync(guessed.Secret);
+        using var otherRight = await ConfigAsync(other.Secret);
+        // Many different lookup parts from one address: guessing tokens as a whole, not one token.
+        var limit = 5 * AccessTokenAuthentication.DifferentLookups;
+        for (var i = 1; i < limit; i++)
+            (await ConfigAsync($"{AccessTokenSecret.Scheme}{i:x16}_" + new string('A', 43))).Dispose();
+        using var otherAfterMany = await ConfigAsync(other.Secret);
+
+        Assert.AreEqual(HttpStatusCode.Unauthorized, guessedRight.StatusCode, "Its own lookup part waits");
+        Assert.AreEqual(HttpStatusCode.OK, otherRight.StatusCode, "Another token of the same address works");
+        Assert.AreEqual(HttpStatusCode.Unauthorized, otherAfterMany.StatusCode, "The address as a whole, at last");
     }
 
     [TestMethod]

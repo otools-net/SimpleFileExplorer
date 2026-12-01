@@ -50,6 +50,7 @@ public static class SecurityServiceCollectionExtensions
 
         AddForwardedHeaders(services, security);
         services.AddSingleton<SignInThrottle>();
+        services.AddSingleton<RecoveryNotices>();
         services.AddSingleton<AppPolicySource>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<FastSignIn>();

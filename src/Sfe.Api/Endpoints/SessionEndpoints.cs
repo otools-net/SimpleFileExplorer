@@ -288,9 +288,14 @@ public static class SessionEndpoints
         return TypedResults.Redirect(home);
     }
 
+    /// <summary>
+    /// Makes a recovery code for a local server administrator, shown in the console only when it is new; the log
+    /// hears of repeats and of other names at most once a minute (<see cref="RecoveryNotices"/>): anyone may ask.
+    /// </summary>
     private static async Task<Ok<RecoveryRequested>> RequestRecovery(
         HttpContext context,
         AccountRecovery recovery,
+        RecoveryNotices notices,
         ILoggerFactory loggers,
         RecoveryRequest request,
         CancellationToken cancellationToken
@@ -300,40 +305,59 @@ public static class SessionEndpoints
         var address = context.Connection.RemoteIpAddress?.ToString();
         if (await recovery.RequestAsync(request.UserName, cancellationToken) is { } pending)
         {
-            // Never through the logger: the server's log is kept and read by administrators (AuditLogProvider).
-            logger.LogSecurityWarning(
-                "Account recovery asked for {User} from {Address}: the code is shown in the console and kept in {File}",
-                pending.Code.UserName,
-                address,
-                recovery.FilePath
-            );
-            Console.Out.WriteLine(
-                $"""
+            if (pending.New)
+            {
+                notices.NewCode(pending.Code.UserName);
+                ShowRecoveryCode(pending.Code, address);
+            }
 
-                ==============================================================
-                  Recovery code for the account {pending.Code.UserName}
-                  (asked from {address ?? "an unknown address"}):
-
-                      {pending.Code.Code}
-
-                  Enter it on the sign-in page with a new password before
-                  {pending.Code.Expires:HH:mm} UTC. Not you? Ignore it.
-                ==============================================================
-                """
-            );
-            Console.Out.Flush();
+            if (pending.New || notices.LogRepeat(pending.Code.UserName))
+            {
+                logger.LogSecurityWarning(
+                    "Account recovery asked for {User} from {Address}: the code is shown in the console and kept in "
+                        + "{File}",
+                    pending.Code.UserName,
+                    address,
+                    recovery.FilePath
+                );
+            }
         }
-        else
+        else if (notices.LogOther() is { } leftOut)
         {
             logger.LogSecurityWarning(
-                "Account recovery asked for {User} from {Address}: not a local server administrator, no code made",
+                "Account recovery asked for {User} from {Address}: not a local server administrator, no code made "
+                    + "({LeftOut} more such asks left out of the log since the last one)",
                 request.UserName,
-                address
+                address,
+                leftOut
             );
         }
 
         // The same answer for every name: it doesn't tell which accounts exist.
         return TypedResults.Ok(new RecoveryRequested((int)AccountRecovery.Lifetime.TotalMinutes));
+    }
+
+    /// <summary>
+    /// The new code in the console. Never through the logger: the server's log is kept and read by administrators
+    /// (AuditLogProvider).
+    /// </summary>
+    private static void ShowRecoveryCode(RecoveryCode code, string? address)
+    {
+        Console.Out.WriteLine(
+            $"""
+
+            ==============================================================
+              Recovery code for the account {code.UserName}
+              (asked from {address ?? "an unknown address"}):
+
+                  {code.Code}
+
+              Enter it on the sign-in page with a new password before
+              {code.Expires:HH:mm} UTC. Not you? Ignore it.
+            ==============================================================
+            """
+        );
+        Console.Out.Flush();
     }
 
     private static async Task<Results<Ok<SessionInfo>, ValidationProblem>> CompleteRecovery(

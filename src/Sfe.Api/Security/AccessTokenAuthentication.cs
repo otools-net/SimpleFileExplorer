@@ -38,10 +38,14 @@ public sealed class AccessTokenAuthentication(
     public const string TokenClaim = "sfe:token";
 
     /// <summary>
-    /// The name wrong tokens are counted under in <see cref="SignInThrottle"/>, beside the address: no account name
-    /// holds a control character, so it never shares a count with a sign-in.
+    /// The name an address's wrong tokens are counted under as a whole in <see cref="SignInThrottle"/>: once per
+    /// lookup part tried (<see cref="DifferentLookups"/> times the sign-ins' limit), so that a few wrong tokens don't
+    /// refuse every token of a shared address. No account name holds a control character: never a sign-in's count.
     /// </summary>
     internal const string ThrottleName = "\u0001access-token";
+
+    /// <summary>How many times the sign-ins' limit of different wrong lookup parts blocks the whole address.</summary>
+    internal const int DifferentLookups = 4;
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
@@ -54,12 +58,18 @@ public sealed class AccessTokenAuthentication(
             return AuthenticateResult.Fail("Access tokens are turned off.");
 
         var caller = AddressKeys.Of(Context);
-        if (throttle.LockedUntil(ThrottleName, caller) is not null)
+        var lookup = AccessTokenSecret.TryParse(presented, out var part, out _) ? part : null;
+        if (
+            throttle.LockedUntil(ThrottleName, caller) is not null
+            || throttle.LockedUntil(LookupThrottleName(lookup), caller) is not null
+        )
+        {
             return AuthenticateResult.Fail("Too many wrong tokens from this address.");
+        }
 
         var token = await tokens.FindAsync(presented, Address, Context.RequestAborted);
         if (token is null)
-            return Refused(presented, caller);
+            return Refused(lookup, caller);
         return await AcceptAsync(token);
     }
 
@@ -107,18 +117,36 @@ public sealed class AccessTokenAuthentication(
         return AuthenticateResult.Success(new AuthenticationTicket(Principal(user, token), SchemeName));
     }
 
-    private AuthenticateResult Refused(string presented, string caller)
+    /// <summary>The name one lookup part's wrong tokens are counted under, beside the address.</summary>
+    internal static string LookupThrottleName(string? lookup) => ThrottleName + ":" + (lookup ?? "");
+
+    /// <summary>
+    /// Counts a wrong token against its lookup part from this address and, the first time that part fails, against
+    /// the address as a whole.
+    /// </summary>
+    private AuthenticateResult Refused(string? lookup, string caller)
     {
-        var lockedUntil = throttle.Failed(ThrottleName, caller);
+        var name = LookupThrottleName(lookup);
+        var newPart = !throttle.IsCounting(name, caller);
+        var partLocked = throttle.Failed(name, caller);
+        var addressLocked = newPart ? throttle.Failed(ThrottleName, caller, DifferentLookups) : null;
         // The lookup part names the row (lists show it at the start of the prefix); the secret never goes anywhere.
-        var named = AccessTokenSecret.TryParse(presented, out var lookup, out _)
-            ? AccessTokenSecret.Scheme + lookup
-            : "not an SFE token";
-        if (lockedUntil is { } until)
+        var named = lookup is null ? "not an SFE token" : AccessTokenSecret.Scheme + lookup;
+        if (addressLocked is { } blocked)
+        {
+            Logger.LogSecurityWarning(
+                "Access token {Token} refused from {Address}: unknown, wrong, revoked or expired; that address tried "
+                    + "too many different tokens and is now refused every token until {Until:u}",
+                named,
+                Address,
+                blocked
+            );
+        }
+        else if (partLocked is { } until)
         {
             Logger.LogSecurityWarning(
                 "Access token {Token} refused from {Address}: unknown, wrong, revoked or expired; that address is now "
-                    + "refused every token until {Until:u}",
+                    + "refused that token until {Until:u}",
                 named,
                 Address,
                 until

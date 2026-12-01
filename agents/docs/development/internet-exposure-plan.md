@@ -120,7 +120,10 @@ each**, in order. Delete this plan once its last step is ticked, moving what sta
   now uses `1.1.1.1` as the public visitor (a documentation address no longer is one). `OutboundPolicy.IsPublic` refuses NAT64 `64:ff9b::/96`,
   6to4 `2002::/16`, Teredo `2001::/32` and IPv4-compatible addresses when the IPv4 address they carry isn't public,
   and `192.0.0.0/24`, `198.18.0.0/15`, the documentation nets. Cases in `OutboundPolicyTests`.
-- [ ] **2.4 Lockout noise** (B4, S). The recovery box is printed only when the code is new (`RequestAsync` tells:
+- [x] **2.4 Lockout noise** (B4, S). Done 2026-12-01: `SignInThrottle.Failed` takes a factor and `IsCounting`;
+  the address counts each lookup once, 4 × `MaxFailedSignIns`; `RecoveryNotices` (other names: once a minute in all,
+  with the count left out, so memory stays bounded). Tests: `AccessTokenAuthenticationTests`, `RecoveryNoticesTests`
+  (not `SignInLimitTests`: the console box isn't captured, by review). The recovery box is printed only when the code is new (`RequestAsync` tells:
   `New`), repeats logged at most once a minute per name. Wrong access tokens count per address **and** lookup part;
   the address as a whole is blocked only after many different wrong lookups. Tests: `SignInLimitTests`,
   `AccessTokenAuthenticationTests` (a wrong token no longer blocks a right one from the same address).
@@ -232,7 +235,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 ## Handover (read first when resuming)
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
-  2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2. Next: the rest of phase 2.
+  2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2, 2.4. Next: 2.5, 2.6.
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
   `api.service.ts` (+1, 1.3): both were already over their limits; `exposure-texts.ts` (7 long `$localize` lines)
   and `exposure-check.component.html` (1) came with 1.3; `ApiTests.cs` was over before this plan. The

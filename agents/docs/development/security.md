@@ -110,6 +110,9 @@ input, LIKE escaped, no `innerHTML` in the client.
 - **More than one proxy:** a CDN's address and the visitor's behind it with `ForwardLimit` 2 (each visitor apart);
   the default 1 (the CDN for everyone); an address spoofed in front of the visitor's (ignored); an untrusted hop
   (ends the reading); a limit of 0 or 11 (the server doesn't start).
+- **Lockout noise:** five wrong tokens of one lookup from an address, then another token of that address (works),
+  then many different lookups (the address refused); repeated recovery asks (`RecoveryNoticesTests`; the console box
+  only for a new code: by review).
 - **Exposure check** ([exposure-check](../features/exposure-check.md)): a silent proxy noticed from `Origin` /
   `Referer` and told once, not from another site's page (`cross-site`), nor a proxy that says so, nor a page of
   this computer; http from a public address vs. a private one; https seen without "use https only"; the route

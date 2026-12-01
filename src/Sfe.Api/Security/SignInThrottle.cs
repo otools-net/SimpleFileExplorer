@@ -41,10 +41,18 @@ public sealed class SignInThrottle(IOptionsMonitor<SecurityOptions> security)
             ? until
             : null;
 
-    /// <summary>Counts a failure; answers when the address may try again if it is now locked out.</summary>
-    public DateTimeOffset? Failed(string? name, string address)
+    /// <summary>Whether failures of the address for the name are being counted (or it is locked out).</summary>
+    public bool IsCounting(string? name, string address) =>
+        _entries.TryGetValue(Key(name, address), out var entry)
+        && (entry.LockedUntil > DateTimeOffset.UtcNow || DateTimeOffset.UtcNow - entry.LastFailure <= Lockout);
+
+    /// <summary>
+    /// Counts a failure; answers when the address may try again if it is now locked out: after
+    /// <see cref="SecurityOptions.MaxFailedSignIns"/> failures, times <paramref name="factor"/>.
+    /// </summary>
+    public DateTimeOffset? Failed(string? name, string address, int factor = 1)
     {
-        var max = security.CurrentValue.MaxFailedSignIns;
+        var max = security.CurrentValue.MaxFailedSignIns * Math.Max(1, factor);
         if (max <= 0)
             return null;
         if (_entries.Count >= MaxEntries)

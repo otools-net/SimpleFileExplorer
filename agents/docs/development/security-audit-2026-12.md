@@ -205,6 +205,9 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
     once a minute.
   - Documentation: a fail2ban filter for the security log's lines ("Sign-in refused for … from {Address}"), since
     the address is already there.
+- **Status:** partly **fixed** (2026-12-01, plan 2.4): tokens counted per address and lookup part (the address
+  blocked after 20 different wrong lookups); the recovery box printed only for a new code, its log lines at most once
+  a minute; the fail2ban filter documented (1.5). Left: the known-device cookie (4.3).
 
 ### B5 — Version and hosting told to anyone (Low)
 
