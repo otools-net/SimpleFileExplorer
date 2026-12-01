@@ -56,5 +56,14 @@ public sealed record RecoveryRequest(string? UserName);
 /// <param name="Minutes">How long a code works.</param>
 public sealed record RecoveryRequested(int Minutes);
 
+/// <summary>A name whose password is to be reset by e-mail (<c>POST session/password-reset</c>).</summary>
+public sealed record PasswordResetRequest(string? UserName);
+
+/// <summary>The same answer for every name: how long a code mailed works.</summary>
+public sealed record PasswordResetRequested(int Minutes);
+
+/// <summary>The code mailed to the account, and its new password.</summary>
+public sealed record PasswordResetCompletion(string? UserName, string? Code, string? Password);
+
 /// <param name="Code">The code the server showed in its console (or its recovery file).</param>
 public sealed record RecoveryCompletion(string? UserName, string? Code, string? Password, bool Remember = false);

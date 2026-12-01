@@ -43,6 +43,7 @@ public static class SessionEndpoints
         MapSignIn(session);
 
         MapRecovery(session);
+        PasswordResetEndpoints.Map(session);
 
         return api;
     }

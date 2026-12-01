@@ -51,6 +51,8 @@ public static class SecurityServiceCollectionExtensions
         AddForwardedHeaders(services, security);
         services.AddSingleton<SignInThrottle>();
         services.AddSingleton<RecoveryNotices>();
+        services.AddSingleton<PasswordResetLimits>();
+        services.AddSingleton<PasswordResetRequests>();
         services.AddSingleton<KnownDevices>();
         services.AddSingleton<SessionRows>();
         services.AddSingleton<ISecondStepProtector, SecondStepSecrets>();

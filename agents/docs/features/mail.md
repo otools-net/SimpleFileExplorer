@@ -55,6 +55,14 @@ Code: `src/Sfe.Core/Mail/` (`MailSending`, `MailQueue`, `SmtpMailSender`, `SmtpF
   alike, D2). `CompleteAsync(name, code, password)` goes through `UpdateUserAsync` (password rules, unlock, new
   stamp: sessions end, known devices forgotten), the second step untouched (D4). `IsOn` for the sign-in page (3.3).
 - Eligibility is checked again at completion (disabled, address removed or `ResetFor` changed meanwhile: refused).
+- **Routes** (plan 3.2, `PasswordResetEndpoints`, in the session-only `session` group, anonymous, sign-in rate
+  limit): `POST session/password-reset` answers `{minutes}` at once for every name; `PasswordResetRequests` does the
+  lookup and the mail after the answer (`Task.Run`, one at a time: a semaphore, or two quick asks both pass the
+  per-name limit), `PasswordResetLimits` (a mail a minute, 5 an hour, per account: only names mailed are kept). Logs
+  as `RecoveryNotices` (its own instance), never the code. `…/complete` (name, code, password): wrong codes go to
+  `SignInThrottle` (name + address), success ends the session rows, mails `PasswordResetDone` to a confirmed address,
+  answers 204 and **doesn't sign in** (the client signs in next: the second step is asked there, D4). The console
+  recovery keeps `session/recovery[/complete]`.
 
 ## The page and its routes
 

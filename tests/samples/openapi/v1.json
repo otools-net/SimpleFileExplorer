@@ -747,6 +747,81 @@
         "x-sfe-session-only": true
       }
     },
+    "/api/v1/session/password-reset": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Asks for a code by e-mail to reset an account's forgotten password.",
+        "description": "When the server sends e-mail and `Sfe:Mail:ResetFor` allows the account, a code is mailed to the account's\nconfirmed address; it works once, for 30 minutes, and stops working if the\npassword changes meanwhile. Asking again mails the same code, at most once a minute and\n5 times an hour. The answer is the same whatever the name, so it doesn't tell\nwhich accounts exist or have an address.",
+        "operationId": "RequestPasswordReset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordResetRequested"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/session/password-reset/complete": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Sets a new password with the code mailed, unlocks the account and ends its sessions.",
+        "description": "Doesn't sign in: sign in with the new password next (the second step, if the account has one, is asked then). The account's address is told.",
+        "operationId": "CompletePasswordReset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetCompletion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-session-only": true
+      }
+    },
     "/api/v1/access/rights": {
       "get": {
         "tags": [
@@ -17386,6 +17461,64 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "PasswordResetCompletion": {
+        "required": [
+          "userName",
+          "code",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PasswordResetRequest": {
+        "required": [
+          "userName"
+        ],
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PasswordResetRequested": {
+        "required": [
+          "minutes"
+        ],
+        "type": "object",
+        "properties": {
+          "minutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },

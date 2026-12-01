@@ -16,6 +16,21 @@ public static class AccountEmailNotices
 
     public const string ResetSubject = "SFE: reset your password";
 
+    public const string PasswordChangedSubject = "SFE: your password was changed";
+
+    /// <summary>
+    /// The notice that <paramref name="account"/>'s password was set with a code mailed to <paramref name="to"/>.
+    /// </summary>
+    public static OutgoingMail PasswordResetDone(string to, UserInfo account) =>
+        new(
+            to,
+            account.DisplayName ?? account.UserName,
+            PasswordChangedSubject,
+            $"The password of the SFE account “{account.UserName}” was changed with a code that SFE sent to this "
+                + "address. The account was signed out everywhere.\r\n\r\n"
+                + "If you didn't do this, tell the server's administrator.\r\n"
+        );
+
     /// <summary>The code resetting the password of <paramref name="code"/>'s account, mailed to <paramref name="to"/>.
     /// </summary>
     public static OutgoingMail PasswordReset(string to, string? displayName, ResetCode code) =>

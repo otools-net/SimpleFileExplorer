@@ -118,13 +118,16 @@ moving what stays true into [accounts](../features/accounts.md) and a new featur
   address only. Tests: expiry, single use, stamp change, disabled / directory accounts, `ResetFor`.
   *Done:* refactoring commit `ResetCodes` first; `MailResets` (Request / Complete / `IsOn`), `mail.resetFor` on the
   E-mail page too (D8), a request again mails the same code. No route yet: 3.2. Notes in [mail](../features/mail.md).
-- [ ] **3.2 Routes** (M). `POST session/password-reset` (anonymous, sign-in rate limit + its own per-name limit,
+- [x] **3.2 Routes** (M). `POST session/password-reset` (anonymous, sign-in rate limit + its own per-name limit,
   **same answer and same time for every name**: the work queued, D2) and `POST session/password-reset/complete`
   (code + new password through `PasswordRules`; unlock, new stamp, D4: a second step still asked at the next sign-in).
   Security log lines rate limited as `RecoveryNotices`. A mail "your password was changed" after it. Session-only
   routes list: no token may call them. One route for both kinds of code, or the console recovery kept on its own
   routes as aliases ([api-versioning](api-versioning.md): no break). Tests in `ApiTests`: enumeration, limits,
   TOTP still asked, sessions ended, known devices forgotten, nothing logged with the code.
+  *Done:* own routes (`PasswordResetEndpoints`), the console recovery's kept; `complete` answers 204 without signing
+  in (simplest way to keep D4: the client signs in next). Known devices follow the stamp (`KnownDevices`), so the
+  new stamp forgets them; no test of its own. Tests in `PasswordResetRouteTests` (not `ApiTests`).
 - [ ] **3.3 Sign-in page** (M). "Forgot your password?" shows the reset form when mail resets are on
   (`GET config` tells it, additive), the console recovery otherwise (as today) and when the account has no address;
   the code form; `Sfe:PublicAddress` setting (D3) and the `/reset#code` page. Phone e2e: the whole reset with the

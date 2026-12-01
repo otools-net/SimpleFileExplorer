@@ -7,6 +7,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Guest;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Login;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Logout;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Password;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Session.PasswordReset;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.Recovery;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.SecondStep;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session.SignOutEverywhere;
@@ -45,6 +46,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Session
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.Password.PasswordRequestBuilder Password
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.Password.PasswordRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The passwordReset property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.PasswordReset.PasswordResetRequestBuilder PasswordReset
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.PasswordReset.PasswordResetRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The recovery property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Session.Recovery.RecoveryRequestBuilder Recovery
