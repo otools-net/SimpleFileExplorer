@@ -18,6 +18,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Use https only** on Administration › System › Installation (External servers): `Sfe:Security:RequireHttps`
   without editing a file, behind the setup code like the rest of the page. It applies once SFE starts again; SFE
   never turns it on by itself. See [docs/administration/system.md](docs/administration/system.md#installation).
+- **Connections to typed addresses can be limited to named hosts** (`Sfe:Connections:AllowedHosts`), and failed
+  sign-ins to storage providers are limited to 10 an hour per account: SFE can no longer be used to try passwords
+  against any server. The connection rights say that the server itself contacts the addresses typed. See
+  [docs/configuration.md](docs/configuration.md).
 - **A second step at sign-in**: on My account › Password, turn on a six-digit code from an authenticator app (Aegis,
   Google Authenticator, 1Password…) asked after the password, with ten one-time recovery codes. An administrator
   turns an account's off (a lost phone); a server administrator's console recovery turns it off too. Access tokens

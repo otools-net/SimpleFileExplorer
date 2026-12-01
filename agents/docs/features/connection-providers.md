@@ -1,7 +1,9 @@
 # Connection providers: adding a kind of storage
 
 Code: `src/Sfe.Core/Connections/` `IConnectionProvider`, `IRemoteStorage`, `ProviderCapabilities`, `RemoteItem`,
-`RemoteContent`, `RemoteStorageException`, `RemoteErrorKind`, `RemotePaths`, `OutboundPolicy`, `PublicAddresses`, `OutboundRule`,
+`RemoteContent`, `RemoteStorageException`, `RemoteErrorKind`, `RemotePaths`, `OutboundPolicy`, `PublicAddresses`, `OutboundRule` (`TypedHosts`: `Sfe:Connections:AllowedHosts`; SFTP and FTP call
+`OutboundPolicy.CheckTypedHost` before resolving), `ProviderSignInLimit` (10 refused sign-ins an hour per account, a
+filter on the three sign-in routes),
 `OutboundGuard`, `ConnectionProviders`, `ProviderApp`, `ProviderApps`, `SignInModels`; registration in
 `Sfe.Core/ServiceCollectionExtensions.cs` (`AddSfeAccess`). Tests: `FakeStorageTests` (the contract),
 `OutboundPolicyTests`, `RemotePathsTests`; `tests/Sfe.Tests/Infrastructure/Connections/FakeProvider.cs` (with

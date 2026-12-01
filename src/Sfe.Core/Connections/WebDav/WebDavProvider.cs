@@ -88,7 +88,8 @@ public sealed class WebDavProvider(OutboundPolicy outbound, SpooledUploads spool
         );
 
     /// <summary>Any host, its address checked when connecting.</summary>
-    public static OutboundRule RuleOf(ConnectionOptions options) => new([], options.AllowPrivateAddresses);
+    public static OutboundRule RuleOf(ConnectionOptions options) =>
+        new([], options.AllowPrivateAddresses, options.AllowedHosts);
 
     private async Task CheckAsync(WebDavCredentials credentials, ConnectionOptions options, CancellationToken token)
     {

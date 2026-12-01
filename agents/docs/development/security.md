@@ -144,6 +144,8 @@ input, LIKE escaped, no `innerHTML` in the client.
 - **Weak passwords:** a common one, the account's name, an administrator's of 11 characters, on create, update and
   one's own change (refused); one set before (signs in, told `passwordWeak`) (`PasswordRuleRouteTests`,
   `PasswordRulesTests`).
+- **The server as a relay:** typed hosts outside `AllowedHosts` (HTTP rule, `CheckTypedHost`); the eleventh failed
+  provider sign-in of an hour answers 429 (`ConnectionRelayTests`).
 - **Hostile searches:** 41 terms, or 1 001 characters, in the library's search (400 with the reason under `q`,
   `SearchLimitRouteTests`, `SearchQueryTests`).
 - **Lockout noise:** five wrong tokens of one lookup from an address, then another token of that address (works),

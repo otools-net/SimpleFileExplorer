@@ -254,9 +254,11 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 
 ### Phase 6: connections and what was open before
 
-- [ ] **6.1 The server as a relay** (B8, S–M; after 3.3). `Sfe:Connections:AllowedHosts` (configuration only: names
+- [x] **6.1 The server as a relay** (B8, S–M; after 3.3). `Sfe:Connections:AllowedHosts` (configuration only: names
   or `*.name`; empty = any, as today) for typed addresses; failed sign-ins to a provider limited per account and
-  hour unless 3.3 found a limit; the right's description says what it lets its holder make the server do.
+  hour unless 3.3 found a limit; the right's description says what it lets its holder make the server do. Done
+  2026-12-01: refusals counted are the routes' 400 and 409 (the flow answers 409 for a sign-in the provider
+  refused).
 - [ ] **6.2 The picture editor no longer holds 200 MB per upload** (first audit #9, M): streamed to a file of the
   work folder, limits unchanged. [picture-editor](../features/picture-editor.md).
 - [ ] **6.3 Links read-only for new installs** (A1, S–M; D9). New installs get `LinksOutsideLibrary: ReadOnly`
@@ -277,7 +279,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
   2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2, 2.4, 2.5, 2.6: phase 2 done. Phase 3 done the same day: B13 (latent) and B14 found and fixed (3.1a, 3.2a).
-  Phase 4 done (4.1–4.3), 5.1, 5.2, 5.3 too: phase 5 done. Next: phase 6.
+  Phase 4 done (4.1–4.3), 5.1, 5.2, 5.3 too: phase 5 done; 6.1 done. Next: 6.2, 6.3.
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
   `api.service.ts` (+1, 1.3): both were already over their limits; phase 4 grew `SessionEndpoints.cs`,
   `AccessService.cs`, `AccessEndpoints.cs`, `RightCatalog.cs`, `api.service.ts` and `reader.css` (all over 400 lines

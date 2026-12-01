@@ -37,6 +37,19 @@ public sealed class OutboundPolicy(Func<HttpMessageHandler>? transport = null)
     /// </summary>
     public static bool IsPublic(IPAddress address) => PublicAddresses.Contains(address);
 
+    /// <summary>Refuses a host typed by a person that <c>Sfe:Connections:AllowedHosts</c> doesn't name (audit B8).</summary>
+    /// <exception cref="RemoteStorageException"><see cref="RemoteErrorKind.Refused"/>.</exception>
+    public static void CheckTypedHost(string host, Options.ConnectionOptions options)
+    {
+        if (!OutboundRule.AllowsTyped(options.AllowedHosts, host))
+        {
+            throw new RemoteStorageException(
+                RemoteErrorKind.Refused,
+                $"The server's administrators don't let connections reach {host}."
+            );
+        }
+    }
+
     /// <summary>
     /// The addresses to try, in order, for a host typed by a person: its public ones, or with
     /// <paramref name="privateAllowed"/> all; <see cref="RemoteErrorKind.Refused"/> when it has none the server may

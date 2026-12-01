@@ -26,6 +26,7 @@ public sealed class SftpConnector : ISftpConnector
         CancellationToken cancellationToken
     )
     {
+        OutboundPolicy.CheckTypedHost(credentials.Host, options);
         var addresses = await OutboundPolicy.AddressesOfAsync(
             credentials.Host,
             options.AllowPrivateAddresses,

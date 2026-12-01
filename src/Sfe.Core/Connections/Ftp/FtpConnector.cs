@@ -21,6 +21,7 @@ public sealed class FtpConnector : IFtpConnector
         CancellationToken cancellationToken
     )
     {
+        OutboundPolicy.CheckTypedHost(credentials.Host, options);
         var addresses = await OutboundPolicy.AddressesOfAsync(
             credentials.Host,
             options.AllowPrivateAddresses,

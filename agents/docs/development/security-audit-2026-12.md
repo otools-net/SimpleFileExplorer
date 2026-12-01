@@ -268,6 +268,10 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
   `Sfe:Connections:AllowedHosts` (names or patterns, configuration only) for servers that want it closed; a limit of
   failed provider sign-ins per account and hour.
 
+- **Status: fixed** (2026-12-01, plan 6.1): `Sfe:Connections:AllowedHosts` for typed addresses (HTTP rule and
+  SFTP / FTP before resolving), `ProviderSignInLimit` (10 refusals an hour per account on the sign-in routes; the
+  filter must be the registered instance: `AddEndpointFilter<T>` made one per request), the rights' descriptions.
+
 ### B9 — Share links can't be revoked one by one (Low)
 
 - First audit #11, unchanged: `files/shared/{token}` links live up to 7 days (`MaxLinkLifetimeMinutes`), work for

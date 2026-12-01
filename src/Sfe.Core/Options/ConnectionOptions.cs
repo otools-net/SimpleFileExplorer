@@ -37,6 +37,13 @@ public sealed class ConnectionOptions
     public bool AllowPrivateAddresses { get; set; }
 
     /// <summary>
+    /// The hosts an address typed by a person (WebDAV, Nextcloud, SFTP, FTP) may name: names (<c>dav.example.com</c>)
+    /// or every name under one (<c>*.example.com</c>); empty for any (audit B8). Only in the configuration: it decides
+    /// whom the server may be made to contact.
+    /// </summary>
+    public List<string> AllowedHosts { get; set; } = [];
+
+    /// <summary>
     /// The most sessions open at once to one account of a file server (SFTP; FTP), whatever the number of connections
     /// using it: servers limit them. Kept open a while and reused (FileServerSessionPool). Only in the configuration.
     /// </summary>

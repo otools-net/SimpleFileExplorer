@@ -23,8 +23,9 @@ gathers them. Once done, the [exposure check](README.md#exposure-check) on the a
 - **Long passwords**: `Sfe:Security:MinimumPasswordLength` = 12 or more (administrators already need 12:
   `AdministratorMinimumPasswordLength`; the most used passwords are always refused), long and unique passwords for
   administrators, and an account without administration rights for everyday use.
-- **Connections** left to administrators, `Sfe:Connections:AllowPrivateAddresses` off, `Sfe:Connections:Enabled` =
-  `false` when nobody uses them ([Connections](connections.md)).
+- **Connections** left to administrators, `Sfe:Connections:AllowPrivateAddresses` off, the servers people may type
+  named in `Sfe:Connections:AllowedHosts`, `Sfe:Connections:Enabled` = `false` when nobody uses them
+  ([Connections](connections.md)).
 - **Access tokens** off when unused (`Sfe:Security:AccessTokens:Enabled` = `false`), otherwise short lives and few
   rights ([Access tokens](spaces-and-accounts.md#access-tokens)).
 - **An account of its own** for SFE: the Docker image, or systemd with its hardening lines

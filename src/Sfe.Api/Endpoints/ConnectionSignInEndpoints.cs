@@ -29,6 +29,7 @@ public static class ConnectionSignInEndpoints
         connections
             .MapPost("/authorize", Authorize)
             .RequireRight(ConnectionManagers.Rights)
+            .AddEndpointFilter(ProviderSignInLimit.Filter)
             .WithName("AuthorizeConnection")
             .WithSummary(
                 "Begins making a connection: checks what is asked, then answers the provider's address to send the "
@@ -49,6 +50,7 @@ public static class ConnectionSignInEndpoints
         connections
             .MapPost("/{id:int}/reauthorize", Reauthorize)
             .RequireRight(ConnectionManagers.Rights)
+            .AddEndpointFilter(ProviderSignInLimit.Filter)
             .WithName("ReauthorizeConnection")
             .WithSummary(
                 "Begins signing a connection in again (its sign-in was refused or lost): the same connection, groups "
@@ -58,6 +60,7 @@ public static class ConnectionSignInEndpoints
         connections
             .MapPost("/authorize/complete", Complete)
             .RequireRight(ConnectionManagers.Rights)
+            .AddEndpointFilter(ProviderSignInLimit.Filter)
             .WithName("CompleteConnectionAuthorization")
             .WithSummary(
                 "Ends a sign-in with what the person brings back (the code the provider shows). A state is used once, "
