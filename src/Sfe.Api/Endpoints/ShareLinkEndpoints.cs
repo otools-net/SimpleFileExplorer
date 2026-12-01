@@ -62,14 +62,13 @@ public static class ShareLinkEndpoints
             : TypedResults.NotFound();
 
     private static async Task<Results<Ok<ShareLinkPage>, NotFound, ForbidHttpResult>> ListTheirs(
-        ShareLinkStore links,
-        AccessService accounts,
-        CurrentAccess current,
+        [AsParameters] ShareLinkServices services,
         int id,
         CancellationToken cancellationToken,
         long? before = null
     )
     {
+        var (links, accounts, current) = services;
         if (await AccountReach.CheckAsync(accounts, current, id, cancellationToken) is { } refused)
             return refused is NotFound notFound ? notFound : (ForbidHttpResult)refused;
         return TypedResults.Ok(await links.ListAsync(id, before, cancellationToken));
@@ -77,13 +76,12 @@ public static class ShareLinkEndpoints
 
     private static async Task<Results<Ok<int>, NotFound, ForbidHttpResult>> RevokeTheirs(
         HttpContext context,
-        ShareLinkStore links,
-        AccessService accounts,
-        CurrentAccess current,
+        [AsParameters] ShareLinkServices services,
         int id,
         CancellationToken cancellationToken
     )
     {
+        var (links, accounts, current) = services;
         if (await AccountReach.CheckAsync(accounts, current, id, cancellationToken) is { } refused)
             return refused is NotFound notFound ? notFound : (ForbidHttpResult)refused;
         var revoked = await links.RevokeAllAsync(id, cancellationToken);
