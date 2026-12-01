@@ -196,7 +196,9 @@ Tidy, one component per commit, worst first (add one line per component when sta
   `ViewingChecks` (one method per group of settings) with `SettingErrors` keeping the first message of a key;
   `SettingsService.Validate` calls it (`SettingsService.cs` 1149 -> 840 lines). The "99-line lambda"
   (`SettingsService.cs:235`) is `SaveChangesAsync`, an item of its own below
-- [ ] `SettingsService.SaveChangesAsync` (129 lines)
+- [x] `SettingsService.SaveChangesAsync` (129 lines; 2026-12-01): its refusals pinned first (`SettingChangeRefusalTests`:
+  each message, the first of a key kept); its steps in `LevelChange` (`Of`, `Read`, `WriteOver`, `TenantRows`) and
+  `SaveLayerAsync`
 - [ ] `Uploads.FinishAsync`, `AppendAsync`
 - [x] `SimilarVideoFinder.RunAsync` (139, nested 4) and `FindAsync` (70) (2026-12-01): steps, the groups in
   `SimilarVideoGroups`; pinned without ffmpeg by fake trickplay files (`SimilarVideoFinderTests`)
@@ -207,7 +209,9 @@ Tidy, one component per commit, worst first (add one line per component when sta
   `TrickplayArguments`; its constructor's 8 parameters left (its `OnChange` subscription can't move to a primary
   constructor without changing when it is made): phase 6's split
 - [ ] `ZipDirectory.Read`
-- [ ] `ZipWriter.AddFileAsync` (+ `AddCentral`, `WriteLocal` parameters)
+- [x] `ZipWriter.AddFileAsync` (+ `AddCentral`, `WriteLocal` parameters) (2026-12-01): `EntryHeader` and `EntryData`;
+  `FileHeader`, `StartEncryption`, `WriteDataAsync`, `PatchLocal`. Checked by zips byte for byte the same before and
+  after (a probe test, not kept: every level, empty files, a folder, a Unicode name, unknown length, 70 000 entries)
 - [ ] `FileContent.OverwriteAsync`
 - [ ] `InstallationSettings`
 - [ ] The rest of the server list (`measure.mjs --area server`), nested ones included; done so far:
@@ -224,7 +228,8 @@ Tidy, one component per commit, worst first (add one line per component when sta
 
 ### Phase 6: classes (one item each; its split written here before starting)
 
-- [ ] `FileJobs` (with `ExtractAsync`, `CompressAsync`)
+- [ ] `FileJobs` (with `ExtractAsync`, `CompressAsync`): both in steps since 2026-12-01 (`ExtractionRun`, `CompressionRun`;
+  pinned: a .gz of one file, an empty archive, a cut zip); the class itself (1190 lines, 13+ dependencies) is left
 - [ ] `Trash`
 - [ ] `PathMoves`
 - [ ] `FileOperations` (with `MoveOnDiskAsync`)
