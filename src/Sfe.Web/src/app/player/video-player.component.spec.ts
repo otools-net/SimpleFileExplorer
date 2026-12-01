@@ -276,7 +276,14 @@ describe('VideoPlayerComponent', () => {
     describe('conversion by the server', () => {
         @Component({
             imports: [VideoPlayerComponent],
-            template: `<sfe-video-player src="api/v1/files/raw/clip.avi" [stream]="stream()" [startAt]="startAt()" (unsupported)="failures.push($event)" />`,
+            template: `
+                <sfe-video-player
+                    src="api/v1/files/raw/clip.avi"
+                    [stream]="stream()"
+                    [startAt]="startAt()"
+                    (unsupported)="failures.push($event)"
+                />
+            `,
         })
         class StreamHost {
             readonly stream = signal<VideoStream | null>(null);
