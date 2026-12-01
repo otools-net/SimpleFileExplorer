@@ -48,52 +48,11 @@ public sealed class DuplicateRemover(
         }
 
         if (!paths.TryResolve(relativePath, out var remove) || !File.Exists(remove))
-        {
-            return DuplicateRemoval.Fail(
-                DuplicateRemovalStatus.Invalid,
-                $"“{relativePath}” is not a file of the library.",
-                "path"
-            );
-        }
-
+            return NotAFile(relativePath, "path");
         if (!paths.TryResolve(relativeKeep, out var keep) || !File.Exists(keep))
-        {
-            return DuplicateRemoval.Fail(
-                DuplicateRemovalStatus.Invalid,
-                $"“{relativeKeep}” is not a file of the library.",
-                "keep"
-            );
-        }
-
-        try
-        {
-            if (LibraryPaths.PathComparer.Equals(remove, keep) || FileIdentity.SameFile(remove, keep))
-            {
-                return DuplicateRemoval.Fail(
-                    DuplicateRemovalStatus.Invalid,
-                    "Both paths lead to the same file (through a folder link): deleting one would delete the only "
-                        + "copy.",
-                    "keep"
-                );
-            }
-
-            if (!await FileIdentity.SameContentAsync(remove, keep, cancellationToken))
-            {
-                return DuplicateRemoval.Fail(
-                    DuplicateRemovalStatus.Invalid,
-                    "The files are not identical: their content differs past the part the fingerprint covers. "
-                        + "Nothing was deleted.",
-                    "keep"
-                );
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return DuplicateRemoval.Fail(
-                DuplicateRemovalStatus.Failed,
-                $"The files could not be compared: {ex.Message}"
-            );
-        }
+            return NotAFile(relativeKeep, "keep");
+        if (await RefuseOtherContentAsync(remove, keep, cancellationToken) is { } refused)
+            return refused;
 
         using var operation = scans.TryBeginOperation(remove);
         if (operation is null)
@@ -116,21 +75,85 @@ public sealed class DuplicateRemover(
 
         // Tags first: if the delete then fails, both copies have them, which loses nothing.
         if (ids.TryGetValue(remove, out var removeId))
-        {
-            await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-            var moved = await db
-                .FileTags.Where(l => l.FileId == removeId)
-                .Select(l => l.TagId)
-                .ToListAsync(cancellationToken);
-            var existing = await db
-                .FileTags.Where(l => l.FileId == keepId)
-                .Select(l => l.TagId)
-                .ToListAsync(cancellationToken);
-            foreach (var tagId in moved.Except(existing))
-                db.FileTags.Add(new FileTag { FileId = keepId, TagId = tagId });
-            await db.SaveChangesAsync(cancellationToken);
-        }
+            await GiveTagsAsync(removeId, keepId, cancellationToken);
+        return await DeleteAsync(relativePath, remove, keep, actor, cancellationToken);
+    }
 
+    private static DuplicateRemoval NotAFile(string? relativePath, string field) =>
+        DuplicateRemoval.Fail(DuplicateRemovalStatus.Invalid, $"“{relativePath}” is not a file of the library.", field);
+
+    /// <summary>
+    /// Refuses two paths of one file (a folder link, a hard link) and files whose content differs: the copy kept
+    /// must hold the same bytes.
+    /// </summary>
+    /// <returns>null when <paramref name="remove"/> may go.</returns>
+    private static async Task<DuplicateRemoval?> RefuseOtherContentAsync(
+        string remove,
+        string keep,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            if (LibraryPaths.PathComparer.Equals(remove, keep) || FileIdentity.SameFile(remove, keep))
+            {
+                return DuplicateRemoval.Fail(
+                    DuplicateRemovalStatus.Invalid,
+                    "Both paths lead to the same file (through a folder link): deleting one would delete the only "
+                        + "copy.",
+                    "keep"
+                );
+            }
+
+            if (!await FileIdentity.SameContentAsync(remove, keep, cancellationToken))
+            {
+                return DuplicateRemoval.Fail(
+                    DuplicateRemovalStatus.Invalid,
+                    "The files are not identical: their content differs past the part the fingerprint covers. "
+                        + "Nothing was deleted.",
+                    "keep"
+                );
+            }
+
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return DuplicateRemoval.Fail(
+                DuplicateRemovalStatus.Failed,
+                $"The files could not be compared: {ex.Message}"
+            );
+        }
+    }
+
+    /// <summary>Gives the copy kept the tags of the one removed that it lacks.</summary>
+    private async Task GiveTagsAsync(int removeId, int keepId, CancellationToken cancellationToken)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var moved = await db
+            .FileTags.Where(l => l.FileId == removeId)
+            .Select(l => l.TagId)
+            .ToListAsync(cancellationToken);
+        var existing = await db
+            .FileTags.Where(l => l.FileId == keepId)
+            .Select(l => l.TagId)
+            .ToListAsync(cancellationToken);
+        foreach (var tagId in moved.Except(existing))
+            db.FileTags.Add(new FileTag { FileId = keepId, TagId = tagId });
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Moves <paramref name="remove"/> to the trash, or deletes it for good when the space deletes permanently.
+    /// </summary>
+    private async Task<DuplicateRemoval> DeleteAsync(
+        string? relativePath,
+        string remove,
+        string keep,
+        FileActor actor,
+        CancellationToken cancellationToken
+    )
+    {
         // The trash then takes its index row (not kept as a missing file: its tags are on the copy kept) and keeps its
         // tags with it for a restore.
         var relative = paths.ToRelative(remove)!; // resolved in the library above
