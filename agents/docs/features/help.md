@@ -55,3 +55,6 @@ Release 2.0 step 5.1 (2026-11-27).
 - English only (release 2.0 step 2.2: languages prepared, not translated).
 - `api.service.ts` is the only file making requests: `helpPage` asks for `responseType: 'text'` through `send`.
 - jsdom has no `Element.scrollTo`: the page resets `scrollTop` instead.
+- Scrolling to `#section` waits for `afterNextRender`: a component effect runs before the template, while the article
+  is still `[hidden]`, and `scrollIntoView` then does nothing. Pictures above the heading load later and push it
+  down, so each one's `load` scrolls again, until the reader scrolls (wheel, pointer, key on `.help-main`).

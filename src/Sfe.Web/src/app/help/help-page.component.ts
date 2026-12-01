@@ -1,4 +1,5 @@
 import {
+    afterNextRender,
     ChangeDetectionStrategy,
     Component,
     computed,
@@ -6,6 +7,7 @@ import {
     effect,
     ElementRef,
     inject,
+    Injector,
     signal,
     untracked,
     viewChild,
@@ -46,6 +48,11 @@ export class HelpPageComponent {
     private readonly fragment = toSignal(this.route.fragment);
     private readonly links = helpMarkdownLinks(API_BASE);
     private readonly content = viewChild<ElementRef<HTMLElement>>('content');
+    private readonly injector = inject(Injector);
+    /** The section last asked for (null: the top of the page). */
+    private section: string | null = null;
+    /** Pictures above the heading asked for: it is brought back in view as each loads, until the reader scrolls. */
+    private pictures = new AbortController();
     private loading: AbortController | null = null;
 
     protected readonly page = computed(() => this.query()?.get('page') || HELP_HOME);
@@ -79,7 +86,10 @@ export class HelpPageComponent {
             const section = this.fragment();
             if (this.state() === 'ready') untracked(() => this.scrollTo(section ?? null));
         });
-        inject(DestroyRef).onDestroy(() => this.loading?.abort());
+        inject(DestroyRef).onDestroy(() => {
+            this.loading?.abort();
+            this.pictures.abort();
+        });
     }
 
     /** The query of a page's address (none for the first page), for `routerLink`. */
@@ -148,14 +158,34 @@ export class HelpPageComponent {
         this.scrollTo(this.fragment() ?? null);
     }
 
+    /** The reader scrolls: a picture loading later no longer brings the heading back. */
+    protected stopFollowing(): void {
+        this.pictures.abort();
+    }
+
+    /** Scrolls once the page is shown (it is hidden until the view updates), then as each picture above loads. */
     private scrollTo(section: string | null): void {
+        this.section = section;
+        this.stopFollowing();
+        afterNextRender(() => this.scrollNow(section), { injector: this.injector });
+    }
+
+    private scrollNow(section: string | null): void {
         const element = this.content()?.nativeElement;
-        if (!element) return;
+        if (!element || section !== this.section) return;
         const target = section ? element.querySelector(`#md-${CSS.escape(section)}`) : null;
-        if (target) target.scrollIntoView({ block: 'start' });
-        else {
+        if (!target) {
             const main = element.closest('.help-main');
             if (main) main.scrollTop = 0;
+            return;
+        }
+        const scroll = () => target.scrollIntoView({ block: 'start' });
+        scroll();
+        this.stopFollowing();
+        const signal = (this.pictures = new AbortController()).signal;
+        for (const picture of element.querySelectorAll('img')) {
+            const above = picture.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING;
+            if (above && !picture.complete) picture.addEventListener('load', () => scroll(), { signal });
         }
     }
 }

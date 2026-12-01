@@ -46,7 +46,13 @@
             </ul>
         }
     </nav>
-    <main class="help-main" aria-live="polite">
+    <main
+        class="help-main"
+        aria-live="polite"
+        (wheel)="stopFollowing()"
+        (pointerdown)="stopFollowing()"
+        (keydown)="stopFollowing()"
+    >
         @if (search().trim()) {
             <section class="help-results">
                 <h1 i18n>Search the help</h1>

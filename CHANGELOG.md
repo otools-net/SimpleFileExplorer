@@ -73,6 +73,8 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 ### Fixed
 
 - **The picture editor no longer holds a whole picture in memory while saving**: what the browser sends (up to
+- **Help links to a heading open the page at that heading** (`help?page=…#section`): it scrolled while the page
+  was still hidden, and the pictures above, loading after, pushed the heading down.
   200 MB) goes through a temporary file of the work folder.
 - **Flash viewer on Safari (iPhone, iPad, Mac):** movies play; Ruffle's player was refused there and only an error
   showed.

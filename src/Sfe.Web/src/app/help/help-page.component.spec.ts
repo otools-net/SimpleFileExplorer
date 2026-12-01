@@ -22,6 +22,8 @@ const PAGES: Record<string, string> = {
         '',
         '![The grid](../images/library-grid.png)',
         '',
+        '![The list](../images/library-list.png)',
+        '',
         'Who may: [rights](../reference/rights.md#every-right). [Below](#layouts).',
         '',
         '## Layouts',
@@ -106,6 +108,27 @@ describe('HelpPageComponent', () => {
         expect(TestBed.inject(Router).url).toBe('/help?page=reference%2Frights.md#every-right');
         expect(api.helpPage).toHaveBeenLastCalledWith('reference/rights.md', expect.any(AbortSignal));
         await vi.waitFor(() => expect(article(element).querySelector('h1')!.textContent).toBe('Rights'));
+    });
+
+    it('opens at the heading of the address, kept there as the pictures above it load', async () => {
+        const complete = vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(false);
+        const scrolled: string[] = [];
+        vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
+            scrolled.push(`${this.id}${this.closest('[hidden]') ? ' (hidden)' : ''}`);
+        });
+        const element = await open('/help?page=user-guide%2Fbrowsing.md#layouts');
+        const [grid, list] = [...article(element).querySelectorAll('img')];
+
+        expect(scrolled.at(-1)).toBe('md-layouts');
+        expect(scrolled).not.toContain('md-layouts (hidden)');
+        scrolled.length = 0;
+        grid.dispatchEvent(new Event('load'));
+        expect(scrolled).toEqual(['md-layouts']);
+
+        element.querySelector('.help-main')!.dispatchEvent(new Event('wheel'));
+        list.dispatchEvent(new Event('load'));
+        expect(scrolled).toEqual(['md-layouts']);
+        complete.mockRestore();
     });
 
     it('searches the titles and headings, and opens a result', async () => {
