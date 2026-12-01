@@ -453,6 +453,40 @@ public sealed class EditorTests
     }
 
     [TestMethod]
+    public async Task SavingOverAMissingOrReadOnlyPictureOrWithoutASessionIsRefused()
+    {
+        var factory = Factory();
+        var admin = await ApiClients.SetUpAsync(factory, TestContext.CancellationToken);
+        var file = _library.FullPath("Media/beach.jpg");
+        await File.WriteAllBytesAsync(file, Jpeg(40, 30), TestContext.CancellationToken);
+
+        using var missing = await PutImageAsync(admin, "Media/nothing.jpg", Jpeg(20, 30), "*", "s1");
+        using var noSession = await PutImageAsync(admin, "Media/beach.jpg", Jpeg(20, 30), "*", "../s1");
+        File.SetAttributes(file, FileAttributes.ReadOnly);
+        HttpResponseMessage readOnly;
+        try
+        {
+            readOnly = await PutImageAsync(admin, "Media/beach.jpg", Jpeg(20, 30), "*", "s1");
+        }
+        finally
+        {
+            File.SetAttributes(file, FileAttributes.Normal);
+        }
+        using var problem = readOnly;
+
+        Assert.AreEqual(HttpStatusCode.NotFound, missing.StatusCode);
+        Assert.AreEqual(HttpStatusCode.BadRequest, noSession.StatusCode);
+        Assert.AreEqual(HttpStatusCode.Conflict, readOnly.StatusCode);
+        Assert.AreEqual(
+            TextEndpoints.ReadOnlyType,
+            (await readOnly.Content.ReadFromJsonAsync<JsonElement>(TestContext.CancellationToken))
+                .GetProperty("type")
+                .GetString()
+        );
+        CollectionAssert.AreEqual(Jpeg(40, 30), await File.ReadAllBytesAsync(file, TestContext.CancellationToken));
+    }
+
+    [TestMethod]
     public async Task TheOutputFolderIsASettingOfEachLibrary()
     {
         var factory = Factory();
