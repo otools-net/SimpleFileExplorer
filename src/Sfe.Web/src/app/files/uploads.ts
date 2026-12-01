@@ -2,7 +2,7 @@ import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { Api, ApiError } from '../core/api.service';
 import { ConfigService } from '../core/config.service';
 import { isFileConflict, LibraryItem } from '../core/models';
-import { ConflictChoice, UploadInfo } from './file.models';
+import { ConflictChoice } from './file.models';
 import { baseName } from '../core/paths';
 import { Rights } from '../core/rights';
 import { UsableConnections } from '../core/usable-connections';
@@ -14,6 +14,7 @@ import { showsTarget, uploadConnection } from './upload-places';
 import { quoted } from './file-dialog-texts';
 import { notSaved, tooLargeToast, uploadedToast } from './upload-texts';
 import { PickedFile, UploadBatch, UploadItem, UploadState } from './upload.models';
+import { findInterrupted, UploadParts } from './upload-parts';
 
 /** Bytes per chunk: well under the server's 16 MB and the usual proxy limits once raised from their defaults. */
 export const CHUNK_BYTES = 8 * 1024 * 1024;
@@ -44,7 +45,7 @@ export class UploadQueue {
     /** The batches shown in the operations panel, newest first. */
     readonly batches = signal<UploadBatch[]>([]);
 
-    private nextKey = 0;
+    private readonly made = new UploadParts();
     /** Halved when a proxy in front of the server refuses a chunk as too large, for the rest of the page's uploads. */
     private chunkBytes = CHUNK_BYTES;
     private running = 0;
@@ -86,52 +87,75 @@ export class UploadQueue {
         const writable = (await this.connections.load()).filter((connection) => connection.access === 'write');
         const places = [null, ...writable.map((connection) => connection.id)];
         const lists = await Promise.all(places.map((place) => this.api.uploads(false, place).catch(() => [])));
-        const batches = places.flatMap((place, i) => this.interruptedBatches(lists[i], place));
+        const batches = places.flatMap((place, i) => this.made.interruptedBatches(lists[i], place));
         if (batches.length) this.batches.update((list) => [...list, ...batches]);
     }
 
     /** Uploads `files` into the folder `target` of `connection` (the library's: null): names taken are asked first. */
     async add(files: PickedFile[], target: string, connection = uploadConnection(this.config)): Promise<void> {
         if (!files.length) return;
-        const fresh: UploadItem[] = [];
-        const max = (this.config.config()?.files?.maxUploadMegabytes ?? 0) * 1024 * 1024;
-        const tooLarge = max ? files.filter((picked) => picked.file.size > max) : [];
-        if (tooLarge.length) {
-            const names = tooLarge.map((picked) => picked.name);
-            this.toasts.error(tooLargeToast(names, max / 1024 / 1024), 8000);
-            files = files.filter((picked) => !tooLarge.includes(picked));
-        }
-        for (const picked of files) {
-            // The same file as an interrupted upload into that folder: it goes on there.
-            const interrupted = this.findInterrupted(target, connection, picked);
-            if (interrupted) {
-                interrupted.file = picked.file;
-                interrupted.state = 'queued';
-                interrupted.message = null;
-            } else {
-                fresh.push(this.item(picked.file, picked.name, picked.file.size, picked.file.lastModified || null));
-            }
-        }
-        if (fresh.length) {
-            const batch = this.batch(target, fresh, connection);
-            this.batches.update((list) => [batch, ...list]);
-            try {
-                for (let i = 0; i < fresh.length; i += CHECK_BATCH) {
-                    const names = fresh.slice(i, i + CHECK_BATCH).map((item) => item.name);
-                    const check = await this.api.checkUploads(target, names, connection);
-                    batch.canReplace = check.canReplace;
-                    const taken = new Set(check.existing);
-                    for (const item of fresh.slice(i, i + CHECK_BATCH)) item.exists = taken.has(item.name);
-                }
-            } catch (error) {
-                for (const item of fresh) this.fail(item, (error as Error).message);
-                this.changed();
-                return;
-            }
-            for (const item of fresh) item.state = item.exists ? 'asking' : 'queued';
-        }
+        const fresh = this.queueOrResume(this.withoutTooLarge(files), target, connection);
+        if (fresh.length && !(await this.checkNames(fresh, target, connection))) return;
         this.changed();
         this.pump();
+    }
+
+    /** The files the space allows; a toast names those left out. */
+    private withoutTooLarge(files: PickedFile[]): PickedFile[] {
+        const max = (this.config.config()?.files?.maxUploadMegabytes ?? 0) * 1024 * 1024;
+        const tooLarge = max ? files.filter((picked) => picked.file.size > max) : [];
+        if (!tooLarge.length) return files;
+        const names = tooLarge.map((picked) => picked.name);
+        this.toasts.error(tooLargeToast(names, max / 1024 / 1024), 8000);
+        return files.filter((picked) => !tooLarge.includes(picked));
+    }
+
+    /** The same file as an interrupted upload into that folder goes on there; the others are new items. */
+    private queueOrResume(files: PickedFile[], target: string, connection: number | null): UploadItem[] {
+        const fresh: UploadItem[] = [];
+        for (const picked of files) {
+            const interrupted = findInterrupted(this.batches(), target, connection, picked);
+            if (!interrupted) {
+                fresh.push(
+                    this.made.item(picked.file, picked.name, picked.file.size, picked.file.lastModified || null),
+                );
+                continue;
+            }
+            interrupted.file = picked.file;
+            interrupted.state = 'queued';
+            interrupted.message = null;
+        }
+        return fresh;
+    }
+
+    /**
+     * A new batch of `fresh`, its names checked: those taken are asked about first. False when the check failed (the
+     * files are marked failed).
+     */
+    private async checkNames(fresh: UploadItem[], target: string, connection: number | null): Promise<boolean> {
+        const batch = this.made.batch(target, fresh, connection);
+        this.batches.update((list) => [batch, ...list]);
+        try {
+            await this.markTaken(batch, target, connection);
+        } catch (error) {
+            for (const item of fresh) this.fail(item, (error as Error).message);
+            this.changed();
+            return false;
+        }
+        for (const item of fresh) item.state = item.exists ? 'asking' : 'queued';
+        return true;
+    }
+
+    /** Asks the server which names of `batch` are taken, `CHECK_BATCH` at a time. */
+    private async markTaken(batch: UploadBatch, target: string, connection: number | null): Promise<void> {
+        for (let i = 0; i < batch.items.length; i += CHECK_BATCH) {
+            const part = batch.items.slice(i, i + CHECK_BATCH);
+            const names = part.map((item) => item.name);
+            const check = await this.api.checkUploads(target, names, connection);
+            batch.canReplace = check.canReplace;
+            const taken = new Set(check.existing);
+            for (const item of part) item.exists = taken.has(item.name);
+        }
     }
 
     /** The item a batch asks about now (the first name taken not answered yet). */
@@ -230,37 +254,13 @@ export class UploadQueue {
                 const start = { target: batch.target, name: item.name, size: item.size, modified };
                 item.id = (await this.api.startUpload(start, batch.connection)).id;
             }
+            const id = item.id;
             while (item.sent < item.size && item.state === 'uploading') {
-                const abort = new AbortController();
-                this.aborts.set(item.key, abort);
                 const before = item.sent;
-                try {
-                    const upload = await this.api.sendUploadChunk(
-                        item.id,
-                        item.sent,
-                        await readChunk(item.file!, item.sent, this.chunkBytes),
-                        abort.signal,
-                        batch.connection,
-                    );
-                    item.sent = upload.received;
-                    item.tries = 0;
-                } catch (error) {
-                    if ((item.state as UploadState) !== 'uploading') return;
-                    if (error instanceof ApiError && error.status === 404) {
-                        // Removed meanwhile (cancelled elsewhere, kept too long): start again.
-                        item.id = null;
-                        item.sent = 0;
-                        return this.upload(batch, item);
-                    }
-                    if (error instanceof ApiError && error.status === 413 && this.chunkBytes > MIN_CHUNK_BYTES) {
-                        this.chunkBytes = Math.max(MIN_CHUNK_BYTES, this.chunkBytes / 2);
-                        continue;
-                    }
-                    if (++item.tries >= TRIES || isRefusedChunk(error)) throw error;
-                    await delay(RETRY_DELAY * 2 ** (item.tries - 1));
-                } finally {
-                    this.aborts.delete(item.key);
-                }
+                const step = await this.sendChunk(batch, item, id);
+                if (step === 'stop') return;
+                if (step === 'restart') return this.upload(batch, item);
+                if (step === 'smaller') continue;
                 batch.sentHere += Math.max(0, item.sent - before);
                 this.changed();
             }
@@ -271,6 +271,44 @@ export class UploadQueue {
         } finally {
             this.changed();
         }
+    }
+
+    /**
+     * Sends the next chunk of `item` (upload `id`): `next` once sent, or after a failed try and its wait; `smaller`
+     * when a proxy refused its size; `restart` when the server lost the upload; `stop` when the item was paused or
+     * cancelled meanwhile. Throws after the last try, or for a chunk the server refuses.
+     */
+    private async sendChunk(batch: UploadBatch, item: UploadItem, id: string): Promise<ChunkStep> {
+        const abort = new AbortController();
+        this.aborts.set(item.key, abort);
+        try {
+            const chunk = await readChunk(item.file!, item.sent, this.chunkBytes);
+            const upload = await this.api.sendUploadChunk(id, item.sent, chunk, abort.signal, batch.connection);
+            item.sent = upload.received;
+            item.tries = 0;
+            return 'next';
+        } catch (error) {
+            return await this.chunkFailed(item, error);
+        } finally {
+            this.aborts.delete(item.key);
+        }
+    }
+
+    private async chunkFailed(item: UploadItem, error: unknown): Promise<ChunkStep> {
+        if ((item.state as UploadState) !== 'uploading') return 'stop';
+        if (error instanceof ApiError && error.status === 404) {
+            // Removed meanwhile (cancelled elsewhere, kept too long): start again.
+            item.id = null;
+            item.sent = 0;
+            return 'restart';
+        }
+        if (error instanceof ApiError && error.status === 413 && this.chunkBytes > MIN_CHUNK_BYTES) {
+            this.chunkBytes = Math.max(MIN_CHUNK_BYTES, this.chunkBytes / 2);
+            return 'smaller';
+        }
+        if (++item.tries >= TRIES || isRefusedChunk(error)) throw error;
+        await delay(RETRY_DELAY * 2 ** (item.tries - 1));
+        return 'next';
     }
 
     private async finish(batch: UploadBatch, item: UploadItem): Promise<void> {
@@ -316,67 +354,14 @@ export class UploadQueue {
         item.message = message;
     }
 
-    /** Batches of the uploads into `connection` (the library: null) a reload cut off, one per folder. */
-    private interruptedBatches(unfinished: UploadInfo[], connection: number | null): UploadBatch[] {
-        const byTarget = new Map<string, UploadInfo[]>();
-        for (const upload of unfinished) byTarget.set(upload.target, [...(byTarget.get(upload.target) ?? []), upload]);
-        return [...byTarget].map(([target, uploads]) =>
-            this.batch(
-                target,
-                uploads.map((upload) => ({
-                    ...this.item(null, upload.name, upload.size, upload.modified ? Date.parse(upload.modified) : null),
-                    id: upload.id,
-                    sent: upload.received,
-                    state: 'interrupted' as const,
-                })),
-                connection,
-            ),
-        );
-    }
-
-    private findInterrupted(target: string, connection: number | null, picked: PickedFile): UploadItem | null {
-        for (const batch of this.batches()) {
-            if (batch.target !== target || batch.connection !== connection) continue;
-            const match = batch.items.find(
-                (item) =>
-                    item.state === 'interrupted' &&
-                    item.name === picked.name &&
-                    item.size === picked.file.size &&
-                    (item.modified === null ||
-                        !picked.file.lastModified ||
-                        Math.abs(item.modified - picked.file.lastModified) < 2000),
-            );
-            if (match) return match;
-        }
-        return null;
-    }
-
-    private item(file: File | null, name: string, size: number, modified: number | null): UploadItem {
-        return {
-            key: ++this.nextKey,
-            file,
-            name,
-            size,
-            modified,
-            id: null,
-            sent: 0,
-            state: 'queued',
-            exists: false,
-            choice: 'ask',
-            message: null,
-            tries: 0,
-        };
-    }
-
-    private batch(target: string, items: UploadItem[], connection: number | null = null): UploadBatch {
-        return { key: ++this.nextKey, target, connection, items, canReplace: false, started: Date.now(), sentHere: 0 };
-    }
-
     /** The objects changed in place: a new list, for the panel. */
     private changed(): void {
         this.batches.update((list) => [...list]);
     }
 }
+
+/** What the sending loop does after a chunk (UploadQueue.sendChunk). */
+type ChunkStep = 'next' | 'smaller' | 'restart' | 'stop';
 
 function delay(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
