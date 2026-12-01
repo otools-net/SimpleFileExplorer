@@ -53,7 +53,7 @@ public sealed class ArchiveExtractorTests
             ("Empty/", null),
             ("Photos/año/día.txt", "unicode")
         );
-        var result = ArchiveExtractor.Extract(zip, ArchiveFormat.Zip, null, _into, null, Limits);
+        var result = ArchiveExtractor.Extract(new(zip, ArchiveFormat.Zip, null, _into, null, Limits));
 
         Assert.AreEqual(2, result.Files);
         Assert.AreEqual("hello", File.ReadAllText(Path.Combine(_into, "readme.txt")));
@@ -77,7 +77,9 @@ public sealed class ArchiveExtractorTests
     [DataRow("tree-zipcrypto.zip", ArchiveFormat.Zip, "secret")]
     public void TheSamplesComeOutWhole(string sample, ArchiveFormat format, string? password)
     {
-        var result = ArchiveExtractor.Extract(TestSamples.ArchiveOf(sample), format, password, _into, null, Limits);
+        var result = ArchiveExtractor.Extract(
+            new(TestSamples.ArchiveOf(sample), format, password, _into, null, Limits)
+        );
 
         Assert.AreEqual(Tree.Length, result.Files, sample);
         Assert.AreEqual(
@@ -102,7 +104,7 @@ public sealed class ArchiveExtractorTests
             .ReadEntries(rar, ArchiveFormat.Rar)
             .Count(entry => entry.Kind == ArchiveEntryKind.File);
 
-        var result = ArchiveExtractor.Extract(rar, ArchiveFormat.Rar, null, _into, null, Limits);
+        var result = ArchiveExtractor.Extract(new(rar, ArchiveFormat.Rar, null, _into, null, Limits));
 
         Assert.AreEqual(listed, result.Files, name);
         Assert.AreEqual(15_498, new FileInfo(Path.Combine(_into, "тест.txt")).Length, name);
@@ -116,7 +118,7 @@ public sealed class ArchiveExtractorTests
     public void EncryptedRarsComeOutWithTheirPassword(string name)
     {
         var rar = TestSamples.ThirdPartyOf("sharpcompress/" + name);
-        var result = ArchiveExtractor.Extract(rar, ArchiveFormat.Rar, "test", _into, null, Limits);
+        var result = ArchiveExtractor.Extract(new(rar, ArchiveFormat.Rar, "test", _into, null, Limits));
 
         Assert.IsGreaterThan(0, result.Files, name);
         Assert.AreEqual(15_498, new FileInfo(Path.Combine(_into, "тест.txt")).Length, name);
@@ -133,7 +135,7 @@ public sealed class ArchiveExtractorTests
         foreach (var password in new[] { "wrong", null })
         {
             var error = Assert.Throws<ArchiveException>(
-                () => ArchiveExtractor.Extract(archive, format, password, _into, null, Limits),
+                () => ArchiveExtractor.Extract(new(archive, format, password, _into, null, Limits)),
                 $"{sample} {password}"
             );
             Assert.IsTrue(error.NeedsPassword, $"{sample} {password}: {error.Message}");
@@ -158,12 +160,7 @@ public sealed class ArchiveExtractorTests
             Directory.CreateDirectory(into);
 
             var result = ArchiveExtractor.Extract(
-                tar,
-                gzip ? ArchiveFormat.TarGzip : ArchiveFormat.Tar,
-                null,
-                into,
-                null,
-                Limits
+                new(tar, gzip ? ArchiveFormat.TarGzip : ArchiveFormat.Tar, null, into, null, Limits)
             );
 
             Assert.AreEqual(2, result.Files, name);
@@ -186,7 +183,7 @@ public sealed class ArchiveExtractorTests
         // Into the second file's data (each entry: its pax header, its header, its data).
         File.WriteAllBytes(tar, bytes[..4584]);
 
-        var result = ArchiveExtractor.Extract(tar, ArchiveFormat.Tar, null, _into, null, Limits);
+        var result = ArchiveExtractor.Extract(new(tar, ArchiveFormat.Tar, null, _into, null, Limits));
 
         Assert.AreEqual("first", File.ReadAllText(Path.Combine(_into, "first.txt")));
         Assert.IsFalse(File.Exists(Path.Combine(_into, "second.txt")), "half a file is not written");
@@ -201,7 +198,7 @@ public sealed class ArchiveExtractorTests
         using (var stream = new GZipStream(file, CompressionLevel.Fastest))
             stream.Write("one file"u8);
 
-        var result = ArchiveExtractor.Extract(gz, ArchiveFormat.Single, null, _into, null, Limits);
+        var result = ArchiveExtractor.Extract(new(gz, ArchiveFormat.Single, null, _into, null, Limits));
 
         Assert.AreEqual(1, result.Files);
         Assert.AreEqual("one file", File.ReadAllText(Path.Combine(_into, "notes.txt")));
@@ -222,12 +219,7 @@ public sealed class ArchiveExtractorTests
         );
 
         var result = ArchiveExtractor.Extract(
-            zip,
-            ArchiveFormat.Zip,
-            null,
-            _into,
-            ["Photos/2024/Trip", "Photos/2024/a.jpg"],
-            Limits
+            new(zip, ArchiveFormat.Zip, null, _into, ["Photos/2024/Trip", "Photos/2024/a.jpg"], Limits)
         );
 
         Assert.AreEqual(3, result.Files);
@@ -259,7 +251,7 @@ public sealed class ArchiveExtractorTests
             ("dots.../x.txt", "x")
         );
 
-        var result = ArchiveExtractor.Extract(zip, ArchiveFormat.Zip, null, _into, null, Limits);
+        var result = ArchiveExtractor.Extract(new(zip, ArchiveFormat.Zip, null, _into, null, Limits));
 
         Assert.AreEqual(1, result.Files);
         Assert.AreEqual("fine", File.ReadAllText(Path.Combine(_into, "ok.txt")));
@@ -293,7 +285,7 @@ public sealed class ArchiveExtractorTests
             );
         }
 
-        var result = ArchiveExtractor.Extract(tar, ArchiveFormat.Tar, null, _into, null, Limits);
+        var result = ArchiveExtractor.Extract(new(tar, ArchiveFormat.Tar, null, _into, null, Limits));
 
         Assert.IsNull(new DirectoryInfo(Path.Combine(_into, "escape")).LinkTarget, "never a link");
         Assert.IsFalse(File.Exists(Path.Combine(_into, "hard")));
@@ -316,7 +308,7 @@ public sealed class ArchiveExtractorTests
         );
         TestArchives.PatchDirectory(zip, 24, BitConverter.GetBytes(1024u));
 
-        var result = ArchiveExtractor.Extract(zip, ArchiveFormat.Zip, null, _into, null, Limits);
+        var result = ArchiveExtractor.Extract(new(zip, ArchiveFormat.Zip, null, _into, null, Limits));
 
         Assert.IsFalse(File.Exists(Path.Combine(_into, "zeros.bin")), "its first KB is not left looking like the file");
         Assert.Contains(l => l.Name == "zeros.bin" && l.Reason.Contains("more data"), result.LeftOut);
@@ -342,7 +334,7 @@ public sealed class ArchiveExtractorTests
         bytes[at] = (byte)'O';
         File.WriteAllBytes(zip, bytes);
 
-        var result = ArchiveExtractor.Extract(zip, ArchiveFormat.Zip, null, _into, null, Limits);
+        var result = ArchiveExtractor.Extract(new(zip, ArchiveFormat.Zip, null, _into, null, Limits));
 
         Assert.IsFalse(File.Exists(Path.Combine(_into, "data.txt")));
         Assert.Contains(l => l.Reason.Contains("checksum"), result.LeftOut);
@@ -359,15 +351,7 @@ public sealed class ArchiveExtractorTests
         );
 
         var result = ArchiveExtractor.Extract(
-            zip,
-            ArchiveFormat.Zip,
-            null,
-            _into,
-            null,
-            Limits with
-            {
-                MaxCompressionRatio = 100,
-            }
+            new(zip, ArchiveFormat.Zip, null, _into, null, Limits with { MaxCompressionRatio = 100 })
         );
 
         Assert.IsFalse(File.Exists(Path.Combine(_into, "zeros.bin")));
@@ -387,7 +371,7 @@ public sealed class ArchiveExtractorTests
             ("x/inside.txt", "below a file")
         );
 
-        var result = ArchiveExtractor.Extract(zip, ArchiveFormat.Zip, null, _into, null, Limits);
+        var result = ArchiveExtractor.Extract(new(zip, ArchiveFormat.Zip, null, _into, null, Limits));
 
         Assert.AreEqual("first", File.ReadAllText(Path.Combine(_into, "same.txt")));
         Assert.AreEqual("a file", File.ReadAllText(Path.Combine(_into, "x")));
@@ -407,7 +391,7 @@ public sealed class ArchiveExtractorTests
             ("x/", null)
         );
 
-        var result = ArchiveExtractor.Extract(zip, ArchiveFormat.Zip, null, _into, null, Limits);
+        var result = ArchiveExtractor.Extract(new(zip, ArchiveFormat.Zip, null, _into, null, Limits));
 
         Assert.Contains(l => l.Name == "same.txt" && l.Reason.Contains("extracted before it"), result.LeftOut);
         Assert.Contains(l => l.Name == "x/inside.txt" && l.Reason.Contains("one of its folders"), result.LeftOut);
@@ -431,7 +415,7 @@ public sealed class ArchiveExtractorTests
             ("Photos/2024/b.txt", "b")
         );
 
-        var result = ArchiveExtractor.Extract(zip, ArchiveFormat.Zip, null, _into, null, Limits);
+        var result = ArchiveExtractor.Extract(new(zip, ArchiveFormat.Zip, null, _into, null, Limits));
 
         Assert.AreEqual((2, 2), (result.Files, result.Folders), "folders made on the way are not entries");
         Assert.IsTrue(Directory.Exists(Path.Combine(_into, "Photos", "2024")));
@@ -444,7 +428,7 @@ public sealed class ArchiveExtractorTests
         TestArchives.PatchDirectory(zip, 4, [0x14, 3]); // made by: Unix
         TestArchives.PatchDirectory(zip, 38, BitConverter.GetBytes(0x11A4u << 16)); // mode: a named pipe
 
-        var result = ArchiveExtractor.Extract(zip, ArchiveFormat.Zip, null, _into, null, Limits);
+        var result = ArchiveExtractor.Extract(new(zip, ArchiveFormat.Zip, null, _into, null, Limits));
 
         Assert.IsFalse(File.Exists(Path.Combine(_into, "pipe")));
         Assert.Contains(l => l.Name == "pipe" && l.Reason.Contains("neither a file nor a folder"), result.LeftOut);
@@ -462,7 +446,7 @@ public sealed class ArchiveExtractorTests
             ("Photos/a.txt", "a")
         );
 
-        var result = ArchiveExtractor.Extract(zip, ArchiveFormat.Zip, null, _into, ["Photos"], Limits);
+        var result = ArchiveExtractor.Extract(new(zip, ArchiveFormat.Zip, null, _into, ["Photos"], Limits));
 
         Assert.AreEqual((1, 0), (result.Files, result.LeftOutCount));
         Assert.AreEqual("a", File.ReadAllText(Path.Combine(_into, "Photos", "a.txt")));
@@ -491,7 +475,7 @@ public sealed class ArchiveExtractorTests
             );
         }
 
-        var result = ArchiveExtractor.Extract(tar, ArchiveFormat.Tar, null, _into, null, Limits);
+        var result = ArchiveExtractor.Extract(new(tar, ArchiveFormat.Tar, null, _into, null, Limits));
 
         Assert.AreEqual(2, result.Files);
         Assert.IsLessThan(
@@ -515,15 +499,7 @@ public sealed class ArchiveExtractorTests
         );
 
         var result = ArchiveExtractor.Extract(
-            zip,
-            ArchiveFormat.Zip,
-            null,
-            _into,
-            null,
-            Limits with
-            {
-                MaxEntries = 5,
-            }
+            new(zip, ArchiveFormat.Zip, null, _into, null, Limits with { MaxEntries = 5 })
         );
 
         Assert.AreEqual(5, result.Files);
@@ -537,11 +513,16 @@ public sealed class ArchiveExtractorTests
         var calls = 0;
 
         Assert.Throws<IOException>(() =>
-            ArchiveExtractor.Extract(zip, ArchiveFormat.Zip, null, _into, null, Limits, reserve: _ =>
-            {
-                if (++calls == 2)
-                    throw new IOException("full");
-            })
+            ArchiveExtractor.Extract(
+                new(zip, ArchiveFormat.Zip, null, _into, null, Limits)
+                {
+                    Reserve = _ =>
+                    {
+                        if (++calls == 2)
+                            throw new IOException("full");
+                    },
+                }
+            )
         );
         Assert.IsFalse(File.Exists(Path.Combine(_into, "b.txt")));
     }
@@ -554,14 +535,8 @@ public sealed class ArchiveExtractorTests
 
         Assert.Throws<OperationCanceledException>(() =>
             ArchiveExtractor.Extract(
-                zip,
-                ArchiveFormat.Zip,
-                null,
-                _into,
-                null,
-                Limits,
-                written: _ => cancel.Cancel(),
-                cancel: cancel.Token
+                new(zip, ArchiveFormat.Zip, null, _into, null, Limits) { Written = _ => cancel.Cancel() },
+                cancel.Token
             )
         );
         Assert.IsFalse(File.Exists(Path.Combine(_into, "b.txt")), "the file being written goes");
@@ -575,7 +550,7 @@ public sealed class ArchiveExtractorTests
         var folders = string.Join('/', Enumerable.Range(0, 4).Select(i => new string((char)('a' + i), 90)));
         var zip = TestArchives.Zip(_folder, "deep-names.zip", ($"{folders}/far.txt", "far"));
 
-        var result = ArchiveExtractor.Extract(zip, ArchiveFormat.Zip, null, _into, null, Limits);
+        var result = ArchiveExtractor.Extract(new(zip, ArchiveFormat.Zip, null, _into, null, Limits));
 
         var written = Path.Combine(_into, folders.Replace('/', Path.DirectorySeparatorChar), "far.txt");
         Assert.IsGreaterThan(300, written.Length);
@@ -589,15 +564,7 @@ public sealed class ArchiveExtractorTests
         var zip = TestArchives.Zip(_folder, "long.zip", ("short.txt", "s"), (new string('n', 150) + ".txt", "long"));
 
         var result = ArchiveExtractor.Extract(
-            zip,
-            ArchiveFormat.Zip,
-            null,
-            _into,
-            null,
-            Limits with
-            {
-                MaxFullPath = _into.Length + 100,
-            }
+            new(zip, ArchiveFormat.Zip, null, _into, null, Limits with { MaxFullPath = _into.Length + 100 })
         );
 
         Assert.AreEqual(1, result.Files);

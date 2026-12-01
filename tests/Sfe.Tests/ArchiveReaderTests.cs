@@ -533,12 +533,7 @@ public sealed class ArchiveReaderTests
         // Extracting reads them the same way (one pass, every CRC checked).
         var into = Path.Combine(_folder, "out");
         var result = ArchiveExtractor.Extract(
-            zip,
-            ArchiveFormat.Zip,
-            null,
-            into,
-            null,
-            new ExtractLimits(100, 1000, 10_000, PortableNames: false)
+            new(zip, ArchiveFormat.Zip, null, into, null, new ExtractLimits(100, 1000, 10_000, PortableNames: false))
         );
         Assert.AreEqual(0, result.LeftOutCount);
         Assert.AreEqual("An archive made for the tests.\n", File.ReadAllText(Path.Combine(into, "readme.txt")));

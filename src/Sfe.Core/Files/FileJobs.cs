@@ -666,18 +666,19 @@ public sealed class FileJobs(
             await using (var db = await dbFactory.CreateDbContextAsync(token))
                 maxFullPath = db.PathLengthLimit;
             var margin = Math.Max(0, settings.Files.MinimumFreeSpaceMegabytes) * 1024L * 1024;
-            var extracted = ArchiveExtractor.Extract(
+            var request = new ExtractRequest(
                 archive.Source,
                 archive.Format,
                 job.Password,
                 run.Partial,
                 job.Request.Entries,
-                LimitsOf(settings, maxFullPath),
-                reserve: FreeSpaceCheck(run.Partial, archive.Name, margin),
-                read: job.SetBytes,
-                cancel: token
-            );
-            return (extracted, null);
+                LimitsOf(settings, maxFullPath)
+            )
+            {
+                Reserve = FreeSpaceCheck(run.Partial, archive.Name, margin),
+                Read = job.SetBytes,
+            };
+            return (ArchiveExtractor.Extract(request, token), null);
         }
         catch (Exception ex)
         {
@@ -721,8 +722,7 @@ public sealed class FileJobs(
             if (DiskSpace.FreeBytes(partial) is { } free && free - size < margin)
             {
                 throw new NoRoomException(
-                    $"“{name}” was not extracted: the drive would keep less than {margin / 1024 / 1024:N0} MB "
-                        + $"free."
+                    $"“{name}” was not extracted: the drive would keep less than {margin / 1024 / 1024:N0} MB free."
                 );
             }
         };

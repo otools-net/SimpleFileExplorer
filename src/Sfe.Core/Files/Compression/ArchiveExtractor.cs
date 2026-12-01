@@ -17,46 +17,35 @@ public static class ArchiveExtractor
     private const int BufferSize = 1 << 20;
 
     /// <summary>
-    /// Extracts <paramref name="archive"/> into the folder <paramref name="into"/> (which exists). A wrong or missing
-    /// password throws (<see cref="ArchiveException.NeedsPassword"/>), as do the disk's errors; the caller removes what
-    /// was written.
+    /// Extracts the request's archive into its folder. A wrong or missing password throws
+    /// (<see cref="ArchiveException.NeedsPassword"/>), as do the disk's errors; the caller removes what was written.
     /// </summary>
-    /// <param name="chosen">
-    /// Paths inside the archive (segments joined by <c>/</c>, as the catalog gives them) to extract with what is below
-    /// them, each written from its own name (a chosen <c>a/b</c> is written as <c>b</c>); null: everything.
-    /// </param>
-    /// <param name="reserve">Told each file's declared size before it is written: throws when the disk can't take
-    /// it.</param>
-    /// <param name="read">How far into the archive's file the pass is.</param>
-    /// <param name="written">Bytes written, as they are.</param>
-    public static ExtractResult Extract(
-        string archive,
-        ArchiveFormat format,
-        string? password,
-        string into,
-        IReadOnlyCollection<string>? chosen,
-        ExtractLimits limits,
-        Action<long>? reserve = null,
-        Action<long>? read = null,
-        Action<long>? written = null,
-        CancellationToken cancel = default
-    )
+    public static ExtractResult Extract(ExtractRequest request, CancellationToken cancel = default)
     {
+        var chosen = request.Chosen;
         var extraction = new Extraction
         {
-            Archive = archive,
-            Format = format,
-            Root = Path.GetFullPath(into).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
-            Limits = limits,
+            Archive = request.Archive,
+            Format = request.Format,
+            Root = Path.GetFullPath(request.Into).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+            Limits = request.Limits,
             Picked = chosen is null ? null : new HashSet<string>(chosen, StringComparer.OrdinalIgnoreCase),
             PickedDepth = chosen is null || chosen.Count == 0 ? 0 : chosen.Max(path => path.Count(c => c == '/') + 1),
-            Reserve = reserve,
-            Written = written,
+            Reserve = request.Reserve,
+            Written = request.Written,
             Cancel = cancel,
         };
         try
         {
-            ArchiveReader.ReadThrough(archive, format, password, extraction.Take, read, cancel, limits.MaxSevenZipList);
+            ArchiveReader.ReadThrough(
+                request.Archive,
+                request.Format,
+                request.Password,
+                extraction.Take,
+                request.Read,
+                cancel,
+                request.Limits.MaxSevenZipList
+            );
         }
         catch (Stop stop)
         {
