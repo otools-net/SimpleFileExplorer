@@ -25,7 +25,10 @@
 </div>
 @for (section of sections(); track section.key) {
     <section class="trickplay-section">
-        <header><h3>{{ section.title }}</h3><span class="trickplay-count">{{ section.total ? section.total.toLocaleString() : '' }}</span></header>
+        <header>
+            <h3>{{ section.title }}</h3>
+            <span class="trickplay-count">{{ section.total ? section.total.toLocaleString() : '' }}</span>
+        </header>
         <ul class="trickplay-list">
             @for (item of section.rows; track $index) {
                 <li class="trickplay-row" [class]="item.status" [title]="item.path">
