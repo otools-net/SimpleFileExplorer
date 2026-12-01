@@ -1,0 +1,9 @@
+# 8004: Traefik with a file provider (its default certificate here).
+entryPoints:
+  websecure:
+    address: ":8004"
+providers:
+  file:
+    filename: /etc/traefik/dynamic.yml
+log:
+  level: ERROR

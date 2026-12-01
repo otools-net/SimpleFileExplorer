@@ -1,0 +1,12 @@
+http:
+  routers:
+    sfe:
+      rule: "Host(`sfe.test`)"
+      entryPoints: [websecure]
+      service: sfe
+      tls: {}
+  services:
+    sfe:
+      loadBalancer:
+        servers:
+          - url: "http://localhost:8080"

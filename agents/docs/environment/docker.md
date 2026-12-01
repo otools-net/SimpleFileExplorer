@@ -16,6 +16,9 @@ Files: `Dockerfile`, `build/docker/entrypoint.sh`, `.dockerignore`, `docker-comp
 - Environment: `Sfe__Mode=External`, `Urls=http://+:8080`, `ASPNETCORE_HTTP_PORTS=` (empty: else "Overriding
   HTTP_PORTS" at each start), `Sfe__Root=/library`, `Sfe__Thumbnails__FfmpegPath=/usr/bin/ffmpeg`,
   `Sfe__OpenBrowser=false`. `HostingKind.Docker` comes from the base image's `DOTNET_RUNNING_IN_CONTAINER`.
+- The entry point is `/bin/sh` (dash): an environment variable with a dot in its name (`Logging__LogLevel__Microsoft.
+  AspNetCore…`) never reaches SFE. Pass such a setting on the command line (`command:` in compose,
+  `--Logging:LogLevel:…=…`); checked 2026-12-01 by `agents/tools/proxy-check/`.
 - **Data folders by variable** (the entry point, not the app): `SFE_DATA` (content root), `SFE_DATABASE_DIR` →
   `ConnectionStrings__Sfe=Data Source=<dir>/sfe.db` (other spaces' databases go beside it, `tenants/`), `SFE_CACHE_DIR`
   → `Sfe__Thumbnails__CacheDirectory` (thumbnails, trickplay, fingerprints, spaces' caches, server work folder),

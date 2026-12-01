@@ -1,0 +1,37 @@
+# Proxy check: what SFE sees behind a reverse proxy
+
+What SFE takes for the visitor's address, scheme and host behind the usual reverse proxies, checked live in Docker
+(internet-exposure plan step 0.1, finding B1 of [security-audit-2026-12](../../docs/development/security-audit-2026-12.md)).
+How SFE reads a proxy: [security](../../docs/development/security.md), `LocalVisitor`, `UseForwardedHeaders`.
+
+```sh
+bash agents/tools/proxy-check/run.sh            # Git Bash; Docker Desktop started first
+bash agents/tools/proxy-check/run.sh --build    # rebuilds the SFE image from this checkout first
+bash agents/tools/proxy-check/run.sh --keep     # leaves it up (then: docker compose -p sfe-proxy-check down -v)
+```
+
+- SFE is the Docker image built from this checkout (`sfe:proxy-check`, built when missing: about 10 minutes the
+  first time), in **Local** mode, listening on `localhost:8080` only, set up with a fixed code and the account
+  `owner`.
+- Each proxy runs in a container sharing SFE's network (`network_mode: service:sfe`): it reaches SFE on localhost, as
+  a proxy on the same computer does. TLS on each with a self-signed certificate for `sfe.test`
+  (`%TEMP%/sfe-proxy-certs`, made once with openssl; Caddy and Traefik use their own).
+  - 8001 nginx, a bare `proxy_pass`; 8002 nginx with `Host`, `X-Forwarded-For`, `X-Forwarded-Proto` set.
+  - 8003 Caddy (`reverse_proxy`, `tls internal`); 8004 Traefik (file provider, its default certificate).
+  - 8005 Apache `ProxyPass`; 8006 the same with `ProxyPreserveHost On`.
+  - IIS (ARR) can't run here: not checked.
+- Two visitors, `visitor-a` (172.31.250.10) and `visitor-b` (.11), call `https://sfe.test:<port>`. Per proxy the
+  script reads:
+  - **Local gate:** anonymous `GET api/v1/browse`: 401 = Local mode's gate let the visitor through, 403 = refused.
+  - **Cookie Secure:** the sign-in's `Set-Cookie` (= SFE saw https).
+  - **onThisComputer:** `GET api/v1/installation` signed in (what `LocalVisitor.IsOnThisComputer` answered).
+  - **One sign-in limit for two visitors:** five wrong passwords from a for a name, then one from b: "Too many"
+    means b is blocked by a's failures.
+  - **Host SFE is given** (the "Request starting" log line, before `UseForwardedHeaders`) and **address seen** (the
+    "Sign-in refused … from" line).
+- The sign-in rate limit is raised (`SignInsPerMinute` 1000) so that the bare cases, all from 127.0.0.1, don't run
+  into it; the throttle is keyed the same way.
+- Light: SFE under 768 MB, the proxies a few MB each; the run itself takes about a minute once the image exists.
+- Afterwards, free the machine: `docker image rm sfe:proxy-check nginx:1.27-alpine caddy:2.8-alpine traefik:v3.1
+  httpd:2.4-alpine curlimages/curl:8.10.1`, `docker desktop stop`, `wsl --shutdown`.
+- Results: under B1 in the audit note.
