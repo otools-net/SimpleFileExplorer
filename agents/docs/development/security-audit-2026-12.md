@@ -363,6 +363,25 @@ security tests run. Findings continue the numbering; what was sound is said per 
 - **Status: fixed** (2026-12-01, plan 3.2a): `SearchQuery.MaxTerms` / `MaxLength` in `Parse`
   (`SearchTooLargeException`), `SearchProblems` answers 400 for every route and logs nothing.
 
+### 3.3 Connections behind the policy, transfers and sync (2026-12-01)
+
+- **Read:** `ConnectionSignInEndpoints`, `ConnectionPreviewEndpoints`, `WebDavApi` (redirects), `RemotePaths`,
+  `LibraryTransferEndpoint` (names), `SpooledUploads`, `ScheduledSyncRuns`, the provider notes. **Run:** every
+  connection, provider, transfer, sync, outbound and remote-index test (808 passed, 28 skipped: live servers, SQL
+  Server).
+- **Sound:** names that come from a provider are checked as typed ones before anything is written to the library
+  (`FileNames.Check`, the work folder's name) and refused in remote paths (`.`, `..`, `\`, control characters);
+  WebDAV follows one redirect only to the same server's folder address (credentials never go to another host);
+  Google Drive and Dropbox talk to fixed hosts, FTP's passive data only to the control address, SFTP keys are pinned;
+  spooled uploads check free space and are swept by age; previews and cached content are served only after the
+  connection is opened with the caller's rights. A scheduled sync run is a request of its owner built at run time:
+  an owner gone, turned off, out of the space or without `sync.manage` is a failed run saying why.
+- **Answer for plan step 6.1:** failed sign-ins to a provider are **not** limited: `authorize` / `authorize/complete`
+  carry no rate limit, so an account allowed to make connections can try passwords against any public WebDAV, SFTP
+  or FTP server through SFE as fast as the provider answers. Part of B8; 6.1 adds the limit.
+- Seen, not a finding: on a server switched from External to Local, a non-administrator's scheduled sync keeps
+  running as them (they made it while allowed; they can no longer see it). Left as is.
+
 ## Suggested order
 
 Cut into steps in [internet-exposure-plan.md](internet-exposure-plan.md).

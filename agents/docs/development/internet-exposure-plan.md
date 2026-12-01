@@ -166,7 +166,8 @@ here for each finding**. May be taken any time after phase 1; before phase 5 is 
     quiet through `SuppressDiagnosticsCallback`); the client shows the validation message as the error. `SearchQuery.MaxTerms` (40) and `MaxLength` (1 000) checked in
     `Parse`, a 400 with the reason under `q` from one exception handler for every route; tests; changelog; the
     search syntax page says so.
-- [ ] **3.3 Connections behind the policy, transfers and sync** (M–L): each provider's own code (paths, names,
+- [x] **3.3 Connections behind the policy, transfers and sync** (M–L). Done 2026-12-01: no new finding; provider
+  sign-ins are not limited (6.1 adds it): each provider's own code (paths, names,
   redirects, answers parsed), uploads kept on disk, the caches, `ScheduledSyncRuns` (who a scheduled run acts as),
   whether failed provider sign-ins are limited (5.1 needs the answer).
 - [ ] **3.4 Accounts, settings, logs, tasks, tags** (M): `AccessEndpoints`, `SettingsEndpoints`, `TenantEndpoints`,
