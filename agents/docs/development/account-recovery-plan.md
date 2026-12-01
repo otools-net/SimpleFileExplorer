@@ -87,10 +87,14 @@ moving what stays true into [accounts](../features/accounts.md) and a new featur
 
 ### Phase 2: e-mail addresses on accounts
 
-- [ ] **2.1 Address in the database** (S–M). `Users.Email` (nullable, 254), `Users.EmailConfirmed` (date, nullable);
+- [x] **2.1 Address in the database** (S–M). `Users.Email` (nullable, 254), `Users.EmailConfirmed` (date, nullable);
   migrations SQL Server + PostgreSQL, SQLite path; backups carry them ([backups](../features/backups.md));
   `UserInfo` / `UserInput` additive fields; checked with MailKit's `MailboxAddress.TryParse` plus length; path of an
   upgrade = nulls (nothing to do).
+  *Done:* migration `AccountEmail` (both providers); `UserInput.Email` null keeps, empty removes (older callers never
+  erase it); an administrator's address confirmed at once already here (D6), so 2.2 is the editor field, log line
+  and notice; space administrators can set it within `AccountReach` as they set passwords. Backups copy whole
+  databases: nothing to add. `Sfe.Client`'s facade has no accounts: Kiota's models regenerated only.
 - [ ] **2.2 Set by the administrator** (S). Account editor field (D6: confirmed at once), security log line, a notice
   mailed to the old address when it changes. Space administrators within `AccountReach`. Client spec, docs.
 - [ ] **2.3 Set by the account itself** (M). My account › E-mail (`me/email`: GET, `POST` begin → code mailed,

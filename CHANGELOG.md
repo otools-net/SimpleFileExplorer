@@ -7,6 +7,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Accounts can have an e-mail address** (for password resets by e-mail, coming next): `email` and
+  `emailConfirmed` in the accounts of `api/v1/access/users`; an address set by an administrator counts as confirmed.
+  Leaving `email` out of an update keeps the address; an empty one removes it. Existing accounts have none.
 - **E-mail settings** on Administration › System › E-mail (server administrators), and `Sfe:Mail:…` in the
   configuration: SFE can send mail through an SMTP server (STARTTLS or TLS required unless told otherwise) or write
   each message to a file. The page says what is missing, takes the SMTP password (kept protected, never shown

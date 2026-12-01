@@ -23,6 +23,9 @@ public sealed record MembershipInfo(int TenantId, int GroupId, string Group);
 /// <param name="Source"><c>local</c>, or the directory the account comes from (its password is checked there).</param>
 /// <param name="LockedOut">Too many failed sign-ins: locked until a while has passed or an administrator unlocks
 /// it.</param>
+/// <param name="Email">The account's e-mail address; null when it has none.</param>
+/// <param name="EmailConfirmed">When the address was confirmed (set by an administrator, or confirmed by the account
+/// with a code mailed to it); null while it isn't: it then receives no password reset.</param>
 public sealed record UserInfo(
     int Id,
     string UserName,
@@ -34,7 +37,9 @@ public sealed record UserInfo(
     bool LockedOut,
     DateTime Created,
     DateTime? LastSignIn,
-    IReadOnlyList<MembershipInfo> Groups
+    IReadOnlyList<MembershipInfo> Groups,
+    string? Email = null,
+    DateTime? EmailConfirmed = null
 );
 
 /// <param name="HomeFolder">The home folder of its members who chose none (`{user}`: the account's name); null for
@@ -54,6 +59,8 @@ public sealed record GroupInfo(
 /// <param name="GroupIds">The account's groups, replacing those it had in the libraries the change covers; null keeps
 /// them.</param>
 /// <param name="Unlock">Clears a lock left by failed sign-ins.</param>
+/// <param name="Email">The account's e-mail address, confirmed at once (set by an administrator); empty removes it;
+/// null keeps the current one.</param>
 public sealed record UserInput(
     string? UserName,
     string? DisplayName = null,
@@ -62,7 +69,8 @@ public sealed record UserInput(
     bool IsServerAdmin = false,
     bool Disabled = false,
     IReadOnlyList<int>? GroupIds = null,
-    bool Unlock = false
+    bool Unlock = false,
+    string? Email = null
 );
 
 /// <param name="Rights">The group's rights, replacing its current ones; null keeps them.</param>

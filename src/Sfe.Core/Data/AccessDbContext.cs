@@ -77,6 +77,7 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
             entity.ToTable("Users");
             entity.Property(u => u.UserName).HasMaxLength(MaxUserNameLength).IsRequired();
             entity.Property(u => u.DisplayName).HasMaxLength(200);
+            entity.Property(u => u.Email).HasMaxLength(Mail.MailAddresses.MaxLength);
             entity.Property(u => u.Source).HasMaxLength(32).IsUnicode(false).IsRequired();
             entity.Property(u => u.ExternalId).HasMaxLength(400);
             entity.Property(u => u.Kind).HasConversion<string>().HasMaxLength(16).IsUnicode(false);

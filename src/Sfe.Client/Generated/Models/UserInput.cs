@@ -24,6 +24,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public string DisplayName { get; set; }
 #endif
+        /// <summary>The email property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Email { get; set; }
+#nullable restore
+#else
+        public string Email { get; set; }
+#endif
         /// <summary>The groupIds property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -84,6 +92,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             {
                 { "disabled", n => { Disabled = n.GetBoolValue(); } },
                 { "displayName", n => { DisplayName = n.GetStringValue(); } },
+                { "email", n => { Email = n.GetStringValue(); } },
                 { "groupIds", n => { GroupIds = n.GetCollectionOfPrimitiveValues<int?>()?.AsList(); } },
                 { "isServerAdmin", n => { IsServerAdmin = n.GetBoolValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.UserKind>(); } },
@@ -101,6 +110,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("disabled", Disabled);
             writer.WriteStringValue("displayName", DisplayName);
+            writer.WriteStringValue("email", Email);
             writer.WriteCollectionOfPrimitiveValues<int?>("groupIds", GroupIds);
             writer.WriteBoolValue("isServerAdmin", IsServerAdmin);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.UserKind>("kind", Kind);

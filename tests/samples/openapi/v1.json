@@ -22606,6 +22606,19 @@
             "items": {
               "$ref": "#/components/schemas/MembershipInfo"
             }
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "emailConfirmed": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -22661,6 +22674,12 @@
           "unlock": {
             "type": "boolean",
             "default": false
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

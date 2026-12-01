@@ -16,6 +16,18 @@ public sealed class UserAccount
 
     public string? DisplayName { get; set; }
 
+    /// <summary>
+    /// The account's e-mail address (<see cref="Mail.MailAddresses.IsAddress"/>), for password resets and notices;
+    /// null when it has none. Not unique: a family may share one.
+    /// </summary>
+    public string? Email { get; set; }
+
+    /// <summary>
+    /// When <see cref="Email"/> was confirmed (set by an administrator, or by the account with a code mailed to it);
+    /// null while it isn't. Only a confirmed address receives password resets.
+    /// </summary>
+    public DateTime? EmailConfirmed { get; set; }
+
     /// <summary>Where the password is checked: <see cref="LocalSource"/> or a directory's name.</summary>
     public string Source { get; set; } = LocalSource;
 

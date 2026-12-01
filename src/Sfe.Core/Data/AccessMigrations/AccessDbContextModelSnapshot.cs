@@ -668,6 +668,13 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("Email")
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)");
+
+                    b.Property<DateTime?>("EmailConfirmed")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ExternalId")
                         .HasMaxLength(400)
                         .HasColumnType("nvarchar(400)");

@@ -5,6 +5,11 @@ Code: `src/Sfe.Core/Access/` (`AccessService`, `SignInService`, `IUserDirectory`
 Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, AccountSection). Sessions:
 [sessions-and-pipeline.md](../architecture/sessions-and-pipeline.md).
 
+- **E-mail address** (plan 2.1, [mail](mail.md)): `Users.Email` (254, not unique: a family may share one) and
+  `Users.EmailConfirmed` (null while not confirmed; only a confirmed address will receive resets). `UserInput.Email`:
+  null **keeps** it (older callers never erase it), empty removes it, an address replaces it, checked by
+  `MailAddresses.IsAddress` (`AccountEmails`). Set by an administrator it is confirmed at once (D6); the same address
+  in another case keeps its confirmation. Nullable columns: SQLite gets them at start, upgrades read them empty.
 - **Sessions as rows** (audit B6, plan 5.2a): table `Sessions` (32 random hex id, account, made, last use, address,
   browser in a few words: `BrowserNames`), the id in the cookie (`SfeSession.SessionClaim`). `SfeSession.SignInAsync`
   makes the row (a renewal keeps it), `SignOutAsync` removes it; the cookie's check (`ValidateAsync` →

@@ -27,6 +27,8 @@ export function user(id: number, userName: string, overrides: Partial<UserInfo> 
         created: '2026-01-01T00:00:00Z',
         lastSignIn: null,
         groups: [],
+        email: null,
+        emailConfirmed: null,
         ...overrides,
     };
 }

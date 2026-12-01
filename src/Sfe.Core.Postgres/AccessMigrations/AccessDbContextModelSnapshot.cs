@@ -669,6 +669,13 @@ namespace Otools.Net.Sfe.Core.Postgres.AccessMigrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<string>("Email")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<DateTime?>("EmailConfirmed")
+                        .HasColumnType("timestamp without time zone");
+
                     b.Property<string>("ExternalId")
                         .HasMaxLength(400)
                         .HasColumnType("character varying(400)");

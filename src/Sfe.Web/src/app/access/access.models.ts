@@ -63,6 +63,10 @@ export interface UserInfo {
     created: string;
     lastSignIn: string | null;
     groups: Membership[];
+    /** The account's e-mail address; null when it has none. */
+    email: string | null;
+    /** When the address was confirmed; null while it isn't (it then receives no password reset). */
+    emailConfirmed: string | null;
 }
 
 export interface GroupInfo {

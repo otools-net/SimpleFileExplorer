@@ -397,6 +397,8 @@ public sealed class AccessService(
             return AccessResult<UserInfo>.Invalid("kind", kindError);
         if (DisplayNameError(input.DisplayName) is { } displayError)
             return AccessResult<UserInfo>.Invalid("displayName", displayError);
+        if (AccountEmails.Error(input.Email) is { } emailError)
+            return AccessResult<UserInfo>.Invalid("email", emailError);
 
         var user = new UserAccount
         {
@@ -409,6 +411,7 @@ public sealed class AccessService(
             SecurityStamp = PasswordHashing.NewStamp(),
             Created = DateTime.UtcNow,
         };
+        AccountEmails.Apply(user, input.Email, user.Created);
         db.Users.Add(user);
         if (await ReplaceGroupsAsync(db, user, input.GroupIds ?? [], tenantScope, cancellationToken) is { } groupError)
             return AccessResult<UserInfo>.Invalid("groupIds", groupError);
@@ -467,6 +470,8 @@ public sealed class AccessService(
             return AccessResult<UserInfo>.Invalid("kind", kindError);
         if (DisplayNameError(input.DisplayName) is { } displayError)
             return AccessResult<UserInfo>.Invalid("displayName", displayError);
+        if (AccountEmails.Error(input.Email) is { } emailError)
+            return AccessResult<UserInfo>.Invalid("email", emailError);
 
         var losesAdmin = user.IsServerAdmin && !user.Disabled && (!isServerAdmin || input.Disabled);
         if (
@@ -486,6 +491,7 @@ public sealed class AccessService(
             userName = user.UserName;
         user.UserName = userName;
         user.DisplayName = Clean(input.DisplayName);
+        AccountEmails.Apply(user, input.Email, DateTime.UtcNow);
         user.Kind = input.Kind;
         user.IsServerAdmin = isServerAdmin;
         user.Disabled = input.Disabled;
@@ -829,7 +835,9 @@ public sealed class AccessService(
             u.LastSignIn,
             u.Groups.Where(m => m.Group is not null)
                 .Select(m => new MembershipInfo(m.Group!.TenantId, m.GroupId, m.Group.Name))
-                .ToList()
+                .ToList(),
+            u.Email,
+            u.EmailConfirmed
         );
 
     private static GroupInfo ToInfo(UserGroup g) =>
