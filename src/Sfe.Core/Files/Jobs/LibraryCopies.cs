@@ -162,58 +162,71 @@ public sealed class LibraryCopies(
         var originals = await db
             .Files.AsNoTracking()
             .Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, source))
-            .Select(f => new { f.Id, f.FullName })
+            .Select(f => new Original(f.Id, f.FullName))
             .ToListAsync(token);
         foreach (var original in originals)
             CopyCache(original.FullName, destination + original.FullName[source.Length..]);
-
         if (job.Request.KeepTags)
-        {
-            var ids = originals.Select(o => o.Id).ToList();
-            var tagged = (
-                await db
-                    .FileTags.AsNoTracking()
-                    .Where(l => ids.Contains(l.FileId))
-                    .Select(l => new { l.FileId, l.TagId })
-                    .ToListAsync(token)
-            )
-                .GroupBy(l => l.FileId)
-                .ToDictionary(
-                    g => destination + originals.First(o => o.Id == g.Key).FullName[source.Length..],
-                    g => g.Select(l => l.TagId).ToList(),
-                    LibraryPaths.PathComparer
-                );
-            if (tagged.Count > 0)
-            {
-                var copies = await indexer.IndexFilesAsync([.. tagged.Keys], token);
-                // Indexed, the copies may have the default tags of their folder already.
-                var copyIds = copies.Values.ToList();
-                var existing = (
-                    await db
-                        .FileTags.AsNoTracking()
-                        .Where(l => copyIds.Contains(l.FileId))
-                        .Select(l => new { l.FileId, l.TagId })
-                        .ToListAsync(token)
-                )
-                    .Select(l => (l.FileId, l.TagId))
-                    .ToHashSet();
-                foreach (var (file, tagIds) in tagged)
-                {
-                    if (copies.TryGetValue(file, out var fileId))
-                    {
-                        foreach (var tagId in tagIds.Where(t => !existing.Contains((fileId, t))))
-                            db.FileTags.Add(new FileTag { FileId = fileId, TagId = tagId });
-                    }
-                }
-                await db.SaveChangesAsync(token);
-            }
-        }
+            await CopyTagsAsync(db, originals, source, destination, token);
 
         if (isFolder)
             copiedFolders.Add(destinationPath);
         else
             await indexer.IndexFilesAsync([destination], token);
     }
+
+    /// <summary>
+    /// The tags of the originals given to their copies, once indexed; tags a copy has already (the default tags of its
+    /// folder) are not added twice.
+    /// </summary>
+    private async Task CopyTagsAsync(
+        SfeDbContext db,
+        List<Original> originals,
+        string source,
+        string destination,
+        CancellationToken token
+    )
+    {
+        var tagged = (await TagLinksAsync(db, [.. originals.Select(o => o.Id)], token))
+            .GroupBy(l => l.FileId)
+            .ToDictionary(
+                g => destination + originals.First(o => o.Id == g.Key).FullName[source.Length..],
+                g => g.Select(l => l.TagId).ToList(),
+                LibraryPaths.PathComparer
+            );
+        if (tagged.Count == 0)
+            return;
+
+        var copies = await indexer.IndexFilesAsync([.. tagged.Keys], token);
+        // Indexed, the copies may have the default tags of their folder already.
+        var existing = (await TagLinksAsync(db, [.. copies.Values], token)).ToHashSet();
+        foreach (var (file, tagIds) in tagged)
+        {
+            if (!copies.TryGetValue(file, out var fileId))
+                continue;
+            foreach (var tagId in tagIds.Where(t => !existing.Contains((fileId, t))))
+                db.FileTags.Add(new FileTag { FileId = fileId, TagId = tagId });
+        }
+        await db.SaveChangesAsync(token);
+    }
+
+    /// <summary>The tag links of the files <paramref name="fileIds"/>.</summary>
+    private static async Task<List<(int FileId, int TagId)>> TagLinksAsync(
+        SfeDbContext db,
+        List<int> fileIds,
+        CancellationToken token
+    )
+    {
+        var links = await db
+            .FileTags.AsNoTracking()
+            .Where(l => fileIds.Contains(l.FileId))
+            .Select(l => new { l.FileId, l.TagId })
+            .ToListAsync(token);
+        return [.. links.Select(l => (l.FileId, l.TagId))];
+    }
+
+    /// <summary>The index row of a file copied: its id and full path.</summary>
+    private sealed record Original(int Id, string FullName);
 
     /// <summary>
     /// The thumbnail and trickplay of a copy are those of its original (same content, same modification time).
