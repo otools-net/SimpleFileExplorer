@@ -264,7 +264,7 @@ public sealed class FileOperationsTests
         var rows = await before.Files.CountAsync(Token);
 
         var result = await Files.RenameAsync("RepeatedDir", "Renamed", Me, Token);
-        await _services.Get<PathMoves>().CacheMoves;
+        await _services.Get<PreviewCacheMoves>().CacheMoves;
 
         Assert.AreEqual(FileOperationStatus.Done, result.Status, result.Message);
         Assert.AreEqual(ItemKind.Directory, result.Item!.Kind);

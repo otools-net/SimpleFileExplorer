@@ -177,6 +177,10 @@ public static class ServiceCollectionExtensions
     {
         services.AddSingleton<EditedImages>();
         services.AddSingleton<WorkFolder>();
+        services.AddSingleton<IndexRowMoves>();
+        services.AddSingleton<LibraryPathMoves>();
+        services.AddSingleton<AccountPathMoves>();
+        services.AddSingleton<PreviewCacheMoves>();
         services.AddSingleton<PathMoves>();
         services.AddSingleton<TrashChanges>();
         services.AddSingleton<DeletedPreviews>();

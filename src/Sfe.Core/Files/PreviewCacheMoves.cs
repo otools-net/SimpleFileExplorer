@@ -2,14 +2,21 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Search;
+using Otools.Net.Sfe.Core.Thumbnails;
+using Otools.Net.Sfe.Core.Trickplay;
 
 namespace Otools.Net.Sfe.Core.Files;
 
 /// <summary>
-/// The cached previews (thumbnails, trickplay) following moved files: at once for a file, in the background for a
-/// folder.
+/// The cached previews (thumbnails, trickplay, with the video fingerprints) following moved files: at once for a file,
+/// in the background for a folder.
 /// </summary>
-public sealed partial class PathMoves
+public sealed class PreviewCacheMoves(
+    IDbContextFactory<SfeDbContext> dbFactory,
+    ThumbnailService thumbnails,
+    TrickplayService trickplay,
+    ILogger<PathMoves> logger
+)
 {
     /// <summary>Index rows read per round trip when the caches of a folder's files move.</summary>
     private const int CacheBatchSize = 1000;
@@ -26,6 +33,15 @@ public sealed partial class PathMoves
             lock (_cacheGate)
                 return _cacheMoves;
         }
+    }
+
+    /// <summary>The caches of what <paramref name="move"/> moved follow it.</summary>
+    internal void Follow(PathMove move)
+    {
+        if (move.IsFolder)
+            QueueCacheMoves(move.From, move.To);
+        else
+            MoveCache(move.From, move.To);
     }
 
     private void QueueCacheMoves(string from, string to)
