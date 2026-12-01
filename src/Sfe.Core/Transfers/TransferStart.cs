@@ -21,12 +21,16 @@ public sealed record TransferStart
     /// <summary>The folder they go into.</summary>
     public required TransferPlace To { get; init; }
 
+    /// <summary>What to do with a name already there: ask by default.</summary>
     public ConflictChoice Conflicts { get; init; } = ConflictChoice.Ask;
 
+    /// <summary>The side the items are read from.</summary>
     public required ITransferEndpoint Source { get; init; }
 
+    /// <summary>The side they are written into.</summary>
     public required ITransferEndpoint Target { get; init; }
 
+    /// <summary>The account the job acts for.</summary>
     public required FileActor Actor { get; init; }
 
     /// <summary>The person's access in the library, read again as the job runs (as file jobs read it).</summary>

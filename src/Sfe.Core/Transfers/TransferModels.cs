@@ -19,6 +19,7 @@ public sealed record TransferEntry(
 /// <summary>Where a transfer reads or writes: the library (no connection) or a connection, and a path there.</summary>
 public sealed record TransferPlace(int? ConnectionId, string Path)
 {
+    /// <summary>Whether it is the library (no connection).</summary>
     public bool IsLibrary => ConnectionId is null;
 }
 

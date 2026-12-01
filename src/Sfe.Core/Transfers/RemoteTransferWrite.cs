@@ -13,8 +13,10 @@ public sealed class RemoteTransferWrite(RemoteTransferEndpoint endpoint, string 
 {
     private bool _ended;
 
+    /// <inheritdoc/>
     public long Offset { get; private set; }
 
+    /// <inheritdoc/>
     public async Task WriteAsync(ReadOnlyMemory<byte> part, CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(_ended, this);
@@ -37,6 +39,7 @@ public sealed class RemoteTransferWrite(RemoteTransferEndpoint endpoint, string 
         }
     }
 
+    /// <inheritdoc/>
     public async Task<TransferEntry> CommitAsync(CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(_ended, this);
@@ -45,12 +48,14 @@ public sealed class RemoteTransferWrite(RemoteTransferEndpoint endpoint, string 
         return written;
     }
 
+    /// <inheritdoc/>
     public Task AbortAsync(CancellationToken cancellationToken)
     {
         _ended = true;
         return Task.CompletedTask;
     }
 
+    /// <inheritdoc/>
     public ValueTask DisposeAsync()
     {
         _ended = true;

@@ -12,11 +12,15 @@ public abstract class IncrementalContentHash : IDisposable
     /// <summary>The hash of everything appended, in lowercase hexadecimal.</summary>
     public abstract string Finish();
 
+    /// <summary>Releases the hash's algorithm.</summary>
     public void Dispose()
     {
         Dispose(true);
         GC.SuppressFinalize(this);
     }
 
+    /// <summary>
+    /// Releases the hash's algorithm; <paramref name="disposing"/> when called by <see cref="Dispose()"/>.
+    /// </summary>
     protected abstract void Dispose(bool disposing);
 }

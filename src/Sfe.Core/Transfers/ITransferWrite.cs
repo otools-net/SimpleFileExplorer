@@ -7,6 +7,7 @@ namespace Otools.Net.Sfe.Core.Transfers;
 /// </summary>
 public interface ITransferWrite : IAsyncDisposable
 {
+    /// <summary>Where the next part starts: the bytes written so far, or the offset the side was told.</summary>
     long Offset { get; }
 
     /// <summary>Writes the next part, which starts at <see cref="Offset"/>.</summary>

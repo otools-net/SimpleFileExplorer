@@ -8,8 +8,13 @@ namespace Otools.Net.Sfe.Core.Transfers;
 /// </summary>
 public static class ContentHashes
 {
+    /// <summary>Dropbox's content hash (SHA-256 of each 4 MB block's SHA-256).</summary>
     public const string Dropbox = "dropbox";
+
+    /// <summary>SHA-256 of the whole file.</summary>
     public const string Sha256 = "sha256";
+
+    /// <summary>MD5 of the whole file.</summary>
     public const string Md5 = "md5";
 
     /// <summary>A new hash of the kind <paramref name="name"/> names (any case); null for another kind.</summary>

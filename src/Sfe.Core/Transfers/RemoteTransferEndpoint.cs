@@ -33,11 +33,13 @@ public sealed class RemoteTransferEndpoint(
     private readonly Func<string, CancellationToken, Task>? _folderGone = side.FolderGone;
     private readonly RemoteTagPlace _place = new(side.ConnectionId, side.Capabilities.CaseInsensitiveNames);
 
+    /// <inheritdoc/>
     public string? HashName => _capabilities.ContentHash;
 
     /// <summary>The largest part the provider takes in one call; null when it sets no limit.</summary>
     internal long? MaxUploadPart => _capabilities.MaxUploadPart;
 
+    /// <inheritdoc/>
     public async Task<TransferEntry?> GetAsync(string path, CancellationToken cancellationToken)
     {
         if (!(await _checks.FoldersAsync(cancellationToken)).Sees(path))
@@ -49,6 +51,7 @@ public sealed class RemoteTransferEndpoint(
         return EntryOf(item);
     }
 
+    /// <inheritdoc/>
     public async IAsyncEnumerable<TransferEntry> ListAsync(
         string folder,
         [EnumeratorCancellation] CancellationToken cancellationToken
@@ -72,6 +75,7 @@ public sealed class RemoteTransferEndpoint(
         } while (cursor is not null);
     }
 
+    /// <inheritdoc/>
     public async Task<Stream> OpenReadAsync(TransferEntry file, long offset, CancellationToken cancellationToken)
     {
         await _checks.ReadableAsync(file.Path, cancellationToken);
@@ -104,6 +108,7 @@ public sealed class RemoteTransferEndpoint(
         }
     }
 
+    /// <inheritdoc/>
     public async Task<ITransferWrite> BeginWriteAsync(
         string folder,
         string name,
@@ -124,6 +129,7 @@ public sealed class RemoteTransferEndpoint(
         return new RemoteTransferWrite(this, upload, target);
     }
 
+    /// <inheritdoc/>
     public async Task<TransferEntry> CreateFolderAsync(string folder, string name, CancellationToken cancellationToken)
     {
         await _checks.WritableAsync(folder, name, cancellationToken);
@@ -147,6 +153,7 @@ public sealed class RemoteTransferEndpoint(
         }
     }
 
+    /// <inheritdoc/>
     public async Task<string> FreeNameAsync(
         string folder,
         string name,
@@ -167,6 +174,7 @@ public sealed class RemoteTransferEndpoint(
         throw new RemoteStorageException(RemoteErrorKind.Exists, $"No free name for “{name}”.");
     }
 
+    /// <inheritdoc/>
     public async Task RemoveForReplaceAsync(TransferEntry existing, CancellationToken cancellationToken)
     {
         await _checks.ChangeableAsync(existing.Path, Rights.DeleteFiles, cancellationToken);
@@ -181,6 +189,7 @@ public sealed class RemoteTransferEndpoint(
         await GoneAsync(entry, cancellationToken);
     }
 
+    /// <inheritdoc/>
     public async Task DeleteAsync(TransferEntry entry, CancellationToken cancellationToken)
     {
         await _checks.ChangeableAsync(entry.Path, Rights.DeleteFiles, cancellationToken);
@@ -197,6 +206,7 @@ public sealed class RemoteTransferEndpoint(
             await gone(entry.Path, cancellationToken);
     }
 
+    /// <inheritdoc/>
     public async Task<TransferSpace> FreeSpaceAsync(string folder, CancellationToken cancellationToken)
     {
         if (!_capabilities.FreeSpace)
@@ -205,21 +215,25 @@ public sealed class RemoteTransferEndpoint(
         return new TransferSpace(space?.Total is { } total ? Math.Max(0, total - space.Used) : null);
     }
 
+    /// <inheritdoc/>
     public Task AfterWriteAsync(TransferEntry written, CancellationToken cancellationToken)
     {
         listings.Forget(_connectionId);
         return Task.CompletedTask;
     }
 
+    /// <inheritdoc/>
     public async Task<IReadOnlyList<int>> TagsAsync(TransferEntry file, CancellationToken cancellationToken) =>
         tags is null || file.IsFolder ? [] : await tags.TagIdsAsync(_place, file.Path, cancellationToken);
 
+    /// <inheritdoc/>
     public async Task<bool> TagAsync(
         TransferEntry written,
         IReadOnlyList<int> tagIds,
         CancellationToken cancellationToken
     ) => tags is not null && await tags.AddAsync(_place, written.Path, tagIds, cancellationToken);
 
+    /// <inheritdoc/>
     public ValueTask DisposeAsync() => _storage.DisposeAsync();
 
     /// <summary>The next part of an upload, at <paramref name="offset"/>, a fresh stream for each try.</summary>

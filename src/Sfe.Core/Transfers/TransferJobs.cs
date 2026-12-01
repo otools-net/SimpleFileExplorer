@@ -71,6 +71,7 @@ public sealed class TransferJobs(
     public FileJobView? Retry(int jobId, TransferStart start) =>
         _retries.Claim(jobId) ? Start(start with { Retry = true }) : null;
 
+    /// <summary>Stops the jobs going on (the server stops).</summary>
     public void Dispose()
     {
         _shutdown.Cancel();

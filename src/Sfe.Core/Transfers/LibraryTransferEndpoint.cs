@@ -46,6 +46,7 @@ public sealed class LibraryTransferEndpoint : ITransferEndpoint
     /// <summary>None: the library keeps no content hash (a transfer computes the other side's).</summary>
     public string? HashName => null;
 
+    /// <inheritdoc/>
     public async Task<TransferEntry?> GetAsync(string path, CancellationToken cancellationToken)
     {
         if (!TryResolve(path, out var full, out var relative) || !IsThere(full) || _access.IsProtected(full))
@@ -53,6 +54,7 @@ public sealed class LibraryTransferEndpoint : ITransferEndpoint
         return await _access.MayAsync(relative, Rights.Browse) ? Entry(Info(full), relative) : null;
     }
 
+    /// <inheritdoc/>
     public async IAsyncEnumerable<TransferEntry> ListAsync(
         string folder,
         [EnumeratorCancellation] CancellationToken cancellationToken
@@ -73,6 +75,7 @@ public sealed class LibraryTransferEndpoint : ITransferEndpoint
         }
     }
 
+    /// <inheritdoc/>
     public async Task<Stream> OpenReadAsync(TransferEntry file, long offset, CancellationToken cancellationToken)
     {
         var (full, _) = await ReadableAsync(file.Path, isFolder: false);
@@ -90,6 +93,7 @@ public sealed class LibraryTransferEndpoint : ITransferEndpoint
         }
     }
 
+    /// <inheritdoc/>
     public async Task<ITransferWrite> BeginWriteAsync(
         string folder,
         string name,
@@ -121,6 +125,7 @@ public sealed class LibraryTransferEndpoint : ITransferEndpoint
         }
     }
 
+    /// <inheritdoc/>
     public async Task<TransferEntry> CreateFolderAsync(string folder, string name, CancellationToken cancellationToken)
     {
         var (folderFull, folderPath) = await WritableFolderAsync(folder);
@@ -144,6 +149,7 @@ public sealed class LibraryTransferEndpoint : ITransferEndpoint
         return Entry(new DirectoryInfo(full), path);
     }
 
+    /// <inheritdoc/>
     public Task<string> FreeNameAsync(string folder, string name, bool isFolder, CancellationToken cancellationToken)
     {
         if (!TryResolve(folder, out var folderFull, out var folderPath) || !Directory.Exists(folderFull))
@@ -157,6 +163,7 @@ public sealed class LibraryTransferEndpoint : ITransferEndpoint
         return Task.FromResult(FileNames.KeepBoth(name, isFolder, Taken) ?? throw Exists(name));
     }
 
+    /// <inheritdoc/>
     public async Task RemoveForReplaceAsync(TransferEntry existing, CancellationToken cancellationToken)
     {
         var (full, path) = ResolveExisting(existing.Path);
@@ -171,6 +178,7 @@ public sealed class LibraryTransferEndpoint : ITransferEndpoint
     public Task DeleteAsync(TransferEntry entry, CancellationToken cancellationToken) =>
         RemoveForReplaceAsync(entry, cancellationToken);
 
+    /// <inheritdoc/>
     public async Task DeleteSourceAsync(TransferEntry entry, CancellationToken cancellationToken)
     {
         var (full, path) = ResolveExisting(entry.Path);
@@ -182,12 +190,14 @@ public sealed class LibraryTransferEndpoint : ITransferEndpoint
         _library.Logger.LogInformation("{Account} moved {Path} out of the library", _actor.Name, path);
     }
 
+    /// <inheritdoc/>
     public Task<TransferSpace> FreeSpaceAsync(string folder, CancellationToken cancellationToken)
     {
         var full = TryResolve(folder, out var resolved, out _) ? resolved : Paths.Root;
         return Task.FromResult(new TransferSpace(RoomLeft(full) is { } room ? Math.Max(0, room) : null));
     }
 
+    /// <inheritdoc/>
     public async Task AfterWriteAsync(TransferEntry written, CancellationToken cancellationToken)
     {
         if (written.IsFolder || !TryResolve(written.Path, out var full, out _) || !File.Exists(full))
@@ -195,15 +205,18 @@ public sealed class LibraryTransferEndpoint : ITransferEndpoint
         await TryIndexAsync(full, cancellationToken);
     }
 
+    /// <inheritdoc/>
     public async Task<IReadOnlyList<int>> TagsAsync(TransferEntry file, CancellationToken cancellationToken) =>
         Tags is null || file.IsFolder ? [] : await Tags.TagIdsAsync(file.Path, cancellationToken);
 
+    /// <inheritdoc/>
     public async Task<bool> TagAsync(
         TransferEntry written,
         IReadOnlyList<int> tagIds,
         CancellationToken cancellationToken
     ) => Tags is not null && await Tags.AddAsync(written.Path, tagIds, cancellationToken);
 
+    /// <inheritdoc/>
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     /// <summary>Bytes the volume of <paramref name="full"/> takes above the minimum; null when unknown.</summary>
