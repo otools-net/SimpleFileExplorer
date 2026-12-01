@@ -1,0 +1,105 @@
+import { TestBed } from '@angular/core/testing';
+import { ApiMock, fakeConfig, item, loadConfig, mockApi, testProviders } from '../../../testing/fakes';
+import { ListingStore } from '../listing.store';
+import { SidebarService } from '../sidebar/sidebar.service';
+import { PreviewsService } from './previews.service';
+
+let api: ApiMock;
+let store: ListingStore;
+
+async function setUp(config = fakeConfig()): Promise<void> {
+    localStorage.clear();
+    api = mockApi();
+    TestBed.configureTestingModule({ providers: testProviders(api) });
+    await loadConfig(api, config);
+    store = TestBed.inject(ListingStore);
+    vi.spyOn(TestBed.inject(SidebarService), 'refresh').mockImplementation(() => {});
+    api.siblings.mockResolvedValue({ path: '', previous: null, next: null, position: 0, count: 0 });
+}
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('PreviewsService', () => {
+    it('tries an image itself, then its thumbnail; a video only has its thumbnail', async () => {
+        await setUp(fakeConfig({ largeImageSize: 1000 }));
+        const previews = TestBed.inject(PreviewsService);
+
+        expect(previews.sources(item('a b.jpg', { size: 10 }))).toEqual([
+            'api/v1/files/raw/a%20b.jpg',
+            'api/v1/thumbnails/a%20b.jpg',
+        ]);
+        expect(previews.sources(item('big.jpg', { size: 5000 }))).toEqual(['api/v1/thumbnails/big.jpg']);
+        expect(previews.sources(item('v.mp4'))).toEqual(['api/v1/thumbnails/v.mp4']);
+        expect(previews.sources(item('a.txt'))).toEqual([]);
+    });
+
+    it('tries a large image itself when asked for the original', async () => {
+        await setUp(fakeConfig({ largeImageSize: 1000 }));
+        const previews = TestBed.inject(PreviewsService);
+
+        expect(previews.sources(item('big.jpg', { size: 5000 }), true)).toEqual([
+            'api/v1/files/raw/big.jpg',
+            'api/v1/thumbnails/big.jpg',
+        ]);
+        expect(previews.sources(item('v.mp4'), true)).toEqual(['api/v1/thumbnails/v.mp4']);
+    });
+
+    it('shows images as they are without thumbnails, and videos without a preview', async () => {
+        await setUp(fakeConfig({ largeImageSize: 1000, features: { thumbnails: false, trickplay: false } }));
+        const previews = TestBed.inject(PreviewsService);
+
+        expect(previews.sources(item('big.jpg', { size: 5000 }))).toEqual(['api/v1/files/raw/big.jpg']);
+        expect(previews.sources(item('v.mp4'))).toEqual([]);
+    });
+
+    it('guesses the usual shape from the known ones, not swayed by panoramas', async () => {
+        await setUp();
+        const previews = TestBed.inject(PreviewsService);
+        const items = [item('a.jpg'), item('b.jpg'), item('c.jpg'), item('unknown.jpg')];
+        previews.learn('a.jpg', 1.5);
+        previews.learn('b.jpg', 1.5);
+        previews.learn('c.jpg', 40);
+
+        previews.scheduleGuess(() => items);
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+
+        expect(previews.knownRatio('a.jpg')).toBe(1.5);
+        expect(previews.knownRatio('unknown.jpg')).toBeNull();
+        // 40 counts as 4: (1.5 × 1.5 × 4)^(1/3).
+        expect(previews.ratioGuess()).toBeCloseTo(Math.cbrt(9), 3);
+    });
+
+    it('takes the shape of a file from the index until its preview tells', async () => {
+        await setUp();
+        const previews = TestBed.inject(PreviewsService);
+        const portrait = item('p.jpg', { width: 3000, height: 4000 });
+
+        expect(previews.shapeOf(portrait)).toBe(0.75);
+        expect(previews.shapeOf(item('unmeasured.jpg'))).toBeNull();
+        previews.learn('p.jpg', 0.8);
+        expect(previews.shapeOf(portrait)).toBe(0.8);
+    });
+
+    it('counts the indexed shapes in its guess before any preview loaded', async () => {
+        await setUp();
+        const previews = TestBed.inject(PreviewsService);
+
+        previews.scheduleGuess(() => [
+            item('a.jpg', { width: 4000, height: 3000 }),
+            item('b.jpg', { width: 3000, height: 4000 }),
+        ]);
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+
+        expect(previews.ratioGuess()).toBeCloseTo(1, 3);
+    });
+
+    it('has no guess before any preview loaded', async () => {
+        await setUp();
+        const previews = TestBed.inject(PreviewsService);
+
+        previews.scheduleGuess(() => [item('a.jpg')]);
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+
+        expect(previews.ratioGuess()).toBeNull();
+    });
+});
