@@ -88,47 +88,7 @@ public sealed partial class Trash
         var days = RetentionDays;
         try
         {
-            if (days == 0)
-            {
-                summary = "Nothing purged: the trash keeps everything until it is emptied.";
-            }
-            else
-            {
-                var limit = DateTime.UtcNow.AddDays(-days);
-                List<int> expired;
-                await using (var db = await dbFactory.CreateDbContextAsync(cancellationToken))
-                {
-                    expired = await db
-                        .TrashEntries.Where(t => t.DeletedAt < limit)
-                        .OrderBy(t => t.Id)
-                        .Select(t => t.Id)
-                        .ToListAsync(cancellationToken);
-                }
-
-                var failed = 0;
-                foreach (var id in expired)
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    try
-                    {
-                        if (await PurgeAsync(id, null, cancellationToken))
-                        {
-                            lock (_gate)
-                                _purged++;
-                        }
-                    }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                    {
-                        failed++;
-                        logger.LogWarning(ex, "Could not purge trash entry {Id}", id);
-                    }
-                }
-                summary =
-                    $"{_purged:N0} deleted for good after {days} days in the trash"
-                    + (failed > 0 ? $", {failed:N0} could not be" : string.Empty);
-                if (_purged > 0)
-                    logger.LogInformation("Trash purge: {Summary}", summary);
-            }
+            summary = await PurgeOlderThanAsync(days, cancellationToken);
         }
         catch (OperationCanceledException)
         {
@@ -144,6 +104,62 @@ public sealed partial class Trash
         lock (_gate)
             _state = TrashPurgeState.Idle;
         await run.CompleteAsync(outcome, summary);
+    }
+
+    /// <summary>The entries in the trash for more than <paramref name="days"/> purged: what the run says.</summary>
+    private async Task<string> PurgeOlderThanAsync(int days, CancellationToken cancellationToken)
+    {
+        if (days == 0)
+            return "Nothing purged: the trash keeps everything until it is emptied.";
+
+        var expired = await ExpiredAsync(days, cancellationToken);
+        var failed = 0;
+        foreach (var id in expired)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!await TryPurgeExpiredAsync(id, cancellationToken))
+                failed++;
+        }
+        var summary =
+            $"{_purged:N0} deleted for good after {days} days in the trash"
+            + (failed > 0 ? $", {failed:N0} could not be" : string.Empty);
+        if (_purged > 0)
+            logger.LogInformation("Trash purge: {Summary}", summary);
+        return summary;
+    }
+
+    /// <summary>The ids of the entries deleted more than <paramref name="days"/> ago, oldest first.</summary>
+    private async Task<List<int>> ExpiredAsync(int days, CancellationToken cancellationToken)
+    {
+        var limit = DateTime.UtcNow.AddDays(-days);
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        return await db
+            .TrashEntries.Where(t => t.DeletedAt < limit)
+            .OrderBy(t => t.Id)
+            .Select(t => t.Id)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <summary>One expired entry purged and counted; false when the disk refused (logged).</summary>
+    private async Task<bool> TryPurgeExpiredAsync(int id, CancellationToken cancellationToken)
+    {
+        bool purged;
+        try
+        {
+            purged = await PurgeAsync(id, null, cancellationToken);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(ex, "Could not purge trash entry {Id}", id);
+            return false;
+        }
+
+        if (purged)
+        {
+            lock (_gate)
+                _purged++;
+        }
+        return true;
     }
 
     /// <summary>The purge starts by itself when the trash is used and it hasn't run for a while.</summary>

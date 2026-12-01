@@ -235,28 +235,35 @@ public sealed partial class Trash(
         lock (_cacheGate)
         {
             _cacheDeletes = _cacheDeletes.ContinueWith(
-                _ =>
-                {
-                    foreach (var file in files)
-                    {
-                        try
-                        {
-                            File.Delete(thumbnails.GetCachePath(file));
-                            var folder = trickplay.GetCacheFolder(file);
-                            if (Directory.Exists(folder))
-                                Directory.Delete(folder, recursive: true);
-                        }
-                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                        {
-                            logger.LogDebug(ex, "Could not delete the cached previews of {File}", file);
-                        }
-                    }
-                },
+                _ => DeleteCachedPreviews(files),
                 CancellationToken.None,
                 TaskContinuationOptions.None,
                 TaskScheduler.Default
             );
         }
+    }
+
+    private void DeleteCachedPreviews(IReadOnlyList<string> files)
+    {
+        foreach (var file in files)
+        {
+            try
+            {
+                DeleteCachedPreviews(file);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                logger.LogDebug(ex, "Could not delete the cached previews of {File}", file);
+            }
+        }
+    }
+
+    private void DeleteCachedPreviews(string file)
+    {
+        File.Delete(thumbnails.GetCachePath(file));
+        var folder = trickplay.GetCacheFolder(file);
+        if (Directory.Exists(folder))
+            Directory.Delete(folder, recursive: true);
     }
 
     internal static TrashItem ToItem(TrashEntry entry) =>
