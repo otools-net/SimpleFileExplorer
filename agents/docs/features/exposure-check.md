@@ -3,7 +3,8 @@
 Code: `Sfe.Api/Security/ExposureCheck.cs` (`ExposureItem`, `ExposureLevel`), `UnannouncedProxy.cs` (`ProxySighting`),
 `ExposureNotes.cs` (the middleware), `LocalVisitor` (`ComesUnforwarded`, `PageOfAnotherHost`), route
 `GET api/system/exposure` (`SystemEndpoints`), the getting-started item (`GettingStartedEndpoints`); client
-`admin/exposure/` (card, `exposure-texts.ts`), placed by `getting-started.component.html`, `styles/exposure-check.css`. Tests: `ExposureCheckTests`,
+`admin/exposure/` (card, `exposure-texts.ts`), placed by `getting-started.component.html`, `styles/exposure-check.css`;
+"Use https only" on the installation page ([installation-page](installation-page.md)). Tests: `ExposureCheckTests`,
 `UnannouncedProxyTests`, `exposure-check.component.spec.ts`. User docs: `docs/administration/README.md#exposure-check`.
 Why: audit 2026-12 B1, B2 ([security-audit-2026-12](../development/security-audit-2026-12.md)).
 
@@ -25,6 +26,8 @@ Why: audit 2026-12 B1, B2 ([security-audit-2026-12](../development/security-audi
 - **Levels:** `warning` (to fix: unannounced proxy, http from the internet, https not required) and `notice` (fine at
   home: any host, guests, links followed, Local System, ffmpeg's source two years old or more). The getting-started
   item `exposure` (External, `server.settings`) is done while there is no warning (`NothingToFix`).
+- **"https not required"** compares with `IOptions<SecurityOptions>` (the value since start: the cookie policy and
+  HSTS are set up then), not the monitor: a value saved on the installation page counts after the restart.
 - **ffmpeg's age** comes from the last year of its `Copyright (c) 2000-2024` line, read once with the version
   (`Ffmpeg.GetSourceYearAsync`). Distributions patch old versions (Ubuntu's 6.1 in the image), so it is a notice.
 - **Texts** are the client's (`exposure-texts.ts`, translated): the server sends ids, a detail and the setting; an

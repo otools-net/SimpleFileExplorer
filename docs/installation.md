@@ -186,8 +186,9 @@ provides https (Caddy, nginx, Traefik, IIS, your NAS's): passwords and the sign-
 - A proxy **on another computer** must be named: `Sfe:Security:TrustedProxies`, its address or network (e.g.
   `"TrustedProxies": [ "192.168.1.2" ]`, or `Sfe__Security__TrustedProxies__0=192.168.1.2`). Without it, every
   visitor seems to be the proxy, and a few wrong passwords from anyone slow everyone's sign-ins down.
-- Once the app is only used over https: `Sfe:Security:RequireHttps` = `true`. The cookie is then never sent over
-  plain http, and browsers are told to use https only.
+- Once the app is only used over https: `Sfe:Security:RequireHttps` = `true` (or **Use https only** in
+  [Administration › System › Installation](administration/system.md#installation)), then restart SFE. The cookie is
+  then never sent over plain http, and browsers are told to use https only.
 - A proxy on the same computer must still send the forwarding headers: nginx doesn't unless told
   (`proxy_set_header Host $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
   proxy_set_header X-Forwarded-Proto $scheme;`), Apache never sends the scheme (`RequestHeader set X-Forwarded-Proto

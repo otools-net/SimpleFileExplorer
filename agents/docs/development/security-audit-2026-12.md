@@ -162,9 +162,9 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
   - The compose example binds `127.0.0.1:8080:8080` in its "behind a proxy" variant, and
     [docs/docker.md](../../../docs/docker.md) says why.
   - A page "Putting SFE on the internet" in `docs/` gathering the checklist at the end of this note.
-- **Status:** mostly **fixed** (2026-12-01, plan 1.3): the exposure check (overview card, checklist item, security
-  log at start). Left: "use https only" without editing a file (1.4), the documentation and the compose file
-  binding `127.0.0.1` behind a proxy (1.5).
+- **Status:** mostly **fixed** (2026-12-01, plan 1.3, 1.4): the exposure check (overview card, checklist item,
+  security log at start) and "use https only" on the installation page. Left: the documentation and the compose
+  file binding `127.0.0.1` behind a proxy (plan 1.5).
 
 ### B3 — The password is the only barrier (Medium)
 

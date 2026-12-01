@@ -71,8 +71,8 @@ wrong. What it can find:
   public address and the lines). This one also shows on a Local server, which such a proxy opens to the internet.
 - **Plain http from the internet**: someone reached SFE over http from a public address, so passwords travel in
   clear. Put a reverse proxy with https in front.
-- **https not required**: visitors use https but `Sfe:Security:RequireHttps` is off (see
-  [Reaching it from outside](../installation.md#reaching-it-from-outside-https-and-a-reverse-proxy)).
+- **https not required**: visitors use https but **Use https only** is off ([Installation](system.md#installation)
+  turns it on).
 - **Any host name** (`AllowedHosts` is `*`), **spaces open to guests** (named), **links followed out of the libraries**
   (`Sfe:Security:LinksOutsideLibrary` is `Follow`), **the Windows service running as Local System**, **an old ffmpeg**
   (its source two years old or more): choices that are fine at home, worth a second look on a server for others.

@@ -72,7 +72,9 @@ each**, in order. Delete this plan once its last step is ticked, moving what sta
     ([getting-started](../features/getting-started.md)), each line with its link to the setting or the help page of
     1.5; nothing shown when all is well but a quiet "nothing found". Texts, translations, user docs with a
     screenshot (a docs-screenshots scene), e2e quick set plus a spec (the overview shows on phones).
-- [ ] **1.4 "Use https only" proposed** (B2, S; after 1.3). Check first whether `RequireHttps` is an editable setting
+- [x] **1.4 "Use https only" proposed** (B2, S; after 1.3). Done 2026-12-01: not an `EditableSettings` (security
+  options never are) but a key of the installation page (setup code + server administrator, lockable by the
+  environment); the card's line links there. The check compares with the value since start (`IOptions`). Check first whether `RequireHttps` is an editable setting
   ([settings-new-key](../features/settings-new-key.md)); if not, make it one at the server level (lockable). The
   exposure card offers it once requests arrive as https; it applies after a restart (cookie policy and HSTS are read
   at start): the answer says so. Never set by SFE itself. Test: the saved value survives, the cookie is Secure after
@@ -216,7 +218,11 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 ## Handover (read first when resuming)
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
-  2.0.0). **0.1–1.3 done**, one commit per step (owner, 2026-12-01). Next: **1.4**.
+  2.0.0). **0.1–1.4 done** the same day, one commit per step (owner, 2026-12-01). Next: **1.5** (the page
+  "Putting SFE on the internet", then `EXPOSURE_HELP` and the docs' links pointed at it), then 1.6.
+- The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
+  `api.service.ts` (+1, 1.3): both were already over their limits; `ApiTests.cs` was over before this plan. The
+  baseline was not rewritten.
 - Traps known so far: 2.1 and the OpenAPI baseline; 1.4 needs a restart to take effect; 2.5 and the image rebuild
   are only seen working on GitHub; a model change needs two migrations of the same name plus the SQLite path;
   Docker Desktop and WSL are stopped after each live check (little memory here); in Git Bash, docker needs Windows

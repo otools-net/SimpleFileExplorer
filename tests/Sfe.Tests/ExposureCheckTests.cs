@@ -197,6 +197,7 @@ public sealed class ExposureCheckTests
         return new ExposureCheck(
             new ConfigurationBuilder().AddInMemoryCollection(settings).Build(),
             new Settings(security),
+            Options.Create(security),
             proxy ?? new UnannouncedProxy(TimeProvider.System, NullLogger<UnannouncedProxy>.Instance),
             NullLogger<ExposureCheck>.Instance
         );

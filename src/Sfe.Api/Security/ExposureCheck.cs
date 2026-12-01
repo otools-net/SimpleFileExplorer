@@ -19,6 +19,7 @@ namespace Otools.Net.Sfe.Api.Security;
 public sealed class ExposureCheck(
     IConfiguration configuration,
     IOptionsMonitor<SecurityOptions> security,
+    IOptions<SecurityOptions> started,
     UnannouncedProxy unannouncedProxy,
     ILogger<ExposureCheck> logger
 )
@@ -41,6 +42,12 @@ public sealed class ExposureCheck(
     private int _httpsSeen;
 
     private bool IsExternal => ServerModes.InEffect(configuration) == ServerMode.External;
+
+    /// <summary>
+    /// "Use https only" as in effect: the cookie's policy and HSTS are set up at start (Program.cs reads these options
+    /// then), so a value saved since counts after a restart.
+    /// </summary>
+    private bool RequiresHttps => started.Value.RequireHttps;
 
     /// <summary>
     /// Looks at a request after <c>UseForwardedHeaders</c>: https seen, or http from a public address. Each is noted
@@ -85,7 +92,7 @@ public sealed class ExposureCheck(
 
         if (Volatile.Read(ref _httpFromInternet) == 1)
             items.Add(new ExposureItem(HttpFromInternet, ExposureLevel.Warning));
-        if (Volatile.Read(ref _httpsSeen) == 1 && !security.CurrentValue.RequireHttps)
+        if (Volatile.Read(ref _httpsSeen) == 1 && !RequiresHttps)
             items.Add(new ExposureItem(HttpsNotRequired, ExposureLevel.Warning, Setting: RequireHttpsKey));
         items.AddRange(ConfigurationItems());
         if (OpenToGuests(tenants) is { Length: > 0 } open)
@@ -159,7 +166,7 @@ public sealed class ExposureCheck(
 
     private void WarnIfHttpsNotRequired()
     {
-        if (IsExternal && !security.CurrentValue.RequireHttps)
+        if (IsExternal && !RequiresHttps)
         {
             logger.LogSecurityWarning(
                 "Requests arrive over https but {Setting} is off: the session cookie may still be sent over http, "

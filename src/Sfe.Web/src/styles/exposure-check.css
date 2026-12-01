@@ -67,3 +67,7 @@
     color: var(--text-muted);
     font-size: 13px;
 }
+.exposure-check li a {
+    margin-left: 6px;
+    white-space: nowrap;
+}

@@ -90,6 +90,11 @@ signed-in server administrator without the code can't use it, nor can anyone wit
 - **Who can open SFE**: **Only this computer** (`http://localhost:<port>`) or **The other devices on my network too**
   (`http://*:<port>`), and the port. It applies once SFE starts again (the page says so). A Local server only shows
   the port: it answers this computer only.
+- **Use https only** (`Sfe:Security:RequireHttps`, External servers): once people open SFE over https, through a
+  [reverse proxy](../installation.md#reaching-it-from-outside-https-and-a-reverse-proxy). The sign-in cookie is then
+  never sent over plain http, and browsers are told to keep to https. It applies once SFE starts again (the page says
+  so); opened over http, the page warns that signing in there will stop working. SFE never turns it on by itself: the
+  [exposure check](README.md#exposure-check) proposes it when visitors use https.
 - **ffmpeg**: **Found** with its path and version, or **Not found**. Type its program or folder, or **Browse** to the
   folder it was unzipped to (its `bin` folder is found too); empty = look for `ffmpeg` on the `PATH`. Saving checks it
   and starts the libraries again with it. The program must be named `ffmpeg` (`ffmpeg.exe` on Windows) and be outside

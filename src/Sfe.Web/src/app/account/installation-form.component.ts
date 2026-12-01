@@ -3,7 +3,7 @@ import { Api, ApiError } from '../core/api.service';
 import { InstallationView, ServerMode } from '../core/access.models';
 import { FolderPicker } from '../core/models';
 import { InstallationInput, InstallationSaved } from './account.models';
-import { valueOf } from '../shared/events';
+import { checkedOf, valueOf } from '../shared/events';
 import { FolderPickerComponent } from '../shared/folder-picker.component';
 import { IconComponent } from '../shared/icon.component';
 
@@ -64,10 +64,18 @@ export class InstallationFormComponent implements OnInit {
     protected readonly port = signal(5080);
     protected readonly ffmpeg = signal('');
     protected readonly pickFfmpeg = signal(false);
+    protected readonly requireHttps = signal(false);
+    /** "Use https only" is offered: an External server, outside the setup (no one has opened it over https yet). */
+    protected readonly httpsOffered = computed(
+        () => !!this.settings().requireHttps && this.external() && !this.setup(),
+    );
+    /** This page is open over plain http: once https is required, signing in here stops working. */
+    protected readonly onHttp = location.protocol === 'http:';
     protected readonly errors = signal<Record<string, string>>({});
     protected readonly problem = signal<string | null>(null);
 
     protected readonly valueOf = valueOf;
+    protected readonly checkedOf = checkedOf;
 
     /** The folder picker's source: the server's disks, through the token. */
     protected readonly folders = (path: string | null): Promise<FolderPicker> =>
@@ -96,6 +104,8 @@ export class InstallationFormComponent implements OnInit {
         // A mode not chosen yet is written as shown, so that the install says which one it is.
         if (view.mode && !view.mode.locked && (view.mode.value == null || this.chosenMode() !== view.modeInEffect))
             input.mode = this.chosenMode();
+        if (this.httpsOffered() && !view.requireHttps!.locked && this.requireHttps() !== isOn(view.requireHttps!.value))
+            input.requireHttps = this.requireHttps();
         return input;
     });
 
@@ -132,9 +142,15 @@ export class InstallationFormComponent implements OnInit {
         this.port.set(view.port);
         this.ffmpeg.set(view.ffmpegPath.value ?? '');
         this.pickFfmpeg.set(false);
+        this.requireHttps.set(isOn(view.requireHttps?.value ?? null));
         // Not chosen yet: Local for whoever is on the server's own computer, External for the others.
         this.chosenMode.set(
             view.mode?.value == null ? (view.onThisComputer ? 'local' : 'external') : (view.modeInEffect ?? 'local'),
         );
     }
+}
+
+/** A configuration value meaning true (`true`, or `True` as the server reads JSON's booleans). */
+function isOn(value: string | null): boolean {
+    return value?.toLowerCase() === 'true';
 }

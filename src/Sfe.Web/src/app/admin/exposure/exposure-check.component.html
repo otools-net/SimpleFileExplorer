@@ -14,6 +14,9 @@
                             @if (line.setting) {
                                 <code translate="no">{{ line.setting }}</code>
                             }
+                            @if (line.page; as page) {
+                                <a routerLink="/admin" [queryParams]="page.params" [state]="state()">{{ page.label }}</a>
+                            }
                         </span>
                     </li>
                 }

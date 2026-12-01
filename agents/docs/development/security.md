@@ -96,8 +96,8 @@ input, LIKE escaped, no `innerHTML` in the client.
   after a second server administrator.
 - **Exposure check** ([exposure-check](../features/exposure-check.md)): a silent proxy noticed from `Origin` /
   `Referer` and told once, not from another site's page (`cross-site`), nor a proxy that says so, nor a page of
-  this computer; http from a public address vs. a private one; https seen without `RequireHttps`; the route
-  refused without `server.settings`.
+  this computer; http from a public address vs. a private one; https seen without "use https only"; the route
+  refused without `server.settings`; "use https only" saved, read back and the cookie Secure only after a restart.
 - **Local mode** ([server-modes.md](../features/server-modes.md)): any route but setup/session/installation/migration
   from another computer (also via a local proxy, a silent one, or a foreign `Host`); a non-administrator signing in, or keeping a
   session made before the switch or before losing the Administrators group; guest access with `AnonymousGuests` on in

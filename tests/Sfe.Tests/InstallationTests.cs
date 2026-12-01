@@ -684,6 +684,61 @@ public sealed class InstallationTests
         Assert.AreEqual(mode ?? ServerMode.Local, ServerModes.InEffect(configuration));
     }
 
+    [TestMethod]
+    public async Task UseHttpsOnlyIsSavedAndTakesEffectAtTheNextStart()
+    {
+        var factory = Factory();
+        var admin = await ApiClients.SetUpAsync(factory, TestContext.CancellationToken);
+        await GrantAsync(admin);
+
+        using var saved = await admin.PutAsJsonAsync(
+            $"{V1}/installation",
+            new InstallationInput(RequireHttps: true),
+            TestContext.CancellationToken
+        );
+        var result = (await saved.Content.ReadFromJsonAsync<InstallationSaved>(Json, TestContext.CancellationToken))!;
+        var before = await SessionCookieAsync(factory);
+        factory.Dispose();
+        var restarted = Factory();
+        var after = await SessionCookieAsync(restarted);
+        // Over https: the cookie is Secure now, a client on plain http no longer sends it.
+        var again = restarted.CreateClient(
+            new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), HandleCookies = true }
+        );
+        again.DefaultRequestHeaders.Add(RequestGuard.Header, "1");
+        using (
+            await again.PostAsJsonAsync(
+                $"{V1}/session/login",
+                new SignInRequest(ApiClients.AdminName, ApiClients.AdminPassword),
+                TestContext.CancellationToken
+            )
+        ) { }
+        var view = (await GrantAsync(again)).Settings;
+        var file = JsonNode.Parse(await File.ReadAllTextAsync(InstallationFile, TestContext.CancellationToken))!;
+
+        Assert.AreEqual(HttpStatusCode.OK, saved.StatusCode);
+        Assert.IsTrue(result.RestartRequired, "The cookie's policy is read at start");
+        Assert.DoesNotContain("secure", before.ToLowerInvariant(), "Not before the restart");
+        Assert.Contains("secure", after.ToLowerInvariant(), "Secure once SFE starts again");
+        Assert.AreEqual("True", file["Sfe"]!["Security"]!["RequireHttps"]!.GetValue<string>());
+        Assert.AreEqual("True", view.RequireHttps?.Value, "The saved value is read back after the restart");
+        Assert.IsFalse(view.RestartRequired);
+    }
+
+    /// <summary>The session cookie a sign-in of the server administrator gets, as the server writes it.</summary>
+    private async Task<string> SessionCookieAsync(WebApplicationFactory<Program> factory)
+    {
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        client.DefaultRequestHeaders.Add(RequestGuard.Header, "1");
+        using var response = await client.PostAsJsonAsync(
+            $"{V1}/session/login",
+            new SignInRequest(ApiClients.AdminName, ApiClients.AdminPassword),
+            TestContext.CancellationToken
+        );
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        return response.Headers.GetValues("Set-Cookie").Single(cookie => cookie.StartsWith("sfe.session"));
+    }
+
     private async Task<InstallationGrant> GrantAsync(HttpClient client)
     {
         using var response = await client.PostAsJsonAsync(

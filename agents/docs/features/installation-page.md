@@ -1,4 +1,4 @@
-# Installation page (root, Urls, ffmpeg from the web)
+# Installation page (root, Urls, ffmpeg, "use https only" from the web)
 
 Code: `src/Sfe.Api/Maintenance/InstallationSettings.cs`, `Security/InstallationAccess.cs`,
 `Endpoints/` (installation routes); client `src/app/account/` (`InstallationForm`, also System › Installation),
@@ -18,6 +18,12 @@ Code: `src/Sfe.Api/Maintenance/InstallationSettings.cs`, `Security/InstallationA
   (`Ffmpeg.IsFfmpegName`) or inside a library root (the configured root and every tenant's).
 - The mode (`Sfe:Mode`) is a key of the file too, with its own rules: [server-modes.md](server-modes.md). On an
   External server `Field` also reports the root and ffmpeg locked (configuration only).
-- Only the allow-list `InstallationSettings.Keys` (library root, `Urls`, ffmpeg path, mode) is writable here, into
+- **Use https only** (`Sfe:Security:RequireHttps`, plan step 1.4): offered on External servers outside the setup,
+  saved as `True` / `False` (`bool.ToString`, as JSON booleans read; compared with `GetValue<bool>`), never set by
+  SFE itself. Read at start (cookie policy, HSTS): `restartRequired` also when it differs from the start's value.
+  A security option editable from the web only here, behind the setup code and a signed-in server administrator.
+  After the restart a client on plain http no longer sends the cookie (tests sign in over `https://localhost`).
+- Only the allow-list `InstallationSettings.Keys` (library root, `Urls`, ffmpeg path, mode, https only) is writable
+  here, into
   `data/installation.json`, behind the setup code: never as `EditableSettings`
   ([settings-new-key.md](settings-new-key.md)).

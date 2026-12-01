@@ -514,6 +514,26 @@ describe('InstallationFormComponent', () => {
         });
     });
 
+    it('offers "use https only" on an External server, and sends it once ticked', async () => {
+        const external = { value: 'External', locked: false, lockedBy: null };
+        const off = { value: null, locked: false, lockedBy: null };
+        const local = await create(installationView({ requireHttps: off }));
+        expect(local.element.querySelector('#installation-https')).toBeNull();
+        TestBed.resetTestingModule();
+
+        const { element, form } = await create(
+            installationView({ mode: external, modeInEffect: 'external', requireHttps: off }),
+        );
+        api.saveInstallation.mockResolvedValue({ settings: installationView(), restartRequired: true });
+        const box = element.querySelector<HTMLInputElement>('#installation-https')!;
+        box.click();
+        await settle();
+        await form.save();
+
+        expect(element.textContent).toContain('Applies when SFE starts again');
+        expect(api.saveInstallation).toHaveBeenCalledWith('the-token', { requireHttps: true });
+    });
+
     it("shows what the server's environment sets, without a way to change it", async () => {
         const locked = { value: 'http://*:8080', locked: true, lockedBy: 'an environment variable of the server' };
         const { element, form } = await create(

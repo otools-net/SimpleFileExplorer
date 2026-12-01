@@ -67,6 +67,11 @@ export interface InstallationView {
     modeInEffect?: ServerMode;
     /** The visitor is on the server's own computer: only they may choose Local. */
     onThisComputer?: boolean;
+    /**
+     * "Use https only" (`Sfe:Security:RequireHttps`, `True` / `False` / null), read at start (missing from older
+     * servers).
+     */
+    requireHttps?: InstallationField | null;
 }
 
 /** How the server is used: on this computer by its administrators, or by other people over the network. */

@@ -27,15 +27,17 @@ public sealed class InstallationSettings
     public const string FfmpegKey =
         $"{SfeOptions.SectionName}:{nameof(SfeOptions.Thumbnails)}:{nameof(ThumbnailOptions.FfmpegPath)}";
     public const string ModeKey = ServerModes.Key;
+    public const string RequireHttpsKey = ExposureCheck.RequireHttpsKey;
 
     /// <summary>The keys the file may hold.</summary>
-    public static readonly IReadOnlyList<string> Keys = [RootKey, UrlsKey, FfmpegKey, ModeKey];
+    public static readonly IReadOnlyList<string> Keys = [RootKey, UrlsKey, FfmpegKey, ModeKey, RequireHttpsKey];
 
     /// <summary>Kestrel's default when nothing sets <c>Urls</c>.</summary>
     private const string DefaultUrls = "http://localhost:5000";
 
     private readonly IConfiguration _configuration;
     private readonly string _startUrls;
+    private readonly bool _startRequireHttps; // the cookie's policy and HSTS are set up at start (Program.cs)
     private readonly Lock _lock = new();
 
     public InstallationSettings(IConfiguration configuration, IWebHostEnvironment environment)
@@ -43,6 +45,7 @@ public sealed class InstallationSettings
         _configuration = configuration;
         FilePath = ResolvePath(configuration, environment.ContentRootPath);
         _startUrls = configuration[UrlsKey] ?? DefaultUrls;
+        _startRequireHttps = configuration.GetValue<bool>(RequireHttpsKey);
     }
 
     /// <summary>Full path of the file.</summary>
@@ -117,9 +120,11 @@ public sealed class InstallationSettings
             ffmpeg,
             found,
             version,
-            !string.Equals(urls.Value, _startUrls, StringComparison.OrdinalIgnoreCase),
+            !string.Equals(urls.Value, _startUrls, StringComparison.OrdinalIgnoreCase)
+                || _configuration.GetValue<bool>(RequireHttpsKey) != _startRequireHttps,
             Field(ModeKey),
-            ServerModes.InEffect(_configuration)
+            ServerModes.InEffect(_configuration),
+            RequireHttps: Field(RequireHttpsKey)
         );
     }
 
@@ -229,6 +234,9 @@ public sealed class InstallationSettings
             }
         }
 
+        if (input.RequireHttps is { } https) // never by SFE itself: only its administrator knows the proxy gives https
+            values[RequireHttpsKey] = https.ToString();
+
         foreach (var key in values.Keys)
         {
             if (Field(key) is { Locked: true, LockedBy: var by })
@@ -327,6 +335,7 @@ public sealed class InstallationSettings
             RootKey => "root",
             UrlsKey => "port",
             ModeKey => "mode",
+            RequireHttpsKey => "requireHttps",
             _ => "ffmpegPath",
         };
 

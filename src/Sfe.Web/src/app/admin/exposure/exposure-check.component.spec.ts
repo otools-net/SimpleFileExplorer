@@ -49,6 +49,14 @@ describe('Exposure check', () => {
         );
     });
 
+    it('leads from "https not required" to the installation page, where it is turned on', async () => {
+        await create({ items: [{ id: 'https-not-required', level: 'warning', setting: 'Sfe:Security:RequireHttps' }] });
+
+        const link = element().querySelector<HTMLAnchorElement>('li a')!;
+        expect(link.textContent).toBe('Use https only…');
+        expect(link.getAttribute('href')).toBe('/admin?section=system&page=installation');
+    });
+
     it('says nothing was found on an External server set up well', async () => {
         await create({ items: [] });
 

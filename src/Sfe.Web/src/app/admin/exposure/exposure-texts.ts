@@ -7,6 +7,15 @@ export interface ExposureLine {
     warning: boolean;
     text: string;
     setting: string | null;
+    /** The administration page that changes it, when one does. */
+    page: { label: string; params: { section: string; page: string } } | null;
+}
+
+/** The items an administration page changes. */
+function pageOf(id: string): ExposureLine['page'] {
+    return id === 'https-not-required'
+        ? { label: $localize`Use https only…`, params: { section: 'system', page: 'installation' } }
+        : null;
 }
 
 /** The help's page on putting SFE on the internet (its reverse proxy section until a page of its own exists). */
@@ -48,6 +57,7 @@ export function exposureLines(items: readonly ExposureItem[]): ExposureLine[] {
             warning: item.level === 'warning',
             text,
             setting: item.setting ?? null,
+            page: pageOf(item.id),
         });
     }
     return [...lines.filter((line) => line.warning), ...lines.filter((line) => !line.warning)];

@@ -15,6 +15,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   getting-started checklist of an External server gains **Ready for the internet**, done while nothing is to fix.
   The proxy and the configuration's points also go to the security log. Route `GET api/v1/system/exposure`. See
   [docs/administration/README.md](docs/administration/README.md#exposure-check).
+- **Use https only** on Administration › System › Installation (External servers): `Sfe:Security:RequireHttps`
+  without editing a file, behind the setup code like the rest of the page. It applies once SFE starts again; SFE
+  never turns it on by itself. See [docs/administration/system.md](docs/administration/system.md#installation).
 
 ### Fixed
 

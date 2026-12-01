@@ -31,6 +31,7 @@ export interface InstallationInput {
     port?: number | null;
     ffmpegPath?: string | null;
     mode?: ServerMode | null;
+    requireHttps?: boolean | null;
 }
 
 export interface InstallationSaved {
