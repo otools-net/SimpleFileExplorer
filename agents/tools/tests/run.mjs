@@ -58,12 +58,19 @@ async function runSuite(name, extra, work) {
     return printReport({ name, exitCode, result, log, logFile, seconds: (Date.now() - started) / 1000 });
 }
 
-// A folder per run under the temp folder (not `sfe-tests`: the backend tests' libraries are there); the last 10 kept.
+// Runs younger than this are never removed: several runs at once (worktrees, agents) would remove each other's
+// folders while they write in them.
+const KEPT_HOURS = 6;
+
+// A folder per run under the temp folder (not `sfe-tests`: the backend tests' libraries are there); the last 10 kept,
+// and every run of the last hours.
 function newRunFolder() {
     const runs = path.join(os.tmpdir(), 'sfe-test-runs');
     fs.mkdirSync(runs, { recursive: true });
+    const before = Date.now() - KEPT_HOURS * 3600 * 1000;
     for (const old of fs.readdirSync(runs).sort().slice(0, -9)) {
-        fs.rmSync(path.join(runs, old), { recursive: true, force: true });
+        const folder = path.join(runs, old);
+        if (fs.statSync(folder).mtimeMs < before) fs.rmSync(folder, { recursive: true, force: true });
     }
     return path.join(runs, new Date().toISOString().replace(/[:.]/g, '-'));
 }

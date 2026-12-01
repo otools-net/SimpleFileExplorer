@@ -39,7 +39,9 @@ dotnet: FAILED: 2412 passed, 1 failed, 5 skipped (311 s)
   `[ERROR] TS…` with the `file:line:col` after it, or the end of the log.
 - Another session's `dotnet test` still running locks the test DLLs (`MSB3027 … locked by: "testhost"`): the run says
   so in a hint. Wait for it to end; don't kill another session's test host.
-- Runs are kept in `%TEMP%/sfe-test-runs/<time>/<suite>/` (`output.log`, the TRX or JSON report), the last 10 only.
+- Runs are kept in `%TEMP%/sfe-test-runs/<time>/<suite>/` (`output.log`, the TRX or JSON report): the last 10, and
+  every run of the last 6 hours (several runs at once, from worktrees or agents, removed each other's folders while
+  they ran: the report then failed with ENOENT on `output.log`).
   Not `%TEMP%/sfe-tests`: the backend tests' libraries live there.
 - A message is cut after 20 lines and a stack after 6 of the test's own frames (runner frames left out): the rest is in
   the log.
@@ -58,7 +60,7 @@ dotnet: FAILED: 2412 passed, 1 failed, 5 skipped (311 s)
   peak, the servers left, the classes after which the heap grew most. Tests run in parallel: a trend, not a bill.
   The probe collects fully after each test: the whole run took 103 min instead of ~35 here, and 33 tests timed out
   ("The client aborted the request"), passing without it (2026-11-30). Measure with it; check without.
-- The tool's own tests: `node --test agents/tools/tests/` (`quick-set.test.mjs`: `quickSet` is the `e2e:quick`
+- The tool's own tests: `node --test agents/tools/tests/*.test.mjs` (`quick-set.test.mjs`: `quickSet` is the `e2e:quick`
   script of `tests/e2e/package.json`, and lists only tagged tests on the two phones).
 - `--filter "Name=A|Name=B"` re-runs failed tests by name, but misses a data-row test (`[DataRow]`, its name
   carries the row's values): re-run those by class, `--filter "FullyQualifiedName~SearchCombinationTests"`.
