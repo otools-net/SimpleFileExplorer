@@ -398,6 +398,41 @@ public sealed class FileOperationsTests
         );
     }
 
+    [TestMethod]
+    public async Task ARenameToItsOwnNameOrOfSomethingMissingChangesNothing()
+    {
+        var scans = _services.Get<ScanCoordinator>();
+        var operation = scans.TryBeginOperation(_library.FullPath("Media"))!;
+        Assert.IsTrue(scans.TryStart(""));
+
+        var same = await Files.RenameAsync("ChildDir/AFile1.txt", "AFile1.txt", Me, Token);
+        var missing = await Files.RenameAsync("ChildDir/Nothing.txt", "Other.txt", Me, Token);
+        var deleted = await Files.DeleteAsync("ChildDir/Nothing.txt", permanent: false, Me, Token);
+        operation.Dispose();
+        await scans.Completion!;
+
+        Assert.AreEqual(FileOperationStatus.Done, same.Status, "Nothing to do, even while a scan runs");
+        Assert.AreEqual("ChildDir/AFile1.txt", same.Item!.Path);
+        Assert.AreEqual(FileOperationStatus.NotFound, missing.Status);
+        Assert.AreEqual(FileOperationStatus.NotFound, deleted.Status);
+        Assert.IsFalse(File.Exists(_library.FullPath("ChildDir/Other.txt")));
+    }
+
+    [TestMethod]
+    public async Task NoFileIsCreatedWhileAScanRunsOverItsFolder()
+    {
+        var scans = _services.Get<ScanCoordinator>();
+        var operation = scans.TryBeginOperation(_library.FullPath("Media"))!;
+        Assert.IsTrue(scans.TryStart(""));
+
+        var created = await Files.CreateFileAsync("ChildDir", "notes.txt", Me, Token);
+        operation.Dispose();
+        await scans.Completion!;
+
+        Assert.AreEqual(FileOperationStatus.ScanRunning, created.Status);
+        Assert.IsFalse(File.Exists(_library.FullPath("ChildDir/notes.txt")));
+    }
+
     /* ---------- Work folder ---------- */
 
     [TestMethod]
