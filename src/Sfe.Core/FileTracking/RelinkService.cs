@@ -61,65 +61,71 @@ public sealed class RelinkService(
         await _gate.WaitAsync(cancellationToken);
         try
         {
-            await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-            var forgotten = 0;
-            if (settings.RetentionDays > 0)
-            {
-                var limit = DateTime.Now.AddDays(-settings.RetentionDays);
-                forgotten = await db
-                    .MissingFiles.Where(m => m.MissingSince < limit)
-                    .ExecuteDeleteAsync(cancellationToken);
-            }
-
-            var relinked = 0;
-            var used = new HashSet<int>();
-            var lastId = 0;
-            while (true)
-            {
-                var batch = await db
-                    .MissingFiles.AsNoTracking()
-                    .Where(m => m.Id > lastId)
-                    .OrderBy(m => m.Id)
-                    .Take(BatchSize)
-                    .ToListAsync(cancellationToken);
-                if (batch.Count == 0)
-                    break;
-                lastId = batch[^1].Id;
-
-                var candidates = await RelinkCandidates.FindAsync(
-                    db,
-                    paths,
-                    batch,
-                    settings.MatchByName,
-                    cancellationToken
-                );
-                foreach (var missing in batch)
-                {
-                    if (Choose(missing, candidates[missing.Id], used) is not { } target)
-                        continue;
-                    used.Add(target.Id);
-                    await RelinkAsync(db, missing, target, cancellationToken);
-                    relinked++;
-                }
-            }
-
-            var remaining = await db.MissingFiles.CountAsync(cancellationToken);
-            if (relinked + forgotten > 0)
-            {
-                logger.LogInformation(
-                    "Relinked {Relinked} moved files, forgot {Forgotten} missing for too long; "
-                        + "{Remaining} still missing",
-                    relinked,
-                    forgotten,
-                    remaining
-                );
-            }
-
-            return new RelinkPassResult(relinked, forgotten, remaining);
+            return await RunPassAsync(settings, cancellationToken);
         }
         finally
         {
             _gate.Release();
+        }
+    }
+
+    private async Task<RelinkPassResult> RunPassAsync(RelinkOptions settings, CancellationToken cancellationToken)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var forgotten = 0;
+        if (settings.RetentionDays > 0)
+        {
+            var limit = DateTime.Now.AddDays(-settings.RetentionDays);
+            forgotten = await db.MissingFiles.Where(m => m.MissingSince < limit).ExecuteDeleteAsync(cancellationToken);
+        }
+
+        var relinked = await RelinkAllAsync(db, settings.MatchByName, cancellationToken);
+        var remaining = await db.MissingFiles.CountAsync(cancellationToken);
+        if (relinked + forgotten > 0)
+        {
+            logger.LogInformation(
+                "Relinked {Relinked} moved files, forgot {Forgotten} missing for too long; "
+                    + "{Remaining} still missing",
+                relinked,
+                forgotten,
+                remaining
+            );
+        }
+
+        return new RelinkPassResult(relinked, forgotten, remaining);
+    }
+
+    /// <summary>
+    /// Relinks the missing files that have one likely new place, by batches in order of their id; a file taken by
+    /// one is not given to another.
+    /// </summary>
+    /// <returns>Missing files relinked.</returns>
+    private async Task<int> RelinkAllAsync(SfeDbContext db, bool matchByName, CancellationToken cancellationToken)
+    {
+        var relinked = 0;
+        var used = new HashSet<int>();
+        var lastId = 0;
+        while (true)
+        {
+            var batch = await db
+                .MissingFiles.AsNoTracking()
+                .Where(m => m.Id > lastId)
+                .OrderBy(m => m.Id)
+                .Take(BatchSize)
+                .ToListAsync(cancellationToken);
+            if (batch.Count == 0)
+                return relinked;
+            lastId = batch[^1].Id;
+
+            var candidates = await RelinkCandidates.FindAsync(db, paths, batch, matchByName, cancellationToken);
+            foreach (var missing in batch)
+            {
+                if (Choose(missing, candidates[missing.Id], used) is not { } target)
+                    continue;
+                used.Add(target.Id);
+                await RelinkAsync(db, missing, target, cancellationToken);
+                relinked++;
+            }
         }
     }
 
