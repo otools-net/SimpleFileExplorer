@@ -3,12 +3,6 @@ using Otools.Net.Sfe.Core.Data;
 
 namespace Otools.Net.Sfe.Core.Access;
 
-/// <summary>A link given to an external player, as its maker and administrators see it.</summary>
-public sealed record ShareLinkInfo(long Id, int TenantId, string Path, DateTime Created, DateTime Expires);
-
-/// <summary>One page of links, newest first; <paramref name="Next"/> asks for the page after it.</summary>
-public sealed record ShareLinkPage(IReadOnlyList<ShareLinkInfo> Links, long? Next);
-
 /// <summary>
 /// The links given to external players (<see cref="ShareLink"/>, audit B9): made with their token, checked on each use,
 /// listed and revoked by their maker or the maker's administrators, swept once expired. Links made before these rows

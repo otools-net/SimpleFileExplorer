@@ -5,14 +5,6 @@ using Otools.Net.Sfe.Core.Logs;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
-/// <summary>What an administrator asks for an account's reset: a mail to its address, or a code to hand over.</summary>
-public sealed record AccountResetInput(bool ByMail);
-
-/// <summary>
-/// The answer: <paramref name="Sent"/> when mailed; else the code made, shown once, and when it stops working.
-/// </summary>
-public sealed record AccountResetMade(bool Sent, string? Code = null, DateTime? Expires = null);
-
 /// <summary>
 /// Resets by an administrator (plan 4.2): <c>POST access/users/{id}/password-reset</c> mails the account a reset code
 /// (its confirmed address, whatever <c>Sfe:Mail:ResetFor</c> says), or makes a code that the administrator hands over

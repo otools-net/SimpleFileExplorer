@@ -5,18 +5,6 @@ using Otools.Net.Sfe.Core.Options;
 
 namespace Otools.Net.Sfe.Core.Access;
 
-/// <summary>A password about to be set, with what decides its rules.</summary>
-/// <param name="UserName">The account's name, which the password may not be.</param>
-/// <param name="ServerAdmin">The account is (or will be) a server administrator.</param>
-/// <param name="GroupIds">Its groups (as they will be): one of a space's Administrators makes it an
-/// administrator.</param>
-internal sealed record PasswordCandidate(
-    string? Password,
-    string UserName,
-    bool ServerAdmin,
-    IReadOnlyCollection<int> GroupIds
-);
-
 /// <summary>
 /// The check of every new password of a local account (<see cref="PasswordRules"/>, audit B3), with an
 /// administrator's longer minimum: <see cref="AccessService"/>'s create, update and own change go through it.

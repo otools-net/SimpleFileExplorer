@@ -6,22 +6,6 @@ using Otools.Net.Sfe.Core.Data;
 
 namespace Otools.Net.Sfe.Core.Access;
 
-/// <summary>A second step being set up: the secret as people type it, and the address of its QR code.</summary>
-public sealed record SecondStepSetup(string Secret, string Address);
-
-/// <summary>What a code typed at the second step was.</summary>
-public enum SecondStepCheck
-{
-    /// <summary>Wrong, already used, or no second step to check.</summary>
-    Wrong,
-
-    /// <summary>The authenticator's code of now.</summary>
-    Code,
-
-    /// <summary>One of the recovery codes, now used up.</summary>
-    RecoveryCode,
-}
-
 /// <summary>
 /// Accounts' second steps at sign-in (audit B3, plan 5.3, <see cref="SecondStep"/>): set up (a secret, shown once as
 /// text and QR code), confirmed by a code (then ten recovery codes, shown once), checked at sign-in (each code once,

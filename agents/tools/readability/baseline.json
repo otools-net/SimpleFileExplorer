@@ -1,15 +1,8 @@
 {
   "files": {
-    "src/Sfe.Api/Endpoints/AccountResetEndpoints.cs": {"types":3,"manyParameterFunctions":1},
-    "src/Sfe.Api/Endpoints/SecondStepEndpoints.cs": {"types":6},
-    "src/Sfe.Api/Endpoints/SessionListEndpoints.cs": {"types":2},
+    "src/Sfe.Api/Endpoints/AccountResetEndpoints.cs": {"manyParameterFunctions":1},
     "src/Sfe.Api/Endpoints/ShareLinkEndpoints.cs": {"manyParameterFunctions":2},
-    "src/Sfe.Api/Security/SecondStepTickets.cs": {"types":2},
     "src/Sfe.Core/Access/FolderRuleService.cs": {"manyParameterFunctions":2},
-    "src/Sfe.Core/Access/NewPasswords.cs": {"types":2},
-    "src/Sfe.Core/Access/SecondSteps.cs": {"types":3},
-    "src/Sfe.Core/Access/SessionStore.cs": {"types":2},
-    "src/Sfe.Core/Access/ShareLinkStore.cs": {"types":3},
     "src/Sfe.Core/Files/Archives.cs": {"manyParameterFunctions":1},
     "src/Sfe.Core/Files/Compression/ArchiveCatalog.Search.cs": {"manyParameterFunctions":1},
     "src/Sfe.Core/Files/Compression/ArchiveReader.cs": {"manyParameterFunctions":2},

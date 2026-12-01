@@ -5,17 +5,6 @@ using Otools.Net.Sfe.Core.Logs;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
-/// <summary>A session as its account and administrators see it.</summary>
-/// <param name="Current">The session of the browser asking.</param>
-public sealed record SessionView(
-    string Id,
-    DateTime Created,
-    DateTime LastUsed,
-    string? Address,
-    string? Browser,
-    bool Current
-);
-
 /// <summary>
 /// The sessions of an account listed and ended one by one (audit B6, plan 5.2b, <see cref="SessionRows"/>): one's own
 /// (right <c>account.sessions</c>), another account's by its administrators under the rule of passwords. Session-only:

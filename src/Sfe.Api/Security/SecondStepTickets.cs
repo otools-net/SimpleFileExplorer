@@ -5,9 +5,6 @@ using Otools.Net.Sfe.Core.Access;
 
 namespace Otools.Net.Sfe.Api.Security;
 
-/// <summary>What a right password of an account with a second step leaves to finish the sign-in.</summary>
-public sealed record SecondStepTicket(int UserId, string Stamp, bool Remember, string? Device, bool PasswordWeak);
-
 /// <summary>
 /// The short-lived ticket a right password gives when the account has a second step (audit B3, plan 5.3b): signed and
 /// encrypted, it names the account (its stamp: a new password ends it), what the sign-in asked for (remember, the

@@ -4,9 +4,6 @@ using Otools.Net.Sfe.Core.Data;
 
 namespace Otools.Net.Sfe.Core.Access;
 
-/// <summary>A session as its account and administrators see it.</summary>
-public sealed record SessionInfoRow(string Id, DateTime Created, DateTime LastUsed, string? Address, string? Browser);
-
 /// <summary>
 /// The rows of signed-in sessions (<see cref="UserSession"/>, audit B6): made at sign-in, removed at sign-out, by "end
 /// this session" and "sign out everywhere", swept once older than the longest session. The API checks them from
