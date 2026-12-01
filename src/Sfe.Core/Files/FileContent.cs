@@ -209,9 +209,32 @@ public sealed class FileContent(
     /// space that deletes for good), the new content written beside it and swapped in whole (never half a file), its
     /// index row and the listings refreshed. The file keeps its tags, attributes and permissions.
     /// </summary>
-    public async Task<OverwriteResult> OverwriteAsync(
+    public Task<OverwriteResult> OverwriteAsync(
         string relative,
         byte[] content,
+        string ifMatch,
+        string session,
+        bool keepPrevious,
+        FileActor actor,
+        CancellationToken cancellationToken = default
+    ) =>
+        OverwriteAsync(
+            relative,
+            new MemoryStream(content, writable: false),
+            ifMatch,
+            session,
+            keepPrevious,
+            actor,
+            cancellationToken
+        );
+
+    /// <summary>
+    /// The same with what is written read from <paramref name="content"/> (from its start): the picture editor's
+    /// spooled file, never a whole picture in memory.
+    /// </summary>
+    public async Task<OverwriteResult> OverwriteAsync(
+        string relative,
+        Stream content,
         string ifMatch,
         string session,
         bool keepPrevious,
@@ -311,7 +334,8 @@ public sealed class FileContent(
                     )
                 )
                 {
-                    await stream.WriteAsync(content, cancellationToken);
+                    content.Position = 0;
+                    await content.CopyToAsync(stream, cancellationToken);
                     await stream.FlushAsync(cancellationToken);
                     stream.Flush(flushToDisk: true);
                 }
@@ -350,8 +374,9 @@ public sealed class FileContent(
             }
             browser.Invalidate(Path.GetDirectoryName(full)!);
             logger.LogInformation("{Account} saved {Path}", actor.Name, canonical);
-            var saved = File.GetLastWriteTimeUtc(full);
-            return new OverwriteResult(OverwriteStatus.Done, FileVersion.Of(content, saved), trashId);
+            // Read back from the disk: the same token as one computed from the bytes, without holding them.
+            var version = await FileVersion.OfFileAsync(full, cancellationToken);
+            return new OverwriteResult(OverwriteStatus.Done, version, trashId);
         }
         finally
         {

@@ -393,6 +393,14 @@ public sealed class EditorTests
         Assert.AreEqual(HttpStatusCode.OK, again.StatusCode);
         Assert.AreEqual(1, TrashedFiles(), "Once per editing session");
         CollectionAssert.AreEqual(Jpeg(10, 10), await File.ReadAllBytesAsync(file, TestContext.CancellationToken));
+        // What was sent went through a file of the work folder, never memory whole (plan 6.2), and is gone with it.
+        var spool = Path.Combine(
+            _library.ThumbnailPath,
+            Otools.Net.Sfe.Core.Files.WorkFolder.ServerFolderName,
+            Otools.Net.Sfe.Core.Editing.EditedImages.SpoolFolder
+        );
+        Assert.IsTrue(Directory.Exists(spool), "The editor's spool folder was used");
+        Assert.IsEmpty(Directory.GetFiles(spool), "No spooled upload left behind, refused ones included");
     }
 
     [TestMethod]

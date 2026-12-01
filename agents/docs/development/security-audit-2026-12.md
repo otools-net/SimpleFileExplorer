@@ -322,6 +322,7 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
   Keeping it current is the remaining defence: B11's image rebuild, and a line in the exposure check when the ffmpeg
   found is older than a year.
 - **First audit #9:** the picture editor still holds up to 200 MB per upload in memory (one at a time per caller).
+  **Fixed** 2026-12-01 (plan 6.2): spooled to a file of the work folder.
 
 ## The rest of the review (plan phase 3)
 

@@ -21,10 +21,14 @@ public sealed class EditedImages(
     MediaClassifier classifier,
     DirectoryIndexer indexer,
     FileContent files,
+    WorkFolder work,
     IOptionsMonitor<SfeOptions> options,
     ILogger<EditedImages> logger
 )
 {
+    /// <summary>The work folder's part holding what the editor sends while it is checked and saved.</summary>
+    public const string SpoolFolder = "editor";
+
     /// <summary>200 MB: a lossless PNG of a 50-megapixel photo.</summary>
     public const long MaxBytes = 200L * 1024 * 1024;
 
@@ -52,7 +56,7 @@ public sealed class EditedImages(
         var (source, sourceFull) = found;
 
         // Read whole before anything is written: the format decides the name, and a broken upload leaves no file.
-        using var buffer = new MemoryStream();
+        await using var buffer = Spool();
         if (await ReadAsync(content, buffer, cancellationToken) is { } problem)
             return problem;
         var (format, size) = (Detect(buffer)!.Value, ReadSize(buffer)!.Value);
@@ -121,7 +125,7 @@ public sealed class EditedImages(
         if (Source(path) is not { } found)
             return new(EditedImageOutcome.SourceNotFound, Message: "The picture was not found.");
         var (source, full) = found;
-        using var buffer = new MemoryStream();
+        await using var buffer = Spool();
         if (await ReadAsync(content, buffer, cancellationToken) is { } problem)
             return problem;
         var (format, size) = (Detect(buffer)!.Value, ReadSize(buffer)!.Value);
@@ -135,7 +139,7 @@ public sealed class EditedImages(
 
         var written = await files.OverwriteAsync(
             source,
-            buffer.ToArray(),
+            buffer,
             ifMatch,
             session,
             keepPrevious,
@@ -151,6 +155,20 @@ public sealed class EditedImages(
             Written: written
         );
     }
+
+    /// <summary>
+    /// A file of the work folder for what is sent (up to <see cref="MaxBytes"/>), deleted when closed: an edited picture
+    /// is never held in memory whole (first audit #9, plan 6.2).
+    /// </summary>
+    private FileStream Spool() =>
+        new(
+            Path.Combine(work.Get(SpoolFolder), $"{Guid.NewGuid():N}.sfe-tmp"),
+            FileMode.CreateNew,
+            FileAccess.ReadWrite,
+            FileShare.None,
+            81920,
+            FileOptions.Asynchronous | FileOptions.DeleteOnClose
+        );
 
     /// <summary>The picture can be saved over with what the editor makes: JPEG, PNG and WebP files.</summary>
     public static bool SavesInPlace(string name) =>
@@ -181,7 +199,7 @@ public sealed class EditedImages(
     /// </summary>
     private static async Task<EditedImageResult?> ReadAsync(
         Stream content,
-        MemoryStream buffer,
+        Stream buffer,
         CancellationToken cancellationToken
     )
     {
@@ -262,7 +280,7 @@ public sealed class EditedImages(
         string folder,
         string baseName,
         string extension,
-        MemoryStream content,
+        Stream content,
         CancellationToken cancellationToken
     )
     {
@@ -303,11 +321,7 @@ public sealed class EditedImages(
         throw new IOException($"No free name for {baseName}{extension}.");
     }
 
-    private static async Task<bool> CopyLimitedAsync(
-        Stream content,
-        MemoryStream buffer,
-        CancellationToken cancellationToken
-    )
+    private static async Task<bool> CopyLimitedAsync(Stream content, Stream buffer, CancellationToken cancellationToken)
     {
         var chunk = new byte[81920];
         int read;
@@ -315,15 +329,17 @@ public sealed class EditedImages(
         {
             if (buffer.Length + read > MaxBytes)
                 return false;
-            buffer.Write(chunk, 0, read);
+            await buffer.WriteAsync(chunk.AsMemory(0, read), cancellationToken);
         }
 
         return true;
     }
 
-    internal static EditedImageFormat? Detect(MemoryStream content)
+    internal static EditedImageFormat? Detect(Stream content)
     {
-        var head = content.GetBuffer().AsSpan(0, (int)Math.Min(content.Length, 16));
+        Span<byte> bytes = stackalloc byte[16];
+        content.Position = 0;
+        var head = bytes[..content.ReadAtLeast(bytes, bytes.Length, throwOnEndOfStream: false)];
         if (head.Length >= 3 && head[0] == 0xFF && head[1] == 0xD8 && head[2] == 0xFF)
             return EditedImageFormat.Jpeg;
         if (head.Length >= 8 && head[..8].SequenceEqual<byte>([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]))
@@ -333,7 +349,7 @@ public sealed class EditedImages(
         return null;
     }
 
-    private static PixelSize? ReadSize(MemoryStream content)
+    private static PixelSize? ReadSize(Stream content)
     {
         content.Position = 0;
         try

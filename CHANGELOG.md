@@ -68,6 +68,8 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Fixed
 
+- **The picture editor no longer holds a whole picture in memory while saving**: what the browser sends (up to
+  200 MB) goes through a temporary file of the work folder.
 - **Flash viewer on Safari (iPhone, iPad, Mac):** movies play; Ruffle's player was refused there and only an error
   showed.
 - **Flash viewer on phones:** the volume slider is as tall as a finger (it was 16 px high, hard to grab).
