@@ -31,6 +31,9 @@ public sealed class MailSettings
     /// <inheritdoc cref="MailOptions.FromName"/>
     public string FromName { get; set; } = string.Empty;
 
+    /// <inheritdoc cref="MailOptions.ResetFor"/>
+    public MailResetFor ResetFor { get; set; }
+
     public static MailSettings From(MailOptions options) =>
         new()
         {
@@ -41,6 +44,7 @@ public sealed class MailSettings
             UserName = options.UserName,
             FromAddress = options.FromAddress,
             FromName = options.FromName,
+            ResetFor = options.ResetFor,
         };
 
     public void ApplyTo(MailOptions options)
@@ -52,6 +56,7 @@ public sealed class MailSettings
         options.UserName = UserName;
         options.FromAddress = FromAddress;
         options.FromName = FromName;
+        options.ResetFor = ResetFor;
     }
 
     /// <summary>Trimmed; empty texts as null (the sender's name as empty).</summary>
@@ -76,6 +81,8 @@ public sealed class MailSettings
             yield return ("mail.transport", "Choose how e-mail is sent from the list.");
         if (!Enum.IsDefined(Security))
             yield return ("mail.security", "Choose the encryption from the list.");
+        if (!Enum.IsDefined(ResetFor))
+            yield return ("mail.resetFor", "Choose from the list who can reset a password by e-mail.");
         if (Port is < 1 or > 65535)
             yield return ("mail.port", "The port is a number from 1 to 65535 (587 for most providers).");
         if (!IsHost(Host))

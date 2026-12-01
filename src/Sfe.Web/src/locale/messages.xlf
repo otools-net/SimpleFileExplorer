@@ -78,7 +78,7 @@
     <unit id="5312727456282218392">
       <notes>
         <note category="location">src/app/access/account-editor.component.html:14,15</note>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:83</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:100</note>
       </notes>
       <segment>
         <source>User name</source>
@@ -3347,7 +3347,7 @@ Space “Holiday photos”
     <unit id="6117946241126833991">
       <notes>
         <note category="location">src/app/account/installation-form.component.html:102,103</note>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:60</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:77</note>
       </notes>
       <segment>
         <source>Port</source>
@@ -5447,7 +5447,7 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-sections.ts:33</note>
         <note category="location">src/app/admin/system-section.component.html:27</note>
         <note category="location">src/app/logs/logs-section.component.ts:175</note>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:53</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:70</note>
         <note category="description">administration group</note>
       </notes>
       <segment>
@@ -16239,7 +16239,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/formats/reading/reading-texts.ts:14</note>
         <note category="location">src/app/settings/tabs/appearance-settings.ts:29</note>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:74</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:91</note>
         <note category="location">src/app/tags/tag-editor.dialog.html:60,61</note>
         <note category="location">src/app/tags/tag-editor.dialog.ts:57</note>
         <note category="description">no margins</note>
@@ -24061,6 +24061,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="8372007266188249803">
       <notes>
         <note category="location">src/app/settings/tabs/mail-settings.ts:22</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:58</note>
         <note category="location">src/app/settings/tabs/playback-settings.ts:146</note>
         <note category="description">send e-mail</note>
       </notes>
@@ -24132,9 +24133,57 @@ The search index is updated in the background. This can take a while on large fo
         <source>The name mail programs show for the sender.</source>
       </segment>
     </unit>
-    <unit id="1982578223532505324">
+    <unit id="1085452681246539584">
       <notes>
         <note category="location">src/app/settings/tabs/mail-settings.ts:49</note>
+      </notes>
+      <segment>
+        <source>Password resets</source>
+      </segment>
+    </unit>
+    <unit id="9120617247622045340">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:53</note>
+      </notes>
+      <segment>
+        <source>Reset by e-mail</source>
+      </segment>
+    </unit>
+    <unit id="8046728226708937516">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:56</note>
+      </notes>
+      <segment>
+        <source>For every account</source>
+      </segment>
+    </unit>
+    <unit id="8300193121215311332">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:57</note>
+      </notes>
+      <segment>
+        <source>For every account except server administrators</source>
+      </segment>
+    </unit>
+    <unit id="2720064517356622609">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:60</note>
+      </notes>
+      <segment>
+        <source>Which accounts can reset a forgotten password with a code that SFE mails to their address.</source>
+      </segment>
+    </unit>
+    <unit id="9157000667662414262">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:61</note>
+      </notes>
+      <segment>
+        <source>An account also needs a confirmed address, and its password must be kept by SFE, not by a sign-in directory. A reset doesn&apos;t skip the second step at sign-in. A server administrator can always recover their account with a code shown on the server&apos;s console.</source>
+      </segment>
+    </unit>
+    <unit id="1982578223532505324">
+      <notes>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:66</note>
       </notes>
       <segment>
         <source>SMTP server</source>
@@ -24142,7 +24191,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4649988187248204088">
       <notes>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:56</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:73</note>
       </notes>
       <segment>
         <source>The SMTP server&apos;s name, as your provider gives it.</source>
@@ -24150,7 +24199,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6434954934343038022">
       <notes>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:64</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:81</note>
       </notes>
       <segment>
         <source>587 for most providers, 465 for some, 25 for a relay on your network.</source>
@@ -24158,7 +24207,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8255877266497322342">
       <notes>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:68</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:85</note>
       </notes>
       <segment>
         <source>Encryption</source>
@@ -24166,7 +24215,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1865526531116064987">
       <notes>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:71</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:88</note>
       </notes>
       <segment>
         <source>By the port</source>
@@ -24174,7 +24223,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1319629901244550284">
       <notes>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:76</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:93</note>
       </notes>
       <segment>
         <source>“By the port”: TLS on 465, STARTTLS on any other. A server that can&apos;t encrypt is refused unless None is chosen.</source>
@@ -24182,7 +24231,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1311047440860850289">
       <notes>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:78</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:95</note>
       </notes>
       <segment>
         <source>Choose None only for a relay on this computer or its network: the password and the messages, reset codes included, would cross the network unencrypted.</source>
@@ -24190,7 +24239,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9191712698086366300">
       <notes>
-        <note category="location">src/app/settings/tabs/mail-settings.ts:85</note>
+        <note category="location">src/app/settings/tabs/mail-settings.ts:102</note>
       </notes>
       <segment>
         <source>The SMTP account, often your e-mail address. Empty: the server takes mail without signing in.</source>

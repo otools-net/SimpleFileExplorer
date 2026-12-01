@@ -7,4 +7,9 @@ public enum ResetKind
     /// A server administrator's recovery, the code shown on the server's console (<see cref="AccountRecovery"/>).
     /// </summary>
     Console,
+
+    /// <summary>
+    /// A password reset by e-mail, the code mailed to the account's confirmed address (<see cref="MailResets"/>).
+    /// </summary>
+    Mail,
 }

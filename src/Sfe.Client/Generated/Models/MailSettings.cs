@@ -40,6 +40,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #endif
         /// <summary>The port property</summary>
         public int? Port { get; set; }
+        /// <summary>The resetFor property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Models.MailResetFor? ResetFor { get; set; }
         /// <summary>The security property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Models.MailSecurity? Security { get; set; }
         /// <summary>The transport property</summary>
@@ -81,6 +83,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "fromName", n => { FromName = n.GetStringValue(); } },
                 { "host", n => { Host = n.GetStringValue(); } },
                 { "port", n => { Port = n.GetIntValue(); } },
+                { "resetFor", n => { ResetFor = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.MailResetFor>(); } },
                 { "security", n => { Security = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.MailSecurity>(); } },
                 { "transport", n => { Transport = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.MailTransport>(); } },
                 { "userName", n => { UserName = n.GetStringValue(); } },
@@ -97,6 +100,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteStringValue("fromName", FromName);
             writer.WriteStringValue("host", Host);
             writer.WriteIntValue("port", Port);
+            writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.MailResetFor>("resetFor", ResetFor);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.MailSecurity>("security", Security);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.MailTransport>("transport", Transport);
             writer.WriteStringValue("userName", UserName);

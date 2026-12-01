@@ -46,6 +46,9 @@ public sealed class MailOptions
     /// </summary>
     public string Folder { get; set; } = "data/mail";
 
+    /// <summary>Which accounts may reset a forgotten password by e-mail (plan D5).</summary>
+    public MailResetFor ResetFor { get; set; } = MailResetFor.Everyone;
+
     /// <summary>
     /// Why no mail can be sent with these settings, in a sentence for an administrator; null when it can (or when
     /// <see cref="Transport"/> is <see cref="MailTransport.None"/>: nothing is to be sent).

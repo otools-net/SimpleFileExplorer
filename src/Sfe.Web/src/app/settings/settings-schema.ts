@@ -136,6 +136,7 @@ export const SIMPLE_SETTINGS: ReadonlySet<string> = new Set([
     'mail.host',
     'mail.port',
     'mail.userName',
+    'mail.resetFor',
 ]);
 
 /** The tabs, in the order of the administration page; each one's file says what it holds. */

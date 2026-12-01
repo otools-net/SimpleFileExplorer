@@ -16853,6 +16853,13 @@
           }
         }
       },
+      "MailResetFor": {
+        "enum": [
+          "nobody",
+          "users",
+          "everyone"
+        ]
+      },
       "MailSecurity": {
         "enum": [
           "auto",
@@ -16898,6 +16905,9 @@
           },
           "fromName": {
             "type": "string"
+          },
+          "resetFor": {
+            "$ref": "#/components/schemas/MailResetFor"
           }
         }
       },

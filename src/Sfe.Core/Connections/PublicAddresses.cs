@@ -25,12 +25,7 @@ internal static class PublicAddresses
     private static bool IsPublicV6(IPAddress address)
     {
         // Unique local fc00::/7, link-local fe80::/10, site-local, multicast.
-        if (
-            address.IsIPv6LinkLocal
-            || address.IsIPv6SiteLocal
-            || address.IsIPv6UniqueLocal
-            || address.IsIPv6Multicast
-        )
+        if (address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || address.IsIPv6UniqueLocal || address.IsIPv6Multicast)
             return false;
 
         var bytes = address.GetAddressBytes();

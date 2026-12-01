@@ -149,6 +149,7 @@ public static class AccessServiceCollectionExtensions
         ));
         services.AddSingleton<MailQueue>();
         services.AddSingleton<EmailConfirmations>();
+        services.AddSingleton<MailResets>();
     }
 
     /// <summary>

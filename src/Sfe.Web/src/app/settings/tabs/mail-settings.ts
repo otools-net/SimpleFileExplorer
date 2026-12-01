@@ -46,6 +46,23 @@ own.`,
             ],
         },
         {
+            title: $localize`Password resets`,
+            fields: [
+                {
+                    key: 'mail.resetFor',
+                    label: $localize`Reset by e-mail`,
+                    type: 'select',
+                    options: [
+                        ['everyone', $localize`For every account`],
+                        ['users', $localize`For every account except server administrators`],
+                        ['nobody', $localize`:password resets by e-mail:Never`],
+                    ],
+                    hint: $localize`Which accounts can reset a forgotten password with a code that SFE mails to their address.`,
+                    help: $localize`An account also needs a confirmed address, and its password must be kept by SFE, not by a sign-in directory. A reset doesn't skip the second step at sign-in. A server administrator can always recover their account with a code shown on the server's console.`,
+                },
+            ],
+        },
+        {
             title: $localize`SMTP server`,
             fields: [
                 {

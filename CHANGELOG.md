@@ -14,6 +14,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   remove an account's address, and the address counts as confirmed at once. A space's administrator can do this only
   for the accounts that belong to their space alone. When the address changes, SFE sends a message about it to the
   old address without naming the new one, and the server's log keeps a security line.
+- **Reset by e-mail** on Administration › System › E-mail (`Sfe:Mail:ResetFor`): it chooses which accounts can
+  reset a forgotten password with a code that SFE mails to them. The choices are every account (the default), every
+  account except the server administrators, or none. The sign-in page offers these resets in a later step.
 - **My account › E-mail**: you can add, change or remove your own e-mail address. You type your password, and SFE
   mails a code to the new address. The new address replaces the old one only after you type the code, and SFE tells
   the old address. The API routes are `api/v1/me/email`, `me/email/confirm` and `me/email/remove`; access tokens

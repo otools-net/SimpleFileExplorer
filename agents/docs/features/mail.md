@@ -43,6 +43,19 @@ Code: `src/Sfe.Core/Mail/` (`MailSending`, `MailQueue`, `SmtpMailSender`, `SmtpF
   `ConnectionCredentials` is), owner-only. The configuration's `Password` wins (`MailPassword.Of`). Other keys (a
   restore elsewhere): reads as not set. Not in backups, never sent back.
 
+## Password resets (plan 3.1)
+
+- **`ResetCodes`** (Core/Access, memory): one code per account and `ResetKind` (`Console`, `Mail`), the same until it
+  expires, used once (`Use` after what it allows worked), optionally tied to the security stamp (`Check` with a
+  different stamp fails, `Issue` makes a new one). `AccountRecovery` keeps its console codes there too (refactoring
+  commit apart, `recovery-code.txt` unchanged).
+- **`MailResets`**: `RequestAsync(name)` mails the code (`AccountEmailNotices.PasswordReset`, 30 min, the same code
+  again while it works) to an enabled local account with a confirmed address, as `Sfe:Mail:ResetFor` /
+  `mail.resetFor` allows (`Everyone` default, `Users`, `Nobody`); false otherwise, for the logs only (callers answer
+  alike, D2). `CompleteAsync(name, code, password)` goes through `UpdateUserAsync` (password rules, unlock, new
+  stamp: sessions end, known devices forgotten), the second step untouched (D4). `IsOn` for the sign-in page (3.3).
+- Eligibility is checked again at completion (disabled, address removed or `ResetFor` changed meanwhile: refused).
+
 ## The page and its routes
 
 - The E-mail sub-page is a settings tab (`mail`) with `sfe-mail-setup` under the panel (`admin-page.component.html`,

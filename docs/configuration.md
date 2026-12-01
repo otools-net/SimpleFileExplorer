@@ -123,6 +123,7 @@ also on the administration page ([System › E-mail](administration/system.md#e-
 | `Sfe:Mail:Security` | `Auto` (default: TLS on port 465, STARTTLS on any other, refused when the server can't encrypt), `StartTls`, `Tls`, or `None` (only for a relay on this computer or its network) |
 | `Sfe:Mail:UserName`, `Password` | The SMTP account; empty user name: no sign-in. `Password` only here (for Docker: `Sfe__Mail__Password`); it wins over one typed on the administration page, which is kept protected beside the setup code (`mail/smtp-password.txt`), never shown again and not in backups |
 | `Sfe:Mail:FromAddress`, `FromName` | The sender's address (required to send; most providers only accept their account's own) and name (default `SFE`) |
+| `Sfe:Mail:ResetFor` | Which accounts can reset a forgotten password with a code that SFE mails to them: `Everyone` (default), `Users` (every account except the server administrators) or `Nobody`. Only accounts that sign in with a password kept by SFE, and that have a confirmed address, can do it |
 | `Sfe:Mail:Folder` | Where `Folder` writes the messages (default `data/mail`, relative to the content root), readable by the server's account only: they hold reset codes |
 
 ## Libraries on a network share (keep alive)

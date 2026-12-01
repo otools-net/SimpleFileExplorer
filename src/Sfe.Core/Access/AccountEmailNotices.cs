@@ -14,6 +14,22 @@ public static class AccountEmailNotices
 
     public const string CodeSubject = "SFE: confirm your e-mail address";
 
+    public const string ResetSubject = "SFE: reset your password";
+
+    /// <summary>The code resetting the password of <paramref name="code"/>'s account, mailed to <paramref name="to"/>.
+    /// </summary>
+    public static OutgoingMail PasswordReset(string to, string? displayName, ResetCode code) =>
+        new(
+            to,
+            displayName ?? code.UserName,
+            ResetSubject,
+            $"Someone asked to reset the password of the SFE account “{code.UserName}”. To choose a new password, "
+                + "type this code on the sign-in page:"
+                + $"\r\n\r\n    {code.Code}\r\n\r\n"
+                + $"The code works once, for {(int)MailResets.Lifetime.TotalMinutes} minutes. If you didn't ask for "
+                + "it, ignore this message: your password stays as it is.\r\n"
+        );
+
     /// <summary>The code confirming <paramref name="pending"/>'s address for <paramref name="account"/>.</summary>
     public static OutgoingMail ConfirmationCode(PendingEmail pending, UserInfo account) =>
         new(

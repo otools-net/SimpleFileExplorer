@@ -111,11 +111,13 @@ moving what stays true into [accounts](../features/accounts.md) and a new featur
 
 ### Phase 3: password reset by e-mail
 
-- [ ] **3.1 Reset codes** (M; after 1.1, 2.1). Generalise `AccountRecovery`'s code store (`RecoveryCode`, memory,
+- [x] **3.1 Reset codes** (M; after 1.1, 2.1). Generalise `AccountRecovery`'s code store (`RecoveryCode`, memory,
   one code per account until it expires, used once) into a shared `ResetCodes` used by both the console recovery and
   mail resets (a refactoring commit first, behaviour unchanged). Mail reset: 30 minutes, tied to the account's
   security stamp (a password changed meanwhile voids it), D5's `ResetFor`, local enabled accounts with a confirmed
   address only. Tests: expiry, single use, stamp change, disabled / directory accounts, `ResetFor`.
+  *Done:* refactoring commit `ResetCodes` first; `MailResets` (Request / Complete / `IsOn`), `mail.resetFor` on the
+  E-mail page too (D8), a request again mails the same code. No route yet: 3.2. Notes in [mail](../features/mail.md).
 - [ ] **3.2 Routes** (M). `POST session/password-reset` (anonymous, sign-in rate limit + its own per-name limit,
   **same answer and same time for every name**: the work queued, D2) and `POST session/password-reset/complete`
   (code + new password through `PasswordRules`; unlock, new stamp, D4: a second step still asked at the next sign-in).

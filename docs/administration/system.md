@@ -142,8 +142,8 @@ server administrators (`server.settings`). Both are settings of the whole server
 
 ![Administration › System › E-mail](../images/admin-system-mail.png)
 
-How SFE sends e-mail to accounts (password resets and notices, coming with the next versions), for server
-administrators (`server.settings`). Settings of the whole server; all of them can also be set in the configuration
+How SFE sends e-mail to accounts: the codes that confirm an address or reset a password, and notices about the
+account. This page is for server administrators (`server.settings`). Settings of the whole server; all of them can also be set in the configuration
 (`Sfe:Mail:…`, [Configuration](../configuration.md#e-mail)). E-mail is off until **Send e-mail** says how:
 
 - **Through an SMTP server**: your provider's (its help gives the SMTP server and port), your router's, or a relay on
@@ -155,6 +155,12 @@ administrators (`server.settings`). Settings of the whole server; all of them ca
   readable by the server's account only, for tests or another program sending them.
 
 **Sender's address** is required either way: most providers only accept their account's own.
+
+**Reset by e-mail** chooses which accounts can reset a forgotten password with a code that SFE mails to them: every
+account (the default), every account except the server administrators, or none. An account also needs a confirmed
+address ([My account › E-mail](my-account.md#e-mail)), and its password must be kept by SFE, not by a sign-in
+directory. A reset doesn't skip the second step at sign-in. A server administrator can always recover their account
+with a code shown on the server's console ([Locked out](../first-start.md#locked-out-or-lost-administrator-password)).
 
 Under the settings, **Sending now** says whether mail can go with what is saved, or what is missing.
 
