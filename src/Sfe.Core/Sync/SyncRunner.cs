@@ -151,18 +151,26 @@ public sealed class SyncRunner(
     {
         var start = running.Start;
         var summary = SyncSummary.Of(start, running.Progress.Counts(), end);
+        // A source found empty (deletes held) is not taken as the next run's measure.
+        await TryRecordAsync(start, summary, end is { Walked: true, Held: null } ? running.Progress.Tally() : null);
+        await run.CompleteAsync(end.Outcome, summary);
+        _running.TryRemove(start.Job.Id, out _);
+        running.Job.Cancellation.Dispose();
+    }
+
+    /// <summary>
+    /// The run's end recorded (<see cref="RecordAsync"/>); a failure is only logged, the run ends all the same.
+    /// </summary>
+    private async Task TryRecordAsync(SyncStart start, string summary, SyncTally? walked)
+    {
         try
         {
-            // A source found empty (deletes held) is not taken as the next run's measure.
-            await RecordAsync(start, summary, end is { Walked: true, Held: null } ? running.Progress.Tally() : null);
+            await RecordAsync(start, summary, walked);
         }
         catch (Exception error)
         {
             logger.LogWarning(error, "The end of the sync job {Id}'s run could not be recorded", start.Job.Id);
         }
-        await run.CompleteAsync(end.Outcome, summary);
-        _running.TryRemove(start.Job.Id, out _);
-        running.Job.Cancellation.Dispose();
     }
 
     /// <summary>
