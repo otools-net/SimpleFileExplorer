@@ -61,4 +61,12 @@ export const GETTING_STARTED: readonly GettingStartedEntry[] = [
         home: { section: 'connections', page: 'connections' },
         wizard: 'add-connection',
     },
+    {
+        id: 'exposure',
+        title: $localize`:getting started:Ready for the internet`,
+        text: $localize`Nothing for the exposure check to fix (https, the reverse proxy).`,
+        icon: 'lock',
+        home: { section: 'system', page: 'installation' },
+        onlyIn: 'external',
+    },
 ];

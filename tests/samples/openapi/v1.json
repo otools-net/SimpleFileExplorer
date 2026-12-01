@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "Sfe.Api | v1",
-    "version": "1.86.0"
+    "version": "2.0.0-rc.1"
   },
   "servers": [
     {
@@ -3205,7 +3205,7 @@
           "Access"
         ],
         "summary": "The first things to set up in the space, and which of them are done.",
-        "description": "Items, in order: `library` (the space's library folder is there; `server.settings`), `groups` (a group made\nby an administrator; `tenant.members`), `folders` (a folder rule; `tenant.members`), `accounts` (another\naccount in the space; `tenant.members` or `server.users`), `connection` (a connection the space can see:\nits own, one the server offers it, or the account's; `connections.library` or `connections.server`). Only\nthose whose right the session holds are listed.",
+        "description": "Items, in order: `library` (the space's library folder is there; `server.settings`), `groups` (a group made\nby an administrator; `tenant.members`), `folders` (a folder rule; `tenant.members`), `accounts` (another\naccount in the space; `tenant.members` or `server.users`), `connection` (a connection the space can see:\nits own, one the server offers it, or the account's; `connections.library` or `connections.server`),\n`exposure` (External servers: the exposure check, `api/system/exposure`, finds nothing to fix;\n`server.settings`). Only those whose right the session holds are listed.",
         "operationId": "GetGettingStarted",
         "responses": {
           "200": {
@@ -8433,6 +8433,33 @@
         ]
       }
     },
+    "/api/v1/system/exposure": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "What the server knows about how it is exposed to the internet, as items to look at.",
+        "description": "Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,\n`links-followed`, `service-local-system`, `old-ffmpeg`), a `level` (`warning`: to fix, `notice`: worth a look on\na server for others), a `detail` (the proxy's public address, the spaces open to guests, the year of ffmpeg's\nsource) and the `setting` that changes it. A Local server only reports `unannounced-proxy`. What requests showed\n(https, plain http from the internet, a proxy that doesn't say so) is kept in memory since the start.",
+        "operationId": "GetExposure",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExposureReport"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ]
+      }
+    },
     "/api/v1/system/backup": {
       "get": {
         "tags": [
@@ -13267,6 +13294,53 @@
           },
           "exists": {
             "type": "boolean"
+          }
+        }
+      },
+      "ExposureItem": {
+        "required": [
+          "id",
+          "level"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/ExposureLevel"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "setting": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ExposureLevel": {
+        "enum": [
+          "warning",
+          "notice"
+        ]
+      },
+      "ExposureReport": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExposureItem"
+            }
           }
         }
       },

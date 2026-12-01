@@ -16,6 +16,14 @@ public static class SystemEndpoints
         strings.
         """;
 
+    private const string ExposureDescription = """
+        Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,
+        `links-followed`, `service-local-system`, `old-ffmpeg`), a `level` (`warning`: to fix, `notice`: worth a look on
+        a server for others), a `detail` (the proxy's public address, the spaces open to guests, the year of ffmpeg's
+        source) and the `setting` that changes it. A Local server only reports `unannounced-proxy`. What requests showed
+        (https, plain http from the internet, a proxy that doesn't say so) is kept in memory since the start.
+        """;
+
     public static RouteGroupBuilder MapSystemEndpoints(this RouteGroupBuilder api)
     {
         var system = api.MapGroup("/system").WithTags("System");
@@ -32,6 +40,31 @@ public static class SystemEndpoints
             .RequireRight(Rights.ServerSettings)
             .WithName("GetSystemInfo")
             .WithSummary("Where the library browsed is on the server's disk, and the ffmpeg executable found.");
+
+        system
+            .MapGet(
+                "/exposure",
+                async (
+                    ExposureCheck check,
+                    AccessService accounts,
+                    Ffmpeg ffmpeg,
+                    TimeProvider time,
+                    CancellationToken cancellationToken
+                ) =>
+                    TypedResults.Ok(
+                        new ExposureReport(
+                            check.List(
+                                await accounts.GetCachedTenantsAsync(cancellationToken),
+                                await ffmpeg.GetSourceYearAsync(),
+                                time.GetUtcNow().Year
+                            )
+                        )
+                    )
+            )
+            .RequireRight(Rights.ServerSettings)
+            .WithName("GetExposure")
+            .WithSummary("What the server knows about how it is exposed to the internet, as items to look at.")
+            .WithDescription(ExposureDescription);
 
         system
             .MapGet(

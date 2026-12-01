@@ -5541,6 +5541,94 @@ Space “Holiday photos”
         <source>A backup of the databases and configuration files.</source>
       </segment>
     </unit>
+    <unit id="12321260754490021">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-check.component.html:4,5</note>
+      </notes>
+      <segment>
+        <source>Exposure check</source>
+      </segment>
+    </unit>
+    <unit id="273272038476269981">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-check.component.html:5,6</note>
+      </notes>
+      <segment>
+        <source>Putting SFE online</source>
+      </segment>
+    </unit>
+    <unit id="3051244826831190829">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-check.component.html:22,23</note>
+      </notes>
+      <segment>
+        <source>Nothing found: the server is set up as a server for others should be.</source>
+      </segment>
+    </unit>
+    <unit id="825014823580611036">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:20</note>
+      </notes>
+      <segment>
+        <source>A reverse proxy brings visitors of <ph id="0" equiv="address" disp="detail"/> without saying who they are: SFE takes them all for this computer (one sign-in limit for everyone, no secure cookie). Add the forwarding headers to the proxy.</source>
+      </segment>
+    </unit>
+    <unit id="6361773556080995949">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:22</note>
+      </notes>
+      <segment>
+        <source>Visitors of the internet reach SFE over plain http: passwords and cookies travel in clear. Put SFE behind a reverse proxy with https.</source>
+      </segment>
+    </unit>
+    <unit id="5659250391766926859">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:24</note>
+      </notes>
+      <segment>
+        <source>Visitors use https, but SFE doesn&apos;t require it: the sign-in cookie may still be sent over http, and browsers aren&apos;t told to keep to https.</source>
+      </segment>
+    </unit>
+    <unit id="5891060680439301512">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:26</note>
+      </notes>
+      <segment>
+        <source>SFE answers for any host name. Name the ones people use, so that a page elsewhere can&apos;t reach SFE through a name it controls.</source>
+      </segment>
+    </unit>
+    <unit id="505557464486066368">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:28</note>
+      </notes>
+      <segment>
+        <source>Visitors who don&apos;t sign in may open these spaces as guests: <ph id="0" equiv="spaces" disp="detail"/>.</source>
+      </segment>
+    </unit>
+    <unit id="7978850921005676437">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:30</note>
+      </notes>
+      <segment>
+        <source>Links in the libraries lead outside them, to change files there too. On a server for others, make them read-only.</source>
+      </segment>
+    </unit>
+    <unit id="4938338313574365681">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:32</note>
+      </notes>
+      <segment>
+        <source>The Windows service runs as Local System, which may do anything on this computer. Give it an account of its own.</source>
+      </segment>
+    </unit>
+    <unit id="5448732588982801246">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:34</note>
+      </notes>
+      <segment>
+        <source>ffmpeg&apos;s source dates from <ph id="0" equiv="year" disp="detail"/>. Unless the system&apos;s updates keep it patched, use a newer build: it reads files people upload.</source>
+      </segment>
+    </unit>
     <unit id="2011158667197979999">
       <notes>
         <note category="location">src/app/admin/getting-started/getting-started-items.ts:29</note>
@@ -5606,6 +5694,23 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Storage elsewhere (Dropbox, Google Drive, Nextcloud…), browsed like the library.</source>
+      </segment>
+    </unit>
+    <unit id="3319509081781739098">
+      <notes>
+        <note category="location">src/app/admin/getting-started/getting-started-items.ts:66</note>
+        <note category="description">getting started</note>
+      </notes>
+      <segment>
+        <source>Ready for the internet</source>
+      </segment>
+    </unit>
+    <unit id="5473434663085789404">
+      <notes>
+        <note category="location">src/app/admin/getting-started/getting-started-items.ts:67</note>
+      </notes>
+      <segment>
+        <source>Nothing for the exposure check to fix (https, the reverse proxy).</source>
       </segment>
     </unit>
     <unit id="4564752931807563391">

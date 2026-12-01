@@ -47,12 +47,38 @@ up in a space:
 - **Folder access**: folders a group may only read, or doesn't see ([Folder access](spaces-and-accounts.md#folder-access)).
 - **An account** for each person who will use SFE ([Accounts](spaces-and-accounts.md#accounts); not on a Local server, where only its administrators sign in).
 - **A connection**: storage elsewhere, like Dropbox ([Connections](connections.md)).
+- **Ready for the internet**: nothing for the [exposure check](#exposure-check) to fix (External servers, server
+  administrators).
 
 Each one opens the page doing it, or its [wizard](wizards.md) when there is one, and is ticked **Done** by itself once
 it is: a folder that exists, a group you made, a folder rule, another account in the space, a connection the space can
 see. You see only the items you have the rights for. The **✕** hides the list in this browser for your account and
 this space; while something is left to do, a **Getting started: 2 of 5 done** link stays in its place to show it again.
 A new server's setup ends on this page.
+
+## Exposure check
+
+![The exposure check](../images/admin-exposure-check.png)
+
+Below **Getting started**, server administrators see what SFE knows about how it is exposed to the internet, each
+point with the setting that changes it and a link to [Reaching it from outside](../installation.md#reaching-it-from-outside-https-and-a-reverse-proxy).
+On an External server it says **Nothing found** when all is well; on a Local server it only shows when something is
+wrong. What it can find:
+
+- **A reverse proxy that doesn't say who its visitors are** (nginx with only `proxy_pass`, for instance): every
+  visitor of the internet then counts as the server's own computer, shares one limit of wrong passwords and gets a
+  sign-in cookie that isn't marked secure. Add the forwarding headers to the proxy (the security log names the
+  public address and the lines). This one also shows on a Local server, which such a proxy opens to the internet.
+- **Plain http from the internet**: someone reached SFE over http from a public address, so passwords travel in
+  clear. Put a reverse proxy with https in front.
+- **https not required**: visitors use https but `Sfe:Security:RequireHttps` is off (see
+  [Reaching it from outside](../installation.md#reaching-it-from-outside-https-and-a-reverse-proxy)).
+- **Any host name** (`AllowedHosts` is `*`), **spaces open to guests** (named), **links followed out of the libraries**
+  (`Sfe:Security:LinksOutsideLibrary` is `Follow`), **the Windows service running as Local System**, **an old ffmpeg**
+  (its source two years old or more): choices that are fine at home, worth a second look on a server for others.
+
+The points about requests (a proxy, http, https) are what SFE saw since it started; the others come from its
+configuration, and are also written to the [security log](logs.md) at start.
 
 Addresses of pages that moved (a bookmark of the old **System › Video streams**, now **Playback › Video streams**)
 still open them.

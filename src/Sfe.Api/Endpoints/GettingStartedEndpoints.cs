@@ -15,8 +15,9 @@ public static class GettingStartedEndpoints
         Items, in order: `library` (the space's library folder is there; `server.settings`), `groups` (a group made
         by an administrator; `tenant.members`), `folders` (a folder rule; `tenant.members`), `accounts` (another
         account in the space; `tenant.members` or `server.users`), `connection` (a connection the space can see:
-        its own, one the server offers it, or the account's; `connections.library` or `connections.server`). Only
-        those whose right the session holds are listed.
+        its own, one the server offers it, or the account's; `connections.library` or `connections.server`),
+        `exposure` (External servers: the exposure check, `api/system/exposure`, finds nothing to fix;
+        `server.settings`). Only those whose right the session holds are listed.
         """;
 
     public static RouteGroupBuilder MapGettingStartedEndpoints(this RouteGroupBuilder api)
@@ -35,6 +36,7 @@ public static class GettingStartedEndpoints
         CurrentAccess current,
         GettingStarted gettingStarted,
         LibraryPaths paths,
+        ExposureCheck exposure,
         CancellationToken cancellationToken
     )
     {
@@ -42,6 +44,8 @@ public static class GettingStartedEndpoints
             return TypedResults.Unauthorized();
         var space = (state.TenantId, user.Id, Directory.Exists(paths.Root));
         var items = await gettingStarted.ItemsAsync(space, state.Has, cancellationToken);
+        if (state.Has(Rights.ServerSettings) && exposure.NothingToFix() is { } done)
+            items = [.. items, new GettingStartedItem(GettingStartedItems.Exposure, done)];
         return TypedResults.Ok(new GettingStartedView(items));
     }
 }

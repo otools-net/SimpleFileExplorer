@@ -55,7 +55,12 @@ each**, in order. Delete this plan once its last step is ticked, moving what sta
   loopback connection, without forwarding headers, whose `Origin` / `Referer` host isn't loopback: one security
   warning per start naming the host and the lines to add to the proxy. A constant-time check per request, nothing
   kept per visitor. Read by 1.3. Tests with a clock.
-- [ ] **1.3 The exposure check** (B2, M–L: split a/b if needed; after 1.2).
+- [x] **1.3 The exposure check** (B2, M–L; after 1.2). Done 2026-12-01 in one go (a and b): route
+  `api/system/exposure` (`server.settings`, the right of `api/system/info`); ffmpeg's age from its copyright year
+  (a notice: distributions patch theirs); a Local server reports only the unannounced proxy; the card is placed by
+  the getting-started template (the admin page's files are over the size limits); the checklist item `exposure` is
+  added by the route. Its help link points at `installation.md`'s proxy section until 1.5 (`EXPOSURE_HELP`).
+  Screenshot `admin-exposure-check.png` (scene `exposure`, last but one: the sighting stays for the run).
   - **a: server.** What the server knows about how it is exposed, as a list of items (id, level, a sentence, the
     setting that fixes it): External mode and a request seen over http from a public address; `RequireHttps` off
     while requests arrive as https; `AllowedHosts` `*` on an External server; the unannounced proxy of 1.2; a space
@@ -77,6 +82,7 @@ each**, in order. Delete this plan once its last step is ticked, moving what sta
   the audit note; a complete, checked block per proxy (nginx, Caddy, Traefik, Apache with
   `RequestHeader set X-Forwarded-Proto "https"`, IIS unchecked), taken from 0.1's
   configurations so they stay true; a CDN in front; a fail2ban filter for the "Sign-in refused" lines; the firewall.
+  Point `EXPOSURE_HELP` (`admin/exposure/exposure-texts.ts`) and the user docs' links at the new page.
   `docker-compose.yml`: a "behind a proxy" variant binding `127.0.0.1:8080:8080`, explained in
   [docs/docker.md](../../../docs/docker.md). `docs/installation.md` keeps a short section linking there.
 - [ ] **1.6 More than one proxy in front** (B1, S). `Sfe:Security:ForwardLimit` (configuration only, default 1 as
@@ -210,7 +216,7 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 ## Handover (read first when resuming)
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
-  2.0.0). **0.1–1.2 done**, one commit per step (owner, 2026-12-01). Next: **1.3**.
+  2.0.0). **0.1–1.3 done**, one commit per step (owner, 2026-12-01). Next: **1.4**.
 - Traps known so far: 2.1 and the OpenAPI baseline; 1.4 needs a restart to take effect; 2.5 and the image rebuild
   are only seen working on GitHub; a model change needs two migrations of the same name plus the SQLite path;
   Docker Desktop and WSL are stopped after each live check (little memory here); in Git Bash, docker needs Windows

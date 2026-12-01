@@ -4,6 +4,7 @@ import { Api } from '../../core/api.service';
 import { ConfigService } from '../../core/config.service';
 import { readPreference, writePreference } from '../../core/preferences';
 import { IconComponent } from '../../shared/icon.component';
+import { ExposureCheckComponent } from '../exposure/exposure-check.component';
 import { GettingStartedView } from '../admin.models';
 import { gettingStartedLines } from './getting-started-lines';
 
@@ -16,7 +17,7 @@ const KEY = 'sfe.gettingStarted.hidden';
  */
 @Component({
     selector: 'sfe-getting-started',
-    imports: [IconComponent, RouterLink],
+    imports: [IconComponent, RouterLink, ExposureCheckComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './getting-started.component.html',
 })

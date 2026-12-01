@@ -1,0 +1,69 @@
+/* ---------- The exposure check (admin/exposure) on the administration overview ---------- */
+
+.exposure-check {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+.exposure-check:has(li.warning) {
+    border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+}
+.admin-nav .exposure-check {
+    margin: 14px 0 0;
+}
+.exposure-check header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+}
+.exposure-check h3 {
+    margin: 0;
+    font-size: 15px;
+}
+/* Its own line on a phone's narrow card: big enough for a finger. */
+.exposure-check-help {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    font-size: 13px;
+}
+.exposure-check ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.exposure-check li {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    align-items: start;
+    column-gap: 10px;
+    border-top: 0;
+    font-size: 14px;
+}
+.exposure-check li .icon {
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    color: var(--text-muted);
+}
+.exposure-check li.warning .icon {
+    color: var(--danger);
+}
+.exposure-check code {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+.exposure-check-quiet {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+}

@@ -111,6 +111,21 @@ test('the getting-started list fits above the sections, opens an item, hides by 
     await expect(list).toBeVisible();
 });
 
+test('the exposure check fits beside the sections, its links big enough for a finger', async ({ page }) => {
+    await page.goto('./admin');
+    // An External server (the specs' one): the card always shows, with what it found or "Nothing found".
+    const card = page.locator('.admin-nav .exposure-check, .admin-overview .exposure-check');
+    await expect(card).toBeVisible();
+    await expect(card.locator('li, .exposure-check-quiet').first()).toBeVisible();
+    await expectFitsScreen(page);
+    await expectNothingCut(page);
+    await expectTapTargets(page, '.exposure-check header');
+    await expect(card.getByRole('link', { name: 'Putting SFE online' })).toHaveAttribute(
+        'href',
+        /help\?page=installation\.md#reaching-it-from-outside/,
+    );
+});
+
 // Found by sync.spec.ts (2026-11-30): the way back was 18 px high, passing only while nothing else was near it.
 test("a sub-page's way back to the sections is big enough for a finger", async ({ page }) => {
     await page.goto('./admin?section=tasks&page=sync');

@@ -53,12 +53,13 @@ public sealed class GettingStartedRouteTests
         var items = await ItemsAsync(_admin);
 
         CollectionAssert.AreEqual(
-            new[] { "library", "groups", "folders", "accounts", "connection" },
+            new[] { "library", "groups", "folders", "accounts", "connection", "exposure" },
             items.Select(item => item.Id).ToArray(),
-            "A server administrator sees every item, in order"
+            "A server administrator of an External server sees every item, in order"
         );
         Assert.IsTrue(items[0].Done, "The library folder is there");
-        Assert.IsFalse(items.Skip(1).Any(item => item.Done), "Nothing else is set up yet");
+        Assert.IsFalse(items.Skip(1).SkipLast(1).Any(item => item.Done), "Nothing else is set up yet");
+        Assert.IsTrue(items[^1].Done, "The exposure check has nothing to fix (ExposureCheckTests)");
     }
 
     [TestMethod]

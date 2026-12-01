@@ -17,7 +17,7 @@ public sealed class Ffmpeg
         _options = options;
         _logger = logger;
         _path = new Lazy<string?>(Locate);
-        _version = new Lazy<Task<string?>>(ReadVersionAsync);
+        _banner = new Lazy<Task<string?>>(ReadBannerAsync);
         _allowedFormats = new Lazy<Task<string?>>(ReadAllowedFormatsAsync);
     }
 
@@ -160,11 +160,18 @@ public sealed class Ffmpeg
     /// <summary>
     /// The version ffmpeg reports (<c>7.1-full_build...</c>), read once; null when it is missing or says none.
     /// </summary>
-    public Task<string?> GetVersionAsync() => _version.Value;
+    public async Task<string?> GetVersionAsync() => await _banner.Value is { } banner ? ParseVersion(banner) : null;
 
-    private readonly Lazy<Task<string?>> _version;
+    /// <summary>
+    /// The last year of ffmpeg's copyright line (<c>2000-2024</c>): when its source was released, read with the
+    /// version. Distributions patch older versions, so it says how old the code is, not that it is unsafe.
+    /// </summary>
+    public async Task<int?> GetSourceYearAsync() => await _banner.Value is { } banner ? ParseSourceYear(banner) : null;
 
-    private async Task<string?> ReadVersionAsync()
+    /// <summary>The first line of <c>ffmpeg -version</c>, read once.</summary>
+    private readonly Lazy<Task<string?>> _banner;
+
+    private async Task<string?> ReadBannerAsync()
     {
         if (!IsAvailable)
             return null;
@@ -172,7 +179,7 @@ public sealed class Ffmpeg
         {
             var output = new MemoryStream();
             await RunAsync(["-hide_banner", "-version"], TimeSpan.FromSeconds(10), output);
-            return ParseVersion(System.Text.Encoding.UTF8.GetString(output.ToArray()));
+            return System.Text.Encoding.UTF8.GetString(output.ToArray()).Split('\n', 2)[0].Trim();
         }
         catch (Exception ex)
             when (ex
@@ -196,6 +203,18 @@ public sealed class Ffmpeg
             line.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase)
             && line[Prefix.Length..].Split(' ', 2)[0] is { Length: > 0 } version
             ? version
+            : null;
+    }
+
+    /// <summary>
+    /// The year after the dash in "Copyright (c) 2000-2024" on the first line of <c>ffmpeg -version</c>.
+    /// </summary>
+    internal static int? ParseSourceYear(string output)
+    {
+        var line = output.Split('\n', 2)[0];
+        var match = System.Text.RegularExpressions.Regex.Match(line, @"Copyright \(c\) \d{4}-(\d{4})");
+        return match.Success
+            ? int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)
             : null;
     }
 

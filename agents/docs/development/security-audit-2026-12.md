@@ -25,7 +25,7 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
 | # | Severity | Finding | Needs |
 |---|---|---|---|
 | B1 | Medium | A reverse proxy that sends no forwarding headers (nginx by default) makes every visitor "this computer": Local mode's gate opens, all visitors share one sign-in limit, the cookie isn't Secure (confirmed live; Apache never says https) | that proxy set-up |
-| B2 | Medium | SFE neither enforces nor warns about unsafe exposure: plain http, `RequireHttps` off, `AllowedHosts: *` | a server put online with the defaults |
+| B2 | Medium | SFE neither enforces nor warns about unsafe exposure: plain http, `RequireHttps` off, `AllowedHosts: *` (mostly fixed: exposure check) | a server put online with the defaults |
 | B3 | Medium | The password is the only barrier: no second factor, 8 characters, no common-password check | a guessed, reused or phished password |
 | B4 | Low–Medium | Lockouts as a weapon: anyone keeps an account locked; one wrong token blocks an address for every token; recovery requests flood the console | a known account name |
 | B5 | Low | Anonymous answers tell the exact version and how SFE is hosted | — |
@@ -162,7 +162,9 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
   - The compose example binds `127.0.0.1:8080:8080` in its "behind a proxy" variant, and
     [docs/docker.md](../../../docs/docker.md) says why.
   - A page "Putting SFE on the internet" in `docs/` gathering the checklist at the end of this note.
-
+- **Status:** mostly **fixed** (2026-12-01, plan 1.3): the exposure check (overview card, checklist item, security
+  log at start). Left: "use https only" without editing a file (1.4), the documentation and the compose file
+  binding `127.0.0.1` behind a proxy (1.5).
 
 ### B3 — The password is the only barrier (Medium)
 

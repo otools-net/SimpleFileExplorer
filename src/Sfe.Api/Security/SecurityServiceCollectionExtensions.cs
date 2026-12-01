@@ -52,6 +52,7 @@ public static class SecurityServiceCollectionExtensions
         services.AddSingleton<FastSignIn>();
         services.AddSingleton<LocalSetupLink>();
         services.AddSingleton<UnannouncedProxy>();
+        services.AddSingleton<ExposureCheck>();
         services.AddSingleton<CatalogBuildLimits>();
 
         AddRateLimits(services, security);

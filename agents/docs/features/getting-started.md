@@ -19,6 +19,9 @@ Code: client `src/app/admin/getting-started/` (`getting-started-items.ts`, `gett
 - **Wizards:** an item names its wizard by its registry id (`folders` → `share-folder`, `connection` →
   `add-connection`, 5.3b / 5.3c). While `findWizard` doesn't know it, or `canOpenWizard` refuses, the item opens its
   page; registering the wizard switches it with no change here.
+- **`exposure`** (External servers, `server.settings`): added by the route, not `GettingStarted` (Core doesn't know
+  the [exposure check](exposure-check.md)); done while the check has no warning. Its card is placed by
+  `getting-started.component.html`, after the list, so it shows on the overview and on phones alike.
 - **Hidden** by its ×: `localStorage` `sfe.gettingStarted.hidden.<tenant>.<user>` (`preferences.ts`), per browser,
   account and space (default taken: like the notifications, no server setting). While items are left, a
   "Getting started: n of m done" button stays in its place; all done and hidden: nothing.

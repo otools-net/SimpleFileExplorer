@@ -59,6 +59,21 @@ export interface SystemInfo {
     ffmpeg: { configured: string; path: string | null; version: string | null };
 }
 
+/** One thing the exposure check found (`api/system/exposure`, Sfe.Api/Security/ExposureCheck.cs). */
+export interface ExposureItem {
+    id: string;
+    level: 'warning' | 'notice';
+    /** What it was found on: the proxy's public address, the spaces open to guests, the year of ffmpeg's source. */
+    detail?: string | null;
+    /** The configuration key that changes it. */
+    setting?: string | null;
+}
+
+/** `api/system/exposure`: empty when nothing was found. */
+export interface ExposureReport {
+    items: ExposureItem[];
+}
+
 /** `api/access/getting-started`: the checklist's items the session sees, in order (getting-started-items.ts). */
 export interface GettingStartedView {
     items: { id: string; done: boolean }[];

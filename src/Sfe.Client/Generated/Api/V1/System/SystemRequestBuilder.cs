@@ -3,6 +3,7 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions;
 using Otools.Net.Sfe.Client.Generated.Api.V1.System.Backup;
+using Otools.Net.Sfe.Client.Generated.Api.V1.System.Exposure;
 using Otools.Net.Sfe.Client.Generated.Api.V1.System.Info;
 using System.Collections.Generic;
 using System.IO;
@@ -20,6 +21,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.System
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.System.Backup.BackupRequestBuilder Backup
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.System.Backup.BackupRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The exposure property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.System.Exposure.ExposureRequestBuilder Exposure
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.System.Exposure.ExposureRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The info property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.System.Info.InfoRequestBuilder Info

@@ -1451,6 +1451,19 @@ const scenes = {
         await b.shot(OUT + 'sync-job-editor.png');
         await b.close();
     },
+    /**
+     * The exposure check on a Local server, which only shows when a reverse proxy without forwarding headers brings it
+     * the internet: a request from this computer naming a public page is that proxy. Kept for the rest of the run (in
+     * memory), so this scene comes after every other one showing the administration overview.
+     */
+    async exposure() {
+        await fetch(BASE + 'api/v1/session', { headers: { Referer: 'https://files.example.org/' } });
+        const b = await session({ height: 900 });
+        await b.open('admin', 3000);
+        const card = await b.rect('.exposure-check');
+        await b.shot(OUT + 'admin-exposure-check.png', { x: card.x - 8, y: card.y - 8, width: card.width + 16, height: card.height + 16 });
+        await b.close();
+    },
     async streams() {
         const b = await session({ height: 900 });
         await b.open(admin('playback', 'streams'), 2000);

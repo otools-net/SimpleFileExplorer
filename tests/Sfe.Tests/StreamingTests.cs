@@ -172,6 +172,18 @@ public sealed class StreamingTests
     }
 
     [TestMethod]
+    public void TheFfmpegSourceYearComesFromItsCopyrightLine()
+    {
+        Assert.AreEqual(
+            2024,
+            Ffmpeg.ParseSourceYear(
+                "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2024 the FFmpeg developers\nbuilt with gcc 13"
+            )
+        );
+        Assert.IsNull(Ffmpeg.ParseSourceYear("ffmpeg version N-1234 Copyright (c) the FFmpeg developers"));
+    }
+
+    [TestMethod]
     public async Task WithoutFfmpegNothingIsStreamedAndTheSystemPageSaysSo()
     {
         var missing = Path.Combine(_library.BasePath, "no-ffmpeg", "ffmpeg.exe");

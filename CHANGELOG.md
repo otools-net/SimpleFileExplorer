@@ -7,10 +7,14 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
-- **Security log: a reverse proxy that doesn't say who its visitors are** is told once per start, naming the public
-  address its visitors use and the lines the proxy lacks (nginx's `proxy_set_header`, Apache's
-  `X-Forwarded-Proto`). Behind such a proxy every visitor has the proxy's address: one limit of wrong passwords for
-  everyone, and a sign-in cookie not marked secure.
+- **Exposure check** on the administration overview, for server administrators: what SFE knows about how it is
+  exposed to the internet, each point with the setting that changes it. A reverse proxy that doesn't say who its
+  visitors are, plain http from the internet, https used but not required; on an External server also host names not
+  limited, spaces open to guests, links followed out of the libraries, the Windows service as Local System, an old
+  ffmpeg. "Nothing found" when all is well; a Local server only shows it when something is wrong. The
+  getting-started checklist of an External server gains **Ready for the internet**, done while nothing is to fix.
+  The proxy and the configuration's points also go to the security log. Route `GET api/v1/system/exposure`. See
+  [docs/administration/README.md](docs/administration/README.md#exposure-check).
 
 ### Fixed
 

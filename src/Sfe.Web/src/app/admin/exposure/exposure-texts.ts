@@ -1,0 +1,54 @@
+import { helpLink } from '../../help/help-files';
+import type { ExposureItem } from '../admin.models';
+
+/** What an item of the exposure check says. */
+export interface ExposureLine {
+    id: string;
+    warning: boolean;
+    text: string;
+    setting: string | null;
+}
+
+/** The help's page on putting SFE on the internet (its reverse proxy section until a page of its own exists). */
+export const EXPOSURE_HELP = helpLink('installation.md', 'reaching-it-from-outside-https-and-a-reverse-proxy');
+
+/** The sentence of each item the server may send (Sfe.Api/Security/ExposureCheck.cs); unknown ids are left out. */
+function textOf(item: ExposureItem): string | null {
+    const detail = item.detail ?? '';
+    switch (item.id) {
+        case 'unannounced-proxy':
+            return $localize`A reverse proxy brings visitors of ${detail}:address: without saying who they are: SFE takes them all for this computer (one sign-in limit for everyone, no secure cookie). Add the forwarding headers to the proxy.`;
+        case 'http-from-internet':
+            return $localize`Visitors of the internet reach SFE over plain http: passwords and cookies travel in clear. Put SFE behind a reverse proxy with https.`;
+        case 'https-not-required':
+            return $localize`Visitors use https, but SFE doesn't require it: the sign-in cookie may still be sent over http, and browsers aren't told to keep to https.`;
+        case 'any-host':
+            return $localize`SFE answers for any host name. Name the ones people use, so that a page elsewhere can't reach SFE through a name it controls.`;
+        case 'guests':
+            return $localize`Visitors who don't sign in may open these spaces as guests: ${detail}:spaces:.`;
+        case 'links-followed':
+            return $localize`Links in the libraries lead outside them, to change files there too. On a server for others, make them read-only.`;
+        case 'service-local-system':
+            return $localize`The Windows service runs as Local System, which may do anything on this computer. Give it an account of its own.`;
+        case 'old-ffmpeg':
+            return $localize`ffmpeg's source dates from ${detail}:year:. Unless the system's updates keep it patched, use a newer build: it reads files people upload.`;
+        default:
+            return null;
+    }
+}
+
+/** The server's items as lines, warnings first, in the server's order otherwise. */
+export function exposureLines(items: readonly ExposureItem[]): ExposureLine[] {
+    const lines: ExposureLine[] = [];
+    for (const item of items) {
+        const text = textOf(item);
+        if (text === null) continue;
+        lines.push({
+            id: item.id,
+            warning: item.level === 'warning',
+            text,
+            setting: item.setting ?? null,
+        });
+    }
+    return [...lines.filter((line) => line.warning), ...lines.filter((line) => !line.warning)];
+}

@@ -1,0 +1,171 @@
+using System.Globalization;
+using System.Runtime.Versioning;
+using System.Security.Principal;
+using Microsoft.Extensions.Hosting.WindowsServices;
+using Microsoft.Extensions.Options;
+using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Logs;
+using Otools.Net.Sfe.Core.Options;
+
+namespace Otools.Net.Sfe.Api.Security;
+
+/// <summary>
+/// What the server knows about how it is exposed (audit 2026-12 B2): the configuration, read when asked, and what the
+/// requests showed (<see cref="Note"/>: two flags, each set once). A Local server only reports a proxy bringing it the
+/// internet's visitors (<see cref="UnannouncedProxy"/>); the rest is about External servers, used by others. Kept in
+/// memory: a restart starts again from the configuration.
+/// </summary>
+public sealed class ExposureCheck(
+    IConfiguration configuration,
+    IOptionsMonitor<SecurityOptions> security,
+    UnannouncedProxy unannouncedProxy,
+    ILogger<ExposureCheck> logger
+)
+{
+    public const string HttpFromInternet = "http-from-internet";
+    public const string Unannounced = "unannounced-proxy";
+    public const string HttpsNotRequired = "https-not-required";
+    public const string AnyHost = "any-host";
+    public const string Guests = "guests";
+    public const string LinksFollowed = "links-followed";
+    public const string ServiceAsLocalSystem = "service-local-system";
+    public const string OldFfmpeg = "old-ffmpeg";
+
+    /// <summary>ffmpeg's source counts as old from this many years before the current one.</summary>
+    public const int FfmpegAgeYears = 2;
+
+    public const string RequireHttpsKey = "Sfe:Security:RequireHttps";
+
+    private int _httpFromInternet;
+    private int _httpsSeen;
+
+    private bool IsExternal => ServerModes.InEffect(configuration) == ServerMode.External;
+
+    /// <summary>
+    /// Looks at a request after <c>UseForwardedHeaders</c>: https seen, or http from a public address. Each is noted
+    /// (and logged when it matters) once; afterwards a request costs two reads.
+    /// </summary>
+    public void Note(HttpContext context)
+    {
+        if (context.Request.IsHttps)
+        {
+            if (Volatile.Read(ref _httpsSeen) == 0 && Interlocked.Exchange(ref _httpsSeen, 1) == 0)
+                WarnIfHttpsNotRequired();
+            return;
+        }
+
+        if (
+            Volatile.Read(ref _httpFromInternet) == 0
+            && context.Connection.RemoteIpAddress is { } address
+            && OutboundPolicy.IsPublic(address)
+            && Interlocked.Exchange(ref _httpFromInternet, 1) == 0
+            && IsExternal
+        )
+        {
+            logger.LogSecurityWarning(
+                "A visitor of the internet ({Address}) reached SFE over plain http: passwords and cookies travel in "
+                    + "clear. Put SFE behind a reverse proxy with https (Administration › Overview: exposure check).",
+                address
+            );
+        }
+    }
+
+    /// <summary>
+    /// What the check finds now. The spaces and the year of ffmpeg's source are read by the caller (they live in the
+    /// database and in a space's services); <paramref name="year"/> is the current one.
+    /// </summary>
+    public IReadOnlyList<ExposureItem> List(IReadOnlyList<TenantInfo> tenants, int? ffmpegSourceYear, int year)
+    {
+        var items = new List<ExposureItem>();
+        if (unannouncedProxy.Seen is { } proxy)
+            items.Add(new ExposureItem(Unannounced, ExposureLevel.Warning, proxy.Page));
+        if (!IsExternal)
+            return items;
+
+        if (Volatile.Read(ref _httpFromInternet) == 1)
+            items.Add(new ExposureItem(HttpFromInternet, ExposureLevel.Warning));
+        if (Volatile.Read(ref _httpsSeen) == 1 && !security.CurrentValue.RequireHttps)
+            items.Add(new ExposureItem(HttpsNotRequired, ExposureLevel.Warning, Setting: RequireHttpsKey));
+        items.AddRange(ConfigurationItems());
+        if (OpenToGuests(tenants) is { Length: > 0 } open)
+            items.Add(new ExposureItem(Guests, ExposureLevel.Notice, open, "Sfe:Security:AnonymousGuests"));
+        if (ffmpegSourceYear is { } source && source <= year - FfmpegAgeYears)
+        {
+            var detail = source.ToString(CultureInfo.InvariantCulture);
+            items.Add(new ExposureItem(OldFfmpeg, ExposureLevel.Notice, detail, "Sfe:Thumbnails:FfmpegPath"));
+        }
+
+        return items;
+    }
+
+    /// <summary>
+    /// The getting-started item of an External server: done while nothing is to fix (no
+    /// <see cref="ExposureLevel.Warning"/>, which depends on neither the spaces nor ffmpeg); null on a Local server.
+    /// </summary>
+    public bool? NothingToFix() =>
+        IsExternal ? !List([], null, 0).Any(item => item.Level == ExposureLevel.Warning) : null;
+
+    /// <summary>The items the configuration alone tells, logged at start on an External server.</summary>
+    public void LogAtStart()
+    {
+        if (!IsExternal)
+            return;
+        foreach (var item in ConfigurationItems())
+        {
+            logger.LogSecurityWarning(
+                "Exposure check: {Item}{Setting} (Administration › Overview)",
+                item.Id,
+                item.Setting is { } setting ? $", see {setting}" : ""
+            );
+        }
+    }
+
+    /// <summary>
+    /// Host names not limited, links followed out of the libraries, a Windows service as Local System.
+    /// </summary>
+    private IEnumerable<ExposureItem> ConfigurationItems()
+    {
+        var hosts = configuration["AllowedHosts"];
+        if (string.IsNullOrWhiteSpace(hosts) || hosts.Split(';').Any(host => host.Trim() == "*"))
+            yield return new ExposureItem(AnyHost, ExposureLevel.Notice, Setting: "AllowedHosts");
+        if (security.CurrentValue.LinksOutsideLibrary == LinksOutsideLibrary.Follow)
+        {
+            yield return new ExposureItem(
+                LinksFollowed,
+                ExposureLevel.Notice,
+                Setting: "Sfe:Security:LinksOutsideLibrary"
+            );
+        }
+
+        if (OperatingSystem.IsWindows() && RunsAsLocalSystem())
+            yield return new ExposureItem(ServiceAsLocalSystem, ExposureLevel.Notice);
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static bool RunsAsLocalSystem()
+    {
+        if (!WindowsServiceHelpers.IsWindowsService())
+            return false;
+        using var identity = WindowsIdentity.GetCurrent();
+        return identity.IsSystem;
+    }
+
+    /// <summary>The names of the spaces guests may open, comma-separated; empty when guests are off.</summary>
+    private string OpenToGuests(IReadOnlyList<TenantInfo> tenants) =>
+        security.CurrentValue.AnonymousGuests
+            ? string.Join(", ", tenants.Where(t => t.GuestAccess && !t.Disabled).Select(t => t.Name))
+            : "";
+
+    private void WarnIfHttpsNotRequired()
+    {
+        if (IsExternal && !security.CurrentValue.RequireHttps)
+        {
+            logger.LogSecurityWarning(
+                "Requests arrive over https but {Setting} is off: the session cookie may still be sent over http, "
+                    + "and browsers aren't told to keep to https (HSTS). Turn it on, then restart SFE.",
+                RequireHttpsKey
+            );
+        }
+    }
+}

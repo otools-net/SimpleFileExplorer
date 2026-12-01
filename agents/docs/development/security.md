@@ -44,6 +44,8 @@ library by others). Keep these rules when changing it.
   cross-site`: a proxy that says nothing still lets the browser's headers through), never a bare loopback check ([local-start.md](../features/local-start.md)).
   It is never enough by itself to skip a secret (tunnels and other users of the computer are loopback visitors too):
   the visitor also shows a token only who started SFE has (`LocalSetupLink`, `FastSignIn`).
+- A new way the server can be exposed that SFE can see (a setting, a kind of request) gets an item in the
+  [exposure check](../features/exposure-check.md), never a silent change of an existing install's behaviour.
 - A route that writes to the library asks `FileEndpoints.ProtectedFromWrites` (jobs: `IFileJobAccess.IsReadOnly`),
   not `Protected`: it also refuses a place outside the library reached through a link when
   `Sfe:Security:LinksOutsideLibrary` is `ReadOnly` (`LibraryLinks`). Reading routes keep `Protected`.
@@ -57,8 +59,8 @@ library by others). Keep these rules when changing it.
 ## Audit (2026-10-16)
 
 A second audit (2026-11-11, findings A1–A13; fixed but A13 and what each finding lists as left) is in
-[security-audit-2026-11.md](security-audit-2026-11.md). A third (2026-12-01, findings B1–B12; B1 partly fixed), for a
-server on the open internet, with the settings to check before going online, is in
+[security-audit-2026-11.md](security-audit-2026-11.md). A third (2026-12-01, findings B1–B12; B1 and B2 mostly
+fixed), for a server on the open internet, with the settings to check before going online, is in
 [security-audit-2026-12.md](security-audit-2026-12.md).
 
 Already sound: path normalisation, PBKDF2-SHA512 210k, constant-time code compare, `X-SFE-Request` + SameSite=Lax
@@ -92,6 +94,10 @@ input, LIKE escaped, no `innerHTML` in the client.
   (`X-Forwarded-For`), through a silent proxy (nginx's bare `proxy_pass`: `Origin` / `Referer` of the public name,
   `Sec-Fetch-Site: cross-site`), with a foreign `Host` (DNS rebinding), after an account exists; a start link reused, late, or
   after a second server administrator.
+- **Exposure check** ([exposure-check](../features/exposure-check.md)): a silent proxy noticed from `Origin` /
+  `Referer` and told once, not from another site's page (`cross-site`), nor a proxy that says so, nor a page of
+  this computer; http from a public address vs. a private one; https seen without `RequireHttps`; the route
+  refused without `server.settings`.
 - **Local mode** ([server-modes.md](../features/server-modes.md)): any route but setup/session/installation/migration
   from another computer (also via a local proxy, a silent one, or a foreign `Host`); a non-administrator signing in, or keeping a
   session made before the switch or before losing the Administrators group; guest access with `AnonymousGuests` on in

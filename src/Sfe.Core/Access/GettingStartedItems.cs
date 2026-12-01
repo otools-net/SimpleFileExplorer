@@ -17,4 +17,10 @@ public static class GettingStartedItems
 
     /// <summary>A connection the space can see.</summary>
     public const string Connection = "connection";
+
+    /// <summary>
+    /// An External server's exposure check finds nothing to fix (Sfe.Api's <c>ExposureCheck</c>: added by the route,
+    /// as Core doesn't know it).
+    /// </summary>
+    public const string Exposure = "exposure";
 }

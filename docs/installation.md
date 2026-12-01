@@ -188,6 +188,12 @@ provides https (Caddy, nginx, Traefik, IIS, your NAS's): passwords and the sign-
   visitor seems to be the proxy, and a few wrong passwords from anyone slow everyone's sign-ins down.
 - Once the app is only used over https: `Sfe:Security:RequireHttps` = `true`. The cookie is then never sent over
   plain http, and browsers are told to use https only.
+- A proxy on the same computer must still send the forwarding headers: nginx doesn't unless told
+  (`proxy_set_header Host $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;`), Apache never sends the scheme (`RequestHeader set X-Forwarded-Proto
+  "https"`). Without them every visitor counts as the server's own computer: SFE then refuses what only that computer
+  may do as soon as the browser shows it comes from elsewhere, and the
+  [exposure check](administration/README.md#exposure-check) tells you.
 - Uploads are sent in pieces of 8 MB. A proxy that refuses large requests (nginx: 1 MB by default) makes SFE send
   smaller ones, down to 256 KB, which is slower: raise its limit to at least 16 MB (nginx: `client_max_body_size 16m;`).
 - Open listings keep a long request open (`/api/files/changes`, server-sent events) to hear of changes made elsewhere.

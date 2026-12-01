@@ -97,6 +97,7 @@ var app = builder.Build();
 app.Lifetime.ApplicationStopped.Register(() => watchedFiles.ForEach(watcher => watcher.Dispose()));
 app.Logger.LogInformation("SFE {Version} ({Commit})", AppVersion.Version, AppVersion.Commit ?? "unknown commit");
 app.WarnIfKeysAreOpen();
+app.Services.GetRequiredService<ExposureCheck>().LogAtStart();
 
 // The unversioned paths answer as v1 (LegacyApiPaths): rewritten before routing picks the endpoint, here, where
 // WebApplication would have put it.
