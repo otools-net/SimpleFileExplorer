@@ -86,6 +86,17 @@ public static class AccessEndpoints
             .WithDescription(UpdateUserDescription);
 
         access
+            .MapPost("/users/{id:int}/sign-out", SignOutEverywhereEndpoints.SignOutUserAsync)
+            .RequireRight(Rights.ManageMembers, Rights.ManageUsers)
+            .SessionOnly()
+            .WithName("SignOutUser")
+            .WithSummary("Ends every session of an account, as a new password would; its access tokens stay.")
+            .WithDescription(
+                "Who may: as for its password (a space's administrator only for an account of that space alone, never "
+                    + "a server administrator's). The caller's own session is renewed when it is theirs."
+            );
+
+        access
             .MapDelete("/users/{id:int}", DeleteUser)
             .RequireRight(Rights.ManageMembers, Rights.ManageUsers)
             .WithName("DeleteUser")
@@ -438,11 +449,11 @@ public static class AccessEndpoints
     /// </summary>
     private static bool MembersOfSpaceOnly(AccessState state) => !state.Has(Rights.ManageUsers);
 
-    private static bool IsInTenant(UserInfo user, int tenantId) => user.Groups.Any(g => g.TenantId == tenantId);
+    internal static bool IsInTenant(UserInfo user, int tenantId) => user.Groups.Any(g => g.TenantId == tenantId);
 
     /// <summary>
     /// The account belongs to this space alone and is no server administrator: its administrators may change it all.
     /// </summary>
-    private static bool OwnedBy(UserInfo user, int tenantId) =>
+    internal static bool OwnedBy(UserInfo user, int tenantId) =>
         !user.IsServerAdmin && user.Groups.All(g => g.TenantId == tenantId);
 }

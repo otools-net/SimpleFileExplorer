@@ -16,6 +16,7 @@
           "Session"
         ],
         "summary": "Whether the server still needs its first administrator, and whether its environment gives the setup code.",
+        "description": "`hosting` is told only while the setup can be used (`available`) or to a signed-in caller; otherwise `other`.",
         "operationId": "GetSetup",
         "responses": {
           "200": {
@@ -246,7 +247,7 @@
           "Session"
         ],
         "summary": "Whether the install waits for its update to this version, with the changes since its version.",
-        "description": "While an update is due (`required`, `running`, `failed`), or the install belongs to a later version\n(`newer`), every other route answers 503 `migration-required`. `log` and the text of `error` name\nfolders and servers: they are given only with the setup code in the header `X-SFE-Setup-Code` (as the\nupdate page sends it once typed); without it `log` is empty and `error` only says that there is one.",
+        "description": "While an update is due (`required`, `running`, `failed`), or the install belongs to a later version\n(`newer`), every other route answers 503 `migration-required`. `log` and the text of `error` name\nfolders and servers: they are given only with the setup code in the header `X-SFE-Setup-Code` (as the\nupdate page sends it once typed); without it `log` is empty and `error` only says that there is one.\n`appVersion`, `databaseVersion` and `hosting` are told only while an update is due or the install is\n`newer`, with the setup code, or to a signed-in caller; otherwise `\"\"`, null and `other`.",
         "operationId": "GetMigration",
         "parameters": [
           {
@@ -712,6 +713,40 @@
         "x-sfe-session-only": true
       }
     },
+    "/api/v1/session/sign-out-everywhere": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Ends every other session of the signed-in account; this one is renewed.",
+        "description": "Its other browsers and devices sign in again; the links it gave to external players and Flash movies stop. Its access tokens keep working (revoke them on their own).",
+        "operationId": "SignOutEverywhere",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionInfo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.sessions"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
     "/api/v1/access/rights": {
       "get": {
         "tags": [
@@ -954,6 +989,46 @@
             "server.users"
           ]
         ]
+      }
+    },
+    "/api/v1/access/users/{id}/sign-out": {
+      "post": {
+        "tags": [
+          "Access"
+        ],
+        "summary": "Ends every session of an account, as a new password would; its access tokens stay.",
+        "description": "Who may: as for its password (a space's administrator only for an account of that space alone, never a server administrator's). The caller's own session is renewed when it is theirs.",
+        "operationId": "SignOutUser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "tenant.members",
+            "server.users"
+          ]
+        ],
+        "x-sfe-session-only": true
       }
     },
     "/api/v1/access/groups": {
@@ -17745,6 +17820,10 @@
           },
           "canBrowse": {
             "type": "boolean"
+          },
+          "passwordWeak": {
+            "type": "boolean",
+            "default": false
           }
         }
       },

@@ -122,6 +122,16 @@ public static class SessionEndpoints
             .RequireRateLimiting(SignInRateLimit)
             .WithName("ChangeOwnPassword")
             .WithSummary("Changes the password of the signed-in local account; its other sessions end.");
+
+        session
+            .MapPost("/sign-out-everywhere", SignOutEverywhereEndpoints.SignOutOwnAsync)
+            .RequireRight(Rights.OwnSessions)
+            .WithName("SignOutEverywhere")
+            .WithSummary("Ends every other session of the signed-in account; this one is renewed.")
+            .WithDescription(
+                "Its other browsers and devices sign in again; the links it gave to external players and Flash movies "
+                    + "stop. Its access tokens keep working (revoke them on their own)."
+            );
     }
 
     internal static async Task<SessionInfo> DescribeAsync(HttpContext context)
@@ -172,9 +182,12 @@ public static class SessionEndpoints
     {
         var (context, accounts, _, throttle, loggers) = services;
         // Counted per name and address (SignInThrottle): a stranger's failures don't lock the account's owner out.
-        // An IPv6 visitor counts as its /64 (AddressKeys); the log keeps the address whole.
+        // An IPv6 visitor counts as its /64 (AddressKeys); the log keeps the address whole. A browser that signed in
+        // to this account before counts as itself, wherever it is (KnownDevices).
         var address = context.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
-        var caller = AddressKeys.Of(context);
+        var devices = context.RequestServices.GetRequiredService<KnownDevices>();
+        var device = await devices.DeviceOfAsync(context.Request, request.UserName, accounts, cancellationToken);
+        var caller = device is null ? AddressKeys.Of(context) : KnownDevices.ThrottleKey(device);
         var logger = loggers.CreateLogger(typeof(SessionEndpoints));
         var name = request.UserName?.Trim();
         if (throttle.LockedUntil(request.UserName, caller) is { } waiting)
@@ -188,7 +201,12 @@ public static class SessionEndpoints
             return LockedOut(waiting.UtcDateTime);
         }
 
-        var result = await signIn.SignInAsync(request.UserName, request.Password, cancellationToken);
+        var result = await signIn.SignInAsync(
+            request.UserName,
+            request.Password,
+            device is not null,
+            cancellationToken
+        );
         switch (result.Status)
         {
             case SignInStatus.LockedOut:
@@ -246,7 +264,13 @@ public static class SessionEndpoints
 
         await SfeSession.SignInAsync(context, result.User!, context.User.TenantId(), request.Remember);
         context.Response.Cookies.Delete(SfeSession.GuestTenantCookieName(context.Request));
-        return TypedResults.Ok(await DescribeAsync(context));
+        devices.Issue(context, result.User!, device);
+        // The only moment the password is known: a weak one is told, never refused (audit B3).
+        var administrator = await accounts.IsAdministratorAsync(result.User!.Id, cancellationToken);
+        var weak =
+            PasswordRules.Error(request.Password, result.User.UserName, accounts.MinimumPasswordLength(administrator))
+            is not null;
+        return TypedResults.Ok(await DescribeAsync(context) with { PasswordWeak = weak });
     }
 
     private static async Task<RedirectHttpResult> StartWithLink(
@@ -296,19 +320,20 @@ public static class SessionEndpoints
         HttpContext context,
         AccountRecovery recovery,
         RecoveryNotices notices,
-        ILoggerFactory loggers,
         RecoveryRequest request,
         CancellationToken cancellationToken
     )
     {
-        var logger = loggers.CreateLogger(typeof(SessionEndpoints));
+        var logger = context
+            .RequestServices.GetRequiredService<ILoggerFactory>()
+            .CreateLogger(typeof(SessionEndpoints));
         var address = context.Connection.RemoteIpAddress?.ToString();
         if (await recovery.RequestAsync(request.UserName, cancellationToken) is { } pending)
         {
             if (pending.New)
             {
                 notices.NewCode(pending.Code.UserName);
-                ShowRecoveryCode(pending.Code, address);
+                RecoveryConsole.Show(pending.Code, address);
             }
 
             if (pending.New || notices.LogRepeat(pending.Code.UserName))
@@ -335,29 +360,6 @@ public static class SessionEndpoints
 
         // The same answer for every name: it doesn't tell which accounts exist.
         return TypedResults.Ok(new RecoveryRequested((int)AccountRecovery.Lifetime.TotalMinutes));
-    }
-
-    /// <summary>
-    /// The new code in the console. Never through the logger: the server's log is kept and read by administrators
-    /// (AuditLogProvider).
-    /// </summary>
-    private static void ShowRecoveryCode(RecoveryCode code, string? address)
-    {
-        Console.Out.WriteLine(
-            $"""
-
-            ==============================================================
-              Recovery code for the account {code.UserName}
-              (asked from {address ?? "an unknown address"}):
-
-                  {code.Code}
-
-              Enter it on the sign-in page with a new password before
-              {code.Expires:HH:mm} UTC. Not you? Ignore it.
-            ==============================================================
-            """
-        );
-        Console.Out.Flush();
     }
 
     private static async Task<Results<Ok<SessionInfo>, ValidationProblem>> CompleteRecovery(

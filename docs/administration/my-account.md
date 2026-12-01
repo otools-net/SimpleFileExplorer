@@ -24,6 +24,16 @@ and [Tags](tags.md#settings) pages.
 Changes your password (right `account.password`): your current one, then the new one twice, and **Change the password**.
 Your other sessions (other browsers and devices) end, and the links you gave to external players stop working.
 
+Under **Other sessions**, **Sign out everywhere** (right `account.sessions`) ends your sessions on every other
+browser and device at once, without changing the password: use it after signing in on a computer that isn't yours,
+or when a device is lost. This browser stays signed in. The links you gave to external players stop working; your
+[access tokens](#access-tokens) don't (revoke them on their page).
+
+A new password needs at least 8 characters, 12 for an administrator (a server administrator, or a member of a
+space's Administrators group), and may be neither one of the 10 000 most used passwords nor the account's name:
+guessers try those first. A password set before these rules still works; signing in with one that breaks them shows
+a notice asking you to change it, with a link here.
+
 ## Connections
 
 Your own connections to storage outside the libraries (Dropbox, Google Drive, Nextcloud, WebDAV, SFTP, FTP), seen only by you:

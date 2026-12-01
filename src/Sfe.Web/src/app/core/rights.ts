@@ -53,6 +53,7 @@ export const Rights = {
     manageMembers: 'tenant.members',
     ownPreferences: 'account.preferences',
     ownPassword: 'account.password',
+    ownSessions: 'account.sessions',
     quickLinks: 'account.quickLinks',
     homeFolder: 'account.homeFolder',
     recentFiles: 'account.recentFiles',

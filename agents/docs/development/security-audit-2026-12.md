@@ -186,6 +186,9 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
     working; a notice asks to change a weak one at the next sign-in.
   - A notification (the notification centre exists) "new sign-in from an address not seen before" to the account,
     and for administrators' sign-ins to the server administrators.
+- **Status:** partly **fixed** (2026-12-01, plan 4.1): the commonest passwords, the account's name and administrators'
+  passwords under 12 characters are refused as new ones; a weak password set before is told at sign-in. Left: the
+  second step (5.3), the notice of a new address (5.2c).
 
 ### B4 — Lockouts used against the owners (Low–Medium)
 
@@ -205,9 +208,10 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
     once a minute.
   - Documentation: a fail2ban filter for the security log's lines ("Sign-in refused for … from {Address}"), since
     the address is already there.
-- **Status:** partly **fixed** (2026-12-01, plan 2.4): tokens counted per address and lookup part (the address
-  blocked after 20 different wrong lookups); the recovery box printed only for a new code, its log lines at most once
-  a minute; the fail2ban filter documented (1.5). Left: the known-device cookie (4.3).
+- **Status: fixed** (2026-12-01, plan 2.4, 4.3): tokens counted per address and lookup part (the address blocked
+  after 20 different wrong lookups); the recovery box printed only for a new code, its log lines at most once a
+  minute; the fail2ban filter documented (1.5); the known-device cookie (`KnownDevices`): the owner's browser signs in
+  through the account's lock and others' address blocks, its own failures counted per device.
 
 ### B5 — Version and hosting told to anyone (Low)
 
@@ -234,6 +238,9 @@ what lets a stranger in? **Nothing here is fixed yet**: every finding is open, w
   - Later: a session row per sign-in (id in the cookie, address, last use) so one session can be ended and sign-out
     ends it on the server. A new table: a migration.
   - A shorter life for administrators' sessions as a setting.
+- **Status:** partly **fixed** (2026-12-01, plan 4.2): sign out everywhere, for oneself (right `account.sessions`)
+  and by an administrator under the rule of passwords; a new stamp, the caller's session renewed. Left: sessions as
+  rows (5.2).
 
 ### B7 — Private addresses hidden in other forms (Low)
 

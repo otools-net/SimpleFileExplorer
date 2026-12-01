@@ -23,6 +23,7 @@ public sealed class LocalUserDirectory(
     public async Task<DirectoryResult> ValidateAsync(
         string userName,
         string password,
+        bool knownDevice,
         CancellationToken cancellationToken
     )
     {
@@ -40,7 +41,7 @@ public sealed class LocalUserDirectory(
         }
 
         var now = DateTime.UtcNow;
-        if (user.LockedUntil > now)
+        if (user.LockedUntil > now && !knownDevice)
         {
             // Told only to who knows the password: to anyone else a locked account answers as any wrong guess, after
             // the same check, so neither the words nor the time taken tell that the name exists.
@@ -51,6 +52,10 @@ public sealed class LocalUserDirectory(
 
         if (!PasswordHashing.Verify(password, user.PasswordHash, out var outdated))
         {
+            // A known device's tries are its own (counted per device by the API): strangers can't lock it out, nor it
+            // the account.
+            if (knownDevice)
+                return new DirectoryResult(DirectoryStatus.Invalid);
             var options = security.CurrentValue;
             user.FailedSignIns++;
             // From every address together: the Api counts each address's own (SignInThrottle), far fewer.

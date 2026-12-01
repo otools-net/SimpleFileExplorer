@@ -494,6 +494,18 @@ public static class RightCatalog
             "Change the password of your local account."
         ),
         Tenant(
+            Rights.OwnSessions,
+            false,
+            Members,
+            W,
+            null,
+            "Account",
+            "Sign out everywhere",
+            "End every other session of your account at once: its browsers and devices sign in again, the links it "
+                + "gave to external players stop. Access tokens stay.",
+            since: 18
+        ),
+        Tenant(
             Rights.QuickLinks,
             false,
             Members,

@@ -29,6 +29,11 @@ library by others). Keep these rules when changing it.
   folder served by the app.
 - Something kept per caller (jobs, uploads) is matched by account id, never by a nullable id that two callers
   without an account share.
+- A known device (`KnownDevices`, cookie `sfe.device`: account id, stamp, random device id, date; Data Protection
+  purpose `Sfe.KnownDevice.v1`) changes only how a sign-in is counted, never what it needs: the password is checked
+  as always; its failures count under `device:<id>`, not the address, and not towards the account's lock.
+- Every new password of a local account goes through `PasswordRules` (`AccessService.NewPasswordErrorAsync`), never
+  a length check of its own.
 - Anything a request parses into work per item (search terms, paths, names) has a count limit, refused with the
   reason, never left to the request line's size.
 - A new anonymous route (`AllowAnonymous`) is added to `AnonymousRouteTests` with why a stranger may call it: the
@@ -116,6 +121,15 @@ input, LIKE escaped, no `innerHTML` in the client.
 - **More than one proxy:** a CDN's address and the visitor's behind it with `ForwardLimit` 2 (each visitor apart);
   the default 1 (the CDN for everyone); an address spoofed in front of the visitor's (ignored); an untrusted hop
   (ends the reading); a limit of 0 or 11 (the server doesn't start).
+- **Known device:** the account locked by six addresses, its known browser signs in and a stranger with the password
+  doesn't; a copied cookie waits after the limit; the administrator's cookie gives nothing for another account
+  (`KnownDeviceTests`).
+- **Sign out everywhere:** one's own (the other session ends, this one stays, a token still works); an
+  administrator's on another account (its session ends); a space administrator on a server administrator (403)
+  (`SignOutEverywhereTests`; e2e `accounts.spec`).
+- **Weak passwords:** a common one, the account's name, an administrator's of 11 characters, on create, update and
+  one's own change (refused); one set before (signs in, told `passwordWeak`) (`PasswordRuleRouteTests`,
+  `PasswordRulesTests`).
 - **Hostile searches:** 41 terms, or 1 001 characters, in the library's search (400 with the reason under `q`,
   `SearchLimitRouteTests`, `SearchQueryTests`).
 - **Lockout noise:** five wrong tokens of one lookup from an address, then another token of that address (works),

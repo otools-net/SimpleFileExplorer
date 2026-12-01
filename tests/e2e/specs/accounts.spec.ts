@@ -6,16 +6,16 @@ import { expect, openFolder, test } from '../fixtures/test';
 import { expectFitsScreen, expectTapTargets } from '../fixtures/layout';
 import { accounts } from '../paths';
 
-/** Signs `sam` in through the page, by finger. */
-async function signIn(page: Page): Promise<void> {
+/** Signs `sam` (or `account`) in through the page, by finger. */
+async function signIn(page: Page, account = accounts.sam): Promise<void> {
     const name = page.getByLabel(/user name|name/i).first();
     await expect(name).toBeVisible();
     await name.tap();
-    await name.fill(accounts.sam.userName);
+    await name.fill(account.userName);
     await page
         .getByLabel(/password/i)
         .first()
-        .fill(accounts.sam.password);
+        .fill(account.password);
     await page
         .getByRole('button', { name: /sign in/i })
         .first()
@@ -46,6 +46,29 @@ test.describe('accounts', () => {
         await signIn(page);
         await expect.poll(() => new URL(page.url()).searchParams.get('path')).toBe('Photos/2025 Mountains');
         await expect(page.locator('sfe-listing [data-path]').first()).toBeVisible();
+    });
+
+    test('sign out everywhere: the other browser signs in again, this one stays', async ({ page, browser }) => {
+        const elsewhere = await browser.newContext({ baseURL: test.info().project.use.baseURL });
+        const other = await elsewhere.newPage();
+        await other.goto('./');
+        await signIn(other, accounts.pat);
+        await expect(other.locator('sfe-listing [data-path]').first()).toBeVisible();
+
+        await page.goto('./');
+        await signIn(page, accounts.pat);
+        await expect(page.locator('sfe-listing [data-path]').first()).toBeVisible();
+        await page.goto('./admin?section=account&page=password');
+        page.once('dialog', (dialog) => void dialog.accept());
+        await page.getByRole('button', { name: 'Sign out everywhere' }).tap();
+        await expect(page.locator('.toast').filter({ hasText: 'other browsers' })).toBeVisible();
+        await expectTapTargets(page, 'sfe-sign-out-everywhere');
+
+        await other.reload();
+        await expect(other.getByLabel(/password/i).first()).toBeVisible();
+        await page.reload();
+        await expect(page.getByRole('button', { name: 'Sign out everywhere' })).toBeVisible();
+        await elsewhere.close();
     });
 });
 

@@ -177,19 +177,27 @@ here for each finding**. May be taken any time after phase 1; before phase 5 is 
 
 ### Phase 4: passwords and sessions — no migration
 
-- [ ] **4.1 Weak passwords refused** (B3, M). A list of the commonest passwords built into the server (a public
+- [x] **4.1 Weak passwords refused** (B3, M). Done 2026-12-01: SecLists' `10k-most-common.txt` (MIT, commit in
+  `Access/CommonPasswords/README.md`); "the account's own name" is equality, ignoring case (containing it would
+  refuse `admin-password`); the setup page's minimum is the administrators'; the sign-in page's notice is a toast
+  (no screenshot: it passes). The OpenAPI baseline and the C# client regenerated (`passwordWeak`; the client also
+  caught up with 2.1's two route descriptions). A list of the commonest passwords built into the server (a public
   list whose licence allows it: name it in the notes and the licences; a few thousand lines, loaded once), and the
   account's own name: refused on creating an account, changing a password, the setup and the recovery.
   `Sfe:Security:AdministratorMinimumPasswordLength` (default 12) for server administrators and members of an
   Administrators group. Existing passwords keep working: at sign-in (the only moment the password is known) the
   session answer says it is weak (an added field) and the client asks to change it, without forcing. Texts,
   translations, user docs, tests; the exposure check gains nothing here (it can't know the passwords).
-- [ ] **4.2 Sign out everywhere** (B6, M). For oneself on the account page, and for an administrator on another
+- [x] **4.2 Sign out everywhere** (B6, M). Done 2026-12-01: right `account.sessions` (since 18); the e2e case uses
+  its own account `pat` (made by the global setup: ending sam's sessions would end the specs' shared one); no new
+  screenshot (a button on the existing Password page; the docs' screenshot run is left to 7.2). For oneself on the account page, and for an administrator on another
   account (the rule of who may change whom: as passwords): a new security stamp, as a password change; the caller's
   own session is renewed. The text says what ends with it: sessions, external player and Flash links; access tokens
   stay (they have "revoke all"). Session-only route (`SessionOnlyRoutes`, its test), a right
   ([rights](../features/rights.md)), audit line, tests, user docs with a screenshot, the account page's e2e specs.
-- [ ] **4.3 The owner's browser is not locked out with the strangers** (B4, M; decision D4). After a sign-in, a
+- [x] **4.3 The owner's browser is not locked out with the strangers** (B4, M; decision D4). Done 2026-12-01:
+  `KnownDevices` (a year, SameSite Strict); a known device's success also clears the account's lock (as any right
+  sign-in did). Tests in `KnownDeviceTests` (not `SignInLimitTests`: a class of its own). After a sign-in, a
   long-lived signed cookie names the account ("known device"). A sign-in carrying it is counted apart: the
   account's lock (`AccountLockoutFailures`) and the name + address block made by others don't refuse it; its own
   wrong passwords are counted per device (five, then it waits like anyone). Ended by "sign out everywhere". No
@@ -255,11 +263,16 @@ whole .NET suite on Linux and on PostgreSQL before the version that carries it.
 
 - **2026-12-01:** plan written right after the audit; the owner answered Q1, Q3, Q4, Q5 (D6–D9: everything before
   2.0.0). **0.1–1.5 done** the same day, one commit per step (owner, 2026-12-01). 1.6 too, then 2.3, 2.1, 2.2, 2.4, 2.5, 2.6: phase 2 done. Phase 3 done the same day: B13 (latent) and B14 found and fixed (3.1a, 3.2a).
-  Next: phase 4.
+  Phase 4 done (4.1–4.3). Next: phase 5 (migrations).
 - The readability ratchet (`measure.mjs --check`) still names `InstallationSettings.cs` (+9 lines, 1.4) and
-  `api.service.ts` (+1, 1.3): both were already over their limits; `exposure-texts.ts` (7 long `$localize` lines)
+  `api.service.ts` (+1, 1.3): both were already over their limits; phase 4 grew `SessionEndpoints.cs`,
+  `AccessService.cs`, `AccessEndpoints.cs`, `RightCatalog.cs`, `api.service.ts` and `reader.css` (all over 400 lines
+  before; new code went to new files where it could: `NewPasswords`, `SignOutEverywhereEndpoints`, `RecoveryConsole`);
+  splitting them is a refactoring of its own, not done; `exposure-texts.ts` (7 long `$localize` lines)
   and `exposure-check.component.html` (1) came with 1.3; `ApiTests.cs` was over before this plan. The
   baseline was not rewritten.
+- 4.1, 4.2 and 4.3 share one commit (their texts, notes and docs touch the same files and were written together).
+  A `formats.spec.ts` client test failed once and passed on the rerun: watch for it.
 - Traps known so far: 2.1 and the OpenAPI baseline; 1.4 needs a restart to take effect; 2.5 and the image rebuild
   are only seen working on GitHub; a model change needs two migrations of the same name plus the SQLite path;
   Docker Desktop and WSL are stopped after each live check (little memory here); in Git Bash, docker needs Windows

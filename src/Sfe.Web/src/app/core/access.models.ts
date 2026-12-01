@@ -27,6 +27,8 @@ export interface SessionInfo {
     setupRequired: boolean;
     setupAvailable: boolean;
     canBrowse: boolean;
+    /** Only in a sign-in's answer: the password just typed would be refused as a new one (it still works). */
+    passwordWeak?: boolean;
 }
 
 /**

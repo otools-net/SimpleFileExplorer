@@ -18,6 +18,19 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Use https only** on Administration › System › Installation (External servers): `Sfe:Security:RequireHttps`
   without editing a file, behind the setup code like the rest of the page. It applies once SFE starts again; SFE
   never turns it on by itself. See [docs/administration/system.md](docs/administration/system.md#installation).
+- **Your own browser is no longer locked out with the strangers.** A browser that signed in to an account before is
+  known to it (a signed cookie, a year): others' wrong passwords no longer lock it out, neither the account's lock
+  nor the waits of their addresses; its own wrong passwords make it wait as any address. A new password or Sign out
+  everywhere forgets it. See [docs/user-guide/signing-in.md](docs/user-guide/signing-in.md).
+- **Sign out everywhere**: on My account › Password, end every other session of your account at once (a lost phone,
+  a computer that isn't yours) without changing the password; an administrator can do it for another account from
+  its editor, as for its password. Access tokens keep working. New right `account.sessions` (Administrators and
+  Users), routes `POST api/v1/session/sign-out-everywhere` and `POST api/v1/access/users/{id}/sign-out`. See
+  [docs/administration/my-account.md](docs/administration/my-account.md#password).
+- **Weak passwords refused**: a new password may be neither one of the 10 000 most used passwords nor the account's
+  name, and an administrator's needs at least 12 characters (`Sfe:Security:AdministratorMinimumPasswordLength`).
+  Passwords set before keep working; signing in with one that breaks the rules shows a notice asking to change it
+  (the sign-in's answer says `passwordWeak`). See [docs/administration/my-account.md](docs/administration/my-account.md#password).
 - **Putting SFE on the internet**, a page of the help: the checklist of settings, a checked block for nginx, Caddy,
   Traefik and Apache (Apache never sends the scheme: `RequestHeader set X-Forwarded-Proto "https"`), IIS, Docker, a CDN
   in front, a fail2ban filter for refused sign-ins, the firewall. The exposure check links there.

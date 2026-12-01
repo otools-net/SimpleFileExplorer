@@ -24,6 +24,10 @@ public sealed record SessionTenant(int Id, string Slug, string Name);
 /// <c>Sfe:Setup:Recover</c>).</param>
 /// <param name="CanBrowse">The library can be browsed in this session (otherwise the client shows the sign-in
 /// page).</param>
+/// <param name="PasswordWeak">
+/// Only in the answer of a sign-in: the password just typed would be refused as a new one (too short for this account,
+/// among the commonest, its name). It still works; the client asks to change it.
+/// </param>
 public sealed record SessionInfo(
     SessionAccount? User,
     SessionTenant? Tenant,
@@ -31,7 +35,8 @@ public sealed record SessionInfo(
     IReadOnlyList<SessionTenant> GuestTenants,
     bool SetupRequired,
     bool SetupAvailable,
-    bool CanBrowse
+    bool CanBrowse,
+    bool PasswordWeak = false
 );
 
 public sealed record SignInRequest(string? UserName, string? Password, bool Remember = false);

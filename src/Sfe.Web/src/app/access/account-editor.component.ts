@@ -6,6 +6,7 @@ import { ToastService } from '../core/toast.service';
 import { checkedOf, valueOf } from '../shared/events';
 import { HelpComponent } from '../shared/help.component';
 import { SheetComponent } from '../shared/sheet.component';
+import { SignOutEverywhereComponent } from '../account/sign-out-everywhere.component';
 import { fieldErrors, SpaceRef, toggled } from './access-parts';
 import { icu } from '../core/i18n/icu';
 
@@ -39,7 +40,7 @@ interface AccountDraft {
  */
 @Component({
     selector: 'sfe-account-editor',
-    imports: [SheetComponent, HelpComponent],
+    imports: [SheetComponent, HelpComponent, SignOutEverywhereComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './account-editor.component.html',
 })

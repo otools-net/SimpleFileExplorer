@@ -66,6 +66,15 @@ export default async function globalSetup(): Promise<void> {
         disabled: false,
         groupIds: [users.id],
     });
+    await call(admin, 'POST', 'api/v1/access/users', {
+        userName: accounts.pat.userName,
+        displayName: 'Pat',
+        password: accounts.pat.password,
+        kind: 'user',
+        isServerAdmin: false,
+        disabled: false,
+        groupIds: [users.id],
+    });
     // The specs opening `./` expect the listing: the library's start page is its top (dashboard.spec opens its own).
     await call(admin, 'PATCH', 'api/v1/settings?level=tenant', { values: { 'browse.startPage': 'root' } });
     await saveSignIn(admin, auth('admin'), scanStartedAt);

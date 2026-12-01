@@ -22,6 +22,12 @@ public sealed class SecurityOptions
     public int MinimumPasswordLength { get; set; } = 8;
 
     /// <summary>
+    /// Shortest password of an administrator (a server administrator, or a member of a space's Administrators group):
+    /// their account opens everything. Applies to passwords set from now on (<c>PasswordRules</c>).
+    /// </summary>
+    public int AdministratorMinimumPasswordLength { get; set; } = 12;
+
+    /// <summary>
     /// Failed sign-ins in a row to one account from one address, after which that address can't sign in to it for
     /// <see cref="LockoutMinutes"/>. Others still can: a stranger can't lock the administrator out.
     /// </summary>

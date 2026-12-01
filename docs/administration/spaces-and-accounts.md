@@ -171,11 +171,15 @@ administrators, guest accounts, disabled and locked accounts, and accounts from 
 |---|---|
 | **User name** | Typed on the sign-in page; upper and lower case don't matter |
 | **Display name** | Shown in the menu instead of the user name |
-| **Password** / **New password** | At least 8 characters (`Sfe:Security:MinimumPasswordLength`). A new password signs the account out everywhere |
+| **Password** / **New password** | At least 8 characters (`Sfe:Security:MinimumPasswordLength`), 12 for an administrator (`AdministratorMinimumPasswordLength`); not one of the most used passwords nor the account's name ([Password](my-account.md#password)). A new password signs the account out everywhere |
 | **Kind of account** | **Regular account**: does what its groups allow. **Guest account**: can only look, whatever its groups allow, never getting a right that changes something; handy as a shared account for visitors or children |
 | **Server administrator** | Every right in every space, plus the spaces themselves, every account and the server's settings |
 | **Spaces and groups** | The groups it belongs to, space by space |
 | **Disabled** | Can't sign in; signed out everywhere, and the links it gave out stop working. Its tags stay |
+
+**Sign out everywhere** ends every session of the account at once, as a new password would, without changing it: its
+browsers and devices must sign in again and the links it gave to external players stop; its access tokens keep
+working. A space's administrator can do it for an account of that space alone, as for its password.
 
 A locked account (too many wrong passwords from many addresses) can be unlocked here. A locked-out server
 administrator recovers the account from the sign-in page with a code the server shows where it runs

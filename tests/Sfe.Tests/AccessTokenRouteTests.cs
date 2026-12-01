@@ -30,6 +30,7 @@ public sealed class AccessTokenRouteTests
         "migration",
         "me/tokens",
         "access/tokens",
+        "access/users/{id:int}/sign-out",
     ];
 
     private TestLibrary _library = null!;

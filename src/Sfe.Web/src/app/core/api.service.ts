@@ -337,6 +337,8 @@ export class Api extends ApiRequests {
     switchTenant = (tenant: string) => this.post<SessionInfo>('session/tenant', { tenant }, undefined, false);
     changePassword = (current: string, password: string) =>
         this.put<SessionInfo>('session/password', { current, password });
+    /** Ends every other session of the signed-in account; this one is renewed. */
+    signOutEverywhere = () => this.post<SessionInfo>('session/sign-out-everywhere', {});
     setupInfo = () => this.get<SetupInfo>('setup', {}, undefined, false);
     completeSetup = (input: SetupInput) => this.post<SessionInfo>('setup', input, undefined, false);
     /** Checks the setup code; the token answered opens the other installation routes for an hour. */
@@ -590,6 +592,8 @@ export class Api extends ApiRequests {
     createUser = (user: UserInput) => this.post<UserInfo>('access/users', user);
     updateUser = (id: number, user: UserInput) => this.put<UserInfo>(`access/users/${id}`, user);
     deleteUser = (id: number) => this.delete<void>(`access/users/${id}`);
+    /** Ends every session of another account (an administrator's action). */
+    signOutAccount = (id: number) => this.post<void>(`access/users/${id}/sign-out`, {});
     /** `all`: the groups of every space (server administrators), else those of the space. */
     groups = (all = false, tenant?: number | null) => this.get<GroupInfo[]>('access/groups', { all, tenant });
     createGroup = (group: GroupInput, tenant?: number | null) =>

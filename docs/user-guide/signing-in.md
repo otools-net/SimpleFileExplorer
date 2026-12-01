@@ -14,6 +14,9 @@ Enter your name and password (names ignore case).
 - Five wrong passwords in a row to an account from one address make that address wait 15 minutes before trying that
   account again; you can still sign in from elsewhere. Each address may try 10 times a minute. The account itself is
   locked only after 50 wrong passwords from all addresses together.
+- A browser you signed in with before is **known** to your account (a cookie that lasts a year from your last
+  sign-in): strangers' wrong passwords never lock it out, neither the account's lock nor their addresses' waits; its
+  own five wrong passwords make it wait as any address would. A new password or **Sign out everywhere** forgets it.
 - A new password, a disabled account or a deleted one ends its sessions at once, on every device.
 - When a space lets visitors in without an account, the page offers a button to browse it without signing in.
 

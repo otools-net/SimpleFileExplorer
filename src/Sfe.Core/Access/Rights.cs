@@ -57,6 +57,9 @@ public static class Rights
     public const string ManageMembers = "tenant.members";
     public const string OwnPreferences = "account.preferences";
     public const string OwnPassword = "account.password";
+
+    /// <summary>End every other session of one's own account at once (audit B6).</summary>
+    public const string OwnSessions = "account.sessions";
     public const string QuickLinks = "account.quickLinks";
 
     /// <summary>Go to one's home folder from the sidebar, and choose it.</summary>

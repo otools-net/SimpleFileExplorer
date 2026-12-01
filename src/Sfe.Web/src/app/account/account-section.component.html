@@ -52,6 +52,10 @@
                         [disabled]="busy() || mismatch() || !current() || !password()" i18n>Change the password</button>
             </form>
         }
+        @if (config.can(rights.ownSessions)) {
+            <h3 class="access-subhead" i18n>Other sessions</h3>
+            <sfe-sign-out-everywhere />
+        }
     }
     @default {
         <p class="settings-intro" i18n>

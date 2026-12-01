@@ -86,10 +86,10 @@ public static class MigrationEndpoints
         MigrationCoordinator migration,
         IOptionsMonitor<SetupOptions> setup,
         GeneratedSetupCode generated,
-        ILoggerFactory loggers,
         [FromHeader(Name = SetupCodeHeader)] string? code = null
     )
     {
+        var loggers = context.RequestServices.GetRequiredService<ILoggerFactory>();
         // An update to confirm needs a code: without one in the configuration, the one the server makes itself.
         if (
             migration.Status is MigrationStatus.Required or MigrationStatus.Failed

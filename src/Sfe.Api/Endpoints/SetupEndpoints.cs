@@ -51,7 +51,7 @@ public static class SetupEndpoints
     private static async Task<Ok<SetupInfo>> GetSetup(
         HttpContext context,
         SetupService setup,
-        IOptionsMonitor<SecurityOptions> security,
+        AccessService accounts,
         CancellationToken cancellationToken
     )
     {
@@ -67,7 +67,8 @@ public static class SetupEndpoints
                 state.CodeTooShort,
                 state.Recover,
                 state.MinimumCodeLength,
-                Math.Max(1, security.CurrentValue.MinimumPasswordLength),
+                // The first account is a server administrator (Sfe:Security:AdministratorMinimumPasswordLength).
+                Math.Max(1, accounts.MinimumPasswordLength(administrator: true)),
                 state.LibraryName,
                 hosting,
                 // Where the code is kept tells about the server: only while the setup page can be used.

@@ -18,8 +18,9 @@ gathers them. Once done, the [exposure check](README.md#exposure-check) on the a
   Guests group's rights and the [folder access](spaces-and-accounts.md#folder-access) of that space.
 - **Links read-only**: `Sfe:Security:LinksOutsideLibrary` = `ReadOnly`, so a link in a library can't be used to change
   files elsewhere on the server.
-- **Long passwords**: `Sfe:Security:MinimumPasswordLength` = 12 or more, long and unique passwords for administrators,
-  and an account without administration rights for everyday use.
+- **Long passwords**: `Sfe:Security:MinimumPasswordLength` = 12 or more (administrators already need 12:
+  `AdministratorMinimumPasswordLength`; the most used passwords are always refused), long and unique passwords for
+  administrators, and an account without administration rights for everyday use.
 - **Connections** left to administrators, `Sfe:Connections:AllowPrivateAddresses` off, `Sfe:Connections:Enabled` =
   `false` when nobody uses them ([Connections](connections.md)).
 - **Access tokens** off when unused (`Sfe:Security:AccessTokens:Enabled` = `false`), otherwise short lives and few

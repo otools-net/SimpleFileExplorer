@@ -7,6 +7,8 @@ import { SettingsPanelComponent } from '../settings/settings-panel.component';
 import { TABS } from '../settings/settings-schema';
 import { valueOf } from '../shared/events';
 import { MyTokensComponent } from '../tokens/my-tokens.component';
+import { Rights } from '../core/rights';
+import { SignOutEverywhereComponent } from './sign-out-everywhere.component';
 
 /**
  * Administration › My account: the signed-in user's own preferences (the settings each user may set over the
@@ -15,7 +17,7 @@ import { MyTokensComponent } from '../tokens/my-tokens.component';
  */
 @Component({
     selector: 'sfe-account-section',
-    imports: [SettingsPanelComponent, MyTokensComponent],
+    imports: [SettingsPanelComponent, MyTokensComponent, SignOutEverywhereComponent],
     providers: [SettingsForm],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'account-section' },
@@ -27,6 +29,7 @@ export class AccountSectionComponent {
 
     protected readonly form = inject(SettingsForm).forUser();
     protected readonly config = inject(ConfigService);
+    protected readonly rights = Rights;
     private readonly api = inject(Api);
     private readonly toasts = inject(ToastService);
 

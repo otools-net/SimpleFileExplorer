@@ -47,6 +47,7 @@ Each right is of one of two kinds (column **Kind**):
 | `settings.interface`, `.playback`, `.scanning`, `.tags`, `.tracking`, `.thumbnails`, `.trickplay`, `.tasks`, `.logs`, `.editor`, `.files`, `.keepAlive` | the space's settings, by section ([keep alive](../administration/keep-alive.md): also its status and Ping now) | Write | no | Administrators |
 | `tenant.members` | the space's accounts, groups and visitors | Write | no | Administrators |
 | `account.preferences`, `account.password` | own settings and password | Write | no | Administrators, Users |
+| `account.sessions` | sign out everywhere: end one's other sessions at once | Write | no | Administrators, Users |
 | `account.quickLinks` | own [quick links](../user-guide/browsing.md#quick-links) in the sidebar | Write | no | Administrators, Users |
 | `account.recentFiles` | the dashboard's [Recent files](../user-guide/browsing.md#dashboard): the files one opened lately are recorded | Write | no | Administrators, Users |
 | `account.homeFolder` | the sidebar's [Home](../user-guide/browsing.md#home-folder), and choosing one's home folder | Write | no | Administrators, Users |

@@ -21,6 +21,8 @@ export const library = path.join(work, 'library');
 export const accounts = {
     admin: { userName: 'admin', password: 'admin-password-1' },
     sam: { userName: 'sam', password: 'sam-password-1' },
+    // Signed out everywhere by accounts.spec: never the session other specs share.
+    pat: { userName: 'pat', password: 'pat-password-1' },
 } as const;
 export type Account = keyof typeof accounts;
 

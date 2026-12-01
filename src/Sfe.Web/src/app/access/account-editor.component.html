@@ -77,6 +77,9 @@
                 <p class="field-hint" i18n>Its password is checked by the sign-in directory {{ source() }}, and changed
                     there.</p>
             }
+            @if (draft.id !== null && !limited()) {
+                <sfe-sign-out-everywhere [account]="{ id: draft.id, name: draft.userName }" />
+            }
 
             <div class="access-subhead help-row">
                 <h3 i18n>Kind of account</h3>

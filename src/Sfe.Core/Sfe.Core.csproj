@@ -25,6 +25,11 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
   </ItemGroup>
 
+  <!-- The commonest passwords, refused for new ones (Access/PasswordRules.cs; source and licence beside it). -->
+  <ItemGroup>
+    <EmbeddedResource Include="Access\CommonPasswords\common-passwords.txt" LogicalName="common-passwords.txt" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="Sfe.Tests" />
     <InternalsVisibleTo Include="Sfe.Core.Postgres" />

@@ -5,6 +5,24 @@ Code: `src/Sfe.Core/Access/` (`AccessService`, `SignInService`, `IUserDirectory`
 Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, AccountSection). Sessions:
 [sessions-and-pipeline.md](../architecture/sessions-and-pipeline.md).
 
+- **Known device** (`KnownDevices`, audit B4, decision D4): each sign-in sets `sfe.device` (HttpOnly, SameSite
+  Strict, a year), its payload protected: account id, security stamp, random device id, date. A sign-in carrying a
+  valid one for the name typed (same account, same stamp, enabled, under a year) is counted under
+  `KnownDevices.ThrottleKey(device)` instead of the address, and `ValidateAsync(…, knownDevice: true)` neither refuses
+  it for the account's lock nor counts its failures towards it. A new stamp (password, sign out everywhere, status)
+  forgets every device. Nothing stored.
+- **Sign out everywhere** (`AccessService.EndSessionsAsync`: a new stamp): `POST session/sign-out-everywhere` (right
+  `account.sessions`, since 18, Members) renews the caller's session; `POST access/users/{id}/sign-out`
+  (`tenant.members` / `server.users`, session-only) follows the rule of passwords (`OwnedBy`). Security lines for
+  both. Client: `account/sign-out-everywhere.component.ts` on My account › Password and in the account editor
+  (not for an account the space shares: `limited`). Tokens stay (their own revoke).
+- **Password rules** (`PasswordRules`, audit B3): length (`MinimumPasswordLength`; an administrator's, server
+  administrator or member of a space's Administrators, `AdministratorMinimumPasswordLength` 12), not among the
+  10 000 commonest (`Access/CommonPasswords/`, SecLists, MIT, an embedded resource read once, compared lower-cased),
+  not the account's name. Checked by `AccessService.NewPasswordErrorAsync` on create, update (with the groups and
+  server-administrator status it will have), one's own change and recovery (an update). At sign-in only, the
+  password typed is checked again: `SessionInfo.PasswordWeak`, and the sign-in page shows `tellWeakPassword`'s
+  notice (a link to My account › Password); never refused.
 - **Directories:** `SignInService` asks the `IUserDirectory`s in `Sfe:Security:Directories` order (empty = local);
   `DirectoryStatus.Unknown` passes to the next. A non-local account gets a `Users` row on first sign-in (Source +
   ExternalId), its groups with an `ExternalName` follow the directory's groups at each sign-in.

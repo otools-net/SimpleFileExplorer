@@ -3,6 +3,7 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SignOut;
 using Otools.Net.Sfe.Client.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -17,6 +18,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class UsersItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The signOut property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SignOut.SignOutRequestBuilder SignOut
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SignOut.SignOutRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.UsersItemRequestBuilder"/> and sets the default values.
         /// </summary>

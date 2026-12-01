@@ -3,9 +3,11 @@ import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api, ApiError } from '../core/api.service';
 import { ConfigService } from '../core/config.service';
+import { ToastService } from '../core/toast.service';
 import { SessionInfo } from '../core/access.models';
 import { checkedOf, valueOf } from '../shared/events';
 import { IconComponent } from '../shared/icon.component';
+import { tellWeakPassword } from './weak-password';
 
 /**
  * The sign-in page (`login?return=`): a name and password, and the libraries open to visitors without an account.
@@ -24,6 +26,7 @@ export class LoginPageComponent implements OnInit {
     private readonly api = inject(Api);
     private readonly config = inject(ConfigService);
     private readonly router = inject(Router);
+    private readonly toasts = inject(ToastService);
     private readonly returnUrl = inject(ActivatedRoute).snapshot.queryParamMap.get('return');
 
     protected readonly session = signal<SessionInfo | null>(null);
@@ -86,6 +89,7 @@ export class LoginPageComponent implements OnInit {
                 this.error.set($localize`Your account isn't in any space yet: ask an administrator to add it to one.`);
                 return;
             }
+            if (session.passwordWeak) tellWeakPassword(this.toasts, this.router);
             this.done();
         } catch (error) {
             this.error.set((error as Error).message);

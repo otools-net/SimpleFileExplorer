@@ -33,6 +33,9 @@ to the earlier version by installing it again.
 
 ## To 2.0
 
+- **New passwords follow stricter rules**: never one of the 10 000 most used passwords nor the account's name, and at
+  least 12 characters for administrators (`Sfe:Security:AdministratorMinimumPasswordLength`). Passwords set before
+  keep working; signing in with one that breaks the rules shows a notice asking to change it.
 - **File fingerprints are made again.** SFE 2.0 fingerprints a file by its first and last megabyte and its size
   (before: its first megabyte only), so files that differ only at their end are no longer listed as duplicates. The
   update clears the fingerprints of before in every space's index (on SQLite when the space first starts); each

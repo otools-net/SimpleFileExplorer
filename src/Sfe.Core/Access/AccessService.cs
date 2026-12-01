@@ -19,6 +19,7 @@ public sealed class AccessService(
     public const string DefaultTenantSlug = "library";
     public const int MaxNameLength = 200;
 
+    private readonly NewPasswords _newPasswords = new(security);
     private readonly ConcurrentDictionary<int, (long Version, SessionUser? User)> _sessions = new();
     private readonly ConcurrentDictionary<int, (long Version, bool Administrator)> _administrators = new();
     private (long Version, IReadOnlyList<TenantInfo> Tenants)? _tenants;
@@ -381,8 +382,17 @@ public sealed class AccessService(
             return AccessResult<UserInfo>.Invalid("userName", nameError);
         if (await db.Users.AnyAsync(u => u.UserName == userName, cancellationToken))
             return AccessResult<UserInfo>.Invalid("userName", $"There is already an account named “{userName}”.");
-        if (PasswordError(input.Password) is { } passwordError)
+        if (
+            await _newPasswords.ErrorAsync(
+                db,
+                new(input.Password, userName, input.IsServerAdmin, input.GroupIds ?? []),
+                cancellationToken
+            ) is
+            { } passwordError
+        )
+        {
             return AccessResult<UserInfo>.Invalid("password", passwordError);
+        }
         if (KindError(input) is { } kindError)
             return AccessResult<UserInfo>.Invalid("kind", kindError);
         if (DisplayNameError(input.DisplayName) is { } displayError)
@@ -440,9 +450,19 @@ public sealed class AccessService(
 
         if (input.Password is not null && !IsLocal(user))
             return AccessResult<UserInfo>.Invalid("password", "Its sign-in directory keeps this account's password.");
-        if (input.Password is not null && PasswordError(input.Password) is { } passwordError)
-            return AccessResult<UserInfo>.Invalid("password", passwordError);
         var isServerAdmin = tenantScope is null ? input.IsServerAdmin : user.IsServerAdmin;
+        if (
+            input.Password is not null
+            && await _newPasswords.ErrorAsync(
+                db,
+                new(input.Password, userName, isServerAdmin, input.GroupIds ?? [.. user.Groups.Select(m => m.GroupId)]),
+                cancellationToken
+            )
+                is { } passwordError
+        )
+        {
+            return AccessResult<UserInfo>.Invalid("password", passwordError);
+        }
         if (KindError(input with { IsServerAdmin = isServerAdmin }) is { } kindError)
             return AccessResult<UserInfo>.Invalid("kind", kindError);
         if (DisplayNameError(input.DisplayName) is { } displayError)
@@ -517,6 +537,22 @@ public sealed class AccessService(
         return AccessResult<UserInfo>.Ok(info);
     }
 
+    /// <summary>
+    /// Ends every session of an account (audit B6): a new security stamp, as a new password gives, so its cookies and
+    /// the external player and Flash links it gave stop at their next use. Access tokens stay (they have their own
+    /// revoke). False when the account is gone.
+    /// </summary>
+    public async Task<bool> EndSessionsAsync(int id, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        if (await db.Users.FirstOrDefaultAsync(u => u.Id == id, cancellationToken) is not { } user)
+            return false;
+        user.SecurityStamp = PasswordHashing.NewStamp();
+        await db.SaveChangesAsync(cancellationToken);
+        changes.Changed();
+        return true;
+    }
+
     /// <summary>Changes the password of a local account after checking its current one.</summary>
     public async Task<AccessResult<UserInfo>> ChangeOwnPasswordAsync(
         int id,
@@ -533,8 +569,21 @@ public sealed class AccessService(
             return AccessResult<UserInfo>.Invalid("password", "Its sign-in directory keeps this account's password.");
         if (!PasswordHashing.Verify(current ?? string.Empty, user.PasswordHash, out _))
             return AccessResult<UserInfo>.Invalid("current", "This is not the current password.");
-        if (PasswordError(password) is { } error)
+        var groups = await db
+            .GroupMembers.Where(m => m.UserId == id)
+            .Select(m => m.GroupId)
+            .ToListAsync(cancellationToken);
+        if (
+            await _newPasswords.ErrorAsync(
+                db,
+                new(password, user.UserName, user.IsServerAdmin, groups),
+                cancellationToken
+            ) is
+            { } error
+        )
+        {
             return AccessResult<UserInfo>.Invalid("password", error);
+        }
 
         user.PasswordHash = PasswordHashing.Hash(password!);
         user.SecurityStamp = PasswordHashing.NewStamp();
@@ -679,13 +728,8 @@ public sealed class AccessService(
         changes.Changed();
     }
 
-    internal string? PasswordError(string? password)
-    {
-        var minimum = Math.Max(1, security.CurrentValue.MinimumPasswordLength);
-        if (string.IsNullOrEmpty(password) || password.Length < minimum)
-            return $"The password needs at least {minimum} characters.";
-        return password.Length > 1000 ? "The password can have at most 1000 characters." : null;
-    }
+    /// <summary>The shortest password of an account (<see cref="PasswordRules.MinimumFor"/>).</summary>
+    public int MinimumPasswordLength(bool administrator) => _newPasswords.MinimumLength(administrator);
 
     internal static string? UserNameError(string userName)
     {

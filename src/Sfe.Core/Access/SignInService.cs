@@ -21,9 +21,11 @@ public sealed class SignInService(
     ILogger<SignInService> logger
 )
 {
+    /// <param name="knownDevice">The browser signed in to this account before (<see cref="IUserDirectory"/>).</param>
     public async Task<SignInResult> SignInAsync(
         string? userName,
         string? password,
+        bool knownDevice = false,
         CancellationToken cancellationToken = default
     )
     {
@@ -32,7 +34,7 @@ public sealed class SignInService(
 
         foreach (var directory in OrderedDirectories())
         {
-            var result = await directory.ValidateAsync(userName, password, cancellationToken);
+            var result = await directory.ValidateAsync(userName, password, knownDevice, cancellationToken);
             switch (result.Status)
             {
                 case DirectoryStatus.Unknown:

@@ -81,7 +81,8 @@ External):
      TVs, other computers; everyone still signs in), and the port. This one applies once SFE is started again.
    - **ffmpeg** (optional): whether it was found; to add it, download it from [ffmpeg.org](https://ffmpeg.org/), unzip
      it and pick its folder. Without it there are no video thumbnails, trickplay, video durations or converted videos.
-3. **Administrator**: name, display name, password, and the name of the first **space** (your library, its index, tags
+3. **Administrator**: name, display name, password (at least 12 characters, not one of the most used passwords), and
+   the name of the first **space** (your library, its index, tags
    and settings; more spaces come later in [Spaces & accounts](administration/spaces-and-accounts.md)). For the
    portable package and the AppImage set up as Local, **Sign me in when SFE starts on this computer** turns on
    [fast sign-in](#fast-sign-in).
