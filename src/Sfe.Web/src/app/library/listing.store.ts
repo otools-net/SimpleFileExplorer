@@ -293,30 +293,25 @@ Scroll down to find it.`
         if (route.q || route.c || this.status() !== 'ready' || this.loading) return;
         const generation = this.generation();
         const wanted = Math.max(this.pageSize(), this.items().length);
-        const items: LibraryItem[] = [];
-        const seen = new Set<string>();
+        // By path: an item met again on a later page (the folder changed meanwhile) keeps its first place.
+        const loaded = new Map<string, LibraryItem>();
         let page: ListingPage;
         try {
             do {
                 page = await this.api.browse(
                     {
                         path: route.path,
-                        offset: items.length,
-                        limit: wanted - items.length,
+                        offset: loaded.size,
+                        limit: wanted - loaded.size,
                         sort: this.sort(),
                         desc: route.desc,
                     },
                     this.requests.signal,
                 );
                 if (generation !== this.generation()) return;
-                for (const item of page.items) {
-                    if (!seen.has(item.path)) {
-                        seen.add(item.path);
-                        items.push(item);
-                    }
-                }
+                for (const item of page.items) loaded.set(item.path, loaded.get(item.path) ?? item);
             } while (
-                items.length < wanted &&
+                loaded.size < wanted &&
                 'offset' in page &&
                 page.items.length &&
                 page.offset + page.items.length < page.total
@@ -330,12 +325,12 @@ Scroll down to find it.`
         const last = page as Extract<ListingPage, { offset: number }>;
         this.removedLoaded = 0;
         this.listing.set(last);
-        this.items.set(items);
+        this.items.set([...loaded.values()]);
         this.hasMore.set(last.offset + last.items.length < last.total);
         this.total.set({ count: last.total, capped: false });
         const selection = this.selection();
-        if (selection.size && [...selection].some((path) => !seen.has(path)))
-            this.selection.set(new Set([...selection].filter((path) => seen.has(path))));
+        if (selection.size && [...selection].some((path) => !loaded.has(path)))
+            this.selection.set(new Set([...selection].filter((path) => loaded.has(path))));
     }
 
     /* ---------- Selection ---------- */
