@@ -892,173 +892,16 @@ public sealed class FileJobs(
         CancellationToken token
     )
     {
-        var request = job.Request;
-        var label = request.Paths.Count == 1 ? request.Paths[0] : targetPath;
-        if (archives is null || gates is null)
-        {
-            return new FileJobItem(
-                label,
-                null,
-                FileOperationStatus.Failed,
-                "Compressing is not available on this server."
-            );
-        }
-
-        if (
-            !await job.Access.MayAsync(targetPath, Rights.CompressFiles)
-            || await job.Access.ArchiveAccessAsync() is not { } access
-        )
-        {
-            return new FileJobItem(
-                label,
-                null,
-                FileOperationStatus.Forbidden,
-                "You may not compress into this folder."
-            );
-        }
-
-        var plan = archives.Plan(request.Paths.Distinct(StringComparer.Ordinal).ToList(), access);
-        if (plan.Plan is not { } chosen)
-            return new FileJobItem(label, null, plan.Status, plan.Message);
-
-        var name = string.IsNullOrWhiteSpace(request.Name) ? chosen.FileName : request.Name.Trim();
-        if (!name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
-            name += ".zip";
-        var settings = options.CurrentValue;
-        if (FileNames.Check(name, settings.Files.PortableNames) is { } refused)
-            return new FileJobItem(label, null, FileOperationStatus.Invalid, refused);
-        var level = Math.Clamp(request.Level, 0, 9);
-
-        // The index's sizes: an upper bound of the zip (files already compressed are stored, the rest shrinks).
-        var margin = Math.Max(0, settings.Files.MinimumFreeSpaceMegabytes) * 1024L * 1024;
-        var bound = await archives.IndexedSizeAsync(chosen, token);
-        if (DiskSpace.FreeBytes(targetFull) is { } free && free - bound < margin)
-        {
-            return new FileJobItem(
-                label,
-                null,
-                FileOperationStatus.Failed,
-                $"“{name}” was not made: the drive would keep less than {margin / 1024 / 1024:N0} MB free."
-            );
-        }
+        var (run, refusal) = await CompressionAsync(job, targetPath, targetFull, token);
+        if (run is null)
+            return refusal!;
 
         // One compression at a time on the server: the others wait their turn (the panel shows them running).
-        var gate = gates.Compressions(settings.Files.Archives.CompressJobs);
+        var gate = gates!.Compressions(run.Settings.Files.Archives.CompressJobs);
         await gate.WaitAsync(token);
         try
         {
-            _partials.RemoveLeftovers(job, targetFull);
-            var partial = PartialItems.FreeName(targetFull, name);
-            using var hold = scans.TryBeginOperation(partial);
-            if (hold is null)
-                return ScanRunning(label);
-            job.Partials.Add(partial);
-            ArchiveSummary summary;
-            long zipLength;
-            try
-            {
-                await using var file = new FileStream(
-                    partial,
-                    FileMode.CreateNew,
-                    FileAccess.ReadWrite,
-                    FileShare.None,
-                    CopyBuffer
-                );
-                await using var writer = new ZipWriter(file, job.Password);
-                _partials.Writes(job, partial, name, job.BytesTotal);
-                var checkedAt = 0L;
-                summary = await archives.CompressAsync(
-                    chosen,
-                    writer,
-                    new CompressOptions(level, request.SkipCompressed, LibraryPaths.RealPath(partial)),
-                    access,
-                    read: count => job.AddBytes(count),
-                    written: length =>
-                    {
-                        // The free space, read every 64 MB written.
-                        if (length - checkedAt < FreeSpaceStep)
-                            return;
-                        checkedAt = length;
-                        if (DiskSpace.FreeBytes(targetFull) is { } left && left < margin)
-                        {
-                            throw new NoRoomException(
-                                $"“{name}” was not made: the drive would keep less than {margin / 1024 / 1024:N0} MB "
-                                    + $"free."
-                            );
-                        }
-                    },
-                    cancellationToken: token
-                );
-                writer.Finish();
-                zipLength = file.Length;
-            }
-            catch
-            {
-                _partials.RemoveFile(partial);
-                throw;
-            }
-            finally
-            {
-                PartialItems.Wrote(job);
-            }
-
-            // Its name, now that it is whole: a clash is asked (or answered by the request).
-            var (finalName, clash, _) = await clashes.ClashAsync(
-                job,
-                new ClashCheck
-                {
-                    Path = label,
-                    Source = partial,
-                    IsFolder = false,
-                    TargetPath = targetPath,
-                    TargetFull = targetFull,
-                    Name = name,
-                },
-                token
-            );
-            if (clash is not null)
-            {
-                _partials.RemoveFile(partial);
-                return clash;
-            }
-            var destination = Path.Combine(targetFull, finalName!);
-            using (var place = scans.TryBeginOperation(destination))
-            {
-                if (place is null)
-                {
-                    _partials.RemoveFile(partial);
-                    return ScanRunning(label);
-                }
-                File.Move(partial, destination);
-            }
-            try
-            {
-                browser.Invalidate(targetFull);
-                await indexer.IndexFilesAsync([destination], CancellationToken.None);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                logger.LogWarning(ex, "The zip {Path} could not be indexed: the next scan does", destination);
-            }
-            var newPath = Join(targetPath, finalName!);
-            logger.LogInformation(
-                "{Account} compressed {Count} items into {Path}: {Files} files, {Bytes} bytes into {Zip} (level "
-                    + "{Level}{Encrypted})",
-                job.Actor.Name,
-                chosen.Items.Count,
-                newPath,
-                summary.Files,
-                summary.Bytes,
-                zipLength,
-                level,
-                job.Password is null ? "" : ", encrypted"
-            );
-            return new FileJobItem(
-                label,
-                newPath,
-                FileOperationStatus.Done,
-                JobMessages.Compressed(summary, zipLength, job.Password is not null)
-            );
+            return await CompressIntoTargetAsync(run, token);
         }
         finally
         {
@@ -1066,7 +909,216 @@ public sealed class FileJobs(
         }
     }
 
-    /// <summary>What a compression says when it is done: what went in, the ratio, what was left out.</summary>
+    /// <summary>
+    /// The compression the job asks, when it may run: the items planned (what the person may not see left out), the
+    /// zip's name and level, the free space left after it; else why not.
+    /// </summary>
+    private async Task<(CompressionRun? Run, FileJobItem? Refusal)> CompressionAsync(
+        JobRun job,
+        string targetPath,
+        string targetFull,
+        CancellationToken token
+    )
+    {
+        var request = job.Request;
+        var label = request.Paths.Count == 1 ? request.Paths[0] : targetPath;
+        if (archives is null || gates is null)
+        {
+            var unavailable = "Compressing is not available on this server.";
+            return (null, new FileJobItem(label, null, FileOperationStatus.Failed, unavailable));
+        }
+
+        if (
+            !await job.Access.MayAsync(targetPath, Rights.CompressFiles)
+            || await job.Access.ArchiveAccessAsync() is not { } access
+        )
+        {
+            var forbidden = "You may not compress into this folder.";
+            return (null, new FileJobItem(label, null, FileOperationStatus.Forbidden, forbidden));
+        }
+
+        var plan = archives.Plan(request.Paths.Distinct(StringComparer.Ordinal).ToList(), access);
+        if (plan.Plan is not { } chosen)
+            return (null, new FileJobItem(label, null, plan.Status, plan.Message));
+
+        var name = ZipNameOf(request, chosen);
+        var settings = options.CurrentValue;
+        if (FileNames.Check(name, settings.Files.PortableNames) is { } refused)
+            return (null, new FileJobItem(label, null, FileOperationStatus.Invalid, refused));
+        var level = Math.Clamp(request.Level, 0, 9);
+
+        // The index's sizes: an upper bound of the zip (files already compressed are stored, the rest shrinks).
+        var margin = Math.Max(0, settings.Files.MinimumFreeSpaceMegabytes) * 1024L * 1024;
+        var bound = await archives.IndexedSizeAsync(chosen, token);
+        if (DiskSpace.FreeBytes(targetFull) is { } free && free - bound < margin)
+        {
+            var noRoom = $"“{name}” was not made: the drive would keep less than {margin / 1024 / 1024:N0} MB free.";
+            return (null, new FileJobItem(label, null, FileOperationStatus.Failed, noRoom));
+        }
+
+        return (
+            new CompressionRun(job, label, chosen, access, name, level, targetPath, targetFull, margin, settings),
+            null
+        );
+    }
+
+    /// <summary>The zip's name: the one asked, or the plan's; <c>.zip</c> added when missing.</summary>
+    private static string ZipNameOf(FileJobRequest request, ArchivePlan chosen)
+    {
+        var name = string.IsNullOrWhiteSpace(request.Name) ? chosen.FileName : request.Name.Trim();
+        return name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ? name : name + ".zip";
+    }
+
+    /// <summary>
+    /// Writes the zip into a partial file, then gives it its name (a clash asked), indexes it and says what went in.
+    /// </summary>
+    private async Task<FileJobItem> CompressIntoTargetAsync(CompressionRun run, CancellationToken token)
+    {
+        var job = run.Job;
+        _partials.RemoveLeftovers(job, run.TargetFull);
+        var partial = PartialItems.FreeName(run.TargetFull, run.Name);
+        using var hold = scans.TryBeginOperation(partial);
+        if (hold is null)
+            return ScanRunning(run.Label);
+        job.Partials.Add(partial);
+        var (summary, zipLength) = await WriteZipAsync(run, partial, token);
+
+        var (destination, refusal) = await PlaceZipAsync(run, partial, token);
+        if (destination is null)
+            return refusal!;
+        try
+        {
+            browser.Invalidate(run.TargetFull);
+            await indexer.IndexFilesAsync([destination], CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "The zip {Path} could not be indexed: the next scan does", destination);
+        }
+        var newPath = Join(run.TargetPath, Path.GetFileName(destination));
+        logger.LogInformation(
+            "{Account} compressed {Count} items into {Path}: {Files} files, {Bytes} bytes into {Zip} (level "
+                + "{Level}{Encrypted})",
+            job.Actor.Name,
+            run.Plan.Items.Count,
+            newPath,
+            summary.Files,
+            summary.Bytes,
+            zipLength,
+            run.Level,
+            job.Password is null ? "" : ", encrypted"
+        );
+        return new FileJobItem(
+            run.Label,
+            newPath,
+            FileOperationStatus.Done,
+            JobMessages.Compressed(summary, zipLength, job.Password is not null)
+        );
+    }
+
+    /// <summary>
+    /// The items compressed into <paramref name="partial"/> (SFE's writer: the level asked, a password); cancelled or
+    /// failed, the partial file goes.
+    /// </summary>
+    private async Task<(ArchiveSummary Summary, long ZipLength)> WriteZipAsync(
+        CompressionRun run,
+        string partial,
+        CancellationToken token
+    )
+    {
+        var job = run.Job;
+        try
+        {
+            await using var file = new FileStream(
+                partial,
+                FileMode.CreateNew,
+                FileAccess.ReadWrite,
+                FileShare.None,
+                CopyBuffer
+            );
+            await using var writer = new ZipWriter(file, job.Password);
+            _partials.Writes(job, partial, run.Name, job.BytesTotal);
+            var summary = await archives!.CompressAsync(
+                run.Plan,
+                writer,
+                new CompressOptions(run.Level, job.Request.SkipCompressed, LibraryPaths.RealPath(partial)),
+                run.Access,
+                read: count => job.AddBytes(count),
+                written: SpaceWhileWriting(run),
+                cancellationToken: token
+            );
+            writer.Finish();
+            return (summary, file.Length);
+        }
+        catch
+        {
+            _partials.RemoveFile(partial);
+            throw;
+        }
+        finally
+        {
+            PartialItems.Wrote(job);
+        }
+    }
+
+    /// <summary>Told the zip's length as it grows: the free space, read every 64 MB, must keep the margin.</summary>
+    private static Action<long> SpaceWhileWriting(CompressionRun run)
+    {
+        var checkedAt = 0L;
+        return length =>
+        {
+            if (length - checkedAt < FreeSpaceStep)
+                return;
+            checkedAt = length;
+            if (DiskSpace.FreeBytes(run.TargetFull) is { } left && left < run.Margin)
+            {
+                throw new NoRoomException(
+                    $"“{run.Name}” was not made: the drive would keep less than {run.Margin / 1024 / 1024:N0} MB "
+                        + $"free."
+                );
+            }
+        };
+    }
+
+    /// <summary>
+    /// Gives the whole zip its name in the target (a clash asked, or answered by the request); the full path it took,
+    /// or why not (the partial file gone).
+    /// </summary>
+    private async Task<(string? Destination, FileJobItem? Refusal)> PlaceZipAsync(
+        CompressionRun run,
+        string partial,
+        CancellationToken token
+    )
+    {
+        var (finalName, clash, _) = await clashes.ClashAsync(
+            run.Job,
+            new ClashCheck
+            {
+                Path = run.Label,
+                Source = partial,
+                IsFolder = false,
+                TargetPath = run.TargetPath,
+                TargetFull = run.TargetFull,
+                Name = run.Name,
+            },
+            token
+        );
+        if (clash is not null)
+        {
+            _partials.RemoveFile(partial);
+            return (null, clash);
+        }
+        var destination = Path.Combine(run.TargetFull, finalName!);
+        using var place = scans.TryBeginOperation(destination);
+        if (place is null)
+        {
+            _partials.RemoveFile(partial);
+            return (null, ScanRunning(run.Label));
+        }
+        File.Move(partial, destination);
+        return (destination, null);
+    }
+
     /// <summary>The archive's name without what makes it an archive: <c>trip.tar.gz</c> → <c>trip</c>.</summary>
     internal static string StemOf(string name)
     {
