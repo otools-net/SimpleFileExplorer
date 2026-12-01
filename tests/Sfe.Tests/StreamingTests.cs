@@ -132,14 +132,14 @@ public sealed class StreamingTests
     {
         var streams = new VideoStreams();
         var viewer = new StreamViewer("Library", "alice", "10.0.0.2");
-        using var first = streams.TryBegin("1:player-a", 1, "Films/a.avi", viewer, 0, true);
+        using var first = streams.TryBegin(new("1:player-a", "Films/a.avi", viewer, 0, true), 1);
         Assert.IsNotNull(first);
         Assert.IsNull(
-            streams.TryBegin("1:player-b", 1, "Films/b.avi", viewer, 0, true),
+            streams.TryBegin(new("1:player-b", "Films/b.avi", viewer, 0, true), 1),
             "Another player waits for a free stream"
         );
 
-        using var seeked = streams.TryBegin("1:player-a", 1, "Films/a.avi", viewer, 300, true);
+        using var seeked = streams.TryBegin(new("1:player-a", "Films/a.avi", viewer, 300, true), 1);
         Assert.IsNotNull(seeked, "The same player asking again replaces its stream");
         Assert.IsTrue(first.Stopping.IsCancellationRequested);
         first.Dispose();
@@ -154,7 +154,7 @@ public sealed class StreamingTests
 
         seeked.Dispose();
         Assert.IsEmpty(streams.List());
-        using var next = streams.TryBegin(null, 1, "Films/b.avi", viewer, 0, false);
+        using var next = streams.TryBegin(new(null, "Films/b.avi", viewer, 0, false), 1);
         Assert.IsNotNull(next);
     }
 

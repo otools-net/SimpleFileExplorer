@@ -19,16 +19,16 @@ public sealed class VideoStreams(TimeProvider time)
         [.. _streams.Values.Select(s => s.Snapshot()).OrderBy(s => s.Started)];
 
     /// <summary>
-    /// Registers a stream, unless <paramref name="max"/> are running. A stream of the same <paramref name="client"/>
-    /// (one player, which seeks by asking again from another position) is stopped first and doesn't count: the viewer's
-    /// browser drops the old request, but not always before sending the new one.
+    /// Registers a stream, unless <paramref name="max"/> are running. A stream of the same client (one player, which
+    /// seeks by asking again from another position) is stopped first and doesn't count: the viewer's browser drops the
+    /// old request, but not always before sending the new one.
     /// </summary>
     /// <returns>Null when the server is busy; else the stream, to dispose of when it ends.</returns>
-    public Lease? TryBegin(string? client, int max, string path, StreamViewer viewer, double start, bool transcoded)
+    public Lease? TryBegin(StreamStart stream, int max)
     {
         lock (_gate)
         {
-            if (client is not null)
+            if (stream.Client is { } client)
             {
                 foreach (var previous in _streams.Values.Where(s => s.Client == client))
                     previous.Stop();
@@ -36,7 +36,7 @@ public sealed class VideoStreams(TimeProvider time)
 
             if (_streams.Values.Count(s => !s.Stopped) >= Math.Max(1, max))
                 return null;
-            var lease = new Lease(this, client, path, viewer, start, transcoded, time.GetUtcNow());
+            var lease = new Lease(this, stream, time.GetUtcNow());
             _streams[lease.Id] = lease;
             return lease;
         }
@@ -50,19 +50,19 @@ public sealed class VideoStreams(TimeProvider time)
         private readonly StreamActivity _activity;
         private long _bytes;
 
-        internal Lease(
-            VideoStreams owner,
-            string? client,
-            string path,
-            StreamViewer viewer,
-            double start,
-            bool transcoded,
-            DateTimeOffset started
-        )
+        internal Lease(VideoStreams owner, StreamStart stream, DateTimeOffset started)
         {
             _owner = owner;
-            Client = client;
-            _activity = new StreamActivity(Guid.NewGuid(), path, viewer, start, transcoded, started, 0);
+            Client = stream.Client;
+            _activity = new StreamActivity(
+                Guid.NewGuid(),
+                stream.Path,
+                stream.Viewer,
+                stream.Start,
+                stream.Transcoded,
+                started,
+                0
+            );
         }
 
         public Guid Id => _activity.Id;

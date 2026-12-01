@@ -78,14 +78,8 @@ public sealed partial class VideoStreamer(
         var settings = options.CurrentValue.Streaming;
         var transcoded = !(settings.CopyVideo && probe.BrowserPictures);
         start = Math.Max(0, probe.Duration is { } duration ? Math.Min(start, duration) : start);
-        var lease = streams.TryBegin(
-            client,
-            settings.MaxStreams,
-            LibraryPaths.NormalizeRelative(path) ?? path,
-            viewer,
-            start,
-            transcoded
-        );
+        var listed = LibraryPaths.NormalizeRelative(path) ?? path;
+        var lease = streams.TryBegin(new StreamStart(client, listed, viewer, start, transcoded), settings.MaxStreams);
         return lease is null ? null : new VideoStream(fullPath, start, transcoded, lease);
     }
 
@@ -124,7 +118,10 @@ public sealed partial class VideoStreamer(
         var probe = asked.Probe;
         var transcoded = !(settings.CopyVideo && probe.BrowserPictures);
         var start = Math.Max(0, probe.Duration is { } duration ? Math.Min(asked.Start, duration) : asked.Start);
-        var lease = streams.TryBegin(client, settings.MaxStreams, asked.Label, viewer, start, transcoded);
+        var lease = streams.TryBegin(
+            new StreamStart(client, asked.Label, viewer, start, transcoded),
+            settings.MaxStreams
+        );
         if (lease is null)
         {
             content.Dispose();
