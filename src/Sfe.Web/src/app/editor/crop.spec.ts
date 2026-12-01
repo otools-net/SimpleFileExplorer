@@ -89,13 +89,13 @@ describe('crop geometry', () => {
         const frame = { x: 1000, y: 1000, width: 1000, height: 500 };
 
         it('moves the frame, stopping at the edges', () => {
-            expect(dragRect(frame, 'move', 200, -100, bounds, null)).toEqual({
+            expect(dragRect(frame, 'move', { x: 200, y: -100 }, bounds, null)).toEqual({
                 x: 1200,
                 y: 900,
                 width: 1000,
                 height: 500,
             });
-            expect(dragRect(frame, 'move', 9000, 9000, bounds, null)).toEqual({
+            expect(dragRect(frame, 'move', { x: 9000, y: 9000 }, bounds, null)).toEqual({
                 x: 3000,
                 y: 2500,
                 width: 1000,
@@ -104,14 +104,19 @@ describe('crop geometry', () => {
         });
 
         it('moves a side or a corner, the opposite one staying', () => {
-            expect(dragRect(frame, 'w', -300, 50, bounds, null)).toEqual({ x: 700, y: 1000, width: 1300, height: 500 });
-            expect(dragRect(frame, 'se', 100, 200, bounds, null)).toEqual({
+            expect(dragRect(frame, 'w', { x: -300, y: 50 }, bounds, null)).toEqual({
+                x: 700,
+                y: 1000,
+                width: 1300,
+                height: 500,
+            });
+            expect(dragRect(frame, 'se', { x: 100, y: 200 }, bounds, null)).toEqual({
                 x: 1000,
                 y: 1000,
                 width: 1100,
                 height: 700,
             });
-            expect(dragRect(frame, 'nw', -5000, -5000, bounds, null)).toEqual({
+            expect(dragRect(frame, 'nw', { x: -5000, y: -5000 }, bounds, null)).toEqual({
                 x: 0,
                 y: 0,
                 width: 2000,
@@ -120,19 +125,44 @@ describe('crop geometry', () => {
         });
 
         it('never goes below one pixel nor through the opposite side', () => {
-            expect(dragRect(frame, 'e', -5000, 0, bounds, null)).toEqual({ x: 1000, y: 1000, width: 1, height: 500 });
-            expect(dragRect(frame, 'n', 0, 5000, bounds, null)).toEqual({ x: 1000, y: 1499, width: 1000, height: 1 });
+            expect(dragRect(frame, 'e', { x: -5000, y: 0 }, bounds, null)).toEqual({
+                x: 1000,
+                y: 1000,
+                width: 1,
+                height: 500,
+            });
+            expect(dragRect(frame, 'n', { x: 0, y: 5000 }, bounds, null)).toEqual({
+                x: 1000,
+                y: 1499,
+                width: 1000,
+                height: 1,
+            });
         });
 
         it('keeps the ratio, a corner following the side that grew the most', () => {
-            expect(dragRect(frame, 'se', 1000, 0, bounds, 2)).toEqual({ x: 1000, y: 1000, width: 2000, height: 1000 });
-            expect(dragRect(frame, 'se', 0, 500, bounds, 2)).toEqual({ x: 1000, y: 1000, width: 2000, height: 1000 });
+            expect(dragRect(frame, 'se', { x: 1000, y: 0 }, bounds, 2)).toEqual({
+                x: 1000,
+                y: 1000,
+                width: 2000,
+                height: 1000,
+            });
+            expect(dragRect(frame, 'se', { x: 0, y: 500 }, bounds, 2)).toEqual({
+                x: 1000,
+                y: 1000,
+                width: 2000,
+                height: 1000,
+            });
             // A side keeps the frame centred across it.
-            expect(dragRect(frame, 's', 0, 500, bounds, 2)).toEqual({ x: 500, y: 1000, width: 2000, height: 1000 });
+            expect(dragRect(frame, 's', { x: 0, y: 500 }, bounds, 2)).toEqual({
+                x: 500,
+                y: 1000,
+                width: 2000,
+                height: 1000,
+            });
         });
 
         it('keeps the ratio at the edges of the picture', () => {
-            const result = dragRect(frame, 'se', 9000, 9000, bounds, 2);
+            const result = dragRect(frame, 'se', { x: 9000, y: 9000 }, bounds, 2);
             expect(result).toEqual({ x: 1000, y: 1000, width: 3000, height: 1500 });
         });
 

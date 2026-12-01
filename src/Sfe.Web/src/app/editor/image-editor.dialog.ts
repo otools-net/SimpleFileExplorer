@@ -350,7 +350,7 @@ export class ImageEditorDialog {
         this.crop.set(
             drag.origin
                 ? rectFromPoints(drag.origin, { x: drag.origin.x + dx, y: drag.origin.y + dy }, this.size(), ratio)
-                : dragRect(drag.start, drag.handle!, dx, dy, this.size(), ratio),
+                : dragRect(drag.start, drag.handle!, { x: dx, y: dy }, this.size(), ratio),
         );
     }
 
