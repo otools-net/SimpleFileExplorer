@@ -1,7 +1,6 @@
 {
   "files": {
     "src/Sfe.Api/Endpoints/AccountResetEndpoints.cs": {"types":3,"manyParameterFunctions":1},
-    "src/Sfe.Api/Endpoints/ExploreEndpoints.cs": {"fileLines":694},
     "src/Sfe.Api/Endpoints/SecondStepEndpoints.cs": {"types":6},
     "src/Sfe.Api/Endpoints/SessionEndpoints.cs": {"fileLines":402},
     "src/Sfe.Api/Endpoints/SessionListEndpoints.cs": {"types":2},
