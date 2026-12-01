@@ -46,22 +46,8 @@ public sealed partial class FileContent(
     /// </summary>
     public async Task<FileRead?> ReadAsync(string full, long maxBytes, CancellationToken cancellationToken)
     {
-        FileStream stream;
-        try
-        {
-            stream = new FileStream(
-                full,
-                FileMode.Open,
-                FileAccess.Read,
-                FileShare.ReadWrite | FileShare.Delete,
-                64 * 1024,
-                useAsync: true
-            );
-        }
-        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
-        {
+        if (TryOpenToRead(full) is not { } stream)
             return null;
-        }
         await using (stream)
         {
             var modified = File.GetLastWriteTimeUtc(full);
@@ -70,15 +56,7 @@ public sealed partial class FileContent(
                 return new FileRead(null, null, length, modified);
             // It may grow while being read: read what fits, one byte more tells it went past the limit.
             var buffer = new byte[Math.Min(length + 1, maxBytes + 1)];
-            var read = 0;
-            int count;
-            while (
-                read < buffer.Length && (count = await stream.ReadAsync(buffer.AsMemory(read), cancellationToken)) > 0
-            )
-            {
-                read += count;
-            }
-
+            var read = await ReadAtMostAsync(stream, buffer, cancellationToken);
             if (read > maxBytes)
                 return new FileRead(null, null, read, modified);
             var bytes = read == buffer.Length ? buffer : buffer[..read];
@@ -101,22 +79,8 @@ public sealed partial class FileContent(
         CancellationToken cancellationToken
     )
     {
-        FileStream stream;
-        try
-        {
-            stream = new FileStream(
-                full,
-                FileMode.Open,
-                FileAccess.Read,
-                FileShare.ReadWrite | FileShare.Delete,
-                64 * 1024,
-                useAsync: true
-            );
-        }
-        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
-        {
+        if (TryOpenToRead(full) is not { } stream)
             return null;
-        }
         await using (stream)
         {
             var modified = File.GetLastWriteTimeUtc(full);
@@ -128,37 +92,13 @@ public sealed partial class FileContent(
             if (!wide && head.AsSpan(markLength).Contains((byte)0))
                 return new TextPart(null, 0, 0, size, encoding ?? mark ?? TextCodec.Utf8, modified);
 
-            var start = offset < 0 ? Math.Max(markLength, size - length) : Math.Clamp(offset, markLength, size);
-            var end = Math.Min(size, start + length);
-            if (wide && (start - markLength) % 2 == 1)
-                start++;
-            if (wide && (end - markLength) % 2 == 1)
-                end--;
+            var (start, end) = PartBounds(offset, length, size, markLength, wide);
             // Right after a line break (the end of the part before): it starts with a whole line already.
-            var unit = wide ? 2 : 1;
-            var lineStart = start <= markLength;
-            if (!lineStart)
-            {
-                var before = new byte[unit];
-                stream.Position = start - unit;
-                await stream.ReadExactlyAsync(before, cancellationToken);
-                lineStart = (encoding ?? mark) switch
-                {
-                    TextCodec.Utf16Le => before is [(byte)'\n', 0],
-                    TextCodec.Utf16Be => before is [0, (byte)'\n'],
-                    _ => before is [(byte)'\n'],
-                };
-            }
+            var lineStart =
+                start <= markLength || await FollowsLineBreakAsync(stream, start, encoding ?? mark, cancellationToken);
             var buffer = new byte[Math.Max(0, end - start)];
             stream.Position = start;
-            var read = 0;
-            int count;
-            while (
-                read < buffer.Length && (count = await stream.ReadAsync(buffer.AsMemory(read), cancellationToken)) > 0
-            )
-            {
-                read += count;
-            }
+            var read = await ReadAtMostAsync(stream, buffer, cancellationToken);
 
             var (from, to) = TextParts.Cut(
                 buffer.AsSpan(0, read),
@@ -200,5 +140,70 @@ public sealed partial class FileContent(
         {
             return null;
         }
+    }
+
+    /// <summary>The file opened to read, others still writing it; null when it is not there.</summary>
+    private static FileStream? TryOpenToRead(string full)
+    {
+        try
+        {
+            return new FileStream(
+                full,
+                FileMode.Open,
+                FileAccess.Read,
+                FileShare.ReadWrite | FileShare.Delete,
+                64 * 1024,
+                useAsync: true
+            );
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Reads until <paramref name="buffer"/> is full or the stream ends: the bytes read.</summary>
+    private static async Task<int> ReadAtMostAsync(Stream stream, byte[] buffer, CancellationToken cancellationToken)
+    {
+        var read = 0;
+        int count;
+        while (read < buffer.Length && (count = await stream.ReadAsync(buffer.AsMemory(read), cancellationToken)) > 0)
+            read += count;
+        return read;
+    }
+
+    /// <summary>
+    /// Where a part starts and ends in the file: from <paramref name="offset"/> (the end when negative), never in the
+    /// byte order mark, on whole characters of a UTF-16 file.
+    /// </summary>
+    private static (long Start, long End) PartBounds(long offset, int length, long size, int markLength, bool wide)
+    {
+        var start = offset < 0 ? Math.Max(markLength, size - length) : Math.Clamp(offset, markLength, size);
+        var end = Math.Min(size, start + length);
+        if (wide && (start - markLength) % 2 == 1)
+            start++;
+        if (wide && (end - markLength) % 2 == 1)
+            end--;
+        return (start, end);
+    }
+
+    /// <summary>The character before <paramref name="start"/> is a line break.</summary>
+    private static async Task<bool> FollowsLineBreakAsync(
+        FileStream stream,
+        long start,
+        string? encoding,
+        CancellationToken cancellationToken
+    )
+    {
+        var unit = encoding is TextCodec.Utf16Le or TextCodec.Utf16Be ? 2 : 1;
+        var before = new byte[unit];
+        stream.Position = start - unit;
+        await stream.ReadExactlyAsync(before, cancellationToken);
+        return encoding switch
+        {
+            TextCodec.Utf16Le => before is [(byte)'\n', 0],
+            TextCodec.Utf16Be => before is [0, (byte)'\n'],
+            _ => before is [(byte)'\n'],
+        };
     }
 }
