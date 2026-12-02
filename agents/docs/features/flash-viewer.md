@@ -3,7 +3,7 @@
 Code: client `app/formats/flash/` (`flash-player.ts`: the frame behind `FLASH_LOADER`; `flash-view.component.ts`),
 `FLASH_FORMAT` + `setFlashMovies` in `formats/formats.ts`, `angular.json` (assets `flash/ruffle/`), the frame's page
 `public/flash/player.html` + `player.js`, `styles/reader/flash.css`. Server: `Security/FlashLinks.cs`,
-`Endpoints/FlashEndpoints.cs` (`POST api/files/flash-links`, `GET api/files/flash/{token}/{**entry}`),
+`Endpoints/Viewers/FlashEndpoints.cs` (`POST api/files/flash-links`, `GET api/files/flash/{token}/{**entry}`),
 `SecurityHeaders.FlashPolicyFor`, setting `Player:Flash`. Tests: `FlashRouteTests`, `flash-view.component.spec.ts` (a
 fake loader: jsdom runs no WebAssembly), `flash-player.spec.ts` (messages), a row in `formats.spec.ts`; the real Ruffle
 runs in the docs screenshots (scene `flash`, `make-swf.mjs`). User docs: `docs/user-guide/viewer.md#flash-movies`,

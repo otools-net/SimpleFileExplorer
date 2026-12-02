@@ -113,7 +113,7 @@ public sealed class LibraryContentTests
         File.WriteAllText(_library.FullPath("evil.js"), Script);
         using var created = await _client.PostAsJsonAsync(
             $"{V1}/files/links",
-            new Otools.Net.Sfe.Api.Endpoints.FileLinkRequest("evil.js"),
+            new Otools.Net.Sfe.Api.Endpoints.Browsing.FileLinkRequest("evil.js"),
             TestContext.CancellationToken
         );
         var link = (await created.Content.ReadFromJsonAsync<FileLink>(TestContext.CancellationToken))!;

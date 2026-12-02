@@ -11,7 +11,9 @@ using Microsoft.AspNetCore.StaticAssets;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Api;
-using Otools.Net.Sfe.Api.Endpoints;
+using Otools.Net.Sfe.Api.Endpoints.Browsing;
+using Otools.Net.Sfe.Api.Endpoints.ConnectionSetup;
+using Otools.Net.Sfe.Api.Endpoints.Sessions;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Tests.Infrastructure;
 

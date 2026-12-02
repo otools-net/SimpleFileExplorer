@@ -1,8 +1,8 @@
 # Server modes (Local / External)
 
 Code: `src/Sfe.Api/Security/ServerModes.cs`, `Maintenance/InstallationSettings.cs` (`ModeKey`, `Save`),
-`Endpoints/InstallationEndpoints.cs`, `Security/RequestGuard.cs`, `Security/SfeSession.cs` (`ValidateAsync`),
-`Endpoints/SessionEndpoints.cs` (`SignIn`), `AccessService.IsAdministratorAsync`; client
+`Endpoints/Installing/InstallationEndpoints.cs`, `Security/RequestGuard.cs`, `Security/SfeSession.cs` (`ValidateAsync`),
+`Endpoints/Sessions/SessionEndpoints.cs` (`SignIn`), `AccessService.IsAdministratorAsync`; client
 `account/installation-form.component.ts` (mode fieldset), `setup-page` (`[setup]="true"`),
 `account/local-only-page.component.ts`, `core/api.service.ts` (403 `local-only`). Tests: `InstallationTests` (mode
 tests), `ServerModeTests`, `account.spec.ts`. The Docker image (External): [docker](../environment/docker.md).

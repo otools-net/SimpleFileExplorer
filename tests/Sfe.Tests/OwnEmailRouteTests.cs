@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using MimeKit;
-using Otools.Net.Sfe.Api.Endpoints;
+using Otools.Net.Sfe.Api.Endpoints.MyAccount;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Tests.Infrastructure;

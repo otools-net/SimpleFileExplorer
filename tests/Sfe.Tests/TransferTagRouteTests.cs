@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Otools.Net.Sfe.Api.Endpoints;
+using Otools.Net.Sfe.Api.Endpoints.ConnectionWrites;
 using Otools.Net.Sfe.Api.Tenancy;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;

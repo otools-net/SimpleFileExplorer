@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Otools.Net.Sfe.Api.Endpoints;
+using Otools.Net.Sfe.Api.Endpoints.Sessions;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Tests.Infrastructure;

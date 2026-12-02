@@ -5,6 +5,8 @@ using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Api;
 using Otools.Net.Sfe.Api.Endpoints;
+using Otools.Net.Sfe.Api.Endpoints.Browsing;
+using Otools.Net.Sfe.Api.Endpoints.Scanning;
 using Otools.Net.Sfe.Api.Maintenance;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Tenancy;

@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Api.Endpoints;
+using Otools.Net.Sfe.Api.Endpoints.ConnectionSetup;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections.Sharing;
 using Otools.Net.Sfe.Core.Transfers;

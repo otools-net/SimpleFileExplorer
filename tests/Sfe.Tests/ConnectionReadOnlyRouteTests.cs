@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
-using Otools.Net.Sfe.Api.Endpoints;
+using Otools.Net.Sfe.Api.Endpoints.Browsing;
+using Otools.Net.Sfe.Api.Endpoints.ConnectionFiles;
+using Otools.Net.Sfe.Api.Endpoints.ConnectionSetup;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Library;

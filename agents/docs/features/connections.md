@@ -4,7 +4,7 @@ Code: `src/Sfe.Core/Connections/` (`ConnectionService`, `ConnectionSharing`, `Co
 `ConnectionLevels`, `ConnectionSignInFlow`, `PendingSignIns`, `ProviderSecrets`),
 `src/Sfe.Core/Access/ConnectionRights.cs`, `src/Sfe.Core/Settings/Models/ConnectionSettings.cs`,
 `src/Sfe.Core/Data/Entities/Access/Connection*.cs`,
-`src/Sfe.Api/Security/ConnectionCredentials.cs`, `src/Sfe.Api/Endpoints/ConnectionEndpoints.cs`,
+`src/Sfe.Api/Security/ConnectionCredentials.cs`, `src/Sfe.Api/Endpoints/ConnectionSetup/ConnectionEndpoints.cs`,
 `ConnectionSignInEndpoints.cs`, `ConnectionManagers.cs`, `ConnectionProviderEndpoints.cs`; client `app/connections/`,
 `library/connection-pages.ts`, `core/connection.models.ts`. Tests: `ConnectionServiceTests`, `ConnectionAccessTests`,
 `ConnectionDataTests`, `ConnectionCredentialsTests`, `ConnectionSettingsTests`, `ConnectionSignInFlowTests`,

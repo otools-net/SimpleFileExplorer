@@ -4,7 +4,7 @@ Code: `Core/Access/AccessTokens.cs`, `AccessTokenSecret`, `AccessTokenModels`, `
 `Core/Data/Entities/Access/AccessToken.cs`, `Data/AccessMigrations/20261114172624_AccessTokens`,
 `Core/Options/Accounts/AccessTokenOptions`, `Core/Settings/Models/AccessTokenSettings`; `Sfe.Api/Security/AccessTokenAuthentication`,
 `BearerTokens`, `CurrentAccess`, `RequestGuard`, `SessionOnlyRoutes`, `SessionOnlyMetadata`, `AccessTokenAudit`,
-`JobToken`, `FileJobAccess`, `ConnectionJobAccess`; `Endpoints/TokenEndpoints`, `TokenAdministration`,
+`JobToken`, `FileJobAccess`, `ConnectionJobAccess`; `Endpoints/UserAccounts/TokenEndpoints`, `TokenAdministration`,
 `AccessTokensConfig`, `ApiDocument`; client `src/app/tokens/`, `core/access-token.models.ts`,
 `styles/access-tokens.css`. User docs: `docs/reference/api.md#calling-with-a-token`,
 `docs/administration/my-account.md#access-tokens`, `spaces-and-accounts.md#access-tokens`. Attack vectors and their

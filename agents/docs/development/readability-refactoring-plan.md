@@ -405,7 +405,25 @@ folder. One folder per item; its grouping is written here before starting.
   new ones), with its test, before the first move (2026-12-02: the table is `MovedLogCategories.All`; a rule naming
   an old full name, also as `Sfe…`, is copied to the new one unless a rule names that already;
   `EveryMovedClassExistsUnderItsNewName` checks the table)
-- [ ] `src/Sfe.Api/Endpoints` (196 files)
+- [x] `src/Sfe.Api/Endpoints` (196 files): `Installing` (`Setup*`, `Installation*`, `Migration*`, `GettingStarted*`),
+  `Sessions` (`Session*`, `SessionList*`, `SignInServices`, `SecondStep*`, `PasswordReset*`, `SignOutEverywhere*`,
+  `AccountSessionServices`), `UserAccounts` (`Access*`, `Account*` but sessions, `SecondStepResetServices`, `Token*`,
+  `AccessTokensConfig`, `RevokedTokens`), `MyAccount` (`OwnEmail*`, `QuickLink*`, `HomeFolder*`, `RecentFile*`,
+  `ShareLink*`), `FolderRights` (`FolderRule*`, `ManagedSpace`, `FolderAccessReports`, `ItemAccessReport`),
+  `Administration` (`Tenant*`, `System*`, `Log*`, `Mail*`, `KeepAlive*`, `Task*`), `AppSettings` (`Config*`,
+  `Settings*`), `Browsing` (`Browse*`, `Library*`, `ListingAccess`, `FileLink*`, `SharedFileServices`, `Storage*`,
+  `Property*`), `ChangeFeed` (`Change*`, `ConnectionFeed`), `FileManagement` (`File*` but tracking and links,
+  `TrashServices`, `RefusedAttempt`, `Version*`, `FoundVersion`, `Upload*`), `Viewers` (`Text*`, `Editor*`, `Epub*`,
+  `Flash*`, `Trickplay*`, `Streaming*`), `ArchiveFiles` (`Archive*`, `Explore*`, `ExploredArchive`; not `Archives`: a
+  class of `Files`), `Scanning` (`Scan*`, `FileTracking*`, `SearchProblems`), `FileTagging` (`Tag*`,
+  `FolderDefaultTagEndpoints`), `SyncJobs` (`Sync*`, `ScheduledSyncRuns`), `ConnectionSetup` (`Connection*` of
+  providers, sign-in, list, managers, folder rules, index; `ProviderSecretServices`), `ConnectionWrites`
+  (`ConnectionWrite*`, `ConnectionUpload*`, `ConnectionMoves`, `Transfer*`), `ConnectionFiles` (the other
+  `Connection*`, `OpenConnection`, `PreviewRequest`, `RemoteFileResult`, `RemoteRanges`); `ApiEndpoints`,
+  `ProblemLog`, `Help*` stay. Not `Configuration` (`Microsoft.Extensions.Configuration`), nor `Tags`
+  (`Sfe.Client.Tags`)
+  (2026-12-03: 192 files moved; `ApiEndpoints` calls the `Map…Endpoints` extensions without naming a type: the tool
+  now adds a using for a moved type's extension method called; OpenAPI, routes, EF identical)
 - [ ] `src/Sfe.Core/Files` (79)
 - [ ] `src/Sfe.Core/Access` (78)
 - [ ] `src/Sfe.Api/Security` (71)

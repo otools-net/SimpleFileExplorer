@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
-using Otools.Net.Sfe.Api.Endpoints;
+using Otools.Net.Sfe.Api.Endpoints.Installing;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Settings.Levels;

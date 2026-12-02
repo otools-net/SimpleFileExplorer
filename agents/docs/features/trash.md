@@ -2,7 +2,7 @@
 
 Code: `src/Sfe.Core/Files/Trash.cs`, `FileTree.cs`, `FileOperations.DeleteAsync`, `Data/Entities/Trash/`
 (`TrashEntries`, `TrashTags`), `FolderRuleService.TakeTreeAsync`/`PutBackAsync`, `BackgroundTaskKind.TrashPurge`;
-`Api/Endpoints/FileEndpoints.cs` (delete, trash routes); client `app/files/` (`delete.dialog.ts`, `file-actions.ts`,
+`Api/Endpoints/FileManagement/FileEndpoints.cs` (delete, trash routes); client `app/files/` (`delete.dialog.ts`, `file-actions.ts`,
 `trash-section.component.ts`), `ListingStore.applyRemoved`, `ToastService` actions. Tests: `TrashTests`,
 `TrashRouteTests`, `delete.spec.ts`. User docs: `docs/user-guide/managing-files.md`, `docs/administration/file-management.md`.
 

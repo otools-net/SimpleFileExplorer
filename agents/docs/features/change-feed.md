@@ -1,6 +1,6 @@
 # Change feed (folders changed elsewhere)
 
-Code: `LibraryBrowser.FolderChanged` (raised by `Invalidate`, after the cache is cleared), `Api/Endpoints/ChangeEndpoints.cs`
+Code: `LibraryBrowser.FolderChanged` (raised by `Invalidate`, after the cache is cleared), `Api/Endpoints/ChangeFeed/ChangeEndpoints.cs`
 (`GET api/files/changes`, SSE; what one feed listens to and sends: `ChangeFeedQueue.cs`), the `X-SFE-Tab` header
 (`TAB_ID` in `api.service.ts`); client `library/change-feed.service.ts` (`ChangeFeed`), `ListingStore.refresh`.
 Tests: `ChangeFeedRouteTests`, `FileOperationsTests.ANewFileIsEmptyIndexedAndNeverOverAnother`, `comfort.spec.ts`.

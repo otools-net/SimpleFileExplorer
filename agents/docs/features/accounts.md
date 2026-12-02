@@ -1,7 +1,7 @@
 # Accounts, groups, sign-in directories
 
 Code: `src/Sfe.Core/Access/` (`AccessService`, `SignInService`, `IUserDirectory`, `LocalUserDirectory`,
-`PasswordHashing`, `AccessChanges`), `src/Sfe.Api/Endpoints/AccessEndpoints.cs`; client `src/app/access/` (People:
+`PasswordHashing`, `AccessChanges`), `src/Sfe.Api/Endpoints/UserAccounts/AccessEndpoints.cs`; client `src/app/access/` (People:
 Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, AccountSection). Sessions:
 [sessions-and-pipeline.md](../architecture/sessions-and-pipeline.md).
 

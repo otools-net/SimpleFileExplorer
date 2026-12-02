@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Api.Endpoints;
+using Otools.Net.Sfe.Api.Endpoints.Sessions;
 using Otools.Net.Sfe.Core.Access;
 
 namespace Otools.Net.Sfe.Api.Security;

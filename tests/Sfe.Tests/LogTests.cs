@@ -9,6 +9,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Api.Endpoints;
+using Otools.Net.Sfe.Api.Endpoints.Administration;
+using Otools.Net.Sfe.Api.Endpoints.Sessions;
 using Otools.Net.Sfe.Api.Tenancy;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
@@ -277,7 +279,7 @@ public sealed class LogTests
             (
                 await visitor.PostAsJsonAsync(
                     $"{V1}/migration",
-                    new Otools.Net.Sfe.Api.Endpoints.MigrationInput("not-the-code"),
+                    new Otools.Net.Sfe.Api.Endpoints.Installing.MigrationInput("not-the-code"),
                     TestContext.CancellationToken
                 )
             ).Dispose();

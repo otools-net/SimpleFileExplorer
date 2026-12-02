@@ -2,7 +2,7 @@
 
 Code: `src/Sfe.Core/Mail/` (`MailSending`, `MailQueue`, `SmtpMailSender`, `SmtpFailures`, `FolderMailSender`,
 `MailMessages`, `MailAddresses`, `MailPassword`), `Options/Email/MailOptions.cs`, `Settings/Models/MailSettings.cs`,
-`src/Sfe.Api/MailWorker.cs`, `Security/MailPasswordProtection.cs`, `Endpoints/MailEndpoints.cs`; client
+`src/Sfe.Api/MailWorker.cs`, `Security/MailPasswordProtection.cs`, `Endpoints/Administration/MailEndpoints.cs`; client
 `settings/tabs/mail-settings.ts` and `admin/mail/mail-setup.component.ts` (Administration › System › E-mail). Tests:
 `MailSendingTests`, `MailQueueTests`, `SmtpMailSenderTests` (with `Infrastructure/FakeSmtpServer`),
 `MailSettingsTests`, `MailRouteTests`, `MailLiveTests` (Mailpit: [mail-check](../../tools/mail-check/README.md)); the

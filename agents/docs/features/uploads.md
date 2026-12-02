@@ -1,7 +1,7 @@
 # Uploads (file management, phase 5)
 
 Code: `src/Sfe.Core/Files/Uploads.cs` (`IUploadAccess`; records in `UploadRecords`, place checks in `UploadPlaces`,
-`ChunkDigest`), `Api/Endpoints/UploadEndpoints.cs`, `RequestLimits.Chunks`, `UploadSweepWorker`; client `app/files/uploads.ts` (`UploadQueue`, `droppedFiles`, `pickedFiles`),
+`ChunkDigest`), `Api/Endpoints/FileManagement/UploadEndpoints.cs`, `RequestLimits.Chunks`, `UploadSweepWorker`; client `app/files/uploads.ts` (`UploadQueue`, `droppedFiles`, `pickedFiles`),
 `uploads-panel.component.ts` (in the operations panel), `uploads-section.component.ts` (admin), upload buttons in
 `location.component.ts`, desktop drops in `operations-panel.component.ts`. Tests: `UploadsTests`, `UploadRouteTests`,
 `ChunkDigestTests`, `uploads.spec.ts`, `chunk-digest.spec.ts`, Sfe.Client's `UploadTests`. User docs: `docs/user-guide/managing-files.md#upload`, `docs/administration/file-management.md#uploads`.

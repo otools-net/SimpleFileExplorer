@@ -1,6 +1,6 @@
 # Item access: read-only or writable shown
 
-Code: `src/Sfe.Api/Endpoints/ListingAccess.cs` (`SfeReason`, `DiskReason`, `AccessView`), `ItemAccessReport.cs`
+Code: `src/Sfe.Api/Endpoints/Browsing/ListingAccess.cs` (`SfeReason`, `DiskReason`, `AccessView`), `ItemAccessReport.cs`
 (Properties), `FolderPolicy.RuleFolder`,
 `src/Sfe.Core/Files/DiskWrites.cs` (`DiskWrite`), `src/Sfe.Core/Library/ReadOnlyReason.cs`,
 `EffectiveAccess.SpaceDisabled` (`RightsEvaluator`), `LibraryBrowser.ToItem` (`LibraryItem.ReadOnly`); client

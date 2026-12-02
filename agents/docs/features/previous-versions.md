@@ -1,7 +1,7 @@
 # Previous versions of a file
 
 Code: `Core/Files/PreviousVersions.cs`, `Trash.CopyInAsync` (where versions come from), `PathMoves.MoveVersionsAsync`;
-`Api/Endpoints/VersionEndpoints.cs` (`VersionContracts`, `VersionServices`, `FoundVersion`); client
+`Api/Endpoints/FileManagement/VersionEndpoints.cs` (`VersionContracts`, `VersionServices`, `FoundVersion`); client
 `files/versions.dialog.ts` (+ `.html`, `version-texts.ts`), `OrganisingCommands.versions`, the Properties line
 (`PropertiesDialog.loadVersions`), `styles/versions.css`. Tests: `PreviousVersionsTests`, `VersionRouteTests`,
 `versions.spec.ts`, `version-texts.spec.ts`, `item-commands.spec.ts`. User docs: `docs/user-guide/managing-files.md`

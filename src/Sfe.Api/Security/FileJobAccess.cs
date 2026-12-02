@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Api.Endpoints;
+using Otools.Net.Sfe.Api.Endpoints.FileManagement;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Paths;

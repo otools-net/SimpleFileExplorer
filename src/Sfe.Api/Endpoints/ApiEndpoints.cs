@@ -1,3 +1,22 @@
+using Otools.Net.Sfe.Api.Endpoints.Administration;
+using Otools.Net.Sfe.Api.Endpoints.AppSettings;
+using Otools.Net.Sfe.Api.Endpoints.ArchiveFiles;
+using Otools.Net.Sfe.Api.Endpoints.Browsing;
+using Otools.Net.Sfe.Api.Endpoints.ChangeFeed;
+using Otools.Net.Sfe.Api.Endpoints.ConnectionFiles;
+using Otools.Net.Sfe.Api.Endpoints.ConnectionSetup;
+using Otools.Net.Sfe.Api.Endpoints.ConnectionWrites;
+using Otools.Net.Sfe.Api.Endpoints.FileManagement;
+using Otools.Net.Sfe.Api.Endpoints.FileTagging;
+using Otools.Net.Sfe.Api.Endpoints.FolderRights;
+using Otools.Net.Sfe.Api.Endpoints.Installing;
+using Otools.Net.Sfe.Api.Endpoints.MyAccount;
+using Otools.Net.Sfe.Api.Endpoints.Scanning;
+using Otools.Net.Sfe.Api.Endpoints.Sessions;
+using Otools.Net.Sfe.Api.Endpoints.SyncJobs;
+using Otools.Net.Sfe.Api.Endpoints.UserAccounts;
+using Otools.Net.Sfe.Api.Endpoints.Viewers;
+
 namespace Otools.Net.Sfe.Api.Endpoints;
 
 /// <summary>Every group of routes of the API, mapped under <see cref="ApiRoutes.Base"/> by Program.cs.</summary>

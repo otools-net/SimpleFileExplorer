@@ -1,6 +1,6 @@
 # Security: rules, audit and attack vectors
 
-Code: `src/Sfe.Api/Security/`, `Program.cs`, `Endpoints/LibraryEndpoints.cs`, `Endpoints/InstallationEndpoints.cs`,
+Code: `src/Sfe.Api/Security/`, `Program.cs`, `Endpoints/Browsing/LibraryEndpoints.cs`, `Endpoints/Installing/InstallationEndpoints.cs`,
 `Core/Paths/LibraryPaths`, `Core/Access/`. Sessions and the pipeline: [sessions-and-pipeline.md](../architecture/sessions-and-pipeline.md);
 rights: [rights.md](../features/rights.md).
 

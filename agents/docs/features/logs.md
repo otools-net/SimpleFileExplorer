@@ -1,7 +1,7 @@
 # Server log (Administration › Logs)
 
 Code: `src/Sfe.Core/Logs/` (`AuditLogProvider`, `AuditLogService`), entity `Data/Entities/Logs/LogEntry.cs`
-(`AccessDbContext.LogEntries`, migration `AuditLog`), `src/Sfe.Api/AuditLogWorker.cs`, `Endpoints/LogEndpoints.cs`
+(`AccessDbContext.LogEntries`, migration `AuditLog`), `src/Sfe.Api/AuditLogWorker.cs`, `Endpoints/Administration/LogEndpoints.cs`
 (`GET api/logs`); client `src/app/logs/` (`LogsSectionComponent`, `logs.ts` filters), `styles/logs.css`. User docs:
 `docs/administration/logs.md`.
 

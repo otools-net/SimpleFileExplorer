@@ -3,7 +3,7 @@
 Code: `src/Sfe.Core/Files/FileJobs.cs` (jobs, `IFileJobAccess`), `Files/Jobs/` (`FileTransfers`: one item and
 merges; `JobMoves`, `JobCopies`, `JobRun` answers, `LibraryClashes`, `LibraryCopies` writing copies, `MergeTally`,
 `PartialItems`, `IndexPathLength`, `JobEndings`), `Api/Security/FileJobAccess.cs`,
-`Api/Endpoints/FileEndpoints.cs` (`api/files/jobs…`); client `app/files/` (`file-transfers.ts` service and clipboard,
+`Api/Endpoints/FileManagement/FileEndpoints.cs` (`api/files/jobs…`); client `app/files/` (`file-transfers.ts` service and clipboard,
 `transfer.dialog.ts` picker and confirmations, `operations-panel.component.ts` panel and drops). Tests: `FileJobsTests`,
 `FileJobRouteTests`, `FolderMergeTests`, `transfer.spec.ts`. User docs:
 `docs/user-guide/managing-files.md#move-and-copy`.

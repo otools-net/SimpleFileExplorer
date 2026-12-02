@@ -7,7 +7,7 @@ every route, management API and the **Folder access** sub-page of Spaces & accou
 (`FolderRuleMove`), `RightsEvaluator` (`EffectiveAccess.Folders`/`At`/`FilterFor`), `Data/Entities/Access/FolderRule.cs`,
 `AccessMigrations/*_FolderRules`; `Api/Security/FolderChecks.cs` (`At`, `Check`, `Visible`, `Seen`,
 `ListingFilterOf`, `FolderScoped`, `NotLibraryPaths`); `Core/Library/LibraryBrowser` (`ListingFilter`);
-`Api/Endpoints/FolderRuleEndpoints.cs`; client `access/folder-access.component.ts`, `ListingStore.can`/`folderAccess`. Tests:
+`Api/Endpoints/FolderRights/FolderRuleEndpoints.cs`; client `access/folder-access.component.ts`, `ListingStore.can`/`folderAccess`. Tests:
 `FolderPolicyTests`, `FolderRuleServiceTests`, `FolderFilterIndexTests`, `FolderRulesUpgradeTests`,
 `FolderAccessRouteTests`, `AccessTests.EveryRouteTakingAPathSaysHowFolderRulesApply`. What file management must do with it:
 [file-operations.md](../development/file-operations.md). Prior art: Nextcloud group-folder ACLs (inherit / allow /

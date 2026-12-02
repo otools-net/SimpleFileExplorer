@@ -62,7 +62,12 @@ public sealed class TenantHost : IAsyncDisposable
         AddServerServices(services, application);
         services.AddSfeCore(tenantConfiguration, contentRootPath, tenant.Id);
         services.AddSingleton<Core.Sync.Runs.IScheduledSyncRuns>(library =>
-            ActivatorUtilities.CreateInstance<Endpoints.ScheduledSyncRuns>(library, application, library, tenant.Id)
+            ActivatorUtilities.CreateInstance<Endpoints.SyncJobs.ScheduledSyncRuns>(
+                library,
+                application,
+                library,
+                tenant.Id
+            )
         );
         services.AddSingleton<IHostedService, TrickplayWorker>();
         services.AddSingleton<IHostedService, TaskScheduleWorker>();

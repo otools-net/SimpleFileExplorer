@@ -3,7 +3,7 @@
 Code: client `app/formats/formats.ts` (registry), `app/formats/text/` (`text-view.component.ts`, `codemirror.ts`,
 `languages.ts`), `library/viewer/viewer.component.ts`, `ListingStore.viewable`, the `openAsText` entry of
 `files/item-menu.ts`, `styles/reader/` (`text.css`, `editing.css`); server `Core/Files/TextCodec.cs`, `Core/Files/FileContent.cs`,
-`Api/Endpoints/TextEndpoints.cs`. Tests: `TextCodecTests`, `TextRouteTests`, `formats.spec.ts`,
+`Api/Endpoints/Viewers/TextEndpoints.cs`. Tests: `TextCodecTests`, `TextRouteTests`, `formats.spec.ts`,
 `text-view.component.spec.ts`, `viewer.component.spec.ts` (Documents), `files.spec.ts` (Open as text). User docs:
 `docs/user-guide/text-files.md`.
 

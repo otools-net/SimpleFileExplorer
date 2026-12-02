@@ -13,6 +13,7 @@ internal static class MovedLogCategories
     )
     {
         // move-to-folder.mjs: entries below
+        ["Otools.Net.Sfe.Api.Endpoints.ScheduledSyncRuns"] = "Otools.Net.Sfe.Api.Endpoints.SyncJobs.ScheduledSyncRuns",
         ["Otools.Net.Sfe.Core.Connections.ConnectionChanges"] =
             "Otools.Net.Sfe.Core.Connections.ItemChanges.ConnectionChanges",
         ["Otools.Net.Sfe.Core.Connections.ConnectionRuleService"] =

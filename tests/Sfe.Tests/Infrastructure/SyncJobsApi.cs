@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Otools.Net.Sfe.Api.Endpoints;
+using Otools.Net.Sfe.Api.Endpoints.SyncJobs;
 using Otools.Net.Sfe.Core.Sync.Jobs;
 
 namespace Otools.Net.Sfe.Tests.Infrastructure;
