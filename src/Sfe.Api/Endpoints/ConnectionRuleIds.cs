@@ -1,4 +1,5 @@
 using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.Rules;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 

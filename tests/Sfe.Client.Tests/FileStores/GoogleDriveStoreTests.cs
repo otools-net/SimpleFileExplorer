@@ -1,6 +1,8 @@
 using Otools.Net.Sfe.Client.Tests.Infrastructure;
-using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.GoogleDrive;
+using Otools.Net.Sfe.Core.Connections.Outbound;
+using Otools.Net.Sfe.Core.Connections.Sharing;
+using Otools.Net.Sfe.Core.Connections.SignIns;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Client.Tests.FileStores;

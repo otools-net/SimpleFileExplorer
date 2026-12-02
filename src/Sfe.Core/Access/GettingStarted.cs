@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.Sharing;
 using Otools.Net.Sfe.Core.Data;
 
 namespace Otools.Net.Sfe.Core.Access;

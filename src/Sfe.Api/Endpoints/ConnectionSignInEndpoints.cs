@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.SignIns;
 using Otools.Net.Sfe.Core.Settings;
 using Otools.Net.Sfe.Core.Settings.Levels;
 

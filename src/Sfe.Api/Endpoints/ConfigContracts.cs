@@ -1,5 +1,6 @@
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.SignIns;
 using Otools.Net.Sfe.Core.Options.Browsing;
 using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Tagging;

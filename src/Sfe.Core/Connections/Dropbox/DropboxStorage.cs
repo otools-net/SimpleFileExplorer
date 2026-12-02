@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using Dropbox.Api;
 using Dropbox.Api.Files;
+using Otools.Net.Sfe.Core.Connections.Outbound;
 
 namespace Otools.Net.Sfe.Core.Connections.Dropbox;
 

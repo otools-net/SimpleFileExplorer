@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Ftp;
+using Otools.Net.Sfe.Core.Connections.SignIns;
 using Otools.Net.Sfe.Core.Options.Server;
 using Otools.Net.Sfe.Tests.Infrastructure;
 

@@ -62,7 +62,7 @@ public sealed record ConnectionFolderChange(string Path, string? Origin, int Con
 
 /// <summary>What the change feed reads connections with (bound with <c>[AsParameters]</c>).</summary>
 internal sealed record ChangeFeedConnections(
-    Otools.Net.Sfe.Core.Connections.ConnectionChanges Changes,
-    Otools.Net.Sfe.Core.Connections.ConnectionAccess Access,
+    Otools.Net.Sfe.Core.Connections.ItemChanges.ConnectionChanges Changes,
+    Otools.Net.Sfe.Core.Connections.Sharing.ConnectionAccess Access,
     Otools.Net.Sfe.Core.Connections.ConnectionProviders Providers
 );

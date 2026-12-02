@@ -2,6 +2,8 @@ using System.Net;
 using System.Web;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.GoogleDrive;
+using Otools.Net.Sfe.Core.Connections.Outbound;
+using Otools.Net.Sfe.Core.Connections.SignIns;
 using Otools.Net.Sfe.Core.Options.Server;
 using Otools.Net.Sfe.Tests.Infrastructure;
 

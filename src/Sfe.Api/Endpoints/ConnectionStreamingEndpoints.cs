@@ -4,6 +4,7 @@ using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Previews;
+using Otools.Net.Sfe.Core.Connections.Sharing;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Streaming;
 

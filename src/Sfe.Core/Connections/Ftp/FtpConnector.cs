@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using FluentFTP;
 using Otools.Net.Sfe.Core.Connections.FileServers;
+using Otools.Net.Sfe.Core.Connections.Outbound;
 using Otools.Net.Sfe.Core.Options.Server;
 
 namespace Otools.Net.Sfe.Core.Connections.Ftp;

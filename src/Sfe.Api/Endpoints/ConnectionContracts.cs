@@ -2,6 +2,10 @@ using Microsoft.AspNetCore.Mvc;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.ItemChanges;
+using Otools.Net.Sfe.Core.Connections.Listings;
+using Otools.Net.Sfe.Core.Connections.Rules;
+using Otools.Net.Sfe.Core.Connections.Uploading;
 using Otools.Net.Sfe.Core.Library;
 
 namespace Otools.Net.Sfe.Api.Endpoints;

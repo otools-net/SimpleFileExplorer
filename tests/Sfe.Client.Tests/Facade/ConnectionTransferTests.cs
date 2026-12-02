@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Otools.Net.Sfe.Client.Tests.Infrastructure;
 using Otools.Net.Sfe.Core.Access;
-using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.Sharing;
 using Otools.Net.Sfe.Core.Data;
 using Raw = Otools.Net.Sfe.Client.Generated.Models;
 

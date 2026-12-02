@@ -4,7 +4,7 @@ using System.Net.Http.Json;
 using Otools.Net.Sfe.Api.Endpoints;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
-using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.Sharing;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Tests.Infrastructure;
 

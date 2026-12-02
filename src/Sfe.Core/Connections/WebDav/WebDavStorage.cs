@@ -1,5 +1,7 @@
 using System.Net;
 using Otools.Net.Sfe.Core.Connections.Nextcloud;
+using Otools.Net.Sfe.Core.Connections.Outbound;
+using Otools.Net.Sfe.Core.Connections.Uploading;
 
 namespace Otools.Net.Sfe.Core.Connections.WebDav;
 

@@ -1,5 +1,6 @@
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.SignIns;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 

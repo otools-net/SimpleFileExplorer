@@ -1,5 +1,6 @@
 using System.Net;
 using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.Outbound;
 
 namespace Otools.Net.Sfe.Tests;
 

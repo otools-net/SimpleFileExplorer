@@ -1,3 +1,5 @@
+using Otools.Net.Sfe.Core.Connections.Sharing;
+
 namespace Otools.Net.Sfe.Core.Connections.Indexing;
 
 /// <summary>

@@ -1,5 +1,7 @@
 using Otools.Net.Sfe.Client.Tests.Infrastructure;
-using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.Outbound;
+using Otools.Net.Sfe.Core.Connections.Sharing;
+using Otools.Net.Sfe.Core.Connections.Uploading;
 using Otools.Net.Sfe.Core.Connections.WebDav;
 using Otools.Net.Sfe.Tests.Infrastructure;
 

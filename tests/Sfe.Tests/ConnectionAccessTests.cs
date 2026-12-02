@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.Sharing;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Options.Server;
 using Otools.Net.Sfe.Tests.Infrastructure;

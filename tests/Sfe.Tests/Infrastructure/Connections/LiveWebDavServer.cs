@@ -2,6 +2,9 @@ using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Nextcloud;
+using Otools.Net.Sfe.Core.Connections.Outbound;
+using Otools.Net.Sfe.Core.Connections.SignIns;
+using Otools.Net.Sfe.Core.Connections.Uploading;
 using Otools.Net.Sfe.Core.Connections.WebDav;
 using Otools.Net.Sfe.Core.Options.Server;
 

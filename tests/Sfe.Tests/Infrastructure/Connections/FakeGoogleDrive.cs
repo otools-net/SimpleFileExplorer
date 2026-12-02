@@ -10,10 +10,10 @@ namespace Otools.Net.Sfe.Tests.Infrastructure;
 /// <summary>
 /// Google's token endpoint and Drive's REST API v3 as SFE uses them, in memory (shapes from Google's reference,
 /// agents/docs/features/google-drive.md): the transport given to
-/// <see cref="Otools.Net.Sfe.Core.Connections.OutboundPolicy"/>, so no test calls Google. Items by id under My Drive
-/// (<see cref="RootId"/>, also <c>root</c>) or a shared drive; queries of the shapes SFE sends; content with ranges;
-/// writes and resumable uploads (FakeGoogleDrive.Writes.cs), changes and thumbnails (FakeGoogleDrive.Changes.cs).
-/// Keeps every request; <see cref="Failures"/> answers an error instead for a path.
+/// <see cref="Otools.Net.Sfe.Core.Connections.Outbound.OutboundPolicy"/>, so no test calls Google. Items by id under My
+/// Drive (<see cref="RootId"/>, also <c>root</c>) or a shared drive; queries of the shapes SFE sends; content with
+/// ranges; writes and resumable uploads (FakeGoogleDrive.Writes.cs), changes and thumbnails
+/// (FakeGoogleDrive.Changes.cs). Keeps every request; <see cref="Failures"/> answers an error instead for a path.
 /// </summary>
 public sealed partial class FakeGoogleDrive : HttpMessageHandler
 {

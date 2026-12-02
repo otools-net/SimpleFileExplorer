@@ -4,7 +4,7 @@ using System.Security.Principal;
 using Microsoft.Extensions.Hosting.WindowsServices;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Access;
-using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.Outbound;
 using Otools.Net.Sfe.Core.Logs;
 using Otools.Net.Sfe.Core.Options.Accounts;
 using Otools.Net.Sfe.Core.Options.Email;

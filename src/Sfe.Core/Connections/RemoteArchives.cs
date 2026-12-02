@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Text;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Connections.Sharing;
 using Otools.Net.Sfe.Core.Files;
 
 namespace Otools.Net.Sfe.Core.Connections;

@@ -2,6 +2,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Indexing;
+using Otools.Net.Sfe.Core.Connections.Listings;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Tests.Infrastructure;

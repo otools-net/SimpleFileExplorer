@@ -13,6 +13,13 @@ internal static class MovedLogCategories
     )
     {
         // move-to-folder.mjs: entries below
+        ["Otools.Net.Sfe.Core.Connections.ConnectionChanges"] =
+            "Otools.Net.Sfe.Core.Connections.ItemChanges.ConnectionChanges",
+        ["Otools.Net.Sfe.Core.Connections.ConnectionRuleService"] =
+            "Otools.Net.Sfe.Core.Connections.Rules.ConnectionRuleService",
+        ["Otools.Net.Sfe.Core.Connections.ConnectionSharing"] =
+            "Otools.Net.Sfe.Core.Connections.Sharing.ConnectionSharing",
+        ["Otools.Net.Sfe.Core.Connections.RemoteUploads"] = "Otools.Net.Sfe.Core.Connections.Uploading.RemoteUploads",
         ["Otools.Net.Sfe.Core.Files.Compression.ArchiveCatalogs"] =
             "Otools.Net.Sfe.Core.Files.Compression.Catalogs.ArchiveCatalogs",
         ["Otools.Net.Sfe.Core.Settings.SettingLayers"] = "Otools.Net.Sfe.Core.Settings.Levels.SettingLayers",

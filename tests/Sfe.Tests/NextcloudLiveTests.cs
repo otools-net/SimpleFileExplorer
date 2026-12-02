@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.SignIns;
 using Otools.Net.Sfe.Core.Options.Server;
 using Otools.Net.Sfe.Tests.Infrastructure;
 using static Otools.Net.Sfe.Tests.Infrastructure.LiveWebDavServer;

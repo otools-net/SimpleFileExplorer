@@ -1,5 +1,6 @@
 using System.Text;
 using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.Uploading;
 
 namespace Otools.Net.Sfe.Tests;
 

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Otools.Net.Sfe.Core.Connections.ItemChanges;
 
 namespace Otools.Net.Sfe.Core.Connections.Indexing;
 

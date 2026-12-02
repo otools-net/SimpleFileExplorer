@@ -4,9 +4,9 @@ using System.Text;
 namespace Otools.Net.Sfe.Tests.Infrastructure;
 
 /// <summary>
-/// Dropbox's answers, recorded (shapes from the SDK's spike, agents/docs/features/dropbox.md): the
-/// transport given to <see cref="Otools.Net.Sfe.Core.Connections.OutboundPolicy"/>, so no test calls Dropbox. Keeps
-/// every request with its body, and answers by path.
+/// Dropbox's answers, recorded (shapes from the SDK's spike, agents/docs/features/dropbox.md): the transport given to
+/// <see cref="Otools.Net.Sfe.Core.Connections.Outbound.OutboundPolicy"/>, so no test calls Dropbox. Keeps every request
+/// with its body, and answers by path.
 /// </summary>
 public sealed class RecordedDropbox : HttpMessageHandler
 {

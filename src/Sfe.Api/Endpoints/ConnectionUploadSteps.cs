@@ -1,5 +1,7 @@
 using System.Security.Cryptography;
 using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.ItemChanges;
+using Otools.Net.Sfe.Core.Connections.Uploading;
 using Otools.Net.Sfe.Core.Files;
 
 namespace Otools.Net.Sfe.Api.Endpoints;

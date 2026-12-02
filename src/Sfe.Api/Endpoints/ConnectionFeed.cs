@@ -2,6 +2,8 @@ using System.Threading.Channels;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.ItemChanges;
+using Otools.Net.Sfe.Core.Connections.Sharing;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 

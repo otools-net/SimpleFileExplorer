@@ -1,7 +1,7 @@
 # Folder rules of connections
 
 Code: Core `Data/Entities/Access/ConnectionFolderRule.cs`, `AccessMigrations/20261114103741_*`,
-`Connections/ConnectionRuleService`, `ConnectionRuleChecks`, `ConnectionRuleModels`, `ConnectionPolicies`,
+`Connections/Rules/ConnectionRuleService`, `ConnectionRuleChecks`, `ConnectionRuleModels`, `ConnectionPolicies`,
 `ConnectionPolicyModels`, `ConnectionFolders`, `ConnectionAccess.FoldersAsync`, `RemoteSnapshot`,
 `ConnectionRuleMoves`, `ConnectionRuleMove`, `ConnectionRuleMoveRows`, `ConnectionMoveComparison`,
 `Transfers/RemoteSide/RemoteTransferChecks`, `IConnectionJobAccess`; Access `FolderPolicy`, `FolderRuleMoves`; Api

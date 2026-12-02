@@ -410,7 +410,7 @@ folder. One folder per item; its grouping is written here before starting.
 - [ ] `src/Sfe.Core/Access` (78)
 - [ ] `src/Sfe.Api/Security` (71)
 - [ ] `src/Sfe.Core/Connections` (64), `Connections/Indexing` (53)
-  - [ ] `Connections`: `Rules` (`ConnectionRule*`, `ConnectionMoveComparison`), `Sharing` (`ConnectionAccess`,
+  - [x] `Connections`: `Rules` (`ConnectionRule*`, `ConnectionMoveComparison`), `Sharing` (`ConnectionAccess`,
     `ConnectionSharing`, `ConnectionPolicies`, `ConnectionPolicyModels`, `ConnectionLevel`, `ConnectionLevels`,
     `ConnectionFolders`, `ConnectionFirstUses`), `SignIns` (`ConnectionSignInFlow`, `PendingSignIns`, `SignInModels`,
     `SignInReturn`, `ProviderApp`, `ProviderAppField`, `ProviderApps`, `ProviderSecrets`), `Outbound` (`Outbound*`,
@@ -419,6 +419,7 @@ folder. One folder per item; its grouping is written here before starting.
     `RemoteReadOnlyFolders`), `ItemChanges` (`ConnectionChanges`, `ConnectionItemChange`, `ConnectionItemChangeKind`);
     the storage contracts (`IRemoteStorage`, `IConnectionProvider`, `Remote*` models, errors, paths),
     `ConnectionService`, `ConnectionProviders`, `ConnectionGates`, `ConnectionRows`, `RemoteArchives` stay
+    (2026-12-02: 43 files moved, 21 left; OpenAPI, routes, EF identical; full suite ran once with `Indexing`)
   - [ ] `Connections/Indexing`: `IndexListings` (`IndexListing*`, `RemoteIndexListings`), `IndexSearch`
     (`RemoteIndexSearch`, `RemoteSearch*`), `IndexTags` (`RemoteFileTagRows`, `RemoteFileTags`, `RemoteScopeTagger`,
     `RemoteTag*`, `RemoteTaggedFile`), `Following` (`ConnectionWatch`, `ConnectionWatchers`, `ConnectionFollow`,

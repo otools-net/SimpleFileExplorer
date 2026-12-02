@@ -1,6 +1,8 @@
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.Rules;
+using Otools.Net.Sfe.Core.Connections.Sharing;
 using ConnectionInfo = Otools.Net.Sfe.Core.Connections.ConnectionInfo;
 
 namespace Otools.Net.Sfe.Api.Endpoints;

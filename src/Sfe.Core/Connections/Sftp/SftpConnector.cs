@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using Otools.Net.Sfe.Core.Connections.FileServers;
+using Otools.Net.Sfe.Core.Connections.Outbound;
 using Otools.Net.Sfe.Core.Options.Server;
 using Renci.SshNet;
 using Renci.SshNet.Common;

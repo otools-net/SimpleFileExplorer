@@ -1,5 +1,7 @@
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.Listings;
+using Otools.Net.Sfe.Core.Connections.Sharing;
 
 namespace Otools.Net.Sfe.Tests;
 

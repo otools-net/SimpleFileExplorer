@@ -17,7 +17,7 @@ public sealed class ConnectionOptions
     public const string ServerLevel = "server";
 
     /// <summary>
-    /// The values of the providers' apps (<see cref="Connections.ProviderApps"/>), by kind then field id, both
+    /// The values of the providers' apps (<see cref="Connections.SignIns.ProviderApps"/>), by kind then field id, both
     /// ignoring case. Not a property: the configuration binder would read them from a section of its own.
     /// </summary>
     private Dictionary<string, Dictionary<string, string>> _apps = new(StringComparer.OrdinalIgnoreCase);
