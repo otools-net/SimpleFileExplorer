@@ -293,6 +293,9 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
     `textSizeStep`
   - [x] `image-editor.dialog` (449 -> 400): `CropFrameDrag` (its banners gone), `cropFields` and `cannotOpenText` in
     `editor-texts`
+  - [x] `admin-page` (463 -> 375): `AdminNavigation` (history states, addresses, `go`, `select`, `back`; made in the
+    page's injection context), `ChipInViewDirective` + `showChip` in their file (re-exported), `resultsCount` in
+    `admin-search`
   - [ ] Left (2026-12-02): `file-transfers` (496), `csv-view` (481: its keys and cell selection like
     `JsonOutline`, sort and filter in a `CsvTable`, `textSizeStep`), `text-view` (469), `admin-page` (463),
     `subtitles-view` (451), `image-editor.dialog` (449)

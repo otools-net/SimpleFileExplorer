@@ -15,7 +15,7 @@
             class="icon-button ghost"
             [attr.aria-label]="backHint()"
             [title]="backHint()"
-            (click)="back()"
+            (click)="nav.back()"
         >
             <svg sfeIcon="left"></svg>
         </button>
@@ -43,13 +43,13 @@
                         sfeAdminSearchResults
                         [results]="shownResults()"
                         [words]="words()"
-                        [linkState]="linkState()"
+                        [linkState]="nav.linkState()"
                         [phone]="phone()"
                         (found)="found($event)"
                     ></ul>
                 }
                 @if (sectionList() && !searching()) {
-                    <sfe-getting-started [state]="linkState()" [replaceUrl]="false" />
+                    <sfe-getting-started [state]="nav.linkState()" [replaceUrl]="false" />
                 }
                 @for (group of searching() ? [] : groups(); track group.id) {
                     <h2>{{ group.title }}</h2>
@@ -60,7 +60,7 @@
                                 <a
                                     routerLink="/admin"
                                     [queryParams]="{ section: item.id }"
-                                    [state]="linkState()"
+                                    [state]="nav.linkState()"
                                     [replaceUrl]="!phone()"
                                     [attr.aria-current]="open && item.subpages.length === 1 ? 'page' : null"
                                     [class.open]="open"
@@ -89,8 +89,8 @@
                                             <li>
                                                 <a
                                                     routerLink="/admin"
-                                                    [queryParams]="pageParams(item, page.id)"
-                                                    [state]="linkState()"
+                                                    [queryParams]="nav.pageParams(item, page.id)"
+                                                    [state]="nav.linkState()"
                                                     replaceUrl
                                                     [attr.aria-current]="page.id === subpage().id ? 'page' : null"
                                                     [class.has-error]="faulty([page])"
@@ -122,7 +122,7 @@
                     <p i18n>Everything you can change or look at, by section.</p>
                 </header>
                 <div class="admin-overview">
-                    <sfe-getting-started [state]="historyState" />
+                    <sfe-getting-started [state]="nav.historyState" />
                     @for (group of groups(); track group.id) {
                         <section class="admin-overview-group" [attr.aria-labelledby]="groupId(group.id)">
                             <h3 [id]="groupId(group.id)">{{ group.title }}</h3>
@@ -133,7 +133,7 @@
                                             class="admin-card-title"
                                             routerLink="/admin"
                                             [queryParams]="{ section: item.id }"
-                                            [state]="historyState"
+                                            [state]="nav.historyState"
                                             replaceUrl
                                             title="Open {{ item.title }}"
                                             i18n-title
@@ -152,12 +152,13 @@
                                                     <li>
                                                         <a
                                                             routerLink="/admin"
-                                                            [queryParams]="pageParams(item, page.id)"
-                                                            [state]="historyState"
+                                                            [queryParams]="nav.pageParams(item, page.id)"
+                                                            [state]="nav.historyState"
                                                             replaceUrl
                                                             [title]="page.description ?? ''"
                                                             [class.has-error]="faulty([page])"
-                                                        >{{ page.title }}</a>
+                                                            >{{ page.title }}</a
+                                                        >
                                                     </li>
                                                 }
                                             </ul>
@@ -181,18 +182,20 @@
                                         class="admin-crumb-link"
                                         title="Show the list of sections"
                                         i18n-title
-                                        (click)="back()"
+                                        (click)="nav.back()"
                                         i18n
-                                    >Administration</button>
+                                        >Administration</button
+                                    >
                                 } @else {
                                     <a
                                         routerLink="/admin"
-                                        [state]="historyState"
+                                        [state]="nav.historyState"
                                         replaceUrl
                                         title="Show every section"
                                         i18n-title
                                         i18n
-                                    >Administration</a>
+                                        >Administration</a
+                                    >
                                 }
                             </li>
                             <li class="admin-crumb-group">
@@ -202,11 +205,12 @@
                                     <a
                                         routerLink="/admin"
                                         [fragment]="groupId(section().group)"
-                                        [state]="historyState"
+                                        [state]="nav.historyState"
                                         replaceUrl
                                         title="Show the sections of {{ groupTitle() }}"
                                         i18n-title
-                                    >{{ groupTitle() }}</a>
+                                        >{{ groupTitle() }}</a
+                                    >
                                 }
                             </li>
                             @if (section().subpages.length > 1) {
@@ -214,11 +218,12 @@
                                     <a
                                         routerLink="/admin"
                                         [queryParams]="{ section: section().id }"
-                                        [state]="stayState()"
+                                        [state]="nav.stayState()"
                                         replaceUrl
                                         title="Open the first page of {{ section().title }}"
                                         i18n-title
-                                    >{{ section().title }}</a>
+                                        >{{ section().title }}</a
+                                    >
                                 </li>
                                 <li aria-current="page">{{ subpage().title }}</li>
                             } @else {
@@ -226,10 +231,18 @@
                             }
                         </ol>
                     </nav>
-                    <h2>{{ section().subpages.length > 1 ? subpage().title : section().title }}<a
-                           class="admin-help-link" [href]="helpLink()" target="_blank" aria-label="Help" i18n-aria-label
-                           title="Open the help about this page, in a new tab." i18n-title
-                        ><svg sfeIcon="help"></svg></a></h2>
+                    <h2
+                        >{{ section().subpages.length > 1 ? subpage().title : section().title
+                        }}<a
+                            class="admin-help-link"
+                            [href]="helpLink()"
+                            target="_blank"
+                            aria-label="Help"
+                            i18n-aria-label
+                            title="Open the help about this page, in a new tab."
+                            i18n-title
+                            ><svg sfeIcon="help"></svg></a
+                    ></h2>
                     <p>{{ subpage().description ?? section().description }}</p>
                 </header>
                 <!-- Phones have no sidebar: the sub-pages are chips. -->
@@ -251,15 +264,16 @@
                                 [attr.aria-selected]="subpage().id === item.id"
                                 [tabIndex]="subpage().id === item.id ? 0 : -1"
                                 [class.has-error]="faulty([item])"
-                                (click)="select(item.id)"
+                                (click)="nav.select(item.id)"
                             >
                                 {{ item.title }}
                                 @if (badge(item.id); as badge) {
                                     <span class="tracking-badge">{{ badge }}</span>
                                 }
                                 @if (faulty([item])) {
-                                    <span class="settings-tab-error"><span class="visually-hidden" i18n> (needs
-                                    fixing)</span></span>
+                                    <span class="settings-tab-error"
+                                        ><span class="visually-hidden" i18n> (needs fixing)</span></span
+                                    >
                                 }
                             </button>
                         }
@@ -285,7 +299,7 @@
                         <sfe-settings-panel
                             [tab]="settings"
                             (submitted)="save()"
-                            (activity)="select('activity')"
+                            (activity)="nav.select('activity')"
                             [attr.id]="form.levels().length > 1 ? 'settings-level-panel' : null"
                             [attr.role]="form.levels().length > 1 ? 'tabpanel' : null"
                             [attr.aria-labelledby]="form.levels().length > 1 ? 'settings-level-' + form.level() : null"
@@ -313,13 +327,13 @@
                                 } @else {
                                     <sfe-tasks-section
                                         [tab]="subpage().id"
-                                        (selectTab)="select($event)"
-                                        (openTrickplay)="go('trickplay', 'activity')"
+                                        (selectTab)="nav.select($event)"
+                                        (openTrickplay)="nav.go('trickplay', 'activity')"
                                     />
                                 }
                             }
                             @case ('logs') {
-                                <sfe-logs-section (openSettings)="select('settings')" />
+                                <sfe-logs-section (openSettings)="nav.select('settings')" />
                             }
                             @case ('system') {
                                 <sfe-system-section [tab]="subpage().id" />
@@ -338,7 +352,7 @@
                                 <sfe-connections-section [tab]="subpage().id === 'setup' ? 'setup' : 'shared'" />
                             }
                             @case ('keepAlive') {
-                                <sfe-keep-alive-status (openSettings)="select('settings')" />
+                                <sfe-keep-alive-status (openSettings)="nav.select('settings')" />
                             }
                             @case ('scanning') {
                                 <sfe-exclusions-section />
@@ -372,16 +386,12 @@
 <!-- A dot for settings changed and not saved yet in these sub-pages, red when some need fixing. -->
 <ng-template #mark let-pages>
     @if (faulty(pages)) {
-        <span
-            class="admin-mark error"
-            title="Some settings here need fixing"
-            i18n-title
-        ><span class="visually-hidden" i18n> (needs fixing)</span></span>
+        <span class="admin-mark error" title="Some settings here need fixing" i18n-title
+            ><span class="visually-hidden" i18n> (needs fixing)</span></span
+        >
     } @else if (changed(pages)) {
-        <span
-            class="admin-mark"
-            title="Changed settings, not saved yet"
-            i18n-title
-        ><span class="visually-hidden" i18n> (not saved)</span></span>
+        <span class="admin-mark" title="Changed settings, not saved yet" i18n-title
+            ><span class="visually-hidden" i18n> (not saved)</span></span
+        >
     }
 </ng-template>

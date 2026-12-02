@@ -4,6 +4,7 @@
  * titles, descriptions, search words, choices and configuration keys. Those whose title holds every word come first.
  */
 
+import { icu } from '../core/i18n/icu';
 import { ADMIN_GROUP_TITLES, AdminSection, AdminSubpage } from './admin-sections';
 import { SettingField, SettingGroup, TABS } from '../settings/settings-schema';
 import type { WizardEntry } from '../wizards/wizard-registry';
@@ -23,6 +24,16 @@ export interface AdminSearchResult {
 
 /** The most results listed. */
 export const ADMIN_SEARCH_LIMIT = 40;
+
+/** What the results' count says: how many were found, or that only the first ones are shown. */
+export function resultsCount(count: number): string {
+    return count > ADMIN_SEARCH_LIMIT
+        ? icu($localize`The first {limit, number} of {count, number} found: add words to narrow them down.`, {
+              limit: ADMIN_SEARCH_LIMIT,
+              count,
+          })
+        : icu($localize`{count, plural, =0 {Nothing found} one {# found} other {# found}}`, { count });
+}
 
 /** Lower case without accents, so that "theme" finds "Thème" and the other way round. */
 export const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
