@@ -273,6 +273,63 @@ describe('VideoPlayerComponent', () => {
         });
     });
 
+    describe('taps on the picture', () => {
+        const surface = () => fixture.nativeElement.querySelector('.player-surface') as HTMLElement;
+        const host = () => fixture.nativeElement.querySelector('sfe-video-player') as HTMLElement;
+        const hint = (side: string) => fixture.nativeElement.querySelector(`.player-hint.${side}`) as HTMLElement;
+
+        function tap(x: number, pointerType = 'touch'): void {
+            const event = new MouseEvent('pointerup', { bubbles: true, cancelable: true, clientX: x, clientY: 100 });
+            Object.defineProperty(event, 'pointerType', { value: pointerType });
+            surface().dispatchEvent(event);
+        }
+
+        async function createPlaying(): Promise<void> {
+            await create(false);
+            surface().getBoundingClientRect = () => ({ left: 0, width: 1000 }) as DOMRect;
+            Object.defineProperty(video(), 'paused', { configurable: true, value: false });
+            vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        }
+
+        afterEach(() => vi.useRealTimers());
+
+        it('jumps on a double tap of a side, further with each tap that follows', async () => {
+            await createPlaying();
+            tap(900);
+            tap(900);
+            expect(hint('forward').textContent).toBe('+10 s');
+            expect(hint('forward').classList).toContain('show');
+            tap(900);
+            expect(hint('forward').textContent).toBe('+20 s');
+
+            tap(100);
+            tap(100);
+            expect(hint('back').textContent).toBe('−10 s');
+            await vi.advanceTimersByTimeAsync(700);
+            expect(hint('back').classList).not.toContain('show');
+        });
+
+        it('plays or pauses on a double tap of the middle, shows or hides the controls on a single one', async () => {
+            await createPlaying();
+            tap(500);
+            tap(500);
+            expect(HTMLMediaElement.prototype.pause).toHaveBeenCalledTimes(1);
+            await vi.advanceTimersByTimeAsync(400);
+            fixture.detectChanges();
+            expect(host().classList).toContain('controls-visible');
+
+            tap(500);
+            await vi.advanceTimersByTimeAsync(400);
+            fixture.detectChanges();
+            expect(host().classList).not.toContain('controls-visible');
+
+            tap(500, 'mouse');
+            await vi.advanceTimersByTimeAsync(400);
+            fixture.detectChanges();
+            expect(host().classList).not.toContain('controls-visible');
+        });
+    });
+
     describe('conversion by the server', () => {
         @Component({
             imports: [VideoPlayerComponent],
