@@ -75,16 +75,21 @@ public sealed class TenantRegistry(
     {
         foreach (var tenant in await accounts.GetTenantsAsync(cancellationToken))
         {
-            if (tenant.Disabled)
-                continue;
-            try
-            {
-                await GetAsync(tenant.Id, cancellationToken);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                logger.LogError(ex, "The library {Library} cannot start", tenant.Name);
-            }
+            if (!tenant.Disabled)
+                await TryStartAsync(tenant, cancellationToken);
+        }
+    }
+
+    /// <summary>One library started; a failure is logged and the others start all the same.</summary>
+    private async Task TryStartAsync(TenantInfo tenant, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await GetAsync(tenant.Id, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "The library {Library} cannot start", tenant.Name);
         }
     }
 

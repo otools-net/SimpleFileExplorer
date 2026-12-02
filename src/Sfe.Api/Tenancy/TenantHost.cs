@@ -63,6 +63,25 @@ public sealed class TenantHost : IAsyncDisposable
         services.AddSingleton<IHostedService, ConnectionIndexWorker>();
         var provider = services.BuildServiceProvider();
 
+        await TryInitializeIndexAsync(provider, tenant, configuration, cancellationToken);
+
+        var workers = provider.GetServices<IHostedService>().ToList();
+        foreach (var worker in workers)
+            await worker.StartAsync(cancellationToken);
+        return new TenantHost(tenant, provider, workers);
+    }
+
+    /// <summary>
+    /// The library's index database created or updated (unless the configuration says not to); a failure is logged
+    /// and the library starts all the same: browsing works without the index, search and scan report the problem.
+    /// </summary>
+    private static async Task TryInitializeIndexAsync(
+        ServiceProvider provider,
+        TenantInfo tenant,
+        IConfiguration configuration,
+        CancellationToken cancellationToken
+    )
+    {
         try
         {
             var migrate = configuration
@@ -75,7 +94,6 @@ public sealed class TenantHost : IAsyncDisposable
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            // Browsing works without the index: keep serving and let search/scan report the problem.
             provider
                 .GetRequiredService<ILogger<TenantHost>>()
                 .LogError(
@@ -85,11 +103,6 @@ public sealed class TenantHost : IAsyncDisposable
                     tenant.Name
                 );
         }
-
-        var workers = provider.GetServices<IHostedService>().ToList();
-        foreach (var worker in workers)
-            await worker.StartAsync(cancellationToken);
-        return new TenantHost(tenant, provider, workers);
     }
 
     /// <summary>
