@@ -209,10 +209,10 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Transfers.Library.LibraryTransferTags>();
         services.AddSingleton<Transfers.TransferTagSides>();
         services.AddSingleton<Transfers.Jobs.TransferJobs>();
-        services.AddSingleton<Sync.SyncRecords>();
-        services.AddSingleton<Sync.SyncFiles>();
-        services.AddSingleton<Sync.SyncJobStore>();
-        services.AddSingleton<Sync.SyncRunner>();
+        services.AddSingleton<Sync.RunFiles.SyncRecords>();
+        services.AddSingleton<Sync.RunFiles.SyncFiles>();
+        services.AddSingleton<Sync.Jobs.SyncJobStore>();
+        services.AddSingleton<Sync.Runs.SyncRunner>();
         AddConnectionIndex(services);
         services.AddSingleton<UploadRecords>();
         services.AddSingleton<UploadPlaces>();

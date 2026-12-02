@@ -1,5 +1,6 @@
 using Otools.Net.Sfe.Core.Data;
-using Otools.Net.Sfe.Core.Sync;
+using Otools.Net.Sfe.Core.Sync.Deletes;
+using Otools.Net.Sfe.Core.Sync.Runs;
 
 namespace Otools.Net.Sfe.Tests;
 

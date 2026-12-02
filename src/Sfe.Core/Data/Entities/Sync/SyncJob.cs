@@ -25,7 +25,7 @@ public sealed class SyncJob
     public string TargetPath { get; set; } = string.Empty;
 
     /// <summary>What it does at the target: copy, or mirror.</summary>
-    public Sync.SyncMode Mode { get; set; }
+    public Sync.Jobs.SyncMode Mode { get; set; }
 
     /// <summary>
     /// The owner's tick for a target without a trash (a connection whose provider has none): what the job replaces
@@ -34,13 +34,13 @@ public sealed class SyncJob
     public bool ForGoodAllowed { get; set; }
 
     /// <summary>
-    /// Name patterns left out at both sides, one per line (<see cref="Sync.SyncExclusions"/>); null: none.
+    /// Name patterns left out at both sides, one per line (<see cref="Sync.Jobs.SyncExclusions"/>); null: none.
     /// </summary>
     public string? Exclusions { get; set; }
 
     /// <summary>
     /// A mirror run deletes nothing when it would delete more than this share of the target's files (percent);
-    /// null: <see cref="Sync.SyncGuards.DefaultPercent"/>.
+    /// null: <see cref="Sync.Deletes.SyncGuards.DefaultPercent"/>.
     /// </summary>
     public int? DeleteLimitPercent { get; set; }
 

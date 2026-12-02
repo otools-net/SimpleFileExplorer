@@ -4,10 +4,12 @@ using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Sync.Jobs;
+using Otools.Net.Sfe.Core.Sync.RunFiles;
 using Otools.Net.Sfe.Core.Tasks;
 using Otools.Net.Sfe.Core.Transfers.Jobs;
 
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.Runs;
 
 /// <summary>
 /// Runs a library's sync jobs in the background (agents/docs/features/sync-jobs.md): one run of a job at a time, each

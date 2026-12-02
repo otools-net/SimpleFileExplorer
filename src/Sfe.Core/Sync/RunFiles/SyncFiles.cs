@@ -1,7 +1,8 @@
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Sync.Runs;
 
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.RunFiles;
 
 /// <summary>
 /// Where a library's sync jobs keep their files (<c>{Thumbnails:CacheDirectory}/sync/{job id}/</c>): the deletes a

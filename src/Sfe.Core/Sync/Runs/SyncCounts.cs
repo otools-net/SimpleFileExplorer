@@ -1,4 +1,4 @@
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.Runs;
 
 /// <summary>What a sync run did with the source's files (<see cref="SyncProgress"/>).</summary>
 /// <param name="Copied">New at the target.</param>

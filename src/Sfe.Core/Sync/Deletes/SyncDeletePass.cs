@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Sync.RunFiles;
+using Otools.Net.Sfe.Core.Sync.Runs;
 
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.Deletes;
 
 /// <summary>
 /// The deletes of a mirror run, once its walk ended and its guards let them go ahead

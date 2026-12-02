@@ -2,7 +2,9 @@ using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Paths;
-using Otools.Net.Sfe.Core.Sync;
+using Otools.Net.Sfe.Core.Sync.Jobs;
+using Otools.Net.Sfe.Core.Sync.RunFiles;
+using Otools.Net.Sfe.Core.Sync.Runs;
 using Otools.Net.Sfe.Core.Tasks;
 
 namespace Otools.Net.Sfe.Api.Endpoints;

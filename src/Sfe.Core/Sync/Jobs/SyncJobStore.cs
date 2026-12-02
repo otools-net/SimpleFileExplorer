@@ -3,7 +3,7 @@ using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Paths;
 
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.Jobs;
 
 /// <summary>
 /// A library's saved sync jobs (table <c>SyncJobs</c>, agents/docs/features/sync-jobs.md): saved, changed, deleted,

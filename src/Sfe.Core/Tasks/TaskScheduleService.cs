@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Paths;
-using Otools.Net.Sfe.Core.Sync;
+using Otools.Net.Sfe.Core.Sync.Runs;
 
 namespace Otools.Net.Sfe.Core.Tasks;
 

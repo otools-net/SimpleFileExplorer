@@ -2,10 +2,12 @@ using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Paths;
+using Otools.Net.Sfe.Core.Sync.Jobs;
+using Otools.Net.Sfe.Core.Sync.Runs;
 using Otools.Net.Sfe.Core.Transfers;
 using Otools.Net.Sfe.Core.Transfers.Jobs;
 
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.Deletes;
 
 /// <summary>
 /// Finds what a mirror run deletes in one folder of the target (agents/docs/features/sync-jobs.md): the items the

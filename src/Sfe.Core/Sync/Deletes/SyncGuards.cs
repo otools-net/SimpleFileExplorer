@@ -1,6 +1,7 @@
 using Otools.Net.Sfe.Core.Data;
+using Otools.Net.Sfe.Core.Sync.Runs;
 
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.Deletes;
 
 /// <summary>
 /// When a mirror run deletes nothing (agents/docs/features/sync-jobs.md): a source folder that could not be read

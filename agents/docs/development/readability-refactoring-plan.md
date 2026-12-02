@@ -411,6 +411,15 @@ folder. One folder per item; its grouping is written here before starting.
 - [ ] `src/Sfe.Api/Security` (71)
 - [ ] `src/Sfe.Core/Connections` (64), `Connections/Indexing` (53)
 - [ ] `src/Sfe.Core/Options` (48)
+  (`Viewing`: `PlayerOptions`, `StreamingOptions`, `StreamingMode`, `ThumbnailOptions`, `TrickplayOptions`,
+  `ReadingOptions`, `ReadingProfileOptions`, `DataServerUrl`; `FileHandling`: `FileManagementOptions`,
+  `FileTrackingOptions`, `DuplicateOptions`, `SimilarVideoOptions`, `RelinkOptions`, `TrashOptions`, `UploadOptions`,
+  `EditorOptions`, `ArchiveOptions`, `FileTypeOptions`, `LinksOutsideLibrary`, `WorkFolderLocation`; `Accounts`:
+  `SecurityOptions`, `SecondStepRequirement`, `AccessTokenOptions`, `RightOptions`, `TenantOptions`, `SetupOptions`,
+  `BackupOptions`; `Email`: `MailOptions`, `MailResetFor`, `MailSecurity`, `MailTransport`; `Browsing`:
+  `BrowseOptions`, `SearchOptions`, `ScanOptions`, `TagOptions`, `AppearanceOptions`, `Theme`, `StartPage`;
+  `Server`: `KeepAliveOptions`, `KeepAliveMethod`, `KeepAliveMode`, `TaskOptions`, `LogOptions`, `DatabaseOptions`,
+  `DatabaseProvider`, `ConnectionOptions`, `ConnectionCacheOptions`; `SfeOptions` stays)
 - [ ] `src/Sfe.Core/Files/Compression` (35), `Transfers` (33), `Sync` (33), `Settings` (26)
   - [x] `Settings` (31): `Levels` (`SettingLayers`, `SettingRows`, `SettingSources`, `SettingLevel`, `SettingScope`,
     `StoredSetting`, `ResolvedSetting`, `SettingState`, `LevelChange`, `SettingChanges`), `Validation`
@@ -436,12 +445,15 @@ folder. One folder per item; its grouping is written here before starting.
     `TransferSamePlace`, `TransferModels`); the interfaces, `TransferStream`, `TransferFileWriter`,
     `TransferFilePlacer`, `TransferCalls`, `TransferSides`, `TransferTagSides` stay
     (2026-12-02: 24 files moved; OpenAPI, routes, EF identical; the full suite ran once over this and `Sync`)
-  - [ ] `Sync` (33): `Runs` (`SyncRun`, `SyncRunner`, `SyncRunning`, `SyncStart`, `SyncProgress`, `SyncEnd`,
+  - [ ] `Transfers/Library` and `Remote` renamed `LibrarySide` and `RemoteSide`: a subfolder named like a top-level
+    namespace (`Library`, `Files`, `Mail`…) makes a qualified `Library.X` inside `Transfers` bind to it
+  - [x] `Sync` (33): `Runs` (`SyncRun`, `SyncRunner`, `SyncRunning`, `SyncStart`, `SyncProgress`, `SyncEnd`,
     `SyncDryRunEnd`, `SyncRunView`, `SyncStoppedException`, `SyncSummary`, `SyncTally`, `SyncCounts`,
     `IScheduledSyncRuns`), `Deletes` (`SyncDeletePass`, `SyncDeleteScan`, `SyncDeletion`, `SyncGuards`), `RunFiles`
     (`SyncFiles`, `SyncLines`, `SyncLineWriter`, `SyncListItem`, `SyncRecords`), `Jobs` (`SyncJobStore`,
     `SyncJobInput`, `SyncJobChecks`, `SyncExclusions`, `SyncMode`, `SyncPlace`); `SyncAction`, `SyncDecision`,
     `SyncFolder`, `SyncProblem`, `SyncProblemKind` stay
+    (2026-12-02: 28 files moved; OpenAPI, routes, EF identical; full .NET suite 3035 passed with `Transfers`)
 - [ ] `tests/Sfe.Tests` (249 files at its root): by area, mirroring `src/`
 - [ ] Client: `app/files` (69), `app/core` (44), `app/account` (26)
 - [ ] Notes: `source-layout`, the `Code` columns of the areas' indexes (`agents/docs/*/README.md`) and the feature
@@ -562,7 +574,8 @@ scan. Each such folder gets subfolders by subject, and a moved C# file's namespa
   item); generated code stays as it is (`Sfe.Client/Generated`, `Migrations`, `AccessMigrations`).
 - **Groups:** by subject, as a reader looks for it (`Access/Users`, `Access/Tokens`, `Access/Directories`…), each
   with at least 3 files; a file used by every group stays at the folder's root. The grouping is written in the plan
-  before the move, as phase 6's splits are.
+  before the move, as phase 6's splits are. A subfolder is never named like a namespace under `Sfe.Core` or `Sfe.Api`
+  (`Library`, `Files`, `Mail`, `Streaming`, `Tasks`…): inside the folder, a qualified `Library.X` would bind to it.
 - **One commit per folder, nothing else in it:** `git mv` only, so `git log --follow` and blame keep the history;
   namespace lines and `using`s changed by the tool, `dotnet format` for the order of `using`s.
 - **Namespaces and what reads them:**

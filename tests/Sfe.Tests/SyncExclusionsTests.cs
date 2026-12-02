@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Sync;
+using Otools.Net.Sfe.Core.Sync.Jobs;
 
 namespace Otools.Net.Sfe.Tests;
 

@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.RunFiles;
 
 /// <summary>Writes a file of one JSON item per line (<see cref="SyncLines"/>), replacing one there.</summary>
 internal sealed class SyncLineWriter<T>(string path) : IAsyncDisposable

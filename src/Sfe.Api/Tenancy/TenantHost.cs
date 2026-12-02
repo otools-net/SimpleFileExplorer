@@ -58,7 +58,7 @@ public sealed class TenantHost : IAsyncDisposable
             services.AddSingleton(output is AuditLogProvider log ? log.ForTenant(tenant.Id) : output);
         AddServerServices(services, application);
         services.AddSfeCore(tenantConfiguration, contentRootPath, tenant.Id);
-        services.AddSingleton<Core.Sync.IScheduledSyncRuns>(library =>
+        services.AddSingleton<Core.Sync.Runs.IScheduledSyncRuns>(library =>
             ActivatorUtilities.CreateInstance<Endpoints.ScheduledSyncRuns>(library, application, library, tenant.Id)
         );
         services.AddSingleton<IHostedService, TrickplayWorker>();

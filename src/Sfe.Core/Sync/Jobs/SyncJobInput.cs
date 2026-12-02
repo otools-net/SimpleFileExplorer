@@ -1,4 +1,6 @@
-namespace Otools.Net.Sfe.Core.Sync;
+using Otools.Net.Sfe.Core.Sync.Deletes;
+
+namespace Otools.Net.Sfe.Core.Sync.Jobs;
 
 /// <summary>A sync job as saved or changed (<see cref="SyncJobStore"/>).</summary>
 /// <param name="Name">Shown in the list and the task history.</param>

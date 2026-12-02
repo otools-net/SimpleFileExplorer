@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Transfers.Jobs;
 
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.RunFiles;
 
 /// <summary>
 /// The record of what a sync job wrote (<see cref="SyncRecord"/>), read and written one folder at a time: a run never

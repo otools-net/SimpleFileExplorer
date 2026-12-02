@@ -1,6 +1,6 @@
 using Otools.Net.Sfe.Core.Files;
 
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.Runs;
 
 /// <summary>A sync run going on (<see cref="SyncRunner"/>).</summary>
 internal sealed class SyncRunning(SyncStart start, SyncProgress progress, JobRun job)

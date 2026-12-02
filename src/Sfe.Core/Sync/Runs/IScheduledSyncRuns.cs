@@ -1,6 +1,6 @@
 using Otools.Net.Sfe.Core.Tasks;
 
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.Runs;
 
 /// <summary>
 /// Starts a sync job's run for a schedule that came due (<see cref="TaskScheduleService"/>), as the job's owner: the

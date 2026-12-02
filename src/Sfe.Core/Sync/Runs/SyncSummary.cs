@@ -1,6 +1,7 @@
+using Otools.Net.Sfe.Core.Sync.Jobs;
 using Otools.Net.Sfe.Core.Tasks;
 
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.Runs;
 
 /// <summary>A sync run in a sentence, for the task history and the job's last result (or its dry run's).</summary>
 internal static class SyncSummary

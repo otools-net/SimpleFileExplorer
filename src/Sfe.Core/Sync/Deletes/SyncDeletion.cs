@@ -1,4 +1,6 @@
-namespace Otools.Net.Sfe.Core.Sync;
+using Otools.Net.Sfe.Core.Sync.RunFiles;
+
+namespace Otools.Net.Sfe.Core.Sync.Deletes;
 
 /// <summary>An item a mirror run deletes at the target once the walk ends (written to a file meanwhile).</summary>
 /// <param name="At">Its path at the target.</param>

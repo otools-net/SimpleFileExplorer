@@ -1,4 +1,4 @@
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.Runs;
 
 /// <summary>
 /// How a sync run goes, counted as it walks (agents/docs/features/sync-jobs.md); only the first

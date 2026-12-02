@@ -1,6 +1,6 @@
 using Otools.Net.Sfe.Core.Tasks;
 
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.Runs;
 
 /// <summary>How a sync run ended (<see cref="SyncRunner"/>).</summary>
 /// <param name="Outcome">Completed, cancelled or failed.</param>

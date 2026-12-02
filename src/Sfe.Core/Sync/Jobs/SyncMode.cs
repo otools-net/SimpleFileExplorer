@@ -1,4 +1,6 @@
-namespace Otools.Net.Sfe.Core.Sync;
+using Otools.Net.Sfe.Core.Sync.Deletes;
+
+namespace Otools.Net.Sfe.Core.Sync.Jobs;
 
 /// <summary>What a sync job does at its target (agents/docs/features/sync-jobs.md).</summary>
 public enum SyncMode

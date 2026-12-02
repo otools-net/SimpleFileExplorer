@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.Jobs;
 
 /// <summary>
 /// The name patterns a sync job leaves out, at its source and at its target (agents/docs/features/sync-jobs.md): a

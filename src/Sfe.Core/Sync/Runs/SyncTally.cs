@@ -1,4 +1,6 @@
-namespace Otools.Net.Sfe.Core.Sync;
+using Otools.Net.Sfe.Core.Sync.Deletes;
+
+namespace Otools.Net.Sfe.Core.Sync.Runs;
 
 /// <summary>What a mirror run saw of both sides, for its guards (<see cref="SyncGuards"/>).</summary>
 /// <param name="SourceFiles">Files of the source walked (left-out ones not counted).</param>

@@ -1,4 +1,4 @@
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.Jobs;
 
 /// <summary>One side of a sync job: the library (no connection) or a connection, and a folder there.</summary>
 /// <param name="Connection">The connection's id; null for the library.</param>

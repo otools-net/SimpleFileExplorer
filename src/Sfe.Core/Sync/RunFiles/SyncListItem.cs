@@ -1,4 +1,4 @@
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.RunFiles;
 
 /// <summary>A line of a dry run's list: what the run would do with one file or folder.</summary>
 /// <param name="Action">

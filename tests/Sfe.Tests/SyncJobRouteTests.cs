@@ -9,7 +9,7 @@ using Otools.Net.Sfe.Api.Endpoints;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Data;
-using Otools.Net.Sfe.Core.Sync;
+using Otools.Net.Sfe.Core.Sync.Jobs;
 using Otools.Net.Sfe.Core.Tasks;
 using Otools.Net.Sfe.Tests.Infrastructure;
 

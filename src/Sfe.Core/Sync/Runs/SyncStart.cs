@@ -1,11 +1,12 @@
 using System.Collections.Concurrent;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Sync.RunFiles;
 using Otools.Net.Sfe.Core.Tasks;
 using Otools.Net.Sfe.Core.Transfers;
 using Otools.Net.Sfe.Core.Transfers.Library;
 
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.Runs;
 
 /// <summary>
 /// A run of a saved sync job as <see cref="SyncRunner.Start"/> takes it: the job, its two sides already opened for

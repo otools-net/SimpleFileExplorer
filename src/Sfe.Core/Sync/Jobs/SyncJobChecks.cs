@@ -1,6 +1,6 @@
 using Otools.Net.Sfe.Core.Data;
 
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.Jobs;
 
 /// <summary>A sync job's words checked (<see cref="SyncJobStore"/>), then written to its row.</summary>
 internal static class SyncJobChecks

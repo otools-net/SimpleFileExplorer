@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.RunFiles;
 
 /// <summary>
 /// Files of one JSON item per line that a sync run writes as it walks (what it will delete, a dry run's list), read

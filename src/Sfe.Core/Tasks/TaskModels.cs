@@ -32,9 +32,9 @@ public enum BackgroundTaskKind
     ConnectionIndex,
 
     /// <summary>
-    /// A run of a saved sync job (<see cref="Sync.SyncRunner"/>): one run of the history per run; not in the task list,
-    /// started and cancelled through the sync jobs' routes, or by a schedule of the job (<see
-    /// cref="TaskScheduleInput.JobId"/>).
+    /// A run of a saved sync job (<see cref="Sync.Runs.SyncRunner"/>): one run of the history per run; not in the task
+    /// list, started and cancelled through the sync jobs' routes, or by a schedule of the job
+    /// (<see cref="TaskScheduleInput.JobId"/>).
     /// </summary>
     Sync,
 }

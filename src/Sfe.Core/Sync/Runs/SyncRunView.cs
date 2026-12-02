@@ -1,4 +1,4 @@
-namespace Otools.Net.Sfe.Core.Sync;
+namespace Otools.Net.Sfe.Core.Sync.Runs;
 
 /// <summary>A sync run going on, as its job's routes show it.</summary>
 /// <param name="Started">When the run started.</param>
