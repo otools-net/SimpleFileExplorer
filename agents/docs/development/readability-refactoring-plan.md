@@ -233,19 +233,19 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
 - [x] `RelinkService` (2026-12-01): its cached previews moved into `RelinkPreviews` (9 -> 8 dependencies)
 - [x] `Uploads` (10; 2026-12-01): the sessions stay; `UploadChunks`, `UploadFinisher`, `UploadArrivals`, the gates in
   `UploadRecords`
-- [ ] The 10 optional services in constructors: `Trash`, `PathMoves`, `FileOperations` done (2026-12-01: the
+- [x] The 10 optional services in constructors: `Trash`, `PathMoves`, `FileOperations` done (2026-12-01: the
   container always had them; the tests' `CoreServices` registers them); the others with their folders' splits
   - [x] `JobCompressions` (`Archives`, `ArchiveBuildGate`; 2026-12-02): always registered by `AddSfeCore`, now
     required; its "not available on this server" refusal could never be given and is gone
   - [x] `JobMoves` (`FolderRuleService`; 2026-12-02): as `FileRenames`, the library's container always has it
   - [x] `SettingsService`'s `TenantBinding` (2026-12-02): `AddSfeCore` always registers it, now required
-  - [ ] `ConnectionIndexes` and `ConnectionIndexUpdates` (`ConnectionIndexSources`), `SettingsService`
-    (`SettingLayers`): null is the Core without the accounts' database, as its own tests build it
-    (`ConnectionIndexes.IsAvailable` false, the settings' server level only; `AddSfeCore`'s options setup reads
-    `SettingLayers` with `GetService` too). Needs the Core's tests to run with the accounts' services first
-    (`CoreServices` registering a slice of `AddSfeAccess`: `ConnectionService` takes `SettingLayers` and the Api's
-    `ICredentialProtector`), which turns the settings' levels on for every Core test: an item of its own, with the
-    suite run before and after
+  - [x] `ConnectionIndexes` and `ConnectionIndexUpdates` (`ConnectionIndexSources`), `SettingsService`
+    (`SettingLayers`) (2026-12-02): `CoreServices` first registers a slice of `AddSfeAccess` (`SettingLayers`, the
+    services of `ConnectionIndexSources`, `FakeProtector`) and adds the accounts' tables with the first library's
+    row (`a071a50d`; two `SettingsTests` follow the levels: trickplay folders are a library's setting, a blank data
+    server follows the configuration). Then required; gone with the null case: `ConnectionIndexes.IsAvailable`
+    (the task was never "unavailable" on a server), `SettingsService`'s whole-file saves and its `IOptionsMonitor`,
+    `SettingsStore.Apply` / `SaveAsync`, `AddSfeCore`'s `GetService` fallbacks
   - [x] `RemoteTransferEndpoint` (`ConnectionChanges`, `RemoteFileTags`; 2026-12-02): required (`TransferOpening`
     always passed both); the tests build it with `TestRemoteEndpoints.Open` (the tags of a `CoreServices` library,
     changes told to nobody); `RemoteTransferEndpointTests` got a `TestLibrary`

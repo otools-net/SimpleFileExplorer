@@ -213,13 +213,9 @@ public sealed class BackgroundTasks(
     {
         var running = connectionIndexes.Running;
         var busy = running.Count > 0;
-        var state =
-            !connectionIndexes.IsAvailable ? TaskState.Unavailable
-            : busy ? TaskState.Running
-            : TaskState.Idle;
+        var state = busy ? TaskState.Running : TaskState.Idle;
         var detail = state switch
         {
-            TaskState.Unavailable => "Connections are not available here.",
             TaskState.Running => string.Join("; ", running.Select(r => r.Describe())),
             _ => last is null ? "Starts when a connection is first opened in this space." : LastResult(last),
         };
@@ -230,7 +226,7 @@ public sealed class BackgroundTasks(
             busy ? running[0].Started : null,
             null,
             detail,
-            CanStart: connectionIndexes.IsAvailable,
+            CanStart: true,
             CanCancel: busy,
             CanSchedule: true,
             null,

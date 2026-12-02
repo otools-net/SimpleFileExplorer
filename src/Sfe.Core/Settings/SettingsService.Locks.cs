@@ -15,7 +15,7 @@ public sealed partial class SettingsService
         CancellationToken cancellationToken = default
     )
     {
-        if (layers is null || level is not (SettingLevel.Server or SettingLevel.Tenant))
+        if (level is not (SettingLevel.Server or SettingLevel.Tenant))
             throw new InvalidOperationException("Only the server and library levels lock settings.");
 
         var sources =

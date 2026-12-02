@@ -1,28 +1,17 @@
 using System.Text.Json.Nodes;
-using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Access;
-using Otools.Net.Sfe.Core.Options;
 
 namespace Otools.Net.Sfe.Core.Settings;
 
 /// <summary>
 /// Reads and changes the settings exposed to the web client (see <see cref="EditableSettings"/>), by level
-/// (<see cref="SettingLevel"/>). Without the accounts' database (<paramref name="layers"/> null: the Core alone, in
-/// tests) there is only the server level, saved whole as before levels existed.
+/// (<see cref="SettingLevel"/>).
 /// </summary>
-public sealed partial class SettingsService(
-    IOptionsMonitor<SfeOptions> options,
-    SettingsStore store,
-    TenantBinding binding,
-    SettingLayers? layers = null
-)
+public sealed partial class SettingsService(SettingsStore store, TenantBinding binding, SettingLayers layers)
 {
     /// <summary>The server level: the configuration with the server settings page's values over it.</summary>
     public SettingsView Get()
     {
-        if (layers is null)
-            return new(EditableSettings.From(options.CurrentValue), store.IsCustomized);
-
         var sources = new SettingSources(
             Environment(out var locks),
             locks,
@@ -50,17 +39,15 @@ public sealed partial class SettingsService(
         CancellationToken cancellationToken = default
     )
     {
-        if (layers is null || level == SettingLevel.Server)
+        if (level == SettingLevel.Server)
         {
             return Get() with
             {
-                Keys = layers is null
-                    ? null
-                    : SettingLayers.States(
-                        SettingLayers.Resolve(ServerSources(), SettingLevel.Server),
-                        SettingLevel.Server,
-                        canChange
-                    ),
+                Keys = SettingLayers.States(
+                    SettingLayers.Resolve(ServerSources(), SettingLevel.Server),
+                    SettingLevel.Server,
+                    canChange
+                ),
             };
         }
 
@@ -77,9 +64,6 @@ public sealed partial class SettingsService(
         CancellationToken cancellationToken = default
     )
     {
-        if (layers is null)
-            return EditableSettings.From(options.CurrentValue);
-
         var sources = await layers.LoadAsync(Tenant(tenantId), userId, cancellationToken);
         return SettingLayers.ToSettings(SettingLayers.Resolve(sources, SettingLevel.User));
     }
@@ -93,19 +77,7 @@ public sealed partial class SettingsService(
     public async Task<(SettingsView? View, Dictionary<string, string[]>? Errors)> SaveAsync(
         EditableSettings settings,
         CancellationToken cancellationToken = default
-    )
-    {
-        if (layers is not null)
-            return await SaveAsync(SettingLevel.Server, null, null, settings, null, cancellationToken);
-
-        Normalize(settings);
-        var errors = Validate(settings);
-        if (errors.Count > 0)
-            return (null, errors);
-
-        await store.SaveAsync(settings, cancellationToken);
-        return (Get(), null);
-    }
+    ) => await SaveAsync(SettingLevel.Server, null, null, settings, null, cancellationToken);
 
     /// <summary>
     /// Saves the settings of a level: those it may change and that differ from what it inherits (the rest follows
@@ -125,8 +97,6 @@ public sealed partial class SettingsService(
         var errors = Validate(settings);
         if (errors.Count > 0)
             return (null, errors);
-        if (layers is null)
-            throw new InvalidOperationException("Settings by level need the accounts' database.");
 
         var sources =
             level == SettingLevel.Server
@@ -189,7 +159,7 @@ public sealed partial class SettingsService(
         CancellationToken cancellationToken = default
     )
     {
-        if (layers is null || level is not (SettingLevel.Server or SettingLevel.Tenant or SettingLevel.User))
+        if (level is not (SettingLevel.Server or SettingLevel.Tenant or SettingLevel.User))
             throw new InvalidOperationException("Settings by level need the accounts' database.");
 
         var sources =
@@ -246,7 +216,7 @@ public sealed partial class SettingsService(
     public SettingsView Reset()
     {
         store.Reset();
-        layers?.NotifyChanged();
+        layers.NotifyChanged();
         return Get();
     }
 
@@ -262,17 +232,15 @@ public sealed partial class SettingsService(
         CancellationToken cancellationToken = default
     )
     {
-        if (layers is null || level == SettingLevel.Server)
+        if (level == SettingLevel.Server)
         {
             return Reset() with
             {
-                Keys = layers is null
-                    ? null
-                    : SettingLayers.States(
-                        SettingLayers.Resolve(ServerSources(), SettingLevel.Server),
-                        SettingLevel.Server,
-                        canChange
-                    ),
+                Keys = SettingLayers.States(
+                    SettingLayers.Resolve(ServerSources(), SettingLevel.Server),
+                    SettingLevel.Server,
+                    canChange
+                ),
             };
         }
 
@@ -296,7 +264,7 @@ public sealed partial class SettingsService(
     }
 
     /// <summary>The library named, else the one these services work for, else the first one.</summary>
-    private int? Tenant(int? tenantId) => tenantId ?? binding.TenantId ?? layers?.DefaultTenantId();
+    private int? Tenant(int? tenantId) => tenantId ?? binding.TenantId ?? layers.DefaultTenantId();
 
     private SettingsView View(SettingLevel level, SettingSources sources, Func<SettingDefinition, bool>? canChange)
     {
@@ -328,7 +296,7 @@ public sealed partial class SettingsService(
 
     private IReadOnlyDictionary<string, JsonNode?> Environment(out IReadOnlyCollection<string> locks)
     {
-        var configured = layers!.Configured();
+        var configured = layers.Configured();
         locks = configured.Locked;
         return SettingKeys.Flatten(SettingKeys.ToJson(EditableSettings.From(configured)));
     }
@@ -345,7 +313,7 @@ public sealed partial class SettingsService(
         {
             case SettingLevel.Server:
                 await store.SaveLayerAsync(values, store.Locked, cancellationToken);
-                layers!.NotifyChanged();
+                layers.NotifyChanged();
                 break;
             case SettingLevel.Tenant:
                 var tenant = Tenant(scope.TenantId) ?? throw new InvalidOperationException("No library yet.");
@@ -355,10 +323,10 @@ public sealed partial class SettingsService(
                     v => new StoredSetting(v.Value, sources.Tenant.GetValueOrDefault(v.Key)?.Locked ?? false),
                     StringComparer.Ordinal
                 );
-                await layers!.Rows.SaveTenantAsync(tenant, rows, cancellationToken);
+                await layers.Rows.SaveTenantAsync(tenant, rows, cancellationToken);
                 break;
             case SettingLevel.User:
-                await layers!.Rows.SaveUserAsync(
+                await layers.Rows.SaveUserAsync(
                     scope.UserId ?? throw new InvalidOperationException("No user."),
                     values,
                     cancellationToken

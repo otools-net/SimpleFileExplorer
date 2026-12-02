@@ -51,14 +51,11 @@ public static class ServiceCollectionExtensions
         var configured = configuration.GetSection(SfeOptions.SectionName).Get<SfeOptions>() ?? new SfeOptions();
         ProviderApps.Read(configuration, configured);
 
-        // Settings saved from the web client: applied over the configuration, and a save updates IOptionsMonitor.
-        // With the accounts' database (AddSfeAccess), by level: the server's, then the library's (SettingLayers).
+        // Settings saved from the web client: applied over the configuration by level, the server's then the library's
+        // (SettingLayers, registered by AddSfeAccess and handed to each library), and a save updates IOptionsMonitor.
         AddSettingsStore(services, configured, basePath);
         services.AddSingleton<IOptionsChangeTokenSource<SfeOptions>>(sp => sp.GetRequiredService<SettingsStore>());
-        services.AddSingleton<IOptionsChangeTokenSource<SfeOptions>>(sp =>
-            (IOptionsChangeTokenSource<SfeOptions>?)sp.GetService<SettingLayers>()
-            ?? new ConfigurationChangeTokenSource<SfeOptions>(configuration)
-        );
+        services.AddSingleton<IOptionsChangeTokenSource<SfeOptions>>(sp => sp.GetRequiredService<SettingLayers>());
         services.AddSingleton(new TenantBinding(tenantId));
         AddLibraryOptions(services, configuration, basePath);
 
@@ -84,7 +81,7 @@ public static class ServiceCollectionExtensions
 
     /// <summary>
     /// The library's <see cref="SfeOptions"/>: the configuration, its file type defaults, the saved settings over it
-    /// (by level when the accounts' database is there), and the thumbnail cache resolved against
+    /// (by level), and the thumbnail cache resolved against
     /// <paramref name="basePath"/>.
     /// </summary>
     private static void AddLibraryOptions(IServiceCollection services, IConfiguration configuration, string basePath) =>
@@ -99,12 +96,8 @@ public static class ServiceCollectionExtensions
             )
             .PostConfigure<IServiceProvider>(
                 (options, sp) =>
-                {
-                    if (sp.GetService<SettingLayers>() is { } layers)
-                        layers.ApplyTo(options, sp.GetRequiredService<TenantBinding>().TenantId);
-                    else
-                        sp.GetRequiredService<SettingsStore>().Apply(options);
-                }
+                    sp.GetRequiredService<SettingLayers>()
+                        .ApplyTo(options, sp.GetRequiredService<TenantBinding>().TenantId)
             )
             .Validate(
                 o => !string.IsNullOrWhiteSpace(o.Root),

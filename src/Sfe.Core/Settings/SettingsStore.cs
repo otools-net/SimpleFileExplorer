@@ -47,24 +47,6 @@ public sealed class SettingsStore : IOptionsChangeTokenSource<SfeOptions>
     /// <summary>Fires when the settings file is saved or reset.</summary>
     public IChangeToken GetChangeToken() => new CancellationChangeToken(_changed.Token);
 
-    internal void Apply(SfeOptions options)
-    {
-        var saved = _saved;
-        if (saved is null)
-            return;
-
-        try
-        {
-            var merged = JsonSerializer.SerializeToNode(EditableSettings.From(options), Json)!.AsObject();
-            Merge(merged, saved);
-            merged.Deserialize<EditableSettings>(Json)!.ApplyTo(options);
-        }
-        catch (JsonException ex)
-        {
-            _logger.LogWarning(ex, "Ignoring the settings in {File}: they don't match the expected format", FilePath);
-        }
-    }
-
     /// <summary>
     /// The settings the server's settings page locked for the libraries and users (keys, see
     /// <see cref="SettingCatalog"/>).
@@ -91,10 +73,6 @@ public sealed class SettingsStore : IOptionsChangeTokenSource<SfeOptions>
 
     /// <summary>Key of the locks in the file, next to the settings (versions before them ignore it).</summary>
     public const string LockedKey = "locked";
-
-    /// <summary>Saves every setting as given (the server's settings without libraries and users).</summary>
-    public Task SaveAsync(EditableSettings settings, CancellationToken cancellationToken = default) =>
-        WriteAsync(JsonSerializer.SerializeToNode(settings, Json)!.AsObject(), cancellationToken);
 
     /// <summary>
     /// Saves the server level of the layered settings: the values that differ from the configuration, and the locks.
@@ -172,20 +150,6 @@ public sealed class SettingsStore : IOptionsChangeTokenSource<SfeOptions>
         {
             _logger.LogWarning(ex, "Cannot read the settings file {File}: the configuration applies", FilePath);
             return null;
-        }
-    }
-
-    /// <summary>
-    /// Copies <paramref name="source"/> over <paramref name="target"/>: objects merge, other values replace.
-    /// </summary>
-    private static void Merge(JsonObject target, JsonObject source)
-    {
-        foreach (var (key, value) in source)
-        {
-            if (value is JsonObject child && target[key] is JsonObject existing)
-                Merge(existing, child);
-            else
-                target[key] = value?.DeepClone();
         }
     }
 }

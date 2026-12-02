@@ -37,18 +37,6 @@ public sealed partial class SettingsService
         CancellationToken cancellationToken = default
     )
     {
-        if (layers is null)
-        {
-            var settings = EditableSettings.From(options.CurrentValue);
-            var changed = SetExclusions(settings, relativePath, changes);
-            if (changed.Count > 0)
-            {
-                Normalize(settings);
-                await store.SaveAsync(settings, cancellationToken);
-            }
-            return changed;
-        }
-
         var tenant = Tenant(tenantId) ?? throw new InvalidOperationException("No library yet.");
         var sources = await layers.LoadAsync(tenant, null, cancellationToken);
         var current = SettingLayers.ToSettings(SettingLayers.Resolve(sources, SettingLevel.Tenant));
@@ -109,18 +97,6 @@ public sealed partial class SettingsService
         CancellationToken cancellationToken = default
     )
     {
-        if (layers is null)
-        {
-            var settings = EditableSettings.From(options.CurrentValue);
-            var changed = MoveFolderPaths(settings, from, to);
-            if (changed.Count > 0)
-            {
-                Normalize(settings);
-                await store.SaveAsync(settings, cancellationToken);
-            }
-            return changed;
-        }
-
         var tenant = Tenant(tenantId);
         if (tenant is null)
             return [];
