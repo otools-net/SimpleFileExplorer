@@ -235,6 +235,15 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   `UploadRecords`
 - [ ] The 10 optional services in constructors: `Trash`, `PathMoves`, `FileOperations` done (2026-12-01: the
   container always had them; the tests' `CoreServices` registers them); the others with their folders' splits
+  - [x] `JobCompressions` (`Archives`, `ArchiveBuildGate`; 2026-12-02): always registered by `AddSfeCore`, now
+    required; its "not available on this server" refusal could never be given and is gone
+  - [ ] `ConnectionIndexUpdates` (`ConnectionIndexSources`, null in the Core's own tests: nothing heard)
+  - [ ] `RemoteTransferEndpoint` (`ConnectionChanges`, `RemoteFileTags`; built by hand in `TransferOpening` and 2
+    tests)
+  - [ ] `SettingsService` (`SettingLayers`, `TenantBinding`): null is the Core without the accounts' database (the
+    server level only, in tests); `AddSfeCore`'s options setup reads `SettingLayers` with `GetService` too
+  - `WebDavStorage`'s `NextcloudPreviews` stays optional: plain WebDAV has no previews (a provider's capability,
+    not a service of the container)
 - [x] `TrickplayService` (998 -> ~360 lines; 2026-12-01): `TrickplayCache` (folder, `info.json`, keys, deletes),
   `TrickplayGenerator` (ffmpeg runs), `TrickplayVideos` (folder walk), the pass loop in the partial
   `TrickplayService.Passes.cs`; new classes log as `TrickplayService`. Its constructor keeps 8 parameters (the

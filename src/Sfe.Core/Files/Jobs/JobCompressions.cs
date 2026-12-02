@@ -21,8 +21,8 @@ public sealed class JobCompressions(
     ZipPlacing placing,
     IOptionsMonitor<SfeOptions> options,
     ILogger<FileJobs> logger,
-    Archives? archives = null,
-    ArchiveBuildGate? gates = null
+    Archives archives,
+    ArchiveBuildGate gates
 )
 {
     private const int CopyBuffer = 1 << 20;
@@ -56,7 +56,7 @@ public sealed class JobCompressions(
             return refusal!;
 
         // One compression at a time on the server: the others wait their turn (the panel shows them running).
-        var gate = gates!.Compressions(run.Settings.Files.Archives.CompressJobs);
+        var gate = gates.Compressions(run.Settings.Files.Archives.CompressJobs);
         await gate.WaitAsync(cancellationToken);
         try
         {
@@ -80,12 +80,6 @@ public sealed class JobCompressions(
     {
         var request = job.Request;
         var label = request.Paths.Count == 1 ? request.Paths[0] : target.Path;
-        if (archives is null || gates is null)
-        {
-            var unavailable = "Compressing is not available on this server.";
-            return (null, new FileJobItem(label, null, FileOperationStatus.Failed, unavailable));
-        }
-
         if (
             !await job.Access.MayAsync(target.Path, Rights.CompressFiles)
             || await job.Access.ArchiveAccessAsync() is not { } access
@@ -188,7 +182,7 @@ public sealed class JobCompressions(
             );
             await using var writer = new ZipWriter(file, job.Password);
             partials.Writes(job, partial, run.Name, job.BytesTotal);
-            var summary = await archives!.CompressAsync(
+            var summary = await archives.CompressAsync(
                 run.Plan,
                 writer,
                 new CompressOptions(
