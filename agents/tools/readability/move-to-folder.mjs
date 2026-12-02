@@ -56,6 +56,8 @@ const namespaceOf = (text) => /^namespace\s+([\w.]+)\s*;/m.exec(text)?.[1];
 const typeDeclaration =
     /^(?:(?:public|internal|private|protected|sealed|static|partial|abstract|readonly|file|unsafe|ref|new)\s+)*(class|record(?:\s+struct|\s+class)?|struct|interface|enum)\s+(\w+)(<)?/gm;
 const moved = new Map(); // type name -> { generic, kind, partial }
+// Extension methods of the moved types: a call (`api.MapFileEndpoints()`) names none of the types.
+const extensions = new Set();
 let oldNamespace;
 for (const file of files) {
     const text = read(file);
@@ -69,6 +71,8 @@ for (const file of files) {
         const partial = /\bpartial\b/.test(m[0]);
         moved.set(m[2], { kind: m[1], generic: Boolean(m[3]), partial });
     }
+    for (const m of text.matchAll(/^\s+(?:public|internal)\s+static\s+[^=;{]*?(\w+)(?:<[^>(]*>)?\(\s*this\s/gm))
+        extensions.add(m[1]);
 }
 const newNamespace = `${oldNamespace}.${subNamespace}`;
 
@@ -83,7 +87,8 @@ for (const [name, type] of moved) {
 }
 
 const names = [...moved.keys()];
-const word = new RegExp(`\\b(${names.join('|')})\\b`);
+const extensionCall = extensions.size > 0 ? `|\\.(?:${[...extensions].join('|')})\\s*[(<]` : '';
+const word = new RegExp(`\\b(${names.join('|')})\\b${extensionCall}`);
 const oldParts = oldNamespace.split('.');
 // `Access.AccessService`, `Core.Access.AccessService`… up to the full name: each ending of the old namespace, then
 // a moved type, not preceded by a word character or a dot.

@@ -372,6 +372,8 @@ dotnet csharpier format <the files it listed>
 - A file that saw the moved types through the old namespace (its own, a child's, or a `using`) and names one, in
   code or in a comment, gets `using <new namespace>;`. Qualified names ending in a part of the old namespace
   (`Settings.SettingLayers`, `Core.Settings.SettingLayers`, the full name, also in strings) get the subfolder.
+- A call to an extension method of a moved type (`api.MapFileEndpoints()`) names no type: such a call also makes a
+  file that saw the old namespace get the `using`.
 - A file without a namespace (`Program.cs`) sees the types only through its usings: it gets the new one when it had
   the old.
 - Refuses a `partial` type whose other parts stay behind. Leaves `Migrations/`, `AccessMigrations/` and the
