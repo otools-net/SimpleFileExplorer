@@ -7,6 +7,7 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class RemoteDirectory
 {
+    /// <summary>The row's id.</summary>
     public long Id { get; set; }
 
     /// <summary>The connection (server-wide id, in the accounts' database: no foreign key).</summary>
@@ -15,6 +16,7 @@ public sealed class RemoteDirectory
     /// <summary>The folder it is in; null for the connection's root folder.</summary>
     public long? ParentId { get; set; }
 
+    /// <summary>The folder it is in.</summary>
     public RemoteDirectory? Parent { get; set; }
 
     /// <summary>The provider's id of the folder, when it gives one (to tell where a folder went).</summary>
@@ -53,7 +55,10 @@ public sealed class RemoteDirectory
     /// <summary>Gone at the provider: deleted at the end of the sync unless it comes back.</summary>
     public bool Removed { get; set; }
 
+    /// <summary>Its sub-folders in the index.</summary>
     public List<RemoteDirectory> Directories { get; set; } = [];
+
+    /// <summary>Its files in the index.</summary>
     public List<RemoteFile> Files { get; set; } = [];
 
     /// <inheritdoc/>

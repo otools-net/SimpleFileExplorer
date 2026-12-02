@@ -3,9 +3,13 @@ using Otools.Net.Sfe.Core.Search;
 
 namespace Otools.Net.Sfe.Core.Data;
 
+/// <summary>An indexed file of the library.</summary>
 public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
 {
+    /// <summary>The folder it is in.</summary>
     public int DirectoryId { get; set; }
+
+    /// <summary>The folder it is in.</summary>
     public DirectoryEntry? Directory { get; set; }
 
     /// <inheritdoc/>
@@ -38,6 +42,7 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
     /// </summary>
     public long? Pixels { get; private set; }
 
+    /// <summary>Its tags.</summary>
     public List<FileTag> TagLinks { get; set; } = [];
 
     /// <summary>The search sorts by the name itself (the library's collation).</summary>

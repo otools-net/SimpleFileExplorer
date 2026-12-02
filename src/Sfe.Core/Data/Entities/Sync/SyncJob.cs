@@ -6,8 +6,10 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class SyncJob
 {
+    /// <summary>The job's id.</summary>
     public int Id { get; set; }
 
+    /// <summary>Its name, as its owner gave it.</summary>
     public string Name { get; set; } = string.Empty;
 
     /// <summary>The connection read from (in the accounts' database: no foreign key); null: the library.</summary>
@@ -22,6 +24,7 @@ public sealed class SyncJob
     /// <summary>The folder it is copied into, relative to the target's root ("" for the root).</summary>
     public string TargetPath { get; set; } = string.Empty;
 
+    /// <summary>What it does at the target: copy, or mirror.</summary>
     public Sync.SyncMode Mode { get; set; }
 
     /// <summary>
@@ -65,5 +68,6 @@ public sealed class SyncJob
     /// <summary>How its last run ended, in a sentence (as the task history says it).</summary>
     public string? LastSummary { get; set; }
 
+    /// <summary>What its runs wrote, file by file.</summary>
     public List<SyncRecord> Records { get; set; } = [];
 }

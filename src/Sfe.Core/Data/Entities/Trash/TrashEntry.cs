@@ -9,6 +9,7 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class TrashEntry
 {
+    /// <summary>The entry's id.</summary>
     public int Id { get; set; }
 
     /// <summary>Where it was, relative to the library root ('/' separated).</summary>
@@ -17,6 +18,7 @@ public sealed class TrashEntry
     /// <summary>Its name (the last part of <see cref="Path"/>), also its name in the trash.</summary>
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>A folder, not a file.</summary>
     public bool IsFolder { get; set; }
 
     /// <summary>Bytes, as the index knew them (a folder: its indexed files); null when not indexed.</summary>
@@ -28,6 +30,7 @@ public sealed class TrashEntry
     /// <summary>When it was deleted (UTC).</summary>
     public DateTime DeletedAt { get; set; }
 
+    /// <summary>The account that deleted it; null when nobody was signed in.</summary>
     public int? DeletedById { get; set; }
 
     /// <summary>Who deleted it, as shown then (the account may be gone since).</summary>
@@ -51,6 +54,7 @@ public sealed class TrashEntry
     /// </summary>
     public string? DefaultTags { get; set; }
 
+    /// <summary>The tags of its files, given back by a restore.</summary>
     public List<TrashTag> Tags { get; set; } = [];
 
     /// <summary>

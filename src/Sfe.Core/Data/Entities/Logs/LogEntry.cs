@@ -6,6 +6,7 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class LogEntry
 {
+    /// <summary>The entry's id: later entries have greater ones.</summary>
     public long Id { get; set; }
 
     /// <summary>UTC.</summary>
@@ -20,6 +21,7 @@ public sealed class LogEntry
     /// <summary>The logger's name, e.g. <c>Otools.Net.Sfe.Core.Indexing.ScanCoordinator</c>.</summary>
     public string Category { get; set; } = string.Empty;
 
+    /// <summary>What the logger wrote, its values filled in.</summary>
     public string Message { get; set; } = string.Empty;
 
     /// <summary>The exception logged with the entry (type, message and stack), if any.</summary>

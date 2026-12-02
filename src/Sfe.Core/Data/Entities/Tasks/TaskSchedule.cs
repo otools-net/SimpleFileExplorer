@@ -6,7 +6,10 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class TaskSchedule
 {
+    /// <summary>The schedule's id.</summary>
     public int Id { get; set; }
+
+    /// <summary>The task it starts.</summary>
     public Tasks.BackgroundTaskKind Task { get; set; }
 
     /// <summary>Folder to scan, relative to the library root; null for the whole library and for other tasks.</summary>
@@ -15,13 +18,19 @@ public sealed class TaskSchedule
     /// <summary>The sync job a schedule of <see cref="Tasks.BackgroundTaskKind.Sync"/> runs; null for others.</summary>
     public int? JobId { get; set; }
 
+    /// <summary>Once, at an interval, or on days of the week.</summary>
     public Tasks.ScheduleKind Kind { get; set; }
+
+    /// <summary>As <see cref="Tasks.TaskScheduleInput.Start"/>.</summary>
     public DateTime Start { get; set; }
+
+    /// <summary>Minutes between runs of a schedule that repeats by interval.</summary>
     public int IntervalMinutes { get; set; }
 
     /// <summary>Days of a weekly schedule: bit 0 = Sunday … bit 6 = Saturday.</summary>
     public int Days { get; set; }
 
+    /// <summary>It starts its task; off, it is kept but never runs.</summary>
     public bool Enabled { get; set; } = true;
 
     /// <summary>
