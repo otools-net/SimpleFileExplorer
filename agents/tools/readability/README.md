@@ -355,3 +355,27 @@ python -X utf8 agents/tools/readability/async-suffix.py rename src/Sfe.Api src/S
 python -X utf8 agents/tools/readability/async-suffix.py uses src/Sfe.Api   # the uses only, after a round stopped
 dotnet csharpier format src tests ; node agents/tools/readability/measure.mjs --check   # longer names wrap
 ```
+
+## Files into a subfolder, namespace following (C#)
+
+```sh
+node agents/tools/readability/move-to-folder.mjs src/Sfe.Core/Settings/Levels \
+  src/Sfe.Core/Settings/SettingLayers.cs src/Sfe.Core/Settings/SettingRows.cs --dry-run   # lists what it rewrites
+node agents/tools/readability/move-to-folder.mjs src/Sfe.Core/Settings/Levels src/Sfe.Core/Settings/SettingLayers.cs …
+dotnet build Sfe.slnx -p:SfeSkipWebClient=true
+dotnet format style Sfe.slnx --diagnostics IDE0005 --severity warn   # the usings added for nothing
+dotnet csharpier format <the files it listed>
+```
+
+- The files come from one folder, the target is a subfolder of it; their namespace gets the subfolder's names
+  (`…Settings` -> `…Settings.Levels`). `git mv` keeps `git log --follow` and blame.
+- A file that saw the moved types through the old namespace (its own, a child's, or a `using`) and names one, in
+  code or in a comment, gets `using <new namespace>;`. Qualified names ending in a part of the old namespace
+  (`Settings.SettingLayers`, `Core.Settings.SettingLayers`, the full name, also in strings) get the subfolder.
+- Refuses a `partial` type whose other parts stay behind. Leaves `Migrations/`, `AccessMigrations/` and the
+  generated client alone (EF snapshots name types in strings: history).
+- Moved classes and records of `Sfe.Core` and `Sfe.Api` are added to `MovedLogCategories.cs` (old full name to new):
+  `LegacyLogCategories` copies a user's `Logging` rule naming the old category to the new one;
+  `LegacyLogCategoriesTests.EveryMovedClassExistsUnderItsNewName` checks the table.
+- Crefs are not checked by the normal build: build once with `-p:GenerateDocumentationFile=true` and look for CS1574.
+- C# only; client files (imports, lazy routes, `messages.xlf`) are moved by hand or by a later extension.

@@ -1,0 +1,178 @@
+#!/usr/bin/env node
+// Moves C# files into a subfolder of their folder and makes their namespace follow it (phase 9 of the readability
+// plan): `git mv`, the namespace line, a `using` in each file that saw the moved types through the old namespace,
+// qualified names (`Access.AccessService`, crefs, `typeof`) rewritten, and the moved classes recorded in
+// `src/Sfe.Core/Logs/MovedLogCategories.cs` (log levels of users' `Logging` keys keep applying). README.md says how.
+//
+//   node agents/tools/readability/move-to-folder.mjs <target folder> <file.cs>... [--dry-run]
+//
+// Every file must sit directly in the target's parent folder or above it, in one folder. Then build, and remove the
+// usings added for nothing: dotnet format style Sfe.slnx --diagnostics IDE0005 --severity warn.
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const logMap = 'src/Sfe.Core/Logs/MovedLogCategories.cs';
+const marker = '// move-to-folder.mjs: entries below';
+// Generated code and history: not rewritten (EF snapshots name old types in strings; that is history).
+const untouched = [/\/Migrations\//, /\/AccessMigrations\//, /^src\/Sfe\.Client\/Generated\//];
+
+const args = process.argv.slice(2);
+const dryRun = args.includes('--dry-run');
+const [targetArg, ...fileArgs] = args.filter((a) => a !== '--dry-run');
+if (!targetArg || fileArgs.length === 0) {
+    console.error('usage: move-to-folder.mjs <target folder> <file.cs>... [--dry-run]');
+    process.exit(2);
+}
+
+const rel = (p) => path.relative(repo, path.resolve(p)).split(path.sep).join('/');
+const target = rel(targetArg);
+const files = fileArgs.map(rel);
+const source = path.posix.dirname(files[0]);
+fail(
+    files.some((f) => path.posix.dirname(f) !== source),
+    'the files must all be in one folder',
+);
+fail(!target.startsWith(source + '/'), `${target} is not a subfolder of ${source}`);
+fail(
+    files.some((f) => !f.endsWith('.cs')),
+    'only C# files are moved by this tool',
+);
+const subNamespace = target
+    .slice(source.length + 1)
+    .split('/')
+    .join('.');
+
+const read = (f) => readFileSync(path.join(repo, f), 'utf8');
+const write = (f, text) => !dryRun && writeFileSync(path.join(repo, f), text);
+const tracked = execFileSync('git', ['ls-files', '*.cs'], { cwd: repo, encoding: 'utf8' })
+    .split('\n')
+    .filter((f) => f && /^(src|tests)\//.test(f));
+
+// What moves: each file's namespace and the types it declares at the top level.
+const namespaceOf = (text) => /^namespace\s+([\w.]+)\s*;/m.exec(text)?.[1];
+const typeDeclaration =
+    /^(?:(?:public|internal|private|protected|sealed|static|partial|abstract|readonly|file|unsafe|ref|new)\s+)*(class|record(?:\s+struct|\s+class)?|struct|interface|enum)\s+(\w+)(<)?/gm;
+const moved = new Map(); // type name -> { generic, kind, partial }
+let oldNamespace;
+for (const file of files) {
+    const text = read(file);
+    const ns = namespaceOf(text);
+    fail(!ns, `${file} has no file-scoped namespace`);
+    fail(oldNamespace && ns !== oldNamespace, `${file} is in ${ns}, not ${oldNamespace}`);
+    oldNamespace = ns;
+    for (const m of text.matchAll(typeDeclaration)) {
+        const line = text.slice(text.lastIndexOf('\n', m.index) + 1, m.index);
+        if (line.trim() !== '') continue; // nested types are indented; this keeps column-0 declarations only
+        const partial = /\bpartial\b/.test(m[0]);
+        moved.set(m[2], { kind: m[1], generic: Boolean(m[3]), partial });
+    }
+}
+const newNamespace = `${oldNamespace}.${subNamespace}`;
+
+// A partial type whose other parts stay would be split across two namespaces.
+for (const [name, type] of moved) {
+    if (!type.partial) continue;
+    const pattern = new RegExp(`^\\s*(?:\\w+\\s+)*partial\\s+(?:class|record|struct|interface)\\s+${name}\\b`, 'm');
+    const left = tracked.filter(
+        (f) => !files.includes(f) && namespaceOf(read(f)) === oldNamespace && pattern.test(read(f)),
+    );
+    fail(left.length > 0, `partial ${name} has parts left behind: ${left.join(', ')}`);
+}
+
+const names = [...moved.keys()];
+const word = new RegExp(`\\b(${names.join('|')})\\b`);
+const oldParts = oldNamespace.split('.');
+// `Access.AccessService`, `Core.Access.AccessService`… up to the full name: each ending of the old namespace, then
+// a moved type, not preceded by a word character or a dot.
+const qualified = new RegExp(
+    `(?<![\\w.])((?:${oldParts.map((_, i) => escape(oldParts.slice(i).join('.'))).join('|')}))\\.(${names.join('|')})\\b`,
+    'g',
+);
+
+const changed = [];
+for (const file of tracked) {
+    if (untouched.some((u) => u.test(file))) continue;
+    const isMoved = files.includes(file);
+    let text = read(file);
+    const before = text;
+    text = text.replace(qualified, (_, prefix, name) => `${prefix}.${subNamespace}.${name}`);
+    if (isMoved) {
+        text = text.replace(/^namespace\s+[\w.]+\s*;/m, `namespace ${newNamespace};`);
+    } else if (needsUsing(text)) {
+        text = addUsing(text, newNamespace);
+    }
+    if (text !== before) {
+        changed.push(file);
+        write(file, text);
+    }
+}
+
+if (!dryRun) {
+    mkdirSync(path.join(repo, target), { recursive: true });
+    for (const file of files)
+        execFileSync('git', ['mv', file, `${target}/${path.posix.basename(file)}`], { cwd: repo });
+}
+const logged = recordMoves();
+
+console.log(`${oldNamespace} -> ${newNamespace}: ${files.length} files, types ${names.join(', ')}`);
+console.log(`rewritten: ${changed.length} files${dryRun ? ' (dry run: nothing written)' : ''}`);
+for (const file of changed) console.log(`  ${file}`);
+console.log(`log categories recorded: ${logged}`);
+
+/** The file saw the moved types through the old namespace (its own, a child's, or a using) and names one. */
+function needsUsing(text) {
+    const ns = namespaceOf(text);
+    if (!ns || ns === newNamespace || ns.startsWith(newNamespace + '.')) return false;
+    const sees =
+        ns === oldNamespace ||
+        ns.startsWith(oldNamespace + '.') ||
+        new RegExp(`^\\s*(?:global\\s+)?using\\s+${escape(oldNamespace)}\\s*;`, 'm').test(text);
+    if (!sees || new RegExp(`^using\\s+${escape(newNamespace)}\\s*;`, 'm').test(text)) return false;
+    // Comments too: a cref names the type as code does.
+    return word.test(text);
+}
+
+/** Adds `using <ns>;` among the file's usings (CSharpier and dotnet format order them). */
+function addUsing(text, ns) {
+    const eol = text.includes('\r\n') ? '\r\n' : '\n';
+    const usings = [...text.matchAll(/^using\s+[\w.]+\s*;\r?$/gm)];
+    if (usings.length === 0) return `using ${ns};${eol}${eol}${text}`;
+    const after = usings.filter((u) => u[0].replace(/\r$/, '') < `using ${ns};`).at(-1);
+    if (!after) return text.slice(0, usings[0].index) + `using ${ns};${eol}` + text.slice(usings[0].index);
+    const end = after.index + after[0].length;
+    return text.slice(0, end) + `${eol}using ${ns};` + text.slice(end);
+}
+
+/** Records each moved class of the server's projects: old full name to new (generic types have no plain name). */
+function recordMoves() {
+    if (!/^src\/Sfe\.(Core|Api)\//.test(source)) return 0;
+    const entries = [...moved]
+        .filter(([, type]) => !type.generic && /class|record/.test(type.kind) && !/struct/.test(type.kind))
+        .map(([name]) => `        ["${oldNamespace}.${name}"] = "${newNamespace}.${name}",`);
+    const text = read(logMap);
+    fail(!text.includes(marker), `${logMap} lost its marker line`);
+    const eol = text.includes('\r\n') ? '\r\n' : '\n';
+    const start = text.indexOf(marker) + marker.length;
+    const end = text.indexOf('    };', start);
+    const kept = text
+        .slice(start, end)
+        .split(/\r?\n/)
+        .filter((l) => l.trim());
+    const all = [...new Set([...kept, ...entries])].sort();
+    write(logMap, text.slice(0, start) + eol + all.map((l) => l + eol).join('') + text.slice(end));
+    return entries.length;
+}
+
+function escape(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function fail(condition, message) {
+    if (condition) {
+        console.error(`move-to-folder: ${message}`);
+        process.exit(1);
+    }
+}

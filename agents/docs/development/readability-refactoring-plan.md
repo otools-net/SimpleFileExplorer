@@ -397,10 +397,14 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
 Folders holding too many files are grouped into subfolders by subject, and each moved file's namespace follows its
 folder. One folder per item; its grouping is written here before starting.
 
-- [ ] Tool: `agents/tools/readability/move-to-folder.mjs` (`git mv`, namespace line, `using`s of the files that use
-  the moved types); `dotnet_style_namespace_match_folder` / IDE0130 made a warning once the moves are done
-- [ ] Log categories of moved classes kept for users' `Logging` keys (`LegacyLogCategories` maps old full names to
-  new ones), with its test, before the first move
+- [x] Tool: `agents/tools/readability/move-to-folder.mjs` (`git mv`, namespace line, `using`s of the files that use
+  the moved types, qualified names, `MovedLogCategories` entries; refuses a partial type split across folders; C#
+  only) (2026-12-02)
+- [ ] `dotnet_style_namespace_match_folder` / IDE0130 made a warning once the moves are done
+- [x] Log categories of moved classes kept for users' `Logging` keys (`LegacyLogCategories` maps old full names to
+  new ones), with its test, before the first move (2026-12-02: the table is `MovedLogCategories.All`; a rule naming
+  an old full name, also as `Sfe…`, is copied to the new one unless a rule names that already;
+  `EveryMovedClassExistsUnderItsNewName` checks the table)
 - [ ] `src/Sfe.Api/Endpoints` (196 files)
 - [ ] `src/Sfe.Core/Files` (79)
 - [ ] `src/Sfe.Core/Access` (78)
