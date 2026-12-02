@@ -2,14 +2,14 @@
 
 Code: `src/Sfe.Core/Options/SfeOptions.cs`, `Settings/EditableSettings.cs`, `Settings/SettingCatalog.cs`,
 `Settings/SettingsService.cs` (`Validate`); client `src/app/settings/settings-schema.ts` and `settings/tabs/`,
-`admin/admin-sections.ts`, `core/rights.ts` (`SETTINGS_RIGHTS`). Levels: [settings-levels.md](settings-levels.md).
+`admin/admin-sections-<groups>.ts`, `core/rights.ts` (`SETTINGS_RIGHTS`). Levels: [settings-levels.md](settings-levels.md).
 Never rename or remove a key silently: [production-upgrades.md](../development/production-upgrades.md).
 
 - New settings go in `SfeOptions`. UI-editable ones also need `EditableSettings` (`From` + `ApplyTo`), a range check in
   `SettingsService.Validate` and a field in its tab's file (`settings/tabs/<section>-settings.ts`; connections and
   tokens keep theirs beside their feature).
 - `settings-schema.ts`: the field types and `TABS` (the tabs in order) → groups → fields; a new tab also needs a
-  sub-page `{ settings: id }` in `admin/admin-sections.ts`. Field types `number`, `checkbox`, `text`, `list`,
+  sub-page `{ settings: id }` in its group's `admin/admin-sections-<groups>.ts`. Field types `number`, `checkbox`, `text`, `list`,
   `extensions`, `multi-select` (checkboxes, saved as a list: `options: [[value, label]]` or `'connectionKinds'`
   (the kinds of `GET connections/providers`), `all`: the box meaning "nothing picked = all"; saved words not among
   the options shown flagged, kept until unticked: `multi-select-field.component.ts`), `select` with

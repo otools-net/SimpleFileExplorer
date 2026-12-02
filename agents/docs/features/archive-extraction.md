@@ -4,7 +4,7 @@ Code: `Core/Files/Compression/ArchiveExtractor.cs` (writing entries), `ArchiveRe
 `Files/Jobs/JobExtractions.cs` (the job: partial folder, rights; `ExtractedPlacing`: placing, indexing), `ExploreEndpoints.Extract`
 (`POST api/files/jobs/extract`: ids → paths, unlock → password); client `files/extract.dialog.ts`,
 `FileTransfers.extract`/`canExtract`, `ItemMenu` (`extractBeside`, `extract`), the archive viewer's **Extract…**,
-`isExtractable` in `formats/formats.ts`. Tests: `ArchiveExtractorTests`, `ExtractJobTests`, `ExploreRouteTests`
+`isExtractable` in `formats/archive-files.ts`. Tests: `ArchiveExtractorTests`, `ExtractJobTests`, `ExploreRouteTests`
 (extract rows), `extract.spec.ts`, the archive view spec. User docs: `docs/user-guide/archives.md#extracting`. Reading:
 [archive-reading](archive-reading.md); what was decided against: below.
 

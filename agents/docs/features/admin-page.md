@@ -6,7 +6,8 @@ Code: `src/app/admin/` (`AdminPageComponent`, `admin-sections.ts`, `leave-admin-
 - The ⋮ menu keeps only the account line, Scan / Remove from index, the account's other libraries (`config.tenants`;
   switching reloads the page), Administration, Toggle fullscreen and Sign out/in, each by right; everything else lives
   in `AdminPageComponent`.
-- Sections × sub-pages from `admin-sections.ts`, filtered by `visibleSections(canAny)` on each sub-page's `rights`;
+- Sections × sub-pages from `admin-sections.ts` (assembled from `admin-sections-<groups>.ts`, one per pair of
+  sidebar groups; types and builders in `admin-section.models.ts`), filtered by `visibleSections(canAny)` on each sub-page's `rights`;
   none = "Nothing to administer". The open section lists its sub-pages under it in the sidebar, phones show them as
   chips (`role=tab`) instead.
 - `/admin` without `section` is the overview (`overview()`: computers, more than one section seen): `.admin-card`s by

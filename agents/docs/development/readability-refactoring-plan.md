@@ -264,18 +264,38 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   - [x] `viewer` (722 -> 391; 2026-12-02): `PictureZoom` + `clampAxis` (spec), `ProgressivePicture`, `ViewerSteps`,
     `ShownFileMenu`, `ViewerLinks`, `runViewerKey` (spec), `viewer-gestures` (spec), `FormatViewLoader`,
     `useTrickplay`
-  - [ ] Next: `listing.store` (653: a `ListingSelection` class, pure tag-change and insert/recount functions, reveal
-    and refresh moved too, rights as a pure function; its spec pins them), `formats` (644), then the rest
+  - [x] `listing.store` (654 -> 393; rename/remove/save pinned first; 2026-12-02): `ListingItems`,
+    `ListingSelection`, `ListingReveal` (`REVEAL_LIMIT` re-exported), `ListingPages`, `browseAgain`; pure
+    `listing-tags`, `listing-changes`, `folderAllows`; 8 -> 7 dependencies
+  - [x] `formats` (644 -> 272): `text-files`, `archive-files`, `file-extension`, re-exported by `formats.ts`
+  - [x] `settings-form.service` (581 -> 398): `SettingsSaving`, `SettingsHistories`, `level-edits`,
+    `settings-keys`; 6 -> 2 dependencies
+  - [x] `admin-sections` (548 -> 74): `admin-section.models` and 3 section files by sidebar group, re-exported
+  - [x] `json-view` (525 -> 399; tree and size keys pinned first): `JsonOutline`, `treeKeyIndex`, `textSizeStep`
+    (`reading/text-size-key.ts`: csv, subtitles, text, markdown, epub keep their own copy and could use it)
+  - [ ] Left (2026-12-02): `file-transfers` (496), `csv-view` (481: its keys and cell selection like
+    `JsonOutline`, sort and filter in a `CsvTable`, `textSizeStep`), `text-view` (469), `admin-page` (463),
+    `subtitles-view` (451), `image-editor.dialog` (449)
 
 ### Phase 7: rules no tool measures
 
-- [ ] `catch (Exception)` reviewed by folder (narrowing = a fix commit with its test): `Files`, `Transfers`, `Sync`
-  done (2026-12-02: none narrowed; best-effort catches moved into `Try…` methods); `Connections`, `Mail`, `Tasks`,
-  `Logs` reviewed, none to narrow, their logged catches still to move into `Try…` methods
+- [x] `catch (Exception)` reviewed by folder (narrowing = a fix commit with its test): `Files`, `Transfers`, `Sync`
+  done (2026-12-02: none narrowed; best-effort catches moved into `Try…` methods); then (2026-12-02) every other
+  folder of `Sfe.Core` and `Sfe.Api`: logged catches moved into or renamed as `Try…` methods (Connections, Tasks,
+  Logs, Editing, Indexing, Library's `TryTell`, Settings, Thumbnails, Trickplay, Api root, Endpoints, Maintenance,
+  Tenancy), job and loop edges kept; `Sfe.Client` (published package) not reviewed: 4 catches, all rethrow or filter
+- [ ] Catches to narrow or log (each a fix commit with its test, not a refactoring): `SettingRows.cs` `:48`, `:78`
+  (database not there yet: `DbException` + `InvalidOperationException`?), `TaskHistory.TryInsert`,
+  `TryRecordEndAsync` (bare, the file's others leave out cancellation), `BrowserLauncher.cs` `:68`, `:82`,
+  `Program.cs` `SetupStillRequiredAsync`, `NewInstallAsync` (not logged), `LibraryBrowser.cs:187` and
+  `FolderWatchers.cs:130` (a listener's exception dropped without a log)
 - [ ] Doc comments on public members and exported functions, by folder: `Core/Files` (`Compression` aside),
   `Transfers`, `Sync` done (2026-12-02; `dotnet build src/Sfe.Core/Sfe.Core.csproj --no-incremental
   -p:GenerateDocumentationFile=true` lists the CS1591 left), then the rest (many `<inheritdoc/>`)
-- [ ] Section banners gone with their splits (check what's left)
+- [ ] Section banners gone with their splits: none left in C#; 31 CSS files of one section got a plain header
+  comment (2026-12-02). Left with their splits: `reader.css` 12, `account.css` 3, `file-management.css` 3,
+  `files.css` 3, `folders.css` 3, `admin.css` 2, `base.css` 1; TS: `listing.store` 4, `image-editor.dialog` 2,
+  `search-box` 2, `viewer` 2, `operations-panel`, `quick-links`, `search-explain`, `search-query` 1 each
 - [ ] Client: `)!` assertions, `any`, member order, `protected`/`readonly`, return types
 - [ ] Async: suffixes and `CancellationToken`: the parameters named `token` renamed `cancellationToken` in `src`
   (107, 2026-12-02); suffixes to check

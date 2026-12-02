@@ -118,7 +118,7 @@ Personal access tokens let a program call any v1 route with `Authorization: Bear
 - Rights to pick come from `config.rights` (current library), titled and grouped by `api/access/rights` when the
   session may read it, else by id; the server checks them for the library chosen.
 - Sub-pages are declared in `tokens/token-pages.ts`; the settings tab in `tokens/token-settings.ts`, spread into
-  `TABS` (`admin-sections.ts` sits at its readability baseline).
+  `TABS`.
 - While tokens are off, My account › Access tokens says so and offers no New token (list and Revoke stay).
 - Specs: `tokens/my-tokens.spec.ts`, `tokens/all-tokens.spec.ts`; builder `accessToken()` in `testing/fakes.ts`.
 

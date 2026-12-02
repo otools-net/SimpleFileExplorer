@@ -219,6 +219,20 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
   again before running anything else.
 - Environment variables set before `run.mjs` reach the tests: an opt-in probe test (byte-for-byte checks of output
   before and after) can read a folder from `SFE_…_PROBE` and return early without it; never commit it.
+- Git Bash rewrites an argument starting with `///` (MSYS path conversion: `/// <summary>` arrives as
+  `// <summary>`): put such text in the script file.
+- Git Bash `grep -c $'\r$'` says 0 on CRLF files: check endings with `git ls-files --eol <files>`.
+- A second, detached worktree for test runs (`git worktree add --detach <tmp>/sfe-rtests-x <branch>`, checked out
+  again before each run) lets the suite run while building and committing goes on in the work worktree.
+- `catch (Exception ex)` with its `when (…)` on the next line looks bare to a line-based scan: read the next line.
+- A helper may take the store itself as its host (`new ListingReveal(this)`) when the host interface declares
+  `() => T` members: those members must be public and read lazily.
+- `run.mjs web … | tail -2` can cut off the result (a failed run ends with "full output: …"): read the summary or
+  `vitest.json`.
+- A spec line fixed after its commit: `git commit --fixup <hash>` then
+  `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash <base>` runs without an editor.
+- `messages.xlf` after a split: extraction follows file order, so units may be reordered; compare the set of ids
+  and texts, not the diff.
 - A `&&` chain after `measure.mjs --check` doesn't stop a commit (it exits 0 when worse, and a `grep` for "Worse"
   succeeds either way): read its output before committing.
 - Client split into plain helper classes created in field initialisers: host callbacks stay lazy

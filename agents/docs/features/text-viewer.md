@@ -18,7 +18,7 @@ Code: client `app/formats/formats.ts` (registry), `app/formats/text/` (`text-vie
   `api/connections/{id}/files/text`; [connection-previews](connection-previews.md)). A new library-only feature
   checks `library`.
 - Text matches **kind `file` only** (never what the server classified as media: `.ts` stays a video) by name:
-  `TEXT_EXTENSIONS` (lower case, no dot) or a whole name in `TEXT_NAMES` (`README`, `Dockerfile`, `.gitignore`…).
+  `TEXT_EXTENSIONS` (`formats/text-files.ts`; lower case, no dot) or a whole name in `TEXT_NAMES` (`README`, `Dockerfile`, `.gitignore`…).
   `isTextFile` reads the name, not `item.extension`.
 - `ListingStore.viewable` = the loaded items with a format: what a click opens in the viewer, what `reveal` opens.
 
@@ -80,7 +80,7 @@ Code: client `app/formats/formats.ts` (registry), `app/formats/text/` (`text-vie
 - Positions: `positions.ts`, `localStorage` `sfe.text.positions` = `{ path: first line shown }`, the latest 100; saved
   500 ms after scrolling stops and on destroy (whole files, not followed); restored after the load unless `edit`.
 - `Sfe:FileTypes:Text` (library setting, `fileTypes.` → `settings.scanning`, never a media extension) →
-  `ClientConfig.TextExtensions` → `setTextExtensions` (a signal in `formats.ts`, set by `ConfigService.load`), read by
+  `ClientConfig.TextExtensions` → `setTextExtensions` (a signal in `text-files.ts`, set by `ConfigService.load`), read by
   `isTextFile`.
 
 ## Gotchas
