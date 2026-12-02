@@ -32,30 +32,25 @@ import { findEntry, lineNumbersEntry, modesEntry, readingEntry } from '../toolba
 import { TextSession } from '../text/text-session';
 import {
     CHUNK,
-    expandAll,
-    filterTree,
     formatEdits,
-    JsonDocument,
     JsonProblem,
     JsonRow,
-    parseJson,
     pathLabel,
     previewOf,
-    rowsOf,
     sizeOf,
     sourceOf,
     valueClass,
 } from './json-tree';
 import { FILE_SOURCE } from '../file-source';
 import { jsonTexts, matchCount, problemLine, showMoreLabel, shownOf } from './json-texts';
+import { JsonOutline } from './json-outline';
+import { treeKeyIndex } from './json-tree-keys';
+import { textSizeStep } from '../reading/text-size-key';
 
 export type JsonMode = 'tree' | 'source' | 'split';
 export const JSON_MODE_KEY = 'sfe.json.mode';
-/** What opens at once: a small file whole, a large one as far as this many rows. */
-const OPEN_ROWS = 500;
-/** How long typing pauses before the tree shows the source again, and the filter what is typed in it. */
+/** How long typing pauses before the tree shows the source again. */
 const PARSE_DELAY_MS = 300;
-const FILTER_DELAY_MS = 200;
 
 let views = 0;
 
@@ -63,7 +58,8 @@ let views = 0;
  * A JSON file (agents/docs/features/json-viewer.md): a tree of its members (open and close, filter, the path and value
  * of the one selected), its source (CodeMirror, as the text view), or both side by side; the code reading preferences.
  * Parsed by `jsonc-parser`: in the order written, numbers as written, comments and trailing commas allowed. Edit
- * changes the source, the tree following as it is typed (agents/docs/features/text-editor.md).
+ * changes the source, the tree following as it is typed (agents/docs/features/text-editor.md). The tree's state is
+ * `JsonOutline`'s, its keys `treeKeyIndex`'s.
  */
 @Component({
     selector: 'sfe-json-view',
@@ -117,17 +113,18 @@ export class JsonViewComponent {
     protected readonly message = signal('');
     protected readonly offerDownload = signal(false);
     protected readonly panelOpen = signal(false);
+    private readonly outline = new JsonOutline();
     /** The document as last parsed (as loaded, or as typed). */
-    protected readonly document = signal<JsonDocument | null>(null);
-    protected readonly expanded = signal<ReadonlySet<string>>(new Set());
-    private readonly shown = signal<ReadonlyMap<string, number>>(new Map());
-    protected readonly query = signal('');
-    protected readonly filtered = signal<ReturnType<typeof filterTree> | null>(null);
-    protected readonly selected = signal<string | null>(null);
+    protected readonly document = this.outline.document;
+    protected readonly query = this.outline.query;
+    protected readonly filtered = this.outline.filtered;
+    protected readonly selected = this.outline.selected;
+    protected readonly problems = this.outline.problems;
+    protected readonly rows = this.outline.rows;
+    protected readonly selectedRow = this.outline.selectedRow;
     /** The source's editor, made the first time the source is shown. */
     protected readonly sourceEditor = signal<TextEditor | null>(null);
     private parseLater: ReturnType<typeof setTimeout> | undefined;
-    private filterLater: ReturnType<typeof setTimeout> | undefined;
 
     protected readonly own = computed(() => this.reading.preferences().code);
     /** The toolbar's buttons in its "⋯" menu, when they don't fit (the editing actions and the fields stay). */
@@ -162,15 +159,6 @@ export class JsonViewComponent {
         reading: (): MenuEntry => readingEntry(this.panelOpen(), () => this.panelOpen.set(!this.panelOpen())),
     };
     protected readonly style = computed(() => this.reading.style('code'));
-    protected readonly problems = computed(() => this.document()?.problems ?? []);
-    protected readonly rows = computed(() => {
-        const document = this.document();
-        return document ? this.rowsOf(document) : [];
-    });
-    protected readonly selectedRow = computed(() => {
-        const id = this.selected();
-        return id === null ? null : (this.rows().find((row) => row.id === id && !row.more) ?? null);
-    });
     protected readonly activeId = computed(() => {
         const id = this.selected();
         const index = id === null ? -1 : this.rows().findIndex((row) => row.id === id);
@@ -191,7 +179,7 @@ export class JsonViewComponent {
         inject(DestroyRef).onDestroy(() => {
             abort.abort();
             clearTimeout(this.parseLater);
-            clearTimeout(this.filterLater);
+            this.outline.dispose();
             this.sourceEditor()?.destroy();
         });
         effect(() => {
@@ -218,7 +206,7 @@ export class JsonViewComponent {
             this.parseLater = setTimeout(() => {
                 // The source as typed; read again (changed elsewhere) without the source shown: the file's.
                 const text = this.sourceEditor()?.text() ?? this.session.file()?.text;
-                if (text !== undefined) this.parse(text, false);
+                if (text !== undefined) this.outline.parse(text, false);
             }, PARSE_DELAY_MS);
         });
         effect(() => {
@@ -243,7 +231,7 @@ export class JsonViewComponent {
         }
         if (cancel.aborted) return;
         this.session.attach(item, file);
-        this.parse(file.text, true);
+        this.outline.parse(file.text, true);
         this.state.set('ready');
         if (this.mode() !== 'tree') this.editor();
         if (untracked(this.edit)) this.session.startEdit();
@@ -268,58 +256,18 @@ export class JsonViewComponent {
         return created;
     }
 
-    /** Parses `text`; the first time, opens as much as shows at once. The filter, when there is one, runs again. */
-    private parse(text: string, first: boolean): void {
-        const document = parseJson(text);
-        this.document.set(document);
-        if (first) {
-            const open = expandAll(document.root, OPEN_ROWS);
-            if (document.root) open.add('');
-            this.expanded.set(open);
-            this.selected.set(document.root ? '' : null);
-        }
-        if (this.query().trim()) this.filtered.set(filterTree(document.root, this.query()));
-    }
-
-    private rowsOf(document: JsonDocument): JsonRow[] {
-        return rowsOf(document.root, {
-            expanded: this.expanded(),
-            shown: this.shown(),
-            keep: this.filtered()?.keep ?? null,
-        });
-    }
-
     protected domId(index: number): string {
         return `${this.prefix}-${index}`;
     }
 
-    protected size(row: JsonRow): string {
-        return sizeOf(row.node);
-    }
-
-    protected preview(row: JsonRow): string {
-        return previewOf(row.node, this.document()!.text);
-    }
-
-    protected value(row: JsonRow): string {
-        return sourceOf(row.node, this.document()!.text);
-    }
-
-    protected valueClass(row: JsonRow): string {
-        return `json-value ${valueClass(row.node)}`;
-    }
-
-    protected problemLine(problem: JsonProblem): string {
-        return problemLine(problem, this.problems().length - 1);
-    }
-
-    protected path(row: JsonRow): string {
-        return pathLabel(row.id);
-    }
-
-    protected nextChunk(more: { shown: number; total: number }): number {
-        return Math.min(CHUNK, more.total - more.shown);
-    }
+    protected readonly size = (row: JsonRow): string => sizeOf(row.node);
+    protected readonly preview = (row: JsonRow): string => previewOf(row.node, this.document()!.text);
+    protected readonly value = (row: JsonRow): string => sourceOf(row.node, this.document()!.text);
+    protected readonly valueClass = (row: JsonRow): string => `json-value ${valueClass(row.node)}`;
+    protected readonly problemLine = (problem: JsonProblem): string => problemLine(problem, this.problems().length - 1);
+    protected readonly path = (row: JsonRow): string => pathLabel(row.id);
+    protected readonly nextChunk = (more: { shown: number; total: number }): number =>
+        Math.min(CHUNK, more.total - more.shown);
 
     protected setMode(mode: JsonMode): void {
         this.mode.set(mode);
@@ -339,46 +287,14 @@ export class JsonViewComponent {
     protected toggle(row: JsonRow, event?: Event): void {
         event?.stopPropagation();
         this.selected.set(row.id);
-        this.setOpen(row, !row.expanded);
+        this.outline.setOpen(row, !row.expanded);
     }
 
-    private setOpen(row: JsonRow, open: boolean): void {
-        this.expanded.update((expanded) => {
-            const next = new Set(expanded);
-            if (open) next.add(row.id);
-            else next.delete(row.id);
-            return next;
-        });
-    }
-
-    protected showMore(row: JsonRow): void {
-        const id = row.id.slice(0, -'#more'.length);
-        this.shown.update((shown) => new Map(shown).set(id, (row.more?.shown ?? CHUNK) + CHUNK));
-    }
-
+    protected readonly showMore = (row: JsonRow): void => this.outline.showMore(row);
     /** Opens everything under the member selected (the whole tree from the root), as far as a few thousand rows. */
-    protected openAll(): void {
-        const document = this.document();
-        if (!document) return;
-        const from = this.selectedRow()?.container ? this.selected()! : '';
-        const open = expandAll(document.root, undefined, from);
-        this.expanded.update((expanded) => new Set([...expanded, ...open]));
-    }
-
-    protected closeAll(): void {
-        this.expanded.set(new Set(['']));
-        this.shown.set(new Map());
-        this.selected.set(this.document()?.root ? '' : null);
-    }
-
-    protected setQuery(query: string): void {
-        this.query.set(query);
-        clearTimeout(this.filterLater);
-        this.filterLater = setTimeout(() => {
-            const document = this.document();
-            this.filtered.set(query.trim() && document ? filterTree(document.root, query) : null);
-        }, FILTER_DELAY_MS);
-    }
+    protected readonly openAll = (): void => this.outline.openAll();
+    protected readonly closeAll = (): void => this.outline.closeAll();
+    protected readonly setQuery = (query: string): void => this.outline.setQuery(query);
 
     protected onFilterKeydown(event: KeyboardEvent): void {
         if (event.key === 'Escape' && this.query()) {
@@ -431,47 +347,13 @@ export class JsonViewComponent {
         if (event.ctrlKey || event.metaKey || event.altKey) return;
         const rows = this.rows().filter((row) => !row.more);
         if (!rows.length) return;
-        let index = rows.findIndex((row) => row.id === this.selected());
-        const row = index >= 0 ? rows[index] : null;
-        switch (event.key) {
-            case 'ArrowDown':
-                index = Math.min(rows.length - 1, index + 1);
-                break;
-            case 'ArrowUp':
-                index = Math.max(0, index - 1);
-                break;
-            case 'Home':
-                index = 0;
-                break;
-            case 'End':
-                index = rows.length - 1;
-                break;
-            case 'PageDown':
-                index = Math.min(rows.length - 1, index + 20);
-                break;
-            case 'PageUp':
-                index = Math.max(0, index - 20);
-                break;
-            case 'ArrowRight':
-                if (row?.container && !row.expanded) this.setOpen(row, true);
-                else if (row?.container) index++;
-                break;
-            case 'ArrowLeft':
-                if (row?.container && row.expanded) this.setOpen(row, false);
-                else if (row) index = rows.findIndex((other) => other.id === row.id.slice(0, row.id.lastIndexOf('/')));
-                break;
-            case ' ':
-                if (row?.container) this.setOpen(row, !row.expanded);
-                break;
-            case 'Enter':
-                if (row) this.showInSource(row);
-                break;
-            case '*':
-                this.openAll();
-                break;
-            default:
-                return;
-        }
+        const selected = rows.findIndex((row) => row.id === this.selected());
+        const index = treeKeyIndex(event.key, rows, selected, {
+            setOpen: (row, open) => this.outline.setOpen(row, open),
+            showInSource: (row) => this.showInSource(row),
+            openAll: () => this.openAll(),
+        });
+        if (index === null) return;
         event.preventDefault();
         const next =
             this.rows().filter((shown) => !shown.more)[Math.max(0, Math.min(index, rows.length - 1))] ?? rows[0];
@@ -485,15 +367,7 @@ export class JsonViewComponent {
 
     /** Ctrl+= / Ctrl+− / Ctrl+0 inside the view: the text's size, rather than the whole page's zoom. */
     protected onKeydown(event: KeyboardEvent): void {
-        if (!(event.ctrlKey || event.metaKey) || event.altKey || event.defaultPrevented) return;
-        const step =
-            event.key === '=' || event.key === '+'
-                ? 1
-                : event.key === '-' || event.key === '_'
-                  ? -1
-                  : event.key === '0'
-                    ? 0
-                    : null;
+        const step = textSizeStep(event);
         if (step === null) return;
         event.preventDefault();
         this.reading.changeSize('code', step);
