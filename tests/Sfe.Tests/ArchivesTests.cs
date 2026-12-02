@@ -240,15 +240,7 @@ public sealed class ArchivesTests
         var buffer = new MemoryStream();
         using (var writer = new ZipWriter(buffer))
         {
-            var summary = await Archives.CompressAsync(
-                Plan(access, chosen),
-                writer,
-                options,
-                access,
-                null,
-                null,
-                Token
-            );
+            var summary = await Archives.CompressAsync(Plan(access, chosen), writer, options, access, Token);
             writer.Finish();
             Assert.AreEqual(files, summary.Files, "not put into itself, chosen or in a folder chosen");
         }

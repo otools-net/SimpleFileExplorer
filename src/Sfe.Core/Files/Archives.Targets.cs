@@ -47,13 +47,8 @@ public sealed partial class Archives
     /// <summary>
     /// A compression into the library: SFE's writer, at the level asked, files already compressed stored when asked.
     /// </summary>
-    private sealed class CompressTarget(
-        ZipWriter writer,
-        CompressOptions options,
-        Action<int>? read,
-        Action<long>? written,
-        CancellationToken cancellationToken
-    ) : IZipTarget
+    private sealed class CompressTarget(ZipWriter writer, CompressOptions options, CancellationToken cancellationToken)
+        : IZipTarget
     {
         public Task AddFolderAsync(string name, DateTime modified)
         {
@@ -64,8 +59,13 @@ public sealed partial class Archives
         public async Task AddFileAsync(string name, DateTime modified, Stream input, string extension)
         {
             var level = options.SkipCompressed && AlreadyCompressed.Contains(extension) ? 0 : options.Level;
-            await writer.AddFileAsync(new ZipEntrySource(name, modified, input), level, read, cancellationToken);
-            written?.Invoke(writer.Length);
+            await writer.AddFileAsync(
+                new ZipEntrySource(name, modified, input),
+                level,
+                options.Read,
+                cancellationToken
+            );
+            options.Written?.Invoke(writer.Length);
         }
 
         public async Task AddNoteAsync(string name, byte[] text)

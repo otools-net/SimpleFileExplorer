@@ -161,21 +161,19 @@ public sealed partial class Archives(
     /// <summary>
     /// Writes the zip of <paramref name="plan"/> with SFE's own writer (a compression into the library, at the level
     /// and with the password of <paramref name="writer"/>): the same walk as <see cref="WriteAsync"/>, with no size
-    /// limit but the disk's. <paramref name="read"/> is told the bytes read, <paramref name="written"/> the zip's
-    /// length after each file. The caller finishes the writer.
+    /// limit but the disk's, telling the progress to the callbacks of <paramref name="options"/>. The caller finishes
+    /// the writer.
     /// </summary>
     public Task<ArchiveSummary> CompressAsync(
         ArchivePlan plan,
         ZipWriter writer,
         CompressOptions options,
         IArchiveAccess access,
-        Action<int>? read = null,
-        Action<long>? written = null,
         CancellationToken cancellationToken = default
     ) =>
         WalkAsync(
             plan,
-            new ZipWalk(new CompressTarget(writer, options, read, written, cancellationToken), 0, options.Exclude),
+            new ZipWalk(new CompressTarget(writer, options, cancellationToken), 0, options.Exclude),
             access,
             cancellationToken
         );

@@ -191,11 +191,15 @@ public sealed class JobCompressions(
             var summary = await archives!.CompressAsync(
                 run.Plan,
                 writer,
-                new CompressOptions(run.Level, job.Request.SkipCompressed, LibraryPaths.RealPath(partial)),
+                new CompressOptions(
+                    run.Level,
+                    job.Request.SkipCompressed,
+                    LibraryPaths.RealPath(partial),
+                    Read: count => job.AddBytes(count),
+                    Written: SpaceWhileWriting(run)
+                ),
                 run.Access,
-                read: count => job.AddBytes(count),
-                written: SpaceWhileWriting(run),
-                cancellationToken: cancellationToken
+                cancellationToken
             );
             writer.Finish();
             return (summary, file.Length);
