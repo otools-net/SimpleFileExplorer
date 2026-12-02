@@ -176,6 +176,7 @@ export function shiftEdits(text: string, milliseconds: number): { offset: number
     return edits;
 }
 
+/** `time` moved by `milliseconds`, written as it was: a time `TIMING_TIMES` matched, so `TIME_PARTS` matches it. */
 function shiftTime(time: string, milliseconds: number): string {
     const [, h, m, s, separator, fraction] = TIME_PARTS.exec(time)!;
     const value = ((Number(h ?? 0) * 60 + Number(m)) * 60 + Number(s)) * 1000 + Number(fraction.padEnd(3, '0'));

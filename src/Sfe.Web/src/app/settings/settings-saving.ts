@@ -90,7 +90,10 @@ export class SettingsSaving {
         }
     }
 
-    /** Checks the numbers first, in the order the levels save: the first level with a wrong one shows; true then. */
+    /**
+     * Checks the numbers first, in the order the levels save (`levels`, each one `all` has): the first level with a
+     * wrong one shows; true then.
+     */
     private async refuseInvalidNumbers(
         levels: SettingLevel[],
         all: ReadonlyMap<SettingLevel, LevelEdits>,

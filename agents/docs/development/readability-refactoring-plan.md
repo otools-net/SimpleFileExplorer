@@ -344,8 +344,11 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   splits. Left: `account.css` 3, `files.css` 3, `folders.css` 3, `base.css` 1 (files under 400 lines: a header
   comment each, or a folder of parts with `split-css.mjs`); TS: `listing.store` 4, `search-box` 2,
   `viewer` 2, `operations-panel`, `quick-links`, `search-explain`, `search-query` 1 each
-- [ ] Client: `)!` assertions, `any`, member order, `protected`/`readonly`; return types of exported functions done
-  (2026-12-02: 7 -> 0, `ts-exports.mjs --returns`)
+- [ ] Client: member order, `protected`/`readonly`. Done: return types of exported functions (2026-12-02: 7 -> 0,
+  `ts-exports.mjs --returns`); no `any` left; `)!` assertions (2026-12-02: 104 -> 27 outside specs): signals read
+  again after a check narrowed once (`@let`, `as`, a local), `ConfigService.links` / `libraryLinks` throw as `value`
+  does; the 27 left show their reason on their line or in a comment above (a map filled just before, a
+  `[data-path]` selector, `.at(-1)` after a length check, constant tables, `getContext('2d')`)
 - [ ] Async: suffixes and `CancellationToken`: the parameters named `token` renamed `cancellationToken` in `src`
   (107, 2026-12-02); suffixes to check
 - [x] Server test files over 800 lines split (2026-12-01): `ApiTests` into 7 classes by subject and `AccessTests`

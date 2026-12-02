@@ -167,6 +167,7 @@ export function sortRecords(
         if (!left.trim() || !right.trim()) return !left.trim() && !right.trim() ? a - b : !left.trim() ? 1 : -1;
         let order = 0;
         if (numeric) {
+            // Every record has its key: set above.
             const x = keys.get(a)!;
             const y = keys.get(b)!;
             order = Number.isNaN(x) || Number.isNaN(y) ? collator.compare(left, right) : x - y;

@@ -116,7 +116,7 @@ export class SettingsForm {
             customPresets: this.customPresets(),
         }),
     );
-    /** The tabs of the level shown with changes not saved yet (values or locks). */
+    /** The tabs of the level shown with changes not saved yet (values or locks); every key edited is a tab's. */
     readonly changedTabs = computed(() => {
         const edits = this.edits();
         return new Set(

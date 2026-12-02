@@ -45,7 +45,7 @@ export class LocationStripComponent {
     protected readonly store = inject(ListingStore);
     protected readonly links = inject(LocationLinks);
 
-    protected readonly current = computed(() => this.links.crumbs().at(-1)!.name);
+    protected readonly current = computed(() => this.links.crumbs().at(-1)?.name ?? '');
     /** The folder above the current one, so that a name used in many places still says which. */
     protected readonly parent = computed(() => this.links.crumbs().at(-2)?.name ?? null);
     protected readonly fullName = computed(() =>

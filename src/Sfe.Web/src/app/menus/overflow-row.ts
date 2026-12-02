@@ -66,8 +66,9 @@ export class OverflowRowDirective implements OnInit {
                               .sort((a, b) =>
                                   a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
                               )
-                              .map((element) => [...this.items.values()].find((item) => item.element === element)!)
-                              .filter(Boolean),
+                              .flatMap((element) =>
+                                  [...this.items.values()].filter((item) => item.element === element),
+                              ),
                       );
                       this.fitGaps();
                   },
