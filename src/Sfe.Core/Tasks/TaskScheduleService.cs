@@ -124,7 +124,8 @@ public sealed class TaskScheduleService(
     }
 
     /// <summary>
-    /// A sync job's schedule shows its name (<see cref="TaskScheduleInput.Path"/>); the error when there is no such job.
+    /// A sync job's schedule shows its name (<see cref="TaskScheduleInput.Path"/>); the error when there is no such
+    /// job.
     /// </summary>
     private static async Task<Dictionary<string, string[]>?> JobNameAsync(
         SfeDbContext db,

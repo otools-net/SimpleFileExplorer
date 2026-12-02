@@ -13,7 +13,7 @@ public sealed class MissingFile
     /// <summary>Absolute physical path where the file was.</summary>
     public string FullName { get; set; } = string.Empty;
 
-    /// <summary>File name without extension, as in <see cref="FileEntry.Name"/>.</summary>
+    /// <summary>File name without extension, as in <see cref="IndexEntry.Name"/>.</summary>
     public string Name { get; set; } = string.Empty;
     public string Extension { get; set; } = string.Empty;
     public long Size { get; set; }

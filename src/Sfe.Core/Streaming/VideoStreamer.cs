@@ -106,7 +106,11 @@ public sealed partial class VideoStreamer(
     /// <see cref="TryBegin"/> for a video of a connection in the connections' cache: the stream holds
     /// <paramref name="content"/> until it ends (disposed with it, or now when the server converts too many).
     /// </summary>
-    /// <param name="label">What the list of streams shows of it.</param>
+    /// <param name="content">The cached copy streamed.</param>
+    /// <param name="asked">The video's probe, the second it starts at, and what the list of streams shows of it.
+    /// </param>
+    /// <param name="viewer">Who watches.</param>
+    /// <param name="client">The player asking (it replaces its own earlier stream), when it says.</param>
     public VideoStream? TryBeginCached(
         Connections.Previews.CachedContent content,
         (VideoProbe Probe, double Start, string Label) asked,
