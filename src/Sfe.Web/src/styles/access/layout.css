@@ -1,0 +1,94 @@
+/* Spaces & accounts and my account: their pages' column; the "?" help of any page. */
+
+sfe-access-section,
+sfe-spaces-page,
+sfe-accounts-page,
+sfe-account-section,
+.access-page,
+.space-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/*
+ * "?" help: the button next to what it explains, the explanation on a line of its own below (sfe-help is display:
+ * contents).
+ */
+sfe-help {
+    display: contents;
+}
+.help-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+}
+.help-row > :is(h2, h3, p, .field-label) {
+    margin: 0;
+}
+.help-row > .check {
+    flex: 1 1 0;
+    min-width: 0;
+}
+.help-button {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    vertical-align: middle;
+}
+.help-button .icon {
+    width: 18px;
+    height: 18px;
+}
+.help-button:hover,
+.help-button.open {
+    background: var(--surface-3);
+    color: var(--accent);
+}
+.help-panel {
+    /* Last in its row (after the buttons of a header), on a line of its own. */
+    order: 1;
+    flex-basis: 100%;
+    box-sizing: border-box;
+    margin: 4px 0 2px;
+    padding: 12px 14px 10px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.55;
+}
+.help-panel p,
+.help-panel ul {
+    margin: 0 0 8px;
+}
+.help-panel ul {
+    padding-left: 20px;
+}
+.help-panel code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--surface-3);
+    font-family: var(--mono);
+    font-size: 12px;
+}
+.help-close {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+}
+.help-close:hover {
+    text-decoration: underline;
+}

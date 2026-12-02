@@ -1,0 +1,210 @@
+/* Editors of spaces, groups and accounts (their choices, presets, folder picker); my account's password and e-mail. */
+.access-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.access-subhead {
+    margin: 6px 0 -4px;
+}
+h3.access-subhead,
+.access-subhead h3 {
+    font-size: 14px;
+    font-weight: 600;
+}
+.access-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+}
+.access-presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+}
+.access-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+.access-choices legend {
+    padding: 0 6px;
+}
+.access-choices.rights,
+.access-choices.members {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px 16px;
+}
+.access-choices.rights legend {
+    grid-column: 1 / -1;
+}
+.access-choices.rights .right-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+}
+.access-choices.rights .right-mark {
+    font-size: 10px;
+}
+/* A badge widens the label: the box keeps its size. */
+.access-choices.rights .check input {
+    flex: none;
+}
+
+.access-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px;
+}
+.access-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+.access-option.selected {
+    border-color: var(--accent);
+}
+.access-option input {
+    margin: 3px 0 0;
+    accent-color: var(--accent);
+}
+.access-option > span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.access-spaces {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.access-space {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 14px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+.access-space.empty {
+    border-style: dashed;
+}
+.access-space legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    padding: 0 6px;
+}
+.access-space legend .link-button {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+.access-space legend .link-button:hover {
+    color: var(--danger);
+    text-decoration: underline;
+}
+.access-group-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.access-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+}
+.access-chip input {
+    margin: 0;
+    accent-color: var(--accent);
+}
+.access-chip.selected {
+    border-color: var(--accent);
+    background: var(--surface-3);
+}
+.access-add-space {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+}
+
+.folder-picker {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+}
+.folder-picker-path {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+.folder-picker-path .icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--folder);
+    stroke: none;
+}
+.folder-picker ul {
+    max-height: 220px;
+    margin: 0;
+    padding: 6px 4px;
+    overflow-y: auto;
+    list-style: none;
+}
+.folder-picker li {
+    padding: 2px 6px;
+}
+
+.account-password {
+    max-width: 420px;
+}
+/* My account › E-mail: the code waiting, then the other actions, apart from its Confirm. */
+.own-email-code {
+    margin-bottom: 20px;
+}
+
+@media (max-width: 760px) {
+    .access-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .access-row-actions {
+        grid-column: 1;
+        grid-row: auto;
+    }
+    .access-card {
+        padding: 12px;
+    }
+    .access-card-head .spacer {
+        display: none;
+    }
+    .access-add-existing {
+        max-width: none;
+        flex: 1 1 100%;
+    }
+}
