@@ -5,19 +5,27 @@ Files: [readability-refactoring-plan](readability-refactoring-plan.md) (the chec
 [README](../../tools/readability/README.md)). For the next session that continues the plan; delete it with the plan
 (phase 8).
 
-## Where it stands (2026-12-02, late session, `edge` at the end of the session)
+## Where it stands (2026-12-02, last session, `edge` at the end of the session)
 
 | Phase | State |
 |---|---|
 | 0–4 | done |
 | 5 Functions | done: none over 60 lines or nested over 3; 3 constructors with more than 5 parameters kept on purpose (`TrickplayService` 8, `ListingIndexer` 6, `ThumbnailService` 6); `measure.mjs` counts expression-bodied methods since this session |
 | 6 Classes | server: no class over 8 dependencies, no file over 400 lines; client: none over 400 lines or 8 dependencies; styles: none over 400 (the 8 big files split into folders of parts, `split-css.mjs`); open: the optional services of `ConnectionIndexes`, `ConnectionIndexUpdates`, `SettingsService`, `RemoteTransferEndpoint` (what each needs is in the plan) |
-| 7 Rules no tool measures | `catch (Exception)` reviewed in every server folder (a list of catches to narrow or log is in the plan: fix commits with tests); doc comments: none missing in Sfe.Core, Sfe.Api, Sfe.Client (CS1591 + CS1573 0, `doc-warnings.mjs`); the client's exported functions left; no C# section banners left, client banners go with their splits; open: client assertions, async suffixes, repeated CSS values |
+| 7 Rules no tool measures | `catch (Exception)` reviewed in every server folder (a list of catches to narrow or log is in the plan: fix commits with tests); doc comments: none missing in Sfe.Core, Sfe.Api, Sfe.Client (CS1591 + CS1573 0, `doc-warnings.mjs`) nor on the client's exported functions (`ts-exports.mjs`); client: no `any`, every exported function states its return type, `)!` assertions 127 -> 27 (each with its reason); no C# section banners left, client banners go with their splits; open: client member order and `protected`/`readonly`, async suffixes, repeated CSS values |
 | 8 Checks | not started |
 | 9 Folders and namespaces | planned (after 6) |
 
 `measure.mjs` totals: server 1 long line (a `cref` with an overload signature in `SettingsService.cs:176`, can't
 wrap: an allowed exception), server tests 5 long lines, 3 many-parameter constructors; everything else 0.
+
+## Session of 2026-12-02 (last, one session, no sub-agents)
+
+- Phase 7 client: `ts-exports.mjs` (new: exported functions missing a doc comment or a return type); 54 doc
+  comments and 7 return types written. `)!` assertions 127 -> 27 in 5 commits: `ConfigService.links` and
+  `libraryLinks` throw as `value` does and replace `urls()!` / `config()!`; templates narrow once with `@let` or
+  `@if (a() && b(); as x)`; methods take the value the template narrowed. `npm test` passed after each (1768);
+  the .NET suite was not run (no server change).
 
 ## Session of 2026-12-02 (late, one session, no sub-agents)
 
@@ -72,8 +80,8 @@ The final `edge` passed the full .NET suite (3048 or more, 0 failed) and `npm te
 worktrees or branches are left but `edge` and `main`.
 
 **Next items, in order:**
-1. Phase 7: doc comments of the client's exported functions; the client items (`)!` assertions, `any`, member order, return types); async suffixes; repeated
-   CSS values as custom properties; the CSS banners left (`account`, `files`, `folders`, `base`).
+1. Phase 7: the client's member order and `protected`/`readonly`; async suffixes; repeated CSS values as custom
+   properties; the CSS banners left (`account`, `files`, `folders`, `base`).
 2. The catches to narrow or log (the plan's list): fix commits with a test each, a `CHANGELOG.md` line if a user
    could notice (a logged error), not refactorings.
 3. The optional services left (plan, phase 6): the Core's tests with the accounts' services first.
@@ -256,6 +264,14 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
 - `npx prettier --write <glob>` rewrites the line endings of other specs in a CRLF working copy: name the files.
   `prettier --check` flags untouched files there for the same reason.
 - `measure.mjs` counts characters; `awk length` counts bytes (curly quotes count 3).
+- Templates (`.html`) are formatted by hand, not by Prettier (the committed ones aren't Prettier's layout):
+  `npx prettier --write` on a template rewrites all of it. Name only `.ts` files.
+- `ng build --configuration development` writes into `src/Sfe.Api/wwwroot`: to type-check templates
+  (`strictTemplates`), add `--output-path <tmp>/sfe-typecheck`. `npm run build` then cleans `wwwroot` if needed.
+- A `@let` in a template is narrowed by the `@if` / `@else if` guards after it, inside event handlers too (checked
+  by a deliberate null use failing the build): it replaces `x()!` in `@else` branches, where `as` can't alias.
+- `config.service.spec` "withVersion marks the addresses…" failed once in a full `npm test` (a listing spec marks
+  `a.jpg` saved in module state shared across spec files) and passed on the rerun.
 - `run.mjs web` leaves a `vitest.json` in its run folder: two runs' tests can be compared by name.
 - `run.mjs` and `references.mjs` work on the repository their own file is in: from a worktree, run the worktree's
   copy (`node agents/tools/tests/run.mjs` there), not the main checkout's by its path, or the main checkout is tested.

@@ -345,7 +345,7 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   comment each, or a folder of parts with `split-css.mjs`); TS: `listing.store` 4, `search-box` 2,
   `viewer` 2, `operations-panel`, `quick-links`, `search-explain`, `search-query` 1 each
 - [ ] Client: member order, `protected`/`readonly`. Done: return types of exported functions (2026-12-02: 7 -> 0,
-  `ts-exports.mjs --returns`); no `any` left; `)!` assertions (2026-12-02: 104 -> 27 outside specs): signals read
+  `ts-exports.mjs --returns`); no `any` left; `)!` assertions (2026-12-02: 127 -> 27 outside specs): signals read
   again after a check narrowed once (`@let`, `as`, a local), `ConfigService.links` / `libraryLinks` throw as `value`
   does; the 27 left show their reason on their line or in a comment above (a map filled just before, a
   `[data-path]` selector, `.at(-1)` after a length check, constant tables, `getContext('2d')`)
