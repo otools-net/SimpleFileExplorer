@@ -46,6 +46,15 @@ export function subtitleTypeOf(name: string): SubtitleType {
 /** A timing line: `00:01:02,500 --> 00:01:04,000` (SRT) or `01:02.500 --> 01:04.000 align:start` (VTT). */
 const TIMING = /^\s*((?:\d+:)?\d{1,2}:\d{1,2}[.,]\d{1,3})\s*-->/;
 
+/** The cues of the file named `name`; a parser that fails gives no cues and its error as the only problem. */
+export async function parseSubtitleFile(text: string, name: string): Promise<SubtitleDocument> {
+    try {
+        return await parseSubtitles(text, subtitleTypeOf(name));
+    } catch (error) {
+        return { cues: [], problems: [{ message: (error as Error).message, line: 1 }] };
+    }
+}
+
 /**
  * Parses `text` (media-captions: the WebVTT parsing rules, SRT read as they are), then finds each cue's timing line,
  * so that the source can be shown at it: the next timing line starting when the cue starts.

@@ -32,7 +32,8 @@
                     i18n-title
                     (click)="shift()"
                     i18n
-                >Shift times</button>
+                    >Shift times</button
+                >
             </span>
         }
     }
@@ -53,7 +54,8 @@
                 [attr.data-mode]="choice.id"
                 [title]="choice.title"
                 (click)="setMode(choice.id)"
-            >{{ choice.label }}</button>
+                >{{ choice.label }}</button
+            >
         }
     </div>
     @if (mode() !== 'source') {
@@ -69,8 +71,8 @@
             i18n-aria-label
             title="Show only the cues holding these words (Ctrl+F)."
             i18n-title
-            [value]="query()"
-            (input)="setQuery($any($event.target).value)"
+            [value]="filter.query()"
+            (input)="filter.set($any($event.target).value)"
             (keydown)="onFilterKeydown($event)"
         />
     }
@@ -86,7 +88,8 @@
             aria-label="Line numbers"
             i18n-aria-label
             (click)="toggleLineNumbers()"
-        ><svg sfeIcon="line-numbers"></svg></button>
+            ><svg sfeIcon="line-numbers"></svg
+        ></button>
         <button
             type="button"
             class="icon-button"
@@ -97,7 +100,8 @@
             i18n-aria-label
             [disabled]="state() !== 'ready'"
             (click)="sourceEditor()?.find()"
-        ><svg sfeIcon="search"></svg></button>
+            ><svg sfeIcon="search"></svg
+        ></button>
     }
     <button
         type="button"
@@ -111,7 +115,8 @@
         aria-label="Reading settings"
         i18n-aria-label
         (click)="panelOpen.set(!panelOpen())"
-    ><span translate="no">Aa</span></button>
+        ><span translate="no">Aa</span></button
+    >
     <button class="icon-button" sfeOverflowMore></button>
 </div>
 @if (panelOpen()) {
@@ -126,7 +131,9 @@
         <div class="text-message">
             <p>{{ message() }}</p>
             @if (downloadUrl(); as url) {
-                <p><a class="button" [href]="url" i18n><svg sfeIcon="download"></svg> Download</a></p>
+                <p
+                    ><a class="button" [href]="url" i18n><svg sfeIcon="download"></svg> Download</a></p
+                >
             }
         </div>
     }
@@ -136,12 +143,9 @@
         @if (problems()[0]; as problem) {
             <p class="json-problem" role="status" data-problem>
                 {{ texts.problemLine(problem.line, problem.message, problems().length - 1) }}
-                <button
-                    type="button"
-                    class="link-button"
-                    (click)="showLine(problem.line)"
-                    i18n
-                >Show in the source</button>
+                <button type="button" class="link-button" (click)="showLine(problem.line)" i18n
+                    >Show in the source</button
+                >
             </p>
         }
         <div
@@ -174,18 +178,23 @@
                             <span class="subtitle-number">{{ cueName(cue) }}</span>
                             <span class="subtitle-time subtitle-start">{{ time(cue.start) }}</span>
                             <span class="subtitle-time subtitle-end">{{ time(cue.end) }}</span>
-                            <span class="subtitle-text">@for (run of cue.runs; track $index) {<span
-                                [class.subtitle-voice]="run.voice"
-                                [class.italic]="run.italic"
-                                [class.bold]="run.bold"
-                                [class.underline]="run.underline"
-                            >{{ run.text }}</span>}</span>
+                            <span class="subtitle-text">
+                                @for (run of cue.runs; track $index) {
+                                    <span
+                                        [class.subtitle-voice]="run.voice"
+                                        [class.italic]="run.italic"
+                                        [class.bold]="run.bold"
+                                        [class.underline]="run.underline"
+                                        >{{ run.text }}</span
+                                    >
+                                }
+                            </span>
                         </div>
                     }
                 }
             </div>
             @if (!order().length) {
-                <p class="csv-empty">{{ texts.noCues(query().trim()) }}</p>
+                <p class="csv-empty">{{ texts.noCues(filter.query().trim()) }}</p>
             }
         </div>
     </div>
@@ -203,7 +212,8 @@
                 <span
                     class="json-path"
                     data-selected-cue
-                >{{ texts.selectedCueLine(cueName(cue), time(cue.start), span(cue.end - cue.start)) }}</span>
+                    >{{ texts.selectedCueLine(cueName(cue), time(cue.start), span(cue.end - cue.start)) }}</span
+                >
                 @if (playUrl(cue); as url) {
                     <a
                         class="link-button"
@@ -213,7 +223,8 @@
                         rel="noopener"
                         [title]="texts.playHint(videoName())"
                         i18n="plays the video from the cue selected"
-                    >Play</a>
+                        >Play</a
+                    >
                 }
             }
         </span>

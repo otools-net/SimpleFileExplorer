@@ -34,7 +34,7 @@ import {
     formatSpan,
     formatTime,
     parseShift,
-    parseSubtitles,
+    parseSubtitleFile,
     shiftEdits,
     SubtitleCue,
     SubtitleDocument,
@@ -42,11 +42,13 @@ import {
 } from './subtitles';
 import { FILE_SOURCE } from '../file-source';
 import { cueCounts, shifted, shiftRefused, subtitlesModes, SubtitlesMode, subtitlesTexts } from './subtitles-texts';
+import { textSizeStep } from '../reading/text-size-key';
+import { movedCue } from './subtitles-keys';
+import { CueFilter } from './cue-filter';
 
 export const SUBTITLES_MODE_KEY = 'sfe.subtitles.mode';
-/** How long typing pauses before the cues show the source again, and the filter what is typed in it. */
+/** How long typing pauses before the cues show the source again. */
 const PARSE_DELAY_MS = 300;
-const FILTER_DELAY_MS = 200;
 
 /**
  * A subtitle file, SubRip or WebVTT (agents/docs/features/subtitles-viewer.md): its cues (media-captions) with their
@@ -98,6 +100,7 @@ export class SubtitlesViewComponent {
 
     protected readonly modes = subtitlesModes();
     protected readonly texts = subtitlesTexts;
+    protected readonly span = formatSpan;
     protected readonly virtual = new VirtualRows(() => this.scroller()?.nativeElement ?? null, 32);
     protected readonly mode = signal<SubtitlesMode>(readMode());
     protected readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
@@ -105,8 +108,6 @@ export class SubtitlesViewComponent {
     protected readonly offerDownload = signal(false);
     protected readonly panelOpen = signal(false);
     protected readonly document = signal<SubtitleDocument | null>(null);
-    protected readonly query = signal('');
-    private readonly applied = signal('');
     /** The cue selected (its index among all cues). */
     protected readonly selected = signal<number | null>(null);
     /** The video the subtitles belong to, when there is one the session may play. */
@@ -114,7 +115,6 @@ export class SubtitlesViewComponent {
     /** The source's editor, made the first time the source is shown. */
     protected readonly sourceEditor = signal<TextEditor | null>(null);
     private parseLater: ReturnType<typeof setTimeout> | undefined;
-    private filterLater: ReturnType<typeof setTimeout> | undefined;
     /** The latest parse asked for: an earlier one finishing later is dropped. */
     private parses = 0;
     private readonly prefix = `subtitle-${Math.random().toString(36).slice(2, 8)}`;
@@ -131,13 +131,11 @@ export class SubtitlesViewComponent {
     protected readonly problems = computed(() => this.document()?.problems ?? []);
     /** Hours shown on every time when some cue has them, so that the times line up. */
     private readonly hours = computed(() => (this.document()?.cues.at(-1)?.end ?? 0) >= 3600);
-    protected readonly order = computed(() => {
-        const cues = this.document()?.cues ?? [];
-        const needle = this.applied().trim().toLowerCase();
-        return needle
-            ? cues.filter((cue) => cue.plain.toLowerCase().includes(needle) || cue.id.toLowerCase().includes(needle))
-            : cues;
-    });
+    protected readonly filter = new CueFilter(
+        () => this.document()?.cues ?? [],
+        () => this.virtual.scrollTo(0, 'start'),
+    );
+    protected readonly order = this.filter.order;
     protected readonly selectedCue = computed(() => {
         const index = this.selected();
         return index === null ? null : (this.document()?.cues[index] ?? null);
@@ -148,7 +146,7 @@ export class SubtitlesViewComponent {
     });
     protected readonly counts = computed(() => {
         const cues = this.document()?.cues ?? [];
-        const shown = this.applied().trim() ? this.order().length : null;
+        const shown = this.filter.filtering() ? this.order().length : null;
         const overlaps = cues.filter((cue) => cue.overlaps).length;
         return cueCounts(cues.length, shown, cues.length ? formatSpan(cues.at(-1)!.end) : null, overlaps);
     });
@@ -166,7 +164,7 @@ export class SubtitlesViewComponent {
         inject(DestroyRef).onDestroy(() => {
             abort.abort();
             clearTimeout(this.parseLater);
-            clearTimeout(this.filterLater);
+            this.filter.dispose();
             this.virtual.destroy();
             this.sourceEditor()?.destroy();
         });
@@ -246,12 +244,7 @@ export class SubtitlesViewComponent {
 
     private async parse(text: string): Promise<void> {
         const parse = ++this.parses;
-        let document: SubtitleDocument;
-        try {
-            document = await parseSubtitles(text, subtitleTypeOf(this.item().name));
-        } catch (error) {
-            document = { cues: [], problems: [{ message: (error as Error).message, line: 1 }] };
-        }
+        const document = await parseSubtitleFile(text, this.item().name);
         if (parse === this.parses) this.document.set(document);
     }
 
@@ -285,10 +278,6 @@ export class SubtitlesViewComponent {
 
     protected time(seconds: number): string {
         return formatTime(seconds, this.hours());
-    }
-
-    protected span(seconds: number): string {
-        return formatSpan(seconds);
     }
 
     protected playUrl(cue: SubtitleCue): string | null {
@@ -343,20 +332,11 @@ export class SubtitlesViewComponent {
         this.toasts.show(shifted(milliseconds));
     }
 
-    protected setQuery(query: string): void {
-        this.query.set(query);
-        clearTimeout(this.filterLater);
-        this.filterLater = setTimeout(() => {
-            this.applied.set(query);
-            this.virtual.scrollTo(0, 'start');
-        }, FILTER_DELAY_MS);
-    }
-
     protected onFilterKeydown(event: KeyboardEvent): void {
-        if (event.key === 'Escape' && this.query()) {
+        if (event.key === 'Escape' && this.filter.query()) {
             event.preventDefault();
             event.stopPropagation();
-            this.setQuery('');
+            this.filter.set('');
         } else if (event.key === 'Enter' || event.key === 'ArrowDown') {
             event.preventDefault();
             this.scroller()?.nativeElement.focus();
@@ -370,56 +350,23 @@ export class SubtitlesViewComponent {
         const order = this.order();
         if (!order.length || event.altKey || event.ctrlKey || event.metaKey) return;
         const current = order.findIndex((cue) => cue.index === this.selected());
-        const page = Math.max(
-            1,
-            Math.floor((this.scroller()?.nativeElement.clientHeight ?? 0) / this.virtual.height) - 1,
-        );
-        let position = current;
-        switch (event.key) {
-            case 'ArrowDown':
-                position = current < 0 ? 0 : current + 1;
-                break;
-            case 'ArrowUp':
-                position = current < 0 ? 0 : current - 1;
-                break;
-            case 'PageDown':
-                position = Math.max(0, current) + page;
-                break;
-            case 'PageUp':
-                position = Math.max(0, current) - page;
-                break;
-            case 'Home':
-                position = 0;
-                break;
-            case 'End':
-                position = order.length - 1;
-                break;
-            case 'Enter':
-                if (current >= 0) {
-                    event.preventDefault();
-                    this.showCue(order[current]);
-                }
-                return;
-            default:
-                return;
+        if (event.key === 'Enter') {
+            if (current < 0) return;
+            event.preventDefault();
+            this.showCue(order[current]);
+            return;
         }
+        const page = Math.floor((this.scroller()?.nativeElement.clientHeight ?? 0) / this.virtual.height) - 1;
+        const position = movedCue(event.key, current, order.length, Math.max(1, page));
+        if (position === null) return;
         event.preventDefault();
-        position = Math.max(0, Math.min(order.length - 1, position));
         this.selected.set(order[position].index);
         this.virtual.scrollTo(position);
     }
 
     /** Ctrl+= / Ctrl+− / Ctrl+0 inside the view: the text's size, rather than the whole page's zoom. */
     protected onKeydown(event: KeyboardEvent): void {
-        if (!(event.ctrlKey || event.metaKey) || event.altKey || event.defaultPrevented) return;
-        const step =
-            event.key === '=' || event.key === '+'
-                ? 1
-                : event.key === '-' || event.key === '_'
-                  ? -1
-                  : event.key === '0'
-                    ? 0
-                    : null;
+        const step = textSizeStep(event);
         if (step === null) return;
         event.preventDefault();
         this.reading.changeSize('code', step);
