@@ -1,4 +1,4 @@
-/* ---------- Selection (tagging several files) ---------- */
+/* Selection (tagging several files) */
 
 /* A drawn checkbox: the real one covers it, transparent, so it gets the click itself (with its shift key). */
 .select-box {
