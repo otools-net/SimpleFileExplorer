@@ -208,6 +208,12 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
   record makes inline test calls tall. Build it in a local or a test helper; a positional record of 2–3 obvious
   values stays on one line. It can also wrap a brace-less `foreach` body (IDE0011): run the style check after.
 - `SortField`'s `default` is `Name`, not `Path`.
+- `git stash` in a worktree while a `run.mjs web` waits for a test slot makes that run test the stashed state:
+  rerun after `stash pop`.
+- A plain helper class's host interface types values as `() => T`, not `Signal<T>` (a lambda is not a `Signal`:
+  TS2322). A field initialiser reading a constructor parameter property is risky with ES2022: read it inside the
+  `computed` lambdas.
+- `npx prettier` from the wrong folder downloads its own prettier: check the `cd` before chaining.
 - A `&&` chain after `measure.mjs --check` doesn't stop a commit (it exits 0 when worse, and a `grep` for "Worse"
   succeeds either way): read its output before committing.
 - Client split into plain helper classes created in field initialisers: host callbacks stay lazy

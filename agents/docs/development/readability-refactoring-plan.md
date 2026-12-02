@@ -249,6 +249,16 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   - [x] `video-player` (876 -> 397; 2026-12-02; taps pinned first): `PlayerSource`, `PlayerGestures`, `SeekBar` +
     `SeekPreview` (`frameTile`, spec), `seek-streak` (spec), `player-menus`, `player-keys`, `PlayerFullscreen` +
     `LandscapeLock`, `ControlsVisibility`, `PlayerHints`; its spec is at 797 lines
+  - [x] `context-menu` (787 -> 224; 2026-12-02): `ContextMenu` in `context-menu.service.ts`, `TouchHold`,
+    `page-menus`, `browser-menu` (spec), `context-menu.directive`, `menu-layer`, `menu-target`; `context-menu.ts`
+    re-exports, no import changed; `messages.xlf` locations regenerated
+  - [x] `api.service` (730 -> 66; 2026-12-02): routes in abstract classes by area chained under `Api`
+    (`LibraryRoutes` … `AccessRoutes`, files `api-<area>.ts`); callers, DI and fakes unchanged
+  - [x] `viewer` (722 -> 391; 2026-12-02): `PictureZoom` + `clampAxis` (spec), `ProgressivePicture`, `ViewerSteps`,
+    `ShownFileMenu`, `ViewerLinks`, `runViewerKey` (spec), `viewer-gestures` (spec), `FormatViewLoader`,
+    `useTrickplay`
+  - [ ] Next: `listing.store` (653: a `ListingSelection` class, pure tag-change and insert/recount functions, reveal
+    and refresh moved too, rights as a pure function; its spec pins them), `formats` (644), then the rest
 
 ### Phase 7: rules no tool measures
 
