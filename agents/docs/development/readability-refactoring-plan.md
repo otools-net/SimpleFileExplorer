@@ -339,11 +339,12 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   identical: neither project writes its documentation file; `Sfe.Client` had none missing). The client's exported
   functions (2026-12-02: 54 -> 0, `ts-exports.mjs`; `settingFieldId`, `isSimpleGroup` moved to `settings-keys.ts`
   to keep `settings-form.service.ts` under 400 lines)
-- [ ] Section banners gone with their splits: none left in C#; 31 CSS files of one section got a plain header
+- [x] Section banners gone with their splits: none left in C#; 31 CSS files of one section got a plain header
   comment (2026-12-02); those of `reader.css` (12), `file-management.css` (3) and `admin.css` (2) gone with their
   splits; `account.css`, `files.css`, `folders.css`, `base.css` into folders of parts (2026-12-02, `split-css.mjs`,
-  built client identical; none left in styles). Left: TS `listing.store` 4, `search-box` 2, `viewer` 2,
-  `operations-panel`, `quick-links`, `search-explain`, `search-query` 1 each
+  built client identical). TS (2026-12-02): `listing.store`, `search-explain`, `search-query` held one subject
+  (banners removed); `search-box`: `tagTermAt`, `historyEntryTarget`; drag and drop in `ItemDrops` (operations
+  panel, pinned first) and `QuickLinkDrops`. None left
 - [ ] Client: member order, `protected`/`readonly`. Done: return types of exported functions (2026-12-02: 7 -> 0,
   `ts-exports.mjs --returns`); no `any` left; `)!` assertions (2026-12-02: 127 -> 27 outside specs): signals read
   again after a check narrowed once (`@let`, `as`, a local), `ConfigService.links` / `libraryLinks` throw as `value`

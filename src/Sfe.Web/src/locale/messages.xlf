@@ -6953,7 +6953,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/admin/getting-started/getting-started.component.html:44,45</note>
         <note category="location">src/app/formats/text/text-edit.component.html:58,59</note>
-        <note category="location">src/app/library/quick-links/quick-links.component.ts:61</note>
+        <note category="location">src/app/library/quick-links/quick-links.component.ts:54</note>
         <note category="location">src/app/notifications/notifications.component.ts:19</note>
         <note category="location">src/app/sync/sync-job-editor.component.html:38</note>
         <note category="location">src/app/tags/file-tags.dialog.html:58,59</note>
@@ -9283,7 +9283,7 @@ Space “Holiday photos”
         <note category="location">src/app/dashboard/widgets/places-widget.component.ts:61</note>
         <note category="location">src/app/dashboard/widgets/places-widget.component.ts:77</note>
         <note category="location">src/app/library/home-folder/home-link.component.ts:71</note>
-        <note category="location">src/app/library/quick-links/quick-links.component.ts:93</note>
+        <note category="location">src/app/library/quick-links/quick-links.component.ts:86</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="name" disp="home.name"/> (the top of the library)</source>
@@ -9311,7 +9311,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/dashboard/widgets/places-widget.component.ts:78</note>
         <note category="location">src/app/dashboard/widgets/recent-files-widget.component.ts:79</note>
-        <note category="location">src/app/library/quick-links/quick-links.component.ts:94</note>
+        <note category="location">src/app/library/quick-links/quick-links.component.ts:87</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="place" disp="where"/>: not there any more (moved, renamed or deleted).</source>
@@ -18971,7 +18971,7 @@ Space “Holiday photos”
     <unit id="3768174530928337314">
       <notes>
         <note category="location">src/app/library/quick-links/quick-links.component.html:2,3</note>
-        <note category="location">src/app/library/quick-links/quick-links.component.ts:59</note>
+        <note category="location">src/app/library/quick-links/quick-links.component.ts:52</note>
         <note category="location">src/app/library/selection-bar.component.html:48,49</note>
       </notes>
       <segment>
@@ -18996,7 +18996,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3043352492892713596">
       <notes>
-        <note category="location">src/app/library/quick-links/quick-links.component.ts:57,58</note>
+        <note category="location">src/app/library/quick-links/quick-links.component.ts:50,51</note>
       </notes>
       <segment>
         <source>No quick links yet. Drag folders and files here, or use their pin button, to keep them at hand.</source>
@@ -19004,7 +19004,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5773353299576696241">
       <notes>
-        <note category="location">src/app/library/quick-links/quick-links.component.ts:60</note>
+        <note category="location">src/app/library/quick-links/quick-links.component.ts:53</note>
       </notes>
       <segment>
         <source>Stop editing the quick links.</source>
@@ -19012,7 +19012,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7704896127075432004">
       <notes>
-        <note category="location">src/app/library/quick-links/quick-links.component.ts:62</note>
+        <note category="location">src/app/library/quick-links/quick-links.component.ts:55</note>
       </notes>
       <segment>
         <source>Edit the quick links: move and remove them.</source>
@@ -19020,7 +19020,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7598633143905991818">
       <notes>
-        <note category="location">src/app/library/quick-links/quick-links.component.ts:63</note>
+        <note category="location">src/app/library/quick-links/quick-links.component.ts:56</note>
       </notes>
       <segment>
         <source>Edit the quick links</source>
@@ -19028,7 +19028,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8234634831740239009">
       <notes>
-        <note category="location">src/app/library/quick-links/quick-links.component.ts:76</note>
+        <note category="location">src/app/library/quick-links/quick-links.component.ts:69</note>
       </notes>
       <segment>
         <source>Move <ph id="0" equiv="name" disp="link.name"/> up</source>
@@ -19036,7 +19036,7 @@ Space “Holiday photos”
     </unit>
     <unit id="95040940880468761">
       <notes>
-        <note category="location">src/app/library/quick-links/quick-links.component.ts:80</note>
+        <note category="location">src/app/library/quick-links/quick-links.component.ts:73</note>
       </notes>
       <segment>
         <source>Move <ph id="0" equiv="name" disp="link.name"/> down</source>
@@ -19044,7 +19044,7 @@ Space “Holiday photos”
     </unit>
     <unit id="867537327533689653">
       <notes>
-        <note category="location">src/app/library/quick-links/quick-links.component.ts:84</note>
+        <note category="location">src/app/library/quick-links/quick-links.component.ts:77</note>
       </notes>
       <segment>
         <source>Remove <ph id="0" equiv="name" disp="link.name"/> from the quick links</source>
@@ -19052,7 +19052,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3785193388514254116">
       <notes>
-        <note category="location">src/app/library/quick-links/quick-links.component.ts:209,210</note>
+        <note category="location">src/app/library/quick-links/quick-links.component.ts:124,125</note>
       </notes>
       <segment>
         <source>“<ph id="0" equiv="name" disp="link.name"/>” is not there any more: it was moved, renamed or deleted. Remove its link with ×.</source>
