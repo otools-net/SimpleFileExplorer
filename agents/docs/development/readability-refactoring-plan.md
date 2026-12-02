@@ -195,11 +195,13 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   - [x] `SettingsService.WriteAsync` (6 -> 4: an internal `SettingScope` record struct built in `SaveAsync`),
     `Archives.CompressAsync` (7 -> 5: optional `Read` and `Written` callbacks in `CompressOptions`; `CompressTarget`
     5 -> 3) (2026-12-02)
+  - [x] `measure.mjs` counts expression-bodied methods (`Name(…) =>` up to the `;` closing its brackets;
+    2026-12-02): 3 more with over 5 parameters found, items below
+  - [ ] `RightBuilders.Tenant` (9), `GoogleOAuth.ExchangeCodeAsync` (6), `ScanCoordinator.Describe` (6)
   - [ ] Left: the public settings API (`GetAsync`, `SaveAsync`, `SaveChangesAsync`, `ResetAsync`: level, tenantId,
     userId; `SaveLayerAsync` 5) could take `SettingScope` once public (`SettingsEndpoints`,
     `ConnectionSignInEndpoints`, about 30 test calls); the constructors of `TrickplayService` (8), `ListingIndexer`,
-    `ThumbnailService` (6 singletons each) to accept or split in phase 6; measure.mjs misses expression-bodied
-    members (worth a fix in the tool)
+    `ThumbnailService` (6 singletons each) to accept or split in phase 6
 - [x] Client (2026-12-01): `library-page.onKeydown` (81 -> 11), `openEpub` (`EpubReader`), `openPdf`, `openFlash`
   (`FlashFrame`), `trickplay-hover.attach` (`CardHover`), `search-explain.clausePhrase` (`parseGroup` and
   `item-menu.entries` were within limits); nested: `settings-form.save`, `listing.store.refresh`, `admin-search`,

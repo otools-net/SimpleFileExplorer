@@ -193,6 +193,51 @@ function methodAt(file, lines, braceIndex, indent) {
     };
 }
 
+/** The line ending the member that starts at `start`: brackets closed and a `;`, or -1 at a `{` body or none. */
+function expressionEnd(lines, start, indent) {
+    let depth = 0;
+    for (let i = start; i < lines.length && i < start + 400; i++) {
+        const text = lines[i].trim();
+        if (i > start && text === '{' && indentOf(lines[i]) === indent && depth === 0)
+            return -1;
+        for (const char of text) {
+            if ('([{'.includes(char))
+                depth++;
+            else if (')]}'.includes(char))
+                depth--;
+        }
+        if (depth === 0 && text.endsWith(';'))
+            return i;
+        if (depth < 0)
+            return -1;
+    }
+    return -1;
+}
+
+/** An expression-bodied method (`… Name(…) => …;`) starting at `index`, or null. */
+function expressionMethodAt(file, lines, index, indent) {
+    const first = lines[index].trim();
+    if (!/^[A-Za-z]/.test(first) || CS_STATEMENT.test(first) || CS_TYPE.test(first))
+        return null;
+    const end = expressionEnd(lines, index, indent);
+    if (end < 0)
+        return null;
+    const text = lines.slice(index, end + 1).map(line => line.trim()).join(' ');
+    const arrow = text.indexOf('=>');
+    const header = arrow < 0 ? '' : text.slice(0, arrow).trim();
+    if (!/\)(\s+where\b.*)?$/.test(header) || !isMethodHeader(header))
+        return null;
+    const open = header.indexOf('(');
+    return {
+        file,
+        line: index + 1,
+        name: /([\w.]+)\s*(<[^(]*>)?\s*$/.exec(header.slice(0, open))?.[1] ?? '?',
+        lines: end - index + 1,
+        parameters: countParameters(header, open),
+        depth: braceDepth(lines, index, end + 1),
+    };
+}
+
 function measureCSharp(file, lines) {
     const measured = { functions: [], types: [], constructors: [], templates: [] };
     for (let i = 0; i < lines.length; i++) {
@@ -205,9 +250,13 @@ function measureCSharp(file, lines) {
         if (constructor)
             measured.constructors.push(constructor);
         // Members of a type (4 spaces) and of a type inside it (8).
-        const method = line.trim() === '{' && (indent === 4 || indent === 8) ? methodAt(file, lines, i, indent) : null;
+        const member = indent === 4 || indent === 8;
+        const method = member && line.trim() === '{' ? methodAt(file, lines, i, indent) : null;
         if (method)
             measured.functions.push(method);
+        const expression = member && line.trim() !== '{' ? expressionMethodAt(file, lines, i, indent) : null;
+        if (expression)
+            measured.functions.push(expression);
     }
     return measured;
 }
