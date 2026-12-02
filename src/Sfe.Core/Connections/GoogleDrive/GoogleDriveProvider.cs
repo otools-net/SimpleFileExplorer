@@ -105,14 +105,8 @@ public sealed class GoogleDriveProvider(OutboundPolicy outbound, ProviderSecrets
 
         using var http = outbound.CreateClient(Rule);
         var app = Configured(completion.Options);
-        var tokens = await GoogleOAuth.ExchangeCodeAsync(
-            http,
-            app,
-            code,
-            completion.ReturnAddress,
-            completion.Pending,
-            cancellationToken
-        );
+        var back = new GoogleCodeReturn(code, completion.ReturnAddress, completion.Pending);
+        var tokens = await GoogleOAuth.ExchangeCodeAsync(http, app, back, cancellationToken);
         if (string.IsNullOrEmpty(tokens.RefreshToken) || string.IsNullOrEmpty(tokens.AccessToken))
             throw new RemoteStorageException(RemoteErrorKind.Refused, "Google gave no lasting sign-in.");
 
