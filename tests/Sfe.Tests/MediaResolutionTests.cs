@@ -241,7 +241,17 @@ public sealed class MediaResolutionTests
         var search = _services.Get<FileSearchService>();
         foreach (var sort in new[] { SortField.Resolution, SortField.Duration })
         {
-            var first = (await search.SearchAsync("", "", null, 1, sort, true, TestContext.CancellationToken))!;
+            var first = (
+                await search.SearchAsync(
+                    new SearchAsk
+                    {
+                        Query = "",
+                        Limit = 1,
+                        Order = new(sort, true),
+                    },
+                    TestContext.CancellationToken
+                )
+            )!;
             Assert.AreEqual("Media/Holiday 2020.mp4", first.Items.Single().Path, $"{sort}");
         }
 
@@ -275,7 +285,16 @@ public sealed class MediaResolutionTests
         Assert.IsNull(
             await _services
                 .Get<FileSearchService>()
-                .SearchAsync("", "", after, 10, sort, cancellationToken: TestContext.CancellationToken)
+                .SearchAsync(
+                    new SearchAsk
+                    {
+                        Query = "",
+                        After = after,
+                        Limit = 10,
+                        Order = new(sort),
+                    },
+                    TestContext.CancellationToken
+                )
         );
     }
 
@@ -644,7 +663,7 @@ public sealed class MediaResolutionTests
         (
             await _services
                 .Get<FileSearchService>()
-                .SearchAsync(query, "", null, 100, cancellationToken: TestContext.CancellationToken)
+                .SearchAsync(new SearchAsk { Query = query, Limit = 100 }, TestContext.CancellationToken)
         )!.Items;
 
     private async Task<(int?, int?)> SizeAsync(SfeDbContext db, string relative)

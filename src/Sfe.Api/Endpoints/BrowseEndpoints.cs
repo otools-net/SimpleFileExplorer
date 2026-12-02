@@ -228,16 +228,16 @@ internal static class BrowseEndpoints
         var state = await current.GetAsync();
         if (state.At(paths, path) is not { IsVisible: true })
             return TypedResults.NotFound();
-        var results = await search.SearchAsync(
-            q,
-            path,
-            string.IsNullOrEmpty(after) ? null : after,
-            Clamp(limit, page.DefaultPageSize, page.MaxPageSize),
-            sortField,
-            desc,
-            cancellationToken,
-            state.Visible()
-        );
+        var ask = new SearchAsk
+        {
+            Query = q,
+            Folder = path,
+            After = string.IsNullOrEmpty(after) ? null : after,
+            Limit = Clamp(limit, page.DefaultPageSize, page.MaxPageSize),
+            Order = new ListingOrder(sortField, desc),
+            Visible = state.Visible(),
+        };
+        var results = await search.SearchAsync(ask, cancellationToken);
         return results is null
             ? TypedResults.NotFound()
             : TypedResults.Ok(results with { Items = state.Seen(paths, results.Items) });

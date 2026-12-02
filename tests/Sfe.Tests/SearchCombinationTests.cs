@@ -130,16 +130,21 @@ public sealed partial class SearchCombinationTests
         );
     }
 
-    private async Task<string[]> SearchPathsAsync(string query, string path = "") =>
-        (
+    private async Task<string[]> SearchPathsAsync(string query, string path = "") => (
             (
                 await _services
                     .Get<FileSearchService>()
-                    .SearchAsync(query, path, null, 100, cancellationToken: TestContext.CancellationToken)
+                    .SearchAsync(
+                        new SearchAsk
+                        {
+                            Query = query,
+                            Folder = path,
+                            Limit = 100,
+                        },
+                        TestContext.CancellationToken
+                    )
             ) ?? throw new AssertFailedException("Search scope not found.")
-        )
-            .Items.Select(i => i.Path)
-            .ToArray();
+        ).Items.Select(i => i.Path).ToArray();
 
     /// <summary>
     /// The fixture's media are not real pictures: their resolutions and durations are written into the index.

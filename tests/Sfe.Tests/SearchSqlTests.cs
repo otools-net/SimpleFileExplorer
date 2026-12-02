@@ -124,14 +124,30 @@ public class SearchSqlTests
         }
 
         var token = TestContext.CancellationToken;
+        Task AskAsync(string title, SearchAsk ask) => SearchAsync(title, () => search.SearchAsync(ask, token));
         foreach (var query in Queries)
-            await SearchAsync($"q={query}", () => search.SearchAsync(query, "", null, 100, cancellationToken: token));
-        await SearchAsync("in Media", () => search.SearchAsync("e", "Media", null, 100, cancellationToken: token));
+            await AskAsync($"q={query}", new SearchAsk { Query = query, Limit = 100 });
+        await AskAsync(
+            "in Media",
+            new SearchAsk
+            {
+                Query = "e",
+                Folder = "Media",
+                Limit = 100,
+            }
+        );
         var visible = new PathFilter([
             new PathRegion("Media", []),
             new PathRegion("RepeatedDir", ["RepeatedDir/ChildDir"]),
         ]);
-        await SearchAsync("folder rules", () => search.SearchAsync("e", "", null, 100, default, false, token, visible));
+        var withRules = new SearchAsk
+        {
+            Query = "e",
+            Limit = 100,
+            Order = new(SortField.Name),
+            Visible = visible,
+        };
+        await AskAsync("folder rules", withRules);
         foreach (var sort in Enum.GetValues<SortField>())
         {
             foreach (var descending in new[] { false, true })
@@ -139,12 +155,16 @@ public class SearchSqlTests
                 string? after = null;
                 for (var page = 1; page <= 3; page++)
                 {
-                    var asked = after;
+                    var ask = new SearchAsk
+                    {
+                        Query = "",
+                        After = after,
+                        Limit = 2,
+                        Order = new(sort, descending),
+                    };
                     var title = $"sort={sort} desc={descending} page={page}";
                     SearchResults? results = null;
-                    await SearchAsync(title, async () =>
-                        results = await search.SearchAsync("", "", asked, 2, sort, descending, token)
-                    );
+                    await SearchAsync(title, async () => results = await search.SearchAsync(ask, token));
                     after = results!.Next;
                 }
             }

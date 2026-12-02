@@ -339,7 +339,16 @@ public sealed partial class SearchCombinationTests
                 do
                 {
                     var page = (
-                        await search.SearchAsync(query, "", after, 3, sort, descending, TestContext.CancellationToken)
+                        await search.SearchAsync(
+                            new SearchAsk
+                            {
+                                Query = query,
+                                After = after,
+                                Limit = 3,
+                                Order = new(sort, descending),
+                            },
+                            TestContext.CancellationToken
+                        )
                     )!;
                     total ??= page.Total;
                     paths.AddRange(page.Items.Select(i => i.Path));

@@ -335,7 +335,7 @@ public sealed class SettingsTests
         (
             await _services
                 .Get<FileSearchService>()
-                .SearchAsync(query, "", null, 200, cancellationToken: TestContext.CancellationToken)
+                .SearchAsync(new SearchAsk { Query = query, Limit = 200 }, TestContext.CancellationToken)
         )!
             .Items.Select(i => i.Name)
             .ToArray();

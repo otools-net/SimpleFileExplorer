@@ -45,7 +45,7 @@ public sealed partial class TaggingTests
         var found = (
             await _services
                 .Get<FileSearchService>()
-                .SearchAsync("photo", "", null, 10, cancellationToken: TestContext.CancellationToken)
+                .SearchAsync(new SearchAsk { Query = "photo", Limit = 10 }, TestContext.CancellationToken)
         )!.Items.Single();
         var listing = _services.Get<Otools.Net.Sfe.Core.Library.LibraryBrowser>().List("Media", 0, 10)!;
         var listed = await Tags.AttachIndexDataAsync(listing.Items, TestContext.CancellationToken);
@@ -142,7 +142,15 @@ public sealed partial class TaggingTests
         await SearchNamesAsync("t:tag_08 -t:\"tag 09\"");
         await _services
             .Get<FileSearchService>()
-            .SearchAsync("t:\"tag 10\"", "", "RFile1.txt", 10, cancellationToken: TestContext.CancellationToken);
+            .SearchAsync(
+                new SearchAsk
+                {
+                    Query = "t:\"tag 10\"",
+                    After = "RFile1.txt",
+                    Limit = 10,
+                },
+                TestContext.CancellationToken
+            );
         Assert.IsTrue(await Tags.RecordViewedAsync("RFile1.txt", TestContext.CancellationToken));
         Assert.IsFalse(await Tags.RecordViewedAsync("Media", TestContext.CancellationToken));
 
@@ -199,7 +207,16 @@ public sealed partial class TaggingTests
             var page = (
                 await _services
                     .Get<FileSearchService>()
-                    .SearchAsync(query, path, after, 500, cancellationToken: TestContext.CancellationToken)
+                    .SearchAsync(
+                        new SearchAsk
+                        {
+                            Query = query,
+                            Folder = path,
+                            After = after,
+                            Limit = 500,
+                        },
+                        TestContext.CancellationToken
+                    )
             )!;
             count += page.Items.Count;
             after = page.Next;
@@ -253,16 +270,21 @@ public sealed partial class TaggingTests
         Assert.AreEqual(0, progress.Errors);
     }
 
-    private async Task<string[]> SearchNamesAsync(string query, string path = "") =>
-        (
+    private async Task<string[]> SearchNamesAsync(string query, string path = "") => (
             (
                 await _services
                     .Get<FileSearchService>()
-                    .SearchAsync(query, path, null, 100, cancellationToken: TestContext.CancellationToken)
+                    .SearchAsync(
+                        new SearchAsk
+                        {
+                            Query = query,
+                            Folder = path,
+                            Limit = 100,
+                        },
+                        TestContext.CancellationToken
+                    )
             ) ?? throw new AssertFailedException("Search scope not found.")
-        )
-            .Items.Select(i => i.Name)
-            .ToArray();
+        ).Items.Select(i => i.Name).ToArray();
 
     private Task<SfeDbContext> CreateDbAsync() =>
         _services.Get<IDbContextFactory<SfeDbContext>>().CreateDbContextAsync(TestContext.CancellationToken);

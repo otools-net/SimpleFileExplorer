@@ -36,43 +36,26 @@ public sealed class FileSearchService(
         f.TagLinks.Select(l => l.TagId).ToList()
     );
 
-    /// <param name="after">
-    /// Cursor of the previous page (<see cref="SearchResults.Next"/>) for the same sort; null for the first page.
-    /// </param>
-    /// <param name="sort">
-    /// <see cref="SortField.Path"/> (the default) groups the results by folder; <see cref="SortField.Name"/> sorts by
-    /// file name without extension. Ties are broken by ascending path in both directions, as when browsing.
-    /// <see cref="SortField.Duration"/> and <see cref="SortField.Resolution"/> (width × height) list the files whose
-    /// value is known first, then the others by path, in both directions.
-    /// </param>
-    /// <param name="visible">Where the asker may see files (folder rules); null = everywhere.</param>
-    /// <returns>null when <paramref name="relativeDirectory"/> or <paramref name="after"/> is not valid.</returns>
+    /// <returns>null when <see cref="SearchAsk.Folder"/> or <see cref="SearchAsk.After"/> is not valid.</returns>
     /// <remarks>
     /// Results are paged by key (<see cref="SearchPages"/>). The cursor of the path sort is the last path; the other
     /// sorts put the last value before it.
     /// </remarks>
-    public async Task<SearchResults?> SearchAsync(
-        string? query,
-        string? relativeDirectory,
-        string? after,
-        int limit,
-        SortField sort = SortField.Path,
-        bool descending = false,
-        CancellationToken cancellationToken = default,
-        PathFilter? visible = null
-    )
+    public async Task<SearchResults?> SearchAsync(SearchAsk ask, CancellationToken cancellationToken = default)
     {
-        if (!paths.TryResolve(relativeDirectory, out var directory))
+        var (sort, descending) = ask.Order;
+        var limit = ask.Limit;
+        if (!paths.TryResolve(ask.Folder, out var directory))
             return null;
         SearchCursor? cursor = null;
-        if (after is not null && (cursor = ParseCursor(after, sort)) is null)
+        if (ask.After is not null && (cursor = ParseCursor(ask.After, sort)) is null)
             return null;
 
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var parsed = SearchQuery.Parse(query);
+        var parsed = SearchQuery.Parse(ask.Query);
         var graph = await TagGraph.LoadAsync(db, cancellationToken);
         var terms = SearchTagTerms.Of(parsed, graph);
-        var files = Matches(db, parsed, terms, directory).WhereVisible(db, visible, f => f.FullName, paths);
+        var files = Matches(db, parsed, terms, directory).WhereVisible(db, ask.Visible, f => f.FullName, paths);
 
         // The tags the search names (not their descendants) become the "last searched" ones. Next pages of the same
         // search don't count again, nor count the matches again.
@@ -85,8 +68,8 @@ public sealed class FileSearchService(
         }
 
         // Fetch one extra row to know whether another page exists without a COUNT query.
-        var ask = new SearchPageAsk(sort, descending, cursor, limit + 1);
-        var rows = await SearchPages.ReadAsync(files, ask, ToRow, cancellationToken);
+        var page = new SearchPageAsk(sort, descending, cursor, limit + 1);
+        var rows = await SearchPages.ReadAsync(files, page, ToRow, cancellationToken);
 
         var items = new List<LibraryItem>(Math.Min(rows.Count, limit));
         foreach (var row in rows.Take(limit))
@@ -100,7 +83,7 @@ public sealed class FileSearchService(
             next = SearchCursor.Of(sort, rows[limit - 1], lastPath);
 
         return new SearchResults(
-            Query: query ?? string.Empty,
+            Query: ask.Query ?? string.Empty,
             Path: paths.ToRelative(directory) ?? string.Empty,
             Items: items,
             Limit: limit,

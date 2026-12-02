@@ -255,7 +255,7 @@ public sealed class IndexAndSearchTests
         );
         var results = await services
             .Get<FileSearchService>()
-            .SearchAsync("r:>100x100", "", null, 10, cancellationToken: TestContext.CancellationToken);
+            .SearchAsync(new SearchAsk { Query = "r:>100x100", Limit = 10 }, TestContext.CancellationToken);
 
         Assert.IsNotNull(results?.Total);
         Assert.IsEmpty(recorder.Warnings);
@@ -290,13 +290,32 @@ public sealed class IndexAndSearchTests
 
         var search = _services.Get<FileSearchService>();
         var all = (
-            await search.SearchAsync("", "", null, 1000, sort, descending, TestContext.CancellationToken)
+            await search.SearchAsync(
+                new SearchAsk
+                {
+                    Query = "",
+                    Limit = 1000,
+                    Order = new(sort, descending),
+                },
+                TestContext.CancellationToken
+            )
         )!.Items;
         var paged = new List<LibraryItem>();
         string? after = null;
         do
         {
-            var page = (await search.SearchAsync("", "", after, 2, sort, descending, TestContext.CancellationToken))!;
+            var page = (
+                await search.SearchAsync(
+                    new SearchAsk
+                    {
+                        Query = "",
+                        After = after,
+                        Limit = 2,
+                        Order = new(sort, descending),
+                    },
+                    TestContext.CancellationToken
+                )
+            )!;
             paged.AddRange(page.Items);
             after = page.Next;
         } while (after is not null);
@@ -325,12 +344,14 @@ public sealed class IndexAndSearchTests
         var search = _services.Get<FileSearchService>();
         Assert.IsNull(
             await search.SearchAsync(
-                "File",
-                "",
-                first.Next,
-                2,
-                SortField.Size,
-                cancellationToken: TestContext.CancellationToken
+                new SearchAsk
+                {
+                    Query = "File",
+                    After = first.Next,
+                    Limit = 2,
+                    Order = new(SortField.Size),
+                },
+                TestContext.CancellationToken
             )
         );
     }
@@ -343,7 +364,15 @@ public sealed class IndexAndSearchTests
         Assert.IsNull(
             await _services
                 .Get<FileSearchService>()
-                .SearchAsync("File", "", "../outside", 10, cancellationToken: TestContext.CancellationToken)
+                .SearchAsync(
+                    new SearchAsk
+                    {
+                        Query = "File",
+                        After = "../outside",
+                        Limit = 10,
+                    },
+                    TestContext.CancellationToken
+                )
         );
     }
 
@@ -355,7 +384,15 @@ public sealed class IndexAndSearchTests
         Assert.IsNull(
             await _services
                 .Get<FileSearchService>()
-                .SearchAsync("File", "../outside", null, 10, cancellationToken: TestContext.CancellationToken)
+                .SearchAsync(
+                    new SearchAsk
+                    {
+                        Query = "File",
+                        Folder = "../outside",
+                        Limit = 10,
+                    },
+                    TestContext.CancellationToken
+                )
         );
     }
 
@@ -558,7 +595,16 @@ public sealed class IndexAndSearchTests
     private async Task<SearchResults> SearchAsync(string query, string path, string? after = null, int limit = 100) =>
         await _services
             .Get<FileSearchService>()
-            .SearchAsync(query, path, after, limit, cancellationToken: TestContext.CancellationToken)
+            .SearchAsync(
+                new SearchAsk
+                {
+                    Query = query,
+                    Folder = path,
+                    After = after,
+                    Limit = limit,
+                },
+                TestContext.CancellationToken
+            )
         ?? throw new AssertFailedException("Search scope not found.");
 
     private async Task<string[]> SearchNamesAsync(string query) =>

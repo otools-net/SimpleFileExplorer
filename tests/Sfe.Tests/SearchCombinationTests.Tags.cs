@@ -149,7 +149,15 @@ public sealed partial class SearchCombinationTests
         var items = (
             await _services
                 .Get<FileSearchService>()
-                .SearchAsync("t:animal", "Media", null, 100, cancellationToken: TestContext.CancellationToken)
+                .SearchAsync(
+                    new SearchAsk
+                    {
+                        Query = "t:animal",
+                        Folder = "Media",
+                        Limit = 100,
+                    },
+                    TestContext.CancellationToken
+                )
         )!.Items;
 
         // The tags set on the file, not the parents they are found through.

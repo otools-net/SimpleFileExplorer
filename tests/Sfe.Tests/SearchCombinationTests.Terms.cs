@@ -64,14 +64,22 @@ public sealed partial class SearchCombinationTests
     {
         // Known values in order, then every other file (unknown or unreadable) by path, whichever the direction.
         var search = _services.Get<FileSearchService>();
-        var all = (await search.SearchAsync("", "", null, 100, sort, descending, TestContext.CancellationToken))!
-            .Items.Select(i => i.Path)
-            .ToArray();
+        var all = (
+            await search.SearchAsync(
+                new SearchAsk
+                {
+                    Query = "",
+                    Limit = 100,
+                    Order = new(sort, descending),
+                },
+                TestContext.CancellationToken
+            )
+        )!.Items.Select(i => i.Path).ToArray();
         var expected = known.Split('|');
         CollectionAssert.AreEqual(expected, all.Take(expected.Length).ToArray());
         var rest = all.Skip(expected.Length).ToArray();
         var byPath = (
-            await search.SearchAsync("", "", null, 100, SortField.Path, false, TestContext.CancellationToken)
+            await search.SearchAsync(new SearchAsk { Query = "", Limit = 100 }, TestContext.CancellationToken)
         )!.Items.Select(i => i.Path);
         CollectionAssert.AreEqual(byPath.Where(rest.Contains).ToArray(), rest);
         Assert.HasCount(20, all);
@@ -85,7 +93,16 @@ public sealed partial class SearchCombinationTests
             do
             {
                 var page = (
-                    await search.SearchAsync("", "", after, size, sort, descending, TestContext.CancellationToken)
+                    await search.SearchAsync(
+                        new SearchAsk
+                        {
+                            Query = "",
+                            After = after,
+                            Limit = size,
+                            Order = new(sort, descending),
+                        },
+                        TestContext.CancellationToken
+                    )
                 )!;
                 paged.AddRange(page.Items.Select(i => i.Path));
                 after = page.Next;
@@ -223,7 +240,7 @@ public sealed partial class SearchCombinationTests
             (
                 await services
                     .Get<FileSearchService>()
-                    .SearchAsync(query, "", null, 100, cancellationToken: TestContext.CancellationToken)
+                    .SearchAsync(new SearchAsk { Query = query, Limit = 100 }, TestContext.CancellationToken)
             )!
                 .Items.Select(i => i.Path)
                 .ToArray();
@@ -239,7 +256,7 @@ public sealed partial class SearchCombinationTests
         var items = (
             await _services
                 .Get<FileSearchService>()
-                .SearchAsync("*media", "", null, 100, cancellationToken: TestContext.CancellationToken)
+                .SearchAsync(new SearchAsk { Query = "*media", Limit = 100 }, TestContext.CancellationToken)
         )!.Items;
 
         Assert.AreEqual(5400.4, items.Single(i => i.Path == Holiday).Duration);

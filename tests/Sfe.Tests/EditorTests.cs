@@ -11,7 +11,6 @@ using Otools.Net.Sfe.Api.Endpoints;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Editing;
-using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Search;
 using Otools.Net.Sfe.Core.Settings;
 using Otools.Net.Sfe.Tests.Infrastructure;
@@ -64,7 +63,7 @@ public sealed class EditorTests
             TestContext.CancellationToken
         );
         var search = await core.Get<FileSearchService>()
-            .SearchAsync("photo", null, null, 10, SortField.Path, false, TestContext.CancellationToken);
+            .SearchAsync(new SearchAsk { Query = "photo", Limit = 10 }, TestContext.CancellationToken);
 
         Assert.AreEqual(EditedImageOutcome.Saved, first.Outcome, first.Message);
         Assert.AreEqual(new EditedImage("Edited/Media/photo.png", 640, 480, Png(640, 480).Length), first.Image);
@@ -324,7 +323,7 @@ public sealed class EditorTests
             TestContext.CancellationToken
         );
         var search = await core.Get<FileSearchService>()
-            .SearchAsync("beach", null, null, 10, SortField.Path, false, TestContext.CancellationToken);
+            .SearchAsync(new SearchAsk { Query = "beach", Limit = 10 }, TestContext.CancellationToken);
 
         Assert.AreEqual(EditedImageOutcome.Saved, saved.Outcome, saved.Message);
         Assert.IsNotNull(saved.Written!.TrashId, "The previous version is in the trash");
