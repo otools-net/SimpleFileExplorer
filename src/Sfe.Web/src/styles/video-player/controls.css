@@ -1,0 +1,157 @@
+/* The controls: one row of buttons and times, the speed menu, toggles, the seek buttons. */
+
+.player-controls {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 28px 10px 6px;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
+    transition: opacity 0.25s;
+    /* Its fading top is the picture's: taps there reach the picture (and Play), not the bar. */
+    pointer-events: none;
+}
+.player.controls-visible .player-controls > * {
+    pointer-events: auto;
+}
+
+.player:not(.controls-visible) .player-controls {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* One line (overflow.css): the buttons that don't fit go into its "⋯" menu, from the right. */
+.player-row {
+    gap: 2px;
+}
+.player-time,
+.player-time-length {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.player-time {
+    margin-left: 8px;
+}
+.player-time-length {
+    padding-left: 2px;
+}
+/*
+ * The buttons after the time on the right: the free room after the last part of the time shown (margins aren't
+ * measured).
+ */
+.player-time-length,
+.player-time:has(+ .player-time-length[data-overflowed]) {
+    margin-right: auto;
+}
+
+.player-button {
+    display: grid;
+    place-items: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+}
+
+.player-button:hover {
+    background: rgb(255 255 255 / 0.15);
+}
+.player-button .icon {
+    width: 24px;
+    height: 24px;
+}
+.player-speed {
+    font: 700 13px var(--font);
+}
+
+/* The rates, opened above the speed button; the player is always dark. */
+.player-speed-wrap {
+    position: relative;
+}
+.player-speed-menu {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 6px);
+    z-index: 2;
+    display: grid;
+    min-width: 76px;
+    overflow: hidden auto;
+    padding: 4px;
+    border-radius: 8px;
+    background: rgb(20 20 20 / 0.92);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.5);
+}
+.player-speed-menu > button {
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #fff;
+    font: 600 13px var(--font);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+.player-speed-menu > button:hover {
+    background: rgb(255 255 255 / 0.15);
+}
+.player-speed-menu > button.on {
+    color: var(--accent);
+    font-weight: 700;
+}
+.player-speed-menu.wide {
+    grid-template-columns: repeat(3, auto);
+}
+
+/* A phone: a sheet at the bottom (phone-sheets.css), the rates in three columns of large buttons. */
+@media (max-width: 640px) {
+    .player-speed-menu,
+    .player-speed-menu.wide {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        padding: 10px 10px 0;
+    }
+    .player-speed-menu > button {
+        min-height: 44px;
+        font-size: 15px;
+        text-align: center;
+    }
+}
+
+/* A button that stays on (loop): in the accent colour, with a dot under the icon. */
+.player-toggle {
+    position: relative;
+}
+.player-toggle.on {
+    color: var(--accent);
+}
+.player-toggle.on::after {
+    content: '';
+    position: absolute;
+    bottom: 3px;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* The jump in seconds (Sfe:Player:SeekSeconds), inside the circle of the back/forward icons. */
+.player-seek-button > * {
+    grid-area: 1 / 1;
+}
+.player-step {
+    margin-top: 1px;
+    font: 700 8px/1 var(--font);
+    pointer-events: none;
+}
+.player-step.long {
+    font-size: 6.5px;
+    letter-spacing: -0.02em;
+}
