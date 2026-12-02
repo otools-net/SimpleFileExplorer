@@ -92,19 +92,24 @@ public sealed class EditedImages(
             );
         }
 
+        await TryIndexAsync(target, cancellationToken);
+
+        var relative = paths.ToRelative(target)!;
+        logger.LogInformation("Saved the edited version of {Source} as {Target}", source, relative);
+        return new(EditedImageOutcome.Saved, new EditedImage(relative, size.Width, size.Height, buffer.Length));
+    }
+
+    /// <summary>The edited picture saved indexed; best effort (the file is there: the next scan indexes it).</summary>
+    private async Task TryIndexAsync(string target, CancellationToken cancellationToken)
+    {
         try
         {
             await indexer.IndexFilesAsync([target], cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            // The file is there: the next scan indexes it.
             logger.LogWarning(ex, "Cannot index the edited picture {Path}", target);
         }
-
-        var relative = paths.ToRelative(target)!;
-        logger.LogInformation("Saved the edited version of {Source} as {Target}", source, relative);
-        return new(EditedImageOutcome.Saved, new EditedImage(relative, size.Width, size.Height, buffer.Length));
     }
 
     /// <summary>
