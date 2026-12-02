@@ -287,6 +287,8 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
     (`reading/text-size-key.ts`: csv, subtitles, text, markdown, epub keep their own copy and could use it)
   - [x] `csv-view` (481 -> 357; 2026-12-02): `CsvGrid` (text, separator, header, filter, sort, cell selected and
     what they make; `isSelected` for the template), `textSizeStep`
+  - [x] `text-view` (469 -> 391): `text-menus` (parts, follow, wrap, go to line; spec), `textSizeStep`, forwarders
+    as fields
   - [ ] Left (2026-12-02): `file-transfers` (496), `csv-view` (481: its keys and cell selection like
     `JsonOutline`, sort and filter in a `CsvTable`, `textSizeStep`), `text-view` (469), `admin-page` (463),
     `subtitles-view` (451), `image-editor.dialog` (449)

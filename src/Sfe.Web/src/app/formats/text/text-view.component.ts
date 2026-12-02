@@ -31,6 +31,8 @@ import { TextSession } from './text-session';
 import { findEntry, lineNumbersEntry, readingEntry } from '../toolbar-entries';
 import { textViewTexts } from './text-texts';
 import { FILE_SOURCE } from '../file-source';
+import { textSizeStep } from '../reading/text-size-key';
+import { followEntry, goToLineEntry, partsEntry, wrapEntry } from './text-menus';
 
 /** The encodings a file can be read with (Reopen with encoding), and those it can be saved in. */
 const READ_ENCODINGS = ['utf-8', 'windows-1252', 'utf-16le', 'utf-16be'];
@@ -112,79 +114,16 @@ export class TextViewComponent {
     protected readonly texts = textViewTexts;
     /** The toolbar's buttons in its "⋯" menu, when they don't fit (the editing actions stay). */
     protected readonly more = {
-        parts: (): MenuEntry => {
-            const shown = this.part();
-            const first = !shown || shown.offset === 0 || this.loadingPart();
-            const last = !shown || shown.end >= shown.size || this.loadingPart();
-            const texts = this.texts;
-            return {
-                id: 'parts',
-                label: texts.parts(),
-                icon: 'rows',
-                title: texts.partsHint(),
-                submenu: () => [
-                    {
-                        id: 'part-start',
-                        label: texts.start(),
-                        icon: 'up',
-                        title: texts.startHint(),
-                        disabled: first,
-                        run: () => void this.openPart(0),
-                    },
-                    {
-                        id: 'part-previous',
-                        label: texts.earlier(),
-                        icon: 'left',
-                        title: texts.earlierHint(),
-                        disabled: first,
-                        run: () => this.previousPart(),
-                    },
-                    {
-                        id: 'part-next',
-                        label: texts.later(),
-                        icon: 'right',
-                        title: texts.laterHint(),
-                        disabled: last,
-                        run: () => void this.openPart(shown!.end),
-                    },
-                    {
-                        id: 'part-end',
-                        label: texts.end(),
-                        icon: 'down',
-                        title: texts.endHint(),
-                        disabled: last,
-                        run: () => void this.openPart(-1),
-                    },
-                ],
-            };
-        },
-        follow: (): MenuEntry => ({
-            id: 'follow',
-            label: this.texts.follow(),
-            icon: 'down',
-            title: this.texts.followHint(),
-            checked: this.following(),
-            run: () => this.toggleFollow(),
-        }),
-        wrap: (): MenuEntry => ({
-            id: 'wrap',
-            label: this.texts.wrap(),
-            icon: 'wrap',
-            title: this.texts.wrapHint(),
-            checked: this.own().wrap,
-            run: () => this.toggle('wrap'),
-        }),
+        parts: (): MenuEntry =>
+            partsEntry(this.part(), this.loadingPart(), {
+                open: (offset) => void this.openPart(offset),
+                previous: () => this.previousPart(),
+            }),
+        follow: (): MenuEntry => followEntry(this.following(), () => this.toggleFollow()),
+        wrap: (): MenuEntry => wrapEntry(this.own().wrap, () => this.toggle('wrap')),
         lineNumbers: (): MenuEntry => lineNumbersEntry(this.own().lineNumbers, () => this.toggle('lineNumbers')),
         find: (): MenuEntry => findEntry(this.state() !== 'ready', () => this.editor?.find(), this.texts.findHint()),
-        goToLine: (): MenuEntry => ({
-            id: 'goToLine',
-            label: this.texts.goToLine(),
-            icon: 'goto-line',
-            shortcut: 'Ctrl+Alt+G',
-            title: this.texts.goToLineHint(),
-            disabled: this.state() !== 'ready',
-            run: () => this.editor?.goToLine(),
-        }),
+        goToLine: (): MenuEntry => goToLineEntry(this.state() !== 'ready', () => this.editor?.goToLine()),
         reading: (): MenuEntry => readingEntry(this.panelOpen(), () => this.panelOpen.set(!this.panelOpen())),
     };
     private cancel: AbortSignal | null = null;
@@ -196,6 +135,9 @@ export class TextViewComponent {
     protected readonly readEncodings = READ_ENCODINGS;
     protected readonly saveEncodings = SAVE_ENCODINGS;
     protected readonly saveLineEndings = SAVE_LINE_ENDINGS;
+    protected readonly encodingName = encodingName;
+    protected readonly lineEndingName = lineEndingName;
+    protected readonly size = formatSize;
 
     /** The reading preferences that apply: those of its format's profile. */
     protected readonly profile = computed(() => this.format()?.profile ?? 'code');
@@ -404,14 +346,6 @@ export class TextViewComponent {
         this.reading.update(this.profile(), { [key]: !this.own()[key] });
     }
 
-    protected encodingName(encoding: string): string {
-        return encodingName(encoding);
-    }
-
-    protected lineEndingName(ending: string): string {
-        return lineEndingName(ending);
-    }
-
     /** An encoding to read with: UTF-8 shows as "with BOM" for a file that has the mark. */
     protected readName(encoding: string, fileEncoding: string): string {
         return encodingName(encoding === 'utf-8' && fileEncoding === 'utf-8-bom' ? fileEncoding : encoding);
@@ -421,25 +355,13 @@ export class TextViewComponent {
         return readEncoding(encoding);
     }
 
-    protected size(bytes: number): string {
-        return formatSize(bytes);
-    }
-
     protected valueOf(event: Event): string {
         return (event.target as HTMLSelectElement).value;
     }
 
     /** Ctrl+= / Ctrl+− / Ctrl+0 inside the view: the text's size, rather than the whole page's zoom. */
     protected onKeydown(event: KeyboardEvent): void {
-        if (!(event.ctrlKey || event.metaKey) || event.altKey || event.defaultPrevented) return;
-        const step =
-            event.key === '=' || event.key === '+'
-                ? 1
-                : event.key === '-' || event.key === '_'
-                  ? -1
-                  : event.key === '0'
-                    ? 0
-                    : null;
+        const step = textSizeStep(event);
         if (step === null) return;
         event.preventDefault();
         this.reading.changeSize(this.profile(), step);
