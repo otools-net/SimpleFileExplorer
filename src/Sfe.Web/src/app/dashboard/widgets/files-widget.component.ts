@@ -73,7 +73,8 @@ export class FilesWidgetComponent implements OnInit {
         return !listing?.path ? this.config.libraryName() : `/${listing.path}`;
     });
     protected readonly counts = computed(() => {
-        const listing = this.listing()!;
+        const listing = this.listing();
+        if (!listing) return '';
         const folders = listing.directoryCount;
         const files = listing.fileCount;
         return icu(

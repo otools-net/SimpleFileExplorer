@@ -186,6 +186,7 @@ export class ArchiveViewComponent {
     protected readonly step = (direction: -1 | 1): void => this.viewer.step(direction);
     protected readonly previousEntry = (): MenuEntry => stepEntry(-1, this.viewer);
     protected readonly nextEntry = (): MenuEntry => stepEntry(1, this.viewer);
+    // Offered only with an entry shown (the template's `viewing()` block).
     protected readonly newTabEntry = (): MenuEntry => newTabEntry(this.entryUrl(this.viewing()!.entry, false));
     protected readonly downloadEntry = (): MenuEntry => downloadEntry(this.entryUrl(this.viewing()!.entry, true));
 

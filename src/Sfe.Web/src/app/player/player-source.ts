@@ -68,11 +68,8 @@ export class PlayerSource {
 
     /** A converted video playing from the start asks the server for its length. */
     start(): void {
-        if (this.playback().streamed)
-            void this.host
-                .stream()!
-                .probe()
-                .then((probe) => this.setStreamLength(probe));
+        const stream = this.host.stream();
+        if (this.playback().streamed && stream) void stream.probe().then((probe) => this.setStreamLength(probe));
     }
 
     /** Goes to `seconds` into the video: within a conversion when it got there, else by asking for one from there. */

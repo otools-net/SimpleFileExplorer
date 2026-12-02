@@ -88,7 +88,8 @@ export class PdfViewComponent {
     protected readonly more = {
         zoom: (): MenuEntry => {
             const current = this.scaleValue();
-            const choices = [...SCALES, ...(this.customScale() ? [this.customScale()!] : [])];
+            const custom = this.customScale();
+            const choices = [...SCALES, ...(custom ? [custom] : [])];
             return {
                 id: 'zoom',
                 label: pdfTexts.zoom(choices.find((choice) => choice.value === current)?.label ?? current),
@@ -157,9 +158,7 @@ export class PdfViewComponent {
     /** A zoom not in the list (Ctrl+= from 300 %, a number typed): shown as its percentage. */
     protected readonly customScale = computed(() => {
         const value = this.scaleValue();
-        return SCALES.some((choice) => choice.value === value)
-            ? null
-            : { value, label: pdfTexts.scale(value) };
+        return SCALES.some((choice) => choice.value === value) ? null : { value, label: pdfTexts.scale(value) };
     });
     protected readonly downloadUrl = computed(() =>
         this.fileHost.can(Rights.download) ? this.fileSource.download(this.item()) : null,
@@ -167,12 +166,7 @@ export class PdfViewComponent {
     protected readonly details = computed(() => {
         const size = this.item().size;
         return joinParts(
-            [
-                'PDF',
-                pdfTexts.pageCount(this.pages()),
-                size ? formatSize(size) : null,
-                this.title(),
-            ],
+            ['PDF', pdfTexts.pageCount(this.pages()), size ? formatSize(size) : null, this.title()],
             '  ·  ',
         );
     });

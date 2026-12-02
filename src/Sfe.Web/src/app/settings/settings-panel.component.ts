@@ -46,6 +46,7 @@ export class SettingsPanelComponent {
     private readonly injector = inject(Injector);
     private readonly trickplayStatus = viewChild(TrickplayStatusComponent);
 
+    // `tab` names one of `TABS`: the pages showing the panel take it from there.
     protected readonly schema = computed(() => TABS.find((tab) => tab.id === this.tab())!);
     /** In the simple view, a tab without any of its settings shows a way to the full view instead. */
     protected readonly onlyAdvanced = computed(

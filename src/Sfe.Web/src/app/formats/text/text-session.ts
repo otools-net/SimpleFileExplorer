@@ -154,7 +154,8 @@ export class TextSession {
     /** Back to reading; unsaved changes are given up (when the person agrees). */
     stopEdit(): void {
         if (this.dirty() && !confirm($localize`Give up your changes to this file?`)) return;
-        if (this.dirty()) this.editor?.replace(this.file()!.text);
+        const file = this.file();
+        if (this.dirty() && file) this.editor?.replace(file.text);
         this.dirty.set(false);
         this.problem.set(null);
         this.editing.set(false);
@@ -168,6 +169,7 @@ export class TextSession {
         if (this.problem()?.kind === 'not-encodable') this.problem.set(null);
     }
 
+    /** Saving runs on a file shown, in the editor. */
     private toSave(): TextToSave {
         const file = this.file()!;
         return {

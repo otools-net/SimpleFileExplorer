@@ -68,7 +68,7 @@ export class JsonOutline {
     openAll(): void {
         const document = this.document();
         if (!document) return;
-        const from = this.selectedRow()?.container ? this.selected()! : '';
+        const from = this.selectedRow()?.container ? (this.selected() ?? '') : '';
         const open = expandAll(document.root, undefined, from);
         this.expanded.update((expanded) => new Set([...expanded, ...open]));
     }

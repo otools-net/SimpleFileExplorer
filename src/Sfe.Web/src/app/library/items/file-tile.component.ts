@@ -102,6 +102,7 @@ abstract class FileItemBase {
         const hover = inject(TrickplayHoverService);
         const animated = inject(AnimatedHoverService);
         const destroyRef = inject(DestroyRef);
+        // After the first render, the preview's container is there.
         afterNextRender(() => {
             if (this.isVideo())
                 hover.attach(

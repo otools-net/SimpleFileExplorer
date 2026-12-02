@@ -38,6 +38,7 @@
                     With another library folder, the first space shows other files: the next scan treats the files of
                     the old folder as gone (tagged ones are kept as moved files for a while).
                 </p>
+                <!-- Unlock sets the settings with the token. -->
                 <sfe-installation-form [token]="token()!" [initial]="settings()!" />
                 @if (restartRequired()) {
                     <p

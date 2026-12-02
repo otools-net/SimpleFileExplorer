@@ -261,8 +261,8 @@ export class JsonViewComponent {
     }
 
     protected readonly size = (row: JsonRow): string => sizeOf(row.node);
-    protected readonly preview = (row: JsonRow): string => previewOf(row.node, this.document()!.text);
-    protected readonly value = (row: JsonRow): string => sourceOf(row.node, this.document()!.text);
+    protected readonly preview = (row: JsonRow): string => previewOf(row.node, this.document()?.text ?? '');
+    protected readonly value = (row: JsonRow): string => sourceOf(row.node, this.document()?.text ?? '');
     protected readonly valueClass = (row: JsonRow): string => `json-value ${valueClass(row.node)}`;
     protected readonly problemLine = (problem: JsonProblem): string => problemLine(problem, this.problems().length - 1);
     protected readonly path = (row: JsonRow): string => pathLabel(row.id);
@@ -330,7 +330,7 @@ export class JsonViewComponent {
     }
 
     protected async copyValue(row: JsonRow): Promise<void> {
-        const text = this.document()!.text;
+        const text = this.document()?.text ?? '';
         await copyText(text.slice(row.node.offset, row.node.offset + row.node.length));
         this.toasts.show(jsonTexts.valueCopied(pathLabel(row.id)));
     }

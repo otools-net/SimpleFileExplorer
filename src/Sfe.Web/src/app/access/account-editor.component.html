@@ -149,8 +149,8 @@
                                 the person turns the second step on again.</span></span>
                     </label>
                 </div>
-                @if (draft.local) {
-                    <sfe-account-reset [account]="resetTarget()!" />
+                @if (draft.local && resetTarget(); as target) {
+                    <sfe-account-reset [account]="target" />
                 }
             }
 

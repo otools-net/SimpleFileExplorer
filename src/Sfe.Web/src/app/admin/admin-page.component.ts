@@ -350,8 +350,9 @@ export class AdminPageComponent implements OnInit {
         const faulty = this.form.faultyTabs();
         const shown = this.settingsShown();
         if (faulty.size && !(shown && faulty.has(shown))) {
-            const first = locateSettings(TABS.find((tab) => faulty.has(tab.id))!.id)!;
-            await this.nav.go(first.section.id, first.subpage.id);
+            const tab = TABS.find((each) => faulty.has(each.id));
+            const first = tab && locateSettings(tab.id);
+            if (first) await this.nav.go(first.section.id, first.subpage.id);
         }
         afterNextRender(
             () => {
