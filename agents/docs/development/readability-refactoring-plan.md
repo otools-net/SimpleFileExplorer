@@ -345,7 +345,10 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   built client identical). TS (2026-12-02): `listing.store`, `search-explain`, `search-query` held one subject
   (banners removed); `search-box`: `tagTermAt`, `historyEntryTarget`; drag and drop in `ItemDrops` (operations
   panel, pinned first) and `QuickLinkDrops`. None left
-- [ ] Client: member order, `protected`/`readonly`. Done: return types of exported functions (2026-12-02: 7 -> 0,
+- [x] Client: member order, `protected`/`readonly` (2026-12-02, `ts-members.mjs`: 233 `readonly`, 9 `protected`,
+  56 `private` written by `--fix`, the build and the specs' type check the rest; 132 classes sorted by `--fix-order`,
+  a property built from a `computed` going with the computed values; `ListingStore` with `--lazy-this` after reading
+  its helpers' constructors; `npm test` 1773 passed). Also done: return types of exported functions (2026-12-02: 7 -> 0,
   `ts-exports.mjs --returns`); no `any` left; `)!` assertions (2026-12-02: 127 -> 27 outside specs): signals read
   again after a check narrowed once (`@let`, `as`, a local), `ConfigService.links` / `libraryLinks` throw as `value`
   does; the 27 left show their reason on their line or in a comment above (a map filled just before, a

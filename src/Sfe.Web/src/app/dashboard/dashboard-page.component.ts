@@ -56,6 +56,7 @@ export class DashboardPageComponent implements OnInit {
     private readonly popovers = inject(Popovers);
     private readonly saves = inject(DashboardLayoutSaves);
     private readonly toasts = inject(ToastService);
+
     /** Every card this session may be shown, by widget id. */
     private readonly cards = new Map<string, Card>();
     /** The layout in effect, as saved (with the ids this session is not shown). */
@@ -67,6 +68,8 @@ export class DashboardPageComponent implements OnInit {
     /** While arranging: the columns being made. */
     protected readonly draft = signal<string[][] | null>(null);
     protected readonly busy = signal(false);
+    protected readonly libraryName = this.config.libraryName;
+
     protected readonly columns = computed(() =>
         (this.draft() ?? this.shown())?.map((column) => column.map((id) => this.card(id))),
     );
@@ -86,7 +89,6 @@ export class DashboardPageComponent implements OnInit {
         const rights = this.config.rights();
         return visibleSections((any) => any.some((right) => rights.has(right))).length > 0;
     });
-    protected readonly libraryName = this.config.libraryName;
 
     async ngOnInit(): Promise<void> {
         try {

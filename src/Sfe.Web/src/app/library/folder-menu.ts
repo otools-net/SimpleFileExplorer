@@ -77,19 +77,6 @@ export class FolderMenu {
         if (page) this.dialogs.folderExclusions()?.open(page.path, this.exclusions());
     }
 
-    /** Uploads files picked, or a folder (`folder`), into the folder listed. */
-    private pickUploads(folder: boolean): void {
-        const input = document.createElement('input');
-        input.type = 'file';
-        input.multiple = true;
-        input.webkitdirectory = folder;
-        const [target, connection] = [this.store.route().path, uploadConnection(this.config)];
-        input.addEventListener('change', () => void this.uploads.add(pickedFiles(input), target, connection), {
-            once: true,
-        });
-        input.click();
-    }
-
     /** The menu of the listing's background: the folder listed, or the search. */
     target(): MenuTarget {
         const menu = this;
@@ -101,12 +88,6 @@ export class FolderMenu {
             },
             entries: () => this.entries(),
         };
-    }
-
-    /** The menu's title (phones): the folder, or the search. */
-    private name(): string {
-        const { path, q } = this.store.route();
-        return q ? $localize`Search “${q}:query:”` : this.links.folderItem(this.store.route().path).name;
     }
 
     /** See FolderLinkMenu.linkTarget. */
@@ -127,6 +108,25 @@ export class FolderMenu {
     entries(): MenuEntry[] {
         if (this.store.status() !== 'ready') return [];
         return this.store.route().q ? this.searchEntries() : this.folderEntries();
+    }
+
+    /** Uploads files picked, or a folder (`folder`), into the folder listed. */
+    private pickUploads(folder: boolean): void {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.multiple = true;
+        input.webkitdirectory = folder;
+        const [target, connection] = [this.store.route().path, uploadConnection(this.config)];
+        input.addEventListener('change', () => void this.uploads.add(pickedFiles(input), target, connection), {
+            once: true,
+        });
+        input.click();
+    }
+
+    /** The menu's title (phones): the folder, or the search. */
+    private name(): string {
+        const { path, q } = this.store.route();
+        return q ? $localize`Search “${q}:query:”` : this.links.folderItem(this.store.route().path).name;
     }
 
     /** Seeing it again, elsewhere: Refresh (or Search again), Open in new tab. */

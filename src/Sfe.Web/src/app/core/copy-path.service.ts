@@ -11,14 +11,14 @@ export class CopyPathService {
     private readonly config = inject(ConfigService);
     private readonly toasts = inject(ToastService);
 
-    readonly enabled = computed(() => Boolean(this.config.config()?.rootPath));
-
     private readonly copiedPaths = signal<ReadonlySet<string>>(new Set());
     /**
      * The API paths copied since the page was loaded, which the listing outlines so one can tell which items were
      * already copied. Kept in memory only, on purpose: a reload forgets them.
      */
     readonly copied = this.copiedPaths.asReadonly();
+
+    readonly enabled = computed(() => Boolean(this.config.config()?.rootPath));
 
     /** The full path of a root-relative API path, with the separator of the server (the one its root ends with). */
     fullPath(path: string): string {
@@ -39,7 +39,6 @@ export class CopyPathService {
             this.toasts.show($localize`“${text}:path:” copied.`);
         } catch {
             this.toasts.error($localize`Could not copy “${text}:path:”: the browser refused.`);
-
         }
     }
 }

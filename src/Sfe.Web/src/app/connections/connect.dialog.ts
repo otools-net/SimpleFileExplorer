@@ -28,6 +28,7 @@ export type ConnectPurpose = { level: ConnectionLevelName } | { reconnect: Conne
 export class ConnectDialog {
     private readonly config = inject(ConfigService);
     private readonly api = inject(Api);
+
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
 
     /** A connection made or signed in again. */
@@ -44,6 +45,10 @@ export class ConnectDialog {
     protected readonly busy = signal(false);
     protected readonly errors = signal<Record<string, string>>({});
     protected readonly problem = signal<string | null>(null);
+
+    protected readonly methodNames = METHOD_NAMES;
+    protected readonly value = valueOf;
+    protected readonly checked = checkedOf;
 
     protected readonly kinds = computed(() => this.config.config()?.connections?.kinds ?? []);
     protected readonly kind = computed<ConnectionKind | null>(
@@ -68,10 +73,6 @@ library {Add a connection for this space} other {Add a connection for the server
             { level: purpose.level },
         );
     });
-
-    protected readonly methodNames = METHOD_NAMES;
-    protected readonly value = valueOf;
-    protected readonly checked = checkedOf;
 
     open(purpose: ConnectPurpose): void {
         this.purpose.set(purpose);

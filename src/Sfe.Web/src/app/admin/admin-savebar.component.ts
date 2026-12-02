@@ -28,6 +28,8 @@ export class AdminSavebarComponent {
     /** Save was asked for. */
     readonly save = output<void>();
 
+    protected readonly checkedOf = checkedOf;
+
     protected readonly saveStatus = computed(() => {
         const changed = [...this.form.changedTabs()].map((id) => this.titleOfSettings(id)).filter(Boolean);
         const others = [...this.form.changedLevels()]
@@ -64,8 +66,6 @@ export class AdminSavebarComponent {
               ? $localize`Save and apply the settings of every page, for everyone using this space`
               : $localize`Save and apply the settings of every page, for everyone using this server`,
     );
-
-    protected readonly checkedOf = checkedOf;
 
     /** "Section › Sub-page" of the tab `settings` of settings-schema.ts, the section alone when it has one sub-page. */
     private titleOfSettings(settings: string): string | undefined {

@@ -75,6 +75,18 @@ export class ArchiveFolders {
         }
     }
 
+    /** The next page when `last`, the last row drawn (none: null), is within `ahead` rows of the last loaded. */
+    moreIfNear(last: number | null, ahead: number): void {
+        const shown = this.shown();
+        if (!shown?.next || last === null) return;
+        if (last >= shown.rows.length - ahead) untracked(() => void this.loadMore());
+    }
+
+    /** The view goes: what it asked for is no longer waited for. */
+    destroy(): void {
+        this.abort?.abort();
+    }
+
     /** The next page of the folder shown, added to its rows (a failure: the next scroll asks again). */
     private async loadMore(): Promise<void> {
         const shown = this.shown();
@@ -94,18 +106,6 @@ export class ArchiveFolders {
         } finally {
             this.loadingMore = false;
         }
-    }
-
-    /** The next page when `last`, the last row drawn (none: null), is within `ahead` rows of the last loaded. */
-    moreIfNear(last: number | null, ahead: number): void {
-        const shown = this.shown();
-        if (!shown?.next || last === null) return;
-        if (last >= shown.rows.length - ahead) untracked(() => void this.loadMore());
-    }
-
-    /** The view goes: what it asked for is no longer waited for. */
-    destroy(): void {
-        this.abort?.abort();
     }
 
     /** A folder's first page, at the top, nothing selected; the password asked when the list needs it. */

@@ -77,6 +77,7 @@ export class SpacesPageComponent implements OnInit {
     private readonly router = inject(Router);
     private readonly route = inject(ActivatedRoute);
     private readonly location = inject(Location);
+
     protected readonly editor = viewChild.required(SpaceEditorComponent);
 
     /** Every space (server administrators); empty for a space's administrator. */
@@ -85,9 +86,9 @@ export class SpacesPageComponent implements OnInit {
     private readonly own = signal<SpaceView | null>(null);
     protected readonly loaded = signal(false);
     protected readonly error = signal<string | null>(null);
+    private readonly params = toSignal(this.route.queryParamMap, { requireSync: true });
 
     protected readonly serverWide = computed(() => this.config.can(Rights.manageTenants));
-    private readonly params = toSignal(this.route.queryParamMap, { requireSync: true });
     protected readonly selected = computed<SpaceView | null>(() => {
         if (!this.serverWide()) return this.own();
         const id = Number(this.params().get('space'));

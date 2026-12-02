@@ -62,16 +62,25 @@ import { TagChipComponent } from '../tags/tag-chip.component';
     `,
 })
 export class TrackingFileComponent {
-    readonly file = input.required<LibraryItem>({ alias: 'sfeTrackingFile' });
-    readonly openFolder = output<string>();
-
     protected readonly config = inject(ConfigService);
-    protected readonly failed = signal(false);
-    protected readonly icon = computed(() => kindIcon[this.file().kind] ?? 'file');
-    protected readonly date = computed(() => formatDate(this.file().modified));
     private readonly actions = inject(ItemActions);
     private readonly store = inject(ListingStore);
     private readonly copyPaths = inject(CopyPathService);
+
+    readonly file = input.required<LibraryItem>({ alias: 'sfeTrackingFile' });
+    readonly openFolder = output<string>();
+
+    protected readonly failed = signal(false);
+
+    protected readonly icon = computed(() => kindIcon[this.file().kind] ?? 'file');
+    protected readonly date = computed(() => formatDate(this.file().modified));
+
+    protected readonly thumbnail = computed(() => {
+        const file = this.file();
+        return this.config.config()?.features.thumbnails && (file.kind === 'image' || file.kind === 'video')
+            ? this.config.links.thumbnail(file.path)
+            : null;
+    });
 
     constructor() {
         useContextMenu(() => {
@@ -132,13 +141,6 @@ export class TrackingFileComponent {
             });
         return entries;
     }
-
-    protected readonly thumbnail = computed(() => {
-        const file = this.file();
-        return this.config.config()?.features.thumbnails && (file.kind === 'image' || file.kind === 'video')
-            ? this.config.links.thumbnail(file.path)
-            : null;
-    });
 }
 
 /** The summary box at the top of a panel: a state dot, a line of text, details below, then the projected actions. */

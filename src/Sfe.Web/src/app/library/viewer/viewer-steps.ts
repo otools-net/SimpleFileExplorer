@@ -8,6 +8,8 @@ import { ListingStore } from '../listing.store';
  * next pages are loaded. Made by `ViewerComponent`.
  */
 export class ViewerSteps {
+    private readonly loadingMore = signal(false);
+
     /** Its place among the files the viewer steps through; -1 when it isn't one of them (opened as text). */
     readonly index = computed(() => {
         const path = this.item()?.path;
@@ -26,7 +28,6 @@ export class ViewerSteps {
         };
         return { previous: find(-1), next: find(1) };
     });
-    private readonly loadingMore = signal(false);
     /** Nothing after the file shown, or the next page is loading. */
     readonly nextDisabled = computed(() => this.loadingMore() || (!this.neighbours().next && !this.store.hasMore()));
 

@@ -20,11 +20,6 @@ export class FileActions {
         return Boolean(this.config.config()?.files?.deletePermanently);
     }
 
-    /** May use `right` on `item` and in the folder listed (whose list of names changes). */
-    private may(right: string, item: LibraryItem): boolean {
-        return this.store.can(right) && this.store.can(right, item);
-    }
-
     canRename(item: LibraryItem): boolean {
         return this.may(Rights.renameFiles, item);
     }
@@ -48,5 +43,10 @@ export class FileActions {
         if (!allowed.length) return false;
         this.dialogs.delete()?.open(allowed, forGood);
         return true;
+    }
+
+    /** May use `right` on `item` and in the folder listed (whose list of names changes). */
+    private may(right: string, item: LibraryItem): boolean {
+        return this.store.can(right) && this.store.can(right, item);
     }
 }

@@ -27,6 +27,7 @@ export class ViewPageComponent implements OnInit {
     protected readonly config = inject(ConfigService);
     private readonly api = inject(Api);
     private readonly title = inject(Title);
+
     private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
 
     protected readonly path = this.params.get('path') || '';
@@ -39,17 +40,6 @@ export class ViewPageComponent implements OnInit {
     protected readonly item = signal<LibraryItem | null>(null);
     protected readonly format = signal<FileFormat | null>(null);
     protected readonly component = signal<Type<unknown> | null>(null);
-    protected readonly folderUrl = computed(() => `./?${new URLSearchParams({ path: parentPath(this.path) })}`);
-    protected readonly folderTitle = computed(() => {
-        const name = baseName(parentPath(this.path));
-        return name ? $localize`Open the folder “${name}:name:”.` : $localize`Open the top of the library.`;
-    });
-    protected readonly meta = computed(() => {
-        const item = this.item();
-        return item
-            ? joinParts([formatSize(item.size), formatDate(item.modified), parentPath(this.path)], '  ·  ')
-            : '';
-    });
 
     private readonly guards = new Set<() => boolean>();
     private readonly host: FileViewHost = {
@@ -65,13 +55,17 @@ export class ViewPageComponent implements OnInit {
         parent: inject(Injector),
     });
 
-    /** The route's question: the file shown may be left (nothing unsaved, or the person agrees). */
-    private canLeave(): boolean {
-        for (const canLeave of this.guards) {
-            if (!canLeave()) return false;
-        }
-        return true;
-    }
+    protected readonly folderUrl = computed(() => `./?${new URLSearchParams({ path: parentPath(this.path) })}`);
+    protected readonly folderTitle = computed(() => {
+        const name = baseName(parentPath(this.path));
+        return name ? $localize`Open the folder “${name}:name:”.` : $localize`Open the top of the library.`;
+    });
+    protected readonly meta = computed(() => {
+        const item = this.item();
+        return item
+            ? joinParts([formatSize(item.size), formatDate(item.modified), parentPath(this.path)], '  ·  ')
+            : '';
+    });
 
     async ngOnInit(): Promise<void> {
         if (!this.name) {
@@ -110,5 +104,13 @@ export class ViewPageComponent implements OnInit {
         this.format.set(format);
         this.component.set(await format.view.load());
         this.state.set('ready');
+    }
+
+    /** The route's question: the file shown may be left (nothing unsaved, or the person agrees). */
+    private canLeave(): boolean {
+        for (const canLeave of this.guards) {
+            if (!canLeave()) return false;
+        }
+        return true;
     }
 }

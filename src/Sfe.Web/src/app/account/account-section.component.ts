@@ -37,14 +37,23 @@ import { OwnEmailComponent } from './own-email.component';
     templateUrl: './account-section.component.html',
 })
 export class AccountSectionComponent {
+    protected readonly config = inject(ConfigService);
+    private readonly api = inject(Api);
+    private readonly toasts = inject(ToastService);
+
     /** `preferences`, `password`, `email`, `second-step`, `links` or `tokens`. */
     readonly tab = input.required<string>();
 
     protected readonly form = inject(SettingsForm).forUser();
-    protected readonly config = inject(ConfigService);
     protected readonly rights = Rights;
-    private readonly api = inject(Api);
-    private readonly toasts = inject(ToastService);
+
+    protected readonly current = signal('');
+    protected readonly password = signal('');
+    protected readonly confirm = signal('');
+    protected readonly busy = signal(false);
+    protected readonly passwordErrors = signal<Record<string, string>>({});
+
+    protected readonly valueOf = valueOf;
 
     /** The tabs of settings-schema.ts holding preferences of users (all of them until the preferences are loaded). */
     protected readonly tabs = computed(() =>
@@ -52,15 +61,7 @@ export class AccountSectionComponent {
             (tab) => tab.id,
         ),
     );
-
-    protected readonly current = signal('');
-    protected readonly password = signal('');
-    protected readonly confirm = signal('');
-    protected readonly busy = signal(false);
-    protected readonly passwordErrors = signal<Record<string, string>>({});
     protected readonly mismatch = computed(() => this.confirm() !== '' && this.confirm() !== this.password());
-
-    protected readonly valueOf = valueOf;
 
     constructor() {
         // The preferences load once shown (the section stays when moving to the password and back).

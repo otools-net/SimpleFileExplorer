@@ -37,6 +37,7 @@ export class SpaceEditorComponent {
     private readonly api = inject(Api);
     private readonly config = inject(ConfigService);
     private readonly toasts = inject(ToastService);
+
     protected readonly sheet = viewChild.required<SheetComponent>('sheet');
 
     readonly saved = output<TenantDetails>();
@@ -47,12 +48,6 @@ export class SpaceEditorComponent {
     protected readonly errors = signal<Record<string, string>>({});
     protected readonly problem = signal<string | null>(null);
     protected readonly saving = signal(false);
-
-    protected readonly rights = computed(() => this.catalog().filter((right) => right.scope === 'tenant'));
-    protected readonly creating = computed(() => this.draft()?.id === null);
-    protected readonly heading = computed(() =>
-        this.creating() ? $localize`New space` : $localize`Edit the space “${this.draft()?.name ?? ''}:name:”`,
-    );
     protected readonly createTitle = $localize`Create the space and index its folder`;
     protected readonly saveTitle = $localize`Save the space`;
 
@@ -61,6 +56,12 @@ export class SpaceEditorComponent {
     protected readonly rightMark = rightMark;
     protected readonly fileChangingRights = fileChangingRights;
     protected readonly changingRights = changingRights;
+
+    protected readonly rights = computed(() => this.catalog().filter((right) => right.scope === 'tenant'));
+    protected readonly creating = computed(() => this.draft()?.id === null);
+    protected readonly heading = computed(() =>
+        this.creating() ? $localize`New space` : $localize`Edit the space “${this.draft()?.name ?? ''}:name:”`,
+    );
 
     open(space: TenantDetails | null): void {
         this.draft.set({

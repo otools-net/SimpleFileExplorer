@@ -178,43 +178,6 @@ export class SettingsForm {
         await this.load();
     }
 
-    /** Keeps the changes of the level shown in `pending` (none: forgets what it had there). */
-    private keep(): void {
-        // Not loaded yet: its changes, if any, are still in `pending`.
-        if (!this.loaded()) return;
-        const edits = this.edits();
-        const level = this.level();
-        this.pending.update((pending) => {
-            const next = new Map(pending);
-            if (edits) next.set(level, edits);
-            else next.delete(level);
-            return next;
-        });
-    }
-
-    /**
-     * Puts the kept changes of `level` back over its settings, just loaded. A setting this level can no longer change
-     * (locked above, or no longer in the person's sections) drops its change, as does a lock it can no longer set.
-     */
-    private restore(level: SettingLevel): void {
-        const edits = this.pending().get(level);
-        if (!edits) return;
-        this.pending.update((pending) => withoutLevel(pending, level));
-        const editable = (key: string) => this.state(key)?.editable !== false;
-        const lockable = (key: string) => Boolean(this.state(key)?.lockable);
-        this.controls.update((controls) => ({
-            ...controls,
-            ...Object.fromEntries(Object.entries(edits.controls).filter(([key]) => key in controls && editable(key))),
-        }));
-        this.locks.update((locks) => {
-            const next = new Set(locks);
-            edits.locked.forEach((key) => lockable(key) && next.add(key));
-            edits.unlocked.forEach((key) => lockable(key) && next.delete(key));
-            return next;
-        });
-        this.customPresets.set(edits.customPresets);
-    }
-
     /** The state of a setting at this level; undefined from servers without levels. */
     state(key: string): SettingState | undefined {
         return this.states()?.[key];
@@ -225,12 +188,6 @@ export class SettingsForm {
         if (this.otherMode(field)) return true;
         const state = this.state(field.type === 'preset' ? field.fills.url : field.key);
         return state !== undefined && !state.editable;
-    }
-
-    /** A setting only the other mode uses (`onlyIn`): the server ignores it in this one. */
-    private otherMode(field: SettingField): boolean {
-        const mode = this.config.config()?.mode;
-        return !!field.onlyIn && !!mode && mode !== field.onlyIn;
     }
 
     /** Why a setting cannot change at this level; null when it can. */
@@ -345,11 +302,6 @@ export class SettingsForm {
         return this.saver.save(all);
     }
 
-    /** Shows `level` (its kept changes over its settings) unless it shows already. */
-    private async showLevel(level: SettingLevel): Promise<void> {
-        if (level !== this.level()) await this.useLevel(level);
-    }
-
     /** Forgets the saved settings (after asking); true when done. */
     reset(): Promise<boolean> {
         return this.saver.reset();
@@ -362,6 +314,54 @@ export class SettingsForm {
     /** Kept by the browser, so nothing is asked of the server. */
     clearSearchHistory(): void {
         this.histories.clearSearchHistory();
+    }
+
+    /** Keeps the changes of the level shown in `pending` (none: forgets what it had there). */
+    private keep(): void {
+        // Not loaded yet: its changes, if any, are still in `pending`.
+        if (!this.loaded()) return;
+        const edits = this.edits();
+        const level = this.level();
+        this.pending.update((pending) => {
+            const next = new Map(pending);
+            if (edits) next.set(level, edits);
+            else next.delete(level);
+            return next;
+        });
+    }
+
+    /**
+     * Puts the kept changes of `level` back over its settings, just loaded. A setting this level can no longer change
+     * (locked above, or no longer in the person's sections) drops its change, as does a lock it can no longer set.
+     */
+    private restore(level: SettingLevel): void {
+        const edits = this.pending().get(level);
+        if (!edits) return;
+        this.pending.update((pending) => withoutLevel(pending, level));
+        const editable = (key: string) => this.state(key)?.editable !== false;
+        const lockable = (key: string) => Boolean(this.state(key)?.lockable);
+        this.controls.update((controls) => ({
+            ...controls,
+            ...Object.fromEntries(Object.entries(edits.controls).filter(([key]) => key in controls && editable(key))),
+        }));
+        this.locks.update((locks) => {
+            const next = new Set(locks);
+            edits.locked.forEach((key) => lockable(key) && next.add(key));
+            edits.unlocked.forEach((key) => lockable(key) && next.delete(key));
+            return next;
+        });
+        this.customPresets.set(edits.customPresets);
+    }
+
+    /** A setting only the other mode uses (`onlyIn`): the server ignores it in this one. */
+    private otherMode(field: SettingField): boolean {
+        const mode = this.config.config()?.mode;
+        return !!field.onlyIn && !!mode && mode !== field.onlyIn;
+    }
+
+    /** Shows `level` (its kept changes over its settings) unless it shows already. */
+    private async showLevel(level: SettingLevel): Promise<void> {
+        if (level !== this.level()) await this.useLevel(level);
     }
 
     private fill(settings: SettingsView): void {

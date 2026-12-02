@@ -138,27 +138,6 @@ export class ScheduleFormComponent {
         inject(DestroyRef).onDestroy(() => clearTimeout(timer));
     }
 
-    private fill(draft: ScheduleDraft): void {
-        const schedule = draft.schedule;
-        const start = schedule
-            ? toLocalInputs(schedule.start)
-            : toLocalInputs(new Date(Date.now() + 3600_000).toISOString());
-        this.task.set(schedule?.task ?? draft.task ?? 'scan');
-        this.path.set(schedule?.path ?? draft.path ?? '');
-        const jobId = schedule?.jobId ?? draft.job?.id;
-        this.job.set(jobId ? { id: jobId, name: draft.job?.name ?? schedule?.path ?? '' } : null);
-        this.repeat.set(schedule ? repeatOf(schedule.kind, schedule.days) : 'daily');
-        this.date.set(start.date);
-        this.time.set(schedule ? start.time : '03:00');
-        this.enabled.set(schedule?.enabled ?? true);
-        this.days.set(schedule?.kind === 'weekly' ? schedule.days : 0b011_1110);
-        const minutes = schedule?.kind === 'interval' ? schedule.intervalMinutes : 360;
-        const unit: Unit = minutes % 1440 === 0 ? 'days' : minutes % 60 === 0 ? 'hours' : 'minutes';
-        this.unit.set(unit);
-        this.every.set(minutes / UNIT_MINUTES[unit]);
-        this.errors.set({});
-    }
-
     protected hasDay(day: number): boolean {
         return (this.days() & (1 << day)) !== 0;
     }
@@ -183,6 +162,39 @@ export class ScheduleFormComponent {
         }
     }
 
+    protected valueOf<T extends string>(event: Event): T {
+        return (event.target as HTMLInputElement | HTMLSelectElement).value as T;
+    }
+
+    protected numberOf(event: Event): number {
+        return Number((event.target as HTMLInputElement).value) || 0;
+    }
+
+    protected checkedOf(event: Event): boolean {
+        return (event.target as HTMLInputElement).checked;
+    }
+
+    private fill(draft: ScheduleDraft): void {
+        const schedule = draft.schedule;
+        const start = schedule
+            ? toLocalInputs(schedule.start)
+            : toLocalInputs(new Date(Date.now() + 3600_000).toISOString());
+        this.task.set(schedule?.task ?? draft.task ?? 'scan');
+        this.path.set(schedule?.path ?? draft.path ?? '');
+        const jobId = schedule?.jobId ?? draft.job?.id;
+        this.job.set(jobId ? { id: jobId, name: draft.job?.name ?? schedule?.path ?? '' } : null);
+        this.repeat.set(schedule ? repeatOf(schedule.kind, schedule.days) : 'daily');
+        this.date.set(start.date);
+        this.time.set(schedule ? start.time : '03:00');
+        this.enabled.set(schedule?.enabled ?? true);
+        this.days.set(schedule?.kind === 'weekly' ? schedule.days : 0b011_1110);
+        const minutes = schedule?.kind === 'interval' ? schedule.intervalMinutes : 360;
+        const unit: Unit = minutes % 1440 === 0 ? 'days' : minutes % 60 === 0 ? 'hours' : 'minutes';
+        this.unit.set(unit);
+        this.every.set(minutes / UNIT_MINUTES[unit]);
+        this.errors.set({});
+    }
+
     private async loadPreview(value: TaskScheduleInput): Promise<void> {
         try {
             const { runs } = await this.api.previewSchedule(value);
@@ -199,17 +211,5 @@ export class ScheduleFormComponent {
                     : (error as Error).message,
             );
         }
-    }
-
-    protected valueOf<T extends string>(event: Event): T {
-        return (event.target as HTMLInputElement | HTMLSelectElement).value as T;
-    }
-
-    protected numberOf(event: Event): number {
-        return Number((event.target as HTMLInputElement).value) || 0;
-    }
-
-    protected checkedOf(event: Event): boolean {
-        return (event.target as HTMLInputElement).checked;
     }
 }

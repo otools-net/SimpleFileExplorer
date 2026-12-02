@@ -28,6 +28,8 @@ let nextId = 0;
  */
 @Directive({ selector: '[sfeOverflowRow]', host: { class: 'overflow-row' } })
 export class OverflowRowDirective implements OnInit {
+    private readonly contextMenu = inject(ContextMenu);
+
     /** What the row is ("Player controls"): the menu's title on phones (a sheet). */
     readonly sfeOverflowRow = input.required<string>();
     /**
@@ -35,14 +37,12 @@ export class OverflowRowDirective implements OnInit {
      * centred at the bottom) is measured in a full-width element around it. Read once.
      */
     readonly overflowIn = input<HTMLElement | null>(null);
+
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    private readonly contextMenu = inject(ContextMenu);
     private readonly items = new Map<string, OverflowItemDirective>();
     private readonly key = `overflow:${++nextId}`;
     /** The items in the menu, in the row's order. */
     readonly hidden = signal<readonly OverflowItemDirective[]>([]);
-    /** Some of the items that left have an entry: the "⋯" shows (a part of a text leaving alone doesn't need it). */
-    readonly hasMenu = computed(() => this.hidden().some((item) => item.sfeOverflowItem()));
     private readonly manager: OverflowManager | null;
     /** An item whose width changes (a label) changes what fits, as the row's own width does. */
     private readonly resizes: ResizeObserver | null;
@@ -50,6 +50,9 @@ export class OverflowRowDirective implements OnInit {
     private padding = 0;
     /** The width `padding` was found for. */
     private measuredWidth = -1;
+
+    /** Some of the items that left have an entry: the "⋯" shows (a part of a text leaving alone doesn't need it). */
+    readonly hasMenu = computed(() => this.hidden().some((item) => item.sfeOverflowItem()));
 
     constructor() {
         // No ResizeObserver (jsdom): nothing leaves.
@@ -183,15 +186,17 @@ export class OverflowRowDirective implements OnInit {
  */
 @Directive({ selector: '[sfeOverflowItem]' })
 export class OverflowItemDirective implements OnInit, OnDestroy {
+    private readonly row = inject(OverflowRowDirective);
+
     /** Its entry in the "⋯" menu, asked for when the menu opens (current labels, states and rights). */
     readonly sfeOverflowItem = input.required<(() => MenuEntry) | null>();
     /** Never leaves the row. Read once, when it is added. */
     readonly overflowStay = input(false, { transform: booleanAttribute });
     /** Lower leaves first; equal ones from the right. Read once, when it is added. */
     readonly overflowPriority = input(0);
+
     readonly id = `item-${++nextId}`;
     readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    private readonly row = inject(OverflowRowDirective);
 
     ngOnInit(): void {
         this.row.add(this);
@@ -223,9 +228,10 @@ export class OverflowItemDirective implements OnInit, OnDestroy {
 })
 export class OverflowMoreComponent implements OnInit, OnDestroy {
     protected readonly row = inject(OverflowRowDirective);
+    private readonly contextMenu = inject(ContextMenu);
+
     protected readonly label = $localize`More actions`;
     protected readonly hint = $localize`Show the actions that don't fit here.`;
-    private readonly contextMenu = inject(ContextMenu);
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
     ngOnInit(): void {

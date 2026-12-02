@@ -36,16 +36,18 @@ export class SyncJobsComponent {
     private readonly config = inject(ConfigService);
     private readonly connections = inject(UsableConnections);
     private readonly toasts = inject(ToastService);
+
     protected readonly editor = viewChild.required(SyncJobEditorComponent);
     protected readonly dryRun = viewChild.required(SyncDryRunComponent);
 
     protected readonly jobs = signal<SyncJobView[]>([]);
     protected readonly loaded = signal(false);
     protected readonly error = signal<string | null>(null);
-    protected readonly running = computed(() => this.jobs().some((job) => job.run !== null));
     protected readonly modeNames = MODE_NAMES;
     /** The new schedule being filled in, under its job. */
     protected readonly scheduling = signal<ScheduleDraft | null>(null);
+
+    protected readonly running = computed(() => this.jobs().some((job) => job.run !== null));
 
     constructor() {
         void this.connections.load();

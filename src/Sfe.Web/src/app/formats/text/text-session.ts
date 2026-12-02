@@ -56,6 +56,7 @@ export class TextSession {
     private readonly toasts = inject(ToastService);
     private readonly config = inject(ConfigService);
     private readonly host = inject(FILE_VIEW_HOST);
+    private readonly feed = inject(ChangeFeed);
 
     /** One per view: the server keeps the previous version once per session. */
     private readonly session = editingSession();
@@ -84,7 +85,6 @@ export class TextSession {
     readonly following = signal(false);
     /** A version changed elsewhere that the person chose to ignore: not asked about again. */
     private ignored: string | null = null;
-    private readonly feed = inject(ChangeFeed);
 
     readonly access = computed(() => this.file()?.access ?? null);
     /** Something can be done with changes: save over it, save a copy or download them. */
@@ -137,13 +137,6 @@ export class TextSession {
         if (this.editing() && !editor.editable) editor.setEditable(true);
     }
 
-    /** The file may be left: nothing unsaved, or the person agrees to lose it. */
-    private canLeave(): boolean {
-        if (!this.dirty() || this.discarded) return true;
-        this.discarded = confirm(UNSAVED_QUESTION);
-        return this.discarded;
-    }
-
     startEdit(): void {
         if (!this.canEdit() || this.editing()) return;
         this.editing.set(true);
@@ -160,23 +153,6 @@ export class TextSession {
         this.problem.set(null);
         this.editing.set(false);
         this.editor?.setEditable(false);
-    }
-
-    private changed(dirty: boolean): void {
-        this.dirty.set(dirty);
-        this.discarded = false;
-        this.revision.update((value) => value + 1);
-        if (this.problem()?.kind === 'not-encodable') this.problem.set(null);
-    }
-
-    /** Saving runs on a file shown, in the editor. */
-    private toSave(): TextToSave {
-        const file = this.file()!;
-        return {
-            text: this.editor!.text(),
-            encoding: this.encoding() ?? file.encoding,
-            lineEnding: this.lineEnding() ?? lineEndingOf(file),
-        };
     }
 
     /** Ctrl+S: over the file when the rights allow it, else a copy. `force`: over whatever is there now. */
@@ -261,33 +237,6 @@ export class TextSession {
         const previous = this.readEncoding();
         this.readEncoding.set(encoding);
         if (!(await this.reload())) this.readEncoding.set(previous);
-    }
-
-    /**
-     * Has the file changed elsewhere? Asked when not busy with something else; a version the person ignored stays
-     * ignored.
-     */
-    private async checkDisk(): Promise<void> {
-        const file = this.file();
-        // An entry of an archive changes with its archive: the archive view is opened again then.
-        if (!file || !this.item || !this.fileSource.library || this.following() || this.saving() || this.problem())
-            return;
-        let now: string | null;
-        try {
-            now = (await this.api.textVersion(this.item.path, file.version)).version;
-        } catch {
-            // Gone, or the server not reachable: nothing to tell here (opening it again tells).
-            return;
-        }
-        if (
-            now &&
-            now !== file.version &&
-            now !== this.ignored &&
-            this.file() === file &&
-            !this.problem() &&
-            !this.saving()
-        )
-            this.problem.set({ kind: 'disk', version: now });
     }
 
     /** Keep the text as it is (the next save asks again, as the file changed). */
@@ -377,5 +326,56 @@ export class TextSession {
             return true;
         }
         return false;
+    }
+
+    /** The file may be left: nothing unsaved, or the person agrees to lose it. */
+    private canLeave(): boolean {
+        if (!this.dirty() || this.discarded) return true;
+        this.discarded = confirm(UNSAVED_QUESTION);
+        return this.discarded;
+    }
+
+    private changed(dirty: boolean): void {
+        this.dirty.set(dirty);
+        this.discarded = false;
+        this.revision.update((value) => value + 1);
+        if (this.problem()?.kind === 'not-encodable') this.problem.set(null);
+    }
+
+    /** Saving runs on a file shown, in the editor. */
+    private toSave(): TextToSave {
+        const file = this.file()!;
+        return {
+            text: this.editor!.text(),
+            encoding: this.encoding() ?? file.encoding,
+            lineEnding: this.lineEnding() ?? lineEndingOf(file),
+        };
+    }
+
+    /**
+     * Has the file changed elsewhere? Asked when not busy with something else; a version the person ignored stays
+     * ignored.
+     */
+    private async checkDisk(): Promise<void> {
+        const file = this.file();
+        // An entry of an archive changes with its archive: the archive view is opened again then.
+        if (!file || !this.item || !this.fileSource.library || this.following() || this.saving() || this.problem())
+            return;
+        let now: string | null;
+        try {
+            now = (await this.api.textVersion(this.item.path, file.version)).version;
+        } catch {
+            // Gone, or the server not reachable: nothing to tell here (opening it again tells).
+            return;
+        }
+        if (
+            now &&
+            now !== file.version &&
+            now !== this.ignored &&
+            this.file() === file &&
+            !this.problem() &&
+            !this.saving()
+        )
+            this.problem.set({ kind: 'disk', version: now });
     }
 }

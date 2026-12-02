@@ -11,10 +11,6 @@ type LockableOrientation = ScreenOrientation & { lock?(orientation: 'landscape' 
 export class LandscapeLock {
     /** The screen is held sideways for a fullscreen video, to free when it ends. */
     private locked = false;
-    /** Locks it sideways again when something else let it turn back (a seek reloading the video, the browser). */
-    private readonly keepLandscape = () => {
-        if (screen.orientation?.type?.startsWith('portrait')) this.turn();
-    };
 
     /** `player` is the element in fullscreen, `video` the one whose size says whether it is wide. */
     constructor(
@@ -50,6 +46,11 @@ export class LandscapeLock {
             // Already free.
         }
     }
+
+    /** Locks it sideways again when something else let it turn back (a seek reloading the video, the browser). */
+    private readonly keepLandscape = () => {
+        if (screen.orientation?.type?.startsWith('portrait')) this.turn();
+    };
 
     private isWide(): boolean {
         const video = this.video();

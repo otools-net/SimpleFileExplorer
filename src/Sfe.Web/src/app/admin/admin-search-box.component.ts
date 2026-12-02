@@ -19,10 +19,11 @@ export class AdminSearchBoxComponent {
     /** Enter was pressed: the page opens the first result. */
     readonly openFirst = output<void>();
 
-    protected readonly searching = computed(() => searchWords(this.query()).length > 0);
     protected readonly boxTitle = $localize`Find the settings and pages whose name or description has these words \
 (Enter opens the first one, Esc clears the box)`;
     protected readonly valueOf = valueOf;
+
+    protected readonly searching = computed(() => searchWords(this.query()).length > 0);
 
     /** Enter opens the first result, Escape empties the box. */
     protected onKeydown(event: KeyboardEvent): void {

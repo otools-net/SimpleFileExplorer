@@ -50,11 +50,12 @@ export interface SessionRow {
     `,
 })
 export class SessionsComponent {
+    private readonly api = inject(Api);
+    private readonly toasts = inject(ToastService);
+
     /** Another account (an administrator's view); none for one's own. */
     readonly account = input<number | null>(null);
 
-    private readonly api = inject(Api);
-    private readonly toasts = inject(ToastService);
     protected readonly sessions = signal<SessionRow[]>([]);
     protected readonly unknownBrowser = $localize`An unknown browser`;
 

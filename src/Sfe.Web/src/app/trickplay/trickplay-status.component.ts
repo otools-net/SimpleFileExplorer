@@ -46,15 +46,17 @@ const REFRESH_MS = 3000;
     `,
 })
 export class TrickplayStatusComponent {
-    readonly activity = output<void>();
-
     private readonly api = inject(Api);
     private readonly toasts = inject(ToastService);
+
+    readonly activity = output<void>();
+
     private stopTimer: (() => void) | null = null;
 
     protected readonly status = signal<TrickplayStatus | null>(null);
     private readonly error = signal<string | null>(null);
     protected readonly checking = signal(false);
+
     protected readonly cannotCheck = computed(
         () => this.status()?.state === 'disabled' || this.status()?.state === 'unavailable',
     );
@@ -98,6 +100,15 @@ export class TrickplayStatusComponent {
         this.stopTimer = visibleInterval(() => this.refresh(), REFRESH_MS);
     }
 
+    protected async check(): Promise<void> {
+        try {
+            // Shown once the button is back: off or without ffmpeg, it stays disabled.
+            this.status.set(await whileBusy(this.checking, () => this.api.checkTrickplay()));
+        } catch (error) {
+            this.toasts.error($localize`Could not start the check: ${(error as Error).message}:reason:`);
+        }
+    }
+
     private stop(): void {
         this.stopTimer?.();
         this.stopTimer = null;
@@ -109,15 +120,6 @@ export class TrickplayStatusComponent {
             this.error.set(null);
         } catch (error) {
             this.error.set((error as Error).message);
-        }
-    }
-
-    protected async check(): Promise<void> {
-        try {
-            // Shown once the button is back: off or without ffmpeg, it stays disabled.
-            this.status.set(await whileBusy(this.checking, () => this.api.checkTrickplay()));
-        } catch (error) {
-            this.toasts.error($localize`Could not start the check: ${(error as Error).message}:reason:`);
         }
     }
 }

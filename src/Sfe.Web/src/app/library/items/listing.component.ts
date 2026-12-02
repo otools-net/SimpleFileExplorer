@@ -48,9 +48,19 @@ export class ListingComponent {
     private readonly config = inject(ConfigService);
     private readonly connections = inject(UsableConnections);
     private readonly injector = inject(Injector);
+
     private readonly sentinel = viewChild.required<ElementRef<HTMLElement>>('sentinel');
 
     protected readonly skeleton = Array.from({ length: 12 });
+    protected readonly notFoundText = $localize`It may have been moved or deleted.`;
+
+    private readonly observer = new IntersectionObserver(
+        (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) void this.loadMore();
+        },
+        { rootMargin: '1200px 0px' },
+    );
+
     protected readonly pattern = computed(() => (this.store.route().q ? highlightPattern(this.store.route().q) : null));
     /** Folders are cards with pictures (`config.folderPictures`, 0 = off), except in the list view. */
     protected readonly folderCards = computed(
@@ -86,7 +96,6 @@ export class ListingComponent {
             ? $localize`Nothing in the index of this connection matches this search.`
             : $localize`Nothing in the index matches this search. If files were added recently, scan this folder.`,
     );
-    protected readonly notFoundText = $localize`It may have been moved or deleted.`;
     protected readonly errorHeading = computed(() =>
         this.store.error()?.status === 404
             ? $localize`Folder not found`
@@ -102,13 +111,6 @@ export class ListingComponent {
             : $localize`Ask an administrator to plug its drive in or pick another folder.`;
         return `${reason} ${advice}`.trim();
     });
-
-    private readonly observer = new IntersectionObserver(
-        (entries) => {
-            if (entries.some((entry) => entry.isIntersecting)) void this.loadMore();
-        },
-        { rootMargin: '1200px 0px' },
-    );
 
     constructor() {
         afterNextRender(() => this.observer.observe(this.sentinel().nativeElement));

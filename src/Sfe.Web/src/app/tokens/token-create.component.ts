@@ -40,6 +40,7 @@ export class TokenCreateComponent {
     private readonly api = inject(Api);
     private readonly config = inject(ConfigService);
     private readonly toasts = inject(ToastService);
+
     protected readonly sheet = viewChild.required<SheetComponent>('sheet');
 
     readonly created = output<AccessTokenInfo>();
@@ -56,6 +57,10 @@ export class TokenCreateComponent {
     protected readonly saving = signal(false);
     /** The whole token, shown once after it was made. */
     protected readonly secret = signal<string | null>(null);
+
+    protected readonly valueOf = valueOf;
+    protected readonly checkedOf = checkedOf;
+
     protected readonly heading = computed(() =>
         this.secret() ? $localize`Your new token` : $localize`New access token`,
     );
@@ -63,9 +68,6 @@ export class TokenCreateComponent {
     protected readonly choices = computed(() => expiryChoices(tokensConfig(this.config.config())?.maxLifetimeDays));
     protected readonly tenants = computed(() => this.config.config()?.tenants ?? []);
     protected readonly areas = computed(() => rightAreas(this.config.config()?.rights ?? [], this.catalog()));
-
-    protected readonly valueOf = valueOf;
-    protected readonly checkedOf = checkedOf;
 
     constructor() {
         inject(DestroyRef).onDestroy(() => this.forget());

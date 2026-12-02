@@ -25,11 +25,12 @@ export class ExposureCheckComponent {
     readonly state = input<Record<string, unknown>>({});
 
     private readonly report = signal<ExposureReport | null>(null);
+    protected readonly help = EXPOSURE_HELP;
+
     protected readonly lines = computed(() => exposureLines(this.report()?.items ?? []));
     protected readonly shown = computed(
         () => this.report() !== null && (this.lines().length > 0 || this.config.config()?.mode === 'external'),
     );
-    protected readonly help = EXPOSURE_HELP;
 
     constructor() {
         // Server administrators only; a refusal or a server not answering leaves the overview as it was.

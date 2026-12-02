@@ -70,18 +70,19 @@ const CANCEL_QUESTIONS: Partial<Record<TaskKind, string>> = {
     templateUrl: './tasks-section.component.html',
 })
 export class TasksSectionComponent {
+    private readonly api = inject(Api);
+    private readonly toasts = inject(ToastService);
+    private readonly store = inject(ListingStore);
+    private readonly scan = inject(ScanService);
+
     /** The tab shown: tasks, schedules or history. */
     readonly tab = input.required<string>();
     /** Asks the page to show another tab of the section (e.g. `settings`). */
     readonly selectTab = output<string>();
     /** Asks the page to show the trickplay activity. */
     readonly openTrickplay = output<void>();
-
-    private readonly api = inject(Api);
-    private readonly toasts = inject(ToastService);
-    private readonly store = inject(ListingStore);
-    private readonly scan = inject(ScanService);
     private readonly history = viewChild.required(TaskHistoryComponent);
+
     /** `run=` of the address: the run the history opens on (a notification's link). */
     private readonly linkedRun = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
 

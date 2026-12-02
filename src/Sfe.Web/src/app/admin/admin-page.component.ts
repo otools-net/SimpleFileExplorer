@@ -134,10 +134,38 @@ export class AdminPageComponent implements OnInit {
     private readonly theme = inject(ThemeService);
     private readonly router = inject(Router);
     private readonly injector = inject(Injector);
-    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+    private readonly route = inject(ActivatedRoute);
+
     private readonly tracking = viewChild(TrackingSectionComponent);
     private readonly tasks = viewChild(TasksSectionComponent);
     private readonly tagList = viewChild(TagListComponent);
+
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    protected readonly ready = signal(false);
+    protected readonly unreachable = signal<string | null>(null);
+    private readonly params = toSignal(this.route.queryParamMap, { requireSync: true });
+    /** The group the overview scrolls to (the breadcrumbs' group link). */
+    private readonly fragment = toSignal(this.route.fragment, { requireSync: true });
+
+    /**
+     * On phones there is no room for the sidebar: the page without a section is the list of sections, and each section
+     * is a page of its own, opened from it as a new history entry so that "back" (the browser's too) returns to it.
+     */
+    protected readonly phone = signal(false);
+    protected readonly groupId = groupId;
+
+    /** The search box's text, and what it finds among the sections the session sees. */
+    protected readonly query = signal('');
+    /** The setting picked among the results, brought into view once its sub-page shows it. */
+    private readonly reveal = signal<string | null>(null);
+    protected readonly nav = new AdminNavigation({
+        phone: () => this.phone(),
+        sectionList: () => this.sectionList(),
+        section: () => this.section(),
+        sections: () => this.sections(),
+        params: () => this.params(),
+    });
 
     /** The sections and sub-pages the session has rights for (all of them until the configuration is loaded). */
     private readonly sections = computed(() => {
@@ -147,23 +175,10 @@ export class AdminPageComponent implements OnInit {
     protected readonly groups = computed(() => groupsOf(this.sections()));
     /** Nothing here for this session (a visitor without an account). */
     protected readonly empty = computed(() => visibleSections((rights) => this.config.canAny(rights)).length === 0);
-    protected readonly ready = signal(false);
-    protected readonly unreachable = signal<string | null>(null);
-
-    private readonly route = inject(ActivatedRoute);
-    private readonly params = toSignal(this.route.queryParamMap, { requireSync: true });
-    /** The group the overview scrolls to (the breadcrumbs' group link). */
-    private readonly fragment = toSignal(this.route.fragment, { requireSync: true });
     protected readonly section = computed(() => findSection(this.params().get('section'), this.sections()));
     protected readonly subpage = computed(() => findSubpage(this.section(), this.params().get('page')));
     /** The help about the sub-page shown (the "?" by its title). */
     protected readonly helpLink = computed(() => adminHelpLink(this.section().id, this.subpage().id) ?? 'help');
-
-    /**
-     * On phones there is no room for the sidebar: the page without a section is the list of sections, and each section
-     * is a page of its own, opened from it as a new history entry so that "back" (the browser's too) returns to it.
-     */
-    protected readonly phone = signal(false);
     protected readonly sectionList = computed(() => this.phone() && !this.params().has('section'));
     /** Phones show a section's sub-pages as chips, a tab list over the panel. */
     protected readonly subpageChips = computed(() => this.phone() && this.section().subpages.length > 1);
@@ -171,7 +186,6 @@ export class AdminPageComponent implements OnInit {
     protected readonly overview = computed(
         () => !this.phone() && !this.params().has('section') && this.sections().length > 1,
     );
-    protected readonly groupId = groupId;
     protected readonly backHint = computed(() =>
         this.phone() && !this.sectionList() ? $localize`Back to the sections` : $localize`Back to the library`,
     );
@@ -179,9 +193,6 @@ export class AdminPageComponent implements OnInit {
     protected readonly settingsShown = computed(() =>
         this.sectionList() || this.overview() ? undefined : this.subpage().settings,
     );
-
-    /** The search box's text, and what it finds among the sections the session sees. */
-    protected readonly query = signal('');
     protected readonly words = computed(() => searchWords(this.query()));
     protected readonly searching = computed(() => this.words().length > 0);
     private readonly wizards = computed(() =>
@@ -190,17 +201,8 @@ export class AdminPageComponent implements OnInit {
     private readonly results = computed(() => searchAdmin(this.query(), this.sections(), this.wizards()));
     protected readonly shownResults = computed(() => this.results().slice(0, ADMIN_SEARCH_LIMIT));
     protected readonly resultsCount = computed(() => resultsCount(this.results().length));
-    /** The setting picked among the results, brought into view once its sub-page shows it. */
-    private readonly reveal = signal<string | null>(null);
 
     protected readonly groupTitle = computed(() => ADMIN_GROUP_TITLES[this.section().group]);
-    protected readonly nav = new AdminNavigation({
-        phone: () => this.phone(),
-        sectionList: () => this.sectionList(),
-        section: () => this.section(),
-        sections: () => this.sections(),
-        params: () => this.params(),
-    });
 
     constructor() {
         // A right click on the page (not on a link, a field or a menu of its own): back, reload, its address.
@@ -272,11 +274,6 @@ export class AdminPageComponent implements OnInit {
         if (this.form.levels().length) void this.form.load();
     }
 
-    /** False when the user would rather stay, to save the settings changed. */
-    private canLeave(): boolean {
-        return !this.form.changed() || confirm($localize`Leave without saving? The settings you changed are lost.`);
-    }
-
     /** Some settings of `pages` need fixing. */
     protected faulty(pages: AdminSubpage[]): boolean {
         const faulty = this.form.faultyTabs();
@@ -312,21 +309,6 @@ export class AdminPageComponent implements OnInit {
             state: this.nav.linkState(),
             replaceUrl: !this.phone() && !first.wizard,
         });
-    }
-
-    /** Scrolls to the field of the setting `key` and focuses it, once its sub-page shows it. */
-    private revealSetting(key: string): void {
-        const control = this.host.querySelector<HTMLElement>(`#${settingFieldId(key)}`);
-        const field = control?.closest<HTMLElement>('.field, .setting-check');
-        if (!control || !field || this.reveal() !== key) return;
-        this.reveal.set(null);
-        field.scrollIntoView({ block: 'center' });
-        control.focus({ preventScroll: true });
-        // Flashes, again when found again.
-        field.classList.remove('setting-found');
-        void field.offsetWidth;
-        field.classList.add('setting-found');
-        field.addEventListener('animationend', () => field.classList.remove('setting-found'), { once: true });
     }
 
     /** Arrow keys move between the chips (the WAI-ARIA tabs pattern); Tab goes into the panel. */
@@ -368,5 +350,25 @@ export class AdminPageComponent implements OnInit {
 
     protected onBeforeUnload(event: BeforeUnloadEvent): void {
         if (this.form.changed()) event.preventDefault();
+    }
+
+    /** False when the user would rather stay, to save the settings changed. */
+    private canLeave(): boolean {
+        return !this.form.changed() || confirm($localize`Leave without saving? The settings you changed are lost.`);
+    }
+
+    /** Scrolls to the field of the setting `key` and focuses it, once its sub-page shows it. */
+    private revealSetting(key: string): void {
+        const control = this.host.querySelector<HTMLElement>(`#${settingFieldId(key)}`);
+        const field = control?.closest<HTMLElement>('.field, .setting-check');
+        if (!control || !field || this.reveal() !== key) return;
+        this.reveal.set(null);
+        field.scrollIntoView({ block: 'center' });
+        control.focus({ preventScroll: true });
+        // Flashes, again when found again.
+        field.classList.remove('setting-found');
+        void field.offsetWidth;
+        field.classList.add('setting-found');
+        field.addEventListener('animationend', () => field.classList.remove('setting-found'), { once: true });
     }
 }

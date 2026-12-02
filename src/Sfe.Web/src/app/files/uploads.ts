@@ -100,64 +100,6 @@ export class UploadQueue {
         this.pump();
     }
 
-    /** The files the space allows; a toast names those left out. */
-    private withoutTooLarge(files: PickedFile[]): PickedFile[] {
-        const max = (this.config.config()?.files?.maxUploadMegabytes ?? 0) * 1024 * 1024;
-        const tooLarge = max ? files.filter((picked) => picked.file.size > max) : [];
-        if (!tooLarge.length) return files;
-        const names = tooLarge.map((picked) => picked.name);
-        this.toasts.error(tooLargeToast(names, max / 1024 / 1024), 8000);
-        return files.filter((picked) => !tooLarge.includes(picked));
-    }
-
-    /** The same file as an interrupted upload into that folder goes on there; the others are new items. */
-    private queueOrResume(files: PickedFile[], target: string, connection: number | null): UploadItem[] {
-        const fresh: UploadItem[] = [];
-        for (const picked of files) {
-            const interrupted = findInterrupted(this.batches(), target, connection, picked);
-            if (!interrupted) {
-                fresh.push(
-                    this.made.item(picked.file, picked.name, picked.file.size, picked.file.lastModified || null),
-                );
-                continue;
-            }
-            interrupted.file = picked.file;
-            interrupted.state = 'queued';
-            interrupted.message = null;
-        }
-        return fresh;
-    }
-
-    /**
-     * A new batch of `fresh`, its names checked: those taken are asked about first. False when the check failed (the
-     * files are marked failed).
-     */
-    private async checkNames(fresh: UploadItem[], target: string, connection: number | null): Promise<boolean> {
-        const batch = this.made.batch(target, fresh, connection);
-        this.batches.update((list) => [batch, ...list]);
-        try {
-            await this.markTaken(batch, target, connection);
-        } catch (error) {
-            for (const item of fresh) this.fail(item, (error as Error).message);
-            this.changed();
-            return false;
-        }
-        for (const item of fresh) item.state = item.exists ? 'asking' : 'queued';
-        return true;
-    }
-
-    /** Asks the server which names of `batch` are taken, `CHECK_BATCH` at a time. */
-    private async markTaken(batch: UploadBatch, target: string, connection: number | null): Promise<void> {
-        for (let i = 0; i < batch.items.length; i += CHECK_BATCH) {
-            const part = batch.items.slice(i, i + CHECK_BATCH);
-            const names = part.map((item) => item.name);
-            const check = await this.api.checkUploads(target, names, connection);
-            batch.canReplace = check.canReplace;
-            const taken = new Set(check.existing);
-            for (const item of part) item.exists = taken.has(item.name);
-        }
-    }
-
     /** The item a batch asks about now (the first name taken not answered yet). */
     question(batch: UploadBatch): UploadItem | null {
         return batch.items.find((item) => item.state === 'asking') ?? null;
@@ -222,6 +164,64 @@ export class UploadQueue {
     async dismiss(batch: UploadBatch): Promise<void> {
         await this.cancelAll(batch);
         this.batches.update((list) => list.filter((b) => b !== batch));
+    }
+
+    /** The files the space allows; a toast names those left out. */
+    private withoutTooLarge(files: PickedFile[]): PickedFile[] {
+        const max = (this.config.config()?.files?.maxUploadMegabytes ?? 0) * 1024 * 1024;
+        const tooLarge = max ? files.filter((picked) => picked.file.size > max) : [];
+        if (!tooLarge.length) return files;
+        const names = tooLarge.map((picked) => picked.name);
+        this.toasts.error(tooLargeToast(names, max / 1024 / 1024), 8000);
+        return files.filter((picked) => !tooLarge.includes(picked));
+    }
+
+    /** The same file as an interrupted upload into that folder goes on there; the others are new items. */
+    private queueOrResume(files: PickedFile[], target: string, connection: number | null): UploadItem[] {
+        const fresh: UploadItem[] = [];
+        for (const picked of files) {
+            const interrupted = findInterrupted(this.batches(), target, connection, picked);
+            if (!interrupted) {
+                fresh.push(
+                    this.made.item(picked.file, picked.name, picked.file.size, picked.file.lastModified || null),
+                );
+                continue;
+            }
+            interrupted.file = picked.file;
+            interrupted.state = 'queued';
+            interrupted.message = null;
+        }
+        return fresh;
+    }
+
+    /**
+     * A new batch of `fresh`, its names checked: those taken are asked about first. False when the check failed (the
+     * files are marked failed).
+     */
+    private async checkNames(fresh: UploadItem[], target: string, connection: number | null): Promise<boolean> {
+        const batch = this.made.batch(target, fresh, connection);
+        this.batches.update((list) => [batch, ...list]);
+        try {
+            await this.markTaken(batch, target, connection);
+        } catch (error) {
+            for (const item of fresh) this.fail(item, (error as Error).message);
+            this.changed();
+            return false;
+        }
+        for (const item of fresh) item.state = item.exists ? 'asking' : 'queued';
+        return true;
+    }
+
+    /** Asks the server which names of `batch` are taken, `CHECK_BATCH` at a time. */
+    private async markTaken(batch: UploadBatch, target: string, connection: number | null): Promise<void> {
+        for (let i = 0; i < batch.items.length; i += CHECK_BATCH) {
+            const part = batch.items.slice(i, i + CHECK_BATCH);
+            const names = part.map((item) => item.name);
+            const check = await this.api.checkUploads(target, names, connection);
+            batch.canReplace = check.canReplace;
+            const taken = new Set(check.existing);
+            for (const item of part) item.exists = taken.has(item.name);
+        }
     }
 
     /** Sends the queued files, `PARALLEL` at a time. */

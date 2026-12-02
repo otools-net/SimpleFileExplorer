@@ -39,8 +39,10 @@ export class PlayerPageComponent implements OnInit {
     private readonly toasts = inject(ToastService);
     private readonly api = inject(Api);
     private readonly title = inject(Title);
-    private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
+
     private readonly player = viewChild(VideoPlayerComponent);
+
+    private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
 
     protected readonly path = this.params.get('path') || '';
     protected readonly name = baseName(this.path);
@@ -49,10 +51,11 @@ export class PlayerPageComponent implements OnInit {
     protected readonly error = signal('');
     protected readonly urls = this.config.urls;
     protected readonly links = links;
-    /** The server's conversion, once the configuration says it converts videos. */
-    protected readonly stream = computed(() => (this.config.config() ? this.config.videoStream(this.path) : null));
     /** The server's conversion failed too. */
     protected readonly converted = signal(false);
+
+    /** The server's conversion, once the configuration says it converts videos. */
+    protected readonly stream = computed(() => (this.config.config() ? this.config.videoStream(this.path) : null));
     protected readonly poster = computed(() =>
         this.config.config()?.features.thumbnails ? this.config.links.thumbnail(this.path) : null,
     );
@@ -138,21 +141,6 @@ export class PlayerPageComponent implements OnInit {
         this.state.set('playing');
     }
 
-    /** This page's address, playing from where the video is now. */
-    private async copyTimeLink(): Promise<void> {
-        try {
-            await copyText(
-                new URL(
-                    this.config.links.player(this.path, Math.floor(this.player()?.currentTime() ?? 0)),
-                    document.baseURI,
-                ).href,
-            );
-            this.toasts.show($localize`Link copied.`);
-        } catch {
-            this.toasts.show($localize`Could not copy the link.`, { level: 'error' });
-        }
-    }
-
     protected openExternal(): void {
         this.config
             .openExternal(this.path)
@@ -167,5 +155,20 @@ export class PlayerPageComponent implements OnInit {
         if ((event.key === ' ' || event.key === 'Enter') && target.closest?.('button, a')) return;
         if (target.matches?.('input[type="range"]') && event.key.startsWith('Arrow')) return;
         if (this.player()?.handleKey(event)) event.preventDefault();
+    }
+
+    /** This page's address, playing from where the video is now. */
+    private async copyTimeLink(): Promise<void> {
+        try {
+            await copyText(
+                new URL(
+                    this.config.links.player(this.path, Math.floor(this.player()?.currentTime() ?? 0)),
+                    document.baseURI,
+                ).href,
+            );
+            this.toasts.show($localize`Link copied.`);
+        } catch {
+            this.toasts.show($localize`Could not copy the link.`, { level: 'error' });
+        }
     }
 }

@@ -23,11 +23,13 @@ import { AddConnectionDraft, settingUp, withMethod } from './add-connection-draf
 export class AddConnectionKindStep implements OnInit {
     private readonly config = inject(ConfigService);
     private readonly api = inject(Api);
+
     protected readonly wizard = injectWizard<AddConnectionDraft>();
-    protected readonly kinds = computed(() => this.config.config()?.connections?.kinds ?? []);
-    protected readonly setsUp = computed(() => this.config.can(Rights.serverSettings));
     /** The kinds allowed but not offered yet that have an app to set up: only for `server.settings`. */
     protected readonly toSetUp = signal<ProviderSetup[]>([]);
+
+    protected readonly kinds = computed(() => this.config.config()?.connections?.kinds ?? []);
+    protected readonly setsUp = computed(() => this.config.can(Rights.serverSettings));
 
     ngOnInit(): void {
         if (!this.setsUp()) return;

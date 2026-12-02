@@ -86,11 +86,6 @@ let views = 0;
     templateUrl: './json-view.component.html',
 })
 export class JsonViewComponent {
-    readonly item = input.required<LibraryItem>();
-    readonly format = input<FileFormat | null>(null);
-    /** Opened ready to be changed (a new file, a copy just saved). */
-    readonly edit = input(false);
-
     private readonly api = inject(Api);
     private readonly fileSource = inject(FILE_SOURCE);
     protected readonly session = inject(TextSession);
@@ -98,9 +93,15 @@ export class JsonViewComponent {
     private readonly toasts = inject(ToastService);
     private readonly fileHost = inject(FILE_VIEW_HOST);
     protected readonly reading = inject(ReadingService);
+
+    readonly item = input.required<LibraryItem>();
+    readonly format = input<FileFormat | null>(null);
+    /** Opened ready to be changed (a new file, a copy just saved). */
+    readonly edit = input(false);
     private readonly tree = viewChild<ElementRef<HTMLElement>>('tree');
     private readonly filterBox = viewChild<ElementRef<HTMLInputElement>>('filterBox');
     private readonly source = viewChild.required<ElementRef<HTMLElement>>('source');
+
     private readonly prefix = `json-${++views}`;
 
     protected readonly modes: readonly { id: JsonMode; label: string; title: string }[] = jsonTexts.modes();
@@ -125,8 +126,6 @@ export class JsonViewComponent {
     /** The source's editor, made the first time the source is shown. */
     protected readonly sourceEditor = signal<TextEditor | null>(null);
     private parseLater: ReturnType<typeof setTimeout> | undefined;
-
-    protected readonly own = computed(() => this.reading.preferences().code);
     /** The toolbar's buttons in its "⋯" menu, when they don't fit (the editing actions and the fields stay). */
     protected readonly more = {
         format: (): MenuEntry => ({
@@ -158,6 +157,8 @@ export class JsonViewComponent {
         find: (): MenuEntry => findEntry(this.state() !== 'ready', () => this.sourceEditor()?.find()),
         reading: (): MenuEntry => readingEntry(this.panelOpen(), () => this.panelOpen.set(!this.panelOpen())),
     };
+
+    protected readonly own = computed(() => this.reading.preferences().code);
     protected readonly style = computed(() => this.reading.style('code'));
     protected readonly activeId = computed(() => {
         const id = this.selected();
@@ -214,46 +215,6 @@ export class JsonViewComponent {
             this.reading.linkFonts('code');
             untracked(() => this.sourceEditor()?.remeasure());
         });
-    }
-
-    private async load(item: LibraryItem, cancel: AbortSignal): Promise<void> {
-        if (this.state() !== 'loading' || this.session.file()) return;
-        let file: TextFile;
-        try {
-            file = await this.fileSource.textFile(item, cancel);
-        } catch (error) {
-            if (cancel.aborted) return;
-            const failure = textFailure(error);
-            this.offerDownload.set(failure.offerDownload);
-            this.message.set(failure.message);
-            this.state.set('failed');
-            return;
-        }
-        if (cancel.aborted) return;
-        this.session.attach(item, file);
-        this.outline.parse(file.text, true);
-        this.state.set('ready');
-        if (this.mode() !== 'tree') this.editor();
-        if (untracked(this.edit)) this.session.startEdit();
-    }
-
-    /** The source's editor, made now when it isn't yet. */
-    private editor(): TextEditor | null {
-        const existing = this.sourceEditor();
-        const file = this.session.file();
-        if (existing || !file) return existing;
-        const { wrap, lineNumbers } = this.own();
-        const created = new TextEditor(this.source().nativeElement, {
-            text: file.text,
-            name: 'source.json',
-            wrap,
-            lineNumbers,
-            ...this.session.editorOptions(),
-        });
-        this.session.setEditor(created);
-        this.sourceEditor.set(created);
-        void created.setLanguage('source.json').catch(() => undefined);
-        return created;
     }
 
     protected domId(index: number): string {
@@ -390,6 +351,46 @@ export class JsonViewComponent {
             event.preventDefault();
             editor.goToLine();
         }
+    }
+
+    private async load(item: LibraryItem, cancel: AbortSignal): Promise<void> {
+        if (this.state() !== 'loading' || this.session.file()) return;
+        let file: TextFile;
+        try {
+            file = await this.fileSource.textFile(item, cancel);
+        } catch (error) {
+            if (cancel.aborted) return;
+            const failure = textFailure(error);
+            this.offerDownload.set(failure.offerDownload);
+            this.message.set(failure.message);
+            this.state.set('failed');
+            return;
+        }
+        if (cancel.aborted) return;
+        this.session.attach(item, file);
+        this.outline.parse(file.text, true);
+        this.state.set('ready');
+        if (this.mode() !== 'tree') this.editor();
+        if (untracked(this.edit)) this.session.startEdit();
+    }
+
+    /** The source's editor, made now when it isn't yet. */
+    private editor(): TextEditor | null {
+        const existing = this.sourceEditor();
+        const file = this.session.file();
+        if (existing || !file) return existing;
+        const { wrap, lineNumbers } = this.own();
+        const created = new TextEditor(this.source().nativeElement, {
+            text: file.text,
+            name: 'source.json',
+            wrap,
+            lineNumbers,
+            ...this.session.editorOptions(),
+        });
+        this.session.setEditor(created);
+        this.sourceEditor.set(created);
+        void created.setLanguage('source.json').catch(() => undefined);
+        return created;
     }
 }
 

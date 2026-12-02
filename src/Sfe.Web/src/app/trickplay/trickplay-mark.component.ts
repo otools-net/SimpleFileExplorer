@@ -17,8 +17,10 @@ const STATE_TITLES = {
     template: `<span class="trickplay-spinner"></span><svg sfeIcon="clock"></svg>`,
 })
 export class TrickplayMarkComponent {
-    readonly path = input.required<string>();
     private readonly marks = inject(TrickplayMarksService);
+
+    readonly path = input.required<string>();
+
     protected readonly state = computed(() => this.marks.states().get(this.path()) ?? null);
     protected readonly title = computed(() => {
         const state = this.state();

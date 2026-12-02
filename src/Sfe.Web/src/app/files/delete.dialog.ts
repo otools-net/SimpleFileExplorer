@@ -41,12 +41,14 @@ const NAMES_SHOWN = 5;
 export class DeleteDialog {
     private readonly api = inject(Api);
     private readonly files = inject(PlaceFiles);
-    protected readonly place = inject(ConfigService).place;
     private readonly store = inject(ListingStore);
     private readonly toasts = inject(ToastService);
     private readonly actions = inject(FileActions);
     private readonly undos = inject(UndoHistory);
+
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
+
+    protected readonly place = inject(ConfigService).place;
 
     protected readonly items = signal<LibraryItem[]>([]);
     protected readonly permanent = signal(false);

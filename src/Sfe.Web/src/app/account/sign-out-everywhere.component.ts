@@ -28,13 +28,14 @@ import { ToastService } from '../core/toast.service';
     `,
 })
 export class SignOutEverywhereComponent {
+    private readonly api = inject(Api);
+    private readonly toasts = inject(ToastService);
+
     /** Another account (an administrator's action); none for one's own. */
     readonly account = input<{ id: number; name: string } | null>(null);
     /** Once the sessions ended (a list of them shows them again). */
     readonly done = output();
 
-    private readonly api = inject(Api);
-    private readonly toasts = inject(ToastService);
     protected readonly busy = signal(false);
 
     protected async run(): Promise<void> {

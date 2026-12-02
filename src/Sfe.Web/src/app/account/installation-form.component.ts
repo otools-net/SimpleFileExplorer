@@ -31,9 +31,26 @@ export class InstallationFormComponent implements OnInit {
     readonly setup = input(false);
 
     private readonly saved = signal<InstallationView | null>(null);
-    protected readonly settings = computed(() => this.saved() ?? this.initial());
 
     protected readonly chosenMode = signal<ServerMode>('local');
+    /** Shown for a value the server has none of. */
+    protected readonly notSet = $localize`:no value:not set`;
+
+    protected readonly root = signal<string | null>(null);
+    protected readonly network = signal(false);
+    protected readonly port = signal(5080);
+    protected readonly ffmpeg = signal('');
+    protected readonly pickFfmpeg = signal(false);
+    protected readonly requireHttps = signal(false);
+    /** This page is open over plain http: once https is required, signing in here stops working. */
+    protected readonly onHttp = location.protocol === 'http:';
+    protected readonly errors = signal<Record<string, string>>({});
+    protected readonly problem = signal<string | null>(null);
+
+    protected readonly valueOf = valueOf;
+    protected readonly checkedOf = checkedOf;
+
+    protected readonly settings = computed(() => this.saved() ?? this.initial());
     /**
      * External is chosen (saved or not yet): the library folder and ffmpeg come from the server's configuration only.
      */
@@ -56,38 +73,10 @@ export class InstallationFormComponent implements OnInit {
             ? $localize`SFE is External: only the server's configuration (Sfe:Mode) can make it Local again.`
             : $localize`Local can only be chosen from a browser on the server itself, at http://localhost.`;
     });
-    /** Shown for a value the server has none of. */
-    protected readonly notSet = $localize`:no value:not set`;
-
-    protected readonly root = signal<string | null>(null);
-    protected readonly network = signal(false);
-    protected readonly port = signal(5080);
-    protected readonly ffmpeg = signal('');
-    protected readonly pickFfmpeg = signal(false);
-    protected readonly requireHttps = signal(false);
     /** "Use https only" is offered: an External server, outside the setup (no one has opened it over https yet). */
     protected readonly httpsOffered = computed(
         () => !!this.settings().requireHttps && this.external() && !this.setup(),
     );
-    /** This page is open over plain http: once https is required, signing in here stops working. */
-    protected readonly onHttp = location.protocol === 'http:';
-    protected readonly errors = signal<Record<string, string>>({});
-    protected readonly problem = signal<string | null>(null);
-
-    protected readonly valueOf = valueOf;
-    protected readonly checkedOf = checkedOf;
-
-    /** The folder picker's source: the server's disks, through the token. */
-    protected readonly folders = (path: string | null): Promise<FolderPicker> =>
-        this.api.serverFolders(this.token(), path);
-
-    protected listFailed(reason: string): void {
-        this.problem.set($localize`Could not list the folders: ${reason}:reason:`);
-    }
-
-    ngOnInit(): void {
-        this.reset(this.initial());
-    }
 
     /** What differs from the server's values; a locked one is never sent. */
     readonly changes = computed<InstallationInput>(() => {
@@ -108,6 +97,18 @@ export class InstallationFormComponent implements OnInit {
             input.requireHttps = this.requireHttps();
         return input;
     });
+
+    ngOnInit(): void {
+        this.reset(this.initial());
+    }
+
+    /** The folder picker's source: the server's disks, through the token. */
+    protected readonly folders = (path: string | null): Promise<FolderPicker> =>
+        this.api.serverFolders(this.token(), path);
+
+    protected listFailed(reason: string): void {
+        this.problem.set($localize`Could not list the folders: ${reason}:reason:`);
+    }
 
     /**
      * Saves what changed (nothing to send: the values as they are).

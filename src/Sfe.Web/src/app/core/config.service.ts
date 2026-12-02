@@ -136,10 +136,12 @@ export function createUrls(config: ClientConfig, place: ConnectionPlace | null =
 @Injectable({ providedIn: 'root' })
 export class ConfigService {
     private readonly api = inject(Api);
+
     private readonly loaded = signal<ClientConfig | null>(null);
 
     /** The connection the listing shows (`?c=`); null for the library. Set by the pages showing its files. */
     readonly place = signal<ConnectionPlace | null>(null);
+
     /** Null until loaded; as `atPlace` makes it while a connection is shown. */
     readonly config = computed(() => {
         const config = this.loaded();
@@ -237,11 +239,6 @@ export class ConfigService {
         };
     }
 
-    private probe(path: string): Promise<StreamProbe> {
-        const place = this.place();
-        return place ? this.api.streamProbe(path, place.id) : this.api.streamProbe(path);
-    }
-
     /** The loaded configuration, for code that only runs once it is there. */
     get value(): ClientConfig {
         const config = this.config();
@@ -314,5 +311,10 @@ export class ConfigService {
     isLargeImage(item: LibraryItem): boolean {
         const config = this.value;
         return item.kind === 'image' && config.features.thumbnails && (item.size ?? 0) > config.largeImageSize;
+    }
+
+    private probe(path: string): Promise<StreamProbe> {
+        const place = this.place();
+        return place ? this.api.streamProbe(path, place.id) : this.api.streamProbe(path);
     }
 }

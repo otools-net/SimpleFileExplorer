@@ -59,6 +59,7 @@ export class AccountEditorComponent {
     private readonly api = inject(Api);
     private readonly toasts = inject(ToastService);
     private readonly config = inject(ConfigService);
+
     protected readonly sheet = viewChild.required<SheetComponent>('sheet');
 
     /** The spaces this editor manages: every one for server administrators, else the session's. */
@@ -76,6 +77,12 @@ export class AccountEditorComponent {
     protected readonly saving = signal(false);
     /** A reset second step asks for a new one at the next sign-in. */
     protected readonly askNewSecondStep = signal(true);
+    protected readonly createTitle = $localize`Create the account`;
+    protected readonly saveTitle = $localize`Save the account`;
+    protected readonly keepPassword = $localize`Leave empty to keep the current one`;
+
+    protected readonly valueOf = valueOf;
+    protected readonly checkedOf = checkedOf;
 
     /** A space's administrator editing an account other spaces share (or a server administrator): groups only. */
     protected readonly limited = computed(() => {
@@ -104,12 +111,6 @@ export class AccountEditorComponent {
     protected readonly heading = computed(() =>
         this.creating() ? $localize`New account` : $localize`Edit the account “${this.draft()?.userName ?? ''}:name:”`,
     );
-    protected readonly createTitle = $localize`Create the account`;
-    protected readonly saveTitle = $localize`Save the account`;
-    protected readonly keepPassword = $localize`Leave empty to keep the current one`;
-
-    protected readonly valueOf = valueOf;
-    protected readonly checkedOf = checkedOf;
 
     /** Opens the account, or a new one; `space` puts a new account in that space's Users group. */
     open(user: UserInfo | null, space: number | null = null): void {

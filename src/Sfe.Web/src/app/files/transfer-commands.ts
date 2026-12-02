@@ -28,16 +28,16 @@ export class TransferCommands {
         delete: (scope) => this.delete(scope),
     };
 
-    /** Several items that may be renamed, in a folder (not a search: names are compared with the folder's). */
-    private canRenameTogether(items: LibraryItem[]): boolean {
-        return !this.store.searching() && items.filter((item) => this.files.canRename(item)).length > 1;
-    }
-
     /** Opens the batch rename for those of `items` that may be renamed. False when fewer than two may. */
     renameTogether(items: LibraryItem[]): boolean {
         if (!this.canRenameTogether(items)) return false;
         this.dialogs.batchRename()?.open(items.filter((item) => this.files.canRename(item)));
         return true;
+    }
+
+    /** Several items that may be renamed, in a folder (not a search: names are compared with the folder's). */
+    private canRenameTogether(items: LibraryItem[]): boolean {
+        return !this.store.searching() && items.filter((item) => this.files.canRename(item)).length > 1;
     }
 
     private movable(scope: ItemScope): boolean {

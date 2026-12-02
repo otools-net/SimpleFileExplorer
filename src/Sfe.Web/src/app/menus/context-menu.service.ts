@@ -16,6 +16,8 @@ const keyboardEcho = 800;
  */
 @Injectable({ providedIn: 'root' })
 export class ContextMenu {
+    private readonly toasts = inject(ToastService);
+
     /**
      * The open menu: its target, where, what opened it (focus goes back there), and whether a finger did (`touch`: the
      * focus stays where it is, nothing to move between entries with).
@@ -24,7 +26,6 @@ export class ContextMenu {
     /** The menu of the page shown, for a right click on nothing with a menu of its own; set by the page. */
     readonly page = signal<MenuTarget | null>(null);
     private readonly elements = new WeakMap<Element, () => MenuTarget | null>();
-    private readonly toasts = inject(ToastService);
     private keyboardAt = -Infinity;
     /** Long presses on a touch screen, opening the menus of the elements that have one. */
     private readonly hold = new TouchHold((element) => this.targetOf(element)[0] !== null);

@@ -33,6 +33,7 @@ export class SetupPageComponent implements OnInit {
     private readonly api = inject(Api);
     private readonly config = inject(ConfigService);
     private readonly router = inject(Router);
+
     private readonly installationForm = viewChild(InstallationFormComponent);
 
     protected readonly info = signal<SetupInfo | null>(null);
@@ -51,6 +52,12 @@ export class SetupPageComponent implements OnInit {
     protected readonly busy = signal(false);
     protected readonly error = signal<string | null>(null);
     protected readonly errors = signal<Record<string, string>>({});
+
+    protected readonly backToCode = $localize`Go back to the setup code`;
+    protected readonly backToLibrary = $localize`Go back to the library folder`;
+
+    protected readonly valueOf = valueOf;
+    protected readonly checkedOf = checkedOf;
 
     protected readonly mismatch = computed(() => this.confirm() !== '' && this.confirm() !== this.password());
     protected readonly codeWhere = computed(() => {
@@ -86,17 +93,11 @@ export class SetupPageComponent implements OnInit {
                 return null;
         }
     });
-
-    protected readonly backToCode = $localize`Go back to the setup code`;
-    protected readonly backToLibrary = $localize`Go back to the library folder`;
     protected readonly submitTitle = computed(() =>
         this.info()?.recover
             ? $localize`Give the administrator the new password and sign in`
             : $localize`Create the administrator and sign in`,
     );
-
-    protected readonly valueOf = valueOf;
-    protected readonly checkedOf = checkedOf;
 
     constructor() {
         inject(Title).setTitle($localize`Setup – SFE`);

@@ -43,13 +43,13 @@ type Step = WizardStep<unknown>;
     templateUrl: './wizard.component.html',
 })
 export class WizardComponent implements OnInit {
+    private readonly injector = inject(Injector);
+
     readonly definition = input.required<WizardDefinition<unknown>>();
     /** The page's query besides `id`: what another site sent back after a Finish's redirect (`made=7`). */
     readonly returned = input<Record<string, string>>({});
     /** Cancel, or Done at the end: the page goes back to where the wizard belongs. */
     readonly closed = output<void>();
-
-    private readonly injector = inject(Injector);
     private readonly title = viewChild<ElementRef<HTMLElement>>('stageTitle');
 
     readonly draft = signal<unknown>(null);
@@ -62,6 +62,18 @@ export class WizardComponent implements OnInit {
     private initial = '';
     /** Off to another site with the draft kept: leaving is no loss. */
     private readonly away = signal(false);
+
+    /** What the steps' components get. */
+    private readonly context: WizardContext<unknown> = {
+        draft: this.draft,
+        errors: this.errors.asReadonly(),
+        busy: this.busy.asReadonly(),
+        change: (changes) => this.draft.update((draft) => ({ ...(draft as object), ...changes })),
+    };
+    protected readonly stepInjector = Injector.create({
+        providers: [{ provide: WIZARD_CONTEXT, useValue: this.context }],
+        parent: this.injector,
+    });
 
     /** The steps not left out by the answers so far. */
     protected readonly steps = computed(() => this.definition().steps.filter((step) => !step.skip?.(this.draft())));
@@ -88,26 +100,14 @@ export class WizardComponent implements OnInit {
         this.steps().map((step) => ({ step, lines: step.review(this.draft()) })),
     );
 
-    /** What the steps' components get. */
-    private readonly context: WizardContext<unknown> = {
-        draft: this.draft,
-        errors: this.errors.asReadonly(),
-        busy: this.busy.asReadonly(),
-        change: (changes) => this.draft.update((draft) => ({ ...(draft as object), ...changes })),
-    };
-    protected readonly stepInjector = Injector.create({
-        providers: [{ provide: WIZARD_CONTEXT, useValue: this.context }],
-        parent: this.injector,
-    });
-
-    protected readonly helpHref = (step: Step) => helpLink(this.definition().helpPage, step.helpAnchor);
-
     ngOnInit(): void {
         const kept = takeDraft(this.definition().id);
         const resume = this.definition().resume;
         if (kept !== null && resume && Object.keys(this.returned()).length) void this.resume(kept);
         else this.start();
     }
+
+    protected readonly helpHref = (step: Step) => helpLink(this.definition().helpPage, step.helpAnchor);
 
     /** A new draft, at the first step (also "Run again" at the end). */
     start(): void {
@@ -139,12 +139,6 @@ export class WizardComponent implements OnInit {
         }
     }
 
-    /** The index of the step shown among `steps`; -1 on the review or the end. */
-    private stepIndex(): number {
-        const stage = this.stage();
-        return stage.kind === 'step' ? this.steps().findIndex((step) => step.id === stage.id) : -1;
-    }
-
     /** Goes to a step from the review ("Change"). */
     open(step: Step): void {
         this.go({ kind: 'step', id: step.id });
@@ -157,6 +151,12 @@ export class WizardComponent implements OnInit {
 
     protected onBeforeUnload(event: BeforeUnloadEvent): void {
         if (this.dirty()) event.preventDefault();
+    }
+
+    /** The index of the step shown among `steps`; -1 on the review or the end. */
+    private stepIndex(): number {
+        const stage = this.stage();
+        return stage.kind === 'step' ? this.steps().findIndex((step) => step.id === stage.id) : -1;
     }
 
     /** The step's check: refusals of its fields (or earlier steps') keep it; those of later steps wait for them. */

@@ -60,6 +60,7 @@ export class PropertiesDialog {
     private readonly toasts = inject(ToastService);
     protected readonly copyPaths = inject(CopyPathService);
     private readonly dialogs = inject(Dialogs);
+
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
 
     protected readonly algorithms = ALGORITHMS;
@@ -74,6 +75,11 @@ export class PropertiesDialog {
     protected readonly algorithm = signal<ChecksumAlgorithm>('sha256');
     /** How many previous versions a library file has ("2 versions"); null: not read (a folder, or refused). */
     protected readonly versions = signal<string | null>(null);
+
+    private timer: ReturnType<typeof setTimeout> | undefined;
+    /** Answers of an earlier item are dropped. */
+    private generation = 0;
+    private totalsRequest: AbortController | undefined;
 
     protected readonly counting = computed(() => this.count()?.done === false);
     protected readonly summing = computed(() => this.checksum()?.done === false);
@@ -111,11 +117,6 @@ export class PropertiesDialog {
     protected readonly checksumText = computed(() => checksumText(this.checksum()));
     /** The name of a connection's content hash ("Dropbox content hash"). */
     protected readonly hashName = computed(() => this.remote()?.hashName ?? $localize`Content hash`);
-
-    private timer: ReturnType<typeof setTimeout> | undefined;
-    /** Answers of an earlier item are dropped. */
-    private generation = 0;
-    private totalsRequest: AbortController | undefined;
 
     constructor() {
         registerDialog((dialogs) => dialogs.properties, this);
@@ -191,16 +192,6 @@ export class PropertiesDialog {
         this.stop(this.checksum());
     }
 
-    private async loadTotals(path: string, generation: number): Promise<void> {
-        this.totalsRequest = new AbortController();
-        try {
-            const totals = await this.api.folderTotals(path, this.totalsRequest.signal);
-            if (generation === this.generation) this.totals.set(totals);
-        } catch {
-            if (generation === this.generation) this.totals.set({ indexed: false, files: 0, folders: 0, bytes: 0 });
-        }
-    }
-
     protected copyPath(): void {
         const item = this.item();
         if (item) void this.copyPaths.copy(item.path);
@@ -209,6 +200,16 @@ export class PropertiesDialog {
     protected openVersions(): void {
         const item = this.item();
         if (item) this.dialogs.versions()?.open(item);
+    }
+
+    private async loadTotals(path: string, generation: number): Promise<void> {
+        this.totalsRequest = new AbortController();
+        try {
+            const totals = await this.api.folderTotals(path, this.totalsRequest.signal);
+            if (generation === this.generation) this.totals.set(totals);
+        } catch {
+            if (generation === this.generation) this.totals.set({ indexed: false, files: 0, folders: 0, bytes: 0 });
+        }
     }
 
     private async loadVersions(path: string, generation: number): Promise<void> {

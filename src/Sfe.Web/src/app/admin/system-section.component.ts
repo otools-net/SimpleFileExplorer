@@ -23,22 +23,24 @@ import { InstallationSectionComponent } from './installation-section.component';
 export class SystemSectionComponent {
     private readonly api = inject(Api);
     private readonly configService = inject(ConfigService);
+
+    /** The sub-page: `about`, `installation` or `maintenance`. */
+    readonly tab = input('about');
+
     protected readonly config = this.configService.config;
-    protected readonly canBackup = computed(() => this.configService.can(Rights.backup));
     /** The backup zip, downloaded by a link. */
     protected readonly backupUrl = `${API_BASE}system/backup`;
+
+    /** Where the library is and the ffmpeg found: for server administrators (`server.settings`). */
+    protected readonly info = signal<SystemInfo | null>(null);
+    protected readonly infoError = signal<string | null>(null);
+
+    protected readonly canBackup = computed(() => this.configService.can(Rights.backup));
     /** The server's mode (Local / External) and what it means, for everyone who sees About. */
     protected readonly mode = computed(() => {
         const mode = this.config()?.mode;
         return mode ? { id: mode, name: modeName(mode), summary: modeSummary(mode) } : null;
     });
-
-    /** The sub-page: `about`, `installation` or `maintenance`. */
-    readonly tab = input('about');
-
-    /** Where the library is and the ffmpeg found: for server administrators (`server.settings`). */
-    protected readonly info = signal<SystemInfo | null>(null);
-    protected readonly infoError = signal<string | null>(null);
 
     constructor() {
         if (this.configService.can(Rights.serverSettings)) {

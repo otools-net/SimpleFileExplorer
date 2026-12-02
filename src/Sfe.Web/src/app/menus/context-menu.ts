@@ -48,27 +48,30 @@ const RESIZE_SCROLL_MS = 500;
 export class ContextMenuComponent {
     protected readonly menu = inject(ContextMenu);
     private readonly injector = inject(Injector);
-    /** The browser has popovers (the top layer); without them (jsdom) the layer stays in the page, and focusable. */
-    protected readonly popovers = typeof HTMLElement.prototype.showPopover === 'function';
+
     private readonly box = viewChild<ElementRef<HTMLElement>>('box');
     private readonly layer = viewChild<ElementRef<HTMLElement>>('layer');
     private readonly backdrop = viewChild<ElementRef<HTMLElement>>('backdrop');
+
+    /** The browser has popovers (the top layer); without them (jsdom) the layer stays in the page, and focusable. */
+    protected readonly popovers = typeof HTMLElement.prototype.showPopover === 'function';
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     /** Where the menu lives when no modal dialog is open (the root component). */
     private home: Node | null = null;
     /** The submenu shown in the menu's place, if any. */
     protected readonly submenu = signal<MenuEntry[] | null>(null);
-    protected readonly entries = computed(() => {
-        const open = this.menu.open();
-        return this.submenu() ?? (open ? open.target.entries() : []);
-    });
     /** Where the menu shows: at the pointer, moved back inside the window once its size is known. */
     protected readonly position = signal({ x: 0, y: 0 });
-    protected readonly label = computed(() => $localize`Actions for “${this.menu.open()?.target.name ?? ''}:name:”`);
     /** Android's Back (and Esc) closes the open menu instead of leaving the page. */
     private readonly watcher = new MenuCloseWatcher(() => this.menu.close());
     /** When the window last changed size (`onScroll`). */
     private resizedAt = -Infinity;
+
+    protected readonly entries = computed(() => {
+        const open = this.menu.open();
+        return this.submenu() ?? (open ? open.target.entries() : []);
+    });
+    protected readonly label = computed(() => $localize`Actions for “${this.menu.open()?.target.name ?? ''}:name:”`);
 
     constructor() {
         effect(() => {
@@ -114,23 +117,6 @@ export class ContextMenuComponent {
             this.menu.close();
             this.watcher.watch(false);
         });
-    }
-
-    private place(x: number, y: number): void {
-        const box = this.box()?.nativeElement;
-        if (!box) return;
-        const width = box.offsetWidth;
-        const height = box.offsetHeight;
-        // Below the point, else above it; always inside the window (a turned phone can leave the button off screen).
-        const top = y + height > window.innerHeight - 4 ? y - height : y;
-        this.position.set({
-            x: Math.max(4, Math.min(x, window.innerWidth - width - 4)),
-            y: Math.max(4, Math.min(top, window.innerHeight - height - 4)),
-        });
-    }
-
-    private focusFirst(): void {
-        this.box()?.nativeElement.querySelector<HTMLElement>('.item-menu-entry')?.focus({ preventScroll: true });
     }
 
     protected run(entry: MenuEntry): void {
@@ -220,5 +206,22 @@ export class ContextMenuComponent {
             this.menu.close();
             trigger?.focus();
         }
+    }
+
+    private place(x: number, y: number): void {
+        const box = this.box()?.nativeElement;
+        if (!box) return;
+        const width = box.offsetWidth;
+        const height = box.offsetHeight;
+        // Below the point, else above it; always inside the window (a turned phone can leave the button off screen).
+        const top = y + height > window.innerHeight - 4 ? y - height : y;
+        this.position.set({
+            x: Math.max(4, Math.min(x, window.innerWidth - width - 4)),
+            y: Math.max(4, Math.min(top, window.innerHeight - height - 4)),
+        });
+    }
+
+    private focusFirst(): void {
+        this.box()?.nativeElement.querySelector<HTMLElement>('.item-menu-entry')?.focus({ preventScroll: true });
     }
 }

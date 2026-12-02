@@ -30,6 +30,7 @@ export class TagEditorDialog {
     private readonly store = inject(ListingStore);
     private readonly toasts = inject(ToastService);
     private readonly dialogs = inject(Dialogs);
+
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
     private readonly nameInput = viewChild.required<ElementRef<HTMLInputElement>>('nameInput');
 
@@ -46,6 +47,12 @@ export class TagEditorDialog {
     protected readonly isHidden = signal(false);
     protected readonly error = signal<string | null>(null);
     protected readonly saving = signal(false);
+    protected readonly valueOf = valueOf;
+    protected readonly checkedOf = checkedOf;
+
+    private result: TagEditResult = null;
+    private resolveOpen: ((result: TagEditResult) => void) | null = null;
+
     protected readonly heading = computed(() => (this.tag() ? $localize`Edit tag` : $localize`New tag`));
     protected readonly subtitle = computed(() => {
         const tag = this.tag();
@@ -62,11 +69,10 @@ export class TagEditorDialog {
             text: textOn(color.hex) as string | null,
         })),
     ]);
-    protected readonly valueOf = valueOf;
-    protected readonly checkedOf = checkedOf;
 
-    private result: TagEditResult = null;
-    private resolveOpen: ((result: TagEditResult) => void) | null = null;
+    constructor() {
+        registerDialog((dialogs) => dialogs.tagEditor, this);
+    }
 
     protected readonly excludeFromParents = (): Set<number> => {
         const tag = this.tag();
@@ -75,10 +81,6 @@ export class TagEditorDialog {
     protected readonly addParent = async (option: TagOption) => {
         if (option.tag) this.parents.update((parents) => [...parents, option.tag!]);
     };
-
-    constructor() {
-        registerDialog((dialogs) => dialogs.tagEditor, this);
-    }
 
     /** Opens the editor for a tag id, or for a new tag; resolves when it closes, with what it did. */
     async open(id: number | null = null, defaults: { name?: string } = {}): Promise<TagEditResult> {
@@ -99,19 +101,6 @@ export class TagEditorDialog {
         return new Promise((resolve) => {
             this.resolveOpen = resolve;
         });
-    }
-
-    private fill(details: TagDetails | null, defaults: { name?: string }): void {
-        this.tag.set(details);
-        this.parents.set(details ? [...details.parents] : []);
-        this.name.set(details?.name ?? defaults.name ?? '');
-        this.shorthand.set(details?.shorthand ?? '');
-        this.aliases.set(details?.aliases.join('\n') ?? '');
-        this.disambiguation.set(details?.disambiguationId != null ? String(details.disambiguationId) : '');
-        this.color.set(details?.color ?? '');
-        this.isCategory.set(details?.isCategory ?? false);
-        this.isHidden.set(details?.isHidden ?? false);
-        this.error.set(null);
     }
 
     protected removeParent(parent: TagSummary): void {
@@ -177,5 +166,18 @@ export class TagEditorDialog {
     protected onClosed(): void {
         this.resolveOpen?.(this.result);
         this.resolveOpen = null;
+    }
+
+    private fill(details: TagDetails | null, defaults: { name?: string }): void {
+        this.tag.set(details);
+        this.parents.set(details ? [...details.parents] : []);
+        this.name.set(details?.name ?? defaults.name ?? '');
+        this.shorthand.set(details?.shorthand ?? '');
+        this.aliases.set(details?.aliases.join('\n') ?? '');
+        this.disambiguation.set(details?.disambiguationId != null ? String(details.disambiguationId) : '');
+        this.color.set(details?.color ?? '');
+        this.isCategory.set(details?.isCategory ?? false);
+        this.isHidden.set(details?.isHidden ?? false);
+        this.error.set(null);
     }
 }

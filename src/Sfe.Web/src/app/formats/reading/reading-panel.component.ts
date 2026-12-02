@@ -35,13 +35,14 @@ import { readingTexts } from './reading-texts';
     templateUrl: './reading-panel.component.html',
 })
 export class ReadingPanelComponent {
+    protected readonly reading = inject(ReadingService);
+    private readonly toasts = inject(ToastService);
+
     readonly profile = input.required<ReadingProfile>();
     /** Esc, a click outside, or its close button. */
     readonly closed = output<void>();
 
-    protected readonly reading = inject(ReadingService);
     private readonly element: HTMLElement = inject(ElementRef).nativeElement;
-    private readonly toasts = inject(ToastService);
     protected readonly saving = signal(false);
     protected readonly texts = readingTexts;
 
@@ -51,6 +52,7 @@ export class ReadingPanelComponent {
     protected readonly widths = WIDTHS;
     protected readonly paddings = PADDINGS;
     protected readonly themes = READER_THEMES;
+
     protected readonly own = computed(() => this.reading.preferences()[this.profile()]);
 
     protected set<K extends 'font' | 'lineHeight' | 'width' | 'padding' | 'wrap' | 'lineNumbers'>(

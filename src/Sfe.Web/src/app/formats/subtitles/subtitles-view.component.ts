@@ -81,11 +81,6 @@ const PARSE_DELAY_MS = 300;
     templateUrl: './subtitles-view.component.html',
 })
 export class SubtitlesViewComponent {
-    readonly item = input.required<LibraryItem>();
-    readonly format = input<FileFormat | null>(null);
-    /** Opened ready to be changed (a new file, a copy just saved). */
-    readonly edit = input(false);
-
     private readonly api = inject(Api);
     private readonly fileSource = inject(FILE_SOURCE);
     protected readonly session = inject(TextSession);
@@ -93,6 +88,11 @@ export class SubtitlesViewComponent {
     private readonly toasts = inject(ToastService);
     private readonly fileHost = inject(FILE_VIEW_HOST);
     protected readonly reading = inject(ReadingService);
+
+    readonly item = input.required<LibraryItem>();
+    readonly format = input<FileFormat | null>(null);
+    /** Opened ready to be changed (a new file, a copy just saved). */
+    readonly edit = input(false);
     private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
     private readonly filterBox = viewChild<ElementRef<HTMLInputElement>>('filterBox');
     private readonly shiftBox = viewChild<ElementRef<HTMLInputElement>>('shiftBox');
@@ -118,8 +118,6 @@ export class SubtitlesViewComponent {
     /** The latest parse asked for: an earlier one finishing later is dropped. */
     private parses = 0;
     private readonly prefix = `subtitle-${Math.random().toString(36).slice(2, 8)}`;
-
-    protected readonly own = computed(() => this.reading.preferences().code);
     /** The toolbar's buttons in its "⋯" menu, when they don't fit (the editing actions and the fields stay). */
     protected readonly more = {
         mode: (): MenuEntry => modesEntry(this.modes, this.mode(), (mode) => this.setMode(mode)),
@@ -127,15 +125,17 @@ export class SubtitlesViewComponent {
         find: (): MenuEntry => findEntry(this.state() !== 'ready', () => this.sourceEditor()?.find()),
         reading: (): MenuEntry => readingEntry(this.panelOpen(), () => this.panelOpen.set(!this.panelOpen())),
     };
-    protected readonly style = computed(() => this.reading.style('code'));
-    protected readonly problems = computed(() => this.document()?.problems ?? []);
-    /** Hours shown on every time when some cue has them, so that the times line up. */
-    private readonly hours = computed(() => (this.document()?.cues.at(-1)?.end ?? 0) >= 3600);
     protected readonly filter = new CueFilter(
         () => this.document()?.cues ?? [],
         () => this.virtual.scrollTo(0, 'start'),
     );
     protected readonly order = this.filter.order;
+
+    protected readonly own = computed(() => this.reading.preferences().code);
+    protected readonly style = computed(() => this.reading.style('code'));
+    protected readonly problems = computed(() => this.document()?.problems ?? []);
+    /** Hours shown on every time when some cue has them, so that the times line up. */
+    private readonly hours = computed(() => (this.document()?.cues.at(-1)?.end ?? 0) >= 3600);
     protected readonly selectedCue = computed(() => {
         const index = this.selected();
         return index === null ? null : (this.document()?.cues[index] ?? null);
@@ -213,58 +213,6 @@ export class SubtitlesViewComponent {
                 );
             });
         });
-    }
-
-    private async load(item: LibraryItem, cancel: AbortSignal): Promise<void> {
-        if (this.state() !== 'loading' || this.session.file()) return;
-        let file: TextFile;
-        try {
-            file = await this.fileSource.textFile(item, cancel);
-        } catch (error) {
-            if (cancel.aborted) return;
-            const failure = textFailure(error);
-            this.offerDownload.set(failure.offerDownload);
-            this.message.set(failure.message);
-            this.state.set('failed');
-            return;
-        }
-        if (cancel.aborted) return;
-        this.session.attach(item, file);
-        await this.parse(file.text);
-        this.state.set('ready');
-        if (this.mode() !== 'cues') this.editor();
-        if (untracked(this.edit)) this.session.startEdit();
-        // The video to play the cues in: only for a session that may watch videos.
-        if (this.fileHost.can(Rights.viewFiles) && this.fileSource.library)
-            this.api.subtitleVideo(item.path, cancel).then(
-                (found) => this.video.set(found.path),
-                () => undefined,
-            );
-    }
-
-    private async parse(text: string): Promise<void> {
-        const parse = ++this.parses;
-        const document = await parseSubtitleFile(text, this.item().name);
-        if (parse === this.parses) this.document.set(document);
-    }
-
-    /** The source's editor, made now when it isn't yet. */
-    private editor(): TextEditor | null {
-        const existing = this.sourceEditor();
-        const file = this.session.file();
-        if (existing || !file) return existing;
-        const { wrap, lineNumbers } = this.own();
-        const created = new TextEditor(this.source().nativeElement, {
-            text: file.text,
-            name: this.item().name,
-            wrap,
-            lineNumbers,
-            ...this.session.editorOptions(),
-        });
-        this.session.setEditor(created);
-        this.sourceEditor.set(created);
-        void created.setLanguage(this.item().name).catch(() => undefined);
-        return created;
     }
 
     protected optionId(cue: SubtitleCue): string {
@@ -389,6 +337,58 @@ export class SubtitlesViewComponent {
             event.preventDefault();
             editor.goToLine();
         }
+    }
+
+    private async load(item: LibraryItem, cancel: AbortSignal): Promise<void> {
+        if (this.state() !== 'loading' || this.session.file()) return;
+        let file: TextFile;
+        try {
+            file = await this.fileSource.textFile(item, cancel);
+        } catch (error) {
+            if (cancel.aborted) return;
+            const failure = textFailure(error);
+            this.offerDownload.set(failure.offerDownload);
+            this.message.set(failure.message);
+            this.state.set('failed');
+            return;
+        }
+        if (cancel.aborted) return;
+        this.session.attach(item, file);
+        await this.parse(file.text);
+        this.state.set('ready');
+        if (this.mode() !== 'cues') this.editor();
+        if (untracked(this.edit)) this.session.startEdit();
+        // The video to play the cues in: only for a session that may watch videos.
+        if (this.fileHost.can(Rights.viewFiles) && this.fileSource.library)
+            this.api.subtitleVideo(item.path, cancel).then(
+                (found) => this.video.set(found.path),
+                () => undefined,
+            );
+    }
+
+    private async parse(text: string): Promise<void> {
+        const parse = ++this.parses;
+        const document = await parseSubtitleFile(text, this.item().name);
+        if (parse === this.parses) this.document.set(document);
+    }
+
+    /** The source's editor, made now when it isn't yet. */
+    private editor(): TextEditor | null {
+        const existing = this.sourceEditor();
+        const file = this.session.file();
+        if (existing || !file) return existing;
+        const { wrap, lineNumbers } = this.own();
+        const created = new TextEditor(this.source().nativeElement, {
+            text: file.text,
+            name: this.item().name,
+            wrap,
+            lineNumbers,
+            ...this.session.editorOptions(),
+        });
+        this.session.setEditor(created);
+        this.sourceEditor.set(created);
+        void created.setLanguage(this.item().name).catch(() => undefined);
+        return created;
     }
 }
 

@@ -56,11 +56,12 @@ export class FolderAccessComponent {
     protected readonly busy = signal(false);
 
     protected readonly levels = FOLDER_LEVELS;
-    protected readonly rulesSource = computed(() => this.source() ?? libraryRules(this.api, this.space()));
-    protected readonly rootName = computed(() => this.rulesSource().rootName);
     protected readonly moveTitle = $localize`Move the rules of the folder that is gone to this one`;
     protected readonly setTitle = $localize`Set the rule`;
     protected readonly valueOf = valueOf;
+
+    protected readonly rulesSource = computed(() => this.source() ?? libraryRules(this.api, this.space()));
+    protected readonly rootName = computed(() => this.rulesSource().rootName);
 
     /** The rules by folder, in path order. */
     protected readonly folders = computed<FolderRules[]>(() => {

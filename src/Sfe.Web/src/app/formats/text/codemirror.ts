@@ -217,10 +217,6 @@ export class TextEditor {
         this.view = new EditorView({ parent, state });
     }
 
-    private static editingExtensions(editable: boolean): Extension {
-        return editable ? [EditorState.readOnly.of(false), keymap.of([indentWithTab])] : EditorState.readOnly.of(true);
-    }
-
     /** Lets the text be changed, or not. */
     setEditable(editable: boolean): void {
         this.view.dispatch({ effects: this.editing.reconfigure(TextEditor.editingExtensions(editable)) });
@@ -360,5 +356,9 @@ export class TextEditor {
     destroy(): void {
         this.destroyed = true;
         this.view.destroy();
+    }
+
+    private static editingExtensions(editable: boolean): Extension {
+        return editable ? [EditorState.readOnly.of(false), keymap.of([indentWithTab])] : EditorState.readOnly.of(true);
     }
 }

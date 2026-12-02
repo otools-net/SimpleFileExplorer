@@ -41,24 +41,26 @@ export class NotificationsComponent {
     protected readonly notifications = inject(Notifications);
     private readonly toasts = inject(ToastService);
     private readonly popovers = inject(Popovers);
+
+    private readonly layer = viewChild<ElementRef<HTMLElement>>('layer');
+
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     protected readonly levelNames = LEVEL_NAMES;
-
-    protected readonly isOpen = computed(() => this.popovers.open() === 'notifications');
     protected readonly list = this.notifications.list;
     protected readonly unread = this.notifications.unread;
     /** What was unread when the list opened. */
     protected wasUnread = new Set<string>();
+
+    /** Where the list opens: under the bell, its right edge with the bell's (the top bar stays in place). */
+    protected readonly place = signal({ top: 0, right: 0 });
+
+    protected readonly isOpen = computed(() => this.popovers.open() === 'notifications');
     protected readonly buttonLabel = computed(() => {
         const unread = this.unread();
         return unread
             ? $localize`Notifications: ${unread}:count: unread`
             : $localize`Notifications: the messages of the last 30 days`;
     });
-
-    /** Where the list opens: under the bell, its right edge with the bell's (the top bar stays in place). */
-    protected readonly place = signal({ top: 0, right: 0 });
-    private readonly layer = viewChild<ElementRef<HTMLElement>>('layer');
 
     constructor() {
         // Browsers without the popover API (and jsdom) keep it in place, where it works but for phones' sheet.

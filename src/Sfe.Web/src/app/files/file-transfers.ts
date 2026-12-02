@@ -51,6 +51,7 @@ export class FileTransfers {
     private readonly toasts = inject(ToastService);
     private readonly dialogs = inject(Dialogs);
     private readonly places = inject(PlaceTransfers);
+
     /** Extractions this page started, by job: one failing on its password is asked again (never the password). */
     private readonly extractions = new Map<number, ExtractRequest>();
     private readonly undo = new TransferUndo((paths, origin, places) => this.transfer('move', paths, origin, places));
@@ -62,11 +63,6 @@ export class FileTransfers {
     /** The session's jobs shown in the operations panel, newest first. */
     readonly jobs = signal<FileJobView[]>([]);
     readonly clipboard = signal<FileClipboard | null>(null);
-    /** The paths cut (Ctrl+X), shown faded until pasted. */
-    readonly cutPaths = computed<ReadonlySet<string>>(() => {
-        const clipboard = this.clipboard();
-        return new Set(clipboard?.kind === 'move' ? clipboard.items.map((item) => item.path) : []);
-    });
 
     /** Jobs closed in the panel. */
     private readonly dismissed = new Set<number>();
@@ -75,6 +71,12 @@ export class FileTransfers {
     /** Jobs seen running: their end updates the listing once. */
     private readonly following = new Set<number>();
     private timer: ReturnType<typeof setTimeout> | undefined;
+
+    /** The paths cut (Ctrl+X), shown faded until pasted. */
+    readonly cutPaths = computed<ReadonlySet<string>>(() => {
+        const clipboard = this.clipboard();
+        return new Set(clipboard?.kind === 'move' ? clipboard.items.map((item) => item.path) : []);
+    });
 
     constructor() {
         inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
@@ -88,11 +90,6 @@ export class FileTransfers {
             )
         )
             this.poll(0);
-    }
-
-    /** May use `right` on `item` and in the folder listed (moves change it). */
-    private may(right: string, item: LibraryItem): boolean {
-        return this.store.can(right) && this.store.can(right, item);
     }
 
     canMove(item: LibraryItem): boolean {
@@ -304,6 +301,11 @@ export class FileTransfers {
     dismiss(job: FileJobView): void {
         this.dismissed.add(job.id);
         this.jobs.update((jobs) => jobs.filter((j) => j.id !== job.id));
+    }
+
+    /** May use `right` on `item` and in the folder listed (moves change it). */
+    private may(right: string, item: LibraryItem): boolean {
+        return this.store.can(right) && this.store.can(right, item);
     }
 
     private replace(job: FileJobView): void {

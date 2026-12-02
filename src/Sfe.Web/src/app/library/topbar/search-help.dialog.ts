@@ -89,12 +89,15 @@ whole search.`,
     templateUrl: './search-help.dialog.html',
 })
 export class SearchHelpDialog {
+    private readonly config = inject(ConfigService);
+
     /** An example picked: the term to add to the search. */
     readonly use = output<string>();
 
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
+
     protected readonly sections = SEARCH_SYNTAX;
-    private readonly config = inject(ConfigService);
+
     protected readonly managesFiles = computed(
         () =>
             this.config.can(Rights.createFolders) ||

@@ -54,6 +54,8 @@ export class TrashSectionComponent implements OnInit {
     protected readonly emptying = signal(false);
     /** `{id}:{action}` of the entry being restored or deleted. */
     protected readonly busy = signal<string | null>(null);
+    protected readonly restoreHint = restoreHint();
+    protected readonly purgeHint = purgeHint();
 
     protected readonly canRestore = computed(() => this.config.can(Rights.deleteFiles));
     protected readonly canPurge = computed(() => this.config.can(Rights.deletePermanently));
@@ -63,26 +65,9 @@ export class TrashSectionComponent implements OnInit {
         const size = this.size();
         return size && this.items().length ? trashSizeText(size) : null;
     });
-    protected readonly restoreHint = restoreHint();
-    protected readonly purgeHint = purgeHint();
 
     async ngOnInit(): Promise<void> {
         await this.load();
-    }
-
-    private async load(): Promise<void> {
-        this.loading.set(true);
-        try {
-            const page = await this.api.trash();
-            this.items.set(page.items);
-            this.next.set(page.hasMore ? page.next : null);
-            this.retention.set(page.retentionDays);
-            this.size.set(page.size ?? null);
-        } catch (error) {
-            this.toasts.error($localize`Could not read the trash: ${(error as Error).message}:reason:`);
-        } finally {
-            this.loading.set(false);
-        }
     }
 
     protected async more(): Promise<void> {
@@ -108,46 +93,6 @@ export class TrashSectionComponent implements OnInit {
     /** The menu of an entry (a right click): its buttons, and the folder it was deleted from (here or in a new tab). */
     protected rowMenu(item: TrashItem): MenuTarget {
         return { kind: 'trash', key: `trash:${item.id}`, name: item.name, entries: () => this.rowEntries(item) };
-    }
-
-    private rowEntries(item: TrashItem): MenuEntry[] {
-        const entries: MenuEntry[] = [];
-        if (this.canRestore() && this.busy() === null)
-            entries.push({
-                id: 'restore',
-                label: $localize`Restore`,
-                icon: 'undo',
-                title: this.restoreHint,
-                run: () => void this.restore(item),
-            });
-        if (this.canPurge() && this.busy() === null)
-            entries.push({
-                id: 'purge',
-                label: $localize`Delete for good…`,
-                icon: 'trash',
-                title: this.purgeHint,
-                run: () => void this.purge(item),
-            });
-        const folder = this.folderOf(item);
-        const params = { path: folder || null };
-        entries.push(
-            {
-                id: 'openFolder',
-                label: $localize`Open its folder`,
-                icon: 'folder',
-                title: openFolderHint(folder),
-                run: () => void this.router.navigate(['/'], { queryParams: params }),
-            },
-            {
-                id: 'folderNewTab',
-                label: $localize`Open its folder in new tab`,
-                icon: 'external',
-                title: openFolderInTabHint(folder),
-                href: this.store.pageUrl(params),
-                newTab: true,
-            },
-        );
-        return entries;
     }
 
     protected folderOf(item: TrashItem): string {
@@ -194,6 +139,61 @@ export class TrashSectionComponent implements OnInit {
         } catch (error) {
             this.toasts.error($localize`Could not empty the trash: ${(error as Error).message}:reason:`);
         }
+    }
+
+    private async load(): Promise<void> {
+        this.loading.set(true);
+        try {
+            const page = await this.api.trash();
+            this.items.set(page.items);
+            this.next.set(page.hasMore ? page.next : null);
+            this.retention.set(page.retentionDays);
+            this.size.set(page.size ?? null);
+        } catch (error) {
+            this.toasts.error($localize`Could not read the trash: ${(error as Error).message}:reason:`);
+        } finally {
+            this.loading.set(false);
+        }
+    }
+
+    private rowEntries(item: TrashItem): MenuEntry[] {
+        const entries: MenuEntry[] = [];
+        if (this.canRestore() && this.busy() === null)
+            entries.push({
+                id: 'restore',
+                label: $localize`Restore`,
+                icon: 'undo',
+                title: this.restoreHint,
+                run: () => void this.restore(item),
+            });
+        if (this.canPurge() && this.busy() === null)
+            entries.push({
+                id: 'purge',
+                label: $localize`Delete for good…`,
+                icon: 'trash',
+                title: this.purgeHint,
+                run: () => void this.purge(item),
+            });
+        const folder = this.folderOf(item);
+        const params = { path: folder || null };
+        entries.push(
+            {
+                id: 'openFolder',
+                label: $localize`Open its folder`,
+                icon: 'folder',
+                title: openFolderHint(folder),
+                run: () => void this.router.navigate(['/'], { queryParams: params }),
+            },
+            {
+                id: 'folderNewTab',
+                label: $localize`Open its folder in new tab`,
+                icon: 'external',
+                title: openFolderInTabHint(folder),
+                href: this.store.pageUrl(params),
+                newTab: true,
+            },
+        );
+        return entries;
     }
 
     /** An entry restored or deleted for good leaves the list and the trash's total. */

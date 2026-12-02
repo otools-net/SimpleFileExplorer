@@ -44,23 +44,25 @@ export class HelpPageComponent {
     private readonly title = inject(Title);
     private readonly reading = inject(ReadingService);
     private readonly route = inject(ActivatedRoute);
+    private readonly injector = inject(Injector);
+
+    private readonly content = viewChild<ElementRef<HTMLElement>>('content');
+
     private readonly query = toSignal(this.route.queryParamMap);
     private readonly fragment = toSignal(this.route.fragment);
     private readonly links = helpMarkdownLinks(API_BASE);
-    private readonly content = viewChild<ElementRef<HTMLElement>>('content');
-    private readonly injector = inject(Injector);
     /** The section last asked for (null: the top of the page). */
     private section: string | null = null;
     /** Pictures above the heading asked for: it is brought back in view as each loads, until the reader scrolls. */
     private pictures = new AbortController();
     private loading: AbortController | null = null;
-
-    protected readonly page = computed(() => this.query()?.get('page') || HELP_HOME);
     private readonly pages = signal<HelpPage[]>([]);
     protected readonly state = signal<HelpState>('loading');
     protected readonly text = signal<string | null>(null);
     protected readonly search = signal('');
     protected readonly contentsOpen = signal(false);
+
+    protected readonly page = computed(() => this.query()?.get('page') || HELP_HOME);
     protected readonly groups = computed(() => helpGroups(this.pages()));
     protected readonly matches = computed(() => searchHelp(this.pages(), this.search()));
     /** The prose reading preferences; no width set: one easy to read. */
@@ -118,6 +120,11 @@ export class HelpPageComponent {
         });
     }
 
+    /** The reader scrolls: a picture loading later no longer brings the heading back. */
+    protected stopFollowing(): void {
+        this.pictures.abort();
+    }
+
     private async loadIndex(): Promise<void> {
         try {
             this.pages.set((await this.api.helpIndex()).pages);
@@ -156,11 +163,6 @@ export class HelpPageComponent {
         const title = rendered.headings.find((heading) => heading.level === 1)?.text;
         this.title.setTitle(title ? $localize`${title}:title: · SFE help` : $localize`SFE help`);
         this.scrollTo(this.fragment() ?? null);
-    }
-
-    /** The reader scrolls: a picture loading later no longer brings the heading back. */
-    protected stopFollowing(): void {
-        this.pictures.abort();
     }
 
     /** Scrolls once the page is shown (it is hidden until the view updates), then as each picture above loads. */

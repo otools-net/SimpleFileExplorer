@@ -76,11 +76,6 @@ const PARSE_DELAY_MS = 300;
     templateUrl: './csv-view.component.html',
 })
 export class CsvViewComponent {
-    readonly item = input.required<LibraryItem>();
-    readonly format = input<FileFormat | null>(null);
-    /** Opened ready to be changed (a new file, a copy just saved). */
-    readonly edit = input(false);
-
     private readonly api = inject(Api);
     private readonly fileSource = inject(FILE_SOURCE);
     protected readonly session = inject(TextSession);
@@ -88,6 +83,11 @@ export class CsvViewComponent {
     private readonly toasts = inject(ToastService);
     private readonly fileHost = inject(FILE_VIEW_HOST);
     protected readonly reading = inject(ReadingService);
+
+    readonly item = input.required<LibraryItem>();
+    readonly format = input<FileFormat | null>(null);
+    /** Opened ready to be changed (a new file, a copy just saved). */
+    readonly edit = input(false);
     private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
     private readonly head = viewChild<ElementRef<HTMLElement>>('head');
     private readonly filterBox = viewChild<ElementRef<HTMLInputElement>>('filterBox');
@@ -108,8 +108,6 @@ export class CsvViewComponent {
     /** The source's editor, made the first time the source is shown. */
     protected readonly sourceEditor = signal<TextEditor | null>(null);
     private parseLater: ReturnType<typeof setTimeout> | undefined;
-
-    protected readonly own = computed(() => this.reading.preferences().code);
     /** The toolbar's buttons in its "⋯" menu, when they don't fit (the editing actions and the fields stay). */
     protected readonly more = {
         mode: (): MenuEntry => modesEntry(this.modes, this.mode(), (mode) => this.setMode(mode)),
@@ -140,6 +138,8 @@ export class CsvViewComponent {
         find: (): MenuEntry => findEntry(this.state() !== 'ready', () => this.sourceEditor()?.find()),
         reading: (): MenuEntry => readingEntry(this.panelOpen(), () => this.panelOpen.set(!this.panelOpen())),
     };
+
+    protected readonly own = computed(() => this.reading.preferences().code);
     protected readonly style = computed(() => this.reading.style('code'));
     protected readonly downloadUrl = computed(() =>
         this.offerDownload() && this.fileHost.can(Rights.download) ? this.fileSource.download(this.item()) : null,
@@ -205,46 +205,6 @@ export class CsvViewComponent {
         });
     }
 
-    private async load(item: LibraryItem, cancel: AbortSignal): Promise<void> {
-        if (this.state() !== 'loading' || this.session.file()) return;
-        let file: TextFile;
-        try {
-            file = await this.fileSource.textFile(item, cancel);
-        } catch (error) {
-            if (cancel.aborted) return;
-            const failure = textFailure(error);
-            this.offerDownload.set(failure.offerDownload);
-            this.message.set(failure.message);
-            this.state.set('failed');
-            return;
-        }
-        if (cancel.aborted) return;
-        this.session.attach(item, file);
-        this.grid.delimiter.set(delimiterFor(extensionOf(item)));
-        this.grid.text.set(file.text);
-        this.state.set('ready');
-        if (this.mode() !== 'table') this.editor();
-        if (untracked(this.edit)) this.session.startEdit();
-    }
-
-    /** The source's editor, made now when it isn't yet. */
-    private editor(): TextEditor | null {
-        const existing = this.sourceEditor();
-        const file = this.session.file();
-        if (existing || !file) return existing;
-        const { wrap, lineNumbers } = this.own();
-        const created = new TextEditor(this.source().nativeElement, {
-            text: file.text,
-            name: this.item().name,
-            wrap,
-            lineNumbers,
-            ...this.session.editorOptions(),
-        });
-        this.session.setEditor(created);
-        this.sourceEditor.set(created);
-        return created;
-    }
-
     protected problemLine(problem: { record: number; message: string }): string {
         return problemLine(problem, this.grid.problems().length - 1);
     }
@@ -305,24 +265,6 @@ export class CsvViewComponent {
         this.selectCell(order[to.row], to);
     }
 
-    /** The rows a page key moves by: a screen less one, at least one. */
-    private pageRows(): number {
-        const height = this.scroller()?.nativeElement.clientHeight ?? 0;
-        return Math.max(1, Math.floor(height / this.virtual.height) - 1);
-    }
-
-    /** Selects the cell of `record` at `place` (its row shown, its column), scrolled into view. */
-    private selectCell(record: number, { row, column }: CellPlace): void {
-        this.grid.selected.set({ record, column });
-        this.virtual.scrollTo(row);
-        setTimeout(() => {
-            const cell = this.scroller()?.nativeElement.querySelector(
-                `[data-record="${record}"] [data-column="${column}"]`,
-            );
-            cell?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-        });
-    }
-
     /** Ctrl+= / Ctrl+− / Ctrl+0 inside the view: the text's size, rather than the whole page's zoom. */
     protected onKeydown(event: KeyboardEvent): void {
         const step = textSizeStep(event);
@@ -348,6 +290,64 @@ export class CsvViewComponent {
             event.preventDefault();
             editor.goToLine();
         }
+    }
+
+    private async load(item: LibraryItem, cancel: AbortSignal): Promise<void> {
+        if (this.state() !== 'loading' || this.session.file()) return;
+        let file: TextFile;
+        try {
+            file = await this.fileSource.textFile(item, cancel);
+        } catch (error) {
+            if (cancel.aborted) return;
+            const failure = textFailure(error);
+            this.offerDownload.set(failure.offerDownload);
+            this.message.set(failure.message);
+            this.state.set('failed');
+            return;
+        }
+        if (cancel.aborted) return;
+        this.session.attach(item, file);
+        this.grid.delimiter.set(delimiterFor(extensionOf(item)));
+        this.grid.text.set(file.text);
+        this.state.set('ready');
+        if (this.mode() !== 'table') this.editor();
+        if (untracked(this.edit)) this.session.startEdit();
+    }
+
+    /** The source's editor, made now when it isn't yet. */
+    private editor(): TextEditor | null {
+        const existing = this.sourceEditor();
+        const file = this.session.file();
+        if (existing || !file) return existing;
+        const { wrap, lineNumbers } = this.own();
+        const created = new TextEditor(this.source().nativeElement, {
+            text: file.text,
+            name: this.item().name,
+            wrap,
+            lineNumbers,
+            ...this.session.editorOptions(),
+        });
+        this.session.setEditor(created);
+        this.sourceEditor.set(created);
+        return created;
+    }
+
+    /** The rows a page key moves by: a screen less one, at least one. */
+    private pageRows(): number {
+        const height = this.scroller()?.nativeElement.clientHeight ?? 0;
+        return Math.max(1, Math.floor(height / this.virtual.height) - 1);
+    }
+
+    /** Selects the cell of `record` at `place` (its row shown, its column), scrolled into view. */
+    private selectCell(record: number, { row, column }: CellPlace): void {
+        this.grid.selected.set({ record, column });
+        this.virtual.scrollTo(row);
+        setTimeout(() => {
+            const cell = this.scroller()?.nativeElement.querySelector(
+                `[data-record="${record}"] [data-column="${column}"]`,
+            );
+            cell?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+        });
     }
 }
 

@@ -42,11 +42,12 @@ import { PreviewsService } from './previews.service';
     `,
 })
 export class FolderCoverComponent implements OnInit {
-    readonly path = input.required<string>();
-
     private readonly covers = inject(CoversService);
     private readonly previews = inject(PreviewsService);
     private readonly config = inject(ConfigService);
+
+    readonly path = input.required<string>();
+
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
     private readonly count = computed(() => this.config.config()?.folderPictures ?? 0);

@@ -34,15 +34,21 @@ export class MainMenuComponent {
     private readonly dialogs = inject(Dialogs);
     private readonly configService = inject(ConfigService);
     private readonly session = inject(SessionActions);
-    protected readonly config = this.configService.config;
     protected readonly undos = inject(UndoHistory);
-
-    protected readonly isOpen = computed(() => this.popovers.open() === 'menu');
-    protected readonly user = this.configService.user;
-    protected readonly canScan = computed(() => this.configService.rights().has(Rights.scan));
-    protected readonly canRemove = computed(() => this.configService.rights().has(Rights.removeFromIndex));
     /** The folder browsed (not the library itself, nor a search) may be kept out of scans and previews. */
     private readonly store = inject(ListingStore);
+    private readonly feed = inject(ChangeFeed);
+
+    protected readonly config = this.configService.config;
+    protected readonly user = this.configService.user;
+    /** How keep alive goes (the change feed): a dot on the button, a line in the menu; nothing when it is off. */
+    protected readonly keepAlive = this.feed.keepAlive;
+    /** The server doesn't answer (the change feed is lost): the yellow ! and a line of its own, for everyone. */
+    protected readonly serverLost = this.feed.serverLost;
+
+    protected readonly isOpen = computed(() => this.popovers.open() === 'menu');
+    protected readonly canScan = computed(() => this.configService.rights().has(Rights.scan));
+    protected readonly canRemove = computed(() => this.configService.rights().has(Rights.removeFromIndex));
     protected readonly canExclude = computed(() => {
         const listing = this.store.listing();
         return (
@@ -65,11 +71,6 @@ export class MainMenuComponent {
         const config = this.config();
         return config?.tenants.filter((tenant) => tenant.id !== config.tenant?.id) ?? [];
     });
-    private readonly feed = inject(ChangeFeed);
-    /** How keep alive goes (the change feed): a dot on the button, a line in the menu; nothing when it is off. */
-    protected readonly keepAlive = this.feed.keepAlive;
-    /** The server doesn't answer (the change feed is lost): the yellow ! and a line of its own, for everyone. */
-    protected readonly serverLost = this.feed.serverLost;
     protected readonly warning = computed(() => this.serverLost() || this.keepAlive() === 'failing');
     protected readonly keepAliveText = computed(() =>
         this.keepAlive() === 'failing' ? $localize`Network folder not answering` : $localize`Network folder answering`,

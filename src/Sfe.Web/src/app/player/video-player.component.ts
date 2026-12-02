@@ -101,10 +101,6 @@ export class VideoPlayerComponent {
     readonly cinemaButton = input(false);
     /** The browser can't play the video; true when the server's conversion failed too. */
     readonly unsupported = output<boolean>();
-
-    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    /** "Save this frame" reads the canvas back: asked first (canvas-probe.ts). */
-    private readonly canvasReadable = canvasCheck();
     private readonly videoRef = viewChild.required<ElementRef<HTMLVideoElement>>('video');
     private readonly seekRef = viewChild.required<ElementRef<HTMLInputElement>>('seek');
     private readonly previewRef = viewChild.required<ElementRef<HTMLElement>>('preview');
@@ -114,13 +110,16 @@ export class VideoPlayerComponent {
     private readonly hintBackRef = viewChild.required<ElementRef<HTMLElement>>('hintBack');
     private readonly hintForwardRef = viewChild.required<ElementRef<HTMLElement>>('hintForward');
 
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    /** "Save this frame" reads the canvas back: asked first (canvas-probe.ts). */
+    private readonly canvasReadable = canvasCheck();
+
     protected readonly paused = signal(true);
     private readonly controls = new ControlsVisibility({
         paused: () => this.video.paused,
         menuOpen: () => this.speedMenu(),
     });
     protected readonly controlsVisible = this.controls.visible;
-    protected readonly showControls = (): void => this.controls.show();
     protected readonly waiting = signal(false);
     protected readonly fullscreen = signal(false);
     private readonly screen = new PlayerFullscreen(this.host, () => this.video);
@@ -138,13 +137,6 @@ export class VideoPlayerComponent {
     /** While a held finger plays the video at FAST_RATE. */
     protected readonly fast = this.gestures.fast;
     protected readonly fastRate = FAST_RATE;
-    /** Touch handles single and double taps itself; the mouse uses click and dblclick. */
-    protected readonly onTap = (event: PointerEvent): void => this.gestures.tap(event);
-    /** A finger held on the right third of a playing video plays it at 2× after a moment. */
-    protected readonly onPointerDown = (event: PointerEvent): void => this.gestures.pointerDown(event);
-    protected readonly onPointerMove = (event: PointerEvent): void => this.gestures.pointerMove(event);
-    /** Stops waiting for a hold, or ends one: back to the rate of the speed button. Returns whether one was on. */
-    protected readonly endHold = (): boolean => this.gestures.endHold();
     protected readonly speeds = SPEEDS;
     /**
      * Room above the button: the player clips the list. Short players (a wide video on a phone) get the rates in two
@@ -164,23 +156,10 @@ export class VideoPlayerComponent {
     });
     /** What the video element plays: the file, or the conversion from `offset` seconds into the video. */
     protected readonly playback = this.source.playback;
-    /** Plays the server's conversion instead of the file, from where it is (or was to start). */
-    protected readonly useStream = (): Promise<void> => this.source.useStream();
-    /** The file can't be played: the server's conversion takes over when it offers one. */
-    protected readonly failed = (): void => this.source.failed();
     private readonly timeText = signal('0:00 / 0:00');
-    /** The position and the length, apart: the length leaves the row first when it is narrow. */
-    protected readonly timeParts = computed(() => this.timeText().split(' / '));
     protected readonly texts = texts;
     /** Cinema mode: the player spans the whole width (when `cinemaButton`). */
     protected readonly cinema = signal(readPreference(CINEMA_KEY) === '1');
-    /**
-     * Narrowest player showing the controls that never leave the row (play, mute, fullscreen, the "⋯" and the
-     * position): a video smaller than that is letterboxed to it. The others go into the "⋯" menu when it is narrow.
-     */
-    protected readonly minWidth = computed(() =>
-        Math.ceil(CONTROLS_PADDING + 4 * BUTTON_WIDTH + 8 + this.timeParts()[0].length * TIME_CHAR_WIDTH),
-    );
 
     /** What the buttons that may leave the row are in its "⋯" menu (on/off ones with a check mark). */
     protected readonly more = {
@@ -215,13 +194,6 @@ export class VideoPlayerComponent {
         timeText: (text) => this.timeText.set(text),
         showControls: () => this.showControls(),
     });
-    protected readonly updateTime = (): void => this.seekBar.draw();
-    /** Follows the bar while it is dragged; a conversion that didn't get there yet is asked when it is released. */
-    protected readonly onSeekInput = (): void => this.seekBar.input();
-    /** Hover with a mouse or pen; touch shows the preview while dragging (the input event). */
-    protected readonly onSeekHover = (event: PointerEvent): void => this.seekBar.hover(event);
-    protected readonly onSeekLeave = (): void => this.seekBar.leave();
-    protected readonly endSeekPreview = (event: Event): void => this.seekBar.release(event);
     /** What the player's keys and its part of a context menu run. */
     private readonly actions: PlayerKeyActions & PlayerMenuActions = {
         speedMenuOpen: () => this.speedMenu(),
@@ -238,9 +210,15 @@ export class VideoPlayerComponent {
         toggleCinema: () => this.toggleCinema(),
     };
 
-    private get video(): HTMLVideoElement {
-        return this.videoRef().nativeElement;
-    }
+    /** The position and the length, apart: the length leaves the row first when it is narrow. */
+    protected readonly timeParts = computed(() => this.timeText().split(' / '));
+    /**
+     * Narrowest player showing the controls that never leave the row (play, mute, fullscreen, the "⋯" and the
+     * position): a video smaller than that is letterboxed to it. The others go into the "⋯" menu when it is narrow.
+     */
+    protected readonly minWidth = computed(() =>
+        Math.ceil(CONTROLS_PADDING + 4 * BUTTON_WIDTH + 8 + this.timeParts()[0].length * TIME_CHAR_WIDTH),
+    );
 
     constructor() {
         afterNextRender(() => {
@@ -251,6 +229,26 @@ export class VideoPlayerComponent {
         });
         inject(DestroyRef).onDestroy(() => this.destroy());
     }
+
+    protected readonly showControls = (): void => this.controls.show();
+    /** Touch handles single and double taps itself; the mouse uses click and dblclick. */
+    protected readonly onTap = (event: PointerEvent): void => this.gestures.tap(event);
+    /** A finger held on the right third of a playing video plays it at 2× after a moment. */
+    protected readonly onPointerDown = (event: PointerEvent): void => this.gestures.pointerDown(event);
+    protected readonly onPointerMove = (event: PointerEvent): void => this.gestures.pointerMove(event);
+    /** Stops waiting for a hold, or ends one: back to the rate of the speed button. Returns whether one was on. */
+    protected readonly endHold = (): boolean => this.gestures.endHold();
+    /** Plays the server's conversion instead of the file, from where it is (or was to start). */
+    protected readonly useStream = (): Promise<void> => this.source.useStream();
+    /** The file can't be played: the server's conversion takes over when it offers one. */
+    protected readonly failed = (): void => this.source.failed();
+    protected readonly updateTime = (): void => this.seekBar.draw();
+    /** Follows the bar while it is dragged; a conversion that didn't get there yet is asked when it is released. */
+    protected readonly onSeekInput = (): void => this.seekBar.input();
+    /** Hover with a mouse or pen; touch shows the preview while dragging (the input event). */
+    protected readonly onSeekHover = (event: PointerEvent): void => this.seekBar.hover(event);
+    protected readonly onSeekLeave = (): void => this.seekBar.leave();
+    protected readonly endSeekPreview = (event: Event): void => this.seekBar.release(event);
 
     /** Player shortcuts; returns true when the key was handled. */
     handleKey(event: KeyboardEvent): boolean {
@@ -382,6 +380,10 @@ export class VideoPlayerComponent {
 
     protected onDoubleClick(): void {
         if (this.gestures.pointerType === 'mouse') void this.toggleFullscreen();
+    }
+
+    private get video(): HTMLVideoElement {
+        return this.videoRef().nativeElement;
     }
 
     private destroy(): void {

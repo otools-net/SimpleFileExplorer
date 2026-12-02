@@ -133,12 +133,15 @@ It was moved or deleted elsewhere.`,
     template: `<svg sfeIcon="more"></svg>`,
 })
 export class ItemMenuButtonComponent {
-    readonly sfeItemMenu = input.required<LibraryItem>();
-    protected readonly hint = $localize`Show more actions (or right-click the item).`;
-    protected readonly label = computed(() => $localize`More actions for “${this.sfeItemMenu().name}:name:”`);
     protected readonly menu = inject(ItemMenu);
     private readonly contextMenu = inject(ContextMenu);
+
+    readonly sfeItemMenu = input.required<LibraryItem>();
+
+    protected readonly hint = $localize`Show more actions (or right-click the item).`;
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+    protected readonly label = computed(() => $localize`More actions for “${this.sfeItemMenu().name}:name:”`);
 
     protected toggle(event: MouseEvent): void {
         event.preventDefault();

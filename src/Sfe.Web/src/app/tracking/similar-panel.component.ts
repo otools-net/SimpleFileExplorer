@@ -29,12 +29,13 @@ type Group = SimilarVideoResults['groups'][number];
     templateUrl: './similar-panel.component.html',
 })
 export class SimilarPanelComponent {
+    private readonly api = inject(Api);
+    private readonly toasts = inject(ToastService);
+
     readonly folder = input('');
     readonly isOpen = input(false);
     readonly openFolder = output<string>();
 
-    private readonly api = inject(Api);
-    private readonly toasts = inject(ToastService);
     protected readonly checkedOf = checkedOf;
     protected readonly folderOnly = signal(readPreference(SCOPE_KEY) === '1');
     protected readonly groups = signal<Group[]>([]);
@@ -48,6 +49,9 @@ export class SimilarPanelComponent {
     private generation = 0;
     private poll = 0;
 
+    protected readonly size = formatSize;
+    protected readonly duration = formatDuration;
+
     protected readonly running = computed(() => this.result()?.status.state === 'running');
     protected readonly status = computed(() => similarStatus(this.result(), this.failure()));
     /** For the tab. */
@@ -56,15 +60,13 @@ export class SimilarPanelComponent {
         return groups ? groups.toLocaleString() : '';
     });
 
-    protected readonly size = formatSize;
-    protected readonly duration = formatDuration;
-    protected readonly videosText = (count: number) =>
-        icu($localize`{count, plural, one {# video} other {# videos}}`, { count });
-    protected readonly moreText = (group: Group) => moreVideos(group.count - group.videos.length);
-
     constructor() {
         inject(DestroyRef).onDestroy(() => clearTimeout(this.poll));
     }
+
+    protected readonly videosText = (count: number) =>
+        icu($localize`{count, plural, one {# video} other {# videos}}`, { count });
+    protected readonly moreText = (group: Group) => moreVideos(group.count - group.videos.length);
 
     /** `quiet`: a poll during a comparison; the list is only drawn again once the comparison is over. */
     async load({ append = false, quiet = false } = {}): Promise<void> {

@@ -40,6 +40,7 @@ export class CompressDialog {
     private readonly config = inject(ConfigService);
     private readonly store = inject(ListingStore);
     private readonly transfers = inject(FileTransfers);
+
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
 
     protected readonly levels = COMPRESSION_LEVELS;
@@ -103,34 +104,6 @@ export class CompressDialog {
         this.sheet().open();
     }
 
-    /** The size to read: the files' own, the folders' from the index (those never scanned are said, not guessed). */
-    private async measure(items: LibraryItem[]): Promise<void> {
-        this.sizeRequest?.abort();
-        const request = (this.sizeRequest = new AbortController());
-        this.size.set(null);
-        let bytes = items.filter((item) => item.kind !== 'directory').reduce((sum, item) => sum + (item.size ?? 0), 0);
-        let files = items.length - items.filter((item) => item.kind === 'directory').length;
-        let unknown = 0;
-        const folders = items.filter((item) => item.kind === 'directory');
-        for (const folder of folders.slice(0, MEASURED_FOLDERS)) {
-            try {
-                const totals = await this.api.folderTotals(folder.path, request.signal);
-                if (request.signal.aborted) return;
-                if (totals?.indexed) {
-                    bytes += totals.bytes;
-                    files += totals.files;
-                } else {
-                    unknown++;
-                }
-            } catch {
-                if (request.signal.aborted) return;
-                unknown++;
-            }
-        }
-        unknown += Math.max(0, folders.length - MEASURED_FOLDERS);
-        this.size.set(sizeToRead(bytes, files, unknown));
-    }
-
     protected checked(event: Event): boolean {
         return checkedOf(event);
     }
@@ -158,6 +131,34 @@ export class CompressDialog {
             this.store.clearSelection();
             this.sheet().close();
         }
+    }
+
+    /** The size to read: the files' own, the folders' from the index (those never scanned are said, not guessed). */
+    private async measure(items: LibraryItem[]): Promise<void> {
+        this.sizeRequest?.abort();
+        const request = (this.sizeRequest = new AbortController());
+        this.size.set(null);
+        let bytes = items.filter((item) => item.kind !== 'directory').reduce((sum, item) => sum + (item.size ?? 0), 0);
+        let files = items.length - items.filter((item) => item.kind === 'directory').length;
+        let unknown = 0;
+        const folders = items.filter((item) => item.kind === 'directory');
+        for (const folder of folders.slice(0, MEASURED_FOLDERS)) {
+            try {
+                const totals = await this.api.folderTotals(folder.path, request.signal);
+                if (request.signal.aborted) return;
+                if (totals?.indexed) {
+                    bytes += totals.bytes;
+                    files += totals.files;
+                } else {
+                    unknown++;
+                }
+            } catch {
+                if (request.signal.aborted) return;
+                unknown++;
+            }
+        }
+        unknown += Math.max(0, folders.length - MEASURED_FOLDERS);
+        this.size.set(sizeToRead(bytes, files, unknown));
     }
 }
 

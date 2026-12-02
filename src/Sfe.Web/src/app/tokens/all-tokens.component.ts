@@ -59,12 +59,12 @@ export class AllTokensComponent {
     protected readonly error = signal<string | null>(null);
     protected readonly filter = signal('');
 
+    protected readonly valueOf = valueOf;
+
     protected readonly shown = computed(() => {
         const words = this.filter().trim().toLowerCase();
         return this.tokens().filter((token) => `${token.name} ${token.userName}`.toLowerCase().includes(words));
     });
-
-    protected readonly valueOf = valueOf;
 
     constructor() {
         void this.load();

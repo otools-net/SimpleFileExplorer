@@ -39,11 +39,13 @@ import { levelLabel, ShareFolderDraft } from './share-folder-draft';
 })
 export class ShareFolderLevelStep implements OnInit {
     private readonly api = inject(Api);
+
     protected readonly wizard = injectWizard<ShareFolderDraft>();
     protected readonly levels = FOLDER_LEVELS;
-    protected readonly account = computed(() => this.wizard.draft().who?.startsWith('u') ?? false);
     /** The group's or the account's entry in who has access to the folder today. */
     private readonly today = signal<FolderAccessEntry | null>(null);
+
+    protected readonly account = computed(() => this.wizard.draft().who?.startsWith('u') ?? false);
 
     /** What the group or the account may do there today, in a sentence. */
     protected readonly now = computed(() => {

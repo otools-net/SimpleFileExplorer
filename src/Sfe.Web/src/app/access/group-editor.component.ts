@@ -35,6 +35,7 @@ export class GroupEditorComponent {
     private readonly api = inject(Api);
     private readonly config = inject(ConfigService);
     private readonly toasts = inject(ToastService);
+
     protected readonly sheet = viewChild.required<SheetComponent>('sheet');
 
     /** The space's id for another space than the session's (server administrators), null for the session's. */
@@ -49,25 +50,25 @@ export class GroupEditorComponent {
     protected readonly errors = signal<Record<string, string>>({});
     protected readonly problem = signal<string | null>(null);
     protected readonly saving = signal(false);
-
-    protected readonly areas = computed(() => rightAreas(this.catalog()?.rights ?? []));
     protected readonly presets: { builtIn: BuiltInGroup; label: string }[] = [
         { builtIn: 'administrators', label: $localize`:built-in group:Administrators` },
         { builtIn: 'users', label: $localize`:built-in group:Users` },
         { builtIn: 'guests', label: $localize`:built-in group:Guests` },
     ];
-
-    protected readonly creating = computed(() => this.draft()?.id === null);
-    protected readonly heading = computed(() =>
-        this.creating() ? $localize`New group` : $localize`Edit the group “${this.draft()?.name ?? ''}:name:”`,
-    );
-    protected readonly subtitle = computed(() => $localize`In the space ${this.spaceName()}:space:`);
     protected readonly createTitle = $localize`Create the group`;
     protected readonly saveTitle = $localize`Save the group`;
 
     protected readonly valueOf = valueOf;
     protected readonly checkedOf = checkedOf;
     protected readonly rightMark = rightMark;
+
+    protected readonly areas = computed(() => rightAreas(this.catalog()?.rights ?? []));
+
+    protected readonly creating = computed(() => this.draft()?.id === null);
+    protected readonly heading = computed(() =>
+        this.creating() ? $localize`New group` : $localize`Edit the group “${this.draft()?.name ?? ''}:name:”`,
+    );
+    protected readonly subtitle = computed(() => $localize`In the space ${this.spaceName()}:space:`);
 
     open(group: GroupInfo | null): void {
         this.draft.set({

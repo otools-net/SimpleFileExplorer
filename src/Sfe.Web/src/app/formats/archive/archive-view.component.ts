@@ -69,18 +69,18 @@ const ROW_HEIGHT = 32;
     templateUrl: './archive-view.component.html',
 })
 export class ArchiveViewComponent {
-    readonly item = input.required<LibraryItem>();
-    readonly format = input<FileFormat>();
-
     private readonly api = inject(Api);
     private readonly host = inject(FILE_VIEW_HOST);
     protected readonly config = inject(ConfigService);
     private readonly toasts = inject(ToastService);
     private readonly dialogs = inject(Dialogs);
+    private readonly injector = inject(Injector);
+
+    readonly item = input.required<LibraryItem>();
+    readonly format = input<FileFormat>();
     private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
     private readonly findBox = viewChild<ElementRef<HTMLInputElement>>('find');
     private readonly entryView = viewChild<ElementRef<HTMLElement>>('entryView');
-    private readonly injector = inject(Injector);
 
     private readonly folders = new ArchiveFolders({
         api: this.api,
@@ -113,14 +113,55 @@ export class ArchiveViewComponent {
     protected readonly found = this.find.found;
     /** Find looks only right inside the folder shown (else in the whole archive). */
     protected readonly findHere = this.find.here;
-    /** Typed in Find: the search starts after a pause; fewer than two characters, the folder again. */
-    protected readonly findTyped = (text: string): void => this.find.typed(text);
-    /** This folder only, or the whole archive: what is typed is looked for again at once. */
-    protected readonly toggleFindHere = (text: string): void => this.find.toggleHere(text);
-    protected readonly rows = computed(() => this.found()?.rows ?? this.shown()?.rows ?? []);
     protected readonly selected = signal(-1);
     protected readonly rowHeight = ROW_HEIGHT;
     protected readonly virtual = new VirtualRows(() => this.scroller()?.nativeElement ?? null, ROW_HEIGHT);
+    protected readonly texts = archiveTexts;
+
+    private readonly viewer = new ArchiveEntryViewer({
+        api: this.api,
+        toasts: this.toasts,
+        injector: this.injector,
+        fileHost: this.host,
+        archivePath: () => this.item().path,
+        unlock: () => this.unlock(),
+        canDownload: () => this.canDownload(),
+        rows: () => this.rows(),
+        pathIn: (entry) => entryPath(entry, this.found() !== null, this.shown()?.listing.path ?? null),
+        url: (entry, download) => this.entryUrl(entry, download),
+        entryView: () => this.entryView()?.nativeElement,
+        select: (index) => this.selected.set(index),
+        backToList: (index) => {
+            this.selected.set(index);
+            this.virtual.scrollTo(index);
+            this.scroller().nativeElement.focus({ preventScroll: true });
+        },
+    });
+    /** An entry shown in place of the list (Back: the list as it was). */
+    protected readonly viewing = this.viewer.viewing;
+    /** The video or audio shown can't be played: its download is offered. */
+    protected readonly cannotPlay = this.viewer.cannotPlay;
+
+    /** The unlock the password given answered: kept by this view only (never the password), sent with its requests. */
+    protected readonly unlock = signal<string | null>(null);
+    /** The password form shows: the list is encrypted, or a protected file was asked for. */
+    protected readonly asking = signal(false);
+    protected readonly unlocking = signal(false);
+    protected readonly showPassword = signal(false);
+    protected readonly passwordMessage = signal<string | null>(null);
+
+    protected readonly foundStatus = foundStatus;
+
+    protected readonly iconOf = entryIcon;
+    protected readonly titleOf = entryHint;
+    protected readonly sizeOf = entrySize;
+    protected readonly sizeTitle = entrySizeHint;
+    protected readonly countsOf = folderCounts;
+
+    protected readonly bytes = formatSize;
+    protected readonly date = formatDate;
+
+    protected readonly rows = computed(() => this.found()?.rows ?? this.shown()?.rows ?? []);
 
     /** The folder's rows in all (folders and entries right inside it), loaded or not. */
     protected readonly count = computed(() => {
@@ -146,57 +187,7 @@ export class ArchiveViewComponent {
             this.config.can(Rights.extractFiles) &&
             Boolean(this.dialogs.extract()),
     );
-    protected readonly texts = archiveTexts;
     protected readonly extractTitle = computed(() => archiveTexts.extractHint(this.parent() === undefined));
-    protected readonly extractEntry = (): MenuEntry => ({
-        id: 'extract',
-        label: archiveTexts.extract(),
-        icon: 'extract',
-        title: this.extractTitle(),
-        run: () => this.extractShown(),
-    });
-
-    private readonly viewer = new ArchiveEntryViewer({
-        api: this.api,
-        toasts: this.toasts,
-        injector: this.injector,
-        fileHost: this.host,
-        archivePath: () => this.item().path,
-        unlock: () => this.unlock(),
-        canDownload: () => this.canDownload(),
-        rows: () => this.rows(),
-        pathIn: (entry) => entryPath(entry, this.found() !== null, this.shown()?.listing.path ?? null),
-        url: (entry, download) => this.entryUrl(entry, download),
-        entryView: () => this.entryView()?.nativeElement,
-        select: (index) => this.selected.set(index),
-        backToList: (index) => {
-            this.selected.set(index);
-            this.virtual.scrollTo(index);
-            this.scroller().nativeElement.focus({ preventScroll: true });
-        },
-    });
-    /** An entry shown in place of the list (Back: the list as it was). */
-    protected readonly viewing = this.viewer.viewing;
-    /** The video or audio shown can't be played: its download is offered. */
-    protected readonly cannotPlay = this.viewer.cannotPlay;
-    /** Back to the document whose link opened it, else to the list as it was, the entry's row selected. */
-    protected readonly closeEntry = (): void => this.viewer.close();
-    /** The row of the next entry shown in place, before (-1) or after (1) the one shown; null at an end. */
-    protected readonly neighbour = (direction: -1 | 1): number | null => this.viewer.neighbour(direction);
-    protected readonly step = (direction: -1 | 1): void => this.viewer.step(direction);
-    protected readonly previousEntry = (): MenuEntry => stepEntry(-1, this.viewer);
-    protected readonly nextEntry = (): MenuEntry => stepEntry(1, this.viewer);
-    // Offered only with an entry shown (the template's `viewing()` block).
-    protected readonly newTabEntry = (): MenuEntry => newTabEntry(this.entryUrl(this.viewing()!.entry, false));
-    protected readonly downloadEntry = (): MenuEntry => downloadEntry(this.entryUrl(this.viewing()!.entry, true));
-
-    /** The unlock the password given answered: kept by this view only (never the password), sent with its requests. */
-    protected readonly unlock = signal<string | null>(null);
-    /** The password form shows: the list is encrypted, or a protected file was asked for. */
-    protected readonly asking = signal(false);
-    protected readonly unlocking = signal(false);
-    protected readonly showPassword = signal(false);
-    protected readonly passwordMessage = signal<string | null>(null);
     protected readonly archiveDownload = computed(() =>
         this.canDownload() ? (this.config.urls()?.download(this.item().path) ?? null) : null,
     );
@@ -230,6 +221,28 @@ export class ArchiveViewComponent {
         });
     }
 
+    /** Typed in Find: the search starts after a pause; fewer than two characters, the folder again. */
+    protected readonly findTyped = (text: string): void => this.find.typed(text);
+    /** This folder only, or the whole archive: what is typed is looked for again at once. */
+    protected readonly toggleFindHere = (text: string): void => this.find.toggleHere(text);
+    protected readonly extractEntry = (): MenuEntry => ({
+        id: 'extract',
+        label: archiveTexts.extract(),
+        icon: 'extract',
+        title: this.extractTitle(),
+        run: () => this.extractShown(),
+    });
+    /** Back to the document whose link opened it, else to the list as it was, the entry's row selected. */
+    protected readonly closeEntry = (): void => this.viewer.close();
+    /** The row of the next entry shown in place, before (-1) or after (1) the one shown; null at an end. */
+    protected readonly neighbour = (direction: -1 | 1): number | null => this.viewer.neighbour(direction);
+    protected readonly step = (direction: -1 | 1): void => this.viewer.step(direction);
+    protected readonly previousEntry = (): MenuEntry => stepEntry(-1, this.viewer);
+    protected readonly nextEntry = (): MenuEntry => stepEntry(1, this.viewer);
+    // Offered only with an entry shown (the template's `viewing()` block).
+    protected readonly newTabEntry = (): MenuEntry => newTabEntry(this.entryUrl(this.viewing()!.entry, false));
+    protected readonly downloadEntry = (): MenuEntry => downloadEntry(this.entryUrl(this.viewing()!.entry, true));
+
     protected enter(folder: number | null): void {
         this.viewing.set(null);
         this.endFind();
@@ -255,8 +268,6 @@ export class ArchiveViewComponent {
     protected whereOf(entry: ArchiveItem): string {
         return entryWhere(entry, this.item().name);
     }
-
-    protected readonly foundStatus = foundStatus;
 
     protected goUp(): void {
         const parent = this.parent();
@@ -363,11 +374,6 @@ export class ArchiveViewComponent {
         this.dialogs.extract()?.open(extractFolderChoice(this.item(), top ? null : listing.folder, this.unlock()));
     }
 
-    /** Extract…: one entry (a folder with what it holds, or a file). */
-    private extractOne(entry: ArchiveItem): void {
-        this.dialogs.extract()?.open(extractEntryChoice(this.item(), entry, this.unlock()));
-    }
-
     protected menuOf(entry: ArchiveItem): MenuTarget | null {
         const entries = rowMenuEntries(entry, {
             inPlace: (row) => this.inPlace(row),
@@ -381,12 +387,8 @@ export class ArchiveViewComponent {
         return entries.length ? rowMenuTarget(this.item().path, entry, entries) : null;
     }
 
-    protected readonly iconOf = entryIcon;
-    protected readonly titleOf = entryHint;
-    protected readonly sizeOf = entrySize;
-    protected readonly sizeTitle = entrySizeHint;
-    protected readonly countsOf = folderCounts;
-
-    protected readonly bytes = formatSize;
-    protected readonly date = formatDate;
+    /** Extract…: one entry (a folder with what it holds, or a file). */
+    private extractOne(entry: ArchiveItem): void {
+        this.dialogs.extract()?.open(extractEntryChoice(this.item(), entry, this.unlock()));
+    }
 }

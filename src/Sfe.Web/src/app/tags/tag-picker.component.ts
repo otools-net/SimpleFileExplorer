@@ -48,13 +48,13 @@ let nextId = 0;
     templateUrl: './tag-picker.component.html',
 })
 export class TagPickerComponent {
+    private readonly api = inject(Api);
+    private readonly toasts = inject(ToastService);
+
     readonly placeholder = input('');
     readonly allowCreate = input(false);
     readonly exclude = input<() => ReadonlySet<number>>(() => new Set());
     readonly pick = input.required<(option: TagOption) => Promise<void>>();
-
-    private readonly api = inject(Api);
-    private readonly toasts = inject(ToastService);
     private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
 
     protected readonly listId = `tag-options-${++nextId}`;
@@ -111,12 +111,6 @@ export class TagPickerComponent {
         }
     }
 
-    private close(): void {
-        this.sequence++;
-        this.options.set([]);
-        this.active.set(-1);
-    }
-
     protected onBlur(): void {
         // When a press elsewhere takes the focus, collapsing the list right away would move what is under the
         // pointer before the release, and the click would miss its button: wait until the click is over.
@@ -151,6 +145,12 @@ export class TagPickerComponent {
             event.stopPropagation();
             this.close();
         }
+    }
+
+    private close(): void {
+        this.sequence++;
+        this.options.set([]);
+        this.active.set(-1);
     }
 
     private setActive(index: number): void {

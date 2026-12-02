@@ -59,6 +59,10 @@ export class ExclusionsSectionComponent implements OnInit {
     protected readonly missingTitle = $localize`Not on the disk any more (renamed or deleted outside SFE): it can \
 only be removed.`;
 
+    async ngOnInit(): Promise<void> {
+        await this.load();
+    }
+
     protected openTitle(path: string): string {
         return $localize`Open “${path}:folder:”.`;
     }
@@ -94,20 +98,6 @@ only be removed.`;
         };
         return picker;
     };
-
-    async ngOnInit(): Promise<void> {
-        await this.load();
-    }
-
-    private async load(): Promise<void> {
-        try {
-            this.folders.set(await this.api.folderExclusions());
-        } catch (error) {
-            this.toasts.error($localize`Could not list the excluded folders: ${(error as Error).message}:reason:`);
-        } finally {
-            this.loading.set(false);
-        }
-    }
 
     protected startAdding(): void {
         this.picked.set(null);
@@ -151,6 +141,20 @@ only be removed.`;
         );
     }
 
+    protected checkedOf(event: Event): boolean {
+        return (event.target as HTMLInputElement).checked;
+    }
+
+    private async load(): Promise<void> {
+        try {
+            this.folders.set(await this.api.folderExclusions());
+        } catch (error) {
+            this.toasts.error($localize`Could not list the excluded folders: ${(error as Error).message}:reason:`);
+        } finally {
+            this.loading.set(false);
+        }
+    }
+
     /** False when the server refused it (said in a toast). */
     private async save(folder: ExcludedFolder, changes: Partial<Record<ExclusionKind, boolean>>): Promise<boolean> {
         this.busy.set(folder.path);
@@ -174,14 +178,9 @@ only be removed.`;
                 $localize`Could not change what “${folder.path}:folder:” is kept out of: ${reason}:reason:`,
             );
 
-
             return false;
         } finally {
             this.busy.set(null);
         }
-    }
-
-    protected checkedOf(event: Event): boolean {
-        return (event.target as HTMLInputElement).checked;
     }
 }

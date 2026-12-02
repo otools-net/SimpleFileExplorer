@@ -35,6 +35,7 @@ export class FilesTagsDialog {
     private readonly store = inject(ListingStore);
     private readonly toasts = inject(ToastService);
     protected readonly dialogs = inject(Dialogs);
+
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
     private readonly picker = viewChild.required<TagPickerComponent>('picker');
 
@@ -67,6 +68,10 @@ export class FilesTagsDialog {
     protected readonly onAll = computed(() => this.counts().filter((entry) => entry.count === this.items().length));
     protected readonly onSome = computed(() => this.counts().filter((entry) => entry.count < this.items().length));
 
+    constructor() {
+        registerDialog((dialogs) => dialogs.filesTags, this);
+    }
+
     protected readonly excluded = () => new Set(this.onAll().map((entry) => entry.tag.id));
 
     /** The hint of a tag on some of the files: on how many, and what a click does. */
@@ -84,10 +89,6 @@ other {On {some} of # files. Click to add it to all of them.}}`,
         if (option.create) this.toasts.show(tagCreated(tag.name));
         await this.change({ add: [tag.id] });
     };
-
-    constructor() {
-        registerDialog((dialogs) => dialogs.filesTags, this);
-    }
 
     open(selected: LibraryItem[]): void {
         this.items.set(selected);

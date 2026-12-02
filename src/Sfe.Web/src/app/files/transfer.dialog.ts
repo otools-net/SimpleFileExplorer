@@ -43,6 +43,7 @@ export class TransferDialog {
     private readonly transfers = inject(FileTransfers);
     private readonly placeTransfers = inject(PlaceTransfers);
     private readonly connections = inject(UsableConnections);
+
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
 
     protected readonly kind = signal<FileJobKind>('move');
@@ -58,6 +59,7 @@ export class TransferDialog {
     protected readonly gains = signal<AccessGain[]>([]);
     protected readonly keepAccess = signal(false);
     protected readonly keepTags = signal(true);
+
     /** The folder chosen is in the place the items are. */
     private readonly samePlace = computed(() => this.browser.connection() === this.from());
     /** Tags are the library's: asked about for a copy within it only. */
@@ -143,19 +145,6 @@ export class TransferDialog {
         this.sheet().open();
     }
 
-    private reset(kind: FileJobKind, paths: string[], step: 'pick' | 'confirm'): void {
-        this.kind.set(kind);
-        this.paths.set(paths);
-        this.items.set([]);
-        this.from.set(null);
-        this.browser.places.set(null);
-        this.step.set(step);
-        this.gains.set([]);
-        this.keepAccess.set(false);
-        this.keepTags.set(true);
-        this.browser.reset();
-    }
-
     /** A folder moved can't take itself. */
     protected readonly closedBecause = (path: string): string | null =>
         this.kind() === 'move' &&
@@ -199,6 +188,19 @@ export class TransferDialog {
             this.store.clearSelection();
             this.sheet().close();
         }
+    }
+
+    private reset(kind: FileJobKind, paths: string[], step: 'pick' | 'confirm'): void {
+        this.kind.set(kind);
+        this.paths.set(paths);
+        this.items.set([]);
+        this.from.set(null);
+        this.browser.places.set(null);
+        this.step.set(step);
+        this.gains.set([]);
+        this.keepAccess.set(false);
+        this.keepTags.set(true);
+        this.browser.reset();
     }
 
     /** Into a connection, or out of one: its provider's move or copy, or a transfer job between the two places. */

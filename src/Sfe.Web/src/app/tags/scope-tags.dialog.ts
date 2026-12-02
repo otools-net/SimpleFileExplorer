@@ -59,6 +59,7 @@ export class ScopeTagsDialog {
     private readonly toasts = inject(ToastService);
     private readonly config = inject(ConfigService);
     protected readonly dialogs = inject(Dialogs);
+
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
     private readonly picker = viewChild<TagPickerComponent>('picker');
     private readonly defaultPicker = viewChild<TagPickerComponent>('defaultPicker');
@@ -77,6 +78,7 @@ export class ScopeTagsDialog {
     protected readonly pendingDefault = signal<PendingChange | null>(null);
     protected readonly savingDefault = signal(false);
     private defaultRequests = new AbortController();
+    protected readonly texts = SCOPE_TAG_TEXTS;
 
     /** The folder's item when the listing has it (its folder rules), else null: the folder listed. */
     private readonly folderItem = computed(
@@ -130,7 +132,10 @@ export class ScopeTagsDialog {
     protected readonly pickerPlaceholder = computed(() =>
         this.scope().query ? $localize`Add a tag to all the results…` : $localize`Add a tag to all these files…`,
     );
-    protected readonly texts = SCOPE_TAG_TEXTS;
+
+    constructor() {
+        registerDialog((dialogs) => dialogs.scopeTags, this);
+    }
 
     protected someTitle(entry: TagUsage): string {
         return someTitleOf(entry.fileCount, this.summary()?.files ?? 0);
@@ -163,10 +168,6 @@ export class ScopeTagsDialog {
                 : { name: option.tag!.displayName, tag: option.tag!, remove: false },
         );
     };
-
-    constructor() {
-        registerDialog((dialogs) => dialogs.scopeTags, this);
-    }
 
     /** Opens on the files of a folder (`recursive`: and of its sub-folders) or on a search's matches (`query`). */
     open(scope: TagScope): void {

@@ -23,10 +23,12 @@ import { QuickLinksService } from './quick-links.service';
     template: `<svg sfeIcon="pin"></svg>`,
 })
 export class PinButtonComponent {
+    protected readonly links = inject(QuickLinksService);
+
     /** The folder or file, relative to the library root. */
     readonly sfePin = input.required<string>();
     readonly name = input.required<string>();
-    protected readonly links = inject(QuickLinksService);
+
     protected readonly pinned = computed(() => this.links.paths().has(this.sfePin()));
     protected readonly title = computed(() =>
         this.pinned()

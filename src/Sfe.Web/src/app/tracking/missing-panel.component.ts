@@ -21,11 +21,12 @@ import { missingStatus, missingWas } from './tracking-texts';
     templateUrl: './missing-panel.component.html',
 })
 export class MissingPanelComponent {
+    private readonly api = inject(Api);
+    private readonly toasts = inject(ToastService);
+
     readonly openFolder = output<string>();
     readonly changed = output<void>();
 
-    private readonly api = inject(Api);
-    private readonly toasts = inject(ToastService);
     protected readonly items = signal<MissingFileInfo[]>([]);
     protected readonly total = signal(0);
     protected readonly enabled = signal(true);
@@ -40,11 +41,11 @@ export class MissingPanelComponent {
     private next: number | null = null;
     private generation = 0;
 
+    protected readonly was = missingWas;
+
     protected readonly status = computed(() => missingStatus(this.total(), this.enabled(), this.failure()));
     /** For the tab. */
     readonly badge = computed(() => (this.total() ? this.total().toLocaleString() : ''));
-
-    protected readonly was = missingWas;
 
     async load({ append = false } = {}): Promise<void> {
         const current = append ? this.generation : ++this.generation;
@@ -74,11 +75,6 @@ export class MissingPanelComponent {
 
     protected more(): void {
         void whileBusy(this.loadingMore, () => this.load({ append: true }));
-    }
-
-    private removeItem(item: MissingFileInfo): void {
-        this.items.update((items) => items.filter((other) => other !== item));
-        this.total.update((total) => Math.max(0, total - 1));
     }
 
     protected async relink(item: MissingFileInfo, path: string, action = path): Promise<void> {
@@ -157,5 +153,10 @@ other {Forget all # missing files and their tags?}}`,
             this.toasts.error($localize`Could not forget the missing files: ${(error as Error).message}:reason:`);
         }
         void this.load();
+    }
+
+    private removeItem(item: MissingFileInfo): void {
+        this.items.update((items) => items.filter((other) => other !== item));
+        this.total.update((total) => Math.max(0, total - 1));
     }
 }

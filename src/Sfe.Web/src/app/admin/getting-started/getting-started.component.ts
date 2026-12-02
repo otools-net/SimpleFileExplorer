@@ -31,6 +31,8 @@ export class GettingStartedComponent {
     readonly replaceUrl = input(true);
 
     private readonly view = signal<GettingStartedView | null>(null);
+    protected readonly hidden = linkedSignal(() => readPreference(this.key()) === '1');
+
     protected readonly lines = computed(() =>
         gettingStartedLines(this.view(), (right) => this.config.can(right), this.config.config()?.mode),
     );
@@ -40,7 +42,6 @@ export class GettingStartedComponent {
         const config = this.config.config();
         return `${KEY}.${config?.tenant?.id ?? 0}.${config?.user?.id ?? 0}`;
     });
-    protected readonly hidden = linkedSignal(() => readPreference(this.key()) === '1');
 
     constructor() {
         // Optional: a refusal or a server not answering leaves the overview as it was.

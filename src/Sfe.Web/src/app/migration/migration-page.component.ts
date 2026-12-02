@@ -37,15 +37,15 @@ export class MigrationPageComponent implements OnInit {
     protected readonly error = signal<string | null>(null);
     protected readonly busy = signal(false);
     protected readonly backedUp = signal<BackupLink | null>(null);
-    /** This page ran the update, which is now done: it says so rather than leaving at once. */
-    protected readonly done = computed(() => this.started() && this.info()?.status === 'none');
     private readonly started = signal(false);
     private timer: ReturnType<typeof setTimeout> | null = null;
 
     protected readonly valueOf = valueOf;
-    protected readonly codeWhere = (info: MigrationInfo) => generatedCodeWhere(info.hosting, info.codeFile ?? null);
     protected readonly parts = changelogParts;
     protected readonly size = formatSize;
+
+    /** This page ran the update, which is now done: it says so rather than leaving at once. */
+    protected readonly done = computed(() => this.started() && this.info()?.status === 'none');
 
     constructor() {
         inject(Title).setTitle($localize`Update – SFE`);
@@ -55,6 +55,8 @@ export class MigrationPageComponent implements OnInit {
     ngOnInit(): Promise<void> {
         return this.load();
     }
+
+    protected readonly codeWhere = (info: MigrationInfo) => generatedCodeWhere(info.hosting, info.codeFile ?? null);
 
     protected async load(): Promise<void> {
         this.stopPolling();

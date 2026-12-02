@@ -56,15 +56,18 @@ export class ViewerComponent {
     private readonly dialogs = inject(Dialogs);
     private readonly marks = inject(TrickplayMarksService);
     protected readonly config = inject(ConfigService);
-    protected readonly urls = this.config.urls;
+    protected readonly tagMenu = inject(TagMenu);
+
+    private readonly injector = inject(Injector);
+    private readonly destroyRef = inject(DestroyRef);
+
     private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
     private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
     private readonly player = viewChild(VideoPlayerComponent);
     private readonly picture = viewChild<ElementRef<HTMLImageElement>>('picture');
-    protected readonly tagMenu = inject(TagMenu);
     private readonly menuButton = viewChild<ElementRef<HTMLElement>>('menuButton');
 
-    private readonly injector = inject(Injector);
+    protected readonly urls = this.config.urls;
 
     /**
      * The file shown, by path: a refresh of the listing in place keeps it (with its new tags...), even when the files
@@ -73,22 +76,6 @@ export class ViewerComponent {
     private readonly opened = signal<{ item: LibraryItem; asText: boolean; edit: boolean; asArchive?: boolean } | null>(
         null,
     );
-    protected readonly editRequested = computed(() => this.opened()?.edit ?? false);
-    protected readonly item = computed((): LibraryItem | null => {
-        const opened = this.opened();
-        return opened ? (this.store.items().find((item) => item.path === opened.item.path) ?? opened.item) : null;
-    });
-    private readonly steps = new ViewerSteps(this.store, this.item);
-    protected readonly index = this.steps.index;
-    protected readonly neighbours = this.steps.neighbours;
-    protected readonly format = computed(() =>
-        formatOf(this.item(), { asText: this.opened()?.asText, asArchive: this.opened()?.asArchive }),
-    );
-    /** The viewer's own markup for media; null for a format with a component. */
-    protected readonly builtin = computed(() => {
-        const view = this.format()?.view;
-        return view && 'builtin' in view ? view.builtin : null;
-    });
     private readonly views = new FormatViewLoader(() => this.format());
     /** The component of the format shown, once loaded. */
     protected readonly viewComponent = this.views.component;
@@ -108,6 +95,61 @@ export class ViewerComponent {
         providers: [{ provide: FILE_VIEW_HOST, useValue: this.host }],
         parent: this.injector,
     });
+    protected readonly unsupported = signal(false);
+    /** The server's conversion failed too. */
+    protected readonly converted = signal(false);
+
+    /** A large image shows its thumbnail, stretched to the stage, until the original has loaded and decoded. */
+    private readonly pictures = new ProgressivePicture();
+    protected readonly progressive = this.pictures.progressive;
+    protected readonly originalReady = this.pictures.originalReady;
+    protected readonly thumbnailFailed = this.pictures.thumbnailFailed;
+
+    /** A picture seen at its actual size (a click, Z) or at the size two fingers make, and dragged around. */
+    private readonly zoom = new PictureZoom({
+        picture: () => this.picture()?.nativeElement,
+        stage: () => this.stage().nativeElement,
+        showsPicture: () => this.builtin() === 'image',
+    });
+    protected readonly zoomable = this.zoom.zoomable;
+    protected readonly zoomed = this.zoom.zoomed;
+    protected readonly actualSize = this.zoom.actualSize;
+    protected readonly pan = this.zoom.pan;
+    protected readonly dragging = this.zoom.dragging;
+
+    private touchStart: Touch | null = null;
+    private readonly wheelSteps = new WheelSteps();
+    /** What the viewer's own keys do (`runViewerKey`). */
+    private readonly keyActions = {
+        zoomed: () => this.zoomed(),
+        zoomable: () => this.zoomable(),
+        zoomOut: () => this.zoomOut(),
+        toggleZoom: () => this.zoom.toggle(),
+        go: (step: -1 | 1) => void this.go(step),
+        playing: () => Boolean(this.player()),
+        popOut: () => this.popOut(),
+        showing: () => Boolean(this.item()),
+        openTags: () => this.openTags(),
+        editable: () => this.editable(),
+        edit: () => this.edit(),
+    };
+
+    protected readonly editRequested = computed(() => this.opened()?.edit ?? false);
+    protected readonly item = computed((): LibraryItem | null => {
+        const opened = this.opened();
+        return opened ? (this.store.items().find((item) => item.path === opened.item.path) ?? opened.item) : null;
+    });
+    private readonly steps = new ViewerSteps(this.store, this.item);
+    protected readonly index = this.steps.index;
+    protected readonly neighbours = this.steps.neighbours;
+    protected readonly format = computed(() =>
+        formatOf(this.item(), { asText: this.opened()?.asText, asArchive: this.opened()?.asArchive }),
+    );
+    /** The viewer's own markup for media; null for a format with a component. */
+    protected readonly builtin = computed(() => {
+        const view = this.format()?.view;
+        return view && 'builtin' in view ? view.builtin : null;
+    });
     /** The item on the stage, as a list of one (or none) so that each item gets elements of its own. */
     protected readonly shownItem = computed(
         () => {
@@ -116,9 +158,6 @@ export class ViewerComponent {
         },
         { equal: (a, b) => a[0]?.path === b[0]?.path },
     );
-    protected readonly unsupported = signal(false);
-    /** The server's conversion failed too. */
-    protected readonly converted = signal(false);
     /** The server's conversion of the video shown, one per item (a new one would start the player over). */
     protected readonly videoStream = computed(() => {
         const item = this.shownItem()[0];
@@ -179,42 +218,6 @@ export class ViewerComponent {
     protected readonly stageMenu = this.shownMenu.stageTarget;
     protected readonly menuOpen = this.shownMenu.isOpen;
     protected readonly menuEntries = this.shownMenu.entries;
-
-    /** A large image shows its thumbnail, stretched to the stage, until the original has loaded and decoded. */
-    private readonly pictures = new ProgressivePicture();
-    protected readonly progressive = this.pictures.progressive;
-    protected readonly originalReady = this.pictures.originalReady;
-    protected readonly thumbnailFailed = this.pictures.thumbnailFailed;
-
-    /** A picture seen at its actual size (a click, Z) or at the size two fingers make, and dragged around. */
-    private readonly zoom = new PictureZoom({
-        picture: () => this.picture()?.nativeElement,
-        stage: () => this.stage().nativeElement,
-        showsPicture: () => this.builtin() === 'image',
-    });
-    protected readonly zoomable = this.zoom.zoomable;
-    protected readonly zoomed = this.zoom.zoomed;
-    protected readonly actualSize = this.zoom.actualSize;
-    protected readonly pan = this.zoom.pan;
-    protected readonly dragging = this.zoom.dragging;
-
-    private touchStart: Touch | null = null;
-    private readonly destroyRef = inject(DestroyRef);
-    private readonly wheelSteps = new WheelSteps();
-    /** What the viewer's own keys do (`runViewerKey`). */
-    private readonly keyActions = {
-        zoomed: () => this.zoomed(),
-        zoomable: () => this.zoomable(),
-        zoomOut: () => this.zoomOut(),
-        toggleZoom: () => this.zoom.toggle(),
-        go: (step: -1 | 1) => void this.go(step),
-        playing: () => Boolean(this.player()),
-        popOut: () => this.popOut(),
-        showing: () => Boolean(this.item()),
-        openTags: () => this.openTags(),
-        editable: () => this.editable(),
-        edit: () => this.edit(),
-    };
 
     constructor() {
         registerDialog((dialogs) => dialogs.viewer, this);
@@ -286,9 +289,6 @@ export class ViewerComponent {
     /** Once the original is drawn, and when the window changes size: is it shown smaller than it is? */
     protected readonly measure = (): void => this.zoom.measure();
     protected readonly onResize = (): void => this.zoom.resize();
-    /** Shows the picture at its actual size, keeping the point clicked (else the centre) where it is on the screen. */
-    private readonly zoomIn = (clientX?: number, clientY?: number): void => this.zoom.zoomIn(clientX, clientY);
-    private readonly zoomOut = (): void => this.zoom.zoomOut();
     protected readonly onPicturePointerDown = (event: PointerEvent): void => this.zoom.pointerDown(event);
     protected readonly onPicturePointerMove = (event: PointerEvent): void => this.zoom.pointerMove(event);
     /** A press that didn't move is a click: actual size, or back to fitting the screen. */
@@ -309,21 +309,6 @@ export class ViewerComponent {
     protected searchTag(tag: TagSummary): void {
         if (!this.close()) return;
         this.store.navigate({ q: tagQuery(tag) });
-    }
-
-    /** Plays the current video in a window of its own, from where it is now; the viewer closes. */
-    private popOut(): void {
-        const item = this.item();
-        if (!item || item.kind !== 'video') return;
-        const width = Math.min(1280, Math.round(screen.availWidth * 0.8));
-        const height = Math.min(Math.round((width * 9) / 16), Math.round(screen.availHeight * 0.8));
-        const opened = window.open(
-            this.config.links.player(item.path, this.player()?.currentTime() ?? 0),
-            '_blank',
-            `popup,width=${width},height=${height}`,
-        );
-        // A blocked pop-up leaves the video playing here.
-        if (opened) this.close();
     }
 
     protected onKeydown(event: KeyboardEvent): void {
@@ -371,6 +356,25 @@ export class ViewerComponent {
         }
         const step = this.wheelSteps.step(event, performance.now());
         if (step) void this.go(step);
+    }
+
+    /** Shows the picture at its actual size, keeping the point clicked (else the centre) where it is on the screen. */
+    private readonly zoomIn = (clientX?: number, clientY?: number): void => this.zoom.zoomIn(clientX, clientY);
+    private readonly zoomOut = (): void => this.zoom.zoomOut();
+
+    /** Plays the current video in a window of its own, from where it is now; the viewer closes. */
+    private popOut(): void {
+        const item = this.item();
+        if (!item || item.kind !== 'video') return;
+        const width = Math.min(1280, Math.round(screen.availWidth * 0.8));
+        const height = Math.min(Math.round((width * 9) / 16), Math.round(screen.availHeight * 0.8));
+        const opened = window.open(
+            this.config.links.player(item.path, this.player()?.currentTime() ?? 0),
+            '_blank',
+            `popup,width=${width},height=${height}`,
+        );
+        // A blocked pop-up leaves the video playing here.
+        if (opened) this.close();
     }
 
     private show(item: LibraryItem, asText = false, edit = false, asArchive = false): void {

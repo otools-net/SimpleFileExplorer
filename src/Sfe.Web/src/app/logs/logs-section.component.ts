@@ -55,6 +55,9 @@ export class LogsSectionComponent {
     protected readonly error = signal<string | null>(null);
     protected readonly openId = signal<number | null>(null);
 
+    private typing: ReturnType<typeof setTimeout> | undefined;
+    private request: AbortController | null = null;
+
     protected readonly filtered = computed(() => hasFilters(this.filters()));
     protected readonly allSpaces = computed(() => this.result()?.allSpaces ?? false);
     protected readonly spaces = computed(() => this.config.config()?.tenants ?? []);
@@ -80,9 +83,6 @@ other {Entries are kept # days.}}`,
               : $localize`This page shows the entries of this space.`;
         return joinParts([kept, files, scope], ' ');
     });
-
-    private typing: ReturnType<typeof setTimeout> | undefined;
-    private request: AbortController | null = null;
 
     constructor() {
         inject(DestroyRef).onDestroy(() => {

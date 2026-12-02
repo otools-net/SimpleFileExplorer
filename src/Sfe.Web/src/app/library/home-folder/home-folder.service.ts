@@ -16,12 +16,13 @@ export class HomeFolderService {
     private readonly api = inject(Api);
     private readonly config = inject(ConfigService);
     private readonly toasts = inject(ToastService);
+
     private sequence = 0;
+    readonly home = signal<HomeFolder | null>(null);
 
     readonly enabled = computed(() => this.config.rights().has(Rights.homeFolder));
     /** Folders of the listing may become the home folder: not a connection's. */
     readonly choosable = computed(() => this.enabled() && !this.config.place());
-    readonly home = signal<HomeFolder | null>(null);
     /** The path of the home folder in effect; null for none (or not loaded yet). */
     readonly path = computed(() => this.home()?.path ?? null);
 

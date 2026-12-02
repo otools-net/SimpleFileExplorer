@@ -35,16 +35,21 @@ import { actionAtLevel } from './group-actions';
     templateUrl: './settings-panel.component.html',
 })
 export class SettingsPanelComponent {
+    protected readonly form = inject(SettingsForm);
+    protected readonly theme = inject(ThemeService);
+    private readonly injector = inject(Injector);
+
     /** The id of a tab of settings-schema.ts. */
     readonly tab = input.required<string>();
     /** Trickplay's "Show activity". */
     readonly activity = output<void>();
     readonly submitted = output<void>();
-
-    protected readonly form = inject(SettingsForm);
-    protected readonly theme = inject(ThemeService);
-    private readonly injector = inject(Injector);
     private readonly trickplayStatus = viewChild(TrickplayStatusComponent);
+
+    protected readonly valueOf = valueOf;
+    protected readonly checkedOf = checkedOf;
+    protected readonly fieldIdOf = settingFieldId;
+    protected readonly actionAtLevel = actionAtLevel;
 
     // `tab` names one of `TABS`: the pages showing the panel take it from there.
     protected readonly schema = computed(() => TABS.find((tab) => tab.id === this.tab())!);
@@ -65,11 +70,6 @@ export class SettingsPanelComponent {
     protected readonly clearHistoryTitle = computed(
         () => tagHistoryTexts(this.form.control('tags.sidebarSearched') === true).title,
     );
-
-    protected readonly valueOf = valueOf;
-    protected readonly checkedOf = checkedOf;
-    protected readonly fieldIdOf = settingFieldId;
-    protected readonly actionAtLevel = actionAtLevel;
 
     constructor() {
         // The trickplay job's state is refreshed while it is shown (it stops itself when destroyed).

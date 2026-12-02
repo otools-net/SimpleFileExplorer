@@ -20,14 +20,14 @@ import { SettingState } from '../core/setting.models';
     templateUrl: './provider-setup.component.html',
 })
 export class ProviderSetupComponent {
+    private readonly api = inject(Api);
+    private readonly toasts = inject(ToastService);
+
     readonly setup = input.required<ProviderSetup>();
     /** The server settings' states by key (locks); null when not known: every field editable. */
     readonly states = input<Record<string, SettingState> | null>(null);
     /** Something was saved: the page loads the kinds again. */
     readonly changed = output<void>();
-
-    private readonly api = inject(Api);
-    private readonly toasts = inject(ToastService);
 
     /** The fields typed and not saved yet, by setting key. */
     private readonly edits = signal<Record<string, string>>({});

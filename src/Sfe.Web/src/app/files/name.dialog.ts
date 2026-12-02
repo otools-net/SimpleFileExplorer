@@ -74,6 +74,7 @@ export class NameDialog {
     private readonly dialogs = inject(Dialogs);
     private readonly undos = inject(UndoHistory);
     private readonly made = inject(MadeUndo);
+
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
     private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
 
@@ -124,22 +125,6 @@ export class NameDialog {
     /** Asks for the new name of `item`. */
     rename(item: LibraryItem): void {
         this.show({ kind: 'rename', item }, item.name);
-    }
-
-    private show(mode: Mode, name: string): void {
-        this.mode.set(mode);
-        this.name.set(name);
-        this.error.set(null);
-        this.sheet().open();
-        // The name selected up to its extension (a file's), so that typing replaces the name and keeps the type.
-        const input = this.input().nativeElement;
-        input.value = name;
-        const dot =
-            mode.kind === 'file' || (mode.kind === 'rename' && mode.item.kind !== 'directory')
-                ? name.lastIndexOf('.')
-                : -1;
-        input.focus();
-        input.setSelectionRange(0, dot > 0 ? dot : name.length);
     }
 
     protected changed(event: Event): void {
@@ -195,6 +180,22 @@ export class NameDialog {
             if (format?.edits && this.store.can(Rights.viewFiles, result))
                 this.dialogs.viewer()?.open(result, { edit: true });
         }
+    }
+
+    private show(mode: Mode, name: string): void {
+        this.mode.set(mode);
+        this.name.set(name);
+        this.error.set(null);
+        this.sheet().open();
+        // The name selected up to its extension (a file's), so that typing replaces the name and keeps the type.
+        const input = this.input().nativeElement;
+        input.value = name;
+        const dot =
+            mode.kind === 'file' || (mode.kind === 'rename' && mode.item.kind !== 'directory')
+                ? name.lastIndexOf('.')
+                : -1;
+        input.focus();
+        input.setSelectionRange(0, dot > 0 ? dot : name.length);
     }
 
     /**

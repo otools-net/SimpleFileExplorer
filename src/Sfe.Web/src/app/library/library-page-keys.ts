@@ -24,6 +24,19 @@ export class LibraryPageKeys {
     private readonly fileActions = inject(FileActions);
     private readonly transfers = inject(FileTransfers);
 
+    /** A key pressed on the page; `focusSearch` puts the focus in the search box (/). */
+    onKeydown(event: KeyboardEvent, focusSearch: () => void): void {
+        // A selection checkbox is an input, but not one being typed in.
+        if ((event.target as Element).closest?.('input:not([type="checkbox"]), select, textarea, dialog')) return;
+        if (this.selectAllByKey(event) || this.onListingKey(event) || this.clipboardByKey(event)) return;
+        if (this.newFolderByKey(event) || event.ctrlKey || event.metaKey) return;
+        if (event.key === 'Delete' && !event.altKey) this.deleteByKey(event);
+        // Properties: Alt+Enter as in Explorer.
+        else if (event.key === 'Enter' && event.altKey && !event.shiftKey) this.propertiesByKey(event);
+        else if (event.key === 'F2') this.renameByKey(event);
+        else this.onPlaceKey(event, focusSearch);
+    }
+
     /** New folders can be made in the folder listed. */
     private canCreateFolder(): boolean {
         return (
@@ -95,19 +108,6 @@ export class LibraryPageKeys {
     private itemAt(element: HTMLElement): LibraryItem | undefined {
         const path = element.getAttribute('data-path');
         return this.store.items().find((item) => item.path === path);
-    }
-
-    /** A key pressed on the page; `focusSearch` puts the focus in the search box (/). */
-    onKeydown(event: KeyboardEvent, focusSearch: () => void): void {
-        // A selection checkbox is an input, but not one being typed in.
-        if ((event.target as Element).closest?.('input:not([type="checkbox"]), select, textarea, dialog')) return;
-        if (this.selectAllByKey(event) || this.onListingKey(event) || this.clipboardByKey(event)) return;
-        if (this.newFolderByKey(event) || event.ctrlKey || event.metaKey) return;
-        if (event.key === 'Delete' && !event.altKey) this.deleteByKey(event);
-        // Properties: Alt+Enter as in Explorer.
-        else if (event.key === 'Enter' && event.altKey && !event.shiftKey) this.propertiesByKey(event);
-        else if (event.key === 'F2') this.renameByKey(event);
-        else this.onPlaceKey(event, focusSearch);
     }
 
     /** Ctrl+A selects every item listed; true when done. */

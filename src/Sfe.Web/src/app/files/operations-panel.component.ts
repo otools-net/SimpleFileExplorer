@@ -171,14 +171,6 @@ export class OperationsPanelComponent implements OnInit {
         return jobStatus(job, job.kind === 'extract' || job.kind === 'compress' ? this.left(job) : null);
     }
 
-    /** The time left of a job measured in bytes, from when its bytes started moving (a queue's wait left out). */
-    private left(job: FileJobView): string | null {
-        if (job.state !== 'running' || !job.bytesDone) return null;
-        let start = this.moving.get(job.id);
-        if (!start) this.moving.set(job.id, (start = { at: Date.now(), bytes: job.bytesDone }));
-        return timeLeft(start, Date.now(), job.bytesDone, job.bytesTotal);
-    }
-
     protected side(side: ClashSide): string {
         return clashSide(side);
     }
@@ -204,5 +196,13 @@ export class OperationsPanelComponent implements OnInit {
 
     protected checked(event: Event): boolean {
         return checkedOf(event);
+    }
+
+    /** The time left of a job measured in bytes, from when its bytes started moving (a queue's wait left out). */
+    private left(job: FileJobView): string | null {
+        if (job.state !== 'running' || !job.bytesDone) return null;
+        let start = this.moving.get(job.id);
+        if (!start) this.moving.set(job.id, (start = { at: Date.now(), bytes: job.bytesDone }));
+        return timeLeft(start, Date.now(), job.bytesDone, job.bytesTotal);
     }
 }

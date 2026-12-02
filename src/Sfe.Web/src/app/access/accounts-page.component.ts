@@ -43,6 +43,7 @@ export class AccountsPageComponent implements OnInit {
     private readonly api = inject(Api);
     protected readonly config = inject(ConfigService);
     private readonly toasts = inject(ToastService);
+
     protected readonly editor = viewChild.required(AccountEditorComponent);
 
     protected readonly users = signal<UserInfo[]>([]);
@@ -51,6 +52,12 @@ export class AccountsPageComponent implements OnInit {
     protected readonly loaded = signal(false);
     protected readonly error = signal<string | null>(null);
     protected readonly filter = signal('');
+
+    protected readonly newServerWideTitle = $localize`Create an account, and choose its spaces and groups`;
+    protected readonly newInSpaceTitle = $localize`Create an account in this space`;
+
+    protected readonly valueOf = valueOf;
+    protected readonly formatDate = formatDate;
 
     /** Server administrators see and change every account, in every space. */
     protected readonly serverWide = computed(() => this.config.can(Rights.manageUsers));
@@ -62,12 +69,6 @@ export class AccountsPageComponent implements OnInit {
               )
             : this.users();
     });
-
-    protected readonly newServerWideTitle = $localize`Create an account, and choose its spaces and groups`;
-    protected readonly newInSpaceTitle = $localize`Create an account in this space`;
-
-    protected readonly valueOf = valueOf;
-    protected readonly formatDate = formatDate;
 
     ngOnInit(): Promise<void> {
         return this.load();

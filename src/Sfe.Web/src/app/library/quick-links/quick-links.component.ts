@@ -54,8 +54,9 @@ to keep them at hand.`;
     protected readonly doneLabel = $localize`Done`;
     protected readonly editTitle = $localize`Edit the quick links: move and remove them.`;
     protected readonly editLabel = $localize`Edit the quick links`;
-    private readonly route = computed(() => this.store.route());
     protected readonly removeTitle = removeTitle;
+
+    private readonly route = computed(() => this.store.route());
 
     ngOnInit(): void {
         void this.links.load();

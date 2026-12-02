@@ -45,9 +45,6 @@ import { PreviewsService } from './previews.service';
  */
 @Directive()
 abstract class FileItemBase {
-    readonly item = input.required<LibraryItem>();
-    readonly pattern = input<RegExp | null>(null);
-
     protected readonly store = inject(ListingStore);
     protected readonly actions = inject(ItemActions);
     private readonly copyPaths = inject(CopyPathService);
@@ -55,6 +52,14 @@ abstract class FileItemBase {
     private readonly menu = inject(ItemMenu);
     private readonly previews = inject(PreviewsService);
     private readonly transfers = inject(FileTransfers);
+
+    readonly item = input.required<LibraryItem>();
+    readonly pattern = input<RegExp | null>(null);
+
+    protected readonly previewFailed = signal(false);
+    /** What a file without an extension shows on its placeholder. */
+    protected readonly noExtension = $localize`:placeholder of a file without an extension:file`;
+
     /** Cut (Ctrl+X): faded until pasted. */
     protected readonly cut = computed(() => this.transfers.cutPaths().has(this.item().path));
 
@@ -75,7 +80,6 @@ abstract class FileItemBase {
                 .filter(() => !this.partial()),
         { equal: sameStrings },
     );
-    protected readonly previewFailed = signal(false);
     protected readonly hasPreview = computed(() => this.sources().length > 0 && !this.previewFailed());
     protected readonly selected = computed(() => this.store.selection().has(this.item().path));
     protected readonly copied = computed(() => this.copyPaths.copied().has(this.item().path));
@@ -90,11 +94,6 @@ abstract class FileItemBase {
             .filter(Boolean)
             .join('\n'),
     );
-    /** What a file without an extension shows on its placeholder. */
-    protected readonly noExtension = $localize`:placeholder of a file without an extension:file`;
-
-    /** The box of the preview, where the hover previews play. */
-    protected abstract previewContainer(): HTMLElement | undefined;
 
     constructor() {
         useContextMenu(() => this.menu.target(this.item()));
@@ -121,6 +120,9 @@ abstract class FileItemBase {
                 );
         });
     }
+
+    /** The box of the preview, where the hover previews play. */
+    protected abstract previewContainer(): HTMLElement | undefined;
 }
 
 function sameStrings(a: string[], b: string[]): boolean {
@@ -162,9 +164,12 @@ function sameStrings(a: string[], b: string[]): boolean {
     templateUrl: './file-tile.component.html',
 })
 export class FileTileComponent extends FileItemBase {
-    private readonly previewBox = viewChild<ElementRef<HTMLElement>>('preview');
     private readonly shapes = inject(PreviewsService);
+
+    private readonly previewBox = viewChild<ElementRef<HTMLElement>>('preview');
+
     private readonly learned = signal<number | null>(null);
+
     /**
      * The preview's shape (width / height), which the tile takes: once loaded, else known before (an earlier render,
      * the index: `PreviewsService.shapeOf`); without one, the layout's guess (files/grid.css).

@@ -31,8 +31,9 @@ export class PasswordChangePageComponent {
     protected readonly busy = signal(false);
     protected readonly errors = signal<Record<string, string>>({});
     protected readonly error = signal<string | null>(null);
-    protected readonly mismatch = computed(() => this.confirm() !== '' && this.confirm() !== this.password());
     protected readonly valueOf = valueOf;
+
+    protected readonly mismatch = computed(() => this.confirm() !== '' && this.confirm() !== this.password());
 
     constructor() {
         inject(Title).setTitle($localize`New password – SFE`);

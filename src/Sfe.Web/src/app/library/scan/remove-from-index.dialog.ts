@@ -24,6 +24,7 @@ export class RemoveFromIndexDialog {
     private readonly api = inject(Api);
     private readonly toasts = inject(ToastService);
     private readonly store = inject(ListingStore);
+
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
 
     protected readonly path = signal('');
@@ -94,6 +95,10 @@ Try again when it has finished.`,
         }
     }
 
+    protected checkedOf(event: Event): boolean {
+        return (event.target as HTMLInputElement).checked;
+    }
+
     /** The folder quoted, or "the library" for its top. */
     private nameOf(path: string): string {
         return path ? `“${path}”` : $localize`:in a sentence:the library`;
@@ -117,9 +122,5 @@ other {{name} removed from the index (# files).}}}}`,
 other {{name} wasn't indexed.}}`,
                   values,
               );
-    }
-
-    protected checkedOf(event: Event): boolean {
-        return (event.target as HTMLInputElement).checked;
     }
 }

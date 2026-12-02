@@ -67,15 +67,15 @@ function linkViewerStyles(version: string): void {
     templateUrl: './pdf-view.component.html',
 })
 export class PdfViewComponent {
-    readonly item = input.required<LibraryItem>();
-    readonly format = input<FileFormat | null>(null);
-    /** Opened ready to be changed: PDFs are only read. */
-    readonly edit = input(false);
-
     private readonly config = inject(ConfigService);
     private readonly fileSource = inject(FILE_SOURCE);
     private readonly fileHost = inject(FILE_VIEW_HOST);
     private readonly load = inject(PDF_LOADER);
+
+    readonly item = input.required<LibraryItem>();
+    readonly format = input<FileFormat | null>(null);
+    /** Opened ready to be changed: PDFs are only read. */
+    readonly edit = input(false);
     private readonly container = viewChild.required<ElementRef<HTMLDivElement>>('container');
     private readonly frame = viewChild.required<ElementRef<HTMLDivElement>>('frame');
     private readonly findBox = viewChild<ElementRef<HTMLInputElement>>('findBox');
@@ -137,11 +137,12 @@ export class PdfViewComponent {
     private readonly scale = signal(1);
     protected readonly query = signal('');
     protected readonly matches = signal<PdfMatches>({ current: 0, total: 0 });
-    protected readonly matchesText = computed(() => pdfTexts.matches(this.matches().current, this.matches().total));
     protected readonly dark = signal(readPreference(PDF_DARK_KEY) === '1');
     private handle: PdfHandle | null = null;
     private answer: ((password: string | null) => void) | null = null;
     private savePage: ReturnType<typeof setTimeout> | undefined;
+
+    protected readonly matchesText = computed(() => pdfTexts.matches(this.matches().current, this.matches().total));
 
     /** The outline as a list, each heading with its depth (those under it follow it). */
     protected readonly outlineRows = computed(() => {
@@ -197,52 +198,6 @@ export class PdfViewComponent {
                 resize.observe(frame);
             });
         });
-    }
-
-    private async open(item: LibraryItem, destroyed: () => boolean): Promise<void> {
-        if (!this.config.urls() || this.handle) return;
-        try {
-            const handle = await this.load(
-                this.container().nativeElement,
-                this.fileSource.original(item),
-                {
-                    page: (page) => {
-                        this.page.set(page);
-                        clearTimeout(this.savePage);
-                        this.savePage = setTimeout(() => writePosition(item.path, page, PDF_PAGES_KEY), SAVE_PAGE_MS);
-                    },
-                    scale: (scale) => this.scale.set(scale),
-                    matches: (matches) => this.matches.set(matches),
-                    password: (wrong) =>
-                        new Promise<string | null>((resolve) => {
-                            this.wrongPassword.set(wrong);
-                            this.answer = resolve;
-                            this.state.set('locked');
-                            setTimeout(() => this.passwordBox()?.nativeElement.focus());
-                        }),
-                },
-                readPosition(item.path, PDF_PAGES_KEY),
-            );
-            if (destroyed()) {
-                handle.destroy();
-                return;
-            }
-            this.handle = handle;
-            this.pages.set(handle.pages);
-            this.title.set(handle.title);
-            this.outline.set(handle.outline);
-            this.state.set('ready');
-        } catch (error) {
-            if (destroyed()) return;
-            this.message.set(
-                error instanceof NotPdfError
-                    ? pdfTexts.notPdf()
-                    : error instanceof PdfLockedError
-                      ? pdfTexts.locked()
-                      : pdfTexts.couldNotShow(String((error as Error)?.message ?? error)),
-            );
-            this.state.set('failed');
-        }
     }
 
     protected unlock(event: Event): void {
@@ -315,14 +270,6 @@ export class PdfViewComponent {
         if (this.findOpen()) this.focusFind();
     }
 
-    /** Once the field shows (a phone's is hidden until the magnifier opens it). */
-    private focusFind(): void {
-        setTimeout(() => {
-            this.findBox()?.nativeElement.focus();
-            this.findBox()?.nativeElement.select();
-        });
-    }
-
     /** ← / → turn the pages (not while typing); Ctrl+= / Ctrl+− / Ctrl+0 zoom, rather than the whole page's. */
     protected onKeydown(event: KeyboardEvent): void {
         if (event.defaultPrevented || this.state() !== 'ready') return;
@@ -365,5 +312,59 @@ export class PdfViewComponent {
         event.preventDefault();
         this.findOpen.set(true);
         this.focusFind();
+    }
+
+    private async open(item: LibraryItem, destroyed: () => boolean): Promise<void> {
+        if (!this.config.urls() || this.handle) return;
+        try {
+            const handle = await this.load(
+                this.container().nativeElement,
+                this.fileSource.original(item),
+                {
+                    page: (page) => {
+                        this.page.set(page);
+                        clearTimeout(this.savePage);
+                        this.savePage = setTimeout(() => writePosition(item.path, page, PDF_PAGES_KEY), SAVE_PAGE_MS);
+                    },
+                    scale: (scale) => this.scale.set(scale),
+                    matches: (matches) => this.matches.set(matches),
+                    password: (wrong) =>
+                        new Promise<string | null>((resolve) => {
+                            this.wrongPassword.set(wrong);
+                            this.answer = resolve;
+                            this.state.set('locked');
+                            setTimeout(() => this.passwordBox()?.nativeElement.focus());
+                        }),
+                },
+                readPosition(item.path, PDF_PAGES_KEY),
+            );
+            if (destroyed()) {
+                handle.destroy();
+                return;
+            }
+            this.handle = handle;
+            this.pages.set(handle.pages);
+            this.title.set(handle.title);
+            this.outline.set(handle.outline);
+            this.state.set('ready');
+        } catch (error) {
+            if (destroyed()) return;
+            this.message.set(
+                error instanceof NotPdfError
+                    ? pdfTexts.notPdf()
+                    : error instanceof PdfLockedError
+                      ? pdfTexts.locked()
+                      : pdfTexts.couldNotShow(String((error as Error)?.message ?? error)),
+            );
+            this.state.set('failed');
+        }
+    }
+
+    /** Once the field shows (a phone's is hidden until the magnifier opens it). */
+    private focusFind(): void {
+        setTimeout(() => {
+            this.findBox()?.nativeElement.focus();
+            this.findBox()?.nativeElement.select();
+        });
     }
 }

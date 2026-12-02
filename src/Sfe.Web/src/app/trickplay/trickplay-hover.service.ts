@@ -32,22 +32,24 @@ export class TrickplayHoverService {
     private readonly api = inject(Api);
     private readonly config = inject(ConfigService);
     private readonly store = inject(ListingStore);
+
     /** Path → promise of the description, or of null when there is none. */
     private readonly manifests = new Map<string, Promise<TrickplayManifest | null>>();
     /** Path → the description once answered, for decisions that can't wait. */
     private readonly known = new Map<string, TrickplayManifest | null>();
     /** The playing preview, one among every card. */
     private readonly playing: PlayingPreview = { stop: null };
-    private readonly enabled = computed(() => {
-        const config = this.config.config();
-        return Boolean(config?.features.trickplay && config.trickplayHover);
-    });
     private readonly videos: HoverPlayer = {
         enabled: () => this.enabled(),
         ready: async (path) => ((await this.load(path))?.count ?? 0) > 0,
         isReady: (path) => (this.known.get(path)?.count ?? 0) > 0,
         play: (container, path) => this.play(container, path, this.known.get(path)!),
     };
+
+    private readonly enabled = computed(() => {
+        const config = this.config.config();
+        return Boolean(config?.features.trickplay && config.trickplayHover);
+    });
 
     constructor() {
         // A new listing: videos may have got (new) trickplay since.

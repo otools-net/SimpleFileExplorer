@@ -24,16 +24,17 @@ export class QuickLinksService {
     private readonly config = inject(ConfigService);
     private readonly store = inject(ListingStore);
     private readonly toasts = inject(ToastService);
+
     private sequence = 0;
+    readonly links = signal<QuickLink[]>([]);
+    readonly loaded = signal(false);
+    /** Folders or files of the page are being dragged: the quick links show they take them. */
+    readonly dragging = signal(false);
 
     readonly enabled = computed(() => this.config.rights().has(Rights.quickLinks));
     /** Items of the listing may become links: not a connection's (links are the library's paths). */
     readonly addable = computed(() => this.enabled() && !this.config.place());
-    readonly links = signal<QuickLink[]>([]);
-    readonly loaded = signal(false);
     readonly paths = computed(() => new Set(this.links().map((link) => link.path)));
-    /** Folders or files of the page are being dragged: the quick links show they take them. */
-    readonly dragging = signal(false);
 
     has(path: string): boolean {
         return this.paths().has(path);

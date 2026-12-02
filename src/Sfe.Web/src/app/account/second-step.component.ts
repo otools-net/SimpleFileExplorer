@@ -37,6 +37,9 @@ export class SecondStepComponent implements OnInit {
     private readonly api = inject(Api);
     private readonly toasts = inject(ToastService);
 
+    /** Once it is on and its recovery codes were kept. */
+    readonly turnedOn = output();
+
     protected readonly status = signal<SecondStepStatus | null>(null);
     protected readonly setup = signal<SecondStepSetup | null>(null);
     protected readonly qr = signal<string | null>(null);
@@ -47,8 +50,6 @@ export class SecondStepComponent implements OnInit {
     protected readonly errors = signal<Record<string, string>>({});
     protected readonly busy = signal(false);
     protected readonly valueOf = valueOf;
-    /** Once it is on and its recovery codes were kept. */
-    readonly turnedOn = output();
 
     ngOnInit(): void {
         void this.refresh();

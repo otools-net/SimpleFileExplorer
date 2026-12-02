@@ -70,11 +70,12 @@ export class ImageEditorDialog {
     private readonly config = inject(ConfigService);
     private readonly toasts = inject(ToastService);
     private readonly loadPicture = inject(PICTURE_LOADER);
-    private readonly canvasReadable = canvasCheck();
+
     private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
     private readonly canvasHost = viewChild.required<ElementRef<HTMLElement>>('canvasHost');
     private readonly cropLayer = viewChild<ElementRef<HTMLElement>>('cropLayer');
 
+    private readonly canvasReadable = canvasCheck();
     protected readonly tools = EDITOR_TOOLS;
     protected readonly handles = HANDLES;
     protected readonly aspects = ASPECTS;
@@ -93,6 +94,20 @@ export class ImageEditorDialog {
     protected readonly crop = signal<Rect>({ x: 0, y: 0, width: 0, height: 0 });
     protected readonly aspect = signal('free');
     protected readonly saving = signal(false);
+    /** The version opened and whether this account may save over it (null: not known, or not allowed). */
+    protected readonly access = signal<EditedImageAccess | null>(null);
+    /** The picture with the edits applied, shown on the stage. */
+    private result: HTMLCanvasElement | null = null;
+    protected readonly frame = new CropFrameDrag({
+        layer: () => this.cropLayer()?.nativeElement,
+        size: () => this.size(),
+        crop: this.crop,
+        ratio: () => this.ratio(),
+    });
+    /** The editing session of the picture opened: its first save over it keeps the version before in the trash. */
+    private session = '';
+    /** Loads of pictures opened before the current one are dropped. */
+    private generation = 0;
 
     /** The current ratio the other way round (16:9 → 9:16); null without one. */
     protected readonly flipped = computed(() => flipAspect(this.aspect()));
@@ -113,8 +128,6 @@ export class ImageEditorDialog {
         const edited = this.pendingCrop() ? this.crop() : this.size();
         return sizeLine(original, this.dirty() ? edited : null);
     });
-    /** The version opened and whether this account may save over it (null: not known, or not allowed). */
-    protected readonly access = signal<EditedImageAccess | null>(null);
     protected readonly canOverwrite = computed(() => this.access()?.overwrite === true);
     protected readonly overwriteHint = computed(() => overwriteHint(this.access()?.permanent === true));
     protected readonly flipHint = computed(() => flipHint(this.flipped(), this.isPortrait()));
@@ -125,19 +138,6 @@ export class ImageEditorDialog {
             this.access()?.permanent === true,
         ),
     );
-
-    /** The picture with the edits applied, shown on the stage. */
-    private result: HTMLCanvasElement | null = null;
-    protected readonly frame = new CropFrameDrag({
-        layer: () => this.cropLayer()?.nativeElement,
-        size: () => this.size(),
-        crop: this.crop,
-        ratio: () => this.ratio(),
-    });
-    /** The editing session of the picture opened: its first save over it keeps the version before in the trash. */
-    private session = '';
-    /** Loads of pictures opened before the current one are dropped. */
-    private generation = 0;
 
     constructor() {
         registerDialog((dialogs) => dialogs.imageEditor, this);
@@ -304,17 +304,6 @@ export class ImageEditorDialog {
         }
     }
 
-    /** The picture to save (a frame left on the stage is applied first); null when there is nothing to save. */
-    private edited(): HTMLCanvasElement | null {
-        if (!this.item() || !this.result || this.saving()) return null;
-        this.applyCrop();
-        return this.operations().length ? this.result : null;
-    }
-
-    private encode(item: LibraryItem, result: HTMLCanvasElement): Promise<Blob> {
-        return encode(result, outputType(item.name), this.config.config()?.editor?.quality ?? 92);
-    }
-
     protected onKeydown(event: KeyboardEvent): void {
         const target = event.target as Element;
         const typing = target.matches?.('input, select, textarea');
@@ -357,10 +346,6 @@ export class ImageEditorDialog {
         if (!this.confirmDiscard()) event.preventDefault();
     }
 
-    private confirmDiscard(): boolean {
-        return !this.dirty() || this.saving() || confirm(discardQuestion());
-    }
-
     protected onClose(): void {
         ++this.generation;
         this.frame.cancel();
@@ -376,6 +361,21 @@ export class ImageEditorDialog {
 
     protected valueOf(event: Event): string {
         return (event.target as HTMLInputElement | HTMLSelectElement).value;
+    }
+
+    /** The picture to save (a frame left on the stage is applied first); null when there is nothing to save. */
+    private edited(): HTMLCanvasElement | null {
+        if (!this.item() || !this.result || this.saving()) return null;
+        this.applyCrop();
+        return this.operations().length ? this.result : null;
+    }
+
+    private encode(item: LibraryItem, result: HTMLCanvasElement): Promise<Blob> {
+        return encode(result, outputType(item.name), this.config.config()?.editor?.quality ?? 92);
+    }
+
+    private confirmDiscard(): boolean {
+        return !this.dirty() || this.saving() || confirm(discardQuestion());
     }
 
     private ratio(): number | null {

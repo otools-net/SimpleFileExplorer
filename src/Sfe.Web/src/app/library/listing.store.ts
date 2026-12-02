@@ -67,6 +67,15 @@ export class ListingStore {
     /** The file `reveal` just showed, highlighted for a moment. */
     readonly revealed = this.reveals.revealed;
 
+    /**
+     * Where the session's library starts when folder rules let it reach one folder only, deep down (the server's
+     * `access.start`): every folder it sees is there or below. Kept through searches; '' for the top.
+     */
+    readonly start = signal('');
+
+    private loading: Promise<boolean> | null = null;
+    private readonly pages = new ListingPages(this, this.loaded);
+
     /** The loaded files that have a viewer (media, text...), in order: what the viewer steps through. */
     readonly viewable = computed(() => this.items().filter(isViewable));
     readonly folders = computed(() => this.items().filter((item) => item.kind === 'directory'));
@@ -90,19 +99,10 @@ export class ListingStore {
         return this.config.can(right) && folderAllows(this.folderAccess(), right, item);
     }
 
-    /**
-     * Where the session's library starts when folder rules let it reach one folder only, deep down (the server's
-     * `access.start`): every folder it sees is there or below. Kept through searches; '' for the top.
-     */
-    readonly start = signal('');
-
     /** `path`, a library folder, is above `start`: the session only passes through it, never stays there. */
     passesThrough(path: string): boolean {
         return !this.route().c && pathDepth(path) < pathDepth(this.start());
     }
-
-    private loading: Promise<boolean> | null = null;
-    private readonly pages = new ListingPages(this, this.loaded);
 
     /** Cancelled when the listing changes. */
     get signal(): AbortSignal {
@@ -181,11 +181,6 @@ export class ListingStore {
      */
     reveal(path: string, c: number | null = null, fromAnotherPage = false): void {
         this.reveals.reveal(path, c, fromAnotherPage);
-    }
-
-    /** Highlights the listed item `path` for a moment and scrolls it into view (then runs `then`). */
-    private highlight(path: string, then?: () => void): void {
-        this.reveals.highlight(path, then);
     }
 
     /** Fetches the next page (once at a time) and appends it. Resolves false when nothing more is available. */
@@ -303,11 +298,6 @@ export class ListingStore {
             );
     }
 
-    private changeTags(change: ItemChange): void {
-        this.loaded.change(change);
-        this.sidebar.refresh();
-    }
-
     /**
      * A listed file saved over in this tab (the change feed tells only the others): its new size, time and picture
      * size, so that its preview and the viewer show it as it is now (their addresses carry the time).
@@ -355,6 +345,16 @@ export class ListingStore {
     /** Items loaded at a time: the search and browse page sizes are separate settings. */
     pageSize(): number {
         return this.pages.pageSize();
+    }
+
+    /** Highlights the listed item `path` for a moment and scrolls it into view (then runs `then`). */
+    private highlight(path: string, then?: () => void): void {
+        this.reveals.highlight(path, then);
+    }
+
+    private changeTags(change: ItemChange): void {
+        this.loaded.change(change);
+        this.sidebar.refresh();
     }
 
     /** Before a new listing: nothing loaded, selected or counted, the previous listing's requests cancelled. */

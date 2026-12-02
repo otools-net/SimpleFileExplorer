@@ -29,6 +29,7 @@ export class LoginPageComponent implements OnInit {
     private readonly config = inject(ConfigService);
     private readonly router = inject(Router);
     private readonly toasts = inject(ToastService);
+
     private readonly returnUrl = inject(ActivatedRoute).snapshot.queryParamMap.get('return');
 
     protected readonly session = signal<SessionInfo | null>(null);
@@ -54,6 +55,13 @@ export class LoginPageComponent implements OnInit {
     protected readonly secondStep = signal<string | null>(null);
     protected readonly confirm = signal('');
     protected readonly errors = signal<Record<string, string>>({});
+
+    protected readonly resetTitle = $localize`Reset the password with a code that SFE mails to the account's address`;
+    protected readonly recoverTitle = $localize`Recover a server administrator's account with a code the server shows \
+where it runs`;
+    protected readonly valueOf = valueOf;
+    protected readonly checkedOf = checkedOf;
+
     protected readonly mismatch = computed(() => this.confirm() !== '' && this.confirm() !== this.password());
     /** The recovery's form is complete: a name, a code and the new password typed twice the same. */
     protected readonly canSetPassword = computed(
@@ -64,12 +72,6 @@ export class LoginPageComponent implements OnInit {
             !!this.password() &&
             this.password() === this.confirm(),
     );
-
-    protected readonly resetTitle = $localize`Reset the password with a code that SFE mails to the account's address`;
-    protected readonly recoverTitle = $localize`Recover a server administrator's account with a code the server shows \
-where it runs`;
-    protected readonly valueOf = valueOf;
-    protected readonly checkedOf = checkedOf;
 
     constructor() {
         inject(Title).setTitle($localize`Sign in – SFE`);
@@ -114,31 +116,6 @@ where it runs`;
         this.password.set(reset.password);
         this.toasts.success($localize`Your password is changed. Your other sessions were signed out.`);
         await this.signInWithForm();
-    }
-
-    private async signInWithForm(): Promise<void> {
-        if (!this.userName().trim() || !this.password()) return;
-        this.busy.set(true);
-        this.error.set(null);
-        try {
-            const session = await this.api.signIn(this.userName().trim(), this.password(), this.remember());
-            if (session.secondStep) {
-                // The password was right: the second step's code finishes the sign-in (5.3b).
-                this.secondStep.set(session.secondStep);
-                this.password.set('');
-                return;
-            }
-            if (!session.canBrowse) {
-                this.error.set($localize`Your account isn't in any space yet: ask an administrator to add it to one.`);
-                return;
-            }
-            this.done(session);
-        } catch (error) {
-            this.error.set((error as Error).message);
-            this.password.set('');
-        } finally {
-            this.busy.set(false);
-        }
     }
 
     /** The second step's code, with the ticket the right password gave. */
@@ -254,6 +231,31 @@ where it runs`;
             this.done();
         } catch (error) {
             this.error.set((error as Error).message);
+        }
+    }
+
+    private async signInWithForm(): Promise<void> {
+        if (!this.userName().trim() || !this.password()) return;
+        this.busy.set(true);
+        this.error.set(null);
+        try {
+            const session = await this.api.signIn(this.userName().trim(), this.password(), this.remember());
+            if (session.secondStep) {
+                // The password was right: the second step's code finishes the sign-in (5.3b).
+                this.secondStep.set(session.secondStep);
+                this.password.set('');
+                return;
+            }
+            if (!session.canBrowse) {
+                this.error.set($localize`Your account isn't in any space yet: ask an administrator to add it to one.`);
+                return;
+            }
+            this.done(session);
+        } catch (error) {
+            this.error.set((error as Error).message);
+            this.password.set('');
+        } finally {
+            this.busy.set(false);
         }
     }
 

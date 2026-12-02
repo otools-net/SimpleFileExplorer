@@ -62,27 +62,26 @@ export class LocationComponent {
     protected readonly uploads = inject(UploadQueue);
     protected readonly folder = inject(FolderMenu);
     private readonly contextMenu = inject(ContextMenu);
+
+    private readonly head = viewChild.required<ElementRef<HTMLElement>>('head');
+
+    protected readonly canTag = this.folder.canTag;
+
+    protected readonly canCreateFolder = this.folder.canCreateFolder;
+    protected readonly canCreateFile = this.folder.canCreateFile;
+    protected readonly sortAscending = $localize`Ascending order (A to Z, smallest first). Click to reverse it.`;
+    protected readonly sortDescending = $localize`Descending order (Z to A, largest first). Click to reverse it.`;
+    protected readonly canExclude = this.folder.canExclude;
+    protected readonly readOnlyLabel = READ_ONLY_LABEL;
+
+    protected readonly sortOptions = SORT_OPTIONS;
+    protected readonly searchSorts = SEARCH_SORTS;
+
     protected readonly moreTitle = computed(() =>
         this.store.route().q
             ? $localize`Actions on this search.`
             : $localize`Actions on this folder: new folder, upload, tags, quick link and more.`,
     );
-
-    /** The folder's menu (New folder, Upload…, Tags, quick link, Copy full path, Properties…), under the button. */
-    protected openFolderMenu(event: MouseEvent): void {
-        event.preventDefault();
-        event.stopPropagation();
-        this.contextMenu.toggle(this.folder.target(), event.currentTarget as HTMLElement);
-    }
-    protected readonly canTag = this.folder.canTag;
-    /** Uploads the files picked into the folder listed. */
-    protected upload(input: HTMLInputElement): void {
-        void this.uploads.add(pickedFiles(input), this.store.route().path);
-        input.value = '';
-    }
-
-    protected readonly canCreateFolder = this.folder.canCreateFolder;
-    protected readonly canCreateFile = this.folder.canCreateFile;
     /** What the folder browsed is kept out of (scans, trickplay, thumbnails): a small note for everyone. */
     private readonly exclusions = computed(() => this.folder.exclusions());
     protected readonly exclusion = computed(() => exclusionChip(this.exclusions()));
@@ -92,8 +91,6 @@ export class LocationComponent {
     protected readonly exclusionEditTitle = computed(
         () => $localize`${this.exclusionTitle()}:hint: Click to change it.`,
     );
-    protected readonly sortAscending = $localize`Ascending order (A to Z, smallest first). Click to reverse it.`;
-    protected readonly sortDescending = $localize`Descending order (Z to A, largest first). Click to reverse it.`;
     /** The default tags of the folder browsed, its own and its parents': for everyone. */
     protected readonly defaultTags = computed(() => {
         const page = this.store.listing();
@@ -103,38 +100,11 @@ export class LocationComponent {
     protected readonly folderLabel = computed(() =>
         this.store.route().path ? `“${this.folderName()}”` : $localize`the top of the library`,
     );
-    protected readonly canExclude = this.folder.canExclude;
     /** Why the session can't change the folder browsed, the chip's hint; null when it can (no chip). */
     protected readonly readOnly = computed(() => {
         const reason = readOnlyReason(this.store.listing());
         return reason && this.store.status() === 'ready' ? readOnlyText(reason) : null;
     });
-    protected readonly readOnlyLabel = READ_ONLY_LABEL;
-
-    protected openExclusions(): void {
-        this.folder.openExclusions();
-    }
-
-    protected readonly sortOptions = SORT_OPTIONS;
-    protected readonly searchSorts = SEARCH_SORTS;
-    private readonly head = viewChild.required<ElementRef<HTMLElement>>('head');
-
-    constructor() {
-        // Tells the compact bar when the header is under the top bar (or above the screen).
-        const destroyRef = inject(DestroyRef);
-        afterNextRender(() => {
-            const topbar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')) || 60;
-            const observer = new IntersectionObserver(
-                ([entry]) => this.links.headHidden.set(!entry.isIntersecting && entry.boundingClientRect.top < topbar),
-                { rootMargin: `-${topbar}px 0px 0px 0px` },
-            );
-            observer.observe(this.head().nativeElement);
-            destroyRef.onDestroy(() => {
-                observer.disconnect();
-                this.links.headHidden.set(false);
-            });
-        });
-    }
 
     protected readonly summary = computed(() => {
         const page = this.store.listing();
@@ -167,6 +137,39 @@ export class LocationComponent {
             ? $localize`Add or remove tags on all the results of this search (asks first).`
             : $localize`Add or remove tags on all the files of this folder, or of its sub-folders too (asks first).`,
     );
+
+    constructor() {
+        // Tells the compact bar when the header is under the top bar (or above the screen).
+        const destroyRef = inject(DestroyRef);
+        afterNextRender(() => {
+            const topbar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')) || 60;
+            const observer = new IntersectionObserver(
+                ([entry]) => this.links.headHidden.set(!entry.isIntersecting && entry.boundingClientRect.top < topbar),
+                { rootMargin: `-${topbar}px 0px 0px 0px` },
+            );
+            observer.observe(this.head().nativeElement);
+            destroyRef.onDestroy(() => {
+                observer.disconnect();
+                this.links.headHidden.set(false);
+            });
+        });
+    }
+
+    /** The folder's menu (New folder, Upload…, Tags, quick link, Copy full path, Properties…), under the button. */
+    protected openFolderMenu(event: MouseEvent): void {
+        event.preventDefault();
+        event.stopPropagation();
+        this.contextMenu.toggle(this.folder.target(), event.currentTarget as HTMLElement);
+    }
+    /** Uploads the files picked into the folder listed. */
+    protected upload(input: HTMLInputElement): void {
+        void this.uploads.add(pickedFiles(input), this.store.route().path);
+        input.value = '';
+    }
+
+    protected openExclusions(): void {
+        this.folder.openExclusions();
+    }
 
     protected newFolder(): void {
         this.folder.newFolder();

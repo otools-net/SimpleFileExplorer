@@ -87,7 +87,6 @@ class FlashFrame implements FlashHandle {
         () => this.fail(new Error($localize`Ruffle didn't start in time`)),
         LOAD_TIMEOUT_MS,
     );
-    private readonly listener = (event: MessageEvent) => this.onMessage(event);
 
     constructor(
         private readonly url: string,
@@ -128,6 +127,8 @@ class FlashFrame implements FlashHandle {
         // Removed at once: the movie's sound stops with it.
         this.frame.remove();
     }
+
+    private readonly listener = (event: MessageEvent) => this.onMessage(event);
 
     private send(message: object): void {
         this.frame.contentWindow?.postMessage(message, '*');

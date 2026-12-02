@@ -55,6 +55,8 @@ export class TagChipComponent {
     readonly pick = output<TagSummary>();
     readonly remove = output<TagSummary>();
 
+    protected readonly Boolean = Boolean;
+
     protected readonly text = computed(() => this.label() ?? (this.tag().displayName || this.tag().name));
     protected readonly removeLabel = computed(() => $localize`Remove “${this.text()}:tag:”`);
     protected readonly color = computed(() => {
@@ -66,5 +68,4 @@ export class TagChipComponent {
         const color = this.color();
         return color ? textOn(color.hex) : null;
     });
-    protected readonly Boolean = Boolean;
 }

@@ -49,16 +49,18 @@ export class ScanService {
     private readonly config = inject(ConfigService);
     private readonly store = inject(ListingStore);
     private readonly toasts = inject(ToastService);
+
     private timer = 0;
     private started = false;
     /** A poll of a running scan skipped while the page was hidden: made when it shows. */
     private waiting = false;
 
     readonly status = signal<ScanStatus | null>(null);
-    readonly running = computed(() => this.status()?.state === 'running');
     /** `startedAt` of the finished scan whose panel was dismissed (remembered per browser). */
     private readonly dismissed = signal(readPreference(DISMISSED_KEY));
     private readonly starting = signal(false);
+
+    readonly running = computed(() => this.status()?.state === 'running');
 
     /** The panel shows a scan running, or the result of the last one until dismissed. */
     readonly visible = computed(() => {
@@ -116,16 +118,6 @@ export class ScanService {
         }
     }
 
-    /** The folders listed here that scans skip, quoted, for the confirmation. */
-    private skipped(): string[] {
-        return this.store.searching()
-            ? []
-            : this.store
-                  .items()
-                  .filter((item) => item.kind === 'directory' && item.excluded?.scan)
-                  .map((item) => `“${item.name}”`);
-    }
-
     async cancel(): Promise<void> {
         if (!confirm($localize`Cancel the scan? Folders already scanned stay indexed.`)) return;
         await this.api.cancelScan().catch(() => {});
@@ -136,6 +128,16 @@ export class ScanService {
         const startedAt = this.status()?.startedAt ?? '';
         this.dismissed.set(startedAt);
         writePreference(DISMISSED_KEY, startedAt);
+    }
+
+    /** The folders listed here that scans skip, quoted, for the confirmation. */
+    private skipped(): string[] {
+        return this.store.searching()
+            ? []
+            : this.store
+                  .items()
+                  .filter((item) => item.kind === 'directory' && item.excluded?.scan)
+                  .map((item) => `“${item.name}”`);
     }
 
     private async poll({ quiet = false } = {}): Promise<void> {
