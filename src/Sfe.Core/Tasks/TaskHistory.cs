@@ -45,7 +45,7 @@ public sealed partial class TaskHistory(
             Started = DateTime.UtcNow,
             Outcome = TaskOutcome.Running,
         };
-        var id = Insert(row);
+        var id = TryInsert(row);
         var startedBy = trigger == TaskTrigger.Manual ? TaskStarter.Current : null;
         var run = new Run(this, id, row) { StartedBy = startedBy };
         _active[id] = run;
@@ -75,6 +75,12 @@ public sealed partial class TaskHistory(
             Outcome = TaskOutcome.Skipped,
             Summary = Truncate(reason),
         };
+        await TryAddSkippedAsync(row, cancellationToken);
+    }
+
+    /// <summary>The skipped run written; best effort (a failure is only logged).</summary>
+    private async Task TryAddSkippedAsync(TaskRun row, CancellationToken cancellationToken)
+    {
         try
         {
             await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
@@ -83,7 +89,7 @@ public sealed partial class TaskHistory(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogWarning(ex, "Cannot record the skipped run of {Task}", task);
+            logger.LogWarning(ex, "Cannot record the skipped run of {Task}", row.Task);
         }
     }
 
@@ -171,19 +177,26 @@ public sealed partial class TaskHistory(
     )
     {
         if (!_lastLoaded)
-        {
-            try
-            {
-                await LoadLastRunsAsync(cancellationToken);
-                _lastLoaded = true;
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                logger.LogDebug(ex, "Cannot read the last task runs");
-            }
-        }
+            _lastLoaded = await TryLoadLastRunsAsync(cancellationToken);
 
         return new Dictionary<BackgroundTaskKind, TaskRunSummary>(_last);
+    }
+
+    /// <summary>
+    /// <see cref="LoadLastRunsAsync"/>; false when the database could not be read (logged, tried again next time).
+    /// </summary>
+    private async Task<bool> TryLoadLastRunsAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await LoadLastRunsAsync(cancellationToken);
+            return true;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogDebug(ex, "Cannot read the last task runs");
+            return false;
+        }
     }
 
     /// <summary>
@@ -240,6 +253,12 @@ public sealed partial class TaskHistory(
         var days = options.CurrentValue.Tasks.LogRetentionDays;
         if (days <= 0)
             return;
+        await TryPurgeAsync(days, cancellationToken);
+    }
+
+    /// <summary>The runs finished more than <paramref name="days"/> ago deleted; best effort (logged).</summary>
+    private async Task TryPurgeAsync(int days, CancellationToken cancellationToken)
+    {
         try
         {
             var limit = DateTime.UtcNow.AddDays(-days);
@@ -258,6 +277,12 @@ public sealed partial class TaskHistory(
 
     /// <summary>At start-up: runs still marked running were cut short by the server stopping.</summary>
     public async Task RecoverAsync(CancellationToken cancellationToken = default)
+    {
+        await TryMarkInterruptedAsync(cancellationToken);
+    }
+
+    /// <summary>The runs marked running, and not running here, marked interrupted; best effort (logged).</summary>
+    private async Task TryMarkInterruptedAsync(CancellationToken cancellationToken)
     {
         try
         {
@@ -279,7 +304,10 @@ public sealed partial class TaskHistory(
         }
     }
 
-    private long Insert(TaskRun row)
+    /// <summary>
+    /// The run's row written, its id returned; when it can't be (logged), a negative id kept only in memory.
+    /// </summary>
+    private long TryInsert(TaskRun row)
     {
         try
         {
@@ -300,29 +328,33 @@ public sealed partial class TaskHistory(
         var finished = DateTime.UtcNow;
         summary = summary is null ? null : Truncate(summary);
         if (run.Id > 0)
-        {
-            try
-            {
-                await using var db = await dbFactory.CreateDbContextAsync();
-                await db
-                    .TaskRuns.Where(r => r.Id == run.Id)
-                    .ExecuteUpdateAsync(s =>
-                        s.SetProperty(r => r.Finished, finished)
-                            .SetProperty(r => r.Outcome, outcome)
-                            .SetProperty(r => r.Summary, summary)
-                            .SetProperty(r => r.Log, run.Log.Serialize())
-                    );
-            }
-            catch (Exception ex)
-            {
-                logger.LogWarning(ex, "Cannot record the end of the run of {Task}", run.Task);
-            }
-        }
+            await TryRecordEndAsync(run, outcome, summary, finished);
 
         var ended = _last[run.Task] = run.Summary(outcome, summary, finished);
         _active.TryRemove(run.Id, out _);
         endings.Add(new TaskEnding(ended, run.StartedBy));
         await PurgeAsync();
+    }
+
+    /// <summary>The run's end and log written into its row; best effort (a failure is only logged).</summary>
+    private async Task TryRecordEndAsync(Run run, TaskOutcome outcome, string? summary, DateTime finished)
+    {
+        try
+        {
+            await using var db = await dbFactory.CreateDbContextAsync();
+            await db
+                .TaskRuns.Where(r => r.Id == run.Id)
+                .ExecuteUpdateAsync(s =>
+                    s.SetProperty(r => r.Finished, finished)
+                        .SetProperty(r => r.Outcome, outcome)
+                        .SetProperty(r => r.Summary, summary)
+                        .SetProperty(r => r.Log, run.Log.Serialize())
+                );
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Cannot record the end of the run of {Task}", run.Task);
+        }
     }
 
     private static string Truncate(string text) =>
