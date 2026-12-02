@@ -40,6 +40,7 @@ public sealed class ListingIndexer : IDisposable
         new BoundedChannelOptions(MaxQueued) { FullMode = BoundedChannelFullMode.DropWrite, SingleReader = true }
     );
 
+    /// <summary>Starts the background loop that indexes the folders queued.</summary>
     public ListingIndexer(
         DirectoryIndexer indexer,
         ScanCoordinator scans,
@@ -159,6 +160,7 @@ public sealed class ListingIndexer : IDisposable
         }
     }
 
+    /// <summary>Stops the background loop; folders still queued are left.</summary>
     public void Dispose()
     {
         _queue.Writer.TryComplete();

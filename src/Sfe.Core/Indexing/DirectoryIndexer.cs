@@ -36,6 +36,7 @@ public sealed partial class DirectoryIndexer(
     private const int SaveBatchSize = 1000;
 
     /// <summary>A folder to visit.</summary>
+    /// <param name="Path">Its full path, as reached (through links).</param>
     /// <param name="RealPath">Physical location once symbolic links/junctions on the way are resolved.</param>
     /// <param name="LinkParents">
     /// Real paths of the folders where a link was followed on the way here. With <paramref name="RealPath"/>,
@@ -43,6 +44,14 @@ public sealed partial class DirectoryIndexer(
     /// </param>
     private sealed record PendingDirectory(string Path, string RealPath, string[] LinkParents);
 
+    /// <summary>
+    /// Brings the index of <paramref name="fullPath"/> in line with the disk: its files, and its sub-folders level
+    /// by level when <paramref name="recursive"/>. A folder excluded from scans is left as it is.
+    /// </summary>
+    /// <param name="fullPath">The folder.</param>
+    /// <param name="recursive">Also index every folder below it.</param>
+    /// <param name="progress">Counts what is done, as the scan's status shows it.</param>
+    /// <param name="cancellationToken">Stops the indexing.</param>
     public async Task IndexAsync(
         string fullPath,
         bool recursive,

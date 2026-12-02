@@ -10,9 +10,12 @@ namespace Otools.Net.Sfe.Core.Indexing;
 public sealed partial class DirectoryIndexer
 {
     /// <summary>A folder whose files a scan synchronizes.</summary>
+    /// <param name="Db">The index being written.</param>
     /// <param name="DirectoryId">Its index row, saved.</param>
+    /// <param name="Info">The folder on the disk.</param>
     /// <param name="Defaults">Its default tags, given to the files entering the index.</param>
     /// <param name="MaxPathLength">Longest path the database keeps; null for no limit.</param>
+    /// <param name="Progress">The scan's counters.</param>
     private sealed record FolderFiles(
         SfeDbContext Db,
         int DirectoryId,

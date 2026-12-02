@@ -31,8 +31,10 @@ public sealed class ScanCoordinator(
     private DateTimeOffset? _finishedAt;
     private string? _message;
 
+    /// <summary>The run of the last scan started; null before the first.</summary>
     public Task? Completion { get; private set; }
 
+    /// <summary>The state of the current or last scan, as the scan page shows it.</summary>
     public ScanStatus Status
     {
         get
@@ -60,6 +62,8 @@ public sealed class ScanCoordinator(
     }
 
     /// <summary>Starts scanning <paramref name="relativePath"/> recursively.</summary>
+    /// <param name="relativePath">The folder, relative to the library root.</param>
+    /// <param name="trigger">What started it, for the run history.</param>
     /// <param name="scheduleId">Schedule starting it, for the run history.</param>
     /// <returns>false when a scan is already running.</returns>
     public bool TryStart(string relativePath, TaskTrigger trigger = TaskTrigger.Manual, int? scheduleId = null)
@@ -87,6 +91,8 @@ public sealed class ScanCoordinator(
         }
     }
 
+    /// <summary>Asks the running scan to stop.</summary>
+    /// <returns>false when no scan is running.</returns>
     public bool Cancel()
     {
         lock (_gate)
@@ -305,6 +311,7 @@ public sealed class ScanCoordinator(
         }
     }
 
+    /// <summary>Stops the running scan (the server is shutting down).</summary>
     public void Dispose()
     {
         _shutdown.Cancel();

@@ -8,5 +8,6 @@ public readonly record struct PixelSize(int Width, int Height)
     /// </summary>
     public static readonly PixelSize Unknown = new(0, 0);
 
+    /// <summary>Both sides were read (not <see cref="Unknown"/>).</summary>
     public bool IsKnown => Width > 0 && Height > 0;
 }

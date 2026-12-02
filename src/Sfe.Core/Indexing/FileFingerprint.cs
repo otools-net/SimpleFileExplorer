@@ -11,6 +11,7 @@ namespace Otools.Net.Sfe.Core.Indexing;
 /// </summary>
 public static class FileFingerprint
 {
+    /// <summary>Bytes read at the start and at the end of a file.</summary>
     public const int ChunkSize = 1024 * 1024;
 
     /// <summary>What every fingerprint of the current version starts with.</summary>
@@ -20,6 +21,7 @@ public static class FileFingerprint
     public static bool IsCurrent(string? fingerprint) =>
         fingerprint is not null && fingerprint.StartsWith(Prefix, StringComparison.Ordinal);
 
+    /// <summary>The fingerprint of the file at <paramref name="filePath"/>, of the current version.</summary>
     public static async Task<string> ComputeAsync(string filePath, CancellationToken cancellationToken = default)
     {
         await using var stream = new FileStream(
