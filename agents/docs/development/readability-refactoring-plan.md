@@ -238,12 +238,16 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   - [x] `JobCompressions` (`Archives`, `ArchiveBuildGate`; 2026-12-02): always registered by `AddSfeCore`, now
     required; its "not available on this server" refusal could never be given and is gone
   - [x] `JobMoves` (`FolderRuleService`; 2026-12-02): as `FileRenames`, the library's container always has it
-  - [ ] `ConnectionIndexes` (`ConnectionIndexSources`, its `IsAvailable`: null in the Core's own tests)
-  - [ ] `ConnectionIndexUpdates` (`ConnectionIndexSources`, null in the Core's own tests: nothing heard)
-  - [ ] `RemoteTransferEndpoint` (`ConnectionChanges`, `RemoteFileTags`; built by hand in `TransferOpening` and 2
-    tests)
-  - [ ] `SettingsService` (`SettingLayers`, `TenantBinding`): null is the Core without the accounts' database (the
-    server level only, in tests); `AddSfeCore`'s options setup reads `SettingLayers` with `GetService` too
+  - [ ] `ConnectionIndexes` and `ConnectionIndexUpdates` (`ConnectionIndexSources`), `SettingsService`
+    (`SettingLayers`, `TenantBinding`): null is the Core without the accounts' database, as its own tests build it
+    (`ConnectionIndexes.IsAvailable` false, the settings' server level only; `AddSfeCore`'s options setup reads
+    `SettingLayers` with `GetService` too). Needs the Core's tests to run with the accounts' services first
+    (`CoreServices` registering a slice of `AddSfeAccess`: `ConnectionService` takes `SettingLayers` and the Api's
+    `ICredentialProtector`), which turns the settings' levels on for every Core test: an item of its own, with the
+    suite run before and after
+  - [ ] `RemoteTransferEndpoint` (`ConnectionChanges`, `RemoteFileTags`): built by hand (`TransferOpening` always
+    passes both); `RemoteTransferEndpointTests` (13 unit tests, no library) and `TransferRetryTests` leave them out.
+    `RemoteFileTags` needs the library index's database: a test helper building the endpoint with a `TestLibrary`
   - `WebDavStorage`'s `NextcloudPreviews` stays optional: plain WebDAV has no previews (a provider's capability,
     not a service of the container)
 - [x] `TrickplayService` (998 -> ~360 lines; 2026-12-01): `TrickplayCache` (folder, `info.json`, keys, deletes),

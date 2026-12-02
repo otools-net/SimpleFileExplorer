@@ -213,6 +213,8 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
 - Under load, connection-index tests fail now and then with `ObjectDisposedException … SQLitePCL.sqlite3` in
   `SqliteOpenGate.Open` (or "The connection's index was not synced"); they pass alone (seen 3 times on
   2026-12-01, not caused by the refactoring). Worth a look as a race of its own.
+- Under load, `ArchiveCatalogsTests.ABuildNobodyWaitsForIsDropped` failed once ("given up: nothing built") in a
+  filtered run of 181 tests and passed 3 times alone (2026-12-02).
 - `SFE_LINUX_COPY` takes an absolute Linux path (`/home/<user>/sfe-<name>`): a quoted `$HOME/…` passed through
   `WSLENV` is not expanded, and the script then copies the repository into a folder named `$HOME` inside it.
 - Never run `rewrap-comments.mjs` on `src` or `tests`: it rewraps every comment paragraph in hundreds of files.
