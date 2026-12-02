@@ -104,7 +104,7 @@ export class ReadingService {
         this.save({ ...rest, version: 1 });
     }
 
-    /** The CSS variables of `reader.css` for a view of this profile. */
+    /** The CSS variables of `styles/reader/text.css` for a view of this profile. */
     style(profile: ReadingProfile): Record<string, string> {
         const preferences = this.preferences();
         const own = preferences[profile];

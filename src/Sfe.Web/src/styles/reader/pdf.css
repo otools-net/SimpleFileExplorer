@@ -1,0 +1,103 @@
+/* PDF (formats/pdf/): pdf.js' viewer (its own CSS, pdf-viewer.css, linked when shown). */
+
+.pdf-page {
+    width: 56px;
+    text-align: center;
+}
+.pdf-pages {
+    color: var(--reader-muted);
+    font-size: 13px;
+    white-space: nowrap;
+}
+.pdf-find,
+.pdf-find-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.pdf-find-toggle {
+    display: none !important;
+}
+/* A phone: a magnifier in the bar; the field, once opened, on a line of its own under the bar (over the pages). */
+@media (max-width: 640px) {
+    .pdf-find-toggle {
+        display: grid !important;
+    }
+    .pdf-find:not(.open) .pdf-find-field {
+        display: none;
+    }
+    .pdf-find.open .pdf-find-field {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: 0;
+        z-index: 3;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--reader-border);
+        background: var(--reader-gutter);
+    }
+    .pdf-find.open .pdf-find-field .json-filter {
+        flex: 1;
+        width: auto;
+    }
+}
+.pdf-find {
+    margin-left: auto;
+}
+.pdf-find .json-filter {
+    width: 180px;
+}
+.pdf-matches {
+    color: var(--reader-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+.pdf-panes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+}
+.pdf-panes.with-outline {
+    grid-template-columns: 240px minmax(0, 1fr);
+}
+.pdf-panes[hidden] {
+    display: none;
+}
+/* pdf.js wants its container absolutely placed (it scrolls it). */
+.pdf-frame {
+    position: relative;
+    min-height: 0;
+    min-width: 0;
+    background: var(--reader-gutter);
+}
+.pdf-container {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    outline: none;
+}
+/* pdf.js names each page `.page`, as the app names its main column (location.css): none of the column's spacing. */
+.pdf-view .pdfViewer .page {
+    padding: 0;
+}
+.pdf-view.dark-pages .pdfViewer .page canvas {
+    filter: invert(0.9) hue-rotate(180deg);
+}
+.pdf-password input {
+    width: 220px;
+}
+
+@media (max-width: 900px) {
+    .pdf-panes.with-outline {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+    .pdf-panes.with-outline .pdf-outline {
+        max-height: 30vh;
+        border-right: 0;
+        border-bottom: 1px solid var(--reader-border);
+    }
+    .pdf-find .json-filter {
+        width: 120px;
+    }
+}

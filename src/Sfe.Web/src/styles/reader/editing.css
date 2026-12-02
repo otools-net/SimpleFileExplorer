@@ -1,0 +1,201 @@
+/* Editing (text-editor.md). */
+
+/* Padding, not a margin, after the groups of a toolbar: an overflow row measures widths, not margins (overflow.css). */
+.text-edit-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-right: 8px;
+}
+.text-view .text-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--reader-border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--reader-text);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.text-view .text-action svg {
+    width: 16px;
+    height: 16px;
+}
+.text-view .text-action:hover:not(:disabled) {
+    background: var(--reader-active-line);
+}
+.text-view .text-action.primary {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+.text-view .text-action.active {
+    background: var(--reader-selection-match);
+    color: var(--accent);
+}
+/* A file too large to be read whole: its parts. */
+.text-parts {
+    display: flex;
+    gap: 4px;
+    padding-right: 8px;
+}
+.text-view .text-action:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+.text-view .text-action.saving:disabled {
+    opacity: 0.8;
+    cursor: progress;
+}
+
+.text-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--reader-border);
+    background: var(--reader-gutter);
+    font-size: 13px;
+}
+.text-bar.warning {
+    box-shadow: inset 3px 0 0 var(--danger);
+}
+.text-bar label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.text-bar input {
+    min-width: 0;
+    width: min(320px, 60vw);
+    padding: 4px 8px;
+    border: 1px solid var(--reader-border);
+    border-radius: var(--radius-sm);
+    background: var(--reader-bg);
+    color: var(--reader-text);
+    font: inherit;
+}
+.text-view .text-bar .button {
+    border-color: var(--reader-border);
+    background: var(--reader-bg);
+    color: var(--reader-text);
+}
+.text-view .text-bar .button.primary {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+.text-view .text-bar .link-button {
+    color: var(--reader-muted);
+}
+.text-bar-error {
+    flex-basis: 100%;
+    color: var(--danger);
+}
+.text-edited {
+    color: var(--accent);
+}
+
+/*
+ * The toolbars are overflow rows (one line, the buttons that don't fit in their "⋯"); their fields stay, narrower on a
+ * phone.
+ */
+@media (max-width: 640px) {
+    .text-toolbar .json-filter:not(.pdf-page, [data-shift-box]) {
+        width: 110px;
+    }
+    /* The editing actions stay: Save a copy and Done as icons (their title says what they do). */
+    .text-toolbar .text-action-label {
+        display: none;
+    }
+    .text-toolbar .text-action:has(.text-action-label) {
+        padding: 0 8px;
+    }
+}
+
+/* "Aa": the reading settings, at the end of the bar. */
+.text-toolbar .reading-toggle {
+    margin-left: auto;
+    font-family: Georgia, serif;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.text-editor {
+    min-height: 0;
+}
+.text-editor[hidden] {
+    display: none;
+}
+.text-editor .cm-editor {
+    height: 100%;
+}
+.text-editor .cm-editor.cm-focused {
+    outline: none;
+}
+
+.text-message {
+    align-self: center;
+    justify-self: center;
+    max-width: 520px;
+    padding: 24px;
+    color: var(--reader-muted);
+    text-align: center;
+}
+
+.text-status {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 4px 12px;
+    border-top: 1px solid var(--reader-border);
+    background: var(--reader-gutter);
+    color: var(--reader-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.text-status > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+/*
+ * Language · encoding · line endings · size; the encoding and line endings as choices (reopen, or what a save writes).
+ */
+.text-status-details {
+    display: flex;
+    align-items: center;
+    gap: 4px 12px;
+    min-width: 0;
+    white-space: nowrap;
+}
+.text-status-select {
+    max-width: 160px;
+    padding: 0 4px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.text-status-select:is(:hover, :focus-visible) {
+    border-color: var(--reader-border);
+}
+.text-status-select:disabled {
+    cursor: default;
+}
+.text-status-select option {
+    background: var(--reader-bg);
+    color: var(--reader-text);
+}
+/* Its height came from the font's line height: 23 px with Linux fonts. */
+@media (pointer: coarse) {
+    .text-status-select {
+        min-height: 24px;
+    }
+}

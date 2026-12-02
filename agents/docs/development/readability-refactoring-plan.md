@@ -335,7 +335,8 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   `Connections` 59, `Data` 55, `Search` 48; then Sfe.Api and the client's exported functions. CS1573 (records
   with `<param>` for only some parameters: `ArchiveEntry`, `TenantInfo`…) too
 - [ ] Section banners gone with their splits: none left in C#; 31 CSS files of one section got a plain header
-  comment (2026-12-02). Left with their splits: `reader.css` 12, `account.css` 3, `file-management.css` 3,
+  comment (2026-12-02); `reader.css`' 12 gone with its split. Left with their splits: `account.css` 3,
+  `file-management.css` 3,
   `files.css` 3, `folders.css` 3, `admin.css` 2, `base.css` 1; TS: `listing.store` 4, `search-box` 2,
   `viewer` 2, `operations-panel`, `quick-links`, `search-explain`, `search-query` 1 each
 - [ ] Client: `)!` assertions, `any`, member order, `protected`/`readonly`, return types
@@ -348,7 +349,13 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
 - [x] Test files over 800 lines left (2026-12-01): `ExploreRouteTests` into 4 partial files; `admin-page.spec.ts`
   into 4 specs, `items.spec.ts` into 6, `access.spec.ts` by component into 4; same 1696 tests by name
   (`agents/tools/readability/split-test-class/`)
-- [ ] `reader.css` split; repeated CSS values as custom properties
+- [x] `reader.css` split (1710 lines; 2026-12-02): `styles/reader/` holds one file per section, in their order
+  (`text`, `editing`, `settings`, `page`, `markdown`, `json`, `csv`, `subtitles`, `pdf`, `epub`, `flash`,
+  `highlighting`, `phones`, `archive`), `reader.css` imports them; the built client identical
+  (`references.mjs --only client`); banners made header comments
+- [ ] The other styles over 400 lines, by section as `reader.css` (`access` 713, `trickplay` 673, `admin` 630,
+  `video-player` 586, `tasks` 584, `file-management` 559, `top-bar` 443): rules kept in order, built client identical
+- [ ] Repeated CSS values as custom properties
 
 ### Phase 8: checks
 

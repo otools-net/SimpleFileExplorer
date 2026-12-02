@@ -1,0 +1,335 @@
+/* Archives (formats/archive/): a folder of an archive at a time. */
+
+/* A column, not the text view's grid: notes come and go above the rows. */
+.archive-view {
+    display: flex;
+    flex-direction: column;
+}
+.archive-toolbar {
+    flex: none;
+}
+.archive-trail {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.archive-crumb {
+    overflow: hidden;
+    max-width: 220px;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--reader-text);
+    font: inherit;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+.archive-crumb:is(:hover, :focus-visible) {
+    background: var(--reader-active-line);
+}
+.archive-crumb.current {
+    font-weight: 600;
+    cursor: default;
+}
+.archive-crumb.skipped {
+    color: var(--reader-muted);
+    cursor: default;
+}
+.archive-separator {
+    color: var(--reader-muted);
+}
+/* The fields and the trail give way on a phone (an overflow row's children don't shrink, overflow.css; an input's own
+   minimum is its default size): every control that stays in the row fits. */
+.archive-go,
+.archive-find {
+    width: 180px;
+}
+.archive-toolbar > :is(.archive-go, .archive-find) {
+    flex: 0 1 180px;
+    min-width: 88px;
+}
+.archive-toolbar > .archive-trail {
+    flex-shrink: 1;
+}
+.archive-trail > .archive-crumb {
+    flex-shrink: 1;
+    min-width: 44px;
+}
+.archive-note {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--reader-border);
+    background: var(--reader-gutter);
+    color: var(--reader-muted);
+}
+.archive-note svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+}
+.archive-view > .text-message {
+    flex: none;
+}
+/* A file of the archive shown in place of the list (the list stays below, as it was). */
+.archive-entry {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--reader-bg);
+    outline: none;
+}
+.archive-entry-name {
+    overflow: hidden;
+    min-width: 0;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.archive-entry-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    overflow: hidden;
+}
+.archive-entry-content > .text-view {
+    border: 0;
+    border-radius: 0;
+}
+.archive-entry-content > .text-message {
+    place-self: center;
+}
+.archive-entry-picture {
+    place-self: center;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+.archive-entry-video {
+    min-width: 0;
+    min-height: 0;
+}
+.archive-entry-audio {
+    place-self: center;
+    width: min(480px, 100% - 32px);
+}
+.archive-entry-content > [data-cannot-play] {
+    place-self: center;
+    padding: 24px;
+    text-align: center;
+}
+.archive-scroller {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    outline: none;
+}
+.archive-scroller[hidden] {
+    display: none;
+}
+.archive-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 110px 90px 170px;
+    align-items: center;
+    width: 100%;
+}
+.archive-row > span {
+    overflow: hidden;
+    padding: 0 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.archive-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 32px;
+    border-bottom: 1px solid var(--reader-border);
+    background: var(--reader-gutter);
+    font-weight: 600;
+}
+.archive-body {
+    position: relative;
+}
+.archive-body .archive-row {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--reader-border) 50%, transparent);
+}
+.archive-body .archive-row:hover {
+    background: var(--reader-active-line);
+}
+.archive-body .archive-row.selected {
+    background: var(--reader-selection-match);
+}
+.archive-row.placeholder {
+    color: var(--reader-muted);
+}
+.archive-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.archive-name > svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--reader-muted);
+}
+.archive-row[data-kind='folder'] .archive-name > svg {
+    color: var(--accent);
+}
+.archive-open {
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+span.archive-open {
+    cursor: default;
+}
+a.archive-open:hover,
+button.archive-open:hover {
+    text-decoration: underline;
+}
+/* A finger's target: a 24 px line in the 32 px row (WCAG 2.5.8). */
+@media (pointer: coarse) {
+    .archive-open {
+        line-height: 24px;
+    }
+}
+.archive-row:is([data-kind='link'], [data-kind='other']) .archive-open {
+    color: var(--reader-muted);
+    font-style: italic;
+}
+.archive-lock {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--reader-muted);
+}
+/* A search's result: the folder it is in, after its name (opens it); the name keeps its room, the folder gives way. */
+.archive-name:has(.archive-where) .archive-open {
+    flex: 0 1 auto;
+    min-width: min(60%, 12ch);
+}
+.archive-where {
+    flex: 0 100 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--reader-muted);
+    font: inherit;
+    font-size: 0.9em;
+    cursor: pointer;
+}
+.archive-where:hover {
+    text-decoration: underline;
+}
+.archive-size,
+.archive-packed {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.archive-modified {
+    color: var(--reader-muted);
+}
+.archive-view > .text-status {
+    flex: none;
+}
+
+/* The password of an archive: asked above its rows. */
+.archive-password {
+    display: grid;
+    flex: none;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--reader-border);
+    background: var(--reader-gutter);
+}
+.archive-password-why {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin: 0;
+}
+.archive-password-why > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--reader-muted);
+}
+.archive-password-hint {
+    width: 100%;
+    color: var(--reader-muted);
+    font-size: 0.9em;
+}
+.archive-password-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.archive-password-row input[type='password'],
+.archive-password-row input[type='text'] {
+    flex: 1;
+    min-width: 0;
+    max-width: 320px;
+}
+.archive-password-show {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--reader-muted);
+    white-space: nowrap;
+}
+.archive-password-problem {
+    margin: 0;
+    color: var(--danger, #e5534b);
+}
+.archive-note .button {
+    margin-left: auto;
+}
+
+/* Phones: the name and the size only. */
+@media (max-width: 640px) {
+    .archive-row {
+        grid-template-columns: minmax(0, 1fr) 96px;
+    }
+    .archive-packed,
+    .archive-modified {
+        display: none;
+    }
+    .archive-go,
+    .archive-find {
+        width: 120px;
+    }
+    .archive-crumb {
+        max-width: 120px;
+    }
+}

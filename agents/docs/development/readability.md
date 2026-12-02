@@ -34,7 +34,7 @@ specs.
 | Nesting inside a function | 3 levels | guard clauses, extract the inner block | 0 / 0 |
 | Parameters | 5 | one object for those that travel together | 3 constructors, kept / 0 |
 | Dependencies of a class (constructor, `inject()`) | 8 | the class has several jobs: split it | 0 / 0 |
-| File | 400 lines (tests: 800) | split by responsibility | 0 / 0, styles 8 (tests: 0 / 0) |
+| File | 400 lines (tests: 800) | split by responsibility | 0 / 0, styles 7 (tests: 0 / 0) |
 | Top-level types in a C# file | 1 (see [C#](#c)) | one file per type | 0 (groups in `…Contracts.cs`, `…Models.cs`) |
 | Inline Angular template | 40 lines | move it to `name.component.html` | 0 |
 | Paths through a function (cyclomatic complexity) | 25, the analyzer's default (CA1502) | split by case | editor hint |
@@ -184,8 +184,8 @@ On top of [frontend](frontend.md); from the Angular style guide and Google's Typ
 
 ## CSS
 
-- One partial per area in `styles/` ([frontend](frontend.md)), under 400 lines (`reader.css` is 869: split by part of
-  the reader).
+- One partial per area in `styles/` ([frontend](frontend.md)), under 400 lines; an area with several parts gets a
+  folder of its own, imported in order by the area's file (`styles/reader.css` imports `styles/reader/*.css`).
 - One selector per line in a list, one declaration per line, a blank line between rules.
 - A value used in several rules is a custom property with a name saying what it is for.
 

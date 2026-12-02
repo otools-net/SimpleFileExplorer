@@ -1,7 +1,7 @@
 # Markdown viewer
 
 Code: client `app/formats/markdown/` (`markdown.ts` renderer, `markdown-view.component.ts`), `MARKDOWN_FORMAT` in
-`formats/formats.ts`, `languageForName` in `formats/text/languages.ts`, the Markdown part of `styles/reader.css`.
+`formats/formats.ts`, `languageForName` in `formats/text/languages.ts`, `styles/reader/markdown.css`.
 Shared with the text view: `formats/text/text-document.ts` (`textDetails`, `textFailure`), `TextEditor` (source pane),
 the reading preferences (prose profile). Tests: `markdown.spec.ts` (security, links, images, headings, fences),
 `markdown-view.component.spec.ts`. User docs: `docs/user-guide/text-files.md#markdown`.

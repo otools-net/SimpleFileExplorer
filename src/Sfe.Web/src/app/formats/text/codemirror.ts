@@ -18,8 +18,8 @@ import { languageFor } from './languages';
 import { editorLabel, editorPhrases } from './text-texts';
 
 /**
- * CodeMirror's parts in the reader's colours: variables of `styles/reader.css` (a theme of CodeMirror's own outranks
- * its base styles, which global CSS would have to out-specify).
+ * CodeMirror's parts in the reader's colours: variables of `styles/reader/text.css` (a theme of CodeMirror's own
+ * outranks its base styles, which global CSS would have to out-specify).
  */
 const readerTheme = EditorView.theme({
     '&': { height: '100%', color: 'var(--reader-text)', backgroundColor: 'var(--reader-bg)' },
@@ -162,8 +162,8 @@ export interface TextEditorOptions {
 /**
  * CodeMirror 6 for the text views of `formats/` (agents/docs/features/text-viewer.md, text-editor.md): read only until
  * `setEditable` (then with undo, and Tab indenting), knowing whether its text differs from the last saved. Colours come
- * from the app's CSS (`styles/reader.css`, `tok-*` classes of `classHighlighter`), not from a CodeMirror theme, so they
- * follow the app's theme as everything else does.
+ * from the app's CSS (`styles/reader/highlighting.css`, `tok-*` classes of `classHighlighter`), not from a CodeMirror
+ * theme, so they follow the app's theme as everything else does.
  */
 export class TextEditor {
     readonly view: EditorView;

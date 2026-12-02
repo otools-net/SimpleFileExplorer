@@ -2,7 +2,7 @@
 
 Code: client `app/formats/formats.ts` (registry), `app/formats/text/` (`text-view.component.ts`, `codemirror.ts`,
 `languages.ts`), `library/viewer/viewer.component.ts`, `ListingStore.viewable`, the `openAsText` entry of
-`files/item-menu.ts`, `styles/reader.css`; server `Core/Files/TextCodec.cs`, `Core/Files/FileContent.cs`,
+`files/item-menu.ts`, `styles/reader/` (`text.css`, `editing.css`); server `Core/Files/TextCodec.cs`, `Core/Files/FileContent.cs`,
 `Api/Endpoints/TextEndpoints.cs`. Tests: `TextCodecTests`, `TextRouteTests`, `formats.spec.ts`,
 `text-view.component.spec.ts`, `viewer.component.spec.ts` (Documents), `files.spec.ts` (Open as text). User docs:
 `docs/user-guide/text-files.md`.
@@ -52,7 +52,7 @@ Code: client `app/formats/formats.ts` (registry), `app/formats/text/` (`text-vie
   a line goes on past the right edge: a fade from `readerTheme`, placed by `--cm-fade-*` inside the scroll bars and
   under the search panel; read on scroll, after updates through `requestMeasure`.
 - Colours: `readerTheme` (`EditorView.theme`) uses `--reader-*` variables; highlighting uses `classHighlighter`
-  (`tok-*` classes) coloured by `--tok-*` in `reader.css`; both follow the app's light/dark theme.
+  (`tok-*` classes) coloured by `--tok-*` in `reader/text.css`; both follow the app's light/dark theme.
 - Font, size, spacing, wrap, line numbers and colours are the reading preferences of the format's profile (code or
   prose): [reading-preferences.md](reading-preferences.md), also for the page of its own (`view?path=`).
 - Keys: CodeMirror's `searchKeymap` + `defaultKeymap` (Ctrl+F, F3/Ctrl+G, Ctrl+Alt+G go to line); the component also
@@ -85,7 +85,7 @@ Code: client `app/formats/formats.ts` (registry), `app/formats/text/` (`text-vie
 
 ## Gotchas
 
-- CodeMirror's base theme beats global CSS: style its parts through `readerTheme`, not `reader.css` selectors.
+- CodeMirror's base theme beats global CSS: style its parts through `readerTheme`, not `styles/reader/` selectors.
 - A view that preventDefaults a key (CodeMirror does for the arrows it handles) is fine: the viewer returns early for
   anything inside `[data-owns-keys]`.
 - The test fake `item()` gives extensions with a dot; real items don't.

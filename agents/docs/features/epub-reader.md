@@ -1,7 +1,7 @@
 # EPUB reader
 
 Code: client `app/formats/epub/` (`epub-document.ts`: epub.js behind `EPUB_LOADER`; `epub-view.component.ts`),
-`EPUB_FORMAT` in `formats/formats.ts`, the EPUB part of `styles/reader.css`. Server: `Core/Files/EpubEntries.cs`,
+`EPUB_FORMAT` in `formats/formats.ts`, `styles/reader/epub.css`. Server: `Core/Files/EpubEntries.cs`,
 `Sfe.Api/Endpoints/EpubEndpoints.cs` (`GET api/files/epub/{book}/{**entry}`). Tests: `epub-view.component.spec.ts`
 (a fake loader: jsdom lays nothing out), a row in `formats.spec.ts`, `EpubEntriesTests`,
 `TextRouteTests.TheFilesOfABookAreServedAsTheRightsAllow`; the real epub.js runs in the docs screenshots
@@ -49,7 +49,7 @@ Code: client `app/formats/epub/` (`epub-document.ts`: epub.js behind `EPUB_LOADE
   container, not the status line's words).
 
 - `themes.register(name, rules)` works but its types say otherwise: use `register({ name: rules })`.
-- The book opens before the host's `[style]` binding is applied: its computed `--reader-font` is still reader.css'
+- The book opens before the host's `[style]` binding is applied: its computed `--reader-font` is still `reader/text.css`'
   monospace default. The font comes from `ReadingService.style('prose')` (its `var()`s resolved on the host), and the
   style is set again once the book is open.
 - An EPUB made by hand for tests: `mimetype` first and stored (`make-epub.mjs` stores everything).

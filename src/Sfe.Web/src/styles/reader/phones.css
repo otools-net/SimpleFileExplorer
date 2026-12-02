@@ -1,0 +1,23 @@
+/* Phones: the text takes the whole width of the stage; the settings are a sheet at the bottom. */
+@media (max-width: 640px) {
+    .viewer-stage.document {
+        padding: 0 0 8px;
+    }
+    .text-view {
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+    }
+    .reading-panel {
+        position: fixed;
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: auto;
+        max-height: 75dvh;
+        border-radius: var(--radius) var(--radius) 0 0;
+        border-bottom: 0;
+        padding-bottom: max(14px, env(safe-area-inset-bottom));
+    }
+}

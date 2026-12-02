@@ -2,7 +2,7 @@
 
 Code: client `app/formats/reading/` (`reading.ts` model and limits, `reading.service.ts`, `reading-panel.component.ts`),
 `app/formats/text/text-view.component.ts` (applies them), `formats/text/codemirror.ts` (`readerTheme`),
-`app/formats/view-page.component.ts`, `styles/reader.css`, `src/reader-fonts.css` (+ `angular.json`). Tests:
+`app/formats/view-page.component.ts`, `styles/reader/settings.css`, `src/reader-fonts.css` (+ `angular.json`). Tests:
 `reading.service.spec.ts` (also the panel), `text-view.component.spec.ts`, `view-page.component.spec.ts`. User docs:
 `docs/user-guide/text-files.md#reading-settings`.
 
@@ -46,7 +46,7 @@ Code: client `app/formats/reading/` (`reading.ts` model and limits, `reading.ser
   `.cm-content` (padding all round; `max-width: calc(width + 2 × padding)` centred — with `none` the calc is invalid,
   so no maximum). Wrap and line numbers go through compartments (`TextEditor.configure`, only what changed); a style
   change calls `requestMeasure` (CodeMirror doesn't see CSS variable changes).
-- Colours: `reader.css` defines `--reader-*` and `--tok-*` per theme: dark by default, light for `app` under
+- Colours: `reader/text.css` defines `--reader-*` and `--tok-*` per theme: dark by default, light for `app` under
   `:root[data-theme="light"]` and for `light`, sepia. `--reader-current-line` is transparent for prose.
 - Keys inside the view: Ctrl+= / Ctrl++ / Ctrl+− / Ctrl+0 change the size (prevented: not the browser's zoom).
 

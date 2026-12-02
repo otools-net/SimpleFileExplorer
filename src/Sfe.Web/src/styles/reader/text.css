@@ -1,0 +1,141 @@
+/* Reader: text views of formats/ (CodeMirror's parts take these variables: formats/text/codemirror.ts). */
+
+/*
+ * Colours: dark by default; light when the app is light (reader theme "As the app") or the reader theme is Light;
+ * Sepia and Dark whatever the app's theme. The font, size, line height, width and margins come from the reading
+ * preferences, set on the view as --reader-font, --reader-size, --reader-line-height, --reader-width, --reader-padding.
+ */
+.text-view {
+    --reader-bg: #171a21;
+    --reader-text: #e6e8ec;
+    --reader-muted: #9aa1ad;
+    --reader-border: #2c313c;
+    --reader-gutter: #1e222b;
+    --reader-active-line: rgb(255 255 255 / 0.05);
+    --reader-selection: rgb(122 167 255 / 0.32);
+    --reader-selection-match: rgb(122 167 255 / 0.16);
+    --reader-font: var(--mono);
+    --reader-size: 14px;
+    --reader-line-height: 1.5;
+    --reader-width: none;
+    --reader-padding: 8px;
+    --tok-keyword: #c792ea;
+    --tok-string: #c3e88d;
+    --tok-number: #f78c6c;
+    --tok-comment: #7f8796;
+    --tok-type: #ffcb6b;
+    --tok-property: #82aaff;
+    --tok-function: #82aaff;
+    --tok-operator: #89ddff;
+    --tok-meta: #a0a8b6;
+    --tok-invalid: #ff6b6b;
+    --tok-heading: #f5b544;
+    --tok-link: #5ec8e5;
+
+    position: relative;
+    display: grid;
+    /* The toolbar, the editing bar (empty but for a problem), the text, the status bar. */
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    /*
+     * As wide as the viewer, whatever the text: long lines scroll inside the editor (else the toolbar grew with them).
+     */
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid var(--reader-border);
+    border-radius: var(--radius-sm);
+    background: var(--reader-bg);
+    color: var(--reader-text);
+    font-family: var(--font);
+}
+
+:root[data-theme='light'] .text-view[data-reader-theme='app'],
+.text-view[data-reader-theme='light'] {
+    --reader-bg: #ffffff;
+    --reader-text: #1d2129;
+    --reader-muted: #5f6774;
+    --reader-border: #dde1e7;
+    --reader-gutter: #f0f2f5;
+    --reader-active-line: rgb(0 0 0 / 0.04);
+    --reader-selection: rgb(47 111 224 / 0.22);
+    --reader-selection-match: rgb(47 111 224 / 0.1);
+    --tok-keyword: #8b3fb8;
+    --tok-string: #2d7a1f;
+    --tok-number: #b5520c;
+    --tok-comment: #6b7380;
+    --tok-type: #8a6100;
+    --tok-property: #1f5fc4;
+    --tok-function: #1f5fc4;
+    --tok-operator: #0d7389;
+    --tok-meta: #5f6774;
+    --tok-invalid: #c62828;
+    --tok-heading: #a8650a;
+    --tok-link: #0e7fa0;
+}
+
+.text-view[data-reader-theme='sepia'] {
+    --reader-bg: #f4ecd8;
+    --reader-text: #433422;
+    --reader-muted: #7a6650;
+    --reader-border: #e0d2b4;
+    --reader-gutter: #ece0c5;
+    --reader-active-line: rgb(90 60 20 / 0.06);
+    --reader-selection: rgb(160 110 40 / 0.28);
+    --reader-selection-match: rgb(160 110 40 / 0.14);
+    --tok-keyword: #8a3d84;
+    --tok-string: #4f7a28;
+    --tok-number: #a8501a;
+    --tok-comment: #8b7a62;
+    --tok-type: #7d5a00;
+    --tok-property: #2f5f9e;
+    --tok-function: #2f5f9e;
+    --tok-operator: #2a7268;
+    --tok-meta: #7a6650;
+    --tok-invalid: #b3261e;
+    --tok-heading: #8a4b08;
+    --tok-link: #2f5f9e;
+}
+
+/* Prose: no band across the line of the cursor (it only helps in code). */
+.text-view.prose {
+    --reader-current-line: transparent;
+}
+
+.text-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--reader-border);
+    background: var(--reader-gutter);
+}
+
+/* The bar's buttons, the panel's and the messages' follow the reader's colours (the viewer's own are always dark). */
+.text-view .text-toolbar .icon-button,
+.text-view .reading-panel .icon-button {
+    width: 32px;
+    height: 32px;
+    border-color: transparent;
+    background: transparent;
+    color: var(--reader-text);
+}
+.text-view .text-toolbar .icon-button:hover,
+.text-view .reading-panel .icon-button:hover {
+    background: var(--reader-active-line);
+}
+/* As tall as the bar's other controls (a button is 38 px): a taller item leaving into the "⋯" shrank the bar and the
+   list under it, and its ResizeObserver looped (the archive viewer's Extract; e2e viewers.spec.ts). */
+.text-toolbar .button {
+    height: 32px;
+}
+.text-view .text-toolbar .icon-button.active {
+    background: var(--reader-selection-match);
+    color: var(--accent);
+}
+.text-view .reading-panel .button,
+.text-view .text-message .button {
+    border-color: var(--reader-border);
+    background: var(--reader-gutter);
+    color: var(--reader-text);
+}

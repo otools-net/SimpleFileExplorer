@@ -1,0 +1,73 @@
+/* Highlighting (classHighlighter of @lezer/highlight): one set of colours for every language. */
+.tok-keyword,
+.tok-bool,
+.tok-modifier,
+.tok-controlKeyword,
+.tok-definitionKeyword,
+.tok-moduleKeyword {
+    color: var(--tok-keyword);
+}
+.tok-string,
+.tok-string2,
+.tok-character,
+.tok-inserted {
+    color: var(--tok-string);
+}
+.tok-number,
+.tok-atom,
+.tok-literal {
+    color: var(--tok-number);
+}
+.tok-comment,
+.tok-lineComment,
+.tok-blockComment,
+.tok-docComment {
+    color: var(--tok-comment);
+    font-style: italic;
+}
+.tok-typeName,
+.tok-className,
+.tok-namespace,
+.tok-tagName {
+    color: var(--tok-type);
+}
+.tok-propertyName,
+.tok-attributeName,
+.tok-labelName {
+    color: var(--tok-property);
+}
+.tok-variableName.tok-definition,
+.tok-function {
+    color: var(--tok-function);
+}
+.tok-operator,
+.tok-punctuation.tok-operator {
+    color: var(--tok-operator);
+}
+.tok-meta,
+.tok-macroName,
+.tok-processingInstruction {
+    color: var(--tok-meta);
+}
+.tok-invalid,
+.tok-deleted {
+    color: var(--tok-invalid);
+}
+.tok-heading {
+    color: var(--tok-heading);
+    font-weight: 700;
+}
+.tok-link,
+.tok-url {
+    color: var(--tok-link);
+    text-decoration: underline;
+}
+.tok-emphasis {
+    font-style: italic;
+}
+.tok-strong {
+    font-weight: 700;
+}
+.tok-strikethrough {
+    text-decoration: line-through;
+}
