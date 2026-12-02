@@ -281,3 +281,15 @@ python -X utf8 agents/tools/readability/inherit-doc-spec.py <tmp>/warnings.txt >
 ```
 
 The build also shows crefs that don't resolve (CS1574): fix them with the folder.
+
+## Exported functions of the client
+
+`ts-exports.mjs` lists the client's exported functions (`export function`, `export const f = (…) =>`) that miss a
+doc comment (`/** … */`, on the first signature of an overloaded one) or a stated return type (a constant with a
+function type states it through its type). Specs and testing helpers are left out. Read-only.
+
+```sh
+node agents/tools/readability/ts-exports.mjs                     # count per folder: docs, return types
+node agents/tools/readability/ts-exports.mjs --folder app/files  # file:line, name and what is missing
+node agents/tools/readability/ts-exports.mjs --docs | --returns  # one check only
+```
