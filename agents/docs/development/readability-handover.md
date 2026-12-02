@@ -12,12 +12,25 @@ Files: [readability-refactoring-plan](readability-refactoring-plan.md) (the chec
 | 0–4 | done |
 | 5 Functions | done: none over 60 lines or nested over 3; 3 constructors with more than 5 parameters kept on purpose (`TrickplayService` 8, `ListingIndexer` 6, `ThumbnailService` 6); `measure.mjs` counts expression-bodied methods since this session |
 | 6 Classes | server: no class over 8 dependencies, no file over 400 lines; client: none over 400 lines or 8 dependencies; styles: none over 400 (the 8 big files split into folders of parts, `split-css.mjs`); open: the optional services of `ConnectionIndexes`, `ConnectionIndexUpdates`, `SettingsService`, `RemoteTransferEndpoint` (what each needs is in the plan) |
-| 7 Rules no tool measures | `catch (Exception)` reviewed in every server folder (a list of catches to narrow or log is in the plan: fix commits with tests); doc comments: none missing in Sfe.Core, Sfe.Api, Sfe.Client (CS1591 + CS1573 0, `doc-warnings.mjs`) nor on the client's exported functions (`ts-exports.mjs`); client: no `any`, every exported function states its return type, `)!` assertions 127 -> 27 (each with its reason); no section banner left anywhere; every server method returning a task ends in `Async` (`async-suffix.py`); open: client member order and `protected`/`readonly`, repeated CSS values |
+| 7 Rules no tool measures | `catch (Exception)` reviewed in every server folder (a list of catches to narrow or log is in the plan: fix commits with tests); doc comments: none missing in Sfe.Core, Sfe.Api, Sfe.Client (CS1591 + CS1573 0, `doc-warnings.mjs`) nor on the client's exported functions (`ts-exports.mjs`); client: no `any`, every exported function states its return type, `)!` assertions 127 -> 27 (each with its reason); no section banner left anywhere; every server method returning a task ends in `Async` (`async-suffix.py`); client members `readonly`/`protected`/`private` and in order (`ts-members.mjs` 0); repeated CSS values named (`css-values.mjs` 0); open: the catches to narrow or log (fix commits) |
 | 8 Checks | not started |
 | 9 Folders and namespaces | planned (after 6) |
 
 `measure.mjs` totals: server 1 long line (a `cref` with an overload signature in `SettingsService.cs:176`, can't
 wrap: an allowed exception), server tests 5 long lines, 3 many-parameter constructors; everything else 0.
+
+## Session of 2026-12-02 (final, one session, no sub-agents)
+
+- Phase 7 client: `ts-members.mjs` (new): 233 `readonly`, 9 `protected`, 56 `private` (`--fix`), 132 classes sorted
+  (`--fix-order`). Traps: a write inside a closure the constructor makes is a write (first run made such fields
+  readonly: the build said so); a member another template reaches (`drops.drop($event)`) looks unused to the
+  language service, so every template's expressions are read; a helper built from a `computed` goes with the
+  computed values; a bare `this` handed to a helper blocks a move until its constructor is read (`--lazy-this`).
+- CSS: `css-values.mjs` (new), 53 repeated values -> 0, names in `base/colors.css`; checked by expanding every new
+  `var()` back and comparing with `HEAD`. `::backdrop` rules stay literal (older browsers give it no custom
+  property).
+- Fix: a folder-change listener's exception is logged (`FolderChangeListenerTests`, also on WSL).
+- `npm test` 1773 passed, e2e quick set passed.
 
 ## Session of 2026-12-02 (latest, one session, no sub-agents)
 
@@ -88,9 +101,11 @@ The final `edge` passed the full .NET suite (3048 or more, 0 failed) and `npm te
 worktrees or branches are left but `edge` and `main`.
 
 **Next items, in order:**
-1. Phase 7: the client's member order and `protected`/`readonly`; repeated CSS values as custom properties.
-2. The catches to narrow or log (the plan's list): fix commits with a test each, a `CHANGELOG.md` line if a user
-   could notice (a logged error), not refactorings.
+1. (done 2026-12-02: client members, CSS values.)
+2. The catches to narrow or log left in the plan's list (`SettingRows`, `TaskHistory`, `BrowserLauncher`,
+   `Program.cs`): fix commits with a test each, a `CHANGELOG.md` line if a user could notice (a logged error), not
+   refactorings. For `SettingRows`, decide first what a database failure after startup should do (it is logged at
+   Debug and the settings fall back to the server's).
 3. The optional services left (plan, phase 6): the Core's tests with the accounts' services first.
 4. Phase 8.1 (ESLint as warnings) can start any time; phase 9 can start (phase 6's splits are done).
 
