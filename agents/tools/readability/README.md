@@ -267,13 +267,16 @@ one folder. `add-doc-comments.py` writes `<summary>` comments from a spec writte
 `@ <file>`, then `<start of the member's line> => <comment>` per member; long comments are wrapped at 120, a blank
 line is left between a commented member and its neighbours, line endings are kept. `<anchor> :: <name> => <text>`
 adds a `<param>` to a member that has a comment (CS1573), and puts its `<param>` tags in the signature's order.
-`=> <inheritdoc/>` writes that tag alone (overrides and interface members).
+`=> <inheritdoc/>` writes that tag alone (overrides and interface members). `inherit-doc-spec.py` writes such a spec from
+`doc-warnings.mjs --folder` output: the overrides, and the members named as a member of an interface their type
+lists (extended interfaces and a few of .NET included); read it before applying it.
 Positional records with many parameters read better written by hand (`<param>` for every one).
 
 ```sh
 node agents/tools/readability/doc-warnings.mjs [--project src/Sfe.Api]          # count per folder, most first
 node agents/tools/readability/doc-warnings.mjs --folder Data/Entities/Access     # file:line and member
 python -X utf8 agents/tools/readability/add-doc-comments.py <tmp>/access.spec    # "not found" lines say what's left
+python -X utf8 agents/tools/readability/inherit-doc-spec.py <tmp>/warnings.txt > <tmp>/inherit.spec
 ```
 
 The build also shows crefs that don't resolve (CS1574): fix them with the folder.
