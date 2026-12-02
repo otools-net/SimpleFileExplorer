@@ -18,6 +18,7 @@ public sealed class FolderWatch : IDisposable
     /// <summary>The folder is watched (or polled) for this hold.</summary>
     public bool IsActive => _folder is not null;
 
+    /// <inheritdoc/>
     public void Dispose()
     {
         if (_folder is not null && Interlocked.Exchange(ref _released, 1) == 0)

@@ -34,5 +34,6 @@ public sealed class Tag
     public List<FileTag> FileLinks { get; set; } = [];
     public TagActivity? Activity { get; set; }
 
+    /// <inheritdoc/>
     public override string ToString() => Name;
 }

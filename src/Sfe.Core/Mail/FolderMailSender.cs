@@ -17,11 +17,13 @@ public sealed class FolderMailSender(string root) : IMailSender
 
     private const string PartialExtension = ".partial";
 
+    /// <inheritdoc/>
     public MailTransport Transport => MailTransport.Folder;
 
     /// <summary>The folder messages are written to with <paramref name="options"/>.</summary>
     public string FolderOf(MailOptions options) => Path.GetFullPath(LibraryPaths.ExpandHome(options.Folder), root);
 
+    /// <inheritdoc/>
     public async Task SendAsync(MimeMessage message, MailOptions options, CancellationToken cancellationToken)
     {
         var folder = FolderOf(options);

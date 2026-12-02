@@ -350,6 +350,7 @@ public sealed partial class TrickplayService : IDisposable
         }
     }
 
+    /// <inheritdoc/>
     public void Dispose()
     {
         _subscription?.Dispose();

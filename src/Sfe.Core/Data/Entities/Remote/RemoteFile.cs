@@ -44,6 +44,7 @@ public sealed class RemoteFile : ISearchableFile<RemoteFile>
     /// </summary>
     public string? NameKey { get; set; }
 
+    /// <inheritdoc/>
     public long Size { get; set; }
 
     /// <summary>UTC, as the provider tells it (Dropbox: the date on its server).</summary>
@@ -81,10 +82,13 @@ public sealed class RemoteFile : ISearchableFile<RemoteFile>
     /// <summary>Rows indexed before <see cref="NameKey"/> existed have none until a sync fills it.</summary>
     public static bool SortNameMayBeMissing => true;
 
+    /// <inheritdoc/>
     public static Expression<Func<RemoteFile, bool>> IsTagged { get; } = f => f.TagLinks.Any();
 
+    /// <inheritdoc/>
     public static Expression<Func<RemoteFile, bool>> HasAnyTag(int[] ids) =>
         f => f.TagLinks.Any(l => ids.Contains(l.TagId));
 
+    /// <inheritdoc/>
     public override string ToString() => DisplayPath;
 }

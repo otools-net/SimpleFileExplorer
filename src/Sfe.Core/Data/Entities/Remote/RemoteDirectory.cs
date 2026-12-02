@@ -56,5 +56,6 @@ public sealed class RemoteDirectory
     public List<RemoteDirectory> Directories { get; set; } = [];
     public List<RemoteFile> Files { get; set; } = [];
 
+    /// <inheritdoc/>
     public override string ToString() => DisplayPath;
 }

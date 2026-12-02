@@ -37,6 +37,7 @@ public sealed record SemanticVersion(int Major, int Minor, int Patch, string? Pr
         return true;
     }
 
+    /// <inheritdoc/>
     public int CompareTo(SemanticVersion? other)
     {
         if (other is null)
@@ -93,6 +94,7 @@ public sealed record SemanticVersion(int Major, int Minor, int Patch, string? Pr
 
     public static bool operator >=(SemanticVersion a, SemanticVersion b) => a.CompareTo(b) >= 0;
 
+    /// <inheritdoc/>
     public override string ToString() =>
         PreRelease is null ? $"{Major}.{Minor}.{Patch}" : $"{Major}.{Minor}.{Patch}-{PreRelease}";
 }

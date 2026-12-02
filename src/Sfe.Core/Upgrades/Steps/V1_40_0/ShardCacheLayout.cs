@@ -28,10 +28,13 @@ public sealed partial class ShardCacheLayout : IUpgradeStep
     private const int ProgressEvery = 10_000;
     private const int ListedFailures = 20;
 
+    /// <inheritdoc/>
     public SemanticVersion Version { get; } = new(1, 40, 0);
 
+    /// <inheritdoc/>
     public string Description => "Moving the thumbnails and trickplay into the new folder layout";
 
+    /// <inheritdoc/>
     public Task RunAsync(UpgradeContext context, CancellationToken cancellationToken) =>
         Task.Run(
             () =>

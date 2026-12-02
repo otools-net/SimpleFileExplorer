@@ -20,11 +20,14 @@ public sealed class KeepWorkFolderInLibraries : IUpgradeStep
 
     public const string MarkerName = "work-folder-kept.txt";
 
+    /// <inheritdoc/>
     public SemanticVersion Version { get; } = new(1, 82, 0);
 
+    /// <inheritdoc/>
     public string Description =>
         "Keeping the work folder of the existing libraries in the library (new ones get the server's)";
 
+    /// <inheritdoc/>
     public async Task RunAsync(UpgradeContext context, CancellationToken cancellationToken)
     {
         if (context.Settings is not { } settings || context.TenantIds is not { } tenants)

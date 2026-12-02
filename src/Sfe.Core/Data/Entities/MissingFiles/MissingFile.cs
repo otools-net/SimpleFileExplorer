@@ -28,5 +28,6 @@ public sealed class MissingFile
 
     public List<MissingFileTag> TagLinks { get; set; } = [];
 
+    /// <inheritdoc/>
     public override string ToString() => FullName;
 }

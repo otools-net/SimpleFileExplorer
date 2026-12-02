@@ -22,6 +22,7 @@ public sealed class SmtpMailSender(MailPassword password) : IMailSender
 
     private const int ImplicitTlsPort = 465;
 
+    /// <inheritdoc/>
     public MailTransport Transport => MailTransport.Smtp;
 
     /// <summary>
@@ -30,6 +31,7 @@ public sealed class SmtpMailSender(MailPassword password) : IMailSender
     /// </summary>
     internal RemoteCertificateValidationCallback? CertificateCheck { get; init; }
 
+    /// <inheritdoc/>
     public async Task SendAsync(MimeMessage message, MailOptions options, CancellationToken cancellationToken)
     {
         try

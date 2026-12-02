@@ -155,6 +155,7 @@ public sealed class FolderWatchers : IDisposable
         watched?.OwnChange();
     }
 
+    /// <inheritdoc/>
     public void Dispose()
     {
         List<WatchedFolder> folders;

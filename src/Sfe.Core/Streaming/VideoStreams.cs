@@ -89,6 +89,7 @@ public sealed class VideoStreams(TimeProvider time)
             }
         }
 
+        /// <inheritdoc/>
         public void Dispose()
         {
             _owner._streams.TryRemove(Id, out _);

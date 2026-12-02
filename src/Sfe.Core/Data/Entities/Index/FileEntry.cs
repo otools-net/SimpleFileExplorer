@@ -7,6 +7,8 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
 {
     public int DirectoryId { get; set; }
     public DirectoryEntry? Directory { get; set; }
+
+    /// <inheritdoc/>
     public long Size { get; set; }
 
     /// <summary>Extension including the leading dot (e.g. <c>.mp4</c>); empty for a file without one.</summary>
@@ -41,10 +43,13 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
     /// <summary>The search sorts by the name itself (the library's collation).</summary>
     public static Expression<Func<FileEntry, string?>> SortName { get; } = f => f.Name;
 
+    /// <inheritdoc/>
     public static bool SortNameMayBeMissing => false;
 
+    /// <inheritdoc/>
     public static Expression<Func<FileEntry, bool>> IsTagged { get; } = f => f.TagLinks.Any();
 
+    /// <inheritdoc/>
     public static Expression<Func<FileEntry, bool>> HasAnyTag(int[] ids) =>
         f => f.TagLinks.Any(l => ids.Contains(l.TagId));
 }

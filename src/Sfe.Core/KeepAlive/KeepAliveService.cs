@@ -308,6 +308,7 @@ public sealed partial class KeepAliveService : IDisposable
         }
     }
 
+    /// <inheritdoc/>
     public void Dispose()
     {
         _subscription?.Dispose();

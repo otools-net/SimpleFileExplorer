@@ -16,5 +16,6 @@ public abstract class IndexEntry
     public DateTime CreationTime { get; set; }
     public DateTime RegisterTime { get; set; } = DateTime.Now;
 
+    /// <inheritdoc/>
     public override string ToString() => FullName;
 }
