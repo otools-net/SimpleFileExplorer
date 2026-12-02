@@ -26,7 +26,10 @@ public sealed record SearchCursor(
     /// extensions are parts of a file name, numbers have none. An empty duration or resolution stands for an unknown
     /// one, and so does an empty name where names may be missing (<paramref name="nameMayBeMissing"/>).
     /// </summary>
+    /// <param name="after">The <c>after</c> text of the API.</param>
+    /// <param name="sort">The sort the page is read in: it says what the value is.</param>
     /// <param name="keyOf">The key of a path of the cursor; null when the path is not valid.</param>
+    /// <param name="nameMayBeMissing">Whether the index may have rows without a sort name.</param>
     /// <returns>null when the text is not a cursor of this sort.</returns>
     public static SearchCursor? Parse(string after, SortField sort, Func<string, string?> keyOf, bool nameMayBeMissing)
     {

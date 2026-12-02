@@ -23,16 +23,22 @@ public interface ISearchableFile<TSelf>
     /// <summary>The extension with its dot; empty for a file without one.</summary>
     string Extension { get; }
 
+    /// <summary>The size in bytes.</summary>
     long Size { get; }
 
+    /// <summary>When the file was last changed.</summary>
     DateTime LastWriteTime { get; }
 
+    /// <summary>The width in pixels of an image or video; null when not known.</summary>
     int? Width { get; }
 
+    /// <summary>The height in pixels of an image or video; null when not known.</summary>
     int? Height { get; }
 
+    /// <summary>The length in seconds of a video or audio file; null when not known.</summary>
     double? Duration { get; }
 
+    /// <summary><see cref="Width"/> × <see cref="Height"/>, computed by the database.</summary>
     long? Pixels { get; }
 
     /// <summary>The name as the name sort orders it: the name itself, or a stored key of natural order.</summary>

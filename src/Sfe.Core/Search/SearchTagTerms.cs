@@ -26,6 +26,7 @@ public sealed class SearchTagTerms
     /// <summary>The ids a tag term refers to: the tags it names and every tag inheriting from them.</summary>
     public IReadOnlyCollection<int> Resolve(string name) => _resolved[name];
 
+    /// <summary>Resolves the tags <paramref name="parsed"/> names in <paramref name="graph"/>.</summary>
     public static SearchTagTerms Of(SearchQuery parsed, TagGraph graph)
     {
         // A tag term also matches every tag inheriting from it (TagStudio's "substitution").

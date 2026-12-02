@@ -12,8 +12,11 @@ namespace Otools.Net.Sfe.Core.Search;
 /// </summary>
 public static class SearchPredicateBuilder
 {
+    /// <summary>The escape character of the <c>LIKE</c> patterns the search builds.</summary>
     public const string LikeEscape = "\\";
 
+    /// <summary>The predicate of <paramref name="query"/>: a file matches when it matches one of its groups.</summary>
+    /// <param name="query">The parsed search; an empty one matches every file.</param>
     /// <param name="resolveTag">
     /// Ids of the tags a tag term refers to, including the tags inheriting from them. Without it, tag terms match
     /// nothing.
