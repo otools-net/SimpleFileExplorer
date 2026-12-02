@@ -238,6 +238,12 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
 - [ ] Client files over 400 lines: `archive-view`, `video-player`, `admin-page`, `context-menu`, ~~`settings-schema`~~ (split in `settings/tabs/`, 2026-11-21),
   `json-view`, `listing.store`, `settings-form.service`, `csv-view`, `api.service`, `image-editor`, `subtitles-view`,
   `text-view`, `uploads`, `scope-tags` (one item each when started)
+  - [x] `archive-view` (878 -> 389; 2026-12-02): `ArchiveFolders`, `ArchiveFind`, `ArchiveEntryViewer` (plain
+    classes made by the component); pure `archive-entries` (with spec), `archive-menus`, `archive-extract`,
+    `archive-reading`, `archive-view.models`
+  - [x] `video-player` (876 -> 397; 2026-12-02; taps pinned first): `PlayerSource`, `PlayerGestures`, `SeekBar` +
+    `SeekPreview` (`frameTile`, spec), `seek-streak` (spec), `player-menus`, `player-keys`, `PlayerFullscreen` +
+    `LandscapeLock`, `ControlsVisibility`, `PlayerHints`; its spec is at 797 lines
 
 ### Phase 7: rules no tool measures
 
