@@ -1,0 +1,166 @@
+/* File management: the item menu, the ⋮ buttons, the New folder button. */
+
+/*
+ * The context menu's layer (ContextMenuComponent) is in the top layer (popover="manual"), inside the open modal dialog
+ * when there is one: it covers the window but lets the pointer through, except on the menu (and on phones its
+ * backdrop).
+ */
+.context-menu-layer {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    pointer-events: none;
+}
+.context-menu-layer .item-menu {
+    pointer-events: auto;
+}
+
+.item-menu {
+    position: fixed;
+    z-index: 60;
+    min-width: 200px;
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    /* A window lower than the menu (a phone held sideways): it scrolls inside itself instead of leaving the screen. */
+    max-height: calc(100dvh - 8px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.item-menu-entry {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+a.item-menu-entry {
+    text-decoration: none;
+}
+.item-menu-entry:is(:hover, :focus-visible) {
+    background: var(--surface-2);
+    outline: none;
+}
+.item-menu-entry .icon {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    color: var(--text-muted);
+}
+.item-menu-entry span {
+    flex: 1;
+}
+.item-menu-entry kbd {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+.item-menu-entry .icon.item-menu-check {
+    color: var(--accent);
+}
+.item-menu-entry[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: default;
+}
+.item-menu-entry[aria-disabled='true']:hover {
+    background: none;
+}
+/* Why a greyed out entry is: its hint with a mouse, a line under it on phones (no hover there). */
+.item-menu-reason {
+    display: none;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+@media (hover: none) {
+    .item-menu-entry[aria-disabled='true'] .item-menu-reason {
+        display: block;
+    }
+}
+.item-menu-divider {
+    height: 1px;
+    margin: 4px 6px;
+    background: var(--border);
+}
+
+/* Over a tile's picture, where the tag button was: the tag button moves one place left. */
+.tile .item-menu-button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    border-color: transparent;
+    background: rgb(0 0 0 / 0.55);
+    color: #fff;
+    opacity: 0;
+    transition:
+        opacity 0.15s,
+        background 0.15s;
+}
+
+.tile .item-menu-button:hover {
+    background: rgb(0 0 0 / 0.75);
+}
+.tile:hover .item-menu-button,
+.tile:focus-within .item-menu-button {
+    opacity: 1;
+}
+.tile:has(.item-menu-button:not([hidden])) .tag-button {
+    right: 44px;
+}
+.row .item-menu-button {
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-muted);
+}
+.row .item-menu-button:hover {
+    background: var(--surface-3);
+    color: var(--text);
+}
+.item-menu-button .icon {
+    width: 17px;
+    height: 17px;
+}
+
+@media (hover: none) {
+    .tile .item-menu-button {
+        opacity: 1;
+    }
+}
+
+/* Just made or renamed. */
+.folder-item.revealed .folder {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* The delete confirmation's names. */
+.delete-names {
+    margin: 0;
+    padding-left: 20px;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+.location-head :is(.new-folder-button, .new-file-button) {
+    flex: none;
+    color: var(--text-muted);
+}
+.location-head :is(.new-folder-button, .new-file-button):hover {
+    color: var(--text);
+}

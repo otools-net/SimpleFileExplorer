@@ -2,7 +2,7 @@
 
 Code: `src/Sfe.Core/Files/FileOperations.cs`, `src/Sfe.Api/Endpoints/FileEndpoints.cs`; client `app/files/`
 (`name.dialog.ts`, `item-menu.ts`), `ListingStore.applyAdded`/`applyRenamed`/`highlight`, the library page's keys,
-`location` (New folder button), `styles/file-management.css`. Tests: `FileOperationsTests`, `FileRouteTests`,
+`location` (New folder button), `styles/file-management/item-menu.css`. Tests: `FileOperationsTests`, `FileRouteTests`,
 `files.spec.ts`. User docs: `docs/user-guide/managing-files.md`.
 
 ## Server

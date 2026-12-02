@@ -7,7 +7,7 @@ Code: `src/Sfe.Web/src/app/menus/context-menu.ts` (`ContextMenu`, `MenuTarget`, 
 `transfer-commands.ts`, `archive-commands.ts`, `organising-commands.ts`, their types in `item-scope.ts`, greyed
 reasons in `item-command-texts.ts`), `library/selection-bar.component.ts`,
 `library/quick-links/quick-links.component.ts`, `library/topbar/search-box.component.ts` (recent searches). Styles:
-`styles/file-management.css` (`item-menu*`), `styles/phone-sheets.css`. Check in a real browser:
+`styles/file-management/item-menu.css` (`item-menu*`), `styles/phone-sheets.css`. Check in a real browser:
 `agents/tools/visual-check/context-menus.mjs`.
 
 ## How it works
@@ -62,7 +62,7 @@ reasons in `item-command-texts.ts`), `library/selection-bar.component.ts`,
 - A phone sheet (`max-width: 640px`, `isSheet`) closes neither on scroll nor on any resize (the address bar, turning
   the phone: laid out by its CSS, decided 2026-10-29). Turned wider than 640 px, a finger's menu becomes a popup
   placed again under its button (`onResize`; the page's scroll in the next 500 ms is part of the resize); a mouse's
-  menu closes on a resize. A popup is at most the window's height and scrolls inside itself (`file-management.css`),
+  menu closes on a resize. A popup is at most the window's height and scrolls inside itself (`file-management/item-menu.css`),
   always placed inside the window (`place`). With a mouse (`any-pointer: fine`) opening it freezes the page (`html:has(.sheet-backdrop)`); on
   touch screens the page's root is left alone (its `overflow: hidden` brought back Android Chrome's address bar: the
   viewport got shorter and the selection bar jumped; changed 2026-10-29), the backdrop has `touch-action: none` and the sheet

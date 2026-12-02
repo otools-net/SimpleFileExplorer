@@ -1,0 +1,42 @@
+/* Several items renamed at once. */
+.batch-rename-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 12px;
+}
+.batch-rename-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.batch-rename-fields .field {
+    flex: 1 1 200px;
+}
+.batch-rename-fields input[type='number'] {
+    width: 100px;
+}
+.batch-rename-preview {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.batch-rename-preview th {
+    color: var(--text-muted);
+    font-weight: 500;
+    text-align: left;
+}
+.batch-rename-preview :is(th, td) {
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+.batch-rename-preview tr.unchanged td {
+    color: var(--text-muted);
+}
+.batch-rename-preview tr.problem td:first-child {
+    color: var(--text-muted);
+    text-decoration: line-through;
+}
