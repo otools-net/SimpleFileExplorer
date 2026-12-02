@@ -3,12 +3,16 @@ namespace Otools.Net.Sfe.Core.Connections.Indexing;
 /// <summary>A sync of one connection running in a library (<see cref="ConnectionIndexes"/>).</summary>
 public sealed class ConnectionIndexRun(int connectionId, DateTimeOffset started)
 {
+    /// <summary>The connection synced.</summary>
     public int ConnectionId { get; } = connectionId;
+
+    /// <summary>When the sync started.</summary>
     public DateTimeOffset Started { get; } = started;
 
     /// <summary>The connection's name; null for an account's own (not named to the library's administrators).</summary>
     public string? Name { get; internal set; }
 
+    /// <summary>What the sync has done so far.</summary>
     public ConnectionIndexProgress Progress { get; } = new();
 
     internal CancellationTokenSource Stop { get; } = new();

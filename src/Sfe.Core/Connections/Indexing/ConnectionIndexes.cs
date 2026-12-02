@@ -36,6 +36,7 @@ public sealed class ConnectionIndexes(
     private readonly CancellationTokenSource _stopping = new();
     private int _all;
 
+    /// <summary>The server's services are there: syncs can run (false in the Core's own tests).</summary>
     public bool IsAvailable => sources is not null;
 
     /// <summary>The syncs running now.</summary>
@@ -154,6 +155,9 @@ public sealed class ConnectionIndexes(
         return any;
     }
 
+    /// <summary>
+    /// How far the index of the connection <paramref name="connectionId"/> is, and its sync if one runs.
+    /// </summary>
     public async Task<ConnectionIndexStatus> StatusAsync(int connectionId, CancellationToken cancellationToken)
     {
         var state = await store.StateAsync(connectionId, cancellationToken);
@@ -222,6 +226,7 @@ public sealed class ConnectionIndexes(
         }
     }
 
+    /// <summary>Stops the running syncs (the library is closing).</summary>
     public void Dispose()
     {
         _stopping.Cancel();

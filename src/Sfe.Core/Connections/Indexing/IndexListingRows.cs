@@ -17,7 +17,10 @@ internal sealed class IndexListingRows
     private readonly (SortField Sort, bool Descending) _folderSort;
     private readonly (SortField Sort, bool Descending) _fileSort;
 
+    /// <param name="db">The library's index.</param>
+    /// <param name="asked">The listing asked: connection, order, page.</param>
     /// <param name="folderId">The folder's row.</param>
+    /// <param name="keep">What folder rules let the subject see.</param>
     public IndexListingRows(SfeDbContext db, IndexListingQuery asked, long folderId, IndexListingFilter keep)
     {
         var id = asked.Target.ConnectionId;

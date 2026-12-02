@@ -8,9 +8,11 @@ namespace Otools.Net.Sfe.Core.Connections.Indexing;
 /// </summary>
 public sealed class GatedIndexSource(IRemoteStorage storage, TransferCalls calls, int connectionId) : IRemoteIndexSource
 {
+    /// <inheritdoc/>
     public Task<RemotePage> ListAsync(string path, string? cursor, CancellationToken cancellationToken) =>
         calls.RunAsync(connectionId, token => storage.ListAsync(path, cursor, token), cancellationToken);
 
+    /// <inheritdoc/>
     public Task<RemoteChanges> ChangesAsync(string? cursor, CancellationToken cancellationToken) =>
         calls.RunAsync(connectionId, token => storage.ChangesAsync(cursor, token), cancellationToken);
 }

@@ -8,6 +8,8 @@ namespace Otools.Net.Sfe.Core.Connections.Indexing;
 /// library like <c>FfmpegLimits</c>: agents/docs/architecture/tenants.md). Absent in the Core's own tests: then
 /// nothing is synced.
 /// </summary>
+/// <param name="Connections">The connections and their credentials.</param>
+/// <param name="Providers">Open a connection's storage.</param>
 /// <param name="Calls">Every provider call of a sync goes through the connection's gate.</param>
 /// <param name="Changes">What SFE changed in connections, written into the index at once.</param>
 /// <param name="Access">Its count moves when a connection is removed or offered to fewer libraries.</param>

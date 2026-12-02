@@ -20,10 +20,13 @@ public sealed record RemoteSearchAsk
     /// <summary>The <c>next</c> of the previous page, for the same sort; null for the first page.</summary>
     public string? After { get; init; }
 
+    /// <summary>Matches on the page at most.</summary>
     public int Limit { get; init; } = 100;
 
+    /// <summary>The order of the matches; by path when not given.</summary>
     public SortField Sort { get; init; } = SortField.Path;
 
+    /// <summary>Whether that order is reversed.</summary>
     public bool Descending { get; init; }
 
     /// <summary>Where folder rules let the asker see files (connection paths); null: everywhere.</summary>

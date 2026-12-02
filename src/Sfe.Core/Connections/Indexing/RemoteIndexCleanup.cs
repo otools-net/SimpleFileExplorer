@@ -11,6 +11,7 @@ namespace Otools.Net.Sfe.Core.Connections.Indexing;
 /// </summary>
 public sealed class RemoteIndexCleanup(IDbContextFactory<SfeDbContext> dbFactory, ConnectionIndexLocks locks)
 {
+    /// <summary>Rows deleted per statement.</summary>
     public const int BatchSize = 1000;
 
     /// <summary>Marks removed the rows a full listing (<paramref name="pass"/>) did not see.</summary>

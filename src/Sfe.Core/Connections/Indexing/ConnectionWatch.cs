@@ -20,6 +20,7 @@ public sealed class ConnectionWatch : IDisposable
     /// <summary>The folder is followed for this hold.</summary>
     public bool IsActive => _owner is not null;
 
+    /// <summary>Lets go of the folder.</summary>
     public void Dispose()
     {
         if (_owner is not null && Interlocked.Exchange(ref _released, 1) == 0)

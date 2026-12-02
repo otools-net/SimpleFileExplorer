@@ -100,6 +100,7 @@ public sealed class ConnectionWatchers(
         }
     }
 
+    /// <summary>Stops following every connection (the library is closing); later holds watch nothing.</summary>
     public void Dispose()
     {
         lock (_gate)
