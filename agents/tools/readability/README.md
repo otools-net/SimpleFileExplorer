@@ -267,6 +267,7 @@ one folder. `add-doc-comments.py` writes `<summary>` comments from a spec writte
 `@ <file>`, then `<start of the member's line> => <comment>` per member; long comments are wrapped at 120, a blank
 line is left between a commented member and its neighbours, line endings are kept. `<anchor> :: <name> => <text>`
 adds a `<param>` to a member that has a comment (CS1573), and puts its `<param>` tags in the signature's order.
+`=> <inheritdoc/>` writes that tag alone (overrides and interface members).
 Positional records with many parameters read better written by hand (`<param>` for every one).
 
 ```sh

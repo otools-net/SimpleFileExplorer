@@ -13,6 +13,7 @@ comment above it (attributes skipped) gets the comment. A `<param>` missing from
 (CS1573) is added at the end of that comment, in the order given, with ` :: `:
 
     public static async Task MarkFoldersAsync( :: db => The library's index. Comments longer than a line are wrapped at 120 characters.
+A comment starting with `<inheritdoc` (`=> <inheritdoc/>`) is written as it is, without `<summary>`.
 A blank line is added between a commented member and a member just above or below it. Each file keeps its line
 endings. A line not found is reported, and the file is still written with the others.
 
@@ -27,6 +28,8 @@ WIDTH = 120
 
 
 def comment_lines(indent, text):
+    if text.startswith("<inheritdoc"):
+        return [f"{indent}/// {text}"]
     one = f"{indent}/// <summary>{text}</summary>"
     if len(one) <= WIDTH:
         return [one]
