@@ -1,8 +1,8 @@
-import { SettingLevel } from '../core/setting.models';
+import { SettingLevel, SettingState } from '../core/setting.models';
 
 /**
- * The questions and toasts of the settings form (saving, resetting), as whole messages marked for translation
- * (agents/docs/development/translations.md).
+ * The questions, toasts and notes of the settings form (saving, resetting, a setting locked), as whole messages
+ * marked for translation (agents/docs/development/translations.md).
  */
 
 /** Two levels saved together, the second refused: `failed` is the level whose values need fixing. */
@@ -35,4 +35,32 @@ This cannot be undone.`,
         default:
             return null;
     }
+}
+
+/** Why a setting in `state` cannot change at `level` (the level edited); `state` is not editable. */
+export function lockedNote(state: SettingState, level: SettingLevel): string {
+    switch (state.lockedBy) {
+        case 'environment':
+            return $localize`Set by the server's configuration: it can't be changed here.`;
+        case 'server':
+            return $localize`Locked by the server's settings.`;
+        case 'tenant':
+            return $localize`Locked by the space's settings.`;
+    }
+    if (state.scope === 'server' && level !== 'server')
+        return $localize`A setting of the whole server: server administrators change it in the server's settings.`;
+    if (level === 'server' && state.scope !== 'server') return $localize`Set in each space's own settings.`;
+    return $localize`You don't have the right to change the settings of this section.`;
+}
+
+/**
+ * The summary above the form after the server refused a save: `faulty` when some sections hold the errors, then the
+ * messages `remaining` about no setting shown.
+ */
+export function refusedSummary(faulty: boolean, remaining: string[]): string {
+    return (
+        (faulty
+            ? $localize`Some settings need fixing (see the marked sections).`
+            : $localize`Could not save the settings.`) + (remaining.length ? ` ${remaining.join(' ')}` : '')
+    );
 }
