@@ -18,6 +18,8 @@ public sealed class RemoteTransferEndpointTests
     private readonly FakeProvider _provider = new();
     private readonly InstantClock _clock = new();
     private readonly FixedJobAccess _access = new();
+    private TestLibrary _library = null!;
+    private CoreServices _services = null!;
     private FakeAccount _account = null!;
     private RemoteTransferEndpoint _endpoint = null!;
 
@@ -25,8 +27,20 @@ public sealed class RemoteTransferEndpointTests
 
     private CancellationToken Token => TestContext.CancellationToken;
 
+    [TestInitialize]
+    public async Task InitializeAsync()
+    {
+        _library = new TestLibrary();
+        _services = await CoreServices.CreateAsync(_library);
+    }
+
     [TestCleanup]
-    public async Task CleanupAsync() => await _endpoint.DisposeAsync();
+    public async Task CleanupAsync()
+    {
+        await _endpoint.DisposeAsync();
+        await _services.DisposeAsync();
+        _library.Dispose();
+    }
 
     [TestMethod]
     public async Task AFolderIsListedAcrossThePagesOfTheProvider()
@@ -229,11 +243,10 @@ public sealed class RemoteTransferEndpointTests
         _provider.Capabilities = capabilities ?? _provider.Capabilities;
         _account = _provider.Account("alice");
         var storage = _provider.Open("alice", "", new());
-        var calls = new TransferCalls(new ConnectionGates(_clock), _clock);
-        _endpoint = new RemoteTransferEndpoint(
+        _endpoint = TestRemoteEndpoints.Open(
+            _services,
             _access.Side(Connection, storage, _provider.Capabilities, Rights.MoveFiles),
-            calls,
-            new RemoteListings(_clock)
+            _clock
         );
     }
 

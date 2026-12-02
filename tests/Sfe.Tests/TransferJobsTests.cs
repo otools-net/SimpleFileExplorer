@@ -293,7 +293,8 @@ public sealed class TransferJobsTests
         _services.Get<LibraryTransfers>().Open(Me, new FakeAccess(), right, _partials);
 
     private RemoteTransferEndpoint Remote(IConnectionJobAccess? access = null) =>
-        new(
+        TestRemoteEndpoints.Open(
+            _services,
             new RemoteTransferSide(
                 Connection,
                 _provider.Open("alice", "", new()),
@@ -301,8 +302,7 @@ public sealed class TransferJobsTests
                 access ?? new FixedJobAccess(),
                 Rights.CopyFiles
             ),
-            new TransferCalls(new ConnectionGates(_clock), _clock),
-            new RemoteListings(_clock)
+            _clock
         );
 
     private FileJobView Start(TransferStart start) => _services.Get<TransferJobs>().Start(start);

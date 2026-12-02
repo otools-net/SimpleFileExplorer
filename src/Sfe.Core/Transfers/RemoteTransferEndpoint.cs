@@ -14,14 +14,14 @@ namespace Otools.Net.Sfe.Core.Transfers;
 /// (<paramref name="changes"/>). Disposing it disposes the storage. The person's folder access is checked at every
 /// item before the provider is called (<see cref="RemoteTransferChecks"/>): a hidden item is not found, nor listed; a
 /// hidden name is taken. The library's tags of its files are read and written on their rows of the library's index
-/// (<paramref name="tags"/>; none without it): a file arriving gets its row from the change told, then the tags.
+/// (<paramref name="tags"/>): a file arriving gets its row from the change told, then the tags.
 /// </summary>
 public sealed class RemoteTransferEndpoint(
     RemoteTransferSide side,
     TransferCalls calls,
     RemoteListings listings,
-    ConnectionChanges? changes = null,
-    RemoteFileTags? tags = null
+    ConnectionChanges changes,
+    RemoteFileTags tags
 ) : ITransferEndpoint
 {
     private const int SkipBuffer = 81920;
@@ -200,7 +200,7 @@ public sealed class RemoteTransferEndpoint(
     /// <summary>An item taken away: a file's tags (its row, marked removed, keeps none), a folder's rules.</summary>
     private async Task GoneAsync(TransferEntry entry, CancellationToken cancellationToken)
     {
-        if (!entry.IsFolder && tags is not null)
+        if (!entry.IsFolder)
             await tags.ForgetAsync(_place, entry.Path, cancellationToken);
         if (entry.IsFolder && _folderGone is { } gone)
             await gone(entry.Path, cancellationToken);
@@ -224,14 +224,11 @@ public sealed class RemoteTransferEndpoint(
 
     /// <inheritdoc/>
     public async Task<IReadOnlyList<int>> TagsAsync(TransferEntry file, CancellationToken cancellationToken) =>
-        tags is null || file.IsFolder ? [] : await tags.TagIdsAsync(_place, file.Path, cancellationToken);
+        file.IsFolder ? [] : await tags.TagIdsAsync(_place, file.Path, cancellationToken);
 
     /// <inheritdoc/>
-    public async Task<bool> TagAsync(
-        TransferEntry written,
-        IReadOnlyList<int> tagIds,
-        CancellationToken cancellationToken
-    ) => tags is not null && await tags.AddAsync(_place, written.Path, tagIds, cancellationToken);
+    public Task<bool> TagAsync(TransferEntry written, IReadOnlyList<int> tagIds, CancellationToken cancellationToken) =>
+        tags.AddAsync(_place, written.Path, tagIds, cancellationToken);
 
     /// <inheritdoc/>
     public ValueTask DisposeAsync() => _storage.DisposeAsync();
@@ -273,8 +270,7 @@ public sealed class RemoteTransferEndpoint(
     }
 
     /// <summary>Told once done at the provider, whatever becomes of the job.</summary>
-    private Task ReportAsync(ConnectionItemChange change) =>
-        changes?.ReportAsync(change, CancellationToken.None) ?? Task.CompletedTask;
+    private Task ReportAsync(ConnectionItemChange change) => changes.ReportAsync(change, CancellationToken.None);
 
     /// <summary>The name, then <c>name (2).ext</c>, <c>name (3).ext</c>… as the library numbers them.</summary>
     private static IEnumerable<string> Candidates(string name, bool isFolder)

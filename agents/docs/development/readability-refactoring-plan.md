@@ -245,9 +245,9 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
     (`CoreServices` registering a slice of `AddSfeAccess`: `ConnectionService` takes `SettingLayers` and the Api's
     `ICredentialProtector`), which turns the settings' levels on for every Core test: an item of its own, with the
     suite run before and after
-  - [ ] `RemoteTransferEndpoint` (`ConnectionChanges`, `RemoteFileTags`): built by hand (`TransferOpening` always
-    passes both); `RemoteTransferEndpointTests` (13 unit tests, no library) and `TransferRetryTests` leave them out.
-    `RemoteFileTags` needs the library index's database: a test helper building the endpoint with a `TestLibrary`
+  - [x] `RemoteTransferEndpoint` (`ConnectionChanges`, `RemoteFileTags`; 2026-12-02): required (`TransferOpening`
+    always passed both); the tests build it with `TestRemoteEndpoints.Open` (the tags of a `CoreServices` library,
+    changes told to nobody); `RemoteTransferEndpointTests` got a `TestLibrary`
   - `WebDavStorage`'s `NextcloudPreviews` stays optional: plain WebDAV has no previews (a provider's capability,
     not a service of the container)
 - [x] `TrickplayService` (998 -> ~360 lines; 2026-12-01): `TrickplayCache` (folder, `info.json`, keys, deletes),

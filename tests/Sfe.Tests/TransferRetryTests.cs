@@ -164,15 +164,15 @@ public sealed class TransferRetryTests
             Source = _services
                 .Get<LibraryTransfers>()
                 .Open(Me, new TransferJobsTests.FakeAccess(), Rights.CopyFiles, _partials),
-            Target = new RemoteTransferEndpoint(
+            Target = TestRemoteEndpoints.Open(
+                _services,
                 new FixedJobAccess().Side(
                     Connection,
                     _provider.Open("alice", "", new()),
                     _provider.Capabilities,
                     Rights.CopyFiles
                 ),
-                new TransferCalls(new ConnectionGates(_clock), _clock),
-                new RemoteListings(_clock)
+                _clock
             ),
             Actor = Me,
             Access = new TransferJobsTests.FakeAccess(),
