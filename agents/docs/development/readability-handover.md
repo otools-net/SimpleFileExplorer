@@ -204,6 +204,10 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
   server build fails with "No file exists for the asset" and is retried by itself.
 - Endpoint splits into partial files keep OpenAPI and routes identical, metadata included; a services record
   (`[AsParameters]`) of services only kept them identical too (2026-12-02).
+- CSharpier puts each member of an object initializer of 3 or more on its own line: a properties-only parameter
+  record makes inline test calls tall. Build it in a local or a test helper; a positional record of 2–3 obvious
+  values stays on one line. It can also wrap a brace-less `foreach` body (IDE0011): run the style check after.
+- `SortField`'s `default` is `Name`, not `Path`.
 - A `&&` chain after `measure.mjs --check` doesn't stop a commit (it exits 0 when worse, and a `grep` for "Worse"
   succeeds either way): read its output before committing.
 - Client split into plain helper classes created in field initialisers: host callbacks stay lazy

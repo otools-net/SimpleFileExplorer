@@ -182,6 +182,11 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   - [x] `ArchiveCatalog.Fill` (`CreateTables`, `WriteEntries`; `Build`/`BuildInMemory` take a `CatalogSource`: 7 -> 4
     and 6 -> 4 parameters), `Search` and `FindIn` in steps (`FindIn` keeps 6 parameters: `ExploreEndpoints` calls
     it), `SevenZipList.EncodedSize` (pinned to the byte first, `SevenZipListTests`) (2026-12-02)
+  - [x] `FileSearchService.SearchAsync` (8 -> 2: a `SearchAsk` record, `Order` a `ListingOrder`; pinned first:
+    a folder outside the library), `FolderRuleService.SetAsync` / `CheckAsync` (a `FolderRuleUpdate`, 6 -> 4) and
+    `BeginMoveAsync` / `CompareMoveAsync` (a `FolderMove`, 6 -> 5) (2026-12-02). The `ListingIndexer` and
+    `ThumbnailService` constructors (6 singletons each, under 8 dependencies) are left: a record of services would
+    only hide them
 - [x] Client (2026-12-01): `library-page.onKeydown` (81 -> 11), `openEpub` (`EpubReader`), `openPdf`, `openFlash`
   (`FlashFrame`), `trickplay-hover.attach` (`CardHover`), `search-explain.clausePhrase` (`parseGroup` and
   `item-menu.entries` were within limits); nested: `settings-form.save`, `listing.store.refresh`, `admin-search`,
