@@ -1,0 +1,17 @@
+namespace Otools.Net.Sfe.Core.Logs;
+
+/// <summary>
+/// The classes moved into another namespace (a subfolder of their folder): their old full name, the log category
+/// a user's <c>Logging</c> keys may name, and the new one (<see cref="LegacyLogCategories"/>). Written by
+/// <c>agents/tools/readability/move-to-folder.mjs</c> when it moves files, one line per class, never removed.
+/// </summary>
+internal static class MovedLogCategories
+{
+    /// <summary>Old full name to new full name.</summary>
+    public static readonly IReadOnlyDictionary<string, string> All = new Dictionary<string, string>(
+        StringComparer.OrdinalIgnoreCase
+    )
+    {
+        // move-to-folder.mjs: entries below
+    };
+}
