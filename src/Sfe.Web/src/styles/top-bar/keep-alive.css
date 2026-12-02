@@ -9,7 +9,7 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #4caf7d;
+    background: var(--success);
     color: #1b1d22;
     font-size: 10px;
     font-weight: 800;
@@ -24,7 +24,7 @@
     position: absolute;
     top: 3px;
     right: 3px;
-    box-shadow: 0 0 0 2px var(--bg);
+    box-shadow: var(--badge-ring);
     pointer-events: none;
 }
 .menu > .icon-button > .menu-keep-alive.failing {

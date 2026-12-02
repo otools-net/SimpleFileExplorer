@@ -20,7 +20,7 @@
     gap: 12px;
     width: 100%;
     padding: 0 12px;
-    border-bottom: 1px solid color-mix(in srgb, var(--reader-border) 50%, transparent);
+    border-bottom: 1px solid var(--reader-rule);
     line-height: calc(var(--reader-size) * 1.9);
     white-space: nowrap;
     cursor: default;

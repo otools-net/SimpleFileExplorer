@@ -6,8 +6,8 @@
     right: 0;
     bottom: 0;
     padding: 28px 10px 6px;
-    background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
-    transition: opacity 0.25s;
+    background: linear-gradient(transparent, var(--player-shade));
+    transition: opacity var(--duration-long);
     /* Its fading top is the picture's: taps there reach the picture (and Play), not the bar. */
     pointer-events: none;
 }
@@ -52,14 +52,14 @@
     height: 40px;
     padding: 0 6px;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     background: transparent;
-    color: #fff;
+    color: var(--on-media);
     cursor: pointer;
 }
 
 .player-button:hover {
-    background: rgb(255 255 255 / 0.15);
+    background: var(--player-button-hover);
 }
 .player-button .icon {
     width: 24px;
@@ -82,23 +82,23 @@
     min-width: 76px;
     overflow: hidden auto;
     padding: 4px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     background: rgb(20 20 20 / 0.92);
     box-shadow: 0 4px 16px rgb(0 0 0 / 0.5);
 }
 .player-speed-menu > button {
     padding: 7px 12px;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
     background: transparent;
-    color: #fff;
+    color: var(--on-media);
     font: 600 13px var(--font);
     text-align: right;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
 }
 .player-speed-menu > button:hover {
-    background: rgb(255 255 255 / 0.15);
+    background: var(--player-button-hover);
 }
 .player-speed-menu > button.on {
     color: var(--accent);

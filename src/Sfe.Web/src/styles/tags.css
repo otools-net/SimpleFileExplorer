@@ -6,7 +6,7 @@
     max-width: 100%;
     min-width: 0;
     height: 22px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--chip-bg, var(--surface-3));
     color: var(--chip-text, var(--text));
     font-size: 12px;
@@ -92,16 +92,16 @@ button.tag-name:hover {
     right: 8px;
     z-index: 2;
     border-color: transparent;
-    background: rgb(0 0 0 / 0.55);
-    color: #fff;
+    background: var(--media-button);
+    color: var(--on-media);
     opacity: 0;
     transition:
-        opacity 0.15s,
-        background 0.15s;
+        opacity var(--duration-short),
+        background var(--duration-short);
 }
 
 .tile .tag-button:hover {
-    background: rgb(0 0 0 / 0.75);
+    background: var(--media-button-hover);
 }
 .tile:hover .tag-button,
 .tile:focus-within .tag-button {

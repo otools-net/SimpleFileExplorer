@@ -12,8 +12,8 @@
     min-width: 28px;
     height: 28px;
     padding: 0 6px;
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
-    border-radius: 999px;
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-pill);
     background: var(--surface);
     color: var(--accent);
     font: 600 11px/1 var(--mono);
@@ -37,8 +37,8 @@
     gap: 3px;
     padding: 2px 7px;
     border: 0;
-    background: rgb(0 0 0 / 0.62);
-    color: #fff;
+    background: var(--media-mark);
+    color: var(--on-media);
     font: 700 11px var(--mono);
 }
 .folder-cover-marks .default-tags-button .icon {
@@ -47,7 +47,7 @@
 }
 .folder-cover-marks .default-tags-button:is(:hover, .open, :focus-visible) {
     background: var(--accent);
-    color: #000;
+    color: #000; /* dark on the accent, in both themes */
 }
 
 /*
@@ -69,7 +69,7 @@
 }
 .default-tags-popover {
     position: fixed;
-    z-index: 60;
+    z-index: var(--layer-popover);
     top: var(--pop-top, auto);
     bottom: var(--pop-bottom, auto);
     left: var(--pop-left, 8px);

@@ -75,7 +75,7 @@
     padding: 14px 16px 16px;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: color-mix(in srgb, var(--surface-2) 45%, var(--surface));
+    background: var(--surface-card);
 }
 
 .settings-group-head {
@@ -151,7 +151,7 @@
     background: var(--text-muted);
 }
 .settings-status[data-state='idle'] .settings-status-dot {
-    background: #4caf7d;
+    background: var(--success);
 }
 .settings-status[data-state='running'] .settings-status-dot {
     background: var(--accent);
@@ -269,7 +269,7 @@
     flex: none;
     width: 16px;
     height: 16px;
-    color: #4caf7d;
+    color: var(--success);
     stroke-width: 2.4;
 }
 .keep-alive-row.failed > .icon {
@@ -316,8 +316,8 @@
 }
 .multi-select-choice .unknown-flag {
     padding: 1px 8px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--danger) 18%, transparent);
+    border-radius: var(--radius-pill);
+    background: var(--danger-tint);
     color: var(--danger);
     font-size: 12px;
 }

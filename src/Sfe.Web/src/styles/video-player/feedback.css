@@ -17,12 +17,12 @@
 .player-hint.back {
     left: 0;
     border-radius: 0 50% 50% 0 / 0 100% 100% 0;
-    background: radial-gradient(circle at 0 50%, rgb(255 255 255 / 0.18), transparent 70%);
+    background: radial-gradient(circle at 0 50%, var(--stage-tint-hover), transparent 70%);
 }
 .player-hint.forward {
     right: 0;
     border-radius: 50% 0 0 50% / 100% 0 0 100%;
-    background: radial-gradient(circle at 100% 50%, rgb(255 255 255 / 0.18), transparent 70%);
+    background: radial-gradient(circle at 100% 50%, var(--stage-tint-hover), transparent 70%);
 }
 .player-hint.show {
     animation: hint 0.65s ease-out forwards;
@@ -32,7 +32,7 @@
 .player-flash {
     position: absolute;
     inset: 0;
-    background: #fff;
+    background: var(--on-media);
     opacity: 0;
     pointer-events: none;
 }

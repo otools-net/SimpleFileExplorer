@@ -4,7 +4,7 @@
     position: relative;
     min-height: 0;
     min-width: 0;
-    background: #000;
+    background: var(--media-black);
 }
 .flash-stage[hidden] {
     display: none;

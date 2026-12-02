@@ -6,7 +6,7 @@
     height: 30px;
     padding: 0 8px;
     border: 1px solid var(--reader-border);
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
     background: var(--reader-bg);
     color: var(--reader-text);
     font: inherit;

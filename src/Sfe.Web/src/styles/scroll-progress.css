@@ -8,7 +8,7 @@
     position: fixed;
     right: max(16px, env(safe-area-inset-right));
     bottom: max(16px, env(safe-area-inset-bottom));
-    z-index: 21;
+    z-index: var(--layer-floating);
     display: grid;
     gap: 4px;
     min-width: 132px;
@@ -23,7 +23,7 @@
     font-variant-numeric: tabular-nums;
     line-height: 1.3;
     pointer-events: none;
-    animation: toast-in 0.2s ease-out;
+    animation: toast-in var(--duration-medium) ease-out;
 }
 
 .scroll-progress-text {
@@ -41,14 +41,14 @@
     display: block;
     height: 3px;
     overflow: hidden;
-    border-radius: 2px;
+    border-radius: var(--radius-4xs);
     background: var(--surface-3);
 }
 .scroll-progress-bar > span {
     display: block;
     height: 100%;
     background: var(--accent);
-    transition: width 0.15s;
+    transition: width var(--duration-short);
 }
 
 /* Above the selection bar, which spans a phone's width. */

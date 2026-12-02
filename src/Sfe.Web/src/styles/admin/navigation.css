@@ -68,8 +68,8 @@ sfe-video-streams {
     color: var(--text-muted);
     font-weight: 600;
     transition:
-        background 0.15s,
-        color 0.15s;
+        background var(--duration-short),
+        color var(--duration-short);
 }
 .admin-nav a .icon {
     width: 18px;

@@ -373,7 +373,11 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   in `styles/trickplay/`, to move with phase 9), `admin`, `video-player`, `tasks`, `file-management`, `top-bar`; each
   file imports its folder's parts in order, the built client identical (`references.mjs --only client`); no
   stylesheet over 400 lines
-- [ ] Repeated CSS values as custom properties
+- [x] Repeated CSS values as custom properties (2026-12-02, `css-values.mjs` 53 -> 0): radii, durations, layers,
+  colours made from the theme, and the colours over pictures and video in `base/colors.css`; the seek bar's two
+  tracks share `--seek-track`, the reader's lines `--reader-rule`; `::backdrop` rules and 4 literals of their own
+  keep their value with a comment. Every new `var()` expanded back equals `HEAD`; `npm test` and the e2e quick set
+  pass
 
 ### Phase 8: checks
 

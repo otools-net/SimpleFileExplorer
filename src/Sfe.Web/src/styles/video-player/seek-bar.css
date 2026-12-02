@@ -2,6 +2,14 @@
 .player-seek {
     --played: 0%;
     --buffered: 0%;
+    /* Read by the track of each engine below, which inherits it from the input. */
+    --seek-track: linear-gradient(
+        to right,
+        var(--accent) var(--played),
+        rgb(255 255 255 / 0.45) var(--played),
+        rgb(255 255 255 / 0.45) var(--buffered),
+        rgb(255 255 255 / 0.2) var(--buffered)
+    );
     display: block;
     width: 100%;
     height: 18px;
@@ -14,26 +22,14 @@
 
 .player-seek::-webkit-slider-runnable-track {
     height: 4px;
-    border-radius: 2px;
-    background: linear-gradient(
-        to right,
-        var(--accent) var(--played),
-        rgb(255 255 255 / 0.45) var(--played),
-        rgb(255 255 255 / 0.45) var(--buffered),
-        rgb(255 255 255 / 0.2) var(--buffered)
-    );
+    border-radius: var(--radius-4xs);
+    background: var(--seek-track);
 }
 
 .player-seek::-moz-range-track {
     height: 4px;
-    border-radius: 2px;
-    background: linear-gradient(
-        to right,
-        var(--accent) var(--played),
-        rgb(255 255 255 / 0.45) var(--played),
-        rgb(255 255 255 / 0.45) var(--buffered),
-        rgb(255 255 255 / 0.2) var(--buffered)
-    );
+    border-radius: var(--radius-4xs);
+    background: var(--seek-track);
 }
 
 .player-seek::-webkit-slider-thumb {
@@ -100,8 +96,8 @@
 
 .player-preview-frame {
     display: none;
-    border-radius: 6px;
-    background-color: #000;
+    border-radius: var(--radius-xs);
+    background-color: var(--media-black);
     background-repeat: no-repeat;
     /* A shadow rather than a border: with border-box sizing a border would shift the frame inside the sheet. */
     box-shadow:
@@ -115,9 +111,9 @@
 
 .player-preview-time {
     padding: 2px 7px;
-    border-radius: 6px;
-    background: rgb(0 0 0 / 0.75);
-    color: #fff;
+    border-radius: var(--radius-xs);
+    background: var(--player-shade);
+    color: var(--on-media);
     font-size: 12px;
     font-variant-numeric: tabular-nums;
 }

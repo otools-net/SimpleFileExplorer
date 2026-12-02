@@ -11,7 +11,7 @@ sfe-tracking-section .settings-status-text {
 .tracking-badge {
     min-width: 18px;
     padding: 1px 6px;
-    border-radius: 9px;
+    border-radius: var(--radius-badge);
     background: var(--surface-3);
     color: var(--text);
     font-size: 11px;
@@ -29,7 +29,7 @@ sfe-tracking-section .settings-status-text {
     padding: 10px 12px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--surface-2) 45%, var(--surface));
+    background: var(--surface-card);
 }
 
 .tracking-group-head {
@@ -191,7 +191,7 @@ a.tracking-name:hover {
 }
 .tracking-match {
     padding: 1px 8px;
-    border-radius: 9px;
+    border-radius: var(--radius-badge);
     background: color-mix(in srgb, var(--accent) 16%, transparent);
     color: var(--accent);
     font-size: 12px;

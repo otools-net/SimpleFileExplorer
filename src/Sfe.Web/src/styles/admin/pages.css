@@ -71,10 +71,10 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
-    transition: border-color 0.15s;
+    transition: border-color var(--duration-short);
 }
 .admin-card:hover {
-    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    border-color: var(--accent-border);
 }
 .admin-card-title {
     display: flex;
@@ -115,15 +115,15 @@
     display: inline-block;
     padding: 3px 10px;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     color: var(--text-muted);
     font-size: 12.5px;
     font-weight: 500;
     text-decoration: none;
     transition:
-        border-color 0.15s,
-        color 0.15s,
-        background 0.15s;
+        border-color var(--duration-short),
+        color var(--duration-short),
+        background var(--duration-short);
 }
 .admin-card-pages a:hover {
     border-color: var(--accent);

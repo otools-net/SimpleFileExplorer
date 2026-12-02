@@ -37,7 +37,7 @@
     stroke-width: 2.4;
 }
 .system-badge.found {
-    color: #4caf7d;
+    color: var(--success);
 }
 .system-badge.missing {
     color: var(--danger);

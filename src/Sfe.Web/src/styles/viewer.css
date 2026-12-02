@@ -9,11 +9,11 @@
     padding: 0;
     border: 0;
     background: rgb(5 6 8 / 0.96);
-    color: #f2f3f5;
+    color: var(--stage-text);
 }
 
 .viewer::backdrop {
-    background: rgb(0 0 0 / 0.7);
+    background: rgb(0 0 0 / 0.7); /* ::backdrop inherits no custom property in older browsers */
 }
 /* minmax(0, 1fr): an auto column would grow to the whole (unwrapped) file name and push the buttons off screen. */
 .viewer[open] {
@@ -29,7 +29,7 @@
     justify-content: space-between;
     gap: 16px;
     padding: 10px 14px;
-    background: linear-gradient(rgb(0 0 0 / 0.6), transparent);
+    background: linear-gradient(var(--media-bar-shade), transparent);
 }
 
 .viewer-title {
@@ -43,7 +43,7 @@
     white-space: nowrap;
 }
 .viewer-title span {
-    color: #a9afba;
+    color: var(--stage-muted);
     font-size: 12px;
 }
 .viewer-actions {
@@ -55,12 +55,12 @@
 
 .viewer .icon-button {
     border-color: transparent;
-    background: rgb(255 255 255 / 0.08);
-    color: #f2f3f5;
+    background: var(--stage-tint);
+    color: var(--stage-text);
 }
 
 .viewer .icon-button:hover {
-    background: rgb(255 255 255 / 0.18);
+    background: var(--stage-tint-hover);
 }
 
 .viewer-stage {
@@ -78,9 +78,9 @@
 .viewer-stage > video {
     max-width: 100%;
     max-height: 100cqh;
-    border-radius: 6px;
-    background: #000;
-    box-shadow: 0 20px 60px rgb(0 0 0 / 0.6);
+    border-radius: var(--radius-xs);
+    background: var(--media-black);
+    box-shadow: var(--stage-shadow);
 }
 
 /* Thumbnail of a large image while its original loads: as big as the original will be (blurry, but not tiny). */

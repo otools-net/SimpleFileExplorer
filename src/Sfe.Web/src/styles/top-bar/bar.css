@@ -9,7 +9,7 @@
     gap: 12px;
     height: var(--topbar-h);
     padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    background: var(--bar-glass);
     backdrop-filter: saturate(1.4) blur(14px);
     border-bottom: 1px solid var(--border);
 }
@@ -41,15 +41,15 @@
     padding: 0 4px 0 12px;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     transition:
-        border-color 0.15s,
-        box-shadow 0.15s;
+        border-color var(--duration-short),
+        box-shadow var(--duration-short);
 }
 
 .search:focus-within {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+    box-shadow: var(--focus-ring);
 }
 
 .search-icon {
@@ -87,7 +87,7 @@
     overflow: hidden;
     padding: 2px 10px;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--surface-3);
     cursor: pointer;
     color: var(--text-muted);

@@ -25,7 +25,7 @@
         inset: 0;
         z-index: 59;
         display: block;
-        background: rgb(0 0 0 / 0.45);
+        background: rgb(0 0 0 / 0.45); /* lighter than a dialog's backdrop: the page stays readable */
         pointer-events: auto;
         touch-action: none;
     }
@@ -33,7 +33,7 @@
     .phone-sheet {
         position: fixed !important;
         inset: auto 0 0 0 !important;
-        z-index: 60;
+        z-index: var(--layer-popover);
         width: auto !important;
         max-width: none !important;
         max-height: 75dvh !important;

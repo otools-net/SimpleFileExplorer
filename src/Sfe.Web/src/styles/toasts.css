@@ -27,7 +27,7 @@
     border-radius: var(--radius-sm);
     box-shadow: var(--shadow);
     white-space: pre-line;
-    animation: toast-in 0.2s ease-out;
+    animation: toast-in var(--duration-medium) ease-out;
 }
 
 /* The levels (ToastLevel), also the marks of the notification centre (notifications.css). */

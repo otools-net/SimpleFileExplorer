@@ -46,7 +46,7 @@
     .viewer-nav {
         width: 40px;
         height: 56px;
-        background: rgb(0 0 0 / 0.35);
+        background: var(--media-control-shade);
     }
     .tile .info {
         padding: 7px 9px 9px;

@@ -46,8 +46,8 @@
 /* The second step's setup: its QR code on white (phones' cameras read dark on light), the key and recovery codes. */
 .second-step-qr {
     display: block;
-    background: #fff;
-    border-radius: 6px;
+    background: #fff; /* a QR code is read on white, in both themes */
+    border-radius: var(--radius-xs);
     margin: 8px 0;
 }
 

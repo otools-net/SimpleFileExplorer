@@ -25,7 +25,7 @@
 .segmented .icon-button[aria-pressed='true'] {
     position: relative;
     background: var(--surface-3);
-    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    border-color: var(--accent-border-strong);
     color: var(--accent);
 }
 .menu {
@@ -92,7 +92,7 @@
     margin-inline-start: 6px;
     padding: 0 6px;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     font-size: 11px;
     line-height: 16px;
     cursor: help;

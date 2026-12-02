@@ -10,12 +10,12 @@
     border-radius: var(--radius-sm);
     background: var(--surface-2);
     transition:
-        border-color 0.15s,
-        box-shadow 0.15s;
+        border-color var(--duration-short),
+        box-shadow var(--duration-short);
 }
 .admin-search:focus-within {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+    box-shadow: var(--focus-ring);
 }
 .admin-search .icon {
     flex: none;
@@ -75,7 +75,7 @@
     -webkit-line-clamp: 2;
 }
 .admin-search-results mark {
-    border-radius: 2px;
+    border-radius: var(--radius-4xs);
     background: color-mix(in srgb, var(--accent) 28%, transparent);
     color: inherit;
 }
@@ -83,7 +83,7 @@
 /* The setting opened from the search flashes once. */
 @keyframes setting-found {
     from {
-        background: color-mix(in srgb, var(--accent) 22%, transparent);
+        background: var(--accent-glow);
         box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 22%, transparent);
     }
     to {

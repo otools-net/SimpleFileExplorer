@@ -10,13 +10,13 @@
     z-index: 2;
     display: flex;
     gap: 4px;
-    transition: translate 0.15s;
+    transition: translate var(--duration-short);
 }
 
 /* Shown on hover, but for the default tags' icon, always there. */
 .folder-actions > :not(.default-tags-badge) {
     opacity: 0;
-    transition: opacity 0.15s;
+    transition: opacity var(--duration-short);
 }
 .folder-item:hover .folder-actions > *,
 .folder-item:focus-within .folder-actions > * {
@@ -26,7 +26,7 @@
     border-color: transparent;
     background: transparent;
     color: var(--text-muted);
-    transition: background 0.15s;
+    transition: background var(--duration-short);
 }
 .folder-actions .icon-button:hover {
     background: var(--surface-3);
@@ -63,12 +63,12 @@
     right: 8px;
 }
 .folders.covers .folder-actions .icon-button {
-    background: rgb(0 0 0 / 0.55);
-    color: #fff;
+    background: var(--media-button);
+    color: var(--on-media);
 }
 .folders.covers .folder-actions .icon-button:hover {
-    background: rgb(0 0 0 / 0.75);
-    color: #fff;
+    background: var(--media-button-hover);
+    color: var(--on-media);
 }
 .folders.covers .folder-item:hover .folder {
     box-shadow: var(--shadow);

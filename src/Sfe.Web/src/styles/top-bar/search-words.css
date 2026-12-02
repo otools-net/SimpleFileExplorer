@@ -38,7 +38,7 @@
 .q-term {
     padding: 1px 6px;
     border: 1px solid color-mix(in srgb, var(--q) 45%, transparent);
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
     background: color-mix(in srgb, var(--q) 14%, transparent);
     color: color-mix(in srgb, var(--q) 80%, var(--text));
     font-family: var(--mono);

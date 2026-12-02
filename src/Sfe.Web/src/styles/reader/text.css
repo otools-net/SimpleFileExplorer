@@ -10,6 +10,8 @@
     --reader-text: #e6e8ec;
     --reader-muted: #9aa1ad;
     --reader-border: #2c313c;
+    /* Lines between rows (archive entries, table cells, cues), set where each theme sets its border. */
+    --reader-rule: color-mix(in srgb, var(--reader-border) 50%, transparent);
     --reader-gutter: #1e222b;
     --reader-active-line: rgb(255 255 255 / 0.05);
     --reader-selection: rgb(122 167 255 / 0.32);

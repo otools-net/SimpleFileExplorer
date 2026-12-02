@@ -15,9 +15,9 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     transition:
-        background 0.15s,
-        border-color 0.15s,
-        transform 0.15s;
+        background var(--duration-short),
+        border-color var(--duration-short),
+        transform var(--duration-short);
 }
 
 .folder:hover {
@@ -103,7 +103,7 @@
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    transition: opacity 0.25s;
+    transition: opacity var(--duration-long);
 }
 
 .folder-cover .cell img.loaded {
@@ -147,7 +147,7 @@
     padding: 0 8px 8px;
     box-sizing: border-box;
     pointer-events: none;
-    transition: translate 0.15s;
+    transition: translate var(--duration-short);
 }
 .folders.covers .folder-item:hover .folder-cover-marks {
     translate: 0 -2px;
@@ -179,7 +179,7 @@
     flex: none;
     padding: 1px 6px;
     border: 1px dashed var(--border);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     color: var(--text-muted);
     font-size: 11px;
     line-height: 16px;

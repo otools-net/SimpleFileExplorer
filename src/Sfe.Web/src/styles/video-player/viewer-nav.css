@@ -1,7 +1,7 @@
 /* The viewer's message and its previous / next arrows. */
 
 .viewer-stage .viewer-message {
-    color: #a9afba;
+    color: var(--stage-muted);
     text-align: center;
 }
 
@@ -19,8 +19,8 @@
     height: 72px;
     border: 0;
     border-radius: 10px;
-    background: rgb(255 255 255 / 0.08);
-    color: #fff;
+    background: var(--stage-tint);
+    color: var(--on-media);
     cursor: pointer;
 }
 

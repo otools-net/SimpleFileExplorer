@@ -77,7 +77,7 @@
 }
 .dashboard-card .storage-meter {
     height: 8px;
-    border-radius: 4px;
+    border-radius: var(--radius-2xs);
 }
 
 /* Files: the folder Files opens, then its folders. */

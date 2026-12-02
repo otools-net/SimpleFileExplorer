@@ -3,7 +3,7 @@
     display: block;
     height: 100dvh;
     overflow: hidden;
-    background: #000;
+    background: var(--media-black);
 }
 html:has(.player-page) {
     scrollbar-gutter: auto;
@@ -26,7 +26,7 @@ html:has(.player-page) {
     object-fit: contain;
 }
 .player-page .viewer-message {
-    color: #a9afba;
+    color: var(--stage-muted);
     text-align: center;
 }
 .player-page-links {

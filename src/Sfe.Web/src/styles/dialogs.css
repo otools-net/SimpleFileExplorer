@@ -20,7 +20,7 @@
     flex-direction: column;
 }
 .sheet::backdrop {
-    background: rgb(0 0 0 / 0.55);
+    background: rgb(0 0 0 / 0.55); /* ::backdrop inherits no custom property in older browsers */
 }
 
 .sheet-head {
@@ -119,7 +119,7 @@
     flex-direction: column;
     gap: 8px;
     padding: 10px 12px;
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+    border: 1px solid var(--accent-border);
     border-radius: var(--radius-sm);
     background: color-mix(in srgb, var(--accent) 8%, var(--surface));
     font-size: 14px;
@@ -206,7 +206,7 @@
     gap: 10px;
     min-width: 0;
     padding: 6px 8px;
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
     cursor: pointer;
 }
 

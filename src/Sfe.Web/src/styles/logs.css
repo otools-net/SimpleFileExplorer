@@ -74,14 +74,14 @@
 .logs-level-chip span {
     padding: 4px 10px;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     color: var(--text-muted);
     font-size: 12px;
 }
 
 .logs-level-chip input:checked + span {
     border-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    background: var(--accent-tint);
     color: var(--text);
 }
 .logs-level-chip input:focus-visible + span {
@@ -90,7 +90,7 @@
 }
 .logs-level-chip:is(.level-securityWarning, .level-error, .level-critical) input:checked + span {
     border-color: var(--danger);
-    background: color-mix(in srgb, var(--danger) 16%, transparent);
+    background: var(--danger-tint-light);
 }
 
 .logs-bar {
@@ -133,7 +133,7 @@
 }
 
 .log-entry-head:hover {
-    background: color-mix(in srgb, var(--surface-3) 45%, transparent);
+    background: var(--row-hover);
 }
 .log-entry-head time {
     flex: none;
@@ -177,8 +177,8 @@
 .log-has-error {
     flex: none;
     padding: 0 6px;
-    border-radius: 4px;
-    background: color-mix(in srgb, var(--danger) 16%, transparent);
+    border-radius: var(--radius-2xs);
+    background: var(--danger-tint-light);
     color: var(--danger);
 }
 

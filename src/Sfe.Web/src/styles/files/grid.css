@@ -43,9 +43,9 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     transition:
-        border-color 0.15s,
-        transform 0.15s,
-        box-shadow 0.15s;
+        border-color var(--duration-short),
+        transform var(--duration-short),
+        box-shadow var(--duration-short);
 }
 
 .tile:hover {
@@ -72,7 +72,7 @@
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    transition: opacity 0.25s;
+    transition: opacity var(--duration-long);
 }
 
 .tile .preview img.loaded {
@@ -117,9 +117,9 @@
     align-items: center;
     gap: 4px;
     padding: 2px 7px;
-    border-radius: 999px;
-    background: rgb(0 0 0 / 0.62);
-    color: #fff;
+    border-radius: var(--radius-pill);
+    background: var(--media-mark);
+    color: var(--on-media);
     font: 700 11px var(--mono);
     text-transform: uppercase;
 }
@@ -127,7 +127,7 @@
 .badge .icon {
     width: 12px;
     height: 12px;
-    fill: #fff;
+    fill: var(--on-media);
     stroke: none;
 }
 
@@ -164,8 +164,8 @@
 /* High (HR) or low (LR) resolution, by Browse:HighResolutionPixels; LR stays discreet, HR stands out. */
 .resolution-mark {
     padding: 2px 6px;
-    border-radius: 4px;
-    background: rgb(0 0 0 / 0.62);
+    border-radius: var(--radius-2xs);
+    background: var(--media-mark);
     color: rgb(255 255 255 / 0.8);
     font: 700 10.5px var(--mono);
     letter-spacing: 0.04em;
@@ -174,14 +174,14 @@
 
 .resolution-mark.high {
     background: color-mix(in srgb, var(--accent) 85%, #000);
-    color: #fff;
+    color: var(--on-media);
 }
 .row .thumb .resolution-mark {
     position: absolute;
     top: 1px;
     right: 1px;
     padding: 0 3px;
-    border-radius: 3px;
+    border-radius: var(--radius-3xs);
     font-size: 8.5px;
 }
 

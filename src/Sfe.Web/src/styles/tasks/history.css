@@ -44,7 +44,7 @@
 }
 
 .task-run-head:hover {
-    background: color-mix(in srgb, var(--surface-3) 45%, transparent);
+    background: var(--row-hover);
 }
 .task-run-head > .icon {
     flex: none;
@@ -60,7 +60,7 @@
     border-top-color: var(--accent);
 }
 .task-run.completed .task-run-head > .icon {
-    color: #4caf7d;
+    color: var(--success);
 }
 .task-run:is(.failed, .interrupted) .task-run-head > .icon {
     color: var(--danger);

@@ -21,8 +21,8 @@
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: rgb(0 0 0 / 0.62);
-    color: #fff;
+    background: var(--media-mark);
+    color: var(--on-media);
     pointer-events: auto;
 }
 

@@ -188,6 +188,9 @@ On top of [frontend](frontend.md); from the Angular style guide and Google's Typ
   folder of its own, imported in order by the area's file (`styles/reader.css` imports `styles/reader/*.css`).
 - One selector per line in a list, one declaration per line, a blank line between rules.
 - A value used in several rules is a custom property with a name saying what it is for.
+  They are defined in `styles/base/colors.css` (theme colours and what is made from them, radii, durations, layers,
+  colours over pictures and video); a literal used for a purpose of its own says why in a comment on its line.
+  `css-values.mjs` lists the repeated ones ([tools](../../tools/readability/README.md)).
 
 ## Tests
 

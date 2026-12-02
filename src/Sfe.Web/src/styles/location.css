@@ -80,7 +80,7 @@
 .crumbs span.current,
 .crumbs span.through {
     padding: 2px 6px;
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
     word-break: break-word;
 }
 
@@ -132,7 +132,7 @@
     margin-left: 8px;
     padding: 1px 6px;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     color: var(--text-muted);
     font-size: 11px;
     line-height: 16px;
@@ -212,7 +212,7 @@ button.exclusion-chip:focus-visible {
     gap: 6px;
     height: var(--location-strip-h);
     padding: 0 8px 0 4px;
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    background: var(--bar-glass);
     backdrop-filter: saturate(1.4) blur(14px);
     border: 1px solid var(--border);
     border-top: 0;
@@ -221,9 +221,9 @@ button.exclusion-chip:focus-visible {
     translate: 0 -6px;
     visibility: hidden;
     transition:
-        opacity 0.15s,
-        translate 0.15s,
-        visibility 0s 0.15s;
+        opacity var(--duration-short),
+        translate var(--duration-short),
+        visibility 0s var(--duration-short);
 }
 
 .location-strip-bar.shown {
@@ -231,8 +231,8 @@ button.exclusion-chip:focus-visible {
     translate: 0;
     visibility: visible;
     transition:
-        opacity 0.15s,
-        translate 0.15s;
+        opacity var(--duration-short),
+        translate var(--duration-short);
 }
 .location-strip-bar .folder-nav {
     padding-top: 0;
@@ -246,7 +246,7 @@ button.exclusion-chip:focus-visible {
     min-width: 0;
     padding: 4px 6px;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
     background: none;
     color: var(--text);
     text-align: left;

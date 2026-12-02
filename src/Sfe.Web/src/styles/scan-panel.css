@@ -20,14 +20,14 @@
     bottom: -1px;
     height: 4px;
     overflow: hidden;
-    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    background: var(--accent-tint);
 }
 
 .scan-bar span {
     position: absolute;
     width: 30%;
     height: 100%;
-    border-radius: 2px;
+    border-radius: var(--radius-4xs);
     background: var(--accent);
     animation: indeterminate 1.4s ease-in-out infinite;
 }

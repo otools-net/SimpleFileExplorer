@@ -24,7 +24,7 @@
 
 .item-menu {
     position: fixed;
-    z-index: 60;
+    z-index: var(--layer-popover);
     min-width: 200px;
     padding: 6px;
     background: var(--surface);
@@ -105,16 +105,16 @@ a.item-menu-entry {
     right: 8px;
     z-index: 2;
     border-color: transparent;
-    background: rgb(0 0 0 / 0.55);
-    color: #fff;
+    background: var(--media-button);
+    color: var(--on-media);
     opacity: 0;
     transition:
-        opacity 0.15s,
-        background 0.15s;
+        opacity var(--duration-short),
+        background var(--duration-short);
 }
 
 .tile .item-menu-button:hover {
-    background: rgb(0 0 0 / 0.75);
+    background: var(--media-button-hover);
 }
 .tile:hover .item-menu-button,
 .tile:focus-within .item-menu-button {

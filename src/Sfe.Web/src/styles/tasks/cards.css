@@ -49,11 +49,11 @@
     padding: 12px 14px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--surface-2) 45%, var(--surface));
+    background: var(--surface-card);
 }
 
 .task-card[data-state='running'] {
-    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    border-color: var(--accent-border-strong);
 }
 .task-card[data-state='running'] .task-icon {
     background: color-mix(in srgb, var(--accent) 20%, var(--surface-3));
@@ -159,7 +159,7 @@
 
 .task-outcome {
     padding: 1px 7px;
-    border-radius: 9px;
+    border-radius: var(--radius-badge);
     background: var(--surface-3);
     font-size: 11px;
     font-weight: 600;
@@ -167,15 +167,15 @@
 
 .task-outcome.completed {
     background: color-mix(in srgb, #4caf7d 22%, transparent);
-    color: #4caf7d;
+    color: var(--success);
 }
 .task-outcome.failed,
 .task-outcome.interrupted {
-    background: color-mix(in srgb, var(--danger) 18%, transparent);
+    background: var(--danger-tint);
     color: var(--danger);
 }
 .task-outcome.running {
-    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    background: var(--accent-glow);
     color: var(--accent);
 }
 

@@ -7,7 +7,7 @@
     height: 30px;
     padding: 0 6px;
     border: 1px solid var(--reader-border);
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
     background: var(--reader-bg);
     color: var(--reader-text);
     font: inherit;
@@ -57,7 +57,7 @@
     white-space: nowrap;
 }
 .csv-body .csv-cell {
-    border-bottom: 1px solid color-mix(in srgb, var(--reader-border) 50%, transparent);
+    border-bottom: 1px solid var(--reader-rule);
 }
 .csv-cell.numeric {
     text-align: right;

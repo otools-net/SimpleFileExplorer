@@ -94,7 +94,7 @@
     position: fixed;
     right: 16px;
     bottom: max(16px, env(safe-area-inset-bottom));
-    z-index: 21;
+    z-index: var(--layer-floating);
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -112,7 +112,7 @@
     border-radius: var(--radius);
     background: var(--surface);
     box-shadow: var(--shadow);
-    animation: toast-in 0.2s ease-out;
+    animation: toast-in var(--duration-medium) ease-out;
 }
 .operation-head {
     display: flex;

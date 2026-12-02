@@ -40,7 +40,7 @@
     height: 32px;
     padding: 0 8px;
     border: 1px solid var(--reader-border);
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
     background: var(--reader-gutter);
     color: var(--reader-text);
     font: inherit;
@@ -82,7 +82,7 @@
     height: 32px;
     overflow: hidden;
     border: 1px solid var(--reader-border);
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
     font: inherit;
     font-size: 12px;
     text-overflow: ellipsis;
