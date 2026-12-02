@@ -1,3 +1,5 @@
+using Otools.Net.Sfe.Core.Files.Compression.Reading;
+
 namespace Otools.Net.Sfe.Core.Files.Compression;
 
 /// <summary>

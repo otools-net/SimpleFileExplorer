@@ -13,6 +13,8 @@ internal static class MovedLogCategories
     )
     {
         // move-to-folder.mjs: entries below
+        ["Otools.Net.Sfe.Core.Files.Compression.ArchiveCatalogs"] =
+            "Otools.Net.Sfe.Core.Files.Compression.Catalogs.ArchiveCatalogs",
         ["Otools.Net.Sfe.Core.Settings.SettingLayers"] = "Otools.Net.Sfe.Core.Settings.Levels.SettingLayers",
         ["Otools.Net.Sfe.Core.Settings.SettingRows"] = "Otools.Net.Sfe.Core.Settings.Levels.SettingRows",
     };

@@ -418,7 +418,7 @@ folder. One folder per item; its grouping is written here before starting.
     the `SettingsService` partials, `SettingsStore`, `SettingCatalog`, `SettingDefinition`, `SettingKeys` stay
     (2026-12-02: 22 files moved, 80 rewritten; OpenAPI, routes and EF identical; `MovedLogCategories` holds
     `SettingLayers`, `SettingRows`: the tool records only classes something logs as)
-  - [ ] `Files/Compression` (52 with partials): `Catalogs` (`ArchiveCatalog` and partials, `ArchiveCatalogs`,
+  - [x] `Files/Compression` (52 with partials): `Catalogs` (`ArchiveCatalog` and partials, `ArchiveCatalogs`,
     `ArchiveCatalogState`/`Status`/`Summary`, `ArchivePage`, `ArchiveCursor`, `ArchiveSearchCursor`, `ArchiveSearchPage`,
     `ArchiveTrail`, `ArchiveFolder`, `ArchiveFile`, `CatalogSource`, `PageBounds`, `ArchiveBuildGate`), `Reading`
     (`ArchiveReader` and partials, `ArchivePass`, `EntryLimits`, `SevenZipList`, `ZipDirectory` and partials,
@@ -426,6 +426,21 @@ folder. One folder per item; its grouping is written here before starting.
     `WindowStream`, `ReadOnlyStream`), `Extraction` (`ArchiveExtractor`, `ExtractLeftOut`, `ExtractLimits`,
     `ExtractRequest`, `ExtractResult`), `Writing` (`ZipWriter` and partials, `ZipEntrySource`); `ArchiveEntry`,
     `ArchiveEntryKind`, `ArchiveEntryNames`, `ArchiveException`, `ArchiveFormat`, `ArchiveFormats` stay
+    (2026-12-02: 45 files moved; OpenAPI, routes, EF identical; `ArchiveCatalogs` logged. Tool fixed: the log
+    table is read before `git mv`, a qualified name CSharpier broke before a dot is found)
+  - [ ] `Transfers` (33): `Library` (`LibraryDisk`, `LibraryTransferEndpoint`, `LibraryTransferErrors`,
+    `LibraryTransferTags`, `LibraryTransferWrite`, `LibraryTransfers`), `Remote` (`RemoteTransferChecks`,
+    `RemoteTransferEndpoint`, `RemoteTransferSide`, `RemoteTransferWrite`), `Hashes` (`ContentHashes`,
+    `IncrementalContentHash`, `TransferHashes`), `Jobs` (`TransferJobs`, `TransferRun`, `TransferStart`,
+    `TransferRetries`, `TransferRetry`, `TransferSummary`, `TransferStatuses`, `TransferTally`, `TransferSignIns`,
+    `TransferSamePlace`, `TransferModels`); the interfaces, `TransferStream`, `TransferFileWriter`,
+    `TransferFilePlacer`, `TransferCalls`, `TransferSides`, `TransferTagSides` stay
+  - [ ] `Sync` (33): `Runs` (`SyncRun`, `SyncRunner`, `SyncRunning`, `SyncStart`, `SyncProgress`, `SyncEnd`,
+    `SyncDryRunEnd`, `SyncRunView`, `SyncStoppedException`, `SyncSummary`, `SyncTally`, `SyncCounts`,
+    `IScheduledSyncRuns`), `Deletes` (`SyncDeletePass`, `SyncDeleteScan`, `SyncDeletion`, `SyncGuards`), `RunFiles`
+    (`SyncFiles`, `SyncLines`, `SyncLineWriter`, `SyncListItem`, `SyncRecords`), `Jobs` (`SyncJobStore`,
+    `SyncJobInput`, `SyncJobChecks`, `SyncExclusions`, `SyncMode`, `SyncPlace`); `SyncAction`, `SyncDecision`,
+    `SyncFolder`, `SyncProblem`, `SyncProblemKind` stay
 - [ ] `tests/Sfe.Tests` (249 files at its root): by area, mirroring `src/`
 - [ ] Client: `app/files` (69), `app/core` (44), `app/account` (26)
 - [ ] Notes: `source-layout`, the `Code` columns of the areas' indexes (`agents/docs/*/README.md`) and the feature

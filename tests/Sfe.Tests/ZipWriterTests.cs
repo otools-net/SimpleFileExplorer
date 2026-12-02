@@ -2,6 +2,8 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Text;
 using Otools.Net.Sfe.Core.Files.Compression;
+using Otools.Net.Sfe.Core.Files.Compression.Reading;
+using Otools.Net.Sfe.Core.Files.Compression.Writing;
 using SharpCompress.Readers;
 
 namespace Otools.Net.Sfe.Tests;

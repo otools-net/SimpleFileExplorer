@@ -87,10 +87,10 @@ const word = new RegExp(`\\b(${names.join('|')})\\b`);
 const oldParts = oldNamespace.split('.');
 // `Access.AccessService`, `Core.Access.AccessService`… up to the full name: each ending of the old namespace, then
 // a moved type, not preceded by a word character or a dot.
-const qualified = new RegExp(
-    `(?<![\\w.])((?:${oldParts.map((_, i) => escape(oldParts.slice(i).join('.'))).join('|')}))\\.(${names.join('|')})\\b`,
-    'g',
-);
+// CSharpier may break a long qualified name before a dot: whitespace is allowed around each one.
+const dot = '\\s*\\.\\s*';
+const endings = oldParts.map((_, i) => oldParts.slice(i).map(escape).join(dot));
+const qualified = new RegExp(`(?<![\\w.])((?:${endings.join('|')}))${dot}(${names.join('|')})\\b`, 'g');
 
 const changed = [];
 for (const file of tracked) {
@@ -98,7 +98,8 @@ for (const file of tracked) {
     const isMoved = files.includes(file);
     let text = read(file);
     const before = text;
-    text = text.replace(qualified, (_, prefix, name) => `${prefix}.${subNamespace}.${name}`);
+    // The new part goes right before the type's name, keeping the layout around the dots.
+    text = text.replace(qualified, (found, _, name) => `${found.slice(0, -name.length)}${subNamespace}.${name}`);
     if (isMoved) {
         text = text.replace(/^namespace\s+[\w.]+\s*;/m, `namespace ${newNamespace};`);
     } else if (needsUsing(text)) {
@@ -110,12 +111,13 @@ for (const file of tracked) {
     }
 }
 
+// Before the moves: it reads every tracked file at its current path.
+const logged = recordMoves();
 if (!dryRun) {
     mkdirSync(path.join(repo, target), { recursive: true });
     for (const file of files)
         execFileSync('git', ['mv', file, `${target}/${path.posix.basename(file)}`], { cwd: repo });
 }
-const logged = recordMoves();
 
 console.log(`${oldNamespace} -> ${newNamespace}: ${files.length} files, types ${names.join(', ')}`);
 console.log(`rewritten: ${changed.length} files${dryRun ? ' (dry run: nothing written)' : ''}`);

@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
-using Otools.Net.Sfe.Core.Files.Compression;
+using Otools.Net.Sfe.Core.Files.Compression.Catalogs;
 using Otools.Net.Sfe.Core.Library;
 
 namespace Otools.Net.Sfe.Api.Endpoints;

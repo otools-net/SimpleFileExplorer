@@ -394,7 +394,7 @@ public sealed class FileJobRouteTests
         Assert.AreEqual(FileOperationStatus.Done, job.Results.Single().Status, job.Results.Single().Message);
         Assert.AreEqual("ChildDir/everything.zip", job.Results.Single().NewPath);
         var names = Sfe
-            .Core.Files.Compression.ArchiveReader.ReadEntries(
+            .Core.Files.Compression.Reading.ArchiveReader.ReadEntries(
                 _library.FullPath("ChildDir/everything.zip"),
                 Otools.Net.Sfe.Core.Files.Compression.ArchiveFormat.Zip
             )

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Files.Compression;
+using Otools.Net.Sfe.Core.Files.Compression.Extraction;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Paths;

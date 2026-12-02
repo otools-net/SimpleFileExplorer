@@ -3,6 +3,8 @@ using System.Formats.Tar;
 using System.IO.Compression;
 using System.Text;
 using Otools.Net.Sfe.Core.Files.Compression;
+using Otools.Net.Sfe.Core.Files.Compression.Extraction;
+using Otools.Net.Sfe.Core.Files.Compression.Reading;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Tests.Infrastructure;
 

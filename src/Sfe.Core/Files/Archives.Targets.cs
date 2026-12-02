@@ -1,5 +1,5 @@
 using System.IO.Compression;
-using Otools.Net.Sfe.Core.Files.Compression;
+using Otools.Net.Sfe.Core.Files.Compression.Writing;
 
 namespace Otools.Net.Sfe.Core.Files;
 

@@ -1,5 +1,7 @@
 using System.Buffers.Binary;
 using Otools.Net.Sfe.Core.Files.Compression;
+using Otools.Net.Sfe.Core.Files.Compression.Reading;
+using Otools.Net.Sfe.Core.Files.Compression.Writing;
 
 namespace Otools.Net.Sfe.Tests;
 

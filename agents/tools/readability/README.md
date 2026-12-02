@@ -377,5 +377,6 @@ dotnet csharpier format <the files it listed>
 - Moved classes and records of `Sfe.Core` and `Sfe.Api` are added to `MovedLogCategories.cs` (old full name to new):
   `LegacyLogCategories` copies a user's `Logging` rule naming the old category to the new one;
   `LegacyLogCategoriesTests.EveryMovedClassExistsUnderItsNewName` checks the table.
+- A qualified cref made longer can pass 120 characters (`measure.mjs --check` names it): wrap its comment.
 - Crefs are not checked by the normal build: build once with `-p:GenerateDocumentationFile=true` and look for CS1574.
 - C# only; client files (imports, lazy routes, `messages.xlf`) are moved by hand or by a later extension.

@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Files.Compression;
+using Otools.Net.Sfe.Core.Files.Compression.Extraction;
 
 namespace Otools.Net.Sfe.Core.Files;
 

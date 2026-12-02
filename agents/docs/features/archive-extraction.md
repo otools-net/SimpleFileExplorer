@@ -1,6 +1,6 @@
 # Archive extraction
 
-Code: `Core/Files/Compression/ArchiveExtractor.cs` (writing entries), `ArchiveReader.ReadThrough` (one pass),
+Code: `Core/Files/Compression/Extraction/ArchiveExtractor.cs` (writing entries), `ArchiveReader.ReadThrough` (one pass),
 `Files/Jobs/JobExtractions.cs` (the job: partial folder, rights; `ExtractedPlacing`: placing, indexing), `ExploreEndpoints.Extract`
 (`POST api/files/jobs/extract`: ids → paths, unlock → password); client `files/extract.dialog.ts`,
 `FileTransfers.extract`/`canExtract`, `ItemMenu` (`extractBeside`, `extract`), the archive viewer's **Extract…**,

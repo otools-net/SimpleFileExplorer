@@ -120,7 +120,9 @@ public sealed class TenantHost : IAsyncDisposable
         services.AddSingleton(application.GetRequiredService<SettingLayers>());
         services.AddSingleton(application.GetRequiredService<FfmpegLimits>());
         services.AddSingleton(application.GetRequiredService<VideoStreams>());
-        services.AddSingleton(application.GetRequiredService<Otools.Net.Sfe.Core.Files.Compression.ArchiveBuildGate>());
+        services.AddSingleton(
+            application.GetRequiredService<Otools.Net.Sfe.Core.Files.Compression.Catalogs.ArchiveBuildGate>()
+        );
         // File management moves the folder rules, quick links, home folders and recent files of what it renames (the
         // accounts' database).
         services.AddSingleton(application.GetRequiredService<FolderRuleService>());
