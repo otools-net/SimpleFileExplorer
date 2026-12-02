@@ -1,6 +1,8 @@
 using System.IO.Compression;
 using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.Compression;
 using Otools.Net.Sfe.Core.Indexing;
+using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;
@@ -226,6 +228,33 @@ public sealed class ArchivesTests
         await Assert.ThrowsAsync<ArchiveTooLargeException>(() =>
             archives.WriteAsync(media, new OneWayStream(Stream.Null), new FakeAccess(), Token)
         );
+    }
+
+    [TestMethod]
+    [DataRow("RFile1.txt", "RFile1.txt", 0)]
+    [DataRow("ChildDir", "ChildDir/AFile1.txt", 1)]
+    public async Task ACompressionLeavesOutTheZipItWrites(string chosen, string writing, int files)
+    {
+        var access = new FakeAccess();
+        var options = new CompressOptions(Exclude: LibraryPaths.RealPath(_library.FullPath(writing)));
+        var buffer = new MemoryStream();
+        using (var writer = new ZipWriter(buffer))
+        {
+            var summary = await Archives.CompressAsync(
+                Plan(access, chosen),
+                writer,
+                options,
+                access,
+                null,
+                null,
+                Token
+            );
+            writer.Finish();
+            Assert.AreEqual(files, summary.Files, "not put into itself, chosen or in a folder chosen");
+        }
+        buffer.Position = 0;
+        using var zip = new ZipArchive(buffer, ZipArchiveMode.Read);
+        Assert.IsFalse(zip.Entries.Any(entry => entry.FullName.EndsWith(Path.GetFileName(writing))));
     }
 
     [TestMethod]
