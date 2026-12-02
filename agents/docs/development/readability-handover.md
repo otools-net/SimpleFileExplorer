@@ -26,9 +26,7 @@ the types of 8 security files into their files, `ZipWriter` partials, `csv-view.
 `VideoStreams`, `ScanCoordinator`, `LibraryBrowser.List` (`ListingOrder`), share-link and account-reset services
 records, doc comments of `Transfers` and `Sync`, and the `cancellationToken` rename. Nothing pushed.
 
-Worktrees still there (`<tmp>/sfe-<name>`): `media`, `files`, `api`, `client`, `rtests`, `lead` (and a detached
-`api-base`). Every branch is on `edge` or behind it; remove them with `git worktree remove` when done
-(`client` has its own `node_modules`, from `npm ci`).
+The night's worktrees and branches (`readability-*`, `int-*`) are removed: their commits are all on `edge`.
 
 **Next items, in order:** `FileSearchService.SearchAsync` (8: a `SearchAsk` record with `ListingOrder`, about 57 test
 calls change), `FolderRuleService.SetAsync` / `BeginMoveAsync` (callers in `JobMoves`, `FileOperations`, about 60
