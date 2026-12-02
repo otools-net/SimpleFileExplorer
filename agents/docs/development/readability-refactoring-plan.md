@@ -335,9 +335,9 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   `Connections` 59, `Data` 55, `Search` 48; then Sfe.Api and the client's exported functions. CS1573 (records
   with `<param>` for only some parameters: `ArchiveEntry`, `TenantInfo`…) too
 - [ ] Section banners gone with their splits: none left in C#; 31 CSS files of one section got a plain header
-  comment (2026-12-02); `reader.css`' 12 gone with its split. Left with their splits: `account.css` 3,
-  `file-management.css` 3,
-  `files.css` 3, `folders.css` 3, `admin.css` 2, `base.css` 1; TS: `listing.store` 4, `search-box` 2,
+  comment (2026-12-02); those of `reader.css` (12), `file-management.css` (3) and `admin.css` (2) gone with their
+  splits. Left: `account.css` 3, `files.css` 3, `folders.css` 3, `base.css` 1 (files under 400 lines: a header
+  comment each, or a folder of parts with `split-css.mjs`); TS: `listing.store` 4, `search-box` 2,
   `viewer` 2, `operations-panel`, `quick-links`, `search-explain`, `search-query` 1 each
 - [ ] Client: `)!` assertions, `any`, member order, `protected`/`readonly`, return types
 - [ ] Async: suffixes and `CancellationToken`: the parameters named `token` renamed `cancellationToken` in `src`
@@ -353,8 +353,11 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   (`text`, `editing`, `settings`, `page`, `markdown`, `json`, `csv`, `subtitles`, `pdf`, `epub`, `flash`,
   `highlighting`, `phones`, `archive`), `reader.css` imports them; the built client identical
   (`references.mjs --only client`); banners made header comments
-- [ ] The other styles over 400 lines, by section as `reader.css` (`access` 713, `trickplay` 673, `admin` 630,
-  `video-player` 586, `tasks` 584, `file-management` 559, `top-bar` 443): rules kept in order, built client identical
+- [x] The other styles over 400 lines (2026-12-02), by section with `split-css.mjs`: `access`, `trickplay` (it also
+  held duplicates & moved files, form checks, the tag manager, dialogs on phones, video streams: parts of their own
+  in `styles/trickplay/`, to move with phase 9), `admin`, `video-player`, `tasks`, `file-management`, `top-bar`; each
+  file imports its folder's parts in order, the built client identical (`references.mjs --only client`); no
+  stylesheet over 400 lines
 - [ ] Repeated CSS values as custom properties
 
 ### Phase 8: checks

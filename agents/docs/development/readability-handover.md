@@ -5,20 +5,27 @@ Files: [readability-refactoring-plan](readability-refactoring-plan.md) (the chec
 [README](../../tools/readability/README.md)). For the next session that continues the plan; delete it with the plan
 (phase 8).
 
-## Where it stands (2026-12-02 afternoon, `edge` at the end of the session)
+## Where it stands (2026-12-02 evening, `edge` at the end of the session)
 
 | Phase | State |
 |---|---|
 | 0–4 | done |
 | 5 Functions | done: none over 60 lines or nested over 3; 3 constructors with more than 5 parameters kept on purpose (`TrickplayService` 8, `ListingIndexer` 6, `ThumbnailService` 6); `measure.mjs` counts expression-bodied methods since this session |
-| 6 Classes | server: no class over 8 dependencies, no file over 400 lines; client: none over 400 lines or 8 dependencies; styles: 8 files over 400 (`reader.css` 1710, `access.css`, `trickplay.css`, `admin.css`, `video-player.css`, `tasks.css`, `file-management.css`, `top-bar.css`) |
-| 7 Rules no tool measures | `catch (Exception)` reviewed in every server folder (a list of catches to narrow or log is in the plan: fix commits with tests); doc comments: `Core/Files`, `Transfers`, `Sync`, `Compression`, `Settings`, `Options`, `Access` (Sfe.Core CS1591: 823 left); no C# section banners left, client banners go with their splits; open: client assertions, async suffixes, `reader.css` |
+| 6 Classes | server: no class over 8 dependencies, no file over 400 lines; client: none over 400 lines or 8 dependencies; styles: none over 400 (the 8 big files split into folders of parts, `split-css.mjs`); open: the optional services of `ConnectionIndexes`, `ConnectionIndexUpdates`, `SettingsService`, `RemoteTransferEndpoint` (what each needs is in the plan) |
+| 7 Rules no tool measures | `catch (Exception)` reviewed in every server folder (a list of catches to narrow or log is in the plan: fix commits with tests); doc comments: `Core/Files`, `Transfers`, `Sync`, `Compression`, `Settings`, `Options`, `Access` (Sfe.Core CS1591: 823 left); no C# section banners left, client banners go with their splits; open: client assertions, async suffixes, repeated CSS values |
 | 8 Checks | not started |
 | 9 Folders and namespaces | planned (after 6) |
 
 `measure.mjs` totals: server 1 long line (a `cref` with an overload signature in `SettingsService.cs:176`, can't
-wrap: an allowed exception), server tests 5 long lines, 3 many-parameter constructors; styles 8 files over 400 lines;
-everything else 0.
+wrap: an allowed exception), server tests 5 long lines, 3 many-parameter constructors; everything else 0.
+
+## Session of 2026-12-02 (evening, one session, no sub-agents)
+
+- Phase 6: `JobCompressions` and `JobMoves` take their services as required; the 4 classes left with optional
+  services need test-infrastructure work first (written in the plan). `WebDavStorage`'s previews stay optional.
+- Styles: `split-css.mjs` (new); `reader.css` and the 7 other stylesheets over 400 lines split into folders of
+  parts, each file importing its parts in order; the built client identical each time. `npm test` passed (1768).
+  The full .NET suite was not run (two one-line constructor changes, their areas' tests run: 359 passed).
 
 ## Session of 2026-12-02 (afternoon, one session, no sub-agents)
 
@@ -45,13 +52,13 @@ The final `edge` passed the full .NET suite (3048 or more, 0 failed) and `npm te
 worktrees or branches are left but `edge` and `main`.
 
 **Next items, in order:**
-1. The styles files over 400 (`reader.css` split by part of the reader is the plan's item; the others by
-   section, following their banners). The 10 optional services in constructors (phase 6's open item).
-2. Phase 7: doc comments of the next folders (`Data/Entities/Access`, `Tagging`, `Connections`, `Data`, `Search`,
-   then Sfe.Api); the client items (`)!` assertions, `any`, member order, return types); async suffixes.
-3. The catches to narrow or log (the plan's list): fix commits with a test each, a `CHANGELOG.md` line if a user
+1. Phase 7: doc comments of the next folders (`Data/Entities/Access`, `Tagging`, `Connections`, `Data`, `Search`,
+   then Sfe.Api); the client items (`)!` assertions, `any`, member order, return types); async suffixes; repeated
+   CSS values as custom properties; the CSS banners left (`account`, `files`, `folders`, `base`).
+2. The catches to narrow or log (the plan's list): fix commits with a test each, a `CHANGELOG.md` line if a user
    could notice (a logged error), not refactorings.
-4. Phase 8.1 (ESLint as warnings) can start any time; phase 9 can start (phase 6's splits are done but styles).
+3. The optional services left (plan, phase 6): the Core's tests with the accounts' services first.
+4. Phase 8.1 (ESLint as warnings) can start any time; phase 9 can start (phase 6's splits are done).
 
 **Sub-agents (if used again):** one batch per agent, then a fresh agent for the next (contexts fill up after about
 3–5 files or functions). Each works in its own worktree (`git worktree add -b readability-<x> <tmp>/sfe-wt-<x> edge`)
@@ -215,6 +222,9 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
   2026-12-01, not caused by the refactoring). Worth a look as a race of its own.
 - Under load, `ArchiveCatalogsTests.ABuildNobodyWaitsForIsDropped` failed once ("given up: nothing built") in a
   filtered run of 181 tests and passed 3 times alone (2026-12-02).
+- Stylesheets: cut only at consecutive lines (`split-css.mjs` keeps every rule in order); a part's subject can be
+  wrong under an old file name (`trickplay.css` held the tag manager and the dialogs on phones): name the part by what
+  it holds. Comments are free to change (the build drops them); `references.mjs --only client` must stay identical.
 - `SFE_LINUX_COPY` takes an absolute Linux path (`/home/<user>/sfe-<name>`): a quoted `$HOME/…` passed through
   `WSLENV` is not expanded, and the script then copies the repository into a folder named `$HOME` inside it.
 - Never run `rewrap-comments.mjs` on `src` or `tests`: it rewraps every comment paragraph in hundreds of files.

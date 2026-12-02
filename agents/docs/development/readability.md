@@ -34,7 +34,7 @@ specs.
 | Nesting inside a function | 3 levels | guard clauses, extract the inner block | 0 / 0 |
 | Parameters | 5 | one object for those that travel together | 3 constructors, kept / 0 |
 | Dependencies of a class (constructor, `inject()`) | 8 | the class has several jobs: split it | 0 / 0 |
-| File | 400 lines (tests: 800) | split by responsibility | 0 / 0, styles 7 (tests: 0 / 0) |
+| File | 400 lines (tests: 800) | split by responsibility | 0 / 0, styles 0 (tests: 0 / 0) |
 | Top-level types in a C# file | 1 (see [C#](#c)) | one file per type | 0 (groups in `…Contracts.cs`, `…Models.cs`) |
 | Inline Angular template | 40 lines | move it to `name.component.html` | 0 |
 | Paths through a function (cyclomatic complexity) | 25, the analyzer's default (CA1502) | split by case | editor hint |
