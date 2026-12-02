@@ -2,6 +2,7 @@ using Otools.Net.Sfe.Core.Options;
 
 namespace Otools.Net.Sfe.Core.Trickplay;
 
+/// <param name="State">Off, unavailable, idle or running.</param>
 /// <param name="Checked">Videos looked at by the current (or last) pass over the folders.</param>
 /// <param name="Generated">Videos given trickplay by that pass and by the player's requests since it started.</param>
 /// <param name="Failed">Videos ffmpeg couldn't handle; tried again when they or the settings change.</param>

@@ -8,6 +8,8 @@ namespace Otools.Net.Sfe.Core.Trickplay;
 /// Makes the trickplay of one video with ffmpeg (frames, sheets, fingerprint) into <see cref="TrickplayCache"/>, or
 /// records why it could not.
 /// </summary>
+/// <param name="ffmpeg">Runs ffmpeg.</param>
+/// <param name="cache">Where the trickplay goes.</param>
 /// <param name="logger">The service's: its log lines keep their category.</param>
 public sealed class TrickplayGenerator(Ffmpeg ffmpeg, TrickplayCache cache, ILogger<TrickplayService> logger)
 {

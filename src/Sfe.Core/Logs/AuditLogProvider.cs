@@ -13,8 +13,13 @@ namespace Otools.Net.Sfe.Core.Logs;
 /// </summary>
 public sealed class AuditLogProvider(TimeProvider time) : ILoggerProvider
 {
+    /// <summary>Entries waiting at most; the oldest are dropped beyond.</summary>
     public const int MaxQueued = 20_000;
+
+    /// <summary>Characters of a message kept; longer ones are cut.</summary>
     public const int MaxMessageLength = 8_000;
+
+    /// <summary>Characters of an exception kept; longer ones are cut.</summary>
     public const int MaxExceptionLength = 16_000;
 
     /// <summary>
@@ -26,9 +31,11 @@ public sealed class AuditLogProvider(TimeProvider time) : ILoggerProvider
     private int _count;
     private long _dropped;
 
+    /// <summary>The provider, on the system's clock.</summary>
     public AuditLogProvider()
         : this(TimeProvider.System) { }
 
+    /// <inheritdoc/>
     public ILogger CreateLogger(string categoryName) => new AuditLogger(this, categoryName, null);
 
     /// <summary>
@@ -87,6 +94,7 @@ public sealed class AuditLogProvider(TimeProvider time) : ILoggerProvider
         }
     }
 
+    /// <inheritdoc/>
     public void Dispose() { }
 
     private static string Truncate(string text, int length) => text.Length > length ? text[..(length - 1)] + "…" : text;

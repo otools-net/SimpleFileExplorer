@@ -6,7 +6,9 @@ namespace Otools.Net.Sfe.Core.Trickplay;
 internal static class TrickplayArguments
 {
     /// <summary>The frames of a video, one picture each, into <paramref name="frames"/>.</summary>
+    /// <param name="settings">The trickplay settings: interval, frame width.</param>
     /// <param name="input">The video's input arguments (<see cref="Thumbnails.Ffmpeg.LibraryInputAsync"/>).</param>
+    /// <param name="frames">The folder the frames go into.</param>
     public static List<string> Extract(TrickplayOptions settings, IEnumerable<string> input, string frames)
     {
         List<string> extract = ["-hide_banner", "-loglevel", "error", "-nostdin"];

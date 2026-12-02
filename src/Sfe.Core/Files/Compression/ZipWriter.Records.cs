@@ -74,8 +74,12 @@ public sealed partial class ZipWriter
 
     /// <summary>What an entry's local header and its central record share.</summary>
     /// <param name="Name">UTF-8; a folder's ends with <c>/</c>.</param>
+    /// <param name="Version">The zip version needed to extract it.</param>
+    /// <param name="Flags">The general purpose flags (UTF-8 names, encryption, data descriptor).</param>
     /// <param name="Method">As written in the headers: 99 for AES.</param>
     /// <param name="DataMethod">The data's: 0 stored, 8 deflate (named in AES' extra field).</param>
+    /// <param name="Modified">The modified time written (DOS date and time, and the extended timestamp).</param>
+    /// <param name="Folder">A folder, not a file.</param>
     private readonly record struct EntryHeader(
         byte[] Name,
         ushort Version,

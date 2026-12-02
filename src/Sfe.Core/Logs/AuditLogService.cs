@@ -24,9 +24,15 @@ public sealed class AuditLogService(
     ILogger<AuditLogService> logger
 )
 {
+    /// <summary>Entries on a page when the query names no limit.</summary>
     public const int DefaultPageSize = 100;
+
+    /// <summary>Entries on a page at most.</summary>
     public const int MaxPageSize = 500;
+
+    /// <summary>Characters of a searched text used; the rest is ignored.</summary>
     public const int MaxTextLength = 200;
+
     private const int BatchSize = 1000;
     private const int PurgeBatchSize = 5000;
     private const string FilePrefix = "sfe-";

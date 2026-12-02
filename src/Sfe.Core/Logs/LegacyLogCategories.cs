@@ -11,9 +11,13 @@ namespace Otools.Net.Sfe.Core.Logs;
 /// </summary>
 public sealed class LegacyLogCategories : IPostConfigureOptions<LoggerFilterOptions>
 {
+    /// <summary>What the old categories start with.</summary>
     public const string OldPrefix = "Sfe";
+
+    /// <summary>What comes before them now.</summary>
     public const string NewPrefix = "Otools.Net.";
 
+    /// <inheritdoc/>
     public void PostConfigure(string? name, LoggerFilterOptions options)
     {
         var rules = options.Rules;

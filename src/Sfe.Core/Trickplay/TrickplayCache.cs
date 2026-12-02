@@ -10,6 +10,7 @@ namespace Otools.Net.Sfe.Core.Trickplay;
 /// The trickplay cache of <see cref="TrickplayService"/>: where a video's trickplay is, what its <c>info.json</c>
 /// says, whether it is still current, and its fingerprint.
 /// </summary>
+/// <param name="options">The settings: where the cache is.</param>
 /// <param name="logger">The service's: its log lines keep their category.</param>
 public sealed class TrickplayCache(IOptionsMonitor<SfeOptions> options, ILogger<TrickplayService> logger)
 {

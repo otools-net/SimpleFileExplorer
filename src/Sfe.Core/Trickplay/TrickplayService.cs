@@ -35,6 +35,7 @@ namespace Otools.Net.Sfe.Core.Trickplay;
 /// </remarks>
 public sealed partial class TrickplayService : IDisposable
 {
+    /// <summary>The cache's folder of trickplay, in the thumbnails' cache.</summary>
     public const string FolderName = "trickplay";
 
     /// <summary>Paths one <see cref="GetStates"/> call may name.</summary>
@@ -78,6 +79,7 @@ public sealed partial class TrickplayService : IDisposable
     private int _failed;
     private DateTimeOffset? _lastPassFinished;
 
+    /// <summary>The service; it follows changes of the trickplay settings.</summary>
     public TrickplayService(
         LibraryPaths paths,
         TrickplayCache cache,
@@ -109,6 +111,7 @@ public sealed partial class TrickplayService : IDisposable
     /// <summary>Enabled and ffmpeg found.</summary>
     public bool IsAvailable => Options.Enabled && _generator.IsAvailable;
 
+    /// <summary>The job's state and counts, as the tasks page shows them.</summary>
     public TrickplayStatus Status =>
         new(
             !Options.Enabled ? TrickplayState.Disabled
@@ -198,6 +201,7 @@ public sealed partial class TrickplayService : IDisposable
     }
 
     /// <summary>Starts a pass over the folders now (after the current one, if one is running).</summary>
+    /// <param name="trigger">What asks for it, for the run history.</param>
     /// <param name="scheduleId">Schedule asking for it, for the run history.</param>
     /// <returns>false when trickplay is disabled or ffmpeg is missing.</returns>
     public bool RequestPass(TaskTrigger trigger = TaskTrigger.Manual, int? scheduleId = null)

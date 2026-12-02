@@ -8,6 +8,10 @@ using Otools.Net.Sfe.Core.Paths;
 namespace Otools.Net.Sfe.Core.Trickplay;
 
 /// <summary>The videos trickplay is made for: those of the configured folders, less the excluded ones.</summary>
+/// <param name="paths">The library's root and folders.</param>
+/// <param name="classifier">Tells videos by extension.</param>
+/// <param name="browser">Lists the folders.</param>
+/// <param name="options">The settings: folders, exclusions.</param>
 /// <param name="logger">The service's: its log lines keep their category.</param>
 public sealed class TrickplayVideos(
     LibraryPaths paths,
