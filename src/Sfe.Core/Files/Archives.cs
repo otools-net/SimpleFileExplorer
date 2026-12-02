@@ -151,10 +151,8 @@ public sealed partial class Archives(
         {
             return await WalkAsync(
                 plan,
-                new DownloadTarget(zip, cancellationToken),
+                new ZipWalk(new DownloadTarget(zip, cancellationToken), MaxBytes, null),
                 access,
-                MaxBytes,
-                null,
                 cancellationToken
             );
         }
@@ -177,28 +175,24 @@ public sealed partial class Archives(
     ) =>
         WalkAsync(
             plan,
-            new CompressTarget(writer, options, read, written, cancellationToken),
+            new ZipWalk(new CompressTarget(writer, options, read, written, cancellationToken), 0, options.Exclude),
             access,
-            0,
-            options.Exclude,
             cancellationToken
         );
 
     private async Task<ArchiveSummary> WalkAsync(
         ArchivePlan plan,
-        IZipTarget target,
+        ZipWalk walk,
         IArchiveAccess access,
-        long maxBytes,
-        string? exclude,
         CancellationToken cancellationToken
     )
     {
-        var writer = new Writer(target, access, maxBytes, exclude, logger, cancellationToken);
+        var writer = new Writer(walk, access, logger, cancellationToken);
         foreach (var item in plan.Items)
         {
             if (item.IsFolder)
                 await writer.AddFolderAsync(item.FullPath, item.RealPath, item.Path, item.EntryName);
-            else if (exclude is null || !LibraryPaths.PathComparer.Equals(item.RealPath, exclude))
+            else if (!walk.IsExcluded(item.RealPath))
                 await writer.AddFileAsync(item.FullPath, item.Path, item.EntryName);
         }
         if (writer.LeftOut.Count > 0)

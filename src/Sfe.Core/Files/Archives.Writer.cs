@@ -8,11 +8,18 @@ namespace Otools.Net.Sfe.Core.Files;
 /// <summary>The writer walking the items of a zip of <see cref="Archives"/> into it.</summary>
 public sealed partial class Archives
 {
+    /// <summary>
+    /// Where a walk writes, the zip's largest size in bytes (0: no limit), and the zip being written when it is in the
+    /// library (<see cref="Exclude"/>, a real path: never put into itself).
+    /// </summary>
+    private sealed record ZipWalk(IZipTarget Target, long MaxBytes, string? Exclude)
+    {
+        public bool IsExcluded(string real) => Exclude is not null && LibraryPaths.PathComparer.Equals(real, Exclude);
+    }
+
     private sealed class Writer(
-        IZipTarget target,
+        ZipWalk walk,
         IArchiveAccess access,
-        long maxBytes,
-        string? exclude,
         ILogger logger,
         CancellationToken cancellationToken
     )
@@ -25,7 +32,7 @@ public sealed partial class Archives
         {
             cancellationToken.ThrowIfCancellationRequested();
             // Its own entry, so that an empty folder is in the zip too.
-            await target.AddFolderAsync(entryName, Directory.GetLastWriteTime(full));
+            await walk.Target.AddFolderAsync(entryName, Directory.GetLastWriteTime(full));
             IEnumerable<FileSystemInfo> entries;
             try
             {
@@ -47,13 +54,8 @@ public sealed partial class Archives
                 var entryPath = path.Length == 0 ? entry.Name : $"{path}/{entry.Name}";
                 var entryReal = Path.Join(real, entry.Name);
                 // The server's own files and the work folder: as if they weren't there. Nor the zip being written.
-                if (
-                    access.IsProtectedReal(entryReal)
-                    || (exclude is not null && LibraryPaths.PathComparer.Equals(entryReal, exclude))
-                )
-                {
+                if (access.IsProtectedReal(entryReal) || walk.IsExcluded(entryReal))
                     continue;
-                }
                 // Links are never followed (out of the library, or round in circles).
                 if (entry.LinkTarget is not null)
                 {
@@ -103,15 +105,20 @@ public sealed partial class Archives
 
             await using (input)
             {
-                if (maxBytes > 0 && Bytes + input.Length > maxBytes)
+                if (walk.MaxBytes > 0 && Bytes + input.Length > walk.MaxBytes)
                 {
                     throw new ArchiveTooLargeException(
-                        $"The zip would be larger than the {maxBytes / 1024 / 1024:N0} MB allowed."
+                        $"The zip would be larger than the {walk.MaxBytes / 1024 / 1024:N0} MB allowed."
                     );
                 }
 
                 var counted = new CountingStream(input);
-                await target.AddFileAsync(entryName, File.GetLastWriteTime(full), counted, Path.GetExtension(full));
+                await walk.Target.AddFileAsync(
+                    entryName,
+                    File.GetLastWriteTime(full),
+                    counted,
+                    Path.GetExtension(full)
+                );
                 Bytes += counted.Total;
             }
             Files++;
@@ -126,7 +133,7 @@ public sealed partial class Archives
                 text.Append(path).Append("\r\n");
             if (LeftOut.Count > MaxLeftOutListed)
                 text.Append($"… and {LeftOut.Count - MaxLeftOutListed:N0} more.\r\n");
-            await target.AddNoteAsync(LeftOutEntry, Encoding.UTF8.GetBytes(text.ToString()));
+            await walk.Target.AddNoteAsync(LeftOutEntry, Encoding.UTF8.GetBytes(text.ToString()));
         }
     }
 
