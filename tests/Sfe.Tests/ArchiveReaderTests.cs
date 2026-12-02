@@ -53,7 +53,7 @@ public sealed class ArchiveReaderTests
             .ReadEntries(solid, ArchiveFormat.SevenZip)
             .First(found => found.Kind == ArchiveEntryKind.File);
         Assert.Throws<ArchiveException>(() =>
-            ArchiveReader.OpenEntry(solid, ArchiveFormat.SevenZip, entry, maxSevenZipList: 100).Dispose()
+            ArchiveReader.OpenEntry(solid, ArchiveFormat.SevenZip, entry, limits: new(MaxSevenZipList: 100)).Dispose()
         );
         using (ArchiveReader.OpenEntry(solid, ArchiveFormat.SevenZip, entry))
         {
@@ -372,13 +372,13 @@ public sealed class ArchiveReaderTests
             .Where(entry => entry.Kind == ArchiveEntryKind.File)
             .OrderBy(entry => entry.Locator)
             .ToList();
-        using (ArchiveReader.OpenEntry(solid, ArchiveFormat.SevenZip, sevens[0], maxSkipped: 0)) { }
+        using (ArchiveReader.OpenEntry(solid, ArchiveFormat.SevenZip, sevens[0], limits: new(MaxSkipped: 0))) { }
         var refused = Assert.Throws<ArchiveException>(() =>
-            ArchiveReader.OpenEntry(solid, ArchiveFormat.SevenZip, sevens[^1], maxSkipped: 1)
+            ArchiveReader.OpenEntry(solid, ArchiveFormat.SevenZip, sevens[^1], limits: new(MaxSkipped: 1))
         );
         Assert.IsTrue(refused.TooFar);
         Assert.Contains("extract it", refused.Message);
-        using (ArchiveReader.OpenEntry(solid, ArchiveFormat.SevenZip, sevens[^1], maxSkipped: 1 << 20)) { }
+        using (ArchiveReader.OpenEntry(solid, ArchiveFormat.SevenZip, sevens[^1], limits: new(MaxSkipped: 1 << 20))) { }
 
         // Rar: a solid one unpacks what comes before, another passes over it.
         ArchiveEntry Jpeg(string name) =>
@@ -392,7 +392,7 @@ public sealed class ArchiveReaderTests
                         TestSamples.ThirdPartyOf("sharpcompress/Rar5.solid.rar"),
                         ArchiveFormat.Rar,
                         Jpeg("Rar5.solid.rar"),
-                        maxSkipped: 1
+                        limits: new(MaxSkipped: 1)
                     )
                 )
                 .TooFar
@@ -402,7 +402,7 @@ public sealed class ArchiveReaderTests
                 TestSamples.ThirdPartyOf("sharpcompress/Rar5.rar"),
                 ArchiveFormat.Rar,
                 Jpeg("Rar5.rar"),
-                maxSkipped: 0
+                limits: new(MaxSkipped: 0)
             )
         ) { }
 
@@ -436,7 +436,7 @@ public sealed class ArchiveReaderTests
                 Assert.IsTrue(
                     Assert
                         .Throws<ArchiveException>(() =>
-                            ArchiveReader.OpenEntry(path, format, after, maxSkipped: 99_999)
+                            ArchiveReader.OpenEntry(path, format, after, limits: new(MaxSkipped: 99_999))
                         )
                         .TooFar
                 );
@@ -713,7 +713,7 @@ public sealed class ArchiveReaderTests
         long maxSkipped = long.MaxValue
     )
     {
-        using var data = ArchiveReader.OpenEntry(path, format, entry, password, maxSkipped);
+        using var data = ArchiveReader.OpenEntry(path, format, entry, password, new(maxSkipped));
         using var reader = new StreamReader(data);
         return reader.ReadToEnd();
     }

@@ -42,19 +42,17 @@ public static partial class ArchiveReader
     /// <summary>
     /// The data of <paramref name="entry"/> (as listed by <see cref="ReadEntries"/>), decrypted with
     /// <paramref name="password"/> when it is encrypted, held to its declared size. A solid 7z or rar, or a compressed
-    /// tar, unpacks the entries before it to reach it: past <paramref name="maxSkipped"/> bytes of those (as declared,
-    /// which is what the decoder produces), it is refused (<see cref="ArchiveException.TooFar"/>), before any is
-    /// unpacked.
+    /// tar, unpacks the entries before it to reach it: <paramref name="limits"/> says how much (none by default).
     /// </summary>
     public static Stream OpenEntry(
         string fullPath,
         ArchiveFormat format,
         ArchiveEntry entry,
         string? password = null,
-        long maxSkipped = long.MaxValue,
-        long maxSevenZipList = SevenZipList.DefaultMaxMegabytes * 1024L * 1024
+        EntryLimits? limits = null
     )
     {
+        var (maxSkipped, maxSevenZipList) = limits ?? new EntryLimits();
         if (entry.Kind != ArchiveEntryKind.File)
             throw new ArchiveException("Only files of an archive have data.");
         if (entry.Encrypted && string.IsNullOrEmpty(password))

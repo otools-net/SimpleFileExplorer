@@ -109,8 +109,7 @@ public static partial class ExploreEndpoints
                 format,
                 file.Entry,
                 password,
-                settings.MaxSkippedMegabytes * 1024L * 1024,
-                maxList
+                new EntryLimits(settings.MaxSkippedMegabytes * 1024L * 1024, maxList)
             );
             var buffer = new byte[64 * 1024];
             for (long read = 0, got; read < TryBytes && (got = data.Read(buffer)) > 0; read += got) { }

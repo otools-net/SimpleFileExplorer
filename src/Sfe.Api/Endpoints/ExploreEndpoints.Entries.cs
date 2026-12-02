@@ -344,8 +344,10 @@ public static partial class ExploreEndpoints
                         format,
                         file.Entry,
                         password,
-                        settings.MaxSkippedMegabytes * 1024L * 1024,
-                        settings.MaxSevenZipListMegabytes * 1024L * 1024
+                        new EntryLimits(
+                            settings.MaxSkippedMegabytes * 1024L * 1024,
+                            settings.MaxSevenZipListMegabytes * 1024L * 1024
+                        )
                     ),
                     file
                 );
