@@ -227,9 +227,10 @@ export class DuplicatesPanelComponent {
 
     protected readonly status = computed(() => duplicatesStatus(this.first(), this.failure()));
     /** For the tab. */
-    readonly badge = computed(() =>
-        this.first()?.summary?.groups ? this.first()!.summary!.groups.toLocaleString() : '',
-    );
+    readonly badge = computed(() => {
+        const groups = this.first()?.summary?.groups;
+        return groups ? groups.toLocaleString() : '';
+    });
 
     async load({ append = false } = {}): Promise<void> {
         const current = append ? this.generation : ++this.generation;

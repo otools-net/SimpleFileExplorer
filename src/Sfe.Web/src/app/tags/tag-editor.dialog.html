@@ -120,25 +120,26 @@
                     <p class="form-error" role="alert">{{ error() }}</p>
                 }
             </form>
-            @if (tag() && !tag()!.isBuiltIn) {
+            @let editing = tag();
+            @if (editing && !editing.isBuiltIn) {
                 <button
                     sheetFooter
                     type="button"
                     class="button danger"
                     title="Delete this tag and remove it from its files (asks first)."
                     i18n-title
-                    (click)="delete()"
+                    (click)="delete(editing)"
                     i18n
                 >Delete</button>
             }
-            @if (tag()) {
+            @if (editing) {
                 <button
                     sheetFooter
                     type="button"
                     class="button"
                     title="Search for the files with this tag."
                     i18n-title
-                    (click)="find()"
+                    (click)="find(editing)"
                 ><svg sfeIcon="search"></svg><ng-container i18n>Find files</ng-container></button>
             }
             <span sheetFooter class="spacer"></span>

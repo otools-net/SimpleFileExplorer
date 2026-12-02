@@ -1,12 +1,13 @@
 <sfe-sheet #sheet heading="Tags" i18n-heading [subtitle]="name()">
     <div class="tag-groups">
-        @if (!current()) {
+        @let shown = current();
+        @if (!shown) {
             <div class="tag-loading"><span class="spinner"></span></div>
-        } @else if (!current()!.tags.length) {
+        } @else if (!shown.tags.length) {
             <p class="muted" i18n>No tags yet. Add one below: tags inherit from their parent tags, so a few
             well-chosen tags go a long way.</p>
         } @else {
-            @for (group of current()!.groups; track $index) {
+            @for (group of shown.groups; track $index) {
                 <section class="tag-group">
                     <h3>{{ group.category?.displayName ?? tagsHeading }}</h3>
                     <div class="tag-list">

@@ -73,9 +73,11 @@ export class WizardComponent implements OnInit {
     readonly number = computed(() => {
         const stage = this.stage();
         if (stage.kind === 'end') return null;
-        const index = stage.kind === 'review' ? this.steps().length : this.steps().indexOf(this.current()!);
+        const index = stage.kind === 'review' ? this.steps().length : this.stepIndex();
         return { at: index + 1, of: this.steps().length + 1 };
     });
+    /** Back is offered from the second step on. */
+    readonly canGoBack = computed(() => (this.number()?.at ?? 0) > 1);
     readonly canGoOn = computed(() => {
         const step = this.current();
         return !this.busy() && (step ? step.valid(this.draft()) : this.stage().kind === 'review');
@@ -119,7 +121,8 @@ export class WizardComponent implements OnInit {
         event?.preventDefault();
         if (!this.canGoOn()) return;
         if (this.stage().kind === 'review') return this.finish();
-        const step = this.current()!;
+        const step = this.current();
+        if (!step) return;
         if (step.check && !(await this.check(step))) return;
         const following = this.steps()[this.steps().indexOf(step) + 1];
         this.go(following ? { kind: 'step', id: following.id } : { kind: 'review' });
@@ -129,9 +132,15 @@ export class WizardComponent implements OnInit {
         const steps = this.steps();
         if (this.stage().kind === 'review') this.go({ kind: 'step', id: steps[steps.length - 1].id });
         else {
-            const index = steps.indexOf(this.current()!);
+            const index = this.stepIndex();
             if (index > 0) this.go({ kind: 'step', id: steps[index - 1].id });
         }
+    }
+
+    /** The index of the step shown among `steps`; -1 on the review or the end. */
+    private stepIndex(): number {
+        const stage = this.stage();
+        return stage.kind === 'step' ? this.steps().findIndex((step) => step.id === stage.id) : -1;
     }
 
     /** Goes to a step from the review ("Change"). */

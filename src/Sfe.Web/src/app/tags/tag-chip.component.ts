@@ -18,7 +18,7 @@ import { textOn } from './tags';
         '[class.hidden-tag]': 'tag().isHidden',
         '[attr.data-tag-id]': 'tag().id',
         '[style.--chip-bg]': 'color()?.hex ?? null',
-        '[style.--chip-text]': 'color() ? textOn(color()!.hex) : null',
+        '[style.--chip-text]': 'textColor()',
     },
     template: `
         @if (clickable()) {
@@ -61,6 +61,10 @@ export class TagChipComponent {
         const slug = this.tag().color;
         return slug ? (this.config.config()?.tagColors.find((color) => color.slug === slug) ?? null) : null;
     });
-    protected readonly textOn = textOn;
+    /** The text's color on the chip's: dark or light. */
+    protected readonly textColor = computed(() => {
+        const color = this.color();
+        return color ? textOn(color.hex) : null;
+    });
     protected readonly Boolean = Boolean;
 }

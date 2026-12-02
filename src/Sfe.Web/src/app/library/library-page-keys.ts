@@ -167,6 +167,7 @@ export class LibraryPageKeys {
     /** The keys of the page: search (/), its help (?), the parent and sibling folders, Escape. */
     private onPlaceKey(event: KeyboardEvent, focusSearch: () => void): void {
         const { path, q } = this.store.route();
+        const siblings = this.store.siblings();
         if (event.key === '/') {
             event.preventDefault();
             focusSearch();
@@ -176,8 +177,8 @@ export class LibraryPageKeys {
         } else if ((event.key === 'Backspace' || (event.altKey && event.key === 'ArrowUp')) && !q && path) {
             event.preventDefault();
             if (!this.store.passesThrough(parentPath(path))) this.store.navigate({ path: parentPath(path) });
-        } else if ((event.key === '[' || event.key === ']') && !q && this.store.siblings()) {
-            const sibling = event.key === '[' ? this.store.siblings()!.previous : this.store.siblings()!.next;
+        } else if ((event.key === '[' || event.key === ']') && !q && siblings) {
+            const sibling = event.key === '[' ? siblings.previous : siblings.next;
             if (sibling) this.store.navigate({ path: sibling.path });
         } else if (event.key === 'Escape') {
             if (this.popovers.open()) this.popovers.close();

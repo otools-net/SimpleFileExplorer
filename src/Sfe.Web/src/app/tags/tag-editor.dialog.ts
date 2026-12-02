@@ -68,8 +68,10 @@ export class TagEditorDialog {
     private result: TagEditResult = null;
     private resolveOpen: ((result: TagEditResult) => void) | null = null;
 
-    protected readonly excludeFromParents = () =>
-        new Set([...(this.tag() ? [this.tag()!.id] : []), ...this.parents().map((p) => p.id)]);
+    protected readonly excludeFromParents = (): Set<number> => {
+        const tag = this.tag();
+        return new Set([...(tag ? [tag.id] : []), ...this.parents().map((p) => p.id)]);
+    };
     protected readonly addParent = async (option: TagOption) => {
         if (option.tag) this.parents.update((parents) => [...parents, option.tag!]);
     };
@@ -151,8 +153,7 @@ export class TagEditorDialog {
         }
     }
 
-    protected async delete(): Promise<void> {
-        const tag = this.tag()!;
+    protected async delete(tag: TagDetails): Promise<void> {
         const uses = removedFrom(tag.fileCount, this.config.can(Rights.useConnections));
         const question = uses
             ? $localize`Delete the tag “${tag.displayName}:tag:”? ${uses}:uses: This cannot be undone.`
@@ -168,8 +169,7 @@ export class TagEditorDialog {
         }
     }
 
-    protected find(): void {
-        const tag = this.tag()!;
+    protected find(tag: TagDetails): void {
         if (!this.dialogs.closeAll()) return;
         this.store.navigate({ q: tagQuery(tag) });
     }

@@ -51,9 +51,10 @@ export class SimilarPanelComponent {
     protected readonly running = computed(() => this.result()?.status.state === 'running');
     protected readonly status = computed(() => similarStatus(this.result(), this.failure()));
     /** For the tab. */
-    readonly badge = computed(() =>
-        this.result()?.summary?.groups ? this.result()!.summary!.groups.toLocaleString() : '',
-    );
+    readonly badge = computed(() => {
+        const groups = this.result()?.summary?.groups;
+        return groups ? groups.toLocaleString() : '';
+    });
 
     protected readonly size = formatSize;
     protected readonly duration = formatDuration;

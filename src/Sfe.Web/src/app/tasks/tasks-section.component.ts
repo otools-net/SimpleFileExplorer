@@ -121,10 +121,13 @@ export class TasksSectionComponent {
     );
 
     /** The counts on the tabs: tasks running, schedules. */
-    readonly badges = computed((): Partial<Record<TasksTab, string>> => ({
-        tasks: this.runningCount() ? String(this.runningCount()) : '',
-        schedules: this.overview()?.schedules.length ? String(this.overview()!.schedules.length) : '',
-    }));
+    readonly badges = computed((): Partial<Record<TasksTab, string>> => {
+        const schedules = this.overview()?.schedules.length;
+        return {
+            tasks: this.runningCount() ? String(this.runningCount()) : '',
+            schedules: schedules ? String(schedules) : '',
+        };
+    });
 
     /** What runs and the next thing planned, at the top: the user sees when the server will be busy next. */
     protected readonly summary = computed(() => {
