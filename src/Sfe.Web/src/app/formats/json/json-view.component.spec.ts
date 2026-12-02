@@ -4,7 +4,7 @@ import { ApiError } from '../../core/api.service';
 import { TextAccess, TextFile } from '../format.models';
 import { ApiMock, item, loadConfig, mockApi, settle, testProviders } from '../../../testing/fakes';
 import { FILE_VIEW_HOST, JSON_FORMAT } from '../formats';
-import { READING_KEY } from '../reading/reading.service';
+import { READING_KEY, ReadingService } from '../reading/reading.service';
 import { JSON_MODE_KEY, JsonViewComponent } from './json-view.component';
 
 const DOCUMENT =
@@ -107,6 +107,52 @@ describe('JsonViewComponent', () => {
         const up = await keydown(tree(), 'ArrowUp');
         expect(up.defaultPrevented).toBe(true);
         expect(row('/days').getAttribute('aria-selected')).toBe('true');
+    });
+
+    it('goes to the ends, by pages, closes with ← and space, opens all with *, Enter shows the source', async () => {
+        await show();
+        const selected = () => rows().findIndex((shown) => shown.getAttribute('aria-selected') === 'true');
+
+        await keydown(tree(), 'End');
+        expect(selected()).toBe(9);
+        await keydown(tree(), 'Home');
+        expect(selected()).toBe(0);
+        await keydown(tree(), 'PageDown');
+        expect(selected()).toBe(9);
+        await keydown(tree(), 'PageUp');
+        expect(selected()).toBe(0);
+
+        for (let step = 0; step < 3; step++) await keydown(tree(), 'ArrowDown');
+        expect(row('/days').getAttribute('aria-selected')).toBe('true');
+        await keydown(tree(), 'ArrowLeft');
+        expect(keysShown()).toEqual(['$', 'name', 'id', 'days']);
+        await keydown(tree(), ' ');
+        expect(keysShown()).toHaveLength(10);
+        await keydown(tree(), ' ');
+        expect(keysShown()).toHaveLength(4);
+        await keydown(tree(), '*');
+        expect(keysShown()).toHaveLength(10);
+
+        const enter = await keydown(tree(), 'Enter');
+        expect(enter.defaultPrevented).toBe(true);
+        await vi.waitFor(() => expect(view().state.selection.main.from).toBe(DOCUMENT.indexOf('"days"')));
+        expect(element.getAttribute('data-mode')).toBe('split');
+    });
+
+    it('changes the text size with Ctrl and +, − or 0, not the page zoom', async () => {
+        await show();
+        const reading = TestBed.inject(ReadingService);
+        const size = reading.preferences().code.size;
+
+        expect((await keydown(element, '=', { ctrlKey: true })).defaultPrevented).toBe(true);
+        expect(reading.preferences().code.size).toBe(size + 1);
+        await keydown(element, '-', { ctrlKey: true });
+        await keydown(element, '_', { ctrlKey: true });
+        expect(reading.preferences().code.size).toBe(size - 1);
+        await keydown(element, '0', { metaKey: true });
+        expect(reading.preferences().code.size).toBe(size);
+        expect((await keydown(element, '=', { ctrlKey: true, altKey: true })).defaultPrevented).toBe(false);
+        expect((await keydown(element, '9', { ctrlKey: true })).defaultPrevented).toBe(false);
     });
 
     it('filters on keys and values', async () => {
