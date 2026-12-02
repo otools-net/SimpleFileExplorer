@@ -1,0 +1,101 @@
+import { ApiRequests } from './api-requests';
+import { API_BASE } from './api-requests';
+import { params, withQuery } from './api-query';
+import {
+    ExcludedFolder,
+    ExclusionKind,
+    FolderCover,
+    FolderSiblings,
+    IndexedFolder,
+    RemovedFromIndex,
+    ScanStatus,
+    SearchAsk,
+    BrowseAsk,
+    SearchResults,
+    SortField,
+    ConnectionSearchResults,
+} from '../library/library.models';
+import { LogQuery, LogSearchResult } from '../logs/log.models';
+import { TaskOverview, TaskRunDetails, TaskSchedule, TaskScheduleInput } from '../tasks/task.models';
+import { ClientConfig } from './config.models';
+import { DirectoryListing, FolderExclusions } from './models';
+import { TaskActionResult, TaskInfo, TaskKind, TaskRunPage } from './task.models';
+import { helpFile } from '../help/help-files';
+import { HelpIndex } from '../help/help.models';
+import { SyncDryRunPage, SyncJobInput, SyncJobView } from './sync.models';
+
+/**
+ * The routes of the library (the base of `Api`): the client's configuration, the help, browsing and searching, the
+ * index, the tasks, the sync jobs and the logs.
+ */
+export abstract class LibraryRoutes extends ApiRequests {
+    config = () => this.get<ClientConfig>('config');
+    /** The help (no redirect: its page tells a 401 itself); a page of it as Markdown: `helpPage`. */
+    helpIndex = () => this.get<HelpIndex>('help', {}, undefined, false);
+    helpPage = (path: string, signal?: AbortSignal) =>
+        this.send(this.http.get(API_BASE + helpFile(path), { responseType: 'text' }), signal, false);
+
+    browse = (query: BrowseAsk, signal?: AbortSignal) => this.get<DirectoryListing>('browse', query, signal);
+    /** The folders around `path` in its parent, in the given sort. */
+    siblings = (query: { path: string; sort: SortField; desc: boolean }, signal?: AbortSignal) =>
+        this.get<FolderSiblings>('browse/siblings', query, signal);
+    /** The first pictures of each folder of `paths` that exists (folder cards). */
+    folderCovers = (paths: string[], signal?: AbortSignal) =>
+        this.post<FolderCover[]>('browse/covers', { paths }, signal);
+    /** `after`: the `next` value of the previous page; a connection's files: `connectionSearch` (its index). */
+    search = (query: SearchAsk, signal?: AbortSignal) => this.get<SearchResults>('search', query, signal);
+    connectionSearch = (id: number, query: SearchAsk, signal?: AbortSignal) =>
+        this.getOrRefused<ConnectionSearchResults>(`connections/${id}/search`, query, signal);
+
+    scanStatus = () => this.get<ScanStatus>('scan');
+    startScan = (path: string) => this.post<ScanStatus>('scan', { path });
+    cancelScan = () => this.delete<ScanStatus>('scan');
+    /** What the index holds of a folder (counts), before removing it. */
+    indexedFolder = (path: string) => this.get<IndexedFolder>('index/folder', { path });
+    /** Removes a folder from the index (not the disk); `exclude` keeps scans out too. A scan running: its status. */
+    removeFromIndex = (path: string, exclude: boolean) =>
+        this.delete<RemovedFromIndex | ScanStatus>(`index/folder?${params({ path, exclude }).toString()}`);
+
+    /** Every folder kept out of scans, trickplay or thumbnails in the space (those the session sees). */
+    folderExclusions = () => this.get<ExcludedFolder[]>('index/exclusions');
+    /** Keeps a folder out of scans, trickplay or thumbnails (true) or lets it in again (false); absent kinds stay. */
+    setFolderExclusions = (path: string, changes: Partial<Record<ExclusionKind, boolean>>) =>
+        this.put<FolderExclusions>('index/exclusions', { path, ...changes });
+
+    /** The background tasks, their schedules and the server's clock. */
+    tasks = () => this.get<TaskOverview>('tasks');
+    /** Resolves with the result also when the task could not start (409). */
+    startTask = (task: TaskKind, path: string | null = null) =>
+        this.post<TaskActionResult>(`tasks/${task}/start?${params({ path }).toString()}`);
+    /** Resolves with the task also when it wasn't running (409). */
+    cancelTask = (task: TaskKind) => this.post<TaskInfo>(`tasks/${task}/cancel`);
+    createSchedule = (schedule: TaskScheduleInput) => this.post<TaskSchedule>('tasks/schedules', schedule);
+    updateSchedule = (id: number, schedule: TaskScheduleInput) =>
+        this.put<TaskSchedule>(`tasks/schedules/${id}`, schedule);
+    deleteSchedule = (id: number) => this.delete<void>(`tasks/schedules/${id}`);
+    /** The next runs of a schedule being edited; rejects with its validation errors. */
+    previewSchedule = (schedule: TaskScheduleInput) =>
+        this.post<{ runs: string[] }>('tasks/schedules/preview', schedule);
+    /** Runs newest first; `before`: the `next` value of the previous page. */
+    taskRuns = (query: { task: TaskKind | null; before: number | null }) => this.get<TaskRunPage>('tasks/runs', query);
+    taskRun = (id: number) => this.get<TaskRunDetails>(`tasks/runs/${id}`);
+    clearTaskRuns = () => this.delete<void>('tasks/runs');
+
+    /** Saved sync jobs; a 409 (the job runs, a connection to sign in to again) rejects. */
+    syncJobs = () => this.get<SyncJobView[]>('sync-jobs');
+    syncJob = (id: number) => this.get<SyncJobView>(`sync-jobs/${id}`);
+    saveSyncJob = (id: number | null, job: SyncJobInput) =>
+        this.changeOrRefused<SyncJobView>(
+            id === null ? 'POST' : 'PUT',
+            id === null ? 'sync-jobs' : `sync-jobs/${id}`,
+            job,
+        );
+    deleteSyncJob = (id: number) => this.changeOrRefused<void>('DELETE', `sync-jobs/${id}`);
+    runSyncJob = (id: number, how: { dryRun?: boolean; allowDeletes?: boolean } = {}) =>
+        this.changeOrRefused<SyncJobView>('POST', withQuery(`sync-jobs/${id}/run`, how));
+    cancelSyncJob = (id: number) => this.changeOrRefused<void>('POST', `sync-jobs/${id}/cancel`);
+    syncDryRun = (id: number, after: number | null) =>
+        this.get<SyncDryRunPage>(`sync-jobs/${id}/dry-run`, { after, limit: 200 });
+
+    logs = (query: LogQuery, signal?: AbortSignal) => this.get<LogSearchResult>('logs', { ...query }, signal);
+}
