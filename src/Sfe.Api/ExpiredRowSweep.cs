@@ -23,18 +23,24 @@ internal sealed class ExpiredRowSweep(
     {
         using var timer = new PeriodicTimer(Interval);
         while (await timer.WaitForNextTickAsync(stoppingToken))
+            await TrySweepAsync(stoppingToken);
+    }
+
+    /// <summary>
+    /// One sweep; a failure is logged (the database may be away: an update due, a server restarting), and the next
+    /// hour tries again.
+    /// </summary>
+    private async Task TrySweepAsync(CancellationToken stoppingToken)
+    {
+        try
         {
-            try
-            {
-                await links.SweepAsync(stoppingToken);
-                var days = Math.Max(1, security.CurrentValue.SessionDays) + 1;
-                await sessions.SweepAsync(TimeSpan.FromDays(days), stoppingToken);
-            }
-            catch (Exception error) when (error is not OperationCanceledException)
-            {
-                // The database may be away (an update due, a server restarting): the next hour tries again.
-                logger.LogWarning(error, "Could not remove the expired share links and sessions");
-            }
+            await links.SweepAsync(stoppingToken);
+            var days = Math.Max(1, security.CurrentValue.SessionDays) + 1;
+            await sessions.SweepAsync(TimeSpan.FromDays(days), stoppingToken);
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            logger.LogWarning(error, "Could not remove the expired share links and sessions");
         }
     }
 }

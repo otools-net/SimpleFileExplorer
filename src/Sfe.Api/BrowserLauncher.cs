@@ -52,17 +52,29 @@ internal static class BrowserLauncher
         if (BrowserUrl(address) is not { } url)
             return;
         var target = newInstall ? app.Services.GetRequiredService<LocalSetupLink>().UrlFor(url) : url;
+        // Not while an update is due: the session routes wait for it.
+        if (!updateDue && await TryFastSignInAsync(app) is { } token)
+            target = $"{url}{FastSignIn.Route}?token={token}";
+        TryOpen(app, target, url);
+    }
+
+    /// <summary>A one-time sign-in token if fast sign-in applies; null when the accounts can't be read.</summary>
+    private static async Task<string?> TryFastSignInAsync(WebApplication app)
+    {
         try
         {
-            // Not while an update is due: the session routes wait for it.
-            if (!updateDue && await app.Services.GetRequiredService<FastSignIn>().IssueAsync() is { } token)
-                target = $"{url}{FastSignIn.Route}?token={token}";
+            return await app.Services.GetRequiredService<FastSignIn>().IssueAsync();
         }
         catch (Exception ex)
         {
             app.Logger.LogWarning(ex, "Fast sign-in skipped: cannot read the accounts");
+            return null;
         }
+    }
 
+    /// <summary>The default browser opened on <paramref name="target"/>; else the log gives the address.</summary>
+    private static void TryOpen(WebApplication app, string target, string url)
+    {
         try
         {
             Process.Start(new ProcessStartInfo(target) { UseShellExecute = true })?.Dispose();
