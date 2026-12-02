@@ -6,19 +6,29 @@ namespace Otools.Net.Sfe.Core.Connections.FileServers;
 /// </summary>
 public sealed class MappedStream(Stream inner, Func<Exception, RemoteStorageException?> map) : Stream
 {
+    /// <inheritdoc/>
     public override bool CanRead => inner.CanRead;
+
+    /// <inheritdoc/>
     public override bool CanSeek => false;
+
+    /// <inheritdoc/>
     public override bool CanWrite => inner.CanWrite;
+
+    /// <inheritdoc/>
     public override long Length => inner.Length;
 
+    /// <inheritdoc/>
     public override long Position
     {
         get => inner.Position;
         set => throw new NotSupportedException();
     }
 
+    /// <inheritdoc/>
     public override int Read(byte[] buffer, int offset, int count) => Mapped(() => inner.Read(buffer, offset, count));
 
+    /// <inheritdoc/>
     public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
     {
         try
@@ -31,9 +41,11 @@ public sealed class MappedStream(Stream inner, Func<Exception, RemoteStorageExce
         }
     }
 
+    /// <inheritdoc/>
     public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
         ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
 
+    /// <inheritdoc/>
     public override void Write(byte[] buffer, int offset, int count) =>
         Mapped(() =>
         {
@@ -41,6 +53,7 @@ public sealed class MappedStream(Stream inner, Func<Exception, RemoteStorageExce
             return 0;
         });
 
+    /// <inheritdoc/>
     public override async ValueTask WriteAsync(
         ReadOnlyMemory<byte> buffer,
         CancellationToken cancellationToken = default
@@ -56,9 +69,11 @@ public sealed class MappedStream(Stream inner, Func<Exception, RemoteStorageExce
         }
     }
 
+    /// <inheritdoc/>
     public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
         WriteAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
 
+    /// <inheritdoc/>
     public override void Flush() =>
         Mapped(() =>
         {
@@ -66,6 +81,7 @@ public sealed class MappedStream(Stream inner, Func<Exception, RemoteStorageExce
             return 0;
         });
 
+    /// <inheritdoc/>
     public override async Task FlushAsync(CancellationToken cancellationToken)
     {
         try
@@ -78,10 +94,13 @@ public sealed class MappedStream(Stream inner, Func<Exception, RemoteStorageExce
         }
     }
 
+    /// <inheritdoc/>
     public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
 
+    /// <inheritdoc/>
     public override void SetLength(long value) => throw new NotSupportedException();
 
+    /// <inheritdoc/>
     public override async ValueTask DisposeAsync()
     {
         try
@@ -95,6 +114,7 @@ public sealed class MappedStream(Stream inner, Func<Exception, RemoteStorageExce
         await base.DisposeAsync();
     }
 
+    /// <inheritdoc/>
     protected override void Dispose(bool disposing)
     {
         if (disposing)

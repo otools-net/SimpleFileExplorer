@@ -16,6 +16,7 @@ public sealed class FileServerLease : IDisposable
         _pooled = pooled;
     }
 
+    /// <summary>The session lent.</summary>
     public IFileServerSession Session => _pooled.Session!;
 
     /// <summary>Gives the session back to be lent again.</summary>

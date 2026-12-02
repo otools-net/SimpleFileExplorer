@@ -16,6 +16,7 @@ public sealed class FileServerStorage : IRemoteStorage
     /// <param name="connect">Opens the session, signed in: called once, at the first call.</param>
     /// <param name="top">The server's folder the connection was made on (absolute): paths are below it and
     /// <paramref name="rootPath"/>.</param>
+    /// <param name="rootPath">The connection's root folder, below <paramref name="top"/>.</param>
     /// <param name="serverName">How messages name the server: "SFTP server".</param>
     public FileServerStorage(
         Func<CancellationToken, Task<IFileServerSession>> connect,
@@ -29,6 +30,7 @@ public sealed class FileServerStorage : IRemoteStorage
         _uploads = new FileServerUploads(_tree, _writes);
     }
 
+    /// <inheritdoc/>
     public async Task<RemotePage> ListAsync(string path, string? cursor, CancellationToken cancellationToken)
     {
         if (await _tree.EntryAsync(path, cancellationToken) is not { IsFolder: true })
@@ -39,9 +41,11 @@ public sealed class FileServerStorage : IRemoteStorage
         return new RemotePage([.. items], null);
     }
 
+    /// <inheritdoc/>
     public async Task<RemoteItem?> GetAsync(string path, CancellationToken cancellationToken) =>
         await _tree.EntryAsync(path, cancellationToken) is { } entry ? FileServerTree.ItemOf(path, entry) : null;
 
+    /// <inheritdoc/>
     public async Task<RemoteContent> OpenReadAsync(string path, RemoteRange? range, CancellationToken cancellationToken)
     {
         if (await _tree.EntryAsync(path, cancellationToken) is not { IsFolder: false } entry)
@@ -69,21 +73,26 @@ public sealed class FileServerStorage : IRemoteStorage
         return new RemoteContent(served, length, total, new RemoteRange(from, last));
     }
 
+    /// <inheritdoc/>
     public Task<string> BeginUploadAsync(string path, long length, CancellationToken cancellationToken) =>
         _uploads.BeginAsync(path, cancellationToken);
 
+    /// <inheritdoc/>
     public Task AppendUploadAsync(string upload, long offset, Stream part, CancellationToken cancellationToken) =>
         _uploads.AppendAsync(upload, offset, part, cancellationToken);
 
+    /// <inheritdoc/>
     public Task<RemoteItem> FinishUploadAsync(
         string upload,
         RemoteUploadTarget target,
         CancellationToken cancellationToken
     ) => _uploads.FinishAsync(upload, target, cancellationToken);
 
+    /// <inheritdoc/>
     public Task<RemoteItem> CreateFolderAsync(string path, CancellationToken cancellationToken) =>
         _writes.CreateFolderAsync(path, cancellationToken);
 
+    /// <inheritdoc/>
     public Task<RemoteItem> MoveAsync(
         string from,
         string to,
@@ -94,6 +103,7 @@ public sealed class FileServerStorage : IRemoteStorage
             ? throw new RemoteStorageException(RemoteErrorKind.NotFound, "The connection's top can't be moved.")
             : _writes.MoveAsync(from, to, conflict, cancellationToken);
 
+    /// <inheritdoc/>
     public Task<RemoteItem> CopyAsync(
         string from,
         string to,
@@ -102,14 +112,17 @@ public sealed class FileServerStorage : IRemoteStorage
     ) =>
         throw new RemoteStorageException(RemoteErrorKind.NotSupported, $"An {_tree.ServerName} copies nothing itself.");
 
+    /// <inheritdoc/>
     public Task DeleteAsync(string path, CancellationToken cancellationToken) =>
         path.Length == 0
             ? throw new RemoteStorageException(RemoteErrorKind.Refused, "The connection's top can't be deleted.")
             : _writes.DeleteAsync(path, cancellationToken);
 
+    /// <inheritdoc/>
     public Task<RemoteContent?> ThumbnailAsync(string path, int size, CancellationToken cancellationToken) =>
         throw new RemoteStorageException(RemoteErrorKind.NotSupported, $"An {_tree.ServerName} makes no thumbnails.");
 
+    /// <inheritdoc/>
     public Task<RemoteChanges> ChangesAsync(string? cursor, CancellationToken cancellationToken) =>
         throw new RemoteStorageException(RemoteErrorKind.NotSupported, $"An {_tree.ServerName} tells no changes.");
 
@@ -120,5 +133,6 @@ public sealed class FileServerStorage : IRemoteStorage
         return await session.SpaceAsync(_tree.Full(""), cancellationToken);
     }
 
+    /// <inheritdoc/>
     public ValueTask DisposeAsync() => _tree.DisposeAsync();
 }
