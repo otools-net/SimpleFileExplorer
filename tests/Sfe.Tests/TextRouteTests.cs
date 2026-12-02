@@ -108,9 +108,7 @@ public sealed class TextRouteTests
             (
                 await rules.SetAsync(
                     tenant,
-                    "SpecialDir",
-                    FolderPrincipalRef.Group(users.Id),
-                    FolderLevel.Hidden,
+                    new FolderRuleUpdate("SpecialDir", FolderPrincipalRef.Group(users.Id), FolderLevel.Hidden),
                     null,
                     Token
                 )
@@ -119,7 +117,12 @@ public sealed class TextRouteTests
         Assert.AreEqual(
             AccessStatus.Ok,
             (
-                await rules.SetAsync(tenant, "Media", FolderPrincipalRef.Group(users.Id), FolderLevel.Read, null, Token)
+                await rules.SetAsync(
+                    tenant,
+                    new FolderRuleUpdate("Media", FolderPrincipalRef.Group(users.Id), FolderLevel.Read),
+                    null,
+                    Token
+                )
             ).Status
         );
         Assert.AreEqual(
@@ -127,9 +130,7 @@ public sealed class TextRouteTests
             (
                 await rules.SetAsync(
                     tenant,
-                    "Media",
-                    FolderPrincipalRef.Group(editors.Id),
-                    FolderLevel.Read,
+                    new FolderRuleUpdate("Media", FolderPrincipalRef.Group(editors.Id), FolderLevel.Read),
                     null,
                     Token
                 )

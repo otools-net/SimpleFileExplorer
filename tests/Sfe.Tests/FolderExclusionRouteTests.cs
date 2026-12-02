@@ -59,9 +59,7 @@ public sealed class FolderExclusionRouteTests
             (
                 await rules.SetAsync(
                     tenant,
-                    "SpecialDir",
-                    FolderPrincipalRef.Group(administrators.Id),
-                    FolderLevel.Hidden,
+                    new FolderRuleUpdate("SpecialDir", FolderPrincipalRef.Group(administrators.Id), FolderLevel.Hidden),
                     null,
                     Token
                 )

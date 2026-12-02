@@ -89,9 +89,7 @@ public sealed class TrashRouteTests
             (
                 await _rules.SetAsync(
                     _tenant,
-                    "SpecialDir",
-                    FolderPrincipalRef.Group(cleaners.Id),
-                    FolderLevel.Hidden,
+                    new FolderRuleUpdate("SpecialDir", FolderPrincipalRef.Group(cleaners.Id), FolderLevel.Hidden),
                     null,
                     Token
                 )
@@ -200,9 +198,7 @@ public sealed class TrashRouteTests
             (
                 await _rules.SetAsync(
                     _tenant,
-                    "ChildDir",
-                    FolderPrincipalRef.Group(guests),
-                    FolderLevel.Hidden,
+                    new FolderRuleUpdate("ChildDir", FolderPrincipalRef.Group(guests), FolderLevel.Hidden),
                     null,
                     Token
                 )
@@ -342,6 +338,13 @@ public sealed class TrashRouteTests
     private async Task RuleAsync(string path, FolderLevel level) =>
         Assert.AreEqual(
             AccessStatus.Ok,
-            (await _rules.SetAsync(_tenant, path, FolderPrincipalRef.Group(_users), level, null, Token)).Status
+            (
+                await _rules.SetAsync(
+                    _tenant,
+                    new FolderRuleUpdate(path, FolderPrincipalRef.Group(_users), level),
+                    null,
+                    Token
+                )
+            ).Status
         );
 }

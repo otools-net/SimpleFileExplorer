@@ -282,9 +282,7 @@ public sealed class FileRouteTests
             (
                 await _rules.SetAsync(
                     _tenant,
-                    "ChildDir",
-                    FolderPrincipalRef.Account(_aliceId),
-                    FolderLevel.Write,
+                    new FolderRuleUpdate("ChildDir", FolderPrincipalRef.Account(_aliceId), FolderLevel.Write),
                     null,
                     Token
                 )
@@ -300,9 +298,7 @@ public sealed class FileRouteTests
             (
                 await _rules.SetAsync(
                     _tenant,
-                    "ChildDir/Private",
-                    FolderPrincipalRef.Group(guests),
-                    FolderLevel.Hidden,
+                    new FolderRuleUpdate("ChildDir/Private", FolderPrincipalRef.Group(guests), FolderLevel.Hidden),
                     null,
                     Token
                 )
@@ -427,7 +423,14 @@ public sealed class FileRouteTests
     private async Task RuleAsync(string path, FolderLevel level) =>
         Assert.AreEqual(
             AccessStatus.Ok,
-            (await _rules.SetAsync(_tenant, path, FolderPrincipalRef.Group(_users), level, null, Token)).Status
+            (
+                await _rules.SetAsync(
+                    _tenant,
+                    new FolderRuleUpdate(path, FolderPrincipalRef.Group(_users), level),
+                    null,
+                    Token
+                )
+            ).Status
         );
 
     private bool TryLinkFolder(string link, string target)

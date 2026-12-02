@@ -93,9 +93,7 @@ public sealed class FlashRouteTests
             (
                 await rules.SetAsync(
                     tenant,
-                    "SpecialDir",
-                    FolderPrincipalRef.Group(_users),
-                    FolderLevel.Hidden,
+                    new FolderRuleUpdate("SpecialDir", FolderPrincipalRef.Group(_users), FolderLevel.Hidden),
                     null,
                     Token
                 )
@@ -106,9 +104,7 @@ public sealed class FlashRouteTests
             (
                 await rules.SetAsync(
                     tenant,
-                    "Games/Run/secret",
-                    FolderPrincipalRef.Group(_users),
-                    FolderLevel.Hidden,
+                    new FolderRuleUpdate("Games/Run/secret", FolderPrincipalRef.Group(_users), FolderLevel.Hidden),
                     null,
                     Token
                 )
@@ -226,9 +222,7 @@ public sealed class FlashRouteTests
                 (await _factory.Services.GetRequiredService<AccessService>().GetTenantsAsync(Token))
                     .Single(t => t.IsDefault)
                     .Id,
-                "Games/Run",
-                FolderPrincipalRef.Group(_users),
-                FolderLevel.Hidden,
+                new FolderRuleUpdate("Games/Run", FolderPrincipalRef.Group(_users), FolderLevel.Hidden),
                 null,
                 Token
             );

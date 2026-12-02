@@ -432,5 +432,8 @@ public sealed class FileJobRouteTests
     }
 
     private async Task RuleAsync(FolderPrincipalRef principal, string path, FolderLevel level) =>
-        Assert.AreEqual(AccessStatus.Ok, (await _rules.SetAsync(_tenant, path, principal, level, null, Token)).Status);
+        Assert.AreEqual(
+            AccessStatus.Ok,
+            (await _rules.SetAsync(_tenant, new FolderRuleUpdate(path, principal, level), null, Token)).Status
+        );
 }

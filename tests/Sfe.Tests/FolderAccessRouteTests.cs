@@ -301,12 +301,15 @@ public sealed class FolderAccessRouteTests
         )
             .Value!
             .Id;
-        await _rules.SetAsync(_tenant, "Media", FolderPrincipalRef.Group(cleaners), FolderLevel.Read, null, Token);
         await _rules.SetAsync(
             _tenant,
-            "SpecialDir",
-            FolderPrincipalRef.Group(cleaners),
-            FolderLevel.Hidden,
+            new FolderRuleUpdate("Media", FolderPrincipalRef.Group(cleaners), FolderLevel.Read),
+            null,
+            Token
+        );
+        await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("SpecialDir", FolderPrincipalRef.Group(cleaners), FolderLevel.Hidden),
             null,
             Token
         );
@@ -393,8 +396,18 @@ public sealed class FolderAccessRouteTests
         var accounts = _factory.Services.GetRequiredService<AccessService>();
         await accounts.SetGuestAccessAsync(_tenant, true, Token);
         var guests = (await accounts.GetBuiltInGroupAsync(_tenant, BuiltInGroup.Guests, Token))!.Id;
-        await _rules.SetAsync(_tenant, "", FolderPrincipalRef.Group(guests), FolderLevel.Hidden, null, Token);
-        await _rules.SetAsync(_tenant, "Media", FolderPrincipalRef.Group(guests), FolderLevel.Read, null, Token);
+        await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("", FolderPrincipalRef.Group(guests), FolderLevel.Hidden),
+            null,
+            Token
+        );
+        await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("Media", FolderPrincipalRef.Group(guests), FolderLevel.Read),
+            null,
+            Token
+        );
         var visitor = ApiClients.Create(_factory);
 
         var root = await GetAsync<DirectoryListing>(visitor, $"{V1}/browse");
@@ -436,7 +449,10 @@ public sealed class FolderAccessRouteTests
         var several = await GetAsync<DirectoryListing>(_alice, $"{V1}/browse");
         await RuleAsync("Gone/Away", FolderLevel.Read);
         foreach (var path in new[] { "Media", "Edited" })
-            await _rules.SetAsync(_tenant, path, FolderPrincipalRef.Group(_users), null, null, Token);
+        {
+            var removal = new FolderRuleUpdate(path, FolderPrincipalRef.Group(_users), null);
+            await _rules.SetAsync(_tenant, removal, null, Token);
+        }
         var root = await GetAsync<DirectoryListing>(_alice, $"{V1}/browse");
         var start = await GetAsync<DirectoryListing>(_alice, $"{V1}/browse?path=RepeatedDir/ChildDir");
 
@@ -521,7 +537,14 @@ public sealed class FolderAccessRouteTests
     private async Task RuleAsync(string path, FolderLevel level) =>
         Assert.AreEqual(
             AccessStatus.Ok,
-            (await _rules.SetAsync(_tenant, path, FolderPrincipalRef.Group(_users), level, null, Token)).Status
+            (
+                await _rules.SetAsync(
+                    _tenant,
+                    new FolderRuleUpdate(path, FolderPrincipalRef.Group(_users), level),
+                    null,
+                    Token
+                )
+            ).Status
         );
 
     private async Task ScanAsync()

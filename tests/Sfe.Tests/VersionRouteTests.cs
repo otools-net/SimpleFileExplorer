@@ -57,9 +57,7 @@ public sealed class VersionRouteTests
         var rules = _factory.Services.GetRequiredService<FolderRuleService>();
         var readOnly = await rules.SetAsync(
             tenant,
-            "Media",
-            FolderPrincipalRef.Group(editors),
-            FolderLevel.Read,
+            new FolderRuleUpdate("Media", FolderPrincipalRef.Group(editors), FolderLevel.Read),
             null,
             Token
         );

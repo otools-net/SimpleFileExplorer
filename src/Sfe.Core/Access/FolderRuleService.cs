@@ -39,19 +39,17 @@ public sealed class FolderRuleService(IDbContextFactory<AccessDbContext> dbFacto
     }
 
     /// <summary>
-    /// Sets the level of <paramref name="principal"/> at <paramref name="path"/>, replacing its rule there; a null
-    /// <paramref name="level"/> removes the rule (the folder inherits again). The result is the rule, null when
-    /// removed.
+    /// Sets the level of the update's principal at its path, replacing its rule there; a null level removes the rule
+    /// (the folder inherits again). The result is the rule, null when removed.
     /// </summary>
     public async Task<AccessResult<FolderRuleInfo?>> SetAsync(
         int tenantId,
-        string? path,
-        FolderPrincipalRef principal,
-        FolderLevel? level,
+        FolderRuleUpdate update,
         int? changedById,
         CancellationToken cancellationToken = default
     )
     {
+        var (path, principal, level) = update;
         if (InputRefusal(path, level, out var normalized) is { } refused)
             return refused;
 
@@ -102,12 +100,11 @@ public sealed class FolderRuleService(IDbContextFactory<AccessDbContext> dbFacto
     /// </summary>
     public async Task<AccessResult<FolderRuleInfo?>> CheckAsync(
         int tenantId,
-        string? path,
-        FolderPrincipalRef principal,
-        FolderLevel? level,
+        FolderRuleUpdate update,
         CancellationToken cancellationToken = default
     )
     {
+        var (path, principal, level) = update;
         if (InputRefusal(path, level, out var normalized) is { } refused)
             return refused;
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);

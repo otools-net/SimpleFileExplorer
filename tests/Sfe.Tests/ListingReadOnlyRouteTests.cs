@@ -124,7 +124,12 @@ public sealed class ListingReadOnlyRouteTests
         );
         await factory
             .Services.GetRequiredService<FolderRuleService>()
-            .SetAsync(tenant.Id, "Media", FolderPrincipalRef.Group(users), FolderLevel.Read, null, Token);
+            .SetAsync(
+                tenant.Id,
+                new FolderRuleUpdate("Media", FolderPrincipalRef.Group(users), FolderLevel.Read),
+                null,
+                Token
+            );
         var alice = await ApiClients.SignInAsync(factory, "alice", "alice-password-1", Token);
 
         var root = await BrowseAsync(alice, "");

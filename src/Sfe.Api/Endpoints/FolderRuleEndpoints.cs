@@ -113,16 +113,10 @@ public static class FolderRuleEndpoints
         if (await ManagedSpace.FindAsync(current, tenants, tenant, cancellationToken) is not { } space)
             return TypedResults.NotFound();
         var principal = new FolderPrincipalRef(change.GroupId, change.UserId);
+        var update = new FolderRuleUpdate(change.Path, principal, change.Level);
         var result = validateOnly
-            ? await rules.CheckAsync(space.Id, change.Path, principal, change.Level, cancellationToken)
-            : await rules.SetAsync(
-                space.Id,
-                change.Path,
-                principal,
-                change.Level,
-                space.State.User?.Id,
-                cancellationToken
-            );
+            ? await rules.CheckAsync(space.Id, update, cancellationToken)
+            : await rules.SetAsync(space.Id, update, space.State.User?.Id, cancellationToken);
         if (Refusal(result) is { } refused)
             return refused;
         if (validateOnly)

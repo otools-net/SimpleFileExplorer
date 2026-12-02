@@ -67,9 +67,7 @@ public sealed class PropertyRouteTests
             (
                 await rules.SetAsync(
                     tenant,
-                    "SpecialDir",
-                    FolderPrincipalRef.Group(users.Id),
-                    FolderLevel.Hidden,
+                    new FolderRuleUpdate("SpecialDir", FolderPrincipalRef.Group(users.Id), FolderLevel.Hidden),
                     null,
                     Token
                 )

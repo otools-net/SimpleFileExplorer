@@ -67,22 +67,23 @@ public sealed class FolderRuleServiceTests
     {
         var set = await _rules.SetAsync(
             _tenant,
-            "/Private/",
-            FolderPrincipalRef.Group(_users),
-            FolderLevel.Hidden,
+            new FolderRuleUpdate("/Private/", FolderPrincipalRef.Group(_users), FolderLevel.Hidden),
             _alice,
             Token
         );
         var replaced = await _rules.SetAsync(
             _tenant,
-            "Private",
-            FolderPrincipalRef.Group(_users),
-            FolderLevel.Read,
+            new FolderRuleUpdate("Private", FolderPrincipalRef.Group(_users), FolderLevel.Read),
             null,
             Token
         );
         var afterReplace = await _rules.GetAsync(_tenant, Token);
-        var removed = await _rules.SetAsync(_tenant, "Private", FolderPrincipalRef.Group(_users), null, null, Token);
+        var removed = await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("Private", FolderPrincipalRef.Group(_users), null),
+            null,
+            Token
+        );
 
         Assert.AreEqual(AccessStatus.Ok, set.Status);
         Assert.AreEqual("Private", set.Value!.Path, "Stored as a root-relative path");
@@ -105,9 +106,7 @@ public sealed class FolderRuleServiceTests
             (
                 await _rules.SetAsync(
                     _tenant,
-                    "Photos/../..",
-                    FolderPrincipalRef.Group(_users),
-                    FolderLevel.Hidden,
+                    new FolderRuleUpdate("Photos/../..", FolderPrincipalRef.Group(_users), FolderLevel.Hidden),
                     null,
                     Token
                 )
@@ -118,9 +117,7 @@ public sealed class FolderRuleServiceTests
             (
                 await _rules.SetAsync(
                     _tenant,
-                    "Photos",
-                    FolderPrincipalRef.Group(9999),
-                    FolderLevel.Hidden,
+                    new FolderRuleUpdate("Photos", FolderPrincipalRef.Group(9999), FolderLevel.Hidden),
                     null,
                     Token
                 )
@@ -129,7 +126,12 @@ public sealed class FolderRuleServiceTests
         Assert.AreEqual(
             AccessStatus.Invalid,
             (
-                await _rules.SetAsync(_tenant, "Photos", FolderPrincipalRef.Account(bob), FolderLevel.Read, null, Token)
+                await _rules.SetAsync(
+                    _tenant,
+                    new FolderRuleUpdate("Photos", FolderPrincipalRef.Account(bob), FolderLevel.Read),
+                    null,
+                    Token
+                )
             ).Status,
             "An account in no group of the space"
         );
@@ -138,9 +140,7 @@ public sealed class FolderRuleServiceTests
             (
                 await _rules.SetAsync(
                     _tenant,
-                    "Photos",
-                    new FolderPrincipalRef(_users, _alice),
-                    FolderLevel.Read,
+                    new FolderRuleUpdate("Photos", new FolderPrincipalRef(_users, _alice), FolderLevel.Read),
                     null,
                     Token
                 )
@@ -153,9 +153,7 @@ public sealed class FolderRuleServiceTests
                 (
                     await _rules.SetAsync(
                         _tenant,
-                        "Private.",
-                        FolderPrincipalRef.Group(_users),
-                        FolderLevel.Hidden,
+                        new FolderRuleUpdate("Private.", FolderPrincipalRef.Group(_users), FolderLevel.Hidden),
                         null,
                         Token
                     )
@@ -189,17 +187,13 @@ public sealed class FolderRuleServiceTests
 
         var added = await _rules.SetAsync(
             _tenant,
-            "One more",
-            FolderPrincipalRef.Group(_users),
-            FolderLevel.Hidden,
+            new FolderRuleUpdate("One more", FolderPrincipalRef.Group(_users), FolderLevel.Hidden),
             null,
             Token
         );
         var changed = await _rules.SetAsync(
             _tenant,
-            "Folder 3",
-            FolderPrincipalRef.Group(_users),
-            FolderLevel.Hidden,
+            new FolderRuleUpdate("Folder 3", FolderPrincipalRef.Group(_users), FolderLevel.Hidden),
             null,
             Token
         );
@@ -214,17 +208,30 @@ public sealed class FolderRuleServiceTests
         var evaluator = _services.GetRequiredService<RightsEvaluator>();
         var before = await evaluator.GetAsync(new AccessSubject(_tenant, _alice), Token);
 
-        await _rules.SetAsync(_tenant, "Private", FolderPrincipalRef.Group(_users), FolderLevel.Hidden, null, Token);
         await _rules.SetAsync(
             _tenant,
-            "Private/Alice",
-            FolderPrincipalRef.Account(_alice),
-            FolderLevel.Write,
+            new FolderRuleUpdate("Private", FolderPrincipalRef.Group(_users), FolderLevel.Hidden),
             null,
             Token
         );
-        await _rules.SetAsync(_tenant, "Public", FolderPrincipalRef.Group(_guests), FolderLevel.Read, null, Token);
-        await _rules.SetAsync(_tenant, "", FolderPrincipalRef.Group(_guests), FolderLevel.Hidden, null, Token);
+        await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("Private/Alice", FolderPrincipalRef.Account(_alice), FolderLevel.Write),
+            null,
+            Token
+        );
+        await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("Public", FolderPrincipalRef.Group(_guests), FolderLevel.Read),
+            null,
+            Token
+        );
+        await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("", FolderPrincipalRef.Group(_guests), FolderLevel.Hidden),
+            null,
+            Token
+        );
         var alice = await evaluator.GetAsync(new AccessSubject(_tenant, _alice), Token);
         var visitor = await evaluator.GetAsync(new AccessSubject(_tenant, null), Token);
 
@@ -254,8 +261,18 @@ public sealed class FolderRuleServiceTests
                 cancellationToken: Token
             )
         ).Value!;
-        await _rules.SetAsync(_tenant, "Adult", FolderPrincipalRef.Group(kids.Id), FolderLevel.Hidden, null, Token);
-        await _rules.SetAsync(_tenant, "Adult", FolderPrincipalRef.Group(_users), FolderLevel.Read, null, Token);
+        await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("Adult", FolderPrincipalRef.Group(kids.Id), FolderLevel.Hidden),
+            null,
+            Token
+        );
+        await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("Adult", FolderPrincipalRef.Group(_users), FolderLevel.Read),
+            null,
+            Token
+        );
 
         var deleted = await _accounts.DeleteGroupAsync(_tenant, kids.Id, Token);
 
@@ -266,25 +283,36 @@ public sealed class FolderRuleServiceTests
     [TestMethod]
     public async Task MovingAFolderMovesTheRulesOfItsWholeTree()
     {
-        await _rules.SetAsync(_tenant, "Photos", FolderPrincipalRef.Group(_users), FolderLevel.Read, null, Token);
         await _rules.SetAsync(
             _tenant,
-            "Photos/2024/Private",
-            FolderPrincipalRef.Account(_alice),
-            FolderLevel.Write,
+            new FolderRuleUpdate("Photos", FolderPrincipalRef.Group(_users), FolderLevel.Read),
             null,
             Token
         );
         await _rules.SetAsync(
             _tenant,
-            "Photos/2024/Private",
-            FolderPrincipalRef.Group(_guests),
-            FolderLevel.Hidden,
+            new FolderRuleUpdate("Photos/2024/Private", FolderPrincipalRef.Account(_alice), FolderLevel.Write),
             null,
             Token
         );
-        await _rules.SetAsync(_tenant, "Photos2", FolderPrincipalRef.Group(_users), FolderLevel.Hidden, null, Token);
-        await _rules.SetAsync(_tenant, "Other", FolderPrincipalRef.Group(_users), FolderLevel.Hidden, null, Token);
+        await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("Photos/2024/Private", FolderPrincipalRef.Group(_guests), FolderLevel.Hidden),
+            null,
+            Token
+        );
+        await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("Photos2", FolderPrincipalRef.Group(_users), FolderLevel.Hidden),
+            null,
+            Token
+        );
+        await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("Other", FolderPrincipalRef.Group(_users), FolderLevel.Hidden),
+            null,
+            Token
+        );
 
         await using var move = (
             await _rules.BeginMoveAsync(_tenant, "Photos", "Albums/Pictures", false, _alice, Token)
@@ -330,16 +358,24 @@ public sealed class FolderRuleServiceTests
     [TestMethod]
     public async Task AnAbortedMoveLeavesTheRulesAsTheyWere()
     {
-        await _rules.SetAsync(_tenant, "Photos", FolderPrincipalRef.Group(_users), FolderLevel.Read, null, Token);
         await _rules.SetAsync(
             _tenant,
-            "Photos/Deep",
-            FolderPrincipalRef.Group(_guests),
-            FolderLevel.Hidden,
+            new FolderRuleUpdate("Photos", FolderPrincipalRef.Group(_users), FolderLevel.Read),
             null,
             Token
         );
-        await _rules.SetAsync(_tenant, "Public", FolderPrincipalRef.Group(_guests), FolderLevel.Read, null, Token);
+        await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("Photos/Deep", FolderPrincipalRef.Group(_guests), FolderLevel.Hidden),
+            null,
+            Token
+        );
+        await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("Public", FolderPrincipalRef.Group(_guests), FolderLevel.Read),
+            null,
+            Token
+        );
         var before = await _rules.GetAsync(_tenant, Token);
 
         await using (var move = (await _rules.BeginMoveAsync(_tenant, "Photos", "Pictures", true, null, Token)).Value!)
@@ -351,14 +387,17 @@ public sealed class FolderRuleServiceTests
     [TestMethod]
     public async Task AMoveLeftUnfinishedKeepsBothSetsAndFreesTheSpace()
     {
-        await _rules.SetAsync(_tenant, "Photos", FolderPrincipalRef.Group(_guests), FolderLevel.Hidden, null, Token);
+        await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("Photos", FolderPrincipalRef.Group(_guests), FolderLevel.Hidden),
+            null,
+            Token
+        );
 
         var move = (await _rules.BeginMoveAsync(_tenant, "Photos", "Pictures", false, null, Token)).Value!;
         var waiting = _rules.SetAsync(
             _tenant,
-            "Other",
-            FolderPrincipalRef.Group(_guests),
-            FolderLevel.Hidden,
+            new FolderRuleUpdate("Other", FolderPrincipalRef.Group(_guests), FolderLevel.Hidden),
             null,
             Token
         );
@@ -380,9 +419,7 @@ public sealed class FolderRuleServiceTests
     {
         await _rules.SetAsync(
             _tenant,
-            "Photos/Private",
-            FolderPrincipalRef.Group(_guests),
-            FolderLevel.Hidden,
+            new FolderRuleUpdate("Photos/Private", FolderPrincipalRef.Group(_guests), FolderLevel.Hidden),
             null,
             Token
         );
@@ -404,7 +441,12 @@ public sealed class FolderRuleServiceTests
     [TestMethod]
     public async Task RefusesMovesThatCantHappen()
     {
-        await _rules.SetAsync(_tenant, "Pictures/Old", FolderPrincipalRef.Group(_users), FolderLevel.Read, null, Token);
+        await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("Pictures/Old", FolderPrincipalRef.Group(_users), FolderLevel.Read),
+            null,
+            Token
+        );
 
         Assert.AreEqual(
             AccessStatus.Invalid,
@@ -428,7 +470,12 @@ public sealed class FolderRuleServiceTests
         Assert.AreEqual(
             AccessStatus.Ok,
             (
-                await _rules.SetAsync(_tenant, "Free", FolderPrincipalRef.Group(_users), FolderLevel.Read, null, Token)
+                await _rules.SetAsync(
+                    _tenant,
+                    new FolderRuleUpdate("Free", FolderPrincipalRef.Group(_users), FolderLevel.Read),
+                    null,
+                    Token
+                )
             ).Status,
             "A refused move holds no lock"
         );
@@ -437,9 +484,24 @@ public sealed class FolderRuleServiceTests
     [TestMethod]
     public async Task AMoveTellsWhoGainsAccessAndCanKeepTheOldAccess()
     {
-        await _rules.SetAsync(_tenant, "Private", FolderPrincipalRef.Group(_guests), FolderLevel.Hidden, null, Token);
-        await _rules.SetAsync(_tenant, "Private", FolderPrincipalRef.Account(_alice), FolderLevel.Write, null, Token);
-        await _rules.SetAsync(_tenant, "Public", FolderPrincipalRef.Group(_users), FolderLevel.Read, null, Token);
+        await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("Private", FolderPrincipalRef.Group(_guests), FolderLevel.Hidden),
+            null,
+            Token
+        );
+        await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("Private", FolderPrincipalRef.Account(_alice), FolderLevel.Write),
+            null,
+            Token
+        );
+        await _rules.SetAsync(
+            _tenant,
+            new FolderRuleUpdate("Public", FolderPrincipalRef.Group(_users), FolderLevel.Read),
+            null,
+            Token
+        );
         var evaluator = _services.GetRequiredService<RightsEvaluator>();
 
         var changes = (await _rules.CompareMoveAsync(_tenant, "Private/Holiday", "Public/Holiday", Token)).Value!;
@@ -658,9 +720,7 @@ public sealed class FolderRulesUpgradeTests
             (
                 await rules.SetAsync(
                     tenant,
-                    "Media",
-                    FolderPrincipalRef.Group(users),
-                    FolderLevel.Read,
+                    new FolderRuleUpdate("Media", FolderPrincipalRef.Group(users), FolderLevel.Read),
                     admin,
                     TestContext.CancellationToken
                 )
