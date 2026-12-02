@@ -12,12 +12,20 @@ Files: [readability-refactoring-plan](readability-refactoring-plan.md) (the chec
 | 0–4 | done |
 | 5 Functions | done: none over 60 lines or nested over 3; 3 constructors with more than 5 parameters kept on purpose (`TrickplayService` 8, `ListingIndexer` 6, `ThumbnailService` 6); `measure.mjs` counts expression-bodied methods since this session |
 | 6 Classes | server: no class over 8 dependencies, no file over 400 lines; client: none over 400 lines or 8 dependencies; styles: none over 400 (the 8 big files split into folders of parts, `split-css.mjs`); open: the optional services of `ConnectionIndexes`, `ConnectionIndexUpdates`, `SettingsService`, `RemoteTransferEndpoint` (what each needs is in the plan) |
-| 7 Rules no tool measures | `catch (Exception)` reviewed in every server folder (a list of catches to narrow or log is in the plan: fix commits with tests); doc comments: none missing in Sfe.Core, Sfe.Api, Sfe.Client (CS1591 + CS1573 0, `doc-warnings.mjs`) nor on the client's exported functions (`ts-exports.mjs`); client: no `any`, every exported function states its return type, `)!` assertions 127 -> 27 (each with its reason); no C# section banners left, client banners go with their splits; open: client member order and `protected`/`readonly`, async suffixes, repeated CSS values |
+| 7 Rules no tool measures | `catch (Exception)` reviewed in every server folder (a list of catches to narrow or log is in the plan: fix commits with tests); doc comments: none missing in Sfe.Core, Sfe.Api, Sfe.Client (CS1591 + CS1573 0, `doc-warnings.mjs`) nor on the client's exported functions (`ts-exports.mjs`); client: no `any`, every exported function states its return type, `)!` assertions 127 -> 27 (each with its reason); no section banner left anywhere; every server method returning a task ends in `Async` (`async-suffix.py`); open: client member order and `protected`/`readonly`, repeated CSS values |
 | 8 Checks | not started |
 | 9 Folders and namespaces | planned (after 6) |
 
 `measure.mjs` totals: server 1 long line (a `cref` with an overload signature in `SettingsService.cs:176`, can't
 wrap: an allowed exception), server tests 5 long lines, 3 many-parameter constructors; everything else 0.
+
+## Session of 2026-12-02 (latest, one session, no sub-agents)
+
+- Banners: `account.css`, `files.css`, `folders.css`, `base.css` split into folders of parts (built client
+  identical); TS banners gone: `search-box` (`tagTermAt` in `tags.ts`, `historyEntryTarget`), the operations
+  panel's drag and drop in `ItemDrops` (pinned first in `transfer.spec`), the quick links' in `QuickLinkDrops`.
+- Async suffixes: 208 methods renamed by `async-suffix.py` (new); OpenAPI and routes identical. Full .NET suite
+  3028 passed, `npm test` 1773 passed.
 
 ## Session of 2026-12-02 (last, one session, no sub-agents)
 
@@ -80,8 +88,7 @@ The final `edge` passed the full .NET suite (3048 or more, 0 failed) and `npm te
 worktrees or branches are left but `edge` and `main`.
 
 **Next items, in order:**
-1. Phase 7: the client's member order and `protected`/`readonly`; async suffixes; repeated CSS values as custom
-   properties; the CSS banners left (`account`, `files`, `folders`, `base`).
+1. Phase 7: the client's member order and `protected`/`readonly`; repeated CSS values as custom properties.
 2. The catches to narrow or log (the plan's list): fix commits with a test each, a `CHANGELOG.md` line if a user
    could notice (a logged error), not refactorings.
 3. The optional services left (plan, phase 6): the Core's tests with the accounts' services first.
@@ -328,3 +335,11 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
   identical): the specs, unchanged, are the check; say which chunks changed in the commit message.
 - To integrate an agent's batch while it keeps working: `git branch -f int-x <its last reported commit>`,
   `git rebase edge int-x`, fast-forward `edge`. Its later rebase drops those commits as already applied.
+- `$localize` texts moved to a new file: run `node agents/tools/i18n/extract.mjs` before committing (its `--check`
+  fails otherwise); with several commits pending, regenerate it for each commit's state.
+- `run.mjs dotnet` can fail its build with "No file exists for the asset … chunk-….js" after client builds (the
+  run reports exit 0 with the build error): run it again.
+- A doc-file build (`-p:GenerateDocumentationFile=true`) shows warnings the normal build hides: CS1734 paramrefs in
+  `FileEndpoints.ReadOnlyThroughLink` and `ExposureCheck.SecondStepItem`, CS0419 in `OpenConnection.cs`, CS9113 in
+  `ArchiveEndpoints.ResponseStream` (all there before 2026-12-02's rename; worth a small fix commit).
+- A Git Bash glob on a `$TEMP` path (backslashes) matches nothing: name the files, or use a `/`-path.
