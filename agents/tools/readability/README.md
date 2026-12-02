@@ -294,6 +294,32 @@ node agents/tools/readability/ts-exports.mjs --folder app/files  # file:line, na
 node agents/tools/readability/ts-exports.mjs --docs | --returns  # one check only
 ```
 
+## Members of the client's classes
+
+`ts-members.mjs` lists, for every class outside specs and testing helpers, the properties never written after the
+constructor but not `readonly`, the public members only the class's own template (or `host` bindings) uses (→
+`protected`), those nothing outside the class uses (→ `private`; a `protected` one its template doesn't use too), and
+the classes whose members are out of the rule's order (injected, inputs/outputs/queries, state, `computed`,
+constructor and hooks, methods, private methods; a property holding a function counts as a method).
+
+```sh
+node agents/tools/readability/ts-members.mjs                       # count per folder and finding (~30 s)
+node agents/tools/readability/ts-members.mjs --folder app/files    # file:line, member and finding
+node agents/tools/readability/ts-members.mjs --fix [--folder f]    # writes readonly, protected, private
+node agents/tools/readability/ts-members.mjs --fix-order [--folder f]  # sorts the members of each class
+```
+
+- Uses come from the TypeScript language service over the client and its specs (a member a spec uses stays public),
+  plus the binding expressions of every template (`{{ }}`, `[x]=`, `(x)=`, `@if (…)`): a member another template
+  reaches as `.name` stays public. Inputs, outputs, queries, members of an implemented interface or a base class
+  and lifecycle hooks are left alone. A write in a closure the constructor makes (an effect, a timer) counts as a
+  write.
+- After `--fix`: `ng build --configuration development --output-path <tmp>/x` (template access) and
+  `npx tsc -p tsconfig.spec.json --noEmit` (specs) in `src/Sfe.Web`, then Prettier on the changed `.ts` files.
+- `--fix-order` keeps each member's comments and its place within its group; it leaves a class alone (and says why)
+  when a property would come before another its initializer reads while the object is built (`this.x` outside a
+  function; a bare `this` handed to a helper counts as reading everything above it).
+
 ## Async suffixes (C#)
 
 `async-suffix.py` lists the methods returning `Task` or `ValueTask` whose name lacks `Async`, and renames them:
