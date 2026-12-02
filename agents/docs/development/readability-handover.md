@@ -5,19 +5,29 @@ Files: [readability-refactoring-plan](readability-refactoring-plan.md) (the chec
 [README](../../tools/readability/README.md)). For the next session that continues the plan; delete it with the plan
 (phase 8).
 
-## Where it stands (2026-12-02 evening, `edge` at the end of the session)
+## Where it stands (2026-12-02 night, `edge` at the end of the session)
 
 | Phase | State |
 |---|---|
 | 0–4 | done |
 | 5 Functions | done: none over 60 lines or nested over 3; 3 constructors with more than 5 parameters kept on purpose (`TrickplayService` 8, `ListingIndexer` 6, `ThumbnailService` 6); `measure.mjs` counts expression-bodied methods since this session |
 | 6 Classes | server: no class over 8 dependencies, no file over 400 lines; client: none over 400 lines or 8 dependencies; styles: none over 400 (the 8 big files split into folders of parts, `split-css.mjs`); open: the optional services of `ConnectionIndexes`, `ConnectionIndexUpdates`, `SettingsService`, `RemoteTransferEndpoint` (what each needs is in the plan) |
-| 7 Rules no tool measures | `catch (Exception)` reviewed in every server folder (a list of catches to narrow or log is in the plan: fix commits with tests); doc comments: `Core/Files`, `Transfers`, `Sync`, `Compression`, `Settings`, `Options`, `Access` (Sfe.Core CS1591: 823 left); no C# section banners left, client banners go with their splits; open: client assertions, async suffixes, repeated CSS values |
+| 7 Rules no tool measures | `catch (Exception)` reviewed in every server folder (a list of catches to narrow or log is in the plan: fix commits with tests); doc comments: `Core/Files`, `Transfers`, `Sync`, `Compression`, `Settings`, `Options`, `Access`, `Data/Entities/Access`, `Tagging`, `Connections`, `FileTracking`, `Tasks` (Sfe.Core CS1591 + CS1573: 842 left, `doc-warnings.mjs`); no C# section banners left, client banners go with their splits; open: client assertions, async suffixes, repeated CSS values |
 | 8 Checks | not started |
 | 9 Folders and namespaces | planned (after 6) |
 
 `measure.mjs` totals: server 1 long line (a `cref` with an overload signature in `SettingsService.cs:176`, can't
 wrap: an allowed exception), server tests 5 long lines, 3 many-parameter constructors; everything else 0.
+
+## Session of 2026-12-02 (night, one session, no sub-agents)
+
+- Phase 7 doc comments: `Data/Entities/Access`, `Tagging`, `Connections`, `Access` (its `<param>` tags),
+  `FileTracking`, `Tasks` to 0 (Sfe.Core 1462 -> 842, CS1591 and CS1573 counted together); the broken crefs left
+  in Sfe.Core fixed (none now). New tools: `doc-warnings.mjs` (what is missing, by folder) and
+  `add-doc-comments.py` (writes `<summary>` and `<param>` tags from a hand-written spec; README).
+- `SimilarVideoFinder` was at 399 lines: its pages of results moved into `SimilarVideoFinder.Results.cs` first
+  (its tests run: 8 passed). Nothing else changed code; the full suites were not run (comments only, the build
+  checks them).
 
 ## Session of 2026-12-02 (evening, one session, no sub-agents)
 
@@ -52,8 +62,8 @@ The final `edge` passed the full .NET suite (3048 or more, 0 failed) and `npm te
 worktrees or branches are left but `edge` and `main`.
 
 **Next items, in order:**
-1. Phase 7: doc comments of the next folders (`Data/Entities/Access`, `Tagging`, `Connections`, `Data`, `Search`,
-   then Sfe.Api); the client items (`)!` assertions, `any`, member order, return types); async suffixes; repeated
+1. Phase 7: doc comments of the next folders (`doc-warnings.mjs`: `Search` 65, `Library` 62, `Files` 61, `Data`
+   58, `Indexing` 41…, then Sfe.Api); the client items (`)!` assertions, `any`, member order, return types); async suffixes; repeated
    CSS values as custom properties; the CSS banners left (`account`, `files`, `folders`, `base`).
 2. The catches to narrow or log (the plan's list): fix commits with a test each, a `CHANGELOG.md` line if a user
    could notice (a logged error), not refactorings.
@@ -141,9 +151,14 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
   sees one line. Keep each file's own line ending.
 - A doc build can run during a `--no-build` suite in the same worktree with its output elsewhere:
   `-p:IntermediateOutputPath=<tmp>/obj/ -o <tmp>/bin`.
-- Doc comments by script: read the doc build's CS1591 (file, line, member), insert each comment above the member's
-  attributes; positional records need `<param>` tags on the type (a comment on a parameter's line doesn't count).
-  The 2026-12-02 scripts were not kept: a reusable one belongs in `agents/tools/readability/`.
+- Doc comments: `doc-warnings.mjs --folder <f>` lists them; write a spec after reading each member, then
+  `add-doc-comments.py` (README). A record with one `<param>` needs all of them (CS1573); a `<summary>` can't be
+  added above an existing `<param>`-only comment (the tool says "not found": add it by hand or leave it). Comments
+  add lines: a file near 400 goes over (`measure.mjs --check`), split it first in its own commit. A cref to a
+  property a record inherits from its base fails (CS1574): name the base (`TaskScheduleInput.Path`), and a longer
+  cref can push its line past 120.
+- `git checkout -- <folder>` to undo a script's run also undid a file written by hand in that folder: name the
+  script's files (`git checkout -- $(grep '^@ ' spec | cut -c3-)`).
 - Feature work between sessions brings new warnings (2026-11-19: braces, unused usings, names, MSTest asserts,
   EF1002 in the connections epic's code): run the three format checks first when resuming, and fix what they find in
   their own commits (src, then tests) before the next item.
