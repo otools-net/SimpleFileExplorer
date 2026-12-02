@@ -5,6 +5,9 @@ namespace Otools.Net.Sfe.Core.Access;
 /// </summary>
 public enum RightKind
 {
+    /// <summary>Only looks.</summary>
     Read,
+
+    /// <summary>Changes something.</summary>
     Write,
 }

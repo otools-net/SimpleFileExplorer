@@ -4,6 +4,7 @@ using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Core.Access;
 
+/// <summary>Index queries kept to the paths of a <see cref="PathFilter"/>.</summary>
 public static class PathFilterQueries
 {
     /// <summary>

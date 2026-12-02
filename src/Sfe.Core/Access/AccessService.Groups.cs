@@ -82,6 +82,7 @@ public sealed partial class AccessService
         return AccessResult<GroupInfo>.Ok(ToInfo(group));
     }
 
+    /// <summary>Deletes a group of the library, unless it is a built-in one.</summary>
     public async Task<AccessResult<GroupInfo>> DeleteGroupAsync(
         int tenantId,
         int id,

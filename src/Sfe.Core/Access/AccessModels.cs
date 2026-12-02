@@ -18,6 +18,10 @@ public sealed record TenantInfo(
     string? ConnectionString = null
 );
 
+/// <summary>A group an account belongs to.</summary>
+/// <param name="TenantId">The library of the group.</param>
+/// <param name="GroupId">The group.</param>
+/// <param name="Group">The group's name.</param>
 public sealed record MembershipInfo(int TenantId, int GroupId, string Group);
 
 /// <param name="Source"><c>local</c>, or the directory the account comes from (its password is checked there).</param>
@@ -124,14 +128,23 @@ public sealed record SessionUser(
     bool SecondStepAsked = false
 )
 {
+    /// <summary>A guest account.</summary>
     public bool IsGuest => Kind == UserKind.Guest;
+
+    /// <summary>An account of the local directory (not LDAP or another directory).</summary>
     public bool IsLocal => Source == UserAccount.LocalSource;
 }
 
+/// <summary>How a change to accounts, groups or libraries ended.</summary>
 public enum AccessStatus
 {
+    /// <summary>Done.</summary>
     Ok,
+
+    /// <summary>Refused: a value is wrong (see the errors).</summary>
     Invalid,
+
+    /// <summary>Nothing of that id.</summary>
     NotFound,
 
     /// <summary>
@@ -140,6 +153,11 @@ public enum AccessStatus
     Conflict,
 }
 
+/// <summary>How a change to accounts, groups or libraries ended, with its result.</summary>
+/// <param name="Status">Done, or why not.</param>
+/// <param name="Value">The result, when done.</param>
+/// <param name="Errors">The wrong values, by field (<see cref="AccessStatus.Invalid"/>).</param>
+/// <param name="Problem">What the change would break (<see cref="AccessStatus.Conflict"/>).</param>
 public sealed record AccessResult<T>(
     AccessStatus Status,
     T? Value = default,
@@ -147,13 +165,17 @@ public sealed record AccessResult<T>(
     string? Problem = null
 )
 {
+    /// <summary>Done, with its result.</summary>
     public static AccessResult<T> Ok(T value) => new(AccessStatus.Ok, value);
 
+    /// <summary>Refused for one wrong value: <paramref name="key"/> says which.</summary>
     public static AccessResult<T> Invalid(string key, string message) =>
         new(AccessStatus.Invalid, Errors: new() { [key] = [message] });
 
+    /// <summary>Nothing of that id.</summary>
     public static AccessResult<T> Missing() => new(AccessStatus.NotFound);
 
+    /// <summary>Refused: the change would break what <paramref name="problem"/> says.</summary>
     public static AccessResult<T> Conflict(string problem) => new(AccessStatus.Conflict, Problem: problem);
 
     /// <summary>The same failure, for another kind of value.</summary>

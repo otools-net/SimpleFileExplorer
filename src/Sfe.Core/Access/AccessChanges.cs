@@ -8,6 +8,7 @@ public sealed class AccessChanges
 {
     private long _version;
 
+    /// <summary>The count of changes so far.</summary>
     public long Version => Interlocked.Read(ref _version);
 
     /// <summary>
@@ -15,8 +16,10 @@ public sealed class AccessChanges
     /// </summary>
     public event Action<int>? TenantSettingsChanged;
 
+    /// <summary>Counts a change: the caches read what changed again.</summary>
     public void Changed() => Interlocked.Increment(ref _version);
 
+    /// <summary>Counts a change to the library's settings and raises <see cref="TenantSettingsChanged"/>.</summary>
     public void SettingsChanged(int tenantId)
     {
         Changed();

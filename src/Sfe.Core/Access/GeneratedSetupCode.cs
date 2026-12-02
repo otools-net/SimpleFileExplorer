@@ -28,8 +28,10 @@ public sealed class GeneratedSetupCode(string filePath, ILogger<GeneratedSetupCo
     /// <summary>Full path of the file.</summary>
     public string FilePath { get; } = filePath;
 
+    /// <summary>The options it signals: the unnamed <see cref="SetupOptions"/>.</summary>
     public string? Name => Microsoft.Extensions.Options.Options.DefaultName;
 
+    /// <summary>Fires when a new code is made.</summary>
     public IChangeToken GetChangeToken() => new CancellationChangeToken(_changed.Token);
 
     /// <summary>The code in the file; null when there is none (or it can't be read).</summary>
@@ -86,6 +88,7 @@ public sealed class GeneratedSetupCode(string filePath, ILogger<GeneratedSetupCo
         }
     }
 
+    /// <summary>Gives the options the code of the file when the configuration names none.</summary>
     public void PostConfigure(string? name, SetupOptions options)
     {
         if (!string.IsNullOrWhiteSpace(options.Code) || Read() is not { } code)

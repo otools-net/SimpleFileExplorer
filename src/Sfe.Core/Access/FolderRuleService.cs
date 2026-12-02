@@ -23,6 +23,7 @@ public sealed class FolderRuleService(IDbContextFactory<AccessDbContext> dbFacto
 
     private FolderRuleMoves? _moves;
 
+    /// <summary>The folder rules of the library.</summary>
     public async Task<IReadOnlyList<FolderRuleInfo>> GetAsync(
         int tenantId,
         CancellationToken cancellationToken = default

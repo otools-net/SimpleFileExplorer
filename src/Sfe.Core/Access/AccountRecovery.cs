@@ -21,6 +21,7 @@ public sealed class AccountRecovery(
     ILogger<AccountRecovery> logger
 )
 {
+    /// <summary>How long a recovery stays valid.</summary>
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(15);
 
     private readonly Lock _fileLock = new();

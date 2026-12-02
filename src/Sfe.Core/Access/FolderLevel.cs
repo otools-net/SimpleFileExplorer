@@ -7,7 +7,12 @@ namespace Otools.Net.Sfe.Core.Access;
 /// </summary>
 public enum FolderLevel
 {
+    /// <summary>Not shown at all.</summary>
     Hidden,
+
+    /// <summary>Seen and used.</summary>
     Read,
+
+    /// <summary>Seen, used and changed.</summary>
     Write,
 }

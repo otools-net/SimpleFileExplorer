@@ -24,6 +24,7 @@ public sealed class RightsEvaluator(
 {
     private readonly ConcurrentDictionary<AccessSubject, (long Version, EffectiveAccess Access)> _cache = new();
 
+    /// <summary>What the subject may do in its library (cached until access changes).</summary>
     public async Task<EffectiveAccess> GetAsync(AccessSubject subject, CancellationToken cancellationToken = default)
     {
         var version = changes.Version;

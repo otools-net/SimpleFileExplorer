@@ -41,6 +41,7 @@ public sealed class FolderPolicy
         _comparer = StringComparer.FromComparison(comparison);
     }
 
+    /// <summary>No folder rule applies: the rights hold everywhere.</summary>
     public bool IsUnrestricted => _entries is null;
 
     /// <summary>

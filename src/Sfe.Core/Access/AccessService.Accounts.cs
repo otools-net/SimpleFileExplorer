@@ -23,6 +23,7 @@ public sealed partial class AccessService
         return users.Select(ToInfo).ToList();
     }
 
+    /// <summary>The account of that id; null when there is none.</summary>
     public async Task<UserInfo?> GetUserAsync(int id, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
@@ -174,6 +175,7 @@ public sealed partial class AccessService
         return AccessResult<UserInfo>.Ok((await GetUserAsync(user.Id, cancellationToken))!);
     }
 
+    /// <summary>Deletes the account of that id, unless it is the last server administrator.</summary>
     public async Task<AccessResult<UserInfo>> DeleteUserAsync(int id, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);

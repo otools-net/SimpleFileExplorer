@@ -56,6 +56,7 @@ public sealed class SetupService(
         return !hasAccounts;
     }
 
+    /// <summary>Where the first setup stands: whether it is needed and how it may be done.</summary>
     public async Task<SetupState> GetStateAsync(CancellationToken cancellationToken = default)
     {
         var setup = options.CurrentValue;

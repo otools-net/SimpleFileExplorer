@@ -16,7 +16,10 @@ public sealed partial class AccessService(
     IOptionsMonitor<SecurityOptions> security
 )
 {
+    /// <summary>The address name of the first library.</summary>
     public const string DefaultTenantSlug = "library";
+
+    /// <summary>The longest display name of an account, or name of a space.</summary>
     public const int MaxNameLength = 200;
 
     private readonly NewPasswords _newPasswords = new(security);

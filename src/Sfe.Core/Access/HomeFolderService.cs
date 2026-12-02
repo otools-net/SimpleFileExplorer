@@ -14,6 +14,7 @@ public sealed class HomeFolderService(IDbContextFactory<AccessDbContext> dbFacto
     /// <summary>Stands for the account's name in a group's default (e.g. <c>Homes/{user}</c>).</summary>
     public const string UserPlaceholder = "{user}";
 
+    /// <summary>The account's own home folder in the library, and its groups' default.</summary>
     public async Task<HomeFolderChoice> GetAsync(
         int userId,
         int tenantId,

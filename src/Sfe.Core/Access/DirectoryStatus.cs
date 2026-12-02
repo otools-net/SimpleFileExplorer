@@ -1,7 +1,9 @@
 namespace Otools.Net.Sfe.Core.Access;
 
+/// <summary>What a directory answered to a password (<see cref="DirectoryResult"/>).</summary>
 public enum DirectoryStatus
 {
+    /// <summary>The password is right.</summary>
     Ok,
 
     /// <summary>The account is not in this directory: ask the next one.</summary>

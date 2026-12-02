@@ -11,6 +11,7 @@ namespace Otools.Net.Sfe.Core.Access;
 /// </summary>
 public static class AccessTokenSecret
 {
+    /// <summary>What every token starts with.</summary>
     public const string Scheme = "sfe_";
     private const int SecretBytes = 32;
     private const int ShownSecretCharacters = 4;

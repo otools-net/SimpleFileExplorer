@@ -11,7 +11,10 @@ namespace Otools.Net.Sfe.Core.Access;
 /// </summary>
 public static class Totp
 {
+    /// <summary>Digits of a code.</summary>
     public const int Digits = 6;
+
+    /// <summary>Seconds a code lasts.</summary>
     public const int StepSeconds = 30;
 
     /// <summary>Steps accepted on each side of now: a phone's clock a little off, a code typed as it changes.</summary>

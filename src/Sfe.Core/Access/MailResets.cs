@@ -27,6 +27,7 @@ public sealed class MailResets(
     ILogger<MailResets> logger
 )
 {
+    /// <summary>How long a password reset sent by mail stays valid.</summary>
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(30);
 
     /// <summary>How long a code made by an administrator to hand over works: time to pass it on.</summary>

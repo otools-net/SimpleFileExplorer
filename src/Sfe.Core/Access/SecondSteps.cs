@@ -18,7 +18,10 @@ public sealed class SecondSteps(
     TimeProvider clock
 )
 {
+    /// <summary>The name authenticator apps show beside the account.</summary>
     public const string Issuer = "SFE";
+
+    /// <summary>Recovery codes made at a time.</summary>
     public const int RecoveryCodeCount = 10;
 
     /// <summary>Who has one on, once asked: the guard of <c>RequireSecondStep</c> asks on every request.</summary>

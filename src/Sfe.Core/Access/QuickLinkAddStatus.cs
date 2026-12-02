@@ -1,7 +1,9 @@
 namespace Otools.Net.Sfe.Core.Access;
 
+/// <summary>How adding a quick link ended.</summary>
 public enum QuickLinkAddStatus
 {
+    /// <summary>Done: the links were added, or moved when already there.</summary>
     Done,
 
     /// <summary>

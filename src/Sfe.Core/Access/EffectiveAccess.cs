@@ -15,11 +15,13 @@ public sealed record EffectiveAccess(
     IReadOnlySet<string>? SpaceDisabled = null
 )
 {
+    /// <summary>No right anywhere: a visitor of no library.</summary>
     public static readonly EffectiveAccess None = new(new HashSet<string>(), true, false, false);
 
     /// <summary>Has the right somewhere in the library (what <c>RequireRight</c> checks).</summary>
     public bool Has(string right) => Rights.Contains(right);
 
+    /// <summary>The folder rules; <see cref="FolderPolicy.Unrestricted"/> when there are none.</summary>
     public FolderPolicy FolderPolicy => Folders ?? FolderPolicy.Unrestricted;
 
     /// <summary>What it may do at a root-relative, canonical path.</summary>

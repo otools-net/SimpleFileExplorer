@@ -2,8 +2,10 @@ using static Otools.Net.Sfe.Core.Access.RightBuilders;
 
 namespace Otools.Net.Sfe.Core.Access;
 
+/// <summary>Every right of the server, with what the rights page says of it.</summary>
 public static class RightCatalog
 {
+    /// <summary>Every right, in the order the rights page lists them.</summary>
     public static IReadOnlyList<RightDefinition> All { get; } =
     [
         .. LibraryRights.All,
@@ -43,10 +45,13 @@ public static class RightCatalog
         StringComparer.Ordinal
     );
 
+    /// <summary>The rights granted to a space's groups.</summary>
     public static IEnumerable<RightDefinition> TenantRights => All.Where(r => r.Scope == RightScope.Tenant);
 
+    /// <summary>The right of that id; null when there is none.</summary>
     public static RightDefinition? Find(string id) => ById.GetValueOrDefault(id);
 
+    /// <summary>Whether the right of that id is granted to a space's groups.</summary>
     public static bool IsTenantRight(string id) => Find(id) is { Scope: RightScope.Tenant };
 
     /// <summary>
@@ -64,6 +69,9 @@ public static class RightCatalog
         return MatchesName(trimmed, right);
     }
 
+    /// <summary>
+    /// Whether one of <paramref name="patterns"/> names <paramref name="right"/> (<see cref="Matches"/>).
+    /// </summary>
     public static bool MatchesAny(IEnumerable<string> patterns, string right) => patterns.Any(p => Matches(p, right));
 
     /// <summary>

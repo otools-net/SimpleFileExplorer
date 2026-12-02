@@ -24,6 +24,7 @@ public sealed class FolderAccess
     /// <summary>The folder is shown to the subject, browsable or only leading to what is.</summary>
     public bool IsVisible => Has(Rights.Browse) || PathOnly;
 
+    /// <summary>Has the right here: granted, and not taken away by the folder's rule.</summary>
     public bool Has(string right) => _granted.Contains(right) && (_atFolder is null || _atFolder.Contains(right));
 
     /// <summary>

@@ -23,7 +23,10 @@ public sealed class AccessTokens(
     ILogger<AccessTokens> logger
 )
 {
+    /// <summary>The problem told when tokens are turned off.</summary>
     public const string DisabledProblem = "Access tokens are turned off on this server.";
+
+    /// <summary>The problem told when the account holds as many tokens as allowed.</summary>
     public const string TooManyProblem = "The account holds as many tokens as allowed: revoke one first.";
 
     /// <summary>The last use of a token is written at most this often.</summary>

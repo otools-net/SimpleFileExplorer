@@ -10,11 +10,13 @@ namespace Otools.Net.Sfe.Core.Access;
 /// </summary>
 public sealed class EmailConfirmations(MailQueue queue, TimeProvider clock)
 {
+    /// <summary>How long a confirmation code stays valid.</summary>
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(15);
 
     /// <summary>The least time between two codes for one account.</summary>
     public static readonly TimeSpan Resend = TimeSpan.FromMinutes(1);
 
+    /// <summary>Wrong codes after which the confirmation is dropped.</summary>
     public const int MaxWrongCodes = 5;
 
     private readonly ConcurrentDictionary<int, PendingEmail> _pending = new();

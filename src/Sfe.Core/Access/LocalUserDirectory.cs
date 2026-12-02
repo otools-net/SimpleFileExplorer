@@ -18,8 +18,10 @@ public sealed class LocalUserDirectory(
     ILogger<LocalUserDirectory> logger
 ) : IUserDirectory
 {
+    /// <inheritdoc/>
     public string Source => UserAccount.LocalSource;
 
+    /// <inheritdoc/>
     public async Task<DirectoryResult> ValidateAsync(
         string userName,
         string password,

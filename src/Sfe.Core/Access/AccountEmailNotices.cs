@@ -10,14 +10,19 @@ namespace Otools.Net.Sfe.Core.Access;
 /// </summary>
 public static class AccountEmailNotices
 {
+    /// <summary>The subject of the mail telling the old address that the account's address changed.</summary>
     public const string ChangedSubject = "SFE: the e-mail address of your account was changed";
 
+    /// <summary>The subject of the mail carrying the code that confirms an address.</summary>
     public const string CodeSubject = "SFE: confirm your e-mail address";
 
+    /// <summary>The subject of the mail carrying a password reset.</summary>
     public const string ResetSubject = "SFE: reset your password";
 
+    /// <summary>The subject of the mail telling that the password changed.</summary>
     public const string PasswordChangedSubject = "SFE: your password was changed";
 
+    /// <summary>The subject of the mail telling that the second step was reset.</summary>
     public const string SecondStepResetSubject = "SFE: your second step at sign-in was reset";
 
     /// <summary>The notice that an administrator set <paramref name="account"/>'s password.</summary>

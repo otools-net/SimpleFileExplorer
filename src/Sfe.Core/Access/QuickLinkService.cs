@@ -16,6 +16,7 @@ public sealed class QuickLinkService(IDbContextFactory<AccessDbContext> dbFactor
     /// </summary>
     public const int MaxLinks = 100;
 
+    /// <summary>The account's quick links in the library.</summary>
     public async Task<IReadOnlyList<QuickLinkEntry>> GetAsync(
         int userId,
         int tenantId,

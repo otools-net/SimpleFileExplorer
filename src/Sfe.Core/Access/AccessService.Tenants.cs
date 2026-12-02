@@ -21,6 +21,7 @@ public sealed partial class AccessService
         return tenants;
     }
 
+    /// <summary>Every library.</summary>
     public async Task<IReadOnlyList<TenantInfo>> GetTenantsAsync(CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
@@ -33,6 +34,7 @@ public sealed partial class AccessService
         return tenants.Select(ToInfo).ToList();
     }
 
+    /// <summary>The library of that id; null when there is none.</summary>
     public async Task<TenantInfo?> GetTenantAsync(int id, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
@@ -46,6 +48,7 @@ public sealed partial class AccessService
             : null;
     }
 
+    /// <summary>The library of that address name; null when there is none.</summary>
     public async Task<TenantInfo?> FindTenantAsync(string slug, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
@@ -135,6 +138,7 @@ public sealed partial class AccessService
         return named.Status == AccessStatus.Ok ? null : named.As<TenantInfo>();
     }
 
+    /// <summary>Makes a library at <paramref name="root"/>, with its built-in groups.</summary>
     public async Task<AccessResult<TenantInfo>> CreateTenantAsync(
         TenantInput input,
         string root,

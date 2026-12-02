@@ -17,6 +17,7 @@ public static class PasswordHashing
     private const int SaltBytes = 16;
     private const int HashBytes = 32;
 
+    /// <summary>The password's hash as stored: PBKDF2-SHA512 with a random salt.</summary>
     public static string Hash(string password)
     {
         var salt = RandomNumberGenerator.GetBytes(SaltBytes);
