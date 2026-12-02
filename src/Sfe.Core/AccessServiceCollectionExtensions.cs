@@ -18,7 +18,7 @@ using Otools.Net.Sfe.Core.Logs;
 using Otools.Net.Sfe.Core.Mail;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Paths;
-using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Settings.Levels;
 using Otools.Net.Sfe.Core.Upgrades;
 
 namespace Otools.Net.Sfe.Core;

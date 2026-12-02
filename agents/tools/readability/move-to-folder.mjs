@@ -149,20 +149,27 @@ function addUsing(text, ns) {
 /** Records each moved class of the server's projects: old full name to new (generic types have no plain name). */
 function recordMoves() {
     if (!/^src\/Sfe\.(Core|Api)\//.test(source)) return 0;
+    // Only a class something logs as has a category: ILogger<T> or CreateLogger<T>.
+    const sources = tracked
+        .filter((f) => f.startsWith('src/'))
+        .map(read)
+        .join('\n');
     const entries = [...moved]
         .filter(([, type]) => !type.generic && /class|record/.test(type.kind) && !/struct/.test(type.kind))
-        .map(([name]) => `        ["${oldNamespace}.${name}"] = "${newNamespace}.${name}",`);
+        .filter(([name]) => new RegExp(`(ILogger|CreateLogger)<${name}>`).test(sources))
+        .map(([name]) => [`${oldNamespace}.${name}`, `${newNamespace}.${name}`]);
     const text = read(logMap);
     fail(!text.includes(marker), `${logMap} lost its marker line`);
     const eol = text.includes('\r\n') ? '\r\n' : '\n';
     const start = text.indexOf(marker) + marker.length;
     const end = text.indexOf('    };', start);
-    const kept = text
-        .slice(start, end)
-        .split(/\r?\n/)
-        .filter((l) => l.trim());
-    const all = [...new Set([...kept, ...entries])].sort();
-    write(logMap, text.slice(0, start) + eol + all.map((l) => l + eol).join('') + text.slice(end));
+    // Entries as CSharpier left them (one line or two).
+    const kept = [...text.slice(start, end).matchAll(/\["([\w.]+)"\]\s*=\s*"([\w.]+)"/g)].map((m) => [m[1], m[2]]);
+    const all = new Map([...kept, ...entries]);
+    const lines = [...all]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([from, to]) => `        ["${from}"] =${eol}            "${to}",${eol}`);
+    write(logMap, text.slice(0, start) + eol + lines.join('') + text.slice(end));
     return entries.length;
 }
 

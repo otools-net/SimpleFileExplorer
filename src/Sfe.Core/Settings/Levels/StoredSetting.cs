@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace Otools.Net.Sfe.Core.Settings;
+namespace Otools.Net.Sfe.Core.Settings.Levels;
 
 /// <summary>A setting of a library as stored.</summary>
 /// <param name="Value">Its value, as JSON.</param>

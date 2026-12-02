@@ -1,6 +1,6 @@
 using Otools.Net.Sfe.Core.Options;
 
-namespace Otools.Net.Sfe.Core.Settings;
+namespace Otools.Net.Sfe.Core.Settings.Models;
 
 /// <summary>The settings of thumbnails that the settings pages change (<see cref="ThumbnailOptions"/>).</summary>
 public sealed class ThumbnailSettings

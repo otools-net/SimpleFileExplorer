@@ -1,4 +1,4 @@
-namespace Otools.Net.Sfe.Core.Settings;
+namespace Otools.Net.Sfe.Core.Settings.Levels;
 
 /// <summary>
 /// Which settings a save writes: a level, with the library of the tenant level and the user of the user level.

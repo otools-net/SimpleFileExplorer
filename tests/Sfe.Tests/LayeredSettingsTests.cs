@@ -11,6 +11,8 @@ using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Settings.Levels;
+using Otools.Net.Sfe.Core.Settings.Models;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;

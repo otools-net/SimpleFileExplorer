@@ -1,6 +1,6 @@
 # Adding a setting
 
-Code: `src/Sfe.Core/Options/SfeOptions.cs`, `Settings/EditableSettings.cs`, `Settings/SettingCatalog.cs`,
+Code: `src/Sfe.Core/Options/SfeOptions.cs`, `Settings/Models/EditableSettings.cs`, `Settings/SettingCatalog.cs`,
 `Settings/SettingsService.cs` (`Validate`); client `src/app/settings/settings-schema.ts` and `settings/tabs/`,
 `admin/admin-sections-<groups>.ts`, `core/rights.ts` (`SETTINGS_RIGHTS`). Levels: [settings-levels.md](settings-levels.md).
 Never rename or remove a key silently: [production-upgrades.md](../development/production-upgrades.md).

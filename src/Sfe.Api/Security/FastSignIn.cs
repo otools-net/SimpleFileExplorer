@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.WebUtilities;
 using Otools.Net.Sfe.Core.Access;
-using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Settings.Levels;
 
 namespace Otools.Net.Sfe.Api.Security;
 

@@ -56,7 +56,7 @@ public sealed class ProviderSecrets(string directory)
     }
 
     /// <summary>
-    /// The kind's file: its id is a short word (<see cref="Settings.ConnectionSettings"/>), never a path.
+    /// The kind's file: its id is a short word (<see cref="Settings.Models.ConnectionSettings"/>), never a path.
     /// </summary>
     private string PathOf(string kind) =>
         kind.All(c => char.IsAsciiLetterOrDigit(c) || c == '-')

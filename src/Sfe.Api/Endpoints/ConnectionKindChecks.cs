@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Settings.Levels;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 

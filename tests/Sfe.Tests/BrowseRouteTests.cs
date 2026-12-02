@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Otools.Net.Sfe.Api.Endpoints;
 using Otools.Net.Sfe.Core.Library;
-using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Settings.Models;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;

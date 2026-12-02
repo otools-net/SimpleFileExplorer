@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
 
-namespace Otools.Net.Sfe.Core.Settings;
+namespace Otools.Net.Sfe.Core.Settings.Levels;
 
 /// <summary>
 /// The settings of libraries and users, one row per setting (<see cref="TenantSetting"/>, <see cref="UserSetting"/>).

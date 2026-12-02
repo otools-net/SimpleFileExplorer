@@ -7,6 +7,7 @@ using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Logs;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Settings.Levels;
 using Otools.Net.Sfe.Core.Streaming;
 using Otools.Net.Sfe.Core.Thumbnails;
 

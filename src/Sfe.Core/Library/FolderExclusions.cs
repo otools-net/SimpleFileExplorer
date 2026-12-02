@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Paths;
-using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Settings.Models;
 
 namespace Otools.Net.Sfe.Core.Library;
 

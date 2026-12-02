@@ -1,6 +1,7 @@
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Settings.Levels;
 
-namespace Otools.Net.Sfe.Core.Settings;
+namespace Otools.Net.Sfe.Core.Settings.Models;
 
 /// <summary>The page sizes of a list the web client pages through (browse, search).</summary>
 public class PageSettings

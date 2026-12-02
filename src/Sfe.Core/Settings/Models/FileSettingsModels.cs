@@ -1,6 +1,6 @@
 using Otools.Net.Sfe.Core.Options;
 
-namespace Otools.Net.Sfe.Core.Settings;
+namespace Otools.Net.Sfe.Core.Settings.Models;
 
 /// <summary>The settings of file tracking that the settings pages change (<see cref="FileTrackingOptions"/>).</summary>
 public sealed class FileTrackingSettings

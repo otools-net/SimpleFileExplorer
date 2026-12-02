@@ -1,6 +1,6 @@
 using Otools.Net.Sfe.Core.Options;
 
-namespace Otools.Net.Sfe.Core.Settings;
+namespace Otools.Net.Sfe.Core.Settings.Models;
 
 /// <summary>The editable <see cref="AccessTokenOptions"/>: server settings, for its administrators.</summary>
 public sealed class AccessTokenSettings

@@ -412,6 +412,20 @@ folder. One folder per item; its grouping is written here before starting.
 - [ ] `src/Sfe.Core/Connections` (64), `Connections/Indexing` (53)
 - [ ] `src/Sfe.Core/Options` (48)
 - [ ] `src/Sfe.Core/Files/Compression` (35), `Transfers` (33), `Sync` (33), `Settings` (26)
+  - [x] `Settings` (31): `Levels` (`SettingLayers`, `SettingRows`, `SettingSources`, `SettingLevel`, `SettingScope`,
+    `StoredSetting`, `ResolvedSetting`, `SettingState`, `LevelChange`, `SettingChanges`), `Validation`
+    (`SettingsValidation`, `ViewingChecks`, `SettingErrors`), `Models` (`EditableSettings` and its section models);
+    the `SettingsService` partials, `SettingsStore`, `SettingCatalog`, `SettingDefinition`, `SettingKeys` stay
+    (2026-12-02: 22 files moved, 80 rewritten; OpenAPI, routes and EF identical; `MovedLogCategories` holds
+    `SettingLayers`, `SettingRows`: the tool records only classes something logs as)
+  - [ ] `Files/Compression` (52 with partials): `Catalogs` (`ArchiveCatalog` and partials, `ArchiveCatalogs`,
+    `ArchiveCatalogState`/`Status`/`Summary`, `ArchivePage`, `ArchiveCursor`, `ArchiveSearchCursor`, `ArchiveSearchPage`,
+    `ArchiveTrail`, `ArchiveFolder`, `ArchiveFile`, `CatalogSource`, `PageBounds`, `ArchiveBuildGate`), `Reading`
+    (`ArchiveReader` and partials, `ArchivePass`, `EntryLimits`, `SevenZipList`, `ZipDirectory` and partials,
+    `ZipEncryption`, `ZipCipher`), `Streams` (`Crc32`, `CrcCheckStream`, `DeclaredSizeStream`, `SliceStream`,
+    `WindowStream`, `ReadOnlyStream`), `Extraction` (`ArchiveExtractor`, `ExtractLeftOut`, `ExtractLimits`,
+    `ExtractRequest`, `ExtractResult`), `Writing` (`ZipWriter` and partials, `ZipEntrySource`); `ArchiveEntry`,
+    `ArchiveEntryKind`, `ArchiveEntryNames`, `ArchiveException`, `ArchiveFormat`, `ArchiveFormats` stay
 - [ ] `tests/Sfe.Tests` (249 files at its root): by area, mirroring `src/`
 - [ ] Client: `app/files` (69), `app/core` (44), `app/account` (26)
 - [ ] Notes: `source-layout`, the `Code` columns of the areas' indexes (`agents/docs/*/README.md`) and the feature

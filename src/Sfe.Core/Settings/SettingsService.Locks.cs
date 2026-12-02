@@ -1,3 +1,6 @@
+using Otools.Net.Sfe.Core.Settings.Levels;
+using Otools.Net.Sfe.Core.Settings.Models;
+
 namespace Otools.Net.Sfe.Core.Settings;
 
 /// <summary>Locks of a level: settings the levels below can't change.</summary>

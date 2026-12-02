@@ -8,9 +8,9 @@ using Otools.Net.Sfe.Core.Options;
 namespace Otools.Net.Sfe.Core.Settings;
 
 /// <summary>
-/// The settings file written by the Settings page. Its values are applied over the configuration
-/// (<see cref="Apply"/> runs as a post-configuration of <see cref="SfeOptions"/>), and saving it signals
-/// <see cref="IOptionsMonitor{TOptions}"/> so that services see the new values without a restart.
+/// The settings file written by the server settings page: the server level, applied over the configuration by
+/// <see cref="Levels.SettingLayers"/>. Saving it signals <see cref="IOptionsMonitor{TOptions}"/> so that services
+/// see the new values without a restart.
 /// </summary>
 /// <remarks>
 /// Not a configuration provider: configuration merges lists item by item, so a shorter saved list would keep the

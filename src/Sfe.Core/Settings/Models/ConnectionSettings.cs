@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Options;
 
-namespace Otools.Net.Sfe.Core.Settings;
+namespace Otools.Net.Sfe.Core.Settings.Models;
 
 /// <summary>
 /// The editable part of <see cref="ConnectionOptions"/>: server settings, for its administrators.

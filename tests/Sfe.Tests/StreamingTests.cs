@@ -7,6 +7,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Settings.Levels;
 using Otools.Net.Sfe.Core.Streaming;
 using Otools.Net.Sfe.Core.Thumbnails;
 using Otools.Net.Sfe.Tests.Infrastructure;

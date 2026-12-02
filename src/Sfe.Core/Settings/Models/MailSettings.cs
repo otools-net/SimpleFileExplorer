@@ -1,7 +1,7 @@
 using Otools.Net.Sfe.Core.Mail;
 using Otools.Net.Sfe.Core.Options;
 
-namespace Otools.Net.Sfe.Core.Settings;
+namespace Otools.Net.Sfe.Core.Settings.Models;
 
 /// <summary>
 /// The editable part of <see cref="MailOptions"/>: server settings, for its administrators. The password is typed apart

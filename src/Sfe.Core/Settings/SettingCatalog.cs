@@ -1,4 +1,6 @@
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Settings.Levels;
+using Otools.Net.Sfe.Core.Settings.Models;
 
 namespace Otools.Net.Sfe.Core.Settings;
 

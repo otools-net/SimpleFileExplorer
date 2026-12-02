@@ -7,7 +7,7 @@ using Otools.Net.Sfe.Api.Endpoints;
 using Otools.Net.Sfe.Core.FileTracking;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
-using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Settings.Models;
 using Otools.Net.Sfe.Core.Tagging;
 using Otools.Net.Sfe.Tests.Infrastructure;
 

@@ -6,7 +6,7 @@ using Otools.Net.Sfe.Api.Tenancy;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Options;
-using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Settings.Levels;
 using Otools.Net.Sfe.Core.Upgrades.Steps;
 using Otools.Net.Sfe.Core.Upgrades.Steps.V1_82_0;
 using Otools.Net.Sfe.Tests.Infrastructure;

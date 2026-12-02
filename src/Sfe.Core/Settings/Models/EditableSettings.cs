@@ -1,6 +1,6 @@
 using Otools.Net.Sfe.Core.Options;
 
-namespace Otools.Net.Sfe.Core.Settings;
+namespace Otools.Net.Sfe.Core.Settings.Models;
 
 /// <summary>
 /// The part of <see cref="SfeOptions"/> that can be changed from the web client, by level

@@ -1,4 +1,4 @@
-namespace Otools.Net.Sfe.Core.Settings;
+namespace Otools.Net.Sfe.Core.Settings.Validation;
 
 /// <summary>
 /// The errors of settings being checked, by key (<see cref="SettingsValidation"/>): a key keeps the first message

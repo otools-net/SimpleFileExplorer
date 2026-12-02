@@ -1,6 +1,6 @@
 using Microsoft.OpenApi;
 using Otools.Net.Sfe.Core.Connections;
-using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Settings.Models;
 
 namespace Otools.Net.Sfe.Api;
 

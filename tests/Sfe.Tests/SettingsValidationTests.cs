@@ -2,6 +2,7 @@ using System.Collections;
 using System.Reflection;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Settings.Models;
 
 namespace Otools.Net.Sfe.Tests;
 

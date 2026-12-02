@@ -15,6 +15,6 @@ public sealed record UpgradeContext(
     Action<string> Note,
     ILogger Logger,
     Access.GeneratedSetupCode? GeneratedCode = null,
-    Settings.SettingLayers? Settings = null,
+    Settings.Levels.SettingLayers? Settings = null,
     IReadOnlyList<int>? TenantIds = null
 );

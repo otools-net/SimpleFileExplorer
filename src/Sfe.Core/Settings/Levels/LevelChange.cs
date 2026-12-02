@@ -1,7 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Otools.Net.Sfe.Core.Settings.Models;
 
-namespace Otools.Net.Sfe.Core.Settings;
+namespace Otools.Net.Sfe.Core.Settings.Levels;
 
 /// <summary>
 /// One change of settings at a level (<see cref="SettingsService.SaveChangesAsync"/>): the keys refused, the values in
