@@ -12,127 +12,83 @@ internal static class IndexRights
     [
         Tenant(
             Rights.ViewTags,
-            true,
-            Everyone,
-            R,
-            Readable,
-            "Tags",
-            "See tags",
-            "See the tags of files, the tag list and the tag sidebar."
+            new(Everyone, R, Readable, GuestAllowed: true),
+            new("Tags", "See tags", "See the tags of files, the tag list and the tag sidebar.")
         ),
         Tenant(
             Rights.AssignTags,
-            false,
-            Members,
-            W,
-            Readable,
-            "Tags",
-            "Tag files",
-            "Add tags to files and remove them, also on whole folders and searches."
+            new(Members, W, Readable),
+            new("Tags", "Tag files", "Add tags to files and remove them, also on whole folders and searches.")
         ),
         Tenant(
             Rights.ManageTags,
-            false,
-            Administrators,
-            W,
-            null,
-            "Tags",
-            "Manage tags",
-            "Create, rename, colour and delete tags, and clear the tag history."
+            new(Administrators, W),
+            new("Tags", "Manage tags", "Create, rename, colour and delete tags, and clear the tag history.")
         ),
         Tenant(
             Rights.FolderDefaultTags,
-            false,
-            Members,
-            W,
-            Readable,
-            "Tags",
-            "Set folders' default tags",
-            "Give folders tags that every file put into them or their sub-folders gets, whether it is scanned, "
-                + "created, uploaded, copied or moved there.",
+            new(Members, W, Readable),
+            new(
+                "Tags",
+                "Set folders' default tags",
+                "Give folders tags that every file put into them or their sub-folders gets, whether it is scanned, "
+                    + "created, uploaded, copied or moved there."
+            ),
             since: 12
         ),
         Tenant(
             Rights.Scan,
-            false,
-            Administrators,
-            W,
-            Readable,
-            "Index",
-            "Scan",
-            "Start and stop scans of the space's library."
+            new(Administrators, W, Readable),
+            new("Index", "Scan", "Start and stop scans of the space's library.")
         ),
         Tenant(
             Rights.RemoveFromIndex,
-            false,
-            Administrators,
-            W,
-            Readable,
-            "Index",
-            "Remove folders from the index",
-            "Forget a folder's files and tags, and keep scans out of it."
+            new(Administrators, W, Readable),
+            new("Index", "Remove folders from the index", "Forget a folder's files and tags, and keep scans out of it.")
         ),
         Tenant(
             Rights.ExcludeFolders,
-            false,
-            Administrators,
-            W,
-            Readable,
-            "Index",
-            "Exclude folders",
-            "Keep folders out of scans, trickplay or thumbnails for the whole space. What is already indexed or made "
-                + "stays.",
+            new(Administrators, W, Readable),
+            new(
+                "Index",
+                "Exclude folders",
+                "Keep folders out of scans, trickplay or thumbnails for the whole space. What is already indexed or "
+                    + "made stays."
+            ),
             since: 10
         ),
         Tenant(
             Rights.Duplicates,
-            false,
-            Administrators,
-            R,
-            Readable,
-            "Duplicates & moves",
-            "See duplicates",
-            "List files with the same content."
+            new(Administrators, R, Readable),
+            new("Duplicates & moves", "See duplicates", "List files with the same content.")
         ),
         Tenant(
             Rights.RemoveDuplicates,
-            false,
-            Administrators,
-            W,
-            Writable,
-            "Duplicates & moves",
-            "Remove duplicates",
-            "Remove a copy of a duplicate file, to the trash unless set otherwise. Its tags go to the copy kept."
+            new(Administrators, W, Writable),
+            new(
+                "Duplicates & moves",
+                "Remove duplicates",
+                "Remove a copy of a duplicate file, to the trash unless set otherwise. Its tags go to the copy kept."
+            )
         ),
         Tenant(
             Rights.SimilarVideos,
-            false,
-            Administrators,
-            R,
-            Readable,
-            "Duplicates & moves",
-            "Find similar videos",
-            "Compare videos and list those that look alike."
+            new(Administrators, R, Readable),
+            new("Duplicates & moves", "Find similar videos", "Compare videos and list those that look alike.")
         ),
         Tenant(
             Rights.MissingFiles,
-            false,
-            Administrators,
-            W,
-            Readable,
-            "Duplicates & moves",
-            "Find moved files",
-            "List tagged files that are no longer found, and relink or forget them."
+            new(Administrators, W, Readable),
+            new(
+                "Duplicates & moves",
+                "Find moved files",
+                "List tagged files that are no longer found, and relink or forget them."
+            )
         ),
         Tenant(
             Rights.ManageTrickplay,
-            false,
-            Administrators,
-            W,
-            null,
-            "Media",
-            "Manage trickplay",
-            "See the trickplay activity and start making trickplay."
+            new(Administrators, W),
+            new("Media", "Manage trickplay", "See the trickplay activity and start making trickplay.")
         ),
     ];
 }

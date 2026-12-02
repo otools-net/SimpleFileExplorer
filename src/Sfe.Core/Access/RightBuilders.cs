@@ -25,17 +25,22 @@ internal static class RightBuilders
     internal const FolderLevel Readable = FolderLevel.Read;
     internal const FolderLevel Writable = FolderLevel.Write;
 
-    internal static RightDefinition Tenant(
-        string id,
-        bool guestAllowed,
-        BuiltInGroup[] defaults,
-        RightKind kind,
-        FolderLevel? atFolder,
-        string area,
-        string title,
-        string description,
-        int since = 0
-    ) => new(id, RightScope.Tenant, guestAllowed, defaults, area, title, description, since, kind, atFolder);
+    internal static RightDefinition Tenant(string id, RightGrant grant, RightTexts texts, int since = 0)
+    {
+        var (area, title, description) = texts;
+        return new(
+            id,
+            RightScope.Tenant,
+            grant.GuestAllowed,
+            grant.Defaults,
+            area,
+            title,
+            description,
+            since,
+            grant.Kind,
+            grant.AtFolder
+        );
+    }
 
     internal static RightDefinition Server(string id, RightKind kind, string title, string description) =>
         new(id, RightScope.Server, false, [], "Server", title, description, Kind: kind);

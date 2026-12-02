@@ -147,7 +147,7 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   `OverwriteRequest` record (`EditedImages.SaveOverAsync` too, 7 parameters down to 4)
 - [x] `InstallationSettings.Save` (2026-12-01): each value checked in its own method into a `SaveChecks` record,
   in the partial `InstallationSettings.Save.cs` (450 -> 313 lines)
-- [ ] The rest of the server list (`measure.mjs --area server`), nested ones included; done so far:
+- [x] The rest of the server list (`measure.mjs --area server`), nested ones included; done:
   - [x] `DuplicateRemover.RemoveAsync`, `DuplicateFinder.FindAsync`, `VideoMatcher.FindPairs` (nested 4),
     `RelinkService.RunAsync` in steps, the relink candidates in `RelinkCandidates` (2026-12-01)
   - [x] `DirectoryIndexer.SynchronizeFilesAsync` (115, 7 parameters) and `IndexAsync` (nested 4): a parameter
@@ -197,11 +197,15 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
     5 -> 3) (2026-12-02)
   - [x] `measure.mjs` counts expression-bodied methods (`Name(…) =>` up to the `;` closing its brackets;
     2026-12-02): 3 more with over 5 parameters found, items below
-  - [ ] `RightBuilders.Tenant` (9), `GoogleOAuth.ExchangeCodeAsync` (6), `ScanCoordinator.Describe` (6)
-  - [ ] Left: the public settings API (`GetAsync`, `SaveAsync`, `SaveChangesAsync`, `ResetAsync`: level, tenantId,
-    userId; `SaveLayerAsync` 5) could take `SettingScope` once public (`SettingsEndpoints`,
-    `ConnectionSignInEndpoints`, about 30 test calls); the constructors of `TrickplayService` (8), `ListingIndexer`,
-    `ThumbnailService` (6 singletons each) to accept or split in phase 6
+  - [x] `RightBuilders.Tenant` (9 -> 4: `RightGrant` with a named `GuestAllowed`, `RightTexts`; the 50 calls
+    rewritten by script, `RightCatalogTests` pins the order and fields), `GoogleOAuth.ExchangeCodeAsync` (6 -> 4:
+    `GoogleCodeReturn`), `ScanCoordinator.Describe` (6 ints -> `ScanCounts`, pinned first by `ScanDescriptionTests`)
+    (2026-12-02)
+  - [x] Left on purpose (2026-12-02): the public settings API (`GetAsync`, `SaveAsync`, `SaveChangesAsync`,
+    `ResetAsync`: level, tenantId, userId) keeps its parameters: none is over 5, and `SettingScope` made public
+    would change about 30 test calls for nothing measured. The constructors of `TrickplayService` (8),
+    `ListingIndexer`, `ThumbnailService` (6 singletons each) are kept (see the handover's "Open work left on
+    purpose"): phase 5 is done
 - [x] Client (2026-12-01): `library-page.onKeydown` (81 -> 11), `openEpub` (`EpubReader`), `openPdf`, `openFlash`
   (`FlashFrame`), `trickplay-hover.attach` (`CardHover`), `search-explain.clausePhrase` (`parseGroup` and
   `item-menu.entries` were within limits); nested: `settings-form.save`, `listing.store.refresh`, `admin-search`,

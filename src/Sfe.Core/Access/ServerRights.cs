@@ -11,13 +11,8 @@ internal static class ServerRights
     [
         Tenant(
             Rights.ApiDocs,
-            false,
-            Administrators,
-            R,
-            null,
-            "Server",
-            "Read the API documentation",
-            "Open the API's documentation and try its routes."
+            new(Administrators, R),
+            new("Server", "Read the API documentation", "Open the API's documentation and try its routes.")
         ),
         Server(
             Rights.ServerSettings,

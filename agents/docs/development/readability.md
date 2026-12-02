@@ -29,14 +29,14 @@ specs.
 
 | What | Limit | When over | Now over (server / client) |
 |---|---|---|---|
-| Line | 120 characters, comments too | break it ([Lines](#lines)) | 1 / 1132 lines (inline templates) |
-| Function or method | 60 lines | extract named steps | 90 / 12 |
-| Nesting inside a function | 3 levels | guard clauses, extract the inner block | 21 / 7 |
-| Parameters | 5 | one object for those that travel together | 119 / 2 |
-| Dependencies of a class (constructor, `inject()`) | 8 | the class has several jobs: split it | 6 / 6 |
-| File | 400 lines (tests: 800) | split by responsibility | 36 / 28 (tests: 5 / 3) |
+| Line | 120 characters, comments too | break it ([Lines](#lines)) | 1 (an allowed `cref`) / 0 |
+| Function or method | 60 lines | extract named steps | 0 / 0 |
+| Nesting inside a function | 3 levels | guard clauses, extract the inner block | 0 / 0 |
+| Parameters | 5 | one object for those that travel together | 3 constructors, kept / 0 |
+| Dependencies of a class (constructor, `inject()`) | 8 | the class has several jobs: split it | 0 / 0 |
+| File | 400 lines (tests: 800) | split by responsibility | 0 / 6, styles 8 (tests: 0 / 0) |
 | Top-level types in a C# file | 1 (see [C#](#c)) | one file per type | 0 (groups in `…Contracts.cs`, `…Models.cs`) |
-| Inline Angular template | 40 lines | move it to `name.component.html` | 56 |
+| Inline Angular template | 40 lines | move it to `name.component.html` | 0 |
 | Paths through a function (cyclomatic complexity) | 25, the analyzer's default (CA1502) | split by case | editor hint |
 
 Where the numbers come from: 400-line files and small functions are the Angular style guide's long-standing advice;
