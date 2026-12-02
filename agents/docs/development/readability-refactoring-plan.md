@@ -291,6 +291,8 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
     as fields
   - [x] `subtitles-view` (451 -> 398): `movedCue` (`subtitles-keys`, spec), `CueFilter`, `parseSubtitleFile`,
     `textSizeStep`
+  - [x] `image-editor.dialog` (449 -> 400): `CropFrameDrag` (its banners gone), `cropFields` and `cannotOpenText` in
+    `editor-texts`
   - [ ] Left (2026-12-02): `file-transfers` (496), `csv-view` (481: its keys and cell selection like
     `JsonOutline`, sort and filter in a `CsvTable`, `textSizeStep`), `text-view` (469), `admin-page` (463),
     `subtitles-view` (451), `image-editor.dialog` (449)
@@ -317,8 +319,8 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   with `<param>` for only some parameters: `ArchiveEntry`, `TenantInfo`…) too
 - [ ] Section banners gone with their splits: none left in C#; 31 CSS files of one section got a plain header
   comment (2026-12-02). Left with their splits: `reader.css` 12, `account.css` 3, `file-management.css` 3,
-  `files.css` 3, `folders.css` 3, `admin.css` 2, `base.css` 1; TS: `listing.store` 4, `image-editor.dialog` 2,
-  `search-box` 2, `viewer` 2, `operations-panel`, `quick-links`, `search-explain`, `search-query` 1 each
+  `files.css` 3, `folders.css` 3, `admin.css` 2, `base.css` 1; TS: `listing.store` 4, `search-box` 2,
+  `viewer` 2, `operations-panel`, `quick-links`, `search-explain`, `search-query` 1 each
 - [ ] Client: `)!` assertions, `any`, member order, `protected`/`readonly`, return types
 - [ ] Async: suffixes and `CancellationToken`: the parameters named `token` renamed `cancellationToken` in `src`
   (107, 2026-12-02); suffixes to check

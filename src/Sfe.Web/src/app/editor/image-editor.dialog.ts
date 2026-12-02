@@ -6,7 +6,9 @@ import { LibraryItem } from '../core/models';
 import { EditedImageAccess, isSavedImage } from './editor.models';
 import {
     aspectHint,
+    cannotOpenText,
     changedElsewhereQuestion,
+    cropFields,
     destinationLine,
     discardQuestion,
     flipHint,
@@ -26,15 +28,11 @@ import {
     ASPECTS,
     aspectRatio,
     clampRect,
-    CropDrag,
     flipAspect,
     largestAround,
-    dragRect,
     fitAspect,
     fullRect,
-    Handle,
     HANDLES,
-    rectFromPoints,
     sameRect,
 } from './crop';
 import {
@@ -50,8 +48,7 @@ import {
     renderEdits,
     Size,
 } from './edits';
-
-type CropField = keyof Rect;
+import { CropFrameDrag } from './crop-frame-drag';
 
 /**
  * The picture editor, over the viewer: the edits (EDIT_KINDS, one tool each) apply in turn to the original, each one
@@ -81,12 +78,8 @@ export class ImageEditorDialog {
     protected readonly tools = EDITOR_TOOLS;
     protected readonly handles = HANDLES;
     protected readonly aspects = ASPECTS;
-    protected readonly cropFields: [CropField, string][] = [
-        ['x', $localize`:the crop frame's distance from the left edge:Left`],
-        ['y', $localize`:the crop frame's distance from the top edge:Top`],
-        ['width', $localize`Width`],
-        ['height', $localize`Height`],
-    ];
+    protected readonly describe = describeEdit;
+    protected readonly cropFields = cropFields();
 
     protected readonly item = signal<LibraryItem | null>(null);
     /** The original, decoded; null while loading. */
@@ -135,7 +128,12 @@ export class ImageEditorDialog {
 
     /** The picture with the edits applied, shown on the stage. */
     private result: HTMLCanvasElement | null = null;
-    private drag: CropDrag | null = null;
+    protected readonly frame = new CropFrameDrag({
+        layer: () => this.cropLayer()?.nativeElement,
+        size: () => this.size(),
+        crop: this.crop,
+        ratio: () => this.ratio(),
+    });
     /** The editing session of the picture opened: its first save over it keeps the version before in the trash. */
     private session = '';
     /** Loads of pictures opened before the current one are dropped. */
@@ -177,9 +175,7 @@ export class ImageEditorDialog {
         } catch (error) {
             if (generation === this.generation)
                 this.error.set(
-                    error instanceof Error && error.name !== 'EncodingError'
-                        ? error.message
-                        : $localize`This browser can't open this picture for editing.`,
+                    error instanceof Error && error.name !== 'EncodingError' ? error.message : cannotOpenText(),
                 );
         }
     }
@@ -237,7 +233,7 @@ export class ImageEditorDialog {
     }
 
     /** A number typed for the frame: the others follow the aspect ratio and the picture's edges. */
-    protected setCropField(field: CropField, text: string): void {
+    protected setCropField(field: keyof Rect, text: string): void {
         const value = Number(text);
         const current = this.crop();
         if (text.trim() === '' || !Number.isFinite(value)) {
@@ -319,47 +315,6 @@ export class ImageEditorDialog {
         return encode(result, outputType(item.name), this.config.config()?.editor?.quality ?? 92);
     }
 
-    /* ---------- Crop frame drags (in picture pixels: the stage shows the picture smaller or larger) ---------- */
-
-    protected startDrag(event: PointerEvent, handle: Handle | null): void {
-        if (event.button !== 0 || this.drag) return;
-        event.stopPropagation();
-        event.preventDefault();
-        const layer = this.cropLayer()?.nativeElement;
-        const box = layer?.getBoundingClientRect();
-        if (!layer || !box?.width) return;
-        const scale = this.size().width / box.width;
-        this.drag = {
-            pointerId: event.pointerId,
-            handle,
-            startX: event.clientX,
-            startY: event.clientY,
-            start: this.crop(),
-            scale,
-            origin: handle ? null : { x: (event.clientX - box.left) * scale, y: (event.clientY - box.top) * scale },
-        };
-        layer.setPointerCapture?.(event.pointerId);
-    }
-
-    protected moveDrag(event: PointerEvent): void {
-        const drag = this.drag;
-        if (!drag || event.pointerId !== drag.pointerId) return;
-        const dx = (event.clientX - drag.startX) * drag.scale;
-        const dy = (event.clientY - drag.startY) * drag.scale;
-        const ratio = this.ratio();
-        this.crop.set(
-            drag.origin
-                ? rectFromPoints(drag.origin, { x: drag.origin.x + dx, y: drag.origin.y + dy }, this.size(), ratio)
-                : dragRect(drag.start, drag.handle!, { x: dx, y: dy }, this.size(), ratio),
-        );
-    }
-
-    protected endDrag(event: PointerEvent): void {
-        if (this.drag?.pointerId === event.pointerId) this.drag = null;
-    }
-
-    /* ---------- Keys, closing ---------- */
-
     protected onKeydown(event: KeyboardEvent): void {
         const target = event.target as Element;
         const typing = target.matches?.('input, select, textarea');
@@ -408,7 +363,7 @@ export class ImageEditorDialog {
 
     protected onClose(): void {
         ++this.generation;
-        this.drag = null;
+        this.frame.cancel();
         this.picture.set(null);
         this.operations.set([]);
         this.result = null;
@@ -417,10 +372,6 @@ export class ImageEditorDialog {
 
     protected percent(value: number, total: number): number {
         return total ? (value / total) * 100 : 0;
-    }
-
-    protected describe(operation: EditOperation): string {
-        return describeEdit(operation);
     }
 
     protected valueOf(event: Event): string {

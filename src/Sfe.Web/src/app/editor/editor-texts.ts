@@ -1,4 +1,4 @@
-import { Size } from './edits';
+import { Rect, Size } from './edits';
 import { formatSize } from '../core/format';
 
 /** A picture's size in pixels, as the editor shows it ("800 × 600"). */
@@ -88,5 +88,18 @@ export function changedElsewhereQuestion(): string {
 /** The question before closing the editor with edits not saved. */
 export function discardQuestion(): string {
     return $localize`Close the editor and lose these edits? This can't be undone.`;
+}
 
+/** The crop frame's number fields, in the order shown. */
+export function cropFields(): [keyof Rect, string][] {
+    return [
+        ['x', $localize`:the crop frame's distance from the left edge:Left`],
+        ['y', $localize`:the crop frame's distance from the top edge:Top`],
+        ['width', $localize`Width`],
+        ['height', $localize`Height`],
+    ];
+}
+
+export function cannotOpenText(): string {
+    return $localize`This browser can't open this picture for editing.`;
 }
