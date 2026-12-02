@@ -1,5 +1,3 @@
-using SharpCompress.Readers;
-
 namespace Otools.Net.Sfe.Core.Files.Compression;
 
 /// <summary>The streams the reader hands out: bounded, kept open, errors wrapped, owners.</summary>

@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Otools.Net.Sfe.Core.Tagging;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
