@@ -1,0 +1,42 @@
+/* Phones (below 761 px): dialogs as sheets from the bottom (with base.css), settings groups and fields narrower. */
+@media (max-width: 760px) {
+    .sheet,
+    .sheet.wide {
+        width: 100vw;
+        max-width: 100vw;
+        max-height: 92dvh;
+        margin: auto 0 0;
+        border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .settings-group {
+        padding: 12px;
+    }
+    .settings-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .settings-form .field.narrow :is(input, select) {
+        max-width: none;
+    }
+    .tag-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .tag-row-detail {
+        display: none;
+    }
+    .tracking-detail {
+        display: none;
+    }
+    .tracking-missing-head {
+        flex-wrap: wrap;
+    }
+    .tracking-candidates {
+        padding-left: 0;
+    }
+    .tracking-confirm {
+        flex-basis: 100%;
+        margin-left: 0;
+    }
+    .tracking-more {
+        margin-left: 0;
+    }
+}

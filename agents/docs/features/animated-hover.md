@@ -1,7 +1,7 @@
 # Animated images on hover
 
 Code: `src/Sfe.Core/Library/ImageAnimation.cs`, `LibraryEndpoints.Animated` (`GET api/files/animated/{path}`); client
-`library/items/animated-hover.service.ts`, `FileItemBase` (`file-tile.component.ts`), `styles/trickplay.css`.
+`library/items/animated-hover.service.ts`, `FileItemBase` (`file-tile.component.ts`), `styles/trickplay/previews.css`.
 
 - Large images are listed through their still thumbnail ([thumbnails.md](thumbnails.md)); hovering (touch: holding)
   one that is animated shows the original over it. Same gestures as the trickplay hover, through its `HoverPlayer`

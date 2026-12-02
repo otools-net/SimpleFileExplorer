@@ -1,0 +1,120 @@
+/* The trickplay activity dialog: progress, the videos being made, done or failed. */
+.trickplay-progress {
+    position: relative;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.trickplay-progress span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 3px;
+    background: var(--accent);
+    transition: width 0.4s;
+}
+
+.trickplay-progress.indeterminate span {
+    width: 30% !important;
+    animation: indeterminate 1.4s ease-in-out infinite;
+}
+
+.trickplay-section > header {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+.trickplay-section h3 {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.trickplay-count {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+.trickplay-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.trickplay-list:empty {
+    display: none;
+}
+
+.trickplay-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 6px 2px;
+    border-bottom: 1px solid var(--border);
+}
+
+.trickplay-row:last-child {
+    border-bottom: 0;
+}
+.trickplay-row > .icon {
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+}
+.trickplay-row.done > .icon {
+    color: #4caf7d;
+    stroke-width: 2.4;
+}
+.trickplay-row.failed > .icon {
+    color: var(--danger);
+    stroke-width: 2.4;
+}
+.trickplay-row .trickplay-spinner {
+    border-color: var(--surface-3);
+    border-top-color: var(--accent);
+}
+.trickplay-file {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+.trickplay-name,
+.trickplay-folder {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.trickplay-name {
+    font-size: 13px;
+}
+.trickplay-folder {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+.trickplay-error {
+    color: var(--danger);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+.trickplay-detail {
+    flex: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+.trickplay-more {
+    padding: 6px 2px 0 28px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+.trickplay-activity {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}

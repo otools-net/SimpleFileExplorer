@@ -1,0 +1,58 @@
+/* Trickplay: its marks on the listed videos (waiting, being made). */
+
+.trickplay-spinner {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgb(255 255 255 / 0.3);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+/* Waiting (clock) or being made (spinner); nothing shows for videos with nothing to do. */
+.trickplay-mark {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 1;
+    display: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.62);
+    color: #fff;
+    pointer-events: auto;
+}
+
+.trickplay-mark[data-state] {
+    display: grid;
+}
+.trickplay-mark > * {
+    grid-area: 1 / 1;
+}
+.trickplay-mark .icon {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2;
+}
+.trickplay-mark:not([data-state='pending']) .icon,
+.trickplay-mark:not([data-state='running']) .trickplay-spinner {
+    display: none;
+}
+.row .thumb .trickplay-mark {
+    left: auto;
+    right: 2px;
+    bottom: 2px;
+    width: 18px;
+    height: 18px;
+}
+.row .thumb .trickplay-mark .icon {
+    width: 12px;
+    height: 12px;
+}
+.row .thumb .trickplay-mark .trickplay-spinner {
+    width: 11px;
+    height: 11px;
+}

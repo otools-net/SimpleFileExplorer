@@ -65,10 +65,10 @@ html {
 }
 
 /* A fixed box (an open modal dialog too) stops short of the scrollbar and of that room: while a phone's sheet at the
-   bottom is open (a menu or popup: phone-sheets.css, a dialog: trickplay.css), the page behind it doesn't scroll, so
-   both go and the sheet and its backdrop cover the whole width. The page keeps the scrollbar's width as padding
-   (`--scrollbar-w`, scrollbar-width.ts): wider, its names would wrap less and its end come closer, and that scroll
-   closes the item menu. */
+   bottom is open (a menu or popup: phone-sheets.css, a dialog: trickplay/phones.css), the page behind it doesn't
+   scroll, so both go and the sheet and its backdrop cover the whole width. The page keeps the scrollbar's width as
+   padding (`--scrollbar-w`, scrollbar-width.ts): wider, its names would wrap less and its end come closer, and that
+   scroll closes the item menu. */
 
 /* On a touch screen the root is left alone (its `overflow: hidden` brought back Android Chrome's address bar and the
    bars at the bottom jumped, as for phone-sheets.css): a finger can't pan the dialog (its head, foot and backdrop,
