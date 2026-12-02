@@ -11,6 +11,7 @@ namespace Otools.Net.Sfe.Core.Connections.GoogleDrive;
 public sealed class GoogleDriveProvider(OutboundPolicy outbound, ProviderSecrets secrets, TimeProvider? clock = null)
     : IConnectionProvider
 {
+    /// <summary>The kind of Google Drive connections, as stored.</summary>
     public const string GoogleDriveKind = "google-drive";
 
     /// <summary>
@@ -46,8 +47,13 @@ public sealed class GoogleDriveProvider(OutboundPolicy outbound, ProviderSecrets
     private readonly GoogleAccessTokens _tokens = new(clock ?? TimeProvider.System);
     private readonly DriveFolderIds _folders = new(clock ?? TimeProvider.System);
 
+    /// <inheritdoc/>
     public string Kind => GoogleDriveKind;
+
+    /// <inheritdoc/>
     public string Name => "Google Drive";
+
+    /// <inheritdoc/>
     public string Icon => "globe";
 
     ProviderApp? IConnectionProvider.App => App;
@@ -74,9 +80,11 @@ public sealed class GoogleDriveProvider(OutboundPolicy outbound, ProviderSecrets
             ReadOnlyItems = true,
         };
 
+    /// <inheritdoc/>
     public IReadOnlyList<SignInMethod> SignInMethods(ConnectionOptions options) =>
         Client(options) is null ? [] : [new(SignInKind.OAuthRedirect, [])];
 
+    /// <inheritdoc/>
     public Task<SignInStep> BeginSignInAsync(SignInStart start, CancellationToken cancellationToken)
     {
         if (start.Kind != SignInKind.OAuthRedirect)
@@ -94,6 +102,7 @@ public sealed class GoogleDriveProvider(OutboundPolicy outbound, ProviderSecrets
         return Task.FromResult(new SignInStep(null, address, verifier, []));
     }
 
+    /// <inheritdoc/>
     public async Task<ConnectionGrant> CompleteSignInAsync(
         SignInCompletion completion,
         CancellationToken cancellationToken
