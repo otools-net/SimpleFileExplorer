@@ -15,8 +15,13 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// <param name="Folder">Where the `folder` transport writes its messages, on the server's disk; null otherwise.</param>
 public sealed record MailStatusView(MailTransport Transport, string? Problem, string Password, string? Folder)
 {
+    /// <summary>No password set.</summary>
     public const string NoPassword = "none";
+
+    /// <summary>The password was typed on the page.</summary>
     public const string PasswordOnPage = "page";
+
+    /// <summary>The password is in the server's configuration.</summary>
     public const string PasswordInConfiguration = "configuration";
 }
 

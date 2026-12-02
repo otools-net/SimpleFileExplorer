@@ -3,7 +3,9 @@ using Otools.Net.Sfe.Core.Library;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>What Properties shows of a file or folder.</summary>
 /// <param name="Item">As listings show it, with what the index knows (tags, resolution, duration).</param>
+/// <param name="Details">What the disk says of it.</param>
 /// <param name="CanChecksum">The caller may read the file whole for a checksum (right `files.download`).</param>
 /// <param name="Access">What the caller may do with it and what the disk allows (Properties' Access section).</param>
 public sealed record ItemProperties(LibraryItem Item, ItemDetails Details, bool CanChecksum, ItemAccess? Access = null);
@@ -19,6 +21,9 @@ public sealed record ItemProperties(LibraryItem Item, ItemDetails Details, bool 
 /// </param>
 public sealed record ItemAccess(IReadOnlyList<ActionAccess> Actions, string? RuleFolder, ReadOnlyReason? Disk);
 
+/// <summary>An action on an item, and whether the caller may take it.</summary>
+/// <param name="Action">The action.</param>
+/// <param name="Allowed">The caller may take it.</param>
 /// <param name="Reason">The first reason refusing it, SFE's before the disk's; null when allowed.</param>
 public sealed record ActionAccess(ItemAction Action, bool Allowed, ReadOnlyReason? Reason);
 
@@ -49,6 +54,11 @@ public enum ItemAction
     Delete,
 }
 
+/// <summary>A count of what a folder holds, run as a job.</summary>
+/// <param name="Path">The folder (root-relative).</param>
 public sealed record CountRequest(string? Path);
 
+/// <summary>A checksum of a file, run as a job.</summary>
+/// <param name="Path">The file (root-relative).</param>
+/// <param name="Algorithm">The algorithm; SHA-256 by default.</param>
 public sealed record ChecksumRequest(string? Path, ChecksumAlgorithm Algorithm = ChecksumAlgorithm.Sha256);

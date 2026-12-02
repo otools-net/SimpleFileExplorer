@@ -7,6 +7,8 @@ using Otools.Net.Sfe.Core.Library;
 namespace Otools.Net.Sfe.Api.Endpoints;
 
 /// <summary>How a kind of connection is set up on this server (Administration › Connections).</summary>
+/// <param name="Kind">The kind (<c>dropbox</c>, <c>google-drive</c>…).</param>
+/// <param name="Name">Its name, shown.</param>
 /// <param name="Offered">Allowed by the settings and configured enough to sign in (Dropbox: an app key; Google
 /// Drive: a client ID and secret).</param>
 /// <param name="ReturnAddress">What to register at the provider for the redirect sign-in, as this request reached
@@ -32,14 +34,23 @@ public sealed record ProviderSetupView(
     bool AppSecretRequired
 )
 {
+    /// <summary>No secret set.</summary>
     public const string NoSecret = "none";
+
+    /// <summary>The secret was typed on the page.</summary>
     public const string SecretOnPage = "page";
+
+    /// <summary>The secret is in the server's configuration.</summary>
     public const string SecretInConfiguration = "configuration";
 }
 
 /// <summary>A setting of a provider's app, with its value in effect at the server's level.</summary>
 /// <param name="Key">The setting's key (<c>connections.dropbox.appKey</c>), for <c>PATCH api/settings</c>.</param>
+/// <param name="Id">The field's id in its provider's app (<c>appKey</c>).</param>
+/// <param name="Label">Its label.</param>
+/// <param name="Hint">What to type, in a sentence.</param>
 /// <param name="Pattern">What a value must match, whole (a regular expression).</param>
+/// <param name="Value">The value in effect at the server's level; null when none.</param>
 public sealed record ProviderSetupField(
     string Key,
     string Id,
@@ -56,7 +67,10 @@ public sealed record AppSecretInput(string? Secret);
 public sealed record SignInCompletionInput(string? State, Dictionary<string, string>? Fields);
 
 /// <summary>What the provider's redirect brings back (bound with <c>[AsParameters]</c>).</summary>
+/// <param name="Code">The code to exchange for the connection's tokens.</param>
+/// <param name="State">The sign-in it ends, as SFE began it.</param>
 /// <param name="Error">Set when the person refused at the provider, or it failed.</param>
+/// <param name="Request">The request, for the server's address.</param>
 internal sealed record OAuthCallback(string? Code, string? State, string? Error, HttpRequest Request);
 
 /// <summary>The connections of a session (<c>GET api/connections</c>).</summary>
@@ -77,6 +91,7 @@ public sealed record ConnectionsView(
 public sealed record NamedItem(int Id, string Name);
 
 /// <summary>A connection the session manages, and what it may do with it.</summary>
+/// <param name="Connection">The connection.</param>
 /// <param name="Manage">Rename, switch, sign in again (an account's own, or its level's right).</param>
 /// <param name="Remove">Remove (also the server's administrators for an account's connection).</param>
 public sealed record ManagedConnection(
@@ -87,6 +102,7 @@ public sealed record ManagedConnection(
 
 /// <summary>The libraries a server-level connection is offered to.</summary>
 /// <param name="AllLibraries">Every library, those made later too.</param>
+/// <param name="LibraryIds">The libraries, when not every one.</param>
 public sealed record ConnectionLibrariesInput(bool AllLibraries, int[]? LibraryIds);
 
 /// <summary>The groups of the request's library using a connection, with their level (Read or Write).</summary>
@@ -102,6 +118,9 @@ public sealed record ConnectionBrowseQuery(
 );
 
 /// <summary>A page of a connection's folder: the library's listing, and what the connection can do.</summary>
+/// <param name="ConnectionId">The connection.</param>
+/// <param name="Name">Its name.</param>
+/// <param name="Kind">Its provider's kind (<c>dropbox</c>).</param>
 /// <param name="Listing">As <c>GET api/browse</c> gives it; paths are relative to the connection's root folder,
 /// whose breadcrumb is the connection's name. While <paramref name="HasMore"/>, <c>total</c> counts what was read so
 /// far.</param>
@@ -109,6 +128,7 @@ public sealed record ConnectionBrowseQuery(
 /// <param name="Sorted">The sort asked for was applied; false for a folder too large to read whole (the provider's
 /// order).</param>
 /// <param name="HasMore">The folder has more items than <c>total</c>: the next pages read them.</param>
+/// <param name="Capabilities">What its provider can do.</param>
 public sealed record ConnectionListing(
     int ConnectionId,
     string Name,
@@ -190,6 +210,10 @@ public sealed record ConnectionTransferRequest(
 /// <summary>What became of each item of a <see cref="ConnectionTransferRequest"/>, in its order.</summary>
 public sealed record ConnectionTransferResults(IReadOnlyList<ConnectionTransferItem> Items);
 
+/// <summary>What became of one item of a transfer.</summary>
+/// <param name="Path">The item, as asked.</param>
+/// <param name="Status">Done, or why not.</param>
+/// <param name="Message">Why it was not done, for the person.</param>
 /// <param name="Item">The item where it is now, when <paramref name="Status"/> is Done.</param>
 public sealed record ConnectionTransferItem(
     string Path,

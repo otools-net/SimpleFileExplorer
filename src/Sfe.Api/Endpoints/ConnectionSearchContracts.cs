@@ -10,6 +10,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// <summary>A page of a search of a connection's files (<c>GET api/connections/{id}/search</c>).</summary>
 public sealed record ConnectionSearchResults
 {
+    /// <summary>The connection searched.</summary>
     public required int ConnectionId { get; init; }
 
     /// <summary>The connection's name: its root folder's.</summary>

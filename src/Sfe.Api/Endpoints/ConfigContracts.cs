@@ -5,6 +5,8 @@ using Otools.Net.Sfe.Core.Tagging;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>What the server can make for the client's listings.</summary>
+/// <param name="Thumbnails">Pictures and videos may have thumbnails.</param>
 /// <param name="Trickplay">Videos may have trickplay (see <c>/api/trickplay/files/{path}</c>).</param>
 public sealed record ClientFeatures(bool Thumbnails, bool Trickplay);
 
@@ -51,11 +53,13 @@ public sealed record ConnectionKind(
 /// <param name="Kinds">Empty until whoever runs the server has configured one (Dropbox: its app key).</param>
 public sealed record ConnectionsConfig(IReadOnlyList<string> Levels, IReadOnlyList<ConnectionKind> Kinds);
 
+/// <param name="RootName">The library's name, shown for its top folder.</param>
 /// <param name="DataServer">When set, the client links files to this server instead of <c>/api/files/raw</c>: a base
 /// the path is appended to, or a template with <c>{url}</c> / <c>{encodedUrl}</c>
 /// (<see cref="DataServerUrl"/>).</param>
 /// <param name="PageSize">Items the client loads at a time while browsing a folder.</param>
 /// <param name="SearchPageSize">Results the client loads at a time while searching.</param>
+/// <param name="Features">What the server can make for the listings.</param>
 /// <param name="TagColors">Palette for tag colors, see <see cref="Otools.Net.Sfe.Core.Tagging.TagColors"/>.</param>
 /// <param name="MaxFilesPerTagChange">Files one tag change may name: the client splits larger selections.</param>
 /// <param name="LargeImageSize">Images larger than this (bytes) are previewed through their thumbnail only.</param>
@@ -67,6 +71,8 @@ public sealed record ConnectionsConfig(IReadOnlyList<string> Levels, IReadOnlyLi
 /// <param name="SearchExplain">The search box offers to put the query into words.</param>
 /// <param name="SearchHistory">Searches each browser remembers and suggests in the search box; 0 = none.</param>
 /// <param name="SingleViewOriginals">The "one per row" view shows images themselves, not their thumbnails.</param>
+/// <param name="AnimatedHover">Resting the mouse on an animated image plays the original in its thumbnail's
+/// place.</param>
 /// <param name="ShowResolution">Listings and the viewer show the resolution of images and videos.</param>
 /// <param name="ShowDuration">Listings and the viewer show the duration of videos and audio files.</param>
 /// <param name="ResolutionMark">
@@ -91,21 +97,25 @@ public sealed record ConnectionsConfig(IReadOnlyList<string> Levels, IReadOnlyLi
 /// Videos the browser can't play are converted by the server (<c>/api/streaming/play</c>); null when streaming is off,
 /// ffmpeg is missing, or without the right <c>files.stream</c>.
 /// </param>
+/// <param name="Files">The trash and uploads, for a session that may delete or upload files; else null.</param>
+/// <param name="Reading">How text files read in the viewer (the reading settings).</param>
+/// <param name="TextExtensions">The extensions opened as text.</param>
+/// <param name="Mode">How the server is used (local, or open to others).</param>
 /// <param name="Flash">Flash movies play in the viewer (<c>Player:Flash</c>, and the right <c>files.view</c>).</param>
 /// <param name="Archives">Which archives the viewer explores; null without the right <c>files.view</c>.</param>
 /// <param name="Connections">
 /// Connections to other storage; null when they are off (<c>Connections:Enabled</c>) or the session has none of the
 /// <c>connections.*</c> rights.
 /// </param>
+/// <param name="AccessTokens">
+/// Personal access tokens on this server; null when the session may neither have tokens nor manage them
+/// (<c>account.tokens</c>, <c>access.tokens</c>).
+/// </param>
 /// <param name="LiveChanges">The folder listed is watched for changes made outside SFE (`PUT files/changes/watch`),
 /// and such changes are heeded.</param>
 /// <param name="StartPage">The page opened at the client's address alone (`browse.startPage`, the user's).</param>
 /// <param name="Dashboard">The dashboard's cards (`browse.dashboard`, the user's): ids by column, `,` between ids,
 /// `|` between columns; empty: the client's own layout.</param>
-/// <param name="AccessTokens">
-/// Personal access tokens on this server; null when the session may neither have tokens nor manage them
-/// (<c>account.tokens</c>, <c>access.tokens</c>).
-/// </param>
 public sealed record ClientConfig(
     string RootName,
     string? DataServer,

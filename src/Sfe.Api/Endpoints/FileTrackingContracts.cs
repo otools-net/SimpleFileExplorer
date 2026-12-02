@@ -20,7 +20,10 @@ public sealed record RelinkRequest(string? Path);
 /// <param name="Keep">Identical copy that is kept and gets the tags of the deleted one.</param>
 public sealed record RemoveDuplicateRequest(string? Path, string? Keep);
 
+/// <summary>What removing a duplicate did.</summary>
+/// <param name="Removed">The copy deleted (root-relative).</param>
 /// <param name="Kept">Tags of the copy kept, now including those of the deleted one.</param>
+/// <param name="TrashId">Its trash entry, when it went to the trash.</param>
 public sealed record RemovedDuplicate(string Removed, FileTags Kept, int? TrashId = null);
 
 /// <param name="Forgotten">Missing files forgotten.</param>

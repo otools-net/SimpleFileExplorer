@@ -2,6 +2,11 @@ using Otools.Net.Sfe.Core.Data;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <param name="Id">The account's id.</param>
+/// <param name="UserName">The name it signs in with.</param>
+/// <param name="DisplayName">The name shown; null when none was given.</param>
+/// <param name="Kind">Local, or from a directory.</param>
+/// <param name="IsServerAdmin">It administers the whole server.</param>
 /// <param name="Local">A local account: its password can be changed here (a directory account's is changed in the
 /// directory).</param>
 public sealed record SessionAccount(
@@ -13,6 +18,10 @@ public sealed record SessionAccount(
     bool Local
 );
 
+/// <summary>A library, as the session names it.</summary>
+/// <param name="Id">The library's id.</param>
+/// <param name="Slug">Its short name, in addresses.</param>
+/// <param name="Name">Its name, shown.</param>
 public sealed record SessionTenant(int Id, string Slug, string Name);
 
 /// <param name="User">The signed-in account; null for a visitor without one.</param>
@@ -55,13 +64,22 @@ public sealed record SessionInfo(
     bool PasswordChangeRequired = false
 );
 
+/// <summary>A sign-in with a name and a password.</summary>
+/// <param name="UserName">The account's name.</param>
+/// <param name="Password">Its password.</param>
+/// <param name="Remember">Keep the session after the browser closes.</param>
 public sealed record SignInRequest(string? UserName, string? Password, bool Remember = false);
 
 /// <param name="Tenant">The library's short name (<see cref="SessionTenant.Slug"/>).</param>
 public sealed record TenantChoice(string? Tenant);
 
+/// <summary>A new password for the signed-in account.</summary>
+/// <param name="Current">The password it has now.</param>
+/// <param name="Password">The new one.</param>
 public sealed record PasswordChange(string? Current, string? Password);
 
+/// <summary>A server administrator's name to recover with a code shown in the server's console.</summary>
+/// <param name="UserName">The account's name.</param>
 public sealed record RecoveryRequest(string? UserName);
 
 /// <param name="Minutes">How long a code works.</param>
@@ -76,5 +94,8 @@ public sealed record PasswordResetRequested(int Minutes);
 /// <summary>The code mailed to the account, and its new password.</summary>
 public sealed record PasswordResetCompletion(string? UserName, string? Code, string? Password);
 
+/// <param name="UserName">The account's name.</param>
 /// <param name="Code">The code the server showed in its console (or its recovery file).</param>
+/// <param name="Password">Its new password.</param>
+/// <param name="Remember">Keep the session after the browser closes.</param>
 public sealed record RecoveryCompletion(string? UserName, string? Code, string? Password, bool Remember = false);

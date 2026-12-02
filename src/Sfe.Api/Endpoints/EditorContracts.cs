@@ -7,6 +7,12 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 public sealed record EditedImageAccess(string Version, bool Overwrite, bool Permanent);
 
 /// <summary>The picture saved over: its size in pixels and bytes, its new version (also the ETag) and time.</summary>
+/// <param name="Path">The picture (root-relative).</param>
+/// <param name="Width">Its width in pixels.</param>
+/// <param name="Height">Its height in pixels.</param>
+/// <param name="Size">Its size in bytes.</param>
+/// <param name="Version">Its new version (also the ETag).</param>
+/// <param name="Modified">Its last modification time (UTC).</param>
 /// <param name="TrashId">The previous version's trash entry, when this save kept one.</param>
 public sealed record SavedImage(
     string Path,

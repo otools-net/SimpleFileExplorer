@@ -11,4 +11,6 @@ public sealed record UploadCheckRequest(string? Target, IReadOnlyList<string>? N
 /// <param name="CanReplace">The caller may replace what is there (it would go to the trash).</param>
 public sealed record UploadCheck(IReadOnlyList<string> Existing, bool CanReplace);
 
+/// <summary>How an upload ends when its name is taken.</summary>
+/// <param name="Conflicts">Replace, skip, keep both, or ask.</param>
 public sealed record UploadFinish(ConflictChoice Conflicts = ConflictChoice.Ask);

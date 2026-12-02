@@ -26,6 +26,7 @@ public sealed record KeepAliveFolderView(
 );
 
 /// <param name="Mode">The mode in effect for the space.</param>
+/// <param name="IntervalSeconds">Seconds between two pings.</param>
 /// <param name="Method">How the library folder is to be pinged (the more folders are always read).</param>
 /// <param name="Folders">The folders pinged so far, since the server started: the library folder first.</param>
 public sealed record KeepAliveView(

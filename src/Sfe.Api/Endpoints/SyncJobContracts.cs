@@ -5,6 +5,8 @@ using Otools.Net.Sfe.Core.Tasks;
 namespace Otools.Net.Sfe.Api.Endpoints;
 
 /// <summary>A saved sync job, with its run when one goes on.</summary>
+/// <param name="Id">The job's id.</param>
+/// <param name="Name">Its name.</param>
 /// <param name="Source">The folder copied: a <c>connection</c> (null: the library) and a <c>path</c> there.</param>
 /// <param name="Target">The folder it is copied into.</param>
 /// <param name="Mode"><c>copy</c> (the changes) or <c>mirror</c> (also deleting what the source no longer has).</param>
@@ -14,6 +16,8 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// <param name="DeleteLimitCount">A mirror deletes nothing past this many files; null: no such limit.</param>
 /// <param name="LastSourceFiles">The source's files its last full run saw (found empty after: no deletes).</param>
 /// <param name="OwnerId">The account that saved it.</param>
+/// <param name="Created">When it was saved first.</param>
+/// <param name="Updated">When it was last changed.</param>
 /// <param name="LastRun">When its last run ended; null before the first.</param>
 /// <param name="LastSummary">How its last run went, in a sentence.</param>
 /// <param name="Run">Its run going on; null when it doesn't run.</param>
@@ -40,6 +44,9 @@ public sealed record SyncJobView(
     DateTimeOffset? NextRun
 )
 {
+    /// <summary>The view of <paramref name="job"/>.</summary>
+    /// <param name="job">The job as stored.</param>
+    /// <param name="run">Its run going on; null when none.</param>
     /// <param name="schedules">The space's schedules (those of other jobs and tasks are passed over).</param>
     public static SyncJobView Of(SyncJob job, SyncRunView? run, IReadOnlyList<TaskScheduleView> schedules)
     {
