@@ -29,14 +29,14 @@ public static class TokenEndpoints
         MapOwnTokens(api.MapGroup("/me/tokens").WithTags("Access tokens").SessionOnly());
 
         var all = api.MapGroup("/access/tokens").WithTags("Access tokens").SessionOnly();
-        all.MapGet("/", ListAll)
+        all.MapGet("/", ListAllAsync)
             .RequireRight(Rights.ManageTokens)
             .WithName("GetAccessTokens")
             .WithSummary(
                 "The access tokens of the accounts one administers, revoked and expired ones too, newest first."
             )
             .WithDescription(ListAllDescription);
-        all.MapDelete("/{id:int}", RevokeAny)
+        all.MapDelete("/{id:int}", RevokeAnyAsync)
             .RequireRight(Rights.ManageTokens)
             .WithName("RevokeAccessToken")
             .WithSummary("Revokes the access token of an account one administers.");
@@ -46,26 +46,26 @@ public static class TokenEndpoints
 
     private static void MapOwnTokens(RouteGroupBuilder own)
     {
-        own.MapGet("/", ListOwn)
+        own.MapGet("/", ListOwnAsync)
             .RequireRight(Rights.OwnTokens)
             .WithName("GetOwnAccessTokens")
             .WithSummary("The signed-in account's access tokens, revoked and expired ones too, newest first.");
-        own.MapPost("/", Create)
+        own.MapPost("/", CreateAsync)
             .RequireRight(Rights.OwnTokens)
             .WithName("CreateOwnAccessToken")
             .WithSummary("Makes an access token for programs calling the API as the signed-in account.")
             .WithDescription(CreateDescription);
-        own.MapDelete("/{id:int}", RevokeOwn)
+        own.MapDelete("/{id:int}", RevokeOwnAsync)
             .RequireRight(Rights.OwnTokens)
             .WithName("RevokeOwnAccessToken")
             .WithSummary("Revokes one of the signed-in account's access tokens: it stops working at once.");
-        own.MapPost("/revoke-all", RevokeAllOwn)
+        own.MapPost("/revoke-all", RevokeAllOwnAsync)
             .RequireRight(Rights.OwnTokens)
             .WithName("RevokeAllOwnAccessTokens")
             .WithSummary("Revokes every access token of the signed-in account; answers how many were in use.");
     }
 
-    private static async Task<Ok<IReadOnlyList<AccessTokenInfo>>> ListOwn(
+    private static async Task<Ok<IReadOnlyList<AccessTokenInfo>>> ListOwnAsync(
         AccessTokens tokens,
         CurrentAccess current,
         CancellationToken cancellationToken
@@ -75,7 +75,7 @@ public static class TokenEndpoints
         return TypedResults.Ok(await tokens.ListAsync(user.Id, cancellationToken));
     }
 
-    private static async Task<Results<Created<CreatedAccessToken>, ValidationProblem, ProblemHttpResult>> Create(
+    private static async Task<Results<Created<CreatedAccessToken>, ValidationProblem, ProblemHttpResult>> CreateAsync(
         AccessTokens tokens,
         CurrentAccess current,
         AccessTokenDraft draft,
@@ -97,7 +97,7 @@ public static class TokenEndpoints
         };
     }
 
-    private static async Task<Results<NoContent, NotFound>> RevokeOwn(
+    private static async Task<Results<NoContent, NotFound>> RevokeOwnAsync(
         AccessTokens tokens,
         CurrentAccess current,
         int id,
@@ -109,7 +109,7 @@ public static class TokenEndpoints
         return status == AccessStatus.Ok ? TypedResults.NoContent() : TypedResults.NotFound();
     }
 
-    private static async Task<Ok<RevokedTokens>> RevokeAllOwn(
+    private static async Task<Ok<RevokedTokens>> RevokeAllOwnAsync(
         AccessTokens tokens,
         CurrentAccess current,
         CancellationToken cancellationToken
@@ -119,12 +119,12 @@ public static class TokenEndpoints
         return TypedResults.Ok(new RevokedTokens(await tokens.RevokeAllAsync(user.Id, user.Id, cancellationToken)));
     }
 
-    private static async Task<Ok<IReadOnlyList<AccessTokenInfo>>> ListAll(
+    private static async Task<Ok<IReadOnlyList<AccessTokenInfo>>> ListAllAsync(
         [AsParameters] TokenAdministration administration,
         CancellationToken cancellationToken
     ) => TypedResults.Ok(await administration.VisibleAsync(cancellationToken));
 
-    private static async Task<Results<NoContent, NotFound>> RevokeAny(
+    private static async Task<Results<NoContent, NotFound>> RevokeAnyAsync(
         [AsParameters] TokenAdministration administration,
         int id,
         CancellationToken cancellationToken

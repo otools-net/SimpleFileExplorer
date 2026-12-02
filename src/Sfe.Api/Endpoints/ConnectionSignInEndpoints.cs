@@ -30,7 +30,7 @@ public static class ConnectionSignInEndpoints
         connections
             .MapPost("/authorize", Authorize)
             .RequireRight(ConnectionManagers.Rights)
-            .AddEndpointFilter(ProviderSignInLimit.Filter)
+            .AddEndpointFilter(ProviderSignInLimit.FilterAsync)
             .WithName("AuthorizeConnection")
             .WithSummary(
                 "Begins making a connection: checks what is asked, then answers the provider's address to send the "
@@ -49,9 +49,9 @@ public static class ConnectionSignInEndpoints
             );
 
         connections
-            .MapPost("/{id:int}/reauthorize", Reauthorize)
+            .MapPost("/{id:int}/reauthorize", ReauthorizeAsync)
             .RequireRight(ConnectionManagers.Rights)
-            .AddEndpointFilter(ProviderSignInLimit.Filter)
+            .AddEndpointFilter(ProviderSignInLimit.FilterAsync)
             .WithName("ReauthorizeConnection")
             .WithSummary(
                 "Begins signing a connection in again (its sign-in was refused or lost): the same connection, groups "
@@ -59,9 +59,9 @@ public static class ConnectionSignInEndpoints
             );
 
         connections
-            .MapPost("/authorize/complete", Complete)
+            .MapPost("/authorize/complete", CompleteAsync)
             .RequireRight(ConnectionManagers.Rights)
-            .AddEndpointFilter(ProviderSignInLimit.Filter)
+            .AddEndpointFilter(ProviderSignInLimit.FilterAsync)
             .WithName("CompleteConnectionAuthorization")
             .WithSummary(
                 "Ends a sign-in with what the person brings back (the code the provider shows). A state is used once, "
@@ -69,7 +69,7 @@ public static class ConnectionSignInEndpoints
             );
 
         connections
-            .MapGet(ConnectionProviderEndpoints.CallbackPath["/connections".Length..], Callback)
+            .MapGet(ConnectionProviderEndpoints.CallbackPath["/connections".Length..], CallbackAsync)
             .RequireRight(ConnectionManagers.Rights)
             .WithName("ConnectionOAuthCallback")
             .WithSummary(
@@ -129,7 +129,9 @@ public static class ConnectionSignInEndpoints
         };
     }
 
-    private static async Task<Results<Ok<SignInBegun>, ValidationProblem, ProblemHttpResult, NotFound>> Reauthorize(
+    private static async Task<
+        Results<Ok<SignInBegun>, ValidationProblem, ProblemHttpResult, NotFound>
+    > ReauthorizeAsync(
         int id,
         SignInAgain request,
         [AsParameters] SignInServices services,
@@ -158,7 +160,7 @@ public static class ConnectionSignInEndpoints
         };
     }
 
-    private static async Task<Results<Ok<SignInDone>, ValidationProblem, ProblemHttpResult, NotFound>> Complete(
+    private static async Task<Results<Ok<SignInDone>, ValidationProblem, ProblemHttpResult, NotFound>> CompleteAsync(
         SignInCompletionInput input,
         CurrentAccess current,
         ConnectionSignInFlow flow,
@@ -190,7 +192,7 @@ public static class ConnectionSignInEndpoints
     /// state on a GET (the provider can only navigate): the state, bound to this session's account and used once, is
     /// the defence against a forged request.
     /// </summary>
-    private static async Task<RedirectHttpResult> Callback(
+    private static async Task<RedirectHttpResult> CallbackAsync(
         [AsParameters] OAuthCallback answer,
         CurrentAccess current,
         ConnectionSignInFlow flow,

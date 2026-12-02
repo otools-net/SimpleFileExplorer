@@ -28,7 +28,7 @@ public static class FlashEndpoints
     /// <summary>Maps the flash routes (<c>/files/flash-links</c>…).</summary>
     public static RouteGroupBuilder MapFlashEndpoints(this RouteGroupBuilder api)
     {
-        api.MapPost("/files/flash-links", CreateLink)
+        api.MapPost("/files/flash-links", CreateLinkAsync)
             .RequireRight(Rights.ViewFiles)
             .FolderScoped("files.view at the movie")
             .WithName("CreateFlashLink")
@@ -39,7 +39,7 @@ public static class FlashEndpoints
             )
             .WithDescription(CreateFlashLinkDescription);
 
-        api.MapGet("/files/flash/{token}/{**entry}", GetEntry)
+        api.MapGet("/files/flash/{token}/{**entry}", GetEntryAsync)
             .AllowAnonymous()
             .WithMetadata(new RightMetadata([Rights.ViewFiles]))
             .NeverRunByPages()
@@ -54,7 +54,7 @@ public static class FlashEndpoints
         return api;
     }
 
-    private static async Task<Results<Ok<FlashLink>, NotFound, ForbidHttpResult>> CreateLink(
+    private static async Task<Results<Ok<FlashLink>, NotFound, ForbidHttpResult>> CreateLinkAsync(
         [AsParameters] FlashLinkServices services,
         FlashLinkRequest request,
         CancellationToken cancellationToken
@@ -81,7 +81,7 @@ public static class FlashEndpoints
         return TypedResults.Ok(links.Create(state.TenantId, state.User, path));
     }
 
-    private static async Task<Results<PhysicalFileHttpResult, NotFound, ProblemHttpResult>> GetEntry(
+    private static async Task<Results<PhysicalFileHttpResult, NotFound, ProblemHttpResult>> GetEntryAsync(
         HttpContext context,
         [AsParameters] FlashEntryServices services,
         string token,

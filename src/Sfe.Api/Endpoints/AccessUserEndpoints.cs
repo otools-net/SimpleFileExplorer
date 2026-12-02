@@ -20,14 +20,14 @@ internal static class AccessUserEndpoints
     internal static void MapUsers(RouteGroupBuilder access)
     {
         access
-            .MapGet("/users", GetUsers)
+            .MapGet("/users", GetUsersAsync)
             .RequireRight(Rights.ManageMembers, Rights.ManageUsers)
             .WithName("GetUsers")
             .WithSummary("Accounts: every one for server administrators (`all=true`), else those of the space.")
             .WithDescription(TenantParameter);
 
         access
-            .MapPost("/users", CreateUser)
+            .MapPost("/users", CreateUserAsync)
             .RequireRight(Rights.ManageMembers, Rights.ManageUsers)
             .WithName("CreateUser")
             .WithSummary("Creates a local account.")
@@ -36,7 +36,7 @@ internal static class AccessUserEndpoints
             );
 
         access
-            .MapPut("/users/{id:int}", UpdateUser)
+            .MapPut("/users/{id:int}", UpdateUserAsync)
             .RequireRight(Rights.ManageMembers, Rights.ManageUsers)
             .WithName("UpdateUser")
             .WithSummary("Changes an account (a new password or status ends its sessions).")
@@ -54,13 +54,13 @@ internal static class AccessUserEndpoints
             );
 
         access
-            .MapDelete("/users/{id:int}", DeleteUser)
+            .MapDelete("/users/{id:int}", DeleteUserAsync)
             .RequireRight(Rights.ManageMembers, Rights.ManageUsers)
             .WithName("DeleteUser")
             .WithSummary("Deletes an account, or (for a space's administrator) takes it out of the space.");
     }
 
-    private static async Task<Results<Ok<IReadOnlyList<UserInfo>>, NotFound>> GetUsers(
+    private static async Task<Results<Ok<IReadOnlyList<UserInfo>>, NotFound>> GetUsersAsync(
         AccessService accounts,
         CurrentAccess current,
         CancellationToken cancellationToken,
@@ -76,7 +76,7 @@ internal static class AccessUserEndpoints
             : TypedResults.NotFound();
     }
 
-    private static async Task<Results<Created<UserInfo>, ValidationProblem, ProblemHttpResult>> CreateUser(
+    private static async Task<Results<Created<UserInfo>, ValidationProblem, ProblemHttpResult>> CreateUserAsync(
         AccessService accounts,
         CurrentAccess current,
         UserInput input,
@@ -111,7 +111,7 @@ internal static class AccessUserEndpoints
         };
     }
 
-    private static async Task<Results<Ok<UserInfo>, ValidationProblem, NotFound, ProblemHttpResult>> UpdateUser(
+    private static async Task<Results<Ok<UserInfo>, ValidationProblem, NotFound, ProblemHttpResult>> UpdateUserAsync(
         HttpContext context,
         AccessService accounts,
         int id,
@@ -179,7 +179,7 @@ internal static class AccessUserEndpoints
         };
     }
 
-    private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> DeleteUser(
+    private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> DeleteUserAsync(
         AccessService accounts,
         CurrentAccess current,
         int id,

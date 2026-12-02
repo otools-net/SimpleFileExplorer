@@ -33,14 +33,14 @@ public static class VersionEndpoints
     {
         var versions = api.MapGroup("/files/versions").WithTags("Files");
         versions
-            .MapGet("", List)
+            .MapGet("", ListAsync)
             .RequireRight(Rights.ViewFiles)
             .FolderScoped("files.view at the file")
             .WithName("ListFileVersions")
             .WithSummary("The previous versions of a file, kept in the trash when it was saved over.")
             .WithDescription(ListDescription);
         versions
-            .MapGet("/{id:int}/content", Content)
+            .MapGet("/{id:int}/content", ContentAsync)
             .RequireRight(Rights.ViewFiles)
             .NeverRunByPages()
             .FolderScoped("files.view (files.download to download) at the file")
@@ -48,13 +48,13 @@ public static class VersionEndpoints
             .WithSummary("Streams a previous version of a file.")
             .WithDescription("`download=true` asks the browser to save it, which needs the right `files.download`.");
         versions
-            .MapPost("/{id:int}/copy", RestoreCopy)
+            .MapPost("/{id:int}/copy", RestoreCopyAsync)
             .RequireRight(Rights.CreateFiles)
             .FolderScoped("files.view at the file, files.createFiles in its folder")
             .WithName("RestoreFileVersionAsCopy")
             .WithSummary("Copies a previous version next to its file (\" (2)\" added to the name).");
         versions
-            .MapPost("/{id:int}/restore", RestoreOver)
+            .MapPost("/{id:int}/restore", RestoreOverAsync)
             .RequireRight(Rights.DeleteFiles, Rights.DeletePermanently)
             .FolderScoped("files.view at the file and the rights of saving over it")
             .WithName("RestoreFileVersion")
@@ -63,7 +63,7 @@ public static class VersionEndpoints
         return api;
     }
 
-    private static async Task<Results<Ok<FileVersions>, NotFound>> List(
+    private static async Task<Results<Ok<FileVersions>, NotFound>> ListAsync(
         [AsParameters] VersionServices services,
         string? path,
         CancellationToken cancellationToken
@@ -94,7 +94,7 @@ public static class VersionEndpoints
         );
     }
 
-    private static async Task<Results<PhysicalFileHttpResult, NotFound, ForbidHttpResult>> Content(
+    private static async Task<Results<PhysicalFileHttpResult, NotFound, ForbidHttpResult>> ContentAsync(
         [AsParameters] VersionServices services,
         HttpContext context,
         int id,
@@ -111,7 +111,7 @@ public static class VersionEndpoints
         return LibraryEndpoints.ServeFile(context, stored, download);
     }
 
-    private static async Task<Results<Ok<LibraryItem>, NotFound, ForbidHttpResult, ProblemHttpResult>> RestoreCopy(
+    private static async Task<Results<Ok<LibraryItem>, NotFound, ForbidHttpResult, ProblemHttpResult>> RestoreCopyAsync(
         [AsParameters] VersionServices services,
         TagService tags,
         int id,
@@ -134,7 +134,9 @@ public static class VersionEndpoints
         return TypedResults.Ok((await tags.AttachIndexDataAsync([result.Item!], cancellationToken))[0]);
     }
 
-    private static async Task<Results<Ok<RestoredVersion>, NotFound, ForbidHttpResult, ProblemHttpResult>> RestoreOver(
+    private static async Task<
+        Results<Ok<RestoredVersion>, NotFound, ForbidHttpResult, ProblemHttpResult>
+    > RestoreOverAsync(
         [AsParameters] VersionServices services,
         TagService tags,
         int id,

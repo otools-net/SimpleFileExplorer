@@ -47,17 +47,17 @@ public static class SyncJobEndpoints
     public static RouteGroupBuilder MapSyncJobEndpoints(this RouteGroupBuilder api)
     {
         var jobs = api.MapGroup("/sync-jobs").WithTags("Sync jobs");
-        jobs.MapGet("/", List)
+        jobs.MapGet("/", ListAsync)
             .RequireRight(Rights.ManageSync)
             .Produces<List<SyncJobView>>()
             .WithName("GetSyncJobs")
             .WithSummary("The space's sync jobs, with their runs going on.");
-        jobs.MapGet("/{id:int}", Get)
+        jobs.MapGet("/{id:int}", GetAsync)
             .RequireRight(Rights.ManageSync)
             .Produces<SyncJobView>()
             .WithName("GetSyncJob")
             .WithSummary("A sync job, with its run going on.");
-        jobs.MapPost("/", Create)
+        jobs.MapPost("/", CreateAsync)
             .RequireRight(Rights.ManageSync)
             .RequireRateLimiting(RequestLimits.Connections)
             .FolderScoped("the target folder by its folder rules, as a transfer's")
@@ -65,7 +65,7 @@ public static class SyncJobEndpoints
             .WithName("CreateSyncJob")
             .WithSummary("Saves a sync job.")
             .WithDescription(SaveDescription);
-        jobs.MapPut("/{id:int}", Update)
+        jobs.MapPut("/{id:int}", UpdateAsync)
             .RequireRight(Rights.ManageSync)
             .RequireRateLimiting(RequestLimits.Connections)
             .FolderScoped("the target folder by its folder rules, as a transfer's")
@@ -73,7 +73,7 @@ public static class SyncJobEndpoints
             .WithName("UpdateSyncJob")
             .WithSummary("Changes a sync job (409 while it runs).")
             .WithDescription(SaveDescription);
-        jobs.MapDelete("/{id:int}", Delete)
+        jobs.MapDelete("/{id:int}", DeleteAsync)
             .RequireRight(Rights.ManageSync)
             .WithName("DeleteSyncJob")
             .WithSummary("Deletes a sync job and its record of what it wrote (409 while it runs); its files stay.");
@@ -83,7 +83,7 @@ public static class SyncJobEndpoints
 
     private static void MapRuns(RouteGroupBuilder jobs)
     {
-        jobs.MapPost("/{id:int}/run", Run)
+        jobs.MapPost("/{id:int}/run", RunAsync)
             .RequireRight(Rights.ManageSync)
             .RequireRateLimiting(RequestLimits.Connections)
             .FolderScoped("files.copy at each item on the library's side, as a transfer; the connection's access")
@@ -106,7 +106,7 @@ public static class SyncJobEndpoints
             .WithSummary("Stops a sync job's run after the file it writes (409 when it doesn't run).");
     }
 
-    private static async Task<IResult> List(
+    private static async Task<IResult> ListAsync(
         SyncJobStore store,
         SyncRunner runner,
         TaskScheduleService schedules,
@@ -118,7 +118,7 @@ public static class SyncJobEndpoints
         return TypedResults.Ok(jobs.Select(job => SyncJobView.Of(job, runner.Status(job.Id), all)).ToList());
     }
 
-    private static async Task<IResult> Get(
+    private static async Task<IResult> GetAsync(
         int id,
         SyncJobStore store,
         SyncRunner runner,
@@ -129,7 +129,7 @@ public static class SyncJobEndpoints
             ? TypedResults.Ok(SyncJobView.Of(job, runner.Status(id), await schedules.ListAsync(cancellationToken)))
             : TypedResults.NotFound();
 
-    private static async Task<IResult> Create(
+    private static async Task<IResult> CreateAsync(
         SyncJobInput input,
         [AsParameters] SyncRouteServices services,
         [AsParameters] ConnectionFileServices connections,
@@ -147,7 +147,7 @@ public static class SyncJobEndpoints
             : TypedResults.Created(ApiRoutes.Link($"sync-jobs/{job.Id}"), SyncJobView.Of(job, null, []));
     }
 
-    private static async Task<IResult> Update(
+    private static async Task<IResult> UpdateAsync(
         int id,
         SyncJobInput input,
         [AsParameters] SyncRouteServices services,
@@ -172,7 +172,7 @@ public static class SyncJobEndpoints
             : TypedResults.Ok(SyncJobView.Of(job, null, await sync.Schedules.ListAsync(token)));
     }
 
-    private static async Task<IResult> Delete(
+    private static async Task<IResult> DeleteAsync(
         int id,
         SyncJobStore store,
         SyncRunner runner,
@@ -223,7 +223,7 @@ public static class SyncJobEndpoints
             ? TypedResults.Accepted((string?)null)
             : TypedResults.Problem("The job is not running.", statusCode: StatusCodes.Status409Conflict);
 
-    private static Task<IResult> Run(
+    private static Task<IResult> RunAsync(
         int id,
         [AsParameters] SyncRunQuery query,
         [AsParameters] SyncRouteServices services,

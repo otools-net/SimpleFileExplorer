@@ -38,13 +38,13 @@ public static partial class FileEndpoints
     /// <summary>Moves, copies and compressions in the background, and the caller's jobs.</summary>
     private static void MapJobs(RouteGroupBuilder jobs)
     {
-        jobs.MapPost("/check", CheckMove)
+        jobs.MapPost("/check", CheckMoveAsync)
             .RequireRight(Rights.MoveFiles)
             .FolderScoped("only the folders the caller may move, seen by their rules")
             .WithName("CheckMove")
             .WithSummary("Who would gain access to folders if they moved there.")
             .WithDescription(CheckMoveDescription);
-        jobs.MapPost("", StartJob)
+        jobs.MapPost("", StartJobAsync)
             .RequireRight(Rights.MoveFiles, Rights.CopyFiles)
             .FolderScoped(
                 "files.move at each item, its parent, below a folder and at the target; files.copy at the target, "
@@ -53,7 +53,7 @@ public static partial class FileEndpoints
             .WithName("StartFileJob")
             .WithSummary("Moves or copies files and folders, in the background.")
             .WithDescription(StartJobDescription);
-        jobs.MapPost("/compress", Compress)
+        jobs.MapPost("/compress", CompressAsync)
             .RequireRight(Rights.CompressFiles)
             .FolderScoped(
                 "files.view and files.download at each item (the folders inside checked as they are walked), "
@@ -68,17 +68,17 @@ public static partial class FileEndpoints
     /// <summary>A job of the caller's: listed, followed, answered, cancelled.</summary>
     private static void MapJobAnswers(RouteGroupBuilder jobs)
     {
-        jobs.MapGet("", ListJobs)
+        jobs.MapGet("", ListJobsAsync)
             .RequireRight(Rights.MoveFiles, Rights.CopyFiles, Rights.ExtractFiles, Rights.CompressFiles)
             .NotLibraryPaths()
             .WithName("ListFileJobs")
             .WithSummary("The caller's moves, copies and extractions, running and recent.");
-        jobs.MapGet("/{id:int}", GetJob)
+        jobs.MapGet("/{id:int}", GetJobAsync)
             .RequireRight(Rights.MoveFiles, Rights.CopyFiles, Rights.ExtractFiles, Rights.CompressFiles)
             .NotLibraryPaths()
             .WithName("GetFileJob")
             .WithSummary("One of the caller's moves or copies.");
-        jobs.MapPost("/{id:int}/answer", AnswerJob)
+        jobs.MapPost("/{id:int}/answer", AnswerJobAsync)
             .RequireRight(Rights.MoveFiles, Rights.CopyFiles, Rights.ExtractFiles, Rights.CompressFiles)
             .NotLibraryPaths()
             .WithName("AnswerFileJob")
@@ -86,14 +86,14 @@ public static partial class FileEndpoints
                 "Answers a job's question about a name clash (`forAll`: the same for the next ones of its kind, two "
                     + "folders that may merge or the others; `merge` only when `canMerge`)."
             );
-        jobs.MapPost("/{id:int}/cancel", CancelJob)
+        jobs.MapPost("/{id:int}/cancel", CancelJobAsync)
             .RequireRight(Rights.MoveFiles, Rights.CopyFiles, Rights.ExtractFiles, Rights.CompressFiles)
             .NotLibraryPaths()
             .WithName("CancelFileJob")
             .WithSummary("Stops a move or copy: what is done stays, nothing half copied does.");
     }
 
-    private static async Task<Results<Ok<MoveCheck>, ValidationProblem>> CheckMove(
+    private static async Task<Results<Ok<MoveCheck>, ValidationProblem>> CheckMoveAsync(
         [AsParameters] FileJobServices services,
         FolderRuleService rules,
         MoveCheckRequest request,
@@ -155,7 +155,7 @@ public static partial class FileEndpoints
         return TypedResults.Ok(new MoveCheck(gains));
     }
 
-    private static async Task<Results<Accepted<FileJobView>, ForbidHttpResult, ValidationProblem>> StartJob(
+    private static async Task<Results<Accepted<FileJobView>, ForbidHttpResult, ValidationProblem>> StartJobAsync(
         [AsParameters] FileJobServices services,
         FileJobRequest request
     )
@@ -191,7 +191,7 @@ public static partial class FileEndpoints
         return TypedResults.Accepted(ApiRoutes.Link($"files/jobs/{view.Id}"), view);
     }
 
-    private static async Task<Results<Accepted<FileJobView>, ForbidHttpResult, ValidationProblem>> Compress(
+    private static async Task<Results<Accepted<FileJobView>, ForbidHttpResult, ValidationProblem>> CompressAsync(
         [AsParameters] FileJobServices services,
         CompressRequest request
     )
@@ -246,10 +246,10 @@ public static partial class FileEndpoints
         return TypedResults.Accepted(ApiRoutes.Link($"files/jobs/{view.Id}"), view);
     }
 
-    private static async Task<Ok<IReadOnlyList<FileJobView>>> ListJobs(JobBoard jobs, CurrentAccess current) =>
+    private static async Task<Ok<IReadOnlyList<FileJobView>>> ListJobsAsync(JobBoard jobs, CurrentAccess current) =>
         TypedResults.Ok(jobs.List((await current.GetAsync()).User?.Id ?? -1));
 
-    private static async Task<Results<Ok<FileJobView>, NotFound>> GetJob(
+    private static async Task<Results<Ok<FileJobView>, NotFound>> GetJobAsync(
         JobBoard jobs,
         CurrentAccess current,
         int id
@@ -264,7 +264,7 @@ public static partial class FileEndpoints
     /// </summary>
     private static bool IsOwner(FileJobView job, AccessState state) => state.User is { } user && job.OwnerId == user.Id;
 
-    private static async Task<Results<NoContent, NotFound, Conflict>> AnswerJob(
+    private static async Task<Results<NoContent, NotFound, Conflict>> AnswerJobAsync(
         JobBoard jobs,
         CurrentAccess current,
         int id,
@@ -276,7 +276,7 @@ public static partial class FileEndpoints
         return jobs.Answer(id, answer.Choice, answer.ForAll) ? TypedResults.NoContent() : TypedResults.Conflict();
     }
 
-    private static async Task<Results<NoContent, NotFound>> CancelJob(
+    private static async Task<Results<NoContent, NotFound>> CancelJobAsync(
         JobBoard jobs,
         CurrentAccess current,
         int id,

@@ -21,7 +21,7 @@ public static partial class FileEndpoints
     private static void MapTrash(RouteGroupBuilder trash)
     {
         trash
-            .MapGet("", ListTrash)
+            .MapGet("", ListTrashAsync)
             .RequireRight(Rights.DeleteFiles, Rights.DeletePermanently)
             .FolderScoped("lists what the caller deleted, and what was deleted where the caller may delete")
             .WithName("ListTrash")
@@ -32,34 +32,34 @@ public static partial class FileEndpoints
                     + "manage the space's accounts without folder rules); null otherwise."
             );
         trash
-            .MapGet("/count", CountTrash)
+            .MapGet("/count", CountTrashAsync)
             .RequireRight(Rights.DeleteFiles, Rights.DeletePermanently)
             .FolderScoped("counts what the caller deleted, and what was deleted where the caller may delete")
             .WithName("CountTrash")
             .WithSummary("How many files and folders of the trash the caller sees, for the sidebar's Trash link.")
             .WithDescription($"Counted up to {Trash.CountCap}; `more` when there are more.");
         trash
-            .MapPost("/{id:int}/restore", Restore)
+            .MapPost("/{id:int}/restore", RestoreAsync)
             .RequireRight(Rights.DeleteFiles)
             .FolderScoped("files.delete where it was")
             .WithName("RestoreFromTrash")
             .WithSummary("Puts a file or folder of the trash back where it was.")
             .WithDescription(RestoreDescription);
         trash
-            .MapDelete("/{id:int}", Purge)
+            .MapDelete("/{id:int}", PurgeAsync)
             .RequireRight(Rights.DeletePermanently)
             .FolderScoped("files.deletePermanently where it was")
             .WithName("DeleteFromTrash")
             .WithSummary("Deletes a file or folder of the trash for good.");
         trash
-            .MapDelete("", Empty)
+            .MapDelete("", EmptyAsync)
             .RequireRight(Rights.DeletePermanently)
             .FolderScoped("what the caller sees in the trash and may delete permanently where it was")
             .WithName("EmptyTrash")
             .WithSummary("Deletes for good everything of the trash the caller may.");
     }
 
-    private static async Task<Ok<TrashPage>> ListTrash(
+    private static async Task<Ok<TrashPage>> ListTrashAsync(
         [AsParameters] TrashServices services,
         CancellationToken cancellationToken,
         int? before = null,
@@ -74,7 +74,7 @@ public static partial class FileEndpoints
         return TypedResults.Ok(page);
     }
 
-    private static async Task<Ok<TrashCount>> CountTrash(
+    private static async Task<Ok<TrashCount>> CountTrashAsync(
         TrashListing trash,
         LibraryPaths paths,
         CurrentAccess current,
@@ -85,7 +85,7 @@ public static partial class FileEndpoints
         return TypedResults.Ok(await trash.CountAsync(item => SeesInTrash(state, paths, item), cancellationToken));
     }
 
-    private static async Task<Results<Ok<LibraryItem>, NotFound, ForbidHttpResult, ProblemHttpResult>> Restore(
+    private static async Task<Results<Ok<LibraryItem>, NotFound, ForbidHttpResult, ProblemHttpResult>> RestoreAsync(
         [AsParameters] TrashServices services,
         TagService tags,
         int id,
@@ -125,7 +125,7 @@ public static partial class FileEndpoints
         };
     }
 
-    private static async Task<Results<NoContent, NotFound, ForbidHttpResult>> Purge(
+    private static async Task<Results<NoContent, NotFound, ForbidHttpResult>> PurgeAsync(
         [AsParameters] TrashServices services,
         int id,
         CancellationToken cancellationToken
@@ -142,7 +142,7 @@ public static partial class FileEndpoints
             : TypedResults.NotFound();
     }
 
-    private static async Task<Ok<EmptiedTrash>> Empty(
+    private static async Task<Ok<EmptiedTrash>> EmptyAsync(
         [AsParameters] TrashServices services,
         CancellationToken cancellationToken
     )

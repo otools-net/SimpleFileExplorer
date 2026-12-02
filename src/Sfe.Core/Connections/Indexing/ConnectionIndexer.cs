@@ -146,7 +146,7 @@ public sealed class ConnectionIndexer(
         if (state is null)
         {
             logger.LogInformation("Connection {ConnectionId}: first listing", id);
-            await store.WriteAsync(id, (db, _) => Begin(db, target), cancellationToken);
+            await store.WriteAsync(id, (db, _) => BeginAsync(db, target), cancellationToken);
         }
         if (state is not { Pass: > 0 } going)
             return await StartPassAsync(target, source, cancellationToken);
@@ -186,7 +186,7 @@ public sealed class ConnectionIndexer(
         progress.Listed(folders, files);
     }
 
-    private Task Begin(SfeDbContext db, ConnectionIndexTarget target)
+    private Task BeginAsync(SfeDbContext db, ConnectionIndexTarget target)
     {
         db.RemoteIndexes.Add(
             new RemoteIndexState

@@ -19,7 +19,7 @@ public static class ConnectionEndpoints
         var connections = api.MapGroup("/connections").WithTags("Connections");
 
         connections
-            .MapGet("/", List)
+            .MapGet("/", ListAsync)
             .RequireRight([Rights.UseConnections, .. ConnectionManagers.Rights])
             .WithName("GetConnections")
             .WithSummary(
@@ -28,7 +28,7 @@ public static class ConnectionEndpoints
             );
 
         connections
-            .MapPatch("/{id:int}", Update)
+            .MapPatch("/{id:int}", UpdateAsync)
             .RequireRight(ConnectionManagers.Rights)
             .WithName("UpdateConnection")
             .WithSummary(
@@ -36,13 +36,13 @@ public static class ConnectionEndpoints
             );
 
         connections
-            .MapDelete("/{id:int}", Remove)
+            .MapDelete("/{id:int}", RemoveAsync)
             .RequireRight(ConnectionManagers.Rights)
             .WithName("RemoveConnection")
             .WithSummary("Removes a connection with who uses it; the files at the provider are left as they are.");
 
         connections
-            .MapPut("/{id:int}/libraries", SetLibraries)
+            .MapPut("/{id:int}/libraries", SetLibrariesAsync)
             .RequireRight(Rights.ServerConnections)
             .WithName("SetConnectionLibraries")
             .WithSummary(
@@ -51,7 +51,7 @@ public static class ConnectionEndpoints
             );
 
         connections
-            .MapPut("/{id:int}/groups", SetGroups)
+            .MapPut("/{id:int}/groups", SetGroupsAsync)
             .RequireRight(Rights.LibraryConnections)
             .WithName("SetConnectionGroups")
             .WithSummary(
@@ -62,7 +62,7 @@ public static class ConnectionEndpoints
         return api;
     }
 
-    private static async Task<Ok<ConnectionsView>> List(
+    private static async Task<Ok<ConnectionsView>> ListAsync(
         [AsParameters] ConnectionListServices services,
         CancellationToken cancellationToken
     )
@@ -106,7 +106,7 @@ public static class ConnectionEndpoints
         }
     }
 
-    private static async Task<Results<Ok<ConnectionInfo>, ValidationProblem, NotFound>> Update(
+    private static async Task<Results<Ok<ConnectionInfo>, ValidationProblem, NotFound>> UpdateAsync(
         int id,
         ConnectionChange change,
         CurrentAccess current,
@@ -128,7 +128,7 @@ public static class ConnectionEndpoints
         };
     }
 
-    private static async Task<Results<NoContent, NotFound>> Remove(
+    private static async Task<Results<NoContent, NotFound>> RemoveAsync(
         int id,
         CurrentAccess current,
         ConnectionService connections,
@@ -148,7 +148,7 @@ public static class ConnectionEndpoints
         return TypedResults.NoContent();
     }
 
-    private static async Task<Results<Ok<ConnectionInfo>, ValidationProblem, NotFound>> SetLibraries(
+    private static async Task<Results<Ok<ConnectionInfo>, ValidationProblem, NotFound>> SetLibrariesAsync(
         int id,
         ConnectionLibrariesInput input,
         CurrentAccess current,
@@ -167,7 +167,7 @@ public static class ConnectionEndpoints
         return Answer(result);
     }
 
-    private static async Task<Results<Ok<ConnectionInfo>, ValidationProblem, NotFound>> SetGroups(
+    private static async Task<Results<Ok<ConnectionInfo>, ValidationProblem, NotFound>> SetGroupsAsync(
         int id,
         ConnectionGroupsInput input,
         CurrentAccess current,

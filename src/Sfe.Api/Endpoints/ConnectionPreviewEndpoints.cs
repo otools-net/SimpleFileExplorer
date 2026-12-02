@@ -28,7 +28,7 @@ public static class ConnectionPreviewEndpoints
         var connections = api.MapGroup("/connections/{id:int}").WithTags("Connections");
 
         connections
-            .MapGet("/thumbnails/{**path}", Thumbnail)
+            .MapGet("/thumbnails/{**path}", ThumbnailAsync)
             .RequireRateLimiting(RequestLimits.Media)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("files.view; 404 for a connection the subject may not use")
@@ -37,7 +37,7 @@ public static class ConnectionPreviewEndpoints
             .WithDescription(ThumbnailDescription);
 
         connections
-            .MapGet("/files/text", ConnectionTextEndpoint.Get)
+            .MapGet("/files/text", ConnectionTextEndpoint.GetAsync)
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("files.view; 404 for a connection the subject may not use")
@@ -48,7 +48,7 @@ public static class ConnectionPreviewEndpoints
         return api.MapConnectionStreamingEndpoints(connections);
     }
 
-    private static async Task<IResult> Thumbnail(
+    private static async Task<IResult> ThumbnailAsync(
         int id,
         string path,
         [AsParameters] ConnectionFileServices files,

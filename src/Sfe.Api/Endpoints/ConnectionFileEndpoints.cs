@@ -42,7 +42,7 @@ public static class ConnectionFileEndpoints
         var connections = api.MapGroup("/connections/{id:int}").WithTags("Connections");
 
         connections
-            .MapGet("/browse", Browse)
+            .MapGet("/browse", BrowseAsync)
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("library.browse; 404 for a connection the subject may not use")
@@ -51,7 +51,7 @@ public static class ConnectionFileEndpoints
             .WithDescription(BrowseDescription);
 
         connections
-            .MapGet("/files/raw/{**path}", Raw)
+            .MapGet("/files/raw/{**path}", RawAsync)
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.UseConnections)
             .NeverRunByPages()
@@ -61,7 +61,7 @@ public static class ConnectionFileEndpoints
             .WithDescription("`download=true` asks the browser to save it, which needs the right `files.download`.");
 
         connections
-            .MapGet("/files/properties", Properties)
+            .MapGet("/files/properties", PropertiesAsync)
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("library.browse; 404 for a connection the subject may not use")
@@ -72,7 +72,7 @@ public static class ConnectionFileEndpoints
         return api;
     }
 
-    private static async Task<IResult> Browse(
+    private static async Task<IResult> BrowseAsync(
         int id,
         [AsParameters] ConnectionFileServices files,
         [AsParameters] ConnectionBrowseServices browse,
@@ -99,7 +99,7 @@ public static class ConnectionFileEndpoints
         return await ConnectionBrowsing.PageAsync(request, files, browse, cancellationToken);
     }
 
-    private static async Task<IResult> Raw(
+    private static async Task<IResult> RawAsync(
         int id,
         string path,
         [AsParameters] ConnectionFileServices files,
@@ -139,7 +139,7 @@ public static class ConnectionFileEndpoints
         });
     }
 
-    private static async Task<IResult> Properties(
+    private static async Task<IResult> PropertiesAsync(
         int id,
         [AsParameters] ConnectionFileServices files,
         MediaClassifier classifier,

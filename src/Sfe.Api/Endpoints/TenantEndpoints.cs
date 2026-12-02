@@ -4,6 +4,12 @@ using Otools.Net.Sfe.Api.Tenancy;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Paths;
+using TenantCreated = Microsoft.AspNetCore.Http.HttpResults.Results<
+    Microsoft.AspNetCore.Http.HttpResults.Created<Otools.Net.Sfe.Api.Endpoints.TenantDetails>,
+    Microsoft.AspNetCore.Http.HttpResults.NoContent,
+    Microsoft.AspNetCore.Http.HttpResults.ValidationProblem,
+    Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult
+>;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
@@ -24,7 +30,7 @@ public static class TenantEndpoints
         var tenants = api.MapGroup("/tenants").WithTags("Spaces").RequireRight(Rights.ManageTenants);
 
         tenants
-            .MapGet("/", List)
+            .MapGet("/", ListAsync)
             .WithName("GetTenants")
             .WithSummary("Every space (tenant), with its library folder and its numbers of accounts and groups.");
 
@@ -39,7 +45,7 @@ public static class TenantEndpoints
             .WithDescription("Without `path`, the allowed roots; with one, its sub-folders (hidden ones left out).");
 
         tenants
-            .MapPost("/", Create)
+            .MapPost("/", CreateAsync)
             .WithName("CreateTenant")
             .WithSummary(
                 "Creates a space on a folder inside the allowed roots, with its own index, tags, settings and groups."
@@ -47,21 +53,21 @@ public static class TenantEndpoints
             .WithDescription(CreateTenantDescription);
 
         tenants
-            .MapPut("/{id:int}", Update)
+            .MapPut("/{id:int}", UpdateAsync)
             .WithName("UpdateTenant")
             .WithSummary(
                 "Renames a space, opens or closes it to guests, disables it, and sets the rights nobody gets there."
             );
 
         tenants
-            .MapDelete("/{id:int}", Delete)
+            .MapDelete("/{id:int}", DeleteAsync)
             .WithName("DeleteTenant")
             .WithSummary("Deletes a space's groups and settings; its index database and caches stay on the disk.");
 
         return api;
     }
 
-    private static async Task<Ok<List<TenantDetails>>> List(
+    private static async Task<Ok<List<TenantDetails>>> ListAsync(
         AccessService accounts,
         IConfiguration configuration,
         CancellationToken cancellationToken
@@ -103,7 +109,7 @@ public static class TenantEndpoints
         );
     }
 
-    private static async Task<Results<Created<TenantDetails>, NoContent, ValidationProblem, ProblemHttpResult>> Create(
+    private static async Task<TenantCreated> CreateAsync(
         [AsParameters] TenantServices services,
         TenantInput input,
         CancellationToken cancellationToken,
@@ -169,7 +175,7 @@ public static class TenantEndpoints
         }
     }
 
-    private static async Task<Results<Ok<TenantDetails>, ValidationProblem, NotFound, ProblemHttpResult>> Update(
+    private static async Task<Results<Ok<TenantDetails>, ValidationProblem, NotFound, ProblemHttpResult>> UpdateAsync(
         [AsParameters] TenantServices services,
         int id,
         TenantInput input,
@@ -193,7 +199,7 @@ public static class TenantEndpoints
         return TypedResults.Ok(await DetailsAsync(accounts, configuration, result.Value, cancellationToken));
     }
 
-    private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> Delete(
+    private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> DeleteAsync(
         AccessService accounts,
         TenantRegistry registry,
         int id,

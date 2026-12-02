@@ -47,13 +47,13 @@ public static class ScanEndpoints
     {
         var scan = api.MapGroup("/scan").WithTags("Index");
 
-        scan.MapGet("/", ScanStatusOf)
+        scan.MapGet("/", ScanStatusOfAsync)
             .RequireRight(Rights.Browse)
             .FolderScoped("the folders scanned are left out when the subject doesn't see them")
             .WithName("GetScanStatus")
             .WithSummary("Progress of the current or last index scan.");
 
-        scan.MapPost("/", Start)
+        scan.MapPost("/", StartAsync)
             .RequireRight(Rights.Scan)
             .FolderScoped("index.scan at the folder")
             .FolderScoped("index.scan at the folder")
@@ -77,7 +77,7 @@ public static class ScanEndpoints
         var index = api.MapGroup("/index").WithTags("Index");
 
         index
-            .MapGet("/folder", GetFolder)
+            .MapGet("/folder", GetFolderAsync)
             .RequireRight(Rights.RemoveFromIndex)
             .FolderScoped("index.remove at the folder and everywhere below it")
             .FolderScoped("index.remove at the folder and everywhere below it")
@@ -87,7 +87,7 @@ public static class ScanEndpoints
             );
 
         index
-            .MapDelete("/folder", RemoveFolder)
+            .MapDelete("/folder", RemoveFolderAsync)
             .RequireRight(Rights.RemoveFromIndex)
             .FolderScoped("index.remove at the folder and everywhere below it")
             .FolderScoped("index.remove at the folder and everywhere below it")
@@ -96,7 +96,7 @@ public static class ScanEndpoints
             .WithDescription(RemoveFolderFromIndexDescription);
 
         index
-            .MapGet("/exclusions", ListExclusions)
+            .MapGet("/exclusions", ListExclusionsAsync)
             .RequireRight(Rights.ExcludeFolders)
             .FolderScoped("only the folders the subject sees")
             .WithName("GetFolderExclusions")
@@ -113,7 +113,7 @@ public static class ScanEndpoints
             .WithDescription(SetFolderExclusionsDescription);
     }
 
-    private static async Task<Ok<IReadOnlyList<ExcludedFolder>>> ListExclusions(
+    private static async Task<Ok<IReadOnlyList<ExcludedFolder>>> ListExclusionsAsync(
         LibraryPaths paths,
         CurrentAccess current,
         IOptionsMonitor<SfeOptions> options
@@ -280,7 +280,7 @@ public static class ScanEndpoints
         TypedResults.ValidationProblem(new Dictionary<string, string[]> { [key] = [message] });
 
     /// <summary>The scan's progress; the folders it is on are left out for a subject that doesn't see them.</summary>
-    private static async Task<Ok<ScanStatus>> ScanStatusOf(
+    private static async Task<Ok<ScanStatus>> ScanStatusOfAsync(
         ScanCoordinator coordinator,
         LibraryPaths paths,
         CurrentAccess current
@@ -312,7 +312,7 @@ public static class ScanEndpoints
             state.Access.Rights
         );
 
-    private static async Task<Results<Ok<IndexedFolder>, ValidationProblem>> GetFolder(
+    private static async Task<Results<Ok<IndexedFolder>, ValidationProblem>> GetFolderAsync(
         [AsParameters] ScanServices services,
         string? path,
         CancellationToken cancellationToken
@@ -329,7 +329,7 @@ public static class ScanEndpoints
         );
     }
 
-    private static async Task<Results<Ok<RemovedFromIndex>, Conflict<ScanStatus>, ValidationProblem>> RemoveFolder(
+    private static async Task<Results<Ok<RemovedFromIndex>, Conflict<ScanStatus>, ValidationProblem>> RemoveFolderAsync(
         [AsParameters] ScanServices services,
         string? path,
         bool exclude = false,
@@ -357,7 +357,7 @@ public static class ScanEndpoints
             new Dictionary<string, string[]> { ["path"] = ["This is not a folder of the library."] }
         );
 
-    private static async Task<Results<Accepted<ScanStatus>, Conflict<ScanStatus>, ValidationProblem>> Start(
+    private static async Task<Results<Accepted<ScanStatus>, Conflict<ScanStatus>, ValidationProblem>> StartAsync(
         ScanCoordinator coordinator,
         LibraryPaths paths,
         CurrentAccess current,

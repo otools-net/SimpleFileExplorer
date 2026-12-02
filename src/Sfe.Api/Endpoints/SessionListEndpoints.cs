@@ -16,16 +16,16 @@ public static class SessionListEndpoints
     public static RouteGroupBuilder MapSessionListEndpoints(this RouteGroupBuilder api)
     {
         var mine = api.MapGroup("/me/sessions").WithTags("Session").RequireRight(Rights.OwnSessions).SessionOnly();
-        mine.MapGet("/", ListOwn)
+        mine.MapGet("/", ListOwnAsync)
             .WithName("GetOwnSessions")
             .WithSummary("The signed-in account's sessions, the last used first (`current`: this one).");
-        mine.MapGet("/new-sign-ins", NewSignIns)
+        mine.MapGet("/new-sign-ins", NewSignInsAsync)
             .WithName("GetNewSignIns")
             .WithSummary(
                 "The account's sessions of the last two weeks signed in from an address its others never used (not "
                     + "this one): the client tells them once per browser."
             );
-        mine.MapDelete("/{sessionId}", EndOwn)
+        mine.MapDelete("/{sessionId}", EndOwnAsync)
             .WithName("EndOwnSession")
             .WithSummary("Ends one of the account's sessions: that browser must sign in again.");
 
@@ -33,15 +33,15 @@ public static class SessionListEndpoints
             .WithTags("Session")
             .RequireRight(Rights.ManageMembers, Rights.ManageUsers)
             .SessionOnly();
-        theirs.MapGet("/", ListTheirs).WithName("GetAccountSessions").WithSummary("An account's sessions.");
+        theirs.MapGet("/", ListTheirsAsync).WithName("GetAccountSessions").WithSummary("An account's sessions.");
         theirs
-            .MapDelete("/{sessionId}", EndTheirs)
+            .MapDelete("/{sessionId}", EndTheirsAsync)
             .WithName("EndAccountSession")
             .WithSummary("Ends one session of an account (its administrators).");
         return api;
     }
 
-    private static async Task<Ok<IReadOnlyList<SessionView>>> ListOwn(
+    private static async Task<Ok<IReadOnlyList<SessionView>>> ListOwnAsync(
         HttpContext context,
         SessionStore store,
         CurrentAccess current,
@@ -51,7 +51,7 @@ public static class SessionListEndpoints
     /// <summary>How long a sign-in from a new address is told.</summary>
     public static readonly TimeSpan NewSignInsTold = TimeSpan.FromDays(14);
 
-    private static async Task<Ok<IReadOnlyList<SessionInfoRow>>> NewSignIns(
+    private static async Task<Ok<IReadOnlyList<SessionInfoRow>>> NewSignInsAsync(
         HttpContext context,
         SessionStore store,
         CurrentAccess current,
@@ -66,7 +66,7 @@ public static class SessionListEndpoints
             )
         );
 
-    private static async Task<Results<NoContent, NotFound>> EndOwn(
+    private static async Task<Results<NoContent, NotFound>> EndOwnAsync(
         HttpContext context,
         SessionRows rows,
         CurrentAccess current,
@@ -81,7 +81,7 @@ public static class SessionListEndpoints
         return TypedResults.NoContent();
     }
 
-    private static async Task<Results<Ok<IReadOnlyList<SessionView>>, NotFound, ForbidHttpResult>> ListTheirs(
+    private static async Task<Results<Ok<IReadOnlyList<SessionView>>, NotFound, ForbidHttpResult>> ListTheirsAsync(
         [AsParameters] AccountSessionServices services,
         SessionStore store,
         int id,
@@ -94,7 +94,7 @@ public static class SessionListEndpoints
         return TypedResults.Ok(await ViewsAsync(context, store, id, cancellationToken));
     }
 
-    private static async Task<Results<NoContent, NotFound, ForbidHttpResult>> EndTheirs(
+    private static async Task<Results<NoContent, NotFound, ForbidHttpResult>> EndTheirsAsync(
         [AsParameters] AccountSessionServices services,
         SessionRows rows,
         int id,

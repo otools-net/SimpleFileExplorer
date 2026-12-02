@@ -42,7 +42,7 @@ public static class TagEndpoints
     {
         var tags = api.MapGroup("/tags").WithTags("Tags");
 
-        tags.MapGet("/", Search)
+        tags.MapGet("/", SearchAsync)
             .RequireRight(Rights.ViewTags)
             .FolderScoped("file counts count only the files the subject sees")
             .WithName("SearchTags")
@@ -52,7 +52,7 @@ public static class TagEndpoints
                     + FileCountDescription
             );
 
-        tags.MapGet("/sidebar", GetSidebar)
+        tags.MapGet("/sidebar", GetSidebarAsync)
             .RequireRight(Rights.ViewTags)
             .FolderScoped("file counts (and the most used tags) count only the files the subject sees")
             .WithName("GetTagSidebar")
@@ -71,21 +71,24 @@ public static class TagEndpoints
             .WithName("ClearTagHistory")
             .WithSummary("Forgets the searched and viewed tags (the sidebar's history lists).");
 
-        tags.MapGet("/{id:int}", Get)
+        tags.MapGet("/{id:int}", GetAsync)
             .RequireRight(Rights.ViewTags)
             .FolderScoped("the file count counts only the files the subject sees")
             .WithDescription(FileCountDescription)
             .WithName("GetTag")
             .WithSummary("A tag with its aliases and parent tags.");
 
-        tags.MapPost("/", Create).RequireRight(Rights.ManageTags).WithName("CreateTag").WithSummary("Creates a tag.");
+        tags.MapPost("/", CreateAsync)
+            .RequireRight(Rights.ManageTags)
+            .WithName("CreateTag")
+            .WithSummary("Creates a tag.");
 
-        tags.MapPut("/{id:int}", Update)
+        tags.MapPut("/{id:int}", UpdateAsync)
             .RequireRight(Rights.ManageTags)
             .WithName("UpdateTag")
             .WithSummary("Replaces a tag's name, shorthand, aliases, parents, color and properties.");
 
-        tags.MapDelete("/{id:int}", Delete)
+        tags.MapDelete("/{id:int}", DeleteAsync)
             .RequireRight(Rights.ManageTags)
             .WithName("DeleteTag")
             .WithSummary("Deletes a tag and removes it from every file. Built-in tags cannot be deleted.");
@@ -97,14 +100,14 @@ public static class TagEndpoints
         var files = api.MapGroup("/file-tags").WithTags("Tags");
 
         files
-            .MapGet("/", GetFileTags)
+            .MapGet("/", GetFileTagsAsync)
             .RequireRight(Rights.ViewTags)
             .FolderScoped("tags.view at the file")
             .WithName("GetFileTags")
             .WithSummary("Tags of a file, also grouped by category tag.");
 
         files
-            .MapPost("/", ChangeFileTags)
+            .MapPost("/", ChangeFileTagsAsync)
             .RequireRight(Rights.AssignTags)
             .FolderScoped("tags.assign at every file, else nothing changes")
             .WithName("ChangeFileTags")
@@ -112,7 +115,7 @@ public static class TagEndpoints
             .WithDescription("Files that are not indexed yet are indexed (their folder only) before being tagged.");
 
         files
-            .MapGet("/scope", GetScopeTags)
+            .MapGet("/scope", GetScopeTagsAsync)
             .RequireRight(Rights.ViewTags)
             .FolderScoped("404 for a scope the subject doesn't see; only the files it sees count")
             .FolderScoped("404 for a scope the subject doesn't see; only the files it sees count")
@@ -142,14 +145,14 @@ public static class TagEndpoints
     private static void MapViewed(RouteGroupBuilder files)
     {
         files
-            .MapPost("/viewed", Viewed)
+            .MapPost("/viewed", ViewedAsync)
             .RequireRight(Rights.ViewFiles)
             .FolderScoped("files.view at the file")
             .WithName("RecordFileViewed")
             .WithSummary("Records that a file was viewed: its tags become the last viewed tags.");
     }
 
-    private static async Task<Results<NoContent, NotFound>> Viewed(
+    private static async Task<Results<NoContent, NotFound>> ViewedAsync(
         TagService service,
         LibraryPaths paths,
         CurrentAccess current,
@@ -162,7 +165,7 @@ public static class TagEndpoints
             : TypedResults.NotFound();
 
     /// <summary>The sidebar's lists, those the user's own settings (else the library's) show.</summary>
-    private static async Task<TagSidebar> GetSidebar(
+    private static async Task<TagSidebar> GetSidebarAsync(
         TagService service,
         SettingsService settings,
         CurrentAccess current,
@@ -174,7 +177,7 @@ public static class TagEndpoints
         return await service.GetSidebarAsync(TagSidebarChoice.From(effective.Tags), cancellationToken, state.Visible());
     }
 
-    private static async Task<Ok<TagSearchResults>> Search(
+    private static async Task<Ok<TagSearchResults>> SearchAsync(
         TagService service,
         CurrentAccess current,
         CancellationToken cancellationToken,
@@ -190,7 +193,7 @@ public static class TagEndpoints
             )
         );
 
-    private static async Task<Results<Ok<TagDetails>, NotFound>> Get(
+    private static async Task<Results<Ok<TagDetails>, NotFound>> GetAsync(
         TagService service,
         CurrentAccess current,
         int id,
@@ -200,7 +203,7 @@ public static class TagEndpoints
             ? TypedResults.Ok(tag)
             : TypedResults.NotFound();
 
-    private static async Task<Results<Created<TagDetails>, ValidationProblem, NotFound>> Create(
+    private static async Task<Results<Created<TagDetails>, ValidationProblem, NotFound>> CreateAsync(
         TagService service,
         TagInput input,
         CancellationToken cancellationToken
@@ -215,7 +218,7 @@ public static class TagEndpoints
         };
     }
 
-    private static async Task<Results<Ok<TagDetails>, ValidationProblem, NotFound>> Update(
+    private static async Task<Results<Ok<TagDetails>, ValidationProblem, NotFound>> UpdateAsync(
         TagService service,
         int id,
         TagInput input,
@@ -231,7 +234,7 @@ public static class TagEndpoints
         };
     }
 
-    private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> Delete(
+    private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> DeleteAsync(
         TagService service,
         int id,
         CancellationToken cancellationToken
@@ -246,7 +249,7 @@ public static class TagEndpoints
             _ => TypedResults.NotFound(),
         };
 
-    private static async Task<Results<Ok<FileTags>, NotFound>> GetFileTags(
+    private static async Task<Results<Ok<FileTags>, NotFound>> GetFileTagsAsync(
         TagService service,
         LibraryPaths paths,
         CurrentAccess current,
@@ -258,7 +261,7 @@ public static class TagEndpoints
             ? TypedResults.Ok(tags)
             : TypedResults.NotFound();
 
-    private static async Task<Results<Ok<FileTagChangeResult>, ValidationProblem>> ChangeFileTags(
+    private static async Task<Results<Ok<FileTagChangeResult>, ValidationProblem>> ChangeFileTagsAsync(
         TagService service,
         LibraryPaths paths,
         CurrentAccess current,
@@ -278,7 +281,7 @@ public static class TagEndpoints
         return result is null ? TypedResults.ValidationProblem(errors!) : TypedResults.Ok(result);
     }
 
-    private static async Task<Results<Ok<ScopeTags>, NotFound>> GetScopeTags(
+    private static async Task<Results<Ok<ScopeTags>, NotFound>> GetScopeTagsAsync(
         [AsParameters] TagServices services,
         CancellationToken cancellationToken,
         string? path = null,

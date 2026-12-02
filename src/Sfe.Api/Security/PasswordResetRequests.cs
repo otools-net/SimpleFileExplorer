@@ -24,7 +24,7 @@ public sealed class PasswordResetRequests(
     private readonly SemaphoreSlim _one = new(1, 1);
 
     /// <summary>Starts the work for <paramref name="userName"/>, asked from <paramref name="address"/>.</summary>
-    public Task Ask(string? userName, string? address)
+    public Task AskAsync(string? userName, string? address)
     {
         var name = userName?.Trim() ?? string.Empty;
         return Task.Run(async () =>

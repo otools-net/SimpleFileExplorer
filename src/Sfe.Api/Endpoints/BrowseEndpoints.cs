@@ -45,7 +45,7 @@ internal static class BrowseEndpoints
     /// <summary>Folders browsed and the library searched.</summary>
     internal static void MapBrowse(RouteGroupBuilder api)
     {
-        api.MapGet("/browse", Browse)
+        api.MapGet("/browse", BrowseAsync)
             .RequireRight(Rights.Browse)
             .FolderScoped(
                 "404 for a folder the subject doesn't see; hidden entries left out of the listing and its counts"
@@ -54,7 +54,7 @@ internal static class BrowseEndpoints
             .WithTags("Library")
             .WithSummary("Lists a folder of the library (folders first).");
 
-        api.MapGet("/browse/siblings", Siblings)
+        api.MapGet("/browse/siblings", SiblingsAsync)
             .RequireRight(Rights.Browse)
             .FolderScoped("404 for a folder the subject doesn't see; hidden siblings skipped")
             .WithName("GetFolderSiblings")
@@ -62,7 +62,7 @@ internal static class BrowseEndpoints
             .WithSummary("The folders before and after a folder in its parent.")
             .WithDescription(GetFolderSiblingsDescription);
 
-        api.MapPost("/browse/covers", Covers)
+        api.MapPost("/browse/covers", CoversAsync)
             .RequireRateLimiting(RequestLimits.Media)
             .RequireRight(Rights.Browse)
             .FolderScoped("folders the subject doesn't browse get no cover; hidden pictures left out")
@@ -71,7 +71,7 @@ internal static class BrowseEndpoints
             .WithSummary("The first pictures of folders, shown on their cards.")
             .WithDescription(GetFolderCoversDescription);
 
-        api.MapGet("/search", Search)
+        api.MapGet("/search", SearchAsync)
             .RequireRateLimiting(RequestLimits.Search)
             .RequireRight(Rights.Browse)
             .FolderScoped("404 for a scope the subject doesn't see; only the files it sees are searched")
@@ -81,7 +81,7 @@ internal static class BrowseEndpoints
             .WithDescription(SearchDescription);
     }
 
-    private static async Task<Results<Ok<DirectoryListing>, NotFound, ProblemHttpResult>> Browse(
+    private static async Task<Results<Ok<DirectoryListing>, NotFound, ProblemHttpResult>> BrowseAsync(
         [AsParameters] BrowseIndex index,
         [AsParameters] LibraryRequest library,
         [AsParameters] BrowseQuery query,
@@ -156,7 +156,7 @@ internal static class BrowseEndpoints
         return listing;
     }
 
-    private static async Task<Results<Ok<FolderSiblings>, NotFound>> Siblings(
+    private static async Task<Results<Ok<FolderSiblings>, NotFound>> SiblingsAsync(
         [AsParameters] LibraryRequest library,
         string? path = null,
         string? sort = null,
@@ -200,7 +200,7 @@ internal static class BrowseEndpoints
         return (state.ListingFilterOf(folder, access), access.PathOnly);
     }
 
-    private static async Task<Results<Ok<IReadOnlyList<FolderCover>>, ValidationProblem>> Covers(
+    private static async Task<Results<Ok<IReadOnlyList<FolderCover>>, ValidationProblem>> CoversAsync(
         LibraryBrowser browser,
         ThumbnailService thumbnails,
         LibraryPaths paths,
@@ -229,7 +229,7 @@ internal static class BrowseEndpoints
         ]);
     }
 
-    private static async Task<Results<Ok<SearchResults>, NotFound>> Search(
+    private static async Task<Results<Ok<SearchResults>, NotFound>> SearchAsync(
         FileSearchService search,
         [AsParameters] LibraryRequest library,
         [AsParameters] LibrarySearchQuery query,

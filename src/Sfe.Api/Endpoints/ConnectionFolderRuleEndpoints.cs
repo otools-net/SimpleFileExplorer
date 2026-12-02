@@ -38,13 +38,13 @@ public static class ConnectionFolderRuleEndpoints
         var connection = api.MapGroup("/connections/{id:int}").WithTags("Connections");
 
         connection
-            .MapGet("/folder-rules", List)
+            .MapGet("/folder-rules", ListAsync)
             .RequireRight(Rights.LibraryConnections)
             .WithName("GetConnectionFolderRules")
             .WithSummary("The request's library's folder rules in a connection.");
 
         connection
-            .MapPut("/folder-rules", Set)
+            .MapPut("/folder-rules", SetAsync)
             .RequireRight(Rights.LibraryConnections)
             .FolderScoped(ManagersSeeAll)
             .WithName("SetConnectionFolderRules")
@@ -52,7 +52,7 @@ public static class ConnectionFolderRuleEndpoints
             .WithDescription(SetRulesDescription);
 
         connection
-            .MapGet("/folders", Folders)
+            .MapGet("/folders", FoldersAsync)
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.LibraryConnections)
             .FolderScoped(ManagersSeeAll)
@@ -65,7 +65,7 @@ public static class ConnectionFolderRuleEndpoints
         return api;
     }
 
-    private static async Task<Results<Ok<IReadOnlyList<ConnectionFolderRuleView>>, NotFound>> List(
+    private static async Task<Results<Ok<IReadOnlyList<ConnectionFolderRuleView>>, NotFound>> ListAsync(
         int id,
         [AsParameters] ConnectionFolderRuleServices services,
         CancellationToken cancellationToken
@@ -76,7 +76,9 @@ public static class ConnectionFolderRuleEndpoints
         return TypedResults.Ok(await services.ViewsAsync(id, state.TenantId, cancellationToken));
     }
 
-    private static async Task<Results<Ok<IReadOnlyList<ConnectionFolderRuleView>>, ValidationProblem, NotFound>> Set(
+    private static async Task<
+        Results<Ok<IReadOnlyList<ConnectionFolderRuleView>>, ValidationProblem, NotFound>
+    > SetAsync(
         int id,
         [AsParameters] ConnectionFolderRuleServices services,
         ConnectionGates gates,
@@ -102,7 +104,7 @@ public static class ConnectionFolderRuleEndpoints
         };
     }
 
-    private static async Task<IResult> Folders(
+    private static async Task<IResult> FoldersAsync(
         int id,
         [AsParameters] ConnectionFolderRuleServices services,
         ConnectionGates gates,

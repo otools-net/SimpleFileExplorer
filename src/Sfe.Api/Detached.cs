@@ -9,6 +9,7 @@ namespace Otools.Net.Sfe.Api;
 /// </summary>
 internal static class Detached
 {
+    // Named as Task.Run, which they stand for (`Detached.Run` where `Task.Run` would be): no Async suffix.
     public static Task Run(Func<Task> work)
     {
         using (ExecutionContext.SuppressFlow())

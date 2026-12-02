@@ -14,7 +14,9 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// </summary>
 public static partial class ExploreEndpoints
 {
-    private static async Task<Results<FileStreamHttpResult, NotFound, ForbidHttpResult, ProblemHttpResult>> GetEntry(
+    private static async Task<
+        Results<FileStreamHttpResult, NotFound, ForbidHttpResult, ProblemHttpResult>
+    > GetEntryAsync(
         [AsParameters] ExploreServices services,
         string archive,
         long id,
@@ -37,7 +39,9 @@ public static partial class ExploreEndpoints
         return Serve(context, opened, download);
     }
 
-    private static async Task<Results<FileStreamHttpResult, NotFound, ForbidHttpResult, ProblemHttpResult>> GetEntryAt(
+    private static async Task<
+        Results<FileStreamHttpResult, NotFound, ForbidHttpResult, ProblemHttpResult>
+    > GetEntryAtAsync(
         [AsParameters] ExploreServices services,
         string archive,
         string at,
@@ -84,7 +88,7 @@ public static partial class ExploreEndpoints
         );
     }
 
-    private static async Task<Results<Ok<TextFile>, NotFound, ForbidHttpResult, ProblemHttpResult>> GetText(
+    private static async Task<Results<Ok<TextFile>, NotFound, ForbidHttpResult, ProblemHttpResult>> GetTextAsync(
         [AsParameters] ExploreServices services,
         [AsParameters] ArchiveTextQuery query,
         CancellationToken cancellationToken

@@ -34,7 +34,7 @@ public static class FolderDefaultTagEndpoints
         var defaults = api.MapGroup("/folder-default-tags").WithTags("Tags");
 
         defaults
-            .MapGet("/", GetFolderDefaultTags)
+            .MapGet("/", GetFolderDefaultTagsAsync)
             .RequireRight(Rights.ViewTags)
             .FolderScoped("404 for a folder the subject doesn't see")
             .WithName("GetFolderDefaultTags")
@@ -42,7 +42,7 @@ public static class FolderDefaultTagEndpoints
             .WithDescription(GetFolderDefaultTagsDescription);
 
         defaults
-            .MapPut("/", ChangeFolderDefaultTags)
+            .MapPut("/", ChangeFolderDefaultTagsAsync)
             .RequireRight(Rights.FolderDefaultTags)
             .FolderScoped(
                 "tags.folderDefaults at the folder; the files already there change only where the subject may tag"
@@ -55,7 +55,7 @@ public static class FolderDefaultTagEndpoints
             .WithDescription(ChangeFolderDefaultTagsDescription);
     }
 
-    private static async Task<Results<Ok<FolderDefaults>, NotFound>> GetFolderDefaultTags(
+    private static async Task<Results<Ok<FolderDefaults>, NotFound>> GetFolderDefaultTagsAsync(
         FolderDefaultTags defaults,
         LibraryPaths paths,
         CurrentAccess current,
@@ -77,7 +77,7 @@ public static class FolderDefaultTagEndpoints
         return TypedResults.Ok(await defaults.GetAsync(folder, cancellationToken));
     }
 
-    private static async Task<DefaultTagsChanged> ChangeFolderDefaultTags(
+    private static async Task<DefaultTagsChanged> ChangeFolderDefaultTagsAsync(
         [AsParameters] TagServices services,
         FolderDefaultTagsChange change,
         CancellationToken cancellationToken

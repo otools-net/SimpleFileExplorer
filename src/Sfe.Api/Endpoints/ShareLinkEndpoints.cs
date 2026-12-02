@@ -16,12 +16,12 @@ public static class ShareLinkEndpoints
     public static RouteGroupBuilder MapShareLinkEndpoints(this RouteGroupBuilder api)
     {
         var mine = api.MapGroup("/me/share-links").WithTags("Share links").RequireRight(Rights.ExternalPlayer);
-        mine.MapGet("/", ListOwn)
+        mine.MapGet("/", ListOwnAsync)
             .FolderScoped("the account's own links, the paths as they were given")
             .WithName("GetOwnShareLinks")
             .WithSummary("The links the signed-in account gave to external players that still work, newest first.")
             .WithDescription($"Pages of {ShareLinkStore.PageSize}: `before` is the `next` of the previous page.");
-        mine.MapDelete("/{id:long}", RevokeOwn)
+        mine.MapDelete("/{id:long}", RevokeOwnAsync)
             .NotLibraryPaths()
             .WithName("RevokeOwnShareLink")
             .WithSummary("Revokes one of the account's links: the player gets 403 from now on.");
@@ -30,19 +30,19 @@ public static class ShareLinkEndpoints
             .WithTags("Share links")
             .RequireRight(Rights.ManageMembers, Rights.ManageUsers);
         theirs
-            .MapGet("/", ListTheirs)
+            .MapGet("/", ListTheirsAsync)
             .FolderScoped("an administrator's view of the account's links")
             .WithName("GetAccountShareLinks")
             .WithSummary("The links an account gave that still work (its administrators).");
         theirs
-            .MapDelete("/", RevokeTheirs)
+            .MapDelete("/", RevokeTheirsAsync)
             .NotLibraryPaths()
             .WithName("RevokeAccountShareLinks")
             .WithSummary("Revokes every link an account gave (its administrators).");
         return api;
     }
 
-    private static async Task<Results<Ok<ShareLinkPage>, NotFound>> ListOwn(
+    private static async Task<Results<Ok<ShareLinkPage>, NotFound>> ListOwnAsync(
         ShareLinkStore links,
         CurrentAccess current,
         CancellationToken cancellationToken,
@@ -52,7 +52,7 @@ public static class ShareLinkEndpoints
             ? TypedResults.Ok(await links.ListAsync(user.Id, before, cancellationToken))
             : TypedResults.NotFound();
 
-    private static async Task<Results<NoContent, NotFound>> RevokeOwn(
+    private static async Task<Results<NoContent, NotFound>> RevokeOwnAsync(
         ShareLinkStore links,
         CurrentAccess current,
         long id,
@@ -62,7 +62,7 @@ public static class ShareLinkEndpoints
             ? TypedResults.NoContent()
             : TypedResults.NotFound();
 
-    private static async Task<Results<Ok<ShareLinkPage>, NotFound, ForbidHttpResult>> ListTheirs(
+    private static async Task<Results<Ok<ShareLinkPage>, NotFound, ForbidHttpResult>> ListTheirsAsync(
         [AsParameters] ShareLinkServices services,
         int id,
         CancellationToken cancellationToken,
@@ -75,7 +75,7 @@ public static class ShareLinkEndpoints
         return TypedResults.Ok(await links.ListAsync(id, before, cancellationToken));
     }
 
-    private static async Task<Results<Ok<int>, NotFound, ForbidHttpResult>> RevokeTheirs(
+    private static async Task<Results<Ok<int>, NotFound, ForbidHttpResult>> RevokeTheirsAsync(
         HttpContext context,
         [AsParameters] ShareLinkServices services,
         int id,

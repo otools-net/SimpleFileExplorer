@@ -18,18 +18,18 @@ public static class HomeFolderEndpoints
     {
         var home = api.MapGroup("/me/home-folder").WithTags("Home folder").RequireRight(Rights.HomeFolder);
 
-        home.MapGet("/", Get)
+        home.MapGet("/", GetAsync)
             .FolderScoped("a home folder the subject doesn't see shows as missing")
             .WithName("GetHomeFolder")
             .WithSummary("The signed-in account's home folder in the library, and whether it is there.")
             .WithDescription(GetDescription);
 
-        home.MapPut("/", Set)
+        home.MapPut("/", SetAsync)
             .FolderScoped("only a folder the subject sees")
             .WithName("SetHomeFolder")
             .WithSummary("Makes a folder of the library the account's home folder, over its groups' default.");
 
-        home.MapDelete("/", Clear)
+        home.MapDelete("/", ClearAsync)
             .FolderScoped("forgets the subject's own choice, wherever it leads")
             .WithName("ClearHomeFolder")
             .WithSummary("Forgets the folder the account chose: its groups' default (if any) is its home again.");
@@ -37,7 +37,7 @@ public static class HomeFolderEndpoints
         return api;
     }
 
-    private static async Task<Results<Ok<HomeFolderView>, ForbidHttpResult>> Get(
+    private static async Task<Results<Ok<HomeFolderView>, ForbidHttpResult>> GetAsync(
         HomeFolderService service,
         CurrentAccess current,
         LibraryPaths paths,
@@ -49,7 +49,7 @@ public static class HomeFolderEndpoints
         return TypedResults.Ok(View(await service.GetAsync(user.Id, state.TenantId, cancellationToken), paths, state));
     }
 
-    private static async Task<Results<Ok<HomeFolderView>, NotFound, ForbidHttpResult>> Set(
+    private static async Task<Results<Ok<HomeFolderView>, NotFound, ForbidHttpResult>> SetAsync(
         HomeFolderService service,
         CurrentAccess current,
         LibraryPaths paths,
@@ -65,7 +65,7 @@ public static class HomeFolderEndpoints
         return TypedResults.Ok(View(choice, paths, state));
     }
 
-    private static async Task<Results<Ok<HomeFolderView>, ForbidHttpResult>> Clear(
+    private static async Task<Results<Ok<HomeFolderView>, ForbidHttpResult>> ClearAsync(
         HomeFolderService service,
         CurrentAccess current,
         LibraryPaths paths,

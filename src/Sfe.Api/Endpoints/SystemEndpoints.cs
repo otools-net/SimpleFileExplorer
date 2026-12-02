@@ -48,7 +48,7 @@ public static class SystemEndpoints
             .WithSummary("Where the library browsed is on the server's disk, and the ffmpeg executable found.");
 
         system
-            .MapGet("/exposure", GetExposure)
+            .MapGet("/exposure", GetExposureAsync)
             .RequireRight(Rights.ServerSettings)
             .WithName("GetExposure")
             .WithSummary("What the server knows about how it is exposed to the internet, as items to look at.")
@@ -70,7 +70,7 @@ public static class SystemEndpoints
         return api;
     }
 
-    private static async Task<Ok<ExposureReport>> GetExposure(
+    private static async Task<Ok<ExposureReport>> GetExposureAsync(
         ExposureCheck check,
         AccessService accounts,
         Ffmpeg ffmpeg,

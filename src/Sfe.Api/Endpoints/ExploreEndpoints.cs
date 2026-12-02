@@ -181,7 +181,7 @@ public static partial class ExploreEndpoints
     private static void MapEntries(RouteGroupBuilder explore)
     {
         explore
-            .MapGet("/entry/{archive}/{id:long}/{name}", GetEntry)
+            .MapGet("/entry/{archive}/{id:long}/{name}", GetEntryAsync)
             .RequireRight(Rights.Download)
             .RequireRateLimiting(RequestLimits.Media)
             .NeverRunByPages()
@@ -190,7 +190,7 @@ public static partial class ExploreEndpoints
             .WithSummary("One file inside an archive, decompressed as it is read: for the viewer, or downloaded.")
             .WithDescription(GetArchiveEntryDescription);
         explore
-            .MapGet("/entry/{archive}/at/{**at}", GetEntryAt)
+            .MapGet("/entry/{archive}/at/{**at}", GetEntryAtAsync)
             .RequireRight(Rights.Download)
             .RequireRateLimiting(RequestLimits.Media)
             .NeverRunByPages()
@@ -201,7 +201,7 @@ public static partial class ExploreEndpoints
             )
             .WithDescription(GetArchiveEntryAtDescription);
         explore
-            .MapGet("/text", GetText)
+            .MapGet("/text", GetTextAsync)
             .RequireRight(Rights.Download)
             .RequireRateLimiting(RequestLimits.Media)
             .FolderScoped("files.view and files.download at the archive")

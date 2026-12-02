@@ -44,7 +44,7 @@ public static class EditorEndpoints
     /// <summary>Maps the editor routes (<c>/editor/images</c>…).</summary>
     public static RouteGroupBuilder MapEditorEndpoints(this RouteGroupBuilder api)
     {
-        api.MapPost("/editor/images", SaveImage)
+        api.MapPost("/editor/images", SaveImageAsync)
             .RequireRateLimiting(RequestLimits.Upload)
             .RequireRight(Rights.EditImages)
             .FolderScoped("files.view at the original, files.edit at the folder the new file goes to")
@@ -54,13 +54,13 @@ public static class EditorEndpoints
             .WithTags("Editor")
             .WithSummary("Saves an edited picture as a new file of the library; the original is never changed.")
             .WithDescription(SaveEditedImageDescription);
-        api.MapGet("/editor/images/access", Access)
+        api.MapGet("/editor/images/access", AccessAsync)
             .RequireRight(Rights.EditImages)
             .FolderScoped("files.view at the picture; overwrite says whether saving over it is allowed")
             .WithName("EditedImageAccess")
             .WithTags("Editor")
             .WithSummary("The picture's version, and whether the caller may save the edited picture over it.");
-        api.MapPut("/editor/images", SaveOver)
+        api.MapPut("/editor/images", SaveOverAsync)
             .RequireRateLimiting(RequestLimits.Upload)
             .RequireRight(Rights.EditImages)
             .FolderScoped(
@@ -76,7 +76,7 @@ public static class EditorEndpoints
         return api;
     }
 
-    private static async Task<Results<Created<EditedImage>, ProblemHttpResult>> SaveImage(
+    private static async Task<Results<Created<EditedImage>, ProblemHttpResult>> SaveImageAsync(
         [AsParameters] EditorServices services,
         HttpRequest request,
         CancellationToken cancellationToken,
@@ -136,7 +136,7 @@ public static class EditorEndpoints
         };
     }
 
-    private static async Task<Results<Ok<EditedImageAccess>, NotFound>> Access(
+    private static async Task<Results<Ok<EditedImageAccess>, NotFound>> AccessAsync(
         [AsParameters] EditorServices services,
         string? path,
         CancellationToken cancellationToken
@@ -160,7 +160,7 @@ public static class EditorEndpoints
         return TypedResults.Ok(new EditedImageAccess(version.Token, mayOverwrite, trash.AlwaysPermanent));
     }
 
-    private static async Task<SaveImageResult> SaveOver(
+    private static async Task<SaveImageResult> SaveOverAsync(
         [AsParameters] EditorServices services,
         string? path,
         string? session,

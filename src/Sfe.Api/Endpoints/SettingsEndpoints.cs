@@ -38,7 +38,7 @@ public static class SettingsEndpoints
         var settings = api.MapGroup("/settings").WithTags("Settings").RequireRight(AnySettingsRight);
 
         settings
-            .MapGet("/", Get)
+            .MapGet("/", GetAsync)
             .WithName("GetSettings")
             .WithSummary(
                 "Settings of a level, with the values in effect and, for each, where it comes from and whether it can "
@@ -47,7 +47,7 @@ public static class SettingsEndpoints
             .WithDescription(LevelDescription);
 
         settings
-            .MapPut("/", Save)
+            .MapPut("/", SaveAsync)
             .WithName("SaveSettings")
             .WithSummary("Saves the settings of a level; they apply right away.")
             .WithDescription(
@@ -67,7 +67,7 @@ public static class SettingsEndpoints
     private static void MapSettingChanges(RouteGroupBuilder settings)
     {
         settings
-            .MapPatch("/", SaveChanges)
+            .MapPatch("/", SaveChangesAsync)
             .WithName("SaveSettingChanges")
             .WithSummary(
                 "Saves only the settings sent (and lock changes) at a level; the others keep what the level has."
@@ -84,13 +84,13 @@ public static class SettingsEndpoints
             );
 
         settings
-            .MapPut("/locks", SaveLocks)
+            .MapPut("/locks", SaveLocksAsync)
             .WithName("SaveSettingLocks")
             .WithSummary("Locks settings at a level: the levels below (libraries, users) cannot change them.")
             .WithDescription(LevelDescription);
 
         settings
-            .MapDelete("/", Reset)
+            .MapDelete("/", ResetAsync)
             .WithName("ResetSettings")
             .WithSummary("Forgets a level's values: the levels above apply again.")
             .WithDescription(LevelDescription);
@@ -102,14 +102,14 @@ public static class SettingsEndpoints
         var preferences = api.MapGroup("/me/preferences").WithTags("Settings").RequireRight(Rights.OwnPreferences);
 
         preferences
-            .MapGet("/", GetPreferences)
+            .MapGet("/", GetPreferencesAsync)
             .WithName("GetPreferences")
             .WithSummary(
                 "The signed-in user's own preferences (theme, page sizes, player...) over the library's settings."
             );
 
         preferences
-            .MapPut("/", SavePreferences)
+            .MapPut("/", SavePreferencesAsync)
             .WithName("SavePreferences")
             .WithSummary(
                 "Saves the signed-in user's own preferences; settings locked by the library or the server cannot "
@@ -117,12 +117,12 @@ public static class SettingsEndpoints
             );
 
         preferences
-            .MapPatch("/", SavePreferenceChanges)
+            .MapPatch("/", SavePreferenceChangesAsync)
             .WithName("SavePreferenceChanges")
             .WithSummary("Saves only the preferences sent (`values` by setting key); the others stay as they are.");
 
         preferences
-            .MapDelete("/", ResetPreferences)
+            .MapDelete("/", ResetPreferencesAsync)
             .WithName("ResetPreferences")
             .WithSummary("Forgets the signed-in user's preferences: the library's settings apply again.");
     }
@@ -150,7 +150,7 @@ public static class SettingsEndpoints
             : (SettingLevel.Tenant, definition => state.Has(definition.Right));
     }
 
-    private static async Task<Results<Ok<SettingsView>, ForbidHttpResult>> Get(
+    private static async Task<Results<Ok<SettingsView>, ForbidHttpResult>> GetAsync(
         SettingsService service,
         CurrentAccess current,
         CancellationToken cancellationToken,
@@ -163,7 +163,7 @@ public static class SettingsEndpoints
         return TypedResults.Ok(await service.GetAsync(chosen, state.Tenant?.Id, null, canChange, cancellationToken));
     }
 
-    private static async Task<Results<Ok<SettingsView>, ValidationProblem, ForbidHttpResult>> Save(
+    private static async Task<Results<Ok<SettingsView>, ValidationProblem, ForbidHttpResult>> SaveAsync(
         [AsParameters] SettingsServices services,
         EditableSettings values,
         CancellationToken cancellationToken,
@@ -187,7 +187,7 @@ public static class SettingsEndpoints
         return view is null ? TypedResults.ValidationProblem(errors!) : TypedResults.Ok(view);
     }
 
-    private static async Task<Results<Ok<SettingsView>, ValidationProblem, ForbidHttpResult>> SaveChanges(
+    private static async Task<Results<Ok<SettingsView>, ValidationProblem, ForbidHttpResult>> SaveChangesAsync(
         [AsParameters] SettingsServices services,
         SettingChanges changes,
         CancellationToken cancellationToken,
@@ -211,7 +211,7 @@ public static class SettingsEndpoints
         return view is null ? TypedResults.ValidationProblem(errors!) : TypedResults.Ok(view);
     }
 
-    private static async Task<Results<Ok<SettingsView>, ValidationProblem>> SavePreferenceChanges(
+    private static async Task<Results<Ok<SettingsView>, ValidationProblem>> SavePreferenceChangesAsync(
         SettingsService service,
         CurrentAccess current,
         SettingChanges changes,
@@ -230,7 +230,7 @@ public static class SettingsEndpoints
         return view is null ? TypedResults.ValidationProblem(errors!) : TypedResults.Ok(view);
     }
 
-    private static async Task<Results<Ok<SettingsView>, ValidationProblem, ForbidHttpResult>> SaveLocks(
+    private static async Task<Results<Ok<SettingsView>, ValidationProblem, ForbidHttpResult>> SaveLocksAsync(
         SettingsService service,
         CurrentAccess current,
         SettingLocks locks,
@@ -251,7 +251,7 @@ public static class SettingsEndpoints
         return view is null ? TypedResults.ValidationProblem(errors!) : TypedResults.Ok(view);
     }
 
-    private static async Task<Results<Ok<SettingsView>, ForbidHttpResult>> Reset(
+    private static async Task<Results<Ok<SettingsView>, ForbidHttpResult>> ResetAsync(
         SettingsService service,
         CurrentAccess current,
         CancellationToken cancellationToken,
@@ -264,7 +264,7 @@ public static class SettingsEndpoints
         return TypedResults.Ok(await service.ResetAsync(chosen, state.Tenant?.Id, null, canChange, cancellationToken));
     }
 
-    private static async Task<Ok<SettingsView>> GetPreferences(
+    private static async Task<Ok<SettingsView>> GetPreferencesAsync(
         SettingsService service,
         CurrentAccess current,
         CancellationToken cancellationToken
@@ -276,7 +276,7 @@ public static class SettingsEndpoints
         );
     }
 
-    private static async Task<Results<Ok<SettingsView>, ValidationProblem>> SavePreferences(
+    private static async Task<Results<Ok<SettingsView>, ValidationProblem>> SavePreferencesAsync(
         SettingsService service,
         CurrentAccess current,
         EditableSettings values,
@@ -295,7 +295,7 @@ public static class SettingsEndpoints
         return view is null ? TypedResults.ValidationProblem(errors!) : TypedResults.Ok(view);
     }
 
-    private static async Task<Ok<SettingsView>> ResetPreferences(
+    private static async Task<Ok<SettingsView>> ResetPreferencesAsync(
         SettingsService service,
         CurrentAccess current,
         CancellationToken cancellationToken

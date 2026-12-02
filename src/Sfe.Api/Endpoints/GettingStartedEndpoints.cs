@@ -23,7 +23,7 @@ public static class GettingStartedEndpoints
     /// <summary>Maps the getting started routes (<c>/access/getting-started</c>…).</summary>
     public static RouteGroupBuilder MapGettingStartedEndpoints(this RouteGroupBuilder api)
     {
-        api.MapGet("/access/getting-started", Get)
+        api.MapGet("/access/getting-started", GetAsync)
             .RequireRight([.. GettingStarted.Items.SelectMany(item => item.Rights).Distinct()])
             .WithTags("Access")
             .WithName("GetGettingStarted")
@@ -33,7 +33,7 @@ public static class GettingStartedEndpoints
         return api;
     }
 
-    private static async Task<Results<Ok<GettingStartedView>, UnauthorizedHttpResult>> Get(
+    private static async Task<Results<Ok<GettingStartedView>, UnauthorizedHttpResult>> GetAsync(
         CurrentAccess current,
         GettingStarted gettingStarted,
         LibraryPaths paths,

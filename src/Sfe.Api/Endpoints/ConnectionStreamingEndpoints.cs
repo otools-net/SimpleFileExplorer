@@ -32,7 +32,7 @@ internal static class ConnectionStreamingEndpoints
     public static RouteGroupBuilder MapConnectionStreamingEndpoints(this RouteGroupBuilder api, RouteGroupBuilder group)
     {
         group
-            .MapGet("/streaming/probe", Probe)
+            .MapGet("/streaming/probe", ProbeAsync)
             .RequireRateLimiting(RequestLimits.Media)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("files.stream and files.view; 404 for a connection the subject may not use")
@@ -41,7 +41,7 @@ internal static class ConnectionStreamingEndpoints
             .WithDescription(ProbeDescription);
 
         group
-            .MapGet("/streaming/play", Play)
+            .MapGet("/streaming/play", PlayAsync)
             .RequireRateLimiting(RequestLimits.Media)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("files.stream and files.view; 404 for a connection the subject may not use")
@@ -52,7 +52,7 @@ internal static class ConnectionStreamingEndpoints
         return api;
     }
 
-    private static async Task<IResult> Probe(
+    private static async Task<IResult> ProbeAsync(
         int id,
         string path,
         [AsParameters] ConnectionFileServices files,
@@ -73,7 +73,7 @@ internal static class ConnectionStreamingEndpoints
         });
     }
 
-    private static async Task<IResult> Play(
+    private static async Task<IResult> PlayAsync(
         int id,
         [AsParameters] ConnectionPlayQuery query,
         [AsParameters] ConnectionFileServices files,

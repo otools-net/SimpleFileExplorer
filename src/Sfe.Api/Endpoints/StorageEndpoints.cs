@@ -33,7 +33,7 @@ public static class StorageEndpoints
     /// <summary>Maps the storage routes (<c>/storage</c>…).</summary>
     public static RouteGroupBuilder MapStorageEndpoints(this RouteGroupBuilder api)
     {
-        api.MapGet("/storage", Library)
+        api.MapGet("/storage", LibraryAsync)
             .RequireRight(Rights.Browse)
             .FolderScoped("library.browse at the folder; a folder the session may not browse gives the library's")
             .WithTags("Library")
@@ -41,7 +41,7 @@ public static class StorageEndpoints
             .WithSummary("The space used and free on the drive holding a library folder.")
             .WithDescription(LibraryDescription + Description);
 
-        api.MapGet("/connections/{id:int}/storage", Connection)
+        api.MapGet("/connections/{id:int}/storage", ConnectionAsync)
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("library.browse; 404 for a connection the subject may not use")
@@ -54,7 +54,7 @@ public static class StorageEndpoints
         return api;
     }
 
-    private static async Task<Ok<StorageUsage>> Library(
+    private static async Task<Ok<StorageUsage>> LibraryAsync(
         [AsParameters] StorageServices services,
         CancellationToken cancellationToken,
         string? path = null
@@ -102,7 +102,7 @@ public static class StorageEndpoints
         return full;
     }
 
-    private static async Task<IResult> Connection(
+    private static async Task<IResult> ConnectionAsync(
         int id,
         [AsParameters] ConnectionFileServices files,
         StorageUsageCache cache,

@@ -44,7 +44,7 @@ public static class ConnectionProviderEndpoints
             );
 
         providers
-            .MapPut("/{kind}/secret", SetSecret)
+            .MapPut("/{kind}/secret", SetSecretAsync)
             .RequireRight(Rights.ServerSettings)
             .WithName("SetConnectionProviderSecret")
             .WithSummary(
@@ -53,13 +53,13 @@ public static class ConnectionProviderEndpoints
             );
 
         providers
-            .MapDelete("/{kind}/secret", RemoveSecret)
+            .MapDelete("/{kind}/secret", RemoveSecretAsync)
             .RequireRight(Rights.ServerSettings)
             .WithName("RemoveConnectionProviderSecret")
             .WithSummary("Removes the secret typed for the provider's app (sign-ins go on with PKCE alone).");
 
         providers
-            .MapPost("/{kind}/test", Test)
+            .MapPost("/{kind}/test", TestAsync)
             .RequireRight(Rights.ServerSettings)
             .WithName("TestConnectionProvider")
             .WithSummary("Checks the kind's settings with the provider when it can (app key and secret).");
@@ -138,7 +138,7 @@ public static class ConnectionProviderEndpoints
         );
     }
 
-    private static async Task<Results<NoContent, NotFound, ValidationProblem>> SetSecret(
+    private static async Task<Results<NoContent, NotFound, ValidationProblem>> SetSecretAsync(
         string kind,
         AppSecretInput input,
         [AsParameters] ProviderSecretServices services
@@ -169,7 +169,7 @@ public static class ConnectionProviderEndpoints
         return TypedResults.NoContent();
     }
 
-    private static async Task<Results<NoContent, NotFound>> RemoveSecret(
+    private static async Task<Results<NoContent, NotFound>> RemoveSecretAsync(
         string kind,
         [AsParameters] ProviderSecretServices services
     )
@@ -186,7 +186,7 @@ public static class ConnectionProviderEndpoints
         return TypedResults.NoContent();
     }
 
-    private static async Task<Results<Ok<ProviderTest>, NotFound>> Test(
+    private static async Task<Results<Ok<ProviderTest>, NotFound>> TestAsync(
         string kind,
         ConnectionProviders providers,
         SettingLayers settings,

@@ -25,7 +25,7 @@ public static class EpubEndpoints
     /// <summary>Maps the epub routes (<c>/files/epub/{book}/{**entry}</c>…).</summary>
     public static RouteGroupBuilder MapEpubEndpoints(this RouteGroupBuilder api)
     {
-        api.MapGet("/files/epub/{book}/{**entry}", GetEntry)
+        api.MapGet("/files/epub/{book}/{**entry}", GetEntryAsync)
             .RequireRight(Rights.ViewFiles)
             .NeverRunByPagesButStyled()
             .FolderScoped("files.view at the book")
@@ -36,12 +36,9 @@ public static class EpubEndpoints
         return api;
     }
 
-    private static async Task<Results<FileStreamHttpResult, NotFound, ForbidHttpResult, ProblemHttpResult>> GetEntry(
-        [AsParameters] EpubServices services,
-        HttpContext context,
-        string book,
-        string? entry
-    )
+    private static async Task<
+        Results<FileStreamHttpResult, NotFound, ForbidHttpResult, ProblemHttpResult>
+    > GetEntryAsync([AsParameters] EpubServices services, HttpContext context, string book, string? entry)
     {
         var (paths, serverFiles, work, current) = services;
         var state = await current.GetAsync();

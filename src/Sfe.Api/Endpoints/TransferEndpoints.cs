@@ -46,7 +46,7 @@ public static class TransferEndpoints
     /// <summary>Maps the transfer routes (<c>/files/jobs/transfer</c>…).</summary>
     public static RouteGroupBuilder MapTransferEndpoints(this RouteGroupBuilder api)
     {
-        api.MapPost("/files/jobs/transfer", StartTransfer)
+        api.MapPost("/files/jobs/transfer", StartTransferAsync)
             .WithTags("Files")
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.MoveFiles, Rights.CopyFiles)
@@ -57,7 +57,7 @@ public static class TransferEndpoints
             .WithName("StartTransfer")
             .WithSummary("Moves or copies files and folders between the library and a connection, in the background.")
             .WithDescription(Description);
-        api.MapPost("/files/jobs/{id:int}/retry", RetryTransfer)
+        api.MapPost("/files/jobs/{id:int}/retry", RetryTransferAsync)
             .WithTags("Files")
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.MoveFiles, Rights.CopyFiles)
@@ -68,7 +68,7 @@ public static class TransferEndpoints
         return api;
     }
 
-    private static Task<IResult> StartTransfer(
+    private static Task<IResult> StartTransferAsync(
         TransferRequest request,
         [AsParameters] TransferAccessServices files,
         [AsParameters] ConnectionFileServices connections,
@@ -76,7 +76,7 @@ public static class TransferEndpoints
         CancellationToken cancellationToken
     ) => StartCheckedAsync((request, null), files, connections, transfers, cancellationToken);
 
-    private static async Task<IResult> RetryTransfer(
+    private static async Task<IResult> RetryTransferAsync(
         int id,
         [AsParameters] TransferAccessServices files,
         [AsParameters] ConnectionFileServices connections,

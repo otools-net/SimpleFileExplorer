@@ -40,7 +40,7 @@ public static class FileTrackingEndpoints
     /// <summary>Duplicate files and similar videos.</summary>
     private static void MapDuplicates(RouteGroupBuilder api)
     {
-        api.MapGet("/duplicates", Duplicates)
+        api.MapGet("/duplicates", DuplicatesAsync)
             .RequireRight(Rights.Duplicates)
             .FolderScoped("404 for a scope the subject doesn't see; groups of the files it sees only")
             .FolderScoped("404 for a scope the subject doesn't see; groups of the files it sees only")
@@ -62,7 +62,7 @@ public static class FileTrackingEndpoints
             .WithSummary("Deletes a copy from the disk after adding its tags to an identical copy that is kept.")
             .WithDescription(RemoveDuplicateDescription);
 
-        api.MapGet("/similar-videos", SimilarVideos)
+        api.MapGet("/similar-videos", SimilarVideosAsync)
             .RequireRight(Rights.SimilarVideos)
             .FolderScoped("404 for a scope the subject doesn't see; only the videos it sees, groups of two or more")
             .FolderScoped("404 for a scope the subject doesn't see; only the videos it sees, groups of two or more")
@@ -121,7 +121,7 @@ public static class FileTrackingEndpoints
             );
 
         missing
-            .MapPost("/{id:int}/relink", Relink)
+            .MapPost("/{id:int}/relink", RelinkAsync)
             .RequireRight(Rights.MissingFiles)
             .FolderScoped("the missing file was where the subject sees, and it sees the file it becomes")
             .FolderScoped("the missing file was where the subject sees, and it sees the file it becomes")
@@ -168,7 +168,7 @@ public static class FileTrackingEndpoints
             .WithSummary("Forgets every missing file and their tags.");
     }
 
-    private static async Task<Results<Ok<DuplicateResults>, ValidationProblem, NotFound>> Duplicates(
+    private static async Task<Results<Ok<DuplicateResults>, ValidationProblem, NotFound>> DuplicatesAsync(
         [AsParameters] FileTrackingServices services,
         DuplicateFinder finder,
         [AsParameters] TrackingPageQuery query,
@@ -202,7 +202,7 @@ public static class FileTrackingEndpoints
             );
     }
 
-    private static async Task<Results<Ok<SimilarVideoResults>, ValidationProblem, NotFound>> SimilarVideos(
+    private static async Task<Results<Ok<SimilarVideoResults>, ValidationProblem, NotFound>> SimilarVideosAsync(
         [AsParameters] FileTrackingServices services,
         SimilarVideoFinder finder,
         [AsParameters] TrackingPageQuery query,
@@ -283,7 +283,7 @@ public static class FileTrackingEndpoints
         };
     }
 
-    private static async Task<Results<NoContent, NotFound, ValidationProblem>> Relink(
+    private static async Task<Results<NoContent, NotFound, ValidationProblem>> RelinkAsync(
         [AsParameters] FileTrackingServices services,
         RelinkService service,
         int id,

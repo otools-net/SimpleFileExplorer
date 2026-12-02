@@ -8,7 +8,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// <summary>Getting back into an account: the start link, a forgotten password asked for and completed.</summary>
 public static partial class SessionEndpoints
 {
-    private static async Task<RedirectHttpResult> StartWithLink(
+    private static async Task<RedirectHttpResult> StartWithLinkAsync(
         [AsParameters] SessionServices services,
         FastSignIn fastSignIn,
         string? token = null,
@@ -51,7 +51,7 @@ public static partial class SessionEndpoints
     /// Makes a recovery code for a local server administrator, shown in the console only when it is new; the log
     /// hears of repeats and of other names at most once a minute (<see cref="RecoveryNotices"/>): anyone may ask.
     /// </summary>
-    private static async Task<Ok<RecoveryRequested>> RequestRecovery(
+    private static async Task<Ok<RecoveryRequested>> RequestRecoveryAsync(
         HttpContext context,
         AccountRecovery recovery,
         RecoveryNotices notices,
@@ -97,7 +97,7 @@ public static partial class SessionEndpoints
         return TypedResults.Ok(new RecoveryRequested((int)AccountRecovery.Lifetime.TotalMinutes));
     }
 
-    private static async Task<Results<Ok<SessionInfo>, ValidationProblem>> CompleteRecovery(
+    private static async Task<Results<Ok<SessionInfo>, ValidationProblem>> CompleteRecoveryAsync(
         HttpContext context,
         AccountRecovery recovery,
         SignInThrottle throttle,

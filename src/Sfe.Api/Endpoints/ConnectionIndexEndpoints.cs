@@ -20,7 +20,7 @@ public static class ConnectionIndexEndpoints
         var index = api.MapGroup("/connections/{id:int}/index").WithTags("Connections");
 
         index
-            .MapGet("/", Status)
+            .MapGet("/", StatusAsync)
             .RequireRight(ConnectionManagers.Rights)
             .WithName("GetConnectionIndex")
             .WithSummary(
@@ -33,7 +33,7 @@ public static class ConnectionIndexEndpoints
             );
 
         index
-            .MapPost("/sync", Sync)
+            .MapPost("/sync", SyncAsync)
             .RequireRight(ConnectionManagers.Rights)
             .WithName("SyncConnectionIndex")
             .WithSummary("Syncs the index of a connection's files in the request's library now (in the background).")
@@ -46,7 +46,7 @@ public static class ConnectionIndexEndpoints
         return api;
     }
 
-    private static async Task<Results<Ok<ConnectionIndexStatus>, NotFound>> Status(
+    private static async Task<Results<Ok<ConnectionIndexStatus>, NotFound>> StatusAsync(
         int id,
         CurrentAccess current,
         ConnectionService connections,
@@ -59,7 +59,7 @@ public static class ConnectionIndexEndpoints
         return TypedResults.Ok(await indexes.StatusAsync(id, cancellationToken));
     }
 
-    private static async Task<Results<Accepted<ConnectionIndexStatus>, ProblemHttpResult, NotFound>> Sync(
+    private static async Task<Results<Accepted<ConnectionIndexStatus>, ProblemHttpResult, NotFound>> SyncAsync(
         int id,
         CurrentAccess current,
         ConnectionService connections,

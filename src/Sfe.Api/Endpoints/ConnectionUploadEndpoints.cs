@@ -47,14 +47,14 @@ public static class ConnectionUploadEndpoints
         var uploads = api.MapGroup("/connections/{id:int}/files/uploads").WithTags("Connections");
 
         uploads
-            .MapPost("/check", Check)
+            .MapPost("/check", CheckAsync)
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("files.upload" + Scope)
             .WithName("CheckConnectionUploads")
             .WithSummary("Which of these names are already taken in a connection's folder.");
         uploads
-            .MapPost("", Start)
+            .MapPost("", StartAsync)
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("files.upload" + Scope)
@@ -62,14 +62,14 @@ public static class ConnectionUploadEndpoints
             .WithSummary("Starts an upload into a connection.")
             .WithDescription(StartDescription);
         uploads
-            .MapGet("", List)
+            .MapGet("", ListAsync)
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("files.upload; the caller's own uploads only")
             .WithName("ListConnectionUploads")
             .WithSummary("The caller's unfinished uploads into a connection.");
         uploads
-            .MapGet(UploadRoute, Get)
+            .MapGet(UploadRoute, GetAsync)
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("files.upload; the caller's own upload only")
@@ -82,7 +82,7 @@ public static class ConnectionUploadEndpoints
     private static void MapChanges(RouteGroupBuilder uploads)
     {
         uploads
-            .MapPut(UploadRoute, Append)
+            .MapPut(UploadRoute, AppendAsync)
             .RequireRateLimiting(RequestLimits.Chunks)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("files.upload" + Scope)
@@ -91,7 +91,7 @@ public static class ConnectionUploadEndpoints
             .WithSummary("Passes a chunk (the body) on to the provider at `offset`.")
             .WithDescription(ChunkDescription);
         uploads
-            .MapPost(UploadRoute + "/finish", Finish)
+            .MapPost(UploadRoute + "/finish", FinishAsync)
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("files.upload, files.delete to replace" + Scope)
@@ -99,7 +99,7 @@ public static class ConnectionUploadEndpoints
             .WithSummary("Makes the file of a fully sent upload in its folder of the connection.")
             .WithDescription(FinishDescription);
         uploads
-            .MapDelete(UploadRoute, Cancel)
+            .MapDelete(UploadRoute, CancelAsync)
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("files.upload; the caller's own upload only")
@@ -107,7 +107,7 @@ public static class ConnectionUploadEndpoints
             .WithSummary("Cancels one of the caller's unfinished uploads into a connection.");
     }
 
-    private static async Task<IResult> Check(
+    private static async Task<IResult> CheckAsync(
         int id,
         UploadCheckRequest request,
         [AsParameters] ConnectionFileServices files,
@@ -144,7 +144,7 @@ public static class ConnectionUploadEndpoints
         });
     }
 
-    private static async Task<IResult> Start(
+    private static async Task<IResult> StartAsync(
         int id,
         UploadStart request,
         [AsParameters] ConnectionFileServices files,
@@ -211,7 +211,7 @@ public static class ConnectionUploadEndpoints
         return TypedResults.Created(location, upload.ToInfo());
     }
 
-    private static async Task<IResult> List(
+    private static async Task<IResult> ListAsync(
         int id,
         [AsParameters] ConnectionFileServices files,
         [AsParameters] ConnectionUploadServices uploads,
@@ -224,7 +224,7 @@ public static class ConnectionUploadEndpoints
         return TypedResults.Ok(uploads.Uploads.List(owner).Select(u => u.ToInfo()).ToList());
     }
 
-    private static async Task<IResult> Get(
+    private static async Task<IResult> GetAsync(
         int id,
         string uploadId,
         [AsParameters] ConnectionFileServices files,
@@ -240,7 +240,7 @@ public static class ConnectionUploadEndpoints
             : TypedResults.NotFound();
     }
 
-    private static async Task<IResult> Append(
+    private static async Task<IResult> AppendAsync(
         int id,
         string uploadId,
         long offset,
@@ -269,7 +269,7 @@ public static class ConnectionUploadEndpoints
         }
     }
 
-    private static async Task<IResult> Finish(
+    private static async Task<IResult> FinishAsync(
         int id,
         string uploadId,
         UploadFinish? request,
@@ -314,7 +314,7 @@ public static class ConnectionUploadEndpoints
         }
     }
 
-    private static async Task<IResult> Cancel(
+    private static async Task<IResult> CancelAsync(
         int id,
         string uploadId,
         [AsParameters] ConnectionFileServices files,

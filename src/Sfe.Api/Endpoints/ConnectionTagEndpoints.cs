@@ -42,7 +42,7 @@ public static class ConnectionTagEndpoints
     public static RouteGroupBuilder MapConnectionTagEndpoints(this RouteGroupBuilder api)
     {
         var tags = api.MapGroup("/connections/{id:int}/file-tags").WithTags("Connections");
-        tags.MapGet("/", GetFileTags)
+        tags.MapGet("/", GetFileTagsAsync)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("tags.view at the file" + Scope)
             .Produces<FileTags>()
@@ -57,14 +57,14 @@ public static class ConnectionTagEndpoints
             .WithName("ChangeConnectionFileTags")
             .WithSummary("Adds and removes tags on one or more files of a connection.")
             .WithDescription(ChangeDescription);
-        tags.MapGet("/scope", GetScopeTags)
+        tags.MapGet("/scope", GetScopeTagsAsync)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("tags.view; only the files the subject sees count" + Scope)
             .Produces<ScopeTags>()
             .WithName("GetConnectionScopeTags")
             .WithSummary("Tags of the indexed files of a connection's folder (or tree), or of a search's matches.")
             .WithDescription(ScopeDescription);
-        tags.MapPost("/scope", ChangeScopeTags)
+        tags.MapPost("/scope", ChangeScopeTagsAsync)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("tags.assign; only the files where the subject may tag change" + Scope)
             .Produces<ScopeTagChangeResult>()
@@ -74,7 +74,7 @@ public static class ConnectionTagEndpoints
         return api;
     }
 
-    private static async Task<IResult> GetFileTags(
+    private static async Task<IResult> GetFileTagsAsync(
         int id,
         string path,
         [AsParameters] ConnectionFileServices files,
@@ -98,7 +98,7 @@ public static class ConnectionTagEndpoints
         return TypedResults.Ok(await tags.TagsOfAsync(place, asked, cancellationToken));
     }
 
-    private static async Task<IResult> GetScopeTags(
+    private static async Task<IResult> GetScopeTagsAsync(
         int id,
         [AsParameters] ConnectionFileServices files,
         RemoteScopeTagger tagger,
@@ -113,7 +113,7 @@ public static class ConnectionTagEndpoints
         return TypedResults.Ok(await tagger.GetTagsAsync(visible, cancellationToken));
     }
 
-    private static async Task<IResult> ChangeScopeTags(
+    private static async Task<IResult> ChangeScopeTagsAsync(
         int id,
         [AsParameters] ConnectionFileServices files,
         RemoteScopeTagger tagger,

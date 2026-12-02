@@ -28,7 +28,7 @@ public static class MailEndpoints
                     + "password comes from (never the password itself)."
             );
 
-        mail.MapPut("/password", SetPassword)
+        mail.MapPut("/password", SetPasswordAsync)
             .RequireRight(Rights.ServerSettings)
             .SessionOnly()
             .WithName("SetMailPassword")
@@ -37,7 +37,7 @@ public static class MailEndpoints
                     + "password in the configuration (Sfe:Mail:Password) wins over it."
             );
 
-        mail.MapDelete("/password", RemovePassword)
+        mail.MapDelete("/password", RemovePasswordAsync)
             .RequireRight(Rights.ServerSettings)
             .SessionOnly()
             .WithName("RemoveMailPassword")
@@ -66,7 +66,7 @@ public static class MailEndpoints
         return TypedResults.Ok(new MailStatusView(options.Transport, options.Problem(), password, folder));
     }
 
-    private static async Task<Results<NoContent, ValidationProblem>> SetPassword(
+    private static async Task<Results<NoContent, ValidationProblem>> SetPasswordAsync(
         MailPasswordInput input,
         [AsParameters] MailServices services
     )
@@ -90,7 +90,7 @@ public static class MailEndpoints
         return TypedResults.NoContent();
     }
 
-    private static async Task<NoContent> RemovePassword([AsParameters] MailServices services)
+    private static async Task<NoContent> RemovePasswordAsync([AsParameters] MailServices services)
     {
         services.Password.Remove();
         await LogAsync(services, "SMTP password removed by {User}");

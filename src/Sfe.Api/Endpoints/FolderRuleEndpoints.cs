@@ -39,7 +39,7 @@ public static class FolderRuleEndpoints
         var access = api.MapGroup("/access").WithTags("Access");
 
         access
-            .MapGet("/folder-rules", List)
+            .MapGet("/folder-rules", ListAsync)
             .RequireRight(Rights.ManageMembers)
             .WithName("GetFolderRules")
             .WithSummary("The space's folder rules: what a group, or one account, may do in a folder and below it.")
@@ -67,7 +67,7 @@ public static class FolderRuleEndpoints
             .WithDescription(RepointFolderRulesDescription);
 
         access
-            .MapGet("/folder-access", Report)
+            .MapGet("/folder-access", ReportAsync)
             .RequireRight(Rights.ManageMembers)
             .FolderScoped(ManagersSeeAll)
             .WithName("GetFolderAccess")
@@ -75,7 +75,7 @@ public static class FolderRuleEndpoints
             .WithDescription(TenantParameter);
 
         access
-            .MapGet("/folders", Folders)
+            .MapGet("/folders", FoldersAsync)
             .RequireRight(Rights.ManageMembers)
             .FolderScoped(ManagersSeeAll)
             .WithName("GetSpaceFolders")
@@ -88,7 +88,7 @@ public static class FolderRuleEndpoints
         return api;
     }
 
-    private static async Task<Results<Ok<IReadOnlyList<FolderRuleView>>, NotFound>> List(
+    private static async Task<Results<Ok<IReadOnlyList<FolderRuleView>>, NotFound>> ListAsync(
         [AsParameters] FolderRuleServices services,
         CancellationToken cancellationToken,
         int? tenant = null
@@ -227,7 +227,7 @@ public static class FolderRuleEndpoints
         return TypedResults.Ok(await ViewsAsync(rules, accounts, space, cancellationToken));
     }
 
-    private static async Task<Results<Ok<FolderAccessReport>, ValidationProblem, NotFound>> Report(
+    private static async Task<Results<Ok<FolderAccessReport>, ValidationProblem, NotFound>> ReportAsync(
         [AsParameters] FolderRuleServices services,
         RightsEvaluator evaluator,
         CancellationToken cancellationToken,
@@ -255,7 +255,7 @@ public static class FolderRuleEndpoints
     /// </summary>
     private const int MaxPickerFolders = 1000;
 
-    private static async Task<Results<Ok<FolderPicker>, NotFound>> Folders(
+    private static async Task<Results<Ok<FolderPicker>, NotFound>> FoldersAsync(
         TenantRegistry tenants,
         CurrentAccess current,
         CancellationToken cancellationToken,

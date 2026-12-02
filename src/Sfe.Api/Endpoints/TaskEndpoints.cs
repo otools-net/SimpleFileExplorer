@@ -37,14 +37,14 @@ public static class TaskEndpoints
         var tasks = api.MapGroup("/tasks").WithTags("Tasks");
 
         tasks
-            .MapGet("/", Overview)
+            .MapGet("/", OverviewAsync)
             .RequireRight(Rights.ViewTasks)
             .WithName("GetTasks")
             .WithSummary("The background tasks with their state and last run, the schedules with their next run.")
             .WithDescription(GetTasksDescription);
 
         tasks
-            .MapPost("/{task}/start", Start)
+            .MapPost("/{task}/start", StartAsync)
             .RequireRight(Rights.RunTasks)
             .FolderScoped("a task on a folder (a scan) needs index.scan there")
             .WithName("StartTask")
@@ -52,7 +52,7 @@ public static class TaskEndpoints
             .WithDescription(StartTaskDescription);
 
         tasks
-            .MapPost("/{task}/cancel", Cancel)
+            .MapPost("/{task}/cancel", CancelAsync)
             .RequireRight(Rights.RunTasks)
             .WithName("CancelTask")
             .WithSummary("Stops a running task.")
@@ -69,21 +69,21 @@ public static class TaskEndpoints
     private static void MapSchedules(RouteGroupBuilder tasks)
     {
         tasks
-            .MapPost("/schedules", CreateSchedule)
+            .MapPost("/schedules", CreateScheduleAsync)
             .RequireRight(Rights.ScheduleTasks)
             .FolderScoped("a schedule's folder must be one the subject sees")
             .WithName("CreateTaskSchedule")
             .WithSummary("Schedules a task: once, every N minutes from a start, or on days of the week at a time.");
 
         tasks
-            .MapPut("/schedules/{id:int}", UpdateSchedule)
+            .MapPut("/schedules/{id:int}", UpdateScheduleAsync)
             .RequireRight(Rights.ScheduleTasks)
             .FolderScoped("a schedule's folder must be one the subject sees")
             .WithName("UpdateTaskSchedule")
             .WithSummary("Changes a schedule; its next run is worked out again from now.");
 
         tasks
-            .MapDelete("/schedules/{id:int}", DeleteSchedule)
+            .MapDelete("/schedules/{id:int}", DeleteScheduleAsync)
             .RequireRight(Rights.ScheduleTasks)
             .WithName("DeleteTaskSchedule")
             .WithSummary("Deletes a schedule; its past runs stay in the history.");
@@ -100,26 +100,26 @@ public static class TaskEndpoints
     private static void MapRuns(RouteGroupBuilder tasks)
     {
         tasks
-            .MapGet("/runs", Runs)
+            .MapGet("/runs", RunsAsync)
             .RequireRight(Rights.ViewTasks)
             .WithName("GetTaskRuns")
             .WithSummary("Runs of the background tasks, newest first, without their logs.")
             .WithDescription(GetTaskRunsDescription);
 
         tasks
-            .MapGet("/runs/{id:long}", Run)
+            .MapGet("/runs/{id:long}", RunAsync)
             .RequireRight(Rights.ViewTasks)
             .WithName("GetTaskRun")
             .WithSummary("A run with its log (live while it runs).");
 
         tasks
-            .MapDelete("/runs", ClearRuns)
+            .MapDelete("/runs", ClearRunsAsync)
             .RequireRight(Rights.ScheduleTasks)
             .WithName("ClearTaskRuns")
             .WithSummary("Deletes the history of finished runs.");
     }
 
-    private static async Task<Ok<TaskOverview>> Overview(
+    private static async Task<Ok<TaskOverview>> OverviewAsync(
         BackgroundTasks tasks,
         TaskScheduleService schedules,
         IOptionsMonitor<SfeOptions> options,
@@ -135,7 +135,7 @@ public static class TaskEndpoints
             )
         );
 
-    private static async Task<Results<Accepted<TaskActionResult>, Conflict<TaskActionResult>, NotFound>> Start(
+    private static async Task<Results<Accepted<TaskActionResult>, Conflict<TaskActionResult>, NotFound>> StartAsync(
         [AsParameters] TaskServices services,
         string task,
         string? path,
@@ -163,7 +163,7 @@ public static class TaskEndpoints
             : TypedResults.Conflict(body);
     }
 
-    private static async Task<Results<Accepted<TaskInfo>, Conflict<TaskInfo>, NotFound>> Cancel(
+    private static async Task<Results<Accepted<TaskInfo>, Conflict<TaskInfo>, NotFound>> CancelAsync(
         BackgroundTasks tasks,
         string task,
         CancellationToken cancellationToken
@@ -186,7 +186,7 @@ public static class TaskEndpoints
         CancellationToken cancellationToken
     ) => (await tasks.DescribeAsync(cancellationToken)).First(t => t.Task == task);
 
-    private static async Task<Results<Created<TaskScheduleView>, ValidationProblem>> CreateSchedule(
+    private static async Task<Results<Created<TaskScheduleView>, ValidationProblem>> CreateScheduleAsync(
         TaskScheduleService schedules,
         LibraryPaths paths,
         CurrentAccess current,
@@ -202,7 +202,7 @@ public static class TaskEndpoints
             : TypedResults.Created(ApiRoutes.Location($"tasks/schedules/{view.Id}"), view);
     }
 
-    private static async Task<Results<Ok<TaskScheduleView>, NotFound, ValidationProblem>> UpdateSchedule(
+    private static async Task<Results<Ok<TaskScheduleView>, NotFound, ValidationProblem>> UpdateScheduleAsync(
         [AsParameters] TaskServices services,
         int id,
         TaskScheduleInput input,
@@ -243,7 +243,7 @@ public static class TaskEndpoints
             );
     }
 
-    private static async Task<Results<NoContent, NotFound>> DeleteSchedule(
+    private static async Task<Results<NoContent, NotFound>> DeleteScheduleAsync(
         TaskScheduleService schedules,
         int id,
         CancellationToken cancellationToken
@@ -258,7 +258,7 @@ public static class TaskEndpoints
         return runs is null ? TypedResults.ValidationProblem(errors!) : TypedResults.Ok(new SchedulePreview(runs));
     }
 
-    private static async Task<Results<Ok<TaskRunPage>, NotFound>> Runs(
+    private static async Task<Results<Ok<TaskRunPage>, NotFound>> RunsAsync(
         TaskHistory history,
         string? task,
         long? before,
@@ -277,13 +277,13 @@ public static class TaskEndpoints
         return TypedResults.Ok(await history.ListAsync(kind, before, limit, cancellationToken));
     }
 
-    private static async Task<Results<Ok<TaskRunDetails>, NotFound>> Run(
+    private static async Task<Results<Ok<TaskRunDetails>, NotFound>> RunAsync(
         TaskHistory history,
         long id,
         CancellationToken cancellationToken
     ) => await history.GetAsync(id, cancellationToken) is { } run ? TypedResults.Ok(run) : TypedResults.NotFound();
 
-    private static async Task<NoContent> ClearRuns(TaskHistory history, CancellationToken cancellationToken)
+    private static async Task<NoContent> ClearRunsAsync(TaskHistory history, CancellationToken cancellationToken)
     {
         await history.ClearAsync(cancellationToken);
         return TypedResults.NoContent();

@@ -50,7 +50,7 @@ public static class UploadEndpoints
         var uploads = api.MapGroup("/files/uploads").WithTags("Files");
 
         uploads
-            .MapPost("/check", Check)
+            .MapPost("/check", CheckAsync)
             .RequireRight(Rights.UploadFiles)
             .FolderScoped("files.upload at the folder; names taken are told whether the caller sees them or not")
             .WithName("CheckUploads")
@@ -64,19 +64,19 @@ public static class UploadEndpoints
             .WithSummary("Starts an upload.")
             .WithDescription(StartUploadDescription);
         uploads
-            .MapGet("", List)
+            .MapGet("", ListAsync)
             .RequireRight(Rights.UploadFiles, Rights.FileSettings)
             .NotLibraryPaths()
             .WithName("ListUploads")
             .WithSummary("The caller's unfinished uploads; with `all` (right `settings.files`), everyone's.");
         uploads
-            .MapGet("/{id:regex(^[0-9a-f]{{32}}$)}", Get)
+            .MapGet("/{id:regex(^[0-9a-f]{{32}}$)}", GetAsync)
             .RequireRight(Rights.UploadFiles)
             .NotLibraryPaths()
             .WithName("GetUpload")
             .WithSummary("One of the caller's unfinished uploads: how much the server has.");
         uploads
-            .MapPut("/{id:regex(^[0-9a-f]{{32}}$)}", Append)
+            .MapPut("/{id:regex(^[0-9a-f]{{32}}$)}", AppendAsync)
             .RequireRight(Rights.UploadFiles)
             .NotLibraryPaths()
             .RequireRateLimiting(RequestLimits.Chunks)
@@ -92,7 +92,7 @@ public static class UploadEndpoints
             .WithSummary("Puts a fully sent upload into its folder.")
             .WithDescription(FinishUploadDescription);
         uploads
-            .MapDelete("/{id:regex(^[0-9a-f]{{32}}$)}", Cancel)
+            .MapDelete("/{id:regex(^[0-9a-f]{{32}}$)}", CancelAsync)
             .RequireRight(Rights.UploadFiles, Rights.FileSettings)
             .NotLibraryPaths()
             .WithName("CancelUpload")
@@ -104,7 +104,7 @@ public static class UploadEndpoints
         return api;
     }
 
-    private static async Task<Results<Ok<UploadCheck>, NotFound, ForbidHttpResult, ValidationProblem>> Check(
+    private static async Task<Results<Ok<UploadCheck>, NotFound, ForbidHttpResult, ValidationProblem>> CheckAsync(
         [AsParameters] UploadServices services,
         Trash trash,
         UploadCheckRequest request
@@ -183,7 +183,7 @@ public static class UploadEndpoints
         };
     }
 
-    private static async Task<Results<Ok<IReadOnlyList<UploadInfo>>, ForbidHttpResult>> List(
+    private static async Task<Results<Ok<IReadOnlyList<UploadInfo>>, ForbidHttpResult>> ListAsync(
         Uploads uploads,
         CurrentAccess current,
         bool all = false
@@ -195,7 +195,7 @@ public static class UploadEndpoints
         return TypedResults.Ok(uploads.List(state.User?.Id, all));
     }
 
-    private static async Task<Results<Ok<UploadInfo>, NotFound>> Get(
+    private static async Task<Results<Ok<UploadInfo>, NotFound>> GetAsync(
         Uploads uploads,
         CurrentAccess current,
         string id
@@ -204,7 +204,7 @@ public static class UploadEndpoints
             ? TypedResults.Ok(upload)
             : TypedResults.NotFound();
 
-    private static async Task<Results<Ok<UploadInfo>, NotFound, Conflict<UploadInfo>, ProblemHttpResult>> Append(
+    private static async Task<Results<Ok<UploadInfo>, NotFound, Conflict<UploadInfo>, ProblemHttpResult>> AppendAsync(
         [AsParameters] UploadServices services,
         HttpRequest request,
         string id,
@@ -277,7 +277,11 @@ public static class UploadEndpoints
         };
     }
 
-    private static async Task<Results<NoContent, NotFound>> Cancel(Uploads uploads, CurrentAccess current, string id)
+    private static async Task<Results<NoContent, NotFound>> CancelAsync(
+        Uploads uploads,
+        CurrentAccess current,
+        string id
+    )
     {
         var state = await current.GetAsync();
         var upload = uploads.Find(id);

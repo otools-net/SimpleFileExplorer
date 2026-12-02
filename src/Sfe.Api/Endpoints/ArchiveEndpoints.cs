@@ -42,7 +42,7 @@ public static class ArchiveEndpoints
             .WithSummary("Names the files and folders of a zip; answers the link that downloads it.")
             .WithDescription(CreateArchiveDescription);
         archive
-            .MapGet("/{token:regex(^[0-9a-f]{{48}}$)}", Download)
+            .MapGet("/{token:regex(^[0-9a-f]{{48}}$)}", DownloadAsync)
             .RequireRight(Rights.Download)
             .FolderScoped(
                 "files.view and files.download at each item again, and at each folder of the zip as it is written"
@@ -104,7 +104,7 @@ public static class ArchiveEndpoints
         return TypedResults.Ok(new ArchiveLink(ApiRoutes.Link($"files/archive/{token}"), plan.FileName));
     }
 
-    private static async Task<Results<EmptyHttpResult, NotFound, ForbidHttpResult, ProblemHttpResult>> Download(
+    private static async Task<Results<EmptyHttpResult, NotFound, ForbidHttpResult, ProblemHttpResult>> DownloadAsync(
         [AsParameters] ArchiveServices services,
         HttpContext context,
         string token

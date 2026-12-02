@@ -26,7 +26,7 @@ internal static class FileLinkEndpoints
     /// <summary>A file's content, and the links that serve it to other players.</summary>
     internal static void MapFileLinks(RouteGroupBuilder api)
     {
-        api.MapGet("/files/raw/{**path}", Raw)
+        api.MapGet("/files/raw/{**path}", RawAsync)
             .RequireRight(Rights.ViewFiles)
             .NeverRunByPages()
             .FolderScoped("files.view (files.download to download) at the file")
@@ -35,7 +35,7 @@ internal static class FileLinkEndpoints
             .WithSummary("Streams a file (supports HTTP range requests for media seeking).")
             .WithDescription("`download=true` asks the browser to save it, which needs the right `files.download`.");
 
-        api.MapGet("/files/animated/{**path}", Animated)
+        api.MapGet("/files/animated/{**path}", AnimatedAsync)
             .RequireRateLimiting(RequestLimits.Media)
             .RequireRight(Rights.ViewFiles)
             .FolderScoped("files.view at the file")
@@ -44,7 +44,7 @@ internal static class FileLinkEndpoints
             .WithSummary("Whether a picture is animated (GIF, APNG, WebP or AVIF with more than one frame).")
             .WithDescription(GetImageAnimationDescription);
 
-        api.MapPost("/files/links", CreateLink)
+        api.MapPost("/files/links", CreateLinkAsync)
             .RequireRight(Rights.ExternalPlayer)
             .FolderScoped("files.view and files.external at the file")
             .WithName("CreateFileLink")
@@ -52,7 +52,7 @@ internal static class FileLinkEndpoints
             .WithSummary("A link to a file that works without signing in, for a while: for external players.")
             .WithDescription(CreateFileLinkDescription);
 
-        api.MapGet("/files/shared/{token}/{**name}", Shared)
+        api.MapGet("/files/shared/{token}/{**name}", SharedAsync)
             .AllowAnonymous()
             .WithMetadata(new RightMetadata([Rights.ExternalPlayer]))
             .NeverRunByPages()
@@ -65,7 +65,7 @@ internal static class FileLinkEndpoints
             );
     }
 
-    private static async Task<Results<PhysicalFileHttpResult, NotFound, ForbidHttpResult>> Raw(
+    private static async Task<Results<PhysicalFileHttpResult, NotFound, ForbidHttpResult>> RawAsync(
         [AsParameters] LibraryRequest library,
         string path,
         bool download = false
@@ -84,7 +84,7 @@ internal static class FileLinkEndpoints
         return LibraryEndpoints.ServeFile(context, fullPath, download);
     }
 
-    private static async Task<Results<Ok<ImageAnimationInfo>, NotFound>> Animated(
+    private static async Task<Results<Ok<ImageAnimationInfo>, NotFound>> AnimatedAsync(
         [AsParameters] LibraryRequest library,
         string path,
         CancellationToken cancellationToken
@@ -120,7 +120,7 @@ internal static class FileLinkEndpoints
         }
     }
 
-    private static async Task<Results<Ok<FileLink>, NotFound, ForbidHttpResult>> CreateLink(
+    private static async Task<Results<Ok<FileLink>, NotFound, ForbidHttpResult>> CreateLinkAsync(
         FileLinks links,
         ShareLinkStore shareLinks,
         [AsParameters] LibraryRequest library,
@@ -157,7 +157,7 @@ internal static class FileLinkEndpoints
         return TypedResults.Ok(links.Create(state.TenantId, state.User, path, lifetime, row));
     }
 
-    private static async Task<Results<PhysicalFileHttpResult, NotFound, ProblemHttpResult>> Shared(
+    private static async Task<Results<PhysicalFileHttpResult, NotFound, ProblemHttpResult>> SharedAsync(
         [AsParameters] SharedFileServices services,
         string token,
         string name

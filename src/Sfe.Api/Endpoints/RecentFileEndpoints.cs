@@ -20,20 +20,20 @@ public static class RecentFileEndpoints
         var recent = api.MapGroup("/me/recent-files").WithTags("Recent files").RequireRight(Rights.RecentFiles);
 
         recent
-            .MapGet("/", List)
+            .MapGet("/", ListAsync)
             .FolderScoped("files the subject doesn't see any more show as missing")
             .WithName("GetRecentFiles")
             .WithSummary("The files the signed-in account opened lately in the library, the last opened first.");
 
         recent
-            .MapPost("/", Record)
+            .MapPost("/", RecordAsync)
             .FolderScoped("files.view at the file")
             .WithName("RecordRecentFile")
             .WithSummary("Records that the account opened a file: it goes to the top of its recent files.")
             .WithDescription(RecordDescription);
 
         recent
-            .MapDelete("/", Clear)
+            .MapDelete("/", ClearAsync)
             .FolderScoped("the subject's own list")
             .WithName("ClearRecentFiles")
             .WithSummary("Forgets the account's recent files in the library (the files stay).");
@@ -41,7 +41,7 @@ public static class RecentFileEndpoints
         return api;
     }
 
-    private static async Task<Results<Ok<IReadOnlyList<RecentFileView>>, ForbidHttpResult>> List(
+    private static async Task<Results<Ok<IReadOnlyList<RecentFileView>>, ForbidHttpResult>> ListAsync(
         RecentFileService service,
         CurrentAccess current,
         LibraryPaths paths,
@@ -56,7 +56,7 @@ public static class RecentFileEndpoints
         return TypedResults.Ok(views);
     }
 
-    private static async Task<Results<NoContent, NotFound, ForbidHttpResult>> Record(
+    private static async Task<Results<NoContent, NotFound, ForbidHttpResult>> RecordAsync(
         RecentFileService service,
         CurrentAccess current,
         LibraryPaths paths,
@@ -80,7 +80,7 @@ public static class RecentFileEndpoints
         return TypedResults.NoContent();
     }
 
-    private static async Task<Results<NoContent, ForbidHttpResult>> Clear(
+    private static async Task<Results<NoContent, ForbidHttpResult>> ClearAsync(
         RecentFileService service,
         CurrentAccess current,
         CancellationToken cancellationToken

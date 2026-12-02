@@ -22,7 +22,7 @@ public static class LibraryEndpoints
 
         FileLinkEndpoints.MapFileLinks(api);
 
-        api.MapGet("/thumbnails/{**path}", Thumbnail)
+        api.MapGet("/thumbnails/{**path}", ThumbnailAsync)
             .RequireRateLimiting(RequestLimits.Media)
             .RequireRight(Rights.ViewFiles)
             .FolderScoped("files.view at the file")
@@ -62,7 +62,7 @@ public static class LibraryEndpoints
         );
     }
 
-    private static async Task<Results<PhysicalFileHttpResult, NotFound>> Thumbnail(
+    private static async Task<Results<PhysicalFileHttpResult, NotFound>> ThumbnailAsync(
         ThumbnailService thumbnails,
         [AsParameters] LibraryRequest library,
         string path,

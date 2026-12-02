@@ -8,7 +8,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// <summary>Signing in by name and password (see <see cref="SessionEndpoints"/>).</summary>
 public static partial class SessionEndpoints
 {
-    private static async Task<Results<Ok<SessionInfo>, ProblemHttpResult>> SignIn(
+    private static async Task<Results<Ok<SessionInfo>, ProblemHttpResult>> SignInAsync(
         [AsParameters] SessionServices services,
         SignInService signIn,
         IConfiguration configuration,

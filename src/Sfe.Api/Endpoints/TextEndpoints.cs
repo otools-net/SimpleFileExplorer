@@ -97,7 +97,7 @@ public static partial class TextEndpoints
     {
         var text = api.MapGroup("/files/text").WithTags("Files");
 
-        text.MapGet("", Get)
+        text.MapGet("", GetAsync)
             .RequireRight(Rights.ViewFiles)
             .FolderScoped("files.view at the file; access says what saving it would need")
             .WithName("GetTextFile")
@@ -105,25 +105,25 @@ public static partial class TextEndpoints
                 "A file's content as text, with its encoding, line ending, version and what the caller may do with it."
             )
             .WithDescription(GetTextFileDescription);
-        text.MapGet("/part", GetPart)
+        text.MapGet("/part", GetPartAsync)
             .RequireRight(Rights.ViewFiles)
             .FolderScoped("files.view at the file")
             .WithName("GetTextPart")
             .WithSummary("A part of a text file of any size, at whole lines: large files and logs.")
             .WithDescription(GetTextPartDescription);
-        text.MapGet("/version", GetVersion)
+        text.MapGet("/version", GetVersionAsync)
             .RequireRight(Rights.ViewFiles)
             .FolderScoped("files.view at the file")
             .WithName("GetTextVersion")
             .WithSummary("The version of a text file now: has it changed since it was opened?")
             .WithDescription(GetTextVersionDescription);
-        text.MapGet("/video", GetVideo)
+        text.MapGet("/video", GetVideoAsync)
             .RequireRight(Rights.ViewFiles)
             .FolderScoped("files.view at the subtitle file and at the video")
             .WithName("GetSubtitleVideo")
             .WithSummary("The video a subtitle file belongs to: next to it, named as it is without its language marks.")
             .WithDescription(GetSubtitleVideoDescription);
-        text.MapPut("", Save)
+        text.MapPut("", SaveAsync)
             .RequireRight(Rights.DeleteFiles, Rights.DeletePermanently)
             .FolderScoped(
                 "files.view at the file, files.delete (files.deletePermanently in a space that always deletes for "
@@ -141,7 +141,7 @@ public static partial class TextEndpoints
         return api;
     }
 
-    private static async Task<Results<Ok<TextFile>, NotFound, ForbidHttpResult, ProblemHttpResult>> Get(
+    private static async Task<Results<Ok<TextFile>, NotFound, ForbidHttpResult, ProblemHttpResult>> GetAsync(
         [AsParameters] TextServices services,
         string? path,
         string? encoding,
@@ -205,7 +205,7 @@ public static partial class TextEndpoints
         );
     }
 
-    private static async Task<Results<Ok<TextPart>, NotFound, ForbidHttpResult, ProblemHttpResult>> GetPart(
+    private static async Task<Results<Ok<TextPart>, NotFound, ForbidHttpResult, ProblemHttpResult>> GetPartAsync(
         [AsParameters] TextServices services,
         [AsParameters] TextPartQuery query,
         CancellationToken cancellationToken
@@ -253,7 +253,7 @@ public static partial class TextEndpoints
         return TypedResults.Ok(part);
     }
 
-    private static async Task<Results<Ok<TextVersion>, NotFound, ForbidHttpResult, ProblemHttpResult>> GetVersion(
+    private static async Task<Results<Ok<TextVersion>, NotFound, ForbidHttpResult, ProblemHttpResult>> GetVersionAsync(
         [AsParameters] TextServices services,
         string? path,
         string? known,
@@ -283,7 +283,7 @@ public static partial class TextEndpoints
         }
     }
 
-    private static async Task<Results<Ok<SubtitleVideo>, NotFound, ForbidHttpResult>> GetVideo(
+    private static async Task<Results<Ok<SubtitleVideo>, NotFound, ForbidHttpResult>> GetVideoAsync(
         SettingsService settings,
         [AsParameters] TextServices services,
         string? path,

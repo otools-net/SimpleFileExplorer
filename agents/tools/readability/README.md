@@ -293,3 +293,18 @@ node agents/tools/readability/ts-exports.mjs                     # count per fol
 node agents/tools/readability/ts-exports.mjs --folder app/files  # file:line, name and what is missing
 node agents/tools/readability/ts-exports.mjs --docs | --returns  # one check only
 ```
+
+## Async suffixes (C#)
+
+`async-suffix.py` lists the methods returning `Task` or `ValueTask` whose name lacks `Async`, and renames them:
+each declaration first, then each use the build names (unresolved names, members and crefs, by file, line and
+column; the build writes the documentation file so that crefs are checked), round by round. A method whose class
+already declares the new name is left alone and reported. Route names are given by `WithName`, so handlers renamed
+keep the OpenAPI document and the routes identical (`references.mjs --only openapi,routes`).
+
+```sh
+python -X utf8 agents/tools/readability/async-suffix.py list src/Sfe.Api src/Sfe.Core src/Sfe.Client --skip Detached.Run
+python -X utf8 agents/tools/readability/async-suffix.py rename src/Sfe.Api src/Sfe.Core src/Sfe.Client --skip Detached.Run
+python -X utf8 agents/tools/readability/async-suffix.py uses src/Sfe.Api   # the uses only, after a round stopped
+dotnet csharpier format src tests ; node agents/tools/readability/measure.mjs --check   # longer names wrap
+```

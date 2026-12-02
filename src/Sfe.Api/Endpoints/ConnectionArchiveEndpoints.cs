@@ -27,7 +27,7 @@ public static class ConnectionArchiveEndpoints
         var archive = api.MapGroup("/connections/{id:int}/archive").WithTags("Connections");
 
         archive
-            .MapPost("", Create)
+            .MapPost("", CreateAsync)
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("files.view and files.download; 404 for a connection the subject may not use")
@@ -35,7 +35,7 @@ public static class ConnectionArchiveEndpoints
             .WithSummary("Names the files and folders of a connection's zip; answers the link that downloads it.")
             .WithDescription(CreateDescription);
         archive
-            .MapGet("/{token:regex(^[0-9a-f]{{48}}$)}", Download)
+            .MapGet("/{token:regex(^[0-9a-f]{{48}}$)}", DownloadAsync)
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("files.view and files.download again; 404 for a connection the subject may not use")
@@ -47,7 +47,7 @@ public static class ConnectionArchiveEndpoints
         return api;
     }
 
-    private static async Task<IResult> Create(
+    private static async Task<IResult> CreateAsync(
         int id,
         ArchiveRequest request,
         [AsParameters] ConnectionFileServices files,
@@ -83,7 +83,7 @@ public static class ConnectionArchiveEndpoints
         });
     }
 
-    private static async Task<IResult> Download(
+    private static async Task<IResult> DownloadAsync(
         int id,
         string token,
         [AsParameters] ConnectionFileServices files,

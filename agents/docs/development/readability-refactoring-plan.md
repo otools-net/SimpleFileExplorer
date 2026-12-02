@@ -350,8 +350,10 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   again after a check narrowed once (`@let`, `as`, a local), `ConfigService.links` / `libraryLinks` throw as `value`
   does; the 27 left show their reason on their line or in a comment above (a map filled just before, a
   `[data-path]` selector, `.at(-1)` after a length check, constant tables, `getContext('2d')`)
-- [ ] Async: suffixes and `CancellationToken`: the parameters named `token` renamed `cancellationToken` in `src`
-  (107, 2026-12-02); suffixes to check
+- [x] Async: suffixes and `CancellationToken`: the parameters named `token` renamed `cancellationToken` in `src`
+  (107, 2026-12-02); suffixes (2026-12-02): 208 methods returning `Task`/`ValueTask` renamed `…Async`
+  (`async-suffix.py`; 204 route handlers: names given by `WithName`, OpenAPI and routes identical), `Detached.Run`
+  kept as the `Task.Run` it stands for (a comment says so); test methods keep their names
 - [x] Server test files over 800 lines split (2026-12-01): `ApiTests` into 7 classes by subject and `AccessTests`
   into 4 (`SignInRouteTests`, `SessionRouteTests`, `RightsRouteTests`; each with its own fixture, as the route test
   classes are written); `TaggingTests` and `SearchCombinationTests` into 4 partial files each (one fixture whose

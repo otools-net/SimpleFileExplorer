@@ -22,7 +22,7 @@ public static class AccessEndpoints
         var access = api.MapGroup("/access").WithTags("Access");
 
         access
-            .MapGet("/rights", GetRights)
+            .MapGet("/rights", GetRightsAsync)
             .RequireRight(Rights.ManageMembers, Rights.ManageUsers, Rights.ManageTenants)
             .WithName("GetRights")
             .WithSummary("Every right, with those the server and the space switch off.")
@@ -33,13 +33,13 @@ public static class AccessEndpoints
         AccessGroupEndpoints.MapGroups(access);
 
         access
-            .MapGet("/tenant", GetTenantAccess)
+            .MapGet("/tenant", GetTenantAccessAsync)
             .RequireRight(Rights.ManageMembers)
             .WithName("GetTenantAccess")
             .WithSummary("Guest access of the space and the rights switched off in it.");
 
         access
-            .MapPut("/tenant/guest-access", SetGuestAccess)
+            .MapPut("/tenant/guest-access", SetGuestAccessAsync)
             .RequireRight(Rights.ManageMembers)
             .WithName("SetGuestAccess")
             .WithSummary(
@@ -49,7 +49,7 @@ public static class AccessEndpoints
         return api;
     }
 
-    private static async Task<Results<Ok<RightsCatalogInfo>, NotFound>> GetRights(
+    private static async Task<Results<Ok<RightsCatalogInfo>, NotFound>> GetRightsAsync(
         CurrentAccess current,
         AccessService accounts,
         IOptionsMonitor<RightOptions> rights,
@@ -77,7 +77,7 @@ public static class AccessEndpoints
         );
     }
 
-    private static async Task<Results<Ok<TenantAccessInfo>, NotFound>> GetTenantAccess(
+    private static async Task<Results<Ok<TenantAccessInfo>, NotFound>> GetTenantAccessAsync(
         CurrentAccess current,
         IOptionsMonitor<SecurityOptions> security
     )
@@ -96,7 +96,7 @@ public static class AccessEndpoints
             : TypedResults.NotFound();
     }
 
-    private static async Task<Results<Ok<TenantAccessInfo>, NotFound>> SetGuestAccess(
+    private static async Task<Results<Ok<TenantAccessInfo>, NotFound>> SetGuestAccessAsync(
         AccessService accounts,
         CurrentAccess current,
         IOptionsMonitor<SecurityOptions> security,
@@ -129,7 +129,7 @@ public static class AccessEndpoints
 
     /// <summary>
     /// Only those who manage every account (<see cref="Rights.ManageUsers"/>) put accounts of other spaces, or of none,
-    /// in a space's groups, as with <see cref="AccessUserEndpoints.UpdateUser"/>.
+    /// in a space's groups, as with <see cref="AccessUserEndpoints.UpdateUserAsync"/>.
     /// </summary>
     internal static bool MembersOfSpaceOnly(AccessState state) => !state.Has(Rights.ManageUsers);
 

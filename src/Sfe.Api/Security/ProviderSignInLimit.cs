@@ -19,8 +19,10 @@ public sealed class ProviderSignInLimit(TimeProvider clock) : IEndpointFilter
     private readonly ConcurrentDictionary<int, Queue<DateTimeOffset>> _failures = new();
 
     /// <summary>The filter of the sign-in routes: the server's one instance, which keeps the counts.</summary>
-    public static ValueTask<object?> Filter(EndpointFilterInvocationContext context, EndpointFilterDelegate next) =>
-        context.HttpContext.RequestServices.GetRequiredService<ProviderSignInLimit>().InvokeAsync(context, next);
+    public static ValueTask<object?> FilterAsync(
+        EndpointFilterInvocationContext context,
+        EndpointFilterDelegate next
+    ) => context.HttpContext.RequestServices.GetRequiredService<ProviderSignInLimit>().InvokeAsync(context, next);
 
     /// <inheritdoc/>
     public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)

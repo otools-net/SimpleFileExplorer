@@ -98,7 +98,7 @@ public static partial class FileEndpoints
             .WithSummary("Renames a file or folder, in its folder.")
             .WithDescription(RenameDescription);
         files
-            .MapPost("/delete", Delete)
+            .MapPost("/delete", DeleteAsync)
             .RequireRight(Rights.DeleteFiles, Rights.DeletePermanently)
             .FolderScoped(
                 "files.delete (files.deletePermanently to skip the trash) at each item, at its parent, "
@@ -109,7 +109,7 @@ public static partial class FileEndpoints
             .WithDescription(DeleteDescription);
     }
 
-    private static async Task<Ok<DeleteResults>> Delete(
+    private static async Task<Ok<DeleteResults>> DeleteAsync(
         [AsParameters] FileServices services,
         IOptionsMonitor<SfeOptions> options,
         DeleteRequest request,

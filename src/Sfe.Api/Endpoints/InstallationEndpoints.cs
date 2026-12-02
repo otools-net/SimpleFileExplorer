@@ -56,7 +56,7 @@ public static class InstallationEndpoints
             .WithDescription(CheckInstallationCodeDescription);
 
         installation
-            .MapGet("/", Get)
+            .MapGet("/", GetAsync)
             .AllowAnonymous()
             .WithName("GetInstallation")
             .WithSummary(
@@ -121,7 +121,7 @@ public static class InstallationEndpoints
         return TypedResults.Ok(new InstallationGrant(token, await DescribeAsync(context, settings, cancellationToken)));
     }
 
-    private static async Task<Results<Ok<InstallationView>, UnauthorizedHttpResult, ForbidHttpResult>> Get(
+    private static async Task<Results<Ok<InstallationView>, UnauthorizedHttpResult, ForbidHttpResult>> GetAsync(
         HttpContext context,
         InstallationAccess access,
         InstallationSettings settings,

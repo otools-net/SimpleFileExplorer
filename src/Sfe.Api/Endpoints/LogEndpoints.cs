@@ -26,7 +26,7 @@ public static class LogEndpoints
     {
         var logs = api.MapGroup("/logs").WithTags("Logs");
 
-        logs.MapGet("/", Search)
+        logs.MapGet("/", SearchAsync)
             .RequireRight(Rights.ViewLogs)
             .WithName("SearchLogs")
             .WithSummary("Entries of the server's log, newest first: warnings, errors and messages.")
@@ -35,7 +35,7 @@ public static class LogEndpoints
         return api;
     }
 
-    private static async Task<Results<Ok<LogSearchResult>, ValidationProblem>> Search(
+    private static async Task<Results<Ok<LogSearchResult>, ValidationProblem>> SearchAsync(
         [AsParameters] LogServices services,
         [AsParameters] LogFilter filter,
         CancellationToken cancellationToken,

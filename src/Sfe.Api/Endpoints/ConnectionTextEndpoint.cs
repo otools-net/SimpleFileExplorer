@@ -18,7 +18,7 @@ internal static class ConnectionTextEndpoint
         size and date.
         """;
 
-    public static async Task<IResult> Get(
+    public static async Task<IResult> GetAsync(
         int id,
         string path,
         [AsParameters] ConnectionFileServices files,

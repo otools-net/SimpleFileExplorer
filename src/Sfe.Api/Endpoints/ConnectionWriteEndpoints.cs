@@ -47,7 +47,7 @@ public static partial class ConnectionWriteEndpoints
         var files = api.MapGroup("/connections/{id:int}/files").WithTags("Connections");
 
         files
-            .MapPost("/folders", CreateFolder)
+            .MapPost("/folders", CreateFolderAsync)
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("files.createFolders" + Scope)
@@ -55,7 +55,7 @@ public static partial class ConnectionWriteEndpoints
             .WithSummary("Creates a folder in a connection.")
             .WithDescription(NameDescription);
         files
-            .MapPost("/rename", Rename)
+            .MapPost("/rename", RenameAsync)
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("files.rename" + Scope)
@@ -63,7 +63,7 @@ public static partial class ConnectionWriteEndpoints
             .WithSummary("Renames a file or folder of a connection, in its folder.")
             .WithDescription(NameDescription);
         files
-            .MapPost("/delete", Delete)
+            .MapPost("/delete", DeleteAsync)
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("files.delete" + Scope)
@@ -71,7 +71,7 @@ public static partial class ConnectionWriteEndpoints
             .WithSummary("Deletes files and folders of a connection.")
             .WithDescription(DeleteDescription);
         files
-            .MapPost("/transfer", Transfer)
+            .MapPost("/transfer", TransferAsync)
             .RequireRateLimiting(RequestLimits.Connections)
             .RequireRight(Rights.UseConnections)
             .FolderScoped("files.move or files.copy" + Scope)
@@ -81,7 +81,7 @@ public static partial class ConnectionWriteEndpoints
         return api;
     }
 
-    private static async Task<IResult> CreateFolder(
+    private static async Task<IResult> CreateFolderAsync(
         int id,
         CreateFolderRequest request,
         [AsParameters] ConnectionFileServices files,
@@ -110,7 +110,7 @@ public static partial class ConnectionWriteEndpoints
         });
     }
 
-    private static async Task<IResult> Rename(
+    private static async Task<IResult> RenameAsync(
         int id,
         RenameRequest request,
         [AsParameters] ConnectionFileServices files,
@@ -163,7 +163,7 @@ public static partial class ConnectionWriteEndpoints
         });
     }
 
-    private static async Task<IResult> Delete(
+    private static async Task<IResult> DeleteAsync(
         int id,
         DeleteRequest request,
         [AsParameters] ConnectionFileServices files,

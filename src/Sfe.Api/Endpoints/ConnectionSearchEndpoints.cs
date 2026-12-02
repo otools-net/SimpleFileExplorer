@@ -28,7 +28,7 @@ public static class ConnectionSearchEndpoints
     /// <summary>Maps the connection search routes (<c>/connections/{id:int}/search</c>…).</summary>
     public static RouteGroupBuilder MapConnectionSearchEndpoints(this RouteGroupBuilder api)
     {
-        api.MapGet("/connections/{id:int}/search", Search)
+        api.MapGet("/connections/{id:int}/search", SearchAsync)
             .WithTags("Connections")
             .RequireRateLimiting(RequestLimits.Search)
             .RequireRight(Rights.UseConnections)
@@ -41,7 +41,7 @@ public static class ConnectionSearchEndpoints
         return api;
     }
 
-    private static async Task<IResult> Search(
+    private static async Task<IResult> SearchAsync(
         int id,
         [AsParameters] ConnectionFileServices files,
         [AsParameters] ConnectionSearchServices search,

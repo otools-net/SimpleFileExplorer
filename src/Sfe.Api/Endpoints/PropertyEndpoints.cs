@@ -30,27 +30,27 @@ public static class PropertyEndpoints
         var properties = api.MapGroup("/files/properties").WithTags("Files");
 
         properties
-            .MapGet("", Get)
+            .MapGet("", GetAsync)
             .RequireRight(Rights.Browse)
             .FolderScoped("files.browse at the item; files.download says whether a checksum is offered")
             .WithName("GetProperties")
             .WithSummary("A file's or folder's properties: dates, size, attributes, and what the index knows of it.");
         properties
-            .MapGet("/totals", Totals)
+            .MapGet("/totals", TotalsAsync)
             .RequireRight(Rights.Browse)
             .FolderScoped("files.browse at the folder; only the files and folders the caller sees are counted")
             .RequireRateLimiting(RequestLimits.Media)
             .WithName("GetFolderTotals")
             .WithSummary("How many files and folders, and how many bytes, the index has below a folder.");
         properties
-            .MapPost("/count", Count)
+            .MapPost("/count", CountAsync)
             .RequireRight(Rights.Browse)
             .FolderScoped("files.browse at the folder and at each folder counted (the others are left out)")
             .WithName("CountFolder")
             .WithSummary("Counts a folder's files, folders and bytes on the disk, in the background.")
             .WithDescription(CountFolderDescription);
         properties
-            .MapPost("/checksum", Checksum)
+            .MapPost("/checksum", ChecksumAsync)
             .RequireRight(Rights.Download)
             .FolderScoped("files.download at the file")
             .WithName("ComputeChecksum")
@@ -71,7 +71,7 @@ public static class PropertyEndpoints
         return api;
     }
 
-    private static async Task<Results<Ok<ItemProperties>, NotFound>> Get(
+    private static async Task<Results<Ok<ItemProperties>, NotFound>> GetAsync(
         [AsParameters] PropertyServices services,
         LibraryBrowser browser,
         TagService tags,
@@ -127,7 +127,7 @@ public static class PropertyEndpoints
         }
     }
 
-    private static async Task<Results<Ok<FolderTotals>, NotFound>> Totals(
+    private static async Task<Results<Ok<FolderTotals>, NotFound>> TotalsAsync(
         [AsParameters] PropertyServices services,
         string? path,
         CancellationToken cancellationToken
@@ -140,7 +140,7 @@ public static class PropertyEndpoints
         return TypedResults.Ok(await properties.IndexedTotalsAsync(found.Full, state.Visible(), cancellationToken));
     }
 
-    private static async Task<Results<Ok<PropertyJobView>, NotFound>> Count(
+    private static async Task<Results<Ok<PropertyJobView>, NotFound>> CountAsync(
         [AsParameters] PropertyServices services,
         CountRequest request
     )
@@ -159,7 +159,7 @@ public static class PropertyEndpoints
         );
     }
 
-    private static async Task<Results<Ok<PropertyJobView>, NotFound, ForbidHttpResult>> Checksum(
+    private static async Task<Results<Ok<PropertyJobView>, NotFound, ForbidHttpResult>> ChecksumAsync(
         [AsParameters] PropertyServices services,
         ChecksumRequest request
     )

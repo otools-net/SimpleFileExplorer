@@ -61,17 +61,17 @@ public static partial class SessionEndpoints
             .WithSummary("Who is signed in, in which space, and what the sign-in page offers.");
 
         session
-            .MapPost("/login", SignIn)
+            .MapPost("/login", SignInAsync)
             .AllowAnonymous()
             .RequireRateLimiting(SignInRateLimit)
             .WithName("SignIn")
             .WithSummary("Signs in with a name and password.")
             .WithDescription(SignInDescription);
 
-        session.MapPost("/logout", SignOut).AllowAnonymous().WithName("SignOut").WithSummary("Signs out.");
+        session.MapPost("/logout", SignOutAsync).AllowAnonymous().WithName("SignOut").WithSummary("Signs out.");
 
         session
-            .MapPost("/guest", ChooseGuestTenant)
+            .MapPost("/guest", ChooseGuestTenantAsync)
             .AllowAnonymous()
             .WithName("BrowseAsGuest")
             .WithSummary(
@@ -79,7 +79,7 @@ public static partial class SessionEndpoints
             );
 
         session
-            .MapPost("/tenant", SwitchTenant)
+            .MapPost("/tenant", SwitchTenantAsync)
             .AllowAnonymous()
             .WithName("SwitchTenant")
             .WithSummary("Switches the signed-in account to another of its spaces.");
@@ -89,7 +89,7 @@ public static partial class SessionEndpoints
     private static void MapRecovery(RouteGroupBuilder session)
     {
         session
-            .MapGet("/start", StartWithLink)
+            .MapGet("/start", StartWithLinkAsync)
             .AllowAnonymous()
             .RequireRateLimiting(SignInRateLimit)
             .WithName("FastSignIn")
@@ -100,7 +100,7 @@ public static partial class SessionEndpoints
             .WithDescription(FastSignInDescription);
 
         session
-            .MapPost("/recovery", RequestRecovery)
+            .MapPost("/recovery", RequestRecoveryAsync)
             .AllowAnonymous()
             .RequireRateLimiting(SignInRateLimit)
             .WithName("RequestAccountRecovery")
@@ -111,7 +111,7 @@ public static partial class SessionEndpoints
             .WithDescription(RequestAccountRecoveryDescription);
 
         session
-            .MapPost("/recovery/complete", CompleteRecovery)
+            .MapPost("/recovery/complete", CompleteRecoveryAsync)
             .AllowAnonymous()
             .RequireRateLimiting(SignInRateLimit)
             .WithName("CompleteAccountRecovery")
@@ -119,7 +119,7 @@ public static partial class SessionEndpoints
             .WithDescription("The account's other sessions end. The code works once.");
 
         session
-            .MapPut("/password", ChangePassword)
+            .MapPut("/password", ChangePasswordAsync)
             .RequireRight(Rights.OwnPassword)
             .RequireRateLimiting(SignInRateLimit)
             .WithName("ChangeOwnPassword")
@@ -176,13 +176,13 @@ public static partial class SessionEndpoints
 
     private static SessionTenant ToSession(TenantInfo tenant) => new(tenant.Id, tenant.Slug, tenant.Name);
 
-    private static async Task<Ok<SessionInfo>> SignOut(HttpContext context, CancellationToken cancellationToken)
+    private static async Task<Ok<SessionInfo>> SignOutAsync(HttpContext context, CancellationToken cancellationToken)
     {
         await SfeSession.SignOutAsync(context);
         return TypedResults.Ok(await DescribeAsync(context));
     }
 
-    private static async Task<Results<Ok<SessionInfo>, ProblemHttpResult>> ChooseGuestTenant(
+    private static async Task<Results<Ok<SessionInfo>, ProblemHttpResult>> ChooseGuestTenantAsync(
         [AsParameters] SessionServices services,
         IOptionsMonitor<SecurityOptions> security,
         TenantChoice choice,
@@ -215,7 +215,7 @@ public static partial class SessionEndpoints
         return TypedResults.Ok(await DescribeAsync(context));
     }
 
-    private static async Task<Results<Ok<SessionInfo>, UnauthorizedHttpResult, ProblemHttpResult>> SwitchTenant(
+    private static async Task<Results<Ok<SessionInfo>, UnauthorizedHttpResult, ProblemHttpResult>> SwitchTenantAsync(
         [AsParameters] SessionServices services,
         RightsEvaluator rights,
         TenantChoice choice,
@@ -242,7 +242,7 @@ public static partial class SessionEndpoints
         return TypedResults.Ok(await DescribeAsync(context));
     }
 
-    private static async Task<Results<Ok<SessionInfo>, ValidationProblem, NotFound>> ChangePassword(
+    private static async Task<Results<Ok<SessionInfo>, ValidationProblem, NotFound>> ChangePasswordAsync(
         HttpContext context,
         AccessService accounts,
         CurrentAccess current,

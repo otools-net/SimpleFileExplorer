@@ -26,7 +26,7 @@ public static class SetupEndpoints
         var setup = api.MapGroup("/setup").WithTags("Session").SessionOnly();
 
         setup
-            .MapGet("/", GetSetup)
+            .MapGet("/", GetSetupAsync)
             .AllowAnonymous()
             .WithName("GetSetup")
             .WithSummary(
@@ -39,7 +39,7 @@ public static class SetupEndpoints
             );
 
         setup
-            .MapPost("/", CompleteSetup)
+            .MapPost("/", CompleteSetupAsync)
             .AllowAnonymous()
             .RequireRateLimiting(SessionEndpoints.SignInRateLimit)
             .WithName("CompleteSetup")
@@ -49,7 +49,7 @@ public static class SetupEndpoints
         return api;
     }
 
-    private static async Task<Ok<SetupInfo>> GetSetup(
+    private static async Task<Ok<SetupInfo>> GetSetupAsync(
         HttpContext context,
         SetupService setup,
         AccessService accounts,
@@ -80,7 +80,7 @@ public static class SetupEndpoints
         );
     }
 
-    private static async Task<Results<Ok<SessionInfo>, ValidationProblem, ProblemHttpResult>> CompleteSetup(
+    private static async Task<Results<Ok<SessionInfo>, ValidationProblem, ProblemHttpResult>> CompleteSetupAsync(
         HttpContext context,
         [AsParameters] SetupServices services,
         SetupInput input,

@@ -55,7 +55,7 @@ public static class MigrationEndpoints
             .WithDescription(GetMigrationDescription);
 
         migration
-            .MapPost("/", StartMigration)
+            .MapPost("/", StartMigrationAsync)
             .AllowAnonymous()
             .RequireRateLimiting(SessionEndpoints.SignInRateLimit)
             .WithName("StartMigration")
@@ -67,7 +67,7 @@ public static class MigrationEndpoints
             );
 
         migration
-            .MapPost("/backup", CreateBackup)
+            .MapPost("/backup", CreateBackupAsync)
             .AllowAnonymous()
             .RequireRateLimiting(SessionEndpoints.SignInRateLimit)
             .WithName("CreateMigrationBackup")
@@ -129,7 +129,7 @@ public static class MigrationEndpoints
                 or MigrationStatus.Failed
                 or MigrationStatus.Newer;
 
-    private static async Task<Results<Ok<MigrationInfo>, ValidationProblem, ProblemHttpResult>> StartMigration(
+    private static async Task<Results<Ok<MigrationInfo>, ValidationProblem, ProblemHttpResult>> StartMigrationAsync(
         MigrationCoordinator migration,
         IOptionsMonitor<SetupOptions> setup,
         ILoggerFactory loggers,
@@ -149,7 +149,7 @@ public static class MigrationEndpoints
         return TypedResults.Ok(Describe(migration, setup.CurrentValue, detailed: true, told: true));
     }
 
-    private static async Task<Results<Ok<BackupLink>, ValidationProblem, ProblemHttpResult>> CreateBackup(
+    private static async Task<Results<Ok<BackupLink>, ValidationProblem, ProblemHttpResult>> CreateBackupAsync(
         [AsParameters] MigrationBackupServices services,
         MigrationInput input,
         CancellationToken cancellationToken

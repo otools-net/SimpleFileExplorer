@@ -28,7 +28,7 @@ public static class StreamingEndpoints
         var streaming = api.MapGroup("/streaming").WithTags("Streaming");
 
         streaming
-            .MapGet("/probe", Probe)
+            .MapGet("/probe", ProbeAsync)
             .RequireRateLimiting(RequestLimits.Media)
             .RequireRight(Rights.Stream)
             .FolderScoped("files.stream at the video")
@@ -37,7 +37,7 @@ public static class StreamingEndpoints
             .WithDescription(ProbeVideoStreamDescription);
 
         streaming
-            .MapGet("/play", Play)
+            .MapGet("/play", PlayAsync)
             .RequireRateLimiting(RequestLimits.Media)
             .RequireRight(Rights.Stream)
             .FolderScoped("files.stream and files.view at the video")
@@ -56,7 +56,7 @@ public static class StreamingEndpoints
         return api;
     }
 
-    private static async Task<Results<Ok<StreamProbe>, NotFound>> Probe(
+    private static async Task<Results<Ok<StreamProbe>, NotFound>> ProbeAsync(
         [AsParameters] StreamingServices services,
         string path,
         CancellationToken cancellationToken
@@ -73,7 +73,7 @@ public static class StreamingEndpoints
             );
     }
 
-    private static async Task<Results<PushStreamHttpResult, NotFound, ForbidHttpResult, ProblemHttpResult>> Play(
+    private static async Task<Results<PushStreamHttpResult, NotFound, ForbidHttpResult, ProblemHttpResult>> PlayAsync(
         [AsParameters] StreamingServices services,
         HttpContext context,
         string path,

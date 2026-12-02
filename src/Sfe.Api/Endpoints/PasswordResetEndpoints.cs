@@ -50,7 +50,7 @@ public static class PasswordResetEndpoints
         PasswordResetRequest request
     )
     {
-        _ = requests.Ask(request.UserName, context.Connection.RemoteIpAddress?.ToString());
+        _ = requests.AskAsync(request.UserName, context.Connection.RemoteIpAddress?.ToString());
         return TypedResults.Ok(new PasswordResetRequested((int)MailResets.Lifetime.TotalMinutes));
     }
 

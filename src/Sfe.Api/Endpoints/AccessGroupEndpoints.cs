@@ -19,7 +19,7 @@ internal static class AccessGroupEndpoints
     internal static void MapGroups(RouteGroupBuilder access)
     {
         access
-            .MapGet("/groups", GetGroups)
+            .MapGet("/groups", GetGroupsAsync)
             .RequireRight(Rights.ManageMembers, Rights.ManageUsers)
             .WithName("GetGroups")
             .WithSummary(
@@ -29,28 +29,28 @@ internal static class AccessGroupEndpoints
             .WithDescription(TenantParameter);
 
         access
-            .MapPost("/groups", CreateGroup)
+            .MapPost("/groups", CreateGroupAsync)
             .RequireRight(Rights.ManageMembers)
             .WithName("CreateGroup")
             .WithSummary("Creates a group in the space.")
             .WithDescription(TenantParameter);
 
         access
-            .MapPut("/groups/{id:int}", UpdateGroup)
+            .MapPut("/groups/{id:int}", UpdateGroupAsync)
             .RequireRight(Rights.ManageMembers)
             .WithName("UpdateGroup")
             .WithSummary("Changes a group's name, directory group, rights and members.")
             .WithDescription(UpdateGroupDescription);
 
         access
-            .MapDelete("/groups/{id:int}", DeleteGroup)
+            .MapDelete("/groups/{id:int}", DeleteGroupAsync)
             .RequireRight(Rights.ManageMembers)
             .WithName("DeleteGroup")
             .WithSummary("Deletes a group (not a built-in one).")
             .WithDescription(TenantParameter);
     }
 
-    private static async Task<Results<Ok<IReadOnlyList<GroupInfo>>, NotFound>> GetGroups(
+    private static async Task<Results<Ok<IReadOnlyList<GroupInfo>>, NotFound>> GetGroupsAsync(
         AccessService accounts,
         CurrentAccess current,
         CancellationToken cancellationToken,
@@ -67,7 +67,9 @@ internal static class AccessGroupEndpoints
             : TypedResults.NotFound();
     }
 
-    private static async Task<Results<Created<GroupInfo>, ValidationProblem, NotFound, ProblemHttpResult>> CreateGroup(
+    private static async Task<
+        Results<Created<GroupInfo>, ValidationProblem, NotFound, ProblemHttpResult>
+    > CreateGroupAsync(
         AccessService accounts,
         CurrentAccess current,
         GroupInput input,
@@ -90,7 +92,7 @@ internal static class AccessGroupEndpoints
             };
     }
 
-    private static async Task<Results<Ok<GroupInfo>, ValidationProblem, NotFound, ProblemHttpResult>> UpdateGroup(
+    private static async Task<Results<Ok<GroupInfo>, ValidationProblem, NotFound, ProblemHttpResult>> UpdateGroupAsync(
         [AsParameters] AccessServices services,
         int id,
         GroupInput input,
@@ -111,7 +113,7 @@ internal static class AccessGroupEndpoints
             };
     }
 
-    private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> DeleteGroup(
+    private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> DeleteGroupAsync(
         AccessService accounts,
         CurrentAccess current,
         int id,

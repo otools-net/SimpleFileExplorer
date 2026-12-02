@@ -20,7 +20,7 @@ public static class ConfigEndpoints
     /// <summary>Maps the config routes (<c>/config</c>…).</summary>
     public static RouteGroupBuilder MapConfigEndpoints(this RouteGroupBuilder api)
     {
-        api.MapGet("/config", GetConfig)
+        api.MapGet("/config", GetConfigAsync)
             .RequireRight(Rights.Browse)
             .WithName("GetConfig")
             .WithTags("Config")
@@ -29,7 +29,7 @@ public static class ConfigEndpoints
         return api;
     }
 
-    private static async Task<Ok<ClientConfig>> GetConfig(
+    private static async Task<Ok<ClientConfig>> GetConfigAsync(
         [AsParameters] ConfigServices services,
         CancellationToken cancellationToken
     )

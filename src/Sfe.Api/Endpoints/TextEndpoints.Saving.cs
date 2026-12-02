@@ -18,7 +18,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// <summary>Saving text files: over the file itself, or as a copy beside it.</summary>
 public static partial class TextEndpoints
 {
-    private static async Task<SaveTextResult> Save(
+    private static async Task<SaveTextResult> SaveAsync(
         [AsParameters] TextServices services,
         string? path,
         SaveTextRequest request,

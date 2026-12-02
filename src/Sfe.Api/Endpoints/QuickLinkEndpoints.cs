@@ -20,7 +20,7 @@ public static class QuickLinkEndpoints
         var links = api.MapGroup("/me/quick-links").WithTags("Quick links").RequireRight(Rights.QuickLinks);
 
         links
-            .MapGet("/", List)
+            .MapGet("/", ListAsync)
             .FolderScoped("links to what the subject doesn't see show as missing")
             .WithName("GetQuickLinks")
             .WithSummary(
@@ -37,7 +37,7 @@ public static class QuickLinkEndpoints
             .WithDescription(AddQuickLinksDescription);
 
         links
-            .MapDelete("/", Remove)
+            .MapDelete("/", RemoveAsync)
             .FolderScoped("removes a link of the subject's own list, wherever it leads")
             .WithName("RemoveQuickLink")
             .WithSummary("Removes the quick link to `path` (the folder or file stays); answers the whole list.");
@@ -45,7 +45,7 @@ public static class QuickLinkEndpoints
         return api;
     }
 
-    private static async Task<Results<Ok<IReadOnlyList<QuickLinkView>>, ForbidHttpResult>> List(
+    private static async Task<Results<Ok<IReadOnlyList<QuickLinkView>>, ForbidHttpResult>> ListAsync(
         QuickLinkService service,
         CurrentAccess current,
         LibraryPaths paths,
@@ -117,7 +117,7 @@ public static class QuickLinkEndpoints
             : TypedResults.Ok(View(links, paths, classifier, state));
     }
 
-    private static async Task<Results<Ok<IReadOnlyList<QuickLinkView>>, ForbidHttpResult>> Remove(
+    private static async Task<Results<Ok<IReadOnlyList<QuickLinkView>>, ForbidHttpResult>> RemoveAsync(
         [AsParameters] QuickLinkServices services,
         string? path,
         CancellationToken cancellationToken

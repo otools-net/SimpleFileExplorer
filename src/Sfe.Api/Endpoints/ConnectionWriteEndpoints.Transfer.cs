@@ -7,7 +7,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// <summary>A connection's files moved or copied within it, item by item.</summary>
 public static partial class ConnectionWriteEndpoints
 {
-    private static async Task<IResult> Transfer(
+    private static async Task<IResult> TransferAsync(
         int id,
         ConnectionTransferRequest request,
         [AsParameters] ConnectionFileServices files,

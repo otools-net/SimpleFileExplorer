@@ -52,7 +52,7 @@ public static class TrickplayEndpoints
             );
 
         trickplay
-            .MapPost("/states", States)
+            .MapPost("/states", StatesAsync)
             .RequireRateLimiting(RequestLimits.Media)
             .RequireRight(Rights.ViewFiles)
             .FolderScoped("videos the subject may not view are left out")
@@ -61,7 +61,7 @@ public static class TrickplayEndpoints
             .WithDescription(GetTrickplayStatesDescription);
 
         trickplay
-            .MapGet("/files/{**path}", Get)
+            .MapGet("/files/{**path}", GetAsync)
             .RequireRateLimiting(RequestLimits.Media)
             .RequireRight(Rights.ViewFiles)
             .FolderScoped("files.view at the video")
@@ -78,7 +78,7 @@ public static class TrickplayEndpoints
             ? TypedResults.Accepted(ApiRoutes.Location("trickplay"), service.Status)
             : TypedResults.Conflict(service.Status);
 
-    private static async Task<Results<Ok<TrickplayStates>, ValidationProblem>> States(
+    private static async Task<Results<Ok<TrickplayStates>, ValidationProblem>> StatesAsync(
         TrickplayService service,
         LibraryPaths libraryPaths,
         CurrentAccess current,
@@ -101,7 +101,7 @@ public static class TrickplayEndpoints
         );
     }
 
-    private static async Task<Results<Ok<TrickplayManifest>, PhysicalFileHttpResult, NotFound>> Get(
+    private static async Task<Results<Ok<TrickplayManifest>, PhysicalFileHttpResult, NotFound>> GetAsync(
         [AsParameters] TrickplayServices services,
         HttpContext context,
         string path,
