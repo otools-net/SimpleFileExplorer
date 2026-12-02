@@ -47,7 +47,7 @@ public sealed class ArchiveReaderTests
         );
         StringAssert.Contains(listed.Message, "MaxSevenZipListMegabytes");
         Assert.Throws<ArchiveException>(() =>
-            ArchiveReader.ReadThrough(solid, ArchiveFormat.SevenZip, null, (_, _) => { }, maxSevenZipList: 100)
+            ArchiveReader.ReadThrough(solid, ArchiveFormat.SevenZip, null, new((_, _) => { }) { MaxSevenZipList = 100 })
         );
         var entry = ArchiveReader
             .ReadEntries(solid, ArchiveFormat.SevenZip)

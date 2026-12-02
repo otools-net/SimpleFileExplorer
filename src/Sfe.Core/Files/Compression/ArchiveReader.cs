@@ -102,20 +102,18 @@ public static partial class ArchiveReader
 
     /// <summary>
     /// Every entry of the archive in the archive's order, each with its data (files only), for extracting: one pass
-    /// over the file, so a solid 7z or rar block is unpacked once whatever is taken from it. <paramref name="visit"/>
-    /// reads the stream it is given (or not) before returning: the stream ends with the visit. <paramref name="read"/>
-    /// is told how far into the archive's file the pass is, after each entry.
+    /// over the file, so a solid 7z or rar block is unpacked once whatever is taken from it. <paramref name="pass"/>
+    /// says who is given each entry and told how far the pass is.
     /// </summary>
     public static void ReadThrough(
         string fullPath,
         ArchiveFormat format,
         string? password,
-        Action<ArchiveEntry, Func<Stream>> visit,
-        Action<long>? read = null,
-        CancellationToken cancel = default,
-        long maxSevenZipList = SevenZipList.DefaultMaxMegabytes * 1024L * 1024
+        ArchivePass pass,
+        CancellationToken cancel = default
     )
     {
+        var (visit, read, maxSevenZipList) = (pass.Visit, pass.Read, pass.MaxSevenZipList);
         switch (format)
         {
             case ArchiveFormat.Zip:

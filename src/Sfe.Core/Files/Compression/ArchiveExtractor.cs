@@ -41,10 +41,12 @@ public static class ArchiveExtractor
                 request.Archive,
                 request.Format,
                 request.Password,
-                extraction.Take,
-                request.Read,
-                cancel,
-                request.Limits.MaxSevenZipList
+                new ArchivePass(extraction.Take)
+                {
+                    Read = request.Read,
+                    MaxSevenZipList = request.Limits.MaxSevenZipList,
+                },
+                cancel
             );
         }
         catch (Stop stop)
