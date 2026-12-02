@@ -237,6 +237,8 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   container always had them; the tests' `CoreServices` registers them); the others with their folders' splits
   - [x] `JobCompressions` (`Archives`, `ArchiveBuildGate`; 2026-12-02): always registered by `AddSfeCore`, now
     required; its "not available on this server" refusal could never be given and is gone
+  - [x] `JobMoves` (`FolderRuleService`; 2026-12-02): as `FileRenames`, the library's container always has it
+  - [ ] `ConnectionIndexes` (`ConnectionIndexSources`, its `IsAvailable`: null in the Core's own tests)
   - [ ] `ConnectionIndexUpdates` (`ConnectionIndexSources`, null in the Core's own tests: nothing heard)
   - [ ] `RemoteTransferEndpoint` (`ConnectionChanges`, `RemoteFileTags`; built by hand in `TransferOpening` and 2
     tests)

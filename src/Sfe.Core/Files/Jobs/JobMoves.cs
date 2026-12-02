@@ -13,7 +13,7 @@ public sealed class JobMoves(
     PathMoves moves,
     TenantBinding tenant,
     ILogger<FileJobs> logger,
-    FolderRuleService? rules = null
+    FolderRuleService rules
 )
 {
     internal async Task<FileJobItem> MoveAsync(JobRun job, JobItem item, CancellationToken cancellationToken)
@@ -53,8 +53,8 @@ public sealed class JobMoves(
     }
 
     /// <summary>
-    /// The move of a folder's rules begun (none for a file, or without rules); refused when rules are set for a folder
-    /// of its name where it goes.
+    /// The move of a folder's rules begun (none for a file, nor outside a library); refused when rules are set for a
+    /// folder of its name where it goes.
     /// </summary>
     private async Task<(FolderRuleMove? Move, FileJobItem? Refusal)> BeginRuleMoveAsync(
         JobRun job,
@@ -62,7 +62,7 @@ public sealed class JobMoves(
         CancellationToken cancellationToken
     )
     {
-        if (!item.IsFolder || rules is null || tenant.TenantId is not { } tenantId)
+        if (!item.IsFolder || tenant.TenantId is not { } tenantId)
             return (null, null);
         var begun = await rules.BeginMoveAsync(
             tenantId,
@@ -100,7 +100,7 @@ public sealed class JobMoves(
             if (hold is null || Directory.EnumerateFileSystemEntries(folder.Source).Any())
                 return;
             Directory.Delete(folder.Source);
-            if (rules is not null && tenant.TenantId is { } tenantId)
+            if (tenant.TenantId is { } tenantId)
                 await rules.TakeTreeAsync(tenantId, folder.SourcePath, CancellationToken.None);
             await moves.ForgetMergedAsync(folder.Source, CancellationToken.None);
         }
