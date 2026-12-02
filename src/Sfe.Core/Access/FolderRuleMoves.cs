@@ -9,6 +9,8 @@ namespace Otools.Net.Sfe.Core.Access;
 /// what a move changes in who may do what (<see cref="CompareAsync"/>), and the move itself
 /// (<see cref="BeginAsync"/>, then <see cref="FolderRuleMove"/>).
 /// </summary>
+/// <param name="dbFactory">The accounts' database, where the rules are.</param>
+/// <param name="changes">Told of the rules changed, so that cached access is read again.</param>
 /// <param name="gate">The library's lock, shared with the other rule changes.</param>
 internal sealed class FolderRuleMoves(
     IDbContextFactory<AccessDbContext> dbFactory,

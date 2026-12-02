@@ -19,6 +19,8 @@ public static class PasswordRules
     private static readonly Lazy<FrozenSet<string>> Common = new(LoadCommon);
 
     /// <summary>Why <paramref name="password"/> can't be one, or null when it can.</summary>
+    /// <param name="password">The password asked for.</param>
+    /// <param name="userName">The account's name, which the password may not be.</param>
     /// <param name="minimum">The shortest length for this account (<see cref="MinimumFor"/>).</param>
     public static string? Error(string? password, string? userName, int minimum)
     {

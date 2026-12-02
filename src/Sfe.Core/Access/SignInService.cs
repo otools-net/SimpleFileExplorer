@@ -21,7 +21,10 @@ public sealed class SignInService(
     ILogger<SignInService> logger
 )
 {
+    /// <param name="userName">The name typed.</param>
+    /// <param name="password">The password typed.</param>
     /// <param name="knownDevice">The browser signed in to this account before (<see cref="IUserDirectory"/>).</param>
+    /// <param name="cancellationToken">Stops the sign-in.</param>
     public async Task<SignInResult> SignInAsync(
         string? userName,
         string? password,

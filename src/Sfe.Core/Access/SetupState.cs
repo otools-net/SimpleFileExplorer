@@ -9,6 +9,8 @@ namespace Otools.Net.Sfe.Core.Access;
 /// <param name="CodeTooShort">A setup code is set but shorter than
 /// <see cref="SetupOptions.MinimumCodeLength"/>.</param>
 /// <param name="Recover">The setup resets or adds a local administrator rather than starting from nothing.</param>
+/// <param name="MinimumCodeLength">The shortest setup code accepted (<see
+/// cref="SetupOptions.MinimumCodeLength"/>).</param>
 /// <param name="LibraryName">Name of the first library so far (the setup may rename it).</param>
 /// <param name="CodeGenerated">The code is the one the server made itself (<see cref="GeneratedSetupCode"/>), shown in
 /// its console.</param>

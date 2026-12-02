@@ -1,7 +1,9 @@
 namespace Otools.Net.Sfe.Core.Access;
 
 /// <summary>What a subject may do in a library.</summary>
+/// <param name="Rights">The rights it holds in the library.</param>
 /// <param name="IsGuest">A visitor without an account or a guest account: the guest limit applies.</param>
+/// <param name="IsServerAdmin">A server administrator.</param>
 /// <param name="IsMember">Belongs to the library (a group there, or a server administrator); visitors never do.</param>
 /// <param name="Folders">Where it may use its rights (folder rules); null = everywhere.</param>
 /// <param name="SpaceDisabled">The rights the library switches off for everyone (its <b>Files read-only</b> and

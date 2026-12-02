@@ -2,6 +2,7 @@ namespace Otools.Net.Sfe.Core.Access;
 
 /// <summary>A one-time code that sets an account's password (<see cref="ResetCodes"/>).</summary>
 /// <param name="Kind">What made it, and so who may see it.</param>
+/// <param name="UserId">The account's id.</param>
 /// <param name="UserName">The account the code is for.</param>
 /// <param name="Code">The code (<see cref="GeneratedSetupCode"/>'s format). A console recovery's is shown only where
 /// the server runs (its console and <see cref="AccountRecovery.FilePath"/>), never to the browser.</param>

@@ -10,6 +10,7 @@ namespace Otools.Net.Sfe.Core.Access;
 public sealed partial class AccessService
 {
     /// <param name="tenantId">Only the accounts with a group in this library; null = every account.</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
     public async Task<IReadOnlyList<UserInfo>> GetUsersAsync(
         int? tenantId,
         CancellationToken cancellationToken = default
@@ -120,9 +121,11 @@ public sealed partial class AccessService
             .ToListAsync(cancellationToken);
     }
 
+    /// <param name="input">The account's values.</param>
     /// <param name="tenantScope">
     /// The library whose groups <see cref="UserInput.GroupIds"/> may name (a library's own administrator); null = any.
     /// </param>
+    /// <param name="cancellationToken">Stops the change.</param>
     public async Task<AccessResult<UserInfo>> CreateUserAsync(
         UserInput input,
         int? tenantScope,

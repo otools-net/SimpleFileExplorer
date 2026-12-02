@@ -87,10 +87,12 @@ public sealed class SetupService(
     /// Creates the first server administrator (or, in recovery, resets the password of a local one with that name,
     /// enables it and makes it an administrator) and puts it in the first library's Administrators group.
     /// </summary>
+    /// <param name="input">What the setup page sent.</param>
     /// <param name="codeWaived">
     /// The visitor may skip the code: a new install (<see cref="IsFreshAsync"/>, checked again here) set up from the
     /// server's own computer, as the Api decided.
     /// </param>
+    /// <param name="cancellationToken">Stops the setup.</param>
     public async Task<AccessResult<SessionUser>> CompleteAsync(
         SetupInput input,
         bool codeWaived = false,

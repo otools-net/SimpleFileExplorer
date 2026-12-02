@@ -6,10 +6,13 @@ namespace Otools.Net.Sfe.Core.Access;
 /// <summary>An account changed: its checks, then its new values (see <see cref="AccessService"/>).</summary>
 public sealed partial class AccessService
 {
+    /// <param name="id">The account's id.</param>
+    /// <param name="input">The account's new values; null ones keep theirs.</param>
     /// <param name="tenantScope">
     /// A library's own administrator: only the account's groups in that library change, and the server administrator
     /// status stays as it is.
     /// </param>
+    /// <param name="cancellationToken">Stops the change.</param>
     public async Task<AccessResult<UserInfo>> UpdateUserAsync(
         int id,
         UserInput input,

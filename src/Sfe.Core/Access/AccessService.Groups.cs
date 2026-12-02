@@ -10,6 +10,7 @@ public sealed partial class AccessService
 {
     /// <param name="tenantId">The space's groups; null = those of every space (the account editor of server
     /// administrators).</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
     public async Task<IReadOnlyList<GroupInfo>> GetGroupsAsync(
         int? tenantId,
         CancellationToken cancellationToken = default
@@ -29,10 +30,13 @@ public sealed partial class AccessService
             .ToList();
     }
 
+    /// <param name="tenantId">The library the group is made in.</param>
+    /// <param name="input">The group's values.</param>
     /// <param name="membersOfTenantOnly">
     /// A library's own administrator: only accounts already in one of the library's groups may join (see
     /// <see cref="UpdateGroupAsync"/>).
     /// </param>
+    /// <param name="cancellationToken">Stops the change.</param>
     public async Task<AccessResult<GroupInfo>> CreateGroupAsync(
         int tenantId,
         GroupInput input,
@@ -54,11 +58,15 @@ public sealed partial class AccessService
         return AccessResult<GroupInfo>.Ok(ToInfo(group));
     }
 
+    /// <param name="tenantId">The library the group is in.</param>
+    /// <param name="id">The group's id.</param>
+    /// <param name="input">The group's new values; null ones keep theirs.</param>
     /// <param name="membersOfTenantOnly">
     /// A library's own administrator: only accounts already in one of the library's groups may join. Otherwise they
     /// could take in an account of another library (or of none), become the only library it belongs to, and then
     /// change its password.
     /// </param>
+    /// <param name="cancellationToken">Stops the change.</param>
     public async Task<AccessResult<GroupInfo>> UpdateGroupAsync(
         int tenantId,
         int id,

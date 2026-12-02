@@ -31,6 +31,8 @@ public static class PasswordHashing
         return $"{Prefix}${Iterations}${Convert.ToBase64String(salt)}${Convert.ToBase64String(hash)}";
     }
 
+    /// <param name="password">The password typed.</param>
+    /// <param name="stored">The hash kept (<see cref="Data.UserAccount.PasswordHash"/>); null never matches.</param>
     /// <param name="outdated">The hash is right but made with fewer iterations than today's: store a new one.</param>
     public static bool Verify(string password, string? stored, out bool outdated)
     {
