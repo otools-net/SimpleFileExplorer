@@ -22,12 +22,16 @@ public sealed class TaskLogProvider : ILoggerProvider
         set => CurrentLog.Value = value;
     }
 
+    /// <summary>
+    /// A logger writing into the run in progress, for SFE's own categories; else one that drops everything.
+    /// </summary>
     public ILogger CreateLogger(string categoryName) =>
         categoryName.StartsWith("Otools.Net.Sfe.", StringComparison.Ordinal)
         || categoryName.StartsWith("Sfe.", StringComparison.Ordinal)
             ? RunLogger.Instance
             : Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance;
 
+    /// <summary>Nothing to free.</summary>
     public void Dispose() { }
 
     private sealed class RunLogger : ILogger

@@ -11,6 +11,7 @@ public sealed partial class TaskHistory
         private readonly TaskHistory _history;
         private int _completed;
 
+        /// <param name="history">The history it is written into.</param>
         /// <param name="id">Its row's id; negative when the row could not be written.</param>
         /// <param name="started">The run's row as it started: task, path, trigger, schedule, time.</param>
         internal Run(TaskHistory history, long id, TaskRun started)
@@ -27,14 +28,25 @@ public sealed partial class TaskHistory
         /// <summary>Row id; negative when the run could not be written (kept in memory while it runs).</summary>
         public long Id { get; }
 
+        /// <summary>The task running.</summary>
         public BackgroundTaskKind Task { get; }
+
+        /// <summary>A scan's folder, or the connection synced; null for the other tasks.</summary>
         public string? Path { get; }
+
+        /// <summary>What started it.</summary>
         public TaskTrigger Trigger { get; }
+
+        /// <summary>The schedule that started it; null otherwise.</summary>
         public int? ScheduleId { get; }
+
+        /// <summary>When it started (UTC).</summary>
         public DateTime Started { get; }
 
         /// <summary>The account that started it by hand (<see cref="TaskStarter"/>); null otherwise.</summary>
         public int? StartedBy { get; init; }
+
+        /// <summary>What the task logs while it runs.</summary>
         public TaskRunLog Log { get; } = new();
 
         /// <summary>Ends the run (once) and stops collecting the flow's log entries.</summary>

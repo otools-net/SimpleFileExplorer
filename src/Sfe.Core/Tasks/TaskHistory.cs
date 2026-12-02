@@ -21,8 +21,12 @@ public sealed partial class TaskHistory(
     ILogger<TaskHistory> logger
 )
 {
+    /// <summary>Runs in a page of the history when no limit is asked for.</summary>
     public const int DefaultPageSize = 50;
+
+    /// <summary>Most runs in a page of the history.</summary>
     public const int MaxPageSize = 500;
+
     private const int MaxSummaryLength = 1000;
 
     private readonly ConcurrentDictionary<long, Run> _active = new();

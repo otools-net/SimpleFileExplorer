@@ -10,8 +10,12 @@ namespace Otools.Net.Sfe.Core.Tasks;
 /// </summary>
 public sealed class TaskRunLog
 {
+    /// <summary>Lines kept at the start of the log, and again at its end.</summary>
     public const int KeptLines = 1000;
+
+    /// <summary>Longest line kept; a longer one is cut.</summary>
     public const int MaxMessageLength = 2000;
+
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     private readonly Lock _gate = new();
@@ -19,6 +23,7 @@ public sealed class TaskRunLog
     private readonly Queue<TaskLogLine> _tail = new();
     private int _omitted;
 
+    /// <summary>Adds a line, dropping the oldest of the end once both halves are full.</summary>
     public void Add(LogLevel level, string message)
     {
         if (message.Length > MaxMessageLength)
@@ -41,18 +46,21 @@ public sealed class TaskRunLog
         }
     }
 
+    /// <summary>The lines kept, and how many were left out between them.</summary>
     public (List<TaskLogLine> Lines, int Omitted) Snapshot()
     {
         lock (_gate)
             return ([.. _head, .. _tail], _omitted);
     }
 
+    /// <summary>The log as JSON, for the run's row.</summary>
     public string Serialize()
     {
         var (lines, omitted) = Snapshot();
         return JsonSerializer.Serialize(new Stored(lines, omitted), Json);
     }
 
+    /// <summary>The log of a run's row; empty when it has none or can't be read.</summary>
     public static (IReadOnlyList<TaskLogLine> Lines, int Omitted) Deserialize(string? json)
     {
         if (string.IsNullOrEmpty(json))

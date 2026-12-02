@@ -10,6 +10,8 @@ public static class ScheduleCalculator
     /// First occurrence strictly after <paramref name="afterUtc"/>, or null when there is none (a one-off already
     /// past, a weekly schedule without days).
     /// </summary>
+    /// <param name="recurrence">When the schedule runs.</param>
+    /// <param name="afterUtc">The time to look after (UTC).</param>
     /// <param name="zone">Time zone whose clock weekly schedules follow (the server's).</param>
     public static DateTime? Next(Recurrence recurrence, DateTime afterUtc, TimeZoneInfo zone)
     {

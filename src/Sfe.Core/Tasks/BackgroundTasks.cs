@@ -32,6 +32,7 @@ public sealed class BackgroundTasks(
     public static bool IsListed(BackgroundTaskKind task) =>
         task is not (BackgroundTaskKind.Transfer or BackgroundTaskKind.Sync);
 
+    /// <summary>The tasks of the list as the "Background tasks" dialog shows them.</summary>
     public async Task<IReadOnlyList<TaskInfo>> DescribeAsync(CancellationToken cancellationToken = default)
     {
         var last = await history.LastRunsAsync(cancellationToken);
@@ -247,7 +248,10 @@ public sealed class BackgroundTasks(
             _ => last.Outcome.ToString(),
         };
 
+    /// <param name="task">The task to start.</param>
     /// <param name="path">Folder to scan, relative to the library root; ignored by the other tasks.</param>
+    /// <param name="trigger">What starts it.</param>
+    /// <param name="scheduleId">The schedule that starts it; null otherwise.</param>
     public TaskStartResult Start(BackgroundTaskKind task, string? path, TaskTrigger trigger, int? scheduleId = null)
     {
         switch (task)
