@@ -6,25 +6,23 @@ import {
     CompressRequest,
     ConflictChoice,
     ExtractRequest,
-    FileJobItem,
     FileJobKind,
     FileJobRequest,
     FileJobView,
 } from './file.models';
 import { baseName, parentPath } from '../core/paths';
 import { Rights } from '../core/rights';
-import { ToastAction, ToastService } from '../core/toast.service';
-import { UndoHistory } from '../core/undo-history';
+import { ToastService } from '../core/toast.service';
 import { isExtractable } from '../formats/formats';
 import { Dialogs } from '../library/dialogs.service';
 import { currentPosition } from '../library/items/listing-position';
 import { folderLink } from '../library/library-route';
 import { ListingStore } from '../library/listing.store';
 import { FileClipboard } from './file-clipboard';
-import { jobPlaces, PlaceTransfers, TransferPlaces } from './place-transfers';
-import { itemCount, quoted } from './file-dialog-texts';
-import { MadeUndo } from './undo-made';
-import { copiedHint } from './undo-texts';
+import { jobPlaces, PlaceTransfers } from './place-transfers';
+import { itemCount } from './file-dialog-texts';
+import { TransferUndo } from './transfer-undo';
+import { ArchiveJobToasts } from './archive-job-toasts';
 import {
     couldNotStart,
     keptToast,
@@ -53,10 +51,13 @@ export class FileTransfers {
     private readonly toasts = inject(ToastService);
     private readonly dialogs = inject(Dialogs);
     private readonly places = inject(PlaceTransfers);
-    private readonly undos = inject(UndoHistory);
-    private readonly made = inject(MadeUndo);
     /** Extractions this page started, by job: one failing on its password is asked again (never the password). */
     private readonly extractions = new Map<number, ExtractRequest>();
+    private readonly undo = new TransferUndo((paths, origin, places) => this.transfer('move', paths, origin, places));
+    private readonly archiveToasts = new ArchiveJobToasts({
+        can: (job) => this.canRetryExtraction(job),
+        run: (job) => this.retryExtraction(job),
+    });
 
     /** The session's jobs shown in the operations panel, newest first. */
     readonly jobs = signal<FileJobView[]>([]);
@@ -333,103 +334,6 @@ export class FileTransfers {
         if (jobs.some((job) => !finished(job))) this.poll();
     }
 
-    /**
-     * The Undo of a move or copy this tab started (kept in the tab's undo history): a move goes back, copies in the
-     * library go to the trash. Null when it can't be undone (another tab's, nothing left to undo).
-     */
-    private undoOf(job: FileJobView, undoable: FileJobItem[], done: string): ToastAction | null {
-        if (!this.startedHere.has(job.id) || !undoable.length) return null;
-        const places = jobPlaces(job);
-        if (job.kind === 'move')
-            return this.undos.add({
-                done,
-                hint: $localize`Move them back where they were.`,
-                run: () => this.undoMove(undoable, places),
-            });
-        if (job.kind !== 'copy' || places.to !== null || !this.made.possible()) return null;
-        const copies = undoable.map((result) => result.newPath).filter((path): path is string => !!path);
-        const since = job.finished ?? new Date().toISOString();
-        return this.undos.add({ done, hint: copiedHint(), run: () => this.made.trash(copies, since) });
-    }
-
-    /** Undo of a move: the items go back into the folders they came from (in the place they came from). */
-    private async undoMove(done: FileJobItem[], { from, to }: TransferPlaces): Promise<void> {
-        for (const [origin, paths] of groupByOrigin(done))
-            await this.transfer('move', paths, origin, { from: to, to: from });
-    }
-
-    /** A compression has ended: its toast says the ratio and shows the zip in its folder. */
-    private compressed(job: FileJobView, where: string): void {
-        const result = job.results[0];
-        if (job.state === 'cancelled') {
-            this.toasts.show($localize`Stopped. No zip was made in ${where}:where:.`);
-            return;
-        }
-        if (!result || result.status !== 'done' || !result.newPath) {
-            this.toasts.error(result?.message ?? $localize`Could not make the zip.`, 8000);
-            return;
-        }
-        const zip = result.newPath;
-        const made = $localize`${quoted(baseName(zip))}:zip: made in ${where}:where:.`;
-        this.toasts.success(`${made} ${result.message ?? ''}`.trim(), {
-            timeout: 8000,
-            actions: [
-                {
-                    label: $localize`Show`,
-                    title: $localize`Show ${quoted(baseName(zip))}:zip: in its folder.`,
-                    run: () => this.store.reveal(zip),
-                },
-            ],
-        });
-    }
-
-    /** An extraction has ended: its toast opens what came out (the new folder, or the folder it went into). */
-    private extracted(job: FileJobView, where: string): void {
-        const result = job.results[0];
-        if (job.state === 'cancelled') {
-            this.toasts.show($localize`Stopped. Nothing was extracted to ${where}:where:.`);
-            return;
-        }
-        if (this.canRetryExtraction(job)) {
-            const archive = quoted(baseName(result.path));
-            const locked = $localize`Could not extract ${archive}:archive:: it is protected by a password.`;
-            this.toasts.show(result.message ?? locked, {
-                level: 'error',
-                timeout: 12000,
-                actions: [
-                    {
-                        label: $localize`Enter the password…`,
-                        title: $localize`Extract it again, with its password.`,
-                        run: () => this.retryExtraction(job),
-                    },
-                ],
-            });
-            return;
-        }
-        if (!result || result.status !== 'done') {
-            this.toasts.error(
-                result?.message ?? $localize`Could not extract ${quoted(baseName(job.target))}:archive:.`,
-                8000,
-            );
-            return;
-        }
-        const opened = result.newPath && result.newPath !== job.target ? result.newPath : job.target;
-        const into = baseName(opened) ? quoted(baseName(opened)) : where;
-        const actions =
-            opened !== this.store.route().path
-                ? [
-                      {
-                          label: $localize`Open`,
-                          title: openHint(into),
-                          run: () => this.store.navigate({ path: opened }),
-                          link: folderLink(opened, this.store.route().c ?? null),
-                      },
-                  ]
-                : [];
-        const extracted = $localize`${quoted(baseName(result.path))}:archive: extracted to ${into}:where:.`;
-        this.toasts.success(`${extracted} ${result.message ?? ''}`.trim(), { timeout: 8000, actions });
-    }
-
     /** A job followed has ended: the listing shows its result, a toast says it. */
     private ended(job: FileJobView): void {
         const done = job.results.filter((result) => result.status === 'done');
@@ -452,17 +356,18 @@ export class FileTransfers {
 
         const where = whereOf(job.target, this.places.nameOf(places.to));
         if (job.kind === 'extract') {
-            this.extracted(job, where);
+            this.archiveToasts.extracted(job, where);
             return;
         }
         if (job.kind === 'compress') {
-            this.compressed(job, where);
+            this.archiveToasts.compressed(job, where);
             return;
         }
         if (job.state === 'cancelled') this.toasts.show(stoppedToast(job.kind, done.length, where));
         else if (done.length) {
             const text = transferredToast(job.kind, done.length, where);
-            const actions = [this.undoOf(job, undoable, text)].filter((action) => action !== null);
+            const undo = this.startedHere.has(job.id) ? this.undo.actionOf(job, undoable, text) : null;
+            const actions = [undo].filter((action) => action !== null);
             if (job.target !== listed || places.to !== here)
                 actions.push({
                     label: $localize`Open`,
@@ -475,20 +380,6 @@ export class FileTransfers {
         const failed = job.results.filter((result) => result.status !== 'done' && result.status !== 'skipped');
         if (failed.length) this.toasts.error(notDoneToast(job.kind, failed), 8000);
     }
-}
-
-/**
- * The moves `done` undone: each item back into the folder it came from (one job per folder), asking about names taken
- * there.
- */
-function groupByOrigin(done: FileJobItem[]): Map<string, string[]> {
-    const groups = new Map<string, string[]>();
-    for (const result of done) {
-        if (!result.newPath) continue;
-        const origin = parentPath(result.path);
-        groups.set(origin, [...(groups.get(origin) ?? []), result.newPath]);
-    }
-    return groups;
 }
 
 export function finished(job: FileJobView): boolean {

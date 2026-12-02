@@ -5,20 +5,28 @@ Files: [readability-refactoring-plan](readability-refactoring-plan.md) (the chec
 [README](../../tools/readability/README.md)). For the next session that continues the plan; delete it with the plan
 (phase 8).
 
-## Where it stands (2026-12-02 day, `edge` at the end of the session)
+## Where it stands (2026-12-02 afternoon, `edge` at the end of the session)
 
 | Phase | State |
 |---|---|
 | 0–4 | done |
-| 5 Functions | server: none over 60 lines or nested over 3; 3 with more than 5 parameters, all constructors (`TrickplayService` 8, `ListingIndexer` 6, `ThumbnailService` 6); the public settings API could take `SettingScope`; client: done |
-| 6 Classes | server: no class over 8 dependencies, no file over 400 lines; client: 6 files over 400 lines (`file-transfers` 496, `csv-view` 481, `text-view` 469, `admin-page` 463, `subtitles-view` 451, `image-editor.dialog` 449); styles: 8 files over 400 (`reader.css` 1710, `access.css`, `trickplay.css`, `admin.css`, `video-player.css`, `tasks.css`, `file-management.css`, `top-bar.css`) |
+| 5 Functions | done: none over 60 lines or nested over 3; 3 constructors with more than 5 parameters kept on purpose (`TrickplayService` 8, `ListingIndexer` 6, `ThumbnailService` 6); `measure.mjs` counts expression-bodied methods since this session |
+| 6 Classes | server: no class over 8 dependencies, no file over 400 lines; client: none over 400 lines or 8 dependencies; styles: 8 files over 400 (`reader.css` 1710, `access.css`, `trickplay.css`, `admin.css`, `video-player.css`, `tasks.css`, `file-management.css`, `top-bar.css`) |
 | 7 Rules no tool measures | `catch (Exception)` reviewed in every server folder (a list of catches to narrow or log is in the plan: fix commits with tests); doc comments: `Core/Files`, `Transfers`, `Sync`, `Compression`, `Settings`, `Options`, `Access` (Sfe.Core CS1591: 823 left); no C# section banners left, client banners go with their splits; open: client assertions, async suffixes, `reader.css` |
 | 8 Checks | not started |
 | 9 Folders and namespaces | planned (after 6) |
 
 `measure.mjs` totals: server 1 long line (a `cref` with an overload signature in `SettingsService.cs:176`, can't
-wrap: an allowed exception), server tests 5 long lines, 3 many-parameter constructors; client 6 and styles 8 files
-over 400 lines; everything else 0.
+wrap: an allowed exception), server tests 5 long lines, 3 many-parameter constructors; styles 8 files over 400 lines;
+everything else 0.
+
+## Session of 2026-12-02 (afternoon, one session, no sub-agents)
+
+- Phase 5 closed: `measure.mjs` counts expression-bodied methods; `RightBuilders.Tenant` (`RightGrant`,
+  `RightTexts`), `GoogleOAuth.ExchangeCodeAsync` (`GoogleCodeReturn`), `ScanCoordinator.Describe` (`ScanCounts`).
+- Phase 6 client: the last 6 files under 400 lines (`csv-view`, `text-view`, `subtitles-view`,
+  `image-editor.dialog`, `admin-page`, `file-transfers`).
+- `edge` passed the full .NET suite (3028, 0 failed) and `npm test` (1768). Nothing pushed.
 
 ## Session of 2026-12-02 (day, a coordinator and 3 sub-agents at a time)
 
@@ -37,15 +45,13 @@ The final `edge` passed the full .NET suite (3048 or more, 0 failed) and `npm te
 worktrees or branches are left but `edge` and `main`.
 
 **Next items, in order:**
-1. Client files over 400 lines, one per commit (`csv-view` first: its keys and cell selection like `JsonOutline`,
-   sort and filter in a `CsvTable`, `textSizeStep` from `reading/text-size-key.ts`; then the others). Then the
-   styles files over 400 (`reader.css` split by part of the reader is the plan's item; the others by section,
-   following their banners).
+1. The styles files over 400 (`reader.css` split by part of the reader is the plan's item; the others by
+   section, following their banners). The 10 optional services in constructors (phase 6's open item).
 2. Phase 7: doc comments of the next folders (`Data/Entities/Access`, `Tagging`, `Connections`, `Data`, `Search`,
    then Sfe.Api); the client items (`)!` assertions, `any`, member order, return types); async suffixes.
 3. The catches to narrow or log (the plan's list): fix commits with a test each, a `CHANGELOG.md` line if a user
    could notice (a logged error), not refactorings.
-4. Phase 8.1 (ESLint as warnings) can start any time; phase 9 after the client splits.
+4. Phase 8.1 (ESLint as warnings) can start any time; phase 9 can start (phase 6's splits are done but styles).
 
 **Sub-agents (if used again):** one batch per agent, then a fresh agent for the next (contexts fill up after about
 3–5 files or functions). Each works in its own worktree (`git worktree add -b readability-<x> <tmp>/sfe-wt-<x> edge`)

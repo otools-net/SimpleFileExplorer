@@ -405,7 +405,7 @@
     </unit>
     <unit id="343780885990641295">
       <notes>
-        <note category="location">src/app/access/account-editor.component.html:222,223</note>
+        <note category="location">src/app/access/account-editor.component.html:222,224</note>
       </notes>
       <segment>
         <source>An account sees a space when it is in <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">at least one of the space&apos;s groups</pc>. The groups decide what it may do there; in several groups, it gets the rights of all of them.</source>
@@ -605,7 +605,7 @@
         <note category="location">src/app/tags/scope-tags.dialog.html:146,147</note>
         <note category="location">src/app/tags/tag-editor.dialog.html:153,154</note>
         <note category="location">src/app/tasks/schedule-form.component.html:156,157</note>
-        <note category="location">src/app/tasks/tasks-section.component.html:33,34</note>
+        <note category="location">src/app/tasks/tasks-section.component.html:33,35</note>
         <note category="location">src/app/tokens/token-create.component.html:132,133</note>
         <note category="location">src/app/tracking/duplicate-group.component.html:59,60</note>
         <note category="location">src/app/wizards/wizard.component.html:118,119</note>
@@ -637,9 +637,9 @@
         <note category="location">src/app/connections/connections-section.component.html:58,59</note>
         <note category="location">src/app/connections/provider-setup.component.html:51,52</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:77,78</note>
-        <note category="location">src/app/editor/image-editor.dialog.html:64,65</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:65,66</note>
         <note category="location">src/app/formats/text/text-edit-bar.component.html:95,96</note>
-        <note category="location">src/app/formats/text/text-edit.component.html:25,26</note>
+        <note category="location">src/app/formats/text/text-edit.component.html:25,27</note>
         <note category="location">src/app/library/scan/folder-exclusions.dialog.html:44,45</note>
         <note category="location">src/app/sync/sync-job-editor.component.html:155,156</note>
         <note category="location">src/app/tags/tag-editor.dialog.html:163,164</note>
@@ -1074,7 +1074,7 @@
         <note category="location">src/app/access/space-groups.component.html:78,79</note>
         <note category="location">src/app/access/space-members.component.html:100,101</note>
         <note category="location">src/app/files/opening-commands.ts:123</note>
-        <note category="location">src/app/formats/text/text-edit.component.html:10,11</note>
+        <note category="location">src/app/formats/text/text-edit.component.html:10,12</note>
         <note category="location">src/app/tasks/tasks-section.component.html:199</note>
       </notes>
       <segment>
@@ -2164,11 +2164,11 @@
       <notes>
         <note category="location">src/app/access/space-detail.component.html:41</note>
         <note category="location">src/app/access/spaces-page.component.html:121</note>
-        <note category="location">src/app/files/file-transfers.ts:422</note>
-        <note category="location">src/app/files/file-transfers.ts:468</note>
+        <note category="location">src/app/files/archive-job-toasts.ts:87</note>
+        <note category="location">src/app/files/file-transfers.ts:373</note>
         <note category="location">src/app/files/opening-commands.ts:43</note>
         <note category="location">src/app/files/opening-commands.ts:52</note>
-        <note category="location">src/app/files/versions.dialog.html:30,31</note>
+        <note category="location">src/app/files/versions.dialog.html:31</note>
         <note category="location">src/app/formats/archive/archive-password.component.html:34,35</note>
         <note category="location">src/app/formats/archive/archive-texts.ts:79</note>
         <note category="location">src/app/formats/json/json-texts.ts:25</note>
@@ -2692,7 +2692,7 @@
     </unit>
     <unit id="632883314584522713">
       <notes>
-        <note category="location">src/app/access/space-members.component.html:8,9</note>
+        <note category="location">src/app/access/space-members.component.html:8,10</note>
       </notes>
       <segment>
         <source>The people who sign in to this space: every account in at least one of its groups. An account may be in several spaces, with different groups in each, and switches between them from the ⋮ menu.</source>
@@ -3292,7 +3292,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8926180628579135610">
       <notes>
-        <note category="location">src/app/account/account-section.component.html:70</note>
+        <note category="location">src/app/account/account-section.component.html:70,71</note>
       </notes>
       <segment>
         <source> Your password is kept by your sign-in directory: a second step at sign-in is set up there, if it offers one. </source>
@@ -4218,7 +4218,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5842844569445801746">
       <notes>
-        <note category="location">src/app/account/own-email.component.html:129</note>
+        <note category="location">src/app/account/own-email.component.html:129,130</note>
       </notes>
       <segment>
         <source> This server doesn&apos;t send e-mail, so it can&apos;t check a new address. Ask an administrator to set your address. </source>
@@ -4340,7 +4340,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2484311153700935456">
       <notes>
-        <note category="location">src/app/account/password-reset.component.html:119,120</note>
+        <note category="location">src/app/account/password-reset.component.html:119,121</note>
       </notes>
       <segment>
         <source>Other ways back in</source>
@@ -4799,7 +4799,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7220953642297829367">
       <notes>
-        <note category="location">src/app/account/setup-code.component.ts:85</note>
+        <note category="location">src/app/account/setup-code.component.ts:85,86</note>
       </notes>
       <segment>
         <source>Other ways SFE runs</source>
@@ -4832,8 +4832,8 @@ Space “Holiday photos”
     </unit>
     <unit id="7911416166208830577">
       <notes>
-        <note category="location">src/app/account/setup-page.component.html:15,16</note>
-        <note category="location">src/app/admin/admin-page.component.html:230</note>
+        <note category="location">src/app/account/setup-page.component.html:16</note>
+        <note category="location">src/app/admin/admin-page.component.html:241</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:52</note>
         <note category="location">src/app/help/help-page.component.html:6,8</note>
         <note category="location">src/app/library/topbar/main-menu.component.html:165,167</note>
@@ -4875,7 +4875,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2350277008103935739">
       <notes>
-        <note category="location">src/app/account/setup-page.component.html:26,28</note>
+        <note category="location">src/app/account/setup-page.component.html:26,29</note>
       </notes>
       <segment>
         <source> SFE has no administrator yet. So that only the person running the server can create one, the server first needs a <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;">setup code</pc> of at least <ph id="1" equiv="INTERPOLATION" disp="{{ info()!.minimumCodeLength }}"/> characters, given in its environment. This page then asks for it. </source>
@@ -5256,9 +5256,9 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/admin/admin-page.component.html:23,24</note>
         <note category="location">src/app/admin/admin-page.component.html:121,122</note>
-        <note category="location">src/app/admin/admin-page.component.html:186,187</note>
-        <note category="location">src/app/admin/admin-page.component.html:195,196</note>
-        <note category="location">src/app/admin/admin-page.component.ts:238</note>
+        <note category="location">src/app/admin/admin-page.component.html:187,188</note>
+        <note category="location">src/app/admin/admin-page.component.html:197,198</note>
+        <note category="location">src/app/admin/admin-page.component.ts:207</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:39,40</note>
         <note category="location">src/app/help/help-search.ts:59</note>
         <note category="location">src/app/library/topbar/main-menu.component.html:160</note>
@@ -5293,7 +5293,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7172610509240246759">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:175</note>
+        <note category="location">src/app/admin/admin-page.component.html:176</note>
       </notes>
       <segment>
         <source>Breadcrumb</source>
@@ -5301,7 +5301,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5396542763651228874">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:182,183</note>
+        <note category="location">src/app/admin/admin-page.component.html:183,184</note>
       </notes>
       <segment>
         <source>Show the list of sections</source>
@@ -5309,7 +5309,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2487938692370417981">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:192,193</note>
+        <note category="location">src/app/admin/admin-page.component.html:194,195</note>
       </notes>
       <segment>
         <source>Show every section</source>
@@ -5317,7 +5317,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3956758284297701768">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:207,208</note>
+        <note category="location">src/app/admin/admin-page.component.html:210,211</note>
       </notes>
       <segment>
         <source>Show the sections of <ph id="0" equiv="INTERPOLATION" disp="{{ groupTitle() }}"/></source>
@@ -5325,7 +5325,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2955662143270094602">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:219,220</note>
+        <note category="location">src/app/admin/admin-page.component.html:223,224</note>
       </notes>
       <segment>
         <source>Open the first page of <ph id="0" equiv="INTERPOLATION" disp="{{ section().title }}"/></source>
@@ -5333,7 +5333,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1628705513954896302">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:231</note>
+        <note category="location">src/app/admin/admin-page.component.html:242,243</note>
       </notes>
       <segment>
         <source>Open the help about this page, in a new tab.</source>
@@ -5341,8 +5341,8 @@ Space “Holiday photos”
     </unit>
     <unit id="2567928900463420486">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:262</note>
-        <note category="location">src/app/admin/admin-page.component.html:379</note>
+        <note category="location">src/app/admin/admin-page.component.html:275</note>
+        <note category="location">src/app/admin/admin-page.component.html:390</note>
       </notes>
       <segment>
         <source> (needs fixing)</source>
@@ -5350,7 +5350,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8032804866656253913">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:280,281</note>
+        <note category="location">src/app/admin/admin-page.component.html:294,295</note>
       </notes>
       <segment>
         <source>Settings of</source>
@@ -5358,7 +5358,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6454231238185442756">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:377,378</note>
+        <note category="location">src/app/admin/admin-page.component.html:389</note>
       </notes>
       <segment>
         <source>Some settings here need fixing</source>
@@ -5366,7 +5366,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5261447906628082484">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:383,384</note>
+        <note category="location">src/app/admin/admin-page.component.html:393</note>
         <note category="location">src/app/admin/setting-levels.component.html:45,46</note>
       </notes>
       <segment>
@@ -5375,7 +5375,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8472403611476670392">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:385</note>
+        <note category="location">src/app/admin/admin-page.component.html:394</note>
         <note category="location">src/app/admin/setting-levels.component.html:47</note>
       </notes>
       <segment>
@@ -5384,7 +5384,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4576117176436794057">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:206</note>
+        <note category="location">src/app/admin/admin-page.component.ts:176</note>
       </notes>
       <segment>
         <source>Back to the sections</source>
@@ -5392,31 +5392,15 @@ Space “Holiday photos”
     </unit>
     <unit id="7236929489494486140">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:206</note>
+        <note category="location">src/app/admin/admin-page.component.ts:176</note>
       </notes>
       <segment>
         <source>Back to the library</source>
       </segment>
     </unit>
-    <unit id="3968962107389212895">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:225</note>
-      </notes>
-      <segment>
-        <source>The first {limit, number} of {count, number} found: add words to narrow them down.</source>
-      </segment>
-    </unit>
-    <unit id="9077841280946532318">
-      <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:229</note>
-      </notes>
-      <segment>
-        <source>{count, plural, =0 {Nothing found} one {# found} other {# found}}</source>
-      </segment>
-    </unit>
     <unit id="2123805987941487613">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:241</note>
+        <note category="location">src/app/admin/admin-page.component.ts:210</note>
       </notes>
       <segment>
         <source>Administration – SFE</source>
@@ -5424,7 +5408,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4721602624937320440">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:245</note>
+        <note category="location">src/app/admin/admin-page.component.ts:214</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="page" disp="this.subpage().title"/> – <ph id="1" equiv="section" disp="section.title"/> – Administration – SFE</source>
@@ -5432,7 +5416,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7714903196521167137">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:246</note>
+        <note category="location">src/app/admin/admin-page.component.ts:215</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="section" disp="section.title"/> – Administration – SFE</source>
@@ -5440,7 +5424,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6647749126777119100">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:308</note>
+        <note category="location">src/app/admin/admin-page.component.ts:277</note>
       </notes>
       <segment>
         <source>Leave without saving? The settings you changed are lost.</source>
@@ -5670,9 +5654,25 @@ Space “Holiday photos”
         <source>Open <ph id="0" equiv="place" disp="where"/></source>
       </segment>
     </unit>
+    <unit id="3968962107389212895">
+      <notes>
+        <note category="location">src/app/admin/admin-search.ts:31</note>
+      </notes>
+      <segment>
+        <source>The first {limit, number} of {count, number} found: add words to narrow them down.</source>
+      </segment>
+    </unit>
+    <unit id="9077841280946532318">
+      <notes>
+        <note category="location">src/app/admin/admin-search.ts:35</note>
+      </notes>
+      <segment>
+        <source>{count, plural, =0 {Nothing found} one {# found} other {# found}}</source>
+      </segment>
+    </unit>
     <unit id="4397159745325787278">
       <notes>
-        <note category="location">src/app/admin/admin-search.ts:132</note>
+        <note category="location">src/app/admin/admin-search.ts:143</note>
         <note category="description">administration search</note>
       </notes>
       <segment>
@@ -7629,7 +7629,7 @@ Space “Holiday photos”
     <unit id="6599752784987327249">
       <notes>
         <note category="location">src/app/connections/connect.dialog.html:30,31</note>
-        <note category="location">src/app/files/properties.dialog.html:13,14</note>
+        <note category="location">src/app/files/properties.dialog.html:14</note>
         <note category="location">src/app/files/properties.dialog.html:48</note>
         <note category="location">src/app/wizards/add-connection/add-connection-kind.step.html:3,4</note>
         <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:83</note>
@@ -7659,8 +7659,8 @@ Space “Holiday photos”
     </unit>
     <unit id="3042658343326962386">
       <notes>
-        <note category="location">src/app/connections/connect.dialog.html:56,57</note>
-        <note category="location">src/app/wizards/add-connection/add-connection-name.step.ts:34,35</note>
+        <note category="location">src/app/connections/connect.dialog.html:57</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-name.step.ts:35</note>
         <note category="description">an example of a folder</note>
       </notes>
       <segment>
@@ -8837,7 +8837,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1415857617725236734">
       <notes>
-        <note category="location">src/app/dashboard/dashboard-page.component.html:26,27</note>
+        <note category="location">src/app/dashboard/dashboard-page.component.html:27</note>
       </notes>
       <segment>
         <source>Arrange</source>
@@ -9783,6 +9783,51 @@ Space “Holiday photos”
         <source>Close the editor and lose these edits? This can&apos;t be undone.</source>
       </segment>
     </unit>
+    <unit id="5246819740476460403">
+      <notes>
+        <note category="location">src/app/editor/editor-texts.ts:96</note>
+        <note category="description">the crop frame&apos;s distance from the left edge</note>
+      </notes>
+      <segment>
+        <source>Left</source>
+      </segment>
+    </unit>
+    <unit id="6293970137138896363">
+      <notes>
+        <note category="location">src/app/editor/editor-texts.ts:97</note>
+        <note category="description">the crop frame&apos;s distance from the top edge</note>
+      </notes>
+      <segment>
+        <source>Top</source>
+      </segment>
+    </unit>
+    <unit id="2018922024247045709">
+      <notes>
+        <note category="location">src/app/editor/editor-texts.ts:98</note>
+        <note category="location">src/app/formats/reading/reading-panel.component.html:77,79</note>
+        <note category="location">src/app/settings/tabs/appearance-settings.ts:125</note>
+        <note category="location">src/app/settings/tabs/appearance-settings.ts:182</note>
+      </notes>
+      <segment>
+        <source>Width</source>
+      </segment>
+    </unit>
+    <unit id="3033623772164647792">
+      <notes>
+        <note category="location">src/app/editor/editor-texts.ts:99</note>
+      </notes>
+      <segment>
+        <source>Height</source>
+      </segment>
+    </unit>
+    <unit id="7202735454612834173">
+      <notes>
+        <note category="location">src/app/editor/editor-texts.ts:104</note>
+      </notes>
+      <segment>
+        <source>This browser can&apos;t open this picture for editing.</source>
+      </segment>
+    </unit>
     <unit id="6749849515531362622">
       <notes>
         <note category="location">src/app/editor/edits.ts:46</note>
@@ -9794,7 +9839,7 @@ Space “Holiday photos”
     <unit id="2184922477427494351">
       <notes>
         <note category="location">src/app/editor/edits.ts:60</note>
-        <note category="location">src/app/editor/image-editor.dialog.html:131,132</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:135,136</note>
       </notes>
       <segment>
         <source>Crop</source>
@@ -9819,7 +9864,7 @@ Space “Holiday photos”
     <unit id="7266541713615823497">
       <notes>
         <note category="location">src/app/editor/image-editor.dialog.html:15</note>
-        <note category="location">src/app/editor/image-editor.dialog.html:210,211</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:217,218</note>
       </notes>
       <segment>
         <source>Edits</source>
@@ -9844,7 +9889,7 @@ Space “Holiday photos”
     <unit id="5932044959827373686">
       <notes>
         <note category="location">src/app/editor/image-editor.dialog.html:54,55</note>
-        <note category="location">src/app/editor/image-editor.dialog.html:76,77</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:78,79</note>
         <note category="location">src/app/formats/text/text-edit-bar.component.html:32,33</note>
         <note category="location">src/app/formats/text/text-edit.component.html:37</note>
       </notes>
@@ -9854,7 +9899,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5777469051457190291">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:69,70</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:71,72</note>
       </notes>
       <segment>
         <source>Save the edited picture as a new file. The original stays as it is (Ctrl+S).</source>
@@ -9862,7 +9907,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8091884340438952862">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:81,82</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:84,85</note>
       </notes>
       <segment>
         <source>Close the editor without saving (Esc). Asks first when there are edits.</source>
@@ -9870,7 +9915,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7819314041543176992">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:84</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:87</note>
         <note category="location">src/app/files/operations-panel.component.ts:81</note>
         <note category="location">src/app/files/properties.dialog.html:191,192</note>
         <note category="location">src/app/files/uploads-panel.component.html:42</note>
@@ -9891,7 +9936,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5332007597191952376">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:94</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:98,99</note>
       </notes>
       <segment>
         <source>Loading the picture…</source>
@@ -9899,7 +9944,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7814358426066520520">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:133,134</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:137,138</note>
       </notes>
       <segment>
         <source>Aspect ratio</source>
@@ -9907,7 +9952,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1403507799985368460">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:142</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:146</note>
       </notes>
       <segment>
         <source>Landscape</source>
@@ -9915,7 +9960,7 @@ Space “Holiday photos”
     </unit>
     <unit id="9024440163320108713">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:144</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:148</note>
       </notes>
       <segment>
         <source>Portrait</source>
@@ -9923,7 +9968,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6467131701379807873">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:186,187</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:191,192</note>
       </notes>
       <segment>
         <source>Drag the frame&apos;s sides and corners to size it, drag inside it to move it, or drag outside it to draw a new one. Sizes are in pixels of the picture.</source>
@@ -9931,7 +9976,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2079688332808908502">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:192,193</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:198,199</note>
       </notes>
       <segment>
         <source>Put the frame around the whole picture.</source>
@@ -9939,7 +9984,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1182437934247858051">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:197,198</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:203,204</note>
       </notes>
       <segment>
         <source>Whole picture</source>
@@ -9947,7 +9992,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4420305756416645267">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:201,202</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:208,209</note>
       </notes>
       <segment>
         <source>Crop to the frame, then go on editing (Enter).</source>
@@ -9955,55 +10000,10 @@ Space “Holiday photos”
     </unit>
     <unit id="4391289919356861627">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:206,207</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:213,214</note>
       </notes>
       <segment>
         <source>Apply</source>
-      </segment>
-    </unit>
-    <unit id="5246819740476460403">
-      <notes>
-        <note category="location">src/app/editor/image-editor.dialog.ts:85</note>
-        <note category="description">the crop frame&apos;s distance from the left edge</note>
-      </notes>
-      <segment>
-        <source>Left</source>
-      </segment>
-    </unit>
-    <unit id="6293970137138896363">
-      <notes>
-        <note category="location">src/app/editor/image-editor.dialog.ts:86</note>
-        <note category="description">the crop frame&apos;s distance from the top edge</note>
-      </notes>
-      <segment>
-        <source>Top</source>
-      </segment>
-    </unit>
-    <unit id="2018922024247045709">
-      <notes>
-        <note category="location">src/app/editor/image-editor.dialog.ts:87</note>
-        <note category="location">src/app/formats/reading/reading-panel.component.html:77,79</note>
-        <note category="location">src/app/settings/tabs/appearance-settings.ts:125</note>
-        <note category="location">src/app/settings/tabs/appearance-settings.ts:182</note>
-      </notes>
-      <segment>
-        <source>Width</source>
-      </segment>
-    </unit>
-    <unit id="3033623772164647792">
-      <notes>
-        <note category="location">src/app/editor/image-editor.dialog.ts:88</note>
-      </notes>
-      <segment>
-        <source>Height</source>
-      </segment>
-    </unit>
-    <unit id="7202735454612834173">
-      <notes>
-        <note category="location">src/app/editor/image-editor.dialog.ts:182</note>
-      </notes>
-      <segment>
-        <source>This browser can&apos;t open this picture for editing.</source>
       </segment>
     </unit>
     <unit id="6504857924827993886">
@@ -10357,6 +10357,102 @@ Space “Holiday photos”
         <source>Save this file to this device.</source>
       </segment>
     </unit>
+    <unit id="6555802535094387331">
+      <notes>
+        <note category="location">src/app/files/archive-job-toasts.ts:30</note>
+      </notes>
+      <segment>
+        <source>Stopped. No zip was made in <ph id="0" equiv="where" disp="where"/>.</source>
+      </segment>
+    </unit>
+    <unit id="365050093921350692">
+      <notes>
+        <note category="location">src/app/files/archive-job-toasts.ts:34</note>
+      </notes>
+      <segment>
+        <source>Could not make the zip.</source>
+      </segment>
+    </unit>
+    <unit id="4555538890082979599">
+      <notes>
+        <note category="location">src/app/files/archive-job-toasts.ts:38</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="zip" disp="quoted(baseName(zip))"/> made in <ph id="1" equiv="where" disp="where"/>.</source>
+      </segment>
+    </unit>
+    <unit id="8461842260159597706">
+      <notes>
+        <note category="location">src/app/files/archive-job-toasts.ts:43</note>
+        <note category="location">src/app/formats/archive/archive-password.component.html:27</note>
+        <note category="location">src/app/formats/csv/csv-view.component.html:16</note>
+        <note category="location">src/app/formats/json/json-view.component.html:28</note>
+        <note category="location">src/app/formats/markdown/markdown-view.component.html:16</note>
+        <note category="location">src/app/formats/markdown/markdown-view.component.html:147,151</note>
+        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:44</note>
+      </notes>
+      <segment>
+        <source>Show</source>
+      </segment>
+    </unit>
+    <unit id="7893072212619491994">
+      <notes>
+        <note category="location">src/app/files/archive-job-toasts.ts:44</note>
+      </notes>
+      <segment>
+        <source>Show <ph id="0" equiv="zip" disp="quoted(baseName(zip))"/> in its folder.</source>
+      </segment>
+    </unit>
+    <unit id="6209735021162197397">
+      <notes>
+        <note category="location">src/app/files/archive-job-toasts.ts:55</note>
+      </notes>
+      <segment>
+        <source>Stopped. Nothing was extracted to <ph id="0" equiv="where" disp="where"/>.</source>
+      </segment>
+    </unit>
+    <unit id="3084211379894854792">
+      <notes>
+        <note category="location">src/app/files/archive-job-toasts.ts:60</note>
+      </notes>
+      <segment>
+        <source>Could not extract <ph id="0" equiv="archive" disp="archive"/>: it is protected by a password.</source>
+      </segment>
+    </unit>
+    <unit id="8876125281336377441">
+      <notes>
+        <note category="location">src/app/files/archive-job-toasts.ts:66</note>
+        <note category="location">src/app/files/operations-panel.component.html:156,157</note>
+      </notes>
+      <segment>
+        <source>Enter the password…</source>
+      </segment>
+    </unit>
+    <unit id="6404255192971813326">
+      <notes>
+        <note category="location">src/app/files/archive-job-toasts.ts:67</note>
+        <note category="location">src/app/files/operations-panel.component.html:152,153</note>
+      </notes>
+      <segment>
+        <source>Extract it again, with its password.</source>
+      </segment>
+    </unit>
+    <unit id="694753618738721739">
+      <notes>
+        <note category="location">src/app/files/archive-job-toasts.ts:76</note>
+      </notes>
+      <segment>
+        <source>Could not extract <ph id="0" equiv="archive" disp="quoted(baseName(job.target))"/>.</source>
+      </segment>
+    </unit>
+    <unit id="1292303190674769981">
+      <notes>
+        <note category="location">src/app/files/archive-job-toasts.ts:94</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="archive" disp="quoted(baseName(result.path))"/> extracted to <ph id="1" equiv="where" disp="into"/>.</source>
+      </segment>
+    </unit>
     <unit id="3052210908898646100">
       <notes>
         <note category="location">src/app/files/batch-rename.dialog.html:2</note>
@@ -10384,10 +10480,10 @@ Space “Holiday photos”
     <unit id="7322373231564004139">
       <notes>
         <note category="location">src/app/files/batch-rename.dialog.html:20,21</note>
-        <note category="location">src/app/formats/csv/csv-view.component.html:94</note>
+        <note category="location">src/app/formats/csv/csv-view.component.html:97</note>
         <note category="location">src/app/formats/json/json-view.component.html:102</note>
         <note category="location">src/app/formats/markdown/markdown-view.component.html:67</note>
-        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:97</note>
+        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:100</note>
         <note category="location">src/app/formats/text/text-texts.ts:84</note>
         <note category="location">src/app/formats/text/text-view.component.html:91</note>
         <note category="location">src/app/formats/toolbar-entries.ts:48</note>
@@ -11219,7 +11315,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8720083241279377641">
       <notes>
-        <note category="location">src/app/files/file-transfers.ts:287</note>
+        <note category="location">src/app/files/file-transfers.ts:288</note>
       </notes>
       <segment>
         <source>Could not send your answer: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -11227,114 +11323,10 @@ Space “Holiday photos”
     </unit>
     <unit id="2184420994841626844">
       <notes>
-        <note category="location">src/app/files/file-transfers.ts:297</note>
+        <note category="location">src/app/files/file-transfers.ts:298</note>
       </notes>
       <segment>
         <source>Could not stop the operation: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
-      </segment>
-    </unit>
-    <unit id="1877082256408805881">
-      <notes>
-        <note category="location">src/app/files/file-transfers.ts:346</note>
-      </notes>
-      <segment>
-        <source>Move them back where they were.</source>
-      </segment>
-    </unit>
-    <unit id="6555802535094387331">
-      <notes>
-        <note category="location">src/app/files/file-transfers.ts:365</note>
-      </notes>
-      <segment>
-        <source>Stopped. No zip was made in <ph id="0" equiv="where" disp="where"/>.</source>
-      </segment>
-    </unit>
-    <unit id="365050093921350692">
-      <notes>
-        <note category="location">src/app/files/file-transfers.ts:369</note>
-      </notes>
-      <segment>
-        <source>Could not make the zip.</source>
-      </segment>
-    </unit>
-    <unit id="4555538890082979599">
-      <notes>
-        <note category="location">src/app/files/file-transfers.ts:373</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="zip" disp="quoted(baseName(zip))"/> made in <ph id="1" equiv="where" disp="where"/>.</source>
-      </segment>
-    </unit>
-    <unit id="8461842260159597706">
-      <notes>
-        <note category="location">src/app/files/file-transfers.ts:378</note>
-        <note category="location">src/app/formats/archive/archive-password.component.html:27</note>
-        <note category="location">src/app/formats/csv/csv-view.component.html:16</note>
-        <note category="location">src/app/formats/json/json-view.component.html:28</note>
-        <note category="location">src/app/formats/markdown/markdown-view.component.html:16</note>
-        <note category="location">src/app/formats/markdown/markdown-view.component.html:147,150</note>
-        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:43</note>
-      </notes>
-      <segment>
-        <source>Show</source>
-      </segment>
-    </unit>
-    <unit id="7893072212619491994">
-      <notes>
-        <note category="location">src/app/files/file-transfers.ts:379</note>
-      </notes>
-      <segment>
-        <source>Show <ph id="0" equiv="zip" disp="quoted(baseName(zip))"/> in its folder.</source>
-      </segment>
-    </unit>
-    <unit id="6209735021162197397">
-      <notes>
-        <note category="location">src/app/files/file-transfers.ts:390</note>
-      </notes>
-      <segment>
-        <source>Stopped. Nothing was extracted to <ph id="0" equiv="where" disp="where"/>.</source>
-      </segment>
-    </unit>
-    <unit id="3084211379894854792">
-      <notes>
-        <note category="location">src/app/files/file-transfers.ts:395</note>
-      </notes>
-      <segment>
-        <source>Could not extract <ph id="0" equiv="archive" disp="archive"/>: it is protected by a password.</source>
-      </segment>
-    </unit>
-    <unit id="8876125281336377441">
-      <notes>
-        <note category="location">src/app/files/file-transfers.ts:401</note>
-        <note category="location">src/app/files/operations-panel.component.html:156,157</note>
-      </notes>
-      <segment>
-        <source>Enter the password…</source>
-      </segment>
-    </unit>
-    <unit id="6404255192971813326">
-      <notes>
-        <note category="location">src/app/files/file-transfers.ts:402</note>
-        <note category="location">src/app/files/operations-panel.component.html:152,153</note>
-      </notes>
-      <segment>
-        <source>Extract it again, with its password.</source>
-      </segment>
-    </unit>
-    <unit id="694753618738721739">
-      <notes>
-        <note category="location">src/app/files/file-transfers.ts:411</note>
-      </notes>
-      <segment>
-        <source>Could not extract <ph id="0" equiv="archive" disp="quoted(baseName(job.target))"/>.</source>
-      </segment>
-    </unit>
-    <unit id="1292303190674769981">
-      <notes>
-        <note category="location">src/app/files/file-transfers.ts:429</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="archive" disp="quoted(baseName(result.path))"/> extracted to <ph id="1" equiv="where" disp="into"/>.</source>
       </segment>
     </unit>
     <unit id="5423210188043289653">
@@ -11356,17 +11348,17 @@ Space “Holiday photos”
     <unit id="2369742814572661392">
       <notes>
         <note category="location">src/app/files/folder-browser.component.html:56,57</note>
-        <note category="location">src/app/files/properties.dialog.html:176,177</note>
-        <note category="location">src/app/formats/archive/archive-view.component.html:96,97</note>
+        <note category="location">src/app/files/properties.dialog.html:176,178</note>
+        <note category="location">src/app/formats/archive/archive-view.component.html:96,98</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:366,367</note>
-        <note category="location">src/app/formats/csv/csv-view.component.html:120,121</note>
+        <note category="location">src/app/formats/csv/csv-view.component.html:125,127</note>
         <note category="location">src/app/formats/epub/epub-view.component.html:71,72</note>
         <note category="location">src/app/formats/flash/flash-view.component.html:78,79</note>
-        <note category="location">src/app/formats/json/json-view.component.html:128,129</note>
-        <note category="location">src/app/formats/markdown/markdown-view.component.html:93,94</note>
+        <note category="location">src/app/formats/json/json-view.component.html:128,130</note>
+        <note category="location">src/app/formats/markdown/markdown-view.component.html:93,95</note>
         <note category="location">src/app/formats/pdf/pdf-view.component.html:170,171</note>
-        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:123,124</note>
-        <note category="location">src/app/formats/text/text-view.component.html:124,125</note>
+        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:128,130</note>
+        <note category="location">src/app/formats/text/text-view.component.html:124,126</note>
         <note category="location">src/app/help/help-page.component.html:80,81</note>
       </notes>
       <segment>
@@ -11383,7 +11375,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4801329686702933204">
       <notes>
-        <note category="location">src/app/files/folder-browser.component.html:62,63</note>
+        <note category="location">src/app/files/folder-browser.component.html:62,64</note>
       </notes>
       <segment>
         <source>Only the first <ph id="0" equiv="INTERPOLATION" disp="{{ shown }}"/> folders are listed. Open one to go further.</source>
@@ -12730,7 +12722,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8911059720204770105">
       <notes>
-        <note category="location">src/app/files/properties.dialog.html:18,19</note>
+        <note category="location">src/app/files/properties.dialog.html:19</note>
         <note category="location">src/app/library/location/location.component.ts:38</note>
       </notes>
       <segment>
@@ -13166,6 +13158,14 @@ Space “Holiday photos”
         <source>Move “<ph id="0" equiv="name" disp="name"/>” to the trash (Delete; Shift+Delete deletes it for good).</source>
       </segment>
     </unit>
+    <unit id="1877082256408805881">
+      <notes>
+        <note category="location">src/app/files/transfer-undo.ts:33</note>
+      </notes>
+      <segment>
+        <source>Move them back where they were.</source>
+      </segment>
+    </unit>
     <unit id="3283566092027670697">
       <notes>
         <note category="location">src/app/files/transfer.dialog.html:11,12</note>
@@ -13192,7 +13192,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1928052326218550835">
       <notes>
-        <note category="location">src/app/files/transfer.dialog.html:25,26</note>
+        <note category="location">src/app/files/transfer.dialog.html:25,27</note>
       </notes>
       <segment>
         <source>Their tags go with them.</source>
@@ -14296,7 +14296,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3929694017425683200">
       <notes>
-        <note category="location">src/app/formats/archive/archive-texts.ts:48</note>
+        <note category="location">src/app/formats/archive/archive-texts.ts:48,49</note>
       </notes>
       <segment>
         <source>{read, plural, =0 {Reading the list of entries…} other {Reading the list of entries… {read, number} so far.}}</source>
@@ -14695,7 +14695,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6641316732085362970">
       <notes>
-        <note category="location">src/app/formats/archive/archive-view.component.html:172,173</note>
+        <note category="location">src/app/formats/archive/archive-view.component.html:172,174</note>
       </notes>
       <segment>
         <source>This folder is empty.</source>
@@ -14821,7 +14821,7 @@ Space “Holiday photos”
     <unit id="3597932961286677186">
       <notes>
         <note category="location">src/app/formats/csv/csv-texts.ts:23</note>
-        <note category="location">src/app/formats/csv/csv-view.component.html:59,61</note>
+        <note category="location">src/app/formats/csv/csv-view.component.html:60,63</note>
         <note category="description">the first row names the columns</note>
       </notes>
       <segment>
@@ -15090,8 +15090,8 @@ Space “Holiday photos”
     </unit>
     <unit id="4030884819173541466">
       <notes>
-        <note category="location">src/app/formats/csv/csv-view.component.html:39,40</note>
-        <note category="location">src/app/formats/csv/csv-view.component.html:41,42</note>
+        <note category="location">src/app/formats/csv/csv-view.component.html:40,41</note>
+        <note category="location">src/app/formats/csv/csv-view.component.html:42,43</note>
       </notes>
       <segment>
         <source>Filter rows</source>
@@ -15099,7 +15099,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8323188339786347045">
       <notes>
-        <note category="location">src/app/formats/csv/csv-view.component.html:43,44</note>
+        <note category="location">src/app/formats/csv/csv-view.component.html:44,45</note>
       </notes>
       <segment>
         <source>Show only the rows with a cell holding this (Ctrl+F).</source>
@@ -15107,10 +15107,10 @@ Space “Holiday photos”
     </unit>
     <unit id="1553053709455653831">
       <notes>
-        <note category="location">src/app/formats/csv/csv-view.component.html:81,82</note>
+        <note category="location">src/app/formats/csv/csv-view.component.html:83,84</note>
         <note category="location">src/app/formats/json/json-view.component.html:89,90</note>
         <note category="location">src/app/formats/markdown/markdown-view.component.html:54,55</note>
-        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:84,85</note>
+        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:86,87</note>
         <note category="location">src/app/formats/toolbar-entries.ts:37</note>
       </notes>
       <segment>
@@ -15119,11 +15119,11 @@ Space “Holiday photos”
     </unit>
     <unit id="4150190668090736414">
       <notes>
-        <note category="location">src/app/formats/csv/csv-view.component.html:83,84</note>
+        <note category="location">src/app/formats/csv/csv-view.component.html:85,86</note>
         <note category="location">src/app/formats/json/json-view.component.html:91,92</note>
         <note category="location">src/app/formats/markdown/markdown-view.component.html:56,57</note>
         <note category="location">src/app/formats/reading/reading-panel.component.html:108</note>
-        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:86,87</note>
+        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:88,89</note>
         <note category="location">src/app/formats/text/text-view.component.html:81,82</note>
         <note category="location">src/app/formats/toolbar-entries.ts:35</note>
         <note category="location">src/app/settings/tabs/appearance-settings.ts:147</note>
@@ -15135,10 +15135,10 @@ Space “Holiday photos”
     </unit>
     <unit id="2373004687082123026">
       <notes>
-        <note category="location">src/app/formats/csv/csv-view.component.html:91,92</note>
+        <note category="location">src/app/formats/csv/csv-view.component.html:94,95</note>
         <note category="location">src/app/formats/json/json-view.component.html:99,100</note>
         <note category="location">src/app/formats/markdown/markdown-view.component.html:64,65</note>
-        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:94,95</note>
+        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:97,98</note>
         <note category="location">src/app/formats/toolbar-entries.ts:46</note>
       </notes>
       <segment>
@@ -15147,9 +15147,9 @@ Space “Holiday photos”
     </unit>
     <unit id="8572497085795850754">
       <notes>
-        <note category="location">src/app/formats/csv/csv-view.component.html:106,107</note>
+        <note category="location">src/app/formats/csv/csv-view.component.html:110,111</note>
         <note category="location">src/app/formats/json/json-view.component.html:114,115</note>
-        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:109,110</note>
+        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:113,114</note>
         <note category="location">src/app/formats/toolbar-entries.ts:54</note>
       </notes>
       <segment>
@@ -15158,12 +15158,12 @@ Space “Holiday photos”
     </unit>
     <unit id="8067094328202692383">
       <notes>
-        <note category="location">src/app/formats/csv/csv-view.component.html:108,109</note>
+        <note category="location">src/app/formats/csv/csv-view.component.html:112,113</note>
         <note category="location">src/app/formats/epub/epub-view.component.html:59,60</note>
         <note category="location">src/app/formats/json/json-view.component.html:116,117</note>
         <note category="location">src/app/formats/markdown/markdown-view.component.html:81,82</note>
         <note category="location">src/app/formats/reading/reading-texts.ts:6</note>
-        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:111,112</note>
+        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:115,116</note>
         <note category="location">src/app/formats/text/text-view.component.html:112,113</note>
         <note category="location">src/app/formats/toolbar-entries.ts:56</note>
       </notes>
@@ -15173,10 +15173,10 @@ Space “Holiday photos”
     </unit>
     <unit id="1885235875360914420">
       <notes>
-        <note category="location">src/app/formats/csv/csv-view.component.html:126,127</note>
+        <note category="location">src/app/formats/csv/csv-view.component.html:132,133</note>
         <note category="location">src/app/formats/json/json-view.component.html:134,135</note>
         <note category="location">src/app/formats/markdown/markdown-view.component.html:99,100</note>
-        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:129,130</note>
+        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:135,136</note>
       </notes>
       <segment>
         <source><pc id="0" equivStart="START_TAG__SVG_SVG" equivEnd="CLOSE_TAG__SVG_SVG" type="other" dispStart="&lt;svg sfeIcon=&quot;download&quot;&gt;" dispEnd="&lt;/svg&gt;"></pc> Download</source>
@@ -15184,10 +15184,10 @@ Space “Holiday photos”
     </unit>
     <unit id="3008573030448240863">
       <notes>
-        <note category="location">src/app/formats/csv/csv-view.component.html:213,215</note>
+        <note category="location">src/app/formats/csv/csv-view.component.html:227,229</note>
         <note category="location">src/app/formats/json/json-view.component.html:229,231</note>
         <note category="location">src/app/formats/markdown/markdown-view.component.html:136,138</note>
-        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:198,200</note>
+        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:207,209</note>
         <note category="location">src/app/formats/text/text-view.component.html:201,204</note>
         <note category="location">src/app/settings/tabs/files-settings.ts:20</note>
         <note category="description">the text has unsaved changes</note>
@@ -15198,7 +15198,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3920501611500386015">
       <notes>
-        <note category="location">src/app/formats/csv/csv-view.component.html:223,224</note>
+        <note category="location">src/app/formats/csv/csv-view.component.html:237,238</note>
       </notes>
       <segment>
         <source>Copy the value of the cell selected (Ctrl+C).</source>
@@ -15206,7 +15206,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8194892810367728127">
       <notes>
-        <note category="location">src/app/formats/csv/csv-view.component.html:227,228</note>
+        <note category="location">src/app/formats/csv/csv-view.component.html:241,242</note>
       </notes>
       <segment>
         <source>Copy cell</source>
@@ -15408,7 +15408,7 @@ Space “Holiday photos”
     <unit id="8564202903947049539">
       <notes>
         <note category="location">src/app/formats/flash/flash-texts.ts:6</note>
-        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:216,219</note>
+        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:227,229</note>
         <note category="location">src/app/player/player-texts.ts:8</note>
       </notes>
       <segment>
@@ -15953,7 +15953,7 @@ Space “Holiday photos”
     <unit id="5635254031065706107">
       <notes>
         <note category="location">src/app/formats/json/json-view.component.html:149,150</note>
-        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:144,145</note>
+        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:147,148</note>
       </notes>
       <segment>
         <source>Show in the source</source>
@@ -16027,10 +16027,10 @@ Space “Holiday photos”
     <unit id="5320007980265950916">
       <notes>
         <note category="location">src/app/formats/markdown/markdown-texts.ts:29</note>
-        <note category="location">src/app/formats/markdown/markdown-view.component.html:41,42</note>
+        <note category="location">src/app/formats/markdown/markdown-view.component.html:42</note>
         <note category="location">src/app/formats/markdown/markdown-view.component.html:110</note>
         <note category="location">src/app/formats/pdf/pdf-texts.ts:55</note>
-        <note category="location">src/app/formats/pdf/pdf-view.component.html:110,111</note>
+        <note category="location">src/app/formats/pdf/pdf-view.component.html:111</note>
         <note category="location">src/app/formats/pdf/pdf-view.component.html:204</note>
       </notes>
       <segment>
@@ -16259,8 +16259,8 @@ Space “Holiday photos”
     </unit>
     <unit id="7774873943331135334">
       <notes>
-        <note category="location">src/app/formats/pdf/pdf-view.component.html:65,66</note>
-        <note category="location">src/app/formats/reading/reading-panel.component.html:50,51</note>
+        <note category="location">src/app/formats/pdf/pdf-view.component.html:66</note>
+        <note category="location">src/app/formats/reading/reading-panel.component.html:51</note>
       </notes>
       <segment>
         <source>Smaller</source>
@@ -16866,8 +16866,8 @@ Space “Holiday photos”
     </unit>
     <unit id="184275157502153869">
       <notes>
-        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:66,67</note>
         <note category="location">src/app/formats/subtitles/subtitles-view.component.html:68,69</note>
+        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:70,71</note>
       </notes>
       <segment>
         <source>Filter cues</source>
@@ -16875,7 +16875,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5221272804565244559">
       <notes>
-        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:70,71</note>
+        <note category="location">src/app/formats/subtitles/subtitles-view.component.html:72,73</note>
       </notes>
       <segment>
         <source>Show only the cues holding these words (Ctrl+F).</source>
@@ -19543,7 +19543,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4535813184025517904">
       <notes>
-        <note category="location">src/app/library/scan/remove-from-index.dialog.html:40,41</note>
+        <note category="location">src/app/library/scan/remove-from-index.dialog.html:40,42</note>
       </notes>
       <segment>
         <source>Counting what the index holds…</source>
@@ -19706,7 +19706,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1536087519743707362">
       <notes>
-        <note category="location">src/app/library/scan/scan-panel.component.ts:59,60</note>
+        <note category="location">src/app/library/scan/scan-panel.component.ts:60</note>
       </notes>
       <segment>
         <source>Dismiss</source>
@@ -21570,7 +21570,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3982403428275430291">
       <notes>
-        <note category="location">src/app/library/topbar/topbar.component.ts:34,35</note>
+        <note category="location">src/app/library/topbar/topbar.component.ts:35</note>
         <note category="location">src/app/settings/tabs/library-settings.ts:103</note>
         <note category="description">the panel of quick links and tags</note>
       </notes>
@@ -22471,7 +22471,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5976246476060608940">
       <notes>
-        <note category="location">src/app/player/player-page.component.html:44</note>
+        <note category="location">src/app/player/player-page.component.html:44,45</note>
       </notes>
       <segment>
         <source>No video to play: the address doesn&apos;t name one.</source>
@@ -23292,7 +23292,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="859441694065520011">
       <notes>
-        <note category="location">src/app/settings/tabs/appearance-settings.ts:47</note>
+        <note category="location">src/app/settings/tabs/appearance-settings.ts:47,48</note>
       </notes>
       <segment>
         <source>Changes apply as soon as you save them, for everyone using this space (on the server&apos;s settings: every space). A setting locked above says why it can&apos;t change here. The library&apos;s folder, the cache folder, the database, ffmpeg and the server&apos;s commands are set in the server&apos;s configuration file.</source>
@@ -23519,7 +23519,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4029077668297072219">
       <notes>
-        <note category="location">src/app/settings/tabs/browsing-settings.ts:56</note>
+        <note category="location">src/app/settings/tabs/browsing-settings.ts:56,57</note>
       </notes>
       <segment>
         <source>Home folder opens the top of the library when there is none, or when it is not there. Links to a folder or a search still open it. The dashboard is always in the ⋮ menu.</source>
@@ -25641,7 +25641,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4132100578515590852">
       <notes>
-        <note category="location">src/app/settings/tabs/system-settings.ts:10</note>
+        <note category="location">src/app/settings/tabs/system-settings.ts:10,11</note>
       </notes>
       <segment>
         <source>Scans, trickplay, similar-video comparisons and thumbnails run in the background. The other tabs show what runs, when each task runs next, the schedules that start them, and the log of every run.</source>
@@ -26326,7 +26326,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="5433782699501161466">
       <notes>
         <note category="location">src/app/sync/sync-jobs.component.html:110,111</note>
-        <note category="location">src/app/tasks/tasks-section.component.html:52,53</note>
+        <note category="location">src/app/tasks/tasks-section.component.html:52,54</note>
       </notes>
       <segment>
         <source>Schedule</source>
@@ -27203,7 +27203,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4814329589896276937">
       <notes>
-        <note category="location">src/app/tags/scope-tags.dialog.html:101,102</note>
+        <note category="location">src/app/tags/scope-tags.dialog.html:101,103</note>
       </notes>
       <segment>
         <source>Every file put into <ph id="0" equiv="INTERPOLATION" disp="{{ folderName() }}"/> or its sub-folders gets them: scanned, created, uploaded, copied or moved there.</source>
@@ -27878,7 +27878,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8990769651805334695">
       <notes>
-        <note category="location">src/app/tasks/schedule-form.component.html:92,93</note>
+        <note category="location">src/app/tasks/schedule-form.component.html:92,94</note>
         <note category="location">src/app/tasks/schedule-form.component.html:110,111</note>
         <note category="location">src/app/tasks/tasks-section.component.html:164,165</note>
         <note category="description">the date a schedule runs once</note>
@@ -28211,7 +28211,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5028777105388019087">
       <notes>
-        <note category="location">src/app/tasks/tasks-section.component.html:58,59</note>
+        <note category="location">src/app/tasks/tasks-section.component.html:59</note>
       </notes>
       <segment>
         <source>Details</source>
@@ -30451,7 +30451,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3819995545367052025">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection-app.step.ts:14,15</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-app.step.ts:14,16</note>
       </notes>
       <segment>
         <source>Register an app for SFE at <ph id="0" equiv="INTERPOLATION" disp="{{ wizard.draft().kindName }}"/> first; the return address to give it is on the Providers page. Its settings are saved for the whole server when you finish.</source>
@@ -30508,7 +30508,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9016426082612921920">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection-sign-in.step.html:20,21</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-sign-in.step.html:20,22</note>
       </notes>
       <segment>
         <source>Finish takes you to <ph id="0" equiv="INTERPOLATION" disp="{{ kindName() }}"/>: sign in there and allow access, then you come back here and the connection is made.</source>
@@ -30516,7 +30516,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="814837778616542415">
       <notes>
-        <note category="location">src/app/wizards/add-connection/add-connection-sign-in.step.html:24,25</note>
+        <note category="location">src/app/wizards/add-connection/add-connection-sign-in.step.html:24,26</note>
       </notes>
       <segment>
         <source>Open the sign-in page of <ph id="0" equiv="INTERPOLATION" disp="{{ kindName() }}"/>, sign in and allow access, then paste here the code it shows.</source>

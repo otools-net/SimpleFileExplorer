@@ -259,7 +259,7 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
 - [x] Client `LibraryPageComponent` (13 -> 8: `LibraryPageKeys`, `ListingNavigation`), `ViewerComponent` (12 -> 8:
   `ViewerMenu`), `MainMenuComponent` (11 -> 8: `SessionActions`), `FolderMenu` (9 -> 8: `FolderLinkMenu`),
   `QuickLinksComponent` (10 -> 6: `QuickLinkMenu`) (2026-12-02); `ItemMenu` was within limits
-- [ ] Client files over 400 lines: `archive-view`, `video-player`, `admin-page`, `context-menu`, ~~`settings-schema`~~ (split in `settings/tabs/`, 2026-11-21),
+- [x] Client files over 400 lines: `archive-view`, `video-player`, `admin-page`, `context-menu`, ~~`settings-schema`~~ (split in `settings/tabs/`, 2026-11-21),
   `json-view`, `listing.store`, `settings-form.service`, `csv-view`, `api.service`, `image-editor`, `subtitles-view`,
   `text-view`, `uploads`, `scope-tags` (one item each when started)
   - [x] `archive-view` (878 -> 389; 2026-12-02): `ArchiveFolders`, `ArchiveFind`, `ArchiveEntryViewer` (plain
@@ -296,9 +296,8 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   - [x] `admin-page` (463 -> 375): `AdminNavigation` (history states, addresses, `go`, `select`, `back`; made in the
     page's injection context), `ChipInViewDirective` + `showChip` in their file (re-exported), `resultsCount` in
     `admin-search`
-  - [ ] Left (2026-12-02): `file-transfers` (496), `csv-view` (481: its keys and cell selection like
-    `JsonOutline`, sort and filter in a `CsvTable`, `textSizeStep`), `text-view` (469), `admin-page` (463),
-    `subtitles-view` (451), `image-editor.dialog` (449)
+  - [x] `file-transfers` (496 -> 388): `ArchiveJobToasts` (zip and extraction ends), `TransferUndo` (8 -> 6
+    dependencies); `messages.xlf` regenerated (units reordered, same ids and texts)
 
 ### Phase 7: rules no tool measures
 
