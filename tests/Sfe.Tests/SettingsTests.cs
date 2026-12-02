@@ -45,7 +45,6 @@ public sealed class SettingsTests
         settings.Scan.IgnoredDirectories = ["RepeatedDir", " ", "repeateddir"];
         settings.FileTypes.Videos = [".MP4"];
         settings.ShowHiddenItems = true;
-        settings.Trickplay.Folders = ["/Media/", "Media", " "];
         var (view, errors) = await Settings.SaveAsync(settings, TestContext.CancellationToken);
 
         Assert.IsNull(errors);
@@ -54,7 +53,22 @@ public sealed class SettingsTests
         // A saved list replaces the configured one instead of merging with it item by item.
         CollectionAssert.AreEqual(new[] { "RepeatedDir" }, view.Values.Scan.IgnoredDirectories);
         CollectionAssert.AreEqual(new[] { "mp4" }, view.Values.FileTypes.Videos);
-        CollectionAssert.AreEqual(new[] { "Media" }, view.Values.Trickplay.Folders);
+
+        // The trickplay folders are set for each library, at its level.
+        var library = (
+            await Settings.GetAsync(SettingLevel.Tenant, null, null, null, TestContext.CancellationToken)
+        ).Values;
+        library.Trickplay.Folders = ["/Media/", "Media", " "];
+        (view, errors) = await Settings.SaveAsync(
+            SettingLevel.Tenant,
+            null,
+            null,
+            library,
+            null,
+            TestContext.CancellationToken
+        );
+        Assert.IsNull(errors);
+        CollectionAssert.AreEqual(new[] { "Media" }, view!.Values.Trickplay.Folders);
 
         var classifier = _services.Get<MediaClassifier>();
         Assert.AreEqual(ItemKind.Video, classifier.Classify(".mp4"));
@@ -261,7 +275,8 @@ public sealed class SettingsTests
     [DataRow(" http://nas:8080/media// ", "http://nas:8080/media")]
     [DataRow("http://nas/files/{url}/", "http://nas/files/{url}/")]
     [DataRow(" https://nas/get?file={encodedUrl}&raw=1 ", "https://nas/get?file={encodedUrl}&raw=1")]
-    [DataRow("   ", null)]
+    // A blank address follows the configuration, which says "" here (TestLibrary).
+    [DataRow("   ", "")]
     public async Task TheDataServerIsABaseAddressOrATemplate(string value, string? saved)
     {
         var settings = Settings.Get().Values;
