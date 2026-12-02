@@ -11,6 +11,7 @@ public sealed class VideoStreams(TimeProvider time)
     private readonly ConcurrentDictionary<Guid, Lease> _streams = new();
     private readonly Lock _gate = new();
 
+    /// <summary>The streams, on the system's clock.</summary>
     public VideoStreams()
         : this(TimeProvider.System) { }
 
@@ -65,7 +66,9 @@ public sealed class VideoStreams(TimeProvider time)
             );
         }
 
+        /// <summary>The stream's id.</summary>
         public Guid Id => _activity.Id;
+
         internal string? Client { get; }
 
         /// <summary>Cancelled when a newer stream of the same player replaced this one.</summary>
@@ -73,6 +76,7 @@ public sealed class VideoStreams(TimeProvider time)
 
         internal bool Stopped => _stop.IsCancellationRequested;
 
+        /// <summary>Counts <paramref name="bytes"/> sent to the viewer.</summary>
         public void Sent(int bytes) => Interlocked.Add(ref _bytes, bytes);
 
         internal StreamActivity Snapshot() => _activity with { Bytes = Interlocked.Read(ref _bytes) };

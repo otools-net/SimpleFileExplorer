@@ -45,6 +45,8 @@ public sealed class EditedImages(
     /// Saves <paramref name="content"/> as the edited version of the picture <paramref name="sourcePath"/>.
     /// </summary>
     /// <param name="sourcePath">The original, relative to the library root.</param>
+    /// <param name="content">The edited picture's bytes, as the browser encoded them.</param>
+    /// <param name="cancellationToken">Stops the saving.</param>
     public async Task<EditedImageResult> SaveAsync(
         string? sourcePath,
         Stream content,

@@ -3,8 +3,10 @@ using Otools.Net.Sfe.Core.Options;
 
 namespace Otools.Net.Sfe.Core.Editing;
 
+/// <summary>What saving an edited picture did.</summary>
 public enum EditedImageOutcome
 {
+    /// <summary>Saved, as a new file or over the original.</summary>
     Saved,
 
     /// <summary>The original is not a picture of the library (missing, outside the root, not an image type).</summary>

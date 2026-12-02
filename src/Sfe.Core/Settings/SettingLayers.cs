@@ -219,6 +219,8 @@ public sealed class SettingLayers : IOptionsChangeTokenSource<SfeOptions>
     }
 
     /// <summary>How each setting shows on the page of <paramref name="level"/>.</summary>
+    /// <param name="resolved">The settings in effect, with where each comes from.</param>
+    /// <param name="level">The page's level.</param>
     /// <param name="canChange">Whether the person may change a setting at all (their rights); null = every one.</param>
     public static Dictionary<string, SettingState> States(
         Dictionary<string, ResolvedSetting> resolved,

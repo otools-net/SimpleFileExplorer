@@ -6,6 +6,7 @@ namespace Otools.Net.Sfe.Core.Mail;
 /// </summary>
 public interface IMailPasswordProtector
 {
+    /// <summary><paramref name="password"/>, protected.</summary>
     string Protect(string password);
 
     /// <summary>The password; null when <paramref name="protectedPassword"/> was made with other keys.</summary>

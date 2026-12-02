@@ -16,8 +16,10 @@ namespace Otools.Net.Sfe.Core.Upgrades.Steps.V1_82_0;
 /// </remarks>
 public sealed class KeepWorkFolderInLibraries : IUpgradeStep
 {
+    /// <summary>The setting written.</summary>
     public const string Key = "files.workFolder";
 
+    /// <summary>The file telling the step ran.</summary>
     public const string MarkerName = "work-folder-kept.txt";
 
     /// <inheritdoc/>

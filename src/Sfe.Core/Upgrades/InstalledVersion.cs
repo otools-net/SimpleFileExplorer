@@ -13,6 +13,7 @@ namespace Otools.Net.Sfe.Core.Upgrades;
 /// </summary>
 public sealed class InstalledVersion(IDbContextFactory<AccessDbContext> dbFactory)
 {
+    /// <summary>The installed version, as the accounts' database says.</summary>
     public async Task<InstalledVersionInfo> ReadAsync(CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);

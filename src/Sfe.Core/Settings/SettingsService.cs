@@ -37,9 +37,11 @@ public sealed partial class SettingsService(
     /// <summary>
     /// The settings of a level as its page shows them: values in effect, where they come from, what may change.
     /// </summary>
+    /// <param name="level">The level whose page it is.</param>
     /// <param name="tenantId">The library (tenant and user levels); null = the first library.</param>
     /// <param name="userId">The user (user level).</param>
     /// <param name="canChange">Whether the person may change a setting (their rights); null = every one.</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
     public async Task<SettingsView> GetAsync(
         SettingLevel level,
         int? tenantId,

@@ -12,6 +12,7 @@ public sealed class Ffmpeg
     private readonly ILogger<Ffmpeg> _logger;
     private readonly Lazy<string?> _path;
 
+    /// <summary>ffmpeg as the settings name it, looked for at the first use.</summary>
     public Ffmpeg(IOptionsMonitor<SfeOptions> options, ILogger<Ffmpeg> logger)
     {
         _options = options;
@@ -29,6 +30,7 @@ public sealed class Ffmpeg
     /// </summary>
     public string Configured => _options.CurrentValue.Thumbnails.FfmpegPath;
 
+    /// <summary>ffmpeg was found.</summary>
     public bool IsAvailable => ExecutablePath is not null;
 
     /// <summary>

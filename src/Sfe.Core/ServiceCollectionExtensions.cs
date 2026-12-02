@@ -26,10 +26,14 @@ using Otools.Net.Sfe.Core.Trickplay;
 
 namespace Otools.Net.Sfe.Core;
 
+/// <summary>Registers the Core's services.</summary>
 public static class ServiceCollectionExtensions
 {
+    /// <summary>The connection string of the first library's index and of the accounts.</summary>
     public const string ConnectionStringName = "Sfe";
 
+    /// <param name="services">The container.</param>
+    /// <param name="configuration">The settings.</param>
     /// <param name="contentRootPath">
     /// Folder that relative paths in the settings (thumbnail cache, SQLite database, settings file) are resolved
     /// against; the current directory when null.

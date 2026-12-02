@@ -17,6 +17,7 @@ public sealed class MailPassword(string path, IMailPasswordProtector protector)
     private readonly Lock _lock = new();
     private (bool Read, string? Password) _kept;
 
+    /// <summary>The file the password is kept in.</summary>
     public string Path { get; } = path;
 
     /// <summary>

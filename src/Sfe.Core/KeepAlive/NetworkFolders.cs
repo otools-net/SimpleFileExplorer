@@ -33,6 +33,7 @@ public static class NetworkFolders
         "fuse.s3fs",
     };
 
+    /// <summary>Whether <paramref name="path"/> is on a network share or a network file system.</summary>
     public static bool IsNetwork(string path)
     {
         var real = LibraryPaths.RealPath(path);
@@ -58,6 +59,7 @@ public static class NetworkFolders
     /// The file system type of the mount holding <paramref name="path"/> (the deepest mount point containing it).
     /// </summary>
     /// <param name="mountInfo">The text of <c>/proc/self/mountinfo</c>.</param>
+    /// <param name="path">The full path.</param>
     internal static string? FileSystemTypeAt(string mountInfo, string path)
     {
         string? best = null;

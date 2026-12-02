@@ -23,6 +23,7 @@ internal sealed class SyncDeleteScan(
     /// <param name="relative">The folder, relative to the job's folders.</param>
     /// <param name="there">The target folder's items.</param>
     /// <param name="sourceNames">The source folder's names, compared by the target's rule for case.</param>
+    /// <param name="cancellationToken">Stops the scan.</param>
     public async Task FolderAsync(
         string relative,
         IEnumerable<TransferEntry> there,

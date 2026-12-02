@@ -36,6 +36,7 @@ public sealed partial class VideoStreamer(
     /// <summary>ffmpeg was found and streaming isn't turned off.</summary>
     public bool IsAvailable => Mode != StreamingMode.Off && ffmpeg.IsAvailable;
 
+    /// <summary>How videos are streamed, as the settings say.</summary>
     public StreamingMode Mode => options.CurrentValue.Streaming.Mode;
 
     /// <summary>
@@ -68,6 +69,10 @@ public sealed partial class VideoStreamer(
     /// Registers the stream of <paramref name="path"/> from <paramref name="start"/> seconds for
     /// <paramref name="viewer"/>.
     /// </summary>
+    /// <param name="path">The video, relative to the library root.</param>
+    /// <param name="probe">What ffmpeg read of it.</param>
+    /// <param name="start">Position in seconds.</param>
+    /// <param name="viewer">Who watches it.</param>
     /// <param name="client">The player asking (it replaces its own earlier stream), when it says.</param>
     /// <returns>Null when the server already converts <see cref="StreamingOptions.MaxStreams"/> videos.</returns>
     public VideoStream? TryBegin(string path, VideoProbe probe, double start, StreamViewer viewer, string? client)

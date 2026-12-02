@@ -18,5 +18,6 @@ public interface IUpgradeStep
     /// <summary>What the step does, for the update page's log.</summary>
     string Description { get; }
 
+    /// <summary>Makes the change; run again, it changes nothing more.</summary>
     Task RunAsync(UpgradeContext context, CancellationToken cancellationToken);
 }

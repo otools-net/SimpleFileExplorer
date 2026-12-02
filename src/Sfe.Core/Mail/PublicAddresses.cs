@@ -6,6 +6,7 @@ namespace Otools.Net.Sfe.Core.Mail;
 /// </summary>
 public static class PublicAddresses
 {
+    /// <summary>The longest address taken.</summary>
     public const int MaxLength = 2048;
 
     /// <summary>An absolute http or https address without user, query or fragment.</summary>

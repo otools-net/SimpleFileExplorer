@@ -16,6 +16,8 @@ public static class SyncGuards
     public const int ShareFrom = 10;
 
     /// <summary>Why the run's deletes are held, in a sentence; null when they may go ahead.</summary>
+    /// <param name="job">The job, with its limits.</param>
+    /// <param name="tally">What the run counted.</param>
     /// <param name="allowed">The person running it said to go ahead (all guards but an unread source).</param>
     public static string? Held(SyncJob job, SyncTally tally, bool allowed)
     {

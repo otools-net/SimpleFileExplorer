@@ -13,6 +13,7 @@ namespace Otools.Net.Sfe.Core.Mail;
 /// </summary>
 public sealed class FolderMailSender(string root) : IMailSender
 {
+    /// <summary>The extension of the files written.</summary>
     public const string Extension = ".eml";
 
     private const string PartialExtension = ".partial";

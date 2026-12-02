@@ -9,6 +9,7 @@ namespace Otools.Net.Sfe.Core.Upgrades;
 public sealed record SemanticVersion(int Major, int Minor, int Patch, string? PreRelease = null)
     : IComparable<SemanticVersion>
 {
+    /// <summary>Reads <paramref name="text"/>; false when it isn't such a version.</summary>
     public static bool TryParse(string? text, [NotNullWhen(true)] out SemanticVersion? version)
     {
         version = null;
@@ -86,12 +87,16 @@ public sealed record SemanticVersion(int Major, int Minor, int Patch, string? Pr
     private static int CompareDigits(string a, string b) =>
         a.Length != b.Length ? a.Length.CompareTo(b.Length) : string.CompareOrdinal(a, b);
 
+    /// <summary><paramref name="a"/> comes before <paramref name="b"/>.</summary>
     public static bool operator <(SemanticVersion a, SemanticVersion b) => a.CompareTo(b) < 0;
 
+    /// <summary><paramref name="a"/> comes after <paramref name="b"/>.</summary>
     public static bool operator >(SemanticVersion a, SemanticVersion b) => a.CompareTo(b) > 0;
 
+    /// <summary><paramref name="a"/> comes before <paramref name="b"/> or is the same.</summary>
     public static bool operator <=(SemanticVersion a, SemanticVersion b) => a.CompareTo(b) <= 0;
 
+    /// <summary><paramref name="a"/> comes after <paramref name="b"/> or is the same.</summary>
     public static bool operator >=(SemanticVersion a, SemanticVersion b) => a.CompareTo(b) >= 0;
 
     /// <inheritdoc/>

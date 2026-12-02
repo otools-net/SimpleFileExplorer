@@ -17,11 +17,15 @@ namespace Otools.Net.Sfe.Core.Backup;
 /// </summary>
 public sealed class BackupWriter(IOptionsMonitor<BackupOptions> options, ILogger<BackupWriter> logger)
 {
+    /// <summary>The manifest's name in the zip file.</summary>
     public const string ManifestEntry = "manifest.json";
+
+    /// <summary>The readme's name in the zip file.</summary>
     public const string ReadmeEntry = "README.txt";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
+    /// <summary>Writes the backup of <paramref name="contents"/> into a new zip file in the temporary folder.</summary>
     public async Task<BackupArchive> WriteAsync(BackupContents contents, CancellationToken cancellationToken = default)
     {
         var created = DateTime.Now;

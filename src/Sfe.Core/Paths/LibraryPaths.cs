@@ -18,15 +18,19 @@ public sealed class LibraryPaths
         ? StringComparison.OrdinalIgnoreCase
         : StringComparison.Ordinal;
 
+    /// <summary>Compares paths as the host file system does (<see cref="PathComparison"/>).</summary>
     public static readonly StringComparer PathComparer = IsCaseInsensitiveFileSystem
         ? StringComparer.OrdinalIgnoreCase
         : StringComparer.Ordinal;
 
+    /// <summary>The host file system ignores case (Windows, macOS).</summary>
     public static bool IsCaseInsensitiveFileSystem => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS();
 
+    /// <summary>The paths of the library the settings name.</summary>
     public LibraryPaths(IOptions<SfeOptions> options)
         : this(options.Value.Root) { }
 
+    /// <summary>The paths of the library at <paramref name="root"/>.</summary>
     public LibraryPaths(string root)
     {
         if (string.IsNullOrWhiteSpace(root))
@@ -108,6 +112,10 @@ public sealed class LibraryPaths
             || relative[WorkFolderName.Length] == Path.DirectorySeparatorChar
         );
 
+    /// <summary>
+    /// The full path of <paramref name="relativePath"/>; throws <see cref="ArgumentException"/> when it isn't a valid
+    /// path of the library (<see cref="TryResolve"/> says so instead).
+    /// </summary>
     public string Resolve(string? relativePath) =>
         TryResolve(relativePath, out var fullPath)
             ? fullPath
@@ -142,6 +150,7 @@ public sealed class LibraryPaths
                 .Replace(Path.DirectorySeparatorChar, '/');
     }
 
+    /// <summary>Whether <paramref name="fullPath"/> is the library's folder or inside it.</summary>
     public bool IsInsideRoot(string fullPath) =>
         fullPath.StartsWith(Root, PathComparison)
         || string.Equals(fullPath + Path.DirectorySeparatorChar, Root, PathComparison);

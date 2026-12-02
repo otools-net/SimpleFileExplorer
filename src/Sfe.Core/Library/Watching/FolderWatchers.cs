@@ -23,6 +23,7 @@ public sealed class FolderWatchers : IDisposable
     private bool _disposed;
     private bool _toldFull;
 
+    /// <summary>The watchers of a library's folders, none yet.</summary>
     public FolderWatchers(LibraryPaths paths, LibraryBrowser browser, ILogger<FolderWatchers> logger)
     {
         (_paths, _browser, Logger) = (paths, browser, logger);

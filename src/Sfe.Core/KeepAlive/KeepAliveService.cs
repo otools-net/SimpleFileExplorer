@@ -39,6 +39,7 @@ public sealed partial class KeepAliveService : IDisposable
     /// </summary>
     private readonly ConcurrentDictionary<string, bool> _told = new(StringComparer.Ordinal);
 
+    /// <summary>The service; it follows changes of the keep alive settings.</summary>
     public KeepAliveService(
         LibraryPaths paths,
         WorkFolder workFolder,
@@ -103,6 +104,7 @@ public sealed partial class KeepAliveService : IDisposable
     /// </summary>
     public KeepAliveState State => _state;
 
+    /// <summary>Each folder as keep alive knows it, the library's own first.</summary>
     public IReadOnlyList<KeepAliveFolder> Status() =>
         _folders
             .Values.Select(f => f.ToView())
@@ -110,6 +112,7 @@ public sealed partial class KeepAliveService : IDisposable
             .ThenBy(f => f.Path, LibraryPaths.PathComparer)
             .ToList();
 
+    /// <summary>Pings the folders at the settings' interval until <paramref name="stoppingToken"/> stops it.</summary>
     public async Task RunAsync(CancellationToken stoppingToken)
     {
         while (!stoppingToken.IsCancellationRequested)

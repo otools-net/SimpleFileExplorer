@@ -15,6 +15,7 @@ internal readonly record struct FolderSignature(long Hash, int Count)
     };
 
     /// <summary>The signature of <paramref name="fullPath"/> now; null when it can't be read (gone, refused).</summary>
+    /// <param name="fullPath">The folder.</param>
     /// <param name="top">The library's own folder, where the work folder may be.</param>
     public static FolderSignature? Read(string fullPath, bool top)
     {

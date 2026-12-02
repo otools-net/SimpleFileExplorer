@@ -27,6 +27,7 @@ public sealed class ThumbnailService
     private CancellationTokenSource _cancel = new();
     private int _rendering;
 
+    /// <summary>The service; it follows changes of the thumbnail settings.</summary>
     public ThumbnailService(
         LibraryPaths paths,
         MediaClassifier classifier,
@@ -49,6 +50,7 @@ public sealed class ThumbnailService
     /// <summary>Limits concurrent ffmpeg runs, for every library together (<see cref="FfmpegLimits"/>).</summary>
     private SemaphoreSlim Concurrency() => _limits.Thumbnails(Options.MaxConcurrency);
 
+    /// <summary>Thumbnails are turned on in the settings.</summary>
     public bool IsEnabled => Options.Enabled;
 
     /// <summary>True when thumbnails can be generated (enabled and ffmpeg found).</summary>
@@ -196,6 +198,7 @@ public sealed class ThumbnailService
         }
     }
 
+    /// <summary>Where the thumbnail of <paramref name="sourceFullPath"/> is kept.</summary>
     public string GetCachePath(string sourceFullPath) =>
         Path.Combine(Options.CacheDirectory, ShardedPath(CacheKey(sourceFullPath)) + ".bin");
 

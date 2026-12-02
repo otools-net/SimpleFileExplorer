@@ -4,6 +4,7 @@ using Otools.Net.Sfe.Core.Upgrades.Steps.V1_82_0;
 
 namespace Otools.Net.Sfe.Core.Upgrades.Steps;
 
+/// <summary>The upgrade steps SFE has.</summary>
 public static class UpgradeSteps
 {
     /// <summary>Every step, by version (the order they run in).</summary>

@@ -12,6 +12,10 @@ public static class SyncDecision
 {
     private static readonly TimeSpan DateSlack = TimeSpan.FromSeconds(2);
 
+    /// <summary>What a run does with a file of the source.</summary>
+    /// <param name="source">The source's file.</param>
+    /// <param name="target">The file of its name at the target; null when there is none.</param>
+    /// <param name="record">What the last run wrote for it; null when nothing.</param>
     /// <param name="sameHashes">The source and the target give content hashes of the same kind.</param>
     public static SyncAction Decide(TransferEntry source, TransferEntry? target, SyncRecord? record, bool sameHashes)
     {
