@@ -8,20 +8,28 @@ namespace Otools.Net.Sfe.Core.Options;
 /// </summary>
 public sealed class MailOptions
 {
+    /// <summary>The SMTP port when none is set: 587, the submission port.</summary>
     public const int DefaultPort = 587;
+
+    /// <summary>The longest sender's name (<see cref="FromName"/>).</summary>
     public const int MaxNameLength = 100;
+
+    /// <summary>The longest SMTP account name (<see cref="UserName"/>).</summary>
     public const int MaxUserNameLength = 256;
 
     /// <summary>The longest host name (RFC 1035).</summary>
     public const int MaxHostLength = 253;
 
+    /// <inheritdoc cref="MailTransport"/>
     public MailTransport Transport { get; set; } = MailTransport.None;
 
     /// <summary>The SMTP server's name or address (<c>smtp.example.com</c>).</summary>
     public string? Host { get; set; }
 
+    /// <summary>The SMTP server's port.</summary>
     public int Port { get; set; } = DefaultPort;
 
+    /// <inheritdoc cref="MailSecurity"/>
     public MailSecurity Security { get; set; } = MailSecurity.Auto;
 
     /// <summary>The SMTP account; empty: the server takes mail without signing in (a relay of the network).</summary>

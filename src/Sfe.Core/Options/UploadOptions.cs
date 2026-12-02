@@ -1,5 +1,6 @@
 namespace Otools.Net.Sfe.Core.Options;
 
+/// <summary>Uploads: the largest file, and how long an unfinished one is kept.</summary>
 public sealed class UploadOptions
 {
     /// <summary>The largest file one may upload (megabytes); 0 = no limit (only the free space kept counts).</summary>

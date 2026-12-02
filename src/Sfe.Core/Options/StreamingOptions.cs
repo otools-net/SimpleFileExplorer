@@ -7,6 +7,7 @@ namespace Otools.Net.Sfe.Core.Options;
 /// </summary>
 public sealed class StreamingOptions
 {
+    /// <inheritdoc cref="StreamingMode"/>
     public StreamingMode Mode { get; set; } = StreamingMode.Fallback;
 
     /// <summary>

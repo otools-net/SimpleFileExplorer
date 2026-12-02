@@ -2,9 +2,11 @@ using System.Text.Json.Serialization;
 
 namespace Otools.Net.Sfe.Core.Options;
 
+/// <summary>Which folders are kept awake (<see cref="KeepAliveOptions.Mode"/>).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<KeepAliveMode>))]
 public enum KeepAliveMode
 {
+    /// <summary>No folder is kept awake.</summary>
     Off,
 
     /// <summary>

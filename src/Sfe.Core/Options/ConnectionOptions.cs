@@ -7,8 +7,13 @@ namespace Otools.Net.Sfe.Core.Options;
 /// </summary>
 public sealed class ConnectionOptions
 {
+    /// <summary>The level of a connection private to its owner (<see cref="Levels"/>).</summary>
     public const string AccountLevel = "account";
+
+    /// <summary>The level of a connection a library's members use (<see cref="Levels"/>).</summary>
     public const string LibraryLevel = "library";
+
+    /// <summary>The level of a connection offered to the libraries (<see cref="Levels"/>).</summary>
     public const string ServerLevel = "server";
 
     /// <summary>
@@ -49,6 +54,7 @@ public sealed class ConnectionOptions
     /// </summary>
     public int SessionsPerServer { get; set; } = DefaultSessionsPerServer;
 
+    /// <summary><see cref="SessionsPerServer"/> when the configuration doesn't say.</summary>
     public const int DefaultSessionsPerServer = 4;
 
     /// <inheritdoc cref="ConnectionCacheOptions"/>

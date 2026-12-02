@@ -1,5 +1,6 @@
 namespace Otools.Net.Sfe.Core.Options;
 
+/// <summary>The trash: how long it keeps what was deleted.</summary>
 public sealed class TrashOptions
 {
     /// <summary>

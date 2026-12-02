@@ -43,6 +43,7 @@ public sealed class ReadingOptions
             LineNumbers = false,
         };
 
+    /// <summary>A copy of these settings, with copies of their profiles.</summary>
     public ReadingOptions Copy() =>
         new()
         {

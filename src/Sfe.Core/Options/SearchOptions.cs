@@ -1,8 +1,12 @@
 namespace Otools.Net.Sfe.Core.Options;
 
+/// <summary>Search: the pages of results, the explanation of a search and the history kept.</summary>
 public sealed class SearchOptions
 {
+    /// <summary>Results on a page when the web client doesn't ask for another number.</summary>
     public int DefaultPageSize { get; set; } = 120;
+
+    /// <summary>The most results a page may hold, whatever the web client asks.</summary>
     public int MaxPageSize { get; set; } = 1000;
 
     /// <summary>

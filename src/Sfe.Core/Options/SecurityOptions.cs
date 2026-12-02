@@ -40,6 +40,7 @@ public sealed class SecurityOptions
     /// </summary>
     public int MaxFailedSignIns { get; set; } = 5;
 
+    /// <summary>Minutes an address stays locked out of an account after <see cref="MaxFailedSignIns"/>.</summary>
     public int LockoutMinutes { get; set; } = 15;
 
     /// <summary>

@@ -6,9 +6,16 @@ namespace Otools.Net.Sfe.Core.Options;
 /// </summary>
 public sealed class KeepAliveOptions
 {
+    /// <summary>The shortest <see cref="IntervalSeconds"/>.</summary>
     public const int MinIntervalSeconds = 10;
+
+    /// <summary>The longest <see cref="IntervalSeconds"/>.</summary>
     public const int MaxIntervalSeconds = 3600;
+
+    /// <summary>The shortest <see cref="TimeoutSeconds"/>.</summary>
     public const int MinTimeoutSeconds = 1;
+
+    /// <summary>The longest <see cref="TimeoutSeconds"/>.</summary>
     public const int MaxTimeoutSeconds = 300;
 
     /// <summary>Off by default: an install upgraded on a share changes nothing until it is turned on.</summary>

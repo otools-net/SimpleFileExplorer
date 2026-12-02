@@ -25,6 +25,7 @@ public sealed class FileManagementOptions
     /// </summary>
     public bool DeletePermanently { get; set; }
 
+    /// <inheritdoc cref="TrashOptions"/>
     public TrashOptions Trash { get; set; } = new();
 
     /// <summary>
@@ -32,6 +33,7 @@ public sealed class FileManagementOptions
     /// </summary>
     public int MinimumFreeSpaceMegabytes { get; set; } = 1024;
 
+    /// <inheritdoc cref="UploadOptions"/>
     public UploadOptions Uploads { get; set; } = new();
 
     /// <summary>

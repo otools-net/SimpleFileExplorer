@@ -1,8 +1,12 @@
 namespace Otools.Net.Sfe.Core.Options;
 
+/// <summary>Browsing the library: the pages of a folder's listing, its cards and what they show.</summary>
 public sealed class BrowseOptions
 {
+    /// <summary>Items on a page of a folder's listing when the web client doesn't ask for another number.</summary>
     public int DefaultPageSize { get; set; } = 120;
+
+    /// <summary>The most items a page of a folder's listing may hold, whatever the web client asks.</summary>
     public int MaxPageSize { get; set; } = 1000;
 
     /// <summary>

@@ -1,5 +1,6 @@
 namespace Otools.Net.Sfe.Core.Options;
 
+/// <summary>Tags: the history of their changes and the lists of the sidebar.</summary>
 public sealed class TagOptions
 {
     /// <summary>

@@ -6,7 +6,10 @@ namespace Otools.Net.Sfe.Core.Options;
 /// </remarks>
 public sealed class FileTypeOptions
 {
+    /// <summary>The extensions of images when the configuration names none.</summary>
     public static readonly string[] DefaultImages = ["bmp", "gif", "jpeg", "jpg", "png", "tif", "tiff", "webp", "avif"];
+
+    /// <summary>The extensions of videos when the configuration names none.</summary>
     public static readonly string[] DefaultVideos =
     [
         "3gp",
@@ -22,10 +25,17 @@ public sealed class FileTypeOptions
         "webm",
         "wmv",
     ];
+
+    /// <summary>The extensions of audio files when the configuration names none.</summary>
     public static readonly string[] DefaultAudio = ["aac", "flac", "m4a", "mp3", "ogg", "opus", "wav"];
 
+    /// <summary>The extensions (without the dot) of the files shown as images.</summary>
     public List<string> Images { get; set; } = [];
+
+    /// <summary>The extensions (without the dot) of the files played as videos.</summary>
     public List<string> Videos { get; set; } = [];
+
+    /// <summary>The extensions (without the dot) of the files played as audio.</summary>
     public List<string> Audio { get; set; } = [];
 
     /// <summary>

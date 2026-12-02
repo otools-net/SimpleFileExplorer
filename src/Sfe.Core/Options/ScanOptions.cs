@@ -1,5 +1,6 @@
 namespace Otools.Net.Sfe.Core.Options;
 
+/// <summary>Scans: what the indexer leaves out, how many folders at once, and what it reads of each file.</summary>
 public sealed class ScanOptions
 {
     /// <summary>Folder names skipped by the indexer.</summary>

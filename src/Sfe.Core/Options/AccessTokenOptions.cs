@@ -6,7 +6,10 @@ namespace Otools.Net.Sfe.Core.Options;
 /// </summary>
 public sealed class AccessTokenOptions
 {
+    /// <summary>The highest <see cref="MaxLifetimeDays"/> a setting may give, in days.</summary>
     public const int MaxLifetimeDaysLimit = 3650;
+
+    /// <summary>The highest <see cref="MaxPerAccount"/> a setting may give.</summary>
     public const int MaxPerAccountLimit = 1000;
 
     /// <summary>Off: no token is made, and those already made don't work (they are kept).</summary>

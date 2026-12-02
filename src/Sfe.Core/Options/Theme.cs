@@ -11,6 +11,10 @@ public enum Theme
 {
     /// <summary>Follows the light or dark mode of the device.</summary>
     System,
+
+    /// <summary>Always dark.</summary>
     Dark,
+
+    /// <summary>Always light.</summary>
     Light,
 }

@@ -6,6 +6,7 @@ namespace Otools.Net.Sfe.Core.Options;
 /// </summary>
 public sealed class SfeOptions
 {
+    /// <summary>The configuration section of these options (<c>Sfe</c>).</summary>
     public const string SectionName = "Sfe";
 
     /// <summary>
@@ -51,30 +52,79 @@ public sealed class SfeOptions
     /// </summary>
     public string InstallationFile { get; set; } = "data/installation.json";
 
+    /// <inheritdoc cref="DatabaseOptions"/>
     public DatabaseOptions Database { get; set; } = new();
+
+    /// <inheritdoc cref="BrowseOptions"/>
     public BrowseOptions Browse { get; set; } = new();
+
+    /// <inheritdoc cref="SearchOptions"/>
     public SearchOptions Search { get; set; } = new();
+
+    /// <inheritdoc cref="ScanOptions"/>
     public ScanOptions Scan { get; set; } = new();
+
+    /// <inheritdoc cref="KeepAliveOptions"/>
     public KeepAliveOptions KeepAlive { get; set; } = new();
+
+    /// <inheritdoc cref="FileTypeOptions"/>
     public FileTypeOptions FileTypes { get; set; } = new();
+
+    /// <inheritdoc cref="ThumbnailOptions"/>
     public ThumbnailOptions Thumbnails { get; set; } = new();
+
+    /// <inheritdoc cref="TrickplayOptions"/>
     public TrickplayOptions Trickplay { get; set; } = new();
+
+    /// <inheritdoc cref="TagOptions"/>
     public TagOptions Tags { get; set; } = new();
+
+    /// <inheritdoc cref="PlayerOptions"/>
     public PlayerOptions Player { get; set; } = new();
+
+    /// <inheritdoc cref="StreamingOptions"/>
     public StreamingOptions Streaming { get; set; } = new();
+
+    /// <inheritdoc cref="FileTrackingOptions"/>
     public FileTrackingOptions FileTracking { get; set; } = new();
+
+    /// <inheritdoc cref="AppearanceOptions"/>
     public AppearanceOptions Appearance { get; set; } = new();
+
+    /// <inheritdoc cref="ReadingOptions"/>
     public ReadingOptions Reading { get; set; } = new();
+
+    /// <inheritdoc cref="TaskOptions"/>
     public TaskOptions Tasks { get; set; } = new();
+
+    /// <inheritdoc cref="LogOptions"/>
     public LogOptions Logs { get; set; } = new();
+
+    /// <inheritdoc cref="EditorOptions"/>
     public EditorOptions Editor { get; set; } = new();
+
+    /// <inheritdoc cref="FileManagementOptions"/>
     public FileManagementOptions Files { get; set; } = new();
+
+    /// <inheritdoc cref="SetupOptions"/>
     public SetupOptions Setup { get; set; } = new();
+
+    /// <inheritdoc cref="SecurityOptions"/>
     public SecurityOptions Security { get; set; } = new();
+
+    /// <inheritdoc cref="RightOptions"/>
     public RightOptions Rights { get; set; } = new();
+
+    /// <inheritdoc cref="TenantOptions"/>
     public TenantOptions Tenants { get; set; } = new();
+
+    /// <inheritdoc cref="BackupOptions"/>
     public BackupOptions Backup { get; set; } = new();
+
+    /// <inheritdoc cref="ConnectionOptions"/>
     public ConnectionOptions Connections { get; set; } = new();
+
+    /// <inheritdoc cref="MailOptions"/>
     public MailOptions Mail { get; set; } = new();
 
     /// <summary>

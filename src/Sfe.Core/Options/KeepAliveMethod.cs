@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace Otools.Net.Sfe.Core.Options;
 
+/// <summary>How a network folder is kept awake (<see cref="KeepAliveOptions.Method"/>).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<KeepAliveMethod>))]
 public enum KeepAliveMethod
 {

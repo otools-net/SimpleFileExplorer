@@ -1,7 +1,9 @@
 namespace Otools.Net.Sfe.Core.Options;
 
+/// <summary>Thumbnails: whether they are made, their size, the folders left out, and how ffmpeg makes them.</summary>
 public sealed class ThumbnailOptions
 {
+    /// <summary>Thumbnails are made and shown.</summary>
     public bool Enabled { get; set; } = true;
 
     /// <summary>
@@ -54,5 +56,6 @@ public sealed class ThumbnailOptions
     /// <summary>Thumbnails generated concurrently.</summary>
     public int MaxConcurrency { get; set; } = 2;
 
+    /// <summary>Seconds ffmpeg may take over one thumbnail before it is stopped.</summary>
     public int TimeoutSeconds { get; set; } = 30;
 }

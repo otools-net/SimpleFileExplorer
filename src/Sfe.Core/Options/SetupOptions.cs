@@ -37,6 +37,7 @@ public sealed class SetupOptions
     /// <summary><see cref="Code"/> comes from <see cref="CodeFile"/>, not from the configuration.</summary>
     public bool CodeIsGenerated { get; internal set; }
 
+    /// <summary><see cref="Code"/> is set and long enough (<see cref="MinimumCodeLength"/>).</summary>
     public bool HasUsableCode => Code is { } code && code.Trim().Length >= MinimumCodeLength;
 
     /// <summary>
