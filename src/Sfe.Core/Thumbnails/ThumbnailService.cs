@@ -170,7 +170,7 @@ public sealed class ThumbnailService
             Interlocked.Increment(ref _rendering);
             try
             {
-                rendered = await GenerateAsync(source, kind, cacheFile, cancellationToken);
+                rendered = await TryGenerateAsync(source, kind, cacheFile, cancellationToken);
             }
             finally
             {
@@ -205,7 +205,11 @@ public sealed class ThumbnailService
         return cache.Exists && cache.LastWriteTimeUtc >= source.LastWriteTimeUtc;
     }
 
-    private async Task<bool> GenerateAsync(
+    /// <summary>
+    /// The thumbnail rendered into <paramref name="cacheFile"/>; false when none could be (a failure is logged and
+    /// nothing is cached, so the next request tries again).
+    /// </summary>
+    private async Task<bool> TryGenerateAsync(
         string source,
         ItemKind kind,
         string cacheFile,
