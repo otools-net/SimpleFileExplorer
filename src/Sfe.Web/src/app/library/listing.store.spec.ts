@@ -728,5 +728,44 @@ describe('ListingStore', () => {
 
             expect(store.items().map((i) => i.path)).toEqual(['Folder', 'New', 'a.jpg', 'b.mp4', 'c.txt', 'd.jpg']);
         });
+
+        it('renames an item in place, selected still, a range then extending from its new name', async () => {
+            api.browse.mockResolvedValue(listing([folder, a, b, c]));
+            await store.load();
+            store.select(a, true);
+
+            const renamed = item('a2.jpg');
+            store.applyRenamed(a.path, renamed);
+
+            expect(store.revealed()).toBe('a2.jpg');
+            store.select(c, true, true);
+            expect(store.items().map((i) => i.path)).toEqual(['Folder', 'a2.jpg', 'b.mp4', 'c.txt']);
+            expect(store.selectedItems()).toEqual([renamed, b, c]);
+        });
+
+        it('takes removed items out of the counts and the selection, a range then selecting one item', async () => {
+            api.browse.mockResolvedValue(listing([folder, a, b, c], { directoryCount: 1, fileCount: 3 }));
+            await store.load();
+            store.select(a, true);
+            store.select(b, true);
+
+            store.applyRemoved([folder.path, b.path]);
+            store.select(c, true, true);
+
+            expect(store.items()).toEqual([a, c]);
+            expect(store.selectedItems()).toEqual([a, c]);
+            expect(store.listing()).toMatchObject({ total: 2, directoryCount: 0, fileCount: 2 });
+            expect(store.total()).toEqual({ count: 2, capped: false });
+        });
+
+        it('gives a file saved over its new size, time and picture size', async () => {
+            api.browse.mockResolvedValue(listing([a, b]));
+            await store.load();
+
+            store.applySaved(a.path, { size: 5, modified: '2026-12-01T10:00:00Z', width: 8, height: 6 });
+
+            expect(store.items()[0]).toMatchObject({ size: 5, modified: '2026-12-01T10:00:00Z', width: 8, height: 6 });
+            expect(store.items()[1]).toBe(b);
+        });
     });
 });
