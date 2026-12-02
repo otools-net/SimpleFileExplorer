@@ -9,7 +9,7 @@ import { SettingField, SettingGroup, SIMPLE_SETTINGS, TABS } from './settings-sc
 import { lockedNote, refusedSummary } from './settings-texts';
 import { controlsOf, lockedKeys } from './setting-values';
 import { editsOf, LevelEdits, withoutLevel } from './level-edits';
-import { fieldsByKey, presetsByFill, tabsByKey } from './settings-keys';
+import { fieldsByKey, isSimpleGroup, presetsByFill, tabsByKey } from './settings-keys';
 import { SettingsSaving } from './settings-saving';
 import { SettingsHistories } from './settings-histories';
 
@@ -20,9 +20,6 @@ export type ControlValue = string | boolean;
 
 /** What a save came to: `invalid` = errors are shown by their fields. */
 export type SaveOutcome = 'saved' | 'invalid' | 'failed';
-
-export const settingFieldId = (key: string) => `setting-${key.replaceAll('.', '-')}`;
-export const isSimpleGroup = (group: SettingGroup) => group.fields.some((field) => SIMPLE_SETTINGS.has(field.key));
 
 /**
  * The server settings being edited on the administration page. Each tab of settings-schema.ts shows in its own

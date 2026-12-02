@@ -22,7 +22,7 @@ import { ConfigService } from '../core/config.service';
 import { ThemeService } from '../core/theme.service';
 import { LogsSectionComponent } from '../logs/logs-section.component';
 import { SettingsForm } from '../settings/settings-form.service';
-import { settingFieldId } from '../settings/settings-form.service';
+import { settingFieldId } from '../settings/settings-keys';
 import { SettingsPanelComponent } from '../settings/settings-panel.component';
 import { SIMPLE_SETTINGS, TABS } from '../settings/settings-schema';
 import { EmptyStateComponent } from '../shared/empty-state.component';

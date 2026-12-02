@@ -188,6 +188,7 @@ export interface NextRun {
     schedule: TaskSchedule | null;
 }
 
+/** The next run of a task (see `NextRun`); null when none is planned. */
 export function nextRunOf(task: TaskInfo, schedules: TaskSchedule[]): NextRun | null {
     let next: NextRun | null = task.automaticNextRun ? { at: task.automaticNextRun, schedule: null } : null;
     for (const schedule of schedules) {
@@ -229,6 +230,7 @@ export function fromLocalInputs(date: string, time: string): string | null {
 /** The repeat choices of the schedule form; "daily" is a weekly schedule on every day. */
 export type RepeatChoice = 'once' | 'interval' | 'daily' | 'weekly';
 
+/** The form's repeat choice of a schedule: a weekly one on every day is "daily". */
 export function repeatOf(kind: ScheduleKind, days: number): RepeatChoice {
     return kind === 'weekly' && (days & ALL_DAYS) === ALL_DAYS ? 'daily' : kind;
 }

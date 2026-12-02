@@ -64,6 +64,7 @@ export function partsEntry(shown: PartShown | null, loading: boolean, moves: Par
     };
 }
 
+/** The toolbar entry that keeps the end of a growing file in view. */
 export function followEntry(following: boolean, toggle: () => void): MenuEntry {
     const texts = textViewTexts;
     return {
@@ -76,11 +77,13 @@ export function followEntry(following: boolean, toggle: () => void): MenuEntry {
     };
 }
 
+/** The toolbar entry that wraps long lines or lets them scroll. */
 export function wrapEntry(on: boolean, toggle: () => void): MenuEntry {
     const texts = textViewTexts;
     return { id: 'wrap', label: texts.wrap(), icon: 'wrap', title: texts.wrapHint(), checked: on, run: toggle };
 }
 
+/** The toolbar entry that asks for a line number to go to. */
 export function goToLineEntry(disabled: boolean, goToLine: () => void): MenuEntry {
     return {
         id: 'goToLine',

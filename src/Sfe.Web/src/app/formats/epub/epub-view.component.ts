@@ -46,6 +46,7 @@ export function readPlace(path: string): string | null {
     return typeof place === 'string' && place.startsWith('epubcfi(') ? place : null;
 }
 
+/** Keeps where `path` was left, for the last `MAX_PLACES` books read in this browser. */
 export function writePlace(path: string, cfi: string): void {
     const places = readPlaces();
     delete places[path];

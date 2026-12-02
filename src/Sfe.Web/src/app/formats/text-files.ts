@@ -235,6 +235,7 @@ export const TEXT_NAMES: ReadonlySet<string> = new Set([
  */
 const libraryTextExtensions = signal<ReadonlySet<string>>(new Set());
 
+/** Takes the library's own text extensions from its config, lower case and without a dot. */
 export function setTextExtensions(extensions: readonly string[] | null | undefined): void {
     libraryTextExtensions.set(
         new Set((extensions ?? []).map((extension) => extension.toLowerCase().replace(/^\./, ''))),
@@ -280,6 +281,7 @@ export const PROSE_NAMES: ReadonlySet<string> = new Set([
     'install',
 ]);
 
+/** The file is prose to read (a readme, Markdown…): shown with the prose reading profile. */
 export function isProseFile(item: LibraryItem): boolean {
     return (
         item.kind === 'file' && (PROSE_NAMES.has(item.name.toLowerCase()) || PROSE_EXTENSIONS.has(extensionOf(item)))

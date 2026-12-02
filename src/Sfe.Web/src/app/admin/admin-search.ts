@@ -36,10 +36,10 @@ export function resultsCount(count: number): string {
 }
 
 /** Lower case without accents, so that "theme" finds "Thème" and the other way round. */
-export const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+export const normalize = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /** The words of a query, normalized. */
-export const searchWords = (query: string) => normalize(query).split(/\s+/).filter(Boolean);
+export const searchWords = (query: string): string[] => normalize(query).split(/\s+/).filter(Boolean);
 
 /** Everything of a setting a search looks in, besides its title. */
 function fieldText(field: SettingField, group: SettingGroup): string[] {

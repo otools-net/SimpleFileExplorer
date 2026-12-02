@@ -50,6 +50,7 @@ export function showMoreLabel(count: number): string {
     return icu($localize`Show {count, number} more`, { count });
 }
 
+/** The line under a cut list: "20 of 350 shown". */
 export function shownOf(shown: number, total: number): string {
     return icu($localize`{shown, number} of {total, number} shown`, { shown, total });
 }

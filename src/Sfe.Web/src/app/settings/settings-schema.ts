@@ -165,12 +165,14 @@ export const TABS: SettingTab[] = [
     TOKEN_SETTINGS,
 ];
 
+/** The value at a dotted key (`reading.theme`); undefined when a part is missing. */
 export function getValue(values: unknown, key: string): unknown {
     return key
         .split('.')
         .reduce<unknown>((value, part) => (value as Record<string, unknown> | undefined)?.[part], values);
 }
 
+/** Sets the value at a dotted key; its parent objects must exist. */
 export function setValue(values: Record<string, unknown>, key: string, value: unknown): void {
     const parts = key.split('.');
     const last = parts.pop()!;

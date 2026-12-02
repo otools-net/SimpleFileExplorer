@@ -382,6 +382,7 @@ export class FileTransfers {
     }
 }
 
+/** The job has ended, whether done or cancelled. */
 export function finished(job: FileJobView): boolean {
     return job.state === 'completed' || job.state === 'cancelled';
 }

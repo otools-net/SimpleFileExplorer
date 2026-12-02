@@ -326,7 +326,7 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   `TryRecordEndAsync` (bare, the file's others leave out cancellation), `BrowserLauncher.cs` `:68`, `:82`,
   `Program.cs` `SetupStillRequiredAsync`, `NewInstallAsync` (not logged), `LibraryBrowser.cs:187` and
   `FolderWatchers.cs:130` (a listener's exception dropped without a log)
-- [ ] Doc comments on public members and exported functions, by folder: `Core/Files` (`Compression` aside),
+- [x] Doc comments on public members and exported functions, by folder: `Core/Files` (`Compression` aside),
   `Transfers`, `Sync` done (2026-12-02; `dotnet build src/Sfe.Core/Sfe.Core.csproj --no-incremental
   -p:GenerateDocumentationFile=true` lists the CS1591 left), then the rest (many `<inheritdoc/>`). Then
   `Files/Compression`, `Settings`, `Options`, `Access` (2026-12-02: Sfe.Core CS1591 ~1319 -> 823; settings models and
@@ -336,14 +336,16 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   `doc-warnings.mjs`, `add-doc-comments.py`). The rest of Sfe.Core (2026-12-02/03: 842 -> 0, CS1591 and CS1573;
   overrides and interface members `<inheritdoc/>` by `inherit-doc-spec.py`; `AccessDbContext.Connections.cs` split
   first). Sfe.Api (2026-12-02: 575 -> 0; `ConnectionWriteEndpoints.Transfer.cs` split first; OpenAPI and routes
-  identical: neither project writes its documentation file; `Sfe.Client` had none missing). Left: the client's
-  exported functions
+  identical: neither project writes its documentation file; `Sfe.Client` had none missing). The client's exported
+  functions (2026-12-02: 54 -> 0, `ts-exports.mjs`; `settingFieldId`, `isSimpleGroup` moved to `settings-keys.ts`
+  to keep `settings-form.service.ts` under 400 lines)
 - [ ] Section banners gone with their splits: none left in C#; 31 CSS files of one section got a plain header
   comment (2026-12-02); those of `reader.css` (12), `file-management.css` (3) and `admin.css` (2) gone with their
   splits. Left: `account.css` 3, `files.css` 3, `folders.css` 3, `base.css` 1 (files under 400 lines: a header
   comment each, or a folder of parts with `split-css.mjs`); TS: `listing.store` 4, `search-box` 2,
   `viewer` 2, `operations-panel`, `quick-links`, `search-explain`, `search-query` 1 each
-- [ ] Client: `)!` assertions, `any`, member order, `protected`/`readonly`, return types
+- [ ] Client: `)!` assertions, `any`, member order, `protected`/`readonly`; return types of exported functions done
+  (2026-12-02: 7 -> 0, `ts-exports.mjs --returns`)
 - [ ] Async: suffixes and `CancellationToken`: the parameters named `token` renamed `cancellationToken` in `src`
   (107, 2026-12-02); suffixes to check
 - [x] Server test files over 800 lines split (2026-12-01): `ApiTests` into 7 classes by subject and `AccessTests`

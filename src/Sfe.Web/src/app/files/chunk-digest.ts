@@ -31,5 +31,5 @@ export async function readChunk(file: Blob, start: number, size: number): Promis
 }
 
 /** A chunk refused for good (400), not one found damaged on the way (`chunk-digest`: sent again, as a try). */
-export const isRefusedChunk = (error: unknown) =>
+export const isRefusedChunk = (error: unknown): boolean =>
     error instanceof ApiError && error.status === 400 && error.type !== 'chunk-digest';

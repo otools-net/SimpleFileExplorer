@@ -21,6 +21,7 @@ export function usedShare(usage: StorageUsage): number | null {
     return Math.min(1, Math.max(0, usage.used / usage.total));
 }
 
+/** How full the bar shows the storage for the share used (null: not known). */
 export function storageLevel(share: number | null): StorageLevel {
     if (share === null || share < NEARLY_FULL) return 'normal';
     return share < FULL ? 'nearly-full' : 'full';

@@ -30,6 +30,7 @@ export function moveToNextColumn(columns: readonly string[][], id: string): stri
     });
 }
 
+/** The columns without the card `id`. */
 export function removeCard(columns: readonly string[][], id: string): string[][] {
     return columns.map((column) => column.filter((other) => other !== id));
 }

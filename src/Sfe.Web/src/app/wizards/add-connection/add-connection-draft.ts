@@ -42,6 +42,7 @@ export interface AddConnectionDraft {
     code: string;
 }
 
+/** An empty draft: nothing chosen yet. */
 export function initialDraft(): AddConnectionDraft {
     return {
         kind: '',

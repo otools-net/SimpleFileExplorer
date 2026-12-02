@@ -1,4 +1,4 @@
-import { SettingField, SettingTab } from './settings-schema';
+import { SettingField, SettingGroup, SettingTab, SIMPLE_SETTINGS } from './settings-schema';
 
 /** The fields of `tabs` by key. */
 export function fieldsByKey(tabs: readonly SettingTab[]): Map<string, SettingField> {
@@ -27,3 +27,9 @@ export function presetsByFill(fields: ReadonlyMap<string, SettingField>): Map<st
         ),
     );
 }
+
+/** The id of a setting's field on the page (its link target). */
+export const settingFieldId = (key: string): string => `setting-${key.replaceAll('.', '-')}`;
+/** The group holds one of the most used settings, shown before "Show all". */
+export const isSimpleGroup = (group: SettingGroup): boolean =>
+    group.fields.some((field) => SIMPLE_SETTINGS.has(field.key));

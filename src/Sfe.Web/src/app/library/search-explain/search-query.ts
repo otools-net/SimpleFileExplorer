@@ -91,6 +91,7 @@ here it is searched as a character.`,
     return { fullPath, groups, notes };
 }
 
+/** The trimmed, non-empty parts of `value` between separators that aren't inside quotes. */
 export function splitOutsideQuotes(value: string, separator: string): string[] {
     const parts: string[] = [];
     let start = 0;

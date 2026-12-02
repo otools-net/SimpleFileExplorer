@@ -197,6 +197,7 @@ export const EPUB_FORMAT: FileFormat = {
 /** The library plays Flash movies (`Player:Flash`, `config.flash`): a signal, so that listings follow. */
 const flashMovies = signal(false);
 
+/** Takes from the library's config whether it plays Flash movies. */
 export function setFlashMovies(enabled: boolean | null | undefined): void {
     flashMovies.set(enabled === true);
 }
@@ -224,6 +225,7 @@ export const ARCHIVE_FORMAT: FileFormat = {
 /** Only `PLACE_FORMATS` open: a connection is listed. */
 const placeFormatsOnly = signal(false);
 
+/** Limits the formats to `PLACE_FORMATS` while a connection is listed. */
 export function setPlaceFormatsOnly(only: boolean): void {
     placeFormatsOnly.set(only);
 }

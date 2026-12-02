@@ -12,6 +12,7 @@ const units = [
     $localize`:size unit, 1024⁴ bytes:TB`,
 ];
 
+/** A size in bytes as people read it ("1.5 MB"), in powers of 1024; empty for none. */
 export function formatSize(bytes: number | null | undefined): string {
     if (bytes === null || bytes === undefined) return '';
     let value = bytes;
@@ -28,10 +29,12 @@ export function formatResolution(width: number | null | undefined, height: numbe
     return width && height ? `${width}×${height}` : '';
 }
 
+/** A date and time in the browser's language, medium date and short time; empty for none. */
 export function formatDate(value: string | null | undefined): string {
     return value ? dateFormat.format(new Date(value)) : '';
 }
 
+/** The time of day of a moment, in the browser's language ("14:05"). */
 export function formatTime(value: string): string {
     return timeFormat.format(new Date(value));
 }

@@ -55,6 +55,7 @@ export function encodingNames(): Record<string, string> {
     };
 }
 
+/** The names of the kinds of line endings, by the server's key. */
 export function lineEndingNames(): Record<string, string> {
     return { lf: 'LF', crlf: 'CRLF', cr: 'CR', mixed: $localize`Mixed line endings` };
 }

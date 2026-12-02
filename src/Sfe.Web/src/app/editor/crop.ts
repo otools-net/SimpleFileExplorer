@@ -61,10 +61,12 @@ export function aspectRatio(id: string, size: Size): number | null {
     return match ? Number(match[1]) / Number(match[2]) : null;
 }
 
+/** The rectangle covering the whole picture. */
 export function fullRect(size: Size): Rect {
     return { x: 0, y: 0, width: size.width, height: size.height };
 }
 
+/** Both rectangles have the same place and size. */
 export function sameRect(a: Rect, b: Rect): boolean {
     return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
 }

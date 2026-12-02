@@ -100,6 +100,7 @@ export function cropFields(): [keyof Rect, string][] {
     ];
 }
 
+/** The message when the browser can't decode the picture to edit. */
 export function cannotOpenText(): string {
     return $localize`This browser can't open this picture for editing.`;
 }

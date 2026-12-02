@@ -80,6 +80,7 @@ export interface FileConflict {
 /** The answer of a file operation: the new or renamed item, or why it was not done. */
 export type FileOperationResult = LibraryItem | FileConflict;
 
+/** The file operation was not done: the answer says why, not the new item. */
 export function isFileConflict(result: FileOperationResult): result is FileConflict {
     return !('path' in result);
 }

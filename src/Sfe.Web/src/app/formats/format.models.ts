@@ -65,6 +65,7 @@ export interface TextAccess {
     permanent: boolean;
 }
 
+/** The text was saved (the answer is not a refusal). */
 export function isSaved(result: SaveTextResult): result is SavedText {
     return 'version' in result;
 }

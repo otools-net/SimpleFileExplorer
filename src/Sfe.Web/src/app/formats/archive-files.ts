@@ -8,6 +8,7 @@ import { extensionOf } from './file-extension';
  */
 const archiveSettings = signal<{ maxCompressedTarMegabytes: number } | null>(null);
 
+/** Takes the library's archive settings from its config (null: archives not explored). */
 export function setArchives(settings: { maxCompressedTarMegabytes: number } | null | undefined): void {
     archiveSettings.set(settings ?? null);
 }

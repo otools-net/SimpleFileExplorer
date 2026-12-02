@@ -44,7 +44,7 @@ export function groupsOf(sections: AdminSection[]): { id: AdminGroup; title: str
 export const ADMIN_GROUPS = groupsOf(ADMIN_SECTIONS);
 
 /** The id of a group's heading on the overview, the breadcrumbs' link to it. */
-export const groupId = (group: AdminGroup) => `admin-group-${group}`;
+export const groupId = (group: AdminGroup): string => `admin-group-${group}`;
 
 /** The sections and sub-pages a session sees: those with one of their rights (`canAny`). */
 export function visibleSections(canAny: (rights: readonly string[]) => boolean): AdminSection[] {

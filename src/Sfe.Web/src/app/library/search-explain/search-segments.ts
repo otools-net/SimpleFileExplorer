@@ -9,13 +9,14 @@ export type Segment =
 
 export type TermType = 'text' | 'tag' | 'extension' | 'size' | 'folder';
 
+/** A piece of plain text. */
 export const text = (value: string): Segment => ({ kind: 'text', text: value });
 
 /**
  * A place in a translated sentence where pieces go: `$localize` takes it as a named placeholder
  * (`${slot('size')}:size:`), so translators move it with the words, then `phrase` puts the pieces there.
  */
-export const slot = (name: string) => `\u0001${name}\u0001`;
+export const slot = (name: string): string => `\u0001${name}\u0001`;
 
 /** A translated sentence as pieces: its text, and `pieces[name]` where `slot(name)` is. */
 export function phrase(message: string, pieces: Record<string, Segment | Segment[]> = {}): Segment[] {

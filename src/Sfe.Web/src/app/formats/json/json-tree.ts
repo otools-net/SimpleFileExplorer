@@ -80,6 +80,7 @@ export function parseJson(text: string): JsonDocument {
     return { text, root, problems: problemsOf(text, errors), strict: false };
 }
 
+/** The node holds other values: an object or an array. */
 export function isContainer(node: Node): boolean {
     return node.type === 'object' || node.type === 'array';
 }

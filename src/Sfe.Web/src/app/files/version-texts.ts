@@ -53,10 +53,12 @@ export function restoredOverText(name: string): string {
     return $localize`“${name}:name:” is back as it was. Its content before is a version now.`;
 }
 
+/** The toast after a version was restored as a copy beside the file. */
 export function restoredCopyText(copy: string): string {
     return $localize`The version is restored as “${copy}:name:”.`;
 }
 
+/** The message when a version could not be restored, with the server's reason if any. */
 export function notRestoredText(reason: string | null | undefined): string {
     return reason
         ? $localize`Could not restore the version: ${reason}:reason:`

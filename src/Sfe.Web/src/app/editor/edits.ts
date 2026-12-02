@@ -64,6 +64,7 @@ function kindOf<T extends EditOperation>(operation: T): EditKind<T> {
     return EDIT_KINDS[operation.kind] as EditKind<T>;
 }
 
+/** One edit as the list of edits names it ("Rotate right"). */
 export function describeEdit(operation: EditOperation): string {
     return kindOf(operation).describe(operation);
 }

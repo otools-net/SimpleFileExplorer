@@ -5,6 +5,7 @@ import { phrase, Segment, slot, term } from './search-segments';
 /** A term the parser leaves out, or reads as text, with examples of what works. */
 export type IgnoredTerm = 'tag' | 'size' | 'type' | 'duration' | 'resolution' | 'extension';
 
+/** The note saying why a typed term was left out or read as text, with examples that work. */
 export function ignoredNote(kind: IgnoredTerm, token: string, negated: boolean): Segment[] {
     switch (kind) {
         case 'tag':

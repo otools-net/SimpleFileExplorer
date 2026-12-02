@@ -20,6 +20,7 @@ export function fieldErrors(error: unknown): Record<string, string> | null {
         : null;
 }
 
+/** `set` with `value` added (`on`) or removed, as a new set. */
 export function toggled<T>(set: ReadonlySet<T>, value: T, on: boolean): ReadonlySet<T> {
     const next = new Set(set);
     if (on) next.add(value);

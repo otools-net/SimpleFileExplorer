@@ -10,6 +10,7 @@ export function pathDepth(path: string): number {
     return path ? path.split('/').length : 0;
 }
 
+/** The folder holding `path` ('' for an item at the top of the library). */
 export function parentPath(path: string): string {
     return path.split('/').slice(0, -1).join('/');
 }
