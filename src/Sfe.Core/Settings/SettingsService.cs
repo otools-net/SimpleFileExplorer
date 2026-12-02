@@ -166,7 +166,7 @@ public sealed partial class SettingsService(
         if (errors.Count > 0)
             return (null, errors);
 
-        await WriteAsync(level, tenantId, userId, kept, sources, cancellationToken);
+        await WriteAsync(new SettingScope(level, tenantId, userId), kept, sources, cancellationToken);
         return (await GetAsync(level, tenantId, userId, canChange, cancellationToken), null);
     }
 
@@ -331,23 +331,22 @@ public sealed partial class SettingsService(
         return SettingKeys.Flatten(SettingKeys.ToJson(EditableSettings.From(configured)));
     }
 
+    /// <summary>Stores <paramref name="values"/> as the level's own values, for its library or user.</summary>
     private async Task WriteAsync(
-        SettingLevel level,
-        int? tenantId,
-        int? userId,
+        SettingScope scope,
         Dictionary<string, JsonNode?> values,
         SettingSources sources,
         CancellationToken cancellationToken
     )
     {
-        switch (level)
+        switch (scope.Level)
         {
             case SettingLevel.Server:
                 await store.SaveLayerAsync(values, store.Locked, cancellationToken);
                 layers!.NotifyChanged();
                 break;
             case SettingLevel.Tenant:
-                var tenant = Tenant(tenantId) ?? throw new InvalidOperationException("No library yet.");
+                var tenant = Tenant(scope.TenantId) ?? throw new InvalidOperationException("No library yet.");
                 // Locked settings keep their row (the lock pins the value) even when it equals the inherited one.
                 var rows = values.ToDictionary(
                     v => v.Key,
@@ -358,7 +357,7 @@ public sealed partial class SettingsService(
                 break;
             case SettingLevel.User:
                 await layers!.Rows.SaveUserAsync(
-                    userId ?? throw new InvalidOperationException("No user."),
+                    scope.UserId ?? throw new InvalidOperationException("No user."),
                     values,
                     cancellationToken
                 );
