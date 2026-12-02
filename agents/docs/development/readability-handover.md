@@ -5,54 +5,36 @@ Files: [readability-refactoring-plan](readability-refactoring-plan.md) (the chec
 [README](../../tools/readability/README.md)). For the next session that continues the plan; delete it with the plan
 (phase 8).
 
-## Where it stands (2026-12-01 evening, `edge`)
+## Where it stands (2026-12-02 night, `edge`)
 
 | Phase | State |
 |---|---|
 | 0–3 | done |
 | 4 Templates | done (template and client `.ts` lines over 120 at 0, no template over 400 lines) |
-| 5 Functions | nearly done: the server list except `FileJobs` (`RunAsync` 108, `ItemAsync` 96, `CopyAsync` 9 params, `MoveAsync` 8) and a few listed in the plan; the client except `uploads.add`/`upload`, `viewer`'s computed, `csv-view.onTableKeydown`, `quick-links.targetEntries` |
-| 6 Classes | in progress: `Trash`, `PathMoves`, `FileOperations`, `Uploads`, `TrickplayService`, `TagService`, `DirectoryIndexer`, `RelinkService` done; `ArchiveCatalog`, `ArchiveReader`, `Archives`, `SettingsService`, `LibraryBrowser`, `KeepAliveService` done on `readability-media` (see below); `FileJobs`, `AccessService`, `RightCatalog`, the big endpoints files and the client components open |
-| 7 Rules no tool measures | server test files over 800 lines split, client specs too; `catch (Exception)`, doc comments, async, client assertions open |
+| 5 Functions | server: no function over 60 lines or nested over 3; about 13 with more than 5 parameters left (`measure.mjs --area server`: `FileSearchService.SearchAsync` 8, `ArchiveReader.ReadThrough` 7 / `OpenEntry` 6, `FolderRuleService.SetAsync` / `BeginMoveAsync`, `Archives.WalkAsync`, `ArchiveCatalog.FindIn`, `ZipWriter.AddFileAsync`, `SettingsService.WriteAsync`, and constructors: `TrickplayService` 8, `ListingIndexer`, `ThumbnailService` 6); client: done |
+| 6 Classes | server: no class over 8 dependencies, no file over 400 lines; client: no heavy class, 16 files over 400 lines (`archive-view`, `video-player`, `viewer`, `context-menu`, `api.service`, `listing.store`, `formats`, …) |
+| 7 Rules no tool measures | test files over 800 lines split; `catch (Exception)`: `Files`, `Transfers`, `Sync` done; doc comments: `Core/Files`, `Transfers`, `Sync` done; `token` → `cancellationToken` done in `src`; open: the other folders' catches and doc comments, client assertions, `reader.css` |
 | 8 Checks | not started |
 | 9 Folders and namespaces | planned (after 6) |
 
-Still over the limits on `edge` (`measure.mjs`, before `readability-media` is in): server 15 files over 400 lines,
-5 functions over 60 lines, 31 with more than 5 parameters, 1 class over 8 dependencies; client 17 files over 400,
-3 long functions, 5 heavy classes; 8 style files over 400 (`reader.css` first).
+## Session of 2026-12-02 (night, unattended)
 
-## Work paused on 2026-12-01 (resume here)
+Everything the 2026-12-01 agents left was checked and integrated (media, files, api with the `AccessEndpoints`
+stash, client, the tests stash: `Recurrence`, `TaskHistory.Run`); both stashes dropped. Then, by the lead: `FileJobs`
+split (pinned first), `LibraryCopies` records, `FileEndpoints` / `ExploreEndpoints` / `SessionEndpoints` partials,
+the types of 8 security files into their files, `ZipWriter` partials, `csv-view.onTableKeydown` (pinned first), `ViewerMenu`,
+`VideoStreams`, `ScanCoordinator`, `LibraryBrowser.List` (`ListingOrder`), share-link and account-reset services
+records, doc comments of `Transfers` and `Sync`, and the `cancellationToken` rename. Nothing pushed.
 
-The session ran 4–5 agents in parallel, each in its own git worktree (`<tmp>` = the system temp folder), and the lead
-integrated their branches. Paused for usage limits; nothing pushed.
+Worktrees still there (`<tmp>/sfe-<name>`): `media`, `files`, `api`, `client`, `rtests`, `lead` (and a detached
+`api-base`). Every branch is on `edge` or behind it; remove them with `git worktree remove` when done
+(`client` has its own `node_modules`, from `npm ci`).
 
-| Branch (worktree `<tmp>/sfe-<name>`) | State at the pause | To do first |
-|---|---|---|
-| `readability-media` | 10 commits ready (`ArchiveCatalog` …`KeepAliveService`), rebased on `edge`, full suite passed on the branch | fast-forward `edge`, full suite, tick the plan (lines in its commit messages), `--write-baseline` |
-| `readability-files` | phase 7: `3901e3d6`, 4 commits after its phase 6 batch (on `edge`): broad catches in `Try…` methods (none narrowed), doc comments of `Core/Files`; targeted tests passed, no full suite yet | full suite and Linux, integrate; then docs of `Transfers` (49) and `Sync` (24), async names (`token` → `cancellationToken`, ~56), `ItemsBeingWritten.Raise` drops a listener's exception unlogged (decide) |
-| `readability-api` | `fdf54a04`, 5 commits: 6-parameter functions (services records, `MovedRules`), `RightCatalog` pinned (`RightCatalog/catalog.txt`) and split by area (655 → 79), `AccessService` partials (808 → 141), `LibraryEndpoints` split (no full suite on that one); the stash "api: AccessEndpoints split" (builds, references identical, untested) | full suite, then integrate; open: `FileSearchService.SearchAsync`, `FolderRuleService.SetAsync`/`BeginMoveAsync` (callers in `FileJobs`, `FileOperations`, ~60 tests), `SessionEndpoints`/`FileEndpoints`/`ExploreEndpoints` splits (drafts in the agent's temp folder, not building) |
-| `readability-client` | `e4e3431b`, 7 commits: `uploads.ts` split and `add`/`upload` in steps, `QuickLinksComponent`, `MainMenuComponent`, `FolderMenu`, `LibraryPageComponent` (dependencies ≤ 8); unit specs passed per commit | full web suite and the e2e quick set, then integrate; open: `ViewerComponent` (12), 15 files over 400 lines, the viewer computed, `csv-view.onTableKeydown`, client phase 7, the "Copy link" toast code written 3 times |
-| `readability-tests` | nothing new after batch 2 (on `edge`); the stash "batch3 wip" (`git stash list`): a `Recurrence` record for `ScheduleCalculator.Next`/`NextRuns` and `TaskHistory.Run(row)`, builds, untested | check and commit the stash; `catch (Exception)` in Connections, Mail, Tasks, Logs reviewed: none to narrow, the logged ones to move into `Try…` methods; ~386 public members without doc comments (many `<inheritdoc/>`) |
-| `readability-lead` | equal to `edge`; next: `FileJobs` (below) | |
-
-Stashes are shared by all worktrees: pick them by message from `git stash list`, apply each in its own
-worktree. Uncommitted on the main checkout at the pause: the plan, `readability.md` and this file (ticks of the last round),
-committed with the pause if the suite on `edge` passed; else check `git status` first.
-
-**Integrating a branch:** `git -C <worktree> status` clean, `git branch -f int-x <last checked commit>`,
-`git rebase edge int-x` (commits already on `edge` drop out), `git merge --ff-only int-x` on `edge`, then the full
-suite with the web client (`run.mjs dotnet web`; the first .NET build after client changes may fail with "No file
-exists for the asset": run it again), tick the plan, `measure.mjs --write-baseline`, commit. Never fast-forward to
-commits the agent hasn't reported as checked.
-
-**`FileJobs` (the lead's next item, phase 5 + 6 together):** pin `RunAsync`'s "the folder they would go to was not
-found" first (no test has it). Split planned: `FileJobs` keeps `Start`, `RunAsync` in steps and `Dispose`;
-`FileTransfers` (`ItemAsync`, merges), `JobMoves` (`MoveAsync`, `RemoveEmptiedAsync`), `JobCopies` (`CopyAsync`),
-`JobExtractions` (+ `ExtractedPlacing`), `JobCompressions` (+ zip placing), `IndexPathLength` (the index's path
-limit), `NoRoomException` in its own file; a `JobItem` record (path, source, destination, their library paths,
-folder) and a `JobTarget` (path, full) for the parameters; the copied folders kept on `JobRun`; `PartialItems`
-registered once and shared; every new class logs as `FileJobs`. Then `LibraryCopies.AfterAsync` (7) and
-`FolderAsync` (6) take the record.
+**Next items, in order:** `FileSearchService.SearchAsync` (8: a `SearchAsk` record with `ListingOrder`, about 57 test
+calls change), `FolderRuleService.SetAsync` / `BeginMoveAsync` (callers in `JobMoves`, `FileOperations`, about 60
+tests), `ArchiveReader.ReadThrough` / `OpenEntry` (limits in a record; tests name `maxSkipped:`);
+`SettingsService.WriteAsync` wants a `SettingScope` (level, library, user) through the whole settings API, a change
+of its own; then the client files over 400 lines and phase 7.
 
 **Sub-agents (if used again):** one batch per agent, then a fresh agent for the next (contexts fill up). Each works
 in its own worktree on its own files, commits there as `dev@otools.net`, runs the checks below, never edits
@@ -62,8 +44,7 @@ the plan, traps. Test runs share 2 slots machine-wide (`slots.mjs`); Linux runs 
 
 ## How to resume
 
-1. Integrate `readability-media` (table above), then each other branch as its agent's report or its last commits
-   show it checked.
+1. Run the three format checks; take the next items above.
 2. Take the open items of phases 5–7 from the plan's Progress list; tick each in the commit that does it.
 3. One function or one class per commit, message `claude: refactoring: …`; no `CHANGELOG.md` line, no version bump.
 4. Before a function whose paths no test pins, add the tests that pin them **in a commit before** the refactoring,
@@ -213,5 +194,17 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
   `prettier --check` flags untouched files there for the same reason.
 - `measure.mjs` counts characters; `awk length` counts bytes (curly quotes count 3).
 - `run.mjs web` leaves a `vitest.json` in its run folder: two runs' tests can be compared by name.
+- `run.mjs` and `references.mjs` work on the repository their own file is in: from a worktree, run the worktree's
+  copy (`node agents/tools/tests/run.mjs` there), not the main checkout's by its path, or the main checkout is tested.
+- Python reading its script from a Git Bash heredoc (`python - <<'EOF'`) reads it in the console's code page: curly
+  quotes then never match. Use `python -X utf8 -`; a backslash in the heredoc may still be eaten (write `chr(92)`).
+- A rename across many files (`token` → `cancellationToken`, 2026-12-02): rename the declarations, then let the
+  build's CS0103 errors (file, line, column) say each use to rename, round by round; a remaining `token` then binds to
+  its own declaration. A longer name can make CSharpier wrap a statement (IDE0011 braces) or push a function over 60
+  lines: run the format checks and `measure.mjs --check` after.
+- The e2e quick set in a worktree needs `npm ci` there first (no junction to the main `node_modules`); its first
+  server build fails with "No file exists for the asset" and is retried by itself.
+- Endpoint splits into partial files keep OpenAPI and routes identical, metadata included; a services record
+  (`[AsParameters]`) of services only kept them identical too (2026-12-02).
 - To integrate an agent's batch while it keeps working: `git branch -f int-x <its last reported commit>`,
   `git rebase edge int-x`, fast-forward `edge`. Its later rebase drops those commits as already applied.

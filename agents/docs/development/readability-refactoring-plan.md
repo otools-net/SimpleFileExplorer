@@ -249,6 +249,13 @@ Tidy, one component per commit, worst first (add one line per component when sta
     the long doc comment lines of 17 mail, security and access files (2026-12-01)
   - [x] `ScheduleCalculator.Next`/`NextRuns` (a `Recurrence` record), `TaskHistory.Run` (made from its started
     row) (2026-12-02)
+  - [x] `VideoStreams.TryBegin` and `Lease` (`StreamStart`), `ScanCoordinator.RunAsync` (`ScanAsked`, the scan in
+    `ScanAsync`), `LibraryBrowser.List` (`ListingOrder`), `ShareLinkEndpoints.ListTheirs`/`RevokeTheirs`
+    (`ShareLinkServices`), `AccountResetEndpoints.ResetAsync` (`AccountResetServices`) (2026-12-02). Left:
+    `FileSearchService.SearchAsync` (8), `ArchiveReader.ReadThrough` (7) / `OpenEntry`, `FolderRuleService.SetAsync`
+    / `BeginMoveAsync`, `Archives.WalkAsync`, `ArchiveCatalog.FindIn`, `ZipWriter.AddFileAsync`,
+    `SettingsService.WriteAsync` (wants a `SettingScope` through the settings API), constructors (`TrickplayService`,
+    `ListingIndexer`, `ThumbnailService`)
   - [x] `ArchiveCatalog.Fill` (`CreateTables`, `WriteEntries`; `Build`/`BuildInMemory` take a `CatalogSource`: 7 -> 4
     and 6 -> 4 parameters), `Search` and `FindIn` in steps (`FindIn` keeps 6 parameters: `ExploreEndpoints` calls
     it), `SevenZipList.EncodedSize` (pinned to the byte first, `SevenZipListTests`) (2026-12-02)
@@ -298,7 +305,10 @@ Tidy, one component per commit, worst first (add one line per component when sta
   in order first, `RightCatalogTests`): one internal class per area, `RightBuilders`; `LibraryEndpoints` (567 ->
   126): `BrowseEndpoints`, `FileLinkEndpoints`; `AccessEndpoints`: `AccessUserEndpoints`, `AccessGroupEndpoints`
   (OpenAPI and routes identical)
-- [ ] The other server files over 400 lines (one item each when started)
+- [x] The other server files over 400 lines (2026-12-02): `FileEndpoints` (858 -> 391: `.Jobs.cs`, `.Trash.cs`),
+  `ExploreEndpoints` (694 -> 335: `.Search.cs`, `.Unlock.cs`, `.Catalogs.cs`), `SessionEndpoints` (402 -> 271:
+  `.Recovery.cs`), `ZipWriter` (517 -> 273: `.Records.cs`, `.Streams.cs`); OpenAPI and routes identical. The types of
+  8 security and access files into their own files (`SplitTypes`)
 - [x] Client `LibraryPageComponent` (13 -> 8: `LibraryPageKeys`, `ListingNavigation`), `ViewerComponent` (12 -> 8:
   `ViewerMenu`), `MainMenuComponent` (11 -> 8: `SessionActions`), `FolderMenu` (9 -> 8: `FolderLinkMenu`),
   `QuickLinksComponent` (10 -> 6: `QuickLinkMenu`) (2026-12-02); `ItemMenu` was within limits
@@ -311,12 +321,13 @@ Tidy, one component per commit, worst first (add one line per component when sta
 - [ ] `catch (Exception)` reviewed by folder (narrowing = a fix commit with its test): `Files`, `Transfers`, `Sync`
   done (2026-12-02: none narrowed; best-effort catches moved into `Try…` methods); `Connections`, `Mail`, `Tasks`,
   `Logs` reviewed, none to narrow, their logged catches still to move into `Try…` methods
-- [ ] Doc comments on public members and exported functions, by folder: `Core/Files` done (2026-12-02;
-  `Compression` aside); `Transfers` (49 missing), `Sync` (24), then the rest (~386 public members, many
-  `<inheritdoc/>`)
+- [ ] Doc comments on public members and exported functions, by folder: `Core/Files` (`Compression` aside),
+  `Transfers`, `Sync` done (2026-12-02; `dotnet build src/Sfe.Core/Sfe.Core.csproj --no-incremental
+  -p:GenerateDocumentationFile=true` lists the CS1591 left), then the rest (many `<inheritdoc/>`)
 - [ ] Section banners gone with their splits (check what's left)
 - [ ] Client: `)!` assertions, `any`, member order, `protected`/`readonly`, return types
-- [ ] Async: suffixes and `CancellationToken` (~56 parameters named `token` to rename `cancellationToken`)
+- [ ] Async: suffixes and `CancellationToken`: the parameters named `token` renamed `cancellationToken` in `src`
+  (107, 2026-12-02); suffixes to check
 - [x] Server test files over 800 lines split (2026-12-01): `ApiTests` into 7 classes by subject and `AccessTests`
   into 4 (`SignInRouteTests`, `SessionRouteTests`, `RightsRouteTests`; each with its own fixture, as the route test
   classes are written); `TaggingTests` and `SearchCombinationTests` into 4 partial files each (one fixture whose
