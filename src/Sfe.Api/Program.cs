@@ -285,6 +285,8 @@ SetupOptions EnsureSetupCode(SetupOptions current)
     return setupOptions.CurrentValue;
 }
 
+// The accounts were read once just above: when they can't be, that read logged the error ("Cannot read the accounts
+// and libraries") or the databases wait for their update. These two answer no then, without saying it again.
 async Task<bool> SetupStillRequiredAsync()
 {
     try

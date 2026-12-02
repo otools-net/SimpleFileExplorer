@@ -116,6 +116,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Fixed
 
+- **When SFE can no longer read the settings of the libraries, the server's log now says so.** This happens when the
+  accounts' database stops answering after SFE has read it. SFE then uses the server's settings until the database
+  answers again, as before. Before, the log showed nothing. Now it shows one warning, and one more line when the
+  database answers again.
 - **An error in a part of SFE that follows folder changes is now in the server's log.** Before, SFE dropped the
   error without a trace. The other parts are still told about the change, as before.
 - **Help links to a heading open the page at that heading** (`help?page=…#section`): it scrolled while the page

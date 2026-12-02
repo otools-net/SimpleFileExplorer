@@ -321,10 +321,13 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   folder of `Sfe.Core` and `Sfe.Api`: logged catches moved into or renamed as `Try…` methods (Connections, Tasks,
   Logs, Editing, Indexing, Library's `TryTell`, Settings, Thumbnails, Trickplay, Api root, Endpoints, Maintenance,
   Tenancy), job and loop edges kept; `Sfe.Client` (published package) not reviewed: 4 catches, all rethrow or filter
-- [ ] Catches to narrow or log (each a fix commit with its test, not a refactoring): `SettingRows.cs` `:48`, `:78`
-  (database not there yet: `DbException` + `InvalidOperationException`?), `TaskHistory.TryInsert`,
-  `TryRecordEndAsync` (bare, the file's others leave out cancellation), `BrowserLauncher.cs` `:68`, `:82`,
-  `Program.cs` `SetupStillRequiredAsync`, `NewInstallAsync` (not logged)
+- [x] Catches to narrow or log (each a fix commit with its test, not a refactoring; 2026-12-02): `SettingRows`
+  kept broad (options are built synchronously and must not throw) but a failure after a read worked is a warning
+  once per outage, an information line when it reads again, Debug before any read worked (first start)
+  (`SettingRowsOutageTests`); `TaskHistory.TryInsert`, `TryRecordEndAsync` kept: logged, and they take no token, so
+  no cancellation to leave out; `BrowserLauncher`'s two kept: logged, at the start's edge (narrowing `TryOpen` could
+  stop the server for a browser); `Program.cs` `SetupStillRequiredAsync`, `NewInstallAsync` kept unlogged with a
+  comment: the same read failed and was logged as an error just before
   - [x] `LibraryBrowser.TryTell` and `FolderWatchers.TryTell` (2026-12-02): a listener's exception is logged as a
     warning, the others still told (`FolderChangeListenerTests`, Windows and WSL; `LibraryBrowser` takes a logger)
 - [x] Doc comments on public members and exported functions, by folder: `Core/Files` (`Compression` aside),

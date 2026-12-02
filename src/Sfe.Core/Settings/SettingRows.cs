@@ -26,6 +26,16 @@ public sealed class SettingRows(
     > _tenants = new();
     private (long Version, int? Id)? _defaultTenant;
 
+    // Whether the rows have been read since the start: never (the database may not exist yet), yes, or failing since.
+    private int _database = (int)DatabaseState.NotReadYet;
+
+    private enum DatabaseState
+    {
+        NotReadYet,
+        Read,
+        Failing,
+    }
+
     /// <summary>The first library (the configuration's), whose settings apply where no library is named.</summary>
     public int? DefaultTenantId()
     {
@@ -43,12 +53,12 @@ public sealed class SettingRows(
             using var db = dbFactory.CreateDbContext();
             var id = db.Tenants.AsNoTracking().Where(t => t.IsDefault).Select(t => (int?)t.Id).FirstOrDefault();
             _defaultTenant = (version, id);
+            Readable();
             return id;
         }
         catch (Exception ex)
         {
-            // Before the database exists (first start): the library has no settings of its own yet.
-            logger.LogDebug(ex, "Cannot read the libraries yet");
+            Unreadable(ex);
             return null;
         }
     }
@@ -74,12 +84,42 @@ public sealed class SettingRows(
                 .ToList()
                 .ToDictionary(s => s.Key, s => new StoredSetting(Parse(s.Value), s.Locked), StringComparer.Ordinal);
             _tenants[tenantId] = (version, rows);
+            Readable();
             return rows;
         }
         catch (Exception ex)
         {
-            logger.LogDebug(ex, "Cannot read the settings of library {Tenant} yet", tenantId);
+            Unreadable(ex);
             return NoRows;
+        }
+    }
+
+    /// <summary>A read worked: said once when the database answers again after failing.</summary>
+    private void Readable()
+    {
+        var before = (DatabaseState)Interlocked.Exchange(ref _database, (int)DatabaseState.Read);
+        if (before == DatabaseState.Failing)
+            logger.LogInformation("The settings of the libraries can be read again");
+    }
+
+    /// <summary>
+    /// A read failed; the server's settings apply meanwhile. Until a read has worked (at the first start the database
+    /// may not exist yet) it is only debugged; after, it is a warning, once per outage.
+    /// </summary>
+    private void Unreadable(Exception ex)
+    {
+        var before = (DatabaseState)
+            Interlocked.CompareExchange(ref _database, (int)DatabaseState.Failing, (int)DatabaseState.Read);
+        if (before == DatabaseState.Read)
+        {
+            logger.LogWarning(
+                ex,
+                "Cannot read the settings of the libraries: the server's settings apply until the database answers"
+            );
+        }
+        else
+        {
+            logger.LogDebug(ex, "Cannot read the settings of the libraries yet");
         }
     }
 
