@@ -19,6 +19,7 @@ public interface IConnectionProvider
     /// <summary>The name of its icon in the web client.</summary>
     string Icon { get; }
 
+    /// <summary>What its storages can do.</summary>
     ProviderCapabilities Capabilities { get; }
 
     /// <summary>

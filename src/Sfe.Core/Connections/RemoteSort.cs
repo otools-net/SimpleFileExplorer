@@ -5,6 +5,7 @@ namespace Otools.Net.Sfe.Core.Connections;
 /// <summary>The listing order of <see cref="LibraryBrowser"/> for a connection's items: folders first.</summary>
 public static class RemoteSort
 {
+    /// <summary>The items in the order asked for, folders first.</summary>
     public static List<RemoteItem> Sort(IEnumerable<RemoteItem> items, SortField sort, bool descending)
     {
         var ordered = items.OrderBy(i => i.IsFolder ? 0 : 1);

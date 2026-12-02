@@ -10,6 +10,8 @@ namespace Otools.Net.Sfe.Core.Connections;
 /// paths, the provider moves the folder, then <see cref="ConnectionRuleMove"/> completes (the old ones go) or aborts
 /// (the copies go). What the move changes for the asking library's people: <see cref="CompareAsync"/>.
 /// </summary>
+/// <param name="dbFactory">The accounts' database, where the rules are.</param>
+/// <param name="changes">Told of the rules changed, so that cached access is read again.</param>
 /// <param name="gate">The connection's lock, shared with the other rule changes.</param>
 internal sealed class ConnectionRuleMoves(
     IDbContextFactory<AccessDbContext> dbFactory,

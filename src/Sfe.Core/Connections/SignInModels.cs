@@ -19,8 +19,10 @@ public enum SignInKind
     Key,
 }
 
+/// <summary>How a <see cref="SignInField"/> is typed and kept.</summary>
 public enum SignInFieldType
 {
+    /// <summary>Plain text.</summary>
     Text,
 
     /// <summary>Never shown again nor sent back once typed.</summary>
@@ -38,10 +40,13 @@ public enum SignInFieldType
 /// </summary>
 public sealed record SignInField(string Id, string Label, SignInFieldType Type = SignInFieldType.Text);
 
+/// <param name="Kind">How it signs in.</param>
 /// <param name="Fields">Asked before the sign-in starts (none for OAuth).</param>
 public sealed record SignInMethod(SignInKind Kind, IReadOnlyList<SignInField> Fields);
 
 /// <summary>What <see cref="IConnectionProvider.BeginSignInAsync"/> is given.</summary>
+/// <param name="Kind">How the person signs in.</param>
+/// <param name="Options">The connections' settings (the provider's app, the levels).</param>
 /// <param name="ReturnAddress">For <see cref="SignInKind.OAuthRedirect"/>: where the provider sends the browser
 /// back, exactly as registered there.</param>
 /// <param name="State">Travels to the provider and back unchanged; the server recognises the sign-in by it.</param>
@@ -57,6 +62,7 @@ public sealed record SignInStart(
 /// <summary>
 /// The answer to a sign-in started: done (<paramref name="Grant"/>), or waiting for the person.
 /// </summary>
+/// <param name="Grant">What lets the server open the storage, when the sign-in is done.</param>
 /// <param name="Address">Where the browser must go (the provider's own page); null when only fields are asked.</param>
 /// <param name="Pending">What the server keeps, protected, until the person comes back (a PKCE verifier): never
 /// sent to the browser.</param>
@@ -69,6 +75,8 @@ public sealed record SignInStep(
 );
 
 /// <summary>What <see cref="IConnectionProvider.CompleteSignInAsync"/> is given.</summary>
+/// <param name="Kind">How the person signs in.</param>
+/// <param name="Options">The connections' settings (the provider's app, the levels).</param>
 /// <param name="Pending">The <see cref="SignInStep.Pending"/> of the start.</param>
 /// <param name="ReturnAddress">The same as at the start (providers check it again).</param>
 /// <param name="Fields">What the person brought back, by id (<c>code</c>).</param>

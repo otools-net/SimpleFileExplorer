@@ -10,8 +10,10 @@ public sealed class ConnectionProviders(IEnumerable<IConnectionProvider> provide
         StringComparer.OrdinalIgnoreCase
     );
 
+    /// <summary>Every provider registered.</summary>
     public IReadOnlyCollection<IConnectionProvider> All => _byKind.Values;
 
+    /// <summary>The provider of a kind, whatever the case; null when none is registered.</summary>
     public IConnectionProvider? Find(string? kind) => kind is null ? null : _byKind.GetValueOrDefault(kind);
 
     /// <summary>

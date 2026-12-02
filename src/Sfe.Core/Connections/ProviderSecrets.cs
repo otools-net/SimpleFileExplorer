@@ -16,6 +16,7 @@ public sealed class ProviderSecrets(string directory)
 
     private readonly ConcurrentDictionary<string, string?> _read = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>The folder the secrets are kept in.</summary>
     public string Directory { get; } = directory;
 
     /// <summary>The secret of <paramref name="kind"/>; null when none was typed.</summary>

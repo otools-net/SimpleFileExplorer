@@ -16,10 +16,13 @@ public sealed class ConnectionSignInFlow(
     SettingLayers settings
 )
 {
+    /// <summary>The problem when <see cref="PendingSignIns"/> is full.</summary>
     public const string TooManyProblem = "Too many sign-ins are waiting: try again in a few minutes.";
 
+    /// <summary>The problem of a sign-in method the kind doesn't offer.</summary>
     public const string MethodProblem = "This kind of connection does not sign in this way.";
 
+    /// <summary>The problem when the provider refuses what was typed.</summary>
     public const string RefusedProblem = "The storage did not accept these details.";
 
     /// <summary>Begins making a connection.</summary>
@@ -107,7 +110,11 @@ public sealed class ConnectionSignInFlow(
     /// Ends the sign-in of <paramref name="state"/> begun by <paramref name="userId"/> (once: a state is spent by
     /// any attempt). Not found: unknown, late, used, another account's, or <paramref name="mayManage"/> refuses it now.
     /// </summary>
+    /// <param name="state">The sign-in's random state, as brought back.</param>
+    /// <param name="userId">The account ending it.</param>
+    /// <param name="fields">What the person or the provider brought back, by id (<c>code</c>).</param>
     /// <param name="mayManage">Asked again with the draft: the account may have lost the right meanwhile.</param>
+    /// <param name="cancellationToken">Stops the sign-in.</param>
     public async Task<AccessResult<SignInDone>> CompleteAsync(
         string? state,
         int userId,

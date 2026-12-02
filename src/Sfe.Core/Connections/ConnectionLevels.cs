@@ -5,6 +5,7 @@ namespace Otools.Net.Sfe.Core.Connections;
 /// <summary>The levels as <see cref="ConnectionOptions.Levels"/> names them.</summary>
 public static class ConnectionLevels
 {
+    /// <summary>The level's name in <see cref="ConnectionOptions.Levels"/>.</summary>
     public static string Name(ConnectionLevel level) =>
         level switch
         {

@@ -23,6 +23,7 @@ public sealed class ConnectionChanges(ILogger<ConnectionChanges> logger)
         return new Listening(this, listener);
     }
 
+    /// <summary>Tells every listener of a change SFE made, then the folders whose listings it changed.</summary>
     public async Task ReportAsync(ConnectionItemChange change, CancellationToken cancellationToken)
     {
         foreach (var listener in _listeners)

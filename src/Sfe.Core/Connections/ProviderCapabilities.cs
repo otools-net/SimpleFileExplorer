@@ -27,6 +27,7 @@ public sealed record ProviderCapabilities
     /// <summary>Moves and renames inside the storage without the bytes passing through the server.</summary>
     public bool ServerSideMove { get; init; }
 
+    /// <summary>The provider makes small pictures of files (<see cref="RemoteThumbnail"/>).</summary>
     public bool Thumbnails { get; init; }
 
     /// <summary>Tells what changed since a cursor, so an index follows it without listing everything again.</summary>

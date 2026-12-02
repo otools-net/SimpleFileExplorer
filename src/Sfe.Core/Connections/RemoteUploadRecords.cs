@@ -12,10 +12,12 @@ namespace Otools.Net.Sfe.Core.Connections;
 /// </summary>
 public sealed class RemoteUploadRecords(string folder, ICredentialProtector protector, ILogger<RemoteUploads> logger)
 {
+    /// <summary>The folder's name, beside the setup code.</summary>
     public const string FolderName = "connection-uploads";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
+    /// <summary>The folder's full path.</summary>
     public string Folder { get; } = folder;
 
     /// <summary>The uploads recorded; those that can't be used any more are removed.</summary>

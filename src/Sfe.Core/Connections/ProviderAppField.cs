@@ -17,6 +17,7 @@ public sealed record ProviderAppField(
     string Error
 )
 {
+    /// <summary>The value matches <see cref="Pattern"/>, whole.</summary>
     public bool Accepts(string value) =>
         Regex.IsMatch(value, $"^(?:{Pattern})$", RegexOptions.None, TimeSpan.FromMilliseconds(100));
 }

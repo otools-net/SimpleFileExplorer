@@ -11,6 +11,7 @@ namespace Otools.Net.Sfe.Core.Connections;
 /// </summary>
 public sealed class PendingSignIns(TimeProvider clock)
 {
+    /// <summary>How long a sign-in waits for the person.</summary>
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(10);
 
     /// <summary>At most this many wait at once (each person rarely has more than one).</summary>
@@ -52,6 +53,7 @@ public sealed class PendingSignIns(TimeProvider clock)
             ? signIn
             : null;
 
+    /// <summary>Sign-ins waiting now.</summary>
     public int Count => _byState.Count;
 
     private void Sweep()

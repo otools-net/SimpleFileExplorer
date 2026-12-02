@@ -13,6 +13,7 @@ namespace Otools.Net.Sfe.Core.Connections;
 /// of connections. A snapshot is the provider's account seen by everyone who uses the connection; folder rules
 /// filter the page for each subject (<see cref="RemoteSnapshot"/>), never the snapshot.
 /// </remarks>
+/// <param name="clock">Tells how old a snapshot is.</param>
 /// <param name="maxItems">Tests make it small; the server keeps <see cref="MaxItems"/>.</param>
 public sealed class RemoteListings(TimeProvider clock, int maxItems = RemoteListings.MaxItems)
 {
@@ -149,7 +150,10 @@ public sealed class RemoteListings(TimeProvider clock, int maxItems = RemoteList
     }
 
     /// <summary>Reads the next pages of an unsorted folder; the window passes the cap by a page at most.</summary>
+    /// <param name="storage">The connection's storage.</param>
+    /// <param name="snapshot">The folder's snapshot, read on.</param>
     /// <param name="wanted">The page's first item, kept in the window, and the item to read up to.</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
     private async Task ReadOnAsync(
         IRemoteStorage storage,
         RemoteSnapshot snapshot,

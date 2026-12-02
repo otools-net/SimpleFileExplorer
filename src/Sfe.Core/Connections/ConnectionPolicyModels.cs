@@ -20,6 +20,9 @@ public sealed record ConnectionPolicyInput(
 public sealed record ConnectionPolicyGroup(int GroupId, FolderLevel Level, IReadOnlySet<string> Rights);
 
 /// <summary>A folder rule of a connection for a group (<paramref name="GroupId"/>) or the subject's account.</summary>
+/// <param name="GroupId">The group the rule is for; null for the subject's account.</param>
+/// <param name="Path">The folder, relative to the connection's root.</param>
+/// <param name="Level">What the group or account may do there and below.</param>
 /// <param name="ItemId">The provider's id of the folder, when known: the rule also applies where the item is
 /// now.</param>
 public sealed record ConnectionPolicyRule(int? GroupId, string Path, FolderLevel Level, string? ItemId = null);

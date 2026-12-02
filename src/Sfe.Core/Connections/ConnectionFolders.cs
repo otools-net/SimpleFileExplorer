@@ -8,6 +8,9 @@ namespace Otools.Net.Sfe.Core.Connections;
 /// it holds in the library of the request (<paramref name="granted"/>, the server's and library's switches already
 /// applied). Paths are normalised (<see cref="RemotePaths.Normalize"/>) and compared by the provider's rule for case.
 /// </summary>
+/// <param name="policy">The subject's folder rules and levels in the connection.</param>
+/// <param name="granted">The rights the subject holds in the library of the request.</param>
+/// <param name="comparison">The provider's rule for case in paths.</param>
 /// <param name="rulePlaces">The paths of the subject's rules by the provider's id of their folder: an item with that
 /// id elsewhere (renamed or moved outside SFE) also gets what the rule's place allows.</param>
 public sealed class ConnectionFolders(

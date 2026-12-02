@@ -20,6 +20,7 @@ internal static class ConnectionRows
     public static IQueryable<Connection> WithUsesAndRules(this IQueryable<Connection> connections) =>
         connections.WithUses().Include(c => c.Rules).AsSplitQuery();
 
+    /// <param name="connection">The row, with its libraries and groups loaded.</param>
     /// <param name="tenantId">Only the groups of this library; null = all.</param>
     public static ConnectionInfo ToInfo(Connection connection, int? tenantId = null) =>
         new(

@@ -7,6 +7,11 @@ namespace Otools.Net.Sfe.Core.Connections;
 /// (<paramref name="UserId"/>): <paramref name="Level"/> at <paramref name="Path"/> (relative to the connection's
 /// root, <see cref="RemotePaths"/>) and below it.
 /// </summary>
+/// <param name="Id">The rule's id.</param>
+/// <param name="Path">The folder, relative to the connection's root.</param>
+/// <param name="GroupId">The group the rule is for; null for a rule of an account.</param>
+/// <param name="UserId">The account the rule is for; null for a rule of a group.</param>
+/// <param name="Level">What the group or account may do there and below.</param>
 /// <param name="ItemId">The provider's id of the folder, when known.</param>
 public sealed record ConnectionRuleInfo(
     int Id,

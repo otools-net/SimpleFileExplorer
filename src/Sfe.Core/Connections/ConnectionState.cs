@@ -1,5 +1,6 @@
 namespace Otools.Net.Sfe.Core.Connections;
 
+/// <summary>Whether a connection's storage can be opened now.</summary>
 public enum ConnectionState
 {
     /// <summary>Signed in: the storage can be opened.</summary>

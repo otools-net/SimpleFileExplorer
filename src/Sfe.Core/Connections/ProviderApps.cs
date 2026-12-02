@@ -12,8 +12,10 @@ namespace Otools.Net.Sfe.Core.Connections;
 /// </summary>
 public static class ProviderApps
 {
+    /// <summary>The app of every provider that needs one.</summary>
     public static IReadOnlyList<ProviderApp> All { get; } = [DropboxProvider.App, GoogleDriveProvider.App];
 
+    /// <summary>The app of a kind, whatever the case; null for a kind that needs none.</summary>
     public static ProviderApp? Find(string kind) =>
         All.FirstOrDefault(app => string.Equals(app.Kind, kind, StringComparison.OrdinalIgnoreCase));
 

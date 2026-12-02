@@ -13,10 +13,12 @@ namespace Otools.Net.Sfe.Core.Connections;
 /// </summary>
 public sealed class SpooledUploads(string folder, TimeProvider? clock = null)
 {
+    /// <summary>The folder's name, beside the setup code.</summary>
     public const string FolderName = "connection-spools";
 
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
+    /// <summary>The folder's full path.</summary>
     public string Folder { get; } = folder;
 
     /// <summary>

@@ -57,8 +57,12 @@ public static class RemoteArchives
         return item.IsFolder ? access.IsVisible : access.Has(Rights.ViewFiles) && access.Has(Rights.Download);
     }
 
+    /// <param name="storage">The connection's storage.</param>
+    /// <param name="plan">The items to put in the zip.</param>
+    /// <param name="output">Where the zip is written.</param>
     /// <param name="limits">The space's limit of a zip (<see cref="Archives.MaxBytes"/>; 0 = none), and where the
     /// person may read (checked again at every item).</param>
+    /// <param name="cancellationToken">Stops the zip.</param>
     public static async Task<RemoteArchiveSummary> WriteAsync(
         IRemoteStorage storage,
         RemoteArchivePlan plan,

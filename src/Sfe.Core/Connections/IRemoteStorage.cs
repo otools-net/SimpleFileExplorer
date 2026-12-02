@@ -41,6 +41,7 @@ public interface IRemoteStorage : IAsyncDisposable
     /// <summary>Makes the file of an upload whose parts are all sent.</summary>
     Task<RemoteItem> FinishUploadAsync(string upload, RemoteUploadTarget target, CancellationToken cancellationToken);
 
+    /// <summary>Makes a folder at the path, its parent folder being there.</summary>
     Task<RemoteItem> CreateFolderAsync(string path, CancellationToken cancellationToken);
 
     /// <summary>Moves or renames a file, or a folder with everything in it.</summary>
