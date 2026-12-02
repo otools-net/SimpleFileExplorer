@@ -589,7 +589,7 @@
         <note category="location">src/app/files/extract.dialog.html:44,45</note>
         <note category="location">src/app/files/name.dialog.ts:62,63</note>
         <note category="location">src/app/files/operations-panel.component.html:70,71</note>
-        <note category="location">src/app/files/operations-panel.component.ts:151</note>
+        <note category="location">src/app/files/operations-panel.component.ts:140</note>
         <note category="location">src/app/files/transfer.dialog.html:43,44</note>
         <note category="location">src/app/files/uploads-panel.component.html:36,37</note>
         <note category="location">src/app/files/uploads-panel.component.ts:75</note>
@@ -9916,7 +9916,7 @@ Space “Holiday photos”
     <unit id="7819314041543176992">
       <notes>
         <note category="location">src/app/editor/image-editor.dialog.html:87</note>
-        <note category="location">src/app/files/operations-panel.component.ts:81</note>
+        <note category="location">src/app/files/operations-panel.component.ts:71</note>
         <note category="location">src/app/files/properties.dialog.html:191,192</note>
         <note category="location">src/app/files/uploads-panel.component.html:42</note>
         <note category="location">src/app/files/uploads-panel.component.ts:83</note>
@@ -11945,7 +11945,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1165376667870183590">
       <notes>
-        <note category="location">src/app/files/operations-panel.component.ts:77</note>
+        <note category="location">src/app/files/operations-panel.component.ts:67</note>
       </notes>
       <segment>
         <source>Operations and uploads</source>
@@ -11953,7 +11953,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6107224573771712663">
       <notes>
-        <note category="location">src/app/files/operations-panel.component.ts:82</note>
+        <note category="location">src/app/files/operations-panel.component.ts:72</note>
         <note category="location">src/app/files/uploads-panel.component.ts:42</note>
       </notes>
       <segment>
@@ -11962,7 +11962,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2237700233731495153">
       <notes>
-        <note category="location">src/app/files/operations-panel.component.ts:83</note>
+        <note category="location">src/app/files/operations-panel.component.ts:73</note>
       </notes>
       <segment>
         <source>Stop it. What is already done stays.</source>

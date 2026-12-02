@@ -8,23 +8,18 @@ import {
     OnInit,
     signal,
 } from '@angular/core';
-import { ClashSide, LibraryItem } from '../core/models';
+import { ClashSide } from '../core/models';
 import { ConflictChoice, FileJobView } from './file.models';
 import { baseName } from '../core/paths';
 import { checkedOf } from '../shared/events';
 import { IconComponent } from '../shared/icon.component';
 import { FolderMenu } from '../library/folder-menu';
 import { ContextMenuDirective, MenuEntry, MenuTarget } from '../menus/context-menu';
-import { ConfigService } from '../core/config.service';
-import { Rights } from '../core/rights';
 import { ListingStore } from '../library/listing.store';
-import { DRAG_ITEMS } from '../library/quick-links/quick-links.service';
 import { FileTransfers, finished, pasteTitle } from './file-transfers';
 import { UploadsPanelComponent } from './uploads-panel.component';
-import { droppedFiles } from './picked-files';
 import { UploadQueue } from './uploads';
-import { uploadConnection } from './upload-places';
-import { dragItemsData, parseDragItems } from './drag-items';
+import { ItemDrops } from './item-drops';
 import { canRetryTransfer, jobPlaces, PlaceTransfers } from './place-transfers';
 import { Api } from '../core/api.service';
 import {
@@ -39,14 +34,10 @@ import {
     whereOf,
 } from './operations-texts';
 
-/** Drop targets: listed folders and the folders of the location bar (`data-drop` holding their path). */
-const DROP_TARGET = '[data-drop]';
-
 /**
  * The moves and copies of the session, at the bottom of the page while they run and until closed: progress, Cancel,
- * the question of a name clash (with "for the rest"), then what was done and what was not. It also takes the drops of
- * listed items onto folders: a move, a copy with Ctrl (the drag starts in the quick links, see QuickLinksComponent);
- * and of files and folders from the computer: uploaded into the folder dropped on, else the folder listed.
+ * the question of a name clash (with "for the rest"), then what was done and what was not. It also listens to the
+ * page's drags: listed items dropped onto folders, files dropped from the computer (`ItemDrops`).
  */
 @Component({
     selector: 'sfe-operations-panel',
@@ -57,11 +48,11 @@ const DROP_TARGET = '[data-drop]';
         role: 'region',
         '[attr.aria-label]': 'label',
         '[hidden]': '!transfers.jobs().length && !transfers.clipboard() && !uploads.batches().length',
-        '(document:dragstart)': 'onDragStart($event)',
-        '(document:dragover)': 'onDragOver($event)',
-        '(document:dragleave)': 'onDragLeave($event)',
-        '(document:drop)': 'onDrop($event)',
-        '(document:dragend)': 'endDrag()',
+        '(document:dragstart)': 'drops.start($event)',
+        '(document:dragover)': 'drops.over($event)',
+        '(document:dragleave)': 'drops.leave($event)',
+        '(document:drop)': 'drops.drop($event)',
+        '(document:dragend)': 'drops.end()',
     },
     templateUrl: './operations-panel.component.html',
 })
@@ -69,7 +60,6 @@ export class OperationsPanelComponent implements OnInit {
     protected readonly transfers = inject(FileTransfers);
     protected readonly uploads = inject(UploadQueue);
     private readonly store = inject(ListingStore);
-    private readonly config = inject(ConfigService);
     private readonly folders = inject(FolderMenu);
     private readonly places = inject(PlaceTransfers);
     private readonly api = inject(Api);
@@ -84,8 +74,7 @@ export class OperationsPanelComponent implements OnInit {
     protected readonly canRetry = canRetryTransfer;
     /** When each job's bytes were first seen moving, and how many then: its speed since. */
     private readonly moving = new Map<number, { at: number; bytes: number }>();
-    /** The folder under the pointer during a drag. */
-    private over: HTMLElement | null = null;
+    protected readonly drops = new ItemDrops();
 
     constructor() {
         // Toasts show above the panel (styles/toasts.css): how far its top is from the window's bottom, 0 while hidden.
@@ -215,128 +204,5 @@ export class OperationsPanelComponent implements OnInit {
 
     protected checked(event: Event): boolean {
         return checkedOf(event);
-    }
-
-    /* ---------- Dropping listed items onto folders ---------- */
-
-    /** Dragged items may be moved as well as copied (the quick links set the data). */
-    protected onDragStart(event: DragEvent): void {
-        const element =
-            event.target instanceof Element ? event.target.closest<HTMLElement>('sfe-listing [data-path]') : null;
-        if (!element || !event.dataTransfer) return;
-        const path = element.getAttribute('data-path')!;
-        const paths = this.store.isSelected(path) ? this.store.selectedItems().map((item) => item.path) : [path];
-        if (!event.dataTransfer.getData(DRAG_ITEMS))
-            event.dataTransfer.setData(DRAG_ITEMS, dragItemsData(paths, this.places.here()));
-        event.dataTransfer.effectAllowed = 'all';
-    }
-
-    protected onDragOver(event: DragEvent): void {
-        if (this.isUpload(event)) {
-            const place = this.uploadPlace(event);
-            this.highlight(place?.element ?? null);
-            if (place) {
-                event.preventDefault();
-                event.dataTransfer!.dropEffect = 'copy';
-            }
-            return;
-        }
-        const target = this.dropTarget(event);
-        this.highlight(target);
-        if (!target || !event.dataTransfer?.types.includes(DRAG_ITEMS)) return;
-        const copy = event.ctrlKey || event.metaKey;
-        if (!this.allowed(target, copy ? 'copy' : 'move')) return;
-        event.preventDefault();
-        event.dataTransfer.dropEffect = copy ? 'copy' : 'move';
-    }
-
-    protected onDragLeave(event: DragEvent): void {
-        if (this.over && !(event.relatedTarget instanceof Node && this.over.contains(event.relatedTarget)))
-            this.highlight(null);
-    }
-
-    protected onDrop(event: DragEvent): void {
-        if (this.isUpload(event)) {
-            const place = this.uploadPlace(event);
-            const connection = uploadConnection(this.config);
-            this.endDrag();
-            if (place && event.dataTransfer) {
-                event.preventDefault();
-                // The items are read at once: the browser empties them once the event is over. They go to the place
-                // listed now (the library's or a connection's), even if the listing changes meanwhile.
-                void droppedFiles(event.dataTransfer).then((files) => this.uploads.add(files, place.path, connection));
-            }
-            return;
-        }
-        const target = this.dropTarget(event);
-        const data = event.dataTransfer?.getData(DRAG_ITEMS);
-        this.endDrag();
-        if (!target || !data) return;
-        const kind = event.ctrlKey || event.metaKey ? 'copy' : 'move';
-        if (!this.allowed(target, kind)) return;
-        const into = this.dropPath(target);
-        const dragged = parseDragItems(data);
-        const places = { from: dragged.connection, to: this.places.here() };
-        // Within one place, a folder can't go into itself (nor where it is).
-        const paths = dragged.paths.filter(
-            (path) => places.from !== places.to || (path !== into && !into.startsWith(`${path}/`)),
-        );
-        if (!paths.length) return;
-        event.preventDefault();
-        void this.transfers.transfer(kind, paths, into, places);
-    }
-
-    protected endDrag(): void {
-        this.highlight(null);
-    }
-
-    /** Files dragged from the computer (not items of the page). */
-    private isUpload(event: DragEvent): boolean {
-        const types = event.dataTransfer?.types ?? [];
-        return types.includes('Files') && !types.includes(DRAG_ITEMS);
-    }
-
-    /**
-     * Where dropped files go: a folder of the page under the pointer, else the folder listed (anywhere on the listing).
-     */
-    private uploadPlace(event: DragEvent): { path: string; element: HTMLElement | null } | null {
-        const target = this.dropTarget(event);
-        if (target) {
-            const path = this.dropPath(target);
-            const folder = this.store.items().find((item) => item.path === path && item.kind === 'directory');
-            return (folder ? this.uploads.canUploadInto(folder) : this.config.can(Rights.uploadFiles))
-                ? { path, element: target }
-                : null;
-        }
-        const page = event.target instanceof Element ? event.target.closest<HTMLElement>('main.page') : null;
-        return page && this.uploads.canUploadInto() ? { path: this.store.route().path, element: page } : null;
-    }
-
-    /** The folder a drop target stands for: `DROP_TARGET` finds only elements with a `data-drop`. */
-    private dropPath(target: HTMLElement): string {
-        return target.getAttribute('data-drop')!;
-    }
-
-    private dropTarget(event: DragEvent): HTMLElement | null {
-        return event.target instanceof Element ? event.target.closest<HTMLElement>(DROP_TARGET) : null;
-    }
-
-    /**
-     * The session may drop into `target`: listed folders by their access, the folders of the location bar by the
-     * space's rights (the server checks again).
-     */
-    private allowed(target: HTMLElement, kind: 'move' | 'copy'): boolean {
-        const path = this.dropPath(target);
-        const folder: LibraryItem | undefined = this.store
-            .items()
-            .find((item) => item.path === path && item.kind === 'directory');
-        return folder ? this.transfers.canInto(kind, folder) : this.transfers.allows(kind);
-    }
-
-    private highlight(target: HTMLElement | null): void {
-        if (this.over === target) return;
-        this.over?.classList.remove('drop-over');
-        target?.classList.add('drop-over');
-        this.over = target;
     }
 }
