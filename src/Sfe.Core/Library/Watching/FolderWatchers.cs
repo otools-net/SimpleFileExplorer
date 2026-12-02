@@ -121,14 +121,19 @@ public sealed class FolderWatchers : IDisposable
             TryTell(handler, folder);
     }
 
-    /// <summary>One listener told of a folder changed; whatever it throws is ignored.</summary>
-    private static void TryTell(Action<string> handler, string folder)
+    /// <summary>
+    /// One listener told of a folder changed; what it throws is logged, and the others are still told.
+    /// </summary>
+    private void TryTell(Action<string> handler, string folder)
     {
         try
         {
             handler(folder);
         }
-        catch (Exception ex) when (ex is not OutOfMemoryException) { }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Logger.LogWarning(ex, "A part of SFE failed when it learned that the folder {Folder} changed", folder);
+        }
     }
 
     private bool IsFull()

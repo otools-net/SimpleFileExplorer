@@ -116,6 +116,8 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Fixed
 
+- **An error in a part of SFE that follows folder changes is now in the server's log.** Before, SFE dropped the
+  error without a trace. The other parts are still told about the change, as before.
 - **Help links to a heading open the page at that heading** (`help?page=…#section`): it scrolled while the page
   was still hidden, and the pictures above, loading after, pushed the heading down.
 - **The picture editor no longer holds a whole picture in memory while saving**: what the browser sends (up to

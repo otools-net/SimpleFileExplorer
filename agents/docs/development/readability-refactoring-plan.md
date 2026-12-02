@@ -324,8 +324,9 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
 - [ ] Catches to narrow or log (each a fix commit with its test, not a refactoring): `SettingRows.cs` `:48`, `:78`
   (database not there yet: `DbException` + `InvalidOperationException`?), `TaskHistory.TryInsert`,
   `TryRecordEndAsync` (bare, the file's others leave out cancellation), `BrowserLauncher.cs` `:68`, `:82`,
-  `Program.cs` `SetupStillRequiredAsync`, `NewInstallAsync` (not logged), `LibraryBrowser.cs:187` and
-  `FolderWatchers.cs:130` (a listener's exception dropped without a log)
+  `Program.cs` `SetupStillRequiredAsync`, `NewInstallAsync` (not logged)
+  - [x] `LibraryBrowser.TryTell` and `FolderWatchers.TryTell` (2026-12-02): a listener's exception is logged as a
+    warning, the others still told (`FolderChangeListenerTests`, Windows and WSL; `LibraryBrowser` takes a logger)
 - [x] Doc comments on public members and exported functions, by folder: `Core/Files` (`Compression` aside),
   `Transfers`, `Sync` done (2026-12-02; `dotnet build src/Sfe.Core/Sfe.Core.csproj --no-incremental
   -p:GenerateDocumentationFile=true` lists the CS1591 left), then the rest (many `<inheritdoc/>`). Then
