@@ -14,6 +14,7 @@ comment above it (attributes skipped) gets the comment. A `<param>` missing from
 
     public static async Task MarkFoldersAsync( :: db => The library's index. Comments longer than a line are wrapped at 120 characters.
 A comment starting with `<inheritdoc` (`=> <inheritdoc/>`) is written as it is, without `<summary>`.
+A `<summary>` for a member whose comment holds only `<param>` tags goes on top of that comment.
 A blank line is added between a commented member and a member just above or below it. Each file keeps its line
 endings. A line not found is reported, and the file is still written with the others.
 
@@ -122,6 +123,26 @@ def place(lines, anchor):
     return None
 
 
+def add_summary_on_top(lines, anchor, text):
+    """A member whose comment has no <summary> (only <param> tags): the summary goes on top of that comment."""
+    for index, line in enumerate(lines):
+        if not line.strip().startswith(anchor):
+            continue
+        top = index
+        while top > 0 and lines[top - 1].strip().startswith("["):
+            top -= 1
+        start = top
+        while start > 0 and lines[start - 1].strip().startswith("///"):
+            start -= 1
+        block = "\n".join(lines[start:top])
+        if start == top or "<summary>" in block or "<inheritdoc" in block:
+            continue
+        indent = line[: len(line) - len(line.lstrip())]
+        lines[start:start] = comment_lines(indent, text)
+        return True
+    return False
+
+
 def apply(path, entries):
     with open(path, encoding="utf-8-sig", newline="") as source:
         text = source.read()
@@ -136,7 +157,8 @@ def apply(path, entries):
             continue
         found = place(lines, anchor)
         if found is None:
-            missing.append(anchor)
+            if not add_summary_on_top(lines, anchor, comment):
+                missing.append(anchor)
             continue
         top, member = found
         indent = lines[member][: len(lines[member]) - len(lines[member].lstrip())]
