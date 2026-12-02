@@ -55,7 +55,7 @@ export const FILE_SOURCE = new InjectionToken<FileSource>('FILE_SOURCE', {
                     ? api.textFile(item.path, signal)
                     : api.textFile(item.path, signal, encoding);
             },
-            original: (item) => config.urls()!.original(item.path),
+            original: (item) => config.links.original(item.path),
             download: (item) => config.urls()?.download(item.path) ?? null,
         };
     },

@@ -94,7 +94,7 @@ export class ViewerMenu {
     /** Copies the address of the player page playing `item` from `seconds`. */
     async copyTimeLink(item: LibraryItem, seconds: number): Promise<void> {
         try {
-            await copyText(new URL(this.urls()!.player(item.path, seconds), document.baseURI).href);
+            await copyText(new URL(this.config.links.player(item.path, seconds), document.baseURI).href);
             this.toasts.show($localize`Link copied.`);
         } catch {
             this.toasts.show($localize`Could not copy the link.`, { level: 'error' });

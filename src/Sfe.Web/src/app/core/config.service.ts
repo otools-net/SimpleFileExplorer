@@ -249,8 +249,18 @@ export class ConfigService {
         return config;
     }
 
+    /** The addresses of the files where the listing is, for code that only runs once the configuration is loaded. */
     get links(): Urls {
-        return this.urls()!;
+        const urls = this.urls();
+        if (!urls) throw new Error('The configuration is not loaded yet.');
+        return urls;
+    }
+
+    /** The addresses of the library's files (`libraryUrls`), once the configuration is loaded. */
+    get libraryLinks(): Urls {
+        const urls = this.libraryUrls();
+        if (!urls) throw new Error('The configuration is not loaded yet.');
+        return urls;
     }
 
     /**

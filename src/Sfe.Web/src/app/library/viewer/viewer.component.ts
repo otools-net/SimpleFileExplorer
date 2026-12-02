@@ -226,7 +226,7 @@ export class ViewerComponent {
             });
             this.destroyRef.onDestroy(() => pinch.destroy());
         });
-        useTrickplay(this.player, this.item, this.marks, this.urls);
+        useTrickplay(this.player, this.item, this.marks, () => this.config.links);
     }
 
     /**
@@ -318,7 +318,7 @@ export class ViewerComponent {
         const width = Math.min(1280, Math.round(screen.availWidth * 0.8));
         const height = Math.min(Math.round((width * 9) / 16), Math.round(screen.availHeight * 0.8));
         const opened = window.open(
-            this.urls()!.player(item.path, this.player()?.currentTime() ?? 0),
+            this.config.links.player(item.path, this.player()?.currentTime() ?? 0),
             '_blank',
             `popup,width=${width},height=${height}`,
         );
@@ -380,7 +380,7 @@ export class ViewerComponent {
         this.opened.set({ item, asText, edit, asArchive });
         this.unsupported.set(false);
         this.converted.set(false);
-        this.pictures.start(this.config.isLargeImage(item), () => this.urls()!.file(item.path));
+        this.pictures.start(this.config.isLargeImage(item), () => this.config.links.file(item.path));
         this.store.reportView(item);
     }
 

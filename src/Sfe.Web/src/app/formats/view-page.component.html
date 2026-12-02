@@ -13,7 +13,7 @@
         @if (item() && config.can('files.download')) {
             <a
                 class="icon-button"
-                [href]="config.urls()!.download(path)"
+                [href]="config.links.download(path)"
                 title="Save this file to this device."
                 i18n-title
                 aria-label="Download"

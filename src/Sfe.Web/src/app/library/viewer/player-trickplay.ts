@@ -12,7 +12,7 @@ export function useTrickplay(
     player: Signal<VideoPlayerComponent | undefined>,
     item: Signal<LibraryItem | null>,
     marks: TrickplayMarksService,
-    urls: Signal<Urls | null>,
+    links: () => Urls,
 ): void {
     effect(() => {
         const shown = player();
@@ -24,7 +24,7 @@ export function useTrickplay(
                 .then((trickplay) => {
                     if (trickplay && player() === shown)
                         shown.setTrickplay(trickplay, (index) =>
-                            urls()!.trickplaySheet(video.path, index, trickplay.version),
+                            links().trickplaySheet(video.path, index, trickplay.version),
                         );
                 });
         });

@@ -168,7 +168,7 @@ export class ImageEditorDialog {
             () => undefined,
         );
         try {
-            const picture = await this.loadPicture(this.config.urls()!.original(item.path));
+            const picture = await this.loadPicture(this.config.links.original(item.path));
             if (generation !== this.generation) return;
             this.picture.set(picture);
             this.render();

@@ -318,7 +318,7 @@ export class TextSession {
             this.problem.set(null);
             this.toasts.success($localize`Saved as “${result.name}:name:”.`, { timeout: 4000 });
             if (this.host.open) this.host.open(result, { edit: true });
-            else location.assign(`${this.config.urls()!.view(result.path)}&edit=1`);
+            else location.assign(`${this.config.links.view(result.path)}&edit=1`);
         } catch (error) {
             const message =
                 error instanceof ApiError && error.status === 422

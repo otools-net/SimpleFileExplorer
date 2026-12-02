@@ -17,7 +17,7 @@ export class ViewerLinks {
     readonly fileUrl = computed(() => {
         const item = this.shown.item();
         if (!item) return null;
-        const urls = this.config.urls()!;
+        const urls = this.config.links;
         if (!this.shown.format()?.page || this.config.place()) return urls.file(item.path); // a connection's: no page
         return this.shown.asArchive() ? `${urls.view(item.path)}&asArchive=1` : urls.view(item.path);
     });
@@ -31,7 +31,7 @@ export class ViewerLinks {
     });
     readonly downloadUrl = computed(() => {
         const item = this.shown.item();
-        return item ? this.config.urls()!.download(item.path) : null;
+        return item ? this.config.links.download(item.path) : null;
     });
     /** The item can be opened in the external player (videos and audio, when the server has one for this session). */
     readonly external = computed(() => {

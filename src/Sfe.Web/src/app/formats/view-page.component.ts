@@ -103,7 +103,7 @@ export class ViewPageComponent implements OnInit {
         }
         if ('builtin' in format.view) {
             // Media are best in the browser itself (or the player page).
-            location.replace(this.config.urls()!.file(this.path));
+            location.replace(this.config.links.file(this.path));
             return;
         }
         this.item.set(item);

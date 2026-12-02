@@ -53,11 +53,15 @@ export class SetupPageComponent implements OnInit {
     protected readonly errors = signal<Record<string, string>>({});
 
     protected readonly mismatch = computed(() => this.confirm() !== '' && this.confirm() !== this.password());
-    protected readonly codeWhere = computed(() =>
-        this.info() ? generatedCodeWhere(this.info()!.hosting, this.info()!.codeFile ?? null) : '',
-    );
+    protected readonly codeWhere = computed(() => {
+        const info = this.info();
+        return info ? generatedCodeWhere(info.hosting, info.codeFile ?? null) : '';
+    });
     /** A new install opened on the server's own computer: no code step. */
-    protected readonly codeFree = computed(() => this.info()?.codeRequired === false && !this.info()!.recover);
+    protected readonly codeFree = computed(() => {
+        const info = this.info();
+        return info?.codeRequired === false && !info.recover;
+    });
     /**
      * The server opens a browser when it starts (portable packages): it can sign the administrator in there, when
      * Local.

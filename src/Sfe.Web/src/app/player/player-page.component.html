@@ -2,11 +2,11 @@
         @switch (state()) {
             @case ('playing') {
                 <sfe-video-player
-                    [src]="urls()!.file(path)"
+                    [src]="config.links.file(path)"
                     [name]="name"
                     [poster]="poster()"
-                    [seekStep]="config.config()!.seekSeconds"
-                    [loop]="config.config()!.loop"
+                    [seekStep]="config.value.seekSeconds"
+                    [loop]="config.value.loop"
                     [startAt]="startAt"
                     [stream]="stream()"
                     (unsupported)="state.set('unsupported'); converted.set($event)"
@@ -21,7 +21,7 @@
                         <p i18n>This browser can't play this video.</p>
                     }
                     <p class="player-page-links">
-                        @if (urls()!.externalName; as name) {
+                        @if (config.links.externalName; as name) {
                             <button
                                 type="button"
                                 class="button"
@@ -32,7 +32,7 @@
                         @if (config.can('files.download')) {
                             <a
                                 class="button"
-                                [href]="urls()!.download(path)"
+                                [href]="config.links.download(path)"
                                 title="Save the video to this device."
                                 i18n-title
                             ><svg sfeIcon="download"></svg><ng-container i18n>Download</ng-container></a>

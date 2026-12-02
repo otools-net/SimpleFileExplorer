@@ -11,7 +11,8 @@
             }
         </h1>
     </header>
-    @if (!session()) {
+    @let info = session();
+    @if (!info) {
         <div class="tag-loading"><span class="spinner"></span></div>
     } @else if (resetting()) {
         <sfe-password-reset
@@ -173,21 +174,21 @@
         <p class="field-hint account-foot">
             <ng-container i18n>Locked out, or forgot your password?</ng-container> <a
                 href=""
-                [title]="session()!.passwordResetByMail ? resetTitle : recoverTitle"
+                [title]="info.passwordResetByMail ? resetTitle : recoverTitle"
                 (click)="startRecovery($event)"
             >
-                @if (session()!.passwordResetByMail) {
+                @if (info.passwordResetByMail) {
                     <ng-container i18n>Reset the password</ng-container>
                 } @else {
                     <ng-container i18n>Recover the account</ng-container>
                 }
             </a>
         </p>
-        @if (session()!.guestTenants.length) {
+        @if (info.guestTenants.length) {
             <section class="account-guest">
                 <h2 i18n>Or browse without an account</h2>
                 <div class="account-guest-list">
-                    @for (tenant of session()!.guestTenants; track tenant.slug) {
+                    @for (tenant of info.guestTenants; track tenant.slug) {
                         <button
                             type="button"
                             class="button"
@@ -201,7 +202,7 @@
                 </div>
             </section>
         }
-        @if (session()!.setupAvailable) {
+        @if (info.setupAvailable) {
             <p class="field-hint account-foot">
                 <ng-container i18n>The server is in recovery mode.</ng-container> <a
                     routerLink="/setup"

@@ -36,7 +36,7 @@ import { TagChipComponent } from '../tags/tag-chip.component';
         <span class="tracking-file">
             <a
                 class="tracking-name"
-                [href]="urls()!.file(file().path)"
+                [href]="config.links.file(file().path)"
                 target="_blank"
                 rel="noopener"
                 title="Open “{{ file().path }}”." i18n-title
@@ -66,7 +66,6 @@ export class TrackingFileComponent {
     readonly openFolder = output<string>();
 
     protected readonly config = inject(ConfigService);
-    protected readonly urls = this.config.urls;
     protected readonly failed = signal(false);
     protected readonly icon = computed(() => kindIcon[this.file().kind] ?? 'file');
     protected readonly date = computed(() => formatDate(this.file().modified));
@@ -121,7 +120,7 @@ export class TrackingFileComponent {
                 label: $localize`Download`,
                 icon: 'download',
                 title: $localize`Save this file to this device.`,
-                href: this.urls()!.download(file.path),
+                href: this.config.links.download(file.path),
             });
         if (this.copyPaths.enabled())
             entries.push({
@@ -137,7 +136,7 @@ export class TrackingFileComponent {
     protected readonly thumbnail = computed(() => {
         const file = this.file();
         return this.config.config()?.features.thumbnails && (file.kind === 'image' || file.kind === 'video')
-            ? this.urls()!.thumbnail(file.path)
+            ? this.config.links.thumbnail(file.path)
             : null;
     });
 }

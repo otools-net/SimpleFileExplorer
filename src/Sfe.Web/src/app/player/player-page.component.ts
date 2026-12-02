@@ -54,7 +54,7 @@ export class PlayerPageComponent implements OnInit {
     /** The server's conversion failed too. */
     protected readonly converted = signal(false);
     protected readonly poster = computed(() =>
-        this.config.config()?.features.thumbnails ? this.urls()!.thumbnail(this.path) : null,
+        this.config.config()?.features.thumbnails ? this.config.links.thumbnail(this.path) : null,
     );
 
     constructor() {
@@ -79,7 +79,7 @@ export class PlayerPageComponent implements OnInit {
                         id: 'external',
                         label: links.external(this.urls()?.externalName),
                         icon: 'play',
-                        title: links.externalHint(this.urls()!.externalName),
+                        title: links.externalHint(this.config.links.externalName),
                         run: () => this.openExternal(),
                     });
                 if (this.state() !== 'loading' && this.config.can('files.download'))
@@ -88,7 +88,7 @@ export class PlayerPageComponent implements OnInit {
                         label: $localize`Download`,
                         icon: 'download',
                         title: $localize`Save the video to this device.`,
-                        href: this.urls()!.download(this.path),
+                        href: this.config.links.download(this.path),
                     });
                 if (copyPaths.enabled())
                     entries.push({
@@ -111,7 +111,7 @@ export class PlayerPageComponent implements OnInit {
                 void waitForTrickplay(this.api, this.path, () => this.player() === player).then((trickplay) => {
                     if (trickplay && this.player() === player)
                         player.setTrickplay(trickplay, (index) =>
-                            this.urls()!.trickplaySheet(this.path, index, trickplay.version),
+                            this.config.links.trickplaySheet(this.path, index, trickplay.version),
                         );
                 });
             });
@@ -142,8 +142,10 @@ export class PlayerPageComponent implements OnInit {
     private async copyTimeLink(): Promise<void> {
         try {
             await copyText(
-                new URL(this.urls()!.player(this.path, Math.floor(this.player()?.currentTime() ?? 0)), document.baseURI)
-                    .href,
+                new URL(
+                    this.config.links.player(this.path, Math.floor(this.player()?.currentTime() ?? 0)),
+                    document.baseURI,
+                ).href,
             );
             this.toasts.show($localize`Link copied.`);
         } catch {

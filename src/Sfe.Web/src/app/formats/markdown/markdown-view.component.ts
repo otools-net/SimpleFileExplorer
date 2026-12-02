@@ -144,8 +144,8 @@ export class MarkdownViewComponent {
     private readonly links: MarkdownLinks = this.fileSource.documents
         ? { ...this.fileSource.documents.links, relative: this.fileSource.documents.path !== null }
         : {
-              file: (path) => this.config.urls()!.file(path),
-              view: (path) => this.config.urls()!.view(path),
+              file: (path) => this.config.links.file(path),
+              view: (path) => this.config.links.view(path),
               folder: (path) => `./?${new URLSearchParams(this.folderQuery(path))}`,
               viewable: (path) => formatOf(itemAt(path)) !== null,
           };
