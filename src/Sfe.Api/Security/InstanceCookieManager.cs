@@ -12,6 +12,7 @@ public sealed class InstanceCookieManager : ICookieManager
     private const string SharedRead = "sfe.shared-session-read";
     private readonly ChunkingCookieManager _inner = new();
 
+    /// <inheritdoc/>
     public string? GetRequestCookie(HttpContext context, string key)
     {
         var name = InstanceCookies.Name(context.Request, key);
@@ -24,9 +25,11 @@ public sealed class InstanceCookieManager : ICookieManager
         return value;
     }
 
+    /// <inheritdoc/>
     public void AppendResponseCookie(HttpContext context, string key, string? value, CookieOptions options) =>
         _inner.AppendResponseCookie(context, InstanceCookies.Name(context.Request, key), value, options);
 
+    /// <inheritdoc/>
     public void DeleteCookie(HttpContext context, string key, CookieOptions options) =>
         _inner.DeleteCookie(context, InstanceCookies.Name(context.Request, key), options);
 

@@ -19,14 +19,26 @@ namespace Otools.Net.Sfe.Api.Maintenance;
 /// </summary>
 public sealed partial class InstallationSettings
 {
+    /// <summary>The setting naming the installation file.</summary>
     public const string FileKey = $"{SfeOptions.SectionName}:InstallationFile";
+
+    /// <summary>The installation file when none is named.</summary>
     public const string DefaultFile = "data/installation.json";
 
+    /// <summary>The first library's folder.</summary>
     public const string RootKey = $"{SfeOptions.SectionName}:{nameof(SfeOptions.Root)}";
+
+    /// <summary>The listening addresses.</summary>
     public const string UrlsKey = "Urls";
+
+    /// <summary>The ffmpeg program.</summary>
     public const string FfmpegKey =
         $"{SfeOptions.SectionName}:{nameof(SfeOptions.Thumbnails)}:{nameof(ThumbnailOptions.FfmpegPath)}";
+
+    /// <summary>How the server is used.</summary>
     public const string ModeKey = ServerModes.Key;
+
+    /// <summary>Whether requests must come over https.</summary>
     public const string RequireHttpsKey = ExposureCheck.RequireHttpsKey;
 
     /// <summary>The keys the file may hold.</summary>
@@ -40,6 +52,7 @@ public sealed partial class InstallationSettings
     private readonly bool _startRequireHttps; // the cookie's policy and HSTS are set up at start (Program.cs)
     private readonly Lock _lock = new();
 
+    /// <summary>The installation settings of the configuration, with the file they are written to.</summary>
     public InstallationSettings(IConfiguration configuration, IWebHostEnvironment environment)
     {
         _configuration = configuration;
@@ -94,6 +107,9 @@ public sealed partial class InstallationSettings
         return last >= 0 ? last + 1 : 0;
     }
 
+    /// <summary>
+    /// The installation settings as the page shows them: values, where each comes from, what ffmpeg is found.
+    /// </summary>
     public async Task<InstallationView> DescribeAsync(CancellationToken cancellationToken = default)
     {
         var root = Field(RootKey);

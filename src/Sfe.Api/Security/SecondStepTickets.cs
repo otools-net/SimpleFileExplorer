@@ -13,12 +13,14 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </summary>
 public sealed class SecondStepTickets(IDataProtectionProvider protection)
 {
+    /// <summary>How long a ticket works.</summary>
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(5);
 
     private readonly ITimeLimitedDataProtector _protector = protection
         .CreateProtector("Sfe.SecondStepTicket.v1")
         .ToTimeLimitedDataProtector();
 
+    /// <summary>A ticket for <paramref name="user"/>, whose password was right, to send back with its code.</summary>
     public string Issue(SessionUser user, bool remember, string? device, bool passwordWeak) =>
         _protector.Protect(
             string.Join(

@@ -14,6 +14,7 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </summary>
 public sealed class KnownDevices(IDataProtectionProvider protection, TimeProvider clock)
 {
+    /// <summary>The cookie that remembers the device.</summary>
     public const string CookieName = "sfe.device";
 
     /// <summary>How long a device stays known without signing in again (each sign-in renews it).</summary>

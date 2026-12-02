@@ -5,7 +5,12 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </summary>
 public enum InstallationVisitor
 {
+    /// <summary>The visitor may use it.</summary>
     Allowed,
+
+    /// <summary>An administrator exists and the visitor isn't signed in.</summary>
     NotSignedIn,
+
+    /// <summary>The visitor isn't a server administrator.</summary>
     NotServerAdmin,
 }

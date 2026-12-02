@@ -10,6 +10,7 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </summary>
 public sealed class AccessTokenAudit(RequestDelegate next, ILogger<AccessTokenAudit> logger)
 {
+    /// <summary>Logs the request when an access token makes it.</summary>
     public async Task InvokeAsync(HttpContext context)
     {
         try

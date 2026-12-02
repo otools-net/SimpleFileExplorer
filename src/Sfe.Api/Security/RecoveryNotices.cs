@@ -11,6 +11,7 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </summary>
 public sealed class RecoveryNotices(TimeProvider clock)
 {
+    /// <summary>The log hears of repeats at most this often.</summary>
     public static readonly TimeSpan Interval = TimeSpan.FromMinutes(1);
 
     private readonly ConcurrentDictionary<string, DateTimeOffset> _repeats = new(StringComparer.OrdinalIgnoreCase);

@@ -8,6 +8,7 @@ using Otools.Net.Sfe.Core.Thumbnails;
 
 namespace Otools.Net.Sfe.Api.Tenancy;
 
+/// <summary>Registers the libraries' hosts and the request's library.</summary>
 public static class TenancyServiceCollectionExtensions
 {
     /// <summary>

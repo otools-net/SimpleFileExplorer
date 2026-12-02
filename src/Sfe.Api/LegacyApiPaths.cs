@@ -11,6 +11,7 @@ namespace Otools.Net.Sfe.Api;
 /// </summary>
 public sealed class LegacyApiPaths(RequestDelegate next, LegacyPathLog log)
 {
+    /// <summary>The header telling a caller the path is deprecated.</summary>
     public const string DeprecationHeader = "Deprecation";
 
     /// <summary>
@@ -19,6 +20,7 @@ public sealed class LegacyApiPaths(RequestDelegate next, LegacyPathLog log)
     /// </summary>
     public const string DeprecatedSince = "@1794614400";
 
+    /// <summary>Rewrites an unversioned path to its v1 path, and says in the answer that it is deprecated.</summary>
     public Task InvokeAsync(HttpContext context)
     {
         var legacy = context.Request.Path;

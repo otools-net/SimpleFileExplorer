@@ -29,6 +29,7 @@ public sealed class AccessTokenAuthentication(
     IConfiguration configuration
 ) : AuthenticationHandler<AuthenticationSchemeOptions>(options, loggers, encoder)
 {
+    /// <summary>The authentication scheme of access tokens.</summary>
     public const string SchemeName = "AccessToken";
 
     /// <summary>The scheme every request starts with: the token's with a bearer, otherwise the cookie's.</summary>

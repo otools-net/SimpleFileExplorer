@@ -11,7 +11,10 @@ namespace Otools.Net.Sfe.Api;
 public sealed class AuditLogWorker(AuditLogService log, MigrationCoordinator migration, ILogger<AuditLogWorker> logger)
     : BackgroundService
 {
+    /// <summary>How often the queued entries are written.</summary>
     public static readonly TimeSpan FlushInterval = TimeSpan.FromSeconds(2);
+
+    /// <summary>How often entries past their retention are deleted.</summary>
     public static readonly TimeSpan PurgeInterval = TimeSpan.FromHours(1);
 
     private DateTime _nextPurge;

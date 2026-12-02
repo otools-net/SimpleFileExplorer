@@ -16,6 +16,7 @@ public sealed class AppPolicySource : IDisposable
     private string? _policy;
     private string? _resourcePolicy;
 
+    /// <summary>The policies, made again when the settings or the configuration change.</summary>
     public AppPolicySource(SettingLayers settings, IConfiguration configuration)
     {
         _settings = settings;

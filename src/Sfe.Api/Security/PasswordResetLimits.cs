@@ -9,7 +9,10 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </summary>
 public sealed class PasswordResetLimits(TimeProvider clock)
 {
+    /// <summary>Time between two codes mailed to one account, at least.</summary>
     public static readonly TimeSpan Spacing = TimeSpan.FromMinutes(1);
+
+    /// <summary>Codes mailed to one account per hour, at most.</summary>
     public const int PerHour = 5;
 
     private readonly ConcurrentDictionary<string, List<DateTimeOffset>> _sent = new(StringComparer.OrdinalIgnoreCase);

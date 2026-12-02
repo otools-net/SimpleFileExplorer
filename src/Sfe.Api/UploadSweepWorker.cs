@@ -9,6 +9,7 @@ namespace Otools.Net.Sfe.Api;
 /// </summary>
 public sealed class UploadSweepWorker(Uploads uploads, ILogger<UploadSweepWorker> logger) : BackgroundService
 {
+    /// <summary>How often uploads left unfinished are swept.</summary>
     public static readonly TimeSpan Interval = TimeSpan.FromMinutes(10);
 
     /// <inheritdoc/>

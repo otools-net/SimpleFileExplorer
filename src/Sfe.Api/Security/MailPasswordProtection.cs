@@ -11,6 +11,7 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </summary>
 public sealed class MailPasswordProtection(IDataProtectionProvider provider) : IMailPasswordProtector
 {
+    /// <summary>The data protection purpose of the SMTP password.</summary>
     public const string Purpose = "Sfe.Mail.v1";
 
     private readonly IDataProtector _protector = provider.CreateProtector(Purpose);

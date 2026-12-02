@@ -6,6 +6,7 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </summary>
 public sealed class ExposureNotes(RequestDelegate next)
 {
+    /// <summary>Shows the request to the exposure check.</summary>
     public Task InvokeAsync(HttpContext context, UnannouncedProxy unannouncedProxy, ExposureCheck exposure)
     {
         unannouncedProxy.Note(context);

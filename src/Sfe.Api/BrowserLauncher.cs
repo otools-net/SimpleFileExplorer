@@ -26,6 +26,13 @@ internal static class BrowserLauncher
     public static string[] TakeNoBrowser(string[] args, out bool noBrowser) =>
         CommandLine.TakeSwitch(args, "no-browser", out noBrowser);
 
+    /// <summary>
+    /// Opens the app in the browser once the server listens, when it runs on a desktop and the settings and command
+    /// line want it.
+    /// </summary>
+    /// <param name="app">The app, started.</param>
+    /// <param name="noBrowser"><c>--no-browser</c> was given.</param>
+    /// <param name="updateDue">An update waits: the browser opens the update page.</param>
     /// <param name="newInstall">No account yet and the setup may skip the code here: the browser opens the setup
     /// link.</param>
     public static async Task OpenIfWantedAsync(WebApplication app, bool noBrowser, bool updateDue, bool newInstall)

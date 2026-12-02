@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace Otools.Net.Sfe.Api.Security;
 
+/// <summary>Lets a request through when its access has one of the rights the route asks.</summary>
 public sealed class RightHandler(CurrentAccess current) : AuthorizationHandler<RightRequirement>
 {
     /// <inheritdoc/>

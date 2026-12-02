@@ -24,20 +24,40 @@ public sealed class ExposureCheck(
     ILogger<ExposureCheck> logger
 )
 {
+    /// <summary>Requests come from the internet over plain http.</summary>
     public const string HttpFromInternet = "http-from-internet";
+
+    /// <summary>A proxy brings requests without being named in the settings.</summary>
     public const string Unannounced = "unannounced-proxy";
+
+    /// <summary>https is not required.</summary>
     public const string HttpsNotRequired = "https-not-required";
+
+    /// <summary>Any host name is answered.</summary>
     public const string AnyHost = "any-host";
+
+    /// <summary>A library lets visitors in without an account.</summary>
     public const string Guests = "guests";
+
+    /// <summary>Links inside the libraries are followed.</summary>
     public const string LinksFollowed = "links-followed";
+
+    /// <summary>The Windows service runs as LocalSystem.</summary>
     public const string ServiceAsLocalSystem = "service-local-system";
+
+    /// <summary>ffmpeg is old.</summary>
     public const string OldFfmpeg = "old-ffmpeg";
+
+    /// <summary>Administrators sign in without a second step.</summary>
     public const string AdministratorsWithoutSecondStep = "administrators-without-second-step";
+
+    /// <summary>Mail goes to another computer without TLS.</summary>
     public const string MailWithoutTls = "mail-without-tls";
 
     /// <summary>ffmpeg's source counts as old from this many years before the current one.</summary>
     public const int FfmpegAgeYears = 2;
 
+    /// <summary>The setting requiring https.</summary>
     public const string RequireHttpsKey = "Sfe:Security:RequireHttps";
 
     private int _httpFromInternet;
@@ -110,6 +130,7 @@ public sealed class ExposureCheck(
             ? new ExposureItem(MailWithoutTls, ExposureLevel.Notice, host.Trim(), "Sfe:Mail:Security")
             : null;
 
+    /// <summary>What makes the server exposed, as the page lists it.</summary>
     public IReadOnlyList<ExposureItem> List(IReadOnlyList<TenantInfo> tenants, int? ffmpegSourceYear, int year)
     {
         var items = new List<ExposureItem>();

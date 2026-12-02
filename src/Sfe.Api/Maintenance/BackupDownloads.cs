@@ -10,10 +10,12 @@ namespace Otools.Net.Sfe.Api.Maintenance;
 /// </summary>
 public sealed class BackupDownloads(ILogger<BackupDownloads> logger)
 {
+    /// <summary>How long a backup waits for its download.</summary>
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(15);
 
     private readonly ConcurrentDictionary<string, (BackupArchive Archive, DateTime Expires)> _archives = new();
 
+    /// <summary>Keeps <paramref name="archive"/> for its download; gives its token.</summary>
     public string Add(BackupArchive archive)
     {
         Purge();

@@ -22,6 +22,7 @@ public sealed class SecondStepGuard(RequestDelegate next)
         ApiRoutes.Base + "/me/second-step",
     ];
 
+    /// <summary>Refuses the request with 403 when its account must turn its second step on first.</summary>
     public async Task InvokeAsync(
         HttpContext context,
         IOptionsMonitor<SecurityOptions> security,

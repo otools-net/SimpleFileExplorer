@@ -8,6 +8,7 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </summary>
 public static class SessionOnlyRoutes
 {
+    /// <summary>The problem type of an access token on a session-only route.</summary>
     public const string Type = ProblemTypes.SessionOnly;
 
     /// <summary>Marks the route (or every route of a group) as callable with a signed-in session only.</summary>

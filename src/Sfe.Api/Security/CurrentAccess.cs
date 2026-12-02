@@ -23,6 +23,7 @@ public sealed class CurrentAccess(
     private Task<AccessState>? _state;
     private string? _guestTenant;
 
+    /// <summary>The request's library, account and access, read once per request.</summary>
     public Task<AccessState> GetAsync() => _state ??= ResolveAsync();
 
     /// <summary>

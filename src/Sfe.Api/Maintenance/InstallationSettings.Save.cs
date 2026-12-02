@@ -8,6 +8,7 @@ namespace Otools.Net.Sfe.Api.Maintenance;
 public sealed partial class InstallationSettings
 {
     /// <summary>Checks and writes the changed values.</summary>
+    /// <param name="input">The values typed.</param>
     /// <param name="libraryRoots"> The libraries' folders: ffmpeg is never taken from one, where whoever can add files
     /// would choose the program SFE runs.
     /// </param>

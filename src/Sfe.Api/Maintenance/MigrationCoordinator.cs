@@ -29,6 +29,7 @@ public sealed class MigrationCoordinator(
     private readonly List<string> _log = [];
     private DateTime _nextCheck;
 
+    /// <summary>This version of SFE.</summary>
     public static SemanticVersion AppVersion { get; } =
         SemanticVersion.TryParse(Api.AppVersion.Version, out var version) ? version : new SemanticVersion(0, 0, 0);
 
@@ -40,6 +41,7 @@ public sealed class MigrationCoordinator(
     /// <summary>The install's version; null when unknown (before 1.37.0, or not read).</summary>
     public string? DatabaseVersion { get; private set; }
 
+    /// <summary>Why the update stopped, or why the install's version can't be read; null otherwise.</summary>
     public string? Error { get; private set; }
 
     /// <summary>The app cannot be used: only the update page answers.</summary>

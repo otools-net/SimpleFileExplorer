@@ -1,5 +1,6 @@
 namespace Otools.Net.Sfe.Api.Security;
 
+/// <summary>Routes that need a right: the policies naming rights, and the extension asking for them.</summary>
 public static class RightAuthorization
 {
     private const string PolicyPrefix = "right:";

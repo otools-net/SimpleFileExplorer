@@ -6,6 +6,7 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </summary>
 public static class BrowserNames
 {
+    /// <summary>The browser and system of <paramref name="userAgent"/>; null when it tells neither.</summary>
     public static string? Describe(string? userAgent)
     {
         if (string.IsNullOrWhiteSpace(userAgent))

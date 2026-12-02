@@ -41,6 +41,7 @@ public static partial class ConnectionWriteEndpoints
         with its `gains` (as `api/files/jobs/check`) unless `keepAccess` is given (true pins their current access).
         """;
 
+    /// <summary>Maps the connection write routes (<c>/connections/{id:int}/files</c>…).</summary>
     public static RouteGroupBuilder MapConnectionWriteEndpoints(this RouteGroupBuilder api)
     {
         var files = api.MapGroup("/connections/{id:int}/files").WithTags("Connections");

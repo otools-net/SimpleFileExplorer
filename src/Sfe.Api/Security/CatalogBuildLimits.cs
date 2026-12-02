@@ -9,6 +9,7 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </summary>
 public sealed class CatalogBuildLimits : IDisposable
 {
+    /// <summary>Archives one caller may start reading per minute.</summary>
     public const int PerMinute = 30;
 
     private readonly PartitionedRateLimiter<string> _limiter = PartitionedRateLimiter.Create<string, string>(caller =>

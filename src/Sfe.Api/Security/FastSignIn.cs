@@ -21,6 +21,7 @@ public sealed class FastSignIn(
     ILogger<FastSignIn> logger
 )
 {
+    /// <summary>How long the link works.</summary>
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(1);
 
     /// <summary>The route that takes the link (<c>?token=</c>), relative to the app's address.</summary>

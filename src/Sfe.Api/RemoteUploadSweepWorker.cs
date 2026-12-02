@@ -17,6 +17,7 @@ public sealed class RemoteUploadSweepWorker(
     ILogger<RemoteUploadSweepWorker> logger
 ) : BackgroundService
 {
+    /// <summary>How often uploads left unfinished are swept.</summary>
     public static readonly TimeSpan Interval = TimeSpan.FromMinutes(10);
 
     /// <inheritdoc/>

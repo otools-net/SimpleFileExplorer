@@ -16,6 +16,7 @@ public sealed class ServerFiles
 {
     private readonly Lazy<(string[] Folders, string[] Files)> _protected;
 
+    /// <summary>The server's own folders and files, found from the configuration and the environment.</summary>
     public ServerFiles(IConfiguration configuration, IWebHostEnvironment environment, LibraryLinks links)
     {
         Links = links;

@@ -10,9 +10,15 @@ namespace Otools.Net.Sfe.Api.Tenancy;
 /// </summary>
 public sealed class TenantMiddleware(RequestDelegate next)
 {
+    /// <summary>The header naming the library a request works in.</summary>
     public const string Header = "X-SFE-Tenant";
+
+    /// <summary>The problem type of a request whose library is no longer the session's.</summary>
     public const string TenantChangedType = ProblemTypes.TenantChanged;
 
+    /// <summary>
+    /// Finds the request's library and hands the request on; 409 when the session is in another library by now.
+    /// </summary>
     public async Task InvokeAsync(HttpContext context, TenantScope scope, CurrentAccess current)
     {
         var path = context.Request.Path;

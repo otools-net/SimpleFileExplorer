@@ -103,6 +103,7 @@ public sealed class SecurityHeaders(RequestDelegate next, AppPolicySource appPol
     /// </summary>
     public static string ResourcePolicyFor(string? dataServer) => dataServer is null ? "same-origin" : "same-site";
 
+    /// <summary>Adds the security headers to the answer, then hands the request on.</summary>
     public Task InvokeAsync(HttpContext context)
     {
         var path = context.Request.Path;

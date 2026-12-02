@@ -21,6 +21,7 @@ public sealed class ConnectionCacheWorker(
     ILogger<ConnectionCacheWorker> logger
 ) : BackgroundService
 {
+    /// <summary>How often the cache is trimmed to its limits.</summary>
     public static readonly TimeSpan Interval = TimeSpan.FromMinutes(5);
 
     private bool _checkedServed;

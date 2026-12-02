@@ -13,6 +13,7 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </summary>
 public sealed class ArchiveUnlocks(TimeProvider time)
 {
+    /// <summary>How long an unlock lasts unused.</summary>
     public static readonly TimeSpan Idle = TimeSpan.FromMinutes(15);
 
     /// <summary>Unlocks one person keeps at once; the oldest goes past it.</summary>

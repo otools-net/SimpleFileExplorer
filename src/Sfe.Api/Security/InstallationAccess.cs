@@ -17,6 +17,7 @@ public sealed class InstallationAccess(IDataProtectionProvider protection, IOpti
     /// <summary>The request header carrying the token.</summary>
     public const string Header = "X-SFE-Installation";
 
+    /// <summary>How long a token works.</summary>
     public static readonly TimeSpan Lifetime = TimeSpan.FromHours(1);
 
     private readonly ITimeLimitedDataProtector _protector = protection

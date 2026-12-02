@@ -25,12 +25,16 @@ public static class SfeSession
     /// <summary>The guest's library cookie of this instance (its port added: <see cref="InstanceCookies"/>).</summary>
     public static string GuestTenantCookieName(HttpRequest request) => InstanceCookies.Name(request, GuestTenantCookie);
 
+    /// <summary>The claim of the account's security stamp.</summary>
     public const string StampClaim = "sfe:stamp";
 
     /// <summary>The session's row (<see cref="SessionRows"/>): a cookie whose row is gone is refused.</summary>
     public const string SessionClaim = "sfe:session";
+
+    /// <summary>The claim of the session's library.</summary>
     public const string TenantClaim = "sfe:tenant";
 
+    /// <summary>The signed-in account's id; null for a visitor.</summary>
     public static int? UserId(this ClaimsPrincipal principal) =>
         principal.Identity?.IsAuthenticated == true
         && int.TryParse(
@@ -42,6 +46,7 @@ public static class SfeSession
             ? id
             : null;
 
+    /// <summary>The session's library; null when it names none.</summary>
     public static int? TenantId(this ClaimsPrincipal principal) =>
         int.TryParse(principal.FindFirstValue(TenantClaim), NumberStyles.None, CultureInfo.InvariantCulture, out var id)
             ? id
@@ -51,6 +56,10 @@ public static class SfeSession
     public static string? SessionId(this ClaimsPrincipal principal) => principal.FindFirstValue(SessionClaim);
 
     /// <summary>Writes the cookie, and makes the rest of the request see the new session.</summary>
+    /// <param name="context">The request.</param>
+    /// <param name="user">The account signing in.</param>
+    /// <param name="tenantId">The library it works in; null for its first.</param>
+    /// <param name="persistent">Keep the session after the browser closes.</param>
     /// <param name="sessionId">The session's row when it goes on (a renewal); a new one is made otherwise.</param>
     public static async Task SignInAsync(
         HttpContext context,

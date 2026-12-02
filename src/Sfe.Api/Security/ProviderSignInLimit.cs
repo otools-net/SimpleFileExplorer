@@ -10,7 +10,10 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </summary>
 public sealed class ProviderSignInLimit(TimeProvider clock) : IEndpointFilter
 {
+    /// <summary>Failed sign-ins of an account in <see cref="Window"/> before it is refused.</summary>
     public const int MaxFailures = 10;
+
+    /// <summary>The time failures are counted over.</summary>
     public static readonly TimeSpan Window = TimeSpan.FromHours(1);
 
     private readonly ConcurrentDictionary<int, Queue<DateTimeOffset>> _failures = new();
@@ -19,6 +22,7 @@ public sealed class ProviderSignInLimit(TimeProvider clock) : IEndpointFilter
     public static ValueTask<object?> Filter(EndpointFilterInvocationContext context, EndpointFilterDelegate next) =>
         context.HttpContext.RequestServices.GetRequiredService<ProviderSignInLimit>().InvokeAsync(context, next);
 
+    /// <inheritdoc/>
     public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
         if (context.HttpContext.User.UserId() is not { } userId)

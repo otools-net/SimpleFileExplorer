@@ -8,6 +8,7 @@ public sealed class RightPolicyProvider(IOptions<AuthorizationOptions> options) 
 {
     private readonly DefaultAuthorizationPolicyProvider _fallback = new(options);
 
+    /// <inheritdoc/>
     public Task<AuthorizationPolicy?> GetPolicyAsync(string policyName) =>
         RightAuthorization.RightsOf(policyName) is { } rights
             ? Task.FromResult<AuthorizationPolicy?>(
@@ -15,7 +16,9 @@ public sealed class RightPolicyProvider(IOptions<AuthorizationOptions> options) 
             )
             : _fallback.GetPolicyAsync(policyName);
 
+    /// <inheritdoc/>
     public Task<AuthorizationPolicy> GetDefaultPolicyAsync() => _fallback.GetDefaultPolicyAsync();
 
+    /// <inheritdoc/>
     public Task<AuthorizationPolicy?> GetFallbackPolicyAsync() => _fallback.GetFallbackPolicyAsync();
 }

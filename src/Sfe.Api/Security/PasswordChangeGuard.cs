@@ -18,6 +18,7 @@ public sealed class PasswordChangeGuard(RequestDelegate next)
         ApiRoutes.Base + "/help",
     ];
 
+    /// <summary>Refuses the request with 403 when its account must change its password first.</summary>
     public async Task InvokeAsync(HttpContext context, AccessService accounts)
     {
         if (

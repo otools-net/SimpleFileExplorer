@@ -24,10 +24,16 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </summary>
 public sealed class RequestGuard(RequestDelegate next)
 {
+    /// <summary>The header the client sends with every API request.</summary>
     public const string Header = "X-SFE-Request";
+
+    /// <summary>The problem type of a request before the setup.</summary>
     public const string SetupRequiredType = ProblemTypes.SetupRequired;
+
+    /// <summary>The problem type of a request before the update.</summary>
     public const string MigrationRequiredType = ProblemTypes.MigrationRequired;
 
+    /// <summary>Refuses what the guard refuses, else hands the request on.</summary>
     public async Task InvokeAsync(
         HttpContext context,
         SetupService setup,

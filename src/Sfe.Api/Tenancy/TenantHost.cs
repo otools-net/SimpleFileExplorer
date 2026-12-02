@@ -28,9 +28,13 @@ public sealed class TenantHost : IAsyncDisposable
         _workers = workers;
     }
 
+    /// <summary>The library.</summary>
     public TenantInfo Tenant { get; }
+
+    /// <summary>Its services.</summary>
     public ServiceProvider Services { get; }
 
+    /// <summary>Builds the library's services and starts its background workers.</summary>
     public static async Task<TenantHost> StartAsync(
         TenantInfo tenant,
         IServiceProvider application,

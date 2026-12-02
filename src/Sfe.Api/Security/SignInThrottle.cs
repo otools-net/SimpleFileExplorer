@@ -75,6 +75,9 @@ public sealed class SignInThrottle(IOptionsMonitor<SecurityOptions> security)
         }
     }
 
+    /// <summary>
+    /// Forgets the failures of <paramref name="name"/> from <paramref name="address"/>: its password was right.
+    /// </summary>
     public void Succeeded(string? name, string address) => _entries.TryRemove(Key(name, address), out _);
 
     private void Trim()

@@ -13,6 +13,7 @@ using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Api.Security;
 
+/// <summary>Registers the services of sign-in, sessions, rights and the request guards.</summary>
 public static class SecurityServiceCollectionExtensions
 {
     /// <summary>The most proxies in a row <see cref="SecurityOptions.ForwardLimit"/> may name.</summary>

@@ -17,6 +17,7 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </remarks>
 public static class ServerModes
 {
+    /// <summary>The setting of the mode.</summary>
     public const string Key = "Sfe:Mode";
 
     /// <summary>The problem type of a request refused because a Local server only answers its own computer.</summary>
@@ -41,6 +42,7 @@ public static class ServerModes
     /// </summary>
     public static ServerMode InEffect(IConfiguration configuration) => Configured(configuration) ?? ServerMode.Local;
 
+    /// <summary>The server is in Local mode.</summary>
     public static bool IsLocal(IConfiguration configuration) => InEffect(configuration) == ServerMode.Local;
 
     /// <summary>

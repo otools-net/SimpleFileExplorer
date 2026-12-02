@@ -11,6 +11,7 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </summary>
 public sealed class ConnectionCredentials(IDataProtectionProvider provider) : ICredentialProtector
 {
+    /// <summary>The data protection purpose of connections' credentials.</summary>
     public const string Purpose = "SFE.Connections";
 
     private readonly IDataProtector _protector = provider.CreateProtector(Purpose);

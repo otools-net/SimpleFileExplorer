@@ -11,6 +11,7 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </summary>
 public sealed class ArchiveLinks
 {
+    /// <summary>How long a link waits for its download.</summary>
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(2);
 
     /// <summary>Zips one caller may download at once (each reads the disk as fast as the network takes it).</summary>
@@ -20,6 +21,9 @@ public sealed class ArchiveLinks
     private readonly ConcurrentDictionary<string, int> _running = new();
     private readonly Lock _gate = new();
 
+    /// <param name="tenantId">The library.</param>
+    /// <param name="caller">Who asked: the link works for them only.</param>
+    /// <param name="paths">The files and folders to zip.</param>
     /// <param name="scope">Where the paths are (<see cref="PendingArchive.Scope"/>); the link works there only.</param>
     public string Add(int tenantId, string caller, IReadOnlyList<string> paths, string? scope = null)
     {

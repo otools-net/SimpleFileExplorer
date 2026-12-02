@@ -29,6 +29,7 @@ public sealed class BackupSources(
 {
     /// <param name="installedVersion">The version the databases belong to
     /// (<see cref="MigrationCoordinator.DatabaseVersion"/>).</param>
+    /// <param name="cancellationToken">Stops the backup.</param>
     public async Task<BackupArchive> WriteAsync(string? installedVersion, CancellationToken cancellationToken = default)
     {
         var notes = new List<string>();

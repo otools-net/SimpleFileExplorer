@@ -42,17 +42,28 @@ public static class RequestLimits
     /// </summary>
     public const string TestMail = "test-mail";
 
+    /// <summary>Test messages per minute and caller.</summary>
     public const int TestMailsPerMinute = 5;
 
+    /// <summary>Requests to connections one caller makes at once.</summary>
     public const int ConnectionConcurrency = 6;
+
+    /// <summary>Requests to connections one caller may queue.</summary>
     public const int ConnectionQueue = 100;
 
+    /// <summary>Passwords tried on archives per minute and caller.</summary>
     public const int UnlocksPerMinute = 10;
 
+    /// <summary>Media requests one caller makes at once.</summary>
     public const int MediaConcurrency = 8;
+
+    /// <summary>Media requests one caller may queue.</summary>
     public const int MediaQueue = 500;
+
+    /// <summary>Searches per minute and caller.</summary>
     public const int SearchesPerMinute = 240;
 
+    /// <summary>Adds the rate limits to <paramref name="options"/>.</summary>
     public static void AddPolicies(RateLimiterOptions options)
     {
         options.AddPolicy(Media, context =>
