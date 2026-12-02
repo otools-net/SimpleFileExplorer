@@ -102,11 +102,12 @@ worktrees or branches are left but `edge` and `main`.
 
 **Next items, in order:**
 1. (done 2026-12-02: client members, CSS values.)
-2. The catches to narrow or log left in the plan's list (`SettingRows`, `TaskHistory`, `BrowserLauncher`,
-   `Program.cs`): fix commits with a test each, a `CHANGELOG.md` line if a user could notice (a logged error), not
-   refactorings. For `SettingRows`, decide first what a database failure after startup should do (it is logged at
-   Debug and the settings fall back to the server's).
-3. The optional services left (plan, phase 6): the Core's tests with the accounts' services first.
+2. (done 2026-12-02: the catches list; `SettingRows` warns once per outage after a read worked, the others kept
+   with their reasons in the plan.)
+3. The optional services left (plan, phase 6): `RemoteTransferEndpoint` and `SettingsService`'s `TenantBinding`
+   done (2026-12-02); left: `SettingLayers` (`SettingsService`, and `AddSfeCore`'s two `GetService` reads) and
+   `ConnectionIndexSources`, which need the Core's tests to run with the accounts' services first (the full suite
+   before and after: it turns the settings' levels on for every Core test).
 4. Phase 8.1 (ESLint as warnings) can start any time; phase 9 can start (phase 6's splits are done).
 
 **Sub-agents (if used again):** one batch per agent, then a fresh agent for the next (contexts fill up after about
