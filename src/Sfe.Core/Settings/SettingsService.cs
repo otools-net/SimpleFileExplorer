@@ -13,8 +13,8 @@ namespace Otools.Net.Sfe.Core.Settings;
 public sealed partial class SettingsService(
     IOptionsMonitor<SfeOptions> options,
     SettingsStore store,
-    SettingLayers? layers = null,
-    TenantBinding? binding = null
+    TenantBinding binding,
+    SettingLayers? layers = null
 )
 {
     /// <summary>The server level: the configuration with the server settings page's values over it.</summary>
@@ -296,7 +296,7 @@ public sealed partial class SettingsService(
     }
 
     /// <summary>The library named, else the one these services work for, else the first one.</summary>
-    private int? Tenant(int? tenantId) => tenantId ?? binding?.TenantId ?? layers?.DefaultTenantId();
+    private int? Tenant(int? tenantId) => tenantId ?? binding.TenantId ?? layers?.DefaultTenantId();
 
     private SettingsView View(SettingLevel level, SettingSources sources, Func<SettingDefinition, bool>? canChange)
     {

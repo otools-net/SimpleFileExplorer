@@ -238,8 +238,9 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   - [x] `JobCompressions` (`Archives`, `ArchiveBuildGate`; 2026-12-02): always registered by `AddSfeCore`, now
     required; its "not available on this server" refusal could never be given and is gone
   - [x] `JobMoves` (`FolderRuleService`; 2026-12-02): as `FileRenames`, the library's container always has it
+  - [x] `SettingsService`'s `TenantBinding` (2026-12-02): `AddSfeCore` always registers it, now required
   - [ ] `ConnectionIndexes` and `ConnectionIndexUpdates` (`ConnectionIndexSources`), `SettingsService`
-    (`SettingLayers`, `TenantBinding`): null is the Core without the accounts' database, as its own tests build it
+    (`SettingLayers`): null is the Core without the accounts' database, as its own tests build it
     (`ConnectionIndexes.IsAvailable` false, the settings' server level only; `AddSfeCore`'s options setup reads
     `SettingLayers` with `GetService` too). Needs the Core's tests to run with the accounts' services first
     (`CoreServices` registering a slice of `AddSfeAccess`: `ConnectionService` takes `SettingLayers` and the Api's
