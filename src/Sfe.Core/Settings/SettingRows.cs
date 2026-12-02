@@ -32,7 +32,12 @@ public sealed class SettingRows(
         var version = changes.Version;
         if (_defaultTenant is { } cached && cached.Version == version)
             return cached.Id;
+        return TryReadDefaultTenantId(version);
+    }
 
+    /// <summary>The first library's id read and kept for this version; null when it can't be read.</summary>
+    private int? TryReadDefaultTenantId(long version)
+    {
         try
         {
             using var db = dbFactory.CreateDbContext();
@@ -53,7 +58,12 @@ public sealed class SettingRows(
         var version = changes.Version;
         if (_tenants.TryGetValue(tenantId, out var cached) && cached.Version == version)
             return cached.Rows;
+        return TryReadTenantRows(tenantId, version);
+    }
 
+    /// <summary>A library's rows read and kept for <paramref name="version"/>; none when they can't be read.</summary>
+    private IReadOnlyDictionary<string, StoredSetting> TryReadTenantRows(int tenantId, long version)
+    {
         try
         {
             using var db = dbFactory.CreateDbContext();
