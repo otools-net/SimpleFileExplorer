@@ -25,6 +25,8 @@ public sealed class ScopeTagger(
     private const int BatchSize = FileTagRows.BatchSize;
 
     /// <summary>The indexed files of the scope, and how many of them have each tag.</summary>
+    /// <param name="scope">The folder or search.</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
     /// <param name="visible">Where the asker may see files (folder rules); null = everywhere.</param>
     /// <returns>null when the scope's folder is not a folder of the library.</returns>
     public async Task<ScopeTags?> GetTagsAsync(

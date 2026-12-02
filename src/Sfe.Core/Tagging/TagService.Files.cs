@@ -130,6 +130,7 @@ public sealed partial class TagService
         return result;
     }
 
+    /// <summary>What chips of the tags need, each once, sorted; unknown ids left out.</summary>
     public static IReadOnlyList<TagSummary> Summaries(TagGraph graph, IEnumerable<int> tagIds) =>
         TagGraph.Sort(tagIds.Distinct().Select(graph.Summary).OfType<TagSummary>());
 

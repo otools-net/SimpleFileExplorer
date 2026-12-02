@@ -9,6 +9,17 @@ namespace Otools.Net.Sfe.Core.Tagging;
 /// </summary>
 public sealed class TagGraph
 {
+    /// <summary>A tag and its links to the others, as ids.</summary>
+    /// <param name="Id">The tag's id.</param>
+    /// <param name="Name">Its name.</param>
+    /// <param name="Shorthand">Short name, searchable like the name; null when it has none.</param>
+    /// <param name="Color">Slug of a <see cref="TagColors"/> entry; null for the uncolored default.</param>
+    /// <param name="IsCategory">Tags inheriting from it are grouped under it.</param>
+    /// <param name="IsHidden">Files with it are left out of search results unless the search asks for it.</param>
+    /// <param name="DisambiguationId">The parent shown after its name; null when none is.</param>
+    /// <param name="Aliases">Other names it is found by.</param>
+    /// <param name="Parents">The tags it inherits from directly.</param>
+    /// <param name="Children">The tags inheriting from it directly.</param>
     public sealed record Node(
         int Id,
         string Name,
@@ -26,8 +37,10 @@ public sealed class TagGraph
 
     private TagGraph(Dictionary<int, Node> nodes) => _nodes = nodes;
 
+    /// <summary>Every tag.</summary>
     public IEnumerable<Node> Nodes => _nodes.Values;
 
+    /// <summary>Reads every tag of the library's index, with its aliases and links.</summary>
     public static async Task<TagGraph> LoadAsync(SfeDbContext db, CancellationToken cancellationToken = default)
     {
         var tags = await db
@@ -75,8 +88,10 @@ public sealed class TagGraph
         return new TagGraph(nodes);
     }
 
+    /// <summary>A tag has this id.</summary>
     public bool Contains(int id) => _nodes.ContainsKey(id);
 
+    /// <summary>The tag with this id; null when none has it.</summary>
     public Node? Find(int id) => _nodes.GetValueOrDefault(id);
 
     /// <summary>The tag and every tag inheriting from it, directly or not.</summary>
@@ -142,9 +157,11 @@ public sealed class TagGraph
         return $"{node.Name} ({(string.IsNullOrEmpty(parent.Shorthand) ? parent.Name : parent.Shorthand)})";
     }
 
+    /// <summary>What a chip of the tag needs.</summary>
     public TagSummary Summary(Node node) =>
         new(node.Id, node.Name, DisplayName(node), node.Color, node.IsCategory, node.IsHidden);
 
+    /// <summary>What a chip of the tag with this id needs; null when none has it.</summary>
     public TagSummary? Summary(int id) => Find(id) is { } node ? Summary(node) : null;
 
     /// <summary>
@@ -181,6 +198,7 @@ public sealed class TagGraph
         return result;
     }
 
+    /// <summary>The tags by display name, whatever the case, then by id.</summary>
     public static IReadOnlyList<TagSummary> Sort(IEnumerable<TagSummary> tags) =>
         tags.OrderBy(t => t.DisplayName, StringComparer.CurrentCultureIgnoreCase).ThenBy(t => t.Id).ToList();
 }

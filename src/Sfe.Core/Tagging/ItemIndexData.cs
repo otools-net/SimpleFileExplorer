@@ -15,9 +15,12 @@ internal static class ItemIndexData
     /// Marks the indexed folders among <paramref name="folderByFullName"/> in <paramref name="result"/>, with what each
     /// holds directly.
     /// </summary>
+    /// <param name="db">The library's index.</param>
     /// <param name="folderByFullName">
     /// Place in <paramref name="result"/> of each listed folder, by its full path.
     /// </param>
+    /// <param name="result">The listed items, changed in place.</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
     public static async Task MarkFoldersAsync(
         SfeDbContext db,
         Dictionary<string, int> folderByFullName,
@@ -49,7 +52,11 @@ internal static class ItemIndexData
     /// Marks the indexed files among <paramref name="byFullName"/> in <paramref name="result"/>, with the resolution
     /// and duration of media and their tags.
     /// </summary>
+    /// <param name="db">The library's index.</param>
     /// <param name="byFullName">Place in <paramref name="items"/> of each listed file, by its full path.</param>
+    /// <param name="items">The listed items, as listed.</param>
+    /// <param name="result">The listed items, changed in place.</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
     public static async Task MarkFilesAsync(
         SfeDbContext db,
         Dictionary<string, int> byFullName,

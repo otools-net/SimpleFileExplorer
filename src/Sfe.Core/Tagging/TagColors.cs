@@ -3,6 +3,7 @@ namespace Otools.Net.Sfe.Core.Tagging;
 /// <summary>Tag palette: TagStudio's "standard" colors.</summary>
 public static class TagColors
 {
+    /// <summary>Every color, in the picker's order.</summary>
     public static IReadOnlyList<TagColor> All { get; } =
     [
         new("red", "Red", "#E22C3C"),
@@ -21,5 +22,6 @@ public static class TagColors
         new("magenta", "Magenta", "#F64680"),
     ];
 
+    /// <summary>The slug names one of the colors.</summary>
     public static bool IsDefined(string slug) => All.Any(c => c.Slug == slug);
 }

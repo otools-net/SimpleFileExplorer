@@ -7,5 +7,6 @@ public sealed record FolderDefaults(
     IReadOnlyList<InheritedDefaultTag> Inherited
 )
 {
+    /// <summary>The folder has no default tag, of its own or inherited.</summary>
     public bool IsEmpty => Own.Count == 0 && Inherited.Count == 0;
 }

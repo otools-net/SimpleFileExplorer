@@ -265,7 +265,9 @@ change which one wins).
 and lists the missing doc comments (CS1591) and incomplete `<param>` lists (CS1573): per folder, or each member of
 one folder. `add-doc-comments.py` writes `<summary>` comments from a spec written by hand after reading the members:
 `@ <file>`, then `<start of the member's line> => <comment>` per member; long comments are wrapped at 120, a blank
-line is left between a commented member and its neighbours, line endings are kept.
+line is left between a commented member and its neighbours, line endings are kept. `<anchor> :: <name> => <text>`
+adds a `<param>` to a member that has a comment (CS1573), and puts its `<param>` tags in the signature's order.
+Positional records with many parameters read better written by hand (`<param>` for every one).
 
 ```sh
 node agents/tools/readability/doc-warnings.mjs [--project src/Sfe.Api]          # count per folder, most first

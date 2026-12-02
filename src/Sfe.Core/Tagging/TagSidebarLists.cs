@@ -13,7 +13,11 @@ internal static class TagSidebarLists
     /// <see cref="TagSidebarChoice.Count"/> of each. A list switched off stays empty and isn't read (no query, no
     /// random pick); the history lists stay empty while history is off.
     /// </summary>
+    /// <param name="db">The library's index.</param>
+    /// <param name="graph">Every tag of the library.</param>
     /// <param name="counts">Files tagged with each tag (those the asker sees).</param>
+    /// <param name="choice">Which lists are shown, and how many tags in each.</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
     public static async Task<TagSidebar> BuildAsync(
         SfeDbContext db,
         TagGraph graph,

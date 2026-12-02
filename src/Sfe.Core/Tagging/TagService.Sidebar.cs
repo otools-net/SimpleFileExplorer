@@ -15,6 +15,7 @@ public sealed partial class TagService
     /// as many of each as <paramref name="choice"/> says, the lists it switches off left empty.
     /// </summary>
     /// <param name="choice">What is shown; null = the library's settings.</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
     /// <param name="visible">Where the asker may see files (folder rules): counts, hence the most used tags, count only
     /// those.</param>
     public async Task<TagSidebar> GetSidebarAsync(

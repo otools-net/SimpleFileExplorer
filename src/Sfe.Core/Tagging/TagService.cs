@@ -22,12 +22,16 @@ public sealed partial class TagService(
     IOptionsMonitor<SfeOptions> options
 )
 {
+    /// <summary>Most files one change of their tags may list.</summary>
     public const int MaxFilesPerChange = 1000;
 
     /// <summary>
     /// Tags whose name, shorthand or alias contains <paramref name="text"/>. As in TagStudio, names starting with
     /// the text come first (shortest first), and tags inheriting from a match are listed separately.
     /// </summary>
+    /// <param name="text">The text searched for; null or blank for every tag, by name.</param>
+    /// <param name="limit">Most tags listed.</param>
+    /// <param name="cancellationToken">Stops the search.</param>
     /// <param name="visible">Where the asker may see files (folder rules): file counts count only those; null =
     /// everywhere.</param>
     public async Task<TagSearchResults> SearchAsync(
@@ -98,6 +102,8 @@ public sealed partial class TagService(
             ? (0, name.Length, name.ToLowerInvariant())
             : (1, 0, name.ToLowerInvariant());
 
+    /// <param name="id">The tag's id.</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
     /// <param name="visible">Where the asker may see files (folder rules): the file count counts only those.</param>
     public async Task<TagDetails?> GetAsync(
         int id,
@@ -112,6 +118,7 @@ public sealed partial class TagService(
             : null;
     }
 
+    /// <summary>Makes a tag, after checking its values.</summary>
     public async Task<TagEditResult> CreateAsync(TagInput input, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
@@ -127,6 +134,7 @@ public sealed partial class TagService(
         return new TagEditResult(TagEditStatus.Ok, await GetAsync(tag.Id, cancellationToken));
     }
 
+    /// <summary>Changes a tag's values, after checking them.</summary>
     public async Task<TagEditResult> UpdateAsync(int id, TagInput input, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
