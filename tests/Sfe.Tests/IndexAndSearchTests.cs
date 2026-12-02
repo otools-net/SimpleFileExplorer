@@ -348,6 +348,18 @@ public sealed class IndexAndSearchTests
     }
 
     [TestMethod]
+    public async Task SearchRejectsAFolderOutsideTheLibrary()
+    {
+        await ScanAsync(_library.Root);
+
+        Assert.IsNull(
+            await _services
+                .Get<FileSearchService>()
+                .SearchAsync("File", "../outside", null, 10, cancellationToken: TestContext.CancellationToken)
+        );
+    }
+
+    [TestMethod]
     public async Task RescanOfHugeFolderSavesInBatches()
     {
         for (var i = 0; i < 2500; i++)
