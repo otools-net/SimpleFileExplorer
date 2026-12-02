@@ -43,7 +43,7 @@ public static partial class ExploreEndpoints
             return TypedResults.Ok(SearchAll(catalog, text, cursor, size, services.Media));
         if (catalog.Folder(id) is null)
             return TypedResults.NotFound();
-        var here = catalog.FindIn(id, text, inFolder, size, SearchBudget);
+        var here = catalog.FindIn(id, text, inFolder, new PageBounds(size, SearchBudget));
         return TypedResults.Ok(
             new ArchiveSearch(
                 [.. here.Folders.Select(ToItem), .. here.Files.Select(file => ToItem(file, services.Media))],

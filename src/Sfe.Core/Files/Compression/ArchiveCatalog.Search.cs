@@ -93,19 +93,12 @@ public sealed partial class ArchiveCatalog
     /// <summary>
     /// The folders, then the files, right inside folder <paramref name="folderId"/> whose name holds
     /// <paramref name="text"/> (as <see cref="Search"/>), in the folder's order, after <paramref name="after"/>: the
-    /// folder's index is looked through by ranges of <paramref name="chunk"/> names, so a page costs
-    /// <paramref name="budget"/> at most however big the folder; a page cut short by it has fewer than
-    /// <paramref name="limit"/> and a <c>Next</c> to go on.
+    /// folder's index is looked through by ranges of names, so a page costs what <paramref name="bounds"/> allows at
+    /// most however big the folder.
     /// </summary>
-    public ArchivePage FindIn(
-        long folderId,
-        string text,
-        ArchiveCursor? after,
-        int limit,
-        TimeSpan budget,
-        int chunk = SearchChunk
-    )
+    public ArchivePage FindIn(long folderId, string text, ArchiveCursor? after, PageBounds bounds)
     {
+        var (limit, budget, chunk) = bounds;
         using var connection = Open();
         AddHolds(connection);
         var started = System.Diagnostics.Stopwatch.StartNew();

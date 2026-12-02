@@ -263,7 +263,7 @@ public sealed class ArchiveCatalogTests
             var pages = 0;
             do
             {
-                var page = catalog.FindIn(folder, "match", cursor, limit, budget, chunk: 16);
+                var page = catalog.FindIn(folder, "match", cursor, new(limit, budget, Chunk: 16));
                 Assert.IsLessThanOrEqualTo(limit, page.Folders.Count + page.Files.Count);
                 names.AddRange(page.Folders.Select(found => found.Name + "/"));
                 names.AddRange(page.Files.Select(found => found.Name));
@@ -273,11 +273,11 @@ public sealed class ArchiveCatalogTests
 
             CollectionAssert.AreEqual(expected, names, $"limit {limit}, budget {budget}: its own, in its order, once");
         }
-        Assert.IsEmpty(catalog.FindIn(ArchiveCatalog.RootId, "match", null, 100, TimeSpan.FromSeconds(5)).Folders);
+        Assert.IsEmpty(catalog.FindIn(ArchiveCatalog.RootId, "match", null, new(100, TimeSpan.FromSeconds(5))).Folders);
         CollectionAssert.AreEqual(
             new[] { "match outside.txt" },
             catalog
-                .FindIn(ArchiveCatalog.RootId, "MATCH", null, 100, TimeSpan.FromSeconds(5))
+                .FindIn(ArchiveCatalog.RootId, "MATCH", null, new(100, TimeSpan.FromSeconds(5)))
                 .Files.Select(found => found.Name)
                 .ToList()
         );
