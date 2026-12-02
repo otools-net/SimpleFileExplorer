@@ -60,6 +60,12 @@ public sealed class AuditLogWorker(AuditLogService log, MigrationCoordinator mig
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
         await base.StopAsync(cancellationToken);
+        await TryFlushLastAsync(cancellationToken);
+    }
+
+    /// <summary>The last entries written as the server stops; a failure is only logged.</summary>
+    private async Task TryFlushLastAsync(CancellationToken cancellationToken)
+    {
         try
         {
             await log.FlushAsync(!migration.IsBlocking, cancellationToken);
