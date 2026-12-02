@@ -9,6 +9,9 @@ namespace Otools.Net.Sfe.Core.Files.Compression;
 public sealed class ArchiveException(string message, Exception? inner = null, bool needsPassword = false)
     : IOException(message, inner)
 {
+    /// <summary>
+    /// The archive, or the entry, is protected by a password that wasn't given (or is wrong).
+    /// </summary>
     public bool NeedsPassword { get; } = needsPassword;
 
     /// <summary>

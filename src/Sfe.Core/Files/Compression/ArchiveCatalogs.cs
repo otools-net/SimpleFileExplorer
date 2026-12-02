@@ -20,6 +20,7 @@ public sealed class ArchiveCatalogs(
     ILogger<ArchiveCatalogs> logger
 )
 {
+    /// <summary>The folder of the catalogs, in the server's cache folder.</summary>
     public const string FolderName = "archives";
 
     /// <summary>The layout's folder: a new schema gets a new one, and the old ones are deleted.</summary>
@@ -37,6 +38,7 @@ public sealed class ArchiveCatalogs(
     private readonly ConcurrentDictionary<string, Build> _builds = new();
     private int _cleaned;
 
+    /// <summary>The folder of this layout's catalogs.</summary>
     public string Folder => Path.Combine(options.CurrentValue.Thumbnails.CacheDirectory, FolderName, VersionFolder);
 
     /// <summary>

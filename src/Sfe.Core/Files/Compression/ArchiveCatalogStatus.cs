@@ -1,7 +1,9 @@
 namespace Otools.Net.Sfe.Core.Files.Compression;
 
+/// <summary>Whether an archive's catalog can be read now, and if not, why.</summary>
 public enum ArchiveCatalogStatus
 {
+    /// <summary>Built and current: <see cref="ArchiveCatalogState.Catalog"/> can be read.</summary>
     Ready,
 
     /// <summary>Being read (or waiting for its turn): <see cref="ArchiveCatalogState.Read"/> entries so far.</summary>

@@ -5,6 +5,7 @@ namespace Otools.Net.Sfe.Core.Files.Compression;
 /// </summary>
 public enum ZipCipher
 {
+    /// <summary>Not encrypted.</summary>
     None = 0,
 
     /// <summary>The traditional PKWARE cipher: read (old archives), never written.</summary>

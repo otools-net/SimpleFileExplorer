@@ -3,8 +3,13 @@ namespace Otools.Net.Sfe.Core.Files.Compression;
 /// <summary>What an extraction wrote and left out.</summary>
 public sealed class ExtractResult
 {
+    /// <summary>Files written.</summary>
     public int Files { get; internal set; }
+
+    /// <summary>Folders created.</summary>
     public int Folders { get; internal set; }
+
+    /// <summary>Bytes written.</summary>
     public long Bytes { get; internal set; }
 
     /// <summary>
@@ -13,6 +18,7 @@ public sealed class ExtractResult
     /// </summary>
     public List<ExtractLeftOut> LeftOut { get; } = [];
 
+    /// <summary>Every entry left out, listed in <see cref="LeftOut"/> or not.</summary>
     public long LeftOutCount { get; internal set; }
 
     /// <summary>

@@ -27,6 +27,7 @@ public sealed partial class ArchiveCatalog(string path, bool inMemory = false)
     private const int BatchRows = 10_000;
     private const int FolderCacheCount = 200_000;
 
+    /// <summary>The catalog's SQLite file (or, in memory, its database's name).</summary>
     public string Path { get; } = path;
 
     /// <summary>
@@ -35,6 +36,7 @@ public sealed partial class ArchiveCatalog(string path, bool inMemory = false)
     /// </summary>
     public bool InMemory { get; } = inMemory;
 
+    /// <summary>What the catalog holds (its format, entries and folders) and whether its list is whole.</summary>
     public ArchiveCatalogSummary Summary()
     {
         using var connection = Open();
@@ -75,6 +77,7 @@ public sealed partial class ArchiveCatalog(string path, bool inMemory = false)
         }
     }
 
+    /// <summary>The folder of that id; null when there is none.</summary>
     public ArchiveFolder? Folder(long id)
     {
         using var connection = Open();
@@ -247,6 +250,7 @@ public sealed partial class ArchiveCatalog(string path, bool inMemory = false)
         return new ArchivePage(folders, files, null);
     }
 
+    /// <summary>The file of that id; null when there is none.</summary>
     public ArchiveFile? Entry(long id)
     {
         using var connection = Open();

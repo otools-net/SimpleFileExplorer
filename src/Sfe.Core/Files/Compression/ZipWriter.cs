@@ -266,7 +266,9 @@ public sealed partial class ZipWriter : IDisposable, IAsyncDisposable
         _output.Flush();
     }
 
+    /// <summary>Deletes the central directory kept aside while writing; the output stays open.</summary>
     public void Dispose() => _directory.Dispose();
 
+    /// <inheritdoc cref="Dispose"/>
     public ValueTask DisposeAsync() => _directory.DisposeAsync();
 }
