@@ -6,7 +6,7 @@ using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Tagging;
-using Otools.Net.Sfe.Core.Transfers.Library;
+using Otools.Net.Sfe.Core.Transfers.LibrarySide;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;

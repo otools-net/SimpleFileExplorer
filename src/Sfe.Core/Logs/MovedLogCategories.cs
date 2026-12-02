@@ -19,7 +19,7 @@ internal static class MovedLogCategories
         ["Otools.Net.Sfe.Core.Settings.SettingRows"] = "Otools.Net.Sfe.Core.Settings.Levels.SettingRows",
         ["Otools.Net.Sfe.Core.Sync.SyncRunner"] = "Otools.Net.Sfe.Core.Sync.Runs.SyncRunner",
         ["Otools.Net.Sfe.Core.Transfers.LibraryTransferEndpoint"] =
-            "Otools.Net.Sfe.Core.Transfers.Library.LibraryTransferEndpoint",
+            "Otools.Net.Sfe.Core.Transfers.LibrarySide.LibraryTransferEndpoint",
         ["Otools.Net.Sfe.Core.Transfers.TransferJobs"] = "Otools.Net.Sfe.Core.Transfers.Jobs.TransferJobs",
     };
 }

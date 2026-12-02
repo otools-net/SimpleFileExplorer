@@ -445,8 +445,9 @@ folder. One folder per item; its grouping is written here before starting.
     `TransferSamePlace`, `TransferModels`); the interfaces, `TransferStream`, `TransferFileWriter`,
     `TransferFilePlacer`, `TransferCalls`, `TransferSides`, `TransferTagSides` stay
     (2026-12-02: 24 files moved; OpenAPI, routes, EF identical; the full suite ran once over this and `Sync`)
-  - [ ] `Transfers/Library` and `Remote` renamed `LibrarySide` and `RemoteSide`: a subfolder named like a top-level
+  - [x] `Transfers/Library` and `Remote` renamed `LibrarySide` and `RemoteSide`: a subfolder named like a top-level
     namespace (`Library`, `Files`, `Mail`…) makes a qualified `Library.X` inside `Transfers` bind to it
+    (2026-12-02: `git mv` of the two folders, `Transfers.Library`/`Remote` rewritten in 24 files; checks as a move)
   - [x] `Sync` (33): `Runs` (`SyncRun`, `SyncRunner`, `SyncRunning`, `SyncStart`, `SyncProgress`, `SyncEnd`,
     `SyncDryRunEnd`, `SyncRunView`, `SyncStoppedException`, `SyncSummary`, `SyncTally`, `SyncCounts`,
     `IScheduledSyncRuns`), `Deletes` (`SyncDeletePass`, `SyncDeleteScan`, `SyncDeletion`, `SyncGuards`), `RunFiles`

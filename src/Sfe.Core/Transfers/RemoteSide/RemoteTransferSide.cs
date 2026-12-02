@@ -1,6 +1,6 @@
 using Otools.Net.Sfe.Core.Connections;
 
-namespace Otools.Net.Sfe.Core.Transfers.Remote;
+namespace Otools.Net.Sfe.Core.Transfers.RemoteSide;
 
 /// <summary>A connection as one side of a transfer (<see cref="RemoteTransferEndpoint"/>).</summary>
 /// <param name="ConnectionId">The connection.</param>

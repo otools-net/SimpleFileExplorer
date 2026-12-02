@@ -2,7 +2,7 @@ using System.Text;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Transfers.Jobs;
-using Otools.Net.Sfe.Core.Transfers.Remote;
+using Otools.Net.Sfe.Core.Transfers.RemoteSide;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;

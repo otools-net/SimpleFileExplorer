@@ -5,9 +5,9 @@ using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Transfers.Jobs;
-using static Otools.Net.Sfe.Core.Transfers.Library.LibraryTransferErrors;
+using static Otools.Net.Sfe.Core.Transfers.LibrarySide.LibraryTransferErrors;
 
-namespace Otools.Net.Sfe.Core.Transfers.Library;
+namespace Otools.Net.Sfe.Core.Transfers.LibrarySide;
 
 /// <summary>
 /// The library's side of a transfer (agents/docs/features/transfers.md), with the checks of the

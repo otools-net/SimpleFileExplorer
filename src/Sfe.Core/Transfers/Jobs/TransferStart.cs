@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using Otools.Net.Sfe.Core.Files;
-using Otools.Net.Sfe.Core.Transfers.Library;
+using Otools.Net.Sfe.Core.Transfers.LibrarySide;
 
 namespace Otools.Net.Sfe.Core.Transfers.Jobs;
 

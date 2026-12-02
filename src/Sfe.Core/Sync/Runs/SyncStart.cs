@@ -4,7 +4,7 @@ using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Sync.RunFiles;
 using Otools.Net.Sfe.Core.Tasks;
 using Otools.Net.Sfe.Core.Transfers;
-using Otools.Net.Sfe.Core.Transfers.Library;
+using Otools.Net.Sfe.Core.Transfers.LibrarySide;
 
 namespace Otools.Net.Sfe.Core.Sync.Runs;
 

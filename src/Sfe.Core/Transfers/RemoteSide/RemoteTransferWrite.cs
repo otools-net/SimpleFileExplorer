@@ -1,7 +1,7 @@
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Transfers.Jobs;
 
-namespace Otools.Net.Sfe.Core.Transfers.Remote;
+namespace Otools.Net.Sfe.Core.Transfers.RemoteSide;
 
 /// <summary>
 /// A file written into a connection through the provider's upload session: each part appended at

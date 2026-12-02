@@ -6,7 +6,7 @@ using Otools.Net.Sfe.Core.Connections.Indexing;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Transfers.Jobs;
 
-namespace Otools.Net.Sfe.Core.Transfers.Remote;
+namespace Otools.Net.Sfe.Core.Transfers.RemoteSide;
 
 /// <summary>
 /// A connection's side of a transfer: <see cref="IRemoteStorage"/> through <see cref="TransferCalls"/> (waits

@@ -7,8 +7,8 @@ using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Transfers;
 using Otools.Net.Sfe.Core.Transfers.Hashes;
 using Otools.Net.Sfe.Core.Transfers.Jobs;
-using Otools.Net.Sfe.Core.Transfers.Library;
-using Otools.Net.Sfe.Core.Transfers.Remote;
+using Otools.Net.Sfe.Core.Transfers.LibrarySide;
+using Otools.Net.Sfe.Core.Transfers.RemoteSide;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;

@@ -1,7 +1,7 @@
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Transfers;
-using Otools.Net.Sfe.Core.Transfers.Remote;
+using Otools.Net.Sfe.Core.Transfers.RemoteSide;
 
 namespace Otools.Net.Sfe.Tests.Infrastructure;
 
