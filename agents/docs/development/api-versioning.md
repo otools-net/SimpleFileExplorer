@@ -145,3 +145,9 @@ Code: `tests/Sfe.Tests/OpenApiBaselineTests.cs`, `ApiBreaksTests.cs`, `Infrastru
 - Schemas are told apart by the way they travel (`ApiSchemas.FlowsOf`: reached from bodies and parameters, from
   answers, or both): a schema used both ways can't widen nor narrow a type.
 - A schema renamed in C# is a break too (generated clients name their classes after it).
+
+## Descriptions are part of the baseline
+
+- A change to an endpoint's OpenAPI description (even re-wrapping a line of it) changes
+  `tests/samples/openapi/v1.json`: write the baseline again and run
+  `node agents/tools/client-generation/generate.mjs` in the same commit.

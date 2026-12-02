@@ -34,3 +34,8 @@ Code: `src/Sfe.Api/Sfe.Api.csproj` (targets), `src/Sfe.Web/package.json`, `angul
 - After a client change, the next `dotnet build`/`dotnet test` fails once in `DefineStaticWebAssets` ("No file exists
   for the asset … wwwroot\chunk-….js"); run it again. A `dotnet test | grep Passed` then prints nothing at all: look
   for `error` too, or read the tail.
+
+## Tests and the client build
+
+- Don't run `npm test` and `dotnet test` at the same time: the client build rewrites `wwwroot` under the server's
+  build ("No file exists for the asset").

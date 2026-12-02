@@ -34,3 +34,8 @@ Code: `src/Sfe.Api/Endpoints/*Endpoints.cs` (one class per area), `Program.cs`.
 - Check a change to route maps or handler parameters with `agents/tools/readability/references.mjs --only
   openapi,routes`: the OpenAPI document identical, and `routes.txt` the same rights, folder scopes and policies
   (its `metadata` lines change with `[AsParameters]`).
+
+## More gotchas
+
+- Two `[AsParameters]` records on one route must not share a property name (ASP.NET fails every request with "An
+  item with the same key has already been added. Key: …").

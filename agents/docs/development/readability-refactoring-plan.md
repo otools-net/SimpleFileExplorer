@@ -27,7 +27,7 @@ Not measured by the tool, counted with `grep` (outside `node_modules` and migrat
 6 CA1416 in tests, 2 charset, 1 IDE0052, 1 IDE0044).
 
 **Done when:** `measure.mjs` shows 0 everywhere (or only exceptions written in a comment at the code, as
-[readability](readability.md) allows), the formatters' checks pass (see Phase 2), and phase 8's checks run in CI so
+[readability](readability.md) allows), the formatters' checks pass (see "Rules for every step"), and phase 8's checks run in CI so
 the numbers stay at 0.
 
 ## Progress
@@ -37,100 +37,23 @@ may be taken in any order), reads the phase's section below, and ticks each item
 with what's worth knowing in a few words after it (a trap met, a hash for `.git-blame-ignore-revs`). An item found
 too big is split into sub-items here before starting it. A new trap found on the way goes in the phase's section.
 
-### Phase 0: safety net
+### Phases 0–4 (done)
 
-- [x] `.git-blame-ignore-revs` at the root, `git config blame.ignoreRevsFile` in
-  [commands](../environment/commands.md)
-- [x] `measure.mjs --check` / `--write-baseline`, `agents/tools/readability/baseline.json`, README (baseline written
-  2026-11-12: 559 files over a limit)
-- [x] Reference outputs: `references.mjs` (OpenAPI through `OpenApiExportTests`, EF pending model changes, client
-  build files and sizes); two runs on the same code are identical
+Compacted on 2026-12-02: their items and how each was done are in this file's history
+(`git show 09791ab5:agents/docs/development/readability-refactoring-plan.md`); the tools they left are in the
+[README](../../tools/readability/README.md), what is still worth knowing under
+[readability](readability.md#traps-met-while-refactoring).
 
-### Phase 1: formatting
-
-- [x] `dotnet format` over `src/` (diff reviewed for renames): the IDE1006 renames and 5 braces of `if`/`else`
-  chains done by hand; the braces grew the baseline (file lines +151, long functions +2, deep +1), accepted
-- [x] `dotnet format` over `tests/`, plus the MSTest asserts, CA1416, IDE0052, IDE0044 by hand (two of the
-  fixer's asserts did not compile, see the traps)
-- [x] Hashes of both in `.git-blame-ignore-revs`; `dotnet format --verify-no-changes` passes (`40efee5`,
-  `1d14721`; after it: server 2749 long lines, 50 long functions, 16 deep, 119 with many parameters)
-
-### Phase 2: long lines (numbers: lines over 120 characters on 2026-11-12)
-
-Done with formatters (decided 2026-11-12: CSharpier and Prettier for the whole repository, checked from then on),
-then by hand for what they leave: comments and long strings. One commit per step and area.
-
-- [x] Tools: CSharpier 1.4.0 (`dotnet-tools.json`, `.csharpierrc.yaml`, `.csharpierignore`), Prettier 3.10.1
-  (`src/Sfe.Web`, `.prettierrc.json`), `rewrap-comments.mjs`; IDE0055 off; checks become CSharpier +
-  `dotnet format style` + `dotnet format analyzers`
-- [x] CSharpier over `src/` (with `dotnet format style` adding the braces of wrapped statements): long lines
-  2749 -> 845 (621 of them comments), but functions over 60 lines 50 -> 88 and nested ones 14 -> 21 (braces added
-  to wrapped `if`s count now); `measure.mjs` taught CSharpier's layout first
-- [x] CSharpier over `tests/` (82 files; server tests' long lines 1724 -> 70)
-- [x] Comments rewrapped: server and server tests 
-  (656 paragraphs; one `<see cref>` longer than a line left)
-- [x] Long strings of the server, split (`split-strings.mjs`: 137 splits, one SQL `FormattableString` by hand);
-  OpenAPI document identical
-- [x] OpenAPI descriptions in raw strings rewrapped (`rewrap-descriptions.mjs`, 43 paragraphs): the document
-  differs only in its descriptions' line breaks (identical with whitespace collapsed; Markdown renders the same)
-- [x] Long strings of the server tests (8 splits, 9 by hand; 4 lines of ffmpeg output kept as printed)
-- [x] Prettier over the client (`src/Sfe.Web/src`: TypeScript, CSS, `index.html`); `npm run format` /
-  `format:check`; long lines 2314 -> 312; client build: every chunk the same size
-- [x] Prettier over the e2e tests (in `npm run format` of `src/Sfe.Web`; `npm run typecheck` of the e2e passes)
-- [x] Comments of the client and e2e rewrapped (147 paragraphs; one-line `/** … */` take the block form)
-- [x] Long strings of the client and e2e split (`split-strings-ts.mjs`, 242 splits; client build identical in size)
-- [x] What is left over 120 in the client, e2e and styles, by hand (`measure.mjs --area client`); lines of inline
-  templates wait for phase 4
-- [x] Hashes of the formatter commits in `.git-blame-ignore-revs` (the 11 mechanical ones; the commits by hand
-  stay visible to blame). Phase 2 done 2026-11-12: lines over 120: server 1 (a `<see cref>`), server tests 4,
-  client 1132 (all in inline templates, phase 4), client tests 1, e2e 0, styles 0
-
-### Phase 3: one type per file, `models.ts` by area
-
-- [x] `Sfe.Api/Endpoints` (29 files): routes + `<Area>Contracts.cs`, one commit with `split-types/SplitTypes.cs`
-  (107 types; OpenAPI identical)
-- [x] `Sfe.Core/Files` (16, `FileJobs` records and enums included, the class left for phase 6): 68 types, subfolders too
-- [x] `Sfe.Core/Access` (10), `Sfe.Api/Security` (9): 43 types
-- [x] `Sfe.Core/Options` (`SfeOptions.cs` by section) and `Settings` (5, `EditableSettings`): 67 types;
-  `EditableSettingsModels.cs` 184 lines, `SfeOptions.cs` 817 -> 86
-- [x] `Sfe.Core/Data` (5; `has-pending-model-changes` checked), `FileTracking` (5): 23 types, no model change
-- [x] Rest of the server (about 25 files in 14 folders): 61 types
-- [x] OpenAPI document identical to phase 0's reference (checked after each commit; EF models unchanged too)
-- [x] Client: `core/models.ts` split by area, re-exported (`split-models.mjs`): 14 area files, 6 shared ones in
-  `core/` by subject (none over 160 lines); client build: `main.js` 35 bytes apart (two guards moved)
-- [x] Client: importers moved to the new files, then re-exports removed (`split-models.mjs --imports`: 164
-  files in one commit, the tool doing what the plan meant to do area by area); client build within a few bytes
-  per chunk (guards imported from other modules)
-
-- Phase 3 done 2026-11-13: C# files with several types 106 -> 0 (492 server files); the 8 move commits are in
-  `.git-blame-ignore-revs`
-
-### Phase 4: templates (56 inline templates over 40 lines)
-
-Move to `.html` (one commit per line):
-
-- [x] `access/` (7), `account/` (4), `admin/` (2): `move-templates.mjs`; client build identical
-- [x] `formats/` (10): client build identical
-- [x] `library/` (10): client build identical
-- [x] `files/` (6), `tags/` (3), `tasks/` (3), `tracking/` (3): client build identical
-- [x] `editor/`, `logs/`, `menus/`, `migration/`, `player/`, `settings/`, `shared/`,
-  `trickplay/` (1 each): client build identical
-
-Tidy, one component per commit, worst first (add one line per component when starting):
-
-- [x] Mechanical part, all templates (`break-template-lines.mjs`): long tags one attribute per line, long text
-  wrapped, inline templates too; the 20 inline templates this took past 40 lines moved as well. Client build
-  identical (content hashes) after each commit. Lines over 120 in templates: 886 -> 120; client `.ts` 153 -> 11
-- [x] By hand, what is left (2026-11-13): about 49 lines with a long `{{ }}` and 41 with one long binding (a
-  `computed()` each, with its spec), 41 SVG path lines of `icon-sprite` (a constant per path, or an exception),
-  2 control-flow lines; `admin-page.component.html` (467 lines) and `archive-view.component.html` (403) over 400.
-  Done 2026-12-01: computeds, methods or `$localize` fields (a long static `title` can't wrap), the rest broken
-  between elements (build identical); `icon-sprite`'s path data wrapped at spaces (SVG separators), no constants
-- [x] `admin-page` (2026-12-01): level tabs, save bar, search box and search results in child components on their
-  own elements (attribute selectors); 516 -> 386 lines
-- [x] `archive-view` (2026-12-01): the password form in `ArchivePasswordComponent`; 401 -> 377
-- [x] `space-detail`, `setup-page`, `account-editor`, `settings-panel`, `migration-page`, `folder-access`,
-  `tasks-section`, and the rest: template lines over 120 characters 73 -> 0, client `.ts` 16 -> 0 (2026-12-01)
+- [x] **Phase 0, safety net** (2026-11-12): `.git-blame-ignore-revs`, `measure.mjs --check` / `--write-baseline`
+  with `baseline.json`, reference outputs (`references.mjs`: OpenAPI, EF models, client build)
+- [x] **Phase 1, formatting** (2026-11-12): `dotnet format` over `src/` and `tests/` (`40efee5`, `1d14721`)
+- [x] **Phase 2, long lines** (2026-11-12): CSharpier 1.4.0 and Prettier 3.10.1 over the whole repository, comments
+  rewrapped, long strings split; what was left by hand
+- [x] **Phase 3, one type per file** (2026-11-13): C# files with several types 106 -> 0 (`SplitTypes.cs`);
+  `core/models.ts` split by area (`split-models.mjs`)
+- [x] **Phase 4, templates** (2026-12-01): inline templates over 40 lines moved to `.html` (`move-templates.mjs`),
+  long tags broken (`break-template-lines.mjs`), the rest by hand; template and client `.ts` lines over 120 at 0,
+  no template over 400 lines
 
 ### Phase 5: long, deep and many-parameter functions
 
@@ -363,7 +286,8 @@ folder. One folder per item; its grouping is written here before starting.
 - [ ] `src/Sfe.Core/Files/Compression` (35), `Transfers` (33), `Sync` (33), `Settings` (26)
 - [ ] `tests/Sfe.Tests` (249 files at its root): by area, mirroring `src/`
 - [ ] Client: `app/files` (69), `app/core` (44), `app/account` (26)
-- [ ] Notes: `source-layout`, the `Code` columns of `AGENTS.md`'s index and the feature notes name the new folders
+- [ ] Notes: `source-layout`, the `Code` columns of the areas' indexes (`agents/docs/*/README.md`) and the feature
+  notes name the new folders
 
 ## Rules for every step
 
@@ -387,155 +311,6 @@ what applies to this plan.
   the same commit.
 - Each finished phase updates the "Now over" column of [readability › Sizes](readability.md#sizes) and the table
   above.
-
-## Phase 0: safety net (1–2 commits, before any code moves)
-
-1. **`.git-blame-ignore-revs`** at the root (empty, with a comment line), and in
-   [commands](../environment/commands.md): `git config blame.ignoreRevsFile .git-blame-ignore-revs`. Mechanical
-   commits (phases 1–4) add their hash there in a following commit.
-2. **A ratchet in `measure.mjs`:** `--check` exits 1 when a file is worse than in the committed baseline
-   (`agents/tools/readability/baseline.json`), `--write-baseline` rewrites it. This makes "new code follows the
-   rules now" checkable during the months the debt remains; each commit that pays debt off lowers the baseline.
-   How to use both: the tool's [README](../../tools/readability/README.md).
-3. **Reference outputs to compare against:** `references.mjs <temp folder>` writes them, `git diff --no-index`
-   compares two runs:
-   - the OpenAPI document, through `OpenApiExportTests` (it writes the document when `SFE_OPENAPI_OUT` names a
-     file; the running app would need a setup and a session): phases 3 and 5, moved records and `[AsParameters]`,
-     must leave it identical;
-   - the EF model: `dotnet ef migrations has-pending-model-changes` for `SfeDbContext` and `AccessDbContext` must
-     say "No changes" after every commit that touches `Data/` (phase 5 splits `OnModelCreating`);
-   - the client build's files and sizes, as a check that template moves add nothing (phase 4).
-
-## Phase 1: formatting (3 commits)
-
-1. `dotnet format Sfe.slnx --severity warn` over `src/`: braces, whitespace, unused usings, import order, charset,
-   private field names (`_` prefix: `ArchiveCatalog`, `ArchiveReader`, `BoundedStreams`) and PascalCase local
-   constants (`Trash.batchSize`, `Ffmpeg.prefix`). Review the diff for renames: none may touch a public member, a
-   JSON name or a log template. Add the hash to `.git-blame-ignore-revs`.
-2. The same over `tests/`, plus by hand: the 13 MSTEST0037 asserts (`Assert.HasCount`, `Assert.DoesNotContain`…), the
-   6 CA1416 in `SecretFilesTests` (`[SupportedOSPlatform("linux")]` / `OperatingSystem.IsWindows()` guard as the test
-   already behaves), `TextRouteTests._tenant` (IDE0052), `TrashTests` readonly field.
-3. From then on `dotnet format --verify-no-changes --severity warn` passes; it joins the checks of every later commit.
-
-Traps met:
-
-- `dotnet format` cannot fix IDE1006 ("NamingStyleCodeFixProvider doesn't support Fix All in Solution"), nor the
-  braces of an `if`/`else` chain where one branch already has them: both by hand. Renaming a field to `_name` by
-  text: keep `this.name = name` constructor parameters, and string literals equal to the name (`"folders"` in
-  `ArchiveCatalog`).
-- `dotnet format` applies the MSTEST0037 fixes itself, two of them not compiling: `Assert.EndsWith('\n', …)` (takes
-  a string) and `Assert.HasCount(long, …)` (takes an int; `AreEqual(size, array.LongLength)` instead), and
-  `Assert.AreEqual(0, enumValue)` (needs `(FileAttributes)0`); `dotnet format` itself still reports nothing then:
-  build the tests. The CA1416 guard `if (OperatingSystem.IsWindows()) Assert.Inconclusive(…)` needs a `return;`
-  after it for the analyzer.
-- A local constant renamed by text: leave the content of raw string literals (`"""`) alone (test data such as
-  `Video: h264 (High)` that a `Replace` looks for), and rename inside interpolations (`$"at {depth}"`).
-- Added braces lengthen files and functions: `measure.mjs --check` fails for them; `--write-baseline` accepts it in
-  this phase only.
-- `references.mjs` fails when another `dotnet` build runs at the same time: run it alone.
-- `dotnet test` takes about 9 minutes (1550 tests): see [long-runs](../environment/long-runs.md).
-
-## Phase 2: long lines (formatters, then by hand)
-
-The formatters break code at 120 columns by its structure; their layout is the rule from then on
-([readability › Lines](readability.md#lines)). CSharpier proves each file's syntax tree unchanged; Prettier keeps
-string contents. What they cannot break is done by hand, by area, worst first (`measure.mjs --area <area> --top 200`).
-
-- **C#:** `dotnet csharpier format <folder>`, then `dotnet format style Sfe.slnx --severity warn --include <folder>`
-  (statements CSharpier wrapped need braces: `when_multiline`), then CSharpier again, until both are quiet (two
-  rounds on `src/`).
-- **Comments:** `node agents/tools/readability/rewrap-comments.mjs <folder>`; a diff read through, a second run
-  changes nothing.
-- **Strings keep their exact text.** A raw string literal (`"""`) or a template literal spread over lines adds the
-  line breaks and keeps the indentation rules of the language: for user texts, log templates, OpenAPI descriptions
-  (`WithDescription`, `WithSummary`) and SQL compared in tests, prefer concatenation (`"…" +` on each line) or a
-  named constant. A test asserting the text, or the OpenAPI diff, catches a slip.
-- Data tables (`settings-schema.ts`, the icon sprite's paths): one entry per block; an SVG path too long for one line
-  becomes a named constant, its content unchanged.
-- Inline templates are left to phase 4 (moved to `.html`, then tidied by hand): Prettier's template formatting
-  changes text nodes (`13 B` became ` 13 B` in the DOM, 19 specs failed), so `embeddedLanguageFormatting` is
-  `off`, and `.html` files use `htmlWhitespaceSensitivity: strict`.
-
-Traps met:
-
-- `dotnet format` (plain, or `whitespace`) and CSharpier disagree on continuation indents (raw strings, wrapped
-  arguments): IDE0055 is `none` in `.editorconfig`, and the checks are `style` + `analyzers` + `csharpier check`.
-- CSharpier re-indents the content of raw string literals with their closing `"""`: the value is unchanged (the
-  OpenAPI document compared identical).
-- CSharpier over `src/`: 187 files, +15389 / -4422 lines (about 2700 short lines re-laid out too); 224 code lines and
-  621 comment lines still over 120 after it.
-- `measure.mjs` read C# headers up to the line at the brace's indent: CSharpier's `)` on its own line hid every
-  method with parameters one per line (functions with > 5 parameters fell from 121 to 3). Fixed before the
-  baseline; compare `--json` counts before and after a layout change.
-- `ApiTests.EverySettingOfTheClientsSettingsDialogExists` reads `settings-schema.ts` with a regex written for its
-  old one-line entries: Prettier's one property per line broke it (fixed to allow any whitespace and either quote;
-  still 104 of 105 keys, as before). A server test can read client sources: run `dotnet test` after a client
-  reformat too.
-- Prettier is not always stable in one pass (two specs changed on a second `--write`): run `format:check` after.
-- The server's last 7 long lines by hand: SQL column lists broken at commas, two helpers named for long
-  interpolation holes (`FileJobs.Done`, `More`; `BackupSources.SqlServerDatabaseName`), an ffmpeg filter split. Left:
-  one `<see cref>` naming an overload with its full signature (`SettingsService`).
-- `split-strings-ts.mjs` first split strings inside a template's `${…}` word by word (`' (the ' + 'version ' + …`):
-  the template's line stays long, so the inner literal was picked again and again. It now leaves literals inside a
-  hole; redone in a second commit.
-- awk's `length` counts bytes, so lines with `…` or `→` look long to it: measure with Node (`measure.mjs`).
-
-## Phase 3: one type per file (server) and `models.ts` by area (client)
-
-**Server, about 30 commits, one per folder.** Move each top-level type into `<Type>.cs` in the same folder and the
-**same namespace** (entity and options namespaces are named by EF snapshots and configuration binding). Allowed groups,
-under 400 lines each: `<Area>Contracts.cs` for the requests and answers of one endpoints file (next to it:
-`FileEndpoints.cs` keeps the routes, `FileContracts.cs` its 12 records), `<Area>Models.cs` for small data types of one
-contract. Worklist from `measure.mjs` ("files with several types", 106), with the known large ones:
-
-| File | Types | Becomes |
-|---|---|---|
-| `Options/SfeOptions.cs` (805 lines) | 32 | one file per options section (`PlayerOptions.cs`, …); `SfeOptions.cs` keeps the root |
-| `Settings/EditableSettings.cs` | 24 | the class alone; its records in `EditableSettingsModels.cs` (split if > 400) |
-| `Tagging/TagModels.cs` | 21 | stays a models file if under 400 lines, else by sub-area (tags, groups, scope) |
-| `Tasks/TaskModels.cs`, `Access/AccessModels.cs`, `Library/LibraryModels.cs` | 14, 10, 9 | same rule |
-| `Endpoints/*Endpoints.cs` (File 13, Explore 10, Session 10, Config 9, Text 8…) | | routes + `<Area>Contracts.cs` |
-| `Files/FileJobs.cs` | 10 | enums and records into their files now; the class itself waits for phase 6 |
-
-Check: the OpenAPI document is identical (schema names come from type names, not files).
-
-**Client, 1 + about 15 commits.** `core/models.ts` (1465 lines, 175 exports, imported by 152 files):
-
-1. Move each group of types next to the feature that owns it (`files/file.models.ts`, `tags/tag.models.ts`,
-   `access/access.models.ts`…; a type used by several areas stays in `core/`), each file under 400 lines;
-   `core/models.ts` becomes `export * from` lines only. One commit.
-2. Then, area by area, importers take the type from its new file; when none is left, the re-exports go.
-
-Traps met:
-
-- `SplitTypes.cs` (Roslyn) moved 369 server types in 6 commits; OpenAPI and EF models identical after each.
-  `measure.mjs` counts an `…Contracts.cs`/`…Models.cs` within 400 lines as an allowed group.
-- `npm test` from Git Bash after `cd /c/workspace/…` fails every suite ("Vitest failed to find the runner"):
-  `cd C:/workspace/…` ([testing-client](testing-client.md)).
-
-## Phase 4: templates (about 60 commits, small)
-
-1. **Move** each of the 56 inline templates over 40 lines into `name.component.html` (`templateUrl`), one commit per
-   folder. Traps: escapes of the TypeScript literal (`` \` ``, `\\`, `\$`) must be unescaped in the `.html`; the
-   unit-test builder (`@angular/build:unit-test`) resolves `templateUrl` itself, nothing to add in specs. The DOM is
-   unchanged: the e2e quick set and `npm test` pass without change.
-2. **Tidy** the moved templates, one component per commit, worst first (`admin-page` 298 lines, `archive-view`,
-   `space-detail`, `setup-page`, `account-editor`…): long tags one attribute per line in the documented order;
-   expressions with string building or long `?:` become `computed()` (named as the value); handlers become one call.
-   A `computed()` replacing an expression gets a spec when the expression had none.
-
-Traps met:
-
-- Angular (`preserveWhitespaces: false`) collapses a run of **two or more** whitespace characters in text into one
-  space, but keeps a lone newline: text that meets a line at column 0 after dedenting, or a wrapped text line at
-  indentation 0, compiled to `\n` instead of a space. Equal build sizes did not show it (same length); the content
-  hashes of `references.mjs` did. Both tools keep at least two spaces there now.
-- An apostrophe in an HTML comment (`level's`) read as an open quote stopped the breaker for the rest of the file:
-  it reads `<!-- -->` as a comment now.
-- Prettier on `.html`: with `htmlWhitespaceSensitivity: css` it changes text nodes (specs failed); with `strict` it
-  keeps them but writes `>Edit space</button\n>`: not used for templates.
-- A tag over several lines is joined before being broken, never across a line break inside a quoted value (a
-  static attribute would get a space for its newline).
 
 ## Phase 5: long, deep and many-parameter functions (one function per commit)
 
@@ -657,8 +432,7 @@ scan. Each such folder gets subfolders by subject, and a moved C# file's namespa
 
 ## Order and size
 
-Phases 0–1 are a day and unblock everything. Phases 2–4 are mechanical and can be done in any order area by area;
-phase 3 before 6 on the server (a class is easier to split once its records have left the file). Phases 5 and 6
-interleave per class: name the steps (5), then split by what the steps share (6). Phase 7 goes with whichever phase
-touches the file. Phase 8.1 can start as soon as phase 4 is done for the client, with the rules as warnings. Phase 9 follows phase 6 folder by folder, when no other work is open in the
-folder; the plan is deleted after it.
+Phases 5 and 6 interleave per class: name the steps (5), then split by what the steps share (6). Phase 7 goes with
+whichever phase touches the file. Phase 8.1 (ESLint, with the rules as warnings) can start now: phase 4 is done for
+the client. Phase 9 follows phase 6 folder by folder, when no other work is open in the folder; the plan is deleted
+after it.

@@ -7,7 +7,10 @@ Rules and the first audit: [security.md](security.md); the second audit (A1–A1
 [security-audit-2026-11.md](security-audit-2026-11.md).
 
 Audited at SFE 2.0.0-rc.1 (`edge`, commit `94603581`). The question asked: SFE will be reachable from the internet;
-what lets a stranger in? **Nothing here is fixed yet**: every finding is open, with a possible fix.
+what lets a stranger in?
+
+Compacted on 2026-12-02: a fixed finding keeps what it was and its fix; the analysis and the possible fixes weighed
+are in this file's history (`git show 09791ab5:agents/docs/development/security-audit-2026-12.md`).
 
 ## Summary
 
@@ -90,23 +93,9 @@ in [security.md](security.md#decisions-of-the-2026-12-audit)) but A2 of B12, ope
 
 ### B1 — A proxy without forwarding headers makes everyone "this computer" (Medium)
 
-- `LocalVisitor.IsOnThisComputer` is: loopback connection, no `X-Forwarded-For` / `X-Original-For` / `Forwarded`
-  header, loopback `Host`. A6 fixed this for raw TCP tunnels **on the setup** only.
-- nginx with just `proxy_pass http://localhost:5080;` (the first thing people write) sends `Host: localhost:5080` and
-  **no** `X-Forwarded-For`: both are opt-in (`proxy_set_header`). Apache without `ProxyPreserveHost` rewrites the
-  host too (it does add `X-Forwarded-For`). Caddy, Traefik and IIS ARR add the headers by themselves.
-- With such a proxy, for every visitor of the internet:
-  - **Local mode's gate passes** (`RequestGuard`): "only its own computer" becomes "anyone". An administrator's
-    password is still needed, but the owner believes the server is not reachable.
-  - **All visitors are 127.0.0.1** for `SignInThrottle`, the `sign-in` rate limit (10 a minute for everyone
-    together), the access tokens' throttle and `RequestLimits`: five wrong passwords for `admin` from anyone block
-    that name for everybody for 15 minutes, again and again; one wrong token blocks every token.
-  - **The cookie is not Secure** (the scheme seen is http) unless `RequireHttps` is on; the security log shows
-    127.0.0.1 for every attempt, so the attacker can't be told apart nor blocked.
-  - The installation page lets "Local" be chosen (`InstallationVisitorInfo`), and shows `OnThisComputer`.
-- Not affected: the setup without a code and the fast sign-in still need their tokens.
-- The same happens partly behind a CDN in front of a local proxy (`ForwardLimit` is 1: the last address of
-  `X-Forwarded-For` is the CDN's, so all visitors of one CDN node share limits).
+- **Was:** A reverse proxy that sends no forwarding headers (nginx by default) makes every visitor "this computer":
+  Local mode's gate opens, all visitors share one sign-in limit, the cookie isn't Secure (confirmed live; Apache
+  never says https).
 - **Confirmed live (2026-12-01,** [proxy-check](../../tools/proxy-check/README.md)**):** the Docker image in Local
   mode on `localhost:8080`, each proxy on the same computer (sharing its network) terminating TLS, two visitors from
   other addresses (a = .10, b = .11):
@@ -120,7 +109,7 @@ in [security.md](security.md#decisions-of-the-2026-12-audit)) but A2 of B12, ope
   | Apache `ProxyPass` | `localhost:8080` | visitor's | refuses | **no** | no |
   | Apache + `ProxyPreserveHost On` | `sfe.test:8006` | visitor's | refuses | **no** | no |
 
-  - Bare nginx behaves exactly as described above. Its `localhost` alternates `::1` and `127.0.0.1` between
+  - Behind bare nginx every visitor is "this computer" and all share one address. Its `localhost` alternates `::1` and `127.0.0.1` between
     requests, so the shared sign-in limit is split in two keys (ten tries before a name is blocked for everyone,
     not five).
   - **New: Apache never sends `X-Forwarded-Proto`**, with or without `ProxyPreserveHost`: SFE sees http, the cookie
@@ -136,59 +125,18 @@ in [security.md](security.md#decisions-of-the-2026-12-audit)) but A2 of B12, ope
   [docs/administration/internet.md](../../../docs/administration/internet.md), each block checked by proxy-check).
   More than one proxy **fixed** (1.6: `Sfe:Security:ForwardLimit`). Left by choice: the shared sign-in limit behind
   a silent proxy (only the documentation and the warning address it).
-- Possible fixes:
-  - `IsOnThisComputer` also refuses a request whose `Origin` or `Referer` names a host that isn't loopback (a
-    browser reaching SFE through a proxy sends the public name there on every POST and sub-request), and whose
-    `Sec-Fetch-Site` is `cross-site`. Cheap, no stored state; a test per header in `LocalStartTests`.
-  - Detection: a request on a loopback connection, without forwarding headers, whose `Origin` / `Referer` host isn't
-    loopback = a proxy that doesn't say who it serves. Log a security warning once, and show it on the
-    administration overview with the two lines to add to the proxy.
-  - [docs/installation.md](../../../docs/installation.md): a complete block per proxy (nginx: `proxy_set_header Host
-    $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; proxy_set_header X-Forwarded-Proto $scheme;`),
-    and the CDN case (`Sfe:Security:TrustedProxies` with the CDN's ranges, or the proxy rewriting the header from
-    the CDN's own); a setting for the forward limit if CDNs are to be supported.
-  - A live check in Docker like the providers' (`agents/tools/`), so the sample configurations stay true.
 
 ### B2 — Unsafe exposure is neither refused nor told (Medium)
 
-- Defaults fit a home network: `Urls` `http://*:5080`, `RequireHttps` false (cookie `SameAsRequest`, no HSTS),
-  `AllowedHosts` `*`. The documentation says what to change; the server never checks that it was.
-- An External server reached over plain http works: passwords, the session cookie, access tokens and share links
-  travel in clear. Nothing in the log or the administration pages says so.
-- `docker-compose.yml` publishes `8080:8080` on every interface: on a host with a public address the plain-http port
-  is on the internet beside the proxy.
-- `AllowedHosts: *` (first audit #8) matters less on a public name than at home (no e-mail nor absolute link is built
-  from `Host`; the OAuth return address is, but only for the administrator starting the sign-in), yet it is one line.
-- Possible fixes:
-  - An **exposure check** computed at start and on the first requests, shown on the administration overview (a
-    getting-started item) and logged as security warnings: External mode with a request from a public address over
-    http; `RequireHttps` off while requests arrive as https; `AllowedHosts` `*` on an External server; guests on;
-    links followed (`LinksOutsideLibrary: Follow`); the service account (A2). Each line links to its fix.
-  - `RequireHttps` proposed (one click, written to the installation file) once every request of the last day came
-    over https; never turned on silently: existing installs keep working.
-  - The compose example binds `127.0.0.1:8080:8080` in its "behind a proxy" variant, and
-    [docs/docker.md](../../../docs/docker.md) says why.
-  - A page "Putting SFE on the internet" in `docs/` gathering the checklist at the end of this note.
+- **Was:** SFE neither enforces nor warns about unsafe exposure: plain http, `RequireHttps` off, `AllowedHosts: *`
+  (mostly fixed: exposure check).
 - **Status:** **fixed** (2026-12-01, plan 1.3, 1.4, 1.5): the exposure check (overview card, checklist item,
   security log at start), "use https only" on the installation page, the page "Putting SFE on the internet" and the
   compose file's `127.0.0.1:8080:8080` variant behind a proxy ([docs/docker.md](../../../docs/docker.md)).
 
 ### B3 — The password is the only barrier (Medium)
 
-- A server administrator's password gives every file of every space, the accounts, the connections' storage, and
-  with the setup code the installation page (ffmpeg's path). Sign-in is name + password; there is no second factor.
-- `PasswordError`: at least `MinimumPasswordLength` (8) characters, nothing else: `password`, `12345678` or the
-  account's own name pass. At 10 tries a minute per address and 50 failures before the account locks, a guesser with
-  many addresses still tests the commonest passwords over days (B4 is the other side of that lock).
-- Possible fixes, by value:
-  - **TOTP** (RFC 6238) as an optional second step per account, with recovery codes; a server setting requiring it
-    for administrators. Fully local (no service); a library exists for .NET (`Otp.NET`). New table and column: a
-    migration, both providers, sessions marked as "second step done". The largest item of this audit.
-  - A list of the commonest passwords bundled with the server (a few thousand lines, no external call) refused at
-    creation and change, with the account's name; minimum 12 for server administrators. Existing passwords keep
-    working; a notice asks to change a weak one at the next sign-in.
-  - A notification (the notification centre exists) "new sign-in from an address not seen before" to the account,
-    and for administrators' sign-ins to the server administrators.
+- **Was:** The password is the only barrier: no second factor, 8 characters, no common-password check.
 - **Status: fixed** (2026-12-01, plan 4.1, 5.2c, 5.3): the commonest passwords, the account's name and
   administrators' passwords under 12 characters are refused as new ones, a weak password set before is told at
   sign-in; a second step (TOTP, recovery codes; required by `Sfe:Security:RequireSecondStep`); a sign-in from a new
@@ -196,22 +144,8 @@ in [security.md](security.md#decisions-of-the-2026-12-audit)) but A2 of B12, ope
 
 ### B4 — Lockouts used against the owners (Low–Medium)
 
-- `AccountLockoutFailures` (50) locks the account for `LockoutMinutes` whoever fails: a bot with a few addresses
-  keeps any known name locked for good. A server administrator has the recovery code (console); any other account
-  waits for an administrator. The first audit accepted this (#13) for a home server.
-- Access tokens: wrong tokens are counted under one name per address (`AccessTokenAuthentication.ThrottleName`):
-  five wrong tokens block **every** token from that address (a shared office, a proxy as in B1).
-- `POST session/recovery` is anonymous: each call for an administrator's name prints the code box to the console
-  again and adds a security line (10 a minute per address). It tells nothing, but floods the console and the log.
-- Possible fixes:
-  - A browser that signed in before keeps a long-lived "known device" cookie (signed, per account): its tries are
-    counted apart, so the owner signs in while strangers are locked out. No stored state.
-  - Delays growing with the failures instead of a hard lock of the account.
-  - Tokens: count failures per address **and** lookup part, so a wrong token doesn't block the right ones.
-  - Recovery: print the box only when the code is new (`RequestAsync` already says so: `New`); log repeats at most
-    once a minute.
-  - Documentation: a fail2ban filter for the security log's lines ("Sign-in refused for … from {Address}"), since
-    the address is already there.
+- **Was:** Lockouts as a weapon: anyone keeps an account locked; one wrong token blocks an address for every token;
+  recovery requests flood the console.
 - **Status: fixed** (2026-12-01, plan 2.4, 4.3): tokens counted per address and lookup part (the address blocked
   after 20 different wrong lookups); the recovery box printed only for a new code, its log lines at most once a
   minute; the fail2ban filter documented (1.5); the known-device cookie (`KnownDevices`): the owner's browser signs in
@@ -219,69 +153,34 @@ in [security.md](security.md#decisions-of-the-2026-12-audit)) but A2 of B12, ope
 
 ### B5 — Version and hosting told to anyone (Low)
 
-- `GET api/v1/migration` (anonymous, any time) answers `MigrationCoordinator.AppVersion` and
-  `SetupEndpoints.DetectHosting()` (Windows service, systemd, IIS, Docker, AppImage, portable);
-  `GET api/v1/setup` answers the hosting too. A scanner learns which servers run a version with a known hole, and on
-  which system.
-- Possible fix: both values only while an update is due or the setup is open (when the pages show them), or with the
-  setup code or a session; otherwise null. The client reads the version from `config` after sign-in. A change of an
-  answer's content, not of its shape: no API break ([api-versioning](api-versioning.md)).
+- **Was:** Anonymous answers tell the exact version and how SFE is hosted.
 - **Status: fixed** (2026-12-01, plan 2.1): `appVersion` `""`, `databaseVersion` null and `hosting` `other` for a
   stranger once nothing is due / the setup is closed; told with the setup code or a session. No schema change.
 
 ### B6 — Sessions end only with the password (Low)
 
-- The cookie holds the account's id and security stamp; `SignOutAsync` deletes the browser's copy. A cookie copied
-  before (malware, a shared computer, plain http as in B2) works for up to `SessionDays` (30, sliding) until the
-  password changes (the only thing renewing the stamp besides disabling).
-- There is no list of an account's sessions and no "sign out everywhere" for oneself or for an administrator on
-  another account.
-- Possible fixes:
-  - "Sign out everywhere" in the account page and on an account in Administration: renews the stamp
-    (`PasswordHashing.NewStamp`), as the password change does; access tokens stay (they have their own revoke all).
-  - Later: a session row per sign-in (id in the cookie, address, last use) so one session can be ended and sign-out
-    ends it on the server. A new table: a migration.
-  - A shorter life for administrators' sessions as a setting.
+- **Was:** A copied session cookie works until the password changes; no "sign out everywhere", no list of sessions.
 - **Status: fixed** (2026-12-01, plan 4.2, 5.2): sign out everywhere, for oneself (right `account.sessions`) and by
   an administrator under the rule of passwords; sessions as rows (signing out ends one on the server; listed and
   ended one by one; new addresses told).
 
 ### B7 — Private addresses hidden in other forms (Low)
 
-- `OutboundPolicy.IsPublic` refuses loopback, private, link-local, unique-local, carrier NAT and multicast. It lets
-  through IPv6 forms that carry an IPv4 address: NAT64 `64:ff9b::/96`, 6to4 `2002::/16`, Teredo `2001::/32`, and
-  IPv4-compatible `::a.b.c.d`; and the IPv4 ranges `192.0.0.0/24`, `198.18.0.0/15` and the documentation nets.
-- Reaching `10.x` that way needs a NAT64 gateway or 6to4 route on the server's own network that forwards to private
-  addresses: rare. Only who may make connections can try (Administrators by default).
-- Possible fix: refuse those prefixes too (for the embedding ones: extract the IPv4 address and ask `IsPublic`
-  again); cases in `OutboundPolicyTests`.
+- **Was:** `OutboundPolicy.IsPublic` misses address forms that carry a private IPv4 address.
 - **Status: fixed** (2026-12-01, plan 2.3): `PublicAddresses` reads the IPv4 address NAT64, 6to4, Teredo (server and
   inverted client) and IPv4-compatible addresses carry; refuses `192.0.0.0/24`, `198.18.0.0/15`, the documentation
   nets (IPv4 and `2001:db8::/32`), local-use NAT64 `64:ff9b:1::/48` and discard-only `100::/64`.
 
 ### B8 — The server as a relay to other hosts (Low)
 
-- An SFTP or FTP connection takes any public host and port (WebDAV: any https host and port). Whoever holds
-  `connections.own` makes the server open connections there and try passwords: port scans and guessing against third
-  parties come from the server's address. Whether sign-in attempts to a provider are limited per account was not
-  checked.
-- By default only Administrators hold the right; it becomes a risk when it is given to ordinary accounts on a server
-  with public sign-up-like use.
-- Possible fixes: say it in the right's description and the documentation; an optional
-  `Sfe:Connections:AllowedHosts` (names or patterns, configuration only) for servers that want it closed; a limit of
-  failed provider sign-ins per account and hour.
-
+- **Was:** SFTP / FTP connections reach any public host and port: the server as a relay.
 - **Status: fixed** (2026-12-01, plan 6.1): `Sfe:Connections:AllowedHosts` for typed addresses (HTTP rule and
   SFTP / FTP before resolving), `ProviderSignInLimit` (10 refusals an hour per account on the sign-in routes; the
   filter must be the registered instance: `AddEndpointFilter<T>` made one per request), the rights' descriptions.
 
 ### B9 — Share links can't be revoked one by one (Low)
 
-- First audit #11, unchanged: `files/shared/{token}` links live up to 7 days (`MaxLinkLifetimeMinutes`), work for
-  anyone holding them, and end early only when their maker's password changes, the account is disabled, or a right
-  or folder rule takes the file away. On the internet they end up in chats, players' histories and proxy logs.
-- Possible fix (as proposed in A13): an id in the token and a small revocation table, a "links I gave" list with
-  Revoke; the lifetime setting stays, so nothing saved is invalidated.
+- **Was:** Share links: up to 7 days, no single revocation (first audit #11).
 - **Status: fixed** (2026-12-01, plan 5.1): table `ShareLinks` (migrations `ShareLinks` on SQL Server and
   PostgreSQL, created by the model on SQLite), the row id in each new token (`FileLinkClaims.Link`), a revoked or
   missing row refused; "Share links" on My account, "Revoke the links it gave" for administrators; expired rows swept
@@ -289,14 +188,7 @@ in [security.md](security.md#decisions-of-the-2026-12-audit)) but A2 of B12, ope
 
 ### B10 — Isolation headers (Low)
 
-- `SecurityHeaders` sets CSP, `nosniff`, `X-Frame-Options`, `Referrer-Policy`. Missing:
-  `Cross-Origin-Opener-Policy: same-origin` (a page that opened SFE, or that SFE opened, keeps no handle on its
-  window), `Cross-Origin-Resource-Policy: same-origin` (other sites can't embed the app's answers; with a data
-  server, `same-site` or none on the file routes), `Permissions-Policy` turning off what the app never uses (camera,
-  microphone, geolocation, payment, USB).
-- Possible fix: three lines in `SecurityHeaders`, to check in a browser with the Flash frame (no origin: it loads
-  Ruffle's files, which already answer `Access-Control-Allow-Origin: *` and need CORP `cross-origin`), the PDF and
-  EPUB viewers, an external player link and a data server.
+- **Was:** No `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, `Permissions-Policy`.
 - **Status: fixed** (2026-12-01, plan 2.2): COOP `same-origin`, CORP `same-origin` (`same-site` while a data server
   is set: it may be this SFE under a sibling name; a server of another site gets no cookie anyway), `cross-origin` for
   `/flash/*` and `files/flash/*` (all the frame of no origin loads), `Permissions-Policy` closing the five.
@@ -305,11 +197,7 @@ in [security.md](security.md#decisions-of-the-2026-12-audit)) but A2 of B12, ope
 
 ### B11 — No dependency check in CI (Low)
 
-- A12's left part: both audits are clean today, but nothing fails a build when a package gets an advisory;
-  `docker-image.yml` runs `npm ci --no-audit`.
-- Possible fix: a scheduled workflow (weekly, and on `edge`) running `dotnet list package --vulnerable
-  --include-transitive` and `npm audit --omit=dev`, failing on a finding; the Docker image's base and its `ffmpeg`
-  package rebuilt on a schedule too, since an image built once keeps its old ffmpeg.
+- **Was:** No vulnerability check of the dependencies in CI (A12's left part).
 - **Status: fixed** (2026-12-01, plan 2.5): `.github/workflows/dependencies.yml` and `image-rebuild.yml`; both
   commands checked locally (no finding), the workflows seen only once pushed.
 
@@ -358,8 +246,6 @@ security tests run. Findings continue the numbering; what was sound is said per 
   can read, answer the questions of, or cancel any other guest's job** by its small integer id (the list is empty
   for guests: `ListJobs` uses -1). Guests share one group, so the paths shown are ones they may see anyway; the harm
   is one visitor stopping or steering another's job.
-- **Not reachable today:** those four rights are never a guest's (`GuestAllowed` false, enforced by
-  `RightsEvaluator`), so no guest starts a job. A latent comparison, harmful if one of them became guest-allowed.
 - **Status: fixed** (2026-12-01, plan 3.1a): `FileEndpoints.IsOwner` needs an account; `FileJobRouteTests` pins the
   four rights as never a guest's.
 
@@ -381,9 +267,6 @@ security tests run. Findings continue the numbering; what was sound is said per 
   every file, in one statement. A query of a few hundred terms costs a few hundred searches; with the `search` limit
   (240 a minute per caller) one caller keeps the database busy. Search needs only `files.browse`, which **guests may
   hold**: in a space open to guests, anyone on the internet can.
-- On SQL Server a query of ~2 100 terms passes the parameter limit: a 500 and an error line each time.
-- Bounded so far only by the request line (8 KB: ~2 000 one-letter terms).
-- Possible fix: at most 40 terms in all the groups and 1 000 characters, answered 400 with the reason under `q`.
 - **Status: fixed** (2026-12-01, plan 3.2a): `SearchQuery.MaxTerms` / `MaxLength` in `Parse`
   (`SearchTooLargeException`), `SearchProblems` answers 400 for every route and logs nothing.
 
@@ -444,20 +327,9 @@ on pages and errors (HSTS, CSP, nosniff, frame, referrer, COOP, CORP, Permission
 the cookie Secure, HttpOnly and SameSite, a cross-site POST refused, no CORS granted; a sign-in flood waits, a spoofed
 `X-Forwarded-For` spreads nothing, the owner still signs in from elsewhere. No new finding.
 
-## Suggested order
-
-Cut into steps by the plan "internet-exposure" (done 2026-12-01 and removed; `git log -- agents/docs/development/internet-exposure-plan.md`).
-
-1. **B1** (the `Origin` check, the detection, the proxy samples) and **B2** (exposure check, compose example,
-   documentation page): they decide whether the other protections work at all on the internet. No stored data.
-2. **B5, B10, B11, B7** and B4's small parts (recovery box, tokens counted per lookup): small, no migration.
-3. **B3** common-password list and administrators' minimum; **B6** "sign out everywhere".
-4. **B3** TOTP: the largest, with a migration on the three providers.
-5. **B9**, **B4** known-device cookie, **B8**, then B12's items.
-
 ## Checklist for the server going online now
 
-What the owner can set today, before any of the fixes (all in [docs/installation.md](../../../docs/installation.md)
+What the owner sets, written before the fixes and still true (all in [docs/installation.md](../../../docs/installation.md)
 and [docs/configuration.md](../../../docs/configuration.md)):
 
 - An https reverse proxy in front, passing `Host`, `X-Forwarded-For` and `X-Forwarded-Proto` (B1); SFE's own port

@@ -33,3 +33,10 @@ Code: `src/Sfe.Core/Data/` (`SfeDbContext`, `Migrations/`, `DatabaseInitializer`
 - SQL Server refuses two cascade paths to one table (e.g. `Tenants→Groups→FolderRules` and `Tenants→FolderRules`):
   make one `ClientCascade` and delete those rows in the service.
 - SQLite connection pool gotchas: [testing-backend.md](testing-backend.md).
+
+## Changing the access database
+
+- `dotnet ef migrations add <Name> --context AccessDbContext --project src/Sfe.Core --output-dir Data/AccessMigrations`,
+  then LF line endings but **keep the BOM** (the shipped migrations have one); SQLite adds the table and the nullable
+  column by itself (`DatabaseSchema`), tested by dropping them (`ALTER TABLE … DROP COLUMN` works on the bundled
+  SQLite).

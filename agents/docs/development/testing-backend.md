@@ -69,3 +69,18 @@ Rules and infrastructure: [testing.md](testing.md). Search expectations: [search
   Compare to the microsecond, or give whole seconds (as clients do), never `Assert.AreEqual` on a raw `DateTime.Now`.
 - Each test server keeps a pool per database: the test server runs with `max_connections=600`.
 
+## Gotchas met in the 2.0 work
+
+- The memory probe (`SFE_TEST_MEMORY_LOG`) slows a full run into timeouts: measure with it, check without.
+- `UnreadableFile` (`tests/Sfe.Tests/Infrastructure/`) makes a file unreadable (Windows ACL, Unix mode) for a
+  test and gives it back when disposed.
+- A restart is tested for real in `ConnectionUploadRouteTests.AnUploadGoesOnAfterARestart`: dispose the factory and
+  make another over the same `TestLibrary` (its keys folder persists, so protected text unprotects).
+- `BackgroundService` (.NET 10) runs `ExecuteAsync` apart from `StartAsync`: a test of a worker waits for its
+  effect.
+- A docs-screenshots run leaves many `msedge` processes behind: with them, `dotnet test` took 38 minutes and 28
+  tests timed out. Stop them (`Stop-Process -Name msedge -Force`) before the suite; tests failing after ~1m40 in a
+  full run pass alone (load, not bugs).
+- Measuring the server without a profiler: ASP.NET's debug log with a millisecond timestamp
+  (`Logging__Console__FormatterOptions__TimestampFormat`, `Microsoft.AspNetCore=Debug`) shows the gaps between
+  routing, the first query and the endpoint; then temporary stopwatches (reverted) narrow them down.

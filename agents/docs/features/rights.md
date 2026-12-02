@@ -32,3 +32,8 @@ Code: `src/Sfe.Core/Access/RightCatalog.cs` (+ `Rights` ids), `RightsEvaluator.c
   `X-SFE-Tenant` among those the account reaches; rights = the account's ∩ the token's list
   ([access-tokens](access-tokens.md)).
 - Settings rights by prefix: [settings-new-key.md](settings-new-key.md). Space administrators: [accounts.md](accounts.md).
+
+## Testing a new right
+
+- A right added for existing installs: its update test sets `RightsRevision` to the one before and the installed
+  version **below** the current one (with the same version: "No update is due").

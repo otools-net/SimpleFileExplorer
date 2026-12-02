@@ -165,3 +165,11 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
   compare with `android-slow` (~70 ms median at 4× CPU).
 - Playwright's experimental Android support (`_android`, a real phone over adb) for the `@smoke` set.
 - Visual comparisons (`toHaveScreenshot`) for sheets and bars, once the layout is stable.
+
+## Gotchas met in the 2.0 work
+
+- A failure's folder (`<tmp>/sfe-e2e/results`) is rewritten by the next run: copy it before running again.
+- `landscape` (800 × 360) gets the wide layouts (admin page, help at > 760 px): a spec on phones that needs the
+  phone layout locates both places or checks which one shows.
+- Specs opening `./` (the address alone) get the listing only because the library's start page is set to
+  `root`; a docs-screenshots scene opens `?path=` for the same reason: a new one does the same.

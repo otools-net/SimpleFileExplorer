@@ -85,8 +85,8 @@ library by others). Keep these rules when changing it.
 ## Audit (2026-10-16)
 
 A second audit (2026-11-11, findings A1–A13; fixed but A13 and what each finding lists as left) is in
-[security-audit-2026-11.md](security-audit-2026-11.md). A third (2026-12-01, findings B1–B12; B1 and B2 mostly
-fixed), for a server on the open internet, with the settings to check before going online, is in
+[security-audit-2026-11.md](security-audit-2026-11.md). A third (2026-12-01, findings B1–B14; all fixed but A2,
+open by decision), for a server on the open internet, with the settings to check before going online, is in
 [security-audit-2026-12.md](security-audit-2026-12.md).
 
 Already sound: path normalisation, PBKDF2-SHA512 210k, constant-time code compare, `X-SFE-Request` + SameSite=Lax

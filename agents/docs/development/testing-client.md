@@ -43,3 +43,16 @@ Rules and helpers: [testing.md](testing.md). Code: `src/Sfe.Web/src/testing/setu
 - `npx vitest run` alone lacks the Angular setup (`window is not defined`); run specs with `npm test`, from
   `C:/workspace/…` in Git Bash (see above). A TypeScript error of a spec or a component shows as `X [ERROR]` lines
   above the failed suites.
+
+## Gotchas met in the 2.0 work
+
+- A widget that polls (the dashboard's `scan`) is tested with `vi.useFakeTimers({ shouldAdvanceTime: true })`: plain fake
+  timers hang `settle()` (it waits on a `setTimeout`).
+- A spec of a page whose parts load by dynamic import (the dashboard's cards) waits with `vi.waitFor` until they
+  show: `settle()` was enough alone, not in the full run.
+- A spec spying on `ToastService.show` for a message shown with `toasts.success` / `warning` sees a second
+  argument (`{ level }`): spy on `success` / `warning` instead.
+- Client specs that drive `UploadQueue` call `instantDigests()` (`testing/fakes.ts`): Node's `crypto.subtle`
+  answers after `settle()`.
+- `formats.spec.ts` failed 3 tests once in a full `npm test` (EPUB, Flash and archive formats found null), passing
+  alone and in the next full run (2026-11-30): run the suite again before looking for a cause.

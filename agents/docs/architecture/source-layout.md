@@ -69,7 +69,7 @@ src/Sfe.Web/            the web client (Angular workspace: angular.json, package
 tests/Sfe.Tests/        unit, SQLite integration, HTTP tests; Infrastructure/ = TestLibrary + CoreServices + ApiClients
 build/                  build.ps1 / build.sh (portable packages), portable/appsettings.json, windows/ linux/ smoke tests,
                         windows/*.cmd (install-service / uninstall-service, published in the win-x64 package)
-agents/docs/            these notes for agents, one small file per topic, indexed by AGENTS.md
+agents/docs/            these notes for agents, one small file per topic, indexed by each area's README.md
 agents/tools/           reusable helpers for agents, one folder per job, each with a README.md
   docs-screenshots/     regenerates docs/images (run.mjs = everything; cdp.mjs = headless Edge driver) + check-links.mjs
 CHANGELOG.md            what each version of the newest major added or fixed, and Unreleased

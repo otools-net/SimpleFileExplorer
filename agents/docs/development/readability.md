@@ -272,3 +272,28 @@ node agents/tools/readability/measure.mjs --area client --top 40
 - [Refactoring catalog](https://refactoring.com/catalog/) (Martin Fowler): extract function, replace nested
   conditional with guard clauses, introduce parameter object, the small-steps-under-tests procedure.
 - [EditorConfig](https://editorconfig.org).
+
+## Traps met while refactoring
+
+- Run `dotnet csharpier format` and `npx prettier --write` on named files only: on a folder they reformat files
+  the change didn't touch.
+- `core/api.service.ts` sits at its baseline (file length) and `files/file-transfers.ts` is over the limit: a new
+  route or toast there needs lines freed first, in a refactoring commit of its own (helpers or models moved out).
+- A refactoring that frees lines writes the baseline (`measure.mjs --write-baseline` alone writes it; with
+  `--check` it doesn't); the step after it may raise it back a little.
+- **Strings keep their exact text.** A raw string literal (`"""`) or a template literal spread over lines adds the
+  line breaks: for user texts, log templates, OpenAPI descriptions and SQL compared in tests, prefer concatenation
+  (`"…" +` on each line) or a named constant. A test asserting the text, or the OpenAPI diff, catches a slip.
+- **Templates:** Angular (`preserveWhitespaces: false`) collapses a run of **two or more** whitespace characters in
+  text into one space, but keeps a lone newline: a wrapped text line at indentation 0 compiles to `\n` instead of
+  a space. Equal build sizes do not show it; the content hashes of `references.mjs` do.
+- **A rename by text** (a field to `_name`, a local constant): keep `this.name = name` constructor parameters and
+  string literals equal to the name, leave the content of raw string literals alone, rename inside interpolations.
+- `dotnet format` cannot fix IDE1006 names, nor the braces of an `if`/`else` chain where one branch already has
+  them: both by hand. Its MSTEST0037 fixes do not always compile (`Assert.EndsWith('\n', …)`,
+  `Assert.HasCount(long, …)`, `Assert.AreEqual(0, enumValue)`) and it reports nothing then: build the tests.
+- A layout change can hide functions from `measure.mjs` (CSharpier's `)` on its own line once did): compare its
+  `--json` counts before and after.
+- A server test can read client sources (`ApiTests.EverySettingOfTheClientsSettingsDialogExists` reads
+  `settings-schema.ts` with a regex): run `dotnet test` after a client reformat too.
+- `references.mjs` fails when another `dotnet` build runs at the same time: run it alone.
