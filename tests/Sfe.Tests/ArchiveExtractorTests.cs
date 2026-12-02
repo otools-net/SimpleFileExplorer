@@ -170,6 +170,33 @@ public sealed class ArchiveExtractorTests
     }
 
     [TestMethod]
+    public void EachFilePassedSaysHowFarIntoTheArchivesFileThePassIs()
+    {
+        // After each file (a folder says nothing), whether it was written or not.
+        var archives = new (string Path, ArchiveFormat Format)[]
+        {
+            (TestArchives.Zip(_folder, "far.zip", ("a.txt", "a"), ("Empty/", null), ("b.txt", "b")), ArchiveFormat.Zip),
+            (TestSamples.ArchiveOf("tree-solid.7z"), ArchiveFormat.SevenZip),
+            (TestArchives.Tar(_folder, "far.tar.gz", true, ("a.txt", "a"), ("b.txt", "b")), ArchiveFormat.TarGzip),
+            (TestArchives.Tar(_folder, "far.tar", false, ("a.txt", "a"), ("b.txt", "b")), ArchiveFormat.Tar),
+            (TestSamples.ThirdPartyOf("sharpcompress/Rar5.rar"), ArchiveFormat.Rar),
+        };
+        foreach (var (path, format) in archives)
+        {
+            var into = Path.Combine(_folder, Path.GetFileName(path) + "-out");
+            Directory.CreateDirectory(into);
+            var positions = new List<long>();
+
+            ArchiveExtractor.Extract(new(path, format, null, into, null, Limits) { Read = positions.Add });
+
+            var files = ArchiveReader.ReadEntries(path, format).Count(entry => entry.Kind == ArchiveEntryKind.File);
+            Assert.HasCount(files, positions, $"{format}: one per file");
+            Assert.IsTrue(positions.Zip(positions.Skip(1)).All(pair => pair.First <= pair.Second), $"{format}");
+            Assert.IsTrue(positions[^1] > 0 && positions[^1] <= new FileInfo(path).Length, $"{format}");
+        }
+    }
+
+    [TestMethod]
     public void ACutTarKeepsWhatCameBeforeTheBreak()
     {
         var tar = TestArchives.Tar(
