@@ -64,16 +64,14 @@ public sealed partial class Archives
         public async Task AddFileAsync(string name, DateTime modified, Stream input, string extension)
         {
             var level = options.SkipCompressed && AlreadyCompressed.Contains(extension) ? 0 : options.Level;
-            await writer.AddFileAsync(name, modified, input, level, read, cancellationToken);
+            await writer.AddFileAsync(new ZipEntrySource(name, modified, input), level, read, cancellationToken);
             written?.Invoke(writer.Length);
         }
 
         public async Task AddNoteAsync(string name, byte[] text)
         {
             await writer.AddFileAsync(
-                name,
-                DateTime.Now,
-                new MemoryStream(text),
+                new ZipEntrySource(name, DateTime.Now, new MemoryStream(text)),
                 Math.Max(1, options.Level),
                 null,
                 cancellationToken

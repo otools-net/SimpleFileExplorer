@@ -114,7 +114,7 @@ public sealed class ZipDirectoryTests
         await using (var file = File.Create(path))
         await using (var writer = new ZipWriter(file))
         {
-            await writer.AddFileAsync("odd.txt", time, new MemoryStream("x"u8.ToArray()), 0);
+            await writer.AddFileAsync(new("odd.txt", time, new MemoryStream("x"u8.ToArray())), 0);
             writer.Finish();
         }
 

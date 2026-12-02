@@ -159,9 +159,7 @@ public sealed class ZipWriterTests
             for (var i = 0; i < 70_000; i++)
             {
                 await writer.AddFileAsync(
-                    $"f/{i:00000}.txt",
-                    Time,
-                    new MemoryStream([(byte)'x']),
+                    new($"f/{i:00000}.txt", Time, new MemoryStream([(byte)'x'])),
                     1,
                     cancel: TestContext.CancellationToken
                 );
@@ -184,9 +182,7 @@ public sealed class ZipWriterTests
         await using (var writer = new ZipWriter(output))
         {
             await writer.AddFileAsync(
-                "piped.txt",
-                Time,
-                new UnknownLength(Encoding.UTF8.GetBytes("from a pipe")),
+                new("piped.txt", Time, new UnknownLength(Encoding.UTF8.GetBytes("from a pipe"))),
                 6,
                 cancel: TestContext.CancellationToken
             );
@@ -210,9 +206,7 @@ public sealed class ZipWriterTests
         await using var output = new MemoryStream();
         await using var writer = new ZipWriter(output);
         var packed = await writer.AddFileAsync(
-            "a.txt",
-            Time,
-            new MemoryStream(new byte[3 << 20]),
+            new("a.txt", Time, new MemoryStream(new byte[3 << 20])),
             9,
             n => read += n,
             TestContext.CancellationToken
@@ -221,7 +215,7 @@ public sealed class ZipWriterTests
         Assert.AreEqual(3 << 20, read);
         Assert.IsLessThan(64 * 1024, packed, "zeros deflate to almost nothing");
         Assert.Throws<ArgumentOutOfRangeException>(() =>
-            writer.AddFileAsync("b.txt", Time, new MemoryStream(), 10).GetAwaiter().GetResult()
+            writer.AddFileAsync(new("b.txt", Time, new MemoryStream()), 10).GetAwaiter().GetResult()
         );
     }
 
@@ -235,9 +229,7 @@ public sealed class ZipWriterTests
         foreach (var (entry, text) in Tree)
         {
             await writer.AddFileAsync(
-                entry,
-                Time,
-                new MemoryStream(Encoding.UTF8.GetBytes(text)),
+                new(entry, Time, new MemoryStream(Encoding.UTF8.GetBytes(text))),
                 level,
                 cancel: TestContext.CancellationToken
             );

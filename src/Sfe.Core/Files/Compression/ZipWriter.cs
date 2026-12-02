@@ -81,19 +81,18 @@ public sealed partial class ZipWriter : IDisposable, IAsyncDisposable
     }
 
     /// <summary>
-    /// A file entry: <paramref name="input"/> read to its end, deflated at <paramref name="level"/> (0: stored),
+    /// A file entry: <paramref name="file"/>'s data read to its end, deflated at <paramref name="level"/> (0: stored),
     /// encrypted when the writer has a password. <paramref name="read"/> is told the bytes read, as they are.
     /// </summary>
     /// <returns>The bytes the entry's data takes in the zip.</returns>
     public async Task<long> AddFileAsync(
-        string name,
-        DateTime modified,
-        Stream input,
+        ZipEntrySource file,
         int level,
         Action<int>? read = null,
         CancellationToken cancel = default
     )
     {
+        var (name, modified, input) = file;
         if (level is < 0 or > 9)
             throw new ArgumentOutOfRangeException(nameof(level), "A level is 0 (stored) to 9.");
         var aes = _password is not null;
