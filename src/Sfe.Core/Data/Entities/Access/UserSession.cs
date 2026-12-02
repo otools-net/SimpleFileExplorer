@@ -9,7 +9,10 @@ public sealed class UserSession
     /// <summary>32 random hexadecimal digits: a session can't be guessed from another's.</summary>
     public string Id { get; set; } = string.Empty;
 
+    /// <summary>The account signed in.</summary>
     public int UserId { get; set; }
+
+    /// <summary>When it signed in.</summary>
     public DateTime Created { get; set; }
 
     /// <summary>The last request seen, written at most every few minutes.</summary>

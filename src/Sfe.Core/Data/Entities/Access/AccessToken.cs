@@ -7,13 +7,25 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class AccessToken
 {
+    /// <summary>Longest <see cref="Name"/>.</summary>
     public const int MaxNameLength = 100;
+
+    /// <summary>Length of <see cref="Lookup"/>.</summary>
     public const int LookupLength = 16;
+
+    /// <summary>Longest <see cref="Prefix"/>.</summary>
     public const int MaxPrefixLength = 32;
+
+    /// <summary>Length of <see cref="Hash"/> (SHA-256).</summary>
     public const int HashLength = 32;
+
+    /// <summary>Longest <see cref="ClientId"/>.</summary>
     public const int MaxClientIdLength = 200;
+
+    /// <summary>Longest <see cref="LastUsedFrom"/>; a longer address is cut.</summary>
     public const int MaxAddressLength = 64;
 
+    /// <summary>The token's id.</summary>
     public int Id { get; set; }
 
     /// <summary>The account the token acts as.</summary>
@@ -40,11 +52,13 @@ public sealed class AccessToken
     /// </summary>
     public string? Rights { get; set; }
 
+    /// <summary>How it was given.</summary>
     public AccessTokenKind Kind { get; set; }
 
     /// <summary>The program it was given to (OAuth, later); null for a personal token.</summary>
     public string? ClientId { get; set; }
 
+    /// <summary>When it was made.</summary>
     public DateTime Created { get; set; }
 
     /// <summary>When it stops working; null: never.</summary>

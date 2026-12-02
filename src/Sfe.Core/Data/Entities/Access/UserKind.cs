@@ -5,6 +5,9 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public enum UserKind
 {
+    /// <summary>An account with the rights of its groups.</summary>
     User,
+
+    /// <summary>An account with the rights of its groups that change nothing.</summary>
     Guest,
 }

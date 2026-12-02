@@ -7,8 +7,13 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class RecentFile
 {
+    /// <summary>The row's id.</summary>
     public int Id { get; set; }
+
+    /// <summary>The account that opened it.</summary>
     public int UserId { get; set; }
+
+    /// <summary>The library the file is in.</summary>
     public int TenantId { get; set; }
 
     /// <summary>Relative to the library root, '/' separated.</summary>

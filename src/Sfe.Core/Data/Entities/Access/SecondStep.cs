@@ -7,6 +7,7 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class SecondStep
 {
+    /// <summary>The account it protects: one second step per account.</summary>
     public int UserId { get; set; }
 
     /// <summary>
@@ -14,6 +15,7 @@ public sealed class SecondStep
     /// </summary>
     public string Secret { get; set; } = string.Empty;
 
+    /// <summary>When it was set up.</summary>
     public DateTime Created { get; set; }
 
     /// <summary>When a code confirmed it: before, it is being set up and asked for nowhere.</summary>

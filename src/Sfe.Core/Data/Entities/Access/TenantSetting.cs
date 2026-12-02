@@ -6,6 +6,7 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class TenantSetting
 {
+    /// <summary>The library it is set for.</summary>
     public int TenantId { get; set; }
 
     /// <summary>The setting, as the settings page names it (<c>player.seekSeconds</c>).</summary>

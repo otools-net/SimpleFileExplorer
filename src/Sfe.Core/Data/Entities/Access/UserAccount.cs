@@ -7,13 +7,16 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class UserAccount
 {
+    /// <summary>The <see cref="Source"/> of accounts whose password SFE checks itself.</summary>
     public const string LocalSource = "local";
 
+    /// <summary>The account's id.</summary>
     public int Id { get; set; }
 
     /// <summary>The name signed in with, unique whatever the case.</summary>
     public string UserName { get; set; } = string.Empty;
 
+    /// <summary>The name shown instead of <see cref="UserName"/>; null: the user name is shown.</summary>
     public string? DisplayName { get; set; }
 
     /// <summary>
@@ -50,11 +53,13 @@ public sealed class UserAccount
     /// <summary>PBKDF2 hash (<see cref="Access.PasswordHashing"/>); null for directory accounts.</summary>
     public string? PasswordHash { get; set; }
 
+    /// <summary>A user or a guest.</summary>
     public UserKind Kind { get; set; }
 
     /// <summary>Every right in every library, and the server's own (accounts, libraries, server settings).</summary>
     public bool IsServerAdmin { get; set; }
 
+    /// <summary>Kept, but it cannot sign in.</summary>
     public bool Disabled { get; set; }
 
     /// <summary>
@@ -62,10 +67,18 @@ public sealed class UserAccount
     /// </summary>
     public string SecurityStamp { get; set; } = string.Empty;
 
+    /// <summary>Wrong passwords in a row from every address; reaching the limit locks the account.</summary>
     public int FailedSignIns { get; set; }
+
+    /// <summary>Until when its sign-ins are refused after too many wrong passwords; null when not locked.</summary>
     public DateTime? LockedUntil { get; set; }
+
+    /// <summary>When it was made.</summary>
     public DateTime Created { get; set; }
+
+    /// <summary>When it last signed in; null: never.</summary>
     public DateTime? LastSignIn { get; set; }
 
+    /// <summary>The groups it belongs to, in every library.</summary>
     public List<GroupMember> Groups { get; set; } = [];
 }

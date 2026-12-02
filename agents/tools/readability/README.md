@@ -258,3 +258,19 @@ node agents/tools/readability/references.mjs <tmp>/after --only client   # ident
 
 Choose the cuts at comments that start a subject; only consecutive lines go together (moving a rule past another can
 change which one wins).
+
+## Doc comments (C#)
+
+`doc-warnings.mjs` builds a project with its documentation file (into a temp folder: it can run beside a test run)
+and lists the missing doc comments (CS1591) and incomplete `<param>` lists (CS1573): per folder, or each member of
+one folder. `add-doc-comments.py` writes `<summary>` comments from a spec written by hand after reading the members:
+`@ <file>`, then `<start of the member's line> => <comment>` per member; long comments are wrapped at 120, a blank
+line is left between a commented member and its neighbours, line endings are kept.
+
+```sh
+node agents/tools/readability/doc-warnings.mjs [--project src/Sfe.Api]          # count per folder, most first
+node agents/tools/readability/doc-warnings.mjs --folder Data/Entities/Access     # file:line and member
+python -X utf8 agents/tools/readability/add-doc-comments.py <tmp>/access.spec    # "not found" lines say what's left
+```
+
+The build also shows crefs that don't resolve (CS1574): fix them with the folder.

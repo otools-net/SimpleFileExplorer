@@ -11,13 +11,16 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class Connection
 {
+    /// <summary>The connection's id.</summary>
     public int Id { get; set; }
 
     /// <summary>The provider's kind (<see cref="IConnectionProvider.Kind"/>).</summary>
     public string Kind { get; set; } = string.Empty;
 
+    /// <summary>Its name, shown beside the libraries.</summary>
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>Whose it is: an account's, a library's or the server's.</summary>
     public ConnectionLevel Level { get; set; }
 
     /// <summary>The account it is private to (account level only): removed with it.</summary>
@@ -47,6 +50,7 @@ public sealed class Connection
     /// <summary>The provider's id of that account: a reconnection to another account is told apart by it.</summary>
     public string? AccountId { get; set; }
 
+    /// <summary>Whether the storage can be opened, or needs signing in again.</summary>
     public ConnectionState State { get; set; }
 
     /// <summary>Kept, with its groups and rules, but nobody uses it.</summary>
@@ -55,12 +59,16 @@ public sealed class Connection
     /// <summary>Nothing is changed in the storage through SFE, whatever the groups allow.</summary>
     public bool ReadOnly { get; set; }
 
+    /// <summary>When it was made.</summary>
     public DateTime Created { get; set; }
 
     /// <summary>The account that made it; null when it is gone.</summary>
     public int? CreatedById { get; set; }
 
+    /// <summary>The libraries a server-level connection is offered to, when not to all.</summary>
     public List<ConnectionTenant> Tenants { get; set; } = [];
+
+    /// <summary>What each group may do in it.</summary>
     public List<ConnectionGroup> Groups { get; set; } = [];
 
     /// <summary>Its folder rules, of every library (<see cref="ConnectionFolderRule"/>).</summary>
