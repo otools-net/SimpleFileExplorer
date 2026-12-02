@@ -152,6 +152,7 @@ public sealed class FileJobs(
         }
     }
 
+    /// <summary>Stops the running jobs (the server is shutting down).</summary>
     public void Dispose()
     {
         _shutdown.Cancel();

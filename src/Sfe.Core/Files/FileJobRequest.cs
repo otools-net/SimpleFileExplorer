@@ -1,7 +1,10 @@
 namespace Otools.Net.Sfe.Core.Files;
 
+/// <summary>A move, copy, extraction or compression asked for, run as a job.</summary>
+/// <param name="Kind">What the job does.</param>
 /// <param name="Paths">Files and folders to move or copy (root-relative); the archive to extract.</param>
 /// <param name="Target">The folder they go into.</param>
+/// <param name="Conflicts">What to do with an item whose name is taken in the target.</param>
 /// <param name="KeepAccess">Moved folders keep the access each group and account had (folder rules pinning it).</param>
 /// <param name="KeepTags">Copies get the tags of their originals.</param>
 /// <param name="Entries">Extract: the paths inside the archive to extract (each with what is below it); null: all of

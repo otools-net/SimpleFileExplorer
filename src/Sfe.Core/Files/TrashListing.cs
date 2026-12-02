@@ -11,6 +11,9 @@ public sealed class TrashListing(IDbContextFactory<SfeDbContext> dbFactory, Tras
 {
     /// <summary>Newest first, the entries <paramref name="visible"/> lets through.</summary>
     /// <param name="before">The <see cref="TrashPage.Next"/> of the previous page.</param>
+    /// <param name="limit">Entries on the page; 50 when null, at most <see cref="Trash.MaxPageSize"/>.</param>
+    /// <param name="visible">Whether the asker may see an entry.</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
     public async Task<TrashPage> ListAsync(
         int? before,
         int? limit,

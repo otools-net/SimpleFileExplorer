@@ -28,6 +28,7 @@ public static class FileNames
     /// <summary>
     /// Why <paramref name="name"/> can't be the name of a file or folder; null when it can.
     /// </summary>
+    /// <param name="name">The name typed.</param>
     /// <param name="portable">Also refuse what Windows refuses, on another system (always on Windows).</param>
     public static string? Check(string? name, bool portable)
     {
@@ -84,6 +85,8 @@ public static class FileNames
     /// editor make them: <c>beach (2).jpg</c>, <c>beach (3).jpg</c>…, folders <c>Photos (2)</c>; null when
     /// <see cref="MaxKeepBothAttempts"/> names are all taken.
     /// </summary>
+    /// <param name="name">The original's name.</param>
+    /// <param name="isFolder">A folder: its whole name is numbered, not the part before the extension.</param>
     /// <param name="exists">Whether a file or folder of that name is already there.</param>
     public static string? KeepBoth(string name, bool isFolder, Func<string, bool> exists) =>
         KeepBothNames(name, isFolder).FirstOrDefault(candidate => !exists(candidate));

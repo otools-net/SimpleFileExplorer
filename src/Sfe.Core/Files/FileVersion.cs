@@ -7,6 +7,8 @@ namespace Otools.Net.Sfe.Core.Files;
 /// keeps it to 2 s, and copy tools and network shares keep the old one.
 /// </summary>
 /// <param name="Token">Size, time and a hash of the bytes, compared as a whole (an HTTP entity tag).</param>
+/// <param name="Size">The size in bytes.</param>
+/// <param name="Modified">The last modification time (UTC).</param>
 public sealed record FileVersion(string Token, long Size, DateTime Modified)
 {
     /// <summary>The version of <paramref name="bytes"/>, read with the time <paramref name="modified"/>.</summary>
