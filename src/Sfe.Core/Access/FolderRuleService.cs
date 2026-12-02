@@ -158,27 +158,26 @@ public sealed class FolderRuleService(IDbContextFactory<AccessDbContext> dbFacto
     }
 
     /// <summary>
-    /// How the level of every group of the library, and of every account with rules there, changes at
-    /// <paramref name="from"/> once it is moved to <paramref name="to"/> (only those that change): its own rules move
-    /// with it, but what it inherited comes from its new parent. Asked before a move, to warn about who gains access.
+    /// How the level of every group of the library, and of every account with rules there, changes at the moved
+    /// folder once it is where <paramref name="move"/> takes it (only those that change): its own rules move with it,
+    /// but what it inherited comes from its new parent. Asked before a move, to warn about who gains access.
     /// </summary>
     public async Task<AccessResult<IReadOnlyList<FolderLevelChange>>> CompareMoveAsync(
         int tenantId,
-        string? from,
-        string? to,
+        FolderMove move,
         CancellationToken cancellationToken = default
     )
     {
-        if (FolderRuleMoves.MoveError(from, to, out var source, out var target) is { } error)
+        if (FolderRuleMoves.MoveError(move.From, move.To, out var source, out var target) is { } error)
             return AccessResult<IReadOnlyList<FolderLevelChange>>.Invalid(error.Key, error.Message);
         return await Moves.CompareAsync(tenantId, (source, target), cancellationToken);
     }
 
     /// <summary>
-    /// First step of renaming or moving the folder <paramref name="from"/> to <paramref name="to"/> (root-relative):
-    /// copies the rules of the folder and of everything below it, for every principal, to the new paths, so that both
-    /// places are protected while the disk changes. Then <see cref="FolderRuleMove.CompleteAsync"/> (the disk changed)
-    /// or <see cref="FolderRuleMove.AbortAsync"/> (it didn't). With <paramref name="keepAccess"/>, rules on the moved
+    /// First step of renaming or moving a folder (<paramref name="move"/>, root-relative paths): copies the rules of
+    /// the folder and of everything below it, for every principal, to the new paths, so that both places are
+    /// protected while the disk changes. Then <see cref="FolderRuleMove.CompleteAsync"/> (the disk changed) or
+    /// <see cref="FolderRuleMove.AbortAsync"/> (it didn't). With <paramref name="keepAccess"/>, rules on the moved
     /// folder also pin the level each principal had there, so that the new parent changes nothing.
     /// </summary>
     /// <remarks>
@@ -187,14 +186,13 @@ public sealed class FolderRuleService(IDbContextFactory<AccessDbContext> dbFacto
     /// </remarks>
     public async Task<AccessResult<FolderRuleMove>> BeginMoveAsync(
         int tenantId,
-        string? from,
-        string? to,
+        FolderMove move,
         bool keepAccess,
         int? changedById,
         CancellationToken cancellationToken = default
     )
     {
-        if (FolderRuleMoves.MoveError(from, to, out var source, out var target) is { } error)
+        if (FolderRuleMoves.MoveError(move.From, move.To, out var source, out var target) is { } error)
             return AccessResult<FolderRuleMove>.Invalid(error.Key, error.Message);
         return await Moves.BeginAsync(tenantId, (source, target), keepAccess, changedById, cancellationToken);
     }

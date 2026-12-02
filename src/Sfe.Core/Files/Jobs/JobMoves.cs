@@ -66,8 +66,7 @@ public sealed class JobMoves(
             return (null, null);
         var begun = await rules.BeginMoveAsync(
             tenantId,
-            item.SourcePath,
-            item.DestinationPath,
+            new FolderMove(item.SourcePath, item.DestinationPath),
             job.Request.KeepAccess,
             job.Actor.AccountId,
             cancellationToken

@@ -128,12 +128,8 @@ public static partial class FileEndpoints
             }
 
             var name = folder.Split('/')[^1];
-            var compared = await rules.CompareMoveAsync(
-                tenant.Id,
-                folder,
-                target.Length == 0 ? name : $"{target}/{name}",
-                cancellationToken
-            );
+            var move = new FolderMove(folder, target.Length == 0 ? name : $"{target}/{name}");
+            var compared = await rules.CompareMoveAsync(tenant.Id, move, cancellationToken);
             foreach (var change in compared.Value?.Where(c => c.Gains) ?? [])
             {
                 var who = change.Principal.GroupId is { } groupId

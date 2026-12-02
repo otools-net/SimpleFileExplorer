@@ -81,8 +81,7 @@ public sealed class FileRenames(
             return (null, null);
         var begun = await rules.BeginMoveAsync(
             tenantId,
-            rename.From.Canonical,
-            rename.TargetPath,
+            new FolderMove(rename.From.Canonical, rename.TargetPath),
             keepAccess: false,
             actor.AccountId,
             cancellationToken

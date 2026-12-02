@@ -314,9 +314,7 @@ public sealed class FolderRuleServiceTests
             Token
         );
 
-        await using var move = (
-            await _rules.BeginMoveAsync(_tenant, "Photos", "Albums/Pictures", false, _alice, Token)
-        ).Value!;
+        await using var move = (await BeginMoveAsync("Photos", "Albums/Pictures", changedById: _alice)).Value!;
         var during = Paths(await _rules.GetAsync(_tenant, Token));
         await move.CompleteAsync(Token);
         var after = await _rules.GetAsync(_tenant, Token);
@@ -378,7 +376,7 @@ public sealed class FolderRuleServiceTests
         );
         var before = await _rules.GetAsync(_tenant, Token);
 
-        await using (var move = (await _rules.BeginMoveAsync(_tenant, "Photos", "Pictures", true, null, Token)).Value!)
+        await using (var move = (await BeginMoveAsync("Photos", "Pictures", keepAccess: true)).Value!)
             await move.AbortAsync(Token);
 
         CollectionAssert.AreEquivalent(before.ToList(), (await _rules.GetAsync(_tenant, Token)).ToList());
@@ -394,7 +392,7 @@ public sealed class FolderRuleServiceTests
             Token
         );
 
-        var move = (await _rules.BeginMoveAsync(_tenant, "Photos", "Pictures", false, null, Token)).Value!;
+        var move = (await BeginMoveAsync("Photos", "Pictures")).Value!;
         var waiting = _rules.SetAsync(
             _tenant,
             new FolderRuleUpdate("Other", FolderPrincipalRef.Group(_guests), FolderLevel.Hidden),
@@ -424,10 +422,10 @@ public sealed class FolderRuleServiceTests
             Token
         );
 
-        await using (var move = (await _rules.BeginMoveAsync(_tenant, "Photos", "photos", false, null, Token)).Value!)
+        await using (var move = (await BeginMoveAsync("Photos", "photos")).Value!)
             await move.CompleteAsync(Token);
         var renamed = Paths(await _rules.GetAsync(_tenant, Token));
-        await using (var move = (await _rules.BeginMoveAsync(_tenant, "photos", "PHOTOS", false, null, Token)).Value!)
+        await using (var move = (await BeginMoveAsync("photos", "PHOTOS")).Value!)
             await move.AbortAsync(Token);
 
         CollectionAssert.AreEqual(new[] { "photos/Private" }, renamed);
@@ -448,23 +446,12 @@ public sealed class FolderRuleServiceTests
             Token
         );
 
-        Assert.AreEqual(
-            AccessStatus.Invalid,
-            (await _rules.BeginMoveAsync(_tenant, "", "Elsewhere", false, null, Token)).Status,
-            "The root"
-        );
-        Assert.AreEqual(
-            AccessStatus.Invalid,
-            (await _rules.BeginMoveAsync(_tenant, "Photos", "Photos/Inside", false, null, Token)).Status,
-            "Into itself"
-        );
-        Assert.AreEqual(
-            AccessStatus.Invalid,
-            (await _rules.BeginMoveAsync(_tenant, "Photos", "Photos", false, null, Token)).Status
-        );
+        Assert.AreEqual(AccessStatus.Invalid, (await BeginMoveAsync("", "Elsewhere")).Status, "The root");
+        Assert.AreEqual(AccessStatus.Invalid, (await BeginMoveAsync("Photos", "Photos/Inside")).Status, "Into itself");
+        Assert.AreEqual(AccessStatus.Invalid, (await BeginMoveAsync("Photos", "Photos")).Status);
         Assert.AreEqual(
             AccessStatus.Conflict,
-            (await _rules.BeginMoveAsync(_tenant, "Photos", "Pictures", false, null, Token)).Status,
+            (await BeginMoveAsync("Photos", "Pictures")).Status,
             "Stale rules where the folder goes would apply to it"
         );
         Assert.AreEqual(
@@ -504,12 +491,10 @@ public sealed class FolderRuleServiceTests
         );
         var evaluator = _services.GetRequiredService<RightsEvaluator>();
 
-        var changes = (await _rules.CompareMoveAsync(_tenant, "Private/Holiday", "Public/Holiday", Token)).Value!;
-        await using (
-            var move = (
-                await _rules.BeginMoveAsync(_tenant, "Private/Holiday", "Public/Holiday", true, null, Token)
-            ).Value!
-        )
+        var changes = (
+            await _rules.CompareMoveAsync(_tenant, new FolderMove("Private/Holiday", "Public/Holiday"), Token)
+        ).Value!;
+        await using (var move = (await BeginMoveAsync("Private/Holiday", "Public/Holiday", keepAccess: true)).Value!)
         {
             await move.CompleteAsync(Token);
         }
@@ -535,6 +520,13 @@ public sealed class FolderRuleServiceTests
         await _services.GetRequiredService<IDbContextFactory<AccessDbContext>>().CreateDbContextAsync(Token);
 
     private static List<string> Paths(IEnumerable<FolderRuleInfo> rules) => [.. rules.Select(r => r.Path)];
+
+    private Task<AccessResult<FolderRuleMove>> BeginMoveAsync(
+        string from,
+        string to,
+        bool keepAccess = false,
+        int? changedById = null
+    ) => _rules.BeginMoveAsync(_tenant, new FolderMove(from, to), keepAccess, changedById, Token);
 }
 
 /// <summary>The index filter of folder rules, run on SQLite, picks the files the policy allows.</summary>

@@ -200,8 +200,7 @@ public static class FolderRuleEndpoints
         // The move of a folder, without the disk: nothing to undo between the steps.
         var begun = await rules.BeginMoveAsync(
             space.Id,
-            change.From,
-            change.To,
+            new FolderMove(change.From, change.To),
             keepAccess: false,
             space.State.User?.Id,
             cancellationToken
