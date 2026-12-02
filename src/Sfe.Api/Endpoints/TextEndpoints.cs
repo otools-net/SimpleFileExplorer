@@ -20,16 +20,31 @@ public static partial class TextEndpoints
     /// <summary>The largest file read or saved as text (larger ones are downloaded).</summary>
     public const long MaxBytes = 10 * 1024 * 1024;
 
+    /// <summary>The problem type of a file larger than <see cref="MaxBytes"/>.</summary>
     public const string TooLargeType = ProblemTypes.TooLarge;
+
+    /// <summary>The problem type of a file that isn't text.</summary>
     public const string NotTextType = ProblemTypes.NotText;
+
+    /// <summary>The problem type of a save whose file changed since it was read.</summary>
     public const string ChangedType = ProblemTypes.FileChanged;
+
+    /// <summary>The problem type of a save that names no version.</summary>
     public const string VersionRequiredType = ProblemTypes.VersionRequired;
+
+    /// <summary>The problem type of a text the encoding asked can't write.</summary>
     public const string NotEncodableType = ProblemTypes.NotEncodable;
+
+    /// <summary>The problem type of a file that is a link.</summary>
     public const string IsLinkType = ProblemTypes.FileIsLink;
+
+    /// <summary>The problem type of a file the disk marks read-only.</summary>
     public const string ReadOnlyType = ProblemTypes.ReadOnly;
 
     /// <summary>The usual and the largest part of a file read in parts (large files, logs followed).</summary>
     public const int PartBytes = 256 * 1024;
+
+    /// <summary>The largest part.</summary>
     public const int MaxPartBytes = 1024 * 1024;
 
     [GeneratedRegex("^[A-Za-z0-9-]{1,64}$")]
@@ -77,6 +92,7 @@ public static partial class TextEndpoints
         file as listings show it; 400 for a name that can't be used, 422 (`{NotEncodableType}`) as when saving.
         """;
 
+    /// <summary>Maps the text routes (<c>/files/text</c>…).</summary>
     public static RouteGroupBuilder MapTextEndpoints(this RouteGroupBuilder api)
     {
         var text = api.MapGroup("/files/text").WithTags("Files");

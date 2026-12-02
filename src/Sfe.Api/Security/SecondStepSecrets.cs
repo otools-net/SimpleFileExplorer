@@ -9,8 +9,10 @@ public sealed class SecondStepSecrets(IDataProtectionProvider provider) : ISecon
 {
     private readonly IDataProtector _protector = provider.CreateProtector("Sfe.SecondStep.v1");
 
+    /// <inheritdoc/>
     public string Protect(byte[] secret) => Convert.ToBase64String(_protector.Protect(secret));
 
+    /// <inheritdoc/>
     public byte[]? Unprotect(string protectedSecret)
     {
         try

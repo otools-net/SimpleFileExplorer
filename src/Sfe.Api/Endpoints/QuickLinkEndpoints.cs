@@ -6,6 +6,7 @@ using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>The account's quick links (<c>api/me/quick-links</c>).</summary>
 public static class QuickLinkEndpoints
 {
     private static readonly string AddQuickLinksDescription = $"""
@@ -13,6 +14,7 @@ public static class QuickLinkEndpoints
         links: an addition going past it is refused as a whole.
         """;
 
+    /// <summary>Maps the quick link routes (<c>/me/quick-links</c>…).</summary>
     public static RouteGroupBuilder MapQuickLinkEndpoints(this RouteGroupBuilder api)
     {
         var links = api.MapGroup("/me/quick-links").WithTags("Quick links").RequireRight(Rights.QuickLinks);

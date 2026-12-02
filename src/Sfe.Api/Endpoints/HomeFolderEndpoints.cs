@@ -13,6 +13,7 @@ public static class HomeFolderEndpoints
         account: `Homes/{user}`). Never created by SFE: `exists` is false for a folder not made yet.
         """;
 
+    /// <summary>Maps the home folder routes (<c>/me/home-folder</c>…).</summary>
     public static RouteGroupBuilder MapHomeFolderEndpoints(this RouteGroupBuilder api)
     {
         var home = api.MapGroup("/me/home-folder").WithTags("Home folder").RequireRight(Rights.HomeFolder);

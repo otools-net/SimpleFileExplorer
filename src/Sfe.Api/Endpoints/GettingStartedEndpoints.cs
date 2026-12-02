@@ -20,6 +20,7 @@ public static class GettingStartedEndpoints
         `server.settings`). Only those whose right the session holds are listed.
         """;
 
+    /// <summary>Maps the getting started routes (<c>/access/getting-started</c>…).</summary>
     public static RouteGroupBuilder MapGettingStartedEndpoints(this RouteGroupBuilder api)
     {
         api.MapGet("/access/getting-started", Get)

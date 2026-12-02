@@ -25,6 +25,7 @@ public static class FlashEndpoints
         origin (the player's frame has none) without credentials, sandboxed as the library's files are.
         """;
 
+    /// <summary>Maps the flash routes (<c>/files/flash-links</c>…).</summary>
     public static RouteGroupBuilder MapFlashEndpoints(this RouteGroupBuilder api)
     {
         api.MapPost("/files/flash-links", CreateLink)

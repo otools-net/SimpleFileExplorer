@@ -41,6 +41,7 @@ public static class ConnectionUploadEndpoints
         numbering). Folders on the way are made by the provider. Answers the new file as listings show it.
         """;
 
+    /// <summary>Maps the connection upload routes (<c>/connections/{id:int}/files/uploads</c>…).</summary>
     public static RouteGroupBuilder MapConnectionUploadEndpoints(this RouteGroupBuilder api)
     {
         var uploads = api.MapGroup("/connections/{id:int}/files/uploads").WithTags("Connections");

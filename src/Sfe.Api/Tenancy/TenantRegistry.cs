@@ -67,6 +67,7 @@ public sealed class TenantRegistry(
             await host.DisposeAsync();
     }
 
+    /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken) =>
         migration.IsBlocking ? Task.CompletedTask : StartLibrariesAsync(cancellationToken);
 
@@ -105,12 +106,14 @@ public sealed class TenantRegistry(
             await StartLibrariesAsync(cancellationToken);
     }
 
+    /// <inheritdoc/>
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         foreach (var id in _hosts.Keys.ToList())
             await StopAsync(id);
     }
 
+    /// <inheritdoc/>
     public async ValueTask DisposeAsync()
     {
         await StopAsync(CancellationToken.None);

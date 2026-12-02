@@ -13,6 +13,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// </summary>
 public static class ConnectionEndpoints
 {
+    /// <summary>Maps the connection routes (<c>/connections</c>…).</summary>
     public static RouteGroupBuilder MapConnectionEndpoints(this RouteGroupBuilder api)
     {
         var connections = api.MapGroup("/connections").WithTags("Connections");

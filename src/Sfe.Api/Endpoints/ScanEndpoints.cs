@@ -9,6 +9,10 @@ using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>
+/// Scans and the index (<c>api/scan</c>, <c>api/index</c>): started, followed, folders removed from the index or kept
+/// out of it.
+/// </summary>
 public static class ScanEndpoints
 {
     private const string StartScanDescription = """
@@ -30,6 +34,7 @@ public static class ScanEndpoints
         is kept out of afterwards.
         """;
 
+    /// <summary>Maps the scan routes.</summary>
     public static RouteGroupBuilder MapScanEndpoints(this RouteGroupBuilder api)
     {
         MapScan(api);

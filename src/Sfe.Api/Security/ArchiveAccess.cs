@@ -12,6 +12,7 @@ namespace Otools.Net.Sfe.Api.Security;
 public sealed class ArchiveAccess(AccessState state, LibraryPaths paths, ServerFiles serverFiles, WorkFolder work)
     : IArchiveAccess
 {
+    /// <inheritdoc/>
     public ArchiveVerdict Check(string path) =>
         state.Check(paths, path, Rights.ViewFiles) switch
         {
@@ -21,7 +22,9 @@ public sealed class ArchiveAccess(AccessState state, LibraryPaths paths, ServerF
             _ => ArchiveVerdict.Refused,
         };
 
+    /// <inheritdoc/>
     public bool IsProtected(string fullPath) => FileEndpoints.Protected(fullPath, serverFiles, work);
 
+    /// <inheritdoc/>
     public bool IsProtectedReal(string realPath) => serverFiles.ContainsReal(realPath) || work.Contains(realPath);
 }

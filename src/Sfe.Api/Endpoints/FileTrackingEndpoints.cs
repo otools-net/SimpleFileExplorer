@@ -5,6 +5,7 @@ using Otools.Net.Sfe.Core.FileTracking;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>Duplicates, similar videos and missing files: found, compared, removed or relinked.</summary>
 public static class FileTrackingEndpoints
 {
     private const string FindDuplicatesDescription =
@@ -26,6 +27,7 @@ public static class FileTrackingEndpoints
         "Scans relink them on their own when exactly one likely new place is indexed; "
         + "the others wait here until relinked by hand, forgotten, or kept longer than the retention.";
 
+    /// <summary>Maps the file tracking routes.</summary>
     public static RouteGroupBuilder MapFileTrackingEndpoints(this RouteGroupBuilder api)
     {
         MapDuplicates(api);

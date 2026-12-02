@@ -34,6 +34,7 @@ public sealed class AppPolicySource : IDisposable
     /// </summary>
     public string ResourcePolicy => _resourcePolicy ??= SecurityHeaders.ResourcePolicyFor(DataServer());
 
+    /// <inheritdoc/>
     public void Dispose()
     {
         foreach (var watch in _watches)

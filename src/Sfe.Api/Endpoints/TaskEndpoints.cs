@@ -8,6 +8,7 @@ using Otools.Net.Sfe.Core.Tasks;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>Background tasks (<c>api/tasks</c>): started, stopped, scheduled, their history.</summary>
 public static class TaskEndpoints
 {
     private const string GetTasksDescription = """
@@ -30,6 +31,7 @@ public static class TaskEndpoints
         $"Optionally of one `task`. Pages of `limit` runs (default {TaskHistory.DefaultPageSize}, "
         + $"at most {TaskHistory.MaxPageSize}); pass `next` as `before` for the following page.";
 
+    /// <summary>Maps the task routes (<c>/tasks</c>…).</summary>
     public static RouteGroupBuilder MapTaskEndpoints(this RouteGroupBuilder api)
     {
         var tasks = api.MapGroup("/tasks").WithTags("Tasks");

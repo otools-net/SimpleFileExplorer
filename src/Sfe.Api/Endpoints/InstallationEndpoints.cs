@@ -17,6 +17,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// </summary>
 public static class InstallationEndpoints
 {
+    /// <summary>Sub-folders listed at most.</summary>
     public const int MaxFolders = 2000;
 
     private const string CheckInstallationCodeDescription = """
@@ -38,6 +39,7 @@ public static class InstallationEndpoints
         "Needs the token of `CheckInstallationCode` in the `X-SFE-Installation` header. Without `path`: "
         + "the drives and usual places.";
 
+    /// <summary>Maps the installation routes (<c>/installation</c>…).</summary>
     public static RouteGroupBuilder MapInstallationEndpoints(this RouteGroupBuilder api)
     {
         var installation = api.MapGroup("/installation").WithTags("Installation").SessionOnly();

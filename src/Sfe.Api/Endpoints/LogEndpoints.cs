@@ -6,6 +6,7 @@ using Otools.Net.Sfe.Core.Logs;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>The server's log (<c>api/logs</c>), read by its administrators.</summary>
 public static class LogEndpoints
 {
     private static readonly string SearchLogsDescription = $"""
@@ -20,6 +21,7 @@ public static class LogEndpoints
         seconds.
         """;
 
+    /// <summary>Maps the log routes (<c>/logs</c>…).</summary>
     public static RouteGroupBuilder MapLogEndpoints(this RouteGroupBuilder api)
     {
         var logs = api.MapGroup("/logs").WithTags("Logs");

@@ -3,6 +3,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// <summary>Every group of routes of the API, mapped under <see cref="ApiRoutes.Base"/> by Program.cs.</summary>
 public static class ApiEndpoints
 {
+    /// <summary>Maps every route of the API, area by area, in their order.</summary>
     public static RouteGroupBuilder MapApiEndpoints(this RouteGroupBuilder api)
     {
         api.MapSetupEndpoints();

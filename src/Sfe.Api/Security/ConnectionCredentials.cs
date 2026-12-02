@@ -15,8 +15,10 @@ public sealed class ConnectionCredentials(IDataProtectionProvider provider) : IC
 
     private readonly IDataProtector _protector = provider.CreateProtector(Purpose);
 
+    /// <inheritdoc/>
     public string Protect(string credentials) => _protector.Protect(credentials);
 
+    /// <inheritdoc/>
     public string? Unprotect(string protectedCredentials)
     {
         try

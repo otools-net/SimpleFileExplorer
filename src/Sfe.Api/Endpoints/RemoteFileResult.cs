@@ -10,9 +10,13 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// a page could run only ever downloaded. Answers 206 with the part the provider served, or 200 with the whole file
 /// when it could not serve the part (no <c>Accept-Ranges</c> then).
 /// </summary>
-/// <param name="Ranged">The provider reads parts (<see cref="ProviderCapabilities.RangedReads"/>).</param>
+/// <param name="content">The file's content as the provider gives it, disposed once sent.</param>
+/// <param name="item">The file, for its name and date.</param>
+/// <param name="download">Sent as an attachment, to save.</param>
+/// <param name="ranged">The provider reads parts (<see cref="ProviderCapabilities.RangedReads"/>).</param>
 public sealed class RemoteFileResult(RemoteContent content, RemoteItem item, bool download, bool ranged) : IResult
 {
+    /// <inheritdoc/>
     public async Task ExecuteAsync(HttpContext httpContext)
     {
         await using var _ = content;

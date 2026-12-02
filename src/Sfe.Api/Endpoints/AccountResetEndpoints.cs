@@ -13,6 +13,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// </summary>
 public static class AccountResetEndpoints
 {
+    /// <summary>Maps the account reset routes (<c>/access/users/{id:int}/password-reset</c>…).</summary>
     public static RouteGroupBuilder MapAccountResetEndpoints(this RouteGroupBuilder api)
     {
         api.MapPost("/access/users/{id:int}/password-reset", ResetAsync)

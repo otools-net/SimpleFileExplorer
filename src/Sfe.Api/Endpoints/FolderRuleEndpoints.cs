@@ -33,6 +33,7 @@ public static class FolderRuleEndpoints
         below it) has rules already. {TenantParameter}
         """;
 
+    /// <summary>Maps the folder rule routes (<c>/access</c>…).</summary>
     public static RouteGroupBuilder MapFolderRuleEndpoints(this RouteGroupBuilder api)
     {
         var access = api.MapGroup("/access").WithTags("Access");

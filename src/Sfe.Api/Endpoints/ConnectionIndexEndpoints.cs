@@ -14,6 +14,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// </summary>
 public static class ConnectionIndexEndpoints
 {
+    /// <summary>Maps the connection index routes (<c>/connections/{id:int}/index</c>…).</summary>
     public static RouteGroupBuilder MapConnectionIndexEndpoints(this RouteGroupBuilder api)
     {
         var index = api.MapGroup("/connections/{id:int}/index").WithTags("Connections");

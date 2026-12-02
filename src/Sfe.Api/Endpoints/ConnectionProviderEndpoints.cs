@@ -19,6 +19,7 @@ public static class ConnectionProviderEndpoints
     /// <summary>Where a provider sends the browser back after an OAuth sign-in, under the API's base.</summary>
     public const string CallbackPath = "/connections/oauth/callback";
 
+    /// <summary>Maps the connection provider routes (<c>/connections/providers</c>…).</summary>
     public static RouteGroupBuilder MapConnectionProviderEndpoints(this RouteGroupBuilder api)
     {
         var providers = api.MapGroup("/connections/providers").WithTags("Connections");

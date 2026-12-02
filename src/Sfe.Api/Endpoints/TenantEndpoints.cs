@@ -7,6 +7,7 @@ using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>The libraries of the server (<c>api/tenants</c>), managed by its administrators.</summary>
 public static class TenantEndpoints
 {
     private const string CreateTenantDescription = """
@@ -17,6 +18,7 @@ public static class TenantEndpoints
         name, short name, rights): 204 when the space would be created, nothing made (a wizard's steps ask so).
         """;
 
+    /// <summary>Maps the tenant routes (<c>/tenants</c>…).</summary>
     public static RouteGroupBuilder MapTenantEndpoints(this RouteGroupBuilder api)
     {
         var tenants = api.MapGroup("/tenants").WithTags("Spaces").RequireRight(Rights.ManageTenants);

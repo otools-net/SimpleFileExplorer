@@ -23,6 +23,7 @@ public static class TokenEndpoints
         spaces where they hold `access.tokens`, but no server administrator's.
         """;
 
+    /// <summary>Maps the token routes (<c>/me/tokens</c>…).</summary>
     public static RouteGroupBuilder MapTokenEndpoints(this RouteGroupBuilder api)
     {
         MapOwnTokens(api.MapGroup("/me/tokens").WithTags("Access tokens").SessionOnly());

@@ -9,6 +9,9 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// use its rights in it (<see cref="Folders"/>). Routes check their paths here before the provider is called: what
 /// the session doesn't see answers 404, what it sees but may not do there 403.
 /// </summary>
+/// <param name="Connection">The connection, as the session may use it.</param>
+/// <param name="Storage">Its storage, opened for the request.</param>
+/// <param name="Capabilities">What its provider can do.</param>
 /// <param name="Folders">The session's folder access in the connection (<see cref="ConnectionPolicies"/>).</param>
 internal sealed record OpenConnection(
     UsableConnection Connection,

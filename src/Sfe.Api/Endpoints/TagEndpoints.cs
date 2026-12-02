@@ -7,6 +7,7 @@ using Otools.Net.Sfe.Core.Tagging;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>Tags (<c>api/tags</c>) and the tags of files (<c>api/file-tags</c>).</summary>
 public static class TagEndpoints
 {
     private const int DefaultTagLimit = 100;
@@ -26,6 +27,7 @@ public static class TagEndpoints
         + "The files are changed by batches: "
         + "a request that is cancelled keeps the batches already written.";
 
+    /// <summary>Maps the tag routes.</summary>
     public static RouteGroupBuilder MapTagEndpoints(this RouteGroupBuilder api)
     {
         MapTags(api);

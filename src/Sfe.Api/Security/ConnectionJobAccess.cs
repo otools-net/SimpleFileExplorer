@@ -18,6 +18,7 @@ public sealed class ConnectionJobAccess(ConnectionJobServices services, Connecti
     /// <summary>The access read at a version of <see cref="AccessChanges"/>; null folders: none any more.</summary>
     private sealed record Reading(long Version, ConnectionFolders? Folders);
 
+    /// <inheritdoc/>
     public async Task<ConnectionFolders?> FoldersAsync(CancellationToken cancellationToken)
     {
         var version = services.Changes.Version;

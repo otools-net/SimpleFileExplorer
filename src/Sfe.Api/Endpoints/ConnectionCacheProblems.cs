@@ -11,6 +11,10 @@ public static class ConnectionCacheProblems
     /// <summary>Seconds a caller is asked to wait while the cache downloads as many files as it may.</summary>
     private const int BusySeconds = 5;
 
+    /// <summary>
+    /// The answer to a file the connections' cache doesn't take: 413 for a file too large, 429 to try again later, else
+    /// 404 (no preview there).
+    /// </summary>
     public static IResult Of(ConnectionCacheException refused, HttpContext context)
     {
         switch (refused.Reason)

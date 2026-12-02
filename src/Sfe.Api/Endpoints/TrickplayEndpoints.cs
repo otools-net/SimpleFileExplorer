@@ -7,6 +7,7 @@ using Otools.Net.Sfe.Core.Trickplay;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>Trickplay (<c>api/trickplay</c>): a video's frames, the job's state.</summary>
 public static class TrickplayEndpoints
 {
     private const int DefaultActivityLimit = 100;
@@ -23,6 +24,7 @@ public static class TrickplayEndpoints
         images; their URL should carry the description's `version` (e.g. `&v=`): they are cached by the browser.
         """;
 
+    /// <summary>Maps the trickplay routes (<c>/trickplay</c>…).</summary>
     public static RouteGroupBuilder MapTrickplayEndpoints(this RouteGroupBuilder api)
     {
         var trickplay = api.MapGroup("/trickplay").WithTags("Trickplay");

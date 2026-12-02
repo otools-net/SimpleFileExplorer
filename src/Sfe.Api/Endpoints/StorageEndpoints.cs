@@ -30,6 +30,7 @@ public static class StorageEndpoints
         minutes.
         """;
 
+    /// <summary>Maps the storage routes (<c>/storage</c>…).</summary>
     public static RouteGroupBuilder MapStorageEndpoints(this RouteGroupBuilder api)
     {
         api.MapGet("/storage", Library)

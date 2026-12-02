@@ -7,5 +7,6 @@ namespace Otools.Net.Sfe.Api;
 /// </summary>
 public sealed class KeepAliveWorker(KeepAliveService keepAlive) : BackgroundService
 {
+    /// <inheritdoc/>
     protected override Task ExecuteAsync(CancellationToken stoppingToken) => keepAlive.RunAsync(stoppingToken);
 }

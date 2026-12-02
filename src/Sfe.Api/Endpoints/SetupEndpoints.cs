@@ -8,6 +8,7 @@ using Otools.Net.Sfe.Core.Access;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>The setup page (<c>api/setup</c>): the first administrator made with the setup code.</summary>
 public static class SetupEndpoints
 {
     private const string CompleteSetupDescription = """
@@ -19,6 +20,7 @@ public static class SetupEndpoints
         `fastSignIn` turns on `Sfe:FastSignIn` for the browser SFE opens when it starts.
         """;
 
+    /// <summary>Maps the setup routes (<c>/setup</c>…).</summary>
     public static RouteGroupBuilder MapSetupEndpoints(this RouteGroupBuilder api)
     {
         var setup = api.MapGroup("/setup").WithTags("Session").SessionOnly();

@@ -194,6 +194,10 @@ public static partial class ExploreEndpoints
 
     /// <param name="Refused">Why it isn't opened (404, 403, a problem); else <paramref name="Data"/> is the entry's
     /// content, held to its declared size.</param>
+    /// <param name="Data">The entry's content, held to its declared size; null when refused.</param>
+    /// <param name="File">The entry; null when refused.</param>
+    /// <param name="Full">The archive's full path.</param>
+    /// <param name="Canonical">The archive's path in the library.</param>
     private sealed record OpenedEntry(
         Results<FileStreamHttpResult, NotFound, ForbidHttpResult, ProblemHttpResult>? Refused,
         Stream? Data,

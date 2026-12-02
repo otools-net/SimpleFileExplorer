@@ -21,6 +21,7 @@ public static class ConnectionArchiveEndpoints
         already downloads {ArchiveLinks.MaxPerCaller} zips.
         """;
 
+    /// <summary>Maps the connection archive routes (<c>/connections/{id:int}/archive</c>…).</summary>
     public static RouteGroupBuilder MapConnectionArchiveEndpoints(this RouteGroupBuilder api)
     {
         var archive = api.MapGroup("/connections/{id:int}/archive").WithTags("Connections");

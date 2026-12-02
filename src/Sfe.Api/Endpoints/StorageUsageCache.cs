@@ -17,18 +17,21 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// </remarks>
 public sealed class StorageUsageCache
 {
+    /// <summary>How long a reading is kept.</summary>
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(2);
 
     private readonly TimeProvider _time;
     private readonly ConcurrentDictionary<string, (DateTimeOffset Read, long Changes, StorageUsage Usage)> _entries =
         new();
 
+    /// <summary>The cache; it forgets a connection's reading when SFE changes something in it.</summary>
     public StorageUsageCache(TimeProvider time, ConnectionChanges connections)
     {
         _time = time;
         connections.FolderChanged += (id, _) => _entries.TryRemove(ConnectionKey(id), out var _);
     }
 
+    /// <summary>The key of a connection's reading.</summary>
     public static string ConnectionKey(int id) => "connection:" + id;
 
     /// <summary>
@@ -45,6 +48,10 @@ public sealed class StorageUsageCache
     /// <summary>The change count <paramref name="key"/> was kept with; null when nothing is kept (for tests).</summary>
     internal long? ChangesKept(string key) => _entries.TryGetValue(key, out var entry) ? entry.Changes : null;
 
+    /// <summary>
+    /// Keeps <paramref name="usage"/> under <paramref name="key"/>, with the library's change count <paramref
+    /// name="changes"/>; gives it back.
+    /// </summary>
     public StorageUsage Keep(string key, StorageUsage usage, long changes = 0)
     {
         _entries[key] = (_time.GetUtcNow(), changes, usage);

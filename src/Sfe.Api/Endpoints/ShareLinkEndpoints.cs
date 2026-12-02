@@ -12,6 +12,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// </summary>
 public static class ShareLinkEndpoints
 {
+    /// <summary>Maps the share link routes (<c>/me/share-links</c>…).</summary>
     public static RouteGroupBuilder MapShareLinkEndpoints(this RouteGroupBuilder api)
     {
         var mine = api.MapGroup("/me/share-links").WithTags("Share links").RequireRight(Rights.ExternalPlayer);

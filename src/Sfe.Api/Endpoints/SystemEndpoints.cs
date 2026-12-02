@@ -8,6 +8,7 @@ using Otools.Net.Sfe.Core.Thumbnails;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>What the server runs on and how it is (<c>api/system</c>), for its administrators.</summary>
 public static class SystemEndpoints
 {
     private const string DownloadBackupDescription = """
@@ -28,6 +29,7 @@ public static class SystemEndpoints
         kept in memory since the start.
         """;
 
+    /// <summary>Maps the system routes (<c>/system</c>…).</summary>
     public static RouteGroupBuilder MapSystemEndpoints(this RouteGroupBuilder api)
     {
         var system = api.MapGroup("/system").WithTags("System");

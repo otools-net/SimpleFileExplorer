@@ -28,6 +28,7 @@ public static class VersionEndpoints
         keeps deleted files in the trash. 409 `scan-running` while a scan works there.
         """;
 
+    /// <summary>Maps the version routes (<c>/files/versions</c>…).</summary>
     public static RouteGroupBuilder MapVersionEndpoints(this RouteGroupBuilder api)
     {
         var versions = api.MapGroup("/files/versions").WithTags("Files");

@@ -9,6 +9,7 @@ using Otools.Net.Sfe.Core.Streaming;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>Videos converted while they play (<c>api/streaming</c>).</summary>
 public static class StreamingEndpoints
 {
     private const string ProbeVideoStreamDescription =
@@ -21,6 +22,7 @@ public static class StreamingEndpoints
         `id` stops its earlier stream. 503 while the server converts `Streaming:MaxStreams` videos already.
         """;
 
+    /// <summary>Maps the streaming routes (<c>/streaming</c>…).</summary>
     public static RouteGroupBuilder MapStreamingEndpoints(this RouteGroupBuilder api)
     {
         var streaming = api.MapGroup("/streaming").WithTags("Streaming");

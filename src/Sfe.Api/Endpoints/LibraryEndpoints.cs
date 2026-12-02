@@ -7,6 +7,7 @@ using Otools.Net.Sfe.Core.Thumbnails;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>Browsing the library and serving its files, thumbnails and links.</summary>
 public static class LibraryEndpoints
 {
     private static readonly FileExtensionContentTypeProvider ContentTypes = CreateContentTypes();
@@ -14,6 +15,7 @@ public static class LibraryEndpoints
     /// <summary>Images (thumbnails and pictures) are not cached by the browser.</summary>
     private const string NoStore = "no-store";
 
+    /// <summary>Maps the library routes: browsing, files, thumbnails.</summary>
     public static RouteGroupBuilder MapLibraryEndpoints(this RouteGroupBuilder api)
     {
         BrowseEndpoints.MapBrowse(api);

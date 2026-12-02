@@ -15,22 +15,39 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// </summary>
 public static partial class ExploreEndpoints
 {
+    /// <summary>The problem type of a file that isn't an archive SFE reads.</summary>
     public const string NotExplorableType = ProblemTypes.NotExplorable;
+
+    /// <summary>The problem type of an archive that can't be read (broken, split, unknown method).</summary>
     public const string UnreadableType = ProblemTypes.ArchiveUnreadable;
+
+    /// <summary>The problem type of an entry past a limit.</summary>
     public const string TooLargeType = ProblemTypes.TooLarge;
+
+    /// <summary>The problem type of a password that doesn't open the archive.</summary>
     public const string WrongPasswordType = ProblemTypes.WrongPassword;
+
+    /// <summary>The problem type of a password given for an archive that needs none.</summary>
     public const string NotProtectedType = ProblemTypes.NotProtected;
+
+    /// <summary>The header carrying an archive's unlock.</summary>
     public const string UnlockHeader = "X-SFE-Archive-Unlock";
 
     /// <summary>
     /// The most of an entry read to try a password: its checks are at its start (zip) or come with its data.
     /// </summary>
     private const int TryBytes = 16 * 1024 * 1024;
+
+    /// <summary>Items on a page when the request names no limit.</summary>
     public const int PageSize = 200;
 
     /// <summary>Folders deep at most for a listing to give its path (one lookup per level).</summary>
     public const int MaxPathDepth = 64;
+
+    /// <summary>Items on a page at most.</summary>
     public const int MaxPageSize = 1000;
+
+    /// <summary>The problem type of an archive whose list is still being read: ask again.</summary>
     public const string ReadingType = ProblemTypes.ArchiveReading;
 
     /// <summary>Folders and files of an archive chosen at most for one extraction.</summary>
@@ -104,6 +121,7 @@ public static partial class ExploreEndpoints
         only, for this archive as it is, until 15 minutes unused or a sign-out.
         """;
 
+    /// <summary>Maps the explore routes (<c>/files/explore</c>…).</summary>
     public static RouteGroupBuilder MapExploreEndpoints(this RouteGroupBuilder api)
     {
         var explore = api.MapGroup("/files/explore").WithTags("Files");

@@ -35,7 +35,11 @@ internal sealed class ConnectionMoves
     /// <summary>Some library set rules in the connection: moves go through them.</summary>
     public bool Ruled { get; private init; }
 
+    /// <param name="open">The connection, opened for the request.</param>
+    /// <param name="writes">The services of writes.</param>
+    /// <param name="current">The session's access.</param>
     /// <param name="keepAccess">The answer to the question: null when not asked yet.</param>
+    /// <param name="cancellationToken">Stops the reading of the rules.</param>
     public static async Task<ConnectionMoves> CreateAsync(
         OpenConnection open,
         ConnectionWriteServices writes,

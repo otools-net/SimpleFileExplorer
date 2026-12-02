@@ -15,6 +15,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// </summary>
 public static class MailEndpoints
 {
+    /// <summary>Maps the mail routes (<c>/mail</c>…).</summary>
     public static RouteGroupBuilder MapMailEndpoints(this RouteGroupBuilder api)
     {
         var mail = api.MapGroup("/mail").WithTags("Mail");

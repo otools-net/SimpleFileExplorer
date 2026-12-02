@@ -18,7 +18,10 @@ internal sealed class ConnectionFeed : IDisposable
     private readonly Dictionary<int, ConnectionFolders?> _seen = [];
     private readonly Action<int, string> _listener;
 
+    /// <param name="services">What the feed reads of connections.</param>
+    /// <param name="state">The session's access.</param>
     /// <param name="queue">The feed's queue: changes are only queued from the changing request.</param>
+    /// <param name="accessor">The request being answered, to tell it from the changing one.</param>
     public ConnectionFeed(
         ChangeFeedConnections services,
         AccessState state,

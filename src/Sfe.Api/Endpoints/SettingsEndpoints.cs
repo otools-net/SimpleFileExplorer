@@ -5,6 +5,9 @@ using Otools.Net.Sfe.Core.Settings;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>
+/// The settings by level (<c>api/settings</c>) and each account's preferences (<c>api/me/preferences</c>).
+/// </summary>
 public static class SettingsEndpoints
 {
     /// <summary>Every right that changes some setting: the routes need one of them, each setting its own.</summary>
@@ -14,6 +17,7 @@ public static class SettingsEndpoints
         .. RightCatalog.All.Where(r => r.Id.StartsWith("settings.", StringComparison.Ordinal)).Select(r => r.Id),
     ];
 
+    /// <summary>Maps the settings routes.</summary>
     public static RouteGroupBuilder MapSettingsEndpoints(this RouteGroupBuilder api)
     {
         MapSettings(api);

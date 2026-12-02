@@ -43,6 +43,7 @@ public static class TransferEndpoints
         started again already, or is too old).
         """;
 
+    /// <summary>Maps the transfer routes (<c>/files/jobs/transfer</c>…).</summary>
     public static RouteGroupBuilder MapTransferEndpoints(this RouteGroupBuilder api)
     {
         api.MapPost("/files/jobs/transfer", StartTransfer)
@@ -97,6 +98,10 @@ public static class TransferEndpoints
 
     /// <summary>The request checked (its words, the rights, both sides), then the job started.</summary>
     /// <param name="ask">The request, and the ended job whose failed items it starts again.</param>
+    /// <param name="files">What checking the library's side uses.</param>
+    /// <param name="connections">Opens the connections.</param>
+    /// <param name="transfers">Starts the job.</param>
+    /// <param name="cancellationToken">Stops the checks.</param>
     private static async Task<IResult> StartCheckedAsync(
         (TransferRequest Request, int? RetryOf) ask,
         TransferAccessServices files,

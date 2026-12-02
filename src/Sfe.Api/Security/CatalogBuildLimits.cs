@@ -32,5 +32,6 @@ public sealed class CatalogBuildLimits : IDisposable
         };
     }
 
+    /// <inheritdoc/>
     public void Dispose() => _limiter.Dispose();
 }

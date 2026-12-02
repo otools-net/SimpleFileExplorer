@@ -18,7 +18,11 @@ public static partial class FileEndpoints
 {
     /// <summary>The 409 problem types, which the client tells apart.</summary>
     public const string ExistsType = ProblemTypes.FileExists;
+
+    /// <summary>The problem type of a change refused while a scan works on the folder.</summary>
     public const string ScanRunningType = ProblemTypes.ScanRunning;
+
+    /// <summary>The problem type of a change folder rules refuse.</summary>
     public const string FolderRulesType = ProblemTypes.FolderRules;
 
     /// <summary>Paths one delete request may name.</summary>
@@ -27,6 +31,7 @@ public static partial class FileEndpoints
     /// <summary>Longest password of a zip made in the library.</summary>
     public const int MaxPasswordLength = 1024;
 
+    /// <summary>Maps the file routes (<c>/files</c>…).</summary>
     public static RouteGroupBuilder MapFileEndpoints(this RouteGroupBuilder api)
     {
         var files = api.MapGroup("/files").WithTags("Files");

@@ -13,6 +13,7 @@ public sealed class SearchProblems(IProblemDetailsService problems) : IException
     /// <summary>Exceptions this handler answers, which the exception handler's own error line leaves out.</summary>
     public static bool IsQuiet(Exception exception) => exception is SearchTooLargeException;
 
+    /// <inheritdoc/>
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext,
         Exception exception,

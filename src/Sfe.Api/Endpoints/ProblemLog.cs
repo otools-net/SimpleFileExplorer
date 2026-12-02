@@ -12,8 +12,10 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// </summary>
 public static class ProblemLog
 {
+    /// <summary>The log category of the problems logged.</summary>
     public const string Category = "Sfe.Api.Problems";
 
+    /// <summary>Logs the problems the routes of <paramref name="group"/> answer.</summary>
     public static RouteGroupBuilder LogProblems(this RouteGroupBuilder group)
     {
         group.AddEndpointFilter(

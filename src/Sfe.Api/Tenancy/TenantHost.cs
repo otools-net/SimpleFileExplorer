@@ -13,7 +13,7 @@ using Otools.Net.Sfe.Core.Thumbnails;
 namespace Otools.Net.Sfe.Api.Tenancy;
 
 /// <summary>
-/// The services of one library (<see cref="ServiceCollectionExtensions.AddSfeCore"/>): its root, index, caches and
+/// The services of one library (<see cref="Core.ServiceCollectionExtensions.AddSfeCore"/>): its root, index, caches and
 /// background workers, over the configuration with the library's own root, connection string and cache folder. What
 /// the whole server shares (the server's settings, the ffmpeg limits, the log outputs) comes from the application.
 /// </summary>
@@ -210,6 +210,7 @@ public sealed class TenantHost : IAsyncDisposable
         return sql.ToString();
     }
 
+    /// <inheritdoc/>
     public async ValueTask DisposeAsync()
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));

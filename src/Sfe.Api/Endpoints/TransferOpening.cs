@@ -41,6 +41,7 @@ internal sealed class TransferOpening
     public Func<int, Task> SignInEnded { get; }
 
     /// <summary>The answer when the session may not use the connection this way; null for the library.</summary>
+    /// <param name="connection">The connection; null for the library.</param>
     /// <param name="write">Written to: a connection the session only reads answers 403.</param>
     /// <param name="folder">The target folder: the job's right there by the connection's folder rules (404 when
     /// hidden from the session, 403 when only read).</param>

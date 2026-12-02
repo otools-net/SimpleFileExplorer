@@ -44,6 +44,7 @@ public static class UploadEndpoints
         (the upload is removed, 204), `keepBoth` (` (2)` added). Answers the new file as listings show it.
         """;
 
+    /// <summary>Maps the upload routes (<c>/files/uploads</c>…).</summary>
     public static RouteGroupBuilder MapUploadEndpoints(this RouteGroupBuilder api)
     {
         var uploads = api.MapGroup("/files/uploads").WithTags("Files");

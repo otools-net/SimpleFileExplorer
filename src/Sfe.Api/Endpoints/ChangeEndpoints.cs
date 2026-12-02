@@ -72,6 +72,7 @@ public static class ChangeEndpoints
         this tab is open in this library, or the folder is missing or hidden.
         """;
 
+    /// <summary>Maps the change routes (<c>/files/changes</c>…).</summary>
     public static RouteGroupBuilder MapChangeEndpoints(this RouteGroupBuilder api)
     {
         api.MapGet("/files/changes", StreamAsync)

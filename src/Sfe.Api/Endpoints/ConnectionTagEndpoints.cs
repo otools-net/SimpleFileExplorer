@@ -38,6 +38,7 @@ public static class ConnectionTagEndpoints
         changed by batches: a request that is cancelled keeps the batches already written.
         """;
 
+    /// <summary>Maps the connection tag routes (<c>/connections/{id:int}/file-tags</c>…).</summary>
     public static RouteGroupBuilder MapConnectionTagEndpoints(this RouteGroupBuilder api)
     {
         var tags = api.MapGroup("/connections/{id:int}/file-tags").WithTags("Connections");

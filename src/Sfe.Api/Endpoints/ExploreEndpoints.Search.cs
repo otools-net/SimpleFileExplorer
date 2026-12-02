@@ -7,9 +7,15 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// <summary>An archive searched by name: its limits, cursors and the search through its catalog.</summary>
 public static partial class ExploreEndpoints
 {
+    /// <summary>The shortest text searched.</summary>
     public const int MinSearchLength = 2;
+
+    /// <summary>Matches on a page.</summary>
     public const int SearchPageSize = 100;
+
+    /// <summary>How long a page searches at most before it answers with what it found.</summary>
     public const int SearchBudgetMilliseconds = 1000;
+
     private static readonly TimeSpan SearchBudget = TimeSpan.FromMilliseconds(SearchBudgetMilliseconds);
 
     private static async Task<

@@ -19,6 +19,7 @@ public sealed class RemoteUploadSweepWorker(
 {
     public static readonly TimeSpan Interval = TimeSpan.FromMinutes(10);
 
+    /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(Interval);

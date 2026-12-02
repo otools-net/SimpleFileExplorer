@@ -10,6 +10,9 @@ using Otools.Net.Sfe.Core.Upgrades;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>
+/// The update page (<c>api/migration</c>): what is due, a backup first, the update confirmed with the setup code.
+/// </summary>
 public static class MigrationEndpoints
 {
     /// <summary>
@@ -37,6 +40,7 @@ public static class MigrationEndpoints
         "Answers the link the browser downloads it from, once. Only while an update is due: afterwards, "
         + "Administration › System.";
 
+    /// <summary>Maps the migration routes (<c>/migration</c>…).</summary>
     public static RouteGroupBuilder MapMigrationEndpoints(this RouteGroupBuilder api)
     {
         var migration = api.MapGroup("/migration").WithTags("Session").SessionOnly();
@@ -208,7 +212,11 @@ public static class MigrationEndpoints
         );
     }
 
+    /// <param name="migration">The update's coordinator.</param>
+    /// <param name="setup">The setup settings: where the code comes from.</param>
     /// <param name="detailed">The asker gave the setup code: the log and the error's text are theirs to read.</param>
+    /// <param name="told">The asker may learn the versions and the hosting (an update is due, or it gave the
+    /// code).</param>
     /// <summary>
     /// The update's state. Without <paramref name="told"/> (a stranger, nothing due), no version nor hosting: a
     /// scanner would learn which servers run a version with a known hole, and on which system.

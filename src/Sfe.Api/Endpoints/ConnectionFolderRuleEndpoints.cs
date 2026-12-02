@@ -32,6 +32,7 @@ public static class ConnectionFolderRuleEndpoints
         up per change): it then also applies where the folder is renamed or moved outside the app.
         """;
 
+    /// <summary>Maps the connection folder rule routes (<c>/connections/{id:int}</c>…).</summary>
     public static RouteGroupBuilder MapConnectionFolderRuleEndpoints(this RouteGroupBuilder api)
     {
         var connection = api.MapGroup("/connections/{id:int}").WithTags("Connections");

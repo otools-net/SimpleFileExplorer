@@ -47,6 +47,7 @@ public sealed class AccessTokenAuthentication(
     /// <summary>How many times the sign-ins' limit of different wrong lookup parts blocks the whole address.</summary>
     internal const int DifferentLookups = 4;
 
+    /// <inheritdoc/>
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         if (BearerTokens.Presented(Request) is not { } presented)

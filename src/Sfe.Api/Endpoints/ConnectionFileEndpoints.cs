@@ -36,6 +36,7 @@ public static class ConnectionFileEndpoints
         there), the folder of the nearest rule, and in `disk` whether the storage takes changes where it is.
         """;
 
+    /// <summary>Maps the connection file routes (<c>/connections/{id:int}</c>…).</summary>
     public static RouteGroupBuilder MapConnectionFileEndpoints(this RouteGroupBuilder api)
     {
         var connections = api.MapGroup("/connections/{id:int}").WithTags("Connections");

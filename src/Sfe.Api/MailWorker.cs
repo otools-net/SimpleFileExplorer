@@ -7,5 +7,6 @@ namespace Otools.Net.Sfe.Api;
 /// </summary>
 public sealed class MailWorker(MailQueue queue) : BackgroundService
 {
+    /// <inheritdoc/>
     protected override Task ExecuteAsync(CancellationToken stoppingToken) => queue.RunAsync(stoppingToken);
 }

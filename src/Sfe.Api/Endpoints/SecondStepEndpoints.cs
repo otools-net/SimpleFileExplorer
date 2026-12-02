@@ -18,6 +18,7 @@ public static class SecondStepEndpoints
     /// </summary>
     private const string ThrottleSuffix = "\u0001second-step";
 
+    /// <summary>Maps the second step routes (<c>/session/second-step</c>…).</summary>
     public static RouteGroupBuilder MapSecondStepEndpoints(this RouteGroupBuilder api)
     {
         api.MapPost("/session/second-step", CompleteAsync)

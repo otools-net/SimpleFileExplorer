@@ -12,6 +12,7 @@ public sealed class ConnectionIndexWorker(ConnectionIndexes indexes, ConnectionI
     /// <summary>How often the accounts' database is checked for a change.</summary>
     public static readonly TimeSpan CheckEvery = TimeSpan.FromSeconds(30);
 
+    /// <inheritdoc/>
     protected override Task ExecuteAsync(CancellationToken stoppingToken)
     {
         // Resolved with the worker, so that it hears the changes from the library's start.

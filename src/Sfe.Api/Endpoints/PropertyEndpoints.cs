@@ -24,6 +24,7 @@ public static class PropertyEndpoints
         "Answers the job, followed with `GET jobs/<id>`. One checksum per caller at a time: "
         + "a new one stops the previous.";
 
+    /// <summary>Maps the property routes (<c>/files/properties</c>…).</summary>
     public static RouteGroupBuilder MapPropertyEndpoints(this RouteGroupBuilder api)
     {
         var properties = api.MapGroup("/files/properties").WithTags("Files");

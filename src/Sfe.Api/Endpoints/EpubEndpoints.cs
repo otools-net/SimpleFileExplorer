@@ -22,6 +22,7 @@ public static class EpubEndpoints
         the library's files are.
         """;
 
+    /// <summary>Maps the epub routes (<c>/files/epub/{book}/{**entry}</c>…).</summary>
     public static RouteGroupBuilder MapEpubEndpoints(this RouteGroupBuilder api)
     {
         api.MapGet("/files/epub/{book}/{**entry}", GetEntry)

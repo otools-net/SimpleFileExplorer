@@ -22,9 +22,11 @@ public sealed class FileJobAccess(
     JobToken? token = null
 ) : IFileJobAccess
 {
+    /// <inheritdoc/>
     public async Task<bool> MayAsync(string path, string right) =>
         await StateAsync() is { } state && state.Check(paths, path, right) == PathVerdict.Allowed;
 
+    /// <inheritdoc/>
     public async Task<bool> MayThroughoutAsync(string path, string right) =>
         await StateAsync() is { } state
         && state.Check(paths, path, right) == PathVerdict.Allowed
@@ -34,13 +36,17 @@ public sealed class FileJobAccess(
             || state.Access.FolderPolicy.AllowsThroughout(canonical, right, state.Access.Rights)
         );
 
+    /// <inheritdoc/>
     public async Task<string?> StoppedAsync() =>
         token is not null && !await token.IsActiveAsync() ? JobToken.StoppedProblem : null;
 
+    /// <inheritdoc/>
     public bool IsProtected(string fullPath) => FileEndpoints.Protected(fullPath, serverFiles, work);
 
+    /// <inheritdoc/>
     public bool IsReadOnly(string fullPath) => FileEndpoints.ProtectedFromWrites(fullPath, serverFiles, work);
 
+    /// <inheritdoc/>
     public async Task<IArchiveAccess?> ArchiveAccessAsync() =>
         await StateAsync() is { } state ? new ArchiveAccess(state, paths, serverFiles, work) : null;
 

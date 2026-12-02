@@ -16,6 +16,7 @@ public static class AccessEndpoints
     internal const string TenantParameter =
         "`tenant`: the id of another space than the request's one (server administrators only).";
 
+    /// <summary>Maps the access routes (<c>/access</c>…).</summary>
     public static RouteGroupBuilder MapAccessEndpoints(this RouteGroupBuilder api)
     {
         var access = api.MapGroup("/access").WithTags("Access");
@@ -128,7 +129,7 @@ public static class AccessEndpoints
 
     /// <summary>
     /// Only those who manage every account (<see cref="Rights.ManageUsers"/>) put accounts of other spaces, or of none,
-    /// in a space's groups, as with <see cref="UpdateUser"/>.
+    /// in a space's groups, as with <see cref="AccessUserEndpoints.UpdateUser"/>.
     /// </summary>
     internal static bool MembersOfSpaceOnly(AccessState state) => !state.Has(Rights.ManageUsers);
 

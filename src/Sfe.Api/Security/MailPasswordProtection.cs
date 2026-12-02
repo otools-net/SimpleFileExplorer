@@ -15,8 +15,10 @@ public sealed class MailPasswordProtection(IDataProtectionProvider provider) : I
 
     private readonly IDataProtector _protector = provider.CreateProtector(Purpose);
 
+    /// <inheritdoc/>
     public string Protect(string password) => _protector.Protect(password);
 
+    /// <inheritdoc/>
     public string? Unprotect(string protectedPassword)
     {
         try

@@ -25,6 +25,7 @@ public sealed class ConnectionCacheWorker(
 
     private bool _checkedServed;
 
+    /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(Interval);

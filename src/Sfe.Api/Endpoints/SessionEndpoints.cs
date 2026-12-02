@@ -8,6 +8,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 
 public static partial class SessionEndpoints
 {
+    /// <summary>The rate limit of sign-ins.</summary>
     public const string SignInRateLimit = "sign-in";
 
     /// <summary>The problem type of a sign-in refused because a Local server lets only administrators in.</summary>
@@ -35,6 +36,7 @@ public static partial class SessionEndpoints
         same whatever the name, so it doesn't tell which accounts exist.
         """;
 
+    /// <summary>Maps the session routes (<c>/session</c>…).</summary>
     public static RouteGroupBuilder MapSessionEndpoints(this RouteGroupBuilder api)
     {
         var session = api.MapGroup("/session").WithTags("Session").SessionOnly();

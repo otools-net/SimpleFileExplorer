@@ -67,8 +67,11 @@ internal sealed record ConnectionFileServices(
     ) => OpenAsync(id, right, write: false, cancellationToken);
 
     /// <inheritdoc cref="OpenAsync(int, string, CancellationToken)"/>
+    /// <param name="id">The connection.</param>
+    /// <param name="right">The right the route needs.</param>
     /// <param name="write">The route changes files: a connection where the session may use
     /// <paramref name="right"/> nowhere (read only, Read for all its groups) answers 403.</param>
+    /// <param name="cancellationToken">Stops the opening.</param>
     public async Task<(OpenConnection? Open, IResult? Answer)> OpenAsync(
         int id,
         string right,

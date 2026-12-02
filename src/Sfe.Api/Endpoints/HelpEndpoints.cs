@@ -26,6 +26,7 @@ public static class HelpEndpoints
         $"\"{typeof(HelpDocs).Assembly.ManifestModule.ModuleVersionId:N}\""
     );
 
+    /// <summary>Maps the help routes (<c>/help</c>…).</summary>
     public static RouteGroupBuilder MapHelpEndpoints(this RouteGroupBuilder api)
     {
         var help = api.MapGroup("/help").WithTags("Help");

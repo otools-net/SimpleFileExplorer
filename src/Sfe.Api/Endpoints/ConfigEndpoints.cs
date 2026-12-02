@@ -12,8 +12,12 @@ using Otools.Net.Sfe.Core.Tagging;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>
+/// The client's configuration (<c>GET api/config</c>): what the session may do, and the settings the web client reads.
+/// </summary>
 public static class ConfigEndpoints
 {
+    /// <summary>Maps the config routes (<c>/config</c>…).</summary>
     public static RouteGroupBuilder MapConfigEndpoints(this RouteGroupBuilder api)
     {
         api.MapGet("/config", GetConfig)

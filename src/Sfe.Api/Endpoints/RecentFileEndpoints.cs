@@ -14,6 +14,7 @@ public static class RecentFileEndpoints
         {RecentFileService.MaxFiles} are kept, newest first; a file opened again moves to the top.
         """;
 
+    /// <summary>Maps the recent file routes (<c>/me/recent-files</c>…).</summary>
     public static RouteGroupBuilder MapRecentFileEndpoints(this RouteGroupBuilder api)
     {
         var recent = api.MapGroup("/me/recent-files").WithTags("Recent files").RequireRight(Rights.RecentFiles);

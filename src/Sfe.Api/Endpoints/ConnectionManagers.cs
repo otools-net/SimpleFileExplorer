@@ -33,6 +33,7 @@ public static class ConnectionManagers
             _ => false,
         };
 
+    /// <summary>Whether the session may rename, switch or sign in again <paramref name="connection"/>.</summary>
     public static bool MayManage(AccessState state, ConnectionInfo connection) => MayManage(state, DraftOf(connection));
 
     /// <summary>
@@ -43,6 +44,7 @@ public static class ConnectionManagers
         MayManage(state, connection)
         || (connection.Level == ConnectionLevel.Account && state.User is { IsServerAdmin: true });
 
+    /// <summary>The connection as its managers are found from it.</summary>
     public static ConnectionDraft DraftOf(ConnectionInfo connection) =>
         new(
             connection.Kind,

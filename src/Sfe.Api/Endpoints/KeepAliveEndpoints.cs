@@ -7,12 +7,14 @@ using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>Keep alive (<c>api/keep-alive</c>): its state, and a ping now.</summary>
 public static class KeepAliveEndpoints
 {
     private const string PingKeepAliveDescription =
         "Waits for the pings, at most `Sfe:KeepAlive:TimeoutSeconds`; a folder still blocked from an earlier "
         + "ping is not pinged again.";
 
+    /// <summary>Maps the keep alive routes (<c>/keep-alive</c>…).</summary>
     public static RouteGroupBuilder MapKeepAliveEndpoints(this RouteGroupBuilder api)
     {
         var keepAlive = api.MapGroup("/keep-alive").WithTags("Keep alive");

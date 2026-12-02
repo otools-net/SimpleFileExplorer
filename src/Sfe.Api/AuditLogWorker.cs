@@ -16,6 +16,7 @@ public sealed class AuditLogWorker(AuditLogService log, MigrationCoordinator mig
 
     private DateTime _nextPurge;
 
+    /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _nextPurge = DateTime.UtcNow;
@@ -57,6 +58,7 @@ public sealed class AuditLogWorker(AuditLogService log, MigrationCoordinator mig
         }
     }
 
+    /// <inheritdoc/>
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
         await base.StopAsync(cancellationToken);

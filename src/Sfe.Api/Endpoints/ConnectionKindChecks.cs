@@ -11,6 +11,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// </summary>
 public static class ConnectionKindChecks
 {
+    /// <summary>The setting's key.</summary>
     public const string Key = "connections.providers";
 
     /// <summary>The error about the kinds of a full save, or null.</summary>

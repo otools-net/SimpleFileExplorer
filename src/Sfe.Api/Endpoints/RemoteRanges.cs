@@ -10,6 +10,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 public static class RemoteRanges
 {
     /// <summary>What to read: null = the whole file.</summary>
+    /// <param name="header">The request's <c>Range</c> header; null when it has none.</param>
     /// <param name="size">The file's size; null when the provider gives none (the whole file is read).</param>
     /// <param name="unsatisfiable">The range starts past the end: the answer is 416.</param>
     public static RemoteRange? Parse(string? header, long? size, out bool unsatisfiable)

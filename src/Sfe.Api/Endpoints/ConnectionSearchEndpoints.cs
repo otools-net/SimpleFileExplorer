@@ -25,6 +25,7 @@ public static class ConnectionSearchEndpoints
         after the others, by path.
         """;
 
+    /// <summary>Maps the connection search routes (<c>/connections/{id:int}/search</c>…).</summary>
     public static RouteGroupBuilder MapConnectionSearchEndpoints(this RouteGroupBuilder api)
     {
         api.MapGet("/connections/{id:int}/search", Search)

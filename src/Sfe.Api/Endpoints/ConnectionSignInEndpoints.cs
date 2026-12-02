@@ -22,6 +22,7 @@ public static class ConnectionSignInEndpoints
     /// </summary>
     public const string WizardPage = "/wizard?id=add-connection&";
 
+    /// <summary>Maps the connection sign in routes (<c>/connections</c>…).</summary>
     public static RouteGroupBuilder MapConnectionSignInEndpoints(this RouteGroupBuilder api)
     {
         var connections = api.MapGroup("/connections").WithTags("Connections");

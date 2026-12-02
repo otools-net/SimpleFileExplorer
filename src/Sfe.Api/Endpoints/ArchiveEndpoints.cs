@@ -29,6 +29,7 @@ public static class ArchiveEndpoints
         behind) is cut off: the download fails.
         """;
 
+    /// <summary>Maps the archive routes (<c>/files/archive</c>…).</summary>
     public static RouteGroupBuilder MapArchiveEndpoints(this RouteGroupBuilder api)
     {
         var archive = api.MapGroup("/files/archive").WithTags("Files");

@@ -15,6 +15,10 @@ using SaveImageResult = Microsoft.AspNetCore.Http.HttpResults.Results<
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
+/// <summary>
+/// The picture editor's routes: a picture's version and rights, an edited picture saved as a new file or over its
+/// original.
+/// </summary>
 public static class EditorEndpoints
 {
     private static readonly string SaveEditedImageDescription = $"""
@@ -37,6 +41,7 @@ public static class EditorEndpoints
         ETag) and time.
         """;
 
+    /// <summary>Maps the editor routes (<c>/editor/images</c>…).</summary>
     public static RouteGroupBuilder MapEditorEndpoints(this RouteGroupBuilder api)
     {
         api.MapPost("/editor/images", SaveImage)

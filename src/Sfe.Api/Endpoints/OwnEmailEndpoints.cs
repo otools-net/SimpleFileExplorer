@@ -24,6 +24,7 @@ public static class OwnEmailEndpoints
     /// </summary>
     private const string ThrottleSuffix = "\u0001email";
 
+    /// <summary>Maps the own email routes (<c>/me/email</c>…).</summary>
     public static RouteGroupBuilder MapOwnEmailEndpoints(this RouteGroupBuilder api)
     {
         var mine = api.MapGroup("/me/email").WithTags("Session").RequireRight(Rights.OwnPassword).SessionOnly();

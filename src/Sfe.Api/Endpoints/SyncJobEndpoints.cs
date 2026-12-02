@@ -43,6 +43,7 @@ public static class SyncJobEndpoints
         (a dry run's with its list).
         """;
 
+    /// <summary>Maps the sync job routes (<c>/sync-jobs</c>…).</summary>
     public static RouteGroupBuilder MapSyncJobEndpoints(this RouteGroupBuilder api)
     {
         var jobs = api.MapGroup("/sync-jobs").WithTags("Sync jobs");

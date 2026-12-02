@@ -22,6 +22,7 @@ public static class ConnectionPreviewEndpoints
         it is in that cache already (played converted). 404 when the file has none.
         """;
 
+    /// <summary>Maps the connection preview routes (<c>/connections/{id:int}</c>…).</summary>
     public static RouteGroupBuilder MapConnectionPreviewEndpoints(this RouteGroupBuilder api)
     {
         var connections = api.MapGroup("/connections/{id:int}").WithTags("Connections");

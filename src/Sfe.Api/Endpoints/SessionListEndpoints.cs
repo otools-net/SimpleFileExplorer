@@ -12,6 +12,7 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// </summary>
 public static class SessionListEndpoints
 {
+    /// <summary>Maps the session list routes (<c>/me/sessions</c>…).</summary>
     public static RouteGroupBuilder MapSessionListEndpoints(this RouteGroupBuilder api)
     {
         var mine = api.MapGroup("/me/sessions").WithTags("Session").RequireRight(Rights.OwnSessions).SessionOnly();

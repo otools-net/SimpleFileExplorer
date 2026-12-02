@@ -83,9 +83,13 @@ internal static class ConnectionBrowsing
             ? ConnectionIndexTarget.Of(info, open.Capabilities)
             : null;
 
+    /// <param name="request">The page asked, and what the session may do there.</param>
+    /// <param name="read">What the provider listed.</param>
+    /// <param name="browse">The services the answer uses.</param>
     /// <param name="index">The connection as its index is made (null when gone), and whether the index holds the
     /// item at a path (null when nothing is told). The files' tags come from it where the folder lets the session
     /// see tags.</param>
+    /// <param name="cancellationToken">Stops the answer.</param>
     private static async Task<IResult> AnswerAsync(
         ConnectionBrowseRequest request,
         RemoteListing read,
