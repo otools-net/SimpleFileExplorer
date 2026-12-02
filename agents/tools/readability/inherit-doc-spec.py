@@ -110,7 +110,10 @@ def main(warnings_path, project):
         index = int(found["line"]) - 1
         line = lines[index]
         name = member_name(found["member"])
-        type_name = re.sub(r"<[^>]*>", "", found["member"].split("(")[0]).split(".")[-2]
+        parts = re.sub(r"<[^>]*>", "", found["member"].split("(")[0]).split(".")
+        if len(parts) < 2:
+            continue  # a type: nothing to inherit
+        type_name = parts[-2]
         inherits = " override " in f" {line.strip()} " or any(
             name in members.get(base, ()) for base in with_parents(type_bases(lines, index, type_name))
         )

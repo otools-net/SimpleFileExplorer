@@ -2,10 +2,10 @@
 // Lists the missing doc comments (CS1591) and incomplete <param> lists (CS1573) of a .NET project, by folder or for
 // one folder's files and members.
 //
-//   node agents/tools/readability/doc-warnings.mjs [--project src/Sfe.Core] [--folder Data/Entities/Access]
+//   node agents/tools/readability/doc-warnings.mjs [--project src/Sfe.Core] [--folder Data/Entities/Access] [--tree]
 //
 // Without --folder: the count per folder, most first. With --folder: each warning of that folder (file, line,
-// member). The build goes to a temp folder, so it can run beside a test run in the same checkout.
+// member); with --tree, its sub-folders' too. The build goes to a temp folder, so it can run beside a test run in the same checkout.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -18,6 +18,8 @@ const option = (name, fallback) => {
 };
 const project = resolve(option("--project", "src/Sfe.Core"));
 const folder = option("--folder", null)?.replaceAll("/", sep);
+// --tree: the folder's sub-folders too (--folder . --tree: every warning of the project).
+const tree = args.includes("--tree");
 const name = project.split(sep).at(-1);
 
 const work = mkdtempSync(join(tmpdir(), "sfe-doc-"));
@@ -58,7 +60,10 @@ for (const line of output.split(/\r?\n/)) {
 const all = [...warnings.values()];
 if (folder) {
   const chosen = all
-    .filter((w) => w.file.slice(0, w.file.lastIndexOf(sep)) === folder)
+    .filter((w) => {
+      const own = w.file.includes(sep) ? w.file.slice(0, w.file.lastIndexOf(sep)) : ".";
+      return own === folder || (tree && (folder === "." || own.startsWith(folder + sep)));
+    })
     .sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
   for (const w of chosen) console.log(`${w.file}:${w.line} ${w.code} ${w.text}`);
   console.log(`${chosen.length} in ${folder}`);

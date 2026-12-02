@@ -275,6 +275,7 @@ Positional records with many parameters read better written by hand (`<param>` f
 ```sh
 node agents/tools/readability/doc-warnings.mjs [--project src/Sfe.Api]          # count per folder, most first
 node agents/tools/readability/doc-warnings.mjs --folder Data/Entities/Access     # file:line and member
+node agents/tools/readability/doc-warnings.mjs --folder . --tree                 # every one of the project
 python -X utf8 agents/tools/readability/add-doc-comments.py <tmp>/access.spec    # "not found" lines say what's left
 python -X utf8 agents/tools/readability/inherit-doc-spec.py <tmp>/warnings.txt > <tmp>/inherit.spec
 ```
