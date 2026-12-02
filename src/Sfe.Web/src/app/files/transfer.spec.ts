@@ -427,4 +427,70 @@ describe('OperationsPanelComponent', () => {
             ['copy', [clip.path], folder.path, { from: null, to: null }],
         ]);
     });
+
+    it('drags a listed item, or the selection holding it, and lights the folder it may go into', async () => {
+        await setUp();
+        await panel();
+        const listed = document.createElement('sfe-listing');
+        const dragged = document.createElement('div');
+        dragged.setAttribute('data-path', photo.path);
+        const target = document.createElement('div');
+        target.setAttribute('data-drop', folder.path);
+        const inside = document.createElement('span');
+        target.append(inside);
+        listed.append(dragged, target);
+        document.body.append(listed);
+        const dragEvent = (type: string, init: object) => {
+            const event = new Event(type, { bubbles: true, cancelable: true });
+            Object.assign(event, init);
+            return event;
+        };
+        const start = () => {
+            const data = new Map<string, string>();
+            const dataTransfer = {
+                effectAllowed: 'none',
+                getData: (type: string) => data.get(type) ?? '',
+                setData: (type: string, value: string) => data.set(type, value),
+            };
+            dragged.dispatchEvent(dragEvent('dragstart', { dataTransfer }));
+            return { effect: dataTransfer.effectAllowed, data: JSON.parse(data.get(DRAG_ITEMS)!) };
+        };
+        const over = (ctrlKey: boolean) => {
+            const dataTransfer = { types: [DRAG_ITEMS], dropEffect: 'none' };
+            const event = dragEvent('dragover', { ctrlKey, dataTransfer });
+            inside.dispatchEvent(event);
+            return { allowed: event.defaultPrevented, effect: dataTransfer.dropEffect };
+        };
+
+        expect(start()).toEqual({ effect: 'all', data: { connection: null, paths: [photo.path] } });
+        store.select(photo, true);
+        store.select(clip, true);
+        expect(start().data.paths).toEqual([photo.path, clip.path]);
+        expect(over(false)).toEqual({ allowed: true, effect: 'move' });
+        expect(over(true)).toEqual({ allowed: true, effect: 'copy' });
+        expect(target.classList.contains('drop-over')).toBe(true);
+        inside.dispatchEvent(dragEvent('dragleave', { relatedTarget: target }));
+        expect(target.classList.contains('drop-over')).toBe(true);
+        target.dispatchEvent(dragEvent('dragleave', { relatedTarget: document.body }));
+        expect(target.classList.contains('drop-over')).toBe(false);
+        listed.remove();
+    });
+
+    it('refuses a drop into a folder the session may not move into', async () => {
+        await setUp(limitedConfig([Rights.browse, Rights.viewFiles, Rights.copyFiles]));
+        await panel();
+        const target = document.createElement('div');
+        target.setAttribute('data-drop', 'Elsewhere');
+        document.body.append(target);
+        const over = (ctrlKey: boolean) => {
+            const event = new Event('dragover', { bubbles: true, cancelable: true });
+            Object.assign(event, { ctrlKey, dataTransfer: { types: [DRAG_ITEMS], dropEffect: 'none' } });
+            target.dispatchEvent(event);
+            return event.defaultPrevented;
+        };
+
+        expect(over(false)).toBe(false);
+        expect(over(true)).toBe(true);
+        target.remove();
+    });
 });
