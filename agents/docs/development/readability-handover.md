@@ -5,41 +5,59 @@ Files: [readability-refactoring-plan](readability-refactoring-plan.md) (the chec
 [README](../../tools/readability/README.md)). For the next session that continues the plan; delete it with the plan
 (phase 8).
 
-## Where it stands (2026-12-02 night, `edge`)
+## Where it stands (2026-12-02 day, `edge` at the end of the session)
 
 | Phase | State |
 |---|---|
-| 0–3 | done |
-| 4 Templates | done (template and client `.ts` lines over 120 at 0, no template over 400 lines) |
-| 5 Functions | server: no function over 60 lines or nested over 3; about 13 with more than 5 parameters left (`measure.mjs --area server`: `FileSearchService.SearchAsync` 8, `ArchiveReader.ReadThrough` 7 / `OpenEntry` 6, `FolderRuleService.SetAsync` / `BeginMoveAsync`, `Archives.WalkAsync`, `ArchiveCatalog.FindIn`, `ZipWriter.AddFileAsync`, `SettingsService.WriteAsync`, and constructors: `TrickplayService` 8, `ListingIndexer`, `ThumbnailService` 6); client: done |
-| 6 Classes | server: no class over 8 dependencies, no file over 400 lines; client: no heavy class, 16 files over 400 lines (`archive-view`, `video-player`, `viewer`, `context-menu`, `api.service`, `listing.store`, `formats`, …) |
-| 7 Rules no tool measures | test files over 800 lines split; `catch (Exception)`: `Files`, `Transfers`, `Sync` done; doc comments: `Core/Files`, `Transfers`, `Sync` done; `token` → `cancellationToken` done in `src`; open: the other folders' catches and doc comments, client assertions, `reader.css` |
+| 0–4 | done |
+| 5 Functions | server: none over 60 lines or nested over 3; 3 with more than 5 parameters, all constructors (`TrickplayService` 8, `ListingIndexer` 6, `ThumbnailService` 6); the public settings API could take `SettingScope`; client: done |
+| 6 Classes | server: no class over 8 dependencies, no file over 400 lines; client: 6 files over 400 lines (`file-transfers` 496, `csv-view` 481, `text-view` 469, `admin-page` 463, `subtitles-view` 451, `image-editor.dialog` 449); styles: 8 files over 400 (`reader.css` 1710, `access.css`, `trickplay.css`, `admin.css`, `video-player.css`, `tasks.css`, `file-management.css`, `top-bar.css`) |
+| 7 Rules no tool measures | `catch (Exception)` reviewed in every server folder (a list of catches to narrow or log is in the plan: fix commits with tests); doc comments: `Core/Files`, `Transfers`, `Sync`, `Compression`, `Settings`, `Options`, `Access` (Sfe.Core CS1591: 823 left); no C# section banners left, client banners go with their splits; open: client assertions, async suffixes, `reader.css` |
 | 8 Checks | not started |
 | 9 Folders and namespaces | planned (after 6) |
 
-## Session of 2026-12-02 (night, unattended)
+`measure.mjs` totals: server 1 long line (a `cref` with an overload signature in `SettingsService.cs:176`, can't
+wrap: an allowed exception), server tests 5 long lines, 3 many-parameter constructors; client 6 and styles 8 files
+over 400 lines; everything else 0.
 
-Everything the 2026-12-01 agents left was checked and integrated (media, files, api with the `AccessEndpoints`
-stash, client, the tests stash: `Recurrence`, `TaskHistory.Run`); both stashes dropped. Then, by the lead: `FileJobs`
-split (pinned first), `LibraryCopies` records, `FileEndpoints` / `ExploreEndpoints` / `SessionEndpoints` partials,
-the types of 8 security files into their files, `ZipWriter` partials, `csv-view.onTableKeydown` (pinned first), `ViewerMenu`,
-`VideoStreams`, `ScanCoordinator`, `LibraryBrowser.List` (`ListingOrder`), share-link and account-reset services
-records, doc comments of `Transfers` and `Sync`, and the `cancellationToken` rename. Nothing pushed.
+## Session of 2026-12-02 (day, a coordinator and 3 sub-agents at a time)
 
-The night's worktrees and branches (`readability-*`, `int-*`) are removed: their commits are all on `edge`.
+Seven agent batches, each in its own worktree, rebased and fast-forwarded into `edge` by the coordinator, which
+wrote the baseline and the plan after each:
+- Phase 5: `FileSearchService.SearchAsync` (`SearchAsk`), `FolderRuleService` (`FolderRuleUpdate`, `FolderMove`),
+  `ArchiveReader` (`EntryLimits`, `ArchivePass`), `Archives.WalkAsync` (`ZipWalk`), `ArchiveCatalog.FindIn`
+  (`PageBounds`), `ZipWriter.AddFileAsync` (`ZipEntrySource`), `SettingsService.WriteAsync` (`SettingScope`),
+  `Archives.CompressAsync`. Many-parameter functions 12 -> 3.
+- Phase 6 client: `archive-view`, `video-player`, `context-menu`, `api.service`, `viewer`, `listing.store`,
+  `formats`, `settings-form.service`, `admin-sections`, `json-view` under 400 lines (16 -> 6 files over).
+- Phase 7: every server folder's catches into `Try…` methods; one-section CSS banners as plain header comments;
+  doc comments of 4 more folders.
 
-**Next items, in order:** `FileSearchService.SearchAsync` (8: a `SearchAsk` record with `ListingOrder`, about 57 test
-calls change), `FolderRuleService.SetAsync` / `BeginMoveAsync` (callers in `JobMoves`, `FileOperations`, about 60
-tests), `ArchiveReader.ReadThrough` / `OpenEntry` (limits in a record; tests name `maxSkipped:`);
-`SettingsService.WriteAsync` wants a `SettingScope` (level, library, user) through the whole settings API, a change
-of its own; then the client files over 400 lines and phase 7.
+The final `edge` passed the full .NET suite (3048 or more, 0 failed) and `npm test` (1761). Nothing pushed. No
+worktrees or branches are left but `edge` and `main`.
 
-**Sub-agents (if used again):** one batch per agent, then a fresh agent for the next (contexts fill up). Each works
-in its own worktree on its own files, commits there as `dev@otools.net`, runs the checks below, never edits
-`baseline.json`, the plan, this file or `AGENTS.md`, and ends with a report: commits, items done and left, lines for
-the plan, traps. Test runs share 2 slots machine-wide (`slots.mjs`); Linux runs need an absolute
-`SFE_LINUX_COPY` per agent.
+**Next items, in order:**
+1. Client files over 400 lines, one per commit (`csv-view` first: its keys and cell selection like `JsonOutline`,
+   sort and filter in a `CsvTable`, `textSizeStep` from `reading/text-size-key.ts`; then the others). Then the
+   styles files over 400 (`reader.css` split by part of the reader is the plan's item; the others by section,
+   following their banners).
+2. Phase 7: doc comments of the next folders (`Data/Entities/Access`, `Tagging`, `Connections`, `Data`, `Search`,
+   then Sfe.Api); the client items (`)!` assertions, `any`, member order, return types); async suffixes.
+3. The catches to narrow or log (the plan's list): fix commits with a test each, a `CHANGELOG.md` line if a user
+   could notice (a logged error), not refactorings.
+4. Phase 8.1 (ESLint as warnings) can start any time; phase 9 after the client splits.
 
+**Sub-agents (if used again):** one batch per agent, then a fresh agent for the next (contexts fill up after about
+3–5 files or functions). Each works in its own worktree (`git worktree add -b readability-<x> <tmp>/sfe-wt-<x> edge`)
+on files no other agent touches, commits there as `dev@otools.net`, runs the checks below, never edits
+`baseline.json`, the plan, this file, readability.md or `AGENTS.md`, and ends with a report: commits, items done and
+left, lines for the plan, traps. The coordinator rebases each branch on `edge` (in the agent's worktree, or
+`git branch -f int-x <branch>; git rebase edge int-x`), fast-forwards, writes the baseline, ticks the plan, and runs
+the full suites on the combined `edge` (agents test their branch alone). A client worktree keeps its
+`node_modules` (`npm ci --prefer-offline` worked through the firewall): reuse it for the next client batch by
+fast-forwarding it to `edge`. Test runs share 2 slots machine-wide (`slots.mjs`); Linux runs need an absolute
+`SFE_LINUX_COPY` per agent. A batch also names the notes that mention moved files: update them on integration
+(`check-links.mjs` doesn't see a file name that is still valid through a re-export).
 ## How to resume
 
 1. Run the three format checks; take the next items above.
@@ -98,16 +116,21 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
 - **Long `Results<…>` types:** a fully qualified `using` alias at the top of the file lets helpers return the
   handler's union without changing what OpenAPI shows.
 
-## Open work outside phase 5 (left on purpose)
+## Open work left on purpose
 
-- **Phase 4** is done (2026-12-01): template and client `.ts` lines over 120 are at 0, no template over 400 lines.
-- **Client functions left:** `uploads.add`/`upload` (after `uploads.ts` is split), the `viewer` computed (104),
-  `csv-view.onTableKeydown` (67), `quick-links.targetEntries` (62).
 - **Constructors kept over 5 parameters:** `TrickplayService` (8: its `OnChange` subscription would move with a
-  primary constructor).
+  primary constructor), `ListingIndexer` and `ThumbnailService` (6 singletons each, under 8 dependencies: a record of
+  services would only hide them).
 
 ## Environment traps that cost time
 
+- `src/Sfe.Core/Access/PathFilter.cs` is `-text` in git and LF in the working copy: a script splitting on `\r\n`
+  sees one line. Keep each file's own line ending.
+- A doc build can run during a `--no-build` suite in the same worktree with its output elsewhere:
+  `-p:IntermediateOutputPath=<tmp>/obj/ -o <tmp>/bin`.
+- Doc comments by script: read the doc build's CS1591 (file, line, member), insert each comment above the member's
+  attributes; positional records need `<param>` tags on the type (a comment on a parameter's line doesn't count).
+  The 2026-12-02 scripts were not kept: a reusable one belongs in `agents/tools/readability/`.
 - Feature work between sessions brings new warnings (2026-11-19: braces, unused usings, names, MSTest asserts,
   EF1002 in the connections epic's code): run the three format checks first when resuming, and fix what they find in
   their own commits (src, then tests) before the next item.

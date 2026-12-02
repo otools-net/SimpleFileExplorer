@@ -191,9 +191,15 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
     pinned first, every format), `Archives.WalkAsync` and its `Writer` (6 -> 4: a private `ZipWalk`, one exclusion
     check; pinned first: the zip being written left out), `ArchiveCatalog.FindIn` (6 -> 4: `PageBounds`; OpenAPI and
     routes identical), `ZipWriter.AddFileAsync` (6 -> 4: `ZipEntrySource`; 11 zips the same by SHA-256 before and
-    after, the probe in no commit) (2026-12-02). Left: `SettingsService.WriteAsync` (a `SettingScope` through the
-    settings API), the constructors of `TrickplayService` (8), `ListingIndexer`, `ThumbnailService` (6); measure.mjs
-    misses expression-bodied members (`Archives.CompressAsync` takes 7)
+    after, the probe in no commit) (2026-12-02)
+  - [x] `SettingsService.WriteAsync` (6 -> 4: an internal `SettingScope` record struct built in `SaveAsync`),
+    `Archives.CompressAsync` (7 -> 5: optional `Read` and `Written` callbacks in `CompressOptions`; `CompressTarget`
+    5 -> 3) (2026-12-02)
+  - [ ] Left: the public settings API (`GetAsync`, `SaveAsync`, `SaveChangesAsync`, `ResetAsync`: level, tenantId,
+    userId; `SaveLayerAsync` 5) could take `SettingScope` once public (`SettingsEndpoints`,
+    `ConnectionSignInEndpoints`, about 30 test calls); the constructors of `TrickplayService` (8), `ListingIndexer`,
+    `ThumbnailService` (6 singletons each) to accept or split in phase 6; measure.mjs misses expression-bodied
+    members (worth a fix in the tool)
 - [x] Client (2026-12-01): `library-page.onKeydown` (81 -> 11), `openEpub` (`EpubReader`), `openPdf`, `openFlash`
   (`FlashFrame`), `trickplay-hover.attach` (`CardHover`), `search-explain.clausePhrase` (`parseGroup` and
   `item-menu.entries` were within limits); nested: `settings-form.save`, `listing.store.refresh`, `admin-search`,
@@ -291,7 +297,12 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   `FolderWatchers.cs:130` (a listener's exception dropped without a log)
 - [ ] Doc comments on public members and exported functions, by folder: `Core/Files` (`Compression` aside),
   `Transfers`, `Sync` done (2026-12-02; `dotnet build src/Sfe.Core/Sfe.Core.csproj --no-incremental
-  -p:GenerateDocumentationFile=true` lists the CS1591 left), then the rest (many `<inheritdoc/>`)
+  -p:GenerateDocumentationFile=true` lists the CS1591 left), then the rest (many `<inheritdoc/>`). Then
+  `Files/Compression`, `Settings`, `Options`, `Access` (2026-12-02: Sfe.Core CS1591 ~1319 -> 823; settings models and
+  `SfeOptions` sections take `<inheritdoc cref>` of their options, `Rights` constants the rights page's
+  descriptions, positional records `<param>` on the type). Next by count: `Data/Entities/Access` 94, `Tagging` 80,
+  `Connections` 59, `Data` 55, `Search` 48; then Sfe.Api and the client's exported functions. CS1573 (records
+  with `<param>` for only some parameters: `ArchiveEntry`, `TenantInfo`…) too
 - [ ] Section banners gone with their splits: none left in C#; 31 CSS files of one section got a plain header
   comment (2026-12-02). Left with their splits: `reader.css` 12, `account.css` 3, `file-management.css` 3,
   `files.css` 3, `folders.css` 3, `admin.css` 2, `base.css` 1; TS: `listing.store` 4, `image-editor.dialog` 2,
