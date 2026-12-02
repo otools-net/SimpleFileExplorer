@@ -62,7 +62,7 @@ public sealed class BackupSources(
             ),
         };
 
-        foreach (var (slug, name, connectionString) in await OtherLibrariesAsync(notes, cancellationToken))
+        foreach (var (slug, name, connectionString) in await TryListOtherLibrariesAsync(notes, cancellationToken))
         {
             var resolved = Resolve(
                 provider,
@@ -105,8 +105,11 @@ public sealed class BackupSources(
         return files;
     }
 
-    /// <summary>The libraries but the first; none before 1.34.0 (no such table).</summary>
-    private async Task<List<(string Slug, string Name, string? ConnectionString)>> OtherLibrariesAsync(
+    /// <summary>
+    /// The libraries but the first; none before 1.34.0 (no such table), nor when they can't be listed (logged, and
+    /// said in <paramref name="notes"/>).
+    /// </summary>
+    private async Task<List<(string Slug, string Name, string? ConnectionString)>> TryListOtherLibrariesAsync(
         List<string> notes,
         CancellationToken cancellationToken
     )
