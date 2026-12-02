@@ -13,6 +13,8 @@ public sealed partial class SimilarVideoFinder
     /// <param name="relativeDirectory">Only groups with a video in this folder (or below) are listed; empty for
     /// all.</param>
     /// <param name="after"><see cref="SimilarVideoResults.Next"/> of the previous page; null for the first one.</param>
+    /// <param name="limit">Groups per page; null for the default.</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
     /// <param name="visible">
     /// Where the asker may see files (folder rules): the other videos are left out of the groups, and groups with
     /// fewer than two left out of the list; null = everywhere.

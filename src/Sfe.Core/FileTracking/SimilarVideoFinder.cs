@@ -61,6 +61,7 @@ public sealed partial class SimilarVideoFinder(
     /// <summary>The comparison running; for tests.</summary>
     internal Task Completion { get; private set; } = Task.CompletedTask;
 
+    /// <summary>The comparison running, or the last one.</summary>
     public SimilarVideoStatus Status
     {
         get
@@ -223,6 +224,7 @@ public sealed partial class SimilarVideoFinder(
             _ => TaskOutcome.Interrupted,
         };
 
+    /// <summary>Stops the comparison running.</summary>
     public void Dispose()
     {
         _shutdown.Cancel();

@@ -332,8 +332,9 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   `Files/Compression`, `Settings`, `Options`, `Access` (2026-12-02: Sfe.Core CS1591 ~1319 -> 823; settings models and
   `SfeOptions` sections take `<inheritdoc cref>` of their options, `Rights` constants the rights page's
   descriptions, positional records `<param>` on the type). `Data/Entities/Access`, `Tagging`, `Connections`, `Access`'s
-  `<param>` tags (2026-12-02: 94, 125, 154, 93 -> 0; the tools `doc-warnings.mjs`, `add-doc-comments.py`). Next by
-  count (CS1591 + CS1573, Sfe.Core 996): `FileTracking` 80, `Tasks` 74, `Search` 65, `Library` 62, `Files` 61; then Sfe.Api and the client's exported functions. CS1573 (records
+  `<param>` tags, `FileTracking` (2026-12-02: 94, 125, 154, 93, 80 -> 0; the tools `doc-warnings.mjs`,
+  `add-doc-comments.py`). Next by count (CS1591 + CS1573, Sfe.Core 916): `Tasks` 74, `Search` 65, `Library` 62,
+  `Files` 61, `Data` 58; then Sfe.Api and the client's exported functions. CS1573 (records
   with `<param>` for only some parameters: `ArchiveEntry`, `TenantInfo`…) too
 - [ ] Section banners gone with their splits: none left in C#; 31 CSS files of one section got a plain header
   comment (2026-12-02); those of `reader.css` (12), `file-management.css` (3) and `admin.css` (2) gone with their
