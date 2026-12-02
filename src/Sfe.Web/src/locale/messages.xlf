@@ -18569,7 +18569,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5083853018913650507">
       <notes>
-        <note category="location">src/app/library/listing.store.ts:232,233</note>
+        <note category="location">src/app/library/listing-reveal.ts:103,104</note>
       </notes>
       <segment>
         <source>“<ph id="0" equiv="name" disp="name"/>” is not among the first <ph id="1" equiv="limit" disp="limit"/> items of this folder. Scroll down to find it.</source>
@@ -18577,7 +18577,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8514850206285569078">
       <notes>
-        <note category="location">src/app/library/listing.store.ts:234</note>
+        <note category="location">src/app/library/listing-reveal.ts:105</note>
       </notes>
       <segment>
         <source>“<ph id="0" equiv="name" disp="name"/>” is not in this folder any more.</source>
@@ -18585,7 +18585,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1423388579464336303">
       <notes>
-        <note category="location">src/app/library/listing.store.ts:275</note>
+        <note category="location">src/app/library/listing.store.ts:206</note>
       </notes>
       <segment>
         <source>Could not load more items: <ph id="0" equiv="reason" disp="error.message"/></source>
