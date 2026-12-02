@@ -23,29 +23,35 @@ public sealed class ConnectionCacheWorker(
 {
     public static readonly TimeSpan Interval = TimeSpan.FromMinutes(5);
 
+    private bool _checkedServed;
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(Interval);
-        var checkedServed = false;
         try
         {
             do
             {
-                if (migration.IsBlocking)
-                    continue;
-                try
-                {
-                    if (!checkedServed)
-                        checkedServed = await CheckServedAsync(stoppingToken);
-                    store.Sweep(await ConnectionIdsAsync(stoppingToken));
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    logger.LogWarning(ex, "Cannot keep the cache of connections");
-                }
+                if (!migration.IsBlocking)
+                    await TryKeepAsync(stoppingToken);
             } while (await timer.WaitForNextTickAsync(stoppingToken));
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
+    }
+
+    /// <summary>One pass (the served check until done, then the sweep); a failure is logged, the next runs.</summary>
+    private async Task TryKeepAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            if (!_checkedServed)
+                _checkedServed = await CheckServedAsync(stoppingToken);
+            store.Sweep(await ConnectionIdsAsync(stoppingToken));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Cannot keep the cache of connections");
+        }
     }
 
     /// <summary>Turns the cache off when its folder is one the app serves; true once checked.</summary>

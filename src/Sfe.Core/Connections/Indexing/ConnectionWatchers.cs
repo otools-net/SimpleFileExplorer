@@ -79,20 +79,25 @@ public sealed class ConnectionWatchers(
     /// </summary>
     public async Task ReadChangesAsync(int connectionId, CancellationToken cancellationToken)
     {
-        ConnectionFollowResult? result;
-        try
-        {
-            result = await indexes.FollowAsync(connectionId, cancellationToken);
-        }
-        catch (Exception error) when (error is not OperationCanceledException)
-        {
-            logger.LogWarning(error, "Connection {ConnectionId}: its changes could not be read", connectionId);
-            return;
-        }
+        var result = await TryFollowAsync(connectionId, cancellationToken);
         if (result is not { Changes: > 0 })
             return;
         foreach (var folder in Touched(connectionId, result))
             Changed?.Invoke(connectionId, folder);
+    }
+
+    /// <summary>The connection's changes read into its index; null when they could not be (logged).</summary>
+    private async Task<ConnectionFollowResult?> TryFollowAsync(int connectionId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await indexes.FollowAsync(connectionId, cancellationToken);
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            logger.LogWarning(error, "Connection {ConnectionId}: its changes could not be read", connectionId);
+            return null;
+        }
     }
 
     public void Dispose()

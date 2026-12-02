@@ -54,6 +54,12 @@ public sealed class ConnectionIndexes(
         if (_checked.TryGetValue(connectionId, out var last) && now - last < CheckEvery)
             return;
         _checked[connectionId] = now;
+        await TryStartIfStaleAsync(connectionId, now, cancellationToken);
+    }
+
+    /// <summary>A sync started when the connection's index is old; best effort (a failure is only logged).</summary>
+    private async Task TryStartIfStaleAsync(int connectionId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
         try
         {
             if (await IsStaleAsync(connectionId, now, cancellationToken))

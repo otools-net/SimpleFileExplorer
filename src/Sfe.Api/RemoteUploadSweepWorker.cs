@@ -26,17 +26,23 @@ public sealed class RemoteUploadSweepWorker(
         {
             do
             {
-                try
-                {
-                    await SweepAsync(stoppingToken);
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    logger.LogWarning(ex, "Could not remove the abandoned uploads into connections");
-                }
+                await TrySweepAsync(stoppingToken);
             } while (await timer.WaitForNextTickAsync(stoppingToken));
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
+    }
+
+    /// <summary>One pass of <see cref="SweepAsync"/>; a failure is logged, the next pass goes on.</summary>
+    private async Task TrySweepAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            await SweepAsync(stoppingToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Could not remove the abandoned uploads into connections");
+        }
     }
 
     /// <summary>One pass: idle uploads, then those of connections removed (not while an update waits).</summary>

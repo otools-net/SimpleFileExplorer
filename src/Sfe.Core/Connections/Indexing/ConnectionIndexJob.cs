@@ -96,6 +96,13 @@ internal sealed class ConnectionIndexJob(
     private async Task<(TaskOutcome, string)> FailedAsync(int id, string problem)
     {
         var text = problem.Length > 1000 ? problem[..1000] : problem;
+        await TryWriteProblemAsync(id, text);
+        return (TaskOutcome.Failed, text);
+    }
+
+    /// <summary>The problem written in the index's status; best effort (the run tells it all the same).</summary>
+    private async Task TryWriteProblemAsync(int id, string text)
+    {
         try
         {
             await using var db = await store.ContextAsync(CancellationToken.None);
@@ -107,6 +114,5 @@ internal sealed class ConnectionIndexJob(
         {
             logger.LogWarning(error, "Connection {ConnectionId}: its sync's problem could not be written", id);
         }
-        return (TaskOutcome.Failed, text);
     }
 }

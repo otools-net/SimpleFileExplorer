@@ -26,12 +26,13 @@ public sealed class ConnectionChanges(ILogger<ConnectionChanges> logger)
     public async Task ReportAsync(ConnectionItemChange change, CancellationToken cancellationToken)
     {
         foreach (var listener in _listeners)
-            await TellAsync(listener, change, cancellationToken);
+            await TryTellAsync(listener, change, cancellationToken);
         foreach (var folder in change.Folders())
             FolderChanged?.Invoke(change.ConnectionId, folder);
     }
 
-    private async Task TellAsync(
+    /// <summary>One listener told of the change; best effort (a failure is logged, the next sync catches up).</summary>
+    private async Task TryTellAsync(
         Func<ConnectionItemChange, CancellationToken, Task> listener,
         ConnectionItemChange change,
         CancellationToken cancellationToken
