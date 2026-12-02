@@ -39,7 +39,7 @@ public sealed class ScanDescriptionTests
     {
         Assert.AreEqual(
             "4 folders scanned, 9 waiting, 6 files indexed, 1 removed, 2 moved files relinked, 3 errors",
-            ScanCoordinator.Describe(4, 9, 6, 1, 2, 3)
+            new ScanCounts(4, 9, 6, 1, 2, 3).Describe()
         );
     }
 }

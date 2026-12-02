@@ -86,14 +86,8 @@ public sealed class BackgroundTasks(
         var status = scan.Status;
         var running = status.State == ScanState.Running;
         var detail = running
-            ? ScanCoordinator.Describe(
-                status.DirectoriesScanned,
-                status.DirectoriesQueued,
-                status.FilesIndexed,
-                status.Removed,
-                status.Relinked,
-                status.Errors
-            ) + (status.CurrentDirectory is { Length: > 0 } current ? $" — {current}" : string.Empty)
+            ? ScanCounts.Of(status).Describe()
+                + (status.CurrentDirectory is { Length: > 0 } current ? $" — {current}" : string.Empty)
             : LastResult(last);
         // Folders are found level by level: the share is only a rough idea, but it moves.
         double? progress =

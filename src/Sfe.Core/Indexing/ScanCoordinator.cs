@@ -170,29 +170,7 @@ public sealed class ScanCoordinator(
     }
 
     /// <summary>The counts of a scan in words, for the task list and the run history.</summary>
-    internal static string Describe(ScanProgress progress) =>
-        Describe(
-            progress.Directories,
-            0,
-            progress.Files,
-            progress.Removed,
-            progress.Relink?.Relinked ?? 0,
-            progress.Errors
-        );
-
-    internal static string Describe(int directories, int queued, int files, int removed, int relinked, int errors) =>
-        string.Join(
-            ", ",
-            new[]
-            {
-                $"{directories:N0} folders scanned",
-                queued > 0 ? $"{queued:N0} waiting" : null,
-                $"{files:N0} files indexed",
-                removed > 0 ? $"{removed:N0} removed" : null,
-                relinked > 0 ? $"{relinked:N0} moved files relinked" : null,
-                errors > 0 ? $"{errors:N0} errors" : null,
-            }.OfType<string>()
-        );
+    internal static string Describe(ScanProgress progress) => ScanCounts.Of(progress).Describe();
 
     /// <summary>
     /// Removes a folder, its sub-folders and their files from the index (they stay on the disk). Tagged files are kept
