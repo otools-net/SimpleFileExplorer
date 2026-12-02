@@ -5,19 +5,29 @@ Files: [readability-refactoring-plan](readability-refactoring-plan.md) (the chec
 [README](../../tools/readability/README.md)). For the next session that continues the plan; delete it with the plan
 (phase 8).
 
-## Where it stands (2026-12-02 night, `edge` at the end of the session)
+## Where it stands (2026-12-02, late session, `edge` at the end of the session)
 
 | Phase | State |
 |---|---|
 | 0–4 | done |
 | 5 Functions | done: none over 60 lines or nested over 3; 3 constructors with more than 5 parameters kept on purpose (`TrickplayService` 8, `ListingIndexer` 6, `ThumbnailService` 6); `measure.mjs` counts expression-bodied methods since this session |
 | 6 Classes | server: no class over 8 dependencies, no file over 400 lines; client: none over 400 lines or 8 dependencies; styles: none over 400 (the 8 big files split into folders of parts, `split-css.mjs`); open: the optional services of `ConnectionIndexes`, `ConnectionIndexUpdates`, `SettingsService`, `RemoteTransferEndpoint` (what each needs is in the plan) |
-| 7 Rules no tool measures | `catch (Exception)` reviewed in every server folder (a list of catches to narrow or log is in the plan: fix commits with tests); doc comments: `Core/Files`, `Transfers`, `Sync`, `Compression`, `Settings`, `Options`, `Access`, `Data/Entities/Access`, `Tagging`, `Connections`, `FileTracking`, `Tasks` (Sfe.Core CS1591 + CS1573: 842 left, `doc-warnings.mjs`); no C# section banners left, client banners go with their splits; open: client assertions, async suffixes, repeated CSS values |
+| 7 Rules no tool measures | `catch (Exception)` reviewed in every server folder (a list of catches to narrow or log is in the plan: fix commits with tests); doc comments: none missing in Sfe.Core, Sfe.Api, Sfe.Client (CS1591 + CS1573 0, `doc-warnings.mjs`); the client's exported functions left; no C# section banners left, client banners go with their splits; open: client assertions, async suffixes, repeated CSS values |
 | 8 Checks | not started |
 | 9 Folders and namespaces | planned (after 6) |
 
 `measure.mjs` totals: server 1 long line (a `cref` with an overload signature in `SettingsService.cs:176`, can't
 wrap: an allowed exception), server tests 5 long lines, 3 many-parameter constructors; everything else 0.
+
+## Session of 2026-12-02 (late, one session, no sub-agents)
+
+- Phase 7 doc comments: Sfe.Core 842 -> 0 and Sfe.Api 575 -> 0 (CS1591 and CS1573), by folder, one commit each;
+  OpenAPI and routes identical (neither project writes its documentation file). Two files at 400 lines split first
+  (`AccessDbContext.Connections.cs`: EF model identical; `ConnectionWriteEndpoints.Transfer.cs`: OpenAPI and routes
+  identical, its 18 tests run). Three broken crefs of the Api fixed.
+- Tools: `doc-warnings.mjs --tree`, `inherit-doc-spec.py` (an `<inheritdoc/>` spec for overrides and interface
+  members), `add-doc-comments.py` writes `<inheritdoc/>` and puts a `<summary>` on top of a `<param>`-only comment.
+- The full suites were not run (comments, two partial-file splits with their tests); the three format checks pass.
 
 ## Session of 2026-12-02 (night, one session, no sub-agents)
 
@@ -62,8 +72,7 @@ The final `edge` passed the full .NET suite (3048 or more, 0 failed) and `npm te
 worktrees or branches are left but `edge` and `main`.
 
 **Next items, in order:**
-1. Phase 7: doc comments of the next folders (`doc-warnings.mjs`: `Search` 65, `Library` 62, `Files` 61, `Data`
-   58, `Indexing` 41…, then Sfe.Api); the client items (`)!` assertions, `any`, member order, return types); async suffixes; repeated
+1. Phase 7: doc comments of the client's exported functions; the client items (`)!` assertions, `any`, member order, return types); async suffixes; repeated
    CSS values as custom properties; the CSS banners left (`account`, `files`, `folders`, `base`).
 2. The catches to narrow or log (the plan's list): fix commits with a test each, a `CHANGELOG.md` line if a user
    could notice (a logged error), not refactorings.
@@ -280,6 +289,12 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
 - A second, detached worktree for test runs (`git worktree add --detach <tmp>/sfe-rtests-x <branch>`, checked out
   again before each run) lets the suite run while building and committing goes on in the work worktree.
 - `catch (Exception ex)` with its `when (…)` on the next line looks bare to a line-based scan: read the next line.
+- Doc comments: CSharpier puts a blank line between members once one has a comment (a list of `DbSet`s or constants
+  grows by two lines each): a file near 400 goes over, split it first. `doc-warnings.mjs` lists CS1591/CS1573 only:
+  build with `-p:GenerateDocumentationFile=true` and grep `CS157` for crefs that don't resolve.
+- Doc comments of a `[AsParameters]` record or a contract don't reach the OpenAPI document while the Api writes no
+  documentation file (checked with `references.mjs --only openapi,routes`): turning that file on would change it.
+- Bash `while read` drops backslashes of Windows paths (`Endpoints\File.cs`): read warnings lists from Python.
 - A helper may take the store itself as its host (`new ListingReveal(this)`) when the host interface declares
   `() => T` members: those members must be public and read lazily.
 - `run.mjs web … | tail -2` can cut off the result (a failed run ends with "full output: …"): read the summary or

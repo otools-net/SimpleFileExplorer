@@ -335,8 +335,9 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   `<param>` tags, `FileTracking`, `Tasks` (2026-12-02: 94, 125, 154, 93, 80, 74 -> 0; the tools
   `doc-warnings.mjs`, `add-doc-comments.py`). The rest of Sfe.Core (2026-12-02/03: 842 -> 0, CS1591 and CS1573;
   overrides and interface members `<inheritdoc/>` by `inherit-doc-spec.py`; `AccessDbContext.Connections.cs` split
-  first). Next: Sfe.Api (575: `Endpoints` 401, `Security` 119, root 24, `Maintenance` 17, `Tenancy` 13), then the
-  client's exported functions
+  first). Sfe.Api (2026-12-02: 575 -> 0; `ConnectionWriteEndpoints.Transfer.cs` split first; OpenAPI and routes
+  identical: neither project writes its documentation file; `Sfe.Client` had none missing). Left: the client's
+  exported functions
 - [ ] Section banners gone with their splits: none left in C#; 31 CSS files of one section got a plain header
   comment (2026-12-02); those of `reader.css` (12), `file-management.css` (3) and `admin.css` (2) gone with their
   splits. Left: `account.css` 3, `files.css` 3, `folders.css` 3, `base.css` 1 (files under 400 lines: a header
