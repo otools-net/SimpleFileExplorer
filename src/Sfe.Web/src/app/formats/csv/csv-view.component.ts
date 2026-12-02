@@ -103,7 +103,7 @@ export class CsvViewComponent {
     protected readonly mode = signal<CsvMode>(readMode());
     protected readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
     protected readonly message = signal('');
-    protected readonly offerDownload = signal(false);
+    private readonly offerDownload = signal(false);
     protected readonly panelOpen = signal(false);
     /** The source's editor, made the first time the source is shown. */
     protected readonly sourceEditor = signal<TextEditor | null>(null);

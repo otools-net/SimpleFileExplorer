@@ -46,7 +46,7 @@ export class TrashSectionComponent implements OnInit {
 
     protected readonly items = signal<TrashItem[]>([]);
     protected readonly next = signal<number | null>(null);
-    protected readonly retention = signal<number | null>(null);
+    private readonly retention = signal<number | null>(null);
     /** What the whole trash holds; null when the session doesn't see all of it. */
     private readonly size = signal<TrashSize | null>(null);
     protected readonly loading = signal(true);

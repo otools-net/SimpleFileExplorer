@@ -74,7 +74,7 @@ export class TagPickerComponent {
         this.timer = setTimeout(() => this.refresh(), 150);
     }
 
-    async refresh(): Promise<void> {
+    protected async refresh(): Promise<void> {
         const input = this.input().nativeElement;
         const text = input.value.trim();
         const request = ++this.sequence;

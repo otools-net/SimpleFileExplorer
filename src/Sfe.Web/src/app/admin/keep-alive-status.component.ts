@@ -104,7 +104,7 @@ export class KeepAliveStatusComponent {
         }
     }
 
-    async refresh(): Promise<void> {
+    private async refresh(): Promise<void> {
         try {
             this.view.set(await this.api.keepAlive());
             this.error.set(null);

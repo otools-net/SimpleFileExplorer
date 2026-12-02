@@ -33,7 +33,7 @@ export class ConnectDialog {
     /** A connection made or signed in again. */
     readonly done = output<ConnectionInfo>();
 
-    protected readonly purpose = signal<ConnectPurpose | null>(null);
+    private readonly purpose = signal<ConnectPurpose | null>(null);
     protected readonly kindId = signal('');
     protected readonly method = signal<SignInKindName>('oAuthRedirect');
     protected readonly name = signal('');
@@ -125,7 +125,7 @@ library {Add a connection for this space} other {Add a connection for the server
         window.location.assign(address);
     }
 
-    protected openTab(address: string): void {
+    private openTab(address: string): void {
         window.open(address, '_blank', 'noopener');
     }
 

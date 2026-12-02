@@ -64,7 +64,7 @@ export class FlashViewComponent {
     protected readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
     protected readonly message = signal('');
     protected readonly playing = signal(false);
-    protected readonly metadata = signal<FlashMetadata | null>(null);
+    private readonly metadata = signal<FlashMetadata | null>(null);
     protected readonly volume = signal(readVolume());
     protected readonly muted = signal(readPreference(FLASH_MUTED_KEY) === '1');
     private handle: FlashHandle | null = null;

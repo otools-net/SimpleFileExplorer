@@ -50,7 +50,7 @@ export class TokenCreateComponent {
     protected readonly tenantId = signal<number | null>(null);
     protected readonly everyRight = signal(true);
     protected readonly chosen = signal<ReadonlySet<string>>(new Set());
-    protected readonly catalog = signal<RightDefinition[] | null>(null);
+    private readonly catalog = signal<RightDefinition[] | null>(null);
     protected readonly errors = signal<Record<string, string>>({});
     protected readonly problem = signal<string | null>(null);
     protected readonly saving = signal(false);

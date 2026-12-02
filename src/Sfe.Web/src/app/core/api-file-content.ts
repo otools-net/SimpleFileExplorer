@@ -14,18 +14,18 @@ import { placeRoute } from './connection-place';
  * edited.
  */
 export abstract class FileContentRoutes extends FileRoutes {
-    properties = (path: string) => this.get<ItemProperties>('files/properties', { path });
+    readonly properties = (path: string) => this.get<ItemProperties>('files/properties', { path });
     /** What the index knows below a folder. */
-    folderTotals = (path: string, signal?: AbortSignal) =>
+    readonly folderTotals = (path: string, signal?: AbortSignal) =>
         this.get<FolderTotals>('files/properties/totals', { path }, signal);
-    countFolder = (path: string) => this.post<PropertyJob>('files/properties/count', { path });
-    startChecksum = (path: string, algorithm: ChecksumAlgorithm) =>
+    readonly countFolder = (path: string) => this.post<PropertyJob>('files/properties/count', { path });
+    readonly startChecksum = (path: string, algorithm: ChecksumAlgorithm) =>
         this.post<PropertyJob>('files/properties/checksum', { path, algorithm });
     /**
      * A folder of an archive (`folder`: its id; `at`: its path inside the archive; the root without them): a page, the
      * reading of its list so far (ask again), or 409 `not-explorable`.
      */
-    exploreArchive = (
+    readonly exploreArchive = (
         path: string,
         where: {
             folder?: number | null;
@@ -49,7 +49,7 @@ export abstract class FileContentRoutes extends FileRoutes {
      * Folders and files of an archive whose name holds `q` (2 characters or more), in pages that go on with `after`;
      * with `folder`, only those right inside that folder, in its order.
      */
-    searchArchive = (
+    readonly searchArchive = (
         path: string,
         query: { q: string; folder?: number | null; after?: string | null; unlock?: string | null },
         signal?: AbortSignal,
@@ -67,7 +67,7 @@ export abstract class FileContentRoutes extends FileRoutes {
      * A text file inside an archive (its listing's id, or its path in the archive), decoded as `textFile` decodes a
      * library file; read only.
      */
-    archiveText = (
+    readonly archiveText = (
         path: string,
         entry: number | string,
         query: { encoding?: string | null; unlock?: string | null } = {},
@@ -90,24 +90,30 @@ export abstract class FileContentRoutes extends FileRoutes {
      * Tries `password` on an archive: an unlock for the requests about it (kept by the page only), the list still being
      * read, or 409 `not-protected`; a wrong password rejects (422 `wrong-password`), too many tries too (429).
      */
-    unlockArchive = (path: string, password: string) =>
+    readonly unlockArchive = (path: string, password: string) =>
         this.post<ArchiveUnlockAnswer>('files/explore/unlock', { path, password });
     /** A text file (413 `too-large`, 415 `not-text`), in `encoding` if given; a connection's (read only) if given. */
-    textFile = (path: string, signal?: AbortSignal, encoding?: string | null, connection?: number | null) =>
+    readonly textFile = (path: string, signal?: AbortSignal, encoding?: string | null, connection?: number | null) =>
         this.get<TextFile>(`${placeRoute(connection)}files/text`, { path, encoding }, signal);
     /** About `length` bytes of a text file of any size from `offset` (-1: its end), cut at whole lines. */
-    textPart = (path: string, offset: number, length?: number | null, encoding?: string | null, signal?: AbortSignal) =>
-        this.get<TextPart>('files/text/part', { path, offset, length, encoding }, signal);
+    readonly textPart = (
+        path: string,
+        offset: number,
+        length?: number | null,
+        encoding?: string | null,
+        signal?: AbortSignal,
+    ) => this.get<TextPart>('files/text/part', { path, offset, length, encoding }, signal);
     /** Its version now (read again only when its size or time are not those of `known`); null over 10 MB. */
-    textVersion = (path: string, known: string | null) => this.get<TextVersion>('files/text/version', { path, known });
+    readonly textVersion = (path: string, known: string | null) =>
+        this.get<TextVersion>('files/text/version', { path, known });
     /** The video next to a subtitle file, named as it is (`Film.en.srt` → `Film.mkv`). */
-    subtitleVideo = (path: string, signal?: AbortSignal) =>
+    readonly subtitleVideo = (path: string, signal?: AbortSignal) =>
         this.get<SubtitleVideo>('files/text/video', { path }, signal);
     /**
      * Saves text over the file `path`, if it is still `version` (`*`: whatever it is): 412 `file-changed` when it
      * changed meanwhile, 422 `not-encodable`; a 409 (link, read-only, scan) answers its problem.
      */
-    saveText = (path: string, text: TextToSave, session: string, version: string) =>
+    readonly saveText = (path: string, text: TextToSave, session: string, version: string) =>
         this.send(
             this.http.put<SaveTextResult>(
                 API_BASE + withQuery('files/text', { path }),
@@ -116,21 +122,21 @@ export abstract class FileContentRoutes extends FileRoutes {
             ),
         );
     /** Saves text as the new file `name` in the folder `path` (409 `file-exists` when the name is taken). */
-    saveTextCopy = (path: string, name: string, text: TextToSave) =>
+    readonly saveTextCopy = (path: string, name: string, text: TextToSave) =>
         this.post<FileOperationResult>('files/text', { path, name, ...text });
-    propertyJob = (id: string) => this.get<PropertyJob>(`files/properties/jobs/${id}`);
-    cancelPropertyJob = (id: string) => this.delete<void>(`files/properties/jobs/${id}`);
+    readonly propertyJob = (id: string) => this.get<PropertyJob>(`files/properties/jobs/${id}`);
+    readonly cancelPropertyJob = (id: string) => this.delete<void>(`files/properties/jobs/${id}`);
 
     /** Saves `image` (JPEG, PNG or WebP) as the edited version of the picture `path`: a new file, the original kept. */
-    saveEditedImage = (path: string, image: Blob) =>
+    readonly saveEditedImage = (path: string, image: Blob) =>
         this.post<EditedImage>(withQuery('editor/images', { path }), image);
     /** The picture's version, and whether this account may save over it. */
-    editedImageAccess = (path: string) => this.get<EditedImageAccess>('editor/images/access', { path });
+    readonly editedImageAccess = (path: string) => this.get<EditedImageAccess>('editor/images/access', { path });
     /**
      * Saves `image` over the picture `path`, if it is still `version` (`*`: whatever it is): 412 `file-changed`
      * when it changed meanwhile; a 409 (link, read-only, scan) answers its problem.
      */
-    saveEditedImageOver = (path: string, image: Blob, session: string, version: string) =>
+    readonly saveEditedImageOver = (path: string, image: Blob, session: string, version: string) =>
         this.send(
             this.http.put<SaveImageResult>(API_BASE + withQuery('editor/images', { path, session }), image, {
                 headers: this.headers(true).set('If-Match', version === '*' ? '*' : `"${version}"`),

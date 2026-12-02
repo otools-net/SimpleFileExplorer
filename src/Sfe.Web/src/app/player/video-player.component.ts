@@ -102,7 +102,7 @@ export class VideoPlayerComponent {
     /** The browser can't play the video; true when the server's conversion failed too. */
     readonly unsupported = output<boolean>();
 
-    protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     /** "Save this frame" reads the canvas back: asked first (canvas-probe.ts). */
     private readonly canvasReadable = canvasCheck();
     private readonly videoRef = viewChild.required<ElementRef<HTMLVideoElement>>('video');
@@ -168,7 +168,7 @@ export class VideoPlayerComponent {
     protected readonly useStream = (): Promise<void> => this.source.useStream();
     /** The file can't be played: the server's conversion takes over when it offers one. */
     protected readonly failed = (): void => this.source.failed();
-    protected readonly timeText = signal('0:00 / 0:00');
+    private readonly timeText = signal('0:00 / 0:00');
     /** The position and the length, apart: the length leaves the row first when it is narrow. */
     protected readonly timeParts = computed(() => this.timeText().split(' / '));
     protected readonly texts = texts;

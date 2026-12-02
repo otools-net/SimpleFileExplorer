@@ -57,7 +57,7 @@ export class ScanService {
     readonly status = signal<ScanStatus | null>(null);
     readonly running = computed(() => this.status()?.state === 'running');
     /** `startedAt` of the finished scan whose panel was dismissed (remembered per browser). */
-    readonly dismissed = signal(readPreference(DISMISSED_KEY));
+    private readonly dismissed = signal(readPreference(DISMISSED_KEY));
     private readonly starting = signal(false);
 
     /** The panel shows a scan running, or the result of the last one until dismissed. */
@@ -151,7 +151,6 @@ export class ScanService {
         } catch (error) {
             const reason = (error as Error).message;
             if (!quiet) this.toasts.error($localize`Could not read the scan's progress: ${reason}:reason:`);
-
 
             // Keep watching a running scan through a hiccup (e.g. the server restarting).
             if (wasRunning) this.later(() => this.poll({ quiet: true }), 5000);

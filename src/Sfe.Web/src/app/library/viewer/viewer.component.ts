@@ -148,13 +148,13 @@ export class ViewerComponent {
         format: this.format,
         asArchive: () => this.opened()?.asArchive ?? false,
     });
-    protected readonly fileUrl = this.links.fileUrl;
+    private readonly fileUrl = this.links.fileUrl;
     protected readonly pictureUrls = this.links.pictureUrls;
-    protected readonly downloadUrl = this.links.downloadUrl;
+    private readonly downloadUrl = this.links.downloadUrl;
     protected readonly external = this.links.external;
 
     /** The picture can be edited (the right, and a server with the editor). */
-    protected readonly editable = computed(
+    private readonly editable = computed(
         () => this.item()?.kind === 'image' && this.can('files.edit') && Boolean(this.config.config()?.editor),
     );
 
@@ -287,8 +287,8 @@ export class ViewerComponent {
     protected readonly measure = (): void => this.zoom.measure();
     protected readonly onResize = (): void => this.zoom.resize();
     /** Shows the picture at its actual size, keeping the point clicked (else the centre) where it is on the screen. */
-    protected readonly zoomIn = (clientX?: number, clientY?: number): void => this.zoom.zoomIn(clientX, clientY);
-    protected readonly zoomOut = (): void => this.zoom.zoomOut();
+    private readonly zoomIn = (clientX?: number, clientY?: number): void => this.zoom.zoomIn(clientX, clientY);
+    private readonly zoomOut = (): void => this.zoom.zoomOut();
     protected readonly onPicturePointerDown = (event: PointerEvent): void => this.zoom.pointerDown(event);
     protected readonly onPicturePointerMove = (event: PointerEvent): void => this.zoom.pointerMove(event);
     /** A press that didn't move is a click: actual size, or back to fitting the screen. */
@@ -312,7 +312,7 @@ export class ViewerComponent {
     }
 
     /** Plays the current video in a window of its own, from where it is now; the viewer closes. */
-    protected popOut(): void {
+    private popOut(): void {
         const item = this.item();
         if (!item || item.kind !== 'video') return;
         const width = Math.min(1280, Math.round(screen.availWidth * 0.8));

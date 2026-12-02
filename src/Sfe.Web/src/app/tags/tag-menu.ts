@@ -33,7 +33,7 @@ export class TagMenu {
         };
     }
 
-    entries(tag: TagSummary, file: LibraryItem | null): MenuEntry[] {
+    private entries(tag: TagSummary, file: LibraryItem | null): MenuEntry[] {
         const name = tag.displayName || tag.name;
         const term = tagQuery(tag);
         const q = this.store.route().q.trim();

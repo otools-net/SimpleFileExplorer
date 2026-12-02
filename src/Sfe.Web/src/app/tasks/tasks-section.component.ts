@@ -90,7 +90,7 @@ export class TasksSectionComponent {
     protected readonly icons = TASK_ICONS;
     protected readonly states = STATES;
     protected readonly outcomes = OUTCOMES;
-    protected readonly cancelQuestions = CANCEL_QUESTIONS;
+    private readonly cancelQuestions = CANCEL_QUESTIONS;
     protected readonly target = target;
     protected readonly formatDate = formatDate;
     protected readonly formatMoment = formatMoment;
@@ -109,7 +109,7 @@ export class TasksSectionComponent {
     /** Ticks the elapsed and relative times with each refresh. */
     protected readonly now = signal(Date.now());
 
-    protected readonly runningCount = computed(
+    private readonly runningCount = computed(
         () => this.overview()?.tasks.filter((t) => t.state === 'running').length ?? 0,
     );
     protected readonly sortedSchedules = computed(() =>

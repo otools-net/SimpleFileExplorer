@@ -43,7 +43,7 @@ import { IconComponent } from '../../shared/icon.component';
     `,
 })
 export class PlacesWidgetComponent implements OnInit {
-    protected readonly homes = inject(HomeFolderService);
+    private readonly homes = inject(HomeFolderService);
     protected readonly links = inject(QuickLinksService);
     protected readonly store = inject(ListingStore);
 

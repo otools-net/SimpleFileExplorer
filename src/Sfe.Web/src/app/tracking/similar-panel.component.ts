@@ -58,9 +58,9 @@ export class SimilarPanelComponent {
 
     protected readonly size = formatSize;
     protected readonly duration = formatDuration;
-    protected videosText = (count: number) =>
+    protected readonly videosText = (count: number) =>
         icu($localize`{count, plural, one {# video} other {# videos}}`, { count });
-    protected moreText = (group: Group) => moreVideos(group.count - group.videos.length);
+    protected readonly moreText = (group: Group) => moreVideos(group.count - group.videos.length);
 
     constructor() {
         inject(DestroyRef).onDestroy(() => clearTimeout(this.poll));

@@ -77,7 +77,7 @@ export class WizardPageComponent implements OnInit {
     }
 
     /** The route's guard: asks before losing what was chosen. */
-    canLeave(): boolean {
+    private canLeave(): boolean {
         return this.wizard()?.canLeave() ?? true;
     }
 

@@ -105,13 +105,13 @@ export class SubtitlesViewComponent {
     protected readonly mode = signal<SubtitlesMode>(readMode());
     protected readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
     protected readonly message = signal('');
-    protected readonly offerDownload = signal(false);
+    private readonly offerDownload = signal(false);
     protected readonly panelOpen = signal(false);
-    protected readonly document = signal<SubtitleDocument | null>(null);
+    private readonly document = signal<SubtitleDocument | null>(null);
     /** The cue selected (its index among all cues). */
     protected readonly selected = signal<number | null>(null);
     /** The video the subtitles belong to, when there is one the session may play. */
-    protected readonly video = signal<string | null>(null);
+    private readonly video = signal<string | null>(null);
     /** The source's editor, made the first time the source is shown. */
     protected readonly sourceEditor = signal<TextEditor | null>(null);
     private parseLater: ReturnType<typeof setTimeout> | undefined;

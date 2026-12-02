@@ -29,7 +29,7 @@ export class TransferCommands {
     };
 
     /** Several items that may be renamed, in a folder (not a search: names are compared with the folder's). */
-    canRenameTogether(items: LibraryItem[]): boolean {
+    private canRenameTogether(items: LibraryItem[]): boolean {
         return !this.store.searching() && items.filter((item) => this.files.canRename(item)).length > 1;
     }
 

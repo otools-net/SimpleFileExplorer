@@ -67,7 +67,7 @@ export class PropertiesDialog {
     protected readonly properties = signal<ItemProperties | null>(null);
     /** The answer on a connection (`config.place()`), instead of `properties`. */
     protected readonly remote = signal<PlaceProperties | null>(null);
-    protected readonly totals = signal<FolderTotals | null>(null);
+    private readonly totals = signal<FolderTotals | null>(null);
     protected readonly error = signal<string | null>(null);
     protected readonly count = signal<PropertyJob | null>(null);
     protected readonly checksum = signal<PropertyJob | null>(null);

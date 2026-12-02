@@ -30,13 +30,13 @@ const KIND_ICONS: Record<string, string> = { image: 'image', video: 'video', aud
     templateUrl: './everywhere.component.html',
 })
 export class EverywhereComponent {
-    protected readonly store = inject(ListingStore);
+    private readonly store = inject(ListingStore);
     private readonly api = inject(Api);
     private readonly config = inject(ConfigService);
     private readonly connections = inject(UsableConnections);
 
     protected readonly search = new EverywhereSearch((location, after, signal) => this.fetch(location, after, signal));
-    protected readonly formatSize = formatSize;
+    private readonly formatSize = formatSize;
 
     constructor() {
         // A new search, sort or visit of the page searches again; leaving it cancels the requests.

@@ -364,7 +364,7 @@ export class ArchiveViewComponent {
     }
 
     /** Extract…: one entry (a folder with what it holds, or a file). */
-    protected extractOne(entry: ArchiveItem): void {
+    private extractOne(entry: ArchiveItem): void {
         this.dialogs.extract()?.open(extractEntryChoice(this.item(), entry, this.unlock()));
     }
 

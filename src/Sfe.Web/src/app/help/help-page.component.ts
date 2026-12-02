@@ -56,7 +56,7 @@ export class HelpPageComponent {
     private loading: AbortController | null = null;
 
     protected readonly page = computed(() => this.query()?.get('page') || HELP_HOME);
-    protected readonly pages = signal<HelpPage[]>([]);
+    private readonly pages = signal<HelpPage[]>([]);
     protected readonly state = signal<HelpState>('loading');
     protected readonly text = signal<string | null>(null);
     protected readonly search = signal('');

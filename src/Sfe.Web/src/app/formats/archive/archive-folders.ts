@@ -76,7 +76,7 @@ export class ArchiveFolders {
     }
 
     /** The next page of the folder shown, added to its rows (a failure: the next scroll asks again). */
-    async loadMore(): Promise<void> {
+    private async loadMore(): Promise<void> {
         const shown = this.shown();
         if (!shown?.next || this.loadingMore) return;
         this.loadingMore = true;

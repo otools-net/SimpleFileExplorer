@@ -38,7 +38,7 @@ export class ScrollProgressComponent {
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
     /** Items whose top is above the bottom of the screen: those scrolled to so far. */
-    protected readonly seen = signal(0);
+    private readonly seen = signal(0);
     private readonly scrolled = signal(false);
     private frame = 0;
 

@@ -84,7 +84,7 @@ export class ArchiveFind {
      * A page of the search (`after`: the next one, added to those found). A page the server cut short with nothing
      * found goes on at once; more come as the results scroll in.
      */
-    async search(query: string, after: string | null): Promise<void> {
+    private async search(query: string, after: string | null): Promise<void> {
         if (!after) this.begin(query);
         else this.found.update((found) => found && { ...found, searching: true });
         const abort = this.abort!;

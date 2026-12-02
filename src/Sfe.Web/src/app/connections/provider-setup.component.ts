@@ -30,7 +30,7 @@ export class ProviderSetupComponent {
     private readonly toasts = inject(ToastService);
 
     /** The fields typed and not saved yet, by setting key. */
-    protected readonly edits = signal<Record<string, string>>({});
+    private readonly edits = signal<Record<string, string>>({});
     protected readonly fieldErrors = signal<Record<string, string>>({});
     protected readonly secret = signal('');
     protected readonly secretError = signal<string | null>(null);

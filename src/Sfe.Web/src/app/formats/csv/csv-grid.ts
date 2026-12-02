@@ -38,7 +38,7 @@ export class CsvGrid {
     readonly selected = signal<CellPosition | null>(null);
     private filterLater: ReturnType<typeof setTimeout> | undefined;
 
-    readonly table = computed<CsvTable | null>(() => {
+    private readonly table = computed<CsvTable | null>(() => {
         const text = this.text();
         return text === null ? null : parseCsv(text, this.delimiter());
     });

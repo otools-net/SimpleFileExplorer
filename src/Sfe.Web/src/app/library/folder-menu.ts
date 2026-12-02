@@ -78,7 +78,7 @@ export class FolderMenu {
     }
 
     /** Uploads files picked, or a folder (`folder`), into the folder listed. */
-    pickUploads(folder: boolean): void {
+    private pickUploads(folder: boolean): void {
         const input = document.createElement('input');
         input.type = 'file';
         input.multiple = true;

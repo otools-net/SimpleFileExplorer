@@ -102,7 +102,7 @@ export class TextViewComponent {
     protected readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
     protected readonly message = signal('');
     /** Offered when the file can't be shown as text. */
-    protected readonly offerDownload = signal(false);
+    private readonly offerDownload = signal(false);
     protected readonly language = signal<string | null>(null);
     protected readonly cursor = signal({ line: 1, column: 1 });
     protected readonly panelOpen = signal(false);
@@ -126,7 +126,7 @@ export class TextViewComponent {
         goToLine: (): MenuEntry => goToLineEntry(this.state() !== 'ready', () => this.editor?.goToLine()),
         reading: (): MenuEntry => readingEntry(this.panelOpen(), () => this.panelOpen.set(!this.panelOpen())),
     };
-    private cancel: AbortSignal | null = null;
+    private readonly cancel: AbortSignal | null = null;
     private followTimer: ReturnType<typeof setTimeout> | undefined;
     /** Where the next part of a followed file starts (bytes). */
     private followFrom = 0;
@@ -241,7 +241,7 @@ export class TextViewComponent {
     }
 
     /** A part of a file too large to be read whole: from `offset` (bytes), or its end (-1). */
-    async openPart(offset: number, length = PART_BYTES): Promise<void> {
+    protected async openPart(offset: number, length = PART_BYTES): Promise<void> {
         const item = this.item();
         this.loadingPart.set(true);
         try {

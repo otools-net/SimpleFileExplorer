@@ -104,7 +104,7 @@ export class MarkdownViewComponent {
     protected readonly outline = signal(readPreference(MARKDOWN_OUTLINE_KEY) !== '0');
     protected readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
     protected readonly message = signal('');
-    protected readonly offerDownload = signal(false);
+    private readonly offerDownload = signal(false);
     protected readonly file = signal<TextFile | null>(null);
     protected readonly headings = signal<MarkdownHeading[]>([]);
     protected readonly externalImages = signal(0);

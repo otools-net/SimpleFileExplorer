@@ -184,7 +184,7 @@ export class ListingStore {
     }
 
     /** Highlights the listed item `path` for a moment and scrolls it into view (then runs `then`). */
-    highlight(path: string, then?: () => void): void {
+    private highlight(path: string, then?: () => void): void {
         this.reveals.highlight(path, then);
     }
 

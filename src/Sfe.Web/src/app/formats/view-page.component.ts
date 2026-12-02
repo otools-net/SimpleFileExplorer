@@ -66,7 +66,7 @@ export class ViewPageComponent implements OnInit {
     });
 
     /** The route's question: the file shown may be left (nothing unsaved, or the person agrees). */
-    canLeave(): boolean {
+    private canLeave(): boolean {
         for (const canLeave of this.guards) {
             if (!canLeave()) return false;
         }

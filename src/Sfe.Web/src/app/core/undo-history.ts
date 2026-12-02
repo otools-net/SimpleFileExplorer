@@ -81,7 +81,7 @@ export class UndoHistory {
     }
 
     /** Undoes `entry`, once (it leaves the list at once), after the undos asked before it. */
-    undo(entry: UndoEntry): Promise<void> {
+    private undo(entry: UndoEntry): Promise<void> {
         if (!this.entries().includes(entry)) return this.queue;
         if (entry.place && entry.place.id !== (this.config.place()?.id ?? null)) {
             this.toasts.error(elsewhere(entry.place));

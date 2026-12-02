@@ -111,7 +111,7 @@ export class JsonViewComponent {
     protected readonly mode = signal<JsonMode>(readMode());
     protected readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
     protected readonly message = signal('');
-    protected readonly offerDownload = signal(false);
+    private readonly offerDownload = signal(false);
     protected readonly panelOpen = signal(false);
     private readonly outline = new JsonOutline();
     /** The document as last parsed (as loaded, or as typed). */

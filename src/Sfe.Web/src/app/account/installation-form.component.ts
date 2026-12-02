@@ -30,7 +30,7 @@ export class InstallationFormComponent implements OnInit {
     /** Shown by the setup page: the mode may still go back from External to Local. */
     readonly setup = input(false);
 
-    protected readonly saved = signal<InstallationView | null>(null);
+    private readonly saved = signal<InstallationView | null>(null);
     protected readonly settings = computed(() => this.saved() ?? this.initial());
 
     protected readonly chosenMode = signal<ServerMode>('local');

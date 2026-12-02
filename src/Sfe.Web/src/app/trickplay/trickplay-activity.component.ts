@@ -166,7 +166,7 @@ other {Creating trickplay: # videos left.}}`,
         void this.refresh();
     }
 
-    async refresh(): Promise<void> {
+    private async refresh(): Promise<void> {
         try {
             this.activity.set(await this.api.trickplayActivity(ACTIVITY_LIMIT));
             this.error.set(null);

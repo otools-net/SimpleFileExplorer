@@ -46,7 +46,7 @@ export class LogsSectionComponent {
     };
 
     protected readonly filters = signal<LogFilters>(NO_FILTERS);
-    protected readonly result = signal<LogSearchResult | null>(null);
+    private readonly result = signal<LogSearchResult | null>(null);
     protected readonly entries = signal<LogEntry[]>([]);
     protected readonly next = signal<number | null>(null);
     protected readonly loaded = signal(false);
@@ -93,7 +93,7 @@ other {Entries are kept # days.}}`,
     }
 
     /** The first page for the filters, replacing what is shown. */
-    async search(): Promise<void> {
+    protected async search(): Promise<void> {
         clearTimeout(this.typing);
         this.request?.abort();
         const request = (this.request = new AbortController());

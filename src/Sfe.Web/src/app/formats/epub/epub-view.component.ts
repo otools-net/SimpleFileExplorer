@@ -97,7 +97,7 @@ export class EpubViewComponent {
     protected readonly panelOpen = signal(false);
     protected readonly showToc = signal(readPreference(EPUB_TOC_KEY) === '1');
     protected readonly title = signal<string | null>(null);
-    protected readonly author = signal<string | null>(null);
+    private readonly author = signal<string | null>(null);
     protected readonly toc = signal<readonly EpubTocItem[]>([]);
     protected readonly place = signal<EpubPlace | null>(null);
     private handle: EpubHandle | null = null;

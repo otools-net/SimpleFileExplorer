@@ -98,12 +98,12 @@ export class TrickplayStatusComponent {
         this.stopTimer = visibleInterval(() => this.refresh(), REFRESH_MS);
     }
 
-    stop(): void {
+    private stop(): void {
         this.stopTimer?.();
         this.stopTimer = null;
     }
 
-    async refresh(): Promise<void> {
+    private async refresh(): Promise<void> {
         try {
             this.status.set(await this.api.trickplayStatus());
             this.error.set(null);

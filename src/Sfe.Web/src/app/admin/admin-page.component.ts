@@ -273,7 +273,7 @@ export class AdminPageComponent implements OnInit {
     }
 
     /** False when the user would rather stay, to save the settings changed. */
-    canLeave(): boolean {
+    private canLeave(): boolean {
         return !this.form.changed() || confirm($localize`Leave without saving? The settings you changed are lost.`);
     }
 

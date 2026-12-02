@@ -43,7 +43,7 @@ const LIST_ID = 'search-suggestions';
     templateUrl: './search-box.component.html',
 })
 export class SearchBoxComponent {
-    protected readonly store = inject(ListingStore);
+    private readonly store = inject(ListingStore);
     protected readonly search = inject(SearchBoxState);
     private readonly api = inject(Api);
     private readonly history = inject(SearchHistory);
@@ -199,7 +199,7 @@ export class SearchBoxComponent {
         this.suggesting.set(true);
     }
 
-    protected hideSuggestions(): void {
+    private hideSuggestions(): void {
         this.sequence++;
         this.options.set([]);
         this.recent.set([]);

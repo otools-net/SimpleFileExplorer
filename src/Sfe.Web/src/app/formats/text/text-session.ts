@@ -79,7 +79,7 @@ export class TextSession {
     /** The line ending a save writes: the file's (its most used), until another one is chosen. */
     readonly lineEnding = signal<string | null>(null);
     /** The encoding the file is read with: null as it seems to be, else as chosen (Reopen with encoding). */
-    readonly readEncoding = signal<string | null>(null);
+    private readonly readEncoding = signal<string | null>(null);
     /** The view follows the file's end as it grows: read only meanwhile, and no checks for changes made elsewhere. */
     readonly following = signal(false);
     /** A version changed elsewhere that the person chose to ignore: not asked about again. */
@@ -138,7 +138,7 @@ export class TextSession {
     }
 
     /** The file may be left: nothing unsaved, or the person agrees to lose it. */
-    canLeave(): boolean {
+    private canLeave(): boolean {
         if (!this.dirty() || this.discarded) return true;
         this.discarded = confirm(UNSAVED_QUESTION);
         return this.discarded;
@@ -267,7 +267,7 @@ export class TextSession {
      * Has the file changed elsewhere? Asked when not busy with something else; a version the person ignored stays
      * ignored.
      */
-    async checkDisk(): Promise<void> {
+    private async checkDisk(): Promise<void> {
         const file = this.file();
         // An entry of an archive changes with its archive: the archive view is opened again then.
         if (!file || !this.item || !this.fileSource.library || this.following() || this.saving() || this.problem())
