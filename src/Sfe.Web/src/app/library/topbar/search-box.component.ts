@@ -15,26 +15,19 @@ import { TagDetails } from '../../core/tag.models';
 import { ContextMenu, ContextMenuDirective, MenuTarget } from '../../menus/context-menu';
 import { IconComponent } from '../../shared/icon.component';
 import { TagChipComponent } from '../../tags/tag-chip.component';
-import { describeTag, TAG_TERM, termAt, termValue } from '../../tags/tags';
+import { describeTag, TagTerm, tagTermAt, termValue } from '../../tags/tags';
 import { routeParams } from '../library-route';
 import { ListingStore } from '../listing.store';
 import { SearchBoxState } from '../search-explain/search-explain.component';
 import { matchedParts, SearchHistory } from '../search-history.service';
 import { SearchHelpDialog } from './search-help.dialog';
+import { historyEntryTarget } from './search-history-menu';
 import { scopeText, scopeTitle } from './search-scope';
 import { SearchScopeMenu } from './search-scope-menu';
 
 const LIVE_SEARCH_MIN_LENGTH = 4; // search as you type once the query is longer than 3 characters
 const LIVE_SEARCH_DELAY = 300; // ms of typing pause before the search runs
 const LIST_ID = 'search-suggestions';
-
-interface TagTerm {
-    start: number;
-    end: number;
-    negation: string;
-    prefix: string;
-    text: string;
-}
 
 /**
  * The search box: searches as you type (after a pause, once the query is long enough), in the folder browsed.
@@ -176,18 +169,11 @@ export class SearchBoxComponent {
         this.store.navigate({ q }, { replace: Boolean(route.q) });
     }
 
-    /* ---------- Tag suggestions ---------- */
-
     /** The tag term (`t:`, `tag:`, `-t:`...) around the caret, if any. */
     private tagTerm(): TagTerm | null {
         const input = this.input().nativeElement;
         if (input.selectionStart !== input.selectionEnd || input.selectionStart === null) return null;
-        const caret = input.selectionStart;
-        const { start, end } = termAt(input.value, caret);
-        const match = TAG_TERM.exec(input.value.slice(start, caret));
-        return match
-            ? { start, end, negation: match[1], prefix: match[2], text: match[3].replaceAll('"', '').trim() }
-            : null;
+        return tagTermAt(input.value, input.selectionStart);
     }
 
     protected async updateSuggestions(): Promise<void> {
@@ -228,8 +214,6 @@ export class SearchBoxComponent {
         if (q && q === this.input().nativeElement.value.trim()) this.history.record(q);
     }
 
-    /* ---------- Search history ---------- */
-
     /** None is highlighted at first, so Enter still searches what was typed. */
     private showRecent(): void {
         const input = this.input().nativeElement;
@@ -254,35 +238,11 @@ export class SearchBoxComponent {
 
     /** The menu of a search of the history: search it again (here, or in a new tab), or forget it. */
     protected recentTarget(query: string): MenuTarget {
-        return {
-            kind: 'historyEntry',
-            key: `history:${query}`,
-            name: query,
-            entries: () => [
-                {
-                    id: 'search',
-                    label: $localize`Search`,
-                    icon: 'search',
-                    title: $localize`Search this again.`,
-                    run: () => this.pickRecent(query),
-                },
-                {
-                    id: 'newTab',
-                    label: $localize`Open in new tab`,
-                    icon: 'external',
-                    title: $localize`Open this search in a tab of its own.`,
-                    newTab: true,
-                    href: this.store.pageUrl(routeParams({ ...this.store.route(), q: query })),
-                },
-                {
-                    id: 'remove',
-                    label: $localize`Remove from the history`,
-                    icon: 'close',
-                    title: $localize`Forget this search on this browser.`,
-                    run: () => this.history.remove(query),
-                },
-            ],
-        };
+        return historyEntryTarget(query, {
+            search: () => this.pickRecent(query),
+            href: () => this.store.pageUrl(routeParams({ ...this.store.route(), q: query })),
+            remove: () => this.history.remove(query),
+        });
     }
 
     protected removeRecent(event: Event, query: string): void {

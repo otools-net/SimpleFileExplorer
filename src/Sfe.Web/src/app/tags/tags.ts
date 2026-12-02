@@ -55,6 +55,24 @@ export function termAt(text: string, caret: number): { start: number; end: numbe
     return { start, end };
 }
 
+/** A tag term of the search box: its bounds, its `-` (or nothing), its prefix and the name typed, unquoted. */
+export interface TagTerm {
+    start: number;
+    end: number;
+    negation: string;
+    prefix: string;
+    text: string;
+}
+
+/** The tag term (`t:`, `tag:`, `-t:`...) around `caret`, its name read up to the caret; null outside one. */
+export function tagTermAt(text: string, caret: number): TagTerm | null {
+    const { start, end } = termAt(text, caret);
+    const match = TAG_TERM.exec(text.slice(start, caret));
+    return match
+        ? { start, end, negation: match[1], prefix: match[2], text: match[3].replaceAll('"', '').trim() }
+        : null;
+}
+
 /** A tag name as a search term value: quoted when it holds a separator. */
 export function termValue(name: string): string {
     return /[\s,"]/.test(name) ? `"${name.replaceAll('"', '')}"` : name;

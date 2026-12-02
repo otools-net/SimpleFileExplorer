@@ -1,5 +1,5 @@
 import { tag } from '../../testing/fakes';
-import { describeTag, removedFrom, TAG_TERM, tagQuery, termAt, termValue, textOn } from './tags';
+import { describeTag, removedFrom, TAG_TERM, tagQuery, tagTermAt, termAt, termValue, textOn } from './tags';
 
 describe('tags', () => {
     it('says what deleting a tag takes it off: library files counted, connection files named', () => {
@@ -105,6 +105,26 @@ describe('tags', () => {
 
         it('runs to the end of the text when a quote is left open', () => {
             expect(at('x t:"Science Fi|ction y, z')).toBe('t:"Science Fiction y, z');
+        });
+    });
+
+    describe('tagTermAt', () => {
+        const at = (text: string) => tagTermAt(text.replace('|', ''), text.indexOf('|'));
+
+        it('reads the tag term around the caret, its name up to the caret and unquoted', () => {
+            expect(at('cat -TAG:"Science Fi|ction" dog')).toEqual({
+                start: 4,
+                end: 26,
+                negation: '-',
+                prefix: 'TAG:',
+                text: 'Science Fi',
+            });
+            expect(at('t:|')).toEqual({ start: 0, end: 2, negation: '', prefix: 't:', text: '' });
+        });
+
+        it('is null outside a tag term', () => {
+            expect(at('cat| t:dog')).toBeNull();
+            expect(at('e:mp|4')).toBeNull();
         });
     });
 
