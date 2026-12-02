@@ -2174,7 +2174,7 @@
         <note category="location">src/app/formats/json/json-texts.ts:25</note>
         <note category="location">src/app/formats/pdf/pdf-view.component.html:188,191</note>
         <note category="location">src/app/library/folder-link-menu.ts:68</note>
-        <note category="location">src/app/menus/context-menu.ts:305</note>
+        <note category="location">src/app/menus/page-menus.ts:13</note>
         <note category="location">src/app/notifications/task-notices.ts:63</note>
       </notes>
       <segment>
@@ -3823,7 +3823,7 @@ Space “Holiday photos”
         <note category="location">src/app/account/setup-page.component.html:138,139</note>
         <note category="location">src/app/account/setup-page.component.html:278,279</note>
         <note category="location">src/app/menus/context-menu.html:28,29</note>
-        <note category="location">src/app/menus/context-menu.ts:338</note>
+        <note category="location">src/app/menus/page-menus.ts:46</note>
         <note category="location">src/app/wizards/wizard.component.html:129,130</note>
       </notes>
       <segment>
@@ -11683,8 +11683,8 @@ Space “Holiday photos”
         <note category="location">src/app/library/quick-links/quick-link-menu.ts:87</note>
         <note category="location">src/app/library/topbar/search-box.component.ts:271</note>
         <note category="location">src/app/library/viewer/viewer-menu.ts:195</note>
-        <note category="location">src/app/menus/context-menu.ts:312</note>
-        <note category="location">src/app/menus/context-menu.ts:352</note>
+        <note category="location">src/app/menus/page-menus.ts:20</note>
+        <note category="location">src/app/menus/page-menus.ts:60</note>
         <note category="location">src/app/tracking/tracking-parts.ts:96</note>
       </notes>
       <segment>
@@ -16901,7 +16901,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/formats/text/text-edit-bar.component.html:13,14</note>
         <note category="location">src/app/formats/text/text-edit-bar.component.html:54,55</note>
-        <note category="location">src/app/menus/context-menu.ts:345</note>
+        <note category="location">src/app/menus/page-menus.ts:53</note>
         <note category="description">read the file again</note>
       </notes>
       <segment>
@@ -18133,7 +18133,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/library/folder-menu.ts:296</note>
         <note category="location">src/app/library/viewer/viewer-menu.ts:98</note>
-        <note category="location">src/app/menus/context-menu.ts:372</note>
+        <note category="location">src/app/menus/context-menu.service.ts:142</note>
         <note category="location">src/app/player/player-page.component.ts:148</note>
       </notes>
       <segment>
@@ -18144,7 +18144,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/library/folder-menu.ts:298</note>
         <note category="location">src/app/library/viewer/viewer-menu.ts:100</note>
-        <note category="location">src/app/menus/context-menu.ts:374</note>
+        <note category="location">src/app/menus/context-menu.service.ts:144</note>
         <note category="location">src/app/player/player-page.component.ts:150</note>
       </notes>
       <segment>
@@ -22072,81 +22072,9 @@ The search index is updated in the background. This can take a while on large fo
         <source>Go back to the other actions (Left arrow).</source>
       </segment>
     </unit>
-    <unit id="968057188453731867">
-      <notes>
-        <note category="location">src/app/menus/context-menu.ts:307</note>
-      </notes>
-      <segment>
-        <source>Follow this link.</source>
-      </segment>
-    </unit>
-    <unit id="5863774907239740197">
-      <notes>
-        <note category="location">src/app/menus/context-menu.ts:314</note>
-      </notes>
-      <segment>
-        <source>Follow this link in a tab of its own.</source>
-      </segment>
-    </unit>
-    <unit id="689595148755320357">
-      <notes>
-        <note category="location">src/app/menus/context-menu.ts:320</note>
-      </notes>
-      <segment>
-        <source>Copy link address</source>
-      </segment>
-    </unit>
-    <unit id="7999377919751765759">
-      <notes>
-        <note category="location">src/app/menus/context-menu.ts:322</note>
-      </notes>
-      <segment>
-        <source>Copy where this link goes.</source>
-      </segment>
-    </unit>
-    <unit id="4851155555791726645">
-      <notes>
-        <note category="location">src/app/menus/context-menu.ts:340</note>
-      </notes>
-      <segment>
-        <source>Go back to the page before this one.</source>
-      </segment>
-    </unit>
-    <unit id="5107127083591690378">
-      <notes>
-        <note category="location">src/app/menus/context-menu.ts:347</note>
-      </notes>
-      <segment>
-        <source>Load this page again.</source>
-      </segment>
-    </unit>
-    <unit id="4040272296705871077">
-      <notes>
-        <note category="location">src/app/menus/context-menu.ts:354</note>
-      </notes>
-      <segment>
-        <source>Open this page in a tab of its own.</source>
-      </segment>
-    </unit>
-    <unit id="8771040483576518598">
-      <notes>
-        <note category="location">src/app/menus/context-menu.ts:360</note>
-      </notes>
-      <segment>
-        <source>Copy page link</source>
-      </segment>
-    </unit>
-    <unit id="1633178379636239338">
-      <notes>
-        <note category="location">src/app/menus/context-menu.ts:362</note>
-      </notes>
-      <segment>
-        <source>Copy the address of this page.</source>
-      </segment>
-    </unit>
     <unit id="6892841920438651162">
       <notes>
-        <note category="location">src/app/menus/context-menu.ts:615</note>
+        <note category="location">src/app/menus/context-menu.ts:67</note>
       </notes>
       <segment>
         <source>Actions for “<ph id="0" equiv="name" disp="this.menu.open()?.target.name ?? &apos;&apos;"/>”</source>
@@ -22158,6 +22086,78 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>Show the actions that don&apos;t fit here.</source>
+      </segment>
+    </unit>
+    <unit id="968057188453731867">
+      <notes>
+        <note category="location">src/app/menus/page-menus.ts:15</note>
+      </notes>
+      <segment>
+        <source>Follow this link.</source>
+      </segment>
+    </unit>
+    <unit id="5863774907239740197">
+      <notes>
+        <note category="location">src/app/menus/page-menus.ts:22</note>
+      </notes>
+      <segment>
+        <source>Follow this link in a tab of its own.</source>
+      </segment>
+    </unit>
+    <unit id="689595148755320357">
+      <notes>
+        <note category="location">src/app/menus/page-menus.ts:28</note>
+      </notes>
+      <segment>
+        <source>Copy link address</source>
+      </segment>
+    </unit>
+    <unit id="7999377919751765759">
+      <notes>
+        <note category="location">src/app/menus/page-menus.ts:30</note>
+      </notes>
+      <segment>
+        <source>Copy where this link goes.</source>
+      </segment>
+    </unit>
+    <unit id="4851155555791726645">
+      <notes>
+        <note category="location">src/app/menus/page-menus.ts:48</note>
+      </notes>
+      <segment>
+        <source>Go back to the page before this one.</source>
+      </segment>
+    </unit>
+    <unit id="5107127083591690378">
+      <notes>
+        <note category="location">src/app/menus/page-menus.ts:55</note>
+      </notes>
+      <segment>
+        <source>Load this page again.</source>
+      </segment>
+    </unit>
+    <unit id="4040272296705871077">
+      <notes>
+        <note category="location">src/app/menus/page-menus.ts:62</note>
+      </notes>
+      <segment>
+        <source>Open this page in a tab of its own.</source>
+      </segment>
+    </unit>
+    <unit id="8771040483576518598">
+      <notes>
+        <note category="location">src/app/menus/page-menus.ts:68</note>
+      </notes>
+      <segment>
+        <source>Copy page link</source>
+      </segment>
+    </unit>
+    <unit id="1633178379636239338">
+      <notes>
+        <note category="location">src/app/menus/page-menus.ts:70</note>
+      </notes>
+      <segment>
+        <source>Copy the address of this page.</source>
       </segment>
     </unit>
     <unit id="5244908902385589051">
