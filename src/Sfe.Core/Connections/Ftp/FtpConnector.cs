@@ -15,6 +15,7 @@ namespace Otools.Net.Sfe.Core.Connections.Ftp;
 /// </summary>
 public sealed class FtpConnector : IFtpConnector
 {
+    /// <inheritdoc/>
     public async Task<IFileServerSession> ConnectAsync(
         FtpCredentials credentials,
         ConnectionOptions options,

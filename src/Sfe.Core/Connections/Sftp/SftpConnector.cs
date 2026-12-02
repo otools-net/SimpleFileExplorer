@@ -20,6 +20,7 @@ public sealed class SftpConnector : ISftpConnector
     /// <summary>How often an open session tells the server it is there.</summary>
     public static readonly TimeSpan KeepAlive = TimeSpan.FromSeconds(30);
 
+    /// <inheritdoc/>
     public async Task<IFileServerSession> ConnectAsync(
         SftpCredentials credentials,
         ConnectionOptions options,

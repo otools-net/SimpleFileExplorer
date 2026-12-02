@@ -4,10 +4,13 @@ namespace Otools.Net.Sfe.Core.Connections.Sftp;
 /// Where an SFTP connection goes, as typed: <c>host</c>, <c>host:port</c>, <c>[::1]:2222</c> or
 /// <c>sftp://host:port/folder</c>. No name or password in it, no query.
 /// </summary>
+/// <param name="Host">The server's name or address.</param>
+/// <param name="Port">Its port: the one typed, or the usual one.</param>
 /// <param name="Folder">The server's folder typed after the host (absolute, decoded); null for the account's home.
 /// </param>
 public sealed record SftpAddress(string Host, int Port, string? Folder)
 {
+    /// <summary>The usual port of SSH.</summary>
     public const int DefaultPort = 22;
 
     /// <summary>What was typed, read; null when it isn't an SFTP server's address.</summary>

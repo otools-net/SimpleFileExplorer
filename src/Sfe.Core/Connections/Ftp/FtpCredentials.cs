@@ -16,14 +16,19 @@ public sealed record FtpCredentials
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
     };
 
+    /// <summary>The server's name or address.</summary>
     public required string Host { get; init; }
 
+    /// <summary>Its port.</summary>
     public int Port { get; init; } = FtpAddress.DefaultPort;
 
+    /// <summary>How the connection is protected.</summary>
     public FtpSecurity Security { get; init; }
 
+    /// <summary>The account's name.</summary>
     public required string Name { get; init; }
 
+    /// <summary>Its password.</summary>
     public required string Password { get; init; }
 
     /// <summary>
@@ -36,8 +41,13 @@ public sealed record FtpCredentials
     /// <summary>The server's folder the connection is on (absolute): the address's, or the account's home.</summary>
     public string? Folder { get; init; }
 
+    /// <summary>The credentials as stored (JSON).</summary>
     public string Write() => JsonSerializer.Serialize(this, Json);
 
+    /// <summary>
+    /// Credentials as stored; a text that isn't throws a <see cref="RemoteStorageException"/>: the connection has to
+    /// sign in again.
+    /// </summary>
     public static FtpCredentials Read(string text)
     {
         try

@@ -6,6 +6,9 @@ namespace Otools.Net.Sfe.Core.Connections.WebDav;
 /// What a WebDAV connection keeps (protected, as every connection's credentials): the folder's address as typed and
 /// checked (<see cref="AddressOf"/>), the name and the password. Sent as HTTP Basic authentication, over https only.
 /// </summary>
+/// <param name="Address">The folder's WebDAV address, as typed and checked.</param>
+/// <param name="Name">The account's name.</param>
+/// <param name="Password">Its password (an app password on Nextcloud).</param>
 /// <param name="Server">A Nextcloud connection's server address (ending in <c>/</c>: its previews are there), the
 /// folder's being its WebDAV address; null for a plain WebDAV server.</param>
 internal sealed record WebDavCredentials(string Address, string Name, string Password, string? Server = null)

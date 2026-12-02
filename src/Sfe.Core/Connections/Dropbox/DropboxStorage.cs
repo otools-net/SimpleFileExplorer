@@ -21,6 +21,7 @@ public sealed class DropboxStorage : IRemoteStorage
     private readonly HttpClient _http;
     private readonly string _root;
 
+    /// <param name="client">Calls Dropbox's API, signed in.</param>
     /// <param name="http">Made by <see cref="OutboundPolicy"/> for <see cref="DropboxProvider.Rule"/>; disposed with
     /// this.</param>
     /// <param name="rootPath">The connection's root folder (<see cref="RemotePaths"/>, no leading slash).</param>
@@ -31,6 +32,7 @@ public sealed class DropboxStorage : IRemoteStorage
         _root = rootPath.Length == 0 ? "" : "/" + rootPath;
     }
 
+    /// <inheritdoc/>
     public async Task<RemotePage> ListAsync(string path, string? cursor, CancellationToken cancellationToken)
     {
         var result = await DropboxErrors.CallAsync(() =>
@@ -44,6 +46,7 @@ public sealed class DropboxStorage : IRemoteStorage
         );
     }
 
+    /// <inheritdoc/>
     public async Task<RemoteItem?> GetAsync(string path, CancellationToken cancellationToken)
     {
         // Dropbox has no metadata for its own root, nor does a connection need it for its root.
@@ -60,6 +63,7 @@ public sealed class DropboxStorage : IRemoteStorage
         }
     }
 
+    /// <inheritdoc/>
     public async Task<RemoteContent> OpenReadAsync(string path, RemoteRange? range, CancellationToken cancellationToken)
     {
         if (range is null)
@@ -73,6 +77,7 @@ public sealed class DropboxStorage : IRemoteStorage
         return await ReadRangeAsync(link.Link, (long)link.Metadata.Size, range, cancellationToken);
     }
 
+    /// <inheritdoc/>
     public async Task<RemoteContent?> ThumbnailAsync(string path, int size, CancellationToken cancellationToken)
     {
         if (await DropboxThumbnails.OneAsync(_client, DropboxPath(path), size) is not { } thumbnail)
@@ -81,12 +86,14 @@ public sealed class DropboxStorage : IRemoteStorage
         return new RemoteContent(new MemoryStream(bytes), bytes.Length, bytes.Length, ContentType: "image/jpeg");
     }
 
+    /// <inheritdoc/>
     public Task<IReadOnlyList<RemoteThumbnail?>> ThumbnailsAsync(
         IReadOnlyList<string> paths,
         int size,
         CancellationToken cancellationToken
     ) => DropboxThumbnails.GetAsync(_client, [.. paths.Select(DropboxPath)], size);
 
+    /// <inheritdoc/>
     public async Task<RemoteChanges> ChangesAsync(string? cursor, CancellationToken cancellationToken)
     {
         if (cursor is null)
@@ -108,6 +115,7 @@ public sealed class DropboxStorage : IRemoteStorage
         }
     }
 
+    /// <inheritdoc/>
     public async Task<RemoteSpace?> SpaceAsync(CancellationToken cancellationToken)
     {
         var usage = await DropboxErrors.CallAsync(() => _client.Users.GetSpaceUsageAsync());
@@ -118,6 +126,7 @@ public sealed class DropboxStorage : IRemoteStorage
         return new RemoteSpace((long)usage.Used, total is { } t ? (long)t : null);
     }
 
+    /// <inheritdoc/>
     public async Task<string> BeginUploadAsync(string path, long length, CancellationToken cancellationToken)
     {
         // Sequential: the parts come in order, of any size (a concurrent session wants multiples of 4 MiB).
@@ -128,6 +137,7 @@ public sealed class DropboxStorage : IRemoteStorage
         return started.SessionId;
     }
 
+    /// <inheritdoc/>
     public async Task AppendUploadAsync(string upload, long offset, Stream part, CancellationToken cancellationToken)
     {
         // The SDK sends the body once (no retries): a part of known length, buffered when it is a request's body.
@@ -143,6 +153,7 @@ public sealed class DropboxStorage : IRemoteStorage
         }
     }
 
+    /// <inheritdoc/>
     public async Task<RemoteItem> FinishUploadAsync(
         string upload,
         RemoteUploadTarget target,
@@ -162,6 +173,7 @@ public sealed class DropboxStorage : IRemoteStorage
         return ToItem(file);
     }
 
+    /// <inheritdoc/>
     public async Task<RemoteItem> CreateFolderAsync(string path, CancellationToken cancellationToken)
     {
         var created = await DropboxErrors.CallAsync(() =>
@@ -170,6 +182,7 @@ public sealed class DropboxStorage : IRemoteStorage
         return ToItem(created.Metadata);
     }
 
+    /// <inheritdoc/>
     public Task<RemoteItem> MoveAsync(
         string from,
         string to,
@@ -177,6 +190,7 @@ public sealed class DropboxStorage : IRemoteStorage
         CancellationToken cancellationToken
     ) => RelocateAsync(from, to, conflict, move: true, cancellationToken);
 
+    /// <inheritdoc/>
     public Task<RemoteItem> CopyAsync(
         string from,
         string to,
@@ -184,6 +198,7 @@ public sealed class DropboxStorage : IRemoteStorage
         CancellationToken cancellationToken
     ) => RelocateAsync(from, to, conflict, move: false, cancellationToken);
 
+    /// <inheritdoc/>
     public async Task DeleteAsync(string path, CancellationToken cancellationToken)
     {
         // Dropbox's root, or the connection's, is never deleted through it.
@@ -192,6 +207,7 @@ public sealed class DropboxStorage : IRemoteStorage
         await DropboxErrors.CallAsync(() => _client.Files.DeleteV2Async(DropboxPath(path)));
     }
 
+    /// <inheritdoc/>
     public ValueTask DisposeAsync()
     {
         _client.Dispose();

@@ -23,15 +23,19 @@ public sealed class CachedContent : IDisposable
     /// <summary>The cache's folder (<see cref="ConnectionCacheStore.Folder"/>) the file is in.</summary>
     public string Root => _store.Folder;
 
+    /// <summary>The file's full path in the cache.</summary>
     public string FullPath { get; }
 
+    /// <summary>What the file is known by in the cache.</summary>
     public RemoteCacheKey Key { get; }
 
+    /// <summary>Its size in bytes.</summary>
     public long Size { get; }
 
     /// <summary>The kind of media its bytes are (<see cref="MediaSniffer"/>); null when they are none.</summary>
     public ItemKind? Media { get; }
 
+    /// <inheritdoc/>
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _released, 1) == 0)

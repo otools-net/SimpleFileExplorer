@@ -15,10 +15,13 @@ public sealed record SftpCredentials
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     };
 
+    /// <summary>The server's name or address.</summary>
     public required string Host { get; init; }
 
+    /// <summary>Its port.</summary>
     public int Port { get; init; } = SftpAddress.DefaultPort;
 
+    /// <summary>The account's name.</summary>
     public required string Name { get; init; }
 
     /// <summary>Null when signing in with a key.</summary>
@@ -39,8 +42,13 @@ public sealed record SftpCredentials
     /// <summary>The server's folder the connection is on (absolute): the address's, or the account's home.</summary>
     public string? Folder { get; init; }
 
+    /// <summary>The credentials as stored (JSON).</summary>
     public string Write() => JsonSerializer.Serialize(this, Json);
 
+    /// <summary>
+    /// Credentials as stored; a text that isn't throws a <see cref="RemoteStorageException"/>: the connection has to
+    /// sign in again.
+    /// </summary>
     public static SftpCredentials Read(string text)
     {
         try

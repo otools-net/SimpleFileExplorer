@@ -10,6 +10,7 @@ namespace Otools.Net.Sfe.Core.Connections.Dropbox;
 /// </summary>
 public sealed class DropboxProvider(OutboundPolicy outbound, ProviderSecrets secrets) : IConnectionProvider
 {
+    /// <summary>The kind of Dropbox connections, as stored.</summary>
     public const string DropboxKind = "dropbox";
 
     /// <summary>
@@ -50,12 +51,18 @@ public sealed class DropboxProvider(OutboundPolicy outbound, ProviderSecrets sec
         "files.content.write",
     ];
 
+    /// <inheritdoc/>
     public string Kind => DropboxKind;
+
+    /// <inheritdoc/>
     public string Name => "Dropbox";
+
+    /// <inheritdoc/>
     public string Icon => "globe";
 
     ProviderApp? IConnectionProvider.App => App;
 
+    /// <inheritdoc/>
     public ProviderCapabilities Capabilities { get; } =
         new()
         {
@@ -73,11 +80,13 @@ public sealed class DropboxProvider(OutboundPolicy outbound, ProviderSecrets sec
             ReadOnlyItems = true,
         };
 
+    /// <inheritdoc/>
     public IReadOnlyList<SignInMethod> SignInMethods(ConnectionOptions options) =>
         options.AppValue(DropboxKind, "appKey") is null
             ? []
             : [new(SignInKind.OAuthRedirect, []), new(SignInKind.OAuthCode, [])];
 
+    /// <inheritdoc/>
     public Task<SignInStep> BeginSignInAsync(SignInStart start, CancellationToken cancellationToken)
     {
         var key = AppKey(start.Options);
@@ -103,6 +112,7 @@ public sealed class DropboxProvider(OutboundPolicy outbound, ProviderSecrets sec
         return Task.FromResult(new SignInStep(null, address.AbsoluteUri, verifier, fields));
     }
 
+    /// <inheritdoc/>
     public async Task<ConnectionGrant> CompleteSignInAsync(
         SignInCompletion completion,
         CancellationToken cancellationToken
@@ -147,6 +157,7 @@ public sealed class DropboxProvider(OutboundPolicy outbound, ProviderSecrets sec
         return new DropboxStorage(client, http, rootPath);
     }
 
+    /// <inheritdoc/>
     public async Task<ProviderTest> TestAsync(ConnectionOptions options, CancellationToken cancellationToken)
     {
         if (options.AppValue(DropboxKind, "appKey") is not { } key)

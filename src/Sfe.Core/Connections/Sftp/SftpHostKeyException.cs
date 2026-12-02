@@ -7,5 +7,6 @@ namespace Otools.Net.Sfe.Core.Connections.Sftp;
 /// <param name="seen">The key shown: its type and fingerprint (<c>ssh-ed25519 SHA256:…</c>).</param>
 public sealed class SftpHostKeyException(string seen) : Exception("The SFTP server's key is not the one accepted.")
 {
+    /// <summary>The key shown: its type and fingerprint.</summary>
     public string Seen { get; } = seen;
 }

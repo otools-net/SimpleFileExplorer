@@ -11,6 +11,7 @@ namespace Otools.Net.Sfe.Core.Connections.WebDav;
 /// </summary>
 public sealed class WebDavProvider(OutboundPolicy outbound, SpooledUploads spools) : IConnectionProvider
 {
+    /// <summary>The kind of WebDAV connections, as stored.</summary>
     public const string WebDavKind = "webdav";
 
     /// <summary>What a person types to connect.</summary>
@@ -23,8 +24,13 @@ public sealed class WebDavProvider(OutboundPolicy outbound, SpooledUploads spool
         ]
     );
 
+    /// <inheritdoc/>
     public string Kind => WebDavKind;
+
+    /// <inheritdoc/>
     public string Name => "WebDAV";
+
+    /// <inheritdoc/>
     public string Icon => "globe";
 
     /// <summary>
@@ -42,6 +48,7 @@ public sealed class WebDavProvider(OutboundPolicy outbound, SpooledUploads spool
             FreeSpace = true,
         };
 
+    /// <inheritdoc/>
     public IReadOnlyList<SignInMethod> SignInMethods(ConnectionOptions options) => [Method];
 
     /// <summary>
@@ -70,11 +77,13 @@ public sealed class WebDavProvider(OutboundPolicy outbound, SpooledUploads spool
         return new SignInStep(new ConnectionGrant(credentials.Write(), account, $"{name}@{credentials.Base}"));
     }
 
+    /// <inheritdoc/>
     public Task<ConnectionGrant> CompleteSignInAsync(
         SignInCompletion completion,
         CancellationToken cancellationToken
     ) => throw new RemoteStorageException(RemoteErrorKind.NotSupported, "WebDAV signs in in one step.");
 
+    /// <inheritdoc/>
     public IRemoteStorage Open(string credentials, string rootPath, ConnectionOptions options)
     {
         var read = WebDavCredentials.Read(credentials);
@@ -82,6 +91,7 @@ public sealed class WebDavProvider(OutboundPolicy outbound, SpooledUploads spool
         return new WebDavStorage(new WebDavApi(http, read), spools, http, rootPath);
     }
 
+    /// <inheritdoc/>
     public Task<ProviderTest> TestAsync(ConnectionOptions options, CancellationToken cancellationToken) =>
         Task.FromResult(
             new ProviderTest(true, "Nothing to set up: each person types their WebDAV server's address to connect.")
