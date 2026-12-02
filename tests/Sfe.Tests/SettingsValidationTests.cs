@@ -1,6 +1,9 @@
 using System.Collections;
 using System.Reflection;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Browsing;
+using Otools.Net.Sfe.Core.Options.Server;
+using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Settings;
 using Otools.Net.Sfe.Core.Settings.Models;
 

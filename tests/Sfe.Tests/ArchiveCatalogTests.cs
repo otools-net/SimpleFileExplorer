@@ -5,7 +5,7 @@ using Microsoft.Data.Sqlite;
 using Otools.Net.Sfe.Core.Files.Compression;
 using Otools.Net.Sfe.Core.Files.Compression.Catalogs;
 using Otools.Net.Sfe.Core.Files.Compression.Reading;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.FileHandling;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;

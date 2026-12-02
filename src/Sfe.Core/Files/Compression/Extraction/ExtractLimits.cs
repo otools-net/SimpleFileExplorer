@@ -3,7 +3,7 @@ using Otools.Net.Sfe.Core.Files.Compression.Reading;
 namespace Otools.Net.Sfe.Core.Files.Compression.Extraction;
 
 /// <summary>What an extraction leaves out or stops at.</summary>
-/// <param name="MaxDepth">Folders nested at most (<see cref="Options.ArchiveOptions.MaxDepth"/>).</param>
+/// <param name="MaxDepth">Folders nested at most (<see cref="Options.FileHandling.ArchiveOptions.MaxDepth"/>).</param>
 /// <param name="MaxEntries">Entries read at most; past it the extraction stops and says so.</param>
 /// <param name="MaxCompressionRatio">A file claiming more than this many times its packed size is left out.</param>
 /// <param name="PortableNames">Names Windows refuses are left out on other systems too

@@ -2,7 +2,7 @@
 
 Code: `Core/Access/AccessTokens.cs`, `AccessTokenSecret`, `AccessTokenModels`, `AccessTokenRights`,
 `Core/Data/Entities/Access/AccessToken.cs`, `Data/AccessMigrations/20261114172624_AccessTokens`,
-`Core/Options/AccessTokenOptions`, `Core/Settings/Models/AccessTokenSettings`; `Sfe.Api/Security/AccessTokenAuthentication`,
+`Core/Options/Accounts/AccessTokenOptions`, `Core/Settings/Models/AccessTokenSettings`; `Sfe.Api/Security/AccessTokenAuthentication`,
 `BearerTokens`, `CurrentAccess`, `RequestGuard`, `SessionOnlyRoutes`, `SessionOnlyMetadata`, `AccessTokenAudit`,
 `JobToken`, `FileJobAccess`, `ConnectionJobAccess`; `Endpoints/TokenEndpoints`, `TokenAdministration`,
 `AccessTokensConfig`, `ApiDocument`; client `src/app/tokens/`, `core/access-token.models.ts`,

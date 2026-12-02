@@ -3,6 +3,7 @@ using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Tasks;
 using Otools.Net.Sfe.Core.Thumbnails;

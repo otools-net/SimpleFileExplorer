@@ -126,11 +126,11 @@ console.log(`log categories recorded: ${logged}`);
 
 /** The file saw the moved types through the old namespace (its own, a child's, or a using) and names one. */
 function needsUsing(text) {
-    const ns = namespaceOf(text);
-    if (!ns || ns === newNamespace || ns.startsWith(newNamespace + '.')) return false;
+    // No namespace (Program.cs's top-level statements): only its usings let it see the types.
+    const ns = namespaceOf(text) ?? '';
+    if (ns === newNamespace || ns.startsWith(newNamespace + '.')) return false;
     const sees =
-        ns === oldNamespace ||
-        ns.startsWith(oldNamespace + '.') ||
+        (ns !== '' && (ns === oldNamespace || ns.startsWith(oldNamespace + '.'))) ||
         new RegExp(`^\\s*(?:global\\s+)?using\\s+${escape(oldNamespace)}\\s*;`, 'm').test(text);
     if (!sees || new RegExp(`^using\\s+${escape(newNamespace)}\\s*;`, 'm').test(text)) return false;
     // Comments too: a cref names the type as code does.

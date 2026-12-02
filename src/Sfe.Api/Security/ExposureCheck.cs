@@ -6,7 +6,9 @@ using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Logs;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Accounts;
+using Otools.Net.Sfe.Core.Options.Email;
+using Otools.Net.Sfe.Core.Options.FileHandling;
 
 namespace Otools.Net.Sfe.Api.Security;
 

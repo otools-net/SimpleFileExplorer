@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Server;
 using Otools.Net.Sfe.Core.Settings.Levels;
 
 namespace Otools.Net.Sfe.Core.Connections;

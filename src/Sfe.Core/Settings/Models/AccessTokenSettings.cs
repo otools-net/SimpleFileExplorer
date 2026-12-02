@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Accounts;
 
 namespace Otools.Net.Sfe.Core.Settings.Models;
 

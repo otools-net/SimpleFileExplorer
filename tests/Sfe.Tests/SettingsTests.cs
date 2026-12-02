@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Browsing;
 using Otools.Net.Sfe.Core.Search;
 using Otools.Net.Sfe.Core.Settings;
 using Otools.Net.Sfe.Core.Settings.Levels;
@@ -187,7 +188,7 @@ public sealed class SettingsTests
         var fileTypes = Settings.Get().Values.FileTypes;
         CollectionAssert.AreEqual(new[] { "jpg" }, fileTypes.Images, "Configured: no default added.");
         CollectionAssert.AreEqual(
-            Otools.Net.Sfe.Core.Options.FileTypeOptions.DefaultVideos,
+            Otools.Net.Sfe.Core.Options.FileHandling.FileTypeOptions.DefaultVideos,
             fileTypes.Videos,
             "Not configured: defaults."
         );

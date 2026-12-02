@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Accounts;
 
 namespace Otools.Net.Sfe.Core.Access;
 

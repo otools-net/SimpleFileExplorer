@@ -2,6 +2,8 @@ using Microsoft.Data.Sqlite;
 using Otools.Net.Sfe.Core;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Accounts;
+using Otools.Net.Sfe.Core.Options.Server;
 using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Api.Security;

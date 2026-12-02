@@ -213,7 +213,7 @@ public sealed class ConnectionSignInFlow(
         return made.Status == AccessStatus.Ok ? AccessResult<SignInDone>.Ok(new(made.Value!)) : made.As<SignInDone>();
     }
 
-    private Options.ConnectionOptions Options() => settings.ServerLevel().Connections;
+    private Options.Server.ConnectionOptions Options() => settings.ServerLevel().Connections;
 
     /// <summary>What a request asks to make: its owner or library from the session, its groups the library's.</summary>
     private static ConnectionDraft DraftOf(ConnectRequest request, SignInContext context) =>

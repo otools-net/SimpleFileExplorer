@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Accounts;
+using Otools.Net.Sfe.Core.Options.FileHandling;
 using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Api.Security;

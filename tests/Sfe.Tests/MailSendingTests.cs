@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.DataProtection;
 using MimeKit;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Mail;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Email;
 
 namespace Otools.Net.Sfe.Tests;
 

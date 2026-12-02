@@ -5,7 +5,7 @@ using Otools.Net.Sfe.Api.Maintenance;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Logs;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Accounts;
 using Otools.Net.Sfe.Core.Upgrades;
 
 namespace Otools.Net.Sfe.Api.Endpoints;

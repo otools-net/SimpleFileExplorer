@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Primitives;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Settings.Levels;
 
 namespace Otools.Net.Sfe.Api.Security;

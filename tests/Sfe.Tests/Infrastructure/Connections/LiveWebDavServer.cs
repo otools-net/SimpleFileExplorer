@@ -3,7 +3,7 @@ using System.Security.Cryptography.X509Certificates;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Nextcloud;
 using Otools.Net.Sfe.Core.Connections.WebDav;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Server;
 
 namespace Otools.Net.Sfe.Tests.Infrastructure;
 

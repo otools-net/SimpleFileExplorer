@@ -41,7 +41,7 @@ public sealed class OutboundPolicy(Func<HttpMessageHandler>? transport = null)
     /// Refuses a host typed by a person that <c>Sfe:Connections:AllowedHosts</c> doesn't name (audit B8).
     /// </summary>
     /// <exception cref="RemoteStorageException"><see cref="RemoteErrorKind.Refused"/>.</exception>
-    public static void CheckTypedHost(string host, Options.ConnectionOptions options)
+    public static void CheckTypedHost(string host, Options.Server.ConnectionOptions options)
     {
         if (!OutboundRule.AllowsTyped(options.AllowedHosts, host))
         {

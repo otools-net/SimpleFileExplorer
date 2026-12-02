@@ -1,7 +1,7 @@
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.FileServers;
 using Otools.Net.Sfe.Core.Connections.Ftp;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Server;
 
 namespace Otools.Net.Sfe.Tests.Infrastructure;
 

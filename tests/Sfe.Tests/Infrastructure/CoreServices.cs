@@ -7,7 +7,7 @@ using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Indexing;
 using Otools.Net.Sfe.Core.Data;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Server;
 using Otools.Net.Sfe.Core.Settings.Levels;
 using Otools.Net.Sfe.Core.Transfers;
 

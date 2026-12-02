@@ -6,6 +6,7 @@ using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.FileHandling;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Tagging;
 using static Otools.Net.Sfe.Core.FileTracking.RelinkCandidates;

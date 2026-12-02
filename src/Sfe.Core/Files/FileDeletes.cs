@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Indexing;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.FileHandling;
 using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Core.Files;

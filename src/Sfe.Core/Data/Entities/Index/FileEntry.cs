@@ -23,7 +23,8 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
 
     /// <summary>
     /// Pixel width of an image or video, as shown (turned by its orientation metadata); 0 when it could not be read,
-    /// null when not read yet (other kinds of files, <see cref="Options.ScanOptions.ReadResolution"/> off, no ffmpeg).
+    /// null when not read yet (other kinds of files, <see cref="Options.Browsing.ScanOptions.ReadResolution"/> off, no
+    /// ffmpeg).
     /// </summary>
     public int? Width { get; set; }
 

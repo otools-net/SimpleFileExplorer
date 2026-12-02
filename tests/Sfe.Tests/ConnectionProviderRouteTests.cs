@@ -388,7 +388,7 @@ public sealed class ConnectionProviderRouteTests
 
         settings.Normalize();
         var keys = SettingKeys.Flatten(SettingKeys.ToJson(new EditableSettings { Connections = settings })).Keys;
-        var options = new Otools.Net.Sfe.Core.Options.ConnectionOptions();
+        var options = new Otools.Net.Sfe.Core.Options.Server.ConnectionOptions();
         settings.ApplyTo(options);
 
         Assert.AreEqual("abc", settings.AppValue("dropbox", "appKey"));

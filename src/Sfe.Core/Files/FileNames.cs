@@ -5,8 +5,8 @@ namespace Otools.Net.Sfe.Core.Files;
 /// <summary>
 /// The names file management gives files and folders (agents/docs/features/file-names.md): one name, never a path, and
 /// one every system that may hold the library can store. A Windows server always refuses what Windows refuses; a Linux
-/// server too when names must be portable (<see cref="Options.FileManagementOptions.PortableNames"/>, the default),
-/// otherwise only what Linux refuses.
+/// server too when names must be portable (<see cref="Options.FileHandling.FileManagementOptions.PortableNames"/>, the
+/// default), otherwise only what Linux refuses.
 /// </summary>
 public static class FileNames
 {

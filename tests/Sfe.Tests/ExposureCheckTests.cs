@@ -7,7 +7,9 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Accounts;
+using Otools.Net.Sfe.Core.Options.Email;
+using Otools.Net.Sfe.Core.Options.FileHandling;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;

@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Streaming;
 
 namespace Otools.Net.Sfe.Api.Endpoints;

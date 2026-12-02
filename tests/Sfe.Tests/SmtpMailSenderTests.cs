@@ -3,7 +3,7 @@ using System.Net.Sockets;
 using MailKit.Security;
 using MimeKit;
 using Otools.Net.Sfe.Core.Mail;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Email;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;

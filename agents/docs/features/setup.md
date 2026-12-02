@@ -1,6 +1,6 @@
 # First setup and setup code
 
-Code: `src/Sfe.Core/Access/SetupService.cs`, `GeneratedSetupCode.cs`, `Options/AccessOptions` (`SetupOptions`),
+Code: `src/Sfe.Core/Access/SetupService.cs`, `GeneratedSetupCode.cs`, `Options/Accounts/SetupOptions`,
 `src/Sfe.Api/Program.cs`; client `src/app/account/` (`SetupPage`, `SetupCodeSteps`, `InstallationForm`).
 Installation step: [installation-page.md](installation-page.md).
 

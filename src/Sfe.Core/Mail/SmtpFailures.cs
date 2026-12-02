@@ -1,7 +1,7 @@
 using System.Net.Sockets;
 using MailKit.Net.Smtp;
 using MailKit.Security;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Email;
 
 namespace Otools.Net.Sfe.Core.Mail;
 

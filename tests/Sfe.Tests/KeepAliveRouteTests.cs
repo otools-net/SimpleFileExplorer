@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Otools.Net.Sfe.Api.Endpoints;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Server;
 using Otools.Net.Sfe.Core.Settings;
 using Otools.Net.Sfe.Core.Settings.Levels;
 using Otools.Net.Sfe.Tests.Infrastructure;

@@ -6,7 +6,7 @@ using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Files.Compression;
 using Otools.Net.Sfe.Core.Files.Compression.Catalogs;
 using Otools.Net.Sfe.Core.Files.Compression.Reading;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.FileHandling;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 

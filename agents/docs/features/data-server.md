@@ -1,6 +1,6 @@
 # Data server
 
-Code: `src/Sfe.Core/Options/DataServerUrl.cs`, client `core/config.service.ts` (`dataServerUrl`).
+Code: `src/Sfe.Core/Options/Viewing/DataServerUrl.cs`, client `core/config.service.ts` (`dataServerUrl`).
 
 - `Sfe:DataServer` is a base (`/` + path appended, trailing slashes trimmed) or a template with `{url}` (path,
   segments encoded) / `{encodedUrl}` (`encodeURIComponent` of the path), kept as written.

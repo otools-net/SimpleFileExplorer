@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration.EnvironmentVariables;
 using Microsoft.Extensions.Configuration.Json;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Thumbnails;
 

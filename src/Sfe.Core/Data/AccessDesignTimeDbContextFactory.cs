@@ -13,7 +13,7 @@ internal sealed class AccessDesignTimeDbContextFactory : IDesignTimeDbContextFac
         var options = new DbContextOptionsBuilder<AccessDbContext>();
         SfeDatabase.Configure(
             options,
-            Options.DatabaseProvider.SqlServer,
+            Options.Server.DatabaseProvider.SqlServer,
             DesignTimeDbContextFactory.ConnectionString,
             AccessDbContext.MigrationsHistoryTable
         );

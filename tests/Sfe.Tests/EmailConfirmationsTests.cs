@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Mail;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Email;
 
 namespace Otools.Net.Sfe.Tests;
 

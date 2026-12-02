@@ -1,6 +1,6 @@
 using MimeKit;
 using MimeKit.Utils;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Email;
 
 namespace Otools.Net.Sfe.Core.Mail;
 

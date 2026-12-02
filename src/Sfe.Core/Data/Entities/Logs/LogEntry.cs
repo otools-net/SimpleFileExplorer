@@ -2,7 +2,7 @@ namespace Otools.Net.Sfe.Core.Data;
 
 /// <summary>
 /// One entry of the server's log (<see cref="Logs.AuditLogService"/>): what a logger wrote, when, and in which library.
-/// Kept in the accounts' database, for the whole server, until <see cref="Options.LogOptions.RetentionDays"/>.
+/// Kept in the accounts' database, for the whole server, until <see cref="Options.Server.LogOptions.RetentionDays"/>.
 /// </summary>
 public sealed class LogEntry
 {

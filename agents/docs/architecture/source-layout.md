@@ -32,7 +32,8 @@ src/Sfe.Core/           Domain library, no ASP.NET dependency; DI in ServiceColl
   Settings/ Options/    SettingsStore (server level, settings.json)/Service, SettingCatalog (scope and right of each
                         key); Levels/ SettingLayers (resolution by level), SettingRows (library/user rows); Models/
                         EditableSettings and its sections; Validation/ SettingsValidation /
-                        SfeOptions ("Sfe" section), AccessOptions (Setup, Security, Rights, Tenants)
+                        SfeOptions ("Sfe" section), its sections by subject: Viewing/, FileHandling/, Accounts/,
+                        Email/, Browsing/, Server/
 src/Sfe.Api/            Program.cs, Endpoints/*Endpoints.cs (one class per area), TrickplayWorker, TaskScheduleWorker, AuditLogWorker, PortableBuild,
                         AppVersion, StartupErrors (bad JSON, port in use), BrowserLauncher (portable: open the browser),
                         WindowsServiceSetup (--install-service); wwwroot/ = the built client (generated, git-ignored)

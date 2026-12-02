@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Thumbnails;
 
 namespace Otools.Net.Sfe.Core.Trickplay;

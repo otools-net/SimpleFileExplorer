@@ -115,11 +115,11 @@ public sealed class InstallationTests
     [TestMethod]
     public void GeneratedCodesAreComparedWithoutDashesSpacesOrCase()
     {
-        var generated = new Otools.Net.Sfe.Core.Options.SetupOptions { Code = "AB2C-DE3F-GH4J-KM5N" };
-        typeof(Otools.Net.Sfe.Core.Options.SetupOptions)
+        var generated = new Otools.Net.Sfe.Core.Options.Accounts.SetupOptions { Code = "AB2C-DE3F-GH4J-KM5N" };
+        typeof(Otools.Net.Sfe.Core.Options.Accounts.SetupOptions)
             .GetProperty(nameof(generated.CodeIsGenerated))!
             .SetValue(generated, true);
-        var configured = new Otools.Net.Sfe.Core.Options.SetupOptions { Code = "Some-Configured-Code" };
+        var configured = new Otools.Net.Sfe.Core.Options.Accounts.SetupOptions { Code = "Some-Configured-Code" };
 
         Assert.IsTrue(generated.Matches("ab2c de3f gh4j km5n"));
         Assert.IsTrue(generated.Matches("AB2CDE3FGH4JKM5N"));

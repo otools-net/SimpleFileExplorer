@@ -6,9 +6,10 @@ namespace Otools.Net.Sfe.Core.Connections.Previews;
 /// Files of connections downloaded whole into the server's cache (<see cref="ConnectionCacheStore"/>) for what must
 /// read them on the server: ffmpeg (a video converted while it plays, a picture the provider doesn't thumbnail, sizes
 /// and lengths). One download per file at a time, whoever asks; at most <see cref="DownloadsPerCaller"/> per caller and
-/// <see cref="MaxDownloads"/> for the server; none over <see cref="Options.ConnectionCacheOptions.MaxFileMegabytes"/>.
-/// The cache never decides access: the routes check the connection and its folder rules first, and give the item the
-/// provider told them (its id and version make the key). A download nobody waits for any more stops.
+/// <see cref="MaxDownloads"/> for the server; none over
+/// <see cref="Options.Server.ConnectionCacheOptions.MaxFileMegabytes"/>. The cache never decides access: the routes
+/// check the connection and its folder rules first, and give the item the provider told them (its id and version make
+/// the key). A download nobody waits for any more stops.
 /// </summary>
 public sealed class ConnectionContentCache(
     ConnectionCacheStore store,

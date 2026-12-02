@@ -4,7 +4,8 @@ namespace Otools.Net.Sfe.Core.Streaming;
 
 /// <summary>
 /// The videos the server converts at the moment, for every library together: one instance for the whole server, as
-/// <see cref="Options.StreamingOptions.MaxStreams"/> counts them all (like <see cref="Thumbnails.FfmpegLimits"/>).
+/// <see cref="Options.Viewing.StreamingOptions.MaxStreams"/> counts them all (like
+/// <see cref="Thumbnails.FfmpegLimits"/>).
 /// </summary>
 public sealed class VideoStreams(TimeProvider time)
 {

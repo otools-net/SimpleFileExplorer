@@ -1,5 +1,5 @@
 using System.Text.Json.Nodes;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Settings.Levels;
 using Otools.Net.Sfe.Core.Settings.Models;

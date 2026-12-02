@@ -410,7 +410,24 @@ folder. One folder per item; its grouping is written here before starting.
 - [ ] `src/Sfe.Core/Access` (78)
 - [ ] `src/Sfe.Api/Security` (71)
 - [ ] `src/Sfe.Core/Connections` (64), `Connections/Indexing` (53)
-- [ ] `src/Sfe.Core/Options` (48)
+  - [ ] `Connections`: `Rules` (`ConnectionRule*`, `ConnectionMoveComparison`), `Sharing` (`ConnectionAccess`,
+    `ConnectionSharing`, `ConnectionPolicies`, `ConnectionPolicyModels`, `ConnectionLevel`, `ConnectionLevels`,
+    `ConnectionFolders`, `ConnectionFirstUses`), `SignIns` (`ConnectionSignInFlow`, `PendingSignIns`, `SignInModels`,
+    `SignInReturn`, `ProviderApp`, `ProviderAppField`, `ProviderApps`, `ProviderSecrets`), `Outbound` (`Outbound*`,
+    `PublicAddresses`), `Uploading` (`RemoteUpload*`, `SpooledUploads`; not `Uploads`: a class of `Files`),
+    `Listings` (`RemoteListings`, `RemoteListingModels`, `RemoteSnapshot`, `RemoteSnapshotKey`, `RemoteSort`,
+    `RemoteReadOnlyFolders`), `ItemChanges` (`ConnectionChanges`, `ConnectionItemChange`, `ConnectionItemChangeKind`);
+    the storage contracts (`IRemoteStorage`, `IConnectionProvider`, `Remote*` models, errors, paths),
+    `ConnectionService`, `ConnectionProviders`, `ConnectionGates`, `ConnectionRows`, `RemoteArchives` stay
+  - [ ] `Connections/Indexing`: `IndexListings` (`IndexListing*`, `RemoteIndexListings`), `IndexSearch`
+    (`RemoteIndexSearch`, `RemoteSearch*`), `IndexTags` (`RemoteFileTagRows`, `RemoteFileTags`, `RemoteScopeTagger`,
+    `RemoteTag*`, `RemoteTaggedFile`), `Following` (`ConnectionWatch`, `ConnectionWatchers`, `ConnectionFollow`,
+    `ConnectionFollowResult`, `RemoteChangePage`, `RemoteChangeReader`), `Syncing` (`ConnectionIndexJob`,
+    `ConnectionIndexRun`, `ConnectionIndexProgress`, `ConnectionIndexResult`, `ConnectionIndexStatus`,
+    `ConnectionIndexTarget`, `RemoteListingPass`, `GatedIndexSource`, `IRemoteIndexSource`, `RemoteIndexReport`);
+    `ConnectionIndexes`, `ConnectionIndexer`, `ConnectionIndexSources`, `ConnectionIndexUpdates`,
+    `ConnectionIndexLocks`, the rows' writers, keys, trees and cleanup stay
+- [x] `src/Sfe.Core/Options` (48)
   (`Viewing`: `PlayerOptions`, `StreamingOptions`, `StreamingMode`, `ThumbnailOptions`, `TrickplayOptions`,
   `ReadingOptions`, `ReadingProfileOptions`, `DataServerUrl`; `FileHandling`: `FileManagementOptions`,
   `FileTrackingOptions`, `DuplicateOptions`, `SimilarVideoOptions`, `RelinkOptions`, `TrashOptions`, `UploadOptions`,
@@ -420,6 +437,8 @@ folder. One folder per item; its grouping is written here before starting.
   `BrowseOptions`, `SearchOptions`, `ScanOptions`, `TagOptions`, `AppearanceOptions`, `Theme`, `StartPage`;
   `Server`: `KeepAliveOptions`, `KeepAliveMethod`, `KeepAliveMode`, `TaskOptions`, `LogOptions`, `DatabaseOptions`,
   `DatabaseProvider`, `ConnectionOptions`, `ConnectionCacheOptions`; `SfeOptions` stays)
+  (2026-12-02: 47 files moved; `Program.cs` has no namespace: the tool now reads its usings; 5 comments rewrapped;
+  OpenAPI, routes, EF identical; full .NET suite 3035 passed, with the `Transfers` subfolders' rename)
 - [ ] `src/Sfe.Core/Files/Compression` (35), `Transfers` (33), `Sync` (33), `Settings` (26)
   - [x] `Settings` (31): `Levels` (`SettingLayers`, `SettingRows`, `SettingSources`, `SettingLevel`, `SettingScope`,
     `StoredSetting`, `ResolvedSetting`, `SettingState`, `LevelChange`, `SettingChanges`), `Validation`

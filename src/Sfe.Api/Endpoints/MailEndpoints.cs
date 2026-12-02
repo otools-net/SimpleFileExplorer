@@ -3,7 +3,7 @@ using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Logs;
 using Otools.Net.Sfe.Core.Mail;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Email;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 

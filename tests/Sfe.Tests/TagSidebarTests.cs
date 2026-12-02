@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Browsing;
 using Otools.Net.Sfe.Core.Tagging;
 using Otools.Net.Sfe.Tests.Infrastructure;
 

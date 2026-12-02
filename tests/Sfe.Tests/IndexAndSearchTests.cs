@@ -80,7 +80,7 @@ public sealed class IndexAndSearchTests
                     SfeDatabase
                         .Configure(
                             new DbContextOptionsBuilder<SfeDbContext>(),
-                            Core.Options.DatabaseProvider.Sqlite,
+                            Core.Options.Server.DatabaseProvider.Sqlite,
                             roundConnection
                         )
                         .Options;

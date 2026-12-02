@@ -1,6 +1,7 @@
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Mail;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Server;
+using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Settings.Models;
 using static Otools.Net.Sfe.Core.Settings.SettingsService;

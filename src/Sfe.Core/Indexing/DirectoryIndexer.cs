@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Browsing;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Tagging;
 

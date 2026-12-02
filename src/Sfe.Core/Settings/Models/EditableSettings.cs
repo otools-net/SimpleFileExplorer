@@ -1,4 +1,5 @@
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Viewing;
 
 namespace Otools.Net.Sfe.Core.Settings.Models;
 

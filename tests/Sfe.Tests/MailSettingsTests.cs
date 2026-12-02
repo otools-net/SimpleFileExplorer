@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Mail;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Email;
 using Otools.Net.Sfe.Core.Settings;
 using Otools.Net.Sfe.Core.Settings.Levels;
 using Otools.Net.Sfe.Core.Settings.Models;

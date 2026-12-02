@@ -15,6 +15,8 @@ using Otools.Net.Sfe.Core.KeepAlive;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Logs;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Server;
+using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Search;
 using Otools.Net.Sfe.Core.Settings;

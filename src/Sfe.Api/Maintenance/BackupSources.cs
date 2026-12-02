@@ -7,6 +7,7 @@ using Otools.Net.Sfe.Core;
 using Otools.Net.Sfe.Core.Backup;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Server;
 using Otools.Net.Sfe.Core.Settings;
 using Otools.Net.Sfe.Core.Upgrades;
 

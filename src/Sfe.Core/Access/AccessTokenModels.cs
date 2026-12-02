@@ -5,7 +5,7 @@ namespace Otools.Net.Sfe.Core.Access;
 /// <summary>A new personal access token, as its account asks for it.</summary>
 /// <param name="Name">What its owner calls it, to tell it from the others.</param>
 /// <param name="Expires">When it stops working (UTC); null: the longest life allowed, or never when there is no
-/// limit (<see cref="Options.AccessTokenOptions.MaxLifetimeDays"/>).</param>
+/// limit (<see cref="Options.Accounts.AccessTokenOptions.MaxLifetimeDays"/>).</param>
 /// <param name="TenantId">The only library it may be used in; null: those the account reaches.</param>
 /// <param name="Rights">Rights it is limited to, among the account's own; null or empty: all of the account's.</param>
 public sealed record AccessTokenDraft(

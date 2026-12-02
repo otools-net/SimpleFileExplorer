@@ -372,6 +372,8 @@ dotnet csharpier format <the files it listed>
 - A file that saw the moved types through the old namespace (its own, a child's, or a `using`) and names one, in
   code or in a comment, gets `using <new namespace>;`. Qualified names ending in a part of the old namespace
   (`Settings.SettingLayers`, `Core.Settings.SettingLayers`, the full name, also in strings) get the subfolder.
+- A file without a namespace (`Program.cs`) sees the types only through its usings: it gets the new one when it had
+  the old.
 - Refuses a `partial` type whose other parts stay behind. Leaves `Migrations/`, `AccessMigrations/` and the
   generated client alone (EF snapshots name types in strings: history).
 - Moved classes and records of `Sfe.Core` and `Sfe.Api` are added to `MovedLogCategories.cs` (old full name to new):
