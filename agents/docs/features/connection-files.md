@@ -5,7 +5,7 @@ Code: Api `ConnectionFileEndpoints` (browse, raw, thumbnails, properties), `Conn
 `ConnectionTagEndpoints`, `ConnectionTagChanges`, `ConnectionWriteEndpoints`, `ConnectionWriteChecks`,
 `ConnectionUploadEndpoints` (`ConnectionUploadSteps`,
 `ConnectionUploadNames`), `ConnectionProblems`, `OpenConnection`, `RemoteFileResult`, `RemoteRanges`; Core
-`Connections/Listings/RemoteListings` (`RemoteSnapshot`, `RemoteSort`), `Connections/Indexing/RemoteIndexListings`,
+`Connections/Listings/RemoteListings` (`RemoteSnapshot`, `RemoteSort`), `Connections/Indexing/IndexListings/RemoteIndexListings`,
 `RemoteArchives`, `RemoteUploads` (`RemoteUploadRecords`), `ConnectionGates`; Api `RemoteUploadSweepWorker`. Client
 `library/connection-pages.ts`, `place-files.ts`, `place-transfers.ts`, `place-properties.ts`, `upload-places.ts`,
 `files/drag-items.ts`, `file-clipboard.ts`. Tests: `ConnectionFileRouteTests`, `ConnectionSearchRouteTests`,

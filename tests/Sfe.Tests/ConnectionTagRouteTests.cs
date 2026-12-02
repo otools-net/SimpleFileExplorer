@@ -5,6 +5,7 @@ using Otools.Net.Sfe.Api;
 using Otools.Net.Sfe.Api.Endpoints;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Indexing;
+using Otools.Net.Sfe.Core.Connections.Indexing.IndexTags;
 using Otools.Net.Sfe.Core.Connections.Sharing;
 using Otools.Net.Sfe.Core.Connections.SignIns;
 using Otools.Net.Sfe.Core.Data;

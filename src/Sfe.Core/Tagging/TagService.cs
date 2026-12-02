@@ -171,7 +171,7 @@ public sealed partial class TagService(
             return TagDeleteStatus.NotFound;
 
         // Same steps as TagStudio's remove_tag; the links to other tags have no cascade (see SfeDbContext).
-        await Connections.Indexing.RemoteFileTagRows.DeleteTagAsync(db, id, cancellationToken); // batches
+        await Connections.Indexing.IndexTags.RemoteFileTagRows.DeleteTagAsync(db, id, cancellationToken); // batches
         var strategy = db.Database.CreateExecutionStrategy();
         await strategy.ExecuteAsync(async () =>
         {

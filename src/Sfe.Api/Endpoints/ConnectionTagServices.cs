@@ -1,4 +1,5 @@
 using Otools.Net.Sfe.Core.Connections.Indexing;
+using Otools.Net.Sfe.Core.Connections.Indexing.IndexTags;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 

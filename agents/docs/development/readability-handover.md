@@ -11,13 +11,31 @@ Files: [readability-refactoring-plan](readability-refactoring-plan.md) (the chec
 |---|---|
 | 0–4 | done |
 | 5 Functions | done: none over 60 lines or nested over 3; 3 constructors with more than 5 parameters kept on purpose (`TrickplayService` 8, `ListingIndexer` 6, `ThumbnailService` 6); `measure.mjs` counts expression-bodied methods since this session |
-| 6 Classes | server: no class over 8 dependencies, no file over 400 lines; client: none over 400 lines or 8 dependencies; styles: none over 400 (the 8 big files split into folders of parts, `split-css.mjs`); open: the optional services of `ConnectionIndexes`, `ConnectionIndexUpdates`, `SettingsService`, `RemoteTransferEndpoint` (what each needs is in the plan) |
+| 6 Classes | done: no class over 8 dependencies or file over 400 lines (server, client, styles); no optional service left in a constructor but `WebDavStorage`'s previews (a provider's capability) |
 | 7 Rules no tool measures | `catch (Exception)` reviewed in every server folder (a list of catches to narrow or log is in the plan: fix commits with tests); doc comments: none missing in Sfe.Core, Sfe.Api, Sfe.Client (CS1591 + CS1573 0, `doc-warnings.mjs`) nor on the client's exported functions (`ts-exports.mjs`); client: no `any`, every exported function states its return type, `)!` assertions 127 -> 27 (each with its reason); no section banner left anywhere; every server method returning a task ends in `Async` (`async-suffix.py`); client members `readonly`/`protected`/`private` and in order (`ts-members.mjs` 0); repeated CSS values named (`css-values.mjs` 0); open: the catches to narrow or log (fix commits) |
 | 8 Checks | not started |
-| 9 Folders and namespaces | planned (after 6) |
+| 9 Folders and namespaces | started: tool `move-to-folder.mjs`, `MovedLogCategories`; done: `Settings`, `Files/Compression`, `Transfers`, `Sync`, `Options`, `Connections`, `Connections/Indexing`; left: `Api/Endpoints`, `Core/Files`, `Core/Access`, `Api/Security`, tests, client, notes, IDE0130 |
 
 `measure.mjs` totals: server 1 long line (a `cref` with an overload signature in `SettingsService.cs:176`, can't
 wrap: an allowed exception), server tests 5 long lines, 3 many-parameter constructors; everything else 0.
+
+## Session of 2026-12-02 (evening 2, one session, no sub-agents)
+
+- Phase 6 closed: `CoreServices` runs the Core's tests with the settings' levels and the connections' index sources
+  (the accounts' tables and a first library row); `SettingsService`, `ConnectionIndexes`, `ConnectionIndexUpdates`
+  take them as required, the "Core alone" code removed.
+- Phase 9: `LegacyLogCategories` + `MovedLogCategories` (a `Logging` rule naming a moved class's old name applies to
+  the new one), `move-to-folder.mjs`, `rename-in-notes.py`; seven folders moved (see the plan), each with OpenAPI,
+  routes and EF identical and the full suite passed (3035; once per one or two folders).
+- How a folder goes: write its grouping in the plan; refs "before" = the last "after"; run the tool once per
+  subfolder; build; `dotnet format style --diagnostics IDE0005`; CSharpier on the changed files; the three format
+  checks; doc build for CS1574; `references.mjs --only openapi,routes,ef`; `git add -A src tests`;
+  `measure.mjs --check` (qualified crefs push comments past 120: `rewrap-comments.mjs <files>`);
+  `rename-in-notes.py`; full suite in the background; tick and commit with the baseline.
+- Traps: never name a subfolder like a top-level namespace or a class (`Library`, `Files`, `Uploads`, `Search`):
+  it captures qualified names inside the folder (`Transfers/Library` was renamed `LibrarySide`). Files without a
+  namespace (`Program.cs`) are reached only through their usings. A move of files a cref names in another file grows
+  that comment line.
 
 ## Session of 2026-12-02 (final, one session, no sub-agents)
 
@@ -101,14 +119,11 @@ The final `edge` passed the full .NET suite (3048 or more, 0 failed) and `npm te
 worktrees or branches are left but `edge` and `main`.
 
 **Next items, in order:**
-1. (done 2026-12-02: client members, CSS values.)
-2. (done 2026-12-02: the catches list; `SettingRows` warns once per outage after a read worked, the others kept
-   with their reasons in the plan.)
-3. The optional services left (plan, phase 6): `RemoteTransferEndpoint` and `SettingsService`'s `TenantBinding`
-   done (2026-12-02); left: `SettingLayers` (`SettingsService`, and `AddSfeCore`'s two `GetService` reads) and
-   `ConnectionIndexSources`, which need the Core's tests to run with the accounts' services first (the full suite
-   before and after: it turns the settings' levels on for every Core test).
-4. Phase 8.1 (ESLint as warnings) can start any time; phase 9 can start (phase 6's splits are done).
+1. Phase 9, the folders left in the plan's list (`Api/Endpoints` 196 files first: group by area as the route maps
+   are; `Core/Files`, `Core/Access`, `Api/Security`; then `tests/Sfe.Tests` by area; the client folders need the
+   tool's client side: imports, lazy routes, `messages.xlf`).
+2. Phase 9's last items: IDE0130 as a warning, the notes' folders (`source-layout`, the areas' indexes).
+3. Phase 8 (ESLint, `EnforceCodeStyleInBuild`, CI), then the plan and this file are deleted.
 
 **Sub-agents (if used again):** one batch per agent, then a fresh agent for the next (contexts fill up after about
 3–5 files or functions). Each works in its own worktree (`git worktree add -b readability-<x> <tmp>/sfe-wt-<x> edge`)

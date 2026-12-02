@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Indexing;
+using Otools.Net.Sfe.Core.Connections.Indexing.Syncing;
 using Otools.Net.Sfe.Core.Connections.Sharing;
 using Otools.Net.Sfe.Core.Tasks;
 using ConnectionInfo = Otools.Net.Sfe.Core.Connections.ConnectionInfo;

@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Otools.Net.Sfe.Core.Connections.Indexing.Following;
+using Otools.Net.Sfe.Core.Connections.Indexing.Syncing;
 using Otools.Net.Sfe.Core.Data;
 
 namespace Otools.Net.Sfe.Core.Connections.Indexing;

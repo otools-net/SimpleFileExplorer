@@ -263,13 +263,13 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Connections.Indexing.RemoteIndexCleanup>();
         services.AddSingleton<Connections.Indexing.ConnectionIndexer>();
         services.AddSingleton<Connections.Indexing.ConnectionIndexes>();
-        services.AddSingleton<Connections.Indexing.ConnectionWatchers>();
+        services.AddSingleton<Connections.Indexing.Following.ConnectionWatchers>();
         services.AddSingleton<Connections.Indexing.ConnectionIndexUpdates>();
-        services.AddSingleton<Connections.Indexing.IndexListingPlaces>();
-        services.AddSingleton<Connections.Indexing.RemoteIndexListings>();
-        services.AddSingleton<Connections.Indexing.RemoteIndexSearch>();
-        services.AddSingleton<Connections.Indexing.RemoteFileTags>();
-        services.AddSingleton<Connections.Indexing.RemoteScopeTagger>();
+        services.AddSingleton<Connections.Indexing.IndexListings.IndexListingPlaces>();
+        services.AddSingleton<Connections.Indexing.IndexListings.RemoteIndexListings>();
+        services.AddSingleton<Connections.Indexing.IndexSearch.RemoteIndexSearch>();
+        services.AddSingleton<Connections.Indexing.IndexTags.RemoteFileTags>();
+        services.AddSingleton<Connections.Indexing.IndexTags.RemoteScopeTagger>();
         // Previews of connections' files; their cache is the server's (AddConnectionCache), handed to each library.
         services.AddSingleton<Connections.Indexing.RemoteMediaRows>();
         services.AddSingleton<Connections.Previews.ConnectionPreviews>();

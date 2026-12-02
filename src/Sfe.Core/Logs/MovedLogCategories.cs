@@ -19,6 +19,8 @@ internal static class MovedLogCategories
             "Otools.Net.Sfe.Core.Connections.Rules.ConnectionRuleService",
         ["Otools.Net.Sfe.Core.Connections.ConnectionSharing"] =
             "Otools.Net.Sfe.Core.Connections.Sharing.ConnectionSharing",
+        ["Otools.Net.Sfe.Core.Connections.Indexing.ConnectionWatchers"] =
+            "Otools.Net.Sfe.Core.Connections.Indexing.Following.ConnectionWatchers",
         ["Otools.Net.Sfe.Core.Connections.RemoteUploads"] = "Otools.Net.Sfe.Core.Connections.Uploading.RemoteUploads",
         ["Otools.Net.Sfe.Core.Files.Compression.ArchiveCatalogs"] =
             "Otools.Net.Sfe.Core.Files.Compression.Catalogs.ArchiveCatalogs",

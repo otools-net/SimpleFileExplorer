@@ -2,7 +2,7 @@
 
 Code: `src/Sfe.Core/Search/` (`SearchQuery` (parser), `SearchPredicateBuilder` (generic over `ISearchableFile<T>`:
 the library's `FileEntry` and a connection's `RemoteFile`), `SearchTagTerms`, `SearchTermSettings`,
-`FileSearchService`), `Connections/Indexing/RemoteIndexSearch`; client mirror in
+`FileSearchService`), `Connections/Indexing/IndexSearch/RemoteIndexSearch`; client mirror in
 `src/app/library/search-explain/` ([search-explain.md](search-explain.md)). Tests: `SearchCombinationTests`. User
 docs: `docs/reference/` (search syntax).
 

@@ -2,6 +2,8 @@ using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Connections.Indexing.Following;
+using Otools.Net.Sfe.Core.Connections.Indexing.Syncing;
 using Otools.Net.Sfe.Core.Connections.Sharing;
 using Otools.Net.Sfe.Core.Tasks;
 

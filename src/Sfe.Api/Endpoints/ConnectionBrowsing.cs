@@ -1,6 +1,8 @@
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
-using Otools.Net.Sfe.Core.Connections.Indexing;
+using Otools.Net.Sfe.Core.Connections.Indexing.IndexListings;
+using Otools.Net.Sfe.Core.Connections.Indexing.IndexTags;
+using Otools.Net.Sfe.Core.Connections.Indexing.Syncing;
 using Otools.Net.Sfe.Core.Connections.Listings;
 using Otools.Net.Sfe.Core.Library;
 

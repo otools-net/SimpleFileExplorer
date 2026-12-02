@@ -1,7 +1,7 @@
 # Search sort and keyset paging
 
 Code: `src/Sfe.Core/Search/SearchPages.cs` (`ReadAsync`, `Order`, `After`: generic over `ISearchableFile<T>`),
-`SearchCursor`, `FileSearchService` (`CountLimit`), `Connections/Indexing/RemoteIndexSearch`, `SfeDatabase.Configure`;
+`SearchCursor`, `FileSearchService` (`CountLimit`), `Connections/Indexing/IndexSearch/RemoteIndexSearch`, `SfeDatabase.Configure`;
 client `library/library-route.ts` (`currentSort`, `SEARCH_SORTS`). Tests: `SearchCombinationTests`,
 `RemoteIndexSearchTests`, `SearchSqlTests`.
 

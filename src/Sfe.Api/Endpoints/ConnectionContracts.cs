@@ -170,8 +170,8 @@ internal sealed record ConnectionBrowseServices(
     MediaClassifier Classifier,
     Microsoft.Extensions.Options.IOptionsMonitor<Otools.Net.Sfe.Core.Options.SfeOptions> Options,
     Otools.Net.Sfe.Core.Connections.Indexing.ConnectionIndexes Indexes,
-    Otools.Net.Sfe.Core.Connections.Indexing.RemoteIndexListings IndexListings,
-    Otools.Net.Sfe.Core.Connections.Indexing.RemoteFileTags Tags,
+    Otools.Net.Sfe.Core.Connections.Indexing.IndexListings.RemoteIndexListings IndexListings,
+    Otools.Net.Sfe.Core.Connections.Indexing.IndexTags.RemoteFileTags Tags,
     Otools.Net.Sfe.Core.Connections.Indexing.RemoteMediaRows Media
 );
 

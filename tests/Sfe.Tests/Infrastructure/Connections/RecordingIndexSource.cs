@@ -1,5 +1,5 @@
 using Otools.Net.Sfe.Core.Connections;
-using Otools.Net.Sfe.Core.Connections.Indexing;
+using Otools.Net.Sfe.Core.Connections.Indexing.Syncing;
 
 namespace Otools.Net.Sfe.Tests.Infrastructure;
 

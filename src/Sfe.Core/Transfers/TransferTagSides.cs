@@ -1,4 +1,5 @@
 using Otools.Net.Sfe.Core.Connections.Indexing;
+using Otools.Net.Sfe.Core.Connections.Indexing.IndexTags;
 using Otools.Net.Sfe.Core.Transfers.LibrarySide;
 
 namespace Otools.Net.Sfe.Core.Transfers;
