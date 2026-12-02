@@ -30,8 +30,11 @@ public sealed partial class LibraryBrowser(
 
     private sealed record ListingKey(string FullPath, SortField Sort, bool Descending, bool ShowHidden);
 
+    /// <param name="Key">The folder and the order it was listed in.</param>
     /// <param name="Version">Last write time of the folder: it changes when an entry is added, removed or
     /// renamed.</param>
+    /// <param name="Items">The folder's entries, sorted.</param>
+    /// <param name="DirectoryCount">How many of them are folders.</param>
     private sealed record CachedListing(ListingKey Key, DateTime Version, List<LibraryItem> Items, int DirectoryCount)
     {
         private Dictionary<string, int>? _positions;
@@ -46,6 +49,10 @@ public sealed partial class LibraryBrowser(
                 .ToDictionary(e => e.Name, e => e.index, LibraryPaths.PathComparer);
     }
 
+    /// <param name="relativePath">The folder, relative to the library root; null or empty for the root.</param>
+    /// <param name="offset">How many entries the page skips.</param>
+    /// <param name="limit">How many entries it holds at most.</param>
+    /// <param name="order">The sort; by name when null.</param>
     /// <param name="filter">What folder rules leave out; offsets and counts are those of what is left.</param>
     /// <returns>null when the folder does not exist or is outside the library.</returns>
     /// <remarks>
@@ -218,6 +225,9 @@ public sealed partial class LibraryBrowser(
         return paths.ToRelative(folder);
     }
 
+    /// <param name="directory">The folder.</param>
+    /// <param name="sort">What the entries are sorted by.</param>
+    /// <param name="descending">Whether the order is reversed.</param>
     /// <param name="reuse">Take the cached listing when the folder is unchanged; false lists it from disk anew.</param>
     private CachedListing GetListing(DirectoryInfo directory, SortField sort, bool descending, bool reuse)
     {
@@ -291,6 +301,10 @@ public sealed partial class LibraryBrowser(
         };
     }
 
+    /// <summary>
+    /// The way from the library root to <paramref name="relativePath"/>: the root first, then each folder down to
+    /// it.
+    /// </summary>
     public IReadOnlyList<Breadcrumb> BuildBreadcrumbs(string relativePath)
     {
         var crumbs = new List<Breadcrumb> { new(paths.RootName, string.Empty) };
@@ -304,6 +318,7 @@ public sealed partial class LibraryBrowser(
         return crumbs;
     }
 
+    /// <summary>An extension as listings show it: lower case, without its dot; null when there is none.</summary>
     public static string? NormalizeExtension(string? extension) =>
         string.IsNullOrEmpty(extension) ? null : extension.TrimStart('.').ToLowerInvariant();
 

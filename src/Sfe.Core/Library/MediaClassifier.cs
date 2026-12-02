@@ -3,6 +3,9 @@ using Otools.Net.Sfe.Core.Options;
 
 namespace Otools.Net.Sfe.Core.Library;
 
+/// <summary>Tells images, videos and audio files apart by extension, as the file type settings list them.
+/// </summary>
+/// <param name="options">The settings, read again when they change.</param>
 public sealed class MediaClassifier(IOptionsMonitor<SfeOptions> options)
 {
     // Rebuilt when the file type lists change (a new options instance comes with new lists). A class, so that

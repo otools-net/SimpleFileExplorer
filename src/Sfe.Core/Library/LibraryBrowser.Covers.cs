@@ -33,6 +33,7 @@ public sealed partial class LibraryBrowser
     /// <paramref name="videos"/>) of each folder, in name order, for the folder cards of a listing. Only the folder's
     /// own files count, not its sub-folders. Empty lists when the setting is 0.
     /// </summary>
+    /// <param name="relativePaths">The folders, relative to the library root.</param>
     /// <param name="videos">Include videos: only worth it when they have thumbnails.</param>
     /// <returns>One cover per existing folder of the library; the others are left out.</returns>
     /// <remarks>

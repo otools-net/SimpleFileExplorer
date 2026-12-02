@@ -54,6 +54,7 @@ public sealed class FolderExclusions
             _ => "thumbnails.excludedFolders",
         };
 
+    /// <summary>The folders listed for <paramref name="kind"/> in the settings in effect.</summary>
     public static List<string> List(SfeOptions options, ExclusionKind kind) =>
         kind switch
         {
@@ -62,6 +63,7 @@ public sealed class FolderExclusions
             _ => options.Thumbnails.ExcludedFolders,
         };
 
+    /// <summary>The folders listed for <paramref name="kind"/> in settings being edited.</summary>
     public static List<string> List(EditableSettings settings, ExclusionKind kind) =>
         kind switch
         {
