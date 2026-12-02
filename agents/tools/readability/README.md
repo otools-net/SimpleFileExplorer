@@ -324,6 +324,23 @@ node agents/tools/readability/ts-members.mjs --fix-order [--folder f]  # sorts t
   constructors are read and only store their host. Blank lines between groups can push a file at 400 lines over:
   `measure.mjs --check` after.
 
+## Repeated CSS values
+
+`css-values.mjs` lists the design values the client's stylesheets repeat as literals: colours (`#hex`, `rgb()`,
+`color-mix()`) inside any value, and whole `box-shadow`, `text-shadow`, `border-radius`, `z-index` (10 and over) and
+`transition` values, each counted once per declaration. Custom property definitions, whole values using `var()`, and a
+declaration whose line ends with a comment (why its value stands alone: another purpose, a `::backdrop`) are left
+out. Read-only.
+
+```sh
+node agents/tools/readability/css-values.mjs           # values in 2 declarations or more
+node agents/tools/readability/css-values.mjs --where   # with file:line of each
+```
+
+To name values, replace them at the listed lines only (a script reading `--where`): the same literal elsewhere (inside
+another shadow) may mean something else. Then expand every new `var()` back to its definition and compare with
+`HEAD` (the CSS must read the same), and keep `::backdrop` rules literal: older browsers give it no custom property.
+
 ## Async suffixes (C#)
 
 `async-suffix.py` lists the methods returning `Task` or `ValueTask` whose name lacks `Async`, and renames them:
