@@ -62,8 +62,6 @@ export interface ParsedQuery {
     notes: Segment[][];
 }
 
-/* ---------- Parsing (see SearchQuery.Parse) ---------- */
-
 /**
  * A group lists its clauses in the order they were first typed: one `text` clause for all the words (included and
  * excluded), one `extension` clause for all the included extensions (they are OR-ed) and one for the excluded ones,

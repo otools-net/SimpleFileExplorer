@@ -232,8 +232,6 @@ export class ListingStore {
         this.picked.keepOnly(again.loaded);
     }
 
-    /* ---------- Selection ---------- */
-
     isSelected(path: string): boolean {
         return this.picked.has(path);
     }
@@ -267,16 +265,17 @@ export class ListingStore {
         return this.items().filter((item) => selection.has(item.path));
     }
 
-    /* ---------- Tags of the listed files, kept in step with the tag dialogs ---------- */
-
+    /** Files whose tags a tag dialog just changed: their listed copies get the new tags. */
     applyFileTags(files: FileTags[]): void {
         this.changeTags(fileTagsChange(files));
     }
 
+    /** A tag edited in the tag dialogs: the listed files show it as it is now. */
     applyTagChanged(tag: TagDetails): void {
         this.changeTags(tagChangedChange(tag));
     }
 
+    /** A tag deleted in the tag dialogs: taken off the listed files. */
     applyTagDeleted(id: number): void {
         this.changeTags(tagDeletedChange(id));
     }
@@ -308,8 +307,6 @@ export class ListingStore {
         this.loaded.change(change);
         this.sidebar.refresh();
     }
-
-    /* ---------- Files and folders changed through file management ---------- */
 
     /**
      * A listed file saved over in this tab (the change feed tells only the others): its new size, time and picture
@@ -354,8 +351,6 @@ export class ListingStore {
         const gone = new Set(paths);
         if (this.loaded.remove(gone)) this.picked.removed(gone);
     }
-
-    /* ---------- Pages ---------- */
 
     /** Items loaded at a time: the search and browse page sizes are separate settings. */
     pageSize(): number {

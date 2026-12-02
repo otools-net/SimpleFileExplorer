@@ -46,8 +46,6 @@ export interface Explanation {
     notes: Segment[][];
 }
 
-/* ---------- Wording ---------- */
-
 /** The query put into words, searching in `path` ('' = the whole library). */
 export function explain(query: string, path: string): Explanation {
     const { fullPath, groups, notes } = parseQuery(query);
