@@ -1,7 +1,7 @@
 # Administration page
 
 Code: `src/app/admin/` (`AdminPageComponent`, `admin-sections.ts`, `leave-admin-page.ts`, System section),
-`src/app/settings/`, `src/app/tasks/`, `src/app/access/`; styles `styles/admin.css`. User docs: `docs/administration/`.
+`src/app/settings/`, `src/app/tasks/`, `src/app/access/`; styles `styles/admin/`. User docs: `docs/administration/`.
 
 - The ⋮ menu keeps only the account line, Scan / Remove from index, the account's other libraries (`config.tenants`;
   switching reloads the page), Administration, Toggle fullscreen and Sign out/in, each by right; everything else lives
@@ -38,7 +38,7 @@ Code: `src/app/admin/` (`AdminPageComponent`, `admin-sections.ts`, `leave-admin-
   `beforeunload` ask before leaving.
 - The listing page is created again on return: its first creation restores from `initialHistoryState`, later ones
   from `history.state`.
-- Phones (`(max-width: 760px)`, the breakpoint of `admin.css`, read with `matchMedia`): `/admin` without `section` is
+- Phones (`(max-width: 760px)`, the breakpoint of `admin/phones.css`, read with `matchMedia`): `/admin` without `section` is
   the list of sections (`sectionList`), a section hides it; links from the list push an entry with state
   `sfeFromList` (kept by `go`), so back (arrow or browser) returns to the list.
 - `TagManagerDialog` stays on the listing page (sidebar, tag dialogs) around the same `TagListComponent`.

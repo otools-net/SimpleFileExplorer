@@ -1,7 +1,7 @@
 # Administration search
 
 Code: `src/app/admin/admin-search.ts` (`searchAdmin`, `markWords`), the search box and `revealSetting` in
-`AdminPageComponent`, `.admin-search*` and `.setting-found` in `styles/admin.css`. User docs:
+`AdminPageComponent`, `.admin-search*` and `.setting-found` in `styles/admin/search.css`. User docs:
 `docs/administration/README.md#finding-a-setting`.
 
 - Pure client search over `ADMIN_SECTIONS` × `TABS`, no request: only the `sections()` the session sees are searched.

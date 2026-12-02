@@ -75,7 +75,7 @@ import { canOpenWizard, WIZARDS } from '../wizards/wizard-registry';
 import { ChipInViewDirective } from './chip-in-view.directive';
 import { AdminNavigation } from './admin-navigation';
 
-/** Phones: the sections are a list of their own instead of a sidebar (the breakpoint of admin.css). */
+/** Phones: the sections are a list of their own instead of a sidebar (the breakpoint of styles/admin/phones.css). */
 const PHONE = '(max-width: 760px)';
 
 export { leaveAdminPage } from './leave-admin-page';

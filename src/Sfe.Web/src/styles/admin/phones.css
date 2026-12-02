@@ -1,0 +1,134 @@
+/* The administration page on phones. */
+
+/* Shown on phones only. */
+.admin-nav-description,
+.admin-nav-chevron {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    /* The page without a section lists the sections (with what each holds); a section is a page of its own. */
+    .admin-layout {
+        display: block;
+    }
+    .admin-nav {
+        position: static;
+        width: auto;
+        height: auto;
+        padding: 16px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+        overflow: visible;
+        border-right: 0;
+        background: none;
+    }
+    .admin-nav h2 {
+        margin: 20px 4px 8px;
+    }
+    .admin-search {
+        height: 42px;
+        margin: 0;
+        background: var(--surface);
+    }
+    .admin-search-count {
+        margin: 14px 4px 8px;
+    }
+    .admin-nav .admin-search-results a {
+        padding: 10px 14px;
+    }
+    .admin-nav ul {
+        gap: 0;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+    }
+    .admin-nav li + li {
+        border-top: 1px solid var(--border);
+    }
+    .admin-nav a {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        align-items: center;
+        gap: 2px 12px;
+        min-height: 56px;
+        padding: 10px 12px 10px 14px;
+        border-radius: 0;
+        color: var(--text);
+    }
+    .admin-nav a > .icon:first-child {
+        grid-row: 1 / span 2;
+        width: 20px;
+        height: 20px;
+        color: var(--accent);
+    }
+    .admin-nav a > span:not(.admin-mark) {
+        grid-column: 2;
+    }
+    .admin-nav-description {
+        display: block;
+        grid-column: 2;
+        color: var(--text-muted);
+        font-size: 12.5px;
+        font-weight: 400;
+        line-height: 1.35;
+    }
+    .admin-nav .admin-mark {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+        margin: 0;
+    }
+    .admin-nav-chevron {
+        display: block;
+        grid-column: 4;
+        grid-row: 1 / span 2;
+        width: 18px;
+        height: 18px;
+        color: var(--text-muted);
+    }
+    .admin-nav a.has-error > span:not(.admin-mark) {
+        color: var(--danger);
+    }
+
+    .admin-layout.section-list .admin-main {
+        min-height: 0;
+        padding-top: 0;
+    }
+    .admin-main {
+        min-height: calc(100dvh - var(--topbar-h));
+        padding: 16px 12px 0;
+    }
+    .admin-head h2 {
+        font-size: 19px;
+    }
+    /* No sidebar: the sub-pages are chips above the page, one line that scrolls sideways (the one shown brought into
+       view), from edge to edge of the screen: a chip cut at the edge shows there are more. */
+    .admin-chips {
+        flex-wrap: nowrap;
+        gap: 6px;
+        margin: 0 -12px;
+        padding: 0 12px 12px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+    }
+    .admin-chips::-webkit-scrollbar {
+        display: none;
+    }
+    .admin-chips .settings-tab {
+        white-space: nowrap;
+    }
+    .admin-chips .settings-tab {
+        padding: 6px 12px;
+        border: 1px solid var(--border);
+        margin-bottom: 0;
+        border-radius: 999px;
+        background: var(--surface);
+    }
+    .admin-chips .settings-tab[aria-selected='true'] {
+        border-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 16%, var(--surface-2));
+    }
+    .admin-savebar {
+        margin: 0 -12px;
+        padding-inline: 12px;
+    }
+}

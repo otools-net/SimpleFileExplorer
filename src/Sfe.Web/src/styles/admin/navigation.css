@@ -1,0 +1,120 @@
+/* Administration page: the page, its sections sidebar and their sub-pages. */
+
+sfe-admin-page {
+    display: block;
+}
+sfe-settings-panel,
+sfe-tag-list,
+sfe-trickplay-activity,
+sfe-system-section,
+sfe-video-streams {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.admin-topbar {
+    gap: 8px;
+}
+.admin-title {
+    margin: 0 0 0 6px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.admin-layout {
+    display: flex;
+    align-items: flex-start;
+}
+
+.admin-nav {
+    position: sticky;
+    top: var(--topbar-h);
+    flex: none;
+    width: 240px;
+    height: calc(100dvh - var(--topbar-h));
+    padding: 18px 12px 24px max(14px, env(safe-area-inset-left));
+    overflow-y: auto;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.admin-nav h2 {
+    margin: 18px 10px 6px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.admin-search + h2 {
+    margin-top: 0;
+}
+.admin-nav ul {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-weight: 600;
+    transition:
+        background 0.15s,
+        color 0.15s;
+}
+.admin-nav a .icon {
+    width: 18px;
+    height: 18px;
+}
+.admin-nav a:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+.admin-nav a[aria-current='page'] {
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+    color: var(--text);
+}
+.admin-nav a[aria-current='page'] .icon {
+    color: var(--accent);
+}
+.admin-nav a.has-error {
+    color: var(--danger);
+}
+.admin-nav a.open:not([aria-current]) {
+    color: var(--text);
+}
+.admin-nav a.open:not([aria-current]) .icon {
+    color: var(--accent);
+}
+
+/* The sub-pages of the open section, under it. */
+.admin-nav .admin-subnav {
+    gap: 1px;
+    margin: 2px 0 6px 19px;
+    padding-left: 10px;
+    border-left: 1px solid var(--border);
+}
+.admin-nav .admin-subnav a {
+    gap: 8px;
+    padding: 6px 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+}
+.admin-nav .admin-subnav a[aria-current='page'] {
+    font-weight: 600;
+}
+.admin-nav .admin-subnav .tracking-badge {
+    margin-left: auto;
+}
+.admin-nav .admin-subnav .tracking-badge + .admin-mark {
+    margin-left: 0;
+}
