@@ -214,6 +214,11 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
   TS2322). A field initialiser reading a constructor parameter property is risky with ES2022: read it inside the
   `computed` lambdas.
 - `npx prettier` from the wrong folder downloads its own prettier: check the `cd` before chaining.
+- `measure.mjs` does not count expression-bodied members (`Archives.CompressAsync`, 7 parameters, is not listed).
+- `run.mjs dotnet -- --no-build` on a fresh build lets you edit the next item's sources during the suite; build
+  again before running anything else.
+- Environment variables set before `run.mjs` reach the tests: an opt-in probe test (byte-for-byte checks of output
+  before and after) can read a folder from `SFE_…_PROBE` and return early without it; never commit it.
 - A `&&` chain after `measure.mjs --check` doesn't stop a commit (it exits 0 when worse, and a `grep` for "Worse"
   succeeds either way): read its output before committing.
 - Client split into plain helper classes created in field initialisers: host callbacks stay lazy

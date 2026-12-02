@@ -187,6 +187,13 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
     `BeginMoveAsync` / `CompareMoveAsync` (a `FolderMove`, 6 -> 5) (2026-12-02). The `ListingIndexer` and
     `ThumbnailService` constructors (6 singletons each, under 8 dependencies) are left: a record of services would
     only hide them
+  - [x] `ArchiveReader.OpenEntry` (6 -> 5: `EntryLimits`) and `ReadThrough` (7 -> 5: `ArchivePass`; its progress
+    pinned first, every format), `Archives.WalkAsync` and its `Writer` (6 -> 4: a private `ZipWalk`, one exclusion
+    check; pinned first: the zip being written left out), `ArchiveCatalog.FindIn` (6 -> 4: `PageBounds`; OpenAPI and
+    routes identical), `ZipWriter.AddFileAsync` (6 -> 4: `ZipEntrySource`; 11 zips the same by SHA-256 before and
+    after, the probe in no commit) (2026-12-02). Left: `SettingsService.WriteAsync` (a `SettingScope` through the
+    settings API), the constructors of `TrickplayService` (8), `ListingIndexer`, `ThumbnailService` (6); measure.mjs
+    misses expression-bodied members (`Archives.CompressAsync` takes 7)
 - [x] Client (2026-12-01): `library-page.onKeydown` (81 -> 11), `openEpub` (`EpubReader`), `openPdf`, `openFlash`
   (`FlashFrame`), `trickplay-hover.attach` (`CardHover`), `search-explain.clausePhrase` (`parseGroup` and
   `item-menu.entries` were within limits); nested: `settings-form.save`, `listing.store.refresh`, `admin-search`,

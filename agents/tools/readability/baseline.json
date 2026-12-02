@@ -1,9 +1,5 @@
 {
   "files": {
-    "src/Sfe.Core/Files/Archives.cs": {"manyParameterFunctions":1},
-    "src/Sfe.Core/Files/Compression/ArchiveCatalog.Search.cs": {"manyParameterFunctions":1},
-    "src/Sfe.Core/Files/Compression/ArchiveReader.cs": {"manyParameterFunctions":2},
-    "src/Sfe.Core/Files/Compression/ZipWriter.cs": {"manyParameterFunctions":1},
     "src/Sfe.Core/Indexing/ListingIndexer.cs": {"manyParameterFunctions":1},
     "src/Sfe.Core/Settings/SettingsService.cs": {"longLines":1,"manyParameterFunctions":1},
     "src/Sfe.Core/Thumbnails/ThumbnailService.cs": {"manyParameterFunctions":1},
