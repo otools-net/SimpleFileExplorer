@@ -87,7 +87,7 @@ public sealed class TrickplayGenerator(Ffmpeg ffmpeg, TrickplayCache cache, ILog
     {
         var temp = folder + ".tmp";
         // A failure only costs the fingerprint: the trickplay is fine for the player.
-        await FingerprintAsync(temp, manifest, settings, cancellationToken);
+        await TryFingerprintAsync(temp, manifest, settings, cancellationToken);
         TrickplayCache.WriteInfo(
             temp,
             new TrickplayCache.StoredInfo(
@@ -189,7 +189,7 @@ public sealed class TrickplayGenerator(Ffmpeg ffmpeg, TrickplayCache cache, ILog
     /// the trickplay itself: only a few JPEG sheets are decoded. A failure only costs the fingerprint: the video is
     /// left out of similar-video comparisons until its trickplay is made again.
     /// </summary>
-    private async Task FingerprintAsync(
+    private async Task TryFingerprintAsync(
         string folder,
         TrickplayManifest manifest,
         TrickplayOptions settings,
