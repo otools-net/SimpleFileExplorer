@@ -68,7 +68,7 @@ public sealed partial class DirectoryIndexer(
         {
             var next = new List<PendingDirectory>();
             await Parallel.ForEachAsync(level, parallel, (directory, ct) =>
-                VisitAsync(directory, recursive ? next : null, progress, ct)
+                TryVisitAsync(directory, recursive ? next : null, progress, ct)
             );
 
             level = next;
@@ -81,7 +81,7 @@ public sealed partial class DirectoryIndexer(
     /// Indexes one folder of a level, adding its sub-folders to <paramref name="next"/> (none when null); a failure is
     /// counted and logged, the scan goes on.
     /// </summary>
-    private async ValueTask VisitAsync(
+    private async ValueTask TryVisitAsync(
         PendingDirectory directory,
         List<PendingDirectory>? next,
         ScanProgress progress,

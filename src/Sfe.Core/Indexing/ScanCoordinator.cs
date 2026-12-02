@@ -155,7 +155,7 @@ public sealed class ScanCoordinator(
             await WaitForOperationsAsync(fullPath, cancellationToken);
             await indexer.IndexAsync(fullPath, recursive: true, progress, cancellationToken);
             // Files moved during the scan are only all indexed now, at their old and new places: match them up.
-            await RelinkAsync(progress, cancellationToken);
+            await TryRelinkAsync(progress, cancellationToken);
             return (ScanState.Completed, null);
         }
         catch (OperationCanceledException)
@@ -312,7 +312,8 @@ public sealed class ScanCoordinator(
         }
     }
 
-    private async Task RelinkAsync(ScanProgress progress, CancellationToken cancellationToken)
+    /// <summary>The files moved during the scan matched up; a failure is counted and logged.</summary>
+    private async Task TryRelinkAsync(ScanProgress progress, CancellationToken cancellationToken)
     {
         try
         {
