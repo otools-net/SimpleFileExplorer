@@ -1,8 +1,8 @@
 /**
- * Keeps the width of the browser's scrollbar in `--scrollbar-w` on the root (0 where scrollbars overlay the page, as
- * on most phones). A bottom sheet takes the scrollbar away while it is open, and the page keeps that width as padding,
- * so nothing behind it moves (base.css). Measured on a probe, whatever the page's scrollbar is doing; again on resize,
- * since zooming changes it.
+ * Keeps the width of the browser's scrollbar in `--scrollbar-w` on the root (0 where scrollbars overlay the page, as on
+ * most phones). A bottom sheet takes the scrollbar away while it is open, and the page keeps that width as padding, so
+ * nothing behind it moves (base/page.css). Measured on a probe, whatever the page's scrollbar is doing; again on
+ * resize, since zooming changes it.
  */
 export function trackScrollbarWidth(): () => void {
     const measure = () => {

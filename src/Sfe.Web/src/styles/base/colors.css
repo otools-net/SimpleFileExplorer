@@ -1,0 +1,53 @@
+/* The colours and sizes every page reads, dark by default, then light. */
+:root {
+    --bg: #0f1115;
+    --surface: #171a21;
+    --surface-2: #1e222b;
+    --surface-3: #272c37;
+    --border: #2c313c;
+    --text: #e6e8ec;
+    --text-muted: #9aa1ad;
+    --accent: #f5b544;
+    --accent-contrast: #1b1406;
+    --folder: #f5b544;
+    --image: #6cc4a1;
+    --video: #7aa7ff;
+    --audio: #d48cf0;
+    --file: #9aa1ad;
+    --danger: #ff6b6b;
+    --copied: #5ec8e5;
+    --mark-bg: rgb(245 181 68 / 0.28);
+    --mark-text: inherit;
+    --shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --topbar-h: 60px;
+    /* The compact location bar shown under the top bar once the location header has scrolled away. */
+    --location-strip-h: 38px;
+    --tile-min: 210px;
+    --font: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', sans-serif;
+    --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    color-scheme: dark;
+}
+
+/* Set by public/theme-boot.js and ThemeService from the browser's choice, the server default or the device's mode. */
+:root[data-theme='light'] {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f0f2f5;
+    --surface-3: #e5e8ed;
+    --border: #dde1e7;
+    --text: #1d2129;
+    --text-muted: #5f6774;
+    --accent: #c9860f;
+    --accent-contrast: #ffffff;
+    --folder: #d99a1e;
+    --image: #22936b;
+    --video: #2f6fe0;
+    --audio: #9c4fc2;
+    --file: #6b7380;
+    --copied: #0e8fb3;
+    --mark-bg: rgb(245 181 68 / 0.45);
+    --shadow: 0 10px 30px rgb(15 20 30 / 0.14);
+    color-scheme: light;
+}

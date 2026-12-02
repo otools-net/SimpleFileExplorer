@@ -1,0 +1,80 @@
+/* Installation settings (setup page, Administration > System > Installation). */
+
+.installation-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.installation-form fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+.installation-form legend {
+    padding: 0;
+}
+.installation-form .field-hint code,
+.installation-locked code {
+    font-family: var(--mono);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+.installation-network,
+.installation-mode {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.installation-mode .check:has(input:disabled) {
+    opacity: 0.6;
+}
+.installation-port {
+    max-width: 160px;
+}
+.installation-locked,
+.installation-local {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+}
+.installation-ffmpeg {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.installation-ffmpeg .system-ffmpeg {
+    margin: 0;
+    font-size: 13px;
+}
+.installation-ffmpeg-path {
+    display: flex;
+    gap: 8px;
+}
+.installation-ffmpeg-path input {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+}
+.folder-picker-place .link-button {
+    font-weight: 600;
+}
+.installation-unlock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+}
+.installation-unlock .field {
+    flex: 1 1 220px;
+    max-width: 320px;
+}
+.installation-warning,
+.installation-restart {
+    margin: 0 0 12px;
+}
+.installation-restart {
+    color: var(--accent);
+}

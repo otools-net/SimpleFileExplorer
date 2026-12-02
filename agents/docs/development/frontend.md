@@ -17,7 +17,7 @@ Code: `src/Sfe.Web/src/app/`, styles in `src/Sfe.Web/src/styles/`. Build mechani
 - Styling is global CSS in `src/styles/` by class name (`styles.css` imports one partial per area), no component
   styles; hosts carry the classes (`host: { class: 'tile' }`, attribute selectors like `article[sfeFileTile]`) so the
   DOM and the CSS stay as they were.
-- A `select` gets the app's look from `base.css` (border, `--surface-2`, ~32 px like a small button); an area
+- A `select` gets the app's look from `base/page.css` (border, `--surface-2`, ~32 px like a small button); an area
   styles its own over it (forms, toolbars, the sort box). Never leave one with the browser's box: it stood out beside
   the buttons of a row (folder rules, 2026-11-23).
 - Icons: `<svg sfeIcon="name">` from `IconSpriteComponent`.
@@ -48,10 +48,10 @@ Code: `src/Sfe.Web/src/app/`, styles in `src/Sfe.Web/src/styles/`. Build mechani
   viewer's ⋮ menu, the default tags panel, the player's speed menu. A popup under a transformed or clipping ancestor
   goes in the top layer (`popover="manual"`, `showPopover()`) with the backdrop inside it, else `position: fixed` is
   relative to that ancestor (`DefaultTagsBadgeComponent`). Modal dialogs (`dialog.sheet`) already do this below
-  761 px (`trickplay/phones.css`, `base.css`: touch, the dialog `touch-action: none` and its `.sheet-body`
+  761 px (`trickplay/phones.css`, `base/page.css`: touch, the dialog `touch-action: none` and its `.sheet-body`
   `overscroll-behavior: contain`, the root untouched; mouse, the root locked). Not sheets: toasts, the operations panel and the selection bar (status that
   stays while the page is used), and the top bar's popovers (they open from the top).
-- **Touch (rules, 2026-10-29; e2e `tests/e2e`):** text fields are ≥ 16 px on touch screens (`base.css`, `pointer:
+- **Touch (rules, 2026-10-29; e2e `tests/e2e`):** text fields are ≥ 16 px on touch screens (`base/page.css`, `pointer:
   coarse`; else iOS zooms the page into them); a list option that must keep the focus in its field prevents
   `mousedown`, never `pointerdown` (WebKit then cancels the tap: no click, the option not taken on an iPhone); buttons
   are ≥ 24 px each way on phones (`expectTapTargets`), a flex row's icon button `flex-shrink: 0`. Every item of an
@@ -61,7 +61,7 @@ Code: `src/Sfe.Web/src/app/`, styles in `src/Sfe.Web/src/styles/`. Build mechani
   → "Saving…"): show the state another way (`aria-busy`, a class).
 - **Accessibility (rules, 2026-10-29; e2e `a11y.spec.ts`):** `aria-controls` names only an element that is there
   (bind it, null while the list or panel is hidden); a text field with suggestions is `role="combobox"`; a link inside
-  a line of text is underlined (`p a:not([class])`, `base.css`).
+  a line of text is underlined (`p a:not([class])`, `base/page.css`).
 - **Closing on a tap outside (rule, 2026-10-29):** listen to `document:pointerdown`, not `click`: iOS Safari sends no
   click for a tap on what isn't clickable (text, an empty area), so the popup stayed open on iPhones (main menu,
   sidebar). A long press on iPhones: `ContextMenu.holdStart` ([context-menu](../features/context-menu.md)).

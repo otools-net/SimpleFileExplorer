@@ -167,7 +167,7 @@ export class FileTileComponent extends FileItemBase {
     private readonly learned = signal<number | null>(null);
     /**
      * The preview's shape (width / height), which the tile takes: once loaded, else known before (an earlier render,
-     * the index: `PreviewsService.shapeOf`); without one, the layout's guess (files.css).
+     * the index: `PreviewsService.shapeOf`); without one, the layout's guess (files/grid.css).
      */
     protected readonly ratio = computed(() => {
         const ratio = this.hasPreview() ? (this.learned() ?? this.shapes.shapeOf(this.item())) : null;
@@ -205,7 +205,7 @@ export class FileTileComponent extends FileItemBase {
 /**
  * A file in the list view: check box, thumbnail, name, folder and tags, type, size (and resolution, duration), date and
  * buttons. A narrow list (a phone, landscape with the sidebar) gives the name the whole line and puts type, size and
- * resolution under it (`.row-meta`, shown by a container query in files.css) instead of their columns.
+ * resolution under it (`.row-meta`, shown by a container query in files/list.css) instead of their columns.
  */
 @Component({
     selector: 'div[sfeFileRow]',

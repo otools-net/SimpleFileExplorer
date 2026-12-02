@@ -341,9 +341,9 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   to keep `settings-form.service.ts` under 400 lines)
 - [ ] Section banners gone with their splits: none left in C#; 31 CSS files of one section got a plain header
   comment (2026-12-02); those of `reader.css` (12), `file-management.css` (3) and `admin.css` (2) gone with their
-  splits. Left: `account.css` 3, `files.css` 3, `folders.css` 3, `base.css` 1 (files under 400 lines: a header
-  comment each, or a folder of parts with `split-css.mjs`); TS: `listing.store` 4, `search-box` 2,
-  `viewer` 2, `operations-panel`, `quick-links`, `search-explain`, `search-query` 1 each
+  splits; `account.css`, `files.css`, `folders.css`, `base.css` into folders of parts (2026-12-02, `split-css.mjs`,
+  built client identical; none left in styles). Left: TS `listing.store` 4, `search-box` 2, `viewer` 2,
+  `operations-panel`, `quick-links`, `search-explain`, `search-query` 1 each
 - [ ] Client: member order, `protected`/`readonly`. Done: return types of exported functions (2026-12-02: 7 -> 0,
   `ts-exports.mjs --returns`); no `any` left; `)!` assertions (2026-12-02: 127 -> 27 outside specs): signals read
   again after a check narrowed once (`@let`, `as`, a local), `ConfigService.links` / `libraryLinks` throw as `value`

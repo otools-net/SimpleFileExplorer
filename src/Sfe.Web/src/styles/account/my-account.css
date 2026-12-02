@@ -1,0 +1,66 @@
+/* My account › Share links: one row per link, its path taking the room left, Revoke at the end (wraps on phones). */
+.share-links {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.share-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+}
+
+.share-link-path {
+    flex: 1 1 16rem;
+    overflow-wrap: anywhere;
+}
+
+/* The sessions of an account: browser, address, last use, End (or "This browser"), wrapping on phones. */
+.sessions {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.session {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+}
+
+.session-browser {
+    flex: 1 1 12rem;
+}
+
+.session-current {
+    font-weight: 600;
+}
+
+/* The second step's setup: its QR code on white (phones' cameras read dark on light), the key and recovery codes. */
+.second-step-qr {
+    display: block;
+    background: #fff;
+    border-radius: 6px;
+    margin: 8px 0;
+}
+
+.second-step-secret code,
+.recovery-codes code {
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.recovery-codes {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 6px 16px;
+}

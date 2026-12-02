@@ -57,7 +57,7 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
   box. `filter({ visible: true })` means CSS-visible, not on screen: pick by `boundingBox`.
 - A horizontal swipe with nothing to scroll sideways is Chrome's swipe back (overscroll history navigation): in the
   viewer it left the page (`about:blank` in a test: the document gone, `window` globals undefined). Fixed with
-  `overscroll-behavior-x: none` while the viewer is open (base.css).
+  `overscroll-behavior-x: none` while the viewer is open (base/page.css).
 - Helpers besides touch and timing: `layout.ts` (`expectFitsScreen`, `expectNothingCut`: controls cut by a box that
   doesn't scroll or past the screen's edge, an ellipsis and a sideways scroller being fine; `expectTapTargets`;
   `expectNoZoomOnFocus`), `viewport.ts` (`setAddressBar`, `openKeyboard` + `expectFocusedFieldShown`, `turn`,

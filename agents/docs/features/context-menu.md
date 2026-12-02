@@ -38,7 +38,7 @@ reasons in `item-command-texts.ts`), `library/selection-bar.component.ts`,
   `contextmenu` (`pointerType: 'touch'`) there, so every menu (tag chips, crumbs, recent searches, rows) and the
   long-press selection work on iPhones. A browser's own one before it (Android, ~500 ms) cancels the hold; one after
   it (a Windows touch screen sends it on the lift) is dropped; the click of the lift is swallowed. Registered elements
-  get `data-menu-target`: no iOS callout or text selection on touch-only screens (`base.css`). Plain links keep the
+  get `data-menu-target`: no iOS callout or text selection on touch-only screens (`base/page.css`). Plain links keep the
   browser's own long press. e2e: `holdLikeIos` (`menus.spec.ts`), unit tests in `context-menu.spec.ts`.
 - Keyboard: the ContextMenu key and Shift+F10 (`document:keydown`) open the focused element's menu under it (else the
   page's), not in text fields; the browser's own `contextmenu` that follows the key is swallowed for 800 ms (checked
