@@ -1,7 +1,7 @@
 using Otools.Net.Sfe.Core.Files;
-using static Otools.Net.Sfe.Core.Transfers.LibraryTransferErrors;
+using static Otools.Net.Sfe.Core.Transfers.Library.LibraryTransferErrors;
 
-namespace Otools.Net.Sfe.Core.Transfers;
+namespace Otools.Net.Sfe.Core.Transfers.Library;
 
 /// <summary>The disk calls of the library's side of a transfer, their failures as transfer errors.</summary>
 internal static class LibraryDisk

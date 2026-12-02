@@ -1,7 +1,8 @@
 using System.Collections.Concurrent;
 using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Transfers.Library;
 
-namespace Otools.Net.Sfe.Core.Transfers;
+namespace Otools.Net.Sfe.Core.Transfers.Jobs;
 
 /// <summary>
 /// A move or copy between the library and a connection, or between two connections, as

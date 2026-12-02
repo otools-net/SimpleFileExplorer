@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace Otools.Net.Sfe.Core.Transfers;
+namespace Otools.Net.Sfe.Core.Transfers.Jobs;
 
 /// <summary>
 /// The failed items of the ended transfer jobs (<see cref="TransferRetry"/>), in memory for

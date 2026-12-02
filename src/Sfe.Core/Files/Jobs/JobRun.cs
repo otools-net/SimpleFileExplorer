@@ -4,7 +4,7 @@ namespace Otools.Net.Sfe.Core.Files;
 
 /// <summary>
 /// One move, copy, extraction or compression (<see cref="FileJobs"/>), or transfer with a connection
-/// (<see cref="Transfers.TransferJobs"/>): its progress and its answers.
+/// (<see cref="Transfers.Jobs.TransferJobs"/>): its progress and its answers.
 /// </summary>
 internal sealed class JobRun(
     int id,

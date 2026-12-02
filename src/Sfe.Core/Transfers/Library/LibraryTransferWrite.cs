@@ -1,7 +1,8 @@
 using Otools.Net.Sfe.Core.Files;
-using static Otools.Net.Sfe.Core.Transfers.LibraryTransferErrors;
+using Otools.Net.Sfe.Core.Transfers.Jobs;
+using static Otools.Net.Sfe.Core.Transfers.Library.LibraryTransferErrors;
 
-namespace Otools.Net.Sfe.Core.Transfers;
+namespace Otools.Net.Sfe.Core.Transfers.Library;
 
 /// <summary>
 /// A file of a transfer written into the library: into its partial file (<c>name.sfe-partial</c>) part after part,

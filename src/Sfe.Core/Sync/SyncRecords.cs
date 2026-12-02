@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Otools.Net.Sfe.Core.Data;
-using Otools.Net.Sfe.Core.Transfers;
+using Otools.Net.Sfe.Core.Transfers.Jobs;
 
 namespace Otools.Net.Sfe.Core.Sync;
 

@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace Otools.Net.Sfe.Core.Transfers;
+namespace Otools.Net.Sfe.Core.Transfers.Hashes;
 
 /// <summary>
 /// The content hashes a transfer verifies a file with, by the name a side gives

@@ -1,5 +1,5 @@
 using System.Security.Cryptography;
-using Otools.Net.Sfe.Core.Transfers;
+using Otools.Net.Sfe.Core.Transfers.Hashes;
 
 namespace Otools.Net.Sfe.Tests;
 

@@ -1,7 +1,7 @@
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Files;
 
-namespace Otools.Net.Sfe.Core.Transfers;
+namespace Otools.Net.Sfe.Core.Transfers.Jobs;
 
 /// <summary>
 /// A transfer within one connection (<see cref="TransferStart.SamePlace"/>: its provider can't move or copy on its

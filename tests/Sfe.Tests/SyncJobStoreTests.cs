@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Sync;
-using Otools.Net.Sfe.Core.Transfers;
+using Otools.Net.Sfe.Core.Transfers.Jobs;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;

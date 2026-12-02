@@ -1,6 +1,6 @@
 using Otools.Net.Sfe.Core.Connections;
 
-namespace Otools.Net.Sfe.Core.Transfers;
+namespace Otools.Net.Sfe.Core.Transfers.Jobs;
 
 /// <summary>
 /// The connections of a transfer whose sign-in ended (<see cref="RemoteErrorKind.CredentialsEnded"/>), for

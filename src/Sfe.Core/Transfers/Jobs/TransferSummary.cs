@@ -1,6 +1,6 @@
 using Otools.Net.Sfe.Core.Files;
 
-namespace Otools.Net.Sfe.Core.Transfers;
+namespace Otools.Net.Sfe.Core.Transfers.Jobs;
 
 /// <summary>A transfer job's run in the task history: who, what, from where to where, how it went.</summary>
 internal static class TransferSummary

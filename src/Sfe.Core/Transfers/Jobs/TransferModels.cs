@@ -1,4 +1,4 @@
-namespace Otools.Net.Sfe.Core.Transfers;
+namespace Otools.Net.Sfe.Core.Transfers.Jobs;
 
 /// <summary>A file or folder on one side of a transfer (the library, or a connection).</summary>
 /// <param name="Name">Its name.</param>

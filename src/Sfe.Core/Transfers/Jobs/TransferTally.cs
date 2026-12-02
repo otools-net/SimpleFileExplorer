@@ -1,7 +1,7 @@
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Files;
 
-namespace Otools.Net.Sfe.Core.Transfers;
+namespace Otools.Net.Sfe.Core.Transfers.Jobs;
 
 /// <summary>
 /// What became of the files and folders below one item of a transfer: the item's result is done when nothing was

@@ -3,6 +3,7 @@ using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Transfers;
+using Otools.Net.Sfe.Core.Transfers.Remote;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 

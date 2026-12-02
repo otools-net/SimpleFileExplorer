@@ -379,4 +379,6 @@ dotnet csharpier format <the files it listed>
   `LegacyLogCategoriesTests.EveryMovedClassExistsUnderItsNewName` checks the table.
 - A qualified cref made longer can pass 120 characters (`measure.mjs --check` names it): wrap its comment.
 - Crefs are not checked by the normal build: build once with `-p:GenerateDocumentationFile=true` and look for CS1574.
+- `python -X utf8 agents/tools/readability/rename-in-notes.py` after `git add`: the notes naming a moved file get its
+  new path (full, or without `src/Sfe.Core/`, with or without `.cs`).
 - C# only; client files (imports, lazy routes, `messages.xlf`) are moved by hand or by a later extension.

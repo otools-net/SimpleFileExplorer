@@ -205,10 +205,10 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<JobCompressions>();
         services.AddSingleton<JobEndings>();
         services.AddSingleton<FileJobs>();
-        services.AddSingleton<Transfers.LibraryTransfers>();
-        services.AddSingleton<Transfers.LibraryTransferTags>();
+        services.AddSingleton<Transfers.Library.LibraryTransfers>();
+        services.AddSingleton<Transfers.Library.LibraryTransferTags>();
         services.AddSingleton<Transfers.TransferTagSides>();
-        services.AddSingleton<Transfers.TransferJobs>();
+        services.AddSingleton<Transfers.Jobs.TransferJobs>();
         services.AddSingleton<Sync.SyncRecords>();
         services.AddSingleton<Sync.SyncFiles>();
         services.AddSingleton<Sync.SyncJobStore>();

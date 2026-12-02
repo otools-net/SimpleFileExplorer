@@ -5,7 +5,7 @@ using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Tagging;
 using Otools.Net.Sfe.Core.Tasks;
 
-namespace Otools.Net.Sfe.Core.Transfers;
+namespace Otools.Net.Sfe.Core.Transfers.Jobs;
 
 /// <summary>
 /// Moves and copies between the library and a connection, or between two connections

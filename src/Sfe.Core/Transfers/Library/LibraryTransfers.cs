@@ -7,7 +7,7 @@ using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Paths;
 
-namespace Otools.Net.Sfe.Core.Transfers;
+namespace Otools.Net.Sfe.Core.Transfers.Library;
 
 /// <summary>
 /// Opens the library's side of transfers (agents/docs/features/transfers.md), one per job: the

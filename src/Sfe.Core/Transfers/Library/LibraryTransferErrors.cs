@@ -1,7 +1,7 @@
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Files;
 
-namespace Otools.Net.Sfe.Core.Transfers;
+namespace Otools.Net.Sfe.Core.Transfers.Library;
 
 /// <summary>The library side's failures, as the <see cref="RemoteStorageException"/> of both sides.</summary>
 internal static class LibraryTransferErrors

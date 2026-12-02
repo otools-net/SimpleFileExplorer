@@ -428,13 +428,14 @@ folder. One folder per item; its grouping is written here before starting.
     `ArchiveEntryKind`, `ArchiveEntryNames`, `ArchiveException`, `ArchiveFormat`, `ArchiveFormats` stay
     (2026-12-02: 45 files moved; OpenAPI, routes, EF identical; `ArchiveCatalogs` logged. Tool fixed: the log
     table is read before `git mv`, a qualified name CSharpier broke before a dot is found)
-  - [ ] `Transfers` (33): `Library` (`LibraryDisk`, `LibraryTransferEndpoint`, `LibraryTransferErrors`,
+  - [x] `Transfers` (33): `Library` (`LibraryDisk`, `LibraryTransferEndpoint`, `LibraryTransferErrors`,
     `LibraryTransferTags`, `LibraryTransferWrite`, `LibraryTransfers`), `Remote` (`RemoteTransferChecks`,
     `RemoteTransferEndpoint`, `RemoteTransferSide`, `RemoteTransferWrite`), `Hashes` (`ContentHashes`,
     `IncrementalContentHash`, `TransferHashes`), `Jobs` (`TransferJobs`, `TransferRun`, `TransferStart`,
     `TransferRetries`, `TransferRetry`, `TransferSummary`, `TransferStatuses`, `TransferTally`, `TransferSignIns`,
     `TransferSamePlace`, `TransferModels`); the interfaces, `TransferStream`, `TransferFileWriter`,
     `TransferFilePlacer`, `TransferCalls`, `TransferSides`, `TransferTagSides` stay
+    (2026-12-02: 24 files moved; OpenAPI, routes, EF identical; the full suite ran once over this and `Sync`)
   - [ ] `Sync` (33): `Runs` (`SyncRun`, `SyncRunner`, `SyncRunning`, `SyncStart`, `SyncProgress`, `SyncEnd`,
     `SyncDryRunEnd`, `SyncRunView`, `SyncStoppedException`, `SyncSummary`, `SyncTally`, `SyncCounts`,
     `IScheduledSyncRuns`), `Deletes` (`SyncDeletePass`, `SyncDeleteScan`, `SyncDeletion`, `SyncGuards`), `RunFiles`

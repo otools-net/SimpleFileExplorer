@@ -1,4 +1,6 @@
-namespace Otools.Net.Sfe.Core.Transfers;
+using Otools.Net.Sfe.Core.Transfers.Jobs;
+
+namespace Otools.Net.Sfe.Core.Transfers.Hashes;
 
 /// <summary>
 /// The content hashes of one file computed while it streams through a transfer (<see cref="ContentHashes"/>): the

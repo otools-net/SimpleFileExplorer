@@ -3,7 +3,7 @@ using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Tagging;
 
-namespace Otools.Net.Sfe.Core.Transfers;
+namespace Otools.Net.Sfe.Core.Transfers.Library;
 
 /// <summary>
 /// The tags of the library's files a transfer carries (<see cref="LibraryTransferEndpoint"/>): read from a file
