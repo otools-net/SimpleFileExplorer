@@ -241,3 +241,20 @@ Then CSharpier, `dotnet format style` (usings), a build, and `references.mjs --o
 `split-test-class/` (Python 3): one C# test class moved, member by member, into classes or partial files by
 subject; one client spec moved, `describe` by `describe`, into specs by component; the checks that everything
 arrived unchanged ([its README](split-test-class/README.md)).
+
+## Stylesheets split by section
+
+`split-css.mjs` cuts a global stylesheet of `src/Sfe.Web/src/styles/` into a folder of parts at the lines given, in
+order, and leaves the file importing them (`styles/reader.css` -> `styles/reader/*.css`): the rules keep their order,
+so the built client stays the same. A part starting with a `/* ---------- Title ---------- */` banner gets a plain
+`/* Title. */`. It checks that the parts add up to the file.
+
+```sh
+node agents/tools/readability/split-css.mjs src/Sfe.Web/src/styles/access.css \
+    --head "Spaces & accounts, my account, folder access: one file per page or part, in the order the rules cascade." \
+    1:spaces 445:editors 631:my-account
+node agents/tools/readability/references.mjs <tmp>/after --only client   # identical to the "before" one
+```
+
+Choose the cuts at comments that start a subject; only consecutive lines go together (moving a rule past another can
+change which one wins).
