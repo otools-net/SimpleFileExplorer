@@ -89,7 +89,7 @@ internal static class BrowseEndpoints
         CancellationToken cancellationToken
     )
     {
-        var (tags, defaultTags, indexing) = index;
+        var (_, _, indexing) = index;
         var (browser, paths, current, _, options, loggerFactory, _) = library;
         var (path, offset, limit, sort, desc) = query;
         // Parsed by hand: enum binding of query values is case-sensitive and the client sends "size", "name"...
@@ -121,24 +121,39 @@ internal static class BrowseEndpoints
         // Shown to everyone: it tells why a folder has no thumbnails or isn't found by searches.
         listing = FolderExclusions.Of(options.CurrentValue).Mark(listing);
 
-        try
-        {
-            listing = listing with { Items = await tags.AttachIndexDataAsync(listing.Items, cancellationToken) };
-            // As the files' tags: the tags the files put here get.
-            listing = await defaultTags.MarkAsync(listing, cancellationToken);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            // Browsing works without the index: list the folder without tags or resolutions.
-            loggerFactory
-                .CreateLogger(typeof(LibraryEndpoints))
-                .LogWarning(ex, "Cannot read the tags and resolutions of {Path}", path);
-        }
+        listing = await TryMarkIndexDataAsync(index, listing, loggerFactory, path, cancellationToken);
 
         // Scan as you go: after the first page, in the background; the listings are told when the index changed.
         if (offset <= 0)
             indexing.Listed(listing.Path);
         return TypedResults.Ok(listing);
+    }
+
+    /// <summary>
+    /// The listing with the index's tags and resolutions and the folder's default tags; as far as it got when the
+    /// index can't be read (logged): browsing works without it.
+    /// </summary>
+    private static async Task<DirectoryListing> TryMarkIndexDataAsync(
+        BrowseIndex index,
+        DirectoryListing listing,
+        ILoggerFactory loggerFactory,
+        string? path,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            listing = listing with { Items = await index.Tags.AttachIndexDataAsync(listing.Items, cancellationToken) };
+            // As the files' tags: the tags the files put here get.
+            listing = await index.DefaultTags.MarkAsync(listing, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            loggerFactory
+                .CreateLogger(typeof(LibraryEndpoints))
+                .LogWarning(ex, "Cannot read the tags and resolutions of {Path}", path);
+        }
+        return listing;
     }
 
     private static async Task<Results<Ok<FolderSiblings>, NotFound>> Siblings(

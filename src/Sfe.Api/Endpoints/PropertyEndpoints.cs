@@ -90,15 +90,7 @@ public static class PropertyEndpoints
             return TypedResults.NotFound();
         }
 
-        try
-        {
-            item = (await tags.AttachIndexDataAsync([item], cancellationToken))[0];
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            // The disk's properties without the index's.
-            logger.LogWarning(ex, "Cannot read what the index knows of {Path}", found.Path);
-        }
+        item = await TryAttachIndexDataAsync(tags, item, logger, found.Path, cancellationToken);
         if (found.Path.Length == 0)
             item = item with { Name = paths.RootName };
         var access = new ItemAccessReport(state, paths, options.CurrentValue.Rights.Disabled, serverFiles, work);
@@ -110,6 +102,28 @@ public static class PropertyEndpoints
                 access.Of(found.Path, details)
             )
         );
+    }
+
+    /// <summary>
+    /// The item with what the index knows of it; the disk's properties alone when the index can't be read (logged).
+    /// </summary>
+    private static async Task<LibraryItem> TryAttachIndexDataAsync(
+        TagService tags,
+        LibraryItem item,
+        ILogger logger,
+        string path,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            return (await tags.AttachIndexDataAsync([item], cancellationToken))[0];
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Cannot read what the index knows of {Path}", path);
+            return item;
+        }
     }
 
     private static async Task<Results<Ok<FolderTotals>, NotFound>> Totals(

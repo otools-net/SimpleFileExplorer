@@ -108,7 +108,7 @@ public static class TenantEndpoints
         bool validateOnly = false
     )
     {
-        var (accounts, registry, configuration, loggers) = services;
+        var (accounts, _, configuration, _) = services;
         var root = Full(input.Root);
         if (RootError(configuration, root) is { } rootError)
             return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["root"] = [rootError] });
@@ -128,17 +128,8 @@ public static class TenantEndpoints
         }
 
         // Its index database is created now, so that a wrong connection string shows at once.
-        try
+        if (!await TryCreateIndexAsync(services, result.Value!, cancellationToken))
         {
-            await registry.GetAsync(result.Value!.Id, cancellationToken);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            await accounts.DeleteTenantAsync(result.Value!.Id, cancellationToken);
-            // The reason names database servers and files: in the log, which its administrators read.
-            loggers
-                .CreateLogger(typeof(TenantEndpoints))
-                .LogError(ex, "The index of the new space {Space} cannot be created", result.Value!.Slug);
             return TypedResults.Problem(
                 "The index of the space's library cannot be created: the reason is in the server's log (Administration "
                     + "› Logs).",
@@ -148,6 +139,32 @@ public static class TenantEndpoints
 
         var details = await DetailsAsync(accounts, configuration, result.Value!, cancellationToken);
         return TypedResults.Created(ApiRoutes.Location($"tenants/{details.Id}"), details);
+    }
+
+    /// <summary>
+    /// The new space's index database created; when it can't be, the space is deleted again and the reason logged
+    /// (it names database servers and files: in the log, which its administrators read).
+    /// </summary>
+    private static async Task<bool> TryCreateIndexAsync(
+        TenantServices services,
+        TenantInfo tenant,
+        CancellationToken cancellationToken
+    )
+    {
+        var (accounts, registry, _, loggers) = services;
+        try
+        {
+            await registry.GetAsync(tenant.Id, cancellationToken);
+            return true;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            await accounts.DeleteTenantAsync(tenant.Id, cancellationToken);
+            loggers
+                .CreateLogger(typeof(TenantEndpoints))
+                .LogError(ex, "The index of the new space {Space} cannot be created", tenant.Slug);
+            return false;
+        }
     }
 
     private static async Task<Results<Ok<TenantDetails>, ValidationProblem, NotFound, ProblemHttpResult>> Update(
