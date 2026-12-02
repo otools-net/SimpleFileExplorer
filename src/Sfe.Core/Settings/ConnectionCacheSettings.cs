@@ -17,6 +17,7 @@ public sealed class ConnectionCacheSettings
     /// <inheritdoc cref="ConnectionCacheOptions.MaxAgeDays"/>
     public int MaxAgeDays { get; set; }
 
+    /// <summary>The values of <paramref name="options"/>.</summary>
     public static ConnectionCacheSettings From(ConnectionCacheOptions options) =>
         new()
         {
@@ -25,6 +26,7 @@ public sealed class ConnectionCacheSettings
             MaxAgeDays = options.MaxAgeDays,
         };
 
+    /// <summary>Writes these values into <paramref name="options"/>.</summary>
     public void ApplyTo(ConnectionCacheOptions options)
     {
         options.MaxSizeMegabytes = MaxSizeMegabytes;

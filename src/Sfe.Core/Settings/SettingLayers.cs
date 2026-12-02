@@ -32,6 +32,9 @@ public sealed class SettingLayers : IOptionsChangeTokenSource<SfeOptions>
     /// <summary>Moves when the configuration reloads or the server settings page saves.</summary>
     private long _serverVersion;
 
+    /// <summary>
+    /// Watches the configuration, the settings file and the libraries' saves, to signal the options again.
+    /// </summary>
     public SettingLayers(
         IConfiguration configuration,
         SettingsStore server,
@@ -49,11 +52,16 @@ public sealed class SettingLayers : IOptionsChangeTokenSource<SfeOptions>
         ChangeToken.OnChange(server.GetChangeToken, ServerLevelChanged);
     }
 
+    /// <summary>The server level: the settings file of the server settings page.</summary>
     public SettingsStore Server => _server;
+
+    /// <summary>The libraries' and users' levels, in the database.</summary>
     public SettingRows Rows => _rows;
 
+    /// <summary>The options it signals: the unnamed <see cref="SfeOptions"/>.</summary>
     public string? Name => Microsoft.Extensions.Options.Options.DefaultName;
 
+    /// <summary>Fires when a level changes (<see cref="NotifyChanged"/>).</summary>
     public IChangeToken GetChangeToken() => new CancellationChangeToken(_changed.Token);
 
     /// <summary>
@@ -138,6 +146,7 @@ public sealed class SettingLayers : IOptionsChangeTokenSource<SfeOptions>
         return options;
     }
 
+    /// <summary>The values of every level for a library (null: the first one) and a user (null: none).</summary>
     public async Task<SettingSources> LoadAsync(
         int? tenantId,
         int? userId,
@@ -242,6 +251,7 @@ public sealed class SettingLayers : IOptionsChangeTokenSource<SfeOptions>
         return states;
     }
 
+    /// <summary>The settings in effect, as one object.</summary>
     public static EditableSettings ToSettings(Dictionary<string, ResolvedSetting> resolved)
     {
         var json = new JsonObject();
@@ -372,6 +382,7 @@ public sealed class SettingLayers : IOptionsChangeTokenSource<SfeOptions>
     /// </summary>
     private void ServerLevelChanged() => Interlocked.Increment(ref _serverVersion);
 
+    /// <summary>Tells the options' users that a level changed: they read their options again.</summary>
     public void NotifyChanged()
     {
         var previous = Interlocked.Exchange(ref _changed, new CancellationTokenSource());

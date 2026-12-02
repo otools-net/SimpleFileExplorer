@@ -53,6 +53,7 @@ public sealed class SettingRows(
         }
     }
 
+    /// <summary>The library's own settings, with their locks.</summary>
     public IReadOnlyDictionary<string, StoredSetting> ForTenant(int tenantId)
     {
         var version = changes.Version;
@@ -114,6 +115,7 @@ public sealed class SettingRows(
         changes.SettingsChanged(tenantId);
     }
 
+    /// <summary>The user's own settings.</summary>
     public async Task<IReadOnlyDictionary<string, JsonNode?>> ForUserAsync(
         int userId,
         CancellationToken cancellationToken = default
@@ -125,6 +127,7 @@ public sealed class SettingRows(
         ).ToDictionary(s => s.Key, s => Parse(s.Value), StringComparer.Ordinal);
     }
 
+    /// <summary>Replaces the user's own settings with <paramref name="rows"/>.</summary>
     public async Task SaveUserAsync(
         int userId,
         IReadOnlyDictionary<string, JsonNode?> rows,

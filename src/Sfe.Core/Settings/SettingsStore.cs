@@ -19,6 +19,7 @@ namespace Otools.Net.Sfe.Core.Settings;
 /// </remarks>
 public sealed class SettingsStore : IOptionsChangeTokenSource<SfeOptions>
 {
+    /// <summary>How the settings file is written and read: web defaults, indented.</summary>
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
     private readonly ILogger<SettingsStore> _logger;
@@ -26,6 +27,7 @@ public sealed class SettingsStore : IOptionsChangeTokenSource<SfeOptions>
     private JsonObject? _saved;
     private CancellationTokenSource _changed = new();
 
+    /// <summary>Reads the settings file at <paramref name="path"/>, when there is one.</summary>
     public SettingsStore(string path, ILogger<SettingsStore> logger)
     {
         FilePath = path;
@@ -33,13 +35,16 @@ public sealed class SettingsStore : IOptionsChangeTokenSource<SfeOptions>
         _saved = Load();
     }
 
+    /// <summary>The settings file's path.</summary>
     public string FilePath { get; }
 
     /// <summary>A settings file is in use.</summary>
     public bool IsCustomized => _saved is not null;
 
+    /// <summary>The options it signals: the unnamed <see cref="SfeOptions"/>.</summary>
     public string? Name => Microsoft.Extensions.Options.Options.DefaultName;
 
+    /// <summary>Fires when the settings file is saved or reset.</summary>
     public IChangeToken GetChangeToken() => new CancellationChangeToken(_changed.Token);
 
     internal void Apply(SfeOptions options)

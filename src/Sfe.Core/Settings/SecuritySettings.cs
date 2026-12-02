@@ -8,11 +8,14 @@ namespace Otools.Net.Sfe.Core.Settings;
 /// </summary>
 public sealed class SecuritySettings
 {
+    /// <inheritdoc cref="AccessTokenSettings"/>
     public AccessTokenSettings AccessTokens { get; set; } = new();
 
+    /// <summary>The values of <paramref name="options"/>.</summary>
     public static SecuritySettings From(SecurityOptions options) =>
         new() { AccessTokens = AccessTokenSettings.From(options.AccessTokens) };
 
+    /// <summary>Writes these values into <paramref name="options"/>.</summary>
     public void ApplyTo(SecurityOptions options) => AccessTokens.ApplyTo(options.AccessTokens);
 
     /// <inheritdoc cref="AccessTokenSettings.Errors"/>

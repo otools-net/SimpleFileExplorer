@@ -34,6 +34,7 @@ public sealed class MailSettings
     /// <inheritdoc cref="MailOptions.ResetFor"/>
     public MailResetFor ResetFor { get; set; }
 
+    /// <summary>The values of <paramref name="options"/>.</summary>
     public static MailSettings From(MailOptions options) =>
         new()
         {
@@ -47,6 +48,7 @@ public sealed class MailSettings
             ResetFor = options.ResetFor,
         };
 
+    /// <summary>Writes these values into <paramref name="options"/>.</summary>
     public void ApplyTo(MailOptions options)
     {
         options.Transport = Transport;

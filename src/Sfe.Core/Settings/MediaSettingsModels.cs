@@ -2,20 +2,37 @@ using Otools.Net.Sfe.Core.Options;
 
 namespace Otools.Net.Sfe.Core.Settings;
 
+/// <summary>The settings of thumbnails that the settings pages change (<see cref="ThumbnailOptions"/>).</summary>
 public sealed class ThumbnailSettings
 {
+    /// <summary>Thumbnails are made and shown.</summary>
     public bool Enabled { get; set; }
+
+    /// <inheritdoc cref="ThumbnailOptions.VideoSeekSeconds"/>
     public int VideoSeekSeconds { get; set; }
+
+    /// <inheritdoc cref="ThumbnailOptions.Width"/>
     public int Width { get; set; }
+
+    /// <inheritdoc cref="ThumbnailOptions.LargeImageKilobytes"/>
     public int LargeImageKilobytes { get; set; }
+
+    /// <inheritdoc cref="ThumbnailOptions.SingleViewOriginals"/>
     public bool SingleViewOriginals { get; set; }
+
+    /// <inheritdoc cref="ThumbnailOptions.AnimatedHover"/>
     public bool AnimatedHover { get; set; }
 
     /// <summary>Library folders, relative to the root and separated by <c>/</c>.</summary>
     public List<string> ExcludedFolders { get; set; } = [];
+
+    /// <inheritdoc cref="ThumbnailOptions.MaxConcurrency"/>
     public int MaxConcurrency { get; set; }
+
+    /// <summary>Seconds ffmpeg may take over one thumbnail before it is stopped.</summary>
     public int TimeoutSeconds { get; set; }
 
+    /// <summary>The values of <paramref name="options"/>.</summary>
     public static ThumbnailSettings From(ThumbnailOptions options) =>
         new()
         {
@@ -30,6 +47,7 @@ public sealed class ThumbnailSettings
             TimeoutSeconds = options.TimeoutSeconds,
         };
 
+    /// <summary>Writes these values into <paramref name="options"/>.</summary>
     public void ApplyTo(ThumbnailOptions options)
     {
         options.Enabled = Enabled;
@@ -44,8 +62,10 @@ public sealed class ThumbnailSettings
     }
 }
 
+/// <summary>The settings of trickplay that the settings pages change (<see cref="TrickplayOptions"/>).</summary>
 public sealed class TrickplaySettings
 {
+    /// <inheritdoc cref="TrickplayOptions.Enabled"/>
     public bool Enabled { get; set; }
 
     /// <summary>Library folders, relative to the root and separated by <c>/</c>.</summary>
@@ -53,16 +73,35 @@ public sealed class TrickplaySettings
 
     /// <summary>Library folders, relative to the root and separated by <c>/</c>.</summary>
     public List<string> ExcludedFolders { get; set; } = [];
+
+    /// <inheritdoc cref="TrickplayOptions.IntervalSeconds"/>
     public int IntervalSeconds { get; set; }
+
+    /// <inheritdoc cref="TrickplayOptions.Width"/>
     public int Width { get; set; }
+
+    /// <inheritdoc cref="TrickplayOptions.Columns"/>
     public int Columns { get; set; }
+
+    /// <inheritdoc cref="TrickplayOptions.Rows"/>
     public int Rows { get; set; }
+
+    /// <inheritdoc cref="TrickplayOptions.KeyFramesOnly"/>
     public bool KeyFramesOnly { get; set; }
+
+    /// <inheritdoc cref="TrickplayOptions.Parallelism"/>
     public int Parallelism { get; set; }
+
+    /// <inheritdoc cref="TrickplayOptions.TimeoutMinutes"/>
     public int TimeoutMinutes { get; set; }
+
+    /// <inheritdoc cref="TrickplayOptions.RecheckHours"/>
     public int RecheckHours { get; set; }
+
+    /// <inheritdoc cref="TrickplayOptions.HoverPreview"/>
     public bool HoverPreview { get; set; }
 
+    /// <summary>The values of <paramref name="options"/>.</summary>
     public static TrickplaySettings From(TrickplayOptions options) =>
         new()
         {
@@ -80,6 +119,7 @@ public sealed class TrickplaySettings
             HoverPreview = options.HoverPreview,
         };
 
+    /// <summary>Writes these values into <paramref name="options"/>.</summary>
     public void ApplyTo(TrickplayOptions options)
     {
         options.Enabled = Enabled;
@@ -97,14 +137,25 @@ public sealed class TrickplaySettings
     }
 }
 
+/// <summary>The settings of tags that the settings pages change (<see cref="TagOptions"/>).</summary>
 public sealed class TagSettings
 {
+    /// <inheritdoc cref="TagOptions.RecordHistory"/>
     public bool RecordHistory { get; set; }
+
+    /// <inheritdoc cref="TagOptions.SidebarCount"/>
     public int SidebarCount { get; set; }
+
+    /// <inheritdoc cref="TagOptions.SidebarPopular"/>
     public bool SidebarPopular { get; set; }
+
+    /// <inheritdoc cref="TagOptions.SidebarSearched"/>
     public bool SidebarSearched { get; set; }
+
+    /// <inheritdoc cref="TagOptions.SidebarLucky"/>
     public bool SidebarLucky { get; set; }
 
+    /// <summary>The values of <paramref name="options"/>.</summary>
     public static TagSettings From(TagOptions options) =>
         new()
         {
@@ -115,6 +166,7 @@ public sealed class TagSettings
             SidebarLucky = options.SidebarLucky,
         };
 
+    /// <summary>Writes these values into <paramref name="options"/>.</summary>
     public void ApplyTo(TagOptions options)
     {
         options.RecordHistory = RecordHistory;
@@ -125,15 +177,28 @@ public sealed class TagSettings
     }
 }
 
+/// <summary>The settings of the player that the settings pages change (<see cref="PlayerOptions"/>).</summary>
 public sealed class PlayerSettings
 {
+    /// <inheritdoc cref="PlayerOptions.SeekSeconds"/>
     public int SeekSeconds { get; set; }
+
+    /// <inheritdoc cref="PlayerOptions.Loop"/>
     public bool Loop { get; set; }
+
+    /// <inheritdoc cref="PlayerOptions.ExternalName"/>
     public string? ExternalName { get; set; }
+
+    /// <inheritdoc cref="PlayerOptions.ExternalUrl"/>
     public string? ExternalUrl { get; set; }
+
+    /// <inheritdoc cref="PlayerOptions.LinkLifetimeMinutes"/>
     public int LinkLifetimeMinutes { get; set; }
+
+    /// <inheritdoc cref="PlayerOptions.Flash"/>
     public bool Flash { get; set; }
 
+    /// <summary>The values of <paramref name="options"/>.</summary>
     public static PlayerSettings From(PlayerOptions options) =>
         new()
         {
@@ -145,6 +210,7 @@ public sealed class PlayerSettings
             Flash = options.Flash,
         };
 
+    /// <summary>Writes these values into <paramref name="options"/>.</summary>
     public void ApplyTo(PlayerOptions options)
     {
         options.SeekSeconds = SeekSeconds;
@@ -156,14 +222,25 @@ public sealed class PlayerSettings
     }
 }
 
+/// <summary>The settings of video streaming that the settings pages change (<see cref="StreamingOptions"/>).</summary>
 public sealed class StreamingSettings
 {
+    /// <inheritdoc cref="StreamingMode"/>
     public StreamingMode Mode { get; set; }
+
+    /// <inheritdoc cref="StreamingOptions.MaxStreams"/>
     public int MaxStreams { get; set; }
+
+    /// <inheritdoc cref="StreamingOptions.Quality"/>
     public int Quality { get; set; }
+
+    /// <inheritdoc cref="StreamingOptions.MaxHeight"/>
     public int MaxHeight { get; set; }
+
+    /// <inheritdoc cref="StreamingOptions.CopyVideo"/>
     public bool CopyVideo { get; set; }
 
+    /// <summary>The values of <paramref name="options"/>.</summary>
     public static StreamingSettings From(StreamingOptions options) =>
         new()
         {
@@ -174,6 +251,7 @@ public sealed class StreamingSettings
             CopyVideo = options.CopyVideo,
         };
 
+    /// <summary>Writes these values into <paramref name="options"/>.</summary>
     public void ApplyTo(StreamingOptions options)
     {
         options.Mode = Mode;

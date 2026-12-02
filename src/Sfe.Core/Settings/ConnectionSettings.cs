@@ -28,6 +28,7 @@ public sealed partial class ConnectionSettings
     /// <inheritdoc cref="ConnectionOptions.Levels"/>
     public List<string> Levels { get; set; } = [];
 
+    /// <inheritdoc cref="ConnectionCacheSettings"/>
     public ConnectionCacheSettings Cache { get; set; } = new();
 
     /// <summary>
@@ -40,6 +41,7 @@ public sealed partial class ConnectionSettings
     [JsonExtensionData]
     public Dictionary<string, JsonElement> Apps { get; set; } = AppsOf(_ => null);
 
+    /// <summary>The values of <paramref name="options"/>.</summary>
     public static ConnectionSettings From(ConnectionOptions options) =>
         new()
         {
@@ -50,6 +52,7 @@ public sealed partial class ConnectionSettings
             Apps = AppsOf(key => options.AppValue(key.Kind, key.Id)),
         };
 
+    /// <summary>Writes these values into <paramref name="options"/>.</summary>
     public void ApplyTo(ConnectionOptions options)
     {
         options.Enabled = Enabled;

@@ -25,27 +25,67 @@ public sealed class EditableSettings
     /// <inheritdoc cref="SfeOptions.PublicAddress"/>
     public string? PublicAddress { get; set; }
 
+    /// <summary>Browsing the library: page sizes, folder cards, the start page, what cards show.</summary>
     public BrowseSettings Browse { get; set; } = new();
+
+    /// <summary>Search: page sizes, the explanation of a search, the history kept.</summary>
     public SearchSettings Search { get; set; } = new();
+
+    /// <summary>Scans: what they leave out, how many folders at once, fingerprints, resolutions.</summary>
     public ScanSettings Scan { get; set; } = new();
+
+    /// <summary>Which extensions are images, videos, audio and text.</summary>
     public FileTypeSettings FileTypes { get; set; } = new();
+
+    /// <summary>Thumbnails: whether they are made, their size, the folders left out, how many at once.</summary>
     public ThumbnailSettings Thumbnails { get; set; } = new();
+
+    /// <summary>Trickplay: the pictures of a video's timeline, and which folders get them.</summary>
     public TrickplaySettings Trickplay { get; set; } = new();
+
+    /// <summary>Tags: their history and what the sidebar shows.</summary>
     public TagSettings Tags { get; set; } = new();
+
+    /// <summary>The player: seeking, looping, the external player and Flash.</summary>
     public PlayerSettings Player { get; set; } = new();
+
+    /// <summary>Video streaming through ffmpeg: when, how many at once, at what quality.</summary>
     public StreamingSettings Streaming { get; set; } = new();
+
+    /// <summary>Duplicates, similar videos and missing files found again.</summary>
     public FileTrackingSettings FileTracking { get; set; } = new();
+
+    /// <summary>The app's look: its theme.</summary>
     public AppearanceSettings Appearance { get; set; } = new();
+
+    /// <inheritdoc cref="ReadingOptions"/>
     public ReadingOptions Reading { get; set; } = new();
+
+    /// <summary>The background tasks: how long their runs are kept.</summary>
     public TaskSettings Tasks { get; set; } = new();
+
+    /// <summary>The logs: how long they are kept, and whether they go to files too.</summary>
     public LogSettings Logs { get; set; } = new();
+
+    /// <summary>The picture editor: the quality of the pictures it saves.</summary>
     public EditorSettings Editor { get; set; } = new();
+
+    /// <summary>File operations: names, the work folder, the trash, free space, uploads, archives.</summary>
     public FileSettings Files { get; set; } = new();
+
+    /// <summary>Keeping network folders awake: which ones, how often and how.</summary>
     public KeepAliveSettings KeepAlive { get; set; } = new();
+
+    /// <summary>Connections to storage services and file servers.</summary>
     public ConnectionSettings Connections { get; set; } = new();
+
+    /// <summary>The security settings that may change from the web client: the access tokens.</summary>
     public SecuritySettings Security { get; set; } = new();
+
+    /// <summary>Sending mail: how, through which server and account, from whom, and password resets.</summary>
     public MailSettings Mail { get; set; } = new();
 
+    /// <summary>The values of <paramref name="options"/>.</summary>
     public static EditableSettings From(SfeOptions options) =>
         new()
         {
@@ -76,6 +116,7 @@ public sealed class EditableSettings
             Mail = MailSettings.From(options.Mail),
         };
 
+    /// <summary>Writes these values into <paramref name="options"/>.</summary>
     public void ApplyTo(SfeOptions options)
     {
         options.DataServer = DataServer;

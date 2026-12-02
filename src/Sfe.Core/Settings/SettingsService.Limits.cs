@@ -3,6 +3,7 @@ namespace Otools.Net.Sfe.Core.Settings;
 /// <summary>The bounds <see cref="SettingsService"/> keeps settings within.</summary>
 public sealed partial class SettingsService
 {
+    /// <summary>The largest page size a setting may name.</summary>
     public const int MaxPageSize = 10_000;
 
     /// <summary>Most searches a browser remembers (<c>Search:HistorySize</c>).</summary>

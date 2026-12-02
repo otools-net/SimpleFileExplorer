@@ -6,9 +6,11 @@ namespace Otools.Net.Sfe.Core.Settings;
 /// <summary>Settings as JSON, flattened to their keys (<c>browse.defaultPageSize</c>) and back.</summary>
 public static class SettingKeys
 {
+    /// <summary>The settings as a JSON object, as the settings file writes them.</summary>
     public static JsonObject ToJson(EditableSettings settings) =>
         JsonSerializer.SerializeToNode(settings, SettingsStore.Json)!.AsObject();
 
+    /// <summary>The settings read back from a JSON object of <see cref="ToJson"/>.</summary>
     public static EditableSettings FromJson(JsonObject json) => json.Deserialize<EditableSettings>(SettingsStore.Json)!;
 
     /// <summary>Objects open into dotted keys; anything else (numbers, text, lists) is a value.</summary>
@@ -45,5 +47,6 @@ public static class SettingKeys
         node[parts[^1]] = value?.DeepClone();
     }
 
+    /// <summary>Whether two values are the same, compared as JSON.</summary>
     public static bool Same(JsonNode? a, JsonNode? b) => JsonNode.DeepEquals(a, b);
 }

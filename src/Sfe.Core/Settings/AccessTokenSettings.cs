@@ -14,6 +14,7 @@ public sealed class AccessTokenSettings
     /// <inheritdoc cref="AccessTokenOptions.MaxPerAccount"/>
     public int MaxPerAccount { get; set; }
 
+    /// <summary>The values of <paramref name="options"/>.</summary>
     public static AccessTokenSettings From(AccessTokenOptions options) =>
         new()
         {
@@ -22,6 +23,7 @@ public sealed class AccessTokenSettings
             MaxPerAccount = options.MaxPerAccount,
         };
 
+    /// <summary>Writes these values into <paramref name="options"/>.</summary>
     public void ApplyTo(AccessTokenOptions options)
     {
         options.Enabled = Enabled;

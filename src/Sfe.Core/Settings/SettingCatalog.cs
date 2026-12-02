@@ -116,6 +116,7 @@ public static class SettingCatalog
         ("mail.", Rights.ServerSettings),
     ];
 
+    /// <summary>Every setting the web client may change, by key, with its level, right and scope.</summary>
     public static IReadOnlyList<SettingDefinition> All { get; } =
         SettingKeys
             .Flatten(SettingKeys.ToJson(new EditableSettings()))
@@ -134,6 +135,7 @@ public static class SettingCatalog
         StringComparer.Ordinal
     );
 
+    /// <summary>The setting of that key; null when there is none.</summary>
     public static SettingDefinition? Find(string key) => ByKey.GetValueOrDefault(key);
 
     /// <summary>

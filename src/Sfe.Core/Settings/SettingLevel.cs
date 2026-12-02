@@ -7,8 +7,15 @@ namespace Otools.Net.Sfe.Core.Settings;
 /// </summary>
 public enum SettingLevel
 {
+    /// <summary>The configuration: files and environment variables.</summary>
     Environment,
+
+    /// <summary>The server settings page (<c>settings.json</c>).</summary>
     Server,
+
+    /// <summary>A library.</summary>
     Tenant,
+
+    /// <summary>A user's preferences.</summary>
     User,
 }
