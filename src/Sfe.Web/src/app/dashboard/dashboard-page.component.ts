@@ -68,7 +68,7 @@ export class DashboardPageComponent implements OnInit {
     protected readonly draft = signal<string[][] | null>(null);
     protected readonly busy = signal(false);
     protected readonly columns = computed(() =>
-        (this.draft() ?? this.shown())?.map((column) => column.map((id) => this.cards.get(id)!)),
+        (this.draft() ?? this.shown())?.map((column) => column.map((id) => this.card(id))),
     );
     protected readonly empty = computed(() => this.columns()?.every((column) => column.length === 0) ?? false);
     /** While arranging: the cards not on the dashboard, in the registry's order. */
@@ -110,7 +110,8 @@ export class DashboardPageComponent implements OnInit {
     }
 
     protected arrange(): void {
-        this.draft.set(this.shown()!.map((column) => [...column]));
+        const shown = this.shown();
+        if (shown) this.draft.set(shown.map((column) => [...column]));
     }
 
     protected cancel(): void {
@@ -118,20 +119,20 @@ export class DashboardPageComponent implements OnInit {
     }
 
     protected move(id: string, delta: -1 | 1): void {
-        this.draft.update((columns) => moveInColumn(columns!, id, delta));
+        this.changeDraft((columns) => moveInColumn(columns, id, delta));
     }
 
     protected moveAcross(id: string): void {
-        this.draft.update((columns) => moveToNextColumn(columns!, id));
+        this.changeDraft((columns) => moveToNextColumn(columns, id));
     }
 
     protected remove(id: string): void {
-        this.draft.update((columns) => removeCard(columns!, id));
+        this.changeDraft((columns) => removeCard(columns, id));
     }
 
     protected add(id: string): void {
-        this.draft.update((columns) => addCard(columns!, id));
-        void this.loadCard(this.cards.get(id)!);
+        this.changeDraft((columns) => addCard(columns, id));
+        void this.loadCard(this.card(id));
     }
 
     protected save(): Promise<void> {
@@ -151,8 +152,10 @@ export class DashboardPageComponent implements OnInit {
 
     /** Saves the draft through `save` (which answers the layout then in effect) and shows it. */
     private async run(save: (layout: string) => Promise<string>, done: string): Promise<void> {
+        const draft = this.draft();
+        if (!draft) return;
         const seen = new Set(this.cards.keys());
-        const layout = formatLayout(keepUnseen(this.draft()!, this.layout, seen));
+        const layout = formatLayout(keepUnseen(draft, this.layout, seen));
         this.busy.set(true);
         try {
             this.apply(await save(layout));
@@ -171,7 +174,19 @@ export class DashboardPageComponent implements OnInit {
         const ids = layoutIds(arrangeLayout(this.layout, can, this.config.config()));
         this.draft.set(null);
         this.shown.set(ids);
-        for (const id of ids.flat()) void this.loadCard(this.cards.get(id)!);
+        for (const id of ids.flat()) void this.loadCard(this.card(id));
+    }
+
+    /** Arrange's buttons change the draft, which is there while they show. */
+    private changeDraft(change: (columns: string[][]) => string[][]): void {
+        this.draft.update((columns) => columns && change(columns));
+    }
+
+    /** The card of a widget of the layout: `arrangeLayout` keeps only widgets this session is shown, as `cards`. */
+    private card(id: string): Card {
+        const card = this.cards.get(id);
+        if (!card) throw new Error(`No card for the widget ${id}.`);
+        return card;
     }
 
     private async loadCard(card: Card): Promise<void> {

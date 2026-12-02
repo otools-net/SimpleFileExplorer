@@ -274,7 +274,7 @@ export class OperationsPanelComponent implements OnInit {
         if (!target || !data) return;
         const kind = event.ctrlKey || event.metaKey ? 'copy' : 'move';
         if (!this.allowed(target, kind)) return;
-        const into = target.getAttribute('data-drop')!;
+        const into = this.dropPath(target);
         const dragged = parseDragItems(data);
         const places = { from: dragged.connection, to: this.places.here() };
         // Within one place, a folder can't go into itself (nor where it is).
@@ -302,7 +302,7 @@ export class OperationsPanelComponent implements OnInit {
     private uploadPlace(event: DragEvent): { path: string; element: HTMLElement | null } | null {
         const target = this.dropTarget(event);
         if (target) {
-            const path = target.getAttribute('data-drop')!;
+            const path = this.dropPath(target);
             const folder = this.store.items().find((item) => item.path === path && item.kind === 'directory');
             return (folder ? this.uploads.canUploadInto(folder) : this.config.can(Rights.uploadFiles))
                 ? { path, element: target }
@@ -310,6 +310,11 @@ export class OperationsPanelComponent implements OnInit {
         }
         const page = event.target instanceof Element ? event.target.closest<HTMLElement>('main.page') : null;
         return page && this.uploads.canUploadInto() ? { path: this.store.route().path, element: page } : null;
+    }
+
+    /** The folder a drop target stands for: `DROP_TARGET` finds only elements with a `data-drop`. */
+    private dropPath(target: HTMLElement): string {
+        return target.getAttribute('data-drop')!;
     }
 
     private dropTarget(event: DragEvent): HTMLElement | null {
@@ -321,7 +326,7 @@ export class OperationsPanelComponent implements OnInit {
      * space's rights (the server checks again).
      */
     private allowed(target: HTMLElement, kind: 'move' | 'copy'): boolean {
-        const path = target.getAttribute('data-drop')!;
+        const path = this.dropPath(target);
         const folder: LibraryItem | undefined = this.store
             .items()
             .find((item) => item.path === path && item.kind === 'directory');

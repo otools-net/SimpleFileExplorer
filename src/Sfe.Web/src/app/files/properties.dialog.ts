@@ -75,8 +75,8 @@ export class PropertiesDialog {
     /** How many previous versions a library file has ("2 versions"); null: not read (a folder, or refused). */
     protected readonly versions = signal<string | null>(null);
 
-    protected readonly counting = computed(() => Boolean(this.count() && !this.count()!.done));
-    protected readonly summing = computed(() => Boolean(this.checksum() && !this.checksum()!.done));
+    protected readonly counting = computed(() => this.count()?.done === false);
+    protected readonly summing = computed(() => this.checksum()?.done === false);
     protected readonly showTags = computed(() => this.config.can(Rights.viewTags));
 
     protected readonly kind = computed(() => {
@@ -160,11 +160,13 @@ export class PropertiesDialog {
     }
 
     protected async startCount(): Promise<void> {
-        await this.start(() => this.api.countFolder(this.item()!.path), this.count);
+        const item = this.item();
+        if (item) await this.start(() => this.api.countFolder(item.path), this.count);
     }
 
     protected async startChecksum(): Promise<void> {
-        await this.start(() => this.api.startChecksum(this.item()!.path, this.algorithm()), this.checksum);
+        const item = this.item();
+        if (item) await this.start(() => this.api.startChecksum(item.path, this.algorithm()), this.checksum);
     }
 
     protected stop(job: PropertyJob | null): void {
@@ -197,6 +199,11 @@ export class PropertiesDialog {
         } catch {
             if (generation === this.generation) this.totals.set({ indexed: false, files: 0, folders: 0, bytes: 0 });
         }
+    }
+
+    protected copyPath(): void {
+        const item = this.item();
+        if (item) void this.copyPaths.copy(item.path);
     }
 
     protected openVersions(): void {
