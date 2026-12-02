@@ -117,13 +117,17 @@ public sealed class FolderWatchers : IDisposable
             return;
         // A listener failing (a feed gone) must not stop the others.
         foreach (var handler in handlers.GetInvocationList().Cast<Action<string>>())
+            TryTell(handler, folder);
+    }
+
+    /// <summary>One listener told of a folder changed; whatever it throws is ignored.</summary>
+    private static void TryTell(Action<string> handler, string folder)
+    {
+        try
         {
-            try
-            {
-                handler(folder);
-            }
-            catch (Exception ex) when (ex is not OutOfMemoryException) { }
+            handler(folder);
         }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { }
     }
 
     private bool IsFull()

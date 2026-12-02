@@ -173,14 +173,18 @@ public sealed partial class LibraryBrowser(
         {
             // A listener failing (a connection gone) must not fail the operation that changed the folder.
             foreach (var handler in handlers.GetInvocationList().Cast<Action<string>>())
-            {
-                try
-                {
-                    handler(changed);
-                }
-                catch (Exception ex) when (ex is not OutOfMemoryException) { }
-            }
+                TryTell(handler, changed);
         }
+    }
+
+    /// <summary>One listener told of a folder changed; whatever it throws is ignored.</summary>
+    private static void TryTell(Action<string> handler, string folder)
+    {
+        try
+        {
+            handler(folder);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { }
     }
 
     /// <summary>
