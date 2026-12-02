@@ -23,6 +23,7 @@ public sealed class DuplicateFinder(
     IOptionsMonitor<SfeOptions> options
 )
 {
+    /// <summary>Most groups in a page.</summary>
     public const int MaxGroupsPerPage = 500;
 
     /// <summary>
@@ -35,13 +36,15 @@ public sealed class DuplicateFinder(
     /// <param name="relativeDirectory">Only files of this folder and below are compared; empty for the whole
     /// library.</param>
     /// <param name="after"><see cref="DuplicateResults.Next"/> of the previous page; null for the first one.</param>
+    /// <param name="limit">Groups per page; null for the default, at most <see cref="MaxGroupsPerPage"/>.</param>
+    /// <param name="cancellationToken">Stops the search.</param>
+    /// <param name="visible">Where the asker may see files (folder rules): groups count only those; null =
+    /// everywhere.</param>
     /// <returns>null when <paramref name="relativeDirectory"/> or <paramref name="after"/> is invalid.</returns>
     /// <remarks>
     /// Biggest files first (the most space to win back), paged by key on (size, fingerprint) like searches: the
     /// <c>(Size, Sha1)</c> index gives the groups in order, so no page sorts or skips the whole index.
     /// </remarks>
-    /// <param name="visible">Where the asker may see files (folder rules): groups count only those; null =
-    /// everywhere.</param>
     public async Task<DuplicateResults?> FindAsync(
         string? relativeDirectory,
         string? after,

@@ -47,6 +47,8 @@ internal static class VideoMatcher
     /// </summary>
     /// <param name="videos">Fingerprints of one interval.</param>
     /// <param name="sizes">File size of each video.</param>
+    /// <param name="minimumPercent">The least match, in percent.</param>
+    /// <param name="cancellationToken">Stops the comparison.</param>
     public static List<VideoGroup> FindGroups(
         IReadOnlyList<VideoFingerprint> videos,
         IReadOnlyList<long> sizes,
@@ -164,6 +166,7 @@ internal static class VideoMatcher
     /// per pair of frames sharing one.
     /// </summary>
     /// <param name="entries">Sorted <see cref="BandEntries"/>.</param>
+    /// <param name="cancellationToken">Stops the counting.</param>
     private static Dictionary<long, Dictionary<int, int>> CountVotes(
         List<ulong> entries,
         CancellationToken cancellationToken

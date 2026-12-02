@@ -6,6 +6,8 @@ using Otools.Net.Sfe.Core.Trickplay;
 namespace Otools.Net.Sfe.Core.FileTracking;
 
 /// <summary>The cached previews of a file <see cref="RelinkService"/> found again, moved to its new path.</summary>
+/// <param name="thumbnails">The thumbnails' cache.</param>
+/// <param name="trickplay">The trickplay frames' cache.</param>
 /// <param name="logger">The relinking's: its log lines keep their category.</param>
 public sealed class RelinkPreviews(ThumbnailService thumbnails, TrickplayCache trickplay, ILogger<RelinkService> logger)
 {

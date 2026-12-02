@@ -32,7 +32,10 @@ public sealed class RelinkService(
     ILogger<RelinkService> logger
 )
 {
+    /// <summary>Most missing files in a page.</summary>
     public const int MaxPageSize = 500;
+
+    /// <summary>Missing files in a page when no limit is asked for.</summary>
     public const int DefaultPageSize = 100;
 
     /// <summary>Candidates listed per missing file.</summary>
@@ -140,6 +143,9 @@ public sealed class RelinkService(
 
     /// <summary>Missing files to relink, oldest first, with the indexed files that may be them.</summary>
     /// <param name="after"><see cref="MissingFileResults.Next"/> of the previous page.</param>
+    /// <param name="limit">Missing files per page; null for <see cref="DefaultPageSize"/>, at most <see
+    /// cref="MaxPageSize"/>.</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
     /// <param name="visible">
     /// Where the asker may see files (folder rules): only the missing files that were there, and the candidates that
     /// are there, are listed (a missing file outside the library's folder is never listed then); null = everywhere.
@@ -207,7 +213,9 @@ public sealed class RelinkService(
     /// <summary>
     /// Gives the tags of a missing file to a file of the library chosen by the user, and forgets the missing file.
     /// </summary>
+    /// <param name="missingId">The missing file's id.</param>
     /// <param name="relativePath">Any existing file: it is indexed if needed.</param>
+    /// <param name="cancellationToken">Stops the relinking.</param>
     /// <param name="visible">Where the asker may see files: a missing file that was elsewhere is not found.</param>
     public async Task<RelinkStatus> RelinkAsync(
         int missingId,
@@ -269,6 +277,8 @@ public sealed class RelinkService(
     }
 
     /// <summary>Forgets a missing file and its tags (all of them when <paramref name="missingId"/> is null).</summary>
+    /// <param name="missingId">The missing file's id; null for all of them.</param>
+    /// <param name="cancellationToken">Stops the change.</param>
     /// <param name="visible">Where the asker may see files: only the missing files that were there are
     /// forgotten.</param>
     /// <returns>Missing files forgotten.</returns>
@@ -284,6 +294,7 @@ public sealed class RelinkService(
         return await query.ExecuteDeleteAsync(cancellationToken);
     }
 
+    /// <summary>Missing files in the whole library.</summary>
     public async Task<int> CountAsync(CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);

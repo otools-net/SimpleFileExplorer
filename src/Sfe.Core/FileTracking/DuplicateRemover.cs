@@ -27,11 +27,13 @@ public sealed class DuplicateRemover(
     ILogger<DuplicateRemover> logger
 )
 {
+    /// <summary>Removing copies is on (<c>FileTracking:Duplicates:AllowRemove</c>).</summary>
     public bool IsEnabled => options.CurrentValue.FileTracking.Duplicates.AllowRemove;
 
     /// <param name="relativePath">The copy to delete.</param>
     /// <param name="relativeKeep">An identical copy, kept: it gets the tags of the deleted one.</param>
     /// <param name="actor">Who removes it: the trash entry is theirs.</param>
+    /// <param name="cancellationToken">Stops the removal.</param>
     public async Task<DuplicateRemoval> RemoveAsync(
         string? relativePath,
         string? relativeKeep,

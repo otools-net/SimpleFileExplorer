@@ -11,7 +11,15 @@ namespace Otools.Net.Sfe.Core.FileTracking;
 internal static class RelinkCandidates
 {
     /// <summary>An indexed file that may be where a missing file went.</summary>
+    /// <param name="Id">The indexed file's id.</param>
+    /// <param name="FullName">Its full path.</param>
+    /// <param name="Extension">Its extension; null when it has none.</param>
+    /// <param name="Size">Its size, in bytes.</param>
+    /// <param name="LastWriteTime">Its date.</param>
+    /// <param name="RegisterTime">When it was indexed.</param>
+    /// <param name="Sha1">Its fingerprint; null when not computed.</param>
     /// <param name="SameName">Same file name (and extension) as the missing file.</param>
+    /// <param name="TagIds">Its tags.</param>
     internal sealed record Candidate(
         int Id,
         string FullName,

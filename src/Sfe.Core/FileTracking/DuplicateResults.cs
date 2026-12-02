@@ -1,5 +1,8 @@
 namespace Otools.Net.Sfe.Core.FileTracking;
 
+/// <param name="Path">The folder compared, relative to the library root.</param>
+/// <param name="Groups">The page's groups, biggest files first.</param>
+/// <param name="HasMore">More groups follow (<paramref name="Next"/>).</param>
 /// <param name="Next">Value of the <c>after</c> parameter that requests the next page; null on the last page.</param>
 /// <param name="Summary">Totals over every page; only on the first page.</param>
 /// <param name="Fingerprinting">Scans fingerprint files (<c>Scan:ComputeHashes</c>); without it no new file can be
