@@ -6,6 +6,7 @@
 //   node agents/tools/readability/ts-members.mjs --folder app/files  # file:line, member and finding
 //   node agents/tools/readability/ts-members.mjs --fix [--folder f]  # writes `readonly`, `protected`, `private`
 //   node agents/tools/readability/ts-members.mjs --fix-order [--folder f]  # sorts members by the rule's groups
+//   … --fix-order --lazy-this --folder <file>  # a helper given `this` reads it later only (checked by hand)
 //
 // Uses are found with the TypeScript language service over the client and its specs (a member a spec uses stays
 // public) and, for a component or directive, by name in its template and `host` bindings. The build checks the rest:
@@ -28,6 +29,7 @@ const folderIndex = args.indexOf('--folder');
 const folder = folderIndex >= 0 ? args[folderIndex + 1].replace(/\/$/, '') : null;
 const fix = args.includes('--fix');
 const fixOrder = args.includes('--fix-order');
+const lazyThis = args.includes('--lazy-this');
 
 const allFiles = execFileSync('git', ['ls-files', '--', `${clientRoot}*.ts`], { cwd: repo, encoding: 'utf8' })
     .split('\n')
@@ -35,7 +37,7 @@ const allFiles = execFileSync('git', ['ls-files', '--', `${clientRoot}*.ts`], { 
     .map(f => join(repo, f).replaceAll('\\', '/'));
 const isChecked = f => !f.endsWith('.spec.ts') && !f.includes('/testing/') && !f.endsWith('/theme-boot.ts');
 const relative = f => f.slice(join(repo, clientRoot).replaceAll('\\', '/').length);
-const inFolder = f => folder === null || folder === '.' || relative(f).startsWith(`${folder}/`);
+const inFolder = f => folder === null || folder === '.' || relative(f) === folder || relative(f).startsWith(`${folder}/`);
 
 const texts = new Map();
 const host = {
@@ -217,6 +219,27 @@ function groupOf(member) {
     }
     return null;
 }
+const isInstanceProperty = m => ts.isPropertyDeclaration(m) && !has(m, ts.SyntaxKind.StaticKeyword);
+
+/**
+ * The group of each member; a property built from a later group's value (a helper made from a `computed`, an alias
+ * of its signals) goes with that group.
+ */
+function groupsOf(cls) {
+    const groups = new Map();
+    const byName = new Map();
+    for (const member of cls.members) {
+        let group = groupOf(member);
+        if (group !== null && isInstanceProperty(member)) {
+            for (const read of eagerReadsOf(member.initializer, [])) {
+                if (byName.has(read)) group = Math.max(group, byName.get(read));
+            }
+            if (ts.isIdentifier(member.name)) byName.set(member.name.text, group);
+        }
+        groups.set(member, group);
+    }
+    return groups;
+}
 const GROUPS = ['', 'injected', 'inputs/outputs/queries', 'state', 'computed', 'constructor/hooks', 'methods', 'private'];
 const nameOf = d =>
     ts.isCallExpression(d.expression) && ts.isIdentifier(d.expression.expression)
@@ -239,8 +262,9 @@ function findingsOf(file) {
         const isAbstract = has(cls, ts.SyntaxKind.AbstractKeyword);
         let highest = 0;
         let orderReported = false;
+        const groups = groupsOf(cls);
         for (const member of cls.members) {
-            const group = groupOf(member);
+            const group = groups.get(member) ?? null;
             if (group !== null && group < highest && !orderReported) {
                 const name = member.name?.getText(source) ?? 'constructor';
                 findings.push({ file, line: at(member), name, kind: 'order', detail: `${GROUPS[group]} after ${GROUPS[highest]}`, cls: cls.name.text });
@@ -303,7 +327,7 @@ function eagerReadsOf(init, before) {
         if (node.kind === ts.SyntaxKind.ThisKeyword) {
             const parent = node.parent;
             if (ts.isPropertyAccessExpression(parent) && parent.expression === node) reads.add(parent.name.text);
-            else for (const name of before) reads.add(name);
+            else if (!lazyThis) for (const name of before) reads.add(name);
         }
         ts.forEachChild(node, walk);
     };
@@ -320,6 +344,7 @@ function reorderedClass(cls, source, text) {
     if (members.length < 2) return null;
     const chunks = [];
     let group = 0;
+    const groups = groupsOf(cls);
     for (const member of members) {
         // A member's chunk starts after the line ending that follows the previous member (a trailing comment on that
         // line stays with it) and ends with its own line.
@@ -330,14 +355,14 @@ function reorderedClass(cls, source, text) {
         const lineEnd = text.indexOf('\n', member.end);
         const rest = text.slice(member.end, lineEnd);
         if (!/^\s*(\/\/.*)?\r?$/.test(rest)) return { skipped: 'something after a member on its line' };
-        group = groupOf(member) ?? group;
+        group = groups.get(member) ?? group;
         chunks.push({ member, start, end: lineEnd, group });
     }
+    const nameAt = c => (c.member.name && ts.isIdentifier(c.member.name) ? c.member.name.text : null);
+    const properties = chunks.filter(c => isInstanceProperty(c.member));
     const sorted = chunks.map((c, i) => ({ ...c, i })).sort((a, b) => a.group - b.group || a.i - b.i);
     if (sorted.every((c, i) => c.i === i)) return null;
 
-    const nameAt = c => (c.member.name && ts.isIdentifier(c.member.name) ? c.member.name.text : null);
-    const properties = chunks.filter(c => ts.isPropertyDeclaration(c.member) && !has(c.member, ts.SyntaxKind.StaticKeyword));
     const newIndex = new Map(sorted.map((c, i) => [nameAt(c), i]));
     for (const [k, c] of properties.entries()) {
         const before = properties.slice(0, k).map(nameAt).filter(Boolean);
@@ -350,7 +375,16 @@ function reorderedClass(cls, source, text) {
     }
     const first = chunks[0].start;
     const last = chunks.at(-1).end;
-    const body = sorted.map(c => text.slice(c.start, c.end)).join('\n');
+    // One blank line between groups, none before the first member; within a group, the blank lines it had.
+    const blank = /^\r?\n/;
+    const body = sorted
+        .map((c, i) => {
+            const chunk = text.slice(c.start, c.end);
+            if (i === 0) return chunk.replace(blank, '');
+            const newGroup = c.group !== sorted[i - 1].group;
+            return newGroup && !blank.test(chunk) ? (text.includes('\r\n') ? '\r\n' : '\n') + chunk : chunk;
+        })
+        .join('\n');
     return { start: first, end: last, text: body };
 }
 

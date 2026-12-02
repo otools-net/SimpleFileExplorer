@@ -316,9 +316,13 @@ node agents/tools/readability/ts-members.mjs --fix-order [--folder f]  # sorts t
   write.
 - After `--fix`: `ng build --configuration development --output-path <tmp>/x` (template access) and
   `npx tsc -p tsconfig.spec.json --noEmit` (specs) in `src/Sfe.Web`, then Prettier on the changed `.ts` files.
-- `--fix-order` keeps each member's comments and its place within its group; it leaves a class alone (and says why)
-  when a property would come before another its initializer reads while the object is built (`this.x` outside a
-  function; a bare `this` handed to a helper counts as reading everything above it).
+- `--fix-order` keeps each member's comments and its place within its group, puts a blank line between groups, and
+  leaves a class alone (and says why) when a property would come before another its initializer reads while the
+  object is built (`this.x` outside a function; a bare `this` handed to a helper counts as reading everything above
+  it). A property built from a later group's value (a helper made from a `computed`, an alias of its signals) goes
+  with that group. `--lazy-this --folder <file>` drops the bare-`this` rule for one file, once the helpers'
+  constructors are read and only store their host. Blank lines between groups can push a file at 400 lines over:
+  `measure.mjs --check` after.
 
 ## Async suffixes (C#)
 
