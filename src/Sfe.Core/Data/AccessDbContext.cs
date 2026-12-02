@@ -9,38 +9,91 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public partial class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbContext(options)
 {
+    /// <summary>The history of the access migrations, apart from the index's.</summary>
     public const string MigrationsHistoryTable = "__AccessMigrationsHistory";
+
+    /// <summary>Longest account name.</summary>
     public const int MaxUserNameLength = 100;
+
+    /// <summary>Longest right name.</summary>
     public const int MaxRightLength = 64;
+
+    /// <summary>Longest setting key.</summary>
     public const int MaxSettingKeyLength = 200;
+
+    /// <summary>Longest log category.</summary>
     public const int MaxLogCategoryLength = 256;
 
     /// <summary>Found by name before the model can be trusted (<see cref="Upgrades.InstalledVersion"/>).</summary>
     public const string ServerPropertiesTable = "ServerProperties";
 
+    /// <summary>The libraries of the server.</summary>
     public DbSet<Tenant> Tenants => Set<Tenant>();
+
+    /// <summary>The accounts.</summary>
     public DbSet<UserAccount> Users => Set<UserAccount>();
+
+    /// <summary>The groups of a library.</summary>
     public DbSet<UserGroup> Groups => Set<UserGroup>();
+
+    /// <summary>Which accounts are in which groups.</summary>
     public DbSet<GroupMember> GroupMembers => Set<GroupMember>();
+
+    /// <summary>The rights each group has.</summary>
     public DbSet<GroupRight> GroupRights => Set<GroupRight>();
+
+    /// <summary>Rights turned off for a whole library.</summary>
     public DbSet<TenantDisabledRight> TenantDisabledRights => Set<TenantDisabledRight>();
+
+    /// <summary>Settings set for a library.</summary>
     public DbSet<TenantSetting> TenantSettings => Set<TenantSetting>();
+
+    /// <summary>Settings set by an account.</summary>
     public DbSet<UserSetting> UserSettings => Set<UserSetting>();
+
+    /// <summary>Facts about the install as a whole (the version that last set it up…).</summary>
     public DbSet<ServerProperty> ServerProperties => Set<ServerProperty>();
+
+    /// <summary>The quick links of the sidebar.</summary>
     public DbSet<QuickLink> QuickLinks => Set<QuickLink>();
+
+    /// <summary>The home folder of an account in a library.</summary>
     public DbSet<HomeFolder> HomeFolders => Set<HomeFolder>();
+
+    /// <summary>The files an account opened lately.</summary>
     public DbSet<RecentFile> RecentFiles => Set<RecentFile>();
+
+    /// <summary>Links given to external players, to list and revoke them.</summary>
     public DbSet<ShareLink> ShareLinks => Set<ShareLink>();
+
+    /// <summary>Sign-ins of accounts.</summary>
     public DbSet<UserSession> Sessions => Set<UserSession>();
+
+    /// <summary>The accounts' second steps at sign-in.</summary>
     public DbSet<SecondStep> SecondSteps => Set<SecondStep>();
+
+    /// <summary>Access rules of folders.</summary>
     public DbSet<FolderRule> FolderRules => Set<FolderRule>();
+
+    /// <summary>The server's log.</summary>
     public DbSet<LogEntry> LogEntries => Set<LogEntry>();
+
+    /// <summary>Connections to other storages.</summary>
     public DbSet<Connection> Connections => Set<Connection>();
+
+    /// <summary>The libraries a server-level connection is offered to.</summary>
     public DbSet<ConnectionTenant> ConnectionTenants => Set<ConnectionTenant>();
+
+    /// <summary>What each group may do in a connection.</summary>
     public DbSet<ConnectionGroup> ConnectionGroups => Set<ConnectionGroup>();
+
+    /// <summary>Access rules of a connection's folders.</summary>
     public DbSet<ConnectionFolderRule> ConnectionFolderRules => Set<ConnectionFolderRule>();
+
+    /// <summary>Personal access tokens: programs acting as an account.</summary>
     public DbSet<AccessToken> AccessTokens => Set<AccessToken>();
 
+    /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         var dialect = ModelDialect.Of(Database);

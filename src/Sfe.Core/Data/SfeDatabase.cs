@@ -6,6 +6,7 @@ using Otools.Net.Sfe.Core.Options;
 
 namespace Otools.Net.Sfe.Core.Data;
 
+/// <summary>The EF Core options of a database, by provider: SQL Server, SQLite or PostgreSQL.</summary>
 public static class SfeDatabase
 {
     /// <summary>PostgreSQL's migrations live in a project of their own (EF picks migrations by context type).</summary>
@@ -16,6 +17,9 @@ public static class SfeDatabase
     /// count, and an ordering would cost a sort of every match (even <c>ORDER BY (SELECT 1)</c> on SQLite). EF can't
     /// silence a warning for one query, so the row limiting one is off; pages must still be ordered.
     /// </remarks>
+    /// <param name="builder">The options being built.</param>
+    /// <param name="provider">The database's provider.</param>
+    /// <param name="connectionString">Where the database is.</param>
     /// <param name="migrationsHistoryTable">
     /// The access tables (<see cref="AccessDbContext"/>) share the first library's database and keep their own history.
     /// </param>

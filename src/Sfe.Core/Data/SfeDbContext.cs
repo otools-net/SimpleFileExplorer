@@ -10,31 +10,76 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(options)
 {
+    /// <summary>The schema of the index's tables on SQL Server.</summary>
     public const string Schema = "SFE";
+
+    /// <summary>Longest root-relative path the index and folder rules keep.</summary>
     public const int MaxPathLength = 260;
+
+    /// <summary>Longest tag name.</summary>
     public const int MaxTagNameLength = 200;
 
+    /// <summary>The indexed folders.</summary>
     public DbSet<DirectoryEntry> Directories => Set<DirectoryEntry>();
+
+    /// <summary>The indexed files.</summary>
     public DbSet<FileEntry> Files => Set<FileEntry>();
+
+    /// <summary>The tags.</summary>
     public DbSet<Tag> Tags => Set<Tag>();
+
+    /// <summary>When each tag was last searched or viewed.</summary>
     public DbSet<TagActivity> TagActivity => Set<TagActivity>();
+
+    /// <summary>Other names of tags.</summary>
     public DbSet<TagAlias> TagAliases => Set<TagAlias>();
+
+    /// <summary>Which tags a tag inherits from.</summary>
     public DbSet<TagParent> TagParents => Set<TagParent>();
+
+    /// <summary>The tags set on files.</summary>
     public DbSet<FileTag> FileTags => Set<FileTag>();
+
+    /// <summary>The default tags of folders.</summary>
     public DbSet<FolderDefaultTag> FolderDefaultTags => Set<FolderDefaultTag>();
+
+    /// <summary>Tagged files no longer found.</summary>
     public DbSet<MissingFile> MissingFiles => Set<MissingFile>();
+
+    /// <summary>The tags those files had.</summary>
     public DbSet<MissingFileTag> MissingFileTags => Set<MissingFileTag>();
+
+    /// <summary>When the tasks run.</summary>
     public DbSet<TaskSchedule> TaskSchedules => Set<TaskSchedule>();
+
+    /// <summary>Past and running runs of tasks.</summary>
     public DbSet<TaskRun> TaskRuns => Set<TaskRun>();
+
+    /// <summary>The files and folders in the trash.</summary>
     public DbSet<TrashEntry> TrashEntries => Set<TrashEntry>();
+
+    /// <summary>The tags they had.</summary>
     public DbSet<TrashTag> TrashTags => Set<TrashTag>();
+
+    /// <summary>The indexed folders of connections.</summary>
     public DbSet<RemoteDirectory> RemoteDirectories => Set<RemoteDirectory>();
+
+    /// <summary>The indexed files of connections.</summary>
     public DbSet<RemoteFile> RemoteFiles => Set<RemoteFile>();
+
+    /// <summary>The tags set on files of connections.</summary>
     public DbSet<RemoteFileTag> RemoteFileTags => Set<RemoteFileTag>();
+
+    /// <summary>How far each connection's sync into the index is.</summary>
     public DbSet<RemoteIndexState> RemoteIndexes => Set<RemoteIndexState>();
+
+    /// <summary>The saved sync jobs.</summary>
     public DbSet<SyncJob> SyncJobs => Set<SyncJob>();
+
+    /// <summary>What sync jobs wrote at their targets, file by file.</summary>
     public DbSet<SyncRecord> SyncRecords => Set<SyncRecord>();
 
+    /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         var dialect = ModelDialect.Of(Database);
