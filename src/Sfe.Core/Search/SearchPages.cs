@@ -13,7 +13,7 @@ namespace Otools.Net.Sfe.Core.Search;
 public static class SearchPages
 {
     /// <summary>
-    /// The page following <paramref name="cursor"/> (the first one without it), <paramref name="count"/> rows at most,
+    /// The page following <c>cursor</c> (the first one without it), <c>count</c> rows at most,
     /// each made by <paramref name="project"/>.
     /// </summary>
     /// <remarks>
@@ -124,10 +124,26 @@ public static class SearchPages
         where T : class, ISearchableFile<T>
     {
         var path = cursor.FullName;
+        return sort switch
+        {
+            SortField.Name or SortField.Type => AfterText(files, sort, descending, cursor),
+            SortField.Modified or SortField.Size or SortField.Duration or SortField.Resolution => AfterValue(
+                files,
+                sort,
+                descending,
+                cursor
+            ),
+            _ when descending => files.Where(f => string.Compare(f.FullName, path) < 0),
+            _ => files.Where(f => string.Compare(f.FullName, path) > 0),
+        };
+    }
+
+    /// <summary><see cref="After{T}"/> by name or type: the cursor's text, then the path.</summary>
+    private static IQueryable<T> AfterText<T>(IQueryable<T> files, SortField sort, bool descending, SearchCursor cursor)
+        where T : class, ISearchableFile<T>
+    {
+        var path = cursor.FullName;
         var text = cursor.Text;
-        var number = cursor.Number;
-        var seconds = cursor.Seconds;
-        var time = sort == SortField.Modified ? new DateTime(number) : default;
         return (sort, descending) switch
         {
             (SortField.Name, false) => files.Where(
@@ -140,6 +156,30 @@ public static class SearchPages
                     (name, f) => string.Compare(name, text) < 0 || name == text && string.Compare(f.FullName, path) > 0
                 )
             ),
+            (_, false) => files.Where(f =>
+                string.Compare(f.Extension, text) > 0 || f.Extension == text && string.Compare(f.FullName, path) > 0
+            ),
+            (_, true) => files.Where(f =>
+                string.Compare(f.Extension, text) < 0 || f.Extension == text && string.Compare(f.FullName, path) > 0
+            ),
+        };
+    }
+
+    /// <summary><see cref="After{T}"/> by a number or a time: the cursor's value, then the path.</summary>
+    private static IQueryable<T> AfterValue<T>(
+        IQueryable<T> files,
+        SortField sort,
+        bool descending,
+        SearchCursor cursor
+    )
+        where T : class, ISearchableFile<T>
+    {
+        var path = cursor.FullName;
+        var number = cursor.Number;
+        var seconds = cursor.Seconds;
+        var time = sort == SortField.Modified ? new DateTime(number) : default;
+        return (sort, descending) switch
+        {
             (SortField.Modified, false) => files.Where(f =>
                 f.LastWriteTime > time || f.LastWriteTime == time && string.Compare(f.FullName, path) > 0
             ),
@@ -152,26 +192,18 @@ public static class SearchPages
             (SortField.Size, true) => files.Where(f =>
                 f.Size < number || f.Size == number && string.Compare(f.FullName, path) > 0
             ),
-            (SortField.Type, false) => files.Where(f =>
-                string.Compare(f.Extension, text) > 0 || f.Extension == text && string.Compare(f.FullName, path) > 0
-            ),
-            (SortField.Type, true) => files.Where(f =>
-                string.Compare(f.Extension, text) < 0 || f.Extension == text && string.Compare(f.FullName, path) > 0
-            ),
             (SortField.Duration, false) => files.Where(f =>
                 f.Duration > seconds || f.Duration == seconds && string.Compare(f.FullName, path) > 0
             ),
             (SortField.Duration, true) => files.Where(f =>
                 f.Duration < seconds || f.Duration == seconds && string.Compare(f.FullName, path) > 0
             ),
-            (SortField.Resolution, false) => files.Where(f =>
+            (_, false) => files.Where(f =>
                 f.Pixels > number || f.Pixels == number && string.Compare(f.FullName, path) > 0
             ),
-            (SortField.Resolution, true) => files.Where(f =>
+            (_, true) => files.Where(f =>
                 f.Pixels < number || f.Pixels == number && string.Compare(f.FullName, path) > 0
             ),
-            (_, false) => files.Where(f => string.Compare(f.FullName, path) > 0),
-            (_, true) => files.Where(f => string.Compare(f.FullName, path) < 0),
         };
     }
 

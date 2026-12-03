@@ -186,30 +186,30 @@ public sealed class RelinkService(
                 new DateTimeOffset(DateTime.SpecifyKind(m.LastWriteTime, DateTimeKind.Local)),
                 new DateTimeOffset(DateTime.SpecifyKind(m.MissingSince, DateTimeKind.Local)),
                 TagService.Summaries(graph, links[m.Id]),
-                candidates[m.Id]
-                    .Where(c =>
-                        visible is null || (paths.ToRelative(c.FullName) is { } relative && visible.Includes(relative))
-                    )
-                    .OrderByDescending(c => c.SameName)
-                    .ThenBy(c => c.FullName, StringComparer.CurrentCultureIgnoreCase)
-                    .Take(MaxCandidates)
-                    .Select(c =>
-                        finder.ToItem(
-                            c.FullName,
-                            c.Extension,
-                            c.Size,
-                            c.LastWriteTime,
-                            TagService.Summaries(graph, c.TagIds)
-                        )
-                    )
-                    .OfType<LibraryItem>()
-                    .ToList()
+                ShownCandidates(candidates[m.Id], visible, graph)
             ))
             .ToList();
 
         var hasMore = page.Count > pageSize;
         return new MissingFileResults(items, total, hasMore, hasMore ? files[^1].Id : null, Settings.Enabled);
     }
+
+    /// <summary>The candidates of a missing file the asker may see, same name first, as items of the library.</summary>
+    private List<LibraryItem> ShownCandidates(
+        IEnumerable<RelinkCandidates.Candidate> found,
+        PathFilter? visible,
+        TagGraph graph
+    ) =>
+        found
+            .Where(c => visible is null || (paths.ToRelative(c.FullName) is { } relative && visible.Includes(relative)))
+            .OrderByDescending(c => c.SameName)
+            .ThenBy(c => c.FullName, StringComparer.CurrentCultureIgnoreCase)
+            .Take(MaxCandidates)
+            .Select(c =>
+                finder.ToItem(c.FullName, c.Extension, c.Size, c.LastWriteTime, TagService.Summaries(graph, c.TagIds))
+            )
+            .OfType<LibraryItem>()
+            .ToList();
 
     /// <summary>
     /// Gives the tags of a missing file to a file of the library chosen by the user, and forgets the missing file.
