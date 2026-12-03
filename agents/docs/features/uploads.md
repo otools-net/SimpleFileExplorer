@@ -26,6 +26,9 @@ Code: `src/Sfe.Core/Files/ChunkedUploads/Uploads.cs` (`IUploadAccess`; records i
 - Storage: `{work folder}/uploads/{id}.part` + `{id}.json` (the `UploadInfo`, written via a temp file), read into memory
   on first use (again when the work folder location changes; uploads in the old location are then forgotten). Ids are
   32 hex digits (route regex, `SafeId`): never a path.
+- The temp file replaces the record through `FileReplacing.Move` (`Files/DiskAccess`): on Windows a virus scanner
+  holding the record for a moment made `File.Move` throw (500 on a chunk); it now retries for ~1.5 s. Also used by
+  `RemoteUploadRecords`, `SettingsStore`, `InstallationSettings`.
 - Each chunk: per-upload semaphore, truncate to `received` first (bytes of a cut-off write dropped), append, flush to
   disk, save the record. More than the size or the chunk limit → 400 and nothing kept.
 - Rights: `files.upload` at the target and at every folder a folder upload makes, checked at start and **again at

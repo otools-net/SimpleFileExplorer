@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
+using Otools.Net.Sfe.Core.Files.DiskAccess;
 
 namespace Otools.Net.Sfe.Core.Files.ChunkedUploads;
 
@@ -37,7 +38,7 @@ public sealed class UploadRecords(WorkFolder work, ILogger<Uploads> logger)
         var record = RecordPath(upload.Id);
         var temporary = record + ".tmp";
         File.WriteAllText(temporary, JsonSerializer.Serialize(upload, Json));
-        File.Move(temporary, record, overwrite: true);
+        FileReplacing.Move(temporary, record);
         Load()[upload.Id] = upload;
     }
 

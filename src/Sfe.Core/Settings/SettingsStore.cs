@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
+using Otools.Net.Sfe.Core.Files.DiskAccess;
 using Otools.Net.Sfe.Core.Options;
 
 namespace Otools.Net.Sfe.Core.Settings;
@@ -111,7 +112,7 @@ public sealed class SettingsStore : IOptionsChangeTokenSource<SfeOptions>
         // Written next to the target then moved, so a crash never leaves a half-written file.
         var temp = FilePath + ".tmp";
         await File.WriteAllTextAsync(temp, node.ToJsonString(Json), cancellationToken);
-        File.Move(temp, FilePath, overwrite: true);
+        await FileReplacing.MoveAsync(temp, FilePath, cancellationToken);
 
         lock (_lock)
             _saved = node;

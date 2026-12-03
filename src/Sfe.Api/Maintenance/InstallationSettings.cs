@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration.EnvironmentVariables;
 using Microsoft.Extensions.Configuration.Json;
 using Otools.Net.Sfe.Api.Security.ExposureChecks;
 using Otools.Net.Sfe.Api.Security.InstallChecks;
+using Otools.Net.Sfe.Core.Files.DiskAccess;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Paths;
@@ -260,7 +261,7 @@ public sealed partial class InstallationSettings
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
             var temporary = FilePath + ".tmp";
             File.WriteAllText(temporary, file.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
-            File.Move(temporary, FilePath, overwrite: true);
+            FileReplacing.Move(temporary, FilePath);
 
             // The file watcher would reload it a moment later: the caller restarts the libraries now.
             if (_configuration is IConfigurationRoot root)

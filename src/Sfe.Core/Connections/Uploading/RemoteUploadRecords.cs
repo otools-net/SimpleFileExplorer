@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Access.ServerSetup;
+using Otools.Net.Sfe.Core.Files.DiskAccess;
 
 namespace Otools.Net.Sfe.Core.Connections.Uploading;
 
@@ -45,7 +46,7 @@ public sealed class RemoteUploadRecords(string folder, ICredentialProtector prot
             var record = RecordPath(upload.Id);
             var temporary = record + ".tmp";
             SecretFiles.WriteAllText(temporary, JsonSerializer.Serialize(ToRecord(upload), Json));
-            File.Move(temporary, record, overwrite: true);
+            FileReplacing.Move(temporary, record);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

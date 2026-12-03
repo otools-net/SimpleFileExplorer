@@ -116,6 +116,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Fixed
 
+- **On Windows, an upload no longer fails because another program reads one of SFE's files.** A virus scanner can
+  open a file for a moment just after SFE writes it. Before, a part of an upload could then fail with error 500. Now
+  SFE waits and tries again for about a second and a half. Saving the settings works the same way.
 - **When SFE can no longer read the settings of the libraries, the server's log now says so.** This happens when the
   accounts' database stops answering after SFE has read it. SFE then uses the server's settings until the database
   answers again, as before. Before, the log showed nothing. Now it shows one warning, and one more line when the
