@@ -18,8 +18,10 @@ async function open(address: string, config = fakeConfig()): Promise<HTMLElement
     await loadConfig(api, config);
     harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(address);
-    // The wizard's code loads after the page: a few turns.
-    for (let i = 0; i < 4; i++) {
+    // The wizard's code loads after the page: a few turns, more on a busy machine (a fixed 4 failed under load).
+    const shown = (page: HTMLElement | null) =>
+        Boolean(page?.querySelector('.wizard-stage h2') || page?.textContent?.includes('wizard.'));
+    for (let i = 0; i < 100 && !shown(harness.routeNativeElement); i++) {
         await settle(10);
         harness.detectChanges();
     }
