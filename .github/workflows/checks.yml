@@ -1,0 +1,75 @@
+# The readability checks (agents/docs/development/readability.md): layout, code style, lint and sizes, so that the
+# code stays within its rules without anyone running them by hand.
+# - a push to edge, and a pull request: every check;
+# - "Run workflow" (Actions tab): the same on the branch chosen.
+# The tests run elsewhere (docker-image.yml, e2e.yml).
+name: Checks
+
+on:
+  push:
+    branches: [edge]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Tools (CSharpier)
+        run: dotnet tool restore
+
+      - name: C# layout (CSharpier)
+        run: dotnet csharpier check .
+
+      # The build shows the .editorconfig style and the code metrics (Directory.Build.props): it stays at 0 warnings.
+      - name: Build without warnings
+        run: dotnet build Sfe.slnx -c Release --nologo -p:SfeSkipWebClient=true -warnaserror
+
+      - name: C# style of .editorconfig
+        run: dotnet format style Sfe.slnx --verify-no-changes --severity warn --no-restore
+
+      - name: C# analyzer rules
+        run: dotnet format analyzers Sfe.slnx --verify-no-changes --severity warn --no-restore
+
+  client:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/Sfe.Web/package-lock.json
+
+      - name: Packages
+        working-directory: src/Sfe.Web
+        run: npm ci --no-audit --no-fund
+
+      # TypeScript, CSS and the e2e specs; the templates are left out: Prettier would rewrap their i18n texts, and
+      # so change the translation ids.
+      - name: Layout (Prettier)
+        working-directory: src/Sfe.Web
+        run: npm run format:check
+
+      - name: Lint (ESLint)
+        working-directory: src/Sfe.Web
+        run: npm run lint
+
+      # Sizes of the whole repository (server, client, tests, styles) against agents/tools/readability/baseline.json.
+      - name: Sizes no worse than the baseline
+        run: node agents/tools/readability/measure.mjs --check

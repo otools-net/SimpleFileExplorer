@@ -262,7 +262,8 @@ npm run lint
   limits above, `complexity` 25, no `any`, no `!` outside specs, template conditions of at most 4. A `!` that must
   stay (the template shows the value only when set) has its reason in a comment and an
   `eslint-disable-next-line` for that rule alone; a long template condition is a `computed` value with a name.
-- Proposed: both checks in CI, so the limits hold by themselves.
+- CI runs them all on each push to `edge` and each pull request (`.github/workflows/checks.yml`): CSharpier, the
+  build with `-warnaserror`, both `dotnet format` checks, Prettier, ESLint and `measure.mjs --check`.
 
 ## Sources
 
