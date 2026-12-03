@@ -1,4 +1,5 @@
 import { computed, signal } from '@angular/core';
+import { PinchGesture } from '@use-gesture/vanilla';
 import { Size } from './edits';
 
 /** The zoom levels that − and + step through. */
@@ -84,6 +85,14 @@ export class EditorZoom {
         if (event.deltaY < 0) this.zoomIn(event);
         else if (event.deltaY > 0) this.zoomOut(event);
         return true;
+    }
+
+    /** Two fingers on `stage` zoom while `active` (@use-gesture, as the viewer); returns what stops it. */
+    followPinch(stage: HTMLElement, active: () => boolean): () => void {
+        const pinch = new PinchGesture(stage, (state) => (active() ? this.pinch(state as EditorPinch) : undefined), {
+            pinchOnWheel: false,
+        });
+        return () => pinch.destroy();
     }
 
     /** Two fingers: the zoom follows their spread, around the point between them. Returns the zoom it started from. */

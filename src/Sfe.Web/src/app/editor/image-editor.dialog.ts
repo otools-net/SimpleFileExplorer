@@ -9,7 +9,6 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { PinchGesture } from '@use-gesture/vanilla';
 import { Api, ApiError, editingSession } from '../core/api/api.service';
 import { canvasCheck } from '../core/browser/canvas-probe';
 import { ConfigService } from '../core/config.service';
@@ -29,7 +28,7 @@ import {
 } from './editor-texts';
 import { EditHistory } from './edit-history';
 import { EditorKeyActions, runEditorKey } from './editor-keys';
-import { EditorPinch, EditorZoom } from './editor-zoom';
+import { EditorZoom } from './editor-zoom';
 
 import { ToastService } from '../core/feedback/toast.service';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';
@@ -168,14 +167,10 @@ export class ImageEditorDialog {
 
     constructor() {
         registerDialog((dialogs) => dialogs.imageEditor, this);
-        // Two fingers zoom the picture (as in the viewer, @use-gesture); the wheel with Ctrl too (`onWheel`).
+        // Two fingers zoom the picture (as in the viewer); the wheel with Ctrl too (`onWheel`).
         afterNextRender(() => {
-            const pinch = new PinchGesture(
-                this.stage().nativeElement,
-                (state) => (this.picture() ? this.zoom.pinch(state as EditorPinch) : undefined),
-                { pinchOnWheel: false },
-            );
-            this.destroyRef.onDestroy(() => pinch.destroy());
+            const stop = this.zoom.followPinch(this.stage().nativeElement, () => Boolean(this.picture()));
+            this.destroyRef.onDestroy(stop);
         });
     }
 

@@ -47,7 +47,7 @@ describe('text edits', () => {
         expect(calls).toEqual(
             expect.arrayContaining([
                 ['=fillStyle', 'rgb(255 255 255 / 0.85)'],
-                // The widest line is 60 px (10 per letter in the fake); two lines of 40 px, 50 px apart; a margin of 12.
+                // The widest line: 60 px (10 per letter in the fake); two lines of 40 px, 50 px apart; a margin of 12.
                 ['fillRect', 88, 38, 84, 114],
                 ['fillText', 'Hello', 100, 50],
                 ['fillText', 'world!', 100, 100],
