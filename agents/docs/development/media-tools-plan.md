@@ -74,12 +74,14 @@ Mute and volume.
   Done 2026-12-03 ([audio-player](../features/audio-player.md)): no new sample (the docs library's `Music/` has a
   95 s MP3); the old e2e of the browser's audio bar (`video.spec.ts`) moved into `audio.spec.ts`; speed is the app's
   menu, not a popup; the output is `finished` (lint: no DOM event names).
-- [ ] **A.3 Play next, and the phone's own controls.** D2: at `ended`, the viewer steps to the next **audio** file of
+- [x] **A.3 Play next, and the phone's own controls.** D2: at `ended`, the viewer steps to the next **audio** file of
   the listing (`ViewerSteps.target`, loading further pages as → does) when "Play next" is on. Media Session API
   (`navigator.mediaSession`: title = the name, play / pause / previous / next / seek handlers): the lock screen, a
   headset's buttons and the keyboard's media keys drive the player; nothing leaves the browser
   ([fully-local](fully-local.md)). Guarded where the API is missing. Tests: unit (a faked `mediaSession`), e2e for
   Play next.
+  Done 2026-12-03: `ViewerSteps.target(step, accept)`, `MediaSessionLink`; Play next only in the viewer (not in
+  archives). The lock screen itself is left to a check by hand on a phone.
 - [ ] **A.4 Cover picture (D3, optional, server).** A thumbnail for audio = the picture attached to the file, read
   by ffmpeg (`-an -map 0:v`), through the existing thumbnail cache and its right; none → the icon. Tiles and the
   player show it; Media Session `artwork` gets it. Needs: [thumbnails](../features/thumbnails.md) read first, both

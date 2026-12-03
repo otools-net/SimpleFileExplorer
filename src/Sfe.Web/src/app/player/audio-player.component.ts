@@ -12,14 +12,18 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
+import { readPreference, writePreference } from '../core/browser/preferences';
 import { MenuEntry } from '../menus/context-menu';
 import { ContextMenu } from '../menus/context-menu.service';
 import { OverflowItemDirective, OverflowMoreComponent, OverflowRowDirective } from '../menus/overflow-row';
 import { IconComponent } from '../shared/icon.component';
 import { audioOnlyTexts, audioTexts as texts } from './audio-player-texts';
+import { MediaSessionLink } from './media-session';
 import { loopEntry, seekEntry, speedEntry } from './player-menus';
 import { PlayerKeyActions, runPlayerKey } from './player-keys';
 import { SeekBar, SeekBarPreview, SeekSource } from './seek-bar';
+
+const PLAY_NEXT_KEY = 'sfe.player.playNext';
 
 /** An audio file has no frames to preview over its seek bar. */
 const NO_PREVIEW: SeekBarPreview = { show: () => undefined, hide: () => undefined, fractionAt: () => 0 };
@@ -28,6 +32,8 @@ const NO_PREVIEW: SeekBarPreview = { show: () => undefined, hide: () => undefine
  * The player of audio files, in the viewer: the file's name over its seek bar, then one row of controls (back and
  * forward by `seekStep` seconds, play, speed, loop, mute, volume), the same keys as the video player (Space or K,
  * J and L, M, R) and the same right-click entries, without what needs a picture (full screen, frames, cinema mode).
+ * In the viewer (`listed`), Play next plays the next audio file of the listing when one ends (`playsNext`, remembered
+ * by the browser), and the system's media controls (`MediaSessionLink`) skip to the previous or next one.
  * Its controls always show. The row stays on one line: what doesn't fit goes into its "⋯" menu (`sfeOverflowRow`),
  * the volume first. It shares the video player's parts that don't need a picture (`SeekBar`, `player-menus`,
  * `player-keys`) and its styles (`.player-row`, `.player-button`, `.player-seek`).
@@ -45,10 +51,14 @@ export class AudioPlayerComponent {
     readonly seekStep = input(10);
     /** Whether the file starts over at its end, until the loop button is pressed. */
     readonly loop = input(false);
+    /** The viewer: it plays the next audio file at the end when Play next is on, and the system's buttons skip. */
+    readonly listed = input(false);
     /** The browser can't play the file. */
     readonly unsupported = output<void>();
     /** The file played to its end (not looping). */
     readonly finished = output<void>();
+    /** The system's previous / next buttons (a headset, the lock screen), when `listed`. */
+    readonly skip = output<-1 | 1>();
 
     private readonly audioRef = viewChild.required<ElementRef<HTMLAudioElement>>('audio');
     private readonly seekRef = viewChild.required<ElementRef<HTMLInputElement>>('seek');
@@ -61,6 +71,8 @@ export class AudioPlayerComponent {
     protected readonly volume = signal(1);
     protected readonly speed = signal(1);
     protected readonly looping = linkedSignal(() => this.loop());
+    /** Play the next audio file of the listing at the end: on by default, remembered by this browser. */
+    protected readonly playNext = signal(readPreference(PLAY_NEXT_KEY) !== '0');
     private readonly timeText = signal('0:00 / 0:00');
     /** The position and the length, apart. */
     protected readonly timeParts = computed(() => this.timeText().split(' / '));
@@ -97,7 +109,29 @@ export class AudioPlayerComponent {
         forward: (): MenuEntry => seekEntry(1, this.seekStep(), () => this.stepSeek(1), texts),
         speed: (): MenuEntry => this.speedEntry(),
         loop: (): MenuEntry => loopEntry(this.looping(), true, () => this.toggleLoop(), texts),
+        playNext: (): MenuEntry => ({
+            id: 'playNext',
+            label: this.own.playNext(),
+            icon: 'play-next',
+            title: this.own.playNextHint(this.playNext()),
+            checked: this.playNext(),
+            run: () => this.togglePlayNext(),
+        }),
     };
+    /** The phone's lock screen, a headset's buttons and the media keys (`navigator.mediaSession`). */
+    private readonly session = new MediaSessionLink(
+        {
+            title: () => this.name(),
+            play: () => void this.audio.play().catch(() => this.updatePlayState()),
+            pause: () => this.audio.pause(),
+            seekBy: (seconds) => this.source.seekTo(this.audio.currentTime + seconds),
+            seekTo: (seconds) => this.source.seekTo(seconds),
+            skip: (step) => {
+                if (this.listed()) this.skip.emit(step);
+            },
+        },
+        () => this.seekStep(),
+    );
 
     constructor() {
         afterNextRender(() => {
@@ -145,6 +179,11 @@ export class AudioPlayerComponent {
         return this.audio.currentTime;
     }
 
+    /** At its end, the next audio file of the listing should play (in the viewer, Play next on, not looping). */
+    playsNext(): boolean {
+        return this.listed() && this.playNext() && !this.looping();
+    }
+
     protected togglePlay(): void {
         if (this.audio.paused || this.audio.ended) this.audio.play().catch(() => this.updatePlayState());
         else this.audio.pause();
@@ -156,6 +195,11 @@ export class AudioPlayerComponent {
 
     protected toggleLoop(): void {
         this.looping.update((on) => !on);
+    }
+
+    protected togglePlayNext(): void {
+        this.playNext.update((on) => !on);
+        writePreference(PLAY_NEXT_KEY, this.playNext() ? '1' : '0');
     }
 
     protected toggleMute(): void {
@@ -181,12 +225,19 @@ export class AudioPlayerComponent {
         if (this.audio.volume > 0) this.audio.muted = false;
     }
 
-    protected readonly updateTime = (): void => this.seekBar.draw();
+    protected updateTime(): void {
+        this.seekBar.draw();
+        this.session.position(this.audio.duration, this.audio.currentTime, this.audio.playbackRate);
+    }
+
     protected readonly onSeekInput = (): void => this.seekBar.input();
     protected readonly onSeekRelease = (event: Event): void => this.seekBar.release(event);
 
     protected updatePlayState(): void {
-        this.paused.set(this.audio.paused || this.audio.ended);
+        const paused = this.audio.paused || this.audio.ended;
+        if (!paused && this.paused()) this.session.take();
+        this.paused.set(paused);
+        this.session.playing(!paused);
     }
 
     protected updateVolume(): void {
@@ -217,6 +268,7 @@ export class AudioPlayerComponent {
     }
 
     private destroy(): void {
+        this.session.release();
         const audio = this.audio;
         audio.pause();
         audio.removeAttribute('src');

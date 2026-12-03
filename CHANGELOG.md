@@ -11,6 +11,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   bar. It has the same keys as the video player (Space or K, J, L, M, R), a speed button with rates from 0.5× to 2×,
   a loop button, a volume slider, and the same right-click menu. On a phone, the controls that don't fit go into a
   **⋯** menu. The **Loop videos** setting now applies to audio files too.
+- **Play next in the audio player**: when an audio file ends, the viewer plays the next audio file of the listing.
+  The button turns it off, and the browser remembers that. A headset's buttons, the keyboard's media keys and a
+  phone's lock screen can play, pause and skip to the previous or next audio file.
 
 ### Changed
 

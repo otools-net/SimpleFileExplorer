@@ -16,18 +16,7 @@ export class ViewerSteps {
         return path === undefined ? -1 : this.store.viewable().findIndex((item) => item.path === path);
     });
     /** The viewable files loaded before and after the one shown, in listing order. */
-    readonly neighbours = computed(() => {
-        const items = this.store.items();
-        const path = this.item()?.path;
-        const at = items.findIndex((item) => item.path === path);
-        const find = (step: number): LibraryItem | null => {
-            for (let i = at + step; at >= 0 && i >= 0 && i < items.length; i += step) {
-                if (formatOf(items[i])) return items[i];
-            }
-            return null;
-        };
-        return { previous: find(-1), next: find(1) };
-    });
+    readonly neighbours = computed(() => ({ previous: this.nearest(-1, hasViewer), next: this.nearest(1, hasViewer) }));
     /** Nothing after the file shown, or the next page is loading. */
     readonly nextDisabled = computed(() => this.loadingMore() || (!this.neighbours().next && !this.store.hasMore()));
 
@@ -39,11 +28,12 @@ export class ViewerSteps {
 
     /**
      * The file `step` away (-1: the previous one, 1: the next one, loading the next pages until one of them has a file
-     * with a viewer); null when there is none, or another file was shown meanwhile.
+     * with a viewer); null when there is none, or another file was shown meanwhile. `accept`: only the files it takes
+     * (the next audio file).
      */
-    async target(step: number): Promise<LibraryItem | null> {
+    async target(step: number, accept: (item: LibraryItem) => boolean = hasViewer): Promise<LibraryItem | null> {
         const from = this.item()?.path;
-        let target = step < 0 ? this.neighbours().previous : this.neighbours().next;
+        let target = this.nearest(step, accept);
         while (!target && step > 0 && this.store.hasMore()) {
             this.loadingMore.set(true);
             let loaded: boolean;
@@ -53,8 +43,24 @@ export class ViewerSteps {
                 this.loadingMore.set(false);
             }
             if (!loaded || this.item()?.path !== from) return null;
-            target = this.neighbours().next;
+            target = this.nearest(1, accept);
         }
         return target;
     }
+
+    /** The loaded file nearest to the one shown, `step` away from it (-1 before, 1 after), that `accept` takes. */
+    private nearest(step: number, accept: (item: LibraryItem) => boolean): LibraryItem | null {
+        const items = this.store.items();
+        const path = this.item()?.path;
+        const at = items.findIndex((item) => item.path === path);
+        for (let i = at + step; at >= 0 && i >= 0 && i < items.length; i += step) {
+            if (accept(items[i])) return items[i];
+        }
+        return null;
+    }
+}
+
+/** The file has a viewer: the viewer steps through it. */
+function hasViewer(item: LibraryItem): boolean {
+    return Boolean(formatOf(item));
 }

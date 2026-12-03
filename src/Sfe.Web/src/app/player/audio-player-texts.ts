@@ -23,4 +23,9 @@ export const audioOnlyTexts = {
     volume: () => $localize`Volume`,
     volumeHint: () => $localize`Set how loud the audio file plays.`,
     speedMenu: () => $localize`Playback speed`,
+    playNext: () => $localize`Play next`,
+    playNextHint: (on: boolean) =>
+        on
+            ? $localize`Stop playing the next audio file of the listing when this one ends.`
+            : $localize`Play the next audio file of the listing when this one ends.`,
 };

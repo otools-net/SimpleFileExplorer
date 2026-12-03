@@ -55,11 +55,16 @@ Audio files inside an [archive](archives.md) play in it too.
 | Back / forward | J / L | Jumps by **Jump back / forward**, as for videos |
 | Speed (`1×`) | | Lists the rates, 0.5× to 2× |
 | Loop | R | Starts the file over when it ends; the **Loop videos** setting decides whether it is on when a file opens |
+| Play next | | When the file ends, the viewer goes on with the next audio file of the listing, skipping the files that aren't audio. It is on at first, and this browser remembers when you turn it off. Loop wins over it |
 | Mute | M | |
 | Volume | | A slider. On a phone, use the phone's own volume buttons instead |
 
 The arrow keys still show the previous or the next file of the folder, as in the rest of the viewer. A right click on
 the player opens the viewer's menu, with **Play**, **Speed**, **Loop** and **Mute** first.
+
+The controls of your device work too, where the browser supports them: the play, pause, previous and next buttons of
+a headset or a keyboard, and the media controls on a phone's lock screen. The previous and next buttons go to the
+previous or the next audio file of the listing.
 
 When the player is too narrow for all its controls, the volume slider leaves the row first. Then the other buttons
 leave from the right into a **⋯ More actions** button. **Play** and **Mute** always stay.

@@ -21,6 +21,16 @@ used by `library/viewer/viewer.component.html` and `formats/archive/archive-view
 - In the viewer: `viewChild(AudioPlayerComponent)`; its `handleKey` runs where the video's would; its `menuEntries()`
   (Play, Speed ▸, Loop, Mute) come first in the viewer's menu, and a right click on the stage opens that menu for audio
   too (`ShownFileMenu.stageTarget`).
+- **Play next** (only with `listed`, the viewer; decision D2 of 2026-12-03): on by default, `sfe.player.playNext`
+  ('0' = off). `playsNext()` = listed, on and not looping; at `finished` the viewer's `playAudio(1, true)` asks
+  `ViewerSteps.target(1, kind audio)`, which skips other files and loads further pages as → does. Nothing after the
+  last one: it stays.
+- **Media Session** (`media-session.ts`, `MediaSessionLink`): taken when the player starts playing (`updatePlayState`
+  sees paused → playing), released on destroy; title = the name (`MediaMetadata` where it exists), play / pause /
+  seek back and forward (`seekOffset` or the step) / seekto, previous / next track (`skip` output → the viewer's
+  `playAudio(step)`) only with `listed`. Position given on each time update (`setPositionState`, guarded). An action
+  the browser doesn't know throws in `setActionHandler`: skipped. jsdom has none: the spec defines
+  `navigator.mediaSession`. Checked by hand on a phone's lock screen (no automated browser shows it).
 - Loop's first state is the `player.loop` setting ("Loop videos"), as for videos; its hint says it covers audio.
 - e2e: Playwright's WebKit on Windows plays neither MP3 nor WAV (the viewer says it can't play them): the specs skip
   there, as the video ones do for WebM. The samples are the docs library's `Music/` (95 s MP3, two short WAVs).

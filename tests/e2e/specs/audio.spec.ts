@@ -90,4 +90,16 @@ test.describe('audio player', () => {
             )
             .toBe(1.5);
     });
+
+    test('plays the next audio file of the folder when one ends', async ({ page }) => {
+        await openSong(page, 'Lullaby.wav');
+        await expect(player(page).locator('.audio-play-next')).toHaveAttribute('aria-pressed', 'true');
+        await player(page)
+            .locator('audio')
+            .evaluate((audio: HTMLAudioElement) => (audio.currentTime = audio.duration - 0.5));
+        if (!(await playing(page))) await player(page).locator('.audio-play').tap();
+
+        await expect(page.locator('dialog.viewer[open] .viewer-title strong')).toHaveText('Morning tune.wav');
+        await expect(player(page).locator('.audio-name')).toHaveText('Morning tune.wav');
+    });
 });

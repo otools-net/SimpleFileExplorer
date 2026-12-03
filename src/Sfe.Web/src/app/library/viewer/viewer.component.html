@@ -141,7 +141,10 @@
                             [name]="shown.name"
                             [seekStep]="config.config()?.seekSeconds ?? 10"
                             [loop]="config.config()?.loop ?? false"
+                            [listed]="true"
                             (unsupported)="unsupported.set(true)"
+                            (finished)="playAudio(1, true)"
+                            (skip)="playAudio($event)"
                         />
                     }
                     @default {

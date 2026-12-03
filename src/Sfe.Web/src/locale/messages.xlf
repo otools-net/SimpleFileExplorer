@@ -14350,7 +14350,7 @@ Space “Holiday photos”
     <unit id="127205157250570730">
       <notes>
         <note category="location">src/app/formats/archive/archive-texts.ts:70</note>
-        <note category="location">src/app/library/viewer/viewer.component.html:168,169</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:171,172</note>
       </notes>
       <segment>
         <source>Previous file</source>
@@ -14367,7 +14367,7 @@ Space “Holiday photos”
     <unit id="4270149703754176648">
       <notes>
         <note category="location">src/app/formats/archive/archive-texts.ts:72</note>
-        <note category="location">src/app/library/viewer/viewer.component.html:178,179</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:181,182</note>
       </notes>
       <segment>
         <source>Next file</source>
@@ -14456,7 +14456,7 @@ Space “Holiday photos”
     <unit id="884956141061978479">
       <notes>
         <note category="location">src/app/formats/archive/archive-texts.ts:99</note>
-        <note category="location">src/app/library/viewer/viewer.component.html:157,158</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:160,161</note>
       </notes>
       <segment>
         <source>Could not load the viewer of this file. Reload the page to try again.</source>
@@ -21715,7 +21715,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5623605280326151930">
       <notes>
-        <note category="location">src/app/library/viewer/viewer.component.html:170,171</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:173,174</note>
       </notes>
       <segment>
         <source>Show the previous file (← or the wheel up).</source>
@@ -21723,7 +21723,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1307653467362637812">
       <notes>
-        <note category="location">src/app/library/viewer/viewer.component.html:180,181</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:183,184</note>
       </notes>
       <segment>
         <source>Show the next file (→ or the wheel down).</source>
@@ -22505,6 +22505,30 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>Playback speed</source>
+      </segment>
+    </unit>
+    <unit id="579670231006460855">
+      <notes>
+        <note category="location">src/app/player/audio-player-texts.ts:26</note>
+      </notes>
+      <segment>
+        <source>Play next</source>
+      </segment>
+    </unit>
+    <unit id="3999047591413609748">
+      <notes>
+        <note category="location">src/app/player/audio-player-texts.ts:29</note>
+      </notes>
+      <segment>
+        <source>Stop playing the next audio file of the listing when this one ends.</source>
+      </segment>
+    </unit>
+    <unit id="2074314991067707506">
+      <notes>
+        <note category="location">src/app/player/audio-player-texts.ts:30</note>
+      </notes>
+      <segment>
+        <source>Play the next audio file of the listing when this one ends.</source>
       </segment>
     </unit>
     <unit id="5456004118682026312">

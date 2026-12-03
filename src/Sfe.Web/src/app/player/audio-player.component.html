@@ -93,6 +93,20 @@
     >
         <svg sfeIcon="loop"></svg>
     </button>
+    @if (listed()) {
+        <button
+            type="button"
+            class="player-button player-toggle audio-play-next"
+            [sfeOverflowItem]="more.playNext"
+            [class.on]="playNext()"
+            [title]="own.playNextHint(playNext())"
+            [attr.aria-label]="own.playNext()"
+            [attr.aria-pressed]="playNext()"
+            (click)="togglePlayNext()"
+        >
+            <svg sfeIcon="play-next"></svg>
+        </button>
+    }
     <button
         type="button"
         class="player-button"

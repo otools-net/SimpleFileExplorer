@@ -286,6 +286,13 @@ export class ViewerComponent {
         if (target && this.confirmLeave()) this.show(target);
     }
 
+    /** An audio file ended (Play next on), or the system's buttons skipped: the next or previous audio file. */
+    protected async playAudio(step: -1 | 1, ended = false): Promise<void> {
+        if (ended && !this.audio()?.playsNext()) return;
+        const target = await this.steps.target(step, (item) => item.kind === 'audio');
+        if (target && this.confirmLeave()) this.show(target);
+    }
+
     protected onClose(): void {
         this.shownMenu.close();
         this.pictures.stop();

@@ -12,12 +12,14 @@ describe('AudioPlayerComponent', () => {
             name="song.mp3"
             [seekStep]="10"
             [loop]="loop()"
+            [listed]="listed()"
             (finished)="finished = finished + 1"
             (unsupported)="unsupported = true"
         />`,
     })
     class Host {
         readonly loop = signal(false);
+        readonly listed = signal(false);
         finished = 0;
         unsupported = false;
     }
@@ -44,10 +46,11 @@ describe('AudioPlayerComponent', () => {
         return player().handleKey(new KeyboardEvent('keydown', { key: name }));
     }
 
-    async function create(loop = false): Promise<void> {
+    async function create(loop = false, listed = false): Promise<void> {
         TestBed.createComponent(ContextMenuComponent);
         fixture = TestBed.createComponent(Host);
         fixture.componentInstance.loop.set(loop);
+        fixture.componentInstance.listed.set(listed);
         await settle();
     }
 
@@ -61,6 +64,7 @@ describe('AudioPlayerComponent', () => {
     afterEach(() => {
         TestBed.resetTestingModule(); // destroys the players while the media methods are still stubbed
         vi.restoreAllMocks();
+        localStorage.clear();
     });
 
     it('plays the file at once, with its name, and pauses and plays with its button and K', async () => {
@@ -154,5 +158,33 @@ describe('AudioPlayerComponent', () => {
         ).toEqual(['play', 'speed', 'loop', 'mute']);
         audio().dispatchEvent(new Event('error'));
         expect(fixture.componentInstance.unsupported).toBe(true);
+    });
+
+    it('offers Play next in the viewer only, on by default and remembered by the browser', async () => {
+        await create();
+        expect(element().querySelector('.audio-play-next')).toBeNull();
+        expect(player().playsNext()).toBe(false);
+
+        TestBed.resetTestingModule();
+        await create(false, true);
+        const next = () => element().querySelector<HTMLButtonElement>('.audio-play-next')!;
+        expect(next().getAttribute('aria-pressed')).toBe('true');
+        expect(next().title).toBe('Stop playing the next audio file of the listing when this one ends.');
+        expect(player().playsNext()).toBe(true);
+
+        next().click();
+        await settle();
+        expect(player().playsNext()).toBe(false);
+        expect(next().title).toBe('Play the next audio file of the listing when this one ends.');
+
+        TestBed.resetTestingModule();
+        await create(false, true);
+        expect(next().getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('never plays the next file while looping', async () => {
+        await create(true, true);
+
+        expect(player().playsNext()).toBe(false);
     });
 });

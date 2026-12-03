@@ -10,7 +10,10 @@ describe('ViewerComponent › Audio', () => {
     let play: ReturnType<typeof vi.spyOn>;
 
     const song = item('Music/song.mp3', { kind: 'audio' });
+    const cover = item('Music/cover.jpg', { kind: 'image' });
     const tune = item('Music/tune.wav', { kind: 'audio' });
+    const title = () => element.querySelector('.viewer-title strong')!.textContent;
+    const audio = () => element.querySelector<HTMLAudioElement>('sfe-audio-player audio')!;
 
     beforeEach(async () => {
         play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
@@ -19,7 +22,7 @@ describe('ViewerComponent › Audio', () => {
         const api = mockApi();
         TestBed.configureTestingModule({ providers: testProviders(api) });
         await loadConfig(api);
-        TestBed.inject(ListingStore).items.set([song, tune]);
+        TestBed.inject(ListingStore).items.set([song, cover, tune]);
         TestBed.createComponent(ContextMenuComponent);
         fixture = TestBed.createComponent(ViewerComponent);
         element = fixture.nativeElement;
@@ -31,6 +34,7 @@ describe('ViewerComponent › Audio', () => {
     afterEach(() => {
         TestBed.resetTestingModule();
         vi.restoreAllMocks();
+        localStorage.clear();
     });
 
     it("plays an audio file in SFE's player, whose keys work in the viewer", async () => {
@@ -58,5 +62,27 @@ describe('ViewerComponent › Audio', () => {
             .map((entry) => entry.id);
         expect(ids.slice(0, 4)).toEqual(['play', 'speed', 'loop', 'mute']);
         expect(ids).toEqual(expect.arrayContaining(['rename', 'delete', 'properties']));
+    });
+
+    it('plays the next audio file of the listing at the end, past the files that are not audio', async () => {
+        audio().dispatchEvent(new Event('ended'));
+        await settle();
+
+        expect(title()).toBe('tune.wav');
+        expect(audio().getAttribute('src')).toContain('tune.wav');
+        // The last one: nothing after it, it stays.
+        audio().dispatchEvent(new Event('ended'));
+        await settle();
+        expect(title()).toBe('tune.wav');
+    });
+
+    it('stays at the end when Play next is off', async () => {
+        element.querySelector<HTMLButtonElement>('.audio-play-next')!.click();
+        await settle();
+
+        audio().dispatchEvent(new Event('ended'));
+        await settle();
+
+        expect(title()).toBe('song.mp3');
     });
 });
