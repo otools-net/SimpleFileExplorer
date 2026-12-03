@@ -1,5 +1,5 @@
 using Otools.Net.Sfe.Api.Maintenance;
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.InstallChecks;
 using Otools.Net.Sfe.Api.Tenancy;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Access.ServerSetup;

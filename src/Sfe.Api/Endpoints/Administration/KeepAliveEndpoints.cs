@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Options;
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.KeepAlive;
 using Otools.Net.Sfe.Core.Options;

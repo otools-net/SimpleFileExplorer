@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Net.Http.Headers;
 using Otools.Net.Sfe.Api.Endpoints.Viewers;
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.RateLimits;
+using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Previews;

@@ -1,6 +1,6 @@
 # Local start: browser at start, setup without code, fast sign-in
 
-Code: `src/Sfe.Api/BrowserLauncher.cs`, `StartupLogo.cs`, `CommandLine.cs`, `Security/LocalVisitor.cs`, `Security/FastSignIn.cs`, `Program.cs`,
+Code: `src/Sfe.Api/BrowserLauncher.cs`, `StartupLogo.cs`, `CommandLine.cs`, `Security/InstallChecks/LocalVisitor.cs`, `Security/SignInSteps/FastSignIn.cs`, `Program.cs`,
 `Endpoints/Sessions/SessionEndpoints.cs` (`api/session/start`), `SetupService.IsFreshAsync`; client `account/setup-page.component.ts`,
 the `startup` tab (`settings/tabs/system-settings.ts`) (System › Start-up). Tests: `LocalStartTests`.
 

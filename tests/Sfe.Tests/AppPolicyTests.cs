@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.ExposureChecks;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;

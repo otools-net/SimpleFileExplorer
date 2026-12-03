@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.ExposureChecks;
+using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Access.ServerSetup;
 using Otools.Net.Sfe.Core.Paths;

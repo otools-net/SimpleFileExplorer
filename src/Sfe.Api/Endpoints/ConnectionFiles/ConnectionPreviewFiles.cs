@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.RateLimits;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Listings;
 using Otools.Net.Sfe.Core.Connections.Previews;

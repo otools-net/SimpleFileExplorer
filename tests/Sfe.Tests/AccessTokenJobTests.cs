@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Otools.Net.Sfe.Api.Endpoints.FileManagement;
 using Otools.Net.Sfe.Api.Endpoints.Sessions;
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.BearerAccess;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Files.FileChanges;
 using Otools.Net.Sfe.Core.Files.Jobs;

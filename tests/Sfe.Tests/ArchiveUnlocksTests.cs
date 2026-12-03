@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.RateLimits;
 
 namespace Otools.Net.Sfe.Tests;
 

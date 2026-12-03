@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.BearerAccess;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 

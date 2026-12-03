@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.RightChecks;
 
 namespace Otools.Net.Sfe.Api;
 

@@ -1,5 +1,9 @@
 using Microsoft.AspNetCore.Authentication;
 using Otools.Net.Sfe.Api.Maintenance;
+using Otools.Net.Sfe.Api.Security.BearerAccess;
+using Otools.Net.Sfe.Api.Security.InstallChecks;
+using Otools.Net.Sfe.Api.Security.RightChecks;
+using Otools.Net.Sfe.Api.Security.SessionCookies;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Access.ServerSetup;
 

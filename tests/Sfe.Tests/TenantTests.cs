@@ -496,7 +496,7 @@ public sealed class TenantTests
             TestContext.CancellationToken
         );
         var link = (
-            await created.Content.ReadFromJsonAsync<Otools.Net.Sfe.Api.Security.FileLink>(
+            await created.Content.ReadFromJsonAsync<Otools.Net.Sfe.Api.Security.PlayerLinks.FileLink>(
                 Json,
                 TestContext.CancellationToken
             )

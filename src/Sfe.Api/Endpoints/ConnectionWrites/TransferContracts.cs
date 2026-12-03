@@ -1,4 +1,6 @@
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.BearerAccess;
+using Otools.Net.Sfe.Api.Security.JobChecks;
+using Otools.Net.Sfe.Api.Security.ServedFiles;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Connections.ItemChanges;

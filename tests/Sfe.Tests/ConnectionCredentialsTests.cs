@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.DataProtection;
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.ProtectedSecrets;
 
 namespace Otools.Net.Sfe.Tests;
 

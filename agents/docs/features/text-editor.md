@@ -5,18 +5,18 @@ Code: client `app/formats/text/text-session.ts` (one per view: edit, save, copy,
 `text-view.component.ts` and `markdown/markdown-view.component.ts` (wired), `library/viewer/viewer.component.ts`
 (guards), `library/viewer/leave-viewer.ts` (route guards), `Dialogs.closeAll`, `files/name.dialog.ts` (New file opens
 it); server `Core/Files/TextFiles/FileContent.cs` (`OverwriteAsync`), `TextCodec.Encode`, `Trash.CopyInAsync`,
-`DirectoryIndexer.RefreshFileAsync`, `FileOperations.CreateFileAsync(..., content)`, `Api/Endpoints/Viewers/TextEndpoints.cs`.
-Tests: `FileContentTests`, `TextCodecTests`, `TextRouteTests`, `text-editing.spec.ts`, `viewer.component.spec.ts`
-(guards), `comfort.spec.ts` (New file), `delete.spec.ts` (trash). User docs: `docs/user-guide/editing-text.md`. Reading
-side: [text-viewer.md](text-viewer.md).
+`DirectoryIndexer.RefreshFileAsync`, `FileOperations.CreateFileAsync(..., content)`,
+`Api/Endpoints/Viewers/TextEndpoints.cs`. Tests: `FileContentTests`, `TextCodecTests`, `TextRouteTests`,
+`text-editing.spec.ts`, `viewer.component.spec.ts` (guards), `comfort.spec.ts` (New file), `delete.spec.ts` (trash).
+User docs: `docs/user-guide/editing-text.md`. Reading side: [text-viewer.md](text-viewer.md).
 
 ## Rights (from the server)
 
 - `GET api/files/text` answers `access { overwrite, saveCopy, download, permanent }` and `saveLineEnding`: the client
   never decides from `store.can` (optimistic in searches; the `view` page has no listing).
-- `overwrite` = move/copy's **Replace** rule: `files.delete` (or `files.deletePermanently` when `Files:DeletePermanently`)
-  at the file and its parent + `files.createFiles` at the parent. `saveCopy` = `files.createFiles` at the parent.
-  `permanent` = the space never keeps a previous version.
+- `overwrite` = move/copy's **Replace** rule: `files.delete` (or `files.deletePermanently` when
+  `Files:DeletePermanently`) at the file and its parent + `files.createFiles` at the parent. `saveCopy` =
+  `files.createFiles` at the parent. `permanent` = the space never keeps a previous version.
 - No right of its own (decided: like Notepad; revisit if spaces ask for "may edit but not delete").
 
 ## Routes

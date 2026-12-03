@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Net.Http.Headers;
 using Otools.Net.Sfe.Api.Help;
 using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.ExposureChecks;
+using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Core.Access.ServerSetup;
 
 namespace Otools.Net.Sfe.Api.Endpoints;

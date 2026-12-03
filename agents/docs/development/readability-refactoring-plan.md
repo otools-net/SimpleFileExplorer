@@ -27,8 +27,8 @@ Not measured by the tool, counted with `grep` (outside `node_modules` and migrat
 6 CA1416 in tests, 2 charset, 1 IDE0052, 1 IDE0044).
 
 **Done when:** `measure.mjs` shows 0 everywhere (or only exceptions written in a comment at the code, as
-[readability](readability.md) allows), the formatters' checks pass (see "Rules for every step"), and phase 8's checks run in CI so
-the numbers stay at 0.
+[readability](readability.md) allows), the formatters' checks pass (see "Rules for every step"), and phase 8's checks
+run in CI so the numbers stay at 0.
 
 ## Progress
 
@@ -122,9 +122,9 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   `ViewingChecks` (one method per group of settings) with `SettingErrors` keeping the first message of a key;
   `SettingsService.Validate` calls it (`SettingsService.cs` 1149 -> 840 lines). The "99-line lambda"
   (`SettingsService.cs:235`) is `SaveChangesAsync`, an item of its own below
-- [x] `SettingsService.SaveChangesAsync` (129 lines; 2026-12-01): its refusals pinned first (`SettingChangeRefusalTests`:
-  each message, the first of a key kept); its steps in `LevelChange` (`Of`, `Read`, `WriteOver`, `TenantRows`) and
-  `SaveLayerAsync`
+- [x] `SettingsService.SaveChangesAsync` (129 lines; 2026-12-01): its refusals pinned first
+  (`SettingChangeRefusalTests`: each message, the first of a key kept); its steps in `LevelChange` (`Of`, `Read`,
+  `WriteOver`, `TenantRows`) and `SaveLayerAsync`
 - [x] `Uploads.FinishAsync`, `StartAsync` (2026-12-01): pinned first; the finish in `Uploads.Finish.cs`; `AppendAsync`
   was already within limits
 - [x] `SimilarVideoFinder.RunAsync` (139, nested 4) and `FindAsync` (70) (2026-12-01): steps, the groups in
@@ -222,7 +222,8 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   `FileTransfers` (one item in steps, merges), `JobMoves`, `JobCopies`, `JobExtractions` + `ExtractedPlacing`,
   `JobCompressions` + `ZipPlacing`, `JobEndings` (what a job's end refreshes), `IndexPathLength`; records `JobItem`,
   `JobTarget`; the copied folders on `JobRun`; `PartialItems` registered once; `NoRoomException` in its file. Each
-  logs as `FileJobs`. `LibraryCopies.AfterAsync` takes the `JobItem` (7 -> 3 parameters), `FolderAsync` a `FolderCopy` (6 -> 3)
+  logs as `FileJobs`. `LibraryCopies.AfterAsync` takes the `JobItem` (7 -> 3 parameters), `FolderAsync` a `FolderCopy`
+  (6 -> 3)
 - [x] `Trash` (15 deps; 2026-12-01): `Trash` keeps the deletes; `TrashListing`, `TrashRestorer`, `TrashPurge` (the
   purge task, `IDisposable`), `TrashStorage` (rows and folders), `TrashIndex`, `TrashFolderSettings`,
   `DeletedPreviews`, `TrashChanges`; each logs as `Trash`
@@ -275,9 +276,9 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
 - [x] Client `LibraryPageComponent` (13 -> 8: `LibraryPageKeys`, `ListingNavigation`), `ViewerComponent` (12 -> 8:
   `ViewerMenu`), `MainMenuComponent` (11 -> 8: `SessionActions`), `FolderMenu` (9 -> 8: `FolderLinkMenu`),
   `QuickLinksComponent` (10 -> 6: `QuickLinkMenu`) (2026-12-02); `ItemMenu` was within limits
-- [x] Client files over 400 lines: `archive-view`, `video-player`, `admin-page`, `context-menu`, ~~`settings-schema`~~ (split in `settings/tabs/`, 2026-11-21),
-  `json-view`, `listing.store`, `settings-form.service`, `csv-view`, `api.service`, `image-editor`, `subtitles-view`,
-  `text-view`, `uploads`, `scope-tags` (one item each when started)
+- [x] Client files over 400 lines: `archive-view`, `video-player`, `admin-page`, `context-menu`, ~~`settings-schema`~~
+  (split in `settings/tabs/`, 2026-11-21), `json-view`, `listing.store`, `settings-form.service`, `csv-view`,
+  `api.service`, `image-editor`, `subtitles-view`, `text-view`, `uploads`, `scope-tags` (one item each when started)
   - [x] `archive-view` (878 -> 389; 2026-12-02): `ArchiveFolders`, `ArchiveFind`, `ArchiveEntryViewer` (plain
     classes made by the component); pure `archive-entries` (with spec), `archive-menus`, `archive-extract`,
     `archive-reading`, `archive-view.models`
@@ -447,7 +448,18 @@ folder. One folder per item; its grouping is written here before starting.
   `AccessModels`, `AccessSubject`, `GroupChanges`, `GroupHomeFolder`, `NewTenants`, `TenantBinding` stay
   (2026-12-03: 87 files and the password list moved (`Sfe.Core.csproj` names its new path); 9 log categories;
   OpenAPI, routes, EF identical; 8 crefs rewrapped; full suite 3035 passed)
-- [ ] `src/Sfe.Api/Security` (71)
+- [x] `src/Sfe.Api/Security` (71): `RightChecks` (`Right*` of the routes, `Folder*`, `PathVerdict`, `SessionOnly*`),
+  `BearerAccess` (`AccessToken*`, `BearerTokens`, `JobToken`), `SessionCookies` (`SfeSession`, `InstanceCookie*`,
+  `KnownDevices`, `SessionRows`, `BrowserNames`), `SignInSteps` (`SignIn*`, `SecondStep*` but secrets, `Password*`,
+  `Recovery*`, `ProviderSignInLimit`, `FastSignIn`), `ExposureChecks` (`Exposure*`, `ProxySighting`,
+  `UnannouncedProxy`, `SecurityHeaders`, `AppPolicySource`), `PlayerLinks` (`FileLink*`, `FlashLink*`, `ArchiveLinks`,
+  `PendingArchive`), `JobChecks` (`ArchiveAccess`, `ConnectionJob*`, `FileJobAccess`), `RateLimits` (`AddressKeys`,
+  `RequestLimits`, `CatalogBuildLimits`, `ArchiveUnlocks`), `InstallChecks` (`Installation*`, `Local*`, `ServerMode*`),
+  `ServedFiles` (`LibraryContent`, `LibraryLinks`, `ServerFiles`), `ProtectedSecrets` (`ConnectionCredentials`,
+  `MailPasswordProtection`, `SecondStepSecrets`); `AccessState`, `CurrentAccess`, `RequestGuard`,
+  `SecurityServiceCollectionExtensions` stay
+  (2026-12-03: 71 files moved, 5 log categories; `ScanEndpoints` split first (a `using` took it to 401 lines);
+  the tool now finds extension methods (`.RequireRight(`); OpenAPI, routes, EF identical; full suite 3035 passed)
 - [x] `src/Sfe.Core/Connections` (64), `Connections/Indexing` (53)
   - [x] `Connections`: `Rules` (`ConnectionRule*`, `ConnectionMoveComparison`), `Sharing` (`ConnectionAccess`,
     `ConnectionSharing`, `ConnectionPolicies`, `ConnectionPolicyModels`, `ConnectionLevel`, `ConnectionLevels`,
@@ -489,15 +501,15 @@ folder. One folder per item; its grouping is written here before starting.
     (2026-12-02: 22 files moved, 80 rewritten; OpenAPI, routes and EF identical; `MovedLogCategories` holds
     `SettingLayers`, `SettingRows`: the tool records only classes something logs as)
   - [x] `Files/Compression` (52 with partials): `Catalogs` (`ArchiveCatalog` and partials, `ArchiveCatalogs`,
-    `ArchiveCatalogState`/`Status`/`Summary`, `ArchivePage`, `ArchiveCursor`, `ArchiveSearchCursor`, `ArchiveSearchPage`,
-    `ArchiveTrail`, `ArchiveFolder`, `ArchiveFile`, `CatalogSource`, `PageBounds`, `ArchiveBuildGate`), `Reading`
-    (`ArchiveReader` and partials, `ArchivePass`, `EntryLimits`, `SevenZipList`, `ZipDirectory` and partials,
-    `ZipEncryption`, `ZipCipher`), `Streams` (`Crc32`, `CrcCheckStream`, `DeclaredSizeStream`, `SliceStream`,
-    `WindowStream`, `ReadOnlyStream`), `Extraction` (`ArchiveExtractor`, `ExtractLeftOut`, `ExtractLimits`,
-    `ExtractRequest`, `ExtractResult`), `Writing` (`ZipWriter` and partials, `ZipEntrySource`); `ArchiveEntry`,
-    `ArchiveEntryKind`, `ArchiveEntryNames`, `ArchiveException`, `ArchiveFormat`, `ArchiveFormats` stay
-    (2026-12-02: 45 files moved; OpenAPI, routes, EF identical; `ArchiveCatalogs` logged. Tool fixed: the log
-    table is read before `git mv`, a qualified name CSharpier broke before a dot is found)
+    `ArchiveCatalogState`/`Status`/`Summary`, `ArchivePage`, `ArchiveCursor`, `ArchiveSearchCursor`,
+    `ArchiveSearchPage`, `ArchiveTrail`, `ArchiveFolder`, `ArchiveFile`, `CatalogSource`, `PageBounds`,
+    `ArchiveBuildGate`), `Reading` (`ArchiveReader` and partials, `ArchivePass`, `EntryLimits`, `SevenZipList`,
+    `ZipDirectory` and partials, `ZipEncryption`, `ZipCipher`), `Streams` (`Crc32`, `CrcCheckStream`,
+    `DeclaredSizeStream`, `SliceStream`, `WindowStream`, `ReadOnlyStream`), `Extraction` (`ArchiveExtractor`,
+    `ExtractLeftOut`, `ExtractLimits`, `ExtractRequest`, `ExtractResult`), `Writing` (`ZipWriter` and partials,
+    `ZipEntrySource`); `ArchiveEntry`, `ArchiveEntryKind`, `ArchiveEntryNames`, `ArchiveException`, `ArchiveFormat`,
+    `ArchiveFormats` stay (2026-12-02: 45 files moved; OpenAPI, routes, EF identical; `ArchiveCatalogs` logged. Tool
+    fixed: the log table is read before `git mv`, a qualified name CSharpier broke before a dot is found)
   - [x] `Transfers` (33): `Library` (`LibraryDisk`, `LibraryTransferEndpoint`, `LibraryTransferErrors`,
     `LibraryTransferTags`, `LibraryTransferWrite`, `LibraryTransfers`), `Remote` (`RemoteTransferChecks`,
     `RemoteTransferEndpoint`, `RemoteTransferSide`, `RemoteTransferWrite`), `Hashes` (`ContentHashes`,

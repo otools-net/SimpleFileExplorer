@@ -1,8 +1,8 @@
 # Accounts, groups, sign-in directories
 
 Code: `src/Sfe.Core/Access/` (`AccessService`, `SignInService`, `IUserDirectory`, `LocalUserDirectory`,
-`PasswordHashing`, `AccessChanges`), `src/Sfe.Api/Endpoints/UserAccounts/AccessEndpoints.cs`; client `src/app/access/` (People:
-Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, AccountSection). Sessions:
+`PasswordHashing`, `AccessChanges`), `src/Sfe.Api/Endpoints/UserAccounts/AccessEndpoints.cs`; client `src/app/access/`
+(People: Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, AccountSection). Sessions:
 [sessions-and-pipeline.md](../architecture/sessions-and-pipeline.md).
 
 - **E-mail address** (plan 2.1, [mail](mail.md)): `Users.Email` (254, not unique: a family may share one) and
@@ -31,10 +31,10 @@ Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, Accoun
   (not one's own, from the editor).
 - **Own address** (plan 2.3, `OwnEmailEndpoints`, `me/email`: GET, POST begin, `confirm`, DELETE with the password
   in the body; right `account.password`, session-only, local accounts only): begin and remove need the password
-  typed again. The new address waits in `EmailConfirmations` (memory, one per account, 15 min, a code a minute at most, dropped after 5
-  wrong codes; `PendingEmail`), never in `Users`: so nothing reaches it before it is confirmed. The code mail is
-  `AccountEmailNotices.ConfirmationCode` (`GeneratedSetupCode` format); `Begin` keeps the address waiting only when
-  the queue took the mail. Wrong passwords and codes go to `SignInThrottle` under `name + "email"`, the routes
+  typed again. The new address waits in `EmailConfirmations` (memory, one per account, 15 min, a code a minute at most,
+  dropped after 5 wrong codes; `PendingEmail`), never in `Users`: so nothing reaches it before it is confirmed. The code
+  mail is `AccountEmailNotices.ConfirmationCode` (`GeneratedSetupCode` format); `Begin` keeps the address waiting only
+  when the queue took the mail. Wrong passwords and codes go to `SignInThrottle` under `name + "email"`, the routes
   under the sign-in rate limit (10 a minute per address: tests stay under it). Confirm / remove go through
   `AccessService.SetOwnEmailAsync` then `AccountEmailChanges.Report(byAdministrator: false)`. Remove is a `DELETE`
   with the password in the body (the owner's choice): `[FromBody]` on the route (minimal APIs infer no body for
@@ -58,8 +58,8 @@ Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, Accoun
   code is taken once; ten recovery codes, SHA-256 hashes, each once). Sign-in (5.3b, `SecondStepEndpoints`): a right
   password of an account with one answers `SessionInfo.SecondStep`, a ticket (`SecondStepTickets`: account, stamp,
   remember, known device, password weak; 5 minutes, Data Protection), and no cookie; `POST session/second-step`
-  (anonymous, sign-in rate limit) takes it with a code or recovery code, wrong ones counted under the name and a control character +
-  `second-step` and the address (or the known device); then `SignInCompletion` as after a password. Own:
+  (anonymous, sign-in rate limit) takes it with a code or recovery code, wrong ones counted under the name and a control
+  character + `second-step` and the address (or the known device); then `SignInCompletion` as after a password. Own:
   `me/second-step` (GET, POST begin, `confirm`, `off` with password + code; right `account.password`). Ways back:
   `DELETE access/users/{id}/second-step` (`AccountReach`), and the console's recovery turns it off. Tokens and the
   fast sign-in link don't ask for it (D3). Client (5.3c): `account/second-step.component` on its own page,
@@ -88,8 +88,8 @@ Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, Accoun
 - **Password rules** (`PasswordRules`, audit B3): length (`MinimumPasswordLength`; an administrator's, server
   administrator or member of a space's Administrators, `AdministratorMinimumPasswordLength` 12), not among the
   10 000 commonest (`Access/Passwords/CommonPasswords/`, SecLists, MIT, an embedded resource read once, compared
-  lower-cased), not the account's name. Checked by `AccessService.NewPasswordErrorAsync` on create, update (with the groups and
-  server-administrator status it will have), one's own change and recovery (an update). At sign-in only, the
+  lower-cased), not the account's name. Checked by `AccessService.NewPasswordErrorAsync` on create, update (with the
+  groups and server-administrator status it will have), one's own change and recovery (an update). At sign-in only, the
   password typed is checked again: `SessionInfo.PasswordWeak`, and the sign-in page shows `tellWeakPassword`'s
   notice (a link to My account › Password); never refused.
 - **Directories:** `SignInService` asks the `IUserDirectory`s in `Sfe:Security:Directories` order (empty = local);
@@ -100,8 +100,8 @@ Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, Accoun
   + the sign-in rate limit), printed with `Console.Out` and written to `recovery-code.txt` beside the setup code file
   (in `ServerFiles`), never logged; printed only when the code is new (`RequestAsync`'s `New`). The request's
   security line: always for a new code, repeats at most once a minute per name, other names at most once a minute
-  in all with how many were left out (`RecoveryNotices`, memory only). Completing = `UpdateUserAsync` with the new password + `Unlock` (new stamp ends
-  other sessions). The request answers the same for every name.
+  in all with how many were left out (`RecoveryNotices`, memory only). Completing = `UpdateUserAsync` with the new
+  password + `Unlock` (new stamp ends other sessions). The request answers the same for every name.
 - Only `LocalUserDirectory` exists (account lockout after `AccountLockoutFailures`, PBKDF2-SHA512 210k with rehash of
   older hashes); the per-address throttle is the Api's `SignInThrottle`.
 - **Space administrators** (`tenant.members` without `server.users`) only touch accounts already in a group of their

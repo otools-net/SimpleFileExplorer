@@ -1,4 +1,5 @@
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.RateLimits;
+using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Library;

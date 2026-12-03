@@ -1,4 +1,5 @@
 using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.BearerAccess;
 using Otools.Net.Sfe.Core.Tasks;
 
 namespace Otools.Net.Sfe.Api.Tenancy;

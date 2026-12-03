@@ -1,6 +1,6 @@
 # Installation page (root, Urls, ffmpeg, "use https only" from the web)
 
-Code: `src/Sfe.Api/Maintenance/InstallationSettings.cs`, `Security/InstallationAccess.cs`,
+Code: `src/Sfe.Api/Maintenance/InstallationSettings.cs`, `Security/InstallChecks/InstallationAccess.cs`,
 `Endpoints/` (installation routes); client `src/app/account/` (`InstallationForm`, also System › Installation),
 `src/app/shared/` (`FolderPicker`).
 

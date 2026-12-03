@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.InstallChecks;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Thumbnails;
 

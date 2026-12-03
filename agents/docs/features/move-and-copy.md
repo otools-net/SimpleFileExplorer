@@ -2,10 +2,10 @@
 
 Code: `src/Sfe.Core/Files/Jobs/FileJobs.cs` (jobs, `IFileJobAccess`), `Files/Jobs/` (`FileTransfers`: one item and
 merges; `JobMoves`, `JobCopies`, `JobRun` answers, `LibraryClashes`, `LibraryCopies` writing copies, `MergeTally`,
-`PartialItems`, `IndexPathLength`, `JobEndings`), `Api/Security/FileJobAccess.cs`,
-`Api/Endpoints/FileManagement/FileEndpoints.cs` (`api/files/jobs…`); client `app/files/` (`file-transfers.ts` service and clipboard,
-`transfer.dialog.ts` picker and confirmations, `operations-panel.component.ts` panel and drops). Tests: `FileJobsTests`,
-`FileJobRouteTests`, `FolderMergeTests`, `transfer.spec.ts`. User docs:
+`PartialItems`, `IndexPathLength`, `JobEndings`), `Api/Security/JobChecks/FileJobAccess.cs`,
+`Api/Endpoints/FileManagement/FileEndpoints.cs` (`api/files/jobs…`); client `app/files/` (`file-transfers.ts` service
+and clipboard, `transfer.dialog.ts` picker and confirmations, `operations-panel.component.ts` panel and drops). Tests:
+`FileJobsTests`, `FileJobRouteTests`, `FolderMergeTests`, `transfer.spec.ts`. User docs:
 `docs/user-guide/managing-files.md#move-and-copy`.
 Extractions are jobs of the same kind: [archive-extraction](archive-extraction.md).
 
@@ -33,9 +33,11 @@ Extractions are jobs of the same kind: [archive-extraction](archive-extraction.m
   `CompleteAsync` of the folder rules (`keepAccess` pins levels). Already in the target = skipped.
 - Copies: written as `name.sfe-partial` (a file or the whole folder) shown in listings with their progress, renamed
   when whole ([partial-files](partial-files.md)); streams with 1 MB buffers counting bytes; modified time kept; a
-  cancelled or failed item deletes its partial file/folder; leftovers of a stopped job in the target are removed first. Links and work folders are never copied (reported). Free space: refused when the volume would keep less
-  than `Files:MinimumFreeSpaceMegabytes` (the volume the target really is on: [storage-usage](storage-usage.md)). Then the originals' thumbnail/trickplay caches are copied, files indexed at
-  once (`IndexFilesAsync`), folders by a scan of each (`ScanCoordinator.TryStart`, skipped while another scan runs).
+  cancelled or failed item deletes its partial file/folder; leftovers of a stopped job in the target are removed first.
+  Links and work folders are never copied (reported). Free space: refused when the volume would keep less than
+  `Files:MinimumFreeSpaceMegabytes` (the volume the target really is on: [storage-usage](storage-usage.md)). Then the
+  originals' thumbnail/trickplay caches are copied, files indexed at once (`IndexFilesAsync`), folders by a scan of each
+  (`ScanCoordinator.TryStart`, skipped while another scan runs).
 - Disk refusals: an original the server's account may not read throws `UnreadableException` (an
   `UnauthorizedAccessException`, so every catch still takes it) from `LibraryCopies.OpenSource`; a copied folder
   rethrows it with the file's library path (`Inside`). `FileOperations.DiskFailure` then says "may not read it" /
@@ -59,8 +61,8 @@ Extractions are jobs of the same kind: [archive-extraction](archive-extraction.m
 - **Merge** (`ConflictChoice.Merge`, step 4.1): offered (`canMerge`) only between two folders, neither a link, the one
   there not holding the one coming, and with the job's right (move, copy, extract: `ClashCheck.MergeRight`) in the
   folder there. `answer` with `merge` when it can't: 409.
-  - Moves and copies: `FileTransfers.MergeAsync` runs each entry of the folder through `ItemAsync` with the folder there as
-    target, so every rule of a single item holds (rights read again, scan gate, partial copies, a clash asked, merged
+  - Moves and copies: `FileTransfers.MergeAsync` runs each entry of the folder through `ItemAsync` with the folder there
+    as target, so every rule of a single item holds (rights read again, scan gate, partial copies, a clash asked, merged
     again below); a copy leaves links out. One result for the folder (`MergeTally`): done, or the first problem's
     status (failed if any failed) with "N items were left out" and its reason; `newPath` the folder there, `merged`.
   - A moved folder emptied is removed (`Directory.Delete`, never recursive): its own folder rules

@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Net.Http.Headers;
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.ExposureChecks;
+using Otools.Net.Sfe.Api.Security.RateLimits;
+using Otools.Net.Sfe.Api.Security.RightChecks;
+using Otools.Net.Sfe.Api.Security.ServedFiles;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Thumbnails;
 

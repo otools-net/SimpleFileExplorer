@@ -1,7 +1,8 @@
 using System.Collections.Concurrent;
 using Otools.Net.Sfe.Api.Endpoints.ConnectionFiles;
 using Otools.Net.Sfe.Api.Endpoints.FileManagement;
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.RateLimits;
+using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Files.Jobs;

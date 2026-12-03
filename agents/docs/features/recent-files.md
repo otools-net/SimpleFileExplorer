@@ -1,7 +1,7 @@
 # Recent files
 
-Code: `src/Sfe.Core/Access/PersonalPlaces/RecentFileService.cs` (`RecentFileEntry`), entity `Data/Entities/Access/RecentFile.cs`
-(access database, migration `RecentFiles`), routes `api/me/recent-files` in
+Code: `src/Sfe.Core/Access/PersonalPlaces/RecentFileService.cs` (`RecentFileEntry`), entity
+`Data/Entities/Access/RecentFile.cs` (access database, migration `RecentFiles`), routes `api/me/recent-files` in
 `src/Sfe.Api/Endpoints/MyAccount/RecentFileEndpoints.cs`; client `ListingStore.reportView` (records), the dashboard card
 `dashboard/widgets/recent-files-widget.component.ts`. User docs: `docs/user-guide/browsing.md#dashboard`.
 

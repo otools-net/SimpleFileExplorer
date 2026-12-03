@@ -14,6 +14,13 @@ internal static class MovedLogCategories
     {
         // move-to-folder.mjs: entries below
         ["Otools.Net.Sfe.Api.Endpoints.ScheduledSyncRuns"] = "Otools.Net.Sfe.Api.Endpoints.SyncJobs.ScheduledSyncRuns",
+        ["Otools.Net.Sfe.Api.Security.AccessTokenAudit"] = "Otools.Net.Sfe.Api.Security.BearerAccess.AccessTokenAudit",
+        ["Otools.Net.Sfe.Api.Security.ExposureCheck"] = "Otools.Net.Sfe.Api.Security.ExposureChecks.ExposureCheck",
+        ["Otools.Net.Sfe.Api.Security.FastSignIn"] = "Otools.Net.Sfe.Api.Security.SignInSteps.FastSignIn",
+        ["Otools.Net.Sfe.Api.Security.PasswordResetRequests"] =
+            "Otools.Net.Sfe.Api.Security.SignInSteps.PasswordResetRequests",
+        ["Otools.Net.Sfe.Api.Security.UnannouncedProxy"] =
+            "Otools.Net.Sfe.Api.Security.ExposureChecks.UnannouncedProxy",
         ["Otools.Net.Sfe.Core.Access.AccessTokens"] = "Otools.Net.Sfe.Core.Access.TokensAndLinks.AccessTokens",
         ["Otools.Net.Sfe.Core.Access.AccountRecovery"] = "Otools.Net.Sfe.Core.Access.Passwords.AccountRecovery",
         ["Otools.Net.Sfe.Core.Access.GeneratedSetupCode"] = "Otools.Net.Sfe.Core.Access.ServerSetup.GeneratedSetupCode",

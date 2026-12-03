@@ -1,7 +1,9 @@
 using System.Text;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Endpoints.Viewers;
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.RateLimits;
+using Otools.Net.Sfe.Api.Security.RightChecks;
+using Otools.Net.Sfe.Api.Security.ServedFiles;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Files.Compression;
 using Otools.Net.Sfe.Core.Files.Compression.Catalogs;

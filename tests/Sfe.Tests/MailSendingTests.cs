@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.DataProtection;
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.ProtectedSecrets;
 using Otools.Net.Sfe.Core.Mail;
 using Otools.Net.Sfe.Core.Options.Email;
 using Otools.Net.Sfe.Tests.Infrastructure;

@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.ExposureChecks;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Administration;
 

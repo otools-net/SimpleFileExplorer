@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Otools.Net.Sfe.Api.Endpoints.Sessions;
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.SessionCookies;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Tests.Infrastructure;
 using static Otools.Net.Sfe.Tests.Infrastructure.TokenClients;

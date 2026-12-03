@@ -1,6 +1,6 @@
 using Otools.Net.Sfe.Api.Endpoints.Sessions;
 using Otools.Net.Sfe.Api.Endpoints.UserAccounts;
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.InstallChecks;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.SignIns;
 using Otools.Net.Sfe.Core.Options.Browsing;

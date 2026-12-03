@@ -1,8 +1,8 @@
 # Server modes (Local / External)
 
-Code: `src/Sfe.Api/Security/ServerModes.cs`, `Maintenance/InstallationSettings.cs` (`ModeKey`, `Save`),
-`Endpoints/Installing/InstallationEndpoints.cs`, `Security/RequestGuard.cs`, `Security/SfeSession.cs` (`ValidateAsync`),
-`Endpoints/Sessions/SessionEndpoints.cs` (`SignIn`), `AccessService.IsAdministratorAsync`; client
+Code: `src/Sfe.Api/Security/InstallChecks/ServerModes.cs`, `Maintenance/InstallationSettings.cs` (`ModeKey`, `Save`),
+`Endpoints/Installing/InstallationEndpoints.cs`, `Security/RequestGuard.cs`, `Security/SessionCookies/SfeSession.cs`
+(`ValidateAsync`), `Endpoints/Sessions/SessionEndpoints.cs` (`SignIn`), `AccessService.IsAdministratorAsync`; client
 `account/installation-form.component.ts` (mode fieldset), `setup-page` (`[setup]="true"`),
 `account/local-only-page.component.ts`, `core/api.service.ts` (403 `local-only`). Tests: `InstallationTests` (mode
 tests), `ServerModeTests`, `account.spec.ts`. The Docker image (External): [docker](../environment/docker.md).
@@ -38,8 +38,8 @@ tests), `ServerModeTests`, `account.spec.ts`. The Docker image (External): [dock
 
 - **Paths from the configuration only:** `InstallationSettings.Field` reports `Sfe:Root` and the ffmpeg path locked on
   an External server ("the server's configuration (External mode: Sfe__Root …)"), so `Save` refuses them with the
-  existing lock check, and the form shows them read-only. A root or ffmpeg sent with `Mode: External` in the same save is
-  refused too (the client never sends them once External is chosen). What the file already holds stays in effect.
+  existing lock check, and the form shows them read-only. A root or ffmpeg sent with `Mode: External` in the same save
+  is refused too (the client never sends them once External is chosen). What the file already holds stays in effect.
 - New spaces stay creatable inside `Sfe:Root`, or `Sfe:Tenants:AllowedRoots` while `Sfe:Tenants:UseAllowedRoots` is on
   (configuration only, `TenantEndpoints.Create`); no route changes a space's root.
 - **Setup without a code** (`LocalVisitor.SetupCodeWaivedAsync`) ends when External comes from the configuration
@@ -83,5 +83,5 @@ tests), `ServerModeTests`, `account.spec.ts`. The Docker image (External): [dock
 
 - Tests: the test servers set `Sfe:Mode=External` (`TestLibrary.Settings`), because their clients have no remote
   address, so they aren't on this computer; Local tests remove the key and use `ApiClients.CreateFrom(factory,
-  "127.0.0.1")` or the `AddressHeader` on a signed-in client. `LocalStartTests.Factory` is Local by default; installation
-  tests that pick a folder or ffmpeg remove the key.
+  "127.0.0.1")` or the `AddressHeader` on a signed-in client. `LocalStartTests.Factory` is Local by default;
+  installation tests that pick a folder or ffmpeg remove the key.

@@ -1,4 +1,5 @@
 using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.ServedFiles;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Paths;
 

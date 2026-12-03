@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using Otools.Net.Sfe.Api.Endpoints.ConnectionFiles;
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.JobChecks;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Sharing;
 using Otools.Net.Sfe.Core.Files;

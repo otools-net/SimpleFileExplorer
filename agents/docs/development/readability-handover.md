@@ -5,7 +5,7 @@ Files: [readability-refactoring-plan](readability-refactoring-plan.md) (the chec
 [README](../../tools/readability/README.md)). For the next session that continues the plan; delete it with the plan
 (phase 8).
 
-## Where it stands (2026-12-02, last session, `edge` at the end of the session)
+## Where it stands (2026-12-03, last session, `edge` at the end of the session)
 
 | Phase | State |
 |---|---|
@@ -14,10 +14,26 @@ Files: [readability-refactoring-plan](readability-refactoring-plan.md) (the chec
 | 6 Classes | done: no class over 8 dependencies or file over 400 lines (server, client, styles); no optional service left in a constructor but `WebDavStorage`'s previews (a provider's capability) |
 | 7 Rules no tool measures | `catch (Exception)` reviewed in every server folder (a list of catches to narrow or log is in the plan: fix commits with tests); doc comments: none missing in Sfe.Core, Sfe.Api, Sfe.Client (CS1591 + CS1573 0, `doc-warnings.mjs`) nor on the client's exported functions (`ts-exports.mjs`); client: no `any`, every exported function states its return type, `)!` assertions 127 -> 27 (each with its reason); no section banner left anywhere; every server method returning a task ends in `Async` (`async-suffix.py`); client members `readonly`/`protected`/`private` and in order (`ts-members.mjs` 0); repeated CSS values named (`css-values.mjs` 0); open: the catches to narrow or log (fix commits) |
 | 8 Checks | not started |
-| 9 Folders and namespaces | started: tool `move-to-folder.mjs`, `MovedLogCategories`; done: `Settings`, `Files/Compression`, `Transfers`, `Sync`, `Options`, `Connections`, `Connections/Indexing`; left: `Api/Endpoints`, `Core/Files`, `Core/Access`, `Api/Security`, tests, client, notes, IDE0130 |
+| 9 Folders and namespaces | started: tool `move-to-folder.mjs`, `MovedLogCategories`; done: `Settings`, `Files/Compression`, `Transfers`, `Sync`, `Options`, `Connections`, `Connections/Indexing`, `Api/Endpoints`, `Core/Files`, `Core/Access`, `Api/Security`; left: tests, client, notes, IDE0130 |
 
 `measure.mjs` totals: server 1 long line (a `cref` with an overload signature in `SettingsService.cs:176`, can't
 wrap: an allowed exception), server tests 5 long lines, 3 many-parameter constructors; everything else 0.
+
+## Session of 2026-12-03 (one session, no sub-agents)
+
+- Phase 9: `Api/Endpoints` (18 subfolders), `Core/Files` (9), `Core/Access` (9, with the `CommonPasswords/` list:
+  `Sfe.Core.csproj` names its path), `Api/Security` (11); each with OpenAPI, routes and EF identical and the full
+  suite passed.
+- `move-to-folder.mjs` now adds the `using` where a moved type's extension method is called (`api.MapXEndpoints()`,
+  `.RequireRight(…)`): such a file names no moved type. It over-matches common names (`.Check(`): the IDE0005 pass
+  removes what is unused.
+- A file at 400 lines that gains a `using` goes over: split it first in its own commit (done for `ScanEndpoints`,
+  checked alone in a worktree at `HEAD`, committed with `git commit -- <paths>` while the move stayed staged).
+- `OwnEmailRouteTests` (and the other mail tests) read `.eml` files through `MailFiles.LoadAsync`, which retries
+  while another program (the virus scanner) holds a new file.
+- Traps: a Python string with `\b` writes a backspace (use `String.raw` in Node, or the Edit tool); `run.mjs dotnet`
+  right after a solution build can fail on a locked `rpswa.dswa.cache.json`: build once with `-m:1`, then run the
+  suite with `-- --no-build`.
 
 ## Session of 2026-12-02 (evening 2, one session, no sub-agents)
 
@@ -119,9 +135,8 @@ The final `edge` passed the full .NET suite (3048 or more, 0 failed) and `npm te
 worktrees or branches are left but `edge` and `main`.
 
 **Next items, in order:**
-1. Phase 9, the folders left in the plan's list (`Api/Endpoints` 196 files first: group by area as the route maps
-   are; `Core/Files`, `Core/Access`, `Api/Security`; then `tests/Sfe.Tests` by area; the client folders need the
-   tool's client side: imports, lazy routes, `messages.xlf`).
+1. Phase 9, the folders left in the plan's list (`tests/Sfe.Tests` by area, mirroring the new `src/` folders; the
+   client folders need the tool's client side: imports, lazy routes, `messages.xlf`).
 2. Phase 9's last items: IDE0130 as a warning, the notes' folders (`source-layout`, the areas' indexes).
 3. Phase 8 (ESLint, `EnforceCodeStyleInBuild`, CI), then the plan and this file are deleted.
 
@@ -202,8 +217,8 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
 
 ## Environment traps that cost time
 
-- `src/Sfe.Core/Access/FolderPolicies/PathFilter.cs` is `-text` in git and LF in the working copy: a script splitting on `\r\n`
-  sees one line. Keep each file's own line ending.
+- `src/Sfe.Core/Access/FolderPolicies/PathFilter.cs` is `-text` in git and LF in the working copy: a script splitting
+  on `\r\n` sees one line. Keep each file's own line ending.
 - A doc build can run during a `--no-build` suite in the same worktree with its output elsewhere:
   `-p:IntermediateOutputPath=<tmp>/obj/ -o <tmp>/bin`.
 - Doc comments: `doc-warnings.mjs --folder <f>` lists them; write a spec after reading each member, then

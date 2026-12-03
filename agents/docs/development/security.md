@@ -1,8 +1,8 @@
 # Security: rules, audit and attack vectors
 
-Code: `src/Sfe.Api/Security/`, `Program.cs`, `Endpoints/Browsing/LibraryEndpoints.cs`, `Endpoints/Installing/InstallationEndpoints.cs`,
-`Core/Paths/LibraryPaths`, `Core/Access/`. Sessions and the pipeline: [sessions-and-pipeline.md](../architecture/sessions-and-pipeline.md);
-rights: [rights.md](../features/rights.md).
+Code: `src/Sfe.Api/Security/`, `Program.cs`, `Endpoints/Browsing/LibraryEndpoints.cs`,
+`Endpoints/Installing/InstallationEndpoints.cs`, `Core/Paths/LibraryPaths`, `Core/Access/`. Sessions and the pipeline:
+[sessions-and-pipeline.md](../architecture/sessions-and-pipeline.md); rights: [rights.md](../features/rights.md).
 
 The app is exposed to hostile visitors (guests, users of other spaces, anyone on the network, files dropped in the
 library by others). Keep these rules when changing it.
@@ -42,10 +42,10 @@ library by others). Keep these rules when changing it.
   test pins the list both ways.
 - Every route names its right; every check of a path goes through `LibraryPaths` (lexical) **and** the served file
   must not be one of the server's own files (links can lead out of the root).
-- Every route taking a library path applies the folder rules (`FolderChecks`, [folder-access.md](../features/folder-access.md)):
-  answer 404 for what the subject doesn't see (never tell it apart from missing), check the canonical path and where it
-  really leads, filter index queries with `Visible()` and re-check shown items with `Seen()`; mark the route
-  `.FolderScoped(...)` (a test fails otherwise).
+- Every route taking a library path applies the folder rules (`FolderChecks`,
+  [folder-access.md](../features/folder-access.md)): answer 404 for what the subject doesn't see (never tell it apart
+  from missing), check the canonical path and where it really leads, filter index queries with `Visible()` and re-check
+  shown items with `Seen()`; mark the route `.FolderScoped(...)` (a test fails otherwise).
 - A route that **writes** to the library also refuses (404) a place whose real path is among the server's files or in
   SFE's work folder (`FileEndpoints.Protected`), refuses names the system reads as another one, never replaces
   anything, and needs its right throughout a folder it changes as a whole (`AllowsThroughout`)
@@ -54,9 +54,10 @@ library by others). Keep these rules when changing it.
 - New expensive routes (ffmpeg, full scans of the index) get a limit per caller.
 - What only "this computer" may do (setup without code, fast sign-in) goes through `LocalVisitor.IsOnThisComputer`
   (loopback, not forwarded, loopback `Host`, no `Origin` / `Referer` of another host, not `Sec-Fetch-Site:
-  cross-site`: a proxy that says nothing still lets the browser's headers through), never a bare loopback check ([local-start.md](../features/local-start.md)).
-  It is never enough by itself to skip a secret (tunnels and other users of the computer are loopback visitors too):
-  the visitor also shows a token only who started SFE has (`LocalSetupLink`, `FastSignIn`).
+  cross-site`: a proxy that says nothing still lets the browser's headers through), never a bare loopback check
+  ([local-start.md](../features/local-start.md)). It is never enough by itself to skip a secret (tunnels and other users
+  of the computer are loopback visitors too): the visitor also shows a token only who started SFE has (`LocalSetupLink`,
+  `FastSignIn`).
 - Every answer carries COOP `same-origin`, CORP (`same-origin`; `same-site` with a data server; `cross-origin` only
   for what the Flash frame loads: `/flash/*`, `files/flash/*`) and `Permissions-Policy` (camera, microphone,
   geolocation, payment, USB closed; never full screen nor picture-in-picture). Something new loaded by a frame of no
@@ -64,9 +65,10 @@ library by others). Keep these rules when changing it.
 - Forwarded headers are read through `Sfe:Security:ForwardLimit` proxies at most (default 1), each hop after the
   connection only if trusted (`TrustedProxies`): never `ForwardLimit = null`, never `KnownProxies` cleared
   (`ForwardLimitTests`).
-- The proxy blocks and the fail2ban filter of [docs/administration/internet.md](../../../docs/administration/internet.md)
-  are the files of [proxy-check](../../tools/proxy-check/README.md) (nginx 8002, Caddy, Traefik, Apache 8007,
-  `fail2ban/`): a change to one is made to the other and the check run again.
+- The proxy blocks and the fail2ban filter of
+  [docs/administration/internet.md](../../../docs/administration/internet.md) are the files of
+  [proxy-check](../../tools/proxy-check/README.md) (nginx 8002, Caddy, Traefik, Apache 8007, `fail2ban/`): a change to
+  one is made to the other and the check run again.
 - A new way the server can be exposed that SFE can see (a setting, a kind of request) gets an item in the
   [exposure check](../features/exposure-check.md), never a silent change of an existing install's behaviour.
 - A route that writes to the library asks `FileEndpoints.ProtectedFromWrites` (jobs: `IFileJobAccess.IsReadOnly`),
@@ -114,12 +116,13 @@ input, LIKE escaped, no `innerHTML` in the client.
 
 - **Session:** brute force (direct, via proxy, spoofed `X-Forwarded-For`, a new address of one IPv6 /64 per try),
   locking another's account, a flood of names filling `SignInThrottle`, name enumeration
-  (timing, lockout, disabled messages, a locked account with a wrong password), tampered cookies, stamp change ends sessions and links.
+  (timing, lockout, disabled messages, a locked account with a wrong password), tampered cookies, stamp change ends
+  sessions and links.
 - **Local only:** setup without code from this computer without the setup link, with a wrong one, and with the
   right one from another address; setup without code and `api/session/start` from another address, through a local proxy
   (`X-Forwarded-For`), through a silent proxy (nginx's bare `proxy_pass`: `Origin` / `Referer` of the public name,
-  `Sec-Fetch-Site: cross-site`), with a foreign `Host` (DNS rebinding), after an account exists; a start link reused, late, or
-  after a second server administrator.
+  `Sec-Fetch-Site: cross-site`), with a foreign `Host` (DNS rebinding), after an account exists; a start link reused,
+  late, or after a second server administrator.
 - **More than one proxy:** a CDN's address and the visitor's behind it with `ForwardLimit` 2 (each visitor apart);
   the default 1 (the CDN for everyone); an address spoofed in front of the visitor's (ignored); an untrusted hop
   (ends the reading); a limit of 0 or 11 (the server doesn't start).
@@ -167,16 +170,17 @@ input, LIKE escaped, no `innerHTML` in the client.
   this computer; http from a public address vs. a private one; https seen without "use https only"; the route
   refused without `server.settings`; "use https only" saved, read back and the cookie Secure only after a restart.
 - **Local mode** ([server-modes.md](../features/server-modes.md)): any route but setup/session/installation/migration
-  from another computer (also via a local proxy, a silent one, or a foreign `Host`); a non-administrator signing in, or keeping a
-  session made before the switch or before losing the Administrators group; guest access with `AnonymousGuests` on in
-  the configuration; switching External → Local from the web. Known gaps: an external player's file link made before
-  the switch works until it expires (`LibraryEndpoints` checks its claims, not the session), and a file job started
-  before keeps running (`FileJobAccess`).
+  from another computer (also via a local proxy, a silent one, or a foreign `Host`); a non-administrator signing in, or
+  keeping a session made before the switch or before losing the Administrators group; guest access with
+  `AnonymousGuests` on in the configuration; switching External → Local from the web. Known gaps: an external player's
+  file link made before the switch works until it expires (`LibraryEndpoints` checks its claims, not the session), and a
+  file job started before keeps running (`FileJobAccess`).
 - **External mode:** `PUT api/installation` with a root or ffmpeg (alone, with `Mode: External`, with a forged lock
   state), a space created outside `AllowedRoots`, the setup without a code on a server configured External, a fast
   sign-in link on External.
 - **Setup/installation/migration:** every route after setup with and without code and session; ffmpeg path to a
-  non-ffmpeg program or a file of a library; root at `C:\` or `/` or around the data folder; old-code tokens; Recover left on.
+  non-ffmpeg program or a file of a library; root at `C:\` or `/` or around the data folder; old-code tokens; Recover
+  left on.
 - **Authorization:** each route × anonymous/guest/user/space admin/server admin; `X-SFE-Tenant` and cookie mismatches;
   space admin vs server admin and shared accounts; guest-forbidden rights.
 - **Paths:** `..`, encoded separators, `\`, `C:`, `::$DATA`, `CON`, trailing dots/spaces, NUL, long names; links and
@@ -190,24 +194,25 @@ input, LIKE escaped, no `innerHTML` in the client.
   duplicate removal keeping a hidden copy; a user in two groups (rights stay with the group granting them).
 - **Content:** `.html`/`.svg`/`.xml`/polyglot files via raw, shared and download; a library `.js`, `.css` or `.wasm`
   loaded as `<script>`, worker or style sheet (`Sec-Fetch-Dest`, `LibraryContentTests`); a playlist, concat script or
-  `.avs` named as a video given to ffmpeg (`FfmpegInputTests`); pictures of another site under the app's policy; `<script>` in file, folder and tag
-  names; external player and data server URLs (`javascript:` variants).
-- **Archives** ([archive-viewer.md](../features/archive-viewer.md), [archive-reading.md](../features/archive-reading.md)):
-  names leaving the archive (`../`, `C:\`, `\\server`, `...`), links in tar/7z/rar, a directory claiming more entries
-  than it holds, an entry inflating past its declared size, overlapping or outside offsets, a ratio past the limit, an
-  `.html`/`.svg` entry opened (attachment, sandboxed), a token with `..` or for a hidden or protected folder, an entry
-  deep in a solid block or a compressed tar opened again and again (`MaxSkippedMegabytes`, `ArchiveReaderTests`), reads
-  of many archives started by one caller (30 a minute, `CatalogBuildLimits`), a 7z whose list is huge (held whole by
-  SharpCompress: refused past `MaxSevenZipListMegabytes` from its declared size, before reading); passwords:
-  guessing through `unlock` (10 a minute per caller), another account's or space's unlock id, an unlock after sign-out
-  or a change of the archive, the password in logs, errors, answers or URLs (only the unlock id is), encrypted names
-  written under the cache (`ExploreRouteTests` scans it); extracting: every name above written outside the target,
-  a link followed by a later entry (`escape` then `escape/x`), a file in the way of a folder, a lying size or CRC left
-  as a whole-looking file, the disk filled past the margin, extracting into `.sfe` or a server-files junction, an
-  archive holding `.sfe/` or `SFE~1/` extracted at the root (never placed nor replacing the work folder), a
-  password in the job's view or the log (`ArchiveExtractorTests`, `ExtractJobTests`); compressing: a hidden folder
-  reached through its parent, a link followed, the zip put into itself, the server's files or a work folder in the zip,
-  the password in the job's view or the log (`CompressJobTests`, `FileJobRouteTests`).
+  `.avs` named as a video given to ffmpeg (`FfmpegInputTests`); pictures of another site under the app's policy;
+  `<script>` in file, folder and tag names; external player and data server URLs (`javascript:` variants).
+- **Archives** ([archive-viewer.md](../features/archive-viewer.md),
+  [archive-reading.md](../features/archive-reading.md)): names leaving the archive (`../`, `C:\`, `\\server`, `...`),
+  links in tar/7z/rar, a directory claiming more entries than it holds, an entry inflating past its declared size,
+  overlapping or outside offsets, a ratio past the limit, an `.html`/`.svg` entry opened (attachment, sandboxed), a
+  token with `..` or for a hidden or protected folder, an entry deep in a solid block or a compressed tar opened again
+  and again (`MaxSkippedMegabytes`, `ArchiveReaderTests`), reads of many archives started by one caller (30 a minute,
+  `CatalogBuildLimits`), a 7z whose list is huge (held whole by SharpCompress: refused past `MaxSevenZipListMegabytes`
+  from its declared size, before reading); passwords: guessing through `unlock` (10 a minute per caller), another
+  account's or space's unlock id, an unlock after sign-out or a change of the archive, the password in logs, errors,
+  answers or URLs (only the unlock id is), encrypted names written under the cache (`ExploreRouteTests` scans it);
+  extracting: every name above written outside the target, a link followed by a later entry (`escape` then `escape/x`),
+  a file in the way of a folder, a lying size or CRC left as a whole-looking file, the disk filled past the margin,
+  extracting into `.sfe` or a server-files junction, an archive holding `.sfe/` or `SFE~1/` extracted at the root (never
+  placed nor replacing the work folder), a password in the job's view or the log (`ArchiveExtractorTests`,
+  `ExtractJobTests`); compressing: a hidden folder reached through its parent, a link followed, the zip put into itself,
+  the server's files or a work folder in the zip, the password in the job's view or the log (`CompressJobTests`,
+  `FileJobRouteTests`).
 - **Flash movies** ([flash-viewer.md](../features/flash-viewer.md)): a movie (Ruffle runs it) calling `api/` with
   `URLLoader`, custom headers (`X-SFE-Request`) or `getURL("javascript:…")`; `navigateToURL`, `_blank`, `_top`;
   `ExternalInterface`; the frame opened alone (`flash/player.html`: still sandboxed by its CSP) or framed by another

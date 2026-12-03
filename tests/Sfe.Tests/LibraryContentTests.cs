@@ -2,7 +2,8 @@ using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.PlayerLinks;
+using Otools.Net.Sfe.Api.Security.ServedFiles;
 using Otools.Net.Sfe.Core.Files.ZipArchives;
 using Otools.Net.Sfe.Tests.Infrastructure;
 

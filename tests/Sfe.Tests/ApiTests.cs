@@ -52,7 +52,7 @@ public sealed class ApiTests
             Assert.AreEqual("DENY", string.Join(',', response.Headers.GetValues("X-Frame-Options")), url);
             Assert.AreEqual("same-origin", string.Join(',', response.Headers.GetValues("Referrer-Policy")), url);
             Assert.AreEqual(
-                Otools.Net.Sfe.Api.Security.SecurityHeaders.AppPolicy,
+                Otools.Net.Sfe.Api.Security.ExposureChecks.SecurityHeaders.AppPolicy,
                 string.Join(';', response.Headers.GetValues("Content-Security-Policy")),
                 url
             );

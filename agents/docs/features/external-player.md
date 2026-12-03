@@ -1,6 +1,6 @@
 # External player links
 
-Code: `src/Sfe.Core/Options/SfeOptions.cs` (`PlayerOptions.IsAllowedExternalUrl`), `src/Sfe.Api/Security/FileLinks.cs`, routes
+Code: `src/Sfe.Core/Options/SfeOptions.cs` (`PlayerOptions.IsAllowedExternalUrl`), `src/Sfe.Api/Security/PlayerLinks/FileLinks.cs`, routes
 `POST api/files/links`, `GET api/files/shared/{token}/{name}`; client `ConfigService.externalLink(path)`.
 
 - `Player:ExternalUrl` template (`{url}`, `{encodedUrl}`, else appended) + `ExternalName`, sent as `/api/config`

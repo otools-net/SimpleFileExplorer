@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Endpoints.ConnectionFiles;
 using Otools.Net.Sfe.Api.Endpoints.ConnectionWrites;
 using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.SessionCookies;
 using Otools.Net.Sfe.Api.Tenancy;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Sync.Jobs;

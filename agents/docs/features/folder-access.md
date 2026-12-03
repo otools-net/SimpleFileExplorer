@@ -1,17 +1,18 @@
 # Folder access
 
 Status: built (1.51–1.54): right kinds ([right-kinds.md](right-kinds.md)), rules, evaluation, moves, enforcement on
-every route, management API and the **Folder access** sub-page of Spaces & accounts. What file management must still do with it:
-[file-operations.md](../development/file-operations.md). Code: `Core/Access/FolderPolicies/FolderPolicy.cs` (`FolderPolicy`,
-`FolderPrincipal`, `FolderAccess`, `PathFilter`, `PathFilterQueries.WhereVisible`), `FolderRuleService.cs`
-(`FolderRuleMove`), `RightsEvaluator` (`EffectiveAccess.Folders`/`At`/`FilterFor`), `Data/Entities/Access/FolderRule.cs`,
-`AccessMigrations/*_FolderRules`; `Api/Security/FolderChecks.cs` (`At`, `Check`, `Visible`, `Seen`,
-`ListingFilterOf`, `FolderScoped`, `NotLibraryPaths`); `Core/Library/LibraryBrowser` (`ListingFilter`);
-`Api/Endpoints/FolderRights/FolderRuleEndpoints.cs`; client `access/folder-access.component.ts`, `ListingStore.can`/`folderAccess`. Tests:
-`FolderPolicyTests`, `FolderRuleServiceTests`, `FolderFilterIndexTests`, `FolderRulesUpgradeTests`,
-`FolderAccessRouteTests`, `AccessTests.EveryRouteTakingAPathSaysHowFolderRulesApply`. What file management must do with it:
-[file-operations.md](../development/file-operations.md). Prior art: Nextcloud group-folder ACLs (inherit / allow /
-deny per folder), NTFS (nearest rule wins), Seafile (read-only / read-write per sub-folder).
+every route, management API and the **Folder access** sub-page of Spaces & accounts. What file management must still do
+with it: [file-operations.md](../development/file-operations.md). Code: `Core/Access/FolderPolicies/FolderPolicy.cs`
+(`FolderPolicy`, `FolderPrincipal`, `FolderAccess`, `PathFilter`, `PathFilterQueries.WhereVisible`),
+`FolderRuleService.cs` (`FolderRuleMove`), `RightsEvaluator` (`EffectiveAccess.Folders`/`At`/`FilterFor`),
+`Data/Entities/Access/FolderRule.cs`, `AccessMigrations/*_FolderRules`; `Api/Security/RightChecks/FolderChecks.cs`
+(`At`, `Check`, `Visible`, `Seen`, `ListingFilterOf`, `FolderScoped`, `NotLibraryPaths`); `Core/Library/LibraryBrowser`
+(`ListingFilter`); `Api/Endpoints/FolderRights/FolderRuleEndpoints.cs`; client `access/folder-access.component.ts`,
+`ListingStore.can`/`folderAccess`. Tests: `FolderPolicyTests`, `FolderRuleServiceTests`, `FolderFilterIndexTests`,
+`FolderRulesUpgradeTests`, `FolderAccessRouteTests`, `AccessTests.EveryRouteTakingAPathSaysHowFolderRulesApply`. What
+file management must do with it: [file-operations.md](../development/file-operations.md). Prior art: Nextcloud
+group-folder ACLs (inherit / allow / deny per folder), NTFS (nearest rule wins), Seafile (read-only / read-write per
+sub-folder).
 
 ## As built (phase 2)
 
@@ -143,9 +144,9 @@ deny per folder), NTFS (nearest rule wins), Seafile (read-only / read-write per 
   tagging, the location bar, the selection bar, the viewer's tags/download/edit). Searches carry none: the server
   refuses there. Children are matched by name, then ignoring case (the rule's spelling can differ on Windows).
 - The card (`sfe-folder-access`, alone on Administration › Spaces & accounts › Folder access, `SpacePartComponent`
-  with the space picked): rules grouped by folder, a level per rule (`Inherit (remove)` deletes it), **New rule** with the unfiltered picker,
-  **Who has access** (`folder-access`: accounts and visitors with `sees` / `changesFiles`, computed with
-  `RightsEvaluator` per account), **Re-point…** for folders not found.
+  with the space picked): rules grouped by folder, a level per rule (`Inherit (remove)` deletes it), **New rule** with
+  the unfiltered picker, **Who has access** (`folder-access`: accounts and visitors with `sees` / `changesFiles`,
+  computed with `RightsEvaluator` per account), **Re-point…** for folders not found.
 - **Folder access…** in a library folder's menu (`OrganisingCommands.folderAccess`, also the folder menu and folder
   links; hidden without `tenant.members` or on a connection's folder) opens
   `admin?section=access&page=folders&folder=<path>`: the card's `folder` input starts a new rule with the picker on

@@ -9,7 +9,7 @@ using Otools.Net.Sfe.Api.Endpoints.Browsing;
 using Otools.Net.Sfe.Api.Endpoints.Scanning;
 using Otools.Net.Sfe.Api.Endpoints.Sessions;
 using Otools.Net.Sfe.Api.Endpoints.UserAccounts;
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.PlayerLinks;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Access.RightSets;

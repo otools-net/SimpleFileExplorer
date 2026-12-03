@@ -1,6 +1,6 @@
 using Microsoft.Net.Http.Headers;
 using Otools.Net.Sfe.Api.Endpoints.Browsing;
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.ExposureChecks;
 using Otools.Net.Sfe.Core.Connections;
 
 namespace Otools.Net.Sfe.Api.Endpoints.ConnectionFiles;

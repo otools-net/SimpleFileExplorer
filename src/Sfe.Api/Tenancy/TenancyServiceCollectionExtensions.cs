@@ -31,13 +31,13 @@ public static class TenancyServiceCollectionExtensions
         services.AddSingleton<FfmpegLimits>();
         services.AddSingleton<VideoStreams>();
         services.AddSingleton<Otools.Net.Sfe.Core.Files.Compression.Catalogs.ArchiveBuildGate>();
-        services.AddSingleton<Security.ArchiveUnlocks>();
+        services.AddSingleton<Security.RateLimits.ArchiveUnlocks>();
         // The update of an install to this version, which the libraries wait for, and its backups.
         services.AddSingleton<Maintenance.MigrationCoordinator>();
         services.AddSingleton<Maintenance.BackupSources>();
         services.AddSingleton<Maintenance.BackupDownloads>();
         services.AddSingleton<Maintenance.InstallationSettings>();
-        services.AddSingleton<Security.InstallationAccess>();
+        services.AddSingleton<Security.InstallChecks.InstallationAccess>();
         services.AddSingleton<TenantRegistry>();
         services.AddHostedService(sp => sp.GetRequiredService<TenantRegistry>());
         // The server's log, written while the app runs (after the update gate: AuditLogWorker).

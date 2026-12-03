@@ -108,7 +108,7 @@ public sealed class RawFileRouteTests
         Assert.AreEqual(type, response.Content.Headers.ContentType?.MediaType);
         Assert.AreEqual("attachment", response.Content.Headers.ContentDisposition?.DispositionType);
         Assert.AreEqual(
-            Otools.Net.Sfe.Api.Security.SecurityHeaders.FilePolicy,
+            Otools.Net.Sfe.Api.Security.ExposureChecks.SecurityHeaders.FilePolicy,
             string.Join(';', response.Headers.GetValues("Content-Security-Policy"))
         );
         Assert.AreEqual("nosniff", string.Join(',', response.Headers.GetValues("X-Content-Type-Options")));
@@ -119,7 +119,9 @@ public sealed class RawFileRouteTests
     {
         File.WriteAllText(_library.FullPath("evil.html"), "<script>alert(1)</script>");
         using var created = await _client.PostAsJsonAsync($"{V1}/files/links", new FileLinkRequest("evil.html"), Token);
-        var link = (await created.Content.ReadFromJsonAsync<Otools.Net.Sfe.Api.Security.FileLink>(Json, Token))!;
+        var link = (
+            await created.Content.ReadFromJsonAsync<Otools.Net.Sfe.Api.Security.PlayerLinks.FileLink>(Json, Token)
+        )!;
 
         using var visitor = ApiClients.Create(_factory);
         using var response = await visitor.GetAsync("/" + link.Url, Token);
@@ -127,7 +129,7 @@ public sealed class RawFileRouteTests
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
         Assert.AreEqual("attachment", response.Content.Headers.ContentDisposition?.DispositionType);
         Assert.AreEqual(
-            Otools.Net.Sfe.Api.Security.SecurityHeaders.FilePolicy,
+            Otools.Net.Sfe.Api.Security.ExposureChecks.SecurityHeaders.FilePolicy,
             string.Join(';', response.Headers.GetValues("Content-Security-Policy"))
         );
     }
@@ -209,7 +211,7 @@ public sealed class RawFileRouteTests
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
         Assert.IsNull(response.Content.Headers.ContentDisposition);
         Assert.AreEqual(
-            Otools.Net.Sfe.Api.Security.SecurityHeaders.FilePolicy,
+            Otools.Net.Sfe.Api.Security.ExposureChecks.SecurityHeaders.FilePolicy,
             string.Join(';', response.Headers.GetValues("Content-Security-Policy"))
         );
     }
