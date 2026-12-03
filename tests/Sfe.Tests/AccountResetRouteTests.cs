@@ -139,7 +139,7 @@ public sealed class AccountResetRouteTests
         while (DateTime.UtcNow < until)
         {
             if (Directory.Exists(_mailFolder) && Directory.GetFiles(_mailFolder, "*.eml") is [var file])
-                return await MimeMessage.LoadAsync(file, Cancel);
+                return await MailFiles.LoadAsync(file, Cancel);
             await Task.Delay(50, Cancel);
         }
         Assert.Fail("No message was written.");

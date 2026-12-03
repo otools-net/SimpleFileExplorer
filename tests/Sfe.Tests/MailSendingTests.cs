@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.DataProtection;
-using MimeKit;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Mail;
 using Otools.Net.Sfe.Core.Options.Email;
+using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;
 
@@ -41,7 +41,7 @@ public sealed class MailSendingTests
         var files = Directory.GetFiles(folder).Order().ToArray();
         Assert.HasCount(2, files, string.Join(", ", files));
         Assert.IsTrue(files.All(f => f.EndsWith(FolderMailSender.Extension, StringComparison.Ordinal)));
-        using var message = await MimeMessage.LoadAsync(
+        using var message = await MailFiles.LoadAsync(
             files.Single(f => File.ReadAllText(f).Contains("Your code")),
             Cancel
         );

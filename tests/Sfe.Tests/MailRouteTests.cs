@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
-using MimeKit;
 using Otools.Net.Sfe.Api.Endpoints.Administration;
 using Otools.Net.Sfe.Api.Endpoints.Sessions;
 using Otools.Net.Sfe.Api.Security;
@@ -102,7 +101,7 @@ public sealed class MailRouteTests
 
         Assert.AreEqual((null, Path.GetFullPath(_mailFolder)), (status.Problem, status.Folder));
         Assert.AreEqual(new MailTestView(true, null), result);
-        using var message = await MimeMessage.LoadAsync(Directory.GetFiles(_mailFolder).Single(), Cancel);
+        using var message = await MailFiles.LoadAsync(Directory.GetFiles(_mailFolder).Single(), Cancel);
         Assert.AreEqual(TestMails.Subject, message.Subject);
         Assert.AreEqual("ann@example.com", message.To.Mailboxes.Single().Address);
         Assert.AreEqual(HttpStatusCode.BadRequest, wrong.StatusCode);

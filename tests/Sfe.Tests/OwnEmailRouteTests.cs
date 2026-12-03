@@ -184,7 +184,7 @@ public sealed partial class OwnEmailRouteTests
         Assert.HasCount(count, files);
         var messages = new List<MimeMessage>();
         foreach (var file in files)
-            messages.Add(await MimeMessage.LoadAsync(file, Cancel));
+            messages.Add(await MailFiles.LoadAsync(file, Cancel));
         return messages;
 
         string[] Files() => Directory.Exists(_mailFolder) ? Directory.GetFiles(_mailFolder, "*.eml") : [];
