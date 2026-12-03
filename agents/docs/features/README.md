@@ -125,7 +125,7 @@ File operations:
 
 | Note | Covers | Code |
 |---|---|---|
-| [new-folder-and-rename](new-folder-and-rename.md) | new folder, rename, item menu, F2 / Shift+N | `FileOperations`, `FileEndpoints`, `app/files/` |
+| [new-folder-and-rename](new-folder-and-rename.md) | new folder, rename, item menu, F2 / Shift+N | `FileOperations`, `FileEndpoints`, `app/files/name.dialog.ts` |
 | [batch-rename](batch-rename.md) | several items renamed at once | `app/files/batch-rename.dialog.ts` |
 | [trash](trash.md) | delete, trash, restore, purge task | `Trash`, `FileTree`, `app/files/deleting/delete.dialog.ts` |
 | [previous-versions](previous-versions.md) | versions kept in the trash when saved over | `PreviousVersions`, `VersionEndpoints` |

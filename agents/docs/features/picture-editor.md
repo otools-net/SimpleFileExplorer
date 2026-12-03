@@ -1,8 +1,8 @@
 # Picture editor
 
 Code: client `src/app/editor/` (`ImageEditorDialog`, `edits.ts`, `crop.ts`); server
-`src/Sfe.Core/Editing/EditedImages.cs`, `Sfe.Api/Endpoints/EditorEndpoints.cs` (`POST` / `PUT api/editor/images`,
-`GET api/editor/images/access`). Tests: `EditorTests`, `image-editor.dialog.spec.ts`.
+`src/Sfe.Core/Editing/EditedImages.cs`, `Sfe.Api/Endpoints/Viewers/EditorEndpoints.cs` (`POST` / `PUT
+api/editor/images`, `GET api/editor/images/access`). Tests: `EditorTests`, `image-editor.dialog.spec.ts`.
 
 - **What is sent is spooled to a file** of the work folder (`EditedImages.SpoolFolder`, `editor/`, `DeleteOnClose`),
   checked and copied from there, never held in memory whole (first audit #9, plan 6.2); saving over goes through

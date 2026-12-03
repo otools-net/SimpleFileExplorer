@@ -1,7 +1,7 @@
 # Exposure check
 
-Code: `Sfe.Api/Security/ExposureCheck.cs` (`ExposureItem`, `ExposureLevel`), `UnannouncedProxy.cs` (`ProxySighting`),
-`ExposureNotes.cs` (the middleware), `LocalVisitor` (`ComesUnforwarded`, `PageOfAnotherHost`), route
+Code: `Sfe.Api/Security/ExposureChecks/ExposureCheck.cs` (`ExposureItem`, `ExposureLevel`), `UnannouncedProxy.cs`
+(`ProxySighting`), `ExposureNotes.cs` (the middleware), `LocalVisitor` (`ComesUnforwarded`, `PageOfAnotherHost`), route
 `GET api/system/exposure` (`SystemEndpoints`), the getting-started item (`GettingStartedEndpoints`); client
 `admin/exposure/` (card, `exposure-texts.ts`), placed by `getting-started.component.html`, `styles/exposure-check.css`;
 "Use https only" on the installation page ([installation-page](installation-page.md)). Tests: `ExposureCheckTests`,

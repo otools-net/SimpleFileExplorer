@@ -1,9 +1,10 @@
 # Getting-started checklist
 
 Code: client `src/app/admin/getting-started/` (`getting-started-items.ts`, `getting-started-lines.ts`,
-`getting-started.component.*`), `styles/getting-started.css`, the overview and phone list of `admin-page.component.html`,
-`SetupPageComponent.finish`; server `Sfe.Core/Access/GettingStarted.cs` (`GettingStartedItems`), route
-`GET api/access/getting-started` (`GettingStartedEndpoints`). User docs: `docs/administration/README.md#getting-started`.
+`getting-started.component.*`), `styles/getting-started.css`, the overview and phone list of
+`admin-page.component.html`, `SetupPageComponent.finish`; server `Sfe.Core/Access/ServerSetup/GettingStarted.cs`
+(`GettingStartedItems`), route `GET api/access/getting-started` (`GettingStartedEndpoints`). User docs:
+`docs/administration/README.md#getting-started`.
 
 - **Split:** the server says which items the session sees and which are done (`{ items: [{ id, done }] }`, in
   order); the client (`GETTING_STARTED`) says what each is called, its icon, its page (`home`) and its wizard. An id

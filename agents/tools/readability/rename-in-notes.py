@@ -24,7 +24,7 @@ renames = [
 def forms(old, new):
     """The ways a note names a file: full path, then shorter ones; with `.cs`, then without."""
     pairs = [(old, new)]
-    for root, short in (("src/Sfe.Core/", ["Core/", ""]), ("src/Sfe.Api/", ["Api/", ""])):
+    for root, short in (("src/Sfe.Core/", ["Sfe.Core/", "Core/", ""]), ("src/Sfe.Api/", ["Sfe.Api/", "Api/", ""])):
         if old.startswith(root) and new.startswith(root):
             pairs += [(s + old[len(root):], s + new[len(root):]) for s in short]
     app = "src/Sfe.Web/src/app/"

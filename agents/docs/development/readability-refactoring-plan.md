@@ -580,8 +580,9 @@ folder. One folder per item; its grouping is written here before starting.
     (2026-12-03: 34 files moved; build identical but `3rdpartylicenses.txt`'s order; same translation units;
     `npm test` 1773 passed)
   - `app/account`: 18 items, under the threshold: stays
-- [ ] Notes: `source-layout`, the `Code` columns of the areas' indexes (`agents/docs/*/README.md`) and the feature
-  notes name the new folders
+- [x] Notes: `source-layout`, the `Code` columns of the areas' indexes (`agents/docs/*/README.md`) and the feature
+  notes name the new folders (2026-12-03: `source-layout` names every new subfolder; 5 paths written `Sfe.Api/…` or
+  `Sfe.Core/…` fixed by hand, a form `rename-in-notes.py` now knows; the indexes' folders all exist)
 
 ## Rules for every step
 
