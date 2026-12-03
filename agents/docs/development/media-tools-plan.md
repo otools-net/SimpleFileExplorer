@@ -297,8 +297,9 @@ own orders (`SEARCH_SORTS`).
 
 Done 2026-12-03 (E.1 and E.2 together, [folder-order](../features/folder-order.md)): library folders only (no
 `ConnectionId`: connection folders keep none for now); the rule chosen: a folder's own order wins over the address,
-an address with `sort=` included. Postgres migration added but not run against a real PostgreSQL here (Docker not
-started); the SQL Server migration ran on LocalDB (`SqlServerMigrationTests`).
+an address with `sort=` included. The PostgreSQL migration, `FolderOrderTests` and `EditorTests`
+passed on PostgreSQL 18 (`agents/tools/postgres-check`, 2026-12-04); the SQL Server migration ran on LocalDB
+(`SqlServerMigrationTests`).
 
 ## Progress
 
