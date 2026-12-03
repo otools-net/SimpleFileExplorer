@@ -19,7 +19,8 @@ using Otools.Net.Sfe.Core.Connections.Sharing;
 using Otools.Net.Sfe.Core.Connections.SignIns;
 using Otools.Net.Sfe.Core.Connections.Uploading;
 using Otools.Net.Sfe.Core.Data;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.ChunkedUploads;
+using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Tests.Infrastructure;
 

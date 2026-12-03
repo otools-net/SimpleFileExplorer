@@ -1,5 +1,5 @@
 using Otools.Net.Sfe.Core.Connections.Indexing;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.TrashBin;
 using Otools.Net.Sfe.Core.FileTracking;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Paths;

@@ -4,7 +4,8 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Otools.Net.Sfe.Api.Endpoints.ArchiveFiles;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.FileChanges;
+using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;

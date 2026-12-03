@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.FileChanges;
 
 namespace Otools.Net.Sfe.Tests;
 

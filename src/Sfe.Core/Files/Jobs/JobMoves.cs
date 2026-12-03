@@ -1,5 +1,9 @@
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Files.DiskAccess;
+using Otools.Net.Sfe.Core.Files.FileChanges;
+using Otools.Net.Sfe.Core.Files.Jobs;
+using Otools.Net.Sfe.Core.Files.MovedPaths;
 using Otools.Net.Sfe.Core.Indexing;
 
 namespace Otools.Net.Sfe.Core.Files;

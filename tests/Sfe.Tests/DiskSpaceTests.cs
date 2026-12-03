@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.DiskAccess;
 using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Tests;

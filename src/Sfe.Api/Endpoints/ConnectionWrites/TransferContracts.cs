@@ -4,6 +4,7 @@ using Otools.Net.Sfe.Core.Connections.ItemChanges;
 using Otools.Net.Sfe.Core.Connections.Listings;
 using Otools.Net.Sfe.Core.Connections.Rules;
 using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Transfers;
 using Otools.Net.Sfe.Core.Transfers.Jobs;

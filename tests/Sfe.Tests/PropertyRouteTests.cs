@@ -8,7 +8,7 @@ using Otools.Net.Sfe.Api.Endpoints.Browsing;
 using Otools.Net.Sfe.Api.Endpoints.Scanning;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.PropertyReads;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Tests.Infrastructure;
 

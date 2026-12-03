@@ -1,6 +1,6 @@
 # Move and copy (file management, phase 4)
 
-Code: `src/Sfe.Core/Files/FileJobs.cs` (jobs, `IFileJobAccess`), `Files/Jobs/` (`FileTransfers`: one item and
+Code: `src/Sfe.Core/Files/Jobs/FileJobs.cs` (jobs, `IFileJobAccess`), `Files/Jobs/` (`FileTransfers`: one item and
 merges; `JobMoves`, `JobCopies`, `JobRun` answers, `LibraryClashes`, `LibraryCopies` writing copies, `MergeTally`,
 `PartialItems`, `IndexPathLength`, `JobEndings`), `Api/Security/FileJobAccess.cs`,
 `Api/Endpoints/FileManagement/FileEndpoints.cs` (`api/files/jobs…`); client `app/files/` (`file-transfers.ts` service and clipboard,

@@ -1,5 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Files.FileChanges;
+using Otools.Net.Sfe.Core.Files.Jobs;
+using Otools.Net.Sfe.Core.Files.TrashBin;
 using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Core.Files;

@@ -2,6 +2,8 @@ using System.Collections.Concurrent;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.FileChanges;
+using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Core.Tasks;
 using Otools.Net.Sfe.Core.Transfers;
 using Otools.Net.Sfe.Core.Transfers.Jobs;

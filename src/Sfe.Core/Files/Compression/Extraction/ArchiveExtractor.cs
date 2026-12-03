@@ -1,5 +1,6 @@
 using System.Text;
 using Otools.Net.Sfe.Core.Files.Compression.Reading;
+using Otools.Net.Sfe.Core.Files.FileChanges;
 
 namespace Otools.Net.Sfe.Core.Files.Compression.Extraction;
 

@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.PropertyReads;
 using Otools.Net.Sfe.Core.Library;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Browsing;

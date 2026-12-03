@@ -2,6 +2,8 @@ using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.Jobs;
+using Otools.Net.Sfe.Core.Files.TrashBin;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;

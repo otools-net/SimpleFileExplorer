@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using Otools.Net.Sfe.Core.Connections.ItemChanges;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.DiskAccess;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Browsing;
 

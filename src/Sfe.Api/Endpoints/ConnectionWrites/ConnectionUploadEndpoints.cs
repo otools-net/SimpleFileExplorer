@@ -6,7 +6,8 @@ using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Uploading;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.ChunkedUploads;
+using Otools.Net.Sfe.Core.Files.Jobs;
 
 namespace Otools.Net.Sfe.Api.Endpoints.ConnectionWrites;
 

@@ -1,6 +1,6 @@
 # Zips of several files or a folder (file management, phase 6)
 
-Code: `src/Sfe.Core/Files/Archives.cs` (`IArchiveAccess`, `ArchiveVerdict`), `Api/Endpoints/ArchiveFiles/ArchiveEndpoints.cs`,
+Code: `src/Sfe.Core/Files/ZipArchives/Archives.cs` (`IArchiveAccess`, `ArchiveVerdict`), `Api/Endpoints/ArchiveFiles/ArchiveEndpoints.cs`,
 `Api/Security/ArchiveLinks.cs`; client `app/files/downloads.ts` (`FileDownloads`), the Download button of
 `selection-bar.component.ts`, the `download` entry of `item-menu.ts`. Tests: `ArchivesTests`, `ArchiveRouteTests`,
 `downloads.spec.ts`. User docs: `docs/user-guide/managing-files.md#download-several-files-or-a-folder`.

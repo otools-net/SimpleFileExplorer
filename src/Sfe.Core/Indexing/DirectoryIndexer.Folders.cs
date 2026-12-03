@@ -38,8 +38,8 @@ public sealed partial class DirectoryIndexer
 
     /// <summary>
     /// Forgets what the index still holds at <paramref name="fullPath"/>, a folder (with what is below it) or a file
-    /// that is not on the disk any more: before a file or folder takes that name (<see cref="Files.PathMoves"/>).
-    /// Tagged files are kept as missing files, as by a scan.
+    /// that is not on the disk any more: before a file or folder takes that name
+    /// (<see cref="Files.MovedPaths.PathMoves"/>). Tagged files are kept as missing files, as by a scan.
     /// </summary>
     internal async Task ForgetAsync(string fullPath, CancellationToken cancellationToken = default)
     {

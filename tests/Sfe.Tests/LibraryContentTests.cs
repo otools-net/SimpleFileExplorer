@@ -3,7 +3,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Otools.Net.Sfe.Api.Security;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.ZipArchives;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;

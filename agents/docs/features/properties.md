@@ -1,6 +1,6 @@
 # Properties of a file or folder (file management, phase 7)
 
-Code: `src/Sfe.Core/Files/Properties.cs` (`Properties`, `PropertyJobs`, `IPropertyAccess`), `Api/Endpoints/Browsing/PropertyEndpoints.cs`;
+Code: `src/Sfe.Core/Files/PropertyReads/Properties.cs` (`Properties`, `PropertyJobs`, `IPropertyAccess`), `Api/Endpoints/Browsing/PropertyEndpoints.cs`;
 client `app/files/properties.dialog.ts` (`PropertiesDialog`, slot `Dialogs.properties`), the `properties` entry and
 `canSeeProperties` of `item-menu.ts`, Alt+Enter in `library-page.component.ts`. Tests: `PropertiesTests`,
 `PropertyRouteTests`, `properties.spec.ts`. User docs: `docs/user-guide/managing-files.md#properties`.

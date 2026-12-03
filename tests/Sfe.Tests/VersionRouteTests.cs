@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Otools.Net.Sfe.Api.Endpoints.FileManagement;
 using Otools.Net.Sfe.Api.Endpoints.Viewers;
 using Otools.Net.Sfe.Core.Access;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.TextFiles;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Tests.Infrastructure;
 

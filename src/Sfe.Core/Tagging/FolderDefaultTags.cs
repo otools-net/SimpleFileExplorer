@@ -11,8 +11,8 @@ namespace Otools.Net.Sfe.Core.Tagging;
 /// <summary>
 /// The default tags of folders (agents/docs/features/default-tags.md): every file entering a folder, or one of its
 /// sub-folders, gets them once, when it enters the index there (a scan, a new file, an upload, a copy:
-/// <see cref="Indexing.DirectoryIndexer"/>) or is moved there (<see cref="Files.PathMoves"/>). A file whose tag is
-/// removed later keeps it removed: nothing gives it back but entering another folder that has it.
+/// <see cref="Indexing.DirectoryIndexer"/>) or is moved there (<see cref="Files.MovedPaths.PathMoves"/>). A file whose
+/// tag is removed later keeps it removed: nothing gives it back but entering another folder that has it.
 /// </summary>
 /// <remarks>
 /// A library has a few of them: the rows are read once into memory and read again after a change, so that a scan asks

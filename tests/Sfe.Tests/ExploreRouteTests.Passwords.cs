@@ -1,7 +1,7 @@
 using System.Net;
 using Otools.Net.Sfe.Api.Endpoints.ArchiveFiles;
 using Otools.Net.Sfe.Api.Security;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.ZipArchives;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;

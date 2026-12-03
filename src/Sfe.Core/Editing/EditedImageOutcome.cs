@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.TextFiles;
 using Otools.Net.Sfe.Core.Options.FileHandling;
 
 namespace Otools.Net.Sfe.Core.Editing;

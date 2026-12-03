@@ -1,3 +1,6 @@
+using Otools.Net.Sfe.Core.Files.DiskAccess;
+using Otools.Net.Sfe.Core.Files.Jobs;
+
 namespace Otools.Net.Sfe.Core.Files;
 
 /// <summary>Sizes and parts of paths the library's file jobs share (<see cref="FileJobs"/>).</summary>

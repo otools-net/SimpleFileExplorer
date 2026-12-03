@@ -3,9 +3,9 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Endpoints.Viewers;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
-using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Files.Compression;
 using Otools.Net.Sfe.Core.Files.Compression.Catalogs;
+using Otools.Net.Sfe.Core.Files.ZipArchives;
 using Otools.Net.Sfe.Core.Library;
 
 namespace Otools.Net.Sfe.Api.Endpoints.ArchiveFiles;

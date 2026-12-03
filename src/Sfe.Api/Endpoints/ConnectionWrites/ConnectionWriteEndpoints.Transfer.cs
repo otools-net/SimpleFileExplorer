@@ -3,7 +3,7 @@ using Otools.Net.Sfe.Api.Endpoints.ConnectionSetup;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.ItemChanges;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.FileChanges;
 
 namespace Otools.Net.Sfe.Api.Endpoints.ConnectionWrites;
 

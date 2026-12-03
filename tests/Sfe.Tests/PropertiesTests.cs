@@ -1,5 +1,5 @@
 using System.Security.Cryptography;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.PropertyReads;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Tests.Infrastructure;
 

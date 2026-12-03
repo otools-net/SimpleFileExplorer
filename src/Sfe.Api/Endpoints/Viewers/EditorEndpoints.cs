@@ -6,6 +6,8 @@ using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Editing;
 using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.TextFiles;
+using Otools.Net.Sfe.Core.Files.TrashBin;
 using Otools.Net.Sfe.Core.Paths;
 using SaveImageResult = Microsoft.AspNetCore.Http.HttpResults.Results<
     Microsoft.AspNetCore.Http.HttpResults.Ok<Otools.Net.Sfe.Api.Endpoints.Viewers.SavedImage>,

@@ -2,7 +2,7 @@
 
 Code: `src/Sfe.Api/Endpoints/Browsing/ListingAccess.cs` (`SfeReason`, `DiskReason`, `AccessView`), `ItemAccessReport.cs`
 (Properties), `FolderPolicy.RuleFolder`,
-`src/Sfe.Core/Files/DiskWrites.cs` (`DiskWrite`), `src/Sfe.Core/Library/ReadOnlyReason.cs`,
+`src/Sfe.Core/Files/DiskAccess/DiskWrites.cs` (`DiskWrite`), `src/Sfe.Core/Library/ReadOnlyReason.cs`,
 `EffectiveAccess.SpaceDisabled` (`RightsEvaluator`), `LibraryBrowser.ToItem` (`LibraryItem.ReadOnly`); client
 `library/read-only.ts` (`readOnlyReason`, `readOnlyText`, `itemLock`), `LockMarkComponent` (`items/item-parts.ts`),
 the chip in `location/location.component.html`, `.read-only-chip` (`styles/location.css`), `.lock-mark`

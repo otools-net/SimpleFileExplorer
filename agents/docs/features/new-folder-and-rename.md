@@ -1,6 +1,6 @@
 # New folder and rename (file management, phase 1)
 
-Code: `src/Sfe.Core/Files/FileOperations.cs`, `src/Sfe.Api/Endpoints/FileManagement/FileEndpoints.cs`; client `app/files/`
+Code: `src/Sfe.Core/Files/FileChanges/FileOperations.cs`, `src/Sfe.Api/Endpoints/FileManagement/FileEndpoints.cs`; client `app/files/`
 (`name.dialog.ts`, `item-menu.ts`), `ListingStore.applyAdded`/`applyRenamed`/`highlight`, the library page's keys,
 `location` (New folder button), `styles/file-management/item-menu.css`. Tests: `FileOperationsTests`, `FileRouteTests`,
 `files.spec.ts`. User docs: `docs/user-guide/managing-files.md`.

@@ -1,6 +1,6 @@
 # Compression (zips made in the library)
 
-Code: `Core/Files/Compression/Writing/ZipWriter.cs` (the writer), `Core/Files/Archives.cs` (`CompressAsync`, the walk shared with
+Code: `Core/Files/Compression/Writing/ZipWriter.cs` (the writer), `Core/Files/ZipArchives/Archives.cs` (`CompressAsync`, the walk shared with
 downloads: `IZipTarget`, `DownloadTarget`, `CompressTarget`), `Files/Jobs/JobCompressions.cs` (the job; `ZipPlacing`: its name, indexing), `ArchiveBuildGate.Compressions`
 (one at a time per server), `FileEndpoints.Compress` (`POST api/files/jobs/compress`), `Api/Security/ArchiveAccess.cs`;
 client `files/compress.dialog.ts`, `FileTransfers.compress`/`canCompress`, `ItemMenu` (`compress`), the selection bar.

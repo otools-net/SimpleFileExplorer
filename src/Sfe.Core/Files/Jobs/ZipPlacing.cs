@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
 

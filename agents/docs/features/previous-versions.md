@@ -1,6 +1,6 @@
 # Previous versions of a file
 
-Code: `Core/Files/PreviousVersions.cs`, `Trash.CopyInAsync` (where versions come from), `PathMoves.MoveVersionsAsync`;
+Code: `Core/Files/TrashBin/PreviousVersions.cs`, `Trash.CopyInAsync` (where versions come from), `PathMoves.MoveVersionsAsync`;
 `Api/Endpoints/FileManagement/VersionEndpoints.cs` (`VersionContracts`, `VersionServices`, `FoundVersion`); client
 `files/versions.dialog.ts` (+ `.html`, `version-texts.ts`), `OrganisingCommands.versions`, the Properties line
 (`PropertiesDialog.loadVersions`), `styles/versions.css`. Tests: `PreviousVersionsTests`, `VersionRouteTests`,

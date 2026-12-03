@@ -115,7 +115,7 @@ Media, viewers, players:
 | [markdown-viewer](markdown-viewer.md) | Markdown rendered safely | `app/formats/markdown/` |
 | [json-viewer](json-viewer.md) | JSON as a tree | `app/formats/json/` |
 | [csv-viewer](csv-viewer.md) | CSV / TSV as a table, virtual rows | `app/formats/csv/`, `formats/virtual-rows.ts` |
-| [subtitles-viewer](subtitles-viewer.md) | SRT / VTT cues next to the video | `app/formats/subtitles/`, `Core/Files/Subtitles` |
+| [subtitles-viewer](subtitles-viewer.md) | SRT / VTT cues next to the video | `app/formats/subtitles/`, `Core/Files/TextFiles/Subtitles` |
 | [pdf-viewer](pdf-viewer.md) | PDF with pdf.js bundled | `app/formats/pdf/`, `angular.json` |
 | [epub-reader](epub-reader.md) | EPUB with epub.js | `app/formats/epub/`, `EpubEntries`, `EpubEndpoints` |
 | [flash-viewer](flash-viewer.md) | Flash movies played by Ruffle | `app/formats/flash/`, `FlashLinks`, `FlashEndpoints` |
@@ -139,7 +139,7 @@ File operations:
 | [properties](properties.md) | properties sheet, folder totals, checksums | `Properties`, `PropertyJobs`, `PropertyEndpoints` |
 | [storage-usage](storage-usage.md) | space used and free, the sidebar's bar | `DiskSpace`, `StorageEndpoints`, `StorageUsageCache` |
 | [partial-files](partial-files.md) | items being written (`.sfe-partial`), their progress | `PartialItems`, `ItemsBeingWritten`, `files/partial-files.ts` |
-| [file-names](file-names.md) | names refused, keep-both names, portable names | `Core/Files/FileNames` |
+| [file-names](file-names.md) | names refused, keep-both names, portable names | `Core/Files/FileChanges/FileNames` |
 | [work-folder](work-folder.md) | `.sfe` at the root or the server's data folder | `WorkFolder`, `LibraryPaths.TryResolve` |
 | [path-moves](path-moves.md) | what follows a rename (index, settings, caches…) | `PathMoves` |
 

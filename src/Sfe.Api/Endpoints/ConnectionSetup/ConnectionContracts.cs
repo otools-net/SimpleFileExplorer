@@ -181,8 +181,8 @@ internal sealed record ConnectionBrowseServices(
 /// <summary>What the zips of a connection's files use (bound with <c>[AsParameters]</c>).</summary>
 internal sealed record ConnectionArchiveServices(
     ArchiveLinks Links,
-    Otools.Net.Sfe.Core.Files.Archives Archives,
-    ILogger<Otools.Net.Sfe.Core.Files.Archives> Logger
+    Otools.Net.Sfe.Core.Files.ZipArchives.Archives Archives,
+    ILogger<Otools.Net.Sfe.Core.Files.ZipArchives.Archives> Logger
 );
 
 /// <summary>What the routes changing a connection's files use besides the connection (bound with
@@ -224,7 +224,7 @@ public sealed record ConnectionTransferResults(IReadOnlyList<ConnectionTransferI
 /// <param name="Item">The item where it is now, when <paramref name="Status"/> is Done.</param>
 public sealed record ConnectionTransferItem(
     string Path,
-    Otools.Net.Sfe.Core.Files.FileOperationStatus Status,
+    Otools.Net.Sfe.Core.Files.FileChanges.FileOperationStatus Status,
     string? Message = null,
     LibraryItem? Item = null
 );

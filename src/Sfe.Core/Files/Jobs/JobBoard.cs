@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Core.Files;

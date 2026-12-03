@@ -2,7 +2,7 @@
 
 Code: client `app/formats/subtitles/` (`subtitles.ts` model, `subtitles-view.component.ts`), `SUBTITLES_FORMAT` in
 `formats/formats.ts`, `VirtualRows` (`formats/virtual-rows.ts`), `styles/reader/subtitles.css` (it reuses
-the JSON and CSV views' `.json-pane`, `.json-filter`, `.csv-scroller`, `.csv-body`). Server: `Core/Files/Subtitles.cs`,
+the JSON and CSV views' `.json-pane`, `.json-filter`, `.csv-scroller`, `.csv-body`). Server: `Core/Files/TextFiles/Subtitles.cs`,
 `GET api/files/text/video` in `TextEndpoints`. Tests: `subtitles.spec.ts`, `subtitles-view.component.spec.ts`, a row
 in `formats.spec.ts`, `SubtitlesTests`, `TextRouteTests.ASubtitleFileFindsItsVideoAsTheRightsAllow`. User docs:
 `docs/user-guide/text-files.md#subtitles`.

@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Core.Sync.RunFiles;
 using Otools.Net.Sfe.Core.Tasks;
 using Otools.Net.Sfe.Core.Transfers;

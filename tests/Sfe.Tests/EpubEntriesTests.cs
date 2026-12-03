@@ -1,5 +1,5 @@
 using System.IO.Compression;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.ZipArchives;
 
 namespace Otools.Net.Sfe.Tests;
 

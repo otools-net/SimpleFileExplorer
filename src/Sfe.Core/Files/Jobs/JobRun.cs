@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using Otools.Net.Sfe.Core.Files.FileChanges;
+using Otools.Net.Sfe.Core.Files.Jobs;
 
 namespace Otools.Net.Sfe.Core.Files;
 

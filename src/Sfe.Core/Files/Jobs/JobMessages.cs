@@ -1,4 +1,5 @@
 using Otools.Net.Sfe.Core.Files.Compression.Extraction;
+using Otools.Net.Sfe.Core.Files.ZipArchives;
 
 namespace Otools.Net.Sfe.Core.Files;
 

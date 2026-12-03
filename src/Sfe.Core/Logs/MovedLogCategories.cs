@@ -23,8 +23,18 @@ internal static class MovedLogCategories
         ["Otools.Net.Sfe.Core.Connections.Indexing.ConnectionWatchers"] =
             "Otools.Net.Sfe.Core.Connections.Indexing.Following.ConnectionWatchers",
         ["Otools.Net.Sfe.Core.Connections.RemoteUploads"] = "Otools.Net.Sfe.Core.Connections.Uploading.RemoteUploads",
+        ["Otools.Net.Sfe.Core.Files.Archives"] = "Otools.Net.Sfe.Core.Files.ZipArchives.Archives",
         ["Otools.Net.Sfe.Core.Files.Compression.ArchiveCatalogs"] =
             "Otools.Net.Sfe.Core.Files.Compression.Catalogs.ArchiveCatalogs",
+        ["Otools.Net.Sfe.Core.Files.FileContent"] = "Otools.Net.Sfe.Core.Files.TextFiles.FileContent",
+        ["Otools.Net.Sfe.Core.Files.FileJobs"] = "Otools.Net.Sfe.Core.Files.Jobs.FileJobs",
+        ["Otools.Net.Sfe.Core.Files.FileOperations"] = "Otools.Net.Sfe.Core.Files.FileChanges.FileOperations",
+        ["Otools.Net.Sfe.Core.Files.PathMoves"] = "Otools.Net.Sfe.Core.Files.MovedPaths.PathMoves",
+        ["Otools.Net.Sfe.Core.Files.PreviousVersions"] = "Otools.Net.Sfe.Core.Files.TrashBin.PreviousVersions",
+        ["Otools.Net.Sfe.Core.Files.Properties"] = "Otools.Net.Sfe.Core.Files.PropertyReads.Properties",
+        ["Otools.Net.Sfe.Core.Files.PropertyJobs"] = "Otools.Net.Sfe.Core.Files.PropertyReads.PropertyJobs",
+        ["Otools.Net.Sfe.Core.Files.Trash"] = "Otools.Net.Sfe.Core.Files.TrashBin.Trash",
+        ["Otools.Net.Sfe.Core.Files.Uploads"] = "Otools.Net.Sfe.Core.Files.ChunkedUploads.Uploads",
         ["Otools.Net.Sfe.Core.Settings.SettingLayers"] = "Otools.Net.Sfe.Core.Settings.Levels.SettingLayers",
         ["Otools.Net.Sfe.Core.Settings.SettingRows"] = "Otools.Net.Sfe.Core.Settings.Levels.SettingRows",
         ["Otools.Net.Sfe.Core.Sync.SyncRunner"] = "Otools.Net.Sfe.Core.Sync.Runs.SyncRunner",

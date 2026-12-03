@@ -316,13 +316,13 @@ public sealed class EditorTests
         var saved = await editor.SaveOverAsync(
             "Media/beach.jpg",
             new MemoryStream(Jpeg(20, 10)),
-            new Otools.Net.Sfe.Core.Files.OverwriteRequest("*", "s1", KeepPrevious: true, actor),
+            new Otools.Net.Sfe.Core.Files.TextFiles.OverwriteRequest("*", "s1", KeepPrevious: true, actor),
             TestContext.CancellationToken
         );
         var png = await editor.SaveOverAsync(
             "Media/beach.jpg",
             new MemoryStream(Png(20, 10)),
-            new Otools.Net.Sfe.Core.Files.OverwriteRequest("*", "s1", KeepPrevious: true, actor),
+            new Otools.Net.Sfe.Core.Files.TextFiles.OverwriteRequest("*", "s1", KeepPrevious: true, actor),
             TestContext.CancellationToken
         );
         var search = await core.Get<FileSearchService>()
@@ -345,7 +345,7 @@ public sealed class EditorTests
         var trash = Path.Combine(
             _library.ThumbnailPath,
             Otools.Net.Sfe.Core.Files.WorkFolder.ServerFolderName,
-            Otools.Net.Sfe.Core.Files.Trash.FolderName
+            Otools.Net.Sfe.Core.Files.TrashBin.Trash.FolderName
         );
         int TrashedFiles() =>
             Directory.Exists(trash) ? Directory.GetFiles(trash, "*", SearchOption.AllDirectories).Length : 0;

@@ -1,5 +1,6 @@
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.ChunkedUploads;
 using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Api.Endpoints.FileManagement;

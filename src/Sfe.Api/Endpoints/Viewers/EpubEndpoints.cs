@@ -4,7 +4,7 @@ using Microsoft.Net.Http.Headers;
 using Otools.Net.Sfe.Api.Endpoints.FileManagement;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.ZipArchives;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Viewers;
 

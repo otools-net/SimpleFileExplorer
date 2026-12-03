@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.ChunkedUploads;
 
 namespace Otools.Net.Sfe.Core.Connections.Uploading;
 

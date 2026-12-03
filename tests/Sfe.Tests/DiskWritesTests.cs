@@ -1,7 +1,7 @@
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.DiskAccess;
 
 namespace Otools.Net.Sfe.Tests;
 

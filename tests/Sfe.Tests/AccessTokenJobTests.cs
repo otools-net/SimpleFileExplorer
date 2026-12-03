@@ -6,7 +6,8 @@ using Otools.Net.Sfe.Api.Endpoints.FileManagement;
 using Otools.Net.Sfe.Api.Endpoints.Sessions;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.FileChanges;
+using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Tests.Infrastructure;
 using static Otools.Net.Sfe.Tests.Infrastructure.TokenClients;
 

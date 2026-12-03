@@ -1,6 +1,6 @@
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Listings;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.ChunkedUploads;
 
 namespace Otools.Net.Sfe.Api.Endpoints.ConnectionWrites;
 

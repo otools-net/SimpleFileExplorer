@@ -10,7 +10,7 @@ using Otools.Net.Sfe.Api.Endpoints.Scanning;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.ZipArchives;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Settings.Models;
 using Otools.Net.Sfe.Tests.Infrastructure;

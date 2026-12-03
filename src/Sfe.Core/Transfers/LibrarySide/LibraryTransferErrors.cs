@@ -1,5 +1,5 @@
 using Otools.Net.Sfe.Core.Connections;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.FileChanges;
 
 namespace Otools.Net.Sfe.Core.Transfers.LibrarySide;
 

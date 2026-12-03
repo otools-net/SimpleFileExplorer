@@ -1,3 +1,4 @@
+using Otools.Net.Sfe.Core.Files.ZipArchives;
 using Otools.Net.Sfe.Core.Options;
 
 namespace Otools.Net.Sfe.Core.Files;

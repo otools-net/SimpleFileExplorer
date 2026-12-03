@@ -1,6 +1,8 @@
 using System.IO.Compression;
-using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Files.Compression.Writing;
+using Otools.Net.Sfe.Core.Files.FileChanges;
+using Otools.Net.Sfe.Core.Files.Jobs;
+using Otools.Net.Sfe.Core.Files.ZipArchives;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Tests.Infrastructure;

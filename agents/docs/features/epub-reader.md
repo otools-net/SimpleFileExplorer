@@ -1,7 +1,7 @@
 # EPUB reader
 
 Code: client `app/formats/epub/` (`epub-document.ts`: epub.js behind `EPUB_LOADER`; `epub-view.component.ts`),
-`EPUB_FORMAT` in `formats/formats.ts`, `styles/reader/epub.css`. Server: `Core/Files/EpubEntries.cs`,
+`EPUB_FORMAT` in `formats/formats.ts`, `styles/reader/epub.css`. Server: `Core/Files/ZipArchives/EpubEntries.cs`,
 `Sfe.Api/Endpoints/EpubEndpoints.cs` (`GET api/files/epub/{book}/{**entry}`). Tests: `epub-view.component.spec.ts`
 (a fake loader: jsdom lays nothing out), a row in `formats.spec.ts`, `EpubEntriesTests`,
 `TextRouteTests.TheFilesOfABookAreServedAsTheRightsAllow`; the real epub.js runs in the docs screenshots

@@ -1,3 +1,5 @@
+using Otools.Net.Sfe.Core.Files.Jobs;
+
 namespace Otools.Net.Sfe.Core.Files;
 
 /// <summary>The folder a job's items go into (<see cref="FileJobs"/>).</summary>

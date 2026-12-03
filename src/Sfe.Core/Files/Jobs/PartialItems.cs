@@ -1,4 +1,7 @@
 using Microsoft.Extensions.Logging;
+using Otools.Net.Sfe.Core.Files.DiskAccess;
+using Otools.Net.Sfe.Core.Files.FileChanges;
+using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Paths;
 

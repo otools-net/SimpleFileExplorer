@@ -1,4 +1,7 @@
 using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.DiskAccess;
+using Otools.Net.Sfe.Core.Files.FileChanges;
+using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests;

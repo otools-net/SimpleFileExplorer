@@ -1,5 +1,6 @@
 using Otools.Net.Sfe.Core.Access;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.FileChanges;
+using Otools.Net.Sfe.Core.Files.Jobs;
 
 namespace Otools.Net.Sfe.Api.Endpoints.FileManagement;
 

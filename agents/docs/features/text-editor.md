@@ -4,7 +4,7 @@ Code: client `app/formats/text/text-session.ts` (one per view: edit, save, copy,
 `text-edit.component.ts` (toolbar buttons, bars), `codemirror.ts` (`setEditable`, `dirty`, `markSaved`, `replace`),
 `text-view.component.ts` and `markdown/markdown-view.component.ts` (wired), `library/viewer/viewer.component.ts`
 (guards), `library/viewer/leave-viewer.ts` (route guards), `Dialogs.closeAll`, `files/name.dialog.ts` (New file opens
-it); server `Core/Files/FileContent.cs` (`OverwriteAsync`), `TextCodec.Encode`, `Trash.CopyInAsync`,
+it); server `Core/Files/TextFiles/FileContent.cs` (`OverwriteAsync`), `TextCodec.Encode`, `Trash.CopyInAsync`,
 `DirectoryIndexer.RefreshFileAsync`, `FileOperations.CreateFileAsync(..., content)`, `Api/Endpoints/Viewers/TextEndpoints.cs`.
 Tests: `FileContentTests`, `TextCodecTests`, `TextRouteTests`, `text-editing.spec.ts`, `viewer.component.spec.ts`
 (guards), `comfort.spec.ts` (New file), `delete.spec.ts` (trash). User docs: `docs/user-guide/editing-text.md`. Reading

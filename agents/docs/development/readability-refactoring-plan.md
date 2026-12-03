@@ -424,7 +424,18 @@ folder. One folder per item; its grouping is written here before starting.
   (`Sfe.Client.Tags`)
   (2026-12-03: 192 files moved; `ApiEndpoints` calls the `Map…Endpoints` extensions without naming a type: the tool
   now adds a using for a moved type's extension method called; OpenAPI, routes, EF identical)
-- [ ] `src/Sfe.Core/Files` (79)
+- [x] `src/Sfe.Core/Files` (79): `Jobs` (exists; `FileJob*`, `IFileJobAccess`, `CompressOptions`, `ConflictChoice`,
+  `ClashSide`), `TrashBin` (`Trash*`, `LinksInsideException`, `PreviousVersions`, `DeletedPreviews`), `ChunkedUploads`
+  (`Upload*`, `IUploadAccess`, `ChunkDigest`), `ZipArchives` (`Archives` and partials, `Archive*`, `IArchiveAccess`,
+  `EpubEntries`), `MovedPaths` (`PathMove*`, `AccountPathMoves`, `LibraryPathMoves`, `IndexRowMoves`,
+  `PreviewCacheMoves`), `PropertyReads` (`Properties`, `PropertyJob*`, `IPropertyAccess`, `ItemDetails`,
+  `FolderTotals`, `ChecksumAlgorithm`), `DiskAccess` (`Disk*`, `MountPoints`, `FileTree`, `UnreadableException`,
+  `StorageUsage`), `TextFiles` (`FileContent` and partial, `FileRead`, `FileVersion`, `*Text`, `TextCodec`,
+  `TextPart*`, `Overwrite*`, `Subtitles`), `FileChanges` (`FileOperation*`, `FileDeletes`, `FileRenames`, `FileNames`,
+  `NewNameChecks`, `ExistingItem`); `FileActor`, `WorkFolder` stay. Not named like their classes (`Trash`,
+  `Uploads`, `Archives`, `Properties`, `PathMoves`)
+  (2026-12-03: 77 files moved, 10 log categories recorded; OpenAPI, routes, EF identical; full suite 3034 passed, 1
+  known race (`OwnEmailRouteTests` read a mail still being written; passed 3 times alone, fixed after))
 - [ ] `src/Sfe.Core/Access` (78)
 - [ ] `src/Sfe.Api/Security` (71)
 - [x] `src/Sfe.Core/Connections` (64), `Connections/Indexing` (53)

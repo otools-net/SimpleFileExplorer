@@ -1,6 +1,6 @@
 # Data keyed by path following a rename (`PathMoves`)
 
-Code: `src/Sfe.Core/Files/PathMoves.cs`, `DirectoryIndexer.ForgetAsync`/`FolderIdAsync`,
+Code: `src/Sfe.Core/Files/MovedPaths/PathMoves.cs`, `DirectoryIndexer.ForgetAsync`/`FolderIdAsync`,
 `SettingsService.MoveFolderPathsAsync`, `QuickLinkService.MovePathsAsync`, `HomeFolderService.MovePathsAsync`,
 `RecentFileService.MovePathsAsync`, `LibraryBrowser.Invalidate`. Tests: `FileOperationsTests.ARenamed…`,
 `FileRouteTests.ARenamedFolderKeepsItsRulesAndQuickLinks`, `HomeFolderTests.ChoicesAndDefaultsFollowARenamedFolder`,
