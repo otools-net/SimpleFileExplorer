@@ -1,4 +1,4 @@
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Writing;
 
 /// <summary>
 /// One file or folder being written (<see cref="ItemsBeingWritten.Begin"/>): its writer counts the bytes written

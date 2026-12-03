@@ -1,6 +1,4 @@
-using Otools.Net.Sfe.Core.Files.Jobs;
-
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>A folder of a job merged into the folder of its name in the target (<see cref="FileJobs"/>).</summary>
 /// <param name="Source">The folder merged, full path.</param>

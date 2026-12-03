@@ -3,7 +3,7 @@ using Otools.Net.Sfe.Core.Connections.FileServers;
 using Otools.Net.Sfe.Core.Connections.Sftp;
 using Otools.Net.Sfe.Core.Options.Server;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// An SFTP server's sign-in in memory (<see cref="ISftpConnector"/>): its key (<see cref="Fingerprint"/>), the account

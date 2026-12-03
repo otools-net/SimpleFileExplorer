@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using Otools.Net.Sfe.Core.Connections;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// <see cref="IRemoteStorage"/> over a <see cref="FakeAccount"/>, rooted at a folder of it: what a real provider's

@@ -3,7 +3,7 @@ using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.SignIns;
 using Otools.Net.Sfe.Core.Options.Server;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// A provider kept in memory, for the suites: no test calls a real one. An account is made by signing in to it:

@@ -8,7 +8,7 @@ using Otools.Net.Sfe.Core.Connections.Uploading;
 using Otools.Net.Sfe.Core.Connections.WebDav;
 using Otools.Net.Sfe.Core.Options.Server;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// The real WebDAV server or Nextcloud the live tests call (<c>WebDavLiveTests</c>, <c>NextcloudLiveTests</c>), named

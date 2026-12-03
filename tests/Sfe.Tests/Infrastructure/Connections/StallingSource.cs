@@ -1,7 +1,7 @@
 using Otools.Net.Sfe.Core.Transfers;
 using Otools.Net.Sfe.Core.Transfers.Jobs;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// A transfer's source whose files never give a byte until the read is cancelled: a job is caught in the middle of a

@@ -16,6 +16,7 @@ using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files.FileChanges;
 using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Tests.Infrastructure;
+using Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 namespace Otools.Net.Sfe.Tests.Transferring;
 

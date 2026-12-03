@@ -1,4 +1,4 @@
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>
 /// One archive being extracted by a job: the item's path as asked, the archive, the partial folder it goes into

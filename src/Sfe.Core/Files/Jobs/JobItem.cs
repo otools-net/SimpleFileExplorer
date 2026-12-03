@@ -1,4 +1,4 @@
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>One item a move or copy works on (<see cref="FileTransfers"/>).</summary>
 /// <param name="Path">The item as the request names it.</param>

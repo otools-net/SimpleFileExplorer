@@ -6,7 +6,7 @@ using Otools.Net.Sfe.Api.Security.RateLimits;
 using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Connections;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.Writing;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Tasks;
 

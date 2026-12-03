@@ -1,7 +1,7 @@
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.FileServers;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// One connection to a <see cref="FakeFileServer"/> (<see cref="FakeSftp"/> makes one per connect): its files are the

@@ -1,9 +1,8 @@
 using Microsoft.Extensions.Logging;
-using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
 
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>
 /// The zip a compression (<see cref="JobCompressions"/>) wrote, given its name in the target (a clash asked) and

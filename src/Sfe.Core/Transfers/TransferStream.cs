@@ -1,6 +1,6 @@
 using System.Buffers;
 using Otools.Net.Sfe.Core.Connections;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Core.Transfers.Hashes;
 using Otools.Net.Sfe.Core.Transfers.Jobs;
 

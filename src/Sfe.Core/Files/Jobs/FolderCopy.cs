@@ -1,4 +1,4 @@
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>A folder being copied by a job (<see cref="LibraryCopies.FolderAsync"/>), or a folder below it.</summary>
 /// <param name="Source">The folder copied, full path.</param>

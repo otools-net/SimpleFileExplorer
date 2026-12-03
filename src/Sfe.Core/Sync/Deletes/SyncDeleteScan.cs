@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Connections;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Sync.Jobs;
 using Otools.Net.Sfe.Core.Sync.Runs;

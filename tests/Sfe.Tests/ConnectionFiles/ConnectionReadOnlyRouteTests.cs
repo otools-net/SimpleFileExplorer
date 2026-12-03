@@ -6,7 +6,7 @@ using Otools.Net.Sfe.Api.Endpoints.ConnectionSetup;
 using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Library;
-using Otools.Net.Sfe.Tests.Infrastructure;
+using Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 namespace Otools.Net.Sfe.Tests.ConnectionFiles;
 

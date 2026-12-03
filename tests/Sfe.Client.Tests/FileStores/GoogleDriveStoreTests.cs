@@ -3,7 +3,7 @@ using Otools.Net.Sfe.Core.Connections.GoogleDrive;
 using Otools.Net.Sfe.Core.Connections.Outbound;
 using Otools.Net.Sfe.Core.Connections.Sharing;
 using Otools.Net.Sfe.Core.Connections.SignIns;
-using Otools.Net.Sfe.Tests.Infrastructure;
+using Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 namespace Otools.Net.Sfe.Client.Tests.FileStores;
 

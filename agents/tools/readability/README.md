@@ -388,6 +388,8 @@ dotnet csharpier format <the files it listed>
   the app's folder, with or without `.ts`). Longer paths push lines past 120: then
   `node agents/tools/readability/rewrap-notes.mjs <the notes it changed>` (below). It also rewrites notes that tell
   history (a file as it was split): put those lines back by hand.
+- Files already in the right folder but under their parent's namespace (IDE0130): `git mv` them up to the parent,
+  then let the tool move them back down; the paths stay, the namespace and the `using`s follow.
 - C# only; client files go with `move-ts-to-folder.mjs` (below).
 
 ## Client files into a subfolder

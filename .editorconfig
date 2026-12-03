@@ -109,6 +109,11 @@ dotnet_style_allow_statement_immediately_after_block_experimental = true:silent
 # --- Declarations -----------------------------------------------------------------------------------------------
 csharp_style_namespace_declarations = file_scoped:warning
 dotnet_diagnostic.IDE0161.severity = warning
+# IDE0130: a namespace names the folder its file is in (below the project's root namespace). Not checked in
+# Sfe.Client (its namespaces are the published package's API) nor in Data/Entities (one namespace on purpose): see
+# the sections at the end of this file.
+dotnet_style_namespace_match_folder = true:warning
+dotnet_diagnostic.IDE0130.severity = warning
 # IDE0040: every member says whether it is public, internal or private.
 dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
 dotnet_diagnostic.IDE0040.severity = warning
@@ -282,3 +287,11 @@ dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA1502.severity = none
 dotnet_diagnostic.CA1505.severity = none
 dotnet_diagnostic.CA1506.severity = none
+
+# The published client package: its namespaces are its public API, a change is a major version (IDE0130 above).
+[src/Sfe.Client/**.cs]
+dotnet_diagnostic.IDE0130.severity = none
+
+# EF entities: one class per file in subfolders, all in Otools.Net.Sfe.Core.Data (IDE0130 above).
+[src/Sfe.Core/Data/Entities/**.cs]
+dotnet_diagnostic.IDE0130.severity = none

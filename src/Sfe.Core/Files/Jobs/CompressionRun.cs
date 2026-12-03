@@ -1,7 +1,7 @@
 using Otools.Net.Sfe.Core.Files.ZipArchives;
 using Otools.Net.Sfe.Core.Options;
 
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>
 /// One compression a job may run: the item it is shown as (<paramref name="Label"/>), the items planned, the person's

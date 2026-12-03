@@ -3,11 +3,10 @@ using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Files.DiskAccess;
 using Otools.Net.Sfe.Core.Files.FileChanges;
-using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Core.Files.MovedPaths;
 using Otools.Net.Sfe.Core.Indexing;
 
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>
 /// The moves of the library's file jobs (<see cref="FileJobs"/>): an item moved on the disk, what SFE knows by its

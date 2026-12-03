@@ -13,6 +13,7 @@ using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files.DiskAccess;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Tests.Infrastructure;
+using Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 namespace Otools.Net.Sfe.Tests.Browsing;
 

@@ -16,6 +16,7 @@ using Otools.Net.Sfe.Core.Files.MovedPaths;
 using Otools.Net.Sfe.Core.Files.PropertyReads;
 using Otools.Net.Sfe.Core.Files.TextFiles;
 using Otools.Net.Sfe.Core.Files.TrashBin;
+using Otools.Net.Sfe.Core.Files.Writing;
 using Otools.Net.Sfe.Core.Files.ZipArchives;
 using Otools.Net.Sfe.Core.FileTracking;
 using Otools.Net.Sfe.Core.Indexing;

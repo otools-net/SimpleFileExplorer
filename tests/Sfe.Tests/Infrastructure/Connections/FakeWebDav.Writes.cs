@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Net;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// The writes of <see cref="FakeWebDav"/>: <c>PUT</c> (<c>If-None-Match: *</c>, <c>X-OC-MTime</c>), <c>MKCOL</c>,

@@ -4,7 +4,7 @@ using System.Net.Http.Headers;
 using System.Security;
 using System.Text;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// A WebDAV server (RFC 4918) in memory as SFE uses it: the transport given to

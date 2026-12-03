@@ -6,7 +6,7 @@ using Otools.Net.Sfe.Core.Connections.Listings;
 using Otools.Net.Sfe.Core.Transfers;
 using Otools.Net.Sfe.Core.Transfers.RemoteSide;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// A <see cref="RemoteTransferEndpoint"/> over <paramref name="side"/> as the server makes one, with the tags of

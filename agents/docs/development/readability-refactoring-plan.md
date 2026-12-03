@@ -401,7 +401,10 @@ folder. One folder per item; its grouping is written here before starting.
 - [x] Tool: `agents/tools/readability/move-to-folder.mjs` (`git mv`, namespace line, `using`s of the files that use
   the moved types, qualified names, `MovedLogCategories` entries; refuses a partial type split across folders; C#
   only) (2026-12-02)
-- [ ] `dotnet_style_namespace_match_folder` / IDE0130 made a warning once the moves are done
+- [x] `dotnet_style_namespace_match_folder` / IDE0130 made a warning once the moves are done (2026-12-03: 54
+  files of folders older than this phase took their folder's namespace (`Files/Jobs`, `Files/Writing`, the tests'
+  `Infrastructure/Connections`); not checked in `Sfe.Client` (published API) nor `Data/Entities` (one namespace on
+  purpose); OpenAPI, routes, EF identical)
 - [x] Log categories of moved classes kept for users' `Logging` keys (`LegacyLogCategories` maps old full names to
   new ones), with its test, before the first move (2026-12-02: the table is `MovedLogCategories.All`; a rule naming
   an old full name, also as `Sfe…`, is copied to the new one unless a rule names that already;

@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files.DiskAccess;
-using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Paths;
@@ -11,7 +10,7 @@ using Otools.Net.Sfe.Core.Search;
 using Otools.Net.Sfe.Core.Thumbnails;
 using Otools.Net.Sfe.Core.Trickplay;
 
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>
 /// The writing of the library's copies (<see cref="FileJobs"/>, agents/docs/features/move-and-copy.md): a file, or a

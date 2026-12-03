@@ -1,11 +1,10 @@
-using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Tagging;
 using Otools.Net.Sfe.Core.Tasks;
 
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>
 /// What the end of a library file job (<see cref="FileJobs"/>) refreshes, however it ended: the target's listing, the

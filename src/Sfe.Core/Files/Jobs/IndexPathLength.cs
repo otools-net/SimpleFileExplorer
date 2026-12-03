@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Search;
 
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>
 /// The longest full path the index keeps (<see cref="SfeDbContext.PathLengthLimit"/>), for the library's file jobs: an

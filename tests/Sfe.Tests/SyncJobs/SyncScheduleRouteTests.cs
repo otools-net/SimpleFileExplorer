@@ -11,6 +11,7 @@ using Otools.Net.Sfe.Core.Connections.SignIns;
 using Otools.Net.Sfe.Core.Sync.Jobs;
 using Otools.Net.Sfe.Core.Tasks;
 using Otools.Net.Sfe.Tests.Infrastructure;
+using Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 namespace Otools.Net.Sfe.Tests.SyncJobs;
 

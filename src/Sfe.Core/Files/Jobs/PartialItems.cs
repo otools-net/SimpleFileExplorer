@@ -1,11 +1,11 @@
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Files.DiskAccess;
 using Otools.Net.Sfe.Core.Files.FileChanges;
-using Otools.Net.Sfe.Core.Files.Jobs;
+using Otools.Net.Sfe.Core.Files.Writing;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Paths;
 
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>
 /// The partial files and folders (<c>name.sfe-partial</c>, agents/docs/features/partial-files.md) the library's file

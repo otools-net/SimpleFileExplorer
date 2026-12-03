@@ -1,4 +1,4 @@
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// A file (with its bytes) or a folder (<paramref name="Content"/> null) of a <see cref="FakeAccount"/>.

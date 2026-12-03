@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// Dropbox's answers, recorded (shapes from the SDK's spike, agents/docs/features/dropbox.md): the transport given to

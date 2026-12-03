@@ -1,7 +1,7 @@
 using Otools.Net.Sfe.Core.Files.Compression.Extraction;
 using Otools.Net.Sfe.Core.Files.ZipArchives;
 
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>
 /// What the library's file jobs say of an item done (compressions, extractions), for the operations panel.

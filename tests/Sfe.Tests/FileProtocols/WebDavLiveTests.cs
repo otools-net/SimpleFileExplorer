@@ -2,8 +2,8 @@ using System.Text;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.WebDav;
 using Otools.Net.Sfe.Core.Options.Server;
-using Otools.Net.Sfe.Tests.Infrastructure;
-using static Otools.Net.Sfe.Tests.Infrastructure.LiveWebDavServer;
+using Otools.Net.Sfe.Tests.Infrastructure.Connections;
+using static Otools.Net.Sfe.Tests.Infrastructure.Connections.LiveWebDavServer;
 
 namespace Otools.Net.Sfe.Tests.FileProtocols;
 

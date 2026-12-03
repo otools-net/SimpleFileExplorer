@@ -11,7 +11,7 @@ using Otools.Net.Sfe.Api.Tenancy;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Data;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.Writing;
 using Otools.Net.Sfe.Core.KeepAlive;
 using Otools.Net.Sfe.Core.Library.Watching;
 using Otools.Net.Sfe.Core.Settings.Levels;

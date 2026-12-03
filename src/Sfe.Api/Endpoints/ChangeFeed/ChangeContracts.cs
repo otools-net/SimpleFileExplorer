@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.Writing;
 using Otools.Net.Sfe.Core.KeepAlive;
 using Otools.Net.Sfe.Core.Tasks;
 

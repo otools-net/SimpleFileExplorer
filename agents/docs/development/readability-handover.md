@@ -14,10 +14,20 @@ Files: [readability-refactoring-plan](readability-refactoring-plan.md) (the chec
 | 6 Classes | done: no class over 8 dependencies or file over 400 lines (server, client, styles); no optional service left in a constructor but `WebDavStorage`'s previews (a provider's capability) |
 | 7 Rules no tool measures | `catch (Exception)` reviewed in every server folder (a list of catches to narrow or log is in the plan: fix commits with tests); doc comments: none missing in Sfe.Core, Sfe.Api, Sfe.Client (CS1591 + CS1573 0, `doc-warnings.mjs`) nor on the client's exported functions (`ts-exports.mjs`); client: no `any`, every exported function states its return type, `)!` assertions 127 -> 27 (each with its reason); no section banner left anywhere; every server method returning a task ends in `Async` (`async-suffix.py`); client members `readonly`/`protected`/`private` and in order (`ts-members.mjs` 0); repeated CSS values named (`css-values.mjs` 0); open: the catches to narrow or log (fix commits) |
 | 8 Checks | not started |
-| 9 Folders and namespaces | started: tool `move-to-folder.mjs`, `MovedLogCategories`; done: `Settings`, `Files/Compression`, `Transfers`, `Sync`, `Options`, `Connections`, `Connections/Indexing`, `Api/Endpoints`, `Core/Files`, `Core/Access`, `Api/Security`, `tests/Sfe.Tests` (28 subfolders), client `app/core`, `app/files`, notes; left: IDE0130 |
+| 9 Folders and namespaces | done: every folder of about 20 items or more grouped by subject (server, tests, client `app/core` and `app/files`), namespaces follow folders and IDE0130 is a warning (but `Sfe.Client` and `Data/Entities`); tools `move-to-folder.mjs` (C#), `move-ts-to-folder.mjs` (client) |
 
 `measure.mjs` totals: server 1 long line (a `cref` with an overload signature in `SettingsService.cs:176`, can't
 wrap: an allowed exception), server tests 5 long lines, 3 many-parameter constructors; everything else 0.
+
+## Session of 2026-12-03 (second, one session, no sub-agents)
+
+- Phase 9 finished: `tests/Sfe.Tests` (28 folders), client `app/core` and `app/files`, the notes, IDE0130.
+- Fix on the way: `FileReplacing` retries a temp file's replace while Windows refuses it (a virus scanner holding a
+  record just written made a chunk of an upload fail with 500, seen in `Sfe.Client.Tests`).
+- Traps: a test folder named like a class (`Rights`, `AccessTokens`, a helper's `ApiContract`) hides the class; Prettier
+  on templates rewraps `i18n` texts (new translation ids): `.ts` only; the bundler orders modules by path, so a
+  client move changes minified names but nothing else.
+- Next: phase 8 (ESLint, `EnforceCodeStyleInBuild`, CI), then the plan's last item.
 
 ## Session of 2026-12-03 (one session, no sub-agents)
 

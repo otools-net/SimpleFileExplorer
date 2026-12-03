@@ -1,6 +1,6 @@
 using Otools.Net.Sfe.Core.Paths;
 
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Writing;
 
 /// <summary>
 /// The library's files and folders being written by SFE (copies, transfers into the library, compressions,

@@ -1,4 +1,4 @@
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Writing;
 
 /// <summary>A file or folder being written, as open listings are told it (the change feed's `writing` event).</summary>
 /// <param name="Name">Its name in the folder while written (<c>name.sfe-partial</c>).</param>

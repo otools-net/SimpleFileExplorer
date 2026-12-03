@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 using Otools.Net.Sfe.Core.Files.FileChanges;
-using Otools.Net.Sfe.Core.Files.Jobs;
+using Otools.Net.Sfe.Core.Files.Writing;
 
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>
 /// One move, copy, extraction or compression (<see cref="FileJobs"/>), or transfer with a connection

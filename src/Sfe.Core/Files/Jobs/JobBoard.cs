@@ -1,8 +1,7 @@
 using System.Collections.Concurrent;
-using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Core.Paths;
 
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>
 /// The library's file jobs (agents/docs/features/move-and-copy.md): their ids, the list the operations panel shows,
