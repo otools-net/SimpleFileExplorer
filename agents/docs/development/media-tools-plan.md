@@ -210,13 +210,15 @@ blur / pixelate to hide parts (worth its own step later: it is what people annot
 
 ## D. Small things
 
-- [ ] **D.1 "Copy to…" and "Move to…" on every button that opens the folder dialog (D8).** The selection bar's
+- [x] **D.1 "Copy to…" and "Move to…" on every button that opens the folder dialog (D8).** The selection bar's
   buttons say "Move" and "Copy" (`selection-bar.component.html`) while the menu entries they run say "Move to…" and
   "Copy to…" (`transfer-commands.ts`): the buttons show the entry's own label (`entry.label`, one label per action).
   "Copy" alone stays for what copies at once (the clipboard's Ctrl+C, Copy in Properties and tokens). Look for others:
   the operations panel, quick-link drops, the archive viewer, connections. Check the selection bar's overflow row
   still fits on phones with the longer labels (e2e `selection.spec.ts`, quick set); docs and screenshots naming the
   buttons (`managing-files.md`) follow.
+  Done 2026-12-03: only the selection bar's two buttons had the short names (the transfer dialog's Move / Copy
+  confirm the action and stay); no screenshot shows them.
 
 ## E. An order per folder
 

@@ -3,6 +3,13 @@
 What each version of SFE added or fixed. What an upgrade changes for an existing install (database, settings, first
 scan) is in [docs/upgrading.md](docs/upgrading.md).
 
+## Unreleased
+
+### Changed
+
+- **The selection bar's Move and Copy buttons are now called Move to… and Copy to…**, as in the item menu. Both
+  buttons open a folder picker, and the new names say so.
+
 ## 2.0.0-rc.1
 
 ### Breaking

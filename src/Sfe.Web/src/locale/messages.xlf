@@ -8381,7 +8381,6 @@ Space “Holiday photos”
         <note category="location">src/app/files/properties/properties.dialog.html:168,169</note>
         <note category="location">src/app/files/transfers/transfer.dialog.ts:73</note>
         <note category="location">src/app/files/transfers/transfer.dialog.ts:110</note>
-        <note category="location">src/app/library/selection-bar.component.html:96,97</note>
         <note category="location">src/app/sync/sync-texts.ts:17</note>
         <note category="location">src/app/tokens/token-create.component.html:27,28</note>
       </notes>
@@ -11258,6 +11257,7 @@ Space “Holiday photos”
     <unit id="7708168891919614066">
       <notes>
         <note category="location">src/app/files/commands/transfer-commands.ts:116</note>
+        <note category="location">src/app/library/selection-bar.component.html:84,85</note>
       </notes>
       <segment>
         <source>Move to…</source>
@@ -11282,6 +11282,7 @@ Space “Holiday photos”
     <unit id="420452886775036264">
       <notes>
         <note category="location">src/app/files/commands/transfer-commands.ts:130</note>
+        <note category="location">src/app/library/selection-bar.component.html:96,97</note>
       </notes>
       <segment>
         <source>Copy to…</source>
@@ -11907,7 +11908,7 @@ Space “Holiday photos”
     </unit>
     <unit id="817404312374768214">
       <notes>
-        <note category="location">src/app/files/file-dialog-texts.ts:130</note>
+        <note category="location">src/app/files/file-dialog-texts.ts:129</note>
       </notes>
       <segment>
         <source>Could not put an item back: <ph id="0" equiv="reason" disp="reason"/></source>
@@ -11915,7 +11916,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3495997524311250855">
       <notes>
-        <note category="location">src/app/files/file-dialog-texts.ts:131</note>
+        <note category="location">src/app/files/file-dialog-texts.ts:129</note>
       </notes>
       <segment>
         <source>Could not put an item back.</source>
@@ -11923,7 +11924,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8331581352004842910">
       <notes>
-        <note category="location">src/app/files/file-dialog-texts.ts:136</note>
+        <note category="location">src/app/files/file-dialog-texts.ts:134</note>
       </notes>
       <segment>
         <source>{kind, select, move {Move <ph id="0" equiv="what"/> into:} other {Copy <ph id="1" equiv="what"/> into:}}</source>
@@ -11931,7 +11932,7 @@ Space “Holiday photos”
     </unit>
     <unit id="41485693883693768">
       <notes>
-        <note category="location">src/app/files/file-dialog-texts.ts:141</note>
+        <note category="location">src/app/files/file-dialog-texts.ts:139</note>
       </notes>
       <segment>
         <source>{kind, select, move {Move <ph id="0" equiv="what"/> into “<ph id="1" equiv="target"/>”?} other {Copy <ph id="2" equiv="what"/> into “<ph id="3" equiv="target"/>”?}}</source>
@@ -11939,7 +11940,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7756506516883159488">
       <notes>
-        <note category="location">src/app/files/file-dialog-texts.ts:151,152</note>
+        <note category="location">src/app/files/file-dialog-texts.ts:149,150</note>
       </notes>
       <segment>
         <source>{kind, select, move {Move into “<ph id="0" equiv="target"/>”. The move goes on in the background.} other {Copy into “<ph id="1" equiv="target"/>”. The copy goes on in the background.}}</source>
@@ -11947,7 +11948,7 @@ Space “Holiday photos”
     </unit>
     <unit id="563619398832168469">
       <notes>
-        <note category="location">src/app/files/file-dialog-texts.ts:160</note>
+        <note category="location">src/app/files/file-dialog-texts.ts:158</note>
       </notes>
       <segment>
         <source>The group “<ph id="0" equiv="group" disp="gain.who"/>”</source>
@@ -11955,7 +11956,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3581305275323737477">
       <notes>
-        <note category="location">src/app/files/file-dialog-texts.ts:162,164</note>
+        <note category="location">src/app/files/file-dialog-texts.ts:160,162</note>
       </notes>
       <segment>
         <source>{before, select, hidden {{after, select, write {<ph id="0" equiv="who"/> could change “<ph id="1" equiv="folder"/>”, which they don&apos;t see now.} other {<ph id="2" equiv="who"/> would see “<ph id="3" equiv="folder"/>”, which they don&apos;t see now.}}} other {<ph id="4" equiv="who"/> could change “<ph id="5" equiv="folder"/>”, where they may only look now.}}</source>
@@ -11963,7 +11964,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2433094695892425022">
       <notes>
-        <note category="location">src/app/files/file-dialog-texts.ts:175</note>
+        <note category="location">src/app/files/file-dialog-texts.ts:173</note>
         <note category="location">src/app/library/location/location.component.ts:121</note>
       </notes>
       <segment>
@@ -11972,7 +11973,7 @@ Space “Holiday photos”
     </unit>
     <unit id="710935294198205868">
       <notes>
-        <note category="location">src/app/files/file-dialog-texts.ts:183</note>
+        <note category="location">src/app/files/file-dialog-texts.ts:181</note>
       </notes>
       <segment>
         <source>{files, plural, one {<ph id="0" equiv="size"/> in # file to read.} other {<ph id="1" equiv="size"/> in # files to read.}} {unknown, plural, one {# folder isn&apos;t in the index and isn&apos;t counted.} other {# folders aren&apos;t in the index and aren&apos;t counted.}}</source>
@@ -11980,7 +11981,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7496098553748984515">
       <notes>
-        <note category="location">src/app/files/file-dialog-texts.ts:188</note>
+        <note category="location">src/app/files/file-dialog-texts.ts:186</note>
       </notes>
       <segment>
         <source>{files, plural, one {<ph id="0" equiv="size"/> in # file to read.} other {<ph id="1" equiv="size"/> in # files to read.}}</source>
@@ -11988,7 +11989,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2161917947639624254">
       <notes>
-        <note category="location">src/app/files/file-dialog-texts.ts:193</note>
+        <note category="location">src/app/files/file-dialog-texts.ts:191</note>
         <note category="location">src/app/library/selection-bar.component.ts:63</note>
       </notes>
       <segment>
@@ -11997,7 +11998,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2123508979845780682">
       <notes>
-        <note category="location">src/app/files/file-dialog-texts.ts:198</note>
+        <note category="location">src/app/files/file-dialog-texts.ts:196</note>
       </notes>
       <segment>
         <source>{count, plural, one {# item left out.} other {# items left out.}}</source>
@@ -12005,7 +12006,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1469120052685304491">
       <notes>
-        <note category="location">src/app/files/file-dialog-texts.ts:203</note>
+        <note category="location">src/app/files/file-dialog-texts.ts:201</note>
       </notes>
       <segment>
         <source>{count, plural, one {# item renamed.} other {# items renamed.}}</source>
@@ -12013,7 +12014,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6839251322246193244">
       <notes>
-        <note category="location">src/app/files/file-dialog-texts.ts:208</note>
+        <note category="location">src/app/files/file-dialog-texts.ts:206</note>
       </notes>
       <segment>
         <source>{count, plural, one {Give it back its name.} other {Give them back their names.}}</source>
@@ -12021,7 +12022,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3454481993808141590">
       <notes>
-        <note category="location">src/app/files/file-dialog-texts.ts:214</note>
+        <note category="location">src/app/files/file-dialog-texts.ts:212</note>
       </notes>
       <segment>
         <source>Could not give back the name <ph id="0" equiv="name" disp="quoted(name)"/>: <ph id="1" equiv="reason" disp="reason"/></source>
@@ -12029,7 +12030,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7360171960516955855">
       <notes>
-        <note category="location">src/app/files/file-dialog-texts.ts:215</note>
+        <note category="location">src/app/files/file-dialog-texts.ts:213</note>
       </notes>
       <segment>
         <source>Could not give back the name <ph id="0" equiv="name" disp="quoted(name)"/>.</source>
@@ -12037,7 +12038,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3110816645280710448">
       <notes>
-        <note category="location">src/app/files/file-dialog-texts.ts:221</note>
+        <note category="location">src/app/files/file-dialog-texts.ts:219</note>
       </notes>
       <segment>
         <source>{count, plural, one {Could not give # item its name back.} other {Could not give # items their names back.}}</source>
@@ -12317,7 +12318,6 @@ Space “Holiday photos”
         <note category="location">src/app/files/properties/access-texts.ts:29</note>
         <note category="location">src/app/files/transfers/transfer.dialog.ts:73</note>
         <note category="location">src/app/files/transfers/transfer.dialog.ts:109</note>
-        <note category="location">src/app/library/selection-bar.component.html:84,85</note>
         <note category="description">an item&apos;s access</note>
       </notes>
       <segment>

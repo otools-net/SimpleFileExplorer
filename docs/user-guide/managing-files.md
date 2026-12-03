@@ -174,7 +174,7 @@ with the trash's purge, like everything in it. A file of a connection has none: 
 
 There are several ways to move or copy files and folders, as in a file browser on your computer:
 
-- **Move to…** or **Copy to…** in the item menu, or **Move** or **Copy** in the selection bar, opens a folder picker:
+- **Move to…** or **Copy to…**, in the item menu or in the selection bar, opens a folder picker:
   click through the folders (the names at the top go back up), then **Move here** or **Copy here**. Folders where you
   may not move or copy are refused, and a folder can't go into itself.
 - **Cut** (Ctrl+X) or **Copy** (Ctrl+C) keeps the selection, or the item with the keyboard focus; open the folder
