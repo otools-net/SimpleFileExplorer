@@ -28,6 +28,7 @@ import {
     zoomText,
 } from './editor-texts';
 import { EditHistory } from './edit-history';
+import { EditorKeyActions, runEditorKey } from './editor-keys';
 import { EditorPinch, EditorZoom } from './editor-zoom';
 
 import { ToastService } from '../core/feedback/toast.service';
@@ -127,6 +128,21 @@ export class ImageEditorDialog {
     /** Loads of pictures opened before the current one are dropped. */
     private generation = 0;
 
+    /** What the editor's keys run (`runEditorKey`). */
+    private readonly keyActions: EditorKeyActions = {
+        ready: () => Boolean(this.picture()),
+        save: (copy) => void (this.canOverwrite() && !copy ? this.saveOver() : this.save()),
+        undo: () => this.undo(),
+        redo: () => this.redo(),
+        pendingCrop: () => this.pendingCrop(),
+        applyCrop: () => this.applyCrop(),
+        canFlipAspect: () => this.activeTool() === 'crop' && Boolean(this.cropTool.flipped()),
+        flipAspect: () => this.cropTool.flipAspect(),
+        zoomIn: () => this.zoom.zoomIn(),
+        zoomOut: () => this.zoom.zoomOut(),
+        fit: () => this.zoom.fit(),
+        useTool: (tool) => this.useTool(tool),
+    };
     /** The crop frame leaves part of the picture out: Save applies it first. */
     protected readonly pendingCrop = this.cropTool.pending;
     protected readonly dirty = computed(() => this.operations().length > 0 || this.pendingCrop());
@@ -297,25 +313,7 @@ export class ImageEditorDialog {
     }
 
     protected onKeydown(event: KeyboardEvent): void {
-        const target = event.target as Element;
-        const typing = target.matches?.('input, select, textarea');
-        const command = event.ctrlKey || event.metaKey;
-        const key = event.key.toLowerCase();
-        if (command && key === 's') {
-            event.preventDefault();
-            void (this.canOverwrite() && !event.shiftKey ? this.saveOver() : this.save());
-        } else if (command && ((key === 'z' && event.shiftKey) || key === 'y') && !typing) {
-            event.preventDefault();
-            this.redo();
-        } else if (command && key === 'z' && !typing) {
-            event.preventDefault();
-            this.undo();
-        } else if (event.key === 'Enter' && !target.closest?.('button') && this.pendingCrop()) {
-            // In a number field, Enter commits the number first (its change event), then applies.
-            (target as HTMLElement).blur?.();
-            event.preventDefault();
-            this.applyCrop();
-        } else if (!command && !event.altKey && !typing) this.letterKey(event, key);
+        if (runEditorKey(event, this.keyActions)) event.preventDefault();
         // The listing page's own shortcuts are for the page under the editor.
         event.stopPropagation();
     }
@@ -332,36 +330,6 @@ export class ImageEditorDialog {
         this.history.clear();
         this.result = null;
         this.canvasHost().nativeElement.replaceChildren();
-    }
-
-    /**
-     * A key alone: + and − zoom, 0 fits the picture; X turns a crop's ratio round (crop tool, a ratio that can);
-     * another letter picks its tool.
-     */
-    private letterKey(event: KeyboardEvent, key: string): void {
-        if (this.picture() && this.zoomKey(key)) {
-            event.preventDefault();
-            return;
-        }
-        if (key === 'x' && this.activeTool() === 'crop' && this.cropTool.flipped()) {
-            event.preventDefault();
-            this.cropTool.flipAspect();
-            return;
-        }
-        const tool = this.tools.find((t) => t.key.toLowerCase() === key);
-        if (tool && this.picture()) {
-            event.preventDefault();
-            this.useTool(tool.id);
-        }
-    }
-
-    /** +, − and 0: the zoom; true when the key was one of them. */
-    private zoomKey(key: string): boolean {
-        if (key === '+' || key === '=') this.zoom.zoomIn();
-        else if (key === '-' || key === '−') this.zoom.zoomOut();
-        else if (key === '0') this.zoom.fit();
-        else return false;
-        return true;
     }
 
     /** The picture to save (a frame left on the stage is applied first); null when there is nothing to save. */
