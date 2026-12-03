@@ -3,6 +3,16 @@
 What each version of SFE added or fixed. What an upgrade changes for an existing install (database, settings, first
 scan) is in [docs/upgrading.md](docs/upgrading.md).
 
+## 2.0.0
+
+The first stable version of 2.0. It has everything that is listed under 2.0.0-rc.1 below, and the change below.
+
+### Added
+
+- **The C# client library is on nuget.org.** Add it to a project with `dotnet add package Otools.Net.Sfe.Client`.
+  The release's files still include the package. See
+  [docs/reference/client-library.md](docs/reference/client-library.md#installing-it).
+
 ## 2.0.0-rc.1
 
 ### Breaking

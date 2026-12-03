@@ -158,12 +158,12 @@ external-access epic (plan done 2026-11-15, epic finalized 2026-11-19).
 - **Package id `Otools.Net.Sfe.Client`** (owner, 2026-11-30): otools.net is the domain under which more of the
   owner's applications and packages are published, so its ids start with `Otools.Net.` (a prefix the owner can
   reserve on nuget.org). It was `Sfe.Client` up to 1.87 (release files only, never on nuget.org).
-- **nuget.org: ready, switched off.** `docker-image.yml`'s job `nuget` packs on every run (pushes to `main`, tags,
-  manual), checks the package (`agents/tools/client-package/check.sh`: metadata, both targets, SourceLink) and
-  keeps it as the run's artifact. It pushes it (`dotnet nuget push --skip-duplicate`; the `.snupkg` goes with it)
-  only on a release tag (none with a `-`: no pre-release) while the repository variable `NUGET_PUBLISH` is `true`.
-  Owner, 2026-11-30: nothing goes to nuget.org until a 2.0 has proven stable; the owner then sets the variable, and
-  the user docs' "Installing it" gets `dotnet add package` back. App and client keep one version.
+- **nuget.org: on from 2.0.0** (owner set `NUGET_PUBLISH`, 2026-12-04). `docker-image.yml`'s job `nuget` packs on
+  every run (pushes to `main`, tags, manual), checks the package (`agents/tools/client-package/check.sh`: metadata,
+  both targets, SourceLink) and keeps it as the run's artifact. It pushes it (`dotnet nuget push --skip-duplicate`;
+  the `.snupkg` goes with it) only on a release tag (none with a `-`: no pre-release) while the **repository
+  variable** (Actions › Variables, not a secret nor an environment's) `NUGET_PUBLISH` is `true`. The user docs'
+  "Installing it" names `dotnet add package`; the release files keep the package. App and client keep one version.
 - **No API key: nuget.org's Trusted Publishing** (owner, 2026-11-30). The nuget.org account `otools.net` has the
   policy `github-sfe-client` (GitHub Actions, `otools-net/SimpleFileExplorer`, workflow `docker-image.yml`, no
   environment, push new packages and versions, `Otools.Net.*`). The job has `id-token: write`; `NuGet/login@v1`

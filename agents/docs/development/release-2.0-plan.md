@@ -76,9 +76,8 @@ note, in `CHANGELOG.md` and in its commit; the full write-ups are in this file's
 
 ### Phase 8: release 2.0
 
-- [ ] **8.0 Tests found missing** (owner, 2026-11-30). Every item is done; the tick waits for the owner's look at CI
-  on `edge`, where the SQL Server service container (`SqlServerMigrationTests`) and the `test-postgres` job have not
-  yet been seen running. Done: `sync.spec.ts` (e2e of the sync jobs page), the .NET suite's memory (every test
+- [x] **8.0 Tests found missing** (owner, 2026-11-30; ticked 2026-12-04: the `v2.0.0-rc.1` run passed every job,
+  `test` with the SQL Server service container and `test-postgres` among them). Done: `sync.spec.ts` (e2e of the sync jobs page), the .NET suite's memory (every test
   server stayed in memory: `TestServerMemoryTests`, [testing-backend](testing-backend.md)), the e2e quick set named
   (`run.mjs quick`, [tests tool](../../tools/tests/README.md)), the e2e failures under load looked at (an open
   point below), SQL Server migrations tested automatically.
@@ -87,7 +86,7 @@ note, in `CHANGELOG.md` and in its commit; the full write-ups are in this file's
   [client-library](../features/client-library.md)
 - [x] **8.3 PostgreSQL** (design note, provider and schema, the suite on it, installing and docs):
   [postgres](postgres.md)
-- [ ] **8.4 README and 2.0.0** (IDEA-024, S). README without the alpha warning: one-line pitch, highlights,
+- [x] **8.4 README and 2.0.0** (IDEA-024, S). README without the alpha warning: one-line pitch, highlights,
   Docker quick start, badges (build, version, NuGet, licence), fresh screenshots, link to the in-app help.
   `CHANGELOG.md` `## 2.0.0` with breaking changes called out; version 2.0.0 at the merge into `main`
   ([versioning-and-changelog](versioning-and-changelog.md)). Pre-releases (`-rc.1`) allowed by the build scripts.
@@ -97,7 +96,7 @@ note, in `CHANGELOG.md` and in its commit; the full write-ups are in this file's
     the package isn't on nuget.org (Decisions). `docs/README.md` lists Connections. Changelog: `### Breaking` first
     (fingerprints v2, the package's id). Pre-releases already worked (build scripts, `SemanticVersion`, the image's
     tags); their parts now compare as SemVer says (`rc.9` < `rc.10`), and the note says how to make one.
-  - [ ] **8.4b 2.0.0** (the owner's go): the whole .NET suite on Linux in WSL (and on PostgreSQL), `<Version>`
+  - [x] **8.4b 2.0.0** (the owner's go): the whole .NET suite on Linux in WSL (and on PostgreSQL), `<Version>`
     2.0.0 (or `2.0.0-rc.1` first), `## Unreleased` → `## 2.0.0`, `edge` pushed and checked in CI (with 8.0's
     tick: the SQL Server and PostgreSQL jobs), merged into `main`, tag `v2.0.0`. Then this plan is deleted
     (its open points moved to a lasting note, see the top).
@@ -106,9 +105,10 @@ note, in `CHANGELOG.md` and in its commit; the full write-ups are in this file's
       runs found: SFTP key tests failing on a Windows checkout with `core.autocrlf` (raw literals took CRLF), the
       Linux tool without a built client (2 tests 404), and recent files misordered after the clock went back (a WSL
       time sync): fixed in the commit before the bump. `## Unreleased` → `## 2.0.0-rc.1`.
-    - [ ] **8.4b2** (after the owner's look at CI on `edge`): 8.0 ticked if the SQL Server and PostgreSQL jobs
-      passed; merge into `main` and tag `v2.0.0-rc.1` (its own image tag only), or go on to `2.0.0` (a `## 2.0.0`
-      section for what changed since, the rc's kept); then the plan deleted as above.
+    - [x] **8.4b2 `2.0.0`** (owner, 2026-12-04: tag 2.0 from `edge` as it is; `NUGET_PUBLISH` set). The rc.1 tag's
+      run passed every job; no code changed since the rc.1 suites, so only the changelog and version tests ran again
+      (Windows and WSL). `## 2.0.0` holds what changed since the rc (the package on nuget.org), the rc's section
+      kept; merged into `main`, tag `v2.0.0`.
 
 ## Handover (read first when resuming)
 
