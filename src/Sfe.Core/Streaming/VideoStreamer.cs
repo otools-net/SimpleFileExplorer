@@ -248,7 +248,8 @@ public sealed partial class VideoStreamer(
     }
 
     /// <summary>
-    /// Reads <see cref="MediaDimensions.ProbeAsync"/>'s output: duration, then the first picture and sound streams.
+    /// Reads <see cref="MediaDimensions.ProbeAsync(string, CancellationToken)"/>'s output: duration, then the first
+    /// picture and sound streams.
     /// </summary>
     internal static VideoProbe Parse(string output)
     {

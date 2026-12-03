@@ -7,9 +7,10 @@ using Otools.Net.Sfe.Core.Connections.Sharing;
 namespace Otools.Net.Sfe.Api.Endpoints.ConnectionFiles;
 
 /// <summary>
-/// A connection opened for one request (<see cref="ConnectionFileServices.OpenAsync"/>), with where the session may
-/// use its rights in it (<see cref="Folders"/>). Routes check their paths here before the provider is called: what
-/// the session doesn't see answers 404, what it sees but may not do there 403.
+/// A connection opened for one request
+/// (<see cref="ConnectionFileServices.OpenAsync(int, string, CancellationToken)"/>), with where the session may use its
+/// rights in it (<see cref="Folders"/>). Routes check their paths here before the provider is called: what the session
+/// doesn't see answers 404, what it sees but may not do there 403.
 /// </summary>
 /// <param name="Connection">The connection, as the session may use it.</param>
 /// <param name="Storage">Its storage, opened for the request.</param>

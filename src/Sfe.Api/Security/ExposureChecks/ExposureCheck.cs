@@ -105,7 +105,7 @@ public sealed class ExposureCheck(
 
     /// <summary>
     /// What the check finds now. The spaces and the year of ffmpeg's source are read by the caller (they live in the
-    /// database and in a space's services); <paramref name="year"/> is the current one.
+    /// database and in a space's services); <c>year</c> is the current one.
     /// </summary>
     /// <summary>
     /// The item of administrators without a second step (plan 5.3d), on an External server while some have none and

@@ -1,6 +1,9 @@
 namespace Otools.Net.Sfe.Core.FileTracking;
 
-/// <summary>How a relinking went (<see cref="RelinkService.RelinkAsync"/>).</summary>
+/// <summary>
+/// How a relinking went
+/// (<see cref="RelinkService.RelinkAsync(int, string?, CancellationToken, Access.FolderPolicies.PathFilter?)"/>).
+/// </summary>
 public enum RelinkStatus
 {
     /// <summary>The file got the missing file's tags; the missing file is forgotten.</summary>

@@ -349,7 +349,7 @@ public static partial class FileEndpoints
     }
 
     /// <summary>
-    /// <paramref name="full"/> must not be created, changed, renamed, moved away or deleted: it is
+    /// <c>full</c> must not be created, changed, renamed, moved away or deleted: it is
     /// <see cref="Protected"/>, or it really is outside the library while links leaving it are read only
     /// (<see cref="LibraryLinks"/>).
     /// </summary>

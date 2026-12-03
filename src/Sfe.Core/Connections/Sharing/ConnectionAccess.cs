@@ -50,8 +50,8 @@ public sealed class ConnectionAccess(
 
     /// <summary>
     /// Where in connection <paramref name="connectionId"/> the subject may use the rights it holds in the library
-    /// (<paramref name="granted"/>): its folder rules and its groups' levels (<see cref="ConnectionPolicies"/>),
-    /// paths compared by <paramref name="comparison"/>. Asked once <see cref="FindAsync"/> let the subject in.
+    /// (<c>Granted</c>): its folder rules and its groups' levels (<see cref="ConnectionPolicies"/>),
+    /// paths compared by <c>Comparison</c>. Asked once <see cref="FindAsync"/> let the subject in.
     /// </summary>
     public async Task<ConnectionFolders> FoldersAsync(
         ConnectionSubject subject,

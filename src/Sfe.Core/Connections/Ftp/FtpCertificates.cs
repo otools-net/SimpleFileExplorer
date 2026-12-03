@@ -46,7 +46,7 @@ public static class FtpCertificates
     }
 
     /// <summary>
-    /// The certificate is taken: trusted by this computer for <paramref name="host"/> (the name typed, not the address
+    /// The certificate is taken: trusted by this computer for <c>host</c> (the name typed, not the address
     /// connected to), or the one the person accepted.
     /// </summary>
     public static bool Trusts(SslPolicyErrors errors, bool nameMatches, string fingerprint, string? accepted)

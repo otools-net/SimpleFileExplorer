@@ -64,7 +64,7 @@ internal static class FileIdentity
             );
     }
 
-    /// <inheritdoc cref="LibraryPaths.RealPath"/>
+    /// <inheritdoc cref="LibraryPaths.RealPath(string)"/>
     internal static string RealPath(string path) => LibraryPaths.RealPath(path);
 
     private static (uint Volume, ulong Index)? WindowsFileId(string path)

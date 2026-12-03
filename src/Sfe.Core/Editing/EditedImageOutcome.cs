@@ -29,7 +29,8 @@ public enum EditedImageOutcome
     OtherFormat,
 
     /// <summary>
-    /// Saved over the original: <see cref="FileContent.OverwriteAsync"/> did not (see
+    /// Saved over the original:
+    /// <see cref="FileContent.OverwriteAsync(string, byte[], OverwriteRequest, CancellationToken)"/> did not (see
     /// <see cref="EditedImageResult.Written"/>).
     /// </summary>
     NotWritten,

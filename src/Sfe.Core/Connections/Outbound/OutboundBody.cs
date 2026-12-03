@@ -3,7 +3,7 @@ using System.Net;
 namespace Otools.Net.Sfe.Core.Connections.Outbound;
 
 /// <summary>
-/// A request's body sent through <see cref="OutboundGuard"/>: each write of it calls <paramref name="progress"/>, so
+/// A request's body sent through <see cref="OutboundGuard"/>: each write of it calls <c>progress</c>, so
 /// the guard's limit (<see cref="OutboundPolicy.AnswerTimeout"/>) counts from the last bytes sent, not from the
 /// start. A file sent whole (WebDAV's <c>PUT</c>) takes as long as it takes while it moves; a provider silent once it
 /// has the body is still given up on.

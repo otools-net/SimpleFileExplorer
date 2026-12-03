@@ -23,8 +23,8 @@ public sealed class GettingStarted(IDbContextFactory<AccessDbContext> dbFactory)
     ];
 
     /// <summary>
-    /// The items <paramref name="has"/> shows, each with whether it is done in space <paramref name="tenantId"/> for
-    /// account <paramref name="userId"/>; <paramref name="libraryFound"/> says whether the space's folder is there.
+    /// The items <paramref name="has"/> shows, each with whether it is done in space <c>TenantId</c> for
+    /// account <c>UserId</c>; <c>LibraryFound</c> says whether the space's folder is there.
     /// </summary>
     public async Task<IReadOnlyList<GettingStartedItem>> ItemsAsync(
         (int TenantId, int UserId, bool LibraryFound) space,

@@ -17,8 +17,8 @@ namespace Otools.Net.Sfe.Core.Connections;
 public static class RemoteArchives
 {
     /// <summary>
-    /// Checks the chosen paths at the provider; <paramref name="rootName"/> names a zip of the root. An item the
-    /// provider names where <paramref name="folders"/> doesn't let the person download is missing.
+    /// Checks the chosen paths at the provider; <c>RootName</c> names a zip of the root. An item the
+    /// provider names where <c>Folders</c> doesn't let the person download is missing.
     /// </summary>
     public static async Task<RemoteArchivePlanResult> PlanAsync(
         IRemoteStorage storage,

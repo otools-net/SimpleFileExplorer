@@ -10,10 +10,10 @@ using Otools.Net.Sfe.Core.Paths;
 namespace Otools.Net.Sfe.Core.Thumbnails;
 
 /// <summary>
-/// JPEG previews for videos and images, rendered with ffmpeg and cached on disk.
-/// The cache layout is <c>{k[0..2]}/{k[2..4]}/{k[4..]}.bin</c> with <c>k</c> = <see cref="CacheKey"/>: two levels of
-/// 256 folders keep every folder small whatever the library's shape. An empty file means "no thumbnail".
-/// Keys are lower-cased only on case-insensitive file systems (Windows): a path finds its thumbnail whatever its case.
+/// JPEG previews for videos and images, rendered with ffmpeg and cached on disk. The cache layout is
+/// <c>{k[0..2]}/{k[2..4]}/{k[4..]}.bin</c> with <c>k</c> = <see cref="CacheKey(string)"/>: two levels of 256 folders
+/// keep every folder small whatever the library's shape. An empty file means "no thumbnail". Keys are lower-cased only
+/// on case-insensitive file systems (Windows): a path finds its thumbnail whatever its case.
 /// </summary>
 public sealed class ThumbnailService
 {

@@ -62,7 +62,7 @@ internal sealed class IndexListingRows
         new(await _folders.CountAsync(cancellationToken), await _files.CountAsync(cancellationToken));
 
     /// <summary>
-    /// <paramref name="take"/> rows from <paramref name="offset"/>: after <paramref name="last"/> when it is known
+    /// <c>Take</c> rows from <c>Offset</c>: after <paramref name="last"/> when it is known
     /// (the last row of the page before), else by offset (<paramref name="folders"/> tells where files begin).
     /// </summary>
     public async Task<List<IndexListingRow>> PageAsync(

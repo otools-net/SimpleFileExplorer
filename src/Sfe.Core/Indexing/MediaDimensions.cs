@@ -17,7 +17,10 @@ public sealed partial class MediaDimensions(Ffmpeg ffmpeg, ILogger<MediaDimensio
     /// <summary>Describing a file takes ffmpeg a fraction of a second; more means a stuck drive.</summary>
     private static readonly TimeSpan FfmpegTimeout = TimeSpan.FromSeconds(30);
 
-    /// <summary>Whether <see cref="ReadAsync"/> can tell anything about files of this kind right now.</summary>
+    /// <summary>
+    /// Whether <see cref="ReadAsync(string, ItemKind, CancellationToken)"/> can tell anything about files of this kind
+    /// right now.
+    /// </summary>
     public bool CanRead(ItemKind kind) =>
         kind == ItemKind.Image || kind is ItemKind.Video or ItemKind.Audio && ffmpeg.IsAvailable;
 

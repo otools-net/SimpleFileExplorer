@@ -5,8 +5,8 @@ namespace Otools.Net.Sfe.Core.KeepAlive;
 
 /// <summary>
 /// Whether a folder is on a network share, so that <see cref="Options.Server.KeepAliveMode.Auto"/> keeps only those
-/// alive. Links and junctions are followed first (<see cref="LibraryPaths.RealPath"/>): a local folder leading to a
-/// share counts.
+/// alive. Links and junctions are followed first (<see cref="LibraryPaths.RealPath(string)"/>): a local folder leading
+/// to a share counts.
 /// </summary>
 /// <remarks>It touches the file system (links, a share's root): call it off the request and loop threads.</remarks>
 public static class NetworkFolders

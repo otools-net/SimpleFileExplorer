@@ -134,7 +134,7 @@ public sealed class LibraryPaths
     }
 
     /// <summary>
-    /// The API path of where <paramref name="fullPath"/> really is (<see cref="RealPath"/>: links and 8.3 names
+    /// The API path of where <paramref name="fullPath"/> really is (<see cref="RealPath(string)"/>: links and 8.3 names
     /// resolved), measured from the root's own real place; null when it really is outside the library.
     /// </summary>
     public string? RealRelative(string fullPath)

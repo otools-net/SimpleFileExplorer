@@ -47,7 +47,7 @@ public sealed class SyncRecords(IDbContextFactory<SfeDbContext> dbFactory)
         await db.SaveChangesAsync(cancellationToken);
     }
 
-    /// <summary>Forgets the records of files the source no longer has in <paramref name="folder"/>.</summary>
+    /// <summary>Forgets the records of files the source no longer has in <c>folder</c>.</summary>
     public async Task ForgetAsync(IReadOnlyCollection<SyncRecord> gone, CancellationToken cancellationToken)
     {
         if (gone.Count == 0)

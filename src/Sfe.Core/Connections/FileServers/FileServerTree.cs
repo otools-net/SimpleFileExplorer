@@ -35,7 +35,7 @@ internal sealed class FileServerTree(
     }
 
     /// <summary>
-    /// The server's path of a path of the connection: below the folder signed in to (<paramref name="top"/>) and the
+    /// The server's path of a path of the connection: below the folder signed in to (<c>top</c>) and the
     /// connection's root folder.
     /// </summary>
     public string Full(string path)
