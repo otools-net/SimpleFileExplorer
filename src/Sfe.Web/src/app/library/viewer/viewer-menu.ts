@@ -33,8 +33,19 @@ export interface ViewerMenuSource {
 const HIDDEN = new Set(['open']);
 /** Entries of the item menu that show the listing: the viewer closes first. */
 const LEAVE_VIEWER = new Set(['openFolder']);
-/** The keys of the item menu's entries that the viewer handles too (viewer-keys.ts); the others' keys are left out. */
-const VIEWER_KEYS: Readonly<Record<string, string>> = { editPicture: 'E', tags: 'T' };
+/**
+ * The keys of the item menu's entries that the viewer handles too (viewer-keys.ts, viewer-item-keys.ts); the others'
+ * keys are left out.
+ */
+const VIEWER_KEYS: Readonly<Record<string, string>> = {
+    editPicture: 'E',
+    tags: 'T',
+    cut: 'Ctrl+X',
+    copy: 'Ctrl+C',
+    rename: 'F2',
+    delete: 'Del',
+    properties: 'Alt+Enter',
+};
 
 /**
  * The menu of the file shown in the viewer (its ⋮, a right click on the stage): what the viewer does with it (the

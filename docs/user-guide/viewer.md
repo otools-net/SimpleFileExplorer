@@ -33,10 +33,19 @@ first. Then come the entries of the viewer itself:
 | Open in … | | Videos and audio: an [external player](video-player.md#external-player) such as VLC |
 
 After a line, the menu has the same entries as the file's [item menu](managing-files.md#the-item-menu) in the listing:
-**Open in new tab**, **Crop…** (key <kbd>E</kbd>), **Cut**, **Copy**, **Rename…**, **Move to…**, **Copy to…**,
-**Tags…** (key <kbd>T</kbd>), the quick links, **Download**, **Copy full path**, **Delete…**, **Properties** and the
-others that apply. They act on the file shown, never on the files selected in the listing. An entry that your rights
-don't allow is greyed out, and its hint says why.
+**Open in new tab**, **Crop…**, **Cut**, **Copy**, **Rename…**, **Move to…**, **Copy to…**, **Tags…**, the quick
+links, **Download**, **Copy full path**, **Delete…**, **Properties** and the others that apply. They act on the file
+shown, never on the files selected in the listing. An entry that your rights don't allow is greyed out, and its hint
+says why. The keys of the listing work on the file shown too:
+
+| Key | |
+|---|---|
+| E | **Crop…**: opens a picture in the [picture editor](picture-editor.md) |
+| T | **Tags…** |
+| F2 | **Rename…** |
+| Del | **Delete…** (Shift+Del deletes it for good) |
+| Ctrl+X, Ctrl+C | **Cut**, **Copy**: keeps the file, to paste it into a folder of the listing |
+| Alt+Enter | **Properties** |
 
 When you rename the file shown, the viewer shows it under its new name. When you delete it or move it to another
 folder, the viewer shows the next file, or the one before it if there is no next file. When no file is left, the

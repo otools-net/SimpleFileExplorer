@@ -35,6 +35,7 @@ import { runViewerKey } from './viewer-keys';
 import { ShownFileMenu } from './shown-file-menu';
 import { ViewerLinks } from './viewer-links';
 import { ViewerFollow } from './viewer-follow';
+import { ViewerItemKeys } from './viewer-item-keys';
 import { ViewerMenu } from './viewer-menu';
 import { popOutVideo, viewerMeta } from './viewer-meta';
 import { ViewerSteps } from './viewer-steps';
@@ -57,6 +58,8 @@ export class ViewerComponent {
     private readonly store = inject(ListingStore);
     private readonly dialogs = inject(Dialogs);
     private readonly marks = inject(TrickplayMarksService);
+    /** Delete, F2, Ctrl+C... on the file shown, as in the listing. */
+    private readonly itemKeys = inject(ViewerItemKeys);
     protected readonly config = inject(ConfigService);
     protected readonly tagMenu = inject(TagMenu);
 
@@ -318,7 +321,9 @@ export class ViewerComponent {
         if ((event.key === ' ' || event.key === 'Enter') && target.closest?.('button, a')) return;
         if (target.matches?.('input[type="range"]') && event.key.startsWith('Arrow')) return;
         const player = this.player();
+        const item = this.item();
         if (player?.handleKey(event) || runViewerKey(event, this.keyActions)) event.preventDefault();
+        else if (item && this.itemKeys.run(event, item)) event.preventDefault();
     }
 
     /** Swipe left/right on touch screens. */

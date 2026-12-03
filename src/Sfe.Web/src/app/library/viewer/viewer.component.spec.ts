@@ -451,7 +451,7 @@ describe('ViewerComponent › Documents', () => {
         expect(dialog().open).toBe(true);
     });
 
-    it('has the same menu on its ⋮ and on a right click on the stage: its own entries, then the item menu', async () => {
+    it('has one menu on its ⋮ and on a right click on the stage: its own entries, then the item menu', async () => {
         await open(photo);
         const menu = TestBed.inject(ContextMenu);
 

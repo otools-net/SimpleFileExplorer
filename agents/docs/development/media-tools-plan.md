@@ -114,9 +114,11 @@ Compress, Previous versions… are left out on purpose: "the viewer doesn't foll
   Done 2026-12-03 for pictures and videos (`viewer-menu.spec.ts`, e2e `viewer-menu.spec.ts`); audio joins with A.2.
   Without the right, Crop… is now greyed with its reason in the viewer (the registry's rule), no longer hidden.
   Screenshot `viewer-menu.png` retaken with B.3.
-- [ ] **B.3 The listing's keys in the viewer.** Delete / Shift+Delete, F2, Ctrl+C, Alt+Enter act on the file shown
+- [x] **B.3 The listing's keys in the viewer.** Delete / Shift+Delete, F2, Ctrl+C, Alt+Enter act on the file shown
   (`viewer-keys.ts`), not in text fields or readers that own those keys (the stage marked `own`). Docs: `viewer.md`
   (menu table, keys), `managing-files.md` one sentence; context-menu note's table row rewritten.
+  Done 2026-12-03: `ViewerItemKeys` (Del, Shift+Del, F2, Ctrl+X, Ctrl+C, Alt+Enter), after the player's and the
+  viewer's own keys; `viewer-menu.png` retaken. `managing-files.md` already pointed to the viewer.
 
 ## C. Picture editor: rotate, draw, write; a layout people know
 

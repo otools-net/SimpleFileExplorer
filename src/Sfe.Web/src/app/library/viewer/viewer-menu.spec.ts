@@ -112,11 +112,20 @@ describe('ViewerMenu', () => {
         const close = vi.fn(() => true);
         const entries = TestBed.inject(ViewerMenu).entries(source(photo, { close }));
 
-        expect(entries.filter((entry) => entry.shortcut).map((entry) => [entry.id, entry.shortcut])).toEqual(
-            entries
-                .filter((entry) => ['editPicture', 'tags'].includes(entry.id))
-                .map((entry) => [entry.id, entry.id === 'tags' ? 'T' : 'E']),
+        const keys: Record<string, string> = {
+            editPicture: 'E',
+            tags: 'T',
+            cut: 'Ctrl+X',
+            copy: 'Ctrl+C',
+            rename: 'F2',
+            delete: 'Del',
+            properties: 'Alt+Enter',
+        };
+        const shown = entries.filter((entry) => entry.group !== 'view');
+        expect(shown.map((entry) => [entry.id, entry.shortcut])).toEqual(
+            shown.map((entry) => [entry.id, keys[entry.id]]),
         );
+        expect(shown.filter((entry) => entry.shortcut).length).toBeGreaterThanOrEqual(5);
         const openFolder = entries.find((entry) => entry.id === 'openFolder');
         if (openFolder) {
             openFolder.run!();
