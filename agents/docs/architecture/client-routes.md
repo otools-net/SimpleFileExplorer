@@ -9,7 +9,7 @@ Code: `src/Sfe.Web/src/app/app.routes.ts`, `admin/leave-admin-page.ts`; server f
   `ViewPageComponent` (`formats/view-page.component.ts`: a file in its format's viewer, `?path=…&asText=1`), `help` =
   `HelpPageComponent` (`?page=…#section`: [help](../features/help.md)), `wizard` = `WizardPageComponent`
   (`?id=…`: [wizards](../features/wizards.md)), `login` =
-  `LoginPageComponent` (`?return=`), `setup` = `SetupPageComponent`, `migration` = `MigrationPageComponent`.
+  `LoginPageComponent` (`?return=`; also `reset`, the link of a reset message: `#u=…&c=…`), `setup` = `SetupPageComponent`, `migration` = `MigrationPageComponent`.
 - All but the first two load lazily (`loadComponent`: their chunks keep the initial bundle under its 600 kB budget, a
   warning only; 598 kB at 1.42.0, 722 kB at 1.63.0, 735 kB at 1.65.0: over it, a warning), so the admin page's guard lives apart (`admin/leave-admin-page.ts`).
 - `<base href="./">` + `APP_BASE_HREF` from `document.baseURI` keep them working under a virtual directory, which is why

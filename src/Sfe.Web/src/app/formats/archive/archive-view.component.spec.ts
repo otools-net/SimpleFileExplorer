@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ApiError } from '../../core/api.service';
-import { ArchiveItem } from '../../core/archive.models';
+import { ApiError } from '../../core/api/api.service';
+import { ArchiveItem } from '../../core/models/archive.models';
 import { ArchiveListing } from '../format.models';
 import { pathToken } from '../../core/paths';
 import { Rights } from '../../core/rights';

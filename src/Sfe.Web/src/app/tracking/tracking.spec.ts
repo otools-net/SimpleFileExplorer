@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ApiError } from '../core/api.service';
+import { ApiError } from '../core/api/api.service';
 import {
     DuplicateGroup,
     DuplicateResults,
@@ -7,7 +7,7 @@ import {
     MissingFileResults,
     SimilarVideoResults,
 } from './tracking.models';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import {
     ApiMock,
     deferred,

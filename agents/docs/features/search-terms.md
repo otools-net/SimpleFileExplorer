@@ -2,7 +2,7 @@
 
 Code: `src/Sfe.Core/Search/` (`SearchQuery` (parser), `SearchPredicateBuilder` (generic over `ISearchableFile<T>`:
 the library's `FileEntry` and a connection's `RemoteFile`), `SearchTagTerms`, `SearchTermSettings`,
-`FileSearchService`), `Connections/Indexing/RemoteIndexSearch`; client mirror in
+`FileSearchService`), `Connections/Indexing/IndexSearch/RemoteIndexSearch`; client mirror in
 `src/app/library/search-explain/` ([search-explain.md](search-explain.md)). Tests: `SearchCombinationTests`. User
 docs: `docs/reference/` (search syntax).
 
@@ -17,6 +17,8 @@ complement: `-w:1920` includes unknown resolutions). A new filter term goes thro
 
 - `Files.Name` has **no extension** (use `e:` or a leading `*` full-path query).
 - `*` only counts at the start of the query and then applies to every alternative.
+- At most `SearchQuery.MaxTerms` (40) terms in all the groups and `MaxLength` (1 000) characters, checked first in
+  `Parse`: `SearchTooLargeException`, answered 400 under `q` by `SearchProblems` for every route (audit B14).
 - Several `e:` in a group are OR-ed, several `-e:` each excluded; `-r:WxH` is NOT(both sides), one `ExcludedFilters`
   group per negated token.
 - Files with a hidden tag stay hidden unless the search names it or an ancestor.

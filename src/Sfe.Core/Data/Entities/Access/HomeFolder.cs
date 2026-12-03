@@ -6,7 +6,10 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class HomeFolder
 {
+    /// <summary>The account that chose it.</summary>
     public int UserId { get; set; }
+
+    /// <summary>The library the folder is in.</summary>
     public int TenantId { get; set; }
 
     /// <summary>Relative to the library root, '/' separated; empty for the root itself.</summary>

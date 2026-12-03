@@ -98,14 +98,17 @@ internal sealed class SftpSession(SftpClient client) : IFileServerSession
         return ValueTask.CompletedTask;
     }
 
-    private async Task<IReadOnlyList<FileServerEntry>> ReadFolderAsync(string folder, CancellationToken token)
+    private async Task<IReadOnlyList<FileServerEntry>> ReadFolderAsync(
+        string folder,
+        CancellationToken cancellationToken
+    )
     {
         var entries = new List<FileServerEntry>();
-        await foreach (var file in client.ListDirectoryAsync(folder, token))
+        await foreach (var file in client.ListDirectoryAsync(folder, cancellationToken))
         {
             if (file.Name is "." or "..")
                 continue;
-            var entry = file.IsSymbolicLink ? await FollowAsync(file, token) : EntryOf(file);
+            var entry = file.IsSymbolicLink ? await FollowAsync(file, cancellationToken) : EntryOf(file);
             if (entry is not null)
                 entries.Add(entry);
         }
@@ -113,13 +116,18 @@ internal sealed class SftpSession(SftpClient client) : IFileServerSession
     }
 
     /// <summary>What a link points at: a folder when it lists, a file when it opens; null when broken.</summary>
-    private async Task<FileServerEntry?> FollowAsync(ISftpFile link, CancellationToken token)
+    private async Task<FileServerEntry?> FollowAsync(ISftpFile link, CancellationToken cancellationToken)
     {
-        if (await ListsAsync(link.FullName, token))
+        if (await ListsAsync(link.FullName, cancellationToken))
             return new FileServerEntry(link.Name, true, null, link.LastWriteTimeUtc, IsLink: true);
         try
         {
-            await using var file = await client.OpenAsync(link.FullName, FileMode.Open, FileAccess.Read, token);
+            await using var file = await client.OpenAsync(
+                link.FullName,
+                FileMode.Open,
+                FileAccess.Read,
+                cancellationToken
+            );
             return new FileServerEntry(link.Name, false, file.Length, link.LastWriteTimeUtc, IsLink: true);
         }
         catch (Exception error) when (SftpErrors.Map(error) is not null)
@@ -128,11 +136,13 @@ internal sealed class SftpSession(SftpClient client) : IFileServerSession
         }
     }
 
-    private async Task<bool> ListsAsync(string path, CancellationToken token)
+    private async Task<bool> ListsAsync(string path, CancellationToken cancellationToken)
     {
         try
         {
-            await using var items = client.ListDirectoryAsync(path, token).GetAsyncEnumerator(token);
+            await using var items = client
+                .ListDirectoryAsync(path, cancellationToken)
+                .GetAsyncEnumerator(cancellationToken);
             await items.MoveNextAsync();
             return true;
         }

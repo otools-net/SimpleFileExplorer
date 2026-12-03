@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, viewChild } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { formatDate } from '../core/format';
 import { icu } from '../core/i18n/icu';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { HelpComponent } from '../shared/help.component';
 import { IconComponent } from '../shared/icon.component';
 import { GroupInfo, UserInfo } from './access.models';
@@ -26,6 +26,7 @@ export class SpaceMembersComponent {
     private readonly api = inject(Api);
     protected readonly config = inject(ConfigService);
     private readonly toasts = inject(ToastService);
+
     protected readonly editor = viewChild.required(AccountEditorComponent);
 
     readonly space = input.required<SpaceView>();
@@ -34,6 +35,8 @@ export class SpaceMembersComponent {
     readonly users = input.required<UserInfo[]>();
     /** An account was created, changed, taken out or added. */
     readonly changed = output<void>();
+
+    protected readonly formatDate = formatDate;
 
     /** Server administrators: every space and every account. */
     protected readonly serverWide = computed(() => this.config.can(Rights.manageTenants));
@@ -44,8 +47,6 @@ export class SpaceMembersComponent {
     protected readonly outsiders = computed(() =>
         this.allAccounts() ? this.users().filter((user) => !inSpace(user, this.space().id) && !user.isServerAdmin) : [],
     );
-
-    protected readonly formatDate = formatDate;
 
     protected groupNames(user: UserInfo): string[] {
         return groupNamesIn(user, this.space().id, this.groups());

@@ -4,5 +4,6 @@ namespace Otools.Net.Sfe.Core.Connections.Previews;
 public sealed class ConnectionCacheException(CacheRefusal reason)
     : Exception($"The connections' cache doesn't take the file: {reason}.")
 {
+    /// <summary>Why the file isn't taken.</summary>
     public CacheRefusal Reason { get; } = reason;
 }

@@ -1,4 +1,6 @@
-namespace Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.FileChanges;
+
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>
 /// What became of the items of a folder merged into another (<see cref="FileJobs"/>): the folder's one result is done

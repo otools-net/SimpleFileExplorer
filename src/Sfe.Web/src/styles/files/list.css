@@ -1,0 +1,136 @@
+/* Files: list. */
+
+.files.list {
+    container: files-list / inline-size;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 20px 52px minmax(0, 1fr) 70px 110px 170px auto;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 14px 6px 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+/* Off-screen rows are not rendered (see the tiles); a row with tag chips is taller, remembered once shown. */
+.row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 49px;
+}
+.row:last-child {
+    border-bottom: 0;
+}
+.row:hover {
+    background: var(--surface-2);
+}
+
+.row .thumb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 36px;
+    overflow: hidden;
+    border-radius: var(--radius-xs);
+    background: var(--surface-2);
+    color: var(--kind);
+}
+
+.row .thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.row .thumb .icon {
+    width: 20px;
+    height: 20px;
+}
+.row .size,
+.row .date {
+    color: var(--text-muted);
+    font-size: 13px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.row .size .resolution,
+.row .size .duration {
+    display: block;
+    font-size: 11.5px;
+}
+.row .type {
+    overflow: hidden;
+    color: var(--kind);
+    font: 700 12px var(--mono);
+    letter-spacing: 0.04em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.row .item-name {
+    font-weight: 500;
+}
+.row .row-meta {
+    display: none;
+}
+
+/*
+ * A narrow list (a phone, or landscape with the sidebar open): two lines, the name on the whole first one, type · size
+ * · resolution under it; the picture on the left, tag and ⋮ on the right (agents/docs/features/overflow-menus.md).
+ */
+@container files-list (max-width: 560px) {
+    /* .files.list: above responsive.css's phone columns, which come later. */
+    .files.list .row {
+        grid-template-columns: 20px 44px minmax(0, 1fr) auto;
+        gap: 8px;
+        padding-right: 6px;
+    }
+    .files.list .row .thumb {
+        width: 44px;
+    }
+    .row :is(.type, .size, .date) {
+        display: none;
+    }
+    .row .row-meta {
+        display: block;
+        overflow: hidden;
+        color: var(--text-muted);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .row .row-meta-type {
+        color: var(--kind);
+        font: 700 11px var(--mono);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+    .row .item-name {
+        display: block;
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+}
+
+.folders.list {
+    grid-template-columns: 1fr;
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+.folders.list .folder {
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+}
+.folders.list .folder:last-child {
+    border-bottom: 0;
+}

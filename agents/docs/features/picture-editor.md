@@ -1,9 +1,12 @@
 # Picture editor
 
 Code: client `src/app/editor/` (`ImageEditorDialog`, `edits.ts`, `crop.ts`); server
-`src/Sfe.Core/Editing/EditedImages.cs`, `Sfe.Api/Endpoints/EditorEndpoints.cs` (`POST` / `PUT api/editor/images`,
-`GET api/editor/images/access`). Tests: `EditorTests`, `image-editor.dialog.spec.ts`.
+`src/Sfe.Core/Editing/EditedImages.cs`, `Sfe.Api/Endpoints/Viewers/EditorEndpoints.cs` (`POST` / `PUT
+api/editor/images`, `GET api/editor/images/access`). Tests: `EditorTests`, `image-editor.dialog.spec.ts`.
 
+- **What is sent is spooled to a file** of the work folder (`EditedImages.SpoolFolder`, `editor/`, `DeleteOnClose`),
+  checked and copied from there, never held in memory whole (first audit #9, plan 6.2); saving over goes through
+  `FileContent.OverwriteAsync(…, Stream, …)`, whose version token is read back from the file written.
 - The browser edits, the server stores.
 - `editor/edits.ts`: an edit is an `EditOperation` (kind + parameters) with an `EDIT_KINDS` handler (`size`, `draw` on
   a 2D canvas, `describe`) and a tool in `EDITOR_TOOLS`; `renderEdits` applies the list in turn from the original (each
@@ -35,8 +38,8 @@ Code: client `src/app/editor/` (`ImageEditorDialog`, `edits.ts`, `crop.ts`); ser
   `api/` addresses only (tiles, viewer), so the `<img>`s fetch it again. Other addresses stay unversioned (specs
   and the animated hover compare them).
 - `editor.outputFolder` is per library (`PerLibraryKeys`); `/api/config` `editor` is null without `files.edit`.
-- **Canvas read-back asked first** (`core/canvas-probe.ts`, 2.0 step 1.2): the editor's Save (`encode` = `toBlob`)
-  and the player's "Save this frame" (`player/frame-capture.ts`) read a canvas back. Firefox with
+- **Canvas read-back asked first** (`core/browser/canvas-probe.ts`, 2.0 step 1.2): the editor's Save (`encode` =
+  `toBlob`) and the player's "Save this frame" (`player/frame-capture.ts`) read a canvas back. Firefox with
   `privacy.resistFingerprinting` gives a blank (or random) picture instead, and shows its permission prompt only for a
   read made inside a click or key press. So `canvasCheck()` runs synchronously at the start of `open()` and
   `saveFrame()` (before any `await`): draws a known colour on a 32×32 canvas (not a tiny one: those may be let

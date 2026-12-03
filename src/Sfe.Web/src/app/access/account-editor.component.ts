@@ -1,11 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
-import { Api } from '../core/api.service';
-import { UserKind } from '../core/access.models';
+import { Api, ApiError } from '../core/api/api.service';
+import { UserKind } from '../core/models/access.models';
 import { GroupInfo, UserInfo } from './access.models';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
+import { ConfigService } from '../core/config.service';
 import { checkedOf, valueOf } from '../shared/events';
 import { HelpComponent } from '../shared/help.component';
 import { SheetComponent } from '../shared/sheet.component';
+import { SignOutEverywhereComponent } from '../account/sign-out-everywhere.component';
+import { SessionsComponent } from '../account/sessions.component';
+import { AccountResetComponent } from './account-reset.component';
 import { fieldErrors, SpaceRef, toggled } from './access-parts';
 import { icu } from '../core/i18n/icu';
 
@@ -16,6 +20,14 @@ interface AccountDraft {
     displayName: string;
     /** A new password; empty keeps the current one of an existing account. */
     password: string;
+    /** Its e-mail address; empty for none. */
+    email: string;
+    /** With a new password: the account chooses its own at the next sign-in. */
+    askPasswordChange: boolean;
+    /** An administrator asked for a new password that the account hasn't chosen yet. */
+    passwordChangeAsked: boolean;
+    /** It has a confirmed e-mail address (as saved). */
+    hasAddress: boolean;
     kind: UserKind;
     isServerAdmin: boolean;
     disabled: boolean;
@@ -39,13 +51,15 @@ interface AccountDraft {
  */
 @Component({
     selector: 'sfe-account-editor',
-    imports: [SheetComponent, HelpComponent],
+    imports: [SheetComponent, HelpComponent, SignOutEverywhereComponent, SessionsComponent, AccountResetComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './account-editor.component.html',
 })
 export class AccountEditorComponent {
     private readonly api = inject(Api);
     private readonly toasts = inject(ToastService);
+    private readonly config = inject(ConfigService);
+
     protected readonly sheet = viewChild.required<SheetComponent>('sheet');
 
     /** The spaces this editor manages: every one for server administrators, else the session's. */
@@ -61,6 +75,14 @@ export class AccountEditorComponent {
     protected readonly errors = signal<Record<string, string>>({});
     protected readonly problem = signal<string | null>(null);
     protected readonly saving = signal(false);
+    /** A reset second step asks for a new one at the next sign-in. */
+    protected readonly askNewSecondStep = signal(true);
+    protected readonly createTitle = $localize`Create the account`;
+    protected readonly saveTitle = $localize`Save the account`;
+    protected readonly keepPassword = $localize`Leave empty to keep the current one`;
+
+    protected readonly valueOf = valueOf;
+    protected readonly checkedOf = checkedOf;
 
     /** A space's administrator editing an account other spaces share (or a server administrator): groups only. */
     protected readonly limited = computed(() => {
@@ -81,39 +103,18 @@ export class AccountEditorComponent {
     });
 
     protected readonly creating = computed(() => this.draft()?.id === null);
+    /** The saved account, for its resets by an administrator; null for a new one. */
+    protected readonly resetTarget = computed(() => {
+        const draft = this.draft();
+        return draft?.id == null ? null : { id: draft.id, name: draft.userName, hasAddress: draft.hasAddress };
+    });
     protected readonly heading = computed(() =>
         this.creating() ? $localize`New account` : $localize`Edit the account “${this.draft()?.userName ?? ''}:name:”`,
     );
-    protected readonly createTitle = $localize`Create the account`;
-    protected readonly saveTitle = $localize`Save the account`;
-    protected readonly keepPassword = $localize`Leave empty to keep the current one`;
-
-    protected readonly valueOf = valueOf;
-    protected readonly checkedOf = checkedOf;
 
     /** Opens the account, or a new one; `space` puts a new account in that space's Users group. */
     open(user: UserInfo | null, space: number | null = null): void {
-        const managed = new Set(this.spaces().map((s) => s.id));
-        const memberships = user?.groups ?? [];
-        const here = memberships.filter((m) => managed.has(m.tenantId));
-        const elsewhere = memberships.filter((m) => !managed.has(m.tenantId));
-        const start = !user && space !== null ? this.usersGroup(space) : undefined;
-        this.draft.set({
-            id: user?.id ?? null,
-            userName: user?.userName ?? '',
-            displayName: user?.displayName ?? '',
-            password: '',
-            kind: user?.kind ?? 'user',
-            isServerAdmin: user?.isServerAdmin ?? false,
-            disabled: user?.disabled ?? false,
-            unlock: false,
-            local: (user?.source ?? 'local') === 'local',
-            lockedOut: user?.lockedOut ?? false,
-            spaceIds: user ? [...new Set(here.map((m) => m.tenantId))] : space !== null ? [space] : [],
-            groupIds: new Set(user ? here.map((m) => m.groupId) : start ? [start.id] : []),
-            otherGroupIds: elsewhere.map((m) => m.groupId),
-            otherSpaces: new Set(elsewhere.map((m) => m.tenantId)).size,
-        });
+        this.draft.set(user ? this.userDraft(user) : this.newDraft(space));
         this.source.set(user?.source ?? 'local');
         this.errors.set({});
         this.problem.set(null);
@@ -172,6 +173,40 @@ export class AccountEditorComponent {
         );
     }
 
+    /** Resets the account's second step (a lost phone), after asking; a new one asked unless unticked. */
+    protected async resetSecondStep(id: number, name: string): Promise<void> {
+        const askNew = this.askNewSecondStep();
+        const question = askNew
+            ? $localize`Reset the second step of ${name}:name:? They must set up a new one at their next sign-in.`
+            : $localize`Reset the second step of ${name}:name:? Its password alone will sign it in.`;
+        if (!confirm(question)) return;
+        try {
+            await this.api.turnOffAccountSecondStep(id, askNew);
+            this.toasts.success(
+                askNew
+                    ? $localize`${name}:name: sets up a new second step at the next sign-in.`
+                    : $localize`${name}:name: signs in with the password alone now.`,
+            );
+        } catch (error) {
+            if (error instanceof ApiError && error.status === 404) {
+                this.toasts.show($localize`${name}:name: has no second step.`);
+                return;
+            }
+            this.toasts.error($localize`Could not reset it: ${(error as Error).message}:reason:`);
+        }
+    }
+
+    /** Revokes every share link of the account (audit B9), after asking. */
+    protected async revokeLinks(id: number, name: string): Promise<void> {
+        if (!confirm($localize`Stop every link ${name}:name: gave to external players?`)) return;
+        try {
+            const count = await this.api.revokeAccountShareLinks(id);
+            this.toasts.success($localize`${count}:count: links of ${name}:name: no longer work.`);
+        } catch (error) {
+            this.toasts.error($localize`Could not revoke the links: ${(error as Error).message}:reason:`);
+        }
+    }
+
     protected async save(event?: Event): Promise<void> {
         event?.preventDefault();
         const draft = this.draft();
@@ -183,6 +218,8 @@ export class AccountEditorComponent {
             userName: draft.userName.trim(),
             displayName: draft.displayName.trim() || null,
             password: draft.password || null,
+            email: draft.email.trim(),
+            askPasswordChange: Boolean(draft.password) && draft.askPasswordChange && draft.kind !== 'guest',
             kind: draft.kind,
             isServerAdmin: draft.isServerAdmin,
             disabled: draft.disabled,
@@ -207,6 +244,58 @@ export class AccountEditorComponent {
         } finally {
             this.saving.set(false);
         }
+    }
+
+    private userDraft(user: UserInfo): AccountDraft {
+        const managed = new Set(this.spaces().map((s) => s.id));
+        const here = user.groups.filter((m) => managed.has(m.tenantId));
+        const elsewhere = user.groups.filter((m) => !managed.has(m.tenantId));
+        return {
+            id: user.id,
+            userName: user.userName,
+            displayName: user.displayName ?? '',
+            password: '',
+            email: user.email ?? '',
+            // Someone else's account chooses its own password; one's own doesn't need to.
+            askPasswordChange: user.id !== this.config.user()?.id,
+            passwordChangeAsked: Boolean(user.passwordChangeAsked),
+            hasAddress: Boolean(user.email && user.emailConfirmed),
+            kind: user.kind ?? 'user',
+            isServerAdmin: user.isServerAdmin,
+            disabled: user.disabled,
+            unlock: false,
+            local: (user.source ?? 'local') === 'local',
+            lockedOut: user.lockedOut ?? false,
+            spaceIds: [...new Set(here.map((m) => m.tenantId))],
+            groupIds: new Set(here.map((m) => m.groupId)),
+            otherGroupIds: elsewhere.map((m) => m.groupId),
+            otherSpaces: new Set(elsewhere.map((m) => m.tenantId)).size,
+        };
+    }
+
+    /** A new account, in `space`'s Users group when given; it chooses its own password. */
+    private newDraft(space: number | null): AccountDraft {
+        const start = space !== null ? this.usersGroup(space) : undefined;
+        return {
+            id: null,
+            userName: '',
+            displayName: '',
+            password: '',
+            email: '',
+            askPasswordChange: true,
+            passwordChangeAsked: false,
+            hasAddress: false,
+            kind: 'user',
+            isServerAdmin: false,
+            disabled: false,
+            unlock: false,
+            local: true,
+            lockedOut: false,
+            spaceIds: space !== null ? [space] : [],
+            groupIds: new Set(start ? [start.id] : []),
+            otherGroupIds: [],
+            otherSpaces: 0,
+        };
     }
 
     private usersGroup(space: number): GroupInfo | undefined {

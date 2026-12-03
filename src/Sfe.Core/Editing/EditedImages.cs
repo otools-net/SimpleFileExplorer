@@ -1,9 +1,11 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.TextFiles;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.FileHandling;
 using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Core.Editing;
@@ -21,10 +23,14 @@ public sealed class EditedImages(
     MediaClassifier classifier,
     DirectoryIndexer indexer,
     FileContent files,
+    WorkFolder work,
     IOptionsMonitor<SfeOptions> options,
     ILogger<EditedImages> logger
 )
 {
+    /// <summary>The work folder's part holding what the editor sends while it is checked and saved.</summary>
+    public const string SpoolFolder = "editor";
+
     /// <summary>200 MB: a lossless PNG of a 50-megapixel photo.</summary>
     public const long MaxBytes = 200L * 1024 * 1024;
 
@@ -41,6 +47,8 @@ public sealed class EditedImages(
     /// Saves <paramref name="content"/> as the edited version of the picture <paramref name="sourcePath"/>.
     /// </summary>
     /// <param name="sourcePath">The original, relative to the library root.</param>
+    /// <param name="content">The edited picture's bytes, as the browser encoded them.</param>
+    /// <param name="cancellationToken">Stops the saving.</param>
     public async Task<EditedImageResult> SaveAsync(
         string? sourcePath,
         Stream content,
@@ -52,7 +60,7 @@ public sealed class EditedImages(
         var (source, sourceFull) = found;
 
         // Read whole before anything is written: the format decides the name, and a broken upload leaves no file.
-        using var buffer = new MemoryStream();
+        await using var buffer = Spool();
         if (await ReadAsync(content, buffer, cancellationToken) is { } problem)
             return problem;
         var (format, size) = (Detect(buffer)!.Value, ReadSize(buffer)!.Value);
@@ -88,40 +96,43 @@ public sealed class EditedImages(
             );
         }
 
-        try
-        {
-            await indexer.IndexFilesAsync([target], cancellationToken);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            // The file is there: the next scan indexes it.
-            logger.LogWarning(ex, "Cannot index the edited picture {Path}", target);
-        }
+        await TryIndexAsync(target, cancellationToken);
 
         var relative = paths.ToRelative(target)!;
         logger.LogInformation("Saved the edited version of {Source} as {Target}", source, relative);
         return new(EditedImageOutcome.Saved, new EditedImage(relative, size.Width, size.Height, buffer.Length));
     }
 
+    /// <summary>The edited picture saved indexed; best effort (the file is there: the next scan indexes it).</summary>
+    private async Task TryIndexAsync(string target, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await indexer.IndexFilesAsync([target], cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Cannot index the edited picture {Path}", target);
+        }
+    }
+
     /// <summary>
     /// Saves <paramref name="content"/> over the picture <paramref name="path"/> itself, in its own format only, if it
-    /// is still the version <paramref name="ifMatch"/>; the previous version goes to the trash at the first save of an
-    /// editing <paramref name="session"/> (<see cref="FileContent.OverwriteAsync"/>). The routes check the rights.
+    /// is still the version the <paramref name="request"/> names; the previous version goes to the trash at the first
+    /// save of an editing session (<see cref="FileContent.OverwriteAsync(string, Stream, OverwriteRequest,
+    /// CancellationToken)"/>). The routes check the rights.
     /// </summary>
     public async Task<EditedImageResult> SaveOverAsync(
         string? path,
         Stream content,
-        string ifMatch,
-        string session,
-        bool keepPrevious,
-        FileActor actor,
+        OverwriteRequest request,
         CancellationToken cancellationToken = default
     )
     {
         if (Source(path) is not { } found)
             return new(EditedImageOutcome.SourceNotFound, Message: "The picture was not found.");
         var (source, full) = found;
-        using var buffer = new MemoryStream();
+        await using var buffer = Spool();
         if (await ReadAsync(content, buffer, cancellationToken) is { } problem)
             return problem;
         var (format, size) = (Detect(buffer)!.Value, ReadSize(buffer)!.Value);
@@ -133,15 +144,7 @@ public sealed class EditedImages(
             );
         }
 
-        var written = await files.OverwriteAsync(
-            source,
-            buffer.ToArray(),
-            ifMatch,
-            session,
-            keepPrevious,
-            actor,
-            cancellationToken
-        );
+        var written = await files.OverwriteAsync(source, buffer, request, cancellationToken);
         if (written.Status != OverwriteStatus.Done)
             return new(EditedImageOutcome.NotWritten, Message: written.Message, Written: written);
         logger.LogInformation("Saved the edited picture over {Path}", source);
@@ -151,6 +154,20 @@ public sealed class EditedImages(
             Written: written
         );
     }
+
+    /// <summary>
+    /// A file of the work folder for what is sent (up to <see cref="MaxBytes"/>), deleted when closed: an edited
+    /// picture is never held in memory whole (first audit #9, plan 6.2).
+    /// </summary>
+    private FileStream Spool() =>
+        new(
+            Path.Combine(work.Get(SpoolFolder), $"{Guid.NewGuid():N}.sfe-tmp"),
+            FileMode.CreateNew,
+            FileAccess.ReadWrite,
+            FileShare.None,
+            81920,
+            FileOptions.Asynchronous | FileOptions.DeleteOnClose
+        );
 
     /// <summary>The picture can be saved over with what the editor makes: JPEG, PNG and WebP files.</summary>
     public static bool SavesInPlace(string name) =>
@@ -181,7 +198,7 @@ public sealed class EditedImages(
     /// </summary>
     private static async Task<EditedImageResult?> ReadAsync(
         Stream content,
-        MemoryStream buffer,
+        Stream buffer,
         CancellationToken cancellationToken
     )
     {
@@ -262,7 +279,7 @@ public sealed class EditedImages(
         string folder,
         string baseName,
         string extension,
-        MemoryStream content,
+        Stream content,
         CancellationToken cancellationToken
     )
     {
@@ -303,11 +320,7 @@ public sealed class EditedImages(
         throw new IOException($"No free name for {baseName}{extension}.");
     }
 
-    private static async Task<bool> CopyLimitedAsync(
-        Stream content,
-        MemoryStream buffer,
-        CancellationToken cancellationToken
-    )
+    private static async Task<bool> CopyLimitedAsync(Stream content, Stream buffer, CancellationToken cancellationToken)
     {
         var chunk = new byte[81920];
         int read;
@@ -315,15 +328,17 @@ public sealed class EditedImages(
         {
             if (buffer.Length + read > MaxBytes)
                 return false;
-            buffer.Write(chunk, 0, read);
+            await buffer.WriteAsync(chunk.AsMemory(0, read), cancellationToken);
         }
 
         return true;
     }
 
-    internal static EditedImageFormat? Detect(MemoryStream content)
+    internal static EditedImageFormat? Detect(Stream content)
     {
-        var head = content.GetBuffer().AsSpan(0, (int)Math.Min(content.Length, 16));
+        Span<byte> bytes = stackalloc byte[16];
+        content.Position = 0;
+        var head = bytes[..content.ReadAtLeast(bytes, bytes.Length, throwOnEndOfStream: false)];
         if (head.Length >= 3 && head[0] == 0xFF && head[1] == 0xD8 && head[2] == 0xFF)
             return EditedImageFormat.Jpeg;
         if (head.Length >= 8 && head[..8].SequenceEqual<byte>([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]))
@@ -333,7 +348,7 @@ public sealed class EditedImages(
         return null;
     }
 
-    private static PixelSize? ReadSize(MemoryStream content)
+    private static PixelSize? ReadSize(Stream content)
     {
         content.Position = 0;
         try

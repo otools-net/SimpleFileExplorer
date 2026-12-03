@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { TagSummary, TagUsage } from '../../core/tag.models';
+import { TagSummary, TagUsage } from '../../core/models/tag.models';
 import { SidebarService } from '../../library/sidebar/sidebar.service';
 import { TagChipComponent } from '../../tags/tag-chip.component';
 import { tagQuery } from '../../tags/tags';

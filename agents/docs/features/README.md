@@ -1,0 +1,153 @@
+# Features: index of the notes
+
+`agents/docs/features/`: one note per function of the app. One line per note: open a note only when the work touches
+what it covers. A new note gets its line here ([AGENTS.md](../../../AGENTS.md), "Keeping these notes current").
+
+Access, accounts, server:
+
+| Note | Covers | Code |
+|---|---|---|
+| [rights](rights.md) | adding a right, how rights are evaluated | `RightCatalog`, `RightsEvaluator`, `core/rights.ts` |
+| [right-kinds](right-kinds.md) | Read/Write rights, read-only switches | `RightCatalog`, `access-parts.ts` |
+| [item-access](item-access.md) | read-only or writable shown, and why | `ListingAccess`, `DiskWrites`, `library/read-only.ts` |
+| [folder-access](folder-access.md) | per-folder permissions | `FolderPolicy`, `FolderRuleService`, `FolderChecks` |
+| [accounts](accounts.md) | sign-in directories, space administrators | `Core/Access/`, `app/access/`, `app/account/` |
+| [access-tokens](access-tokens.md) | personal access tokens (`Bearer`) | `AccessTokens`, `AccessTokenAuthentication`, `app/tokens/` |
+| [mail](mail.md) | sending e-mail, password resets by e-mail | `Core/Mail/`, `MailResets`, `PasswordResetEndpoints` |
+| [setup](setup.md) | setup code, first administrator | `SetupService`, `GeneratedSetupCode` |
+| [local-start](local-start.md) | browser at start, command line, setup link, fast sign-in | `BrowserLauncher`, `CommandLine`, `LocalVisitor` |
+| [installation-page](installation-page.md) | root, Urls, ffmpeg, https only from the web | `Maintenance/InstallationSettings` |
+| [exposure-check](exposure-check.md) | how the server is exposed to the internet | `ExposureCheck`, `UnannouncedProxy`, `admin/exposure/` |
+| [server-modes](server-modes.md) | Local / External mode | `ServerModes`, `RequestGuard`, `core/server-modes.ts` |
+| [update-migration](update-migration.md) | version check and update page after an upgrade | `MigrationCoordinator`, `app/migration/` |
+| [backups](backups.md) | backup zip, download links | `BackupSources`, `Core/Backup/` |
+| [settings-new-key](settings-new-key.md) | adding a setting | `SfeOptions`, `EditableSettings`, `settings-schema.ts` |
+| [settings-levels](settings-levels.md) | environment/server/library/user layers, locks | `Core/Settings/`, `app/settings/` |
+| [admin-page](admin-page.md) | administration sections, overview, sub-pages | `app/admin/` |
+| [admin-search](admin-search.md) | search box of the administration page | `admin-search.ts` |
+| [wizards](wizards.md) | the wizard framework, **adding a wizard** | `app/wizards/`, `testing/wizard-harness.ts` |
+| [getting-started](getting-started.md) | the overview's getting-started checklist | `GettingStarted`, `admin/getting-started/` |
+| [system-info](system-info.md) | System › About, Playback › Video streams | `api/system/info` |
+| [help](help.md) | help inside the app (`docs/` served) | `HelpDocs`, `HelpEndpoints`, `app/help/` |
+| [client-library](client-library.md) | the C# package `Sfe.Client` | `src/Sfe.Client/`, `tests/Sfe.Client.Tests/` |
+
+Connections, transfers, sync:
+
+| Note | Covers | Code |
+|---|---|---|
+| [connections](connections.md) | external storage: model, levels, credentials, **open decisions** | `Core/Connections/`, `app/connections/` |
+| [connection-files](connection-files.md) | browse, raw, zips, writes, uploads | `ConnectionFileEndpoints`, `ConnectionWriteEndpoints`, `RemoteListings` |
+| [connection-providers](connection-providers.md) | adding a provider, the contract tests | `IConnectionProvider`, `IRemoteStorage`, `FakeProvider` |
+| [connection-index](connection-index.md) | index of connection files: sync, search, tags | `Connections/Indexing/`, `ConnectionIndexEndpoints` |
+| [connection-previews](connection-previews.md) | previews cache, media of connection files | `Connections/Previews/`, `ConnectionPreviewEndpoints` |
+| [connection-trash](connection-trash.md) | deletes on connections, per provider | `ConnectionWriteEndpoints`, `ProviderCapabilities.OwnTrash` |
+| [connection-folder-rules](connection-folder-rules.md) | folder rules inside connections | `ConnectionRuleService`, `ConnectionPolicies` |
+| [dropbox](dropbox.md) | Dropbox | `Connections/Dropbox/`, `agents/tools/dropbox-check/` |
+| [google-drive](google-drive.md) | Google Drive (reads so far) | `Connections/GoogleDrive/`, `agents/tools/google-drive-check/` |
+| [webdav](webdav.md) | WebDAV | `Connections/WebDav/`, `SpooledUploads`, `agents/tools/webdav-check/` |
+| [nextcloud](nextcloud.md) | Nextcloud (a kind on the WebDAV code) | `Connections/Nextcloud/`, `agents/tools/nextcloud-check/` |
+| [sftp](sftp.md) | SFTP, the shared `FileServers/` layer | `Connections/Sftp/`, `Connections/FileServers/`, `agents/tools/sftp-check/` |
+| [ftp](ftp.md) | FTP / FTPS | `Connections/Ftp/`, `agents/tools/ftp-check/` |
+| [transfers](transfers.md) | copy / move between the library and connections | `Core/Transfers/`, `TransferEndpoints` |
+| [sync-research](sync-research.md) | other sync tools compared, design inputs | `Core/Transfers/` |
+| [sync-jobs](sync-jobs.md) | saved sync jobs: runs, mirror, dry run, schedules | `Core/Sync/`, `SyncJobEndpoints`, `app/sync/` |
+
+Listing and getting around:
+
+| Note | Covers | Code |
+|---|---|---|
+| [listing-page](listing-page.md) | listing state, navigation, dialogs, infinite scroll | `app/library/`, `LibraryBrowser` |
+| [position-restore](position-restore.md) | scroll restore, same-URL reloads | `items/listing-position.ts` |
+| [folder-navigation](folder-navigation.md) | up / previous / next folder | `LibraryBrowser.Siblings` |
+| [folder-covers](folder-covers.md) | folder cards with pictures | `LibraryBrowser.Covers`, `CoversService` |
+| [location-bar](location-bar.md) | compact sticky location bar | `app/library/location/` |
+| [scroll-progress](scroll-progress.md) | position counter in the listing | `ScrollProgressComponent` |
+| [scrollbar-gutter](scrollbar-gutter.md) | stable scrollbar gutter | `styles/base/page.css` |
+| [quick-links](quick-links.md) | each user's quick links | `QuickLinkService`, `app/library/quick-links/` |
+| [dashboard](dashboard.md) | the dashboard page, widgets, start page setting | `app/dashboard/`, `StartPage` |
+| [recent-files](recent-files.md) | each account's last files opened | `RecentFileService`, `RecentFileEndpoints` |
+| [home-folder](home-folder.md) | each account's home folder per space | `HomeFolderService`, `app/library/home-folder/` |
+| [selection-and-keys](selection-and-keys.md) | selection, the selection bar, arrow keys | `ListingStore`, `listing-keys.ts` |
+| [overflow-menus](overflow-menus.md) | narrow screens: button rows with "⋯", phone layouts | `menus/overflow-row.ts`, `styles/overflow.css` |
+| [context-menu](context-menu.md) | the app's right-click menu | `menus/context-menu.ts`, `ItemMenu`, `FolderMenu` |
+| [theme](theme.md) | light/dark before first paint | `theme-boot.ts`, `ThemeService` |
+| [notifications](notifications.md) | notification centre, toasts kept, task endings | `Notifications`, `ToastService`, `TaskEndings` |
+| [change-feed](change-feed.md) | folder changes told to open listings (SSE) | `ChangeEndpoints`, `change-feed.service.ts` |
+| [copy-paths](copy-paths.md) | copying full server paths | `CopyPathService` |
+
+Index, search, tags:
+
+| Note | Covers | Code |
+|---|---|---|
+| [indexing](indexing.md) | scans, removing folders from the index, scan as you go | `Core/Indexing/`, `ListingIndexer` |
+| [folder-exclusions](folder-exclusions.md) | folders kept out of scans, trickplay, thumbnails | `FolderExclusions`, `ScanEndpoints` |
+| [not-indexed-marks](not-indexed-marks.md) | fading files not in the index | `AttachIndexDataAsync`, `styles/items.css` |
+| [resolution](resolution.md) | width/height, HR/LR marks, `w:`/`h:`/`r:` | `MediaDimensions`, `Core/Search/` |
+| [duration](duration.md) | durations, badges, `d:` | `MediaDimensions`, `DirectoryIndexer` |
+| [search-terms](search-terms.md) | query language, negation rule, quirks | `Core/Search/` |
+| [search-sort](search-sort.md) | sorts, keyset cursors, match count | `FileSearchService` |
+| [search-explain](search-explain.md) | live wording of the query | `library/search-explain/` |
+| [search-history](search-history.md) | last searches per browser | `search-history.service.ts` |
+| [tags](tags.md) | tag model, tag dialogs, picker | `Core/Tagging/`, `app/tags/` |
+| [scope-tagging](scope-tagging.md) | tagging a whole folder or search | `ScopeTagger`, `ScopeTagsDialog` |
+| [default-tags](default-tags.md) | default tags of folders | `FolderDefaultTags`, `DirectoryIndexer.NewEntry` |
+| [missing-files](missing-files.md) | missing tagged files, relink | `Core/FileTracking/` |
+| [duplicates](duplicates.md) | duplicate groups and removal | `DuplicateFinder`, `DuplicateRemover` |
+| [similar-videos](similar-videos.md) | video fingerprints and matching | `VideoFingerprint`, `VideoMatcher` |
+
+Media, viewers, players:
+
+| Note | Covers | Code |
+|---|---|---|
+| [thumbnails](thumbnails.md) | thumbnail cache, previews, caching headers | `Core/Thumbnails/`, `PreviewsService` |
+| [trickplay](trickplay.md) | timeline sheets, passes | `Core/Trickplay/`, `TrickplayWorker` |
+| [hover-preview](hover-preview.md) | trickplay on hover / hold | `TrickplayHoverService` |
+| [animated-hover](animated-hover.md) | large animated images played on hover | `ImageAnimation`, `AnimatedHoverService` |
+| [picture-zoom](picture-zoom.md) | pictures in the viewer: size, drag, pinch | `library/viewer/viewer.component.ts` |
+| [picture-editor](picture-editor.md) | browser edits, server saves | `app/editor/`, `Core/Editing/`, `EditorEndpoints` |
+| [video-player](video-player.md) | shared player, size, cinema mode | `app/player/` |
+| [video-streams](video-streams.md) | ffmpeg conversion while playing | `Core/Streaming/` |
+| [external-player](external-player.md) | external player links, file tokens | `FileLinks`, `PlayerOptions` |
+| [data-server](data-server.md) | serving files from another server | `DataServerUrl` |
+| [text-viewer](text-viewer.md) | format registry, text files in the viewer | `app/formats/`, `TextCodec`, `TextEndpoints` |
+| [text-editor](text-editor.md) | editing and saving text files | `text-session.ts`, `FileContent.OverwriteAsync` |
+| [reading-preferences](reading-preferences.md) | reading settings of text, the `view?path=` page | `app/formats/reading/`, `view-page.component.ts` |
+| [markdown-viewer](markdown-viewer.md) | Markdown rendered safely | `app/formats/markdown/` |
+| [json-viewer](json-viewer.md) | JSON as a tree | `app/formats/json/` |
+| [csv-viewer](csv-viewer.md) | CSV / TSV as a table, virtual rows | `app/formats/csv/`, `formats/virtual-rows.ts` |
+| [subtitles-viewer](subtitles-viewer.md) | SRT / VTT cues next to the video | `app/formats/subtitles/`, `Core/Files/TextFiles/Subtitles` |
+| [pdf-viewer](pdf-viewer.md) | PDF with pdf.js bundled | `app/formats/pdf/`, `angular.json` |
+| [epub-reader](epub-reader.md) | EPUB with epub.js | `app/formats/epub/`, `EpubEntries`, `EpubEndpoints` |
+| [flash-viewer](flash-viewer.md) | Flash movies played by Ruffle | `app/formats/flash/`, `FlashLinks`, `FlashEndpoints` |
+| [archive-viewer](archive-viewer.md) | exploring archives in the viewer | `ExploreEndpoints`, `ArchiveCatalogs`, `app/formats/archive/` |
+
+File operations:
+
+| Note | Covers | Code |
+|---|---|---|
+| [new-folder-and-rename](new-folder-and-rename.md) | new folder, rename, item menu, F2 / Shift+N | `FileOperations`, `FileEndpoints`, `app/files/name.dialog.ts` |
+| [batch-rename](batch-rename.md) | several items renamed at once | `app/files/batch-rename.dialog.ts` |
+| [trash](trash.md) | delete, trash, restore, purge task | `Trash`, `FileTree`, `app/files/deleting/delete.dialog.ts` |
+| [previous-versions](previous-versions.md) | versions kept in the trash when saved over | `PreviousVersions`, `VersionEndpoints` |
+| [undo](undo.md) | Ctrl+Z, the tab's history of actions | `UndoHistory`, `MadeUndo`, `app.ts` |
+| [move-and-copy](move-and-copy.md) | move/copy jobs, name clashes, clipboard, drops | `FileJobs`, `FileJobAccess`, `app/files/transfers/file-transfers.ts` |
+| [uploads](uploads.md) | resumable chunked uploads, folder uploads | `Uploads`, `UploadEndpoints`, `app/files/uploads/uploads.ts` |
+| [archives](archives.md) | downloads as one streamed zip, one-time links | `Archives`, `ArchiveEndpoints`, `ArchiveLinks` |
+| [compression](compression.md) | zips made in the library (`ZipWriter`) | `ZipWriter`, `JobCompressions`, `files/archives/compress.dialog.ts` |
+| [archive-extraction](archive-extraction.md) | extracting archives | `ArchiveExtractor`, `JobExtractions`, `files/archives/extract.dialog.ts` |
+| [archive-reading](archive-reading.md) | reading zip/7z/rar/tar without unpacking, catalogs | `Core/Files/Compression/` |
+| [properties](properties.md) | properties sheet, folder totals, checksums | `Properties`, `PropertyJobs`, `PropertyEndpoints` |
+| [storage-usage](storage-usage.md) | space used and free, the sidebar's bar | `DiskSpace`, `StorageEndpoints`, `StorageUsageCache` |
+| [partial-files](partial-files.md) | items being written (`.sfe-partial`), their progress | `PartialItems`, `ItemsBeingWritten`, `files/partial-files.ts` |
+| [file-names](file-names.md) | names refused, keep-both names, portable names | `Core/Files/FileChanges/FileNames` |
+| [work-folder](work-folder.md) | `.sfe` at the root or the server's data folder | `WorkFolder`, `LibraryPaths.TryResolve` |
+| [path-moves](path-moves.md) | what follows a rename (index, settings, caches…) | `PathMoves` |
+
+Background work:
+
+| Note | Covers | Code |
+|---|---|---|
+| [background-tasks](background-tasks.md) | jobs, run history, run logs | `Core/Tasks/`, `app/tasks/` |
+| [schedules](schedules.md) | task schedules | `TaskScheduleService`, `ScheduleCalculator` |
+| [logs](logs.md) | server log: capture, files, search, rights | `Core/Logs/`, `AuditLogWorker`, `app/logs/` |
+| [keep-alive](keep-alive.md) | network library folders pinged | `Core/KeepAlive/`, `KeepAliveWorker` |

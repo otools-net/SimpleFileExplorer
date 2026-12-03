@@ -20,14 +20,41 @@ Then open `http://<the host>:8080`, enter the setup code, and create the adminis
 The repository's `docker-compose.yml` does the same with `docker compose up -d`; its comments show the optional
 settings below.
 
+The repository's [docker/](../docker/README.md) folder has a compose example for each of these setups: PostgreSQL,
+https behind Caddy, https behind Traefik, a reverse proxy on the host, several libraries, and e-mail.
+
+### Behind a reverse proxy
+
+`-p 8080:8080` publishes SFE's plain-http port on every address of the host, and Docker's published ports pass by
+the host's firewall (ufw included): on a host with a public address, anyone reaches SFE without https, beside the
+proxy. With a reverse proxy on the host, publish the port on the host's loopback only, and trust Docker's networks
+(seen from inside the container, the host's proxy comes from there):
+
+```sh
+docker run -d --name sfe -p 127.0.0.1:8080:8080 \
+  -e Sfe__Security__TrustedProxies__0=172.16.0.0/12 \
+  -e Sfe__Security__RequireHttps=true \
+  -v sfe-data:/data -v /srv/media:/library \
+  ghcr.io/otools-net/sfe:latest
+```
+
+The compose file has the same lines, commented. A proxy in another container of the same compose file needs no
+published port at all: the [caddy](../docker/caddy/docker-compose.yml) and
+[traefik](../docker/traefik/docker-compose.yml) examples show this. [Putting SFE on the internet](administration/internet.md) has the proxies' blocks and the rest
+of the checklist.
+
 ### Image tags
 
 | Tag | What |
 |---|---|
 | `latest` | The last release |
-| `1.80.0` | That release, never changed: pin it to update only when you choose |
+| `1.80.0` | That release: pin it to update only when you choose |
 | `1.80` | The last fix of 1.80 |
 | `edge` | The work not released yet (each change to the main branch): to try, not for your library |
+
+The last release (`latest` and its two tags) is built again every week from the same source, on the newest base
+system and ffmpeg: `docker compose pull` then brings their security fixes without changing SFE. Older versions'
+tags stay as they were.
 
 ### Building it yourself
 
@@ -64,8 +91,8 @@ docker run -d --name sfe -p 8080:8080 \
 - The image has `/database`, `/cache` and `/logs` ready (owned by SFE's user), so a named volume mounted there starts
   writable. Any other path works too if SFE's user can write it; the container stops at once, saying which folder, when
   it can't.
-- SFE's own settings win over these variables when given: `ConnectionStrings__Sfe` (e.g. SQL Server, with
-  `Sfe__Database__Provider=SqlServer`), `Sfe__Thumbnails__CacheDirectory`, `Sfe__Logs__Directory`.
+- SFE's own settings win over these variables when given: `ConnectionStrings__Sfe` (e.g. SQL Server or PostgreSQL,
+  with `Sfe__Database__Provider=SqlServer` or `Postgres`: [below](#with-postgresql)), `Sfe__Thumbnails__CacheDirectory`, `Sfe__Logs__Directory`.
 - **Moving them later:** stop the container and move the files first. A new `SFE_DATABASE_DIR` without `sfe.db` in it
   starts an empty install (accounts, tags and index gone from view, though the old file stays where it was). A new
   `SFE_CACHE_DIR` only costs time: thumbnails and trickplay are made again.
@@ -95,13 +122,53 @@ always wins over the file. The usual ones:
   allow their parent (`/libraries`). By default only folders inside the library.
 - `Sfe__Security__TrustedProxies__0`: a reverse proxy on another address than the container's own (e.g. the Docker
   network `172.16.0.0/12`), so that sign-in limits see the visitors' addresses
-  ([reverse proxy](installation.md#reaching-it-from-outside-https-and-a-reverse-proxy)); with https,
+  ([Putting SFE on the internet](administration/internet.md#in-docker)); with https,
   `Sfe__Security__RequireHttps=true`.
-- `ConnectionStrings__Sfe` and `Sfe__Database__Provider=SqlServer`: SQL Server instead of the built-in SQLite database.
+- `ConnectionStrings__Sfe` and `Sfe__Database__Provider=SqlServer` or `Postgres`: SQL Server or PostgreSQL instead of
+  the built-in SQLite database ([below](#with-postgresql)).
 - `TZ`: the time zone of schedules and logs (default UTC).
 
 To change the library folder later, change the `/library` mount (or `Sfe__Root`) and restart: the page can't, the
 server being External.
+
+### With PostgreSQL
+
+A compose file with a PostgreSQL service next to SFE (15 or later; [Database](configuration.md#database)):
+
+```yaml
+services:
+  sfe:
+    image: ghcr.io/otools-net/sfe:latest
+    ports: ['8080:8080']
+    volumes:
+      - sfe-data:/data
+      - /srv/media:/library
+    environment:
+      Sfe__Database__Provider: Postgres
+      ConnectionStrings__Sfe: Host=db;Database=sfe;Username=sfe;Password=change-me
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: sfe
+      POSTGRES_PASSWORD: change-me
+    volumes:
+      - sfe-db:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'sfe']
+      interval: 5s
+      retries: 12
+volumes:
+  sfe-data:
+  sfe-db:
+```
+
+SFE creates its databases (`sfe`, then `sfe_<short name>` for each further space) on the first start. Back them up
+with `pg_dump` (`docker compose exec db pg_dump -U sfe -Fc sfe > sfe.dump`, and each space's database):
+SFE's own backup holds the settings, not PostgreSQL's data ([Backup](administration/system.md#backup)). Images
+`postgres` 18 and later keep their data under `/var/lib/postgresql` (earlier ones: `/var/lib/postgresql/data`).
 
 ## Updating
 

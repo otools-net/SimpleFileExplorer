@@ -1,0 +1,144 @@
+/* The page itself: boxes, scrollbars, text, links, fields, icons and the focus ring. */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* The scrollbar's room is always kept: the grid's rows are as tall as the page is wide, so a listing that overflows
+   only at full width got a scrollbar, fitted once narrowed by it, and kept it with nothing to scroll. */
+html {
+    scroll-padding-top: calc(var(--topbar-h) + var(--location-strip-h) + 8px);
+    scrollbar-gutter: stable;
+}
+
+/* A fixed box (an open modal dialog too) stops short of the scrollbar and of that room: while a phone's sheet at the
+   bottom is open (a menu or popup: phone-sheets.css, a dialog: trickplay/phones.css), the page behind it doesn't
+   scroll, so both go and the sheet and its backdrop cover the whole width. The page keeps the scrollbar's width as
+   padding (`--scrollbar-w`, scrollbar-width.ts): wider, its names would wrap less and its end come closer, and that
+   scroll closes the item menu. */
+
+/* On a touch screen the root is left alone (its `overflow: hidden` brought back Android Chrome's address bar and the
+   bars at the bottom jumped, as for phone-sheets.css): a finger can't pan the dialog (its head, foot and backdrop,
+   which touches reach as the dialog) and its body's scrolling stops at its ends. The wheel ignores both: with a mouse
+   the root is held. */
+@media (max-width: 760px) {
+    dialog.sheet {
+        touch-action: none;
+    }
+    dialog.sheet .sheet-body {
+        overscroll-behavior: contain;
+    }
+}
+
+@media (max-width: 760px) and (any-pointer: fine) {
+    html:has(dialog.sheet[open]) {
+        overflow: hidden;
+        scrollbar-gutter: auto;
+        padding-right: var(--scrollbar-w, 0px);
+    }
+}
+
+/* The viewer covers the whole screen at any width: the page's scrollbar (and its room) go the same way. Its sideways
+   swipes go to the next or previous file: not to the browser's own swipe back (Chrome went back a page, leaving the
+   viewer and the listing, on a swipe to the previous file). */
+html:has(dialog.viewer[open]) {
+    overflow: hidden;
+    scrollbar-gutter: auto;
+    padding-right: var(--scrollbar-w, 0px);
+    overscroll-behavior-x: none;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.45 var(--font);
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+/* A link inside a line of text is underlined: not told apart by its colour alone (WCAG 1.4.1; e2e a11y.spec.ts). */
+p a:not([class]) {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+/*
+ * A select without a style of its own (in a card's row, beside a heading): the app's colours, border and about the
+ * height of a small button, not the browser's own box. Forms, toolbars and the sort box style theirs over this.
+ */
+select {
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 400;
+    cursor: pointer;
+}
+select:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* Touch screens: iOS zooms the whole page into a field whose text is under 16 px when it gets the focus, and leaves
+   it zoomed (e2e `expectNoZoomOnFocus`). Over the fields' own sizes (`font: inherit` in a 12 px status bar...). */
+@media (pointer: coarse) {
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
+    select,
+    textarea {
+        font-size: max(16px, 1em) !important;
+    }
+}
+/* Touch-only screens: holding an element with an app menu opens it (context-menu.ts, `holdStart`); iOS's link preview
+   and text selection would take the hold first. */
+@media (hover: none) and (pointer: coarse) {
+    [data-menu-target] {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+}
+code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+}
+[hidden] {
+    display: none !important;
+}
+
+.icon {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}

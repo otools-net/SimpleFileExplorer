@@ -4,8 +4,9 @@ using Otools.Net.Sfe.Core.Paths;
 namespace Otools.Net.Sfe.Core.KeepAlive;
 
 /// <summary>
-/// Whether a folder is on a network share, so that <see cref="KeepAliveMode.Auto"/> keeps only those alive. Links and
-/// junctions are followed first (<see cref="LibraryPaths.RealPath"/>): a local folder leading to a share counts.
+/// Whether a folder is on a network share, so that <see cref="Options.Server.KeepAliveMode.Auto"/> keeps only those
+/// alive. Links and junctions are followed first (<see cref="LibraryPaths.RealPath(string)"/>): a local folder leading
+/// to a share counts.
 /// </summary>
 /// <remarks>It touches the file system (links, a share's root): call it off the request and loop threads.</remarks>
 public static class NetworkFolders
@@ -32,6 +33,7 @@ public static class NetworkFolders
         "fuse.s3fs",
     };
 
+    /// <summary>Whether <paramref name="path"/> is on a network share or a network file system.</summary>
     public static bool IsNetwork(string path)
     {
         var real = LibraryPaths.RealPath(path);
@@ -57,6 +59,7 @@ public static class NetworkFolders
     /// The file system type of the mount holding <paramref name="path"/> (the deepest mount point containing it).
     /// </summary>
     /// <param name="mountInfo">The text of <c>/proc/self/mountinfo</c>.</param>
+    /// <param name="path">The full path.</param>
     internal static string? FileSystemTypeAt(string mountInfo, string path)
     {
         string? best = null;

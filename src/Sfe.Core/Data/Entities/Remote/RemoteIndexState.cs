@@ -18,6 +18,7 @@ public sealed class RemoteIndexState
     /// <summary>A hash of the provider's account it was indexed from (never the account itself).</summary>
     public string? AccountKey { get; set; }
 
+    /// <summary>Listing the connection, or following its changes.</summary>
     public RemoteIndexPhase Phase { get; set; }
 
     /// <summary>The number of the current full listing: rows it did not see are dropped when it ends.</summary>

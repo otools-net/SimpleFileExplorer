@@ -7,6 +7,11 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
   `Many photos/`: 600 copies of a 20 KB photo, made per run), starts the app on :5181 (External mode, SQLite) through
   Playwright's `webServer`, which stops it after; `setup/global-setup.ts` makes `admin` and `sam`, scans, saves their
   sign-ins. `SFE_E2E_SKIP_BUILD=1` reuses the build: ~10 s instead of ~45 s before the first test.
+- The full set (2026-12-01): 502 passed, `smoke.spec` on `desktop` failed once (the item menu didn't open) and passed
+  three times alone: a flake under load.
+- Accounts of the global setup: `admin`, `sam` (the specs' shared sessions: never end them everywhere), `pat` (signed
+  out everywhere by `accounts.spec`), `tess` (has a second step; its secret beside the auth files; a code works once,
+  so a spec waits for the next time step when another device took it: `fixtures/totp.ts`).
 - Devices (projects): `android` (Pixel 7, Edge), `android-small` (360 px), `android-slow` (CPU 4× slower, only
   `@timing` specs), `iphone` (WebKit, iPhone 13), `landscape` (800×360: menus are popups, not sheets), `desktop`
   (only `@desktop` specs).
@@ -52,7 +57,7 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
   box. `filter({ visible: true })` means CSS-visible, not on screen: pick by `boundingBox`.
 - A horizontal swipe with nothing to scroll sideways is Chrome's swipe back (overscroll history navigation): in the
   viewer it left the page (`about:blank` in a test: the document gone, `window` globals undefined). Fixed with
-  `overscroll-behavior-x: none` while the viewer is open (base.css).
+  `overscroll-behavior-x: none` while the viewer is open (base/page.css).
 - Helpers besides touch and timing: `layout.ts` (`expectFitsScreen`, `expectNothingCut`: controls cut by a box that
   doesn't scroll or past the screen's edge, an ellipsis and a sideways scroller being fine; `expectTapTargets`;
   `expectNoZoomOnFocus`), `viewport.ts` (`setAddressBar`, `openKeyboard` + `expectFocusedFieldShown`, `turn`,
@@ -160,3 +165,11 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
   compare with `android-slow` (~70 ms median at 4× CPU).
 - Playwright's experimental Android support (`_android`, a real phone over adb) for the `@smoke` set.
 - Visual comparisons (`toHaveScreenshot`) for sheets and bars, once the layout is stable.
+
+## Gotchas met in the 2.0 work
+
+- A failure's folder (`<tmp>/sfe-e2e/results`) is rewritten by the next run: copy it before running again.
+- `landscape` (800 × 360) gets the wide layouts (admin page, help at > 760 px): a spec on phones that needs the
+  phone layout locates both places or checks which one shows.
+- Specs opening `./` (the address alone) get the listing only because the library's start page is set to
+  `root`; a docs-screenshots scene opens `?path=` for the same reason: a new one does the same.

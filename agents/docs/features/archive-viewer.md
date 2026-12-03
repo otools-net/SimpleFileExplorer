@@ -1,9 +1,9 @@
 # Archive viewer (exploring archives)
 
-Code: server `Api/Endpoints/ExploreEndpoints.cs` (`api/files/explore`), `ArchiveCatalogs` (store) in
+Code: server `Api/Endpoints/ArchiveFiles/ExploreEndpoints.cs` (`api/files/explore`), `ArchiveCatalogs` (store) in
 `Core/Files/Compression/`, `ArchivesConfig` in `ConfigEndpoints.cs`; client `app/formats/archive/archive-view.component.ts`,
-`ARCHIVE_FORMAT` / `isExplorable` / `setArchives` in `formats/formats.ts`, `pathToken` in `core/paths.ts`, the archive part of
-`styles/reader.css`. Tests: `ExploreRouteTests`, `ArchiveCatalogsTests`, `archive-view.component.spec.ts`, rows in
+`ARCHIVE_FORMAT` in `formats/formats.ts`, `isExplorable` / `setArchives` in `formats/archive-files.ts`, `pathToken` in `core/paths.ts`, the archive part of
+`styles/reader/archive.css`. Tests: `ExploreRouteTests`, `ArchiveCatalogsTests`, `archive-view.component.spec.ts`, rows in
 `formats.spec.ts`; real app: `agents/tools/visual-check/archive-viewer.mjs`; docs scene `archive`. User docs:
 `docs/user-guide/archives.md`. The core (formats, names, catalogs): [archive-reading](archive-reading.md).
 

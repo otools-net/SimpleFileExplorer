@@ -2,11 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Data;
-using Otools.Net.Sfe.Core.FileTracking;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Browsing;
 using Otools.Net.Sfe.Core.Paths;
-using Otools.Net.Sfe.Core.Search;
 using Otools.Net.Sfe.Core.Tagging;
 
 namespace Otools.Net.Sfe.Core.Indexing;
@@ -15,7 +14,7 @@ namespace Otools.Net.Sfe.Core.Indexing;
 /// Mirrors a folder tree into the file index.
 /// Folders are processed breadth-first, a bounded number at a time, each with its own DbContext.
 /// </summary>
-public sealed class DirectoryIndexer(
+public sealed partial class DirectoryIndexer(
     IDbContextFactory<SfeDbContext> dbFactory,
     LibraryBrowser browser,
     MediaClassifier classifier,
@@ -38,6 +37,7 @@ public sealed class DirectoryIndexer(
     private const int SaveBatchSize = 1000;
 
     /// <summary>A folder to visit.</summary>
+    /// <param name="Path">Its full path, as reached (through links).</param>
     /// <param name="RealPath">Physical location once symbolic links/junctions on the way are resolved.</param>
     /// <param name="LinkParents">
     /// Real paths of the folders where a link was followed on the way here. With <paramref name="RealPath"/>,
@@ -45,6 +45,14 @@ public sealed class DirectoryIndexer(
     /// </param>
     private sealed record PendingDirectory(string Path, string RealPath, string[] LinkParents);
 
+    /// <summary>
+    /// Brings the index of <paramref name="fullPath"/> in line with the disk: its files, and its sub-folders level
+    /// by level when <paramref name="recursive"/>. A folder excluded from scans is left as it is.
+    /// </summary>
+    /// <param name="fullPath">The folder.</param>
+    /// <param name="recursive">Also index every folder below it.</param>
+    /// <param name="progress">Counts what is done, as the scan's status shows it.</param>
+    /// <param name="cancellationToken">Stops the indexing.</param>
     public async Task IndexAsync(
         string fullPath,
         bool recursive,
@@ -69,33 +77,46 @@ public sealed class DirectoryIndexer(
         while (level.Count > 0)
         {
             var next = new List<PendingDirectory>();
-            await Parallel.ForEachAsync(level, parallel, async (directory, ct) =>
-            {
-                progress.CurrentDirectory = directory.Path;
-                try
-                {
-                    var children = await IndexDirectoryAsync(directory, progress, ct);
-                    if (recursive)
-                    {
-                        lock (next)
-                            next.AddRange(children);
-                        progress.AddQueued(children.Count);
-                    }
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    progress.AddError();
-                    logger.LogWarning(ex, "Failed to index {Directory}", directory.Path);
-                }
-
-                progress.AddQueued(-1);
-                progress.AddDirectory();
-            });
+            await Parallel.ForEachAsync(level, parallel, (directory, ct) =>
+                TryVisitAsync(directory, recursive ? next : null, progress, ct)
+            );
 
             level = next;
         }
 
         progress.CurrentDirectory = null;
+    }
+
+    /// <summary>
+    /// Indexes one folder of a level, adding its sub-folders to <paramref name="next"/> (none when null); a failure is
+    /// counted and logged, the scan goes on.
+    /// </summary>
+    private async ValueTask TryVisitAsync(
+        PendingDirectory directory,
+        List<PendingDirectory>? next,
+        ScanProgress progress,
+        CancellationToken cancellationToken
+    )
+    {
+        progress.CurrentDirectory = directory.Path;
+        try
+        {
+            var children = await IndexDirectoryAsync(directory, progress, cancellationToken);
+            if (next is not null)
+            {
+                lock (next)
+                    next.AddRange(children);
+                progress.AddQueued(children.Count);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            progress.AddError();
+            logger.LogWarning(ex, "Failed to index {Directory}", directory.Path);
+        }
+
+        progress.AddQueued(-1);
+        progress.AddDirectory();
     }
 
     /// <summary>Synchronizes one folder and its files; returns the sub-folders to visit.</summary>
@@ -123,15 +144,8 @@ public sealed class DirectoryIndexer(
         await db.SaveChangesAsync(cancellationToken);
 
         var defaults = await defaultTags.ForFolderAsync(directoryInfo.FullName, cancellationToken);
-        await SynchronizeFilesAsync(
-            db,
-            directory.Id,
-            directoryInfo,
-            defaults,
-            maxPathLength,
-            progress,
-            cancellationToken
-        );
+        var files = new FolderFiles(db, directory.Id, directoryInfo, defaults, maxPathLength, progress);
+        await SynchronizeFilesAsync(files, cancellationToken);
 
         var subDirectories = new List<PendingDirectory>();
         // Folders excluded from scans: not visited, and what the index has of them stays.
@@ -159,118 +173,6 @@ public sealed class DirectoryIndexer(
 
         return subDirectories;
     }
-
-    /// <summary>
-    /// Adds the given files (and their folders) to the index when they are missing, without synchronizing the rest
-    /// of their folders: tagging a file of a folder holding a million files must not index the whole folder.
-    /// </summary>
-    /// <returns>Index id of each file that is (now) indexed; ignored files and too long paths are left out.</returns>
-    public async Task<Dictionary<string, int>> IndexFilesAsync(
-        IReadOnlyCollection<string> fullPaths,
-        CancellationToken cancellationToken = default
-    )
-    {
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var ids = await FileIdsAsync(db, fullPaths, cancellationToken);
-        var missing = fullPaths.Where(f => !ids.ContainsKey(f)).ToList();
-        if (missing.Count == 0)
-            return ids;
-
-        foreach (var folder in missing.GroupBy(f => Path.GetDirectoryName(f)!, LibraryPaths.PathComparer))
-        {
-            for (var attempt = 1; ; attempt++)
-            {
-                try
-                {
-                    await AddFilesAsync(db, new DirectoryInfo(folder.Key), folder.ToList(), cancellationToken);
-                    break;
-                }
-                catch (DbUpdateException) when (attempt == 1)
-                {
-                    // A scan running at the same time added the folder or some of the files first: start again
-                    // from its rows.
-                }
-                finally
-                {
-                    db.ChangeTracker.Clear();
-                }
-            }
-        }
-
-        return await FileIdsAsync(db, fullPaths, cancellationToken);
-    }
-
-    /// <summary>
-    /// Reads again what the index keeps of a file whose content changed in place (an editor saved it): size, times, and
-    /// its fingerprint when the scans compute them (duplicates are found by size and fingerprint). Its id, tags and
-    /// everything else stay; a file the index doesn't have stays out of it.
-    /// </summary>
-    public async Task RefreshFileAsync(string fullPath, CancellationToken cancellationToken = default)
-    {
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var entry = await db.Files.FirstOrDefaultAsync(f => f.FullName == fullPath, cancellationToken);
-        var file = new FileInfo(fullPath);
-        if (entry is null || !file.Exists)
-            return;
-        await CopyAsync(
-            file,
-            entry,
-            fingerprint: Scan.ComputeHashes,
-            resolution: ReadsResolution(file),
-            cancellationToken
-        );
-        // The old content's fingerprint would group it with its former duplicates.
-        if (!Scan.ComputeHashes)
-            entry.Sha1 = null;
-        await db.SaveChangesAsync(cancellationToken);
-    }
-
-    private async Task AddFilesAsync(
-        SfeDbContext db,
-        DirectoryInfo folder,
-        List<string> files,
-        CancellationToken cancellationToken
-    )
-    {
-        var maxPathLength = db.PathLengthLimit;
-        if (!folder.Exists || IsIgnoredDirectory(folder) || !IsStorable(folder.FullName, maxPathLength))
-            return;
-
-        var directory = await FindOrCreateDirectoryAsync(db, folder, cancellationToken);
-        await db.SaveChangesAsync(cancellationToken);
-
-        var indexed = await FileIdsAsync(db, files, cancellationToken);
-        var defaults = await defaultTags.ForFolderAsync(folder.FullName, cancellationToken);
-        foreach (var path in files.Where(f => !indexed.ContainsKey(f)))
-        {
-            var file = new FileInfo(path);
-            if (!file.Exists || IsIgnoredFile(file) || !IsStorable(file.FullName, maxPathLength))
-                continue;
-            var entry = NewEntry(file.FullName, directory.Id, defaults);
-            await CopyAsync(
-                file,
-                entry,
-                fingerprint: Scan.ComputeHashes,
-                resolution: ReadsResolution(file),
-                cancellationToken
-            );
-            db.Files.Add(entry);
-        }
-
-        await db.SaveChangesAsync(cancellationToken);
-    }
-
-    private static async Task<Dictionary<string, int>> FileIdsAsync(
-        SfeDbContext db,
-        IReadOnlyCollection<string> fullPaths,
-        CancellationToken cancellationToken
-    ) =>
-        (
-            await db
-                .Files.Where(f => fullPaths.Contains(f.FullName))
-                .Select(f => new { f.FullName, f.Id })
-                .ToListAsync(cancellationToken)
-        ).ToDictionary(f => f.FullName, f => f.Id, LibraryPaths.PathComparer);
 
     /// <summary>
     /// Describes a sub-folder to visit, or returns null when it is a symbolic link (or junction) leading back to a
@@ -354,146 +256,10 @@ public sealed class DirectoryIndexer(
             TagLinks = [.. defaults.Select(tagId => new FileTag { TagId = tagId })],
         };
 
-    private async Task SynchronizeFilesAsync(
-        SfeDbContext db,
-        int directoryId,
-        DirectoryInfo info,
-        int[] defaults,
-        int? maxPathLength,
-        ScanProgress progress,
-        CancellationToken cancellationToken
-    )
-    {
-        // Only what the comparison needs, untracked: a folder can hold a million files.
-        var indexed = await db
-            .Files.AsNoTracking()
-            .Where(f => f.DirectoryId == directoryId)
-            .Select(f => new IndexedFile(
-                f.Id,
-                f.FullName,
-                f.Size,
-                f.LastWriteTime,
-                f.Sha1,
-                f.Width,
-                f.Height,
-                f.Duration
-            ))
-            .ToDictionaryAsync(f => f.FullName, LibraryPaths.PathComparer, cancellationToken);
-
-        var pending = 0;
-        var seen = new HashSet<string>(LibraryPaths.PathComparer);
-        foreach (var file in info.EnumerateFiles("*", browser.EnumerationOptions))
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            if (IsIgnoredFile(file))
-                continue;
-
-            if (!IsStorable(file.FullName, maxPathLength))
-            {
-                logger.LogWarning("Skipping {File}: path longer than {Max} characters", file.FullName, maxPathLength);
-                continue;
-            }
-
-            seen.Add(file.FullName);
-            indexed.TryGetValue(file.FullName, out var known);
-
-            var changed =
-                known is null || known.Size != file.Length || !SameTimestamp(known.LastWriteTime, file.LastWriteTime);
-            var resolution = ReadsResolution(file);
-            if (
-                !changed
-                && (known!.Sha1 is not null || !Scan.ComputeHashes)
-                && (!LacksMediaProperties(file, known.Width, known.Duration) || !resolution)
-            )
-            {
-                continue;
-            }
-
-            FileEntry entry;
-            if (known is null)
-            {
-                entry = NewEntry(file.FullName, directoryId, defaults);
-                db.Files.Add(entry);
-            }
-            else
-            {
-                // Attached with its stored values, so that only the columns that change are written.
-                entry = new FileEntry
-                {
-                    Id = known.Id,
-                    FullName = known.FullName,
-                    DirectoryId = directoryId,
-                    Size = known.Size,
-                    LastWriteTime = known.LastWriteTime,
-                    Sha1 = known.Sha1,
-                    Width = known.Width,
-                    Height = known.Height,
-                    Duration = known.Duration,
-                };
-                db.Files.Attach(entry);
-            }
-
-            if (changed)
-            {
-                // The size and length of the old content no longer hold.
-                entry.Width = null;
-                entry.Height = null;
-                entry.Duration = null;
-            }
-
-            await CopyAsync(
-                file,
-                entry,
-                fingerprint: Scan.ComputeHashes && (changed || entry.Sha1 is null),
-                resolution: resolution && LacksMediaProperties(file, entry.Width, entry.Duration),
-                cancellationToken
-            );
-            progress.AddFile();
-
-            // Saved in batches: the work done on a huge folder is kept as it goes, and the change tracker stays small.
-            if (++pending >= SaveBatchSize)
-            {
-                await db.SaveChangesAsync(cancellationToken);
-                db.ChangeTracker.Clear();
-                pending = 0;
-            }
-        }
-
-        await db.SaveChangesAsync(cancellationToken);
-        db.ChangeTracker.Clear();
-
-        // By the names read, in this folder: a file renamed or moved meanwhile (its row follows it) is not removed.
-        var removed = indexed.Values.Where(f => !seen.Contains(f.FullName)).Select(f => f.FullName).ToList();
-        foreach (var batch in removed.Chunk(SaveBatchSize))
-        {
-            var files = db.Files.Where(f => f.DirectoryId == directoryId && batch.Contains(f.FullName));
-            progress.AddRemoved(
-                await MissingFileRecorder.DeleteAsync(
-                    db,
-                    files,
-                    files.ExecuteDeleteAsync,
-                    RememberMissing,
-                    cancellationToken
-                )
-            );
-        }
-    }
-
     /// <summary>
     /// Tagged files no longer found are kept for relinking (<see cref="FileTracking.RelinkService"/>).
     /// </summary>
     private bool RememberMissing => options.CurrentValue.FileTracking.Relink.Enabled;
-
-    private sealed record IndexedFile(
-        int Id,
-        string FullName,
-        long Size,
-        DateTime LastWriteTime,
-        string? Sha1,
-        int? Width,
-        int? Height,
-        double? Duration
-    );
 
     /// <summary>
     /// The resolution and duration of this file are wanted and can be read now (videos and audio need ffmpeg).
@@ -556,107 +322,6 @@ public sealed class DirectoryIndexer(
             logger.LogWarning(ex, "Cannot fingerprint {File}", file);
             return null;
         }
-    }
-
-    /// <summary>
-    /// Removes a folder, its sub-folders and (through cascade) their files from the index; tagged files are kept as
-    /// missing files first, a whole folder moving (or its drive missing) being the case relinking matters most for.
-    /// </summary>
-    private async Task<int> DeleteTreeAsync(SfeDbContext db, string fullName, CancellationToken cancellationToken) =>
-        await MissingFileRecorder.DeleteAsync(
-            db,
-            db.Files.Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, fullName)),
-            db.Directories.Where(
-                SearchPredicateBuilder.InTree<DirectoryEntry>(d => d.FullName, fullName)
-            ).ExecuteDeleteAsync,
-            RememberMissing,
-            cancellationToken
-        );
-
-    /// <summary>Removes a folder and everything below it from the index (see <see cref="DeleteTreeAsync"/>).</summary>
-    /// <returns>What the index held of the folder.</returns>
-    public async Task<IndexedFolderStats> RemoveTreeAsync(
-        string fullPath,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var stats = await GetStatsAsync(fullPath, cancellationToken);
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        await DeleteTreeAsync(db, Path.TrimEndingDirectorySeparator(Path.GetFullPath(fullPath)), cancellationToken);
-        return stats;
-    }
-
-    /// <summary>
-    /// Forgets what the index still holds at <paramref name="fullPath"/>, a folder (with what is below it) or a file
-    /// that is not on the disk any more: before a file or folder takes that name (<see cref="Files.PathMoves"/>).
-    /// Tagged files are kept as missing files, as by a scan.
-    /// </summary>
-    internal async Task ForgetAsync(string fullPath, CancellationToken cancellationToken = default)
-    {
-        var path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(fullPath));
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        await MissingFileRecorder.DeleteAsync(
-            db,
-            db.Files.Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, path)),
-            async ct =>
-                await db
-                    .Directories.Where(SearchPredicateBuilder.InTree<DirectoryEntry>(d => d.FullName, path))
-                    .ExecuteDeleteAsync(ct) + await db.Files.Where(f => f.FullName == path).ExecuteDeleteAsync(ct),
-            RememberMissing,
-            cancellationToken
-        );
-    }
-
-    /// <summary>
-    /// The index row of the folder <paramref name="fullPath"/>, made (with its own parent's link) when
-    /// <paramref name="create"/> and missing.
-    /// </summary>
-    /// <returns>null when it has none (and none was made: not asked, ignored, too long a path).</returns>
-    internal async Task<int?> FolderIdAsync(
-        SfeDbContext db,
-        string fullPath,
-        bool create,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(fullPath));
-        var id = await db
-            .Directories.Where(d => d.FullName == path)
-            .Select(d => (int?)d.Id)
-            .FirstOrDefaultAsync(cancellationToken);
-        var folder = new DirectoryInfo(path);
-        if (
-            id is not null
-            || !create
-            || !folder.Exists
-            || IsIgnoredDirectory(folder)
-            || !IsStorable(folder.FullName, db.PathLengthLimit)
-        )
-        {
-            return id;
-        }
-
-        var entry = await FindOrCreateDirectoryAsync(db, folder, cancellationToken);
-        await db.SaveChangesAsync(cancellationToken);
-        db.ChangeTracker.Clear();
-        return entry.Id;
-    }
-
-    /// <summary>What the index holds of a folder and its sub-folders.</summary>
-    public async Task<IndexedFolderStats> GetStatsAsync(string fullPath, CancellationToken cancellationToken = default)
-    {
-        var folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(fullPath));
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var files = db.Files.Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, folder));
-        return new IndexedFolderStats(
-            await db.Directories.AnyAsync(d => d.FullName == folder, cancellationToken),
-            await db.Directories.CountAsync(
-                SearchPredicateBuilder.InTree<DirectoryEntry>(d => d.FullName, folder),
-                cancellationToken
-            ),
-            await files.CountAsync(cancellationToken),
-            await files.CountAsync(f => f.TagLinks.Any(), cancellationToken)
-        );
     }
 
     private bool IsIgnoredDirectory(DirectoryInfo directory) =>

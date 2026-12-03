@@ -11,12 +11,12 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
-import { LibraryItem } from '../../core/models';
+import { LibraryItem } from '../../core/models/models';
 import { TextFile } from '../format.models';
 import { baseName } from '../../core/paths';
-import { readPreference, writePreference } from '../../core/preferences';
+import { readPreference, writePreference } from '../../core/browser/preferences';
 import { Rights } from '../../core/rights';
 import { IconComponent } from '../../shared/icon.component';
 import { FILE_VIEW_HOST, FileFormat, formatOf } from '../formats';
@@ -83,17 +83,17 @@ function itemAt(path: string): LibraryItem {
     templateUrl: './markdown-view.component.html',
 })
 export class MarkdownViewComponent {
-    readonly item = input.required<LibraryItem>();
-    readonly format = input<FileFormat | null>(null);
-    /** Opened ready to be changed (a new file, a copy just saved). */
-    readonly edit = input(false);
-
     private readonly api = inject(Api);
     private readonly fileSource = inject(FILE_SOURCE);
     protected readonly session = inject(TextSession);
     private readonly config = inject(ConfigService);
     private readonly fileHost = inject(FILE_VIEW_HOST);
     protected readonly reading = inject(ReadingService);
+
+    readonly item = input.required<LibraryItem>();
+    readonly format = input<FileFormat | null>(null);
+    /** Opened ready to be changed (a new file, a copy just saved). */
+    readonly edit = input(false);
     private readonly article = viewChild.required<ElementRef<HTMLElement>>('article');
     /** Inside the article: the document, at most the reading width (in characters of its body text). */
     private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
@@ -104,7 +104,7 @@ export class MarkdownViewComponent {
     protected readonly outline = signal(readPreference(MARKDOWN_OUTLINE_KEY) !== '0');
     protected readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
     protected readonly message = signal('');
-    protected readonly offerDownload = signal(false);
+    private readonly offerDownload = signal(false);
     protected readonly file = signal<TextFile | null>(null);
     protected readonly headings = signal<MarkdownHeading[]>([]);
     protected readonly externalImages = signal(0);
@@ -112,8 +112,6 @@ export class MarkdownViewComponent {
     /** The source's editor, made the first time the source is shown. */
     protected readonly sourceEditor = signal<TextEditor | null>(null);
     private renderLater: ReturnType<typeof setTimeout> | undefined;
-
-    protected readonly own = computed(() => this.reading.preferences().prose);
     /** The toolbar's buttons in its "⋯" menu, when they don't fit (the editing actions and the fields stay). */
     protected readonly more = {
         mode: (): MenuEntry => modesEntry(this.modes, this.mode(), (mode) => this.setMode(mode)),
@@ -131,6 +129,17 @@ export class MarkdownViewComponent {
         reading: (): MenuEntry =>
             readingEntry(this.panelOpen(), () => this.panelOpen.set(!this.panelOpen()), readingHint()),
     };
+
+    private readonly links: MarkdownLinks = this.fileSource.documents
+        ? { ...this.fileSource.documents.links, relative: this.fileSource.documents.path !== null }
+        : {
+              file: (path) => this.config.links.file(path),
+              view: (path) => this.config.links.view(path),
+              folder: (path) => `./?${new URLSearchParams(this.folderQuery(path))}`,
+              viewable: (path) => formatOf(itemAt(path)) !== null,
+          };
+
+    protected readonly own = computed(() => this.reading.preferences().prose);
     protected readonly externalLine = computed(() => externalImagesLine(this.externalImages()));
     protected readonly style = computed(() => this.reading.style('prose'));
     protected readonly downloadUrl = computed(() =>
@@ -140,26 +149,6 @@ export class MarkdownViewComponent {
         const file = this.session.file() ?? this.file();
         return file ? textDetails(file, 'Markdown') : '';
     });
-
-    private readonly links: MarkdownLinks = this.fileSource.documents
-        ? { ...this.fileSource.documents.links, relative: this.fileSource.documents.path !== null }
-        : {
-              file: (path) => this.config.urls()!.file(path),
-              view: (path) => this.config.urls()!.view(path),
-              folder: (path) => `./?${new URLSearchParams(this.folderQuery(path))}`,
-              viewable: (path) => formatOf(itemAt(path)) !== null,
-          };
-
-    /** A folder's listing: in the connection listed, when it is one. */
-    private folderQuery(path: string): Record<string, string> {
-        const place = this.config.place();
-        return place ? { c: String(place.id), path } : { path };
-    }
-
-    /** The path its relative links are resolved from: its own, or its place in its archive. */
-    private documentPath(item: LibraryItem): string {
-        return this.fileSource.documents?.path ?? item.path;
-    }
 
     constructor() {
         const abort = new AbortController();
@@ -214,38 +203,6 @@ export class MarkdownViewComponent {
             this.reading.linkFonts('prose');
             untracked(() => this.sourceEditor()?.remeasure());
         });
-    }
-
-    private async load(item: LibraryItem, cancel: AbortSignal): Promise<void> {
-        if (this.state() !== 'loading' || this.file()) return;
-        let file: TextFile;
-        try {
-            file = await this.fileSource.textFile(item, cancel);
-        } catch (error) {
-            if (cancel.aborted) return;
-            const failure = textFailure(error);
-            this.offerDownload.set(failure.offerDownload);
-            this.message.set(failure.message);
-            this.state.set('failed');
-            return;
-        }
-        if (cancel.aborted) return;
-        this.session.attach(item, file);
-        const rendered = this.render(file.text, this.documentPath(item));
-        this.file.set(file);
-        this.state.set('ready');
-        await rendered;
-        if (untracked(this.edit)) this.session.startEdit();
-    }
-
-    /** The document from its source (as loaded, or as typed). */
-    private async render(text: string, path: string): Promise<void> {
-        const rendered = renderMarkdown(text, path, this.links);
-        const article = this.content().nativeElement;
-        article.replaceChildren(rendered.fragment);
-        this.headings.set(rendered.headings);
-        this.externalImages.set(rendered.externalImages);
-        await highlightFences(article);
     }
 
     protected setMode(mode: MarkdownMode): void {
@@ -333,6 +290,49 @@ export class MarkdownViewComponent {
             event.preventDefault();
             editor.goToLine();
         }
+    }
+
+    /** A folder's listing: in the connection listed, when it is one. */
+    private folderQuery(path: string): Record<string, string> {
+        const place = this.config.place();
+        return place ? { c: String(place.id), path } : { path };
+    }
+
+    /** The path its relative links are resolved from: its own, or its place in its archive. */
+    private documentPath(item: LibraryItem): string {
+        return this.fileSource.documents?.path ?? item.path;
+    }
+
+    private async load(item: LibraryItem, cancel: AbortSignal): Promise<void> {
+        if (this.state() !== 'loading' || this.file()) return;
+        let file: TextFile;
+        try {
+            file = await this.fileSource.textFile(item, cancel);
+        } catch (error) {
+            if (cancel.aborted) return;
+            const failure = textFailure(error);
+            this.offerDownload.set(failure.offerDownload);
+            this.message.set(failure.message);
+            this.state.set('failed');
+            return;
+        }
+        if (cancel.aborted) return;
+        this.session.attach(item, file);
+        const rendered = this.render(file.text, this.documentPath(item));
+        this.file.set(file);
+        this.state.set('ready');
+        await rendered;
+        if (untracked(this.edit)) this.session.startEdit();
+    }
+
+    /** The document from its source (as loaded, or as typed). */
+    private async render(text: string, path: string): Promise<void> {
+        const rendered = renderMarkdown(text, path, this.links);
+        const article = this.content().nativeElement;
+        article.replaceChildren(rendered.fragment);
+        this.headings.set(rendered.headings);
+        this.externalImages.set(rendered.externalImages);
+        await highlightFences(article);
     }
 }
 

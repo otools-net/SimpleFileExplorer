@@ -29,8 +29,10 @@ import { NewSpaceDraft } from './new-space-draft';
     `,
 })
 export class NewSpaceVisitorsStep {
-    protected readonly wizard = injectWizard<NewSpaceDraft>();
     private readonly config = inject(ConfigService);
-    protected readonly local = computed(() => this.config.config()?.mode === 'local');
+
+    protected readonly wizard = injectWizard<NewSpaceDraft>();
     protected readonly checkedOf = checkedOf;
+
+    protected readonly local = computed(() => this.config.config()?.mode === 'local');
 }

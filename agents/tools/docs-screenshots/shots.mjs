@@ -95,6 +95,27 @@ const scenes = {
         await b.shot(OUT + 'login-recover.png');
         await b.close();
     },
+    /**
+     * The reset of a forgotten password by e-mail: mail turned on for the shot (an SMTP server never reached), a code
+     * asked for sam, the form waiting for it; then mail off again.
+     */
+    async 'login-reset'() {
+        const admin1 = await session({ height: 600 });
+        const smtp = { 'mail.transport': 'smtp', 'mail.host': 'smtp.example.com', 'mail.fromAddress': 'sfe@example.com' };
+        await admin1.eval(api('PATCH', 'api/v1/settings?level=server', { values: smtp }));
+        const b = await session({ user: null, height: 900 });
+        await b.goto(BASE + 'login', 2500);
+        await b.click('a[title^="Reset the password"]');
+        await sleep(300);
+        await b.eval(`(() => { const i = document.querySelector('#reset-name'); i.value = 'sam'; i.dispatchEvent(new Event('input')); })()`);
+        await sleep(200);
+        await b.clickText('button', 'Send a code by e-mail');
+        await sleep(1000);
+        await b.shot(OUT + 'login-reset.png');
+        await b.close();
+        await admin1.eval(api('PATCH', 'api/v1/settings?level=server', { values: { 'mail.transport': 'none' } }));
+        await admin1.close();
+    },
     async library() {
         const b = await session();
         // `?path=`: the top of the library; the address alone opens the start page (the dashboard).
@@ -1378,12 +1399,67 @@ const scenes = {
         await b.shot(OUT + 'admin-system-startup.png');
         await b.close();
     },
+    /** System › E-mail: a provider's SMTP server typed in (no password: "Not set"), then mail turned off again. */
+    async mail() {
+        const b = await session({ height: 1350 });
+        const smtp = {
+            'mail.transport': 'smtp',
+            'mail.host': 'smtp.example.com',
+            'mail.port': 587,
+            'mail.userName': 'sfe@example.com',
+            'mail.fromAddress': 'sfe@example.com',
+        };
+        await b.eval(api('PATCH', 'api/v1/settings?level=server', { values: smtp }));
+        await b.open(admin('system', 'mail'), 2000);
+        await b.eval(`document.querySelector('#settings-level-server')?.click(); 1`);
+        await sleep(1500);
+        await b.shot(OUT + 'admin-system-mail.png');
+        await b.eval(api('PATCH', 'api/v1/settings?level=server', { values: { 'mail.transport': 'none' } }));
+        await b.close();
+    },
     /**
      * Access tokens of the administrator (the server is in Local mode: only administrators sign in), two used with a
      * Bearer request, one revoked; the dialog showing a new token's secret (made by this scratch server), My account ›
      * Access tokens and the administration's list of every account's tokens. Run on a fresh seed: a rerun on the
      * same database (--shots-only) lists them twice.
      */
+    /**
+     * My account › E-mail: the administrator (the server is in Local mode: only administrators sign in) asks for a
+     * code to a new address, the page waiting for it. Mail is turned on for the shot (an SMTP server never reached:
+     * the code goes nowhere), then off again. A rerun within a minute is refused a new code (the shot is the same).
+     */
+    async 'own-email'() {
+        const b = await session({ height: 760 });
+        const smtp = { 'mail.transport': 'smtp', 'mail.host': 'smtp.example.com', 'mail.fromAddress': 'sfe@example.com' };
+        await b.eval(api('PATCH', 'api/v1/settings?level=server', { values: smtp }));
+        await b.eval(api('POST', 'api/v1/me/email', { email: 'admin@example.org', password: 'admin-password-1' }));
+        await b.open(admin('account', 'email'), 2000);
+        await b.shot(OUT + 'admin-account-email.png');
+        await b.eval(api('PATCH', 'api/v1/settings?level=server', { values: { 'mail.transport': 'none' } }));
+        await b.close();
+    },
+    /** My account › Second step at sign-in: the second step being turned on (its QR code and key), then left off. */
+    async 'second-step'() {
+        const b = await session({ height: 1100 });
+        await b.open(admin('account', 'second-step'), 2500);
+        await b.eval(`[...document.querySelectorAll('sfe-second-step button')].find(b => b.textContent.includes('Turn on')).click()`);
+        await sleep(1500);
+        await b.eval(`document.querySelector('sfe-second-step').scrollIntoView({ block: 'start' })`);
+        await sleep(300);
+        await b.shot(OUT + 'admin-account-second-step.png');
+        await b.close();
+    },
+    /** My account › Share links: three links given to the external player, one of them revoked. */
+    async 'share-links'() {
+        const link = path => `fetch('api/v1/files/links', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-SFE-Request': '1' }, body: JSON.stringify({ path: ${JSON.stringify(path)} }) }).then(r => r.status)`;
+        const b = await session({ height: 700 });
+        await b.goto(BASE, 1500);
+        for (const path of ['Videos/Holidays/Beach walk.webm', 'Videos/Holidays/Campfire.webm', 'Videos/Holidays/Mountain drive.webm'])
+            console.log(`link: ${await b.eval(link(path))}`);
+        await b.open(admin('account', 'links'), 2500);
+        await b.shot(OUT + 'admin-account-links.png');
+        await b.close();
+    },
     async tokens() {
         const json = (method, url, data) => `fetch('${url}', { method: '${method}', headers: { 'Content-Type': 'application/json', 'X-SFE-Request': '1' }, body: JSON.stringify(${JSON.stringify(data)}) }).then(r => r.json())`;
         const use = secret => `fetch('api/v1/browse?path=Photos&limit=1', { credentials: 'omit', headers: { Authorization: 'Bearer ' + ${JSON.stringify(secret)} } }).then(r => r.status)`;
@@ -1449,6 +1525,19 @@ const scenes = {
         await b.eval(`[...document.querySelectorAll('[data-side="target"] button')].find(x => x.textContent.trim() === 'Change…').click(); 1`);
         await sleep(1500);
         await b.shot(OUT + 'sync-job-editor.png');
+        await b.close();
+    },
+    /**
+     * The exposure check on a Local server, which only shows when a reverse proxy without forwarding headers brings it
+     * the internet: a request from this computer naming a public page is that proxy. Kept for the rest of the run (in
+     * memory), so this scene comes after every other one showing the administration overview.
+     */
+    async exposure() {
+        await fetch(BASE + 'api/v1/session', { headers: { Referer: 'https://files.example.org/' } });
+        const b = await session({ height: 900 });
+        await b.open('admin', 3000);
+        const card = await b.rect('.exposure-check');
+        await b.shot(OUT + 'admin-exposure-check.png', { x: card.x - 8, y: card.y - 8, width: card.width + 16, height: card.height + 16 });
         await b.close();
     },
     async streams() {

@@ -2,8 +2,8 @@ import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivateFn, Router, UrlTree } from '@angular/router';
 import { ConfigService } from '../core/config.service';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
-import { Api } from '../core/api.service';
+import { ToastService } from '../core/feedback/toast.service';
+import { Api } from '../core/api/api.service';
 
 /** What the server's redirect says went wrong (`connections?error=`). */
 export const LANDING_ERRORS: Record<string, string> = {

@@ -1,5 +1,6 @@
 namespace Otools.Net.Sfe.Core.Connections;
 
+/// <param name="Items">The page's items.</param>
 /// <param name="Cursor">Asks for the next page; null on the last one.</param>
 public sealed record RemotePage(IReadOnlyList<RemoteItem> Items, string? Cursor);
 
@@ -9,7 +10,9 @@ public sealed record RemotePage(IReadOnlyList<RemoteItem> Items, string? Cursor)
 public sealed record RemoteRange(long From, long? To = null);
 
 /// <summary>Where a finished upload goes.</summary>
+/// <param name="Path">Where the file goes, relative to the connection's root.</param>
 /// <param name="Length">The size of the whole file: the sum of the parts sent.</param>
+/// <param name="Conflict">What to do when something of the same name is there.</param>
 /// <param name="Modified">The file's date on the uploader's computer, kept when the provider takes one.</param>
 public sealed record RemoteUploadTarget(
     string Path,
@@ -44,6 +47,7 @@ public sealed record RemoteChange(string Path, RemoteItem? Item, string? Id = nu
     public static RemoteChange GoneById(string id) => new("", null, id);
 }
 
+/// <param name="Changes">The page's changes, in order.</param>
 /// <param name="Cursor">To ask from next time.</param>
 /// <param name="HasMore">More changes wait: ask again with <paramref name="Cursor"/>.</param>
 /// <param name="Reset">The provider no longer knows the cursor given: everything must be listed again.</param>
@@ -54,5 +58,6 @@ public sealed record RemoteChanges(
     bool Reset = false
 );
 
+/// <param name="Used">Bytes used.</param>
 /// <param name="Total">Null when the storage has no limit it tells.</param>
 public sealed record RemoteSpace(long Used, long? Total);

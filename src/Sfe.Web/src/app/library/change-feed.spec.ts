@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ApiMock, fakeConfig, item, loadConfig, mockApi, settle, testProviders } from '../../testing/fakes';
-import { TAB_ID } from '../core/api.service';
-import { ClientConfig } from '../core/config.models';
+import { TAB_ID } from '../core/api/api.service';
+import { ClientConfig } from '../core/models/config.models';
 import { ChangeFeed } from './change-feed.service';
 import { ListingStore } from './listing.store';
 import { SidebarService } from './sidebar/sidebar.service';

@@ -1,4 +1,4 @@
-/* ---------- Picture editor (over the viewer, dark like it) ---------- */
+/* Picture editor (over the viewer, dark like it) */
 
 .image-editor {
     --editor-panel: 280px;
@@ -11,11 +11,11 @@
     padding: 0;
     border: 0;
     background: rgb(5 6 8 / 0.98);
-    color: #f2f3f5;
+    color: var(--stage-text);
 }
 
 .image-editor::backdrop {
-    background: rgb(0 0 0 / 0.7);
+    background: rgb(0 0 0 / 0.7); /* ::backdrop inherits no custom property in older browsers */
 }
 .image-editor[open] {
     display: grid;
@@ -25,7 +25,7 @@
 
 .editor-bar {
     background: rgb(255 255 255 / 0.04);
-    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    border-bottom: 1px solid var(--stage-tint);
 }
 .editor-tools {
     display: flex;
@@ -35,12 +35,12 @@
 
 .image-editor .icon-button {
     border-color: transparent;
-    background: rgb(255 255 255 / 0.08);
-    color: #f2f3f5;
+    background: var(--stage-tint);
+    color: var(--stage-text);
 }
 
 .image-editor .icon-button:hover {
-    background: rgb(255 255 255 / 0.18);
+    background: var(--stage-tint-hover);
 }
 .image-editor .icon-button:disabled {
     opacity: 0.4;
@@ -51,12 +51,12 @@
     color: var(--accent-contrast);
 }
 .image-editor .button:not(.primary) {
-    border-color: rgb(255 255 255 / 0.16);
-    background: rgb(255 255 255 / 0.08);
-    color: #f2f3f5;
+    border-color: var(--stage-edge);
+    background: var(--stage-tint);
+    color: var(--stage-text);
 }
 .image-editor .button:not(.primary):hover {
-    background: rgb(255 255 255 / 0.18);
+    background: var(--stage-tint-hover);
 }
 
 .editor-body {
@@ -75,7 +75,7 @@
 }
 
 .editor-stage .viewer-message {
-    color: #a9afba;
+    color: var(--stage-muted);
     text-align: center;
 }
 
@@ -143,9 +143,9 @@
     width: 18px;
     height: 18px;
     margin: -9px 0 0 -9px;
-    border: 2px solid #fff;
-    border-radius: 3px;
-    background: rgb(0 0 0 / 0.35);
+    border: 2px solid var(--on-media);
+    border-radius: var(--radius-3xs);
+    background: var(--media-control-shade);
 }
 
 /* Larger targets on touch screens. */
@@ -204,7 +204,7 @@
     gap: 12px;
     padding: 16px;
     overflow-y: auto;
-    border-left: 1px solid rgb(255 255 255 / 0.08);
+    border-left: 1px solid var(--stage-tint);
     background: rgb(255 255 255 / 0.03);
 }
 
@@ -213,12 +213,12 @@
     font-size: 14px;
 }
 .editor-panel .field-hint {
-    color: #a9afba;
+    color: var(--stage-muted);
 }
 .editor-panel :is(input, select) {
     width: 100%;
     padding: 7px 9px;
-    border: 1px solid rgb(255 255 255 / 0.16);
+    border: 1px solid var(--stage-edge);
     border-radius: var(--radius-sm);
     background: rgb(255 255 255 / 0.06);
     color: inherit;
@@ -230,7 +230,7 @@
 }
 .editor-panel .field > span {
     font-size: 12px;
-    color: #c4c9d2;
+    color: var(--stage-label);
 }
 
 .aspect-head {
@@ -239,7 +239,7 @@
     justify-content: space-between;
     gap: 8px;
     font-size: 12px;
-    color: #c4c9d2;
+    color: var(--stage-label);
 }
 
 /* The ratios as buttons, each with a little frame of its shape. */
@@ -257,17 +257,17 @@
     gap: 4px;
     min-height: 58px;
     padding: 6px 4px 5px;
-    border: 1px solid rgb(255 255 255 / 0.12);
+    border: 1px solid var(--stage-choice);
     border-radius: var(--radius-sm);
     background: rgb(255 255 255 / 0.05);
-    color: #c4c9d2;
+    color: var(--stage-label);
     font: inherit;
     font-size: 12px;
     cursor: pointer;
 }
 
 .aspect-choice:hover:not(:disabled) {
-    background: rgb(255 255 255 / 0.12);
+    background: var(--stage-choice);
 }
 .aspect-choice:disabled {
     opacity: 0.45;
@@ -276,7 +276,7 @@
 .aspect-choice[aria-checked='true'] {
     border-color: var(--accent);
     background: rgb(255 255 255 / 0.1);
-    color: #fff;
+    color: var(--on-media);
 }
 
 .aspect-shape {
@@ -284,7 +284,7 @@
     width: 30px;
     max-height: 26px;
     border: 1.5px solid currentColor;
-    border-radius: 2px;
+    border-radius: var(--radius-4xs);
 }
 
 /* Portrait shapes are as tall as allowed, aspect-ratio giving their width. */
@@ -313,7 +313,7 @@
 .editor-history {
     margin: 0;
     padding-left: 20px;
-    color: #c4c9d2;
+    color: var(--stage-label);
     font-size: 13px;
 }
 
@@ -332,7 +332,7 @@
     .editor-panel {
         max-height: 40dvh;
         border-left: 0;
-        border-top: 1px solid rgb(255 255 255 / 0.08);
+        border-top: 1px solid var(--stage-tint);
     }
     .editor-bar .viewer-title span {
         display: none;

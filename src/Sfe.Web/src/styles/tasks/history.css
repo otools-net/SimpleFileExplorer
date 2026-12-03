@@ -1,0 +1,150 @@
+/* Background tasks: the run history and a run's log. */
+.task-history {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.task-history-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+.task-history-filter {
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+}
+
+.task-runs {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.task-run {
+    border-bottom: 1px solid var(--border);
+}
+.task-run:last-child {
+    border-bottom: 0;
+}
+.task-run-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 2px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    text-align: left;
+}
+
+.task-run-head:hover {
+    background: var(--row-hover);
+}
+.task-run-head > .icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    color: var(--text-muted);
+    stroke-width: 2.2;
+}
+.task-run-head > .trickplay-spinner {
+    margin-top: 2px;
+    border-color: var(--surface-3);
+    border-top-color: var(--accent);
+}
+.task-run.completed .task-run-head > .icon {
+    color: var(--success);
+}
+.task-run:is(.failed, .interrupted) .task-run-head > .icon {
+    color: var(--danger);
+}
+.task-run-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.task-run-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    font-size: 13px;
+}
+.task-run-title > span:not(.task-outcome) {
+    color: var(--text-muted);
+}
+.task-run-sub {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+.task-run-summary {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.task-run-log {
+    max-height: 340px;
+    margin: 0 0 10px 26px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+}
+
+.task-run-log .muted {
+    padding: 8px 10px;
+}
+.task-run-log ol {
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+    font: 12px/1.5 var(--mono);
+}
+.task-run-log li {
+    display: flex;
+    gap: 10px;
+    padding: 0 10px;
+}
+.task-run-log time {
+    flex: none;
+    color: var(--text-muted);
+}
+.task-log-level {
+    flex: none;
+    width: 82px;
+    color: var(--text-muted);
+}
+.task-run-log li > span:last-child {
+    flex: 1;
+    min-width: 0;
+    font-weight: 400;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.task-run-log .level-warning .task-log-level {
+    color: var(--accent);
+}
+.task-run-log :is(.level-error, .level-critical) {
+    color: var(--danger);
+}
+.task-run-log .level-debug {
+    opacity: 0.75;
+}
+.task-run-log .task-log-omitted {
+    justify-content: center;
+    padding: 4px 10px;
+    color: var(--text-muted);
+    font-style: italic;
+}
+.task-more {
+    align-self: center;
+}

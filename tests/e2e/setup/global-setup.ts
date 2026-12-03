@@ -3,7 +3,8 @@
 import { request, type APIRequestContext } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { accounts, auth, baseURL, setupCode } from '../paths';
+import { accounts, auth, baseURL, secondStepSecret, setupCode } from '../paths';
+import { totp } from '../fixtures/totp';
 
 const headers = { 'X-SFE-Request': '1' };
 
@@ -66,6 +67,24 @@ export default async function globalSetup(): Promise<void> {
         disabled: false,
         groupIds: [users.id],
     });
+    await call(admin, 'POST', 'api/v1/access/users', {
+        userName: accounts.pat.userName,
+        displayName: 'Pat',
+        password: accounts.pat.password,
+        kind: 'user',
+        isServerAdmin: false,
+        disabled: false,
+        groupIds: [users.id],
+    });
+    await call(admin, 'POST', 'api/v1/access/users', {
+        userName: accounts.tess.userName,
+        displayName: 'Tess',
+        password: accounts.tess.password,
+        kind: 'user',
+        isServerAdmin: false,
+        disabled: false,
+        groupIds: [users.id],
+    });
     // The specs opening `./` expect the listing: the library's start page is its top (dashboard.spec opens its own).
     await call(admin, 'PATCH', 'api/v1/settings?level=tenant', { values: { 'browse.startPage': 'root' } });
     await saveSignIn(admin, auth('admin'), scanStartedAt);
@@ -78,5 +97,16 @@ export default async function globalSetup(): Promise<void> {
         remember: true,
     });
     await saveSignIn(sam, auth('sam'), scanStartedAt);
+
+    // Tess turns her second step on, as on My account (the code an app would show).
+    const tess = await request.newContext({ baseURL, extraHTTPHeaders: headers });
+    await call(tess, 'POST', 'api/v1/session/login', {
+        userName: accounts.tess.userName,
+        password: accounts.tess.password,
+    });
+    const setup = await call<{ secret: string }>(tess, 'POST', 'api/v1/me/second-step', {});
+    await call(tess, 'POST', 'api/v1/me/second-step/confirm', { code: totp(setup.secret) });
+    fs.writeFileSync(secondStepSecret, setup.secret);
+    await tess.dispose();
     await sam.dispose();
 }

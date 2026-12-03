@@ -1,8 +1,8 @@
 # System
 
 **Administration › System**: the server's version, library folder, ffmpeg and API (**About**), the library folder,
-network address and ffmpeg of the installation (**Installation**), what SFE does when it starts (**Start-up**), and
-backups (**Maintenance**). The videos the server converts are in
+network address and ffmpeg of the installation (**Installation**), what SFE does when it starts (**Start-up**), how
+it sends e-mail (**E-mail**), and backups (**Maintenance**). The videos the server converts are in
 [Playback › Video streams](playback.md#video-streams).
 
 ## About
@@ -40,16 +40,21 @@ Shown to those with the right to download backups or to run a server command.
 - `manifest.json` (where each file came from, and the version the databases belong to) and a `README.txt`.
 
 Thumbnails and trickplay are left out: they are made again when needed. The file holds password hashes and connection
-strings: keep it somewhere safe. The [update page](../upgrading.md#the-update-page-137-and-later) offers the same
+strings: keep it somewhere safe. The server's keys (`data/keys`) are not in it: restored on a server without them,
+everyone signs in again, connections ask for their sign-in again, and second steps at sign-in no longer work (an
+administrator turns an account's off, and a server administrator's own through the console's recovery). The [update page](../upgrading.md#the-update-page-137-and-later) offers the same
 backup, with the setup code, before an update.
 
 SQLite databases are copied while the app keeps working. On SQL Server, SFE asks the database server for a backup
 (`BACKUP DATABASE … WITH COPY_ONLY`, which leaves your own backup chain alone) into `Sfe:Backup:SqlServerFolder` (default:
 the server's backup folder), then adds the `.bak` file to the zip when SFE can read that folder; otherwise the zip's
-README says where the backup was left on the database server.
+README says where the backup was left on the database server. PostgreSQL has no backup SFE can ask the server for:
+the zip names each database and its README says to save them with `pg_dump` (e.g.
+`pg_dump -Fc -h <host> -U <user> sfe > sfe.dump`, then the same for each further space's `sfe_<short name>`).
 
 To restore: stop SFE, put the files back where `manifest.json` says (SQLite: replace the `.db` file and delete the
-`-wal` and `-shm` files next to it; SQL Server: `RESTORE DATABASE` from the `.bak`), then start the version the
+`-wal` and `-shm` files next to it; SQL Server: `RESTORE DATABASE` from the `.bak`; PostgreSQL: `pg_restore` into
+an empty database of the same name), then start the version the
 databases belong to.
 
 ## Installation
@@ -87,6 +92,11 @@ signed-in server administrator without the code can't use it, nor can anyone wit
 - **Who can open SFE**: **Only this computer** (`http://localhost:<port>`) or **The other devices on my network too**
   (`http://*:<port>`), and the port. It applies once SFE starts again (the page says so). A Local server only shows
   the port: it answers this computer only.
+- **Use https only** (`Sfe:Security:RequireHttps`, External servers): once people open SFE over https, through a
+  [reverse proxy](internet.md#the-reverse-proxy). The sign-in cookie is then
+  never sent over plain http, and browsers are told to keep to https. It applies once SFE starts again (the page says
+  so); opened over http, the page warns that signing in there will stop working. SFE never turns it on by itself: the
+  [exposure check](README.md#exposure-check) proposes it when visitors use https.
 - **ffmpeg**: **Found** with its path and version, or **Not found**. Type its program or folder, or **Browse** to the
   folder it was unzipped to (its `bin` folder is found too); empty = look for `ffmpeg` on the `PATH`. Saving checks it
   and starts the libraries again with it. The program must be named `ffmpeg` (`ffmpeg.exe` on Windows) and be outside
@@ -105,6 +115,7 @@ same in both. The server enforces each line; a setting that only one mode uses i
 |---|---|---|
 | Who opens SFE | This computer only, at `http://localhost:<port>`; other devices get a page saying so | Any device the address reaches (**Who can open SFE**) |
 | Who signs in | Administrators only: server administrators and members of a space's Administrators group | Every enabled account |
+| [Password resets by e-mail](#e-mail) | From this computer only, like every page. Only administrators can then sign in with the new password | From any device, for the accounts that **Reset by e-mail** allows |
 | Access tokens | Administrators' tokens only | Every account's, with its rights |
 | Visitors without an account | Never: spaces open to them are closed until the server is External | When the configuration allows them (`Sfe:Security:AnonymousGuests`) and the space opens to them |
 | Library folder and ffmpeg | Chosen in Installation | From the server's configuration only (`Sfe__Root`, `Sfe__Thumbnails__FfmpegPath`) |
@@ -127,3 +138,48 @@ server administrators (`server.settings`). Both are settings of the whole server
   opened at start signs the server administrator in without a password, with a link that works once, for a minute,
   from that computer only. Only while the server has a single administrator. Leave it off unless SFE is used on that
   computer alone. Local mode only: greyed out on an External server.
+
+## E-mail
+
+![Administration › System › E-mail](../images/admin-system-mail.png)
+
+How SFE sends e-mail to accounts: the codes that confirm an address or reset a password, and notices about the
+account. This page is for server administrators (`server.settings`). Settings of the whole server; all of them can also be set in the configuration
+(`Sfe:Mail:…`, [Configuration](../configuration.md#e-mail)). E-mail is off until **Send e-mail** says how:
+
+- **Through an SMTP server**: your provider's (its help gives the SMTP server and port), your router's, or a relay on
+  your network. **Server**, **Port** (587 for most providers, 465 for some, 25 for a relay), **Encryption** and
+  **User name** as the provider gives them. **By the port** uses TLS on 465 and STARTTLS on any other port, and
+  refuses a server that can't encrypt rather than send the password in clear; choose **None** only for a relay on
+  this computer or its network (the [exposure check](README.md#exposure-check) mentions it otherwise).
+- **Write each message to a file**: each message is written as an `.eml` file to `data/mail` (`Sfe:Mail:Folder`),
+  readable by the server's account only, for tests or another program sending them.
+
+**Sender's address** is required either way: most providers only accept their account's own.
+
+**Reset by e-mail** chooses which accounts can reset a forgotten password with a code that SFE mails to them: every
+account (the default), every account except the server administrators, or none. An account also needs a confirmed
+address ([My account › E-mail](my-account.md#e-mail)), and its password must be kept by SFE, not by a sign-in
+directory. A reset doesn't skip the second step at sign-in. A server administrator can always recover their account
+with a code shown on the server's console ([Locked out](../first-start.md#locked-out-or-lost-administrator-password)).
+
+**SFE's address for links** is the address where people open SFE, such as `https://files.example.com/`. With it, the
+reset messages also carry a link that opens the reset form with the name and code filled in. Without it, they carry
+the code only. SFE never takes this address from a request, because a stranger could then make the links point at
+their own server.
+
+Under the settings, **Sending now** says whether mail can go with what is saved, or what is missing.
+
+- **SMTP password**: typed here, kept protected by the server and never shown again (only whether one is set);
+  **Remove password** forgets it. One in the configuration (`Sfe:Mail:Password`, for Docker an environment variable)
+  wins over it. Gmail and Outlook don't take the account's password: make an *app password* in the account's
+  security settings (it needs the second step turned on there) and type that. A backup doesn't carry the password:
+  type it again after restoring on another computer.
+- **Test message**: sends a message at once to the address typed, with the settings saved, and waits for the SMTP
+  server's answer: **Sent**, or its error as it gave it (a refused login, an unknown recipient, a certificate the
+  server's computer doesn't trust, no answer within 10 seconds). 5 a minute. Sent only means the SMTP server took it:
+  if it doesn't arrive, look in the spam folder.
+
+Other messages are sent in the background, one after the other: one that fails is tried again twice (after 10
+seconds, then a minute), then given up with a line in the [log](logs.md). Messages still waiting when SFE stops are
+not sent. Changing the password and sending a test message are written to the security log.

@@ -1,11 +1,11 @@
-import { ConnectionKind, ConnectionLevelName } from '../../core/config.models';
+import { ConnectionKind, ConnectionLevelName } from '../../core/models/config.models';
 import {
     ConnectRequest,
     LEVEL_NAMES,
     ProviderSetup,
     ProviderSetupField,
     SignInKindName,
-} from '../../core/connection.models';
+} from '../../core/models/connection.models';
 import type { WizardReviewLine } from '../wizard-definition';
 
 /** How far a group of the space uses the connection. */
@@ -42,6 +42,7 @@ export interface AddConnectionDraft {
     code: string;
 }
 
+/** An empty draft: nothing chosen yet. */
 export function initialDraft(): AddConnectionDraft {
     return {
         kind: '',

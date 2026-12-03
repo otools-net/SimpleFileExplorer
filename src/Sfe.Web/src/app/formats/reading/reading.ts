@@ -37,6 +37,13 @@ export interface ReaderFont {
     bundled: boolean;
 }
 
+const SYSTEM_MONO: ReaderFont = {
+    id: 'system-mono',
+    label: $localize`:a font:Monospace font of this device`,
+    family: 'var(--mono)',
+    bundled: false,
+};
+
 export const READER_FONTS: readonly ReaderFont[] = [
     {
         id: 'literata',
@@ -68,12 +75,7 @@ export const READER_FONTS: readonly ReaderFont[] = [
         family: 'var(--font)',
         bundled: false,
     },
-    {
-        id: 'system-mono',
-        label: $localize`:a font:Monospace font of this device`,
-        family: 'var(--mono)',
-        bundled: false,
-    },
+    SYSTEM_MONO,
     { id: 'custom', label: $localize`:a font:Another font of this device…`, family: 'var(--mono)', bundled: false },
 ];
 
@@ -100,8 +102,9 @@ export const DEFAULT_READING: ReadingPreferences = {
     prose: { font: 'literata', size: 17, lineHeight: 1.65, width: 72, padding: 32, wrap: true, lineNumbers: false },
 };
 
+/** The reader font of that id; the system's monospace for an unknown one. */
 export function fontOf(id: string): ReaderFont {
-    return READER_FONTS.find((font) => font.id === id) ?? READER_FONTS.find((font) => font.id === 'system-mono')!;
+    return READER_FONTS.find((font) => font.id === id) ?? SYSTEM_MONO;
 }
 
 /** The CSS font family of a profile's font: a custom name quoted first, then the profile's usual font. */

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ApiError } from '../core/api.service';
-import { ToastService } from '../core/toast.service';
+import { ApiError } from '../core/api/api.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { Dialogs } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
 import { ViewerComponent } from '../library/viewer/viewer.component';

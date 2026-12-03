@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Api } from '../../core/api.service';
-import { ConnectionKind } from '../../core/config.models';
+import { Api } from '../../core/api/api.service';
+import { ConnectionKind } from '../../core/models/config.models';
 import { ConfigService } from '../../core/config.service';
-import { ProviderSetup } from '../../core/connection.models';
+import { ProviderSetup } from '../../core/models/connection.models';
 import { Rights } from '../../core/rights';
 import { injectWizard } from '../wizard-context';
 import { AddConnectionDraft, settingUp, withMethod } from './add-connection-draft';
@@ -23,11 +23,13 @@ import { AddConnectionDraft, settingUp, withMethod } from './add-connection-draf
 export class AddConnectionKindStep implements OnInit {
     private readonly config = inject(ConfigService);
     private readonly api = inject(Api);
+
     protected readonly wizard = injectWizard<AddConnectionDraft>();
-    protected readonly kinds = computed(() => this.config.config()?.connections?.kinds ?? []);
-    protected readonly setsUp = computed(() => this.config.can(Rights.serverSettings));
     /** The kinds allowed but not offered yet that have an app to set up: only for `server.settings`. */
     protected readonly toSetUp = signal<ProviderSetup[]>([]);
+
+    protected readonly kinds = computed(() => this.config.config()?.connections?.kinds ?? []);
+    protected readonly setsUp = computed(() => this.config.can(Rights.serverSettings));
 
     ngOnInit(): void {
         if (!this.setsUp()) return;

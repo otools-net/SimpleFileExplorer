@@ -11,14 +11,14 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { copyText } from '../../core/copy-path.service';
-import { LibraryItem } from '../../core/models';
+import { LibraryItem } from '../../core/models/models';
 import { TextFile } from '../format.models';
-import { readPreference, writePreference } from '../../core/preferences';
+import { readPreference, writePreference } from '../../core/browser/preferences';
 import { Rights } from '../../core/rights';
-import { ToastService } from '../../core/toast.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { IconComponent } from '../../shared/icon.component';
 import { extensionOf, FILE_VIEW_HOST, FileFormat } from '../formats';
 import { ReadingPanelComponent } from '../reading/reading-panel.component';
@@ -31,33 +31,19 @@ import { OverflowItemDirective, OverflowMoreComponent, OverflowRowDirective } fr
 import { findEntry, lineNumbersEntry, modesEntry, readingEntry } from '../toolbar-entries';
 import { TextSession } from '../text/text-session';
 import { VirtualRows } from '../virtual-rows';
-import {
-    columnsOf,
-    CsvDelimiter,
-    CsvTable,
-    delimiterFor,
-    DELIMITERS,
-    filterRecords,
-    parseCsv,
-    shownCell,
-    SortDirection,
-    sortRecords,
-} from './csv-table';
+import { delimiterFor, DELIMITERS } from './csv-table';
 import { FILE_SOURCE } from '../file-source';
-import { csvTexts, problemLine, separatorHint, separatorLabel, sortHint, tableCounts } from './csv-texts';
+import { CellPlace, movedCell } from './csv-keys';
+import { csvTexts, problemLine, separatorHint, separatorLabel, sortHint } from './csv-texts';
+import { CsvGrid } from './csv-grid';
+import { textSizeStep } from '../reading/text-size-key';
+
+export { CSV_HEADER_KEY } from './csv-grid';
 
 export type CsvMode = 'table' | 'source' | 'split';
 export const CSV_MODE_KEY = 'sfe.csv.mode';
-export const CSV_HEADER_KEY = 'sfe.csv.header';
-/** How long typing pauses before the table shows the source again, and the filter what is typed in it. */
+/** How long typing pauses before the table shows the source again. */
 const PARSE_DELAY_MS = 300;
-const FILTER_DELAY_MS = 200;
-
-/** The cell selected: a record (its position in the file's rows) and a column. */
-interface CellPosition {
-    readonly record: number;
-    readonly column: number;
-}
 
 /**
  * A CSV or TSV file (agents/docs/features/csv-viewer.md): a table (papaparse; the first row as header or not, the
@@ -90,11 +76,6 @@ interface CellPosition {
     templateUrl: './csv-view.component.html',
 })
 export class CsvViewComponent {
-    readonly item = input.required<LibraryItem>();
-    readonly format = input<FileFormat | null>(null);
-    /** Opened ready to be changed (a new file, a copy just saved). */
-    readonly edit = input(false);
-
     private readonly api = inject(Api);
     private readonly fileSource = inject(FILE_SOURCE);
     protected readonly session = inject(TextSession);
@@ -102,6 +83,11 @@ export class CsvViewComponent {
     private readonly toasts = inject(ToastService);
     private readonly fileHost = inject(FILE_VIEW_HOST);
     protected readonly reading = inject(ReadingService);
+
+    readonly item = input.required<LibraryItem>();
+    readonly format = input<FileFormat | null>(null);
+    /** Opened ready to be changed (a new file, a copy just saved). */
+    readonly edit = input(false);
     private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
     private readonly head = viewChild<ElementRef<HTMLElement>>('head');
     private readonly filterBox = viewChild<ElementRef<HTMLInputElement>>('filterBox');
@@ -113,26 +99,15 @@ export class CsvViewComponent {
     protected readonly sortHint = sortHint;
     protected readonly delimiters = DELIMITERS;
     protected readonly virtual = new VirtualRows(() => this.scroller()?.nativeElement ?? null);
+    protected readonly grid = new CsvGrid(() => this.virtual.scrollTo(0, 'start'));
     protected readonly mode = signal<CsvMode>(readMode());
-    protected readonly header = signal(readPreference(CSV_HEADER_KEY) !== '0');
-    protected readonly delimiter = signal<CsvDelimiter>('auto');
     protected readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
     protected readonly message = signal('');
-    protected readonly offerDownload = signal(false);
+    private readonly offerDownload = signal(false);
     protected readonly panelOpen = signal(false);
-    /** The text as last parsed (as loaded, or as typed). */
-    private readonly text = signal<string | null>(null);
-    protected readonly query = signal('');
-    /** The filter as applied (a moment after typing). */
-    private readonly applied = signal('');
-    protected readonly sort = signal<{ column: number; direction: SortDirection } | null>(null);
-    protected readonly selected = signal<CellPosition | null>(null);
     /** The source's editor, made the first time the source is shown. */
     protected readonly sourceEditor = signal<TextEditor | null>(null);
     private parseLater: ReturnType<typeof setTimeout> | undefined;
-    private filterLater: ReturnType<typeof setTimeout> | undefined;
-
-    protected readonly own = computed(() => this.reading.preferences().code);
     /** The toolbar's buttons in its "⋯" menu, when they don't fit (the editing actions and the fields stay). */
     protected readonly more = {
         mode: (): MenuEntry => modesEntry(this.modes, this.mode(), (mode) => this.setMode(mode)),
@@ -141,8 +116,8 @@ export class CsvViewComponent {
             label: csvTexts.header(),
             icon: 'rows',
             title: csvTexts.headerHint(),
-            checked: this.header(),
-            run: () => this.toggleHeader(),
+            checked: this.grid.header(),
+            run: () => this.grid.toggleHeader(),
         }),
         separator: (): MenuEntry => ({
             id: 'separator',
@@ -155,63 +130,17 @@ export class CsvViewComponent {
                     label: separatorLabel(choice.key),
                     icon: 'rows',
                     title: separatorHint(choice.key),
-                    checked: choice.id === this.delimiter(),
-                    run: () => this.setDelimiter(choice.id),
+                    checked: choice.id === this.grid.delimiter(),
+                    run: () => this.grid.setDelimiter(choice.id),
                 })),
         }),
         lineNumbers: (): MenuEntry => lineNumbersEntry(this.own().lineNumbers, () => this.toggleLineNumbers()),
         find: (): MenuEntry => findEntry(this.state() !== 'ready', () => this.sourceEditor()?.find()),
         reading: (): MenuEntry => readingEntry(this.panelOpen(), () => this.panelOpen.set(!this.panelOpen())),
     };
+
+    protected readonly own = computed(() => this.reading.preferences().code);
     protected readonly style = computed(() => this.reading.style('code'));
-    protected readonly table = computed<CsvTable | null>(() => {
-        const text = this.text();
-        return text === null ? null : parseCsv(text, this.delimiter());
-    });
-    protected readonly problems = computed(() => this.table()?.problems ?? []);
-    /** The first record that isn't the header. */
-    protected readonly first = computed(() => (this.header() && this.table()?.rows.length ? 1 : 0));
-    protected readonly columns = computed(() => {
-        const table = this.table();
-        return table ? columnsOf(table.rows, this.header()) : [];
-    });
-    /** The records shown, in the order shown: filtered, then sorted. */
-    protected readonly order = computed(() => {
-        const table = this.table();
-        if (!table) return [];
-        const records = filterRecords(table.rows, this.first(), this.applied());
-        const sort = this.sort();
-        const column = sort ? this.columns()[sort.column] : null;
-        return sort && column ? sortRecords(records, table.rows, sort.column, column.numeric, sort.direction) : records;
-    });
-    protected readonly template = computed(() => {
-        const digits = String(this.table()?.rows.length ?? 0).length;
-        // Characters, plus the cells' padding (16px) and border.
-        return [
-            `calc(${digits + 1}ch + 17px)`,
-            ...this.columns().map((column) => `calc(${column.width}ch + 17px)`),
-        ].join(' ');
-    });
-    protected readonly counts = computed(() => {
-        const table = this.table();
-        if (!table) return '';
-        const counts = {
-            shown: this.order().length,
-            total: table.rows.length - this.first(),
-            columns: this.columns().length,
-            filtered: !!this.applied().trim(),
-        };
-        return tableCounts(counts, table.delimiter);
-    });
-    protected readonly selectedValue = computed(() => {
-        const position = this.selected();
-        const table = this.table();
-        const column = position ? this.columns()[position.column] : null;
-        if (!position || !table || !column || position.record >= table.rows.length) return null;
-        const text = table.rows[position.record][position.column] ?? '';
-        const row = position.record - this.first() + 1;
-        return { text, row, column: column.name, label: csvTexts.cell(row, column.name, shownCell(text).slice(0, 60)) };
-    });
     protected readonly downloadUrl = computed(() =>
         this.offerDownload() && this.fileHost.can(Rights.download) ? this.fileSource.download(this.item()) : null,
     );
@@ -225,7 +154,7 @@ export class CsvViewComponent {
         inject(DestroyRef).onDestroy(() => {
             abort.abort();
             clearTimeout(this.parseLater);
-            clearTimeout(this.filterLater);
+            this.grid.dispose();
             this.virtual.destroy();
             this.sourceEditor()?.destroy();
         });
@@ -235,7 +164,7 @@ export class CsvViewComponent {
         });
         // As many rows as shown; the table follows its scroll once it is in the page.
         effect(() => {
-            const count = this.order().length;
+            const count = this.grid.order().length;
             const ready = this.state() === 'ready';
             untracked(() => {
                 this.virtual.setCount(count);
@@ -262,7 +191,7 @@ export class CsvViewComponent {
             this.parseLater = setTimeout(() => {
                 // The source as typed; read again (changed elsewhere) without the source shown: the file's.
                 const text = this.sourceEditor()?.text() ?? this.session.file()?.text;
-                if (text !== undefined) this.text.set(text);
+                if (text !== undefined) this.grid.text.set(text);
             }, PARSE_DELAY_MS);
         });
         // The font, size or spacing: the editor and the rows measured again.
@@ -274,6 +203,93 @@ export class CsvViewComponent {
                 setTimeout(() => this.virtual.setRowHeight(this.head()?.nativeElement.offsetHeight ?? 0));
             });
         });
+    }
+
+    protected problemLine(problem: { record: number; message: string }): string {
+        return problemLine(problem, this.grid.problems().length - 1);
+    }
+
+    protected setMode(mode: CsvMode): void {
+        this.mode.set(mode);
+        writePreference(CSV_MODE_KEY, mode);
+        if (mode !== 'table' && this.state() === 'ready') this.editor();
+    }
+
+    protected toggleLineNumbers(): void {
+        this.reading.update('code', { lineNumbers: !this.own().lineNumbers });
+    }
+
+    protected select(record: number, column: number): void {
+        this.grid.selected.set({ record, column });
+        this.scroller()?.nativeElement.focus({ preventScroll: true });
+    }
+
+    protected onFilterKeydown(event: KeyboardEvent): void {
+        if (event.key === 'Escape' && this.grid.query()) {
+            event.preventDefault();
+            event.stopPropagation();
+            this.grid.setQuery('');
+        } else if (event.key === 'Enter' || event.key === 'ArrowDown') {
+            event.preventDefault();
+            this.scroller()?.nativeElement.focus();
+            const first = this.grid.order()[0];
+            if (!this.grid.selected() && first !== undefined) this.grid.selected.set({ record: first, column: 0 });
+        }
+    }
+
+    protected async copyCell(): Promise<void> {
+        const value = this.grid.selectedValue();
+        if (!value) return;
+        await copyText(value.text);
+        this.toasts.show(csvTexts.cellCopied(value.row, value.column));
+    }
+
+    /** Arrows move between cells, Home / End to the row's ends (with Ctrl, the table's), Page Up / Down by a screen. */
+    protected onTableKeydown(event: KeyboardEvent): void {
+        const order = this.grid.order();
+        const columns = this.grid.columns().length;
+        if (!order.length || !columns || event.altKey) return;
+        const ctrl = event.ctrlKey || event.metaKey;
+        if (ctrl && event.key.toLowerCase() === 'c') {
+            if (this.grid.selectedValue() && !window.getSelection()?.toString()) {
+                event.preventDefault();
+                void this.copyCell();
+            }
+            return;
+        }
+        const current = this.grid.selected();
+        const from = current ? { row: Math.max(0, order.indexOf(current.record)), column: current.column } : null;
+        const to = movedCell(event.key, ctrl, from, { rows: order.length, columns, page: this.pageRows() });
+        if (!to) return;
+        event.preventDefault();
+        this.selectCell(order[to.row], to);
+    }
+
+    /** Ctrl+= / Ctrl+− / Ctrl+0 inside the view: the text's size, rather than the whole page's zoom. */
+    protected onKeydown(event: KeyboardEvent): void {
+        const step = textSizeStep(event);
+        if (step === null) return;
+        event.preventDefault();
+        this.reading.changeSize('code', step);
+    }
+
+    /** Ctrl+F filters the table when only it is shown, finds in the source otherwise; Ctrl+Alt+G goes to a line. */
+    protected onWindowKeydown(event: KeyboardEvent): void {
+        if (this.session.handleKey(event)) return;
+        if (event.defaultPrevented || this.state() !== 'ready' || !(event.ctrlKey || event.metaKey) || event.shiftKey)
+            return;
+        const key = event.key.toLowerCase();
+        const editor = this.sourceEditor();
+        if (key === 'f' && !event.altKey) {
+            event.preventDefault();
+            if (this.mode() === 'table' || !editor) {
+                this.filterBox()?.nativeElement.focus();
+                this.filterBox()?.nativeElement.select();
+            } else editor.find();
+        } else if (key === 'g' && event.altKey && editor && this.mode() !== 'table') {
+            event.preventDefault();
+            editor.goToLine();
+        }
     }
 
     private async load(item: LibraryItem, cancel: AbortSignal): Promise<void> {
@@ -291,8 +307,8 @@ export class CsvViewComponent {
         }
         if (cancel.aborted) return;
         this.session.attach(item, file);
-        this.delimiter.set(delimiterFor(extensionOf(item)));
-        this.text.set(file.text);
+        this.grid.delimiter.set(delimiterFor(extensionOf(item)));
+        this.grid.text.set(file.text);
         this.state.set('ready');
         if (this.mode() !== 'table') this.editor();
         if (untracked(this.edit)) this.session.startEdit();
@@ -316,191 +332,22 @@ export class CsvViewComponent {
         return created;
     }
 
-    protected problemLine(problem: { record: number; message: string }): string {
-        return problemLine(problem, this.problems().length - 1);
+    /** The rows a page key moves by: a screen less one, at least one. */
+    private pageRows(): number {
+        const height = this.scroller()?.nativeElement.clientHeight ?? 0;
+        return Math.max(1, Math.floor(height / this.virtual.height) - 1);
     }
 
-    protected cell(record: number, column: number): string {
-        return shownCell(this.table()!.rows[record]?.[column]);
-    }
-
-    protected sortOf(column: number): SortDirection | null {
-        const sort = this.sort();
-        return sort?.column === column ? sort.direction : null;
-    }
-
-    /** Sorts by `column`: ascending, then descending, then as in the file. */
-    protected sortBy(column: number): void {
-        const current = this.sortOf(column);
-        this.sort.set(
-            current === null
-                ? { column, direction: 'ascending' }
-                : current === 'ascending'
-                  ? { column, direction: 'descending' }
-                  : null,
-        );
-        this.virtual.scrollTo(0, 'start');
-    }
-
-    protected setMode(mode: CsvMode): void {
-        this.mode.set(mode);
-        writePreference(CSV_MODE_KEY, mode);
-        if (mode !== 'table' && this.state() === 'ready') this.editor();
-    }
-
-    protected toggleHeader(): void {
-        this.header.update((header) => !header);
-        writePreference(CSV_HEADER_KEY, this.header() ? '1' : '0');
-        this.sort.set(null);
-        this.selected.set(null);
-    }
-
-    protected setDelimiter(delimiter: CsvDelimiter): void {
-        this.delimiter.set(delimiter);
-        this.sort.set(null);
-        this.selected.set(null);
-    }
-
-    protected toggleLineNumbers(): void {
-        this.reading.update('code', { lineNumbers: !this.own().lineNumbers });
-    }
-
-    protected select(record: number, column: number): void {
-        this.selected.set({ record, column });
-        this.scroller()?.nativeElement.focus({ preventScroll: true });
-    }
-
-    protected setQuery(query: string): void {
-        this.query.set(query);
-        clearTimeout(this.filterLater);
-        this.filterLater = setTimeout(() => {
-            this.applied.set(query);
-            this.virtual.scrollTo(0, 'start');
-        }, FILTER_DELAY_MS);
-    }
-
-    protected onFilterKeydown(event: KeyboardEvent): void {
-        if (event.key === 'Escape' && this.query()) {
-            event.preventDefault();
-            event.stopPropagation();
-            this.setQuery('');
-        } else if (event.key === 'Enter' || event.key === 'ArrowDown') {
-            event.preventDefault();
-            this.scroller()?.nativeElement.focus();
-            const first = this.order()[0];
-            if (!this.selected() && first !== undefined) this.selected.set({ record: first, column: 0 });
-        }
-    }
-
-    protected async copyCell(): Promise<void> {
-        const value = this.selectedValue();
-        if (!value) return;
-        await copyText(value.text);
-        this.toasts.show(csvTexts.cellCopied(value.row, value.column));
-    }
-
-    /** Arrows move between cells, Home / End to the row's ends (with Ctrl, the table's), Page Up / Down by a screen. */
-    protected onTableKeydown(event: KeyboardEvent): void {
-        const order = this.order();
-        const columns = this.columns().length;
-        if (!order.length || !columns || event.altKey) return;
-        const key = event.key;
-        if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === 'c') {
-            if (this.selectedValue() && !window.getSelection()?.toString()) {
-                event.preventDefault();
-                void this.copyCell();
-            }
-            return;
-        }
-        const current = this.selected();
-        let row = current ? Math.max(0, order.indexOf(current.record)) : 0;
-        let column = current?.column ?? 0;
-        const page = Math.max(
-            1,
-            Math.floor((this.scroller()?.nativeElement.clientHeight ?? 0) / this.virtual.height) - 1,
-        );
-        const ctrl = event.ctrlKey || event.metaKey;
-        switch (key) {
-            case 'ArrowDown':
-                row++;
-                break;
-            case 'ArrowUp':
-                row--;
-                break;
-            case 'ArrowRight':
-                column++;
-                break;
-            case 'ArrowLeft':
-                column--;
-                break;
-            case 'PageDown':
-                row += page;
-                break;
-            case 'PageUp':
-                row -= page;
-                break;
-            case 'Home':
-                if (ctrl) row = 0;
-                column = 0;
-                break;
-            case 'End':
-                if (ctrl) row = order.length - 1;
-                column = columns - 1;
-                break;
-            default:
-                return;
-        }
-        event.preventDefault();
-        // Nothing selected yet: the arrows and pages start at the first cell.
-        if (!current && (key.startsWith('Arrow') || key.startsWith('Page'))) {
-            row = 0;
-            column = 0;
-        }
-        row = Math.max(0, Math.min(order.length - 1, row));
-        column = Math.max(0, Math.min(columns - 1, column));
-        this.selected.set({ record: order[row], column });
+    /** Selects the cell of `record` at `place` (its row shown, its column), scrolled into view. */
+    private selectCell(record: number, { row, column }: CellPlace): void {
+        this.grid.selected.set({ record, column });
         this.virtual.scrollTo(row);
         setTimeout(() => {
             const cell = this.scroller()?.nativeElement.querySelector(
-                `[data-record="${order[row]}"] [data-column="${column}"]`,
+                `[data-record="${record}"] [data-column="${column}"]`,
             );
             cell?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
         });
-    }
-
-    /** Ctrl+= / Ctrl+− / Ctrl+0 inside the view: the text's size, rather than the whole page's zoom. */
-    protected onKeydown(event: KeyboardEvent): void {
-        if (!(event.ctrlKey || event.metaKey) || event.altKey || event.defaultPrevented) return;
-        const step =
-            event.key === '=' || event.key === '+'
-                ? 1
-                : event.key === '-' || event.key === '_'
-                  ? -1
-                  : event.key === '0'
-                    ? 0
-                    : null;
-        if (step === null) return;
-        event.preventDefault();
-        this.reading.changeSize('code', step);
-    }
-
-    /** Ctrl+F filters the table when only it is shown, finds in the source otherwise; Ctrl+Alt+G goes to a line. */
-    protected onWindowKeydown(event: KeyboardEvent): void {
-        if (this.session.handleKey(event)) return;
-        if (event.defaultPrevented || this.state() !== 'ready' || !(event.ctrlKey || event.metaKey) || event.shiftKey)
-            return;
-        const key = event.key.toLowerCase();
-        const editor = this.sourceEditor();
-        if (key === 'f' && !event.altKey) {
-            event.preventDefault();
-            if (this.mode() === 'table' || !editor) {
-                this.filterBox()?.nativeElement.focus();
-                this.filterBox()?.nativeElement.select();
-            } else editor.find();
-        } else if (key === 'g' && event.altKey && editor && this.mode() !== 'table') {
-            event.preventDefault();
-            editor.goToLine();
-        }
     }
 }
 

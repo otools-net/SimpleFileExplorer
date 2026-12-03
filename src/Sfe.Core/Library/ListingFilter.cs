@@ -7,5 +7,6 @@ namespace Otools.Net.Sfe.Core.Library;
 /// </summary>
 public sealed record ListingFilter(IReadOnlySet<string> Hidden, IReadOnlySet<string>? Only = null)
 {
+    /// <summary>Whether the listing keeps the entry named <paramref name="name"/>.</summary>
     public bool Shows(string name) => !Hidden.Contains(name) && (Only is null || Only.Contains(name));
 }

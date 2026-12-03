@@ -2,10 +2,10 @@
 
 Code: client `app/formats/formats.ts` (registry), `app/formats/text/` (`text-view.component.ts`, `codemirror.ts`,
 `languages.ts`), `library/viewer/viewer.component.ts`, `ListingStore.viewable`, the `openAsText` entry of
-`files/item-menu.ts`, `styles/reader.css`; server `Core/Files/TextCodec.cs`, `Core/Files/FileContent.cs`,
-`Api/Endpoints/TextEndpoints.cs`. Tests: `TextCodecTests`, `TextRouteTests`, `formats.spec.ts`,
-`text-view.component.spec.ts`, `viewer.component.spec.ts` (Documents), `files.spec.ts` (Open as text). User docs:
-`docs/user-guide/text-files.md`.
+`files/commands/item-menu.ts`, `styles/reader/` (`text.css`, `editing.css`); server `Core/Files/TextFiles/TextCodec.cs`,
+`Core/Files/TextFiles/FileContent.cs`, `Api/Endpoints/Viewers/TextEndpoints.cs`. Tests: `TextCodecTests`,
+`TextRouteTests`, `formats.spec.ts`, `text-view.component.spec.ts`, `viewer.component.spec.ts` (Documents),
+`files.spec.ts` (Open as text). User docs: `docs/user-guide/text-files.md`.
 
 ## Formats
 
@@ -18,8 +18,8 @@ Code: client `app/formats/formats.ts` (registry), `app/formats/text/` (`text-vie
   `api/connections/{id}/files/text`; [connection-previews](connection-previews.md)). A new library-only feature
   checks `library`.
 - Text matches **kind `file` only** (never what the server classified as media: `.ts` stays a video) by name:
-  `TEXT_EXTENSIONS` (lower case, no dot) or a whole name in `TEXT_NAMES` (`README`, `Dockerfile`, `.gitignore`…).
-  `isTextFile` reads the name, not `item.extension`.
+  `TEXT_EXTENSIONS` (`formats/text-files.ts`; lower case, no dot) or a whole name in `TEXT_NAMES` (`README`,
+  `Dockerfile`, `.gitignore`…). `isTextFile` reads the name, not `item.extension`.
 - `ListingStore.viewable` = the loaded items with a format: what a click opens in the viewer, what `reveal` opens.
 
 ## Viewer
@@ -46,13 +46,13 @@ Code: client `app/formats/formats.ts` (registry), `app/formats/text/` (`text-vie
   [text-editor.md](text-editor.md)). Compartments: wrap, line numbers,
   language. Language: `languageFor(name)` — aliases (MSBuild files → XML, `.conf`/`.cfg`/`.env`… → Properties
   files), then our `Log` and `Subtitles` stream modes, then `@codemirror/language-data` (each language its own chunk).
-- Long lines with wrapping off: `.cm-scroller` scrolls sideways (`.text-view` needs `grid-template-columns: minmax(0, 1fr)`,
-  or the whole view grows as wide as the longest line and nothing scrolls); a finger on the text scrolls it, not the
-  viewer's file swipe (`data-owns-keys`). `lineContinues` (a view plugin) puts `cm-line-continues` on the editor while
-  a line goes on past the right edge: a fade from `readerTheme`, placed by `--cm-fade-*` inside the scroll bars and
-  under the search panel; read on scroll, after updates through `requestMeasure`.
+- Long lines with wrapping off: `.cm-scroller` scrolls sideways (`.text-view` needs `grid-template-columns: minmax(0,
+  1fr)`, or the whole view grows as wide as the longest line and nothing scrolls); a finger on the text scrolls it, not
+  the viewer's file swipe (`data-owns-keys`). `lineContinues` (a view plugin) puts `cm-line-continues` on the editor
+  while a line goes on past the right edge: a fade from `readerTheme`, placed by `--cm-fade-*` inside the scroll bars
+  and under the search panel; read on scroll, after updates through `requestMeasure`.
 - Colours: `readerTheme` (`EditorView.theme`) uses `--reader-*` variables; highlighting uses `classHighlighter`
-  (`tok-*` classes) coloured by `--tok-*` in `reader.css`; both follow the app's light/dark theme.
+  (`tok-*` classes) coloured by `--tok-*` in `reader/text.css`; both follow the app's light/dark theme.
 - Font, size, spacing, wrap, line numbers and colours are the reading preferences of the format's profile (code or
   prose): [reading-preferences.md](reading-preferences.md), also for the page of its own (`view?path=`).
 - Keys: CodeMirror's `searchKeymap` + `defaultKeymap` (Ctrl+F, F3/Ctrl+G, Ctrl+Alt+G go to line); the component also
@@ -65,11 +65,11 @@ Code: client `app/formats/formats.ts` (registry), `app/formats/text/` (`text-vie
   (mark skipped, invalid bytes replaced; a UTF-8 mark reported as `utf-8-bom` so a save keeps it). The status bar's
   encoding is a `select` (`data-read-encoding`) calling `TextSession.reopen`.
 - `GET api/files/text/part?path=&offset=&length=&encoding=` (`files.view`): `FileContent.ReadPartAsync` → `TextPart`
-  (`text, offset, end, size, encoding, modified`); offset −1 = the last `length` bytes; length 1 B–1 MB (default 256 KB).
-  `TextParts.Cut`: after the first line break unless the part starts a line (the byte before is one) and up to after
-  the last unless at the end; without a break, whole UTF-8 characters only; UTF-16 by 2-byte units at even offsets.
-  Encoding: the given one, the file's mark, else UTF-8 when the part is valid UTF-8, else windows-1252. A NUL in the
-  first 8 KB without a UTF-16 mark → 415.
+  (`text, offset, end, size, encoding, modified`); offset −1 = the last `length` bytes; length 1 B–1 MB (default 256
+  KB). `TextParts.Cut`: after the first line break unless the part starts a line (the byte before is one) and up to
+  after the last unless at the end; without a break, whole UTF-8 characters only; UTF-16 by 2-byte units at even
+  offsets. Encoding: the given one, the file's mark, else UTF-8 when the part is valid UTF-8, else windows-1252. A NUL
+  in the first 8 KB without a UTF-16 mark → 415.
 - Text view: a 413 from the whole read opens **parts** (`part` signal: offset, end, size, encoding; `.log` from the
   end): Start / Earlier (`offset − 256 KB` up to the shown offset) / Later (`end`) / End; read only, no
   `TextSession.attach` (no edit, no checks); the status bar shows the byte range.
@@ -80,12 +80,12 @@ Code: client `app/formats/formats.ts` (registry), `app/formats/text/` (`text-vie
 - Positions: `positions.ts`, `localStorage` `sfe.text.positions` = `{ path: first line shown }`, the latest 100; saved
   500 ms after scrolling stops and on destroy (whole files, not followed); restored after the load unless `edit`.
 - `Sfe:FileTypes:Text` (library setting, `fileTypes.` → `settings.scanning`, never a media extension) →
-  `ClientConfig.TextExtensions` → `setTextExtensions` (a signal in `formats.ts`, set by `ConfigService.load`), read by
-  `isTextFile`.
+  `ClientConfig.TextExtensions` → `setTextExtensions` (a signal in `text-files.ts`, set by `ConfigService.load`), read
+  by `isTextFile`.
 
 ## Gotchas
 
-- CodeMirror's base theme beats global CSS: style its parts through `readerTheme`, not `reader.css` selectors.
+- CodeMirror's base theme beats global CSS: style its parts through `readerTheme`, not `styles/reader/` selectors.
 - A view that preventDefaults a key (CodeMirror does for the arrows it handles) is fine: the viewer returns early for
   anything inside `[data-owns-keys]`.
 - The test fake `item()` gives extensions with a dot; real items don't.

@@ -1,14 +1,15 @@
 # Access tokens
 
-Code: `Core/Access/AccessTokens.cs`, `AccessTokenSecret`, `AccessTokenModels`, `AccessTokenRights`,
+Code: `Core/Access/TokensAndLinks/AccessTokens.cs`, `AccessTokenSecret`, `AccessTokenModels`, `AccessTokenRights`,
 `Core/Data/Entities/Access/AccessToken.cs`, `Data/AccessMigrations/20261114172624_AccessTokens`,
-`Core/Options/AccessTokenOptions`, `Core/Settings/AccessTokenSettings`; `Sfe.Api/Security/AccessTokenAuthentication`,
-`BearerTokens`, `CurrentAccess`, `RequestGuard`, `SessionOnlyRoutes`, `SessionOnlyMetadata`, `AccessTokenAudit`,
-`JobToken`, `FileJobAccess`, `ConnectionJobAccess`; `Endpoints/TokenEndpoints`, `TokenAdministration`,
-`AccessTokensConfig`, `ApiDocument`; client `src/app/tokens/`, `core/access-token.models.ts`,
-`styles/access-tokens.css`. User docs: `docs/reference/api.md#calling-with-a-token`,
-`docs/administration/my-account.md#access-tokens`, `spaces-and-accounts.md#access-tokens`. Attack vectors and their
-tests: [security](../development/security.md#access-tokens).
+`Core/Options/Accounts/AccessTokenOptions`, `Core/Settings/Models/AccessTokenSettings`;
+`Sfe.Api/Security/AccessTokenAuthentication`, `BearerTokens`, `CurrentAccess`, `RequestGuard`, `SessionOnlyRoutes`,
+`SessionOnlyMetadata`, `AccessTokenAudit`, `JobToken`, `FileJobAccess`, `ConnectionJobAccess`;
+`Endpoints/UserAccounts/TokenEndpoints`, `TokenAdministration`, `AccessTokensConfig`, `ApiDocument`; client
+`src/app/tokens/`, `core/models/access-token.models.ts`, `styles/access-tokens.css`. User docs:
+`docs/reference/api.md#calling-with-a-token`, `docs/administration/my-account.md#access-tokens`,
+`spaces-and-accounts.md#access-tokens`. Attack vectors and their tests:
+[security](../development/security.md#access-tokens).
 
 Personal access tokens let a program call any v1 route with `Authorization: Bearer <token>`, as its account.
 
@@ -67,7 +68,8 @@ Personal access tokens let a program call any v1 route with `Authorization: Bear
 
 - `.SessionOnly()` (`SessionOnlyMetadata`) on a group refuses a bearer with 403 `session-only`.
 - Session-only: the groups `session` (sign-in, password, fast sign-in, recovery, space switch), `setup`,
-  `installation`, `migration`, `me/tokens`, `access/tokens`. Sign-in directories have no route (configuration only).
+  `installation`, `migration`, `me/tokens`, `access/tokens`; `mail/password` (the SMTP account: a token must not
+  change whose mail the server sends). Sign-in directories have no route (configuration only).
 - `SessionOnlyRoutes` lists them; `AccessTokenRouteTests.EveryRouteLettingSomeoneInOrHandlingTokensIsForSessionsOnly`
   checks the list both ways: a new route letting someone in must be added.
 - In OpenAPI (`ApiDocument`) every operation asks for scheme `accessToken` (http bearer) or nothing (the cookie);
@@ -85,9 +87,11 @@ Personal access tokens let a program call any v1 route with `Authorization: Bear
 
 ## Throttle and logs
 
-- Wrong tokens go through `SignInThrottle` under a reserved name (`AccessTokenAuthentication.ThrottleName`) per
-  `AddressKeys.Of`: `MaxFailedSignIns` wrong tokens lock the address (IPv6: its /64) out of every token for
-  `LockoutMinutes`.
+- Wrong tokens go through `SignInThrottle` per `AddressKeys.Of` (IPv6: its /64), under reserved names: per lookup
+  part (`LookupThrottleName`; all unparsable tokens share one), `MaxFailedSignIns` wrong tokens lock the address out
+  of that lookup for `LockoutMinutes`; the address as a whole (`ThrottleName`) counts each lookup part once, and is
+  locked out of every token after `DifferentLookups` (4) times `MaxFailedSignIns` different ones. A shared address
+  (an office, a proxy) keeps its right tokens while one of them is guessed (audit B4, plan 2.4).
 - The security warning names a wrong token by `sfe_<lookup>` only, with the address, never a secret character.
 - `AccessTokenAudit` (after authentication) logs every bearer request but GET/HEAD/OPTIONS at information
   (`Otools.Net.Sfe.Api.Security.AccessTokenAudit`): "POST /api/v1/tags answered 201 to admin through access token 5
@@ -115,7 +119,7 @@ Personal access tokens let a program call any v1 route with `Authorization: Bear
 - Rights to pick come from `config.rights` (current library), titled and grouped by `api/access/rights` when the
   session may read it, else by id; the server checks them for the library chosen.
 - Sub-pages are declared in `tokens/token-pages.ts`; the settings tab in `tokens/token-settings.ts`, spread into
-  `TABS` (`admin-sections.ts` sits at its readability baseline).
+  `TABS`.
 - While tokens are off, My account › Access tokens says so and offers no New token (list and Revoke stay).
 - Specs: `tokens/my-tokens.spec.ts`, `tokens/all-tokens.spec.ts`; builder `accessToken()` in `testing/fakes.ts`.
 
@@ -131,8 +135,8 @@ Personal access tokens let a program call any v1 route with `Authorization: Bear
 
 - **Known gap:** external player and Flash links made with a token still carry the account, not the token: they
   keep the account's rights and outlive a revoked token until they expire.
-- `EverySettingOfTheClientsSettingsDialogExists` reads `token-settings.ts` too. `SETTINGS_RIGHTS` has no `accessTokens` entry (the sub-page names
-  `server.settings` itself).
+- `EverySettingOfTheClientsSettingsDialogExists` reads `token-settings.ts` too. `SETTINGS_RIGHTS` has no `accessTokens`
+  entry (the sub-page names `server.settings` itself).
 - Tests: helpers in `tests/Sfe.Tests/Infrastructure/TokenClients` (`Bearer` client without cookies, `CreateAsync`
   through the service).
 - SQLite adds only nullable columns to existing tables; the tokens are a new table, fine on both providers.

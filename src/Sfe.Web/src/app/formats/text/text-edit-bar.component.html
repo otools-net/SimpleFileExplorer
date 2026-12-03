@@ -38,7 +38,8 @@
             <div class="text-bar warning" role="alert" data-bar="disk">
                 <span>
                     @if (session.dirty()) {
-                        <ng-container i18n>This file was changed elsewhere. Reloading it loses your changes.</ng-container>
+                        <ng-container i18n>This file was changed elsewhere. Reloading it loses your
+                            changes.</ng-container>
                     } @else {
                         <ng-container i18n>This file was changed elsewhere since it was opened.</ng-container>
                     }
@@ -103,7 +104,8 @@
     <div class="text-bar" data-bar="copy-only">
         <span>
             @if (session.access()?.saveCopy) {
-                <ng-container i18n>You can't save over this file. Save a copy of your text, or download it.</ng-container>
+                <ng-container i18n>You can't save over this file. Save a copy of your text, or
+                    download it.</ng-container>
             } @else {
                 <ng-container i18n>You can't save here. Download your text to keep it.</ng-container>
             }

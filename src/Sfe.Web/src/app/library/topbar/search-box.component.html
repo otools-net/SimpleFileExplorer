@@ -13,7 +13,7 @@
     aria-autocomplete="list"
     [attr.aria-controls]="suggesting() ? listId : null"
     [attr.aria-expanded]="suggesting()"
-    [attr.aria-activedescendant]="suggesting() && active() >= 0 ? listId + '-' + active() : null"
+    [attr.aria-activedescendant]="activeId()"
     (input)="onInput()"
     (search)="onClear()"
     (click)="updateSuggestions()"

@@ -28,6 +28,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public bool? Network { get; set; }
         /// <summary>The port property</summary>
         public int? Port { get; set; }
+        /// <summary>The requireHttps property</summary>
+        public bool? RequireHttps { get; set; }
         /// <summary>The root property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -65,6 +67,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "mode", n => { Mode = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.ServerMode>(); } },
                 { "network", n => { Network = n.GetBoolValue(); } },
                 { "port", n => { Port = n.GetIntValue(); } },
+                { "requireHttps", n => { RequireHttps = n.GetBoolValue(); } },
                 { "root", n => { Root = n.GetStringValue(); } },
             };
         }
@@ -79,6 +82,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.ServerMode>("mode", Mode);
             writer.WriteBoolValue("network", Network);
             writer.WriteIntValue("port", Port);
+            writer.WriteBoolValue("requireHttps", RequireHttps);
             writer.WriteStringValue("root", Root);
             writer.WriteAdditionalData(AdditionalData);
         }

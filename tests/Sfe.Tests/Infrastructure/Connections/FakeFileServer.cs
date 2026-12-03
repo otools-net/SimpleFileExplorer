@@ -2,7 +2,7 @@ using System.Text;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.FileServers;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// A file server in memory answering as an SFTP server does (<see cref="IFileServerSession"/>): absolute paths, the

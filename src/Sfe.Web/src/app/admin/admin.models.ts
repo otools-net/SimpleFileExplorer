@@ -1,5 +1,5 @@
-import type { KeepAliveMethod, KeepAliveMode } from '../core/models';
-import type { StreamingMode } from '../core/config.models';
+import type { KeepAliveMethod, KeepAliveMode } from '../core/models/models';
+import type { StreamingMode } from '../core/models/config.models';
 
 /** A folder kept alive (api/keep-alive). */
 export interface KeepAliveFolder {
@@ -57,6 +57,38 @@ export interface SystemInfo {
     root: string;
     /** `path` null: not found where `configured` says. */
     ffmpeg: { configured: string; path: string | null; version: string | null };
+}
+
+/** One thing the exposure check found (`api/system/exposure`, Sfe.Api/Security/ExposureCheck.cs). */
+export interface ExposureItem {
+    id: string;
+    level: 'warning' | 'notice';
+    /** What it was found on: the proxy's public address, the spaces open to guests, the year of ffmpeg's source. */
+    detail?: string | null;
+    /** The configuration key that changes it. */
+    setting?: string | null;
+}
+
+/** `api/system/exposure`: empty when nothing was found. */
+export interface ExposureReport {
+    items: ExposureItem[];
+}
+
+/** `api/mail`: how the server sends e-mail (its settings are `mail.*` of the settings). */
+export interface MailStatus {
+    transport: 'none' | 'smtp' | 'folder';
+    /** What is missing for mail to go; null when it can, or when it is off. */
+    problem: string | null;
+    /** Where the SMTP password comes from; never the password. */
+    password: 'none' | 'page' | 'configuration';
+    /** Where the `folder` transport writes, on the server's disk. */
+    folder: string | null;
+}
+
+/** `api/mail/test`: sent, or the SMTP server's answer. */
+export interface MailTestResult {
+    sent: boolean;
+    error: string | null;
 }
 
 /** `api/access/getting-started`: the checklist's items the session sees, in order (getting-started-items.ts). */

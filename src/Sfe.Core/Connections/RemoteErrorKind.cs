@@ -1,5 +1,6 @@
 namespace Otools.Net.Sfe.Core.Connections;
 
+/// <summary>What went wrong at a provider (<see cref="RemoteStorageException.Kind"/>).</summary>
 public enum RemoteErrorKind
 {
     /// <summary>Nothing at the path (or its folder is missing).</summary>

@@ -1,5 +1,6 @@
 namespace Otools.Net.Sfe.Api.Maintenance;
 
+/// <summary>Where the install's update is.</summary>
 public enum MigrationStatus
 {
     /// <summary>The install belongs to this version: the app works.</summary>
@@ -8,6 +9,7 @@ public enum MigrationStatus
     /// <summary>The install belongs to an earlier version: nothing works until its update is confirmed.</summary>
     Required,
 
+    /// <summary>The update is running.</summary>
     Running,
 
     /// <summary>The update stopped on an error: it can be started again.</summary>

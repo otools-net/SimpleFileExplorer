@@ -65,10 +65,12 @@ export class TopbarComponent {
     protected readonly store = inject(ListingStore);
     protected readonly sidebar = inject(SidebarService);
     private readonly popovers = inject(Popovers);
+
+    readonly searchBox = viewChild.required(SearchBoxComponent);
+
     protected readonly views = VIEW_BUTTONS;
     protected readonly hideSidebar = $localize`Hide the sidebar: quick links and tags.`;
     protected readonly showSidebar = $localize`Show the sidebar: quick links and tags.`;
-    readonly searchBox = viewChild.required(SearchBoxComponent);
 
     protected switchView(view: View): void {
         // On narrow screens only the active button is shown: pressing it moves on to the next layout.

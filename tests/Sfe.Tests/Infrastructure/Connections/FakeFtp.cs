@@ -1,9 +1,9 @@
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.FileServers;
 using Otools.Net.Sfe.Core.Connections.Ftp;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Server;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// An FTP server's sign-in in memory (<see cref="IFtpConnector"/>): a certificate this computer doesn't trust

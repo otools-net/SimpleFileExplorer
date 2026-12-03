@@ -26,7 +26,8 @@
                 [attr.data-mode]="choice.id"
                 [title]="choice.title"
                 (click)="setMode(choice.id)"
-            >{{ choice.label }}</button>
+                >{{ choice.label }}</button
+            >
         }
     </div>
     @if (mode() !== 'source') {
@@ -42,8 +43,8 @@
             i18n-aria-label
             title="Show only the rows with a cell holding this (Ctrl+F)."
             i18n-title
-            [value]="query()"
-            (input)="setQuery($any($event.target).value)"
+            [value]="grid.query()"
+            (input)="grid.setQuery($any($event.target).value)"
             (keydown)="onFilterKeydown($event)"
         />
         <button
@@ -51,20 +52,21 @@
             class="markdown-mode csv-header-toggle"
             data-header
             [sfeOverflowItem]="more.header"
-            [class.active]="header()"
-            [attr.aria-pressed]="header()"
+            [class.active]="grid.header()"
+            [attr.aria-pressed]="grid.header()"
             [title]="texts.headerHint()"
             i18n="the first row names the columns"
-            (click)="toggleHeader()"
-        >Header</button>
+            (click)="grid.toggleHeader()"
+            >Header</button
+        >
         <select
             class="csv-delimiter"
             data-delimiter
             [sfeOverflowItem]="more.separator"
             [attr.aria-label]="texts.separator()"
             [title]="texts.separatorHint()"
-            [value]="delimiter()"
-            (change)="setDelimiter($any($event.target).value)"
+            [value]="grid.delimiter()"
+            (change)="grid.setDelimiter($any($event.target).value)"
         >
             @for (choice of delimiters; track choice.id) {
                 <option [value]="choice.id">{{ separatorLabel(choice.key, true) }}</option>
@@ -83,7 +85,8 @@
             aria-label="Line numbers"
             i18n-aria-label
             (click)="toggleLineNumbers()"
-        ><svg sfeIcon="line-numbers"></svg></button>
+            ><svg sfeIcon="line-numbers"></svg
+        ></button>
         <button
             type="button"
             class="icon-button"
@@ -94,7 +97,8 @@
             i18n-aria-label
             [disabled]="state() !== 'ready'"
             (click)="sourceEditor()?.find()"
-        ><svg sfeIcon="search"></svg></button>
+            ><svg sfeIcon="search"></svg
+        ></button>
     }
     <button
         type="button"
@@ -108,7 +112,8 @@
         aria-label="Reading settings"
         i18n-aria-label
         (click)="panelOpen.set(!panelOpen())"
-    ><span translate="no">Aa</span></button>
+        ><span translate="no">Aa</span></button
+    >
     <button class="icon-button" sfeOverflowMore></button>
 </div>
 @if (panelOpen()) {
@@ -123,14 +128,16 @@
         <div class="text-message">
             <p>{{ message() }}</p>
             @if (downloadUrl(); as url) {
-                <p><a class="button" [href]="url" i18n><svg sfeIcon="download"></svg> Download</a></p>
+                <p
+                    ><a class="button" [href]="url" i18n><svg sfeIcon="download"></svg> Download</a></p
+                >
             }
         </div>
     }
 }
 <div class="json-panes csv-panes" [hidden]="state() !== 'ready'">
     <div class="json-pane" [hidden]="mode() === 'source'">
-        @if (problems()[0]; as problem) {
+        @if (grid.problems()[0]; as problem) {
             <p class="json-problem" role="status" data-problem>{{ problemLine(problem) }}</p>
         }
         <div
@@ -139,28 +146,34 @@
             role="table"
             tabindex="0"
             [attr.aria-label]="item().name"
-            [attr.aria-rowcount]="order().length + 1"
-            [attr.aria-colcount]="columns().length"
+            [attr.aria-rowcount]="grid.order().length + 1"
+            [attr.aria-colcount]="grid.columns().length"
             (keydown)="onTableKeydown($event)"
         >
-            <div #head class="csv-row csv-head" role="row" aria-rowindex="1" [style.grid-template-columns]="template()">
+            <div
+                #head
+                class="csv-row csv-head"
+                role="row"
+                aria-rowindex="1"
+                [style.grid-template-columns]="grid.template()"
+            >
                 <span class="csv-number" role="columnheader">#</span>
-                @for (column of columns(); track $index) {
+                @for (column of grid.columns(); track $index) {
                     <span
                         role="columnheader"
                         class="csv-cell"
                         [class.numeric]="column.numeric"
-                        [attr.aria-sort]="sortOf($index) ?? 'none'"
+                        [attr.aria-sort]="grid.sortOf($index) ?? 'none'"
                     >
                         <button
                             type="button"
                             class="csv-sort"
                             [attr.data-column]="$index"
-                            [title]="sortHint(column.name, sortOf($index))"
-                            (click)="sortBy($index)"
+                            [title]="sortHint(column.name, grid.sortOf($index))"
+                            (click)="grid.sortBy($index)"
                         >
                             <span class="csv-name">{{ column.name }}</span>
-                            @if (sortOf($index); as direction) {
+                            @if (grid.sortOf($index); as direction) {
                                 <svg
                                     class="csv-sort-mark"
                                     [class.descending]="direction === 'descending'"
@@ -173,34 +186,35 @@
             </div>
             <div class="csv-body" [style.height.px]="virtual.total()">
                 @for (shown of virtual.items(); track shown.key) {
-                    @let record = order()[shown.index];
+                    @let record = grid.order()[shown.index];
                     @if (record !== undefined) {
                         <div
                             class="csv-row"
                             role="row"
                             [attr.aria-rowindex]="shown.index + 2"
                             [attr.data-record]="record"
-                            [style.grid-template-columns]="template()"
+                            [style.grid-template-columns]="grid.template()"
                             [style.transform]="'translateY(' + shown.start + 'px)'"
                             [style.height.px]="virtual.height"
                         >
-                            <span class="csv-number" role="rowheader">{{ record - first() + 1 }}</span>
-                            @for (column of columns(); track $index) {
+                            <span class="csv-number" role="rowheader">{{ record - grid.first() + 1 }}</span>
+                            @for (column of grid.columns(); track $index) {
                                 <span
                                     role="cell"
                                     class="csv-cell"
                                     [attr.data-column]="$index"
                                     [class.numeric]="column.numeric"
-                                    [class.selected]="selected()?.record === record && selected()?.column === $index"
+                                    [class.selected]="grid.isSelected(record, $index)"
                                     (click)="select(record, $index)"
-                                >{{ cell(record, $index) }}</span>
+                                    >{{ grid.cell(record, $index) }}</span
+                                >
                             }
                         </div>
                     }
                 }
             </div>
-            @if (!order().length) {
-                <p class="csv-empty">{{ query().trim() ? texts.noMatch(query().trim()) : texts.empty() }}</p>
+            @if (!grid.order().length) {
+                <p class="csv-empty">{{ grid.query().trim() ? texts.noMatch(grid.query().trim()) : texts.empty() }}</p>
             }
         </div>
     </div>
@@ -213,8 +227,8 @@
             <span class="text-edited" data-edited i18n="the text has unsaved changes">Edited</span>
         }
         <span class="json-selection">
-            <span data-counts>{{ counts() }}</span>
-            @if (mode() !== 'source' && selectedValue(); as value) {
+            <span data-counts>{{ grid.counts() }}</span>
+            @if (mode() !== 'source' && grid.selectedValue(); as value) {
                 <span class="json-path" data-selected-cell [title]="value.text">{{ value.label }}</span>
                 <button
                     type="button"
@@ -224,7 +238,8 @@
                     i18n-title
                     i18n
                     (click)="copyCell()"
-                >Copy cell</button>
+                    >Copy cell</button
+                >
             }
         </span>
     </footer>

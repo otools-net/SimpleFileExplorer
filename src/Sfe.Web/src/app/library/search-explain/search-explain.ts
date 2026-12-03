@@ -46,8 +46,6 @@ export interface Explanation {
     notes: Segment[][];
 }
 
-/* ---------- Wording ---------- */
-
 /** The query put into words, searching in `path` ('' = the whole library). */
 export function explain(query: string, path: string): Explanation {
     const { fullPath, groups, notes } = parseQuery(query);
@@ -125,63 +123,75 @@ function clausePhrase(clause: Clause, fullPath: boolean): Segment[] {
     switch (clause.kind) {
         case 'text':
             return textPhrase(clause, fullPath);
-        case 'extension': {
-            // Excluded: neither of them, "without the extension .mp4 or .mkv".
-            const values = list(
-                clause.values.map((e) => term(e.value, 'extension', clause.negated, e.token)),
-                OPS.or,
-            );
-            return clause.negated
-                ? phrase($localize`${slot('without')}:without: the extension ${slot('values')}:values:`, {
-                      without: OPS.without(),
-                      values,
-                  })
-                : phrase($localize`with the extension ${slot('values')}:values:`, { values });
-        }
+        case 'extension':
+            return extensionPhrase(clause);
         case 'type':
-            // Excluded: none of them, "that are not photos or videos".
-            return phrase($localize`that are ${slot('kinds')}:kinds:`, {
-                kinds: [
-                    ...not(clause.negated),
-                    ...list(
-                        clause.values.map((k) => term(k.value, 'extension', clause.negated, k.token)),
-                        OPS.or,
-                    ),
-                ],
-            });
+            return typePhrase(clause);
         case 'size':
             return sizePhrase(clause);
         case 'dimension':
             return dimensionPhrase(clause);
         case 'level':
-            return [
-                ...not(clause.negated),
-                ...phrase($localize`in ${slot('level')}:level:`, {
-                    level: {
-                        ...term(
-                            clause.high ? $localize`high resolution` : $localize`low resolution`,
-                            'size',
-                            clause.negated,
-                        ),
-                        title: clause.token,
-                    } as Segment,
-                }),
-            ];
+            return levelPhrase(clause);
         case 'duration':
             return durationPhrase(clause);
         case 'tag':
-            return clause.negated
-                ? phrase($localize`${slot('not')}:not: tagged ${slot('tag')}:tag:`, {
-                      not: OPS.not(),
-                      tag: term(clause.name, 'tag', true, clause.token),
-                  })
-                : phrase($localize`tagged ${slot('tag')}:tag:`, { tag: term(clause.name, 'tag', false, clause.token) });
+            return tagPhrase(clause);
         case 'untagged':
             // special:untagged is "no tag at all", -special:untagged "at least one".
             return clause.negated
                 ? [text($localize`with at least one tag`)]
                 : phrase($localize`${slot('without')}:without: any tag`, { without: OPS.without() });
     }
+}
+
+/** Extensions; excluded: neither of them, "without the extension .mp4 or .mkv". */
+function extensionPhrase(clause: Extract<Clause, { kind: 'extension' }>): Segment[] {
+    const values = list(
+        clause.values.map((e) => term(e.value, 'extension', clause.negated, e.token)),
+        OPS.or,
+    );
+    return clause.negated
+        ? phrase($localize`${slot('without')}:without: the extension ${slot('values')}:values:`, {
+              without: OPS.without(),
+              values,
+          })
+        : phrase($localize`with the extension ${slot('values')}:values:`, { values });
+}
+
+/** Kinds of files; excluded: none of them, "that are not photos or videos". */
+function typePhrase(clause: Extract<Clause, { kind: 'type' }>): Segment[] {
+    return phrase($localize`that are ${slot('kinds')}:kinds:`, {
+        kinds: [
+            ...not(clause.negated),
+            ...list(
+                clause.values.map((k) => term(k.value, 'extension', clause.negated, k.token)),
+                OPS.or,
+            ),
+        ],
+    });
+}
+
+/** High or low resolution (HR / LR). */
+function levelPhrase(clause: Extract<Clause, { kind: 'level' }>): Segment[] {
+    return [
+        ...not(clause.negated),
+        ...phrase($localize`in ${slot('level')}:level:`, {
+            level: {
+                ...term(clause.high ? $localize`high resolution` : $localize`low resolution`, 'size', clause.negated),
+                title: clause.token,
+            } as Segment,
+        }),
+    ];
+}
+
+function tagPhrase(clause: Extract<Clause, { kind: 'tag' }>): Segment[] {
+    return clause.negated
+        ? phrase($localize`${slot('not')}:not: tagged ${slot('tag')}:tag:`, {
+              not: OPS.not(),
+              tag: term(clause.name, 'tag', true, clause.token),
+          })
+        : phrase($localize`tagged ${slot('tag')}:tag:`, { tag: term(clause.name, 'tag', false, clause.token) });
 }
 
 /** Words searched for and left out, in the name or the full path. */
@@ -253,7 +263,7 @@ function dimensionPhrase(clause: Extract<Clause, { kind: 'dimension' }>): Segmen
         ];
     return [
         ...not(clause.negated),
-        ...(clause.width !== null ? side(clause.width, true) : side(clause.height!, false)),
+        ...(clause.width !== null ? side(clause.width, true) : side(clause.height ?? 0, false)),
     ];
 }
 

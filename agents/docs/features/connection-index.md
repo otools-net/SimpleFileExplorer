@@ -6,7 +6,7 @@ Code: Core `Connections/Indexing/` (`ConnectionIndexer`, `ConnectionIndexes`, `C
 `RemoteFileTags`, `RemoteScopeTagger`, `RemoteFileTagRows`, `RemoteTagTerms`, `RemoteTagPlace`,
 `GatedIndexSource`), `Data/Entities/Remote/`, `Data/RemoteIndexModel`, `Core/Search/` (`ISearchableFile`,
 `SearchPages`, `SearchCursor`, `SearchTagTerms`, `SearchTermSettings`), `NaturalComparer.KeyOf`,
-`Transfers/LibraryTransferTags`, `TransferTagSides`; Api `ConnectionIndexEndpoints`, `ConnectionBrowsing`,
+`Transfers/LibrarySide/LibraryTransferTags`, `TransferTagSides`; Api `ConnectionIndexEndpoints`, `ConnectionBrowsing`,
 `ConnectionSearchEndpoints`, `ConnectionTagEndpoints`, `ConnectionTagChanges`, `ConnectionFeed`; client
 `connections/connection-index.ts` (Manage panel), `library/everywhere/`, `topbar/search-scope.ts`,
 `core/connection-place.ts` (`tagsRoute`). Tests: `ConnectionIndexerTests`, `ConnectionIndexUpdateTests`,

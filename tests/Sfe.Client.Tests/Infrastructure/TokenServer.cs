@@ -3,12 +3,17 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
-using Otools.Net.Sfe.Api.Endpoints;
+using Otools.Net.Sfe.Api.Endpoints.Scanning;
+using Otools.Net.Sfe.Api.Endpoints.Sessions;
 using Otools.Net.Sfe.Client.Generated;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.TokensAndLinks;
 using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.Sharing;
+using Otools.Net.Sfe.Core.Connections.SignIns;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Tests.Infrastructure;
+using Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 namespace Otools.Net.Sfe.Client.Tests.Infrastructure;
 

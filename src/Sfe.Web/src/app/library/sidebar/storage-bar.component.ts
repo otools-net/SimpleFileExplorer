@@ -8,7 +8,7 @@ import {
     signal,
     untracked,
 } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { Rights } from '../../core/rights';
 import { StorageUsage } from '../library.models';
@@ -60,6 +60,13 @@ export class StorageBarComponent {
     private readonly api = inject(Api);
     private readonly config = inject(ConfigService);
     private readonly store = inject(ListingStore);
+
+    private readAt = 0;
+    private sequence = 0;
+    private changeTimer: ReturnType<typeof setTimeout> | undefined;
+
+    protected readonly usage = signal<StorageUsage | null>(null);
+
     /** The connection shown; null in the library. */
     private readonly connection = computed(() => this.config.place()?.id ?? null);
     /** The library folder shown ('' for its root, a connection or a search everywhere). */
@@ -67,11 +74,6 @@ export class StorageBarComponent {
         const route = this.store.route();
         return this.connection() !== null || route.all ? '' : route.path;
     });
-    private readAt = 0;
-    private sequence = 0;
-    private changeTimer: ReturnType<typeof setTimeout> | undefined;
-
-    protected readonly usage = signal<StorageUsage | null>(null);
     private readonly share = computed(() => {
         const usage = this.usage();
         return usage ? usedShare(usage) : null;

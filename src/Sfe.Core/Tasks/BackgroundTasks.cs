@@ -1,5 +1,5 @@
 using Otools.Net.Sfe.Core.Connections.Indexing;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.TrashBin;
 using Otools.Net.Sfe.Core.FileTracking;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Paths;
@@ -17,7 +17,7 @@ public sealed class BackgroundTasks(
     TrickplayService trickplay,
     SimilarVideoFinder similarVideos,
     ThumbnailService thumbnails,
-    Trash trash,
+    TrashPurge trashPurge,
     TaskHistory history,
     ConnectionIndexes connectionIndexes
 )
@@ -32,6 +32,7 @@ public sealed class BackgroundTasks(
     public static bool IsListed(BackgroundTaskKind task) =>
         task is not (BackgroundTaskKind.Transfer or BackgroundTaskKind.Sync);
 
+    /// <summary>The tasks of the list as the "Background tasks" dialog shows them.</summary>
     public async Task<IReadOnlyList<TaskInfo>> DescribeAsync(CancellationToken cancellationToken = default)
     {
         var last = await history.LastRunsAsync(cancellationToken);
@@ -56,9 +57,9 @@ public sealed class BackgroundTasks(
 
     private TaskInfo DescribeTrashPurge(TaskRunSummary? last)
     {
-        var status = trash.PurgeStatus;
+        var status = trashPurge.PurgeStatus;
         var running = status.State == TrashPurgeState.Running;
-        var days = trash.RetentionDays;
+        var days = trashPurge.RetentionDays;
         var detail =
             running ? $"{status.Purged:N0} deleted for good so far"
             : last is null
@@ -86,14 +87,8 @@ public sealed class BackgroundTasks(
         var status = scan.Status;
         var running = status.State == ScanState.Running;
         var detail = running
-            ? ScanCoordinator.Describe(
-                status.DirectoriesScanned,
-                status.DirectoriesQueued,
-                status.FilesIndexed,
-                status.Removed,
-                status.Relinked,
-                status.Errors
-            ) + (status.CurrentDirectory is { Length: > 0 } current ? $" — {current}" : string.Empty)
+            ? ScanCounts.Of(status).Describe()
+                + (status.CurrentDirectory is { Length: > 0 } current ? $" — {current}" : string.Empty)
             : LastResult(last);
         // Folders are found level by level: the share is only a rough idea, but it moves.
         double? progress =
@@ -218,13 +213,9 @@ public sealed class BackgroundTasks(
     {
         var running = connectionIndexes.Running;
         var busy = running.Count > 0;
-        var state =
-            !connectionIndexes.IsAvailable ? TaskState.Unavailable
-            : busy ? TaskState.Running
-            : TaskState.Idle;
+        var state = busy ? TaskState.Running : TaskState.Idle;
         var detail = state switch
         {
-            TaskState.Unavailable => "Connections are not available here.",
             TaskState.Running => string.Join("; ", running.Select(r => r.Describe())),
             _ => last is null ? "Starts when a connection is first opened in this space." : LastResult(last),
         };
@@ -235,7 +226,7 @@ public sealed class BackgroundTasks(
             busy ? running[0].Started : null,
             null,
             detail,
-            CanStart: connectionIndexes.IsAvailable,
+            CanStart: true,
             CanCancel: busy,
             CanSchedule: true,
             null,
@@ -253,7 +244,10 @@ public sealed class BackgroundTasks(
             _ => last.Outcome.ToString(),
         };
 
+    /// <param name="task">The task to start.</param>
     /// <param name="path">Folder to scan, relative to the library root; ignored by the other tasks.</param>
+    /// <param name="trigger">What starts it.</param>
+    /// <param name="scheduleId">The schedule that starts it; null otherwise.</param>
     public TaskStartResult Start(BackgroundTaskKind task, string? path, TaskTrigger trigger, int? scheduleId = null)
     {
         switch (task)
@@ -272,7 +266,7 @@ public sealed class BackgroundTasks(
                     ? TaskStartResult.Started
                     : TaskStartResult.AlreadyRunning;
             case BackgroundTaskKind.TrashPurge:
-                return trash.TryStartPurge(trigger, scheduleId)
+                return trashPurge.TryStartPurge(trigger, scheduleId)
                     ? TaskStartResult.Started
                     : TaskStartResult.AlreadyRunning;
             case BackgroundTaskKind.ConnectionIndex:
@@ -289,7 +283,7 @@ public sealed class BackgroundTasks(
             BackgroundTaskKind.Scan => scan.Cancel(),
             BackgroundTaskKind.Trickplay => trickplay.Cancel(),
             BackgroundTaskKind.SimilarVideos => similarVideos.Cancel(),
-            BackgroundTaskKind.TrashPurge => trash.CancelPurge(),
+            BackgroundTaskKind.TrashPurge => trashPurge.CancelPurge(),
             BackgroundTaskKind.Transfer or BackgroundTaskKind.Sync => false,
             BackgroundTaskKind.ConnectionIndex => connectionIndexes.Cancel(),
             _ => thumbnails.CancelAll(),

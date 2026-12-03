@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
-import { Api, ApiError } from '../core/api.service';
-import { ToastService } from '../core/toast.service';
+import { Api, ApiError } from '../core/api/api.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';
 import { valueOf } from '../shared/events';
-import { ProviderSetup, ProviderSetupField, ProviderTest } from '../core/connection.models';
-import { SettingState } from '../core/setting.models';
+import { ProviderSetup, ProviderSetupField, ProviderTest } from '../core/models/connection.models';
+import { SettingState } from '../core/models/setting.models';
 
 /**
  * Administration › Connections › Providers, one kind: the settings of its app (Dropbox's app key, server settings
@@ -20,17 +20,17 @@ import { SettingState } from '../core/setting.models';
     templateUrl: './provider-setup.component.html',
 })
 export class ProviderSetupComponent {
+    private readonly api = inject(Api);
+    private readonly toasts = inject(ToastService);
+
     readonly setup = input.required<ProviderSetup>();
     /** The server settings' states by key (locks); null when not known: every field editable. */
     readonly states = input<Record<string, SettingState> | null>(null);
     /** Something was saved: the page loads the kinds again. */
     readonly changed = output<void>();
 
-    private readonly api = inject(Api);
-    private readonly toasts = inject(ToastService);
-
     /** The fields typed and not saved yet, by setting key. */
-    protected readonly edits = signal<Record<string, string>>({});
+    private readonly edits = signal<Record<string, string>>({});
     protected readonly fieldErrors = signal<Record<string, string>>({});
     protected readonly secret = signal('');
     protected readonly secretError = signal<string | null>(null);

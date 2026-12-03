@@ -1,0 +1,31 @@
+/* Files: one per row. */
+
+/*
+ * The card takes the shape of the picture (`--ratio`, see the grid) at the largest size that fits the column and,
+ * caption included, the screen height: a portrait video is shown tall and narrow rather than letterboxed.
+ */
+.files.single {
+    --ratio-guess: 1.6;
+    --row-max: calc(100vh - var(--topbar-h) - 150px);
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+}
+
+.files.single > .tile {
+    width: min(100%, var(--row-max) * var(--ratio, var(--ratio-guess)));
+}
+.files.single .tile:hover {
+    transform: none;
+}
+.files.single .placeholder .icon {
+    width: 64px;
+    height: 64px;
+}
+.files.single .tile .info {
+    padding: 10px 14px 12px;
+}
+.files.single .tile .item-name {
+    -webkit-line-clamp: 3;
+    font-size: 15px;
+}

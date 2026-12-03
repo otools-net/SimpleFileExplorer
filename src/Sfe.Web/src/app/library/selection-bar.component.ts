@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject } from '@angular/core';
 import { icu } from '../core/i18n/icu';
-import { ItemCommands } from '../files/item-commands';
-import { ItemCommandId, ItemMenuEntry, ItemScope } from '../files/item-scope';
+import { ItemCommands } from '../files/commands/item-commands';
+import { ItemCommandId, ItemMenuEntry, ItemScope } from '../files/commands/item-scope';
 import { MenuEntry } from '../menus/context-menu';
 import { OverflowItemDirective, OverflowMoreComponent, OverflowRowDirective } from '../menus/overflow-row';
 import { IconComponent } from '../shared/icon.component';
@@ -25,13 +25,26 @@ export class SelectionBarComponent {
     protected readonly store = inject(ListingStore);
     private readonly commands = inject(ItemCommands);
 
+    protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    protected readonly label = $localize`Selected items`;
+
+    /** What the buttons that may leave the bar are in its "⋯" menu: the same entries, without the menus' groups. */
+    protected readonly more = {
+        quickLink: () => this.inMore('quickLink'),
+        rename: () => this.inMore('rename'),
+        delete: () => this.inMore('delete'),
+        moveTo: () => this.inMore('moveTo'),
+        copyTo: () => this.inMore('copyTo'),
+        extract: () => this.inMore('extract'),
+        compress: () => this.inMore('compress'),
+        download: () => this.inMore('download'),
+    };
+
     protected readonly count = computed(() => this.store.selection().size);
     private readonly selected = computed(() => this.store.selectedItems());
     protected readonly files = computed(() => this.selected().filter((item) => item.kind !== 'directory').length);
     private readonly folders = computed(() => this.selected().length - this.files());
     protected readonly loaded = computed(() => this.store.items().length);
-    protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    protected readonly label = $localize`Selected items`;
     /** The count when the bar is narrow: "15 selected". */
     protected readonly shortCountText = computed(() =>
         icu($localize`{count, plural, other {# selected}}`, { count: this.count() }),
@@ -81,18 +94,6 @@ other {Select the # items loaded so far (Ctrl+A). Scroll down to load more.}}`,
         tags: this.files() ? this.usable('tags') : null,
     }));
 
-    /** What the buttons that may leave the bar are in its "⋯" menu: the same entries, without the menus' groups. */
-    protected readonly more = {
-        quickLink: () => this.inMore('quickLink'),
-        rename: () => this.inMore('rename'),
-        delete: () => this.inMore('delete'),
-        moveTo: () => this.inMore('moveTo'),
-        copyTo: () => this.inMore('copyTo'),
-        extract: () => this.inMore('extract'),
-        compress: () => this.inMore('compress'),
-        download: () => this.inMore('download'),
-    };
-
     private usable(id: ItemCommandId): ItemMenuEntry | null {
         const scope = this.scope();
         const entry = scope && this.commands.entry(id, scope);
@@ -100,6 +101,8 @@ other {Select the # items loaded so far (Ctrl+A). Scroll down to load more.}}`,
     }
 
     private inMore(action: keyof SelectionBarComponent['more']): MenuEntry {
+        // The bar shows an action's button, so its entry here, only while the action is usable.
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         return { ...this.actions()[action]!, group: undefined };
     }
 }

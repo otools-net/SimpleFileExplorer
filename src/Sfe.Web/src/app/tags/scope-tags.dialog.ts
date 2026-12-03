@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import {
     appliedOf,
@@ -16,10 +16,10 @@ import {
     subtitleOf,
     whereOf,
 } from './scope-tags-texts';
-import { FolderDefaults, TagScope, TagSummary, TagUsage } from '../core/tag.models';
+import { FolderDefaults, TagScope, TagSummary, TagUsage } from '../core/models/tag.models';
 import { ScopeTags } from './tag.models';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { Dialogs, registerDialog } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';
@@ -59,6 +59,7 @@ export class ScopeTagsDialog {
     private readonly toasts = inject(ToastService);
     private readonly config = inject(ConfigService);
     protected readonly dialogs = inject(Dialogs);
+
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
     private readonly picker = viewChild<TagPickerComponent>('picker');
     private readonly defaultPicker = viewChild<TagPickerComponent>('defaultPicker');
@@ -77,6 +78,7 @@ export class ScopeTagsDialog {
     protected readonly pendingDefault = signal<PendingChange | null>(null);
     protected readonly savingDefault = signal(false);
     private defaultRequests = new AbortController();
+    protected readonly texts = SCOPE_TAG_TEXTS;
 
     /** The folder's item when the listing has it (its folder rules), else null: the folder listed. */
     private readonly folderItem = computed(
@@ -130,7 +132,10 @@ export class ScopeTagsDialog {
     protected readonly pickerPlaceholder = computed(() =>
         this.scope().query ? $localize`Add a tag to all the results…` : $localize`Add a tag to all these files…`,
     );
-    protected readonly texts = SCOPE_TAG_TEXTS;
+
+    constructor() {
+        registerDialog((dialogs) => dialogs.scopeTags, this);
+    }
 
     protected someTitle(entry: TagUsage): string {
         return someTitleOf(entry.fileCount, this.summary()?.files ?? 0);
@@ -150,23 +155,19 @@ export class ScopeTagsDialog {
     /** A tag chosen as a default: asks whether the files already there get it too. */
     protected readonly pickDefault = async (option: TagOption) => {
         this.pendingDefault.set(
-            option.create
-                ? { name: option.create, tag: null, create: option.create, remove: false }
-                : { name: option.tag!.displayName, tag: option.tag!, remove: false },
+            option.tag
+                ? { name: option.tag.displayName, tag: option.tag, remove: false }
+                : { name: option.create, tag: null, create: option.create, remove: false },
         );
     };
     /** A tag chosen in the picker: asks before adding it. */
     protected readonly pick = async (option: TagOption) => {
         this.pending.set(
-            option.create
-                ? { name: option.create, tag: null, create: option.create, remove: false }
-                : { name: option.tag!.displayName, tag: option.tag!, remove: false },
+            option.tag
+                ? { name: option.tag.displayName, tag: option.tag, remove: false }
+                : { name: option.create, tag: null, create: option.create, remove: false },
         );
     };
-
-    constructor() {
-        registerDialog((dialogs) => dialogs.scopeTags, this);
-    }
 
     /** Opens on the files of a folder (`recursive`: and of its sub-folders) or on a search's matches (`query`). */
     open(scope: TagScope): void {
@@ -203,7 +204,7 @@ export class ScopeTagsDialog {
             await whileBusy(this.savingDefault, async () => {
                 let tag = pending.tag;
                 if (!tag) {
-                    tag = await this.api.createTag({ name: pending.create! });
+                    tag = await this.api.createTag({ name: pending.create ?? pending.name });
                     this.toasts.show(tagCreated(tag.name));
                     this.pendingDefault.set({ ...pending, tag });
                 }
@@ -264,7 +265,7 @@ export class ScopeTagsDialog {
             await whileBusy(this.applying, async () => {
                 let tag = pending.tag;
                 if (!tag) {
-                    tag = await this.api.createTag({ name: pending.create! });
+                    tag = await this.api.createTag({ name: pending.create ?? pending.name });
                     this.toasts.show(tagCreated(tag.name));
                     this.pending.set({ ...pending, tag });
                 }

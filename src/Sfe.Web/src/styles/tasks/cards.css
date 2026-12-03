@@ -1,0 +1,199 @@
+/* Background tasks: the section, then the task cards. */
+
+.tasks-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.task-summary {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.task-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-3);
+    color: var(--text-muted);
+}
+
+.task-icon .icon {
+    width: 19px;
+    height: 19px;
+}
+.task-icon.small {
+    width: 28px;
+    height: 28px;
+}
+.task-icon.small .icon {
+    width: 15px;
+    height: 15px;
+}
+
+/* Tasks */
+.task-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.task-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-card);
+}
+
+.task-card[data-state='running'] {
+    border-color: var(--accent-border-strong);
+}
+.task-card[data-state='running'] .task-icon {
+    background: color-mix(in srgb, var(--accent) 20%, var(--surface-3));
+    color: var(--accent);
+}
+.task-card[data-state='disabled'],
+.task-card[data-state='unavailable'] {
+    opacity: 0.75;
+}
+
+.task-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.task-card-title {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 140px;
+}
+.task-card-title h3 {
+    margin: 0;
+    font-size: 15px;
+}
+.task-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.task-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.task-state[data-state='running'] {
+    color: var(--accent);
+    font-weight: 600;
+}
+.task-state[data-state='unavailable'] {
+    color: var(--danger);
+}
+.task-state .trickplay-spinner {
+    width: 11px;
+    height: 11px;
+    border-color: var(--surface-3);
+    border-top-color: var(--accent);
+}
+
+.task-purpose {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+.task-detail {
+    margin: 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.task-times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 28px;
+    margin: 0;
+}
+.task-times > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.task-times dt {
+    color: var(--text-muted);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.task-times dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    margin: 0;
+    font-size: 13px;
+}
+.task-next.planned time {
+    font-weight: 600;
+}
+.task-relative {
+    color: var(--accent);
+    font-size: 12px;
+}
+.task-next .field-hint {
+    flex-basis: 100%;
+}
+
+.task-outcome {
+    padding: 1px 7px;
+    border-radius: var(--radius-badge);
+    background: var(--surface-3);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.task-outcome.completed {
+    background: color-mix(in srgb, #4caf7d 22%, transparent);
+    color: var(--success);
+}
+.task-outcome.failed,
+.task-outcome.interrupted {
+    background: var(--danger-tint);
+    color: var(--danger);
+}
+.task-outcome.running {
+    background: var(--accent-glow);
+    color: var(--accent);
+}
+
+.link-button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    text-align: left;
+}
+
+.link-button:hover time {
+    text-decoration: underline;
+}
+
+.task-empty {
+    padding: 12px 0;
+}

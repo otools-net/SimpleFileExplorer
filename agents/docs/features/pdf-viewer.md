@@ -2,7 +2,7 @@
 
 Code: client `app/formats/pdf/` (`pdf-document.ts`: pdf.js behind `PDF_LOADER`; `pdf-view.component.ts`),
 `PDF_FORMAT` in `formats/formats.ts`, `angular.json` (assets `pdfjs/`, style bundle `pdf-viewer`), the PDF part of
-`styles/reader.css`, `formats/text/positions.ts` (pages remembered). No server part: the file comes from
+`styles/reader/pdf.css`, `formats/text/positions.ts` (pages remembered). No server part: the file comes from
 `api/files/raw` (Range requests). Tests: `pdf-view.component.spec.ts` (a fake loader: jsdom has no canvas), a row in
 `formats.spec.ts`; the real pdf.js runs in the docs screenshots (`agents/tools/docs-screenshots`: `make-pdf.mjs`, the
 `pdf pages drawn` check). User docs: `docs/user-guide/text-files.md#pdf-documents`.

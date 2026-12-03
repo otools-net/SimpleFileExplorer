@@ -1,6 +1,6 @@
 using Otools.Net.Sfe.Core.Paths;
 
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Writing;
 
 /// <summary>
 /// The library's files and folders being written by SFE (copies, transfers into the library, compressions,
@@ -123,6 +123,7 @@ public sealed class ItemsBeingWritten(LibraryPaths paths) : IDisposable
         }
     }
 
+    /// <summary>Stops telling progress, at the library's end.</summary>
     public void Dispose()
     {
         lock (_gate)

@@ -1,4 +1,6 @@
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Connections.Outbound;
+using Otools.Net.Sfe.Core.Connections.SignIns;
+using Otools.Net.Sfe.Core.Options.Server;
 
 namespace Otools.Net.Sfe.Core.Connections.GoogleDrive;
 
@@ -11,6 +13,7 @@ namespace Otools.Net.Sfe.Core.Connections.GoogleDrive;
 public sealed class GoogleDriveProvider(OutboundPolicy outbound, ProviderSecrets secrets, TimeProvider? clock = null)
     : IConnectionProvider
 {
+    /// <summary>The kind of Google Drive connections, as stored.</summary>
     public const string GoogleDriveKind = "google-drive";
 
     /// <summary>
@@ -46,8 +49,13 @@ public sealed class GoogleDriveProvider(OutboundPolicy outbound, ProviderSecrets
     private readonly GoogleAccessTokens _tokens = new(clock ?? TimeProvider.System);
     private readonly DriveFolderIds _folders = new(clock ?? TimeProvider.System);
 
+    /// <inheritdoc/>
     public string Kind => GoogleDriveKind;
+
+    /// <inheritdoc/>
     public string Name => "Google Drive";
+
+    /// <inheritdoc/>
     public string Icon => "globe";
 
     ProviderApp? IConnectionProvider.App => App;
@@ -74,16 +82,21 @@ public sealed class GoogleDriveProvider(OutboundPolicy outbound, ProviderSecrets
             ReadOnlyItems = true,
         };
 
+    /// <inheritdoc/>
     public IReadOnlyList<SignInMethod> SignInMethods(ConnectionOptions options) =>
         Client(options) is null ? [] : [new(SignInKind.OAuthRedirect, [])];
 
+    /// <inheritdoc/>
     public Task<SignInStep> BeginSignInAsync(SignInStart start, CancellationToken cancellationToken)
     {
         if (start.Kind != SignInKind.OAuthRedirect)
+        {
             throw new RemoteStorageException(
                 RemoteErrorKind.NotSupported,
                 "Google Drive signs in by the redirect only."
             );
+        }
+
         var returnAddress = start.ReturnAddress
             ?? throw new RemoteStorageException(RemoteErrorKind.Refused, "No return address.");
         var verifier = GoogleOAuth.NewVerifier();
@@ -91,6 +104,7 @@ public sealed class GoogleDriveProvider(OutboundPolicy outbound, ProviderSecrets
         return Task.FromResult(new SignInStep(null, address, verifier, []));
     }
 
+    /// <inheritdoc/>
     public async Task<ConnectionGrant> CompleteSignInAsync(
         SignInCompletion completion,
         CancellationToken cancellationToken
@@ -102,14 +116,8 @@ public sealed class GoogleDriveProvider(OutboundPolicy outbound, ProviderSecrets
 
         using var http = outbound.CreateClient(Rule);
         var app = Configured(completion.Options);
-        var tokens = await GoogleOAuth.ExchangeCodeAsync(
-            http,
-            app,
-            code,
-            completion.ReturnAddress,
-            completion.Pending,
-            cancellationToken
-        );
+        var back = new GoogleCodeReturn(code, completion.ReturnAddress, completion.Pending);
+        var tokens = await GoogleOAuth.ExchangeCodeAsync(http, app, back, cancellationToken);
         if (string.IsNullOrEmpty(tokens.RefreshToken) || string.IsNullOrEmpty(tokens.AccessToken))
             throw new RemoteStorageException(RemoteErrorKind.Refused, "Google gave no lasting sign-in.");
 

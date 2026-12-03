@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
 
 namespace Otools.Net.Sfe.Core.Data;
 
@@ -9,9 +9,16 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class ConnectionGroup
 {
+    /// <summary>The connection.</summary>
     public int ConnectionId { get; set; }
+
+    /// <summary>The connection, when loaded.</summary>
     public Connection? Connection { get; set; }
+
+    /// <summary>The group of a library.</summary>
     public int GroupId { get; set; }
+
+    /// <summary>The group, when loaded.</summary>
     public UserGroup? Group { get; set; }
 
     /// <summary>Read or Write; never <see cref="FolderLevel.Hidden"/> (no row says that).</summary>

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { Api, ApiError } from '../core/api.service';
+import { Api, ApiError } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { FolderLevelName, UsableConnection } from '../core/connection.models';
-import { DirectoryListing } from '../core/models';
+import { FolderLevelName, UsableConnection } from '../core/models/connection.models';
+import { DirectoryListing } from '../core/models/models';
 import { IconComponent } from '../shared/icon.component';
 
 /** Folders listed at most in a folder of the picker (open one to go further). */

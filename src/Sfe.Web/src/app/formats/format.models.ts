@@ -1,6 +1,6 @@
-import type { FileConflict } from '../core/models';
-import type { ArchiveItem, ArchiveReading } from '../core/archive.models';
-import type { SaveTextResult, SavedText } from '../core/config.models';
+import type { FileConflict } from '../core/models/models';
+import type { ArchiveItem, ArchiveReading } from '../core/models/archive.models';
+import type { SaveTextResult, SavedText } from '../core/models/config.models';
 
 /** A page of a folder of an archive. */
 export interface ArchiveListing {
@@ -65,6 +65,7 @@ export interface TextAccess {
     permanent: boolean;
 }
 
+/** The text was saved (the answer is not a refusal). */
 export function isSaved(result: SaveTextResult): result is SavedText {
     return 'version' in result;
 }

@@ -1,0 +1,72 @@
+/* Buttons: icon buttons, text buttons (primary, danger) and their spinner while busy. */
+
+.button,
+.icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 38px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    cursor: pointer;
+    transition:
+        background var(--duration-short),
+        border-color var(--duration-short),
+        color var(--duration-short);
+}
+
+.button {
+    padding: 0 14px;
+    font-weight: 600;
+}
+.icon-button {
+    width: 38px;
+    padding: 0;
+}
+.button:hover,
+.icon-button:hover {
+    background: var(--surface-3);
+}
+.button.small,
+.icon-button.small {
+    height: 30px;
+}
+.icon-button.small {
+    width: 30px;
+}
+.icon-button.ghost {
+    border-color: transparent;
+    background: transparent;
+}
+.icon-button.ghost:hover {
+    background: var(--surface-3);
+}
+.button:disabled {
+    opacity: 0.55;
+    cursor: progress;
+}
+.button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast);
+}
+.button.danger {
+    color: var(--danger);
+}
+
+/* Request in flight (see BusyDirective): the spinner stays fully visible on the dimmed button. */
+.button.busy:disabled {
+    opacity: 0.8;
+    cursor: progress;
+}
+.button-spinner {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}

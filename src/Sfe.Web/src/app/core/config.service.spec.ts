@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ApiMock, fakeConfig, item, limitedConfig, loadConfig, mockApi, testProviders } from '../../testing/fakes';
-import { Api } from './api.service';
+import { Api } from './api/api.service';
 import { ConfigService, createUrls, markSaved, withVersion } from './config.service';
 import { Rights } from './rights';
 

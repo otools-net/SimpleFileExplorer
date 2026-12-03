@@ -1,7 +1,7 @@
 # API versioning
 
 Code: `src/Sfe.Api/ApiRoutes.cs`, `LegacyApiPaths.cs`, `LegacyPathLog.cs`, `Program.cs` (the route group),
-`src/Sfe.Api/Endpoints/*Endpoints.cs`, `ProblemTypes.cs`, `ApiDocument.cs`; client `core/api.service.ts`
+`src/Sfe.Api/Endpoints/*Endpoints.cs`, `ProblemTypes.cs`, `ApiDocument.cs`; client `core/api/api.service.ts`
 (`API_BASE`); tests `LegacyPathTests`, `OpenApiBaselineTests`, `ProblemTypesTests`. Route conventions are in
 [api-routes](api-routes.md); the user page is `docs/reference/api.md`. Set up 2026-11-13/14 (plan 1 of the
 external-access epic, finalized 2026-11-19).
@@ -14,8 +14,9 @@ external-access epic, finalized 2026-11-19).
   the implicit one of WebApplication picks the endpoint before any middleware runs. Mapping the routes twice would
   fail on duplicate `.WithName` and double the OpenAPI document.
 - An old path's answer carries `Deprecation: @1794614400` (RFC 9745, the date v1 came: 2026-11-14) and `Link:
-  <…/api/v1/x>; rel="successor-version"`, no `Sunset` (2.0 has no date); `LegacyPathLog` writes one warning per caller (account, or address) and UTC day, with the
-  path's first two segments only (link tokens stay out of the log), at most 10,000 callers a day.
+  <…/api/v1/x>; rel="successor-version"`, no `Sunset` (2.0 has no date); `LegacyPathLog` writes one warning per caller
+  (account, or address) and UTC day, with the path's first two segments only (link tokens stay out of the log), at most
+  10,000 callers a day.
 - `ApiRoutes.OAuthCallback` (`/api/connections/oauth/callback`) is the one unversioned address kept for good: it is
   registered at the providers. It answers through the rewrite without `Deprecation`; `ReturnAddress` hands it out.
 - The 404 fallback is mapped on all of `/api/…`, every version: an unknown API path never gets the client's
@@ -34,7 +35,7 @@ external-access epic, finalized 2026-11-19).
 
 ## Client, tests and tools
 
-- Client: `API_BASE = 'api/v1/'` in `core/api.service.ts` (re-used by `config.service.ts`, archive entries, epub,
+- Client: `API_BASE = 'api/v1/'` in `core/api/api.service.ts` (re-used by `config.service.ts`, archive entries, epub,
   the change feed, the backup link). `Api`'s private `get`/`post`/… and its direct `http` calls prefix it, so routes
   there read `'tags'`, `` `files/jobs/${id}` ``; `withVersion` marks only `API_BASE` addresses. Paths stay relative
   (virtual directory, [frontend](frontend.md)). Only `api/docs` (link in System › About) is unversioned.
@@ -104,8 +105,10 @@ list (`x-sfe-problem-types`), so the baseline refuses a word removed.
 | `not-protected` | 409 | nothing in the archive has a password |
 | `not-text` | 415 | the file is not text |
 | `nothing-to-retry` | 409 | a retry of a job with nothing left to start again |
+| `password-change-required` | 403 | an administrator who set the account's password asked for a new one (`UserInput.AskPasswordChange`): only the session, configuration and help routes answer until `PUT session/password` |
 | `read-only` | 409 | the file is read-only: not saved over |
 | `scan-running` | 409 | a scan runs there: try again once it ends |
+| `second-step-required` | 403 | the server requires a second step at sign-in of this account (`Sfe:Security:RequireSecondStep`), which hasn't turned one on: only the session, configuration, help and second-step routes answer |
 | `session-only` | 403 | a route for signed-in sessions only (sign-in, password, setup, tokens…) called with an access token |
 | `setup-required` | 503 | the server has no administrator yet |
 | `tenant-changed` | 409 | the session is in another space now: reload |
@@ -115,8 +118,8 @@ list (`x-sfe-problem-types`), so the baseline refuses a word removed.
 
 ## The compatibility net
 
-Code: `tests/Sfe.Tests/OpenApiBaselineTests.cs`, `ApiBreaksTests.cs`, `Infrastructure/OpenApi/` (`ApiContract`,
-`ApiSchemas`, `ApiBreaks`), `src/Sfe.Api/ApiDocument.cs`; baseline `tests/samples/openapi/v1.json`.
+Code: `tests/Sfe.Tests/PublicApi/OpenApiBaselineTests.cs`, `ApiBreaksTests.cs`, `Infrastructure/OpenApi/`
+(`ApiContract`, `ApiSchemas`, `ApiBreaks`), `src/Sfe.Api/ApiDocument.cs`; baseline `tests/samples/openapi/v1.json`.
 
 - The v1 document (`/openapi/v1.json`) is committed as `tests/samples/openapi/v1.json`. `OpenApiBaselineTests`
   reads both into facts (`ApiContract`: routes, parameters, bodies, statuses and their content types, rights,
@@ -143,3 +146,9 @@ Code: `tests/Sfe.Tests/OpenApiBaselineTests.cs`, `ApiBreaksTests.cs`, `Infrastru
 - Schemas are told apart by the way they travel (`ApiSchemas.FlowsOf`: reached from bodies and parameters, from
   answers, or both): a schema used both ways can't widen nor narrow a type.
 - A schema renamed in C# is a break too (generated clients name their classes after it).
+
+## Descriptions are part of the baseline
+
+- A change to an endpoint's OpenAPI description (even re-wrapping a line of it) changes
+  `tests/samples/openapi/v1.json`: write the baseline again and run
+  `node agents/tools/client-generation/generate.mjs` in the same commit.

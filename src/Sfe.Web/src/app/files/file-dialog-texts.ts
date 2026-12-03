@@ -126,9 +126,7 @@ export function putBack(count: number): string {
 
 /** An item of the trash Undo could not put back, with the reason when there is one. */
 export function notPutBack(reason?: string | null): string {
-    return reason
-        ? $localize`Could not put an item back: ${reason}:reason:`
-        : $localize`Could not put an item back.`;
+    return reason ? $localize`Could not put an item back: ${reason}:reason:` : $localize`Could not put an item back.`;
 }
 
 /** The line above the folder picker of Move to… and Copy to…: "Move “a.jpg” into:". */

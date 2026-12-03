@@ -19,7 +19,7 @@ import { helpLink } from '../help/help-files';
 import { HelpComponent } from '../shared/help.component';
 import { IconComponent } from '../shared/icon.component';
 import { WIZARD_CONTEXT, WizardContext } from './wizard-context';
-import { WizardDefinition, WizardEnd, WizardRedirect, WizardStep } from './wizard-definition';
+import { WizardDefinition, WizardEnd, WizardRedirect, WizardResume, WizardStep } from './wizard-definition';
 import { keepDraft, takeDraft } from './wizard-kept';
 import { requestFieldErrors, requestProblem } from './wizard-run';
 
@@ -43,13 +43,13 @@ type Step = WizardStep<unknown>;
     templateUrl: './wizard.component.html',
 })
 export class WizardComponent implements OnInit {
+    private readonly injector = inject(Injector);
+
     readonly definition = input.required<WizardDefinition<unknown>>();
     /** The page's query besides `id`: what another site sent back after a Finish's redirect (`made=7`). */
     readonly returned = input<Record<string, string>>({});
     /** Cancel, or Done at the end: the page goes back to where the wizard belongs. */
     readonly closed = output<void>();
-
-    private readonly injector = inject(Injector);
     private readonly title = viewChild<ElementRef<HTMLElement>>('stageTitle');
 
     readonly draft = signal<unknown>(null);
@@ -63,27 +63,6 @@ export class WizardComponent implements OnInit {
     /** Off to another site with the draft kept: leaving is no loss. */
     private readonly away = signal(false);
 
-    /** The steps not left out by the answers so far. */
-    readonly steps = computed(() => this.definition().steps.filter((step) => !step.skip?.(this.draft())));
-    readonly current = computed(() => {
-        const stage = this.stage();
-        return stage.kind === 'step' ? (this.steps().find((step) => step.id === stage.id) ?? null) : null;
-    });
-    /** "Step n of m": the review counts as the last one. */
-    readonly number = computed(() => {
-        const stage = this.stage();
-        if (stage.kind === 'end') return null;
-        const index = stage.kind === 'review' ? this.steps().length : this.steps().indexOf(this.current()!);
-        return { at: index + 1, of: this.steps().length + 1 };
-    });
-    readonly canGoOn = computed(() => {
-        const step = this.current();
-        return !this.busy() && (step ? step.valid(this.draft()) : this.stage().kind === 'review');
-    });
-    /** Something was typed and not saved yet. */
-    readonly dirty = computed(() => !this.ended() && !this.away() && JSON.stringify(this.draft()) !== this.initial);
-    readonly review = computed(() => this.steps().map((step) => ({ step, lines: step.review(this.draft()) })));
-
     /** What the steps' components get. */
     private readonly context: WizardContext<unknown> = {
         draft: this.draft,
@@ -91,19 +70,44 @@ export class WizardComponent implements OnInit {
         busy: this.busy.asReadonly(),
         change: (changes) => this.draft.update((draft) => ({ ...(draft as object), ...changes })),
     };
-    readonly stepInjector = Injector.create({
+    protected readonly stepInjector = Injector.create({
         providers: [{ provide: WIZARD_CONTEXT, useValue: this.context }],
         parent: this.injector,
     });
 
-    protected readonly helpHref = (step: Step) => helpLink(this.definition().helpPage, step.helpAnchor);
+    /** The steps not left out by the answers so far. */
+    protected readonly steps = computed(() => this.definition().steps.filter((step) => !step.skip?.(this.draft())));
+    readonly current = computed(() => {
+        const stage = this.stage();
+        return stage.kind === 'step' ? (this.steps().find((step) => step.id === stage.id) ?? null) : null;
+    });
+    /** "Step n of m": the review counts as the last one. */
+    protected readonly number = computed(() => {
+        const stage = this.stage();
+        if (stage.kind === 'end') return null;
+        const index = stage.kind === 'review' ? this.steps().length : this.stepIndex();
+        return { at: index + 1, of: this.steps().length + 1 };
+    });
+    /** Back is offered from the second step on. */
+    protected readonly canGoBack = computed(() => (this.number()?.at ?? 0) > 1);
+    protected readonly canGoOn = computed(() => {
+        const step = this.current();
+        return !this.busy() && (step ? step.valid(this.draft()) : this.stage().kind === 'review');
+    });
+    /** Something was typed and not saved yet. */
+    readonly dirty = computed(() => !this.ended() && !this.away() && JSON.stringify(this.draft()) !== this.initial);
+    protected readonly review = computed(() =>
+        this.steps().map((step) => ({ step, lines: step.review(this.draft()) })),
+    );
 
     ngOnInit(): void {
         const kept = takeDraft(this.definition().id);
         const resume = this.definition().resume;
-        if (kept !== null && resume && Object.keys(this.returned()).length) void this.resume(kept);
+        if (kept !== null && resume && Object.keys(this.returned()).length) void this.resume(kept, resume);
         else this.start();
     }
+
+    protected readonly helpHref = (step: Step) => helpLink(this.definition().helpPage, step.helpAnchor);
 
     /** A new draft, at the first step (also "Run again" at the end). */
     start(): void {
@@ -119,8 +123,9 @@ export class WizardComponent implements OnInit {
         event?.preventDefault();
         if (!this.canGoOn()) return;
         if (this.stage().kind === 'review') return this.finish();
-        const step = this.current()!;
-        if (step.check && !(await this.check(step))) return;
+        const step = this.current();
+        if (!step) return;
+        if (!(await this.check(step))) return;
         const following = this.steps()[this.steps().indexOf(step) + 1];
         this.go(following ? { kind: 'step', id: following.id } : { kind: 'review' });
     }
@@ -129,7 +134,7 @@ export class WizardComponent implements OnInit {
         const steps = this.steps();
         if (this.stage().kind === 'review') this.go({ kind: 'step', id: steps[steps.length - 1].id });
         else {
-            const index = steps.indexOf(this.current()!);
+            const index = this.stepIndex();
             if (index > 0) this.go({ kind: 'step', id: steps[index - 1].id });
         }
     }
@@ -148,12 +153,20 @@ export class WizardComponent implements OnInit {
         if (this.dirty()) event.preventDefault();
     }
 
+    /** The index of the step shown among `steps`; -1 on the review or the end. */
+    private stepIndex(): number {
+        const stage = this.stage();
+        return stage.kind === 'step' ? this.steps().findIndex((step) => step.id === stage.id) : -1;
+    }
+
     /** The step's check: refusals of its fields (or earlier steps') keep it; those of later steps wait for them. */
     private async check(step: Step): Promise<boolean> {
+        const check = step.check;
+        if (!check) return true;
         const steps = this.steps();
         const fields = new Set(steps.slice(0, steps.indexOf(step) + 1).flatMap((s) => s.fields));
         try {
-            await this.request(() => step.check!(this.draft()));
+            await this.request(() => check(this.draft()));
             return true;
         } catch (error) {
             const refused = requestFieldErrors(error);
@@ -168,7 +181,7 @@ export class WizardComponent implements OnInit {
     }
 
     /** The browser leaves for `address` (another site, which sends it back to the wizard). */
-    leaveFor(address: string): void {
+    private leaveFor(address: string): void {
         window.location.assign(address);
     }
 
@@ -193,12 +206,12 @@ export class WizardComponent implements OnInit {
     }
 
     /** Back from another site: the kept draft at the review, then the end (or the refusal above Finish). */
-    private async resume(kept: unknown): Promise<void> {
+    private async resume(kept: unknown, resume: WizardResume<unknown>): Promise<void> {
         this.initial = JSON.stringify(this.definition().initialDraft());
         this.draft.set(kept);
         this.go({ kind: 'review' });
         try {
-            const end = await this.request(() => this.definition().resume!.run(kept, this.returned()));
+            const end = await this.request(() => resume.run(kept, this.returned()));
             this.ended.set(end);
             this.go({ kind: 'end' });
         } catch (error) {

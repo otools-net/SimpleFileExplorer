@@ -2,7 +2,7 @@
 
 Install the new version over the old one (or replace the portable package, keeping its `appsettings.json` and `data`
 folder). The index, tags, thumbnails, trickplay and settings are kept: new database tables and columns are added by
-the update described below, on SQL Server and SQLite alike. The notes after it say what you may notice.
+the update described below, on SQL Server, PostgreSQL and SQLite alike. The notes after it say what you may notice.
 
 ## The update page (1.37 and later)
 
@@ -30,6 +30,33 @@ to the earlier version by installing it again.
   or restore a backup made with this one.
 - While the database can't be reached at all (e.g. SQL Server starts after SFE), the page says so and SFE keeps trying.
 - With `Sfe:Database:MigrateOnStartup` set to `false`, you update the schema yourself and SFE doesn't check versions.
+
+## To 2.0
+
+- **Links leading out of a library are read-only on new installs** (`Sfe:Security:LinksOutsideLibrary`: `ReadOnly`,
+  written by the setup). An existing install keeps writing through them (`Follow`); the exposure check proposes
+  `ReadOnly` on a server for others.
+- **Second steps get a table** (`SecondSteps`): nothing changes until an account turns one on. Its secrets need the
+  server's keys (`data/keys`): restoring a backup without them turns second steps into something only an
+  administrator can turn off.
+- **Sessions get a table** (`Sessions`): browsers signed in before the update stay signed in; each gets its row at
+  its next request.
+- **Share links get a table** (`ShareLinks`, added by the update's migration; on SQLite at start). Links given to
+  external players before the update work until they expire, but aren't listed on My account › Share links.
+- **New passwords follow stricter rules**: never one of the 10 000 most used passwords nor the account's name, and at
+  least 12 characters for administrators (`Sfe:Security:AdministratorMinimumPasswordLength`). Passwords set before
+  keep working; signing in with one that breaks the rules shows a notice asking to change it.
+- **File fingerprints are made again.** SFE 2.0 fingerprints a file by its first and last megabyte and its size
+  (before: its first megabyte only), so files that differ only at their end are no longer listed as duplicates. The
+  update clears the fingerprints of before in every space's index (on SQLite when the space first starts); each
+  file gets its new one from the next scan of its folder, which reads up to 2 MB of each file once, like a first
+  scan. Until then, [duplicates](administration/duplicates-and-moves.md#duplicates) leaves those files out (the page
+  counts them) and a tagged file missing since before the update is recognised by its name, size and date
+  (**Recognise files without a fingerprint by name**) rather than its content. Programs reading
+  `api/v1/duplicates` (or `DuplicateGroup.Fingerprint` in Sfe.Client) get values of the new form, `2:`
+  followed by 32 hexadecimal digits.
+- **PostgreSQL** can hold the index and accounts ([Database](configuration.md#database)), for new installs: an
+  existing SQLite or SQL Server install stays on its database (moving one over is not supported).
 
 ## To 1.87
 

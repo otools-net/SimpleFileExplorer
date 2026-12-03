@@ -2,7 +2,8 @@ using System.Net;
 using System.Net.Sockets;
 using FluentFTP;
 using Otools.Net.Sfe.Core.Connections.FileServers;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Connections.Outbound;
+using Otools.Net.Sfe.Core.Options.Server;
 
 namespace Otools.Net.Sfe.Core.Connections.Ftp;
 
@@ -15,12 +16,14 @@ namespace Otools.Net.Sfe.Core.Connections.Ftp;
 /// </summary>
 public sealed class FtpConnector : IFtpConnector
 {
+    /// <inheritdoc/>
     public async Task<IFileServerSession> ConnectAsync(
         FtpCredentials credentials,
         ConnectionOptions options,
         CancellationToken cancellationToken
     )
     {
+        OutboundPolicy.CheckTypedHost(credentials.Host, options);
         var addresses = await OutboundPolicy.AddressesOfAsync(
             credentials.Host,
             options.AllowPrivateAddresses,

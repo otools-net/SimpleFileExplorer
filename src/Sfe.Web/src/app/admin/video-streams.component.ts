@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { formatDuration, formatElapsed, formatSize, joinParts } from '../core/format';
 import { icu } from '../core/i18n/icu';
 import { StreamActivity, StreamingStatus } from './admin.models';
-import { visibleInterval } from '../core/visible-interval';
+import { visibleInterval } from '../core/browser/visible-interval';
 
 const REFRESH_MS = 2000;
 

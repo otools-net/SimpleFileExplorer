@@ -1,5 +1,7 @@
 using System.Net;
 using Otools.Net.Sfe.Core.Connections.Nextcloud;
+using Otools.Net.Sfe.Core.Connections.Outbound;
+using Otools.Net.Sfe.Core.Connections.Uploading;
 
 namespace Otools.Net.Sfe.Core.Connections.WebDav;
 
@@ -20,7 +22,10 @@ public sealed class WebDavStorage : IRemoteStorage
     private readonly string _root;
     private readonly NextcloudPreviews? _previews;
 
+    /// <param name="api">Sends the WebDAV requests, signed in.</param>
+    /// <param name="spools">Keeps uploads on the server's disk until they are whole.</param>
     /// <param name="http">Made by <see cref="OutboundPolicy"/> for the server's rule; disposed with this.</param>
+    /// <param name="rootPath">The connection's root folder.</param>
     /// <param name="previews">A Nextcloud's; null for a plain WebDAV server.</param>
     internal WebDavStorage(
         WebDavApi api,
@@ -38,6 +43,7 @@ public sealed class WebDavStorage : IRemoteStorage
         _http = http;
     }
 
+    /// <inheritdoc/>
     public async Task<RemotePage> ListAsync(string path, string? cursor, CancellationToken cancellationToken)
     {
         var full = Full(path);
@@ -51,9 +57,11 @@ public sealed class WebDavStorage : IRemoteStorage
         return new RemotePage([.. items], null);
     }
 
+    /// <inheritdoc/>
     public async Task<RemoteItem?> GetAsync(string path, CancellationToken cancellationToken) =>
         await EntryAsync(Full(path), cancellationToken) is { } entry ? ToItem(entry) : null;
 
+    /// <inheritdoc/>
     public async Task<RemoteContent> OpenReadAsync(string path, RemoteRange? range, CancellationToken cancellationToken)
     {
         var response = await _api.SendAsync(
@@ -79,21 +87,26 @@ public sealed class WebDavStorage : IRemoteStorage
         return new RemoteContent(stream, headers.ContentLength, headers.ContentRange?.Length, served, Type(headers));
     }
 
+    /// <inheritdoc/>
     public Task<string> BeginUploadAsync(string path, long length, CancellationToken cancellationToken) =>
         Task.FromResult(_uploads.Begin(length));
 
+    /// <inheritdoc/>
     public Task AppendUploadAsync(string upload, long offset, Stream part, CancellationToken cancellationToken) =>
         _uploads.AppendAsync(upload, offset, part, cancellationToken);
 
+    /// <inheritdoc/>
     public async Task<RemoteItem> FinishUploadAsync(
         string upload,
         RemoteUploadTarget target,
         CancellationToken cancellationToken
     ) => ToItem(await _uploads.FinishAsync(upload, Full(target.Path), target, cancellationToken));
 
+    /// <inheritdoc/>
     public async Task<RemoteItem> CreateFolderAsync(string path, CancellationToken cancellationToken) =>
         ToItem(await _writes.CreateFolderAsync(Full(path), cancellationToken));
 
+    /// <inheritdoc/>
     public async Task<RemoteItem> MoveAsync(
         string from,
         string to,
@@ -101,6 +114,7 @@ public sealed class WebDavStorage : IRemoteStorage
         CancellationToken cancellationToken
     ) => ToItem(await _writes.RelocateAsync(Source(from), Full(to), conflict, move: true, cancellationToken));
 
+    /// <inheritdoc/>
     public async Task<RemoteItem> CopyAsync(
         string from,
         string to,
@@ -108,11 +122,13 @@ public sealed class WebDavStorage : IRemoteStorage
         CancellationToken cancellationToken
     ) => ToItem(await _writes.RelocateAsync(Source(from), Full(to), conflict, move: false, cancellationToken));
 
+    /// <inheritdoc/>
     public Task DeleteAsync(string path, CancellationToken cancellationToken) =>
         path.Length == 0
             ? throw new RemoteStorageException(RemoteErrorKind.Refused, "The connection's top can't be deleted.")
             : _writes.DeleteAsync(Full(path), cancellationToken);
 
+    /// <inheritdoc/>
     public async Task<RemoteContent?> ThumbnailAsync(string path, int size, CancellationToken cancellationToken)
     {
         if (_previews is null)
@@ -122,6 +138,7 @@ public sealed class WebDavStorage : IRemoteStorage
             : null;
     }
 
+    /// <inheritdoc/>
     public Task<RemoteChanges> ChangesAsync(string? cursor, CancellationToken cancellationToken) =>
         throw new RemoteStorageException(RemoteErrorKind.NotSupported, "WebDAV servers tell no changes.");
 
@@ -135,6 +152,7 @@ public sealed class WebDavStorage : IRemoteStorage
         return new RemoteSpace(used, entry.QuotaAvailable is { } left and >= 0 ? used + left : null);
     }
 
+    /// <inheritdoc/>
     public ValueTask DisposeAsync()
     {
         _http.Dispose();

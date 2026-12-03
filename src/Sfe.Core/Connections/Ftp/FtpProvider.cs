@@ -1,7 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using Otools.Net.Sfe.Core.Connections.FileServers;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Connections.SignIns;
+using Otools.Net.Sfe.Core.Options.Server;
 
 namespace Otools.Net.Sfe.Core.Connections.Ftp;
 
@@ -16,6 +17,7 @@ namespace Otools.Net.Sfe.Core.Connections.Ftp;
 /// </summary>
 public sealed class FtpProvider(IFtpConnector connector) : IConnectionProvider, IAsyncDisposable
 {
+    /// <summary>The kind of FTP connections, as stored.</summary>
     public const string FtpKind = "ftp";
 
     /// <summary>Operations one session serves at once: FTP's control connection takes one command at a time.</summary>
@@ -41,8 +43,13 @@ public sealed class FtpProvider(IFtpConnector connector) : IConnectionProvider, 
         ]
     );
 
+    /// <inheritdoc/>
     public string Kind => FtpKind;
+
+    /// <inheritdoc/>
     public string Name => "FTP";
+
+    /// <inheritdoc/>
     public string Icon => "storage";
 
     /// <summary>Uploads go to the server as they come; moves are renames; no copies, hashes, trash or space.</summary>
@@ -55,6 +62,7 @@ public sealed class FtpProvider(IFtpConnector connector) : IConnectionProvider, 
             FolderDates = true,
         };
 
+    /// <inheritdoc/>
     public IReadOnlyList<SignInMethod> SignInMethods(ConnectionOptions options) => [PasswordMethod];
 
     /// <summary>
@@ -76,11 +84,13 @@ public sealed class FtpProvider(IFtpConnector connector) : IConnectionProvider, 
         return new SignInStep(grant);
     }
 
+    /// <inheritdoc/>
     public Task<ConnectionGrant> CompleteSignInAsync(
         SignInCompletion completion,
         CancellationToken cancellationToken
     ) => throw new RemoteStorageException(RemoteErrorKind.NotSupported, "FTP signs in in one step.");
 
+    /// <inheritdoc/>
     public IRemoteStorage Open(string credentials, string rootPath, ConnectionOptions options)
     {
         var read = FtpCredentials.Read(credentials);
@@ -101,6 +111,7 @@ public sealed class FtpProvider(IFtpConnector connector) : IConnectionProvider, 
     /// <summary>Closes the sessions kept open (the server stopping).</summary>
     public ValueTask DisposeAsync() => _pool.DisposeAsync();
 
+    /// <inheritdoc/>
     public Task<ProviderTest> TestAsync(ConnectionOptions options, CancellationToken cancellationToken) =>
         Task.FromResult(
             new ProviderTest(true, "Nothing to set up: each person types their FTP server's address to connect.")

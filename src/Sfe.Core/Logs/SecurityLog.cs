@@ -10,6 +10,7 @@ namespace Otools.Net.Sfe.Core.Logs;
 /// </summary>
 public static class SecurityLog
 {
+    /// <summary>The event id security events are logged with.</summary>
     public static readonly EventId Event = new(9000, "Security");
 
     /// <summary>

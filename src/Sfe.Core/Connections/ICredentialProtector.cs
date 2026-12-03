@@ -7,6 +7,7 @@ namespace Otools.Net.Sfe.Core.Connections;
 /// </summary>
 public interface ICredentialProtector
 {
+    /// <summary>The credentials, protected: readable back only with the server's keys.</summary>
     string Protect(string credentials);
 
     /// <summary>

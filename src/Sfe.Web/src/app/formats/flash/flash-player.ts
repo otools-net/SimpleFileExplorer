@@ -69,66 +69,107 @@ export function createFrame(): HTMLIFrameElement {
 
 /** The frame's messages, from that frame only (its origin is "null": the source tells it apart). */
 export const openFlash: FlashLoader = (container, url, volume, events) =>
-    new Promise<FlashHandle>((resolve, reject) => {
-        const frame = createFrame();
-        const send = (message: object) => frame.contentWindow?.postMessage(message, '*');
-        let settled = false;
-        const timeout = setTimeout(() => fail(new Error($localize`Ruffle didn't start in time`)), LOAD_TIMEOUT_MS);
+    new Promise<FlashHandle>((resolve, reject) =>
+        new FlashFrame(url, volume, events, { resolve, reject }).open(container),
+    );
 
-        const handle: FlashHandle = {
-            frame,
-            play: () => send({ type: 'play' }),
-            pause: () => send({ type: 'pause' }),
-            setVolume: (value) => send({ type: 'volume', value }),
-            restart: () => send({ type: 'load', url, volume }),
-            focus: () => {
-                frame.focus();
-                send({ type: 'focus' });
-            },
-            destroy: () => {
-                clearTimeout(timeout);
-                window.removeEventListener('message', onMessage);
-                // Removed at once: the movie's sound stops with it.
-                frame.remove();
-            },
-        };
+/** How the promise of openFlash ends. */
+interface Settle {
+    resolve(handle: FlashHandle): void;
+    reject(error: Error): void;
+}
 
-        function fail(error: Error): void {
-            if (settled) return;
-            settled = true;
-            handle.destroy();
-            reject(error);
+/** One movie's frame and its messages, until Ruffle has the movie (or fails) and then while it plays. */
+class FlashFrame implements FlashHandle {
+    readonly frame = createFrame();
+    private settled = false;
+    private readonly timeout = setTimeout(
+        () => this.fail(new Error($localize`Ruffle didn't start in time`)),
+        LOAD_TIMEOUT_MS,
+    );
+
+    constructor(
+        private readonly url: string,
+        private readonly volume: number,
+        private readonly events: FlashEvents,
+        private readonly settle: Settle,
+    ) {}
+
+    open(container: HTMLElement): void {
+        window.addEventListener('message', this.listener);
+        container.appendChild(this.frame);
+    }
+
+    play(): void {
+        this.send({ type: 'play' });
+    }
+
+    pause(): void {
+        this.send({ type: 'pause' });
+    }
+
+    setVolume(value: number): void {
+        this.send({ type: 'volume', value });
+    }
+
+    restart(): void {
+        this.send({ type: 'load', url: this.url, volume: this.volume });
+    }
+
+    focus(): void {
+        this.frame.focus();
+        this.send({ type: 'focus' });
+    }
+
+    destroy(): void {
+        clearTimeout(this.timeout);
+        window.removeEventListener('message', this.listener);
+        // Removed at once: the movie's sound stops with it.
+        this.frame.remove();
+    }
+
+    private readonly listener = (event: MessageEvent) => this.onMessage(event);
+
+    private send(message: object): void {
+        this.frame.contentWindow?.postMessage(message, '*');
+    }
+
+    private fail(error: Error): void {
+        if (this.settled) return;
+        this.settled = true;
+        this.destroy();
+        this.settle.reject(error);
+    }
+
+    private loaded(): void {
+        if (this.settled) return;
+        this.settled = true;
+        clearTimeout(this.timeout);
+        this.settle.resolve(this);
+    }
+
+    private onMessage(event: MessageEvent): void {
+        if (event.source !== this.frame.contentWindow || !event.data || typeof event.data !== 'object') return;
+        const message = event.data as { type?: unknown; [key: string]: unknown };
+        switch (message.type) {
+            case 'ready':
+                this.restart();
+                break;
+            case 'loaded':
+                this.loaded();
+                break;
+            case 'failed':
+                this.fail(new Error(String(message['message'] ?? $localize`Ruffle couldn't play it`)));
+                break;
+            case 'metadata':
+                this.events.metadata(message['metadata'] as FlashMetadata);
+                break;
+            case 'state':
+                this.events.state(message['playing'] === true);
+                break;
+            case 'key':
+                if (message['key'] === 'Escape') this.events.escape();
+                break;
         }
-
-        function onMessage(event: MessageEvent): void {
-            if (event.source !== frame.contentWindow || !event.data || typeof event.data !== 'object') return;
-            const message = event.data as { type?: unknown; [key: string]: unknown };
-            switch (message.type) {
-                case 'ready':
-                    send({ type: 'load', url, volume });
-                    break;
-                case 'loaded':
-                    if (!settled) {
-                        settled = true;
-                        clearTimeout(timeout);
-                        resolve(handle);
-                    }
-                    break;
-                case 'failed':
-                    fail(new Error(String(message['message'] ?? $localize`Ruffle couldn't play it`)));
-                    break;
-                case 'metadata':
-                    events.metadata(message['metadata'] as FlashMetadata);
-                    break;
-                case 'state':
-                    events.state(message['playing'] === true);
-                    break;
-                case 'key':
-                    if (message['key'] === 'Escape') events.escape();
-                    break;
-            }
-        }
-
-        window.addEventListener('message', onMessage);
-        container.appendChild(frame);
-    });
+    }
+}

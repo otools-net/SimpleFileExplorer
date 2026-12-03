@@ -1,5 +1,8 @@
 using Otools.Net.Sfe.Core.Connections;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.Jobs;
+using Otools.Net.Sfe.Core.Transfers.Hashes;
+using Otools.Net.Sfe.Core.Transfers.Jobs;
+using Otools.Net.Sfe.Core.Transfers.RemoteSide;
 
 namespace Otools.Net.Sfe.Core.Transfers;
 
@@ -20,12 +23,17 @@ internal sealed class TransferFileWriter(JobRun job, ITransferEndpoint source, I
     /// Writes <paramref name="file"/> as <paramref name="name"/> into <paramref name="folder"/> and answers it as
     /// written; a <see cref="RemoteStorageException"/> when it failed or was not kept.
     /// </summary>
-    public async Task<TransferEntry> WriteAsync(TransferEntry file, string folder, string name, CancellationToken token)
+    public async Task<TransferEntry> WriteAsync(
+        TransferEntry file,
+        string folder,
+        string name,
+        CancellationToken cancellationToken
+    )
     {
         var size = file.Size
             ?? throw new RemoteStorageException(RemoteErrorKind.NotSupported, $"The size of “{file.Name}” is unknown.");
         using var hashes = new TransferHashes(file, source.HashName, target.HashName);
-        var written = await StreamAsync(file, (folder, name, size), hashes, token);
+        var written = await StreamAsync(file, (folder, name, size), hashes, cancellationToken);
         var problem =
             written.Size is { } arrived && arrived != size ? "its size differs" : hashes.TargetMismatch(written);
         if (problem is null)
@@ -39,14 +47,20 @@ internal sealed class TransferFileWriter(JobRun job, ITransferEndpoint source, I
         TransferEntry file,
         (string Folder, string Name, long Size) to,
         TransferHashes hashes,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
-        await using var write = await target.BeginWriteAsync(to.Folder, to.Name, to.Size, file.Modified, token);
+        await using var write = await target.BeginWriteAsync(
+            to.Folder,
+            to.Name,
+            to.Size,
+            file.Modified,
+            cancellationToken
+        );
         await using var stream = new TransferStream(job, source, file, hashes);
         try
         {
-            await CopyCheckedAsync(stream, write, to.Size, token);
+            await CopyCheckedAsync(stream, write, to.Size, cancellationToken);
         }
         catch
         {
@@ -54,13 +68,18 @@ internal sealed class TransferFileWriter(JobRun job, ITransferEndpoint source, I
             await write.AbortAsync(CancellationToken.None);
             throw;
         }
-        return await write.CommitAsync(token);
+        return await write.CommitAsync(cancellationToken);
     }
 
     /// <summary>Streams the file; what was read must match the source's hash before it is committed.</summary>
-    private async Task CopyCheckedAsync(TransferStream stream, ITransferWrite write, long size, CancellationToken token)
+    private async Task CopyCheckedAsync(
+        TransferStream stream,
+        ITransferWrite write,
+        long size,
+        CancellationToken cancellationToken
+    )
     {
-        await stream.CopyAsync(write, size, PartSize, token);
+        await stream.CopyAsync(write, size, PartSize, cancellationToken);
         if (stream.Hashes.SourceMismatch() is { } problem)
             throw new RemoteStorageException(RemoteErrorKind.Unavailable, $"“{stream.Name}” was not kept: {problem}.");
     }

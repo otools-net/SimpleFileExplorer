@@ -11,10 +11,10 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { Api, ApiError } from '../../core/api.service';
+import { Api, ApiError } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { formatSize } from '../../core/format';
-import { LibraryItem } from '../../core/models';
+import { LibraryItem } from '../../core/models/models';
 import { TextFile } from '../format.models';
 import { Rights } from '../../core/rights';
 import { MenuEntry } from '../../menus/context-menu';
@@ -31,6 +31,8 @@ import { TextSession } from './text-session';
 import { findEntry, lineNumbersEntry, readingEntry } from '../toolbar-entries';
 import { textViewTexts } from './text-texts';
 import { FILE_SOURCE } from '../file-source';
+import { textSizeStep } from '../reading/text-size-key';
+import { followEntry, goToLineEntry, partsEntry, wrapEntry } from './text-menus';
 
 /** The encodings a file can be read with (Reopen with encoding), and those it can be saved in. */
 const READ_ENCODINGS = ['utf-8', 'windows-1252', 'utf-16le', 'utf-16be'];
@@ -84,23 +86,23 @@ interface Part {
     templateUrl: './text-view.component.html',
 })
 export class TextViewComponent {
-    readonly item = input.required<LibraryItem>();
-    readonly format = input<FileFormat | null>(null);
-    /** Opened ready to be changed (a new file, a copy just saved). */
-    readonly edit = input(false);
-
     private readonly api = inject(Api);
     protected readonly fileSource = inject(FILE_SOURCE);
     protected readonly session = inject(TextSession);
     private readonly config = inject(ConfigService);
     private readonly fileHost = inject(FILE_VIEW_HOST);
     protected readonly reading = inject(ReadingService);
+
+    readonly item = input.required<LibraryItem>();
+    readonly format = input<FileFormat | null>(null);
+    /** Opened ready to be changed (a new file, a copy just saved). */
+    readonly edit = input(false);
     private readonly hostElement = viewChild.required<ElementRef<HTMLElement>>('host');
 
     protected readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
     protected readonly message = signal('');
     /** Offered when the file can't be shown as text. */
-    protected readonly offerDownload = signal(false);
+    private readonly offerDownload = signal(false);
     protected readonly language = signal<string | null>(null);
     protected readonly cursor = signal({ line: 1, column: 1 });
     protected readonly panelOpen = signal(false);
@@ -112,82 +114,19 @@ export class TextViewComponent {
     protected readonly texts = textViewTexts;
     /** The toolbar's buttons in its "⋯" menu, when they don't fit (the editing actions stay). */
     protected readonly more = {
-        parts: (): MenuEntry => {
-            const shown = this.part();
-            const first = !shown || shown.offset === 0 || this.loadingPart();
-            const last = !shown || shown.end >= shown.size || this.loadingPart();
-            const texts = this.texts;
-            return {
-                id: 'parts',
-                label: texts.parts(),
-                icon: 'rows',
-                title: texts.partsHint(),
-                submenu: () => [
-                    {
-                        id: 'part-start',
-                        label: texts.start(),
-                        icon: 'up',
-                        title: texts.startHint(),
-                        disabled: first,
-                        run: () => void this.openPart(0),
-                    },
-                    {
-                        id: 'part-previous',
-                        label: texts.earlier(),
-                        icon: 'left',
-                        title: texts.earlierHint(),
-                        disabled: first,
-                        run: () => this.previousPart(),
-                    },
-                    {
-                        id: 'part-next',
-                        label: texts.later(),
-                        icon: 'right',
-                        title: texts.laterHint(),
-                        disabled: last,
-                        run: () => void this.openPart(shown!.end),
-                    },
-                    {
-                        id: 'part-end',
-                        label: texts.end(),
-                        icon: 'down',
-                        title: texts.endHint(),
-                        disabled: last,
-                        run: () => void this.openPart(-1),
-                    },
-                ],
-            };
-        },
-        follow: (): MenuEntry => ({
-            id: 'follow',
-            label: this.texts.follow(),
-            icon: 'down',
-            title: this.texts.followHint(),
-            checked: this.following(),
-            run: () => this.toggleFollow(),
-        }),
-        wrap: (): MenuEntry => ({
-            id: 'wrap',
-            label: this.texts.wrap(),
-            icon: 'wrap',
-            title: this.texts.wrapHint(),
-            checked: this.own().wrap,
-            run: () => this.toggle('wrap'),
-        }),
+        parts: (): MenuEntry =>
+            partsEntry(this.part(), this.loadingPart(), {
+                open: (offset) => void this.openPart(offset),
+                previous: () => this.previousPart(),
+            }),
+        follow: (): MenuEntry => followEntry(this.following(), () => this.toggleFollow()),
+        wrap: (): MenuEntry => wrapEntry(this.own().wrap, () => this.toggle('wrap')),
         lineNumbers: (): MenuEntry => lineNumbersEntry(this.own().lineNumbers, () => this.toggle('lineNumbers')),
         find: (): MenuEntry => findEntry(this.state() !== 'ready', () => this.editor?.find(), this.texts.findHint()),
-        goToLine: (): MenuEntry => ({
-            id: 'goToLine',
-            label: this.texts.goToLine(),
-            icon: 'goto-line',
-            shortcut: 'Ctrl+Alt+G',
-            title: this.texts.goToLineHint(),
-            disabled: this.state() !== 'ready',
-            run: () => this.editor?.goToLine(),
-        }),
+        goToLine: (): MenuEntry => goToLineEntry(this.state() !== 'ready', () => this.editor?.goToLine()),
         reading: (): MenuEntry => readingEntry(this.panelOpen(), () => this.panelOpen.set(!this.panelOpen())),
     };
-    private cancel: AbortSignal | null = null;
+    private readonly cancel: AbortSignal | null = null;
     private followTimer: ReturnType<typeof setTimeout> | undefined;
     /** Where the next part of a followed file starts (bytes). */
     private followFrom = 0;
@@ -196,6 +135,9 @@ export class TextViewComponent {
     protected readonly readEncodings = READ_ENCODINGS;
     protected readonly saveEncodings = SAVE_ENCODINGS;
     protected readonly saveLineEndings = SAVE_LINE_ENDINGS;
+    protected readonly encodingName = encodingName;
+    protected readonly lineEndingName = lineEndingName;
+    protected readonly size = formatSize;
 
     /** The reading preferences that apply: those of its format's profile. */
     protected readonly profile = computed(() => this.format()?.profile ?? 'code');
@@ -239,6 +181,91 @@ export class TextViewComponent {
         });
     }
 
+    /** A part of a file too large to be read whole: from `offset` (bytes), or its end (-1). */
+    protected async openPart(offset: number, length = PART_BYTES): Promise<void> {
+        const item = this.item();
+        this.loadingPart.set(true);
+        try {
+            const part = await this.api.textPart(
+                item.path,
+                offset,
+                length,
+                this.part()?.encoding,
+                this.cancel ?? undefined,
+            );
+            this.part.set({ offset: part.offset, end: part.end, size: part.size, encoding: part.encoding });
+            if (this.editor) this.editor.replace(part.text);
+            else {
+                this.editor = this.createEditor(part.text, false);
+                this.state.set('ready');
+                void this.highlight(this.editor, item);
+            }
+            if (offset < 0) this.editor.scrollToEnd();
+            else this.editor.scrollToLine(1);
+        } catch (error) {
+            if (this.cancel?.aborted) return;
+            if (!this.editor) this.fail(error);
+            else this.message.set((error as Error).message);
+        } finally {
+            this.loadingPart.set(false);
+        }
+    }
+
+    /** The part ending where the one shown starts. */
+    protected previousPart(): void {
+        const part = this.part();
+        if (!part) return;
+        const from = Math.max(0, part.offset - PART_BYTES);
+        void this.openPart(from, part.offset - from);
+    }
+
+    protected toggleFollow(): void {
+        if (this.following()) this.stopFollowing();
+        else void this.startFollowing();
+    }
+
+    protected toggle(key: 'wrap' | 'lineNumbers'): void {
+        this.reading.update(this.profile(), { [key]: !this.own()[key] });
+    }
+
+    /** An encoding to read with: UTF-8 shows as "with BOM" for a file that has the mark. */
+    protected readName(encoding: string, fileEncoding: string): string {
+        return encodingName(encoding === 'utf-8' && fileEncoding === 'utf-8-bom' ? fileEncoding : encoding);
+    }
+
+    protected readValue(encoding: string): string {
+        return readEncoding(encoding);
+    }
+
+    protected valueOf(event: Event): string {
+        return (event.target as HTMLSelectElement).value;
+    }
+
+    /** Ctrl+= / Ctrl+− / Ctrl+0 inside the view: the text's size, rather than the whole page's zoom. */
+    protected onKeydown(event: KeyboardEvent): void {
+        const step = textSizeStep(event);
+        if (step === null) return;
+        event.preventDefault();
+        this.reading.changeSize(this.profile(), step);
+    }
+
+    /**
+     * Ctrl+F and Ctrl+Alt+G anywhere in the viewer find in the text, rather than in the page behind it; Ctrl+S saves,
+     * E edits.
+     */
+    protected onWindowKeydown(event: KeyboardEvent): void {
+        if (this.session.handleKey(event)) return;
+        if (event.defaultPrevented || !this.editor || !(event.ctrlKey || event.metaKey) || event.shiftKey) return;
+        const key = event.key.toLowerCase();
+        if (key === 'f' && !event.altKey) {
+            event.preventDefault();
+            this.editor.find();
+        } else if (key === 'g' && event.altKey) {
+            event.preventDefault();
+            this.editor.goToLine();
+        }
+    }
+
     private async load(item: LibraryItem, cancel: AbortSignal): Promise<void> {
         if (this.editor || this.state() !== 'loading') return;
         let file: TextFile;
@@ -263,7 +290,7 @@ export class TextViewComponent {
         // Where it was last read in this browser (not a new file, opened to be written).
         const line = untracked(this.edit) ? null : readPosition(item.path);
         if (line) this.editor.scrollToLine(line);
-        await this.highlight(item);
+        await this.highlight(this.editor, item);
     }
 
     private createEditor(text: string, editable: boolean): TextEditor {
@@ -283,9 +310,9 @@ export class TextViewComponent {
         return editor;
     }
 
-    private async highlight(item: LibraryItem): Promise<void> {
+    private async highlight(editor: TextEditor, item: LibraryItem): Promise<void> {
         try {
-            this.language.set(await this.editor!.setLanguage(item.name));
+            this.language.set(await editor.setLanguage(item.name));
         } catch {
             // Its highlighting couldn't be loaded (offline after an update): plain text.
         }
@@ -296,49 +323,6 @@ export class TextViewComponent {
         clearTimeout(this.positionTimer);
         if (this.editor && this.state() === 'ready' && !this.part() && !this.following())
             writePosition(this.item().path, this.editor.topLine());
-    }
-
-    /** A part of a file too large to be read whole: from `offset` (bytes), or its end (-1). */
-    async openPart(offset: number, length = PART_BYTES): Promise<void> {
-        const item = this.item();
-        this.loadingPart.set(true);
-        try {
-            const part = await this.api.textPart(
-                item.path,
-                offset,
-                length,
-                this.part()?.encoding,
-                this.cancel ?? undefined,
-            );
-            this.part.set({ offset: part.offset, end: part.end, size: part.size, encoding: part.encoding });
-            if (this.editor) this.editor.replace(part.text);
-            else {
-                this.editor = this.createEditor(part.text, false);
-                this.state.set('ready');
-                void this.highlight(item);
-            }
-            if (offset < 0) this.editor.scrollToEnd();
-            else this.editor.scrollToLine(1);
-        } catch (error) {
-            if (this.cancel?.aborted) return;
-            if (!this.editor) this.fail(error);
-            else this.message.set((error as Error).message);
-        } finally {
-            this.loadingPart.set(false);
-        }
-    }
-
-    /** The part ending where the one shown starts. */
-    protected previousPart(): void {
-        const part = this.part();
-        if (!part) return;
-        const from = Math.max(0, part.offset - PART_BYTES);
-        void this.openPart(from, part.offset - from);
-    }
-
-    protected toggleFollow(): void {
-        if (this.following()) this.stopFollowing();
-        else void this.startFollowing();
     }
 
     /** Shows what is added to the end of the file every few seconds (tail -f); read only meanwhile. */
@@ -398,68 +382,6 @@ export class TextViewComponent {
         this.offerDownload.set(failure.offerDownload);
         this.message.set(failure.message);
         this.state.set('failed');
-    }
-
-    protected toggle(key: 'wrap' | 'lineNumbers'): void {
-        this.reading.update(this.profile(), { [key]: !this.own()[key] });
-    }
-
-    protected encodingName(encoding: string): string {
-        return encodingName(encoding);
-    }
-
-    protected lineEndingName(ending: string): string {
-        return lineEndingName(ending);
-    }
-
-    /** An encoding to read with: UTF-8 shows as "with BOM" for a file that has the mark. */
-    protected readName(encoding: string, fileEncoding: string): string {
-        return encodingName(encoding === 'utf-8' && fileEncoding === 'utf-8-bom' ? fileEncoding : encoding);
-    }
-
-    protected readValue(encoding: string): string {
-        return readEncoding(encoding);
-    }
-
-    protected size(bytes: number): string {
-        return formatSize(bytes);
-    }
-
-    protected valueOf(event: Event): string {
-        return (event.target as HTMLSelectElement).value;
-    }
-
-    /** Ctrl+= / Ctrl+− / Ctrl+0 inside the view: the text's size, rather than the whole page's zoom. */
-    protected onKeydown(event: KeyboardEvent): void {
-        if (!(event.ctrlKey || event.metaKey) || event.altKey || event.defaultPrevented) return;
-        const step =
-            event.key === '=' || event.key === '+'
-                ? 1
-                : event.key === '-' || event.key === '_'
-                  ? -1
-                  : event.key === '0'
-                    ? 0
-                    : null;
-        if (step === null) return;
-        event.preventDefault();
-        this.reading.changeSize(this.profile(), step);
-    }
-
-    /**
-     * Ctrl+F and Ctrl+Alt+G anywhere in the viewer find in the text, rather than in the page behind it; Ctrl+S saves,
-     * E edits.
-     */
-    protected onWindowKeydown(event: KeyboardEvent): void {
-        if (this.session.handleKey(event)) return;
-        if (event.defaultPrevented || !this.editor || !(event.ctrlKey || event.metaKey) || event.shiftKey) return;
-        const key = event.key.toLowerCase();
-        if (key === 'f' && !event.altKey) {
-            event.preventDefault();
-            this.editor.find();
-        } else if (key === 'g' && event.altKey) {
-            event.preventDefault();
-            this.editor.goToLine();
-        }
     }
 }
 

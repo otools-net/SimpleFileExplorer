@@ -1,4 +1,4 @@
-/* ---------- Notification centre (NotificationsComponent) ---------- */
+/* Notification centre (NotificationsComponent) */
 
 .notifications-button {
     position: relative;
@@ -10,10 +10,10 @@
     min-width: 17px;
     height: 17px;
     padding: 0 4px;
-    border-radius: 9px;
+    border-radius: var(--radius-badge);
     background: var(--danger);
-    box-shadow: 0 0 0 2px var(--bg);
-    color: #fff;
+    box-shadow: var(--badge-ring);
+    color: #fff; /* white on the red badge, in both themes */
     font-size: 11px;
     font-weight: 700;
     line-height: 17px;

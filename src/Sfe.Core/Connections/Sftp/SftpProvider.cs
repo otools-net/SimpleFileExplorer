@@ -1,7 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using Otools.Net.Sfe.Core.Connections.FileServers;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Connections.SignIns;
+using Otools.Net.Sfe.Core.Options.Server;
 
 namespace Otools.Net.Sfe.Core.Connections.Sftp;
 
@@ -15,6 +16,7 @@ namespace Otools.Net.Sfe.Core.Connections.Sftp;
 /// </summary>
 public sealed class SftpProvider(ISftpConnector connector) : IConnectionProvider, IAsyncDisposable
 {
+    /// <summary>The kind of SFTP connections, as stored.</summary>
     public const string SftpKind = "sftp";
 
     /// <summary>Operations one session serves at once: SFTP runs many over one connection.</summary>
@@ -50,8 +52,13 @@ public sealed class SftpProvider(ISftpConnector connector) : IConnectionProvider
         ]
     );
 
+    /// <inheritdoc/>
     public string Kind => SftpKind;
+
+    /// <inheritdoc/>
     public string Name => "SFTP";
+
+    /// <inheritdoc/>
     public string Icon => "storage";
 
     /// <summary>Uploads go to the server as they come; moves are renames; no copies, hashes or trash.</summary>
@@ -65,6 +72,7 @@ public sealed class SftpProvider(ISftpConnector connector) : IConnectionProvider
             FreeSpace = true,
         };
 
+    /// <inheritdoc/>
     public IReadOnlyList<SignInMethod> SignInMethods(ConnectionOptions options) => [PasswordMethod, KeyMethod];
 
     /// <summary>
@@ -86,11 +94,13 @@ public sealed class SftpProvider(ISftpConnector connector) : IConnectionProvider
         return new SignInStep(grant);
     }
 
+    /// <inheritdoc/>
     public Task<ConnectionGrant> CompleteSignInAsync(
         SignInCompletion completion,
         CancellationToken cancellationToken
     ) => throw new RemoteStorageException(RemoteErrorKind.NotSupported, "SFTP signs in in one step.");
 
+    /// <inheritdoc/>
     public IRemoteStorage Open(string credentials, string rootPath, ConnectionOptions options)
     {
         var read = SftpCredentials.Read(credentials);
@@ -111,6 +121,7 @@ public sealed class SftpProvider(ISftpConnector connector) : IConnectionProvider
     /// <summary>Closes the sessions kept open (the server stopping).</summary>
     public ValueTask DisposeAsync() => _pool.DisposeAsync();
 
+    /// <inheritdoc/>
     public Task<ProviderTest> TestAsync(ConnectionOptions options, CancellationToken cancellationToken) =>
         Task.FromResult(
             new ProviderTest(true, "Nothing to set up: each person types their SFTP server's address to connect.")

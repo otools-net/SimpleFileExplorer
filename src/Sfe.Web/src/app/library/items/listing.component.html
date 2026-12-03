@@ -6,7 +6,10 @@
             @case ('loading') {
                 <div class="files grid skeleton" aria-busy="true">
                     @for (tile of skeleton; track $index) {
-                        <div class="tile"><div class="preview"></div><div class="info"><span></span><span></span></div></div>
+                        <div class="tile">
+                            <div class="preview"></div>
+                            <div class="info"><span></span><span></span></div>
+                        </div>
                     }
                 </div>
             }

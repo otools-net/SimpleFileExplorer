@@ -4,10 +4,14 @@ Code: `src/Sfe.Api/Security/`, `src/Sfe.Api/Endpoints/`, `src/Sfe.Api/Program.cs
 `src/Sfe.Core/Paths/LibraryPaths.cs`, `src/Sfe.Core/Thumbnails/Ffmpeg.cs`, `build/`, `Dockerfile`.
 Rules and the first audit (2026-10-16, findings #1–#13): [security.md](security.md).
 
-Audited at SFE 1.85.1 (`edge`, commit `2263bbb`). Status on 2026-11-11, in the working tree (not committed, not
-released; changelog under `## Unreleased`): **fixed** A2 (the installer), A3–A12; **partly** A1 (an opt-in read-only
-mode; the default still follows links) and A2 (the service account is unchanged); **open** A13. Each finding below
-starts with its status and what is left.
+Audited at SFE 1.85.1 (`edge`, commit `2263bbb`). Status on 2026-11-11 (the fixes shipped since): **fixed** A2
+(the installer), A3–A12; **partly** A1 (an opt-in read-only mode; the default still follows links) and A2 (the
+service account is unchanged); **open** A13. What changed after is in the
+[2026-12 audit](security-audit-2026-12.md) (B9, B11, B12): new installs get `ReadOnly` links, share links are
+revoked one by one, the editor no longer holds uploads in memory, dependencies are checked in CI.
+
+Compacted on 2026-12-02: a fixed finding keeps what it was, its fix and what is left; the analysis and the possible
+fixes weighed are in this file's history (`git show 09791ab5:agents/docs/development/security-audit-2026-11.md`).
 
 ## Summary
 
@@ -122,27 +126,17 @@ starts with its status and what is left.
 
 ### A3 — Library files count as the app's own scripts (Medium, defence in depth)
 
+- **Was:** Library files are valid scripts for the app's CSP (`script-src 'self'` + `api/files/raw/x.js`).
 - **Status: fixed** (both fixes). `LibraryContent.SafeType` serves script, style and WebAssembly types as
   `application/octet-stream` (`LibraryEndpoints.ContentTypeOf`, so raw, shared, flash and archive entries);
   `NeverRunByPages()` on those routes answers 404 to `Sec-Fetch-Dest` script, style, worker…, and
   `NeverRunByPagesButStyled()` on `api/files/epub` (a book's styles still load; its `.js` was already `text/plain`).
-  Tests: `LibraryContentTests`. Not checked in a browser (the dev tools test below).
-- The app's CSP is `script-src 'self'`. `api/files/raw/{path}` (and `shared`, `flash`, archive entries, EPUB
-  entries) serve a `.js` file as `text/javascript` from that same origin. `Content-Disposition: attachment` and the
-  answer's own sandbox CSP apply to a file opened as a page, not to one loaded by `<script src>`.
-- Anyone who can upload therefore owns a script URL the CSP accepts: any HTML injection found later (a viewer, a
-  library's dependency, EPUB chapters, which are rendered under the app's policy) becomes script execution in an
-  administrator's session. No injection was found; the CSP just stops being the second barrier it is meant to be.
-- To verify: a page of the app with `<script src="api/files/raw/x.js">` added by hand in the dev tools runs it.
-- Possible fixes (both are cheap and change nothing for users):
-  - In `LibraryEndpoints.ServeFile` and the entry routes, serve script types (`text/javascript`,
-    `application/javascript`, `application/ecmascript`, `application/wasm`, `text/css` where no viewer needs it) as
-    `application/octet-stream`: with `nosniff` the browser refuses to run them.
-  - Refuse (404) library-file requests whose `Sec-Fetch-Dest` is `script`, `style`, `worker`, `sharedworker`,
-    `serviceworker`, `embed` or `object`.
+  Tests: `LibraryContentTests`. Not checked in a browser (a page of the app with
+  `<script src="api/files/raw/x.js">` added by hand in the dev tools must not run it).
 
 ### A4 — ffmpeg on untrusted files, unrestricted (Low–Medium)
 
+- **Was:** ffmpeg opens untrusted files with no protocol or format restriction.
 - **Status: fixed.** `Ffmpeg.LibraryInputAsync` builds the input of the four calls on library files:
   `-protocol_whitelist file` and `-format_whitelist` with every demuxer the binary lists (`ffmpeg -demuxers`, read
   once) except those that follow what the file says (`FfmpegDemuxers.Refused`: concat, hls, dash, sdp, rtsp, imf,
@@ -152,36 +146,18 @@ starts with its status and what is left.
 - **Left:** tested only with the 2026-10-12 Windows build; the oldest supported ffmpeg and the Docker image's are
   not (an ffmpeg without `-demuxers` gets the protocol list only, with a warning in the log). The hardening notes for
   the service account and the systemd unit are not written.
-- `ThumbnailService`, `MediaDimensions`, `TrickplayService`, `VideoStreamer` run `ffmpeg -i <file>` on whatever is
-  in the library, picked by extension. ffmpeg chooses the demuxer from the content: a file named `.mp4` may be a
-  playlist (HLS, concat, DASH) naming other files or URLs.
-- Recent ffmpeg limits this itself (protocol whitelist of local playlists, extension checks); older or
-  distribution builds vary, and the administrator chooses the binary. The outcome ranges from nothing to requests made
-  from the server (SSRF) or frames of another local media file in a thumbnail.
-- ffmpeg's decoders are also the largest native attack surface of the server, with its account's rights (A2).
-- Possible fixes:
-  - Add `-protocol_whitelist file` before every `-i` of a library file (one place: a helper in `Ffmpeg` building the
-    input arguments), and `-format_whitelist` with the demuxers of the configured `FileTypes`; test against the oldest
-    ffmpeg supported and the one in the Docker image.
-  - Hardening notes for the service account (A2) and the systemd unit (no network for the ffmpeg children is not
-    possible per child; `ProtectSystem`, `ProtectHome` and a read-only library where it fits).
 
 ### A5 — Sign-in limits per full IPv6 address (Low–Medium)
 
+- **Was:** Sign-in limits count per full IPv6 address: a /64 gives unlimited tries, and can empty `SignInThrottle`.
 - **Status: fixed.** `AddressKeys.Of` (IPv4 whole, IPv6 as its /64, IPv4-mapped unwrapped) is the key of the
   `sign-in` rate limit, of `SignInThrottle` and of `RequestLimits.Caller`; a full `SignInThrottle` drops its oldest
   tenth, entries waiting out a lockout last, instead of everything. Tests: `SignInLimitTests`.
-- The `sign-in` rate limit (`SecurityServiceCollectionExtensions`), `SignInThrottle` (name + address) and
-  `RequestLimits.Caller` use `RemoteIpAddress` whole. An IPv6 customer has at least a /64: each try comes from a new
-  address, so neither limit ever applies.
-- What remains is the account lock (`AccountLockoutFailures`), which the attacker then triggers at will: a
-  server administrator is locked out until the recovery code is used; other accounts until an administrator unlocks them.
-- `SignInThrottle.Trim` clears every entry at 50,000: the same attacker empties everyone's counters.
-- Possible fixes: one helper giving the limit key of an address (IPv4 whole, IPv6 masked to /64, IPv4-mapped
-  unwrapped), used by the three places; `Trim` drops the oldest entries instead of all. No stored data: no migration.
 
 ### A6 — "This computer" is wider than the person at its keyboard (Low)
 
+- **Was:** "This computer" = loopback + `Host`: true for a TCP forwarder's visitors and for every user of the
+  computer.
 - **Status: fixed for the setup.** `LocalVisitor.SetupCodeWaivedAsync` also needs the header `X-SFE-Setup-Link`
   with this run's token (`LocalSetupLink`: 16 random bytes, in memory). `BrowserLauncher` opens `/?setup=<token>` on
   a new install and the console box prints that link; the client (`core/setup-link.ts`) takes it out of the address
@@ -191,93 +167,55 @@ starts with its status and what is left.
   other users in the process list; it works from this computer only and until an account exists); Local mode's
   "own computer only" gate still rests on loopback (an account is needed there): documented in `docs/first-start.md`
   for the setup only, not yet in the Local mode page.
-- `LocalVisitor.IsOnThisComputer`: loopback connection, no forwarding header, loopback `Host`. The `Host` is whatever
-  the client sends, so the check rests on the connection alone.
-- A raw TCP forwarder on the computer (`ssh -R`, `ngrok tcp`, frp, socat, some rootless container port forwarders)
-  delivers outside visitors from 127.0.0.1 without any header. They then pass: the setup of a new install without the
-  code, the installation page's code-less token during that setup, and Local mode's "own computer only" gate
-  (an account is still needed there).
-- Every user of a shared computer is "this computer" too: any of them can set up a new install before its owner, and
-  the fast sign-in token is in the command line of the browser SFE starts (visible in the process list for a moment;
-  one use, one minute).
-- Possible fixes:
-  - Setup without a code only with a one-time token in the address of the browser SFE opens (as `FastSignIn` does),
-    not for any loopback request; without the token the code is asked. No stored state: nothing to migrate.
-  - Documentation: Local mode protects against the network, not against tunnels or other users of the computer.
 
 ### A7 — A locked account says so before the password is checked (Low)
 
+- **Was:** A locked account answers "locked" before the password is checked: tells the name exists, and faster.
 - **Status: fixed.** `LocalUserDirectory.ValidateAsync` verifies the password of a locked account and says
   "locked" only when it is right. Test: `SignInLimitTests`.
-- `LocalUserDirectory.ValidateAsync` returns `LockedOut` before `PasswordHashing.Verify`: "Too many failed attempts"
-  for a name that exists and is locked, "Wrong name or password" (after a hash) otherwise. It tells the name exists,
-  and answers measurably faster.
-- "This account is disabled" is only told after the right password: fine.
-- Possible fix: when locked, run the dummy verify and answer as a wrong password unless the password is right
-  (then say it is locked). The first audit's #6 fixed the per-address message only.
 
 ### A8 — The update page shows raw errors to anyone (Low)
 
+- **Was:** Anonymous `GET api/migration` shows the update's raw error and log.
 - **Status: fixed.** `GET api/migration` gives `log` (it names cache folders even without an error) and the text of
   `error` only with the setup code in the header `X-SFE-Setup-Code`, which the update page sends once the code is
   typed; otherwise `log` is empty and `error` is "The reason is in the server's log." `TenantEndpoints.Create` logs
   the reason and answers without it. Tests: `MigrationTests`, `api.service.spec.ts`, `migration-page.spec.ts`.
 - **Left:** the note in the backup manifest (`BackupSources`), read by whoever holds the backup.
-- `GET api/migration` is anonymous and returns `MigrationCoordinator.Error` and `Log`, which hold `ex.Message` of a
-  failed update (database server names, file paths, sometimes parts of a connection string).
-- `TenantEndpoints.Create` also returns `ex.Message` (server administrators only), and the backup manifest notes one.
-- Possible fix: a generic sentence for the anonymous answer, the detail only with the setup code (the page already asks for
-  it) and in the server log. Closes what is left of the first audit's #10 for these routes.
 
 ### A9 — Secrets at rest (Low)
 
+- **Was:** Secret files are created, then restricted; Data Protection keys are stored unencrypted.
 - **Status: fixed** for the files and new folders: `SecretFiles.WriteAllText` creates the setup and recovery code
   files with mode 600 (and narrows one that existed); the data folder and `data/keys` are created 700 when missing;
   an existing keys folder open to others gets a warning at start (`WarnIfKeysAreOpen`). Tests: `SecretFilesTests`
   (the mode tests only run on Linux/macOS: **not run yet**, this machine is Windows).
 - **Left:** encrypting the keys (with A2's account change); Windows ACLs (A2).
-- `GeneratedSetupCode.Ensure` and `AccountRecovery.WriteFile` write the file, then set mode 600: for a moment it has
-  the process's default mode. On Windows nothing is set: the file has the data folder's ACL (see A2).
-- Data Protection keys (`data/keys`) are plain XML: reading them is forging an administrator's cookie. `ServerFiles`
-  keeps them out of the libraries and they are not in backups, so this is about who can read the folder.
-- Possible fixes: create the files with their mode (`FileStreamOptions.UnixCreateMode`); set 700 on `data/` and
-  `data/keys` when the server creates them (not on existing ones, which an administrator may have shared on purpose:
-  log a warning instead). Encrypting the keys (`ProtectKeysWithDpapi`) ties them to the service account: only with
-  A2's account change, and with a tested path for existing key files.
 
 ### A10 — Allowed roots compared by spelling (Low)
 
+- **Was:** `Sfe:Tenants:AllowedRoots` is checked by spelling, not where the folder really is.
 - **Status: fixed.** `TenantEndpoints.IsInside` compares `LibraryPaths.RealPath` of both (space creation and the
   folder picker). Test: `TenantTests` (a junction in the allowed root).
-- `TenantEndpoints.IsInside` compares `Path.GetFullPath` results: a link inside an allowed root lets a server
-  administrator root a space wherever the link leads, which `AllowedRoots` exists to prevent on an External server.
-- Possible fix: compare `LibraryPaths.RealPath` of both; goes with A1.
 
 ### A11 — The app's CSP lets pictures and media come from anywhere (Low)
 
+- **Was:** The app's CSP lets pictures and media load from any site (`img-src http: https:`).
 - **Status: fixed.** `SecurityHeaders.AppPolicyFor` builds the policy from the server-level `Sfe:DataServer`
   (`AppPolicySource`, rebuilt when the settings change): none configured = `'self' data: blob:` only; one configured
   = its origin added; a template without a fixed origin keeps `http: https:`. Tests: `AppPolicyTests`.
 - **Left:** EPUB chapters were not checked in a browser, before or after.
-- `img-src … http: https:` and `media-src … http: https:` exist for `Sfe:DataServer`. Any untrusted markup rendered
-  under the app's policy can then fetch from other sites, which tells them the reader's address and when.
-  Markdown blocks external pictures itself; EPUB chapters (frames under the app's policy) were not checked.
-- Possible fix: build the policy from the configured data server's origin (none configured: `'self' data: blob:`
-  only). To verify for EPUB before and after.
 
 ### A12 — Dependencies (Low)
 
+- **Was:** npm: `zod` 4.6.5 (GHSA-mrhx-c7xc-m3w5); no audit step in the build.
 - **Status: fixed** for `zod` (`npm audit fix`: 4.6.6, `npm audit --omit=dev` reports nothing). **Left:** the CI
   step.
-- `npm audit --omit=dev`: `zod` 4.6.5, GHSA-mrhx-c7xc-m3w5 (memory exhaustion validating oversized collections),
-  brought by `@angular/forms` and the Angular CLI. In the browser only, and only where zod validates input of a
-  hostile size: `npm audit fix` (zod ≥ 4.6.6), then `npm test`.
-- `dotnet list package --vulnerable --include-transitive`: none.
-- Possible fix for later ones: both commands as a CI step that fails on a known vulnerability.
 
 ### A13 — Still open from the first audit
 
-- **Status: open**, all of them.
+- **Status on 2026-11-11: open**, all of them. Since (2026-12 audit): #11 fixed (B9), #9 fixed (B12), #8 told by the
+  exposure check (B2); #3 (A2) open by decision.
 - **#8 `AllowedHosts: *`:** unchanged; it is also why `IsOnThisComputer` must check `Host` itself. A possible path
   that keeps installs working: the installation page proposes the host names seen so far and saves the list.
 - **#11 shared links:** up to 7 days, no single revocation. Possible fix without invalidating settings: a per-link id
@@ -285,16 +223,3 @@ starts with its status and what is left.
 - **#9 editor:** still holds up to 200 MB per upload in memory.
 - **#3:** see A2.
 - **Local mode gaps** noted in [security.md](security.md) (file links and jobs made before a switch): unchanged.
-
-## Suggested order
-
-1. ~~A3 and A5: small, no migration, no visible change.~~ Done.
-2. ~~A1 with A10~~: done as an opt-in `ReadOnly` mode (default `Follow`, decided); `Refuse` left.
-3. ~~A2: installer check~~ done; the service account for new installs with its documentation is left.
-4. ~~A4, A6–A9, A11–A12~~: done.
-
-What is left, by weight: A1's default and `Refuse` mode; A2's service account; A13; then the "Left" line of each
-finding.
-
-Written with the fixes: `CHANGELOG.md` (`## Unreleased`), `docs/configuration.md` and `docs/upgrading.md`, the new
-rules and attack vectors in [security.md](security.md).

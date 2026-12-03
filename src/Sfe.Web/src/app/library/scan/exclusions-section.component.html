@@ -94,8 +94,7 @@
                                 <span>{{ folder.path }}</span>
                                 <span
                                     class="exclusion-chip"
-                                    title="Not on the disk any more (renamed or deleted outside SFE): it can only be removed."
-                                    i18n-title
+                                    [title]="missingTitle"
                                     i18n
                                 >folder not found</span>
                             }

@@ -1,3 +1,5 @@
+using Otools.Net.Sfe.Core.Transfers.Jobs;
+
 namespace Otools.Net.Sfe.Core.Transfers;
 
 /// <summary>

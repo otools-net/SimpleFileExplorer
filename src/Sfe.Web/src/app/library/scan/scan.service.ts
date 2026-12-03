@@ -1,11 +1,11 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { joinParts } from '../../core/format';
 import { icu } from '../../core/i18n/icu';
 import { ScanStatus } from '../library.models';
-import { readPreference, writePreference } from '../../core/preferences';
-import { ToastService } from '../../core/toast.service';
+import { readPreference, writePreference } from '../../core/browser/preferences';
+import { ToastService } from '../../core/feedback/toast.service';
 import { ListingStore } from '../listing.store';
 import { excludedFromScans, otherScanRunning, scanName, scanQuestion } from './scan-texts';
 
@@ -49,16 +49,18 @@ export class ScanService {
     private readonly config = inject(ConfigService);
     private readonly store = inject(ListingStore);
     private readonly toasts = inject(ToastService);
+
     private timer = 0;
     private started = false;
     /** A poll of a running scan skipped while the page was hidden: made when it shows. */
     private waiting = false;
 
     readonly status = signal<ScanStatus | null>(null);
-    readonly running = computed(() => this.status()?.state === 'running');
     /** `startedAt` of the finished scan whose panel was dismissed (remembered per browser). */
-    readonly dismissed = signal(readPreference(DISMISSED_KEY));
+    private readonly dismissed = signal(readPreference(DISMISSED_KEY));
     private readonly starting = signal(false);
+
+    readonly running = computed(() => this.status()?.state === 'running');
 
     /** The panel shows a scan running, or the result of the last one until dismissed. */
     readonly visible = computed(() => {
@@ -96,8 +98,8 @@ export class ScanService {
         // A folder kept out of scans: nothing to do there (the server refuses it too).
         const listing = this.store.listing();
         const through = listing && !this.store.searching() && 'exclusions' in listing ? listing.exclusions?.scan : null;
-        if (through) {
-            this.toasts.show(excludedFromScans(name, through, through === listing!.path));
+        if (listing && through) {
+            this.toasts.show(excludedFromScans(name, through, through === listing.path));
             return;
         }
         if (!confirm(scanQuestion(name, this.skipped()))) return;
@@ -116,16 +118,6 @@ export class ScanService {
         }
     }
 
-    /** The folders listed here that scans skip, quoted, for the confirmation. */
-    private skipped(): string[] {
-        return this.store.searching()
-            ? []
-            : this.store
-                  .items()
-                  .filter((item) => item.kind === 'directory' && item.excluded?.scan)
-                  .map((item) => `“${item.name}”`);
-    }
-
     async cancel(): Promise<void> {
         if (!confirm($localize`Cancel the scan? Folders already scanned stay indexed.`)) return;
         await this.api.cancelScan().catch(() => {});
@@ -136,6 +128,16 @@ export class ScanService {
         const startedAt = this.status()?.startedAt ?? '';
         this.dismissed.set(startedAt);
         writePreference(DISMISSED_KEY, startedAt);
+    }
+
+    /** The folders listed here that scans skip, quoted, for the confirmation. */
+    private skipped(): string[] {
+        return this.store.searching()
+            ? []
+            : this.store
+                  .items()
+                  .filter((item) => item.kind === 'directory' && item.excluded?.scan)
+                  .map((item) => `“${item.name}”`);
     }
 
     private async poll({ quiet = false } = {}): Promise<void> {
@@ -151,7 +153,6 @@ export class ScanService {
         } catch (error) {
             const reason = (error as Error).message;
             if (!quiet) this.toasts.error($localize`Could not read the scan's progress: ${reason}:reason:`);
-
 
             // Keep watching a running scan through a hiccup (e.g. the server restarting).
             if (wasRunning) this.later(() => this.poll({ quiet: true }), 5000);

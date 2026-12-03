@@ -42,7 +42,9 @@
         class="type"
         [title]="typeTitle()"
     >{{ item().extension || '—' }}</span>
-    <span class="size">{{ size() }}@if (resolution()) {<span class="resolution">{{ resolution() }}</span>}@if (duration()) {<span
+    <span class="size">{{ size() }}@if (resolution()) {<span
+        class="resolution"
+    >{{ resolution() }}</span>}@if (duration()) {<span
         class="duration"
     >{{ duration() }}</span>}</span>
     <span class="date">{{ date() }}</span>

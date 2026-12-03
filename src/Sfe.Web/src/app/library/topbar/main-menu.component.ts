@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { visibleSections } from '../../admin/admin-sections';
-import { Api } from '../../core/api.service';
 import { ConfigService } from '../../core/config.service';
 import { Rights } from '../../core/rights';
 import { modeName, modeSummary } from '../../core/server-modes';
-import { ToastService } from '../../core/toast.service';
-import { UndoHistory } from '../../core/undo-history';
+import { SessionActions } from '../../core/session-actions';
+import { UndoHistory } from '../../core/feedback/undo-history';
 import { IconComponent } from '../../shared/icon.component';
 import { ChangeFeed } from '../change-feed.service';
 import { Dialogs } from '../dialogs.service';
@@ -34,18 +33,22 @@ export class MainMenuComponent {
     protected readonly scan = inject(ScanService);
     private readonly dialogs = inject(Dialogs);
     private readonly configService = inject(ConfigService);
-    private readonly api = inject(Api);
-    private readonly router = inject(Router);
-    private readonly toasts = inject(ToastService);
-    protected readonly config = this.configService.config;
+    private readonly session = inject(SessionActions);
     protected readonly undos = inject(UndoHistory);
-
-    protected readonly isOpen = computed(() => this.popovers.open() === 'menu');
-    protected readonly user = this.configService.user;
-    protected readonly canScan = computed(() => this.configService.rights().has(Rights.scan));
-    protected readonly canRemove = computed(() => this.configService.rights().has(Rights.removeFromIndex));
     /** The folder browsed (not the library itself, nor a search) may be kept out of scans and previews. */
     private readonly store = inject(ListingStore);
+    private readonly feed = inject(ChangeFeed);
+
+    protected readonly config = this.configService.config;
+    protected readonly user = this.configService.user;
+    /** How keep alive goes (the change feed): a dot on the button, a line in the menu; nothing when it is off. */
+    protected readonly keepAlive = this.feed.keepAlive;
+    /** The server doesn't answer (the change feed is lost): the yellow ! and a line of its own, for everyone. */
+    protected readonly serverLost = this.feed.serverLost;
+
+    protected readonly isOpen = computed(() => this.popovers.open() === 'menu');
+    protected readonly canScan = computed(() => this.configService.rights().has(Rights.scan));
+    protected readonly canRemove = computed(() => this.configService.rights().has(Rights.removeFromIndex));
     protected readonly canExclude = computed(() => {
         const listing = this.store.listing();
         return (
@@ -68,10 +71,6 @@ export class MainMenuComponent {
         const config = this.config();
         return config?.tenants.filter((tenant) => tenant.id !== config.tenant?.id) ?? [];
     });
-    /** How keep alive goes (the change feed): a dot on the button, a line in the menu; nothing when it is off. */
-    protected readonly keepAlive = inject(ChangeFeed).keepAlive;
-    /** The server doesn't answer (the change feed is lost): the yellow ! and a line of its own, for everyone. */
-    protected readonly serverLost = inject(ChangeFeed).serverLost;
     protected readonly warning = computed(() => this.serverLost() || this.keepAlive() === 'failing');
     protected readonly keepAliveText = computed(() =>
         this.keepAlive() === 'failing' ? $localize`Network folder not answering` : $localize`Network folder answering`,
@@ -134,15 +133,7 @@ export class MainMenuComponent {
         if (document.fullscreenElement) void document.exitFullscreen();
         else void document.documentElement.requestFullscreen?.();
     };
-    protected readonly signOut = async () => {
-        try {
-            await this.api.signOut();
-            this.configService.clear();
-            await this.router.navigate(['/login']);
-        } catch (error) {
-            this.toasts.error($localize`Could not sign out: ${(error as Error).message}:reason:`);
-        }
-    };
+    protected readonly signOut = () => this.session.signOut();
 
     /** Closes the menu, then runs the entry's action. */
     protected run(action: () => unknown): void {
@@ -153,11 +144,6 @@ export class MainMenuComponent {
     /** Another space of the account: the page starts again there (its library, settings and tags are its own). */
     protected async switchTo(slug: string): Promise<void> {
         this.popovers.close();
-        try {
-            await this.api.switchTenant(slug);
-            window.location.assign(document.baseURI);
-        } catch (error) {
-            this.toasts.error($localize`Could not switch to another space: ${(error as Error).message}:reason:`);
-        }
+        await this.session.switchTo(slug);
     }
 }

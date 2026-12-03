@@ -1,0 +1,9 @@
+# Traefik as the example starts it; it answers with its default certificate, as Let's Encrypt gives none here.
+services:
+  traefik:
+    ports: !reset []
+    networks:
+      proxy:
+        aliases: [files.example.com]
+  visitor:
+    networks: [proxy]

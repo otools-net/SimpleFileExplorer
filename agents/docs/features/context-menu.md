@@ -1,13 +1,13 @@
 # Context menu (every right click)
 
 Code: `src/Sfe.Web/src/app/menus/context-menu.ts` (`ContextMenu`, `MenuTarget`, `MenuEntry`, `[sfeContextMenu]`,
-`useContextMenu`, `sfe-context-menu` in `app.ts`), `files/item-menu.ts` (`ItemMenu`: listed files and folders),
-`library/folder-menu.ts` (`FolderMenu`: the folder listed or the search, folder links), `files/item-commands.ts`
-(`ItemCommands`: the one registry of item actions, its layout; the commands in `opening-commands.ts`,
-`transfer-commands.ts`, `archive-commands.ts`, `organising-commands.ts`, their types in `item-scope.ts`, greyed
-reasons in `item-command-texts.ts`), `library/selection-bar.component.ts`,
+`useContextMenu`, `sfe-context-menu` in `app.ts`), `files/commands/item-menu.ts` (`ItemMenu`: listed files and folders),
+`library/folder-menu.ts` (`FolderMenu`: the folder listed or the search, folder links),
+`files/commands/item-commands.ts` (`ItemCommands`: the one registry of item actions, its layout; the commands in
+`opening-commands.ts`, `transfer-commands.ts`, `archive-commands.ts`, `organising-commands.ts`, their types in
+`item-scope.ts`, greyed reasons in `item-command-texts.ts`), `library/selection-bar.component.ts`,
 `library/quick-links/quick-links.component.ts`, `library/topbar/search-box.component.ts` (recent searches). Styles:
-`styles/file-management.css` (`item-menu*`), `styles/phone-sheets.css`. Check in a real browser:
+`styles/file-management/item-menu.css` (`item-menu*`), `styles/phone-sheets.css`. Check in a real browser:
 `agents/tools/visual-check/context-menus.mjs`.
 
 ## How it works
@@ -38,7 +38,7 @@ reasons in `item-command-texts.ts`), `library/selection-bar.component.ts`,
   `contextmenu` (`pointerType: 'touch'`) there, so every menu (tag chips, crumbs, recent searches, rows) and the
   long-press selection work on iPhones. A browser's own one before it (Android, ~500 ms) cancels the hold; one after
   it (a Windows touch screen sends it on the lift) is dropped; the click of the lift is swallowed. Registered elements
-  get `data-menu-target`: no iOS callout or text selection on touch-only screens (`base.css`). Plain links keep the
+  get `data-menu-target`: no iOS callout or text selection on touch-only screens (`base/page.css`). Plain links keep the
   browser's own long press. e2e: `holdLikeIos` (`menus.spec.ts`), unit tests in `context-menu.spec.ts`.
 - Keyboard: the ContextMenu key and Shift+F10 (`document:keydown`) open the focused element's menu under it (else the
   page's), not in text fields; the browser's own `contextmenu` that follows the key is swallowed for 800 ms (checked
@@ -62,11 +62,12 @@ reasons in `item-command-texts.ts`), `library/selection-bar.component.ts`,
 - A phone sheet (`max-width: 640px`, `isSheet`) closes neither on scroll nor on any resize (the address bar, turning
   the phone: laid out by its CSS, decided 2026-10-29). Turned wider than 640 px, a finger's menu becomes a popup
   placed again under its button (`onResize`; the page's scroll in the next 500 ms is part of the resize); a mouse's
-  menu closes on a resize. A popup is at most the window's height and scrolls inside itself (`file-management.css`),
-  always placed inside the window (`place`). With a mouse (`any-pointer: fine`) opening it freezes the page (`html:has(.sheet-backdrop)`); on
-  touch screens the page's root is left alone (its `overflow: hidden` brought back Android Chrome's address bar: the
-  viewport got shorter and the selection bar jumped; changed 2026-10-29), the backdrop has `touch-action: none` and the sheet
-  `overscroll-behavior: contain` instead (`phone-sheets.css`; e2e `reported.spec.ts`).
+  menu closes on a resize. A popup is at most the window's height and scrolls inside itself
+  (`file-management/item-menu.css`), always placed inside the window (`place`). With a mouse (`any-pointer: fine`)
+  opening it freezes the page (`html:has(.sheet-backdrop)`); on touch screens the page's root is left alone (its
+  `overflow: hidden` brought back Android Chrome's address bar: the viewport got shorter and the selection bar jumped;
+  changed 2026-10-29), the backdrop has `touch-action: none` and the sheet `overscroll-behavior: contain` instead
+  (`phone-sheets.css`; e2e `reported.spec.ts`).
 
 ## Groups, greyed entries, one registry (2.0 step 2.9, 2026-11-23)
 
@@ -75,12 +76,13 @@ reasons in `item-command-texts.ts`), `library/selection-bar.component.ts`,
 - **Item actions live in one registry**, `ItemCommands`: `entry(id, scope)` (`ItemScope`: the item clicked and the
   targets, the selection when the item is in it) and `menu(scope)`, laid out by `LAYOUT` in the order of Windows
   Explorer: open (Open, Open in new tab, Open containing folder, **Open as ▸**) → edit (Edit, Crop…) → clipboard (Cut,
-  Copy, Paste into) → organise (Rename…, Move to…, Copy to…, Tags…, quick link, Scans and previews…, Folder access…) → **Archive ▸**
-  (Extract to “…”, Extract each here, Extract…, Compress…) → save (Download, Copy full path) → Delete… → Properties.
-  A submenu with one entry left is shown flat (a picture: Compress… alone; a `.dat`: Open as text alone).
+  Copy, Paste into) → organise (Rename…, Move to…, Copy to…, Tags…, quick link, Scans and previews…, Folder access…) →
+  **Archive ▸** (Extract to “…”, Extract each here, Extract…, Compress…) → save (Download, Copy full path) → Delete… →
+  Properties. A submenu with one entry left is shown flat (a picture: Compress… alone; a `.dat`: Open as text alone).
 - The item menu (`ItemMenu.entries`), the selection bar (its buttons and its "⋯" entries: `actions`, `more`) and the
-  folder menu (quick link, Folder access…, Copy full path of a folder, through `FolderMenu.shared`) take their entries from it: one
-  label, hint and run per action. A new action on listed items is a command there, never a copy in a component.
+  folder menu (quick link, Folder access…, Copy full path of a folder, through `FolderMenu.shared`) take their entries
+  from it: one label, hint and run per action. A new action on listed items is a command there, never a copy in a
+  component.
 - A command returns **null where it doesn't apply** (the kind of item, how many are selected, a server without the
   editor or the dialog, searching): hidden. **What the rights don't allow** is returned greyed out (`refused()`:
   `disabled`, the hint replaced by the reason, `refusedText`), shown under the label on touch screens
@@ -103,7 +105,7 @@ reasons in `item-command-texts.ts`), `library/selection-bar.component.ts`,
 | Viewer: its ⋮ (every file), a right click on the stage (pictures and videos only: `stageMenu`; documents and audio keep the browser's menu) | `file` (`viewer:<path>`) | A video: the player's `menuEntries()` (Play, Speed › rates, Loop, Mute, Save this frame, Full screen, Picture in picture); then Actual size / Fit, Crop, quick link, Copy full path, Open in a new window, Copy link at this time, external player, Open in new tab, Download, and the item menu's Copy, Copy to…, Properties (`ItemMenu.entries(item, true)`: the file alone, not the listing's selection; their listing keys left out). Not rename / delete / move: the viewer doesn't follow a file that changes or goes |
 | Tag chips that search: on items (`sfe-item-tags`), in the sidebar, in the viewer's bar | `tag` (`TagMenu.target(tag, file?)`) | Search this tag, Search in new tab, Add to the search (searching, not there yet), Leave out of the search / Search without this tag (`-t:"…"`), Remove from this file (`tags.assign` on the file), Edit the tag… (`tags.manage`) |
 | Files of Duplicates, Similar videos, Missing files' candidates (`li[sfeTrackingFile]`, `tracking-parts.ts`) | `file` (`tracking:<path>`) | Open in new tab, Open containing folder (the panel's `openFolder`), the folder in a new tab, Download, Copy full path; the row's buttons (Delete, Choose…) stay buttons. Missing files themselves: none (they aren't there) |
-| Trash entries (`files/trash-section.component.ts`) | `trash` (`trash:<id>`) | Restore, Delete for good… (rights and not busy, as the buttons), Open its folder, the folder in a new tab |
+| Trash entries (`files/deleting/trash-section.component.ts`) | `trash` (`trash:<id>`) | Restore, Delete for good… (rights and not busy, as the buttons), Open its folder, the folder in a new tab |
 | Move / copy jobs (operations panel), uploads (its panel, Administration › Uploads) | `job` | Their buttons as entries (Cancel / Close; Pause / Resume, Cancel / Close; Cancel), then `FolderMenu.targetEntries(target)`: Open the folder, the folder in a new tab |
 | A link with no menu of its own (main menu, administration, empty states, brand) | `appLink` (`ContextMenu.linkTarget`) | Open (a click on it), Open in new tab, Copy link address |
 | Administration page, elsewhere (`admin-page.component.ts`) | `page` (`ContextMenu.pageTarget`) | Back, Reload, Open in new tab, Copy page link |

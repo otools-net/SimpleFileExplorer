@@ -1,10 +1,11 @@
 # Notification centre
 
-Code: `core/notifications.ts` (`Notifications`), `core/toast.service.ts` (`ToastService`, `ToastLevel`, `ToastAction`),
-`notifications/notifications.component.*` (the bell and its list), `styles/notifications.css`, the levels' colours in
-`styles/toasts.css`, `library/library-route.ts` (`folderLink`). Tests: `notifications/notifications.spec.ts`. User
-docs: [browsing](../../../docs/user-guide/browsing.md#notifications) (`notifications.png`, `phone-notifications.png`:
-scene `notifications`). Release 2.0 step 4.5a (2026-11-26); task runs (server events) step 4.5b.
+Code: `core/feedback/notifications.ts` (`Notifications`), `core/feedback/toast.service.ts` (`ToastService`,
+`ToastLevel`, `ToastAction`), `notifications/notifications.component.*` (the bell and its list),
+`styles/notifications.css`, the levels' colours in `styles/toasts.css`, `library/library-route.ts` (`folderLink`).
+Tests: `notifications/notifications.spec.ts`. User docs: [browsing](../../../docs/user-guide/browsing.md#notifications)
+(`notifications.png`, `phone-notifications.png`: scene `notifications`). Release 2.0 step 4.5a (2026-11-26); task runs
+(server events) step 4.5b.
 
 ## Toasts
 

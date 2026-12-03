@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, si
 import { ConfigService } from '../core/config.service';
 import { CopyPathService } from '../core/copy-path.service';
 import { formatDate, kindIcon } from '../core/format';
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 import { parentPath } from '../core/paths';
 import { Rights } from '../core/rights';
 import { ItemActions } from '../library/items/item-actions.service';
@@ -36,7 +36,7 @@ import { TagChipComponent } from '../tags/tag-chip.component';
         <span class="tracking-file">
             <a
                 class="tracking-name"
-                [href]="urls()!.file(file().path)"
+                [href]="config.links.file(file().path)"
                 target="_blank"
                 rel="noopener"
                 title="Open “{{ file().path }}”." i18n-title
@@ -62,17 +62,25 @@ import { TagChipComponent } from '../tags/tag-chip.component';
     `,
 })
 export class TrackingFileComponent {
-    readonly file = input.required<LibraryItem>({ alias: 'sfeTrackingFile' });
-    readonly openFolder = output<string>();
-
     protected readonly config = inject(ConfigService);
-    protected readonly urls = this.config.urls;
-    protected readonly failed = signal(false);
-    protected readonly icon = computed(() => kindIcon[this.file().kind] ?? 'file');
-    protected readonly date = computed(() => formatDate(this.file().modified));
     private readonly actions = inject(ItemActions);
     private readonly store = inject(ListingStore);
     private readonly copyPaths = inject(CopyPathService);
+
+    readonly file = input.required<LibraryItem>({ alias: 'sfeTrackingFile' });
+    readonly openFolder = output<string>();
+
+    protected readonly failed = signal(false);
+
+    protected readonly icon = computed(() => kindIcon[this.file().kind] ?? 'file');
+    protected readonly date = computed(() => formatDate(this.file().modified));
+
+    protected readonly thumbnail = computed(() => {
+        const file = this.file();
+        return this.config.config()?.features.thumbnails && (file.kind === 'image' || file.kind === 'video')
+            ? this.config.links.thumbnail(file.path)
+            : null;
+    });
 
     constructor() {
         useContextMenu(() => {
@@ -121,7 +129,7 @@ export class TrackingFileComponent {
                 label: $localize`Download`,
                 icon: 'download',
                 title: $localize`Save this file to this device.`,
-                href: this.urls()!.download(file.path),
+                href: this.config.links.download(file.path),
             });
         if (this.copyPaths.enabled())
             entries.push({
@@ -133,13 +141,6 @@ export class TrackingFileComponent {
             });
         return entries;
     }
-
-    protected readonly thumbnail = computed(() => {
-        const file = this.file();
-        return this.config.config()?.features.thumbnails && (file.kind === 'image' || file.kind === 'video')
-            ? this.urls()!.thumbnail(file.path)
-            : null;
-    });
 }
 
 /** The summary box at the top of a panel: a state dot, a line of text, details below, then the projected actions. */
@@ -148,7 +149,9 @@ export class TrackingFileComponent {
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'settings-status', 'aria-live': 'polite', '[attr.data-state]': 'state()' },
     template: `
-        <div class="settings-status-line"><span class="settings-status-dot"></span><span class="settings-status-text">{{ text() }}</span></div>
+        <div class="settings-status-line">
+            <span class="settings-status-dot"></span><span class="settings-status-text">{{ text() }}</span>
+        </div>
         <span class="field-hint">{{ detail() }}</span>
         <ng-content />
     `,

@@ -1,0 +1,9 @@
+/* The "Remove from index" sheet. */
+.sheet.remove-index .sheet-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.sheet.remove-index p {
+    margin: 0;
+}

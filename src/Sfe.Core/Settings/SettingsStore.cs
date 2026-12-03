@@ -3,14 +3,15 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
+using Otools.Net.Sfe.Core.Files.DiskAccess;
 using Otools.Net.Sfe.Core.Options;
 
 namespace Otools.Net.Sfe.Core.Settings;
 
 /// <summary>
-/// The settings file written by the Settings page. Its values are applied over the configuration
-/// (<see cref="Apply"/> runs as a post-configuration of <see cref="SfeOptions"/>), and saving it signals
-/// <see cref="IOptionsMonitor{TOptions}"/> so that services see the new values without a restart.
+/// The settings file written by the server settings page: the server level, applied over the configuration by
+/// <see cref="Levels.SettingLayers"/>. Saving it signals <see cref="IOptionsMonitor{TOptions}"/> so that services
+/// see the new values without a restart.
 /// </summary>
 /// <remarks>
 /// Not a configuration provider: configuration merges lists item by item, so a shorter saved list would keep the
@@ -19,6 +20,7 @@ namespace Otools.Net.Sfe.Core.Settings;
 /// </remarks>
 public sealed class SettingsStore : IOptionsChangeTokenSource<SfeOptions>
 {
+    /// <summary>How the settings file is written and read: web defaults, indented.</summary>
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
     private readonly ILogger<SettingsStore> _logger;
@@ -26,6 +28,7 @@ public sealed class SettingsStore : IOptionsChangeTokenSource<SfeOptions>
     private JsonObject? _saved;
     private CancellationTokenSource _changed = new();
 
+    /// <summary>Reads the settings file at <paramref name="path"/>, when there is one.</summary>
     public SettingsStore(string path, ILogger<SettingsStore> logger)
     {
         FilePath = path;
@@ -33,32 +36,17 @@ public sealed class SettingsStore : IOptionsChangeTokenSource<SfeOptions>
         _saved = Load();
     }
 
+    /// <summary>The settings file's path.</summary>
     public string FilePath { get; }
 
     /// <summary>A settings file is in use.</summary>
     public bool IsCustomized => _saved is not null;
 
+    /// <summary>The options it signals: the unnamed <see cref="SfeOptions"/>.</summary>
     public string? Name => Microsoft.Extensions.Options.Options.DefaultName;
 
+    /// <summary>Fires when the settings file is saved or reset.</summary>
     public IChangeToken GetChangeToken() => new CancellationChangeToken(_changed.Token);
-
-    internal void Apply(SfeOptions options)
-    {
-        var saved = _saved;
-        if (saved is null)
-            return;
-
-        try
-        {
-            var merged = JsonSerializer.SerializeToNode(EditableSettings.From(options), Json)!.AsObject();
-            Merge(merged, saved);
-            merged.Deserialize<EditableSettings>(Json)!.ApplyTo(options);
-        }
-        catch (JsonException ex)
-        {
-            _logger.LogWarning(ex, "Ignoring the settings in {File}: they don't match the expected format", FilePath);
-        }
-    }
 
     /// <summary>
     /// The settings the server's settings page locked for the libraries and users (keys, see
@@ -86,10 +74,6 @@ public sealed class SettingsStore : IOptionsChangeTokenSource<SfeOptions>
 
     /// <summary>Key of the locks in the file, next to the settings (versions before them ignore it).</summary>
     public const string LockedKey = "locked";
-
-    /// <summary>Saves every setting as given (the server's settings without libraries and users).</summary>
-    public Task SaveAsync(EditableSettings settings, CancellationToken cancellationToken = default) =>
-        WriteAsync(JsonSerializer.SerializeToNode(settings, Json)!.AsObject(), cancellationToken);
 
     /// <summary>
     /// Saves the server level of the layered settings: the values that differ from the configuration, and the locks.
@@ -128,7 +112,7 @@ public sealed class SettingsStore : IOptionsChangeTokenSource<SfeOptions>
         // Written next to the target then moved, so a crash never leaves a half-written file.
         var temp = FilePath + ".tmp";
         await File.WriteAllTextAsync(temp, node.ToJsonString(Json), cancellationToken);
-        File.Move(temp, FilePath, overwrite: true);
+        await FileReplacing.MoveAsync(temp, FilePath, cancellationToken);
 
         lock (_lock)
             _saved = node;
@@ -167,20 +151,6 @@ public sealed class SettingsStore : IOptionsChangeTokenSource<SfeOptions>
         {
             _logger.LogWarning(ex, "Cannot read the settings file {File}: the configuration applies", FilePath);
             return null;
-        }
-    }
-
-    /// <summary>
-    /// Copies <paramref name="source"/> over <paramref name="target"/>: objects merge, other values replace.
-    /// </summary>
-    private static void Merge(JsonObject target, JsonObject source)
-    {
-        foreach (var (key, value) in source)
-        {
-            if (value is JsonObject child && target[key] is JsonObject existing)
-                Merge(existing, child);
-            else
-                target[key] = value?.DeepClone();
         }
     }
 }

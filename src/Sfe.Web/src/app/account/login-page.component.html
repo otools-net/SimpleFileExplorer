@@ -4,13 +4,25 @@
         <h1>
             @if (recovering()) {
                 <ng-container i18n>Recover the account</ng-container>
+            } @else if (resetting()) {
+                <ng-container i18n>Reset your password</ng-container>
             } @else {
                 <ng-container i18n>Sign in</ng-container>
             }
         </h1>
     </header>
-    @if (!session()) {
+    @let info = session();
+    @if (!info) {
         <div class="tag-loading"><span class="spinner"></span></div>
+    } @else if (resetting()) {
+        <sfe-password-reset
+            [initialName]="linkName() || userName()"
+            [initialCode]="linkCode()"
+            [codeGiven]="codeGiven()"
+            (done)="afterReset($event)"
+            (back)="leaveReset()"
+            (consoleRecovery)="recoverOnConsole()"
+        />
     } @else if (recovering()) {
         <form class="account-form" novalidate (submit)="recover($event)">
             <p class="field-hint" i18n>
@@ -90,7 +102,7 @@
                     class="button primary account-submit"
                     title="Set the new password, unlock the account and sign in"
                     i18n-title
-                    [disabled]="busy() || !userName().trim() || !code().trim() || !password() || password() !== confirm()"
+                    [disabled]="!canSetPassword()"
                     i18n
                 >Set the password and sign in</button>
             }
@@ -102,6 +114,31 @@
                 (click)="leaveRecovery()"
                 i18n
             >Back</button>
+            <p class="field-hint account-foot">
+                <a href="" (click)="useGivenCode($event)" i18n>Have a code from an administrator?</a>
+            </p>
+        </form>
+    } @else if (secondStep()) {
+        <form class="account-form" novalidate (submit)="completeSecondStep($event)">
+            <p class="account-hint" i18n>Type the code your authenticator app shows for SFE, or one of your recovery
+                codes.</p>
+            <div class="field">
+                <label class="field-label" for="login-code" i18n>Code</label>
+                <input
+                    id="login-code"
+                    type="text"
+                    inputmode="text"
+                    autocomplete="one-time-code"
+                    required
+                    [value]="code()"
+                    (input)="code.set(valueOf($event))"
+                >
+            </div>
+            @if (error(); as error) {
+                <p class="field-error" role="alert">{{ error }}</p>
+            }
+            <button type="submit" class="button primary" [disabled]="busy() || !code().trim()" i18n>Sign in</button>
+            <button type="button" class="button" (click)="leaveSecondStep()" i18n>Back</button>
         </form>
     } @else {
         <form class="account-form" novalidate (submit)="signIn($event)">
@@ -135,20 +172,23 @@
                     i18n-title [disabled]="busy() || !userName().trim() || !password()" i18n>Sign in</button>
         </form>
         <p class="field-hint account-foot">
-            <ng-container i18n>Locked out, or forgot your password?</ng-container>
-            <a
+            <ng-container i18n>Locked out, or forgot your password?</ng-container> <a
                 href=""
-                title="Recover a server administrator's account with a code the server shows where it runs"
-                i18n-title
+                [title]="info.passwordResetByMail ? resetTitle : recoverTitle"
                 (click)="startRecovery($event)"
-                i18n
-            >Recover the account</a>
+            >
+                @if (info.passwordResetByMail) {
+                    <ng-container i18n>Reset the password</ng-container>
+                } @else {
+                    <ng-container i18n>Recover the account</ng-container>
+                }
+            </a>
         </p>
-        @if (session()!.guestTenants.length) {
+        @if (info.guestTenants.length) {
             <section class="account-guest">
                 <h2 i18n>Or browse without an account</h2>
                 <div class="account-guest-list">
-                    @for (tenant of session()!.guestTenants; track tenant.slug) {
+                    @for (tenant of info.guestTenants; track tenant.slug) {
                         <button
                             type="button"
                             class="button"
@@ -162,7 +202,7 @@
                 </div>
             </section>
         }
-        @if (session()!.setupAvailable) {
+        @if (info.setupAvailable) {
             <p class="field-hint account-foot">
                 <ng-container i18n>The server is in recovery mode.</ng-container> <a
                     routerLink="/setup"

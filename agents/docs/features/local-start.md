@@ -1,7 +1,7 @@
 # Local start: browser at start, setup without code, fast sign-in
 
-Code: `src/Sfe.Api/BrowserLauncher.cs`, `StartupLogo.cs`, `CommandLine.cs`, `Security/LocalVisitor.cs`, `Security/FastSignIn.cs`, `Program.cs`,
-`Endpoints/SessionEndpoints.cs` (`api/session/start`), `SetupService.IsFreshAsync`; client `account/setup-page.component.ts`,
+Code: `src/Sfe.Api/BrowserLauncher.cs`, `StartupLogo.cs`, `CommandLine.cs`, `Security/InstallChecks/LocalVisitor.cs`, `Security/SignInSteps/FastSignIn.cs`, `Program.cs`,
+`Endpoints/Sessions/SessionEndpoints.cs` (`api/session/start`), `SetupService.IsFreshAsync`; client `account/setup-page.component.ts`,
 the `startup` tab (`settings/tabs/system-settings.ts`) (System › Start-up). Tests: `LocalStartTests`.
 
 - **Browser at start:** only portable builds started interactively (`Portable`/`AppImage` hosting). Off with
@@ -17,7 +17,13 @@ the `startup` tab (`settings/tabs/system-settings.ts`) (System › Start-up). Te
   (`!Environment.UserInteractive`) or when stdout is redirected (journal, `docker logs`, test host).
 - **"On this computer"** (`LocalVisitor.IsOnThisComputer`): loopback connection, no `X-Forwarded-For`/`X-Original-For`/
   `Forwarded` (a local proxy brings other computers' visitors), and a loopback `Host` (DNS rebinding: a foreign site
-  pointing its name at 127.0.0.1 would otherwise reach the setup through the visitor's browser).
+  pointing its name at 127.0.0.1 would otherwise reach the setup through the visitor's browser). Also no `Origin` or
+  `Referer` naming a host that isn't loopback, and not `Sec-Fetch-Site: cross-site` (`ComesFromAnotherPage`, audit
+  2026-12 B1): nginx's bare `proxy_pass` sends none of the forwarding headers and rewrites `Host` to `localhost`, but
+  passes the browser's headers, which name the public host. `Origin: null` names no host (the Flash viewer's frame
+  of no origin sends it with `cross-site`). Requests without these headers (curl, an external player) pass as
+  before. Checked live: `agents/tools/proxy-check/`. The same headers tell a silent proxy apart
+  (`PageOfAnotherHost`, `UnannouncedProxy`: one security warning per start, kept in memory).
 - **Modes** ([server-modes.md](server-modes.md)): fast sign-in is Local only; the waiver ends when the configuration
   (not the setup page) makes the server External.
 - **Setup link** (`LocalSetupLink`, audit 2026-11 A6): being on this computer is not enough to skip the code (a raw

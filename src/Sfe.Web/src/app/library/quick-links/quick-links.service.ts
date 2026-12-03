@@ -1,11 +1,11 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { icu } from '../../core/i18n/icu';
 import { QuickLink } from '../library.models';
 import { baseName } from '../../core/paths';
 import { Rights } from '../../core/rights';
-import { ToastService } from '../../core/toast.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { ListingStore } from '../listing.store';
 
 /** Drag data of folders and files of the page (a JSON array of paths): dropped on the quick links, they are added. */
@@ -24,16 +24,17 @@ export class QuickLinksService {
     private readonly config = inject(ConfigService);
     private readonly store = inject(ListingStore);
     private readonly toasts = inject(ToastService);
+
     private sequence = 0;
+    readonly links = signal<QuickLink[]>([]);
+    readonly loaded = signal(false);
+    /** Folders or files of the page are being dragged: the quick links show they take them. */
+    readonly dragging = signal(false);
 
     readonly enabled = computed(() => this.config.rights().has(Rights.quickLinks));
     /** Items of the listing may become links: not a connection's (links are the library's paths). */
     readonly addable = computed(() => this.enabled() && !this.config.place());
-    readonly links = signal<QuickLink[]>([]);
-    readonly loaded = signal(false);
     readonly paths = computed(() => new Set(this.links().map((link) => link.path)));
-    /** Folders or files of the page are being dragged: the quick links show they take them. */
-    readonly dragging = signal(false);
 
     has(path: string): boolean {
         return this.paths().has(path);
@@ -84,8 +85,8 @@ export class QuickLinksService {
      */
     dragPaths(target: EventTarget | null): string[] | null {
         const element = target instanceof Element ? target.closest<HTMLElement>('[data-path]') : null;
-        if (!element || element.closest('.quick-links')) return null;
-        const path = element.getAttribute('data-path')!;
+        const path = element?.getAttribute('data-path');
+        if (!element || path == null || element.closest('.quick-links')) return null;
         return this.store.isSelected(path) ? this.store.selectedItems().map((item) => item.path) : [path];
     }
 

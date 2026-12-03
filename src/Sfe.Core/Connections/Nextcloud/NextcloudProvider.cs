@@ -1,5 +1,8 @@
+using Otools.Net.Sfe.Core.Connections.Outbound;
+using Otools.Net.Sfe.Core.Connections.SignIns;
+using Otools.Net.Sfe.Core.Connections.Uploading;
 using Otools.Net.Sfe.Core.Connections.WebDav;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Server;
 
 namespace Otools.Net.Sfe.Core.Connections.Nextcloud;
 
@@ -11,6 +14,7 @@ namespace Otools.Net.Sfe.Core.Connections.Nextcloud;
 /// </summary>
 public sealed class NextcloudProvider(OutboundPolicy outbound, SpooledUploads spools) : IConnectionProvider
 {
+    /// <summary>The kind of Nextcloud connections, as stored.</summary>
     public const string NextcloudKind = "nextcloud";
 
     /// <summary>What a person types to connect.</summary>
@@ -23,8 +27,13 @@ public sealed class NextcloudProvider(OutboundPolicy outbound, SpooledUploads sp
         ]
     );
 
+    /// <inheritdoc/>
     public string Kind => NextcloudKind;
+
+    /// <inheritdoc/>
     public string Name => "Nextcloud";
+
+    /// <inheritdoc/>
     public string Icon => "globe";
 
     /// <summary>WebDAV's, with previews, its trash and items it refuses to change.</summary>
@@ -42,6 +51,7 @@ public sealed class NextcloudProvider(OutboundPolicy outbound, SpooledUploads sp
             ReadOnlyItems = true,
         };
 
+    /// <inheritdoc/>
     public IReadOnlyList<SignInMethod> SignInMethods(ConnectionOptions options) => [Method];
 
     /// <summary>
@@ -73,24 +83,30 @@ public sealed class NextcloudProvider(OutboundPolicy outbound, SpooledUploads sp
         return new SignInStep(new ConnectionGrant(credentials.Write(), account, $"{id}@{server.AbsoluteUri}"));
     }
 
+    /// <inheritdoc/>
     public Task<ConnectionGrant> CompleteSignInAsync(
         SignInCompletion completion,
         CancellationToken cancellationToken
     ) => throw new RemoteStorageException(RemoteErrorKind.NotSupported, "Nextcloud signs in in one step.");
 
+    /// <inheritdoc/>
     public IRemoteStorage Open(string credentials, string rootPath, ConnectionOptions options)
     {
         var read = WebDavCredentials.Read(credentials);
         if (read.Server is not { } server)
+        {
             throw new RemoteStorageException(
                 RemoteErrorKind.CredentialsEnded,
                 "The connection's sign-in can't be read."
             );
+        }
+
         var http = outbound.CreateClient(WebDavProvider.RuleOf(options));
         var api = new WebDavApi(http, read);
         return new WebDavStorage(api, spools, http, rootPath, new NextcloudPreviews(api, new Uri(server)));
     }
 
+    /// <inheritdoc/>
     public Task<ProviderTest> TestAsync(ConnectionOptions options, CancellationToken cancellationToken) =>
         Task.FromResult(
             new ProviderTest(

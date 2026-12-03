@@ -26,7 +26,7 @@ client `library/scan/folder-exclusions.spec.ts`. User docs: `docs/user-guide/sca
   excluded through a parent, and for a list locked by the configuration (detected after the save: the state didn't change).
 - `GET api/browse` carries `exclusions` (the folder) and `excluded` (its folder items), for everyone: computed per
   request from the lists, O(page) (`FolderExclusions.Mark`), null when nothing is excluded.
-- Client: a muted dashed chip (`.exclusion-chip`, `styles/folders.css`) after the folder's name, its full wording in
+- Client: a muted dashed chip (`.exclusion-chip`, `styles/folders/folders.css`) after the folder's name, its full wording in
   the hint; the same next to the location bar's counts, a button opening the dialog for holders of the right. Menu
   entry **Scans and previews…** only while browsing (search results have no state). The dialog sends only the boxes
   that differ from the listed state; inherited ones are checked and disabled.

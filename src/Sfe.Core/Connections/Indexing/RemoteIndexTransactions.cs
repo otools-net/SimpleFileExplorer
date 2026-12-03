@@ -9,6 +9,7 @@ namespace Otools.Net.Sfe.Core.Connections.Indexing;
 /// </summary>
 public sealed class RemoteIndexTransactions(IDbContextFactory<SfeDbContext> dbFactory, ConnectionIndexLocks locks)
 {
+    /// <summary>Runs <paramref name="work"/> on the connection's rows and saves it, in one transaction.</summary>
     public async Task WriteAsync(
         int connectionId,
         Func<SfeDbContext, CancellationToken, Task> work,

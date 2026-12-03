@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// <see cref="FakeWebDav"/> answering as a Nextcloud installed in <c>/cloud/</c> of <c>nas.example</c>: the OCS route

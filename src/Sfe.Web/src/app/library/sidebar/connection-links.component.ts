@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
-import { UsableConnection } from '../../core/connection.models';
+import { UsableConnection } from '../../core/models/connection.models';
 import { Rights } from '../../core/rights';
 import { IconComponent } from '../../shared/icon.component';
-import { FileTransfers } from '../../files/file-transfers';
-import { parseDragItems } from '../../files/drag-items';
+import { FileTransfers } from '../../files/transfers/file-transfers';
+import { parseDragItems } from '../../files/commands/drag-items';
 import { ListingStore } from '../listing.store';
 import { DRAG_ITEMS } from '../quick-links/quick-links.service';
 import { SidebarService } from './sidebar.service';
@@ -77,7 +77,7 @@ export class ConnectionLinksComponent implements OnInit {
     protected dragOver(event: DragEvent, connection: UsableConnection): void {
         if (!takes(event, connection)) return;
         event.preventDefault();
-        event.dataTransfer!.dropEffect = copying(event) ? 'copy' : 'move';
+        event.dataTransfer.dropEffect = copying(event) ? 'copy' : 'move';
         this.over.set(connection.id);
     }
 
@@ -85,7 +85,7 @@ export class ConnectionLinksComponent implements OnInit {
     protected drop(event: DragEvent, connection: UsableConnection): void {
         this.over.set(null);
         if (!takes(event, connection)) return;
-        const dragged = parseDragItems(event.dataTransfer!.getData(DRAG_ITEMS));
+        const dragged = parseDragItems(event.dataTransfer.getData(DRAG_ITEMS));
         if (!dragged.paths.length) return;
         event.preventDefault();
         const places = { from: dragged.connection, to: connection.id };
@@ -108,7 +108,10 @@ export class ConnectionLinksComponent implements OnInit {
 }
 
 /** Items of the page are dragged onto a connection the session writes to (and may use now). */
-function takes(event: DragEvent, connection: UsableConnection): boolean {
+function takes(
+    event: DragEvent,
+    connection: UsableConnection,
+): event is DragEvent & { readonly dataTransfer: DataTransfer } {
     return (
         Boolean(event.dataTransfer?.types.includes(DRAG_ITEMS)) &&
         connection.access === 'write' &&

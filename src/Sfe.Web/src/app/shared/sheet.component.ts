@@ -55,7 +55,7 @@ export class SheetComponent {
     private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
     private readonly openState = signal(false);
     readonly isOpen = this.openState.asReadonly();
-    protected pressedBackdrop = false;
+    private pressedBackdrop = false;
 
     open(): void {
         const dialog = this.dialog().nativeElement;

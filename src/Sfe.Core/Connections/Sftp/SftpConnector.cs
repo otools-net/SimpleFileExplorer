@@ -2,7 +2,8 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using Otools.Net.Sfe.Core.Connections.FileServers;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Connections.Outbound;
+using Otools.Net.Sfe.Core.Options.Server;
 using Renci.SshNet;
 using Renci.SshNet.Common;
 
@@ -20,12 +21,14 @@ public sealed class SftpConnector : ISftpConnector
     /// <summary>How often an open session tells the server it is there.</summary>
     public static readonly TimeSpan KeepAlive = TimeSpan.FromSeconds(30);
 
+    /// <inheritdoc/>
     public async Task<IFileServerSession> ConnectAsync(
         SftpCredentials credentials,
         ConnectionOptions options,
         CancellationToken cancellationToken
     )
     {
+        OutboundPolicy.CheckTypedHost(credentials.Host, options);
         var addresses = await OutboundPolicy.AddressesOfAsync(
             credentials.Host,
             options.AllowPrivateAddresses,

@@ -9,13 +9,18 @@ public interface ISearchRow
     /// <summary>The name as the name sort orders it (<see cref="ISearchableFile{TSelf}.SortName"/>).</summary>
     string? SortName { get; }
 
+    /// <summary>The extension with its dot (type sort).</summary>
     string Extension { get; }
 
+    /// <summary>The size in bytes (size sort).</summary>
     long Size { get; }
 
+    /// <summary>When the file was last changed (date sort).</summary>
     DateTime LastWriteTime { get; }
 
+    /// <summary>The length in seconds; null when not known (duration sort).</summary>
     double? Duration { get; }
 
+    /// <summary>Width × height; null when not known (resolution sort).</summary>
     long? Pixels { get; }
 }

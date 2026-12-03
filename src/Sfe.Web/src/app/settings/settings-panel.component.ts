@@ -12,15 +12,17 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { ThemeChoice, ThemeService } from '../core/theme.service';
+import { ThemeChoice, ThemeService } from '../core/browser/theme.service';
 import { checkedOf, valueOf } from '../shared/events';
 import { HelpComponent } from '../shared/help.component';
 import { IconComponent } from '../shared/icon.component';
 import { TrickplayStatusComponent } from '../trickplay/trickplay-status.component';
 import { MultiSelectFieldComponent } from './multi-select-field.component';
-import { isSimpleGroup, settingFieldId, SettingsForm } from './settings-form.service';
+import { SettingsForm } from './settings-form.service';
+import { isSimpleGroup, settingFieldId } from './settings-keys';
 import { SettingField, TABS } from './settings-schema';
 import { tagHistoryTexts } from './tag-history-texts';
+import { actionAtLevel } from './group-actions';
 
 /**
  * One tab of settings-schema.ts, as a sub-page of its section of the administration page: its grouped fields,
@@ -33,18 +35,24 @@ import { tagHistoryTexts } from './tag-history-texts';
     templateUrl: './settings-panel.component.html',
 })
 export class SettingsPanelComponent {
+    protected readonly form = inject(SettingsForm);
+    protected readonly theme = inject(ThemeService);
+    private readonly injector = inject(Injector);
+
     /** The id of a tab of settings-schema.ts. */
     readonly tab = input.required<string>();
     /** Trickplay's "Show activity". */
     readonly activity = output<void>();
     readonly submitted = output<void>();
-
-    protected readonly form = inject(SettingsForm);
-    protected readonly theme = inject(ThemeService);
-    private readonly injector = inject(Injector);
     private readonly trickplayStatus = viewChild(TrickplayStatusComponent);
 
-    protected readonly schema = computed(() => TABS.find((tab) => tab.id === this.tab())!);
+    protected readonly valueOf = valueOf;
+    protected readonly checkedOf = checkedOf;
+    protected readonly fieldIdOf = settingFieldId;
+    protected readonly actionAtLevel = actionAtLevel;
+
+    // `tab` names one of `TABS`: the pages showing the panel take it from there.
+    protected readonly schema = computed(() => TABS.find((tab) => tab.id === this.tab()) ?? TABS[0]);
     /** In the simple view, a tab without any of its settings shows a way to the full view instead. */
     protected readonly onlyAdvanced = computed(
         () => this.form.level() !== 'user' && !this.form.showAll() && !this.schema().groups.some(isSimpleGroup),
@@ -62,10 +70,6 @@ export class SettingsPanelComponent {
     protected readonly clearHistoryTitle = computed(
         () => tagHistoryTexts(this.form.control('tags.sidebarSearched') === true).title,
     );
-
-    protected readonly valueOf = valueOf;
-    protected readonly checkedOf = checkedOf;
-    protected readonly fieldIdOf = settingFieldId;
 
     constructor() {
         // The trickplay job's state is refreshed while it is shown (it stops itself when destroyed).

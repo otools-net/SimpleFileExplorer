@@ -1,0 +1,31 @@
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace Otools.Net.Sfe.Core.Postgres.AccessMigrations
+{
+    /// <inheritdoc />
+    public partial class SecondStepAsked : Migration
+    {
+        /// <inheritdoc />
+        protected override void Up(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.AddColumn<DateTime>(
+                name: "SecondStepAsked",
+                schema: "sfe",
+                table: "Users",
+                type: "timestamp without time zone",
+                nullable: true);
+        }
+
+        /// <inheritdoc />
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.DropColumn(
+                name: "SecondStepAsked",
+                schema: "sfe",
+                table: "Users");
+        }
+    }
+}

@@ -9,32 +9,25 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { icu } from '../../core/i18n/icu';
-import { TagDetails } from '../../core/tag.models';
+import { TagDetails } from '../../core/models/tag.models';
 import { ContextMenu, ContextMenuDirective, MenuTarget } from '../../menus/context-menu';
 import { IconComponent } from '../../shared/icon.component';
 import { TagChipComponent } from '../../tags/tag-chip.component';
-import { describeTag, TAG_TERM, termAt, termValue } from '../../tags/tags';
+import { describeTag, TagTerm, tagTermAt, termValue } from '../../tags/tags';
 import { routeParams } from '../library-route';
 import { ListingStore } from '../listing.store';
 import { SearchBoxState } from '../search-explain/search-explain.component';
 import { matchedParts, SearchHistory } from '../search-history.service';
 import { SearchHelpDialog } from './search-help.dialog';
+import { historyEntryTarget } from './search-history-menu';
 import { scopeText, scopeTitle } from './search-scope';
 import { SearchScopeMenu } from './search-scope-menu';
 
 const LIVE_SEARCH_MIN_LENGTH = 4; // search as you type once the query is longer than 3 characters
 const LIVE_SEARCH_DELAY = 300; // ms of typing pause before the search runs
 const LIST_ID = 'search-suggestions';
-
-interface TagTerm {
-    start: number;
-    end: number;
-    negation: string;
-    prefix: string;
-    text: string;
-}
 
 /**
  * The search box: searches as you type (after a pause, once the query is long enough), in the folder browsed.
@@ -50,12 +43,13 @@ interface TagTerm {
     templateUrl: './search-box.component.html',
 })
 export class SearchBoxComponent {
-    protected readonly store = inject(ListingStore);
+    private readonly store = inject(ListingStore);
     protected readonly search = inject(SearchBoxState);
     private readonly api = inject(Api);
     private readonly history = inject(SearchHistory);
     private readonly scopeMenu = inject(SearchScopeMenu);
     private readonly menu = inject(ContextMenu);
+
     private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
 
     protected readonly listId = LIST_ID;
@@ -67,13 +61,23 @@ export class SearchBoxComponent {
     protected readonly active = signal(-1);
     protected readonly suggesting = signal(false);
     protected readonly emptyText = signal('');
-    protected readonly scopeText = computed(() => scopeText(this.store.route(), this.scopeMenu.scopes()));
-    protected readonly scopeTitle = computed(() => scopeTitle(this.store.route(), this.scopeMenu.scopes()));
     protected readonly describe = describeTag;
     protected readonly hideExplanation = $localize`Hide the explanation of this search.`;
     protected readonly showExplanation = $localize`Explain this search in plain words.`;
     protected readonly recentLabel = $localize`Recent searches`;
     protected readonly tagsLabel = $localize`Tags`;
+
+    private liveSearchTimer = 0;
+    private suggestTimer = 0;
+    private sequence = 0;
+
+    /** The id of the suggestion picked with the arrows, for the screen readers; null when none is. */
+    protected readonly activeId = computed(() =>
+        this.suggesting() && this.active() >= 0 ? `${this.listId}-${this.active()}` : null,
+    );
+
+    protected readonly scopeText = computed(() => scopeText(this.store.route(), this.scopeMenu.scopes()));
+    protected readonly scopeTitle = computed(() => scopeTitle(this.store.route(), this.scopeMenu.scopes()));
     /** How many files the search found, once its results are listed and only while the box still holds its query. */
     protected readonly found = computed(() => {
         const q = this.store.route().q;
@@ -90,14 +94,6 @@ export class SearchBoxComponent {
         };
     });
 
-    protected parts(query: string) {
-        return matchedParts(query, this.recentFor());
-    }
-
-    private liveSearchTimer = 0;
-    private suggestTimer = 0;
-    private sequence = 0;
-
     constructor() {
         // While typing, keep the box as is (e.g. a trailing space) when it already matches the route.
         effect(() => {
@@ -108,6 +104,10 @@ export class SearchBoxComponent {
                 this.search.text.set(input.value);
             });
         });
+    }
+
+    protected parts(query: string) {
+        return matchedParts(query, this.recentFor());
     }
 
     focus(): void {
@@ -135,14 +135,6 @@ export class SearchBoxComponent {
         this.history.record(input.value);
     }
 
-    /**
-     * Lists the results of `q`, unless they are listed already: Enter after a live search (or a phone keyboard's
-     * search key, to close the keyboard) would load them again and lose the scroll position.
-     */
-    private searchFor(q: string): void {
-        if (q !== this.store.route().q || this.store.status() === 'error') this.store.navigate({ q });
-    }
-
     protected onInput(): void {
         this.search.text.set(this.input().nativeElement.value);
         clearTimeout(this.liveSearchTimer);
@@ -165,29 +157,6 @@ export class SearchBoxComponent {
             return;
         }
         this.menu.toggle(this.scopeMenu.target(), button);
-    }
-
-    /** `complete`: the query is not still being typed, search it whatever its length. */
-    private liveSearch(complete = false): void {
-        const q = this.input().nativeElement.value.trim();
-        const route = this.store.route();
-        if (q === route.q || (q && q.length < LIVE_SEARCH_MIN_LENGTH && !complete)) return;
-        // The first keystroke search gets its own history entry; refinements replace it.
-        this.store.navigate({ q }, { replace: Boolean(route.q) });
-    }
-
-    /* ---------- Tag suggestions ---------- */
-
-    /** The tag term (`t:`, `tag:`, `-t:`...) around the caret, if any. */
-    private tagTerm(): TagTerm | null {
-        const input = this.input().nativeElement;
-        if (input.selectionStart !== input.selectionEnd || input.selectionStart === null) return null;
-        const caret = input.selectionStart;
-        const { start, end } = termAt(input.value, caret);
-        const match = TAG_TERM.exec(input.value.slice(start, caret));
-        return match
-            ? { start, end, negation: match[1], prefix: match[2], text: match[3].replaceAll('"', '').trim() }
-            : null;
     }
 
     protected async updateSuggestions(): Promise<void> {
@@ -213,32 +182,11 @@ export class SearchBoxComponent {
         this.suggesting.set(true);
     }
 
-    protected hideSuggestions(): void {
-        this.sequence++;
-        this.options.set([]);
-        this.recent.set([]);
-        this.active.set(-1);
-        this.suggesting.set(false);
-    }
-
     /** Leaving the box on the results of what it holds (searched as typed) keeps that search. */
     protected onBlur(): void {
         this.hideSuggestions();
         const q = this.store.route().q;
         if (q && q === this.input().nativeElement.value.trim()) this.history.record(q);
-    }
-
-    /* ---------- Search history ---------- */
-
-    /** None is highlighted at first, so Enter still searches what was typed. */
-    private showRecent(): void {
-        const input = this.input().nativeElement;
-        const recent = document.activeElement === input ? this.history.suggest(input.value) : [];
-        this.options.set([]);
-        this.recent.set(recent);
-        this.recentFor.set(input.value);
-        this.active.set(-1);
-        this.suggesting.set(recent.length > 0);
     }
 
     protected pickRecent(query: string): void {
@@ -254,35 +202,11 @@ export class SearchBoxComponent {
 
     /** The menu of a search of the history: search it again (here, or in a new tab), or forget it. */
     protected recentTarget(query: string): MenuTarget {
-        return {
-            kind: 'historyEntry',
-            key: `history:${query}`,
-            name: query,
-            entries: () => [
-                {
-                    id: 'search',
-                    label: $localize`Search`,
-                    icon: 'search',
-                    title: $localize`Search this again.`,
-                    run: () => this.pickRecent(query),
-                },
-                {
-                    id: 'newTab',
-                    label: $localize`Open in new tab`,
-                    icon: 'external',
-                    title: $localize`Open this search in a tab of its own.`,
-                    newTab: true,
-                    href: this.store.pageUrl(routeParams({ ...this.store.route(), q: query })),
-                },
-                {
-                    id: 'remove',
-                    label: $localize`Remove from the history`,
-                    icon: 'close',
-                    title: $localize`Forget this search on this browser.`,
-                    run: () => this.history.remove(query),
-                },
-            ],
-        };
+        return historyEntryTarget(query, {
+            search: () => this.pickRecent(query),
+            href: () => this.store.pageUrl(routeParams({ ...this.store.route(), q: query })),
+            remove: () => this.history.remove(query),
+        });
     }
 
     protected removeRecent(event: Event, query: string): void {
@@ -334,6 +258,49 @@ export class SearchBoxComponent {
             event.preventDefault();
             this.hideSuggestions();
         }
+    }
+
+    /**
+     * Lists the results of `q`, unless they are listed already: Enter after a live search (or a phone keyboard's
+     * search key, to close the keyboard) would load them again and lose the scroll position.
+     */
+    private searchFor(q: string): void {
+        if (q !== this.store.route().q || this.store.status() === 'error') this.store.navigate({ q });
+    }
+
+    /** `complete`: the query is not still being typed, search it whatever its length. */
+    private liveSearch(complete = false): void {
+        const q = this.input().nativeElement.value.trim();
+        const route = this.store.route();
+        if (q === route.q || (q && q.length < LIVE_SEARCH_MIN_LENGTH && !complete)) return;
+        // The first keystroke search gets its own history entry; refinements replace it.
+        this.store.navigate({ q }, { replace: Boolean(route.q) });
+    }
+
+    /** The tag term (`t:`, `tag:`, `-t:`...) around the caret, if any. */
+    private tagTerm(): TagTerm | null {
+        const input = this.input().nativeElement;
+        if (input.selectionStart !== input.selectionEnd || input.selectionStart === null) return null;
+        return tagTermAt(input.value, input.selectionStart);
+    }
+
+    private hideSuggestions(): void {
+        this.sequence++;
+        this.options.set([]);
+        this.recent.set([]);
+        this.active.set(-1);
+        this.suggesting.set(false);
+    }
+
+    /** None is highlighted at first, so Enter still searches what was typed. */
+    private showRecent(): void {
+        const input = this.input().nativeElement;
+        const recent = document.activeElement === input ? this.history.suggest(input.value) : [];
+        this.options.set([]);
+        this.recent.set(recent);
+        this.recentFor.set(input.value);
+        this.active.set(-1);
+        this.suggesting.set(recent.length > 0);
     }
 
     /** The arrows go round the searches and back to none (-1); Enter searches the highlighted one, else the box. */

@@ -61,10 +61,12 @@ export function aspectRatio(id: string, size: Size): number | null {
     return match ? Number(match[1]) / Number(match[2]) : null;
 }
 
+/** The rectangle covering the whole picture. */
 export function fullRect(size: Size): Rect {
     return { x: 0, y: 0, width: size.width, height: size.height };
 }
 
+/** Both rectangles have the same place and size. */
 export function sameRect(a: Rect, b: Rect): boolean {
     return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
 }
@@ -111,18 +113,18 @@ export function largestAround(rect: Rect, ratio: number | null, bounds: Size): R
 }
 
 /**
- * The frame `start` after dragging its `handle` by `dx`, `dy` picture pixels. A side or corner moves while the
- * opposite one stays (a side keeps the frame centred across, with a ratio); the frame stays inside `bounds`, and keeps
- * `ratio` when there is one.
+ * The frame `start` after dragging its `handle` by `by` (picture pixels across and down). A side or corner moves while
+ * the opposite one stays (a side keeps the frame centred across, with a ratio); the frame stays inside `bounds`, and
+ * keeps `ratio` when there is one.
  */
 export function dragRect(
     start: Rect,
     handle: Handle,
-    dx: number,
-    dy: number,
+    by: { x: number; y: number },
     bounds: Size,
     ratio: number | null,
 ): Rect {
+    const { x: dx, y: dy } = by;
     if (handle === 'move') return clampRect({ ...start, x: start.x + dx, y: start.y + dy }, bounds);
 
     const horizontal = handle.includes('w') ? 'w' : handle.includes('e') ? 'e' : null;
@@ -179,7 +181,7 @@ export function rectFromPoints(
 ): Rect {
     const handle = `${to.y < from.y ? 'n' : 's'}${to.x < from.x ? 'w' : 'e'}` as Handle;
     const start = { x: clamp(from.x, 0, bounds.width), y: clamp(from.y, 0, bounds.height), width: 0, height: 0 };
-    return dragRect(start, handle, to.x - start.x, to.y - start.y, bounds, ratio);
+    return dragRect(start, handle, { x: to.x - start.x, y: to.y - start.y }, bounds, ratio);
 }
 
 /** Whole pixels inside `bounds`, as close to `ratio` as whole pixels allow. */

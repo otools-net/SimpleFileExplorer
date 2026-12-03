@@ -2,10 +2,14 @@
 #pragma warning disable CS0618
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.HomeFolder;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Preferences;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.RecentFiles;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Me.SecondStep;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Sessions;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Me.ShareLinks;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Tokens;
 using System.Collections.Generic;
 using System.IO;
@@ -19,6 +23,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class MeRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The email property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email.EmailRequestBuilder Email
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email.EmailRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The homeFolder property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.HomeFolder.HomeFolderRequestBuilder HomeFolder
         {
@@ -38,6 +47,21 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.RecentFiles.RecentFilesRequestBuilder RecentFiles
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.RecentFiles.RecentFilesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The secondStep property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.SecondStep.SecondStepRequestBuilder SecondStep
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.SecondStep.SecondStepRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The sessions property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Sessions.SessionsRequestBuilder Sessions
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Sessions.SessionsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The shareLinks property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.ShareLinks.ShareLinksRequestBuilder ShareLinks
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.ShareLinks.ShareLinksRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The tokens property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Tokens.TokensRequestBuilder Tokens

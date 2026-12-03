@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ApiError } from '../../core/api.service';
-import { LibraryItem } from '../../core/models';
+import { ApiError } from '../../core/api/api.service';
+import { LibraryItem } from '../../core/models/models';
 import { TextFile } from '../format.models';
 import { ApiMock, item, loadConfig, mockApi, settle, testProviders } from '../../../testing/fakes';
 import { FILE_VIEW_HOST, MARKDOWN_FORMAT } from '../formats';

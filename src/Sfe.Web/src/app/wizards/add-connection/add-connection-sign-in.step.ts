@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { METHOD_NAMES, problemOf } from '../../connections/sign-in';
 import { BusyDirective, whileBusy } from '../../shared/busy.directive';

@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 
 /** The setting holding a layout: the space's default (its administrators') under each account's own. */

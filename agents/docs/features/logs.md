@@ -1,9 +1,9 @@
 # Server log (Administration › Logs)
 
 Code: `src/Sfe.Core/Logs/` (`AuditLogProvider`, `AuditLogService`), entity `Data/Entities/Logs/LogEntry.cs`
-(`AccessDbContext.LogEntries`, migration `AuditLog`), `src/Sfe.Api/AuditLogWorker.cs`, `Endpoints/LogEndpoints.cs`
-(`GET api/logs`); client `src/app/logs/` (`LogsSectionComponent`, `logs.ts` filters), `styles/logs.css`. User docs:
-`docs/administration/logs.md`.
+(`AccessDbContext.LogEntries`, migration `AuditLog`), `src/Sfe.Api/AuditLogWorker.cs`,
+`Endpoints/Administration/LogEndpoints.cs` (`GET api/logs`); client `src/app/logs/` (`LogsSectionComponent`, `logs.ts`
+filters), `styles/logs.css`. User docs: `docs/administration/logs.md`.
 
 - `AuditLogProvider` is one root `ILoggerProvider` (registered in `AddSfeAccess`): it only queues (bounded at
   `MaxQueued`, oldest dropped and counted). `TenantHost` hands libraries `ForTenant(id)` instead of the instance, which

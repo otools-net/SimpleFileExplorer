@@ -3,10 +3,17 @@ using System.Globalization;
 namespace Otools.Net.Sfe.Core.Search;
 
 /// <summary>The length of a video or audio file compared to a number of seconds (<c>d:</c>).</summary>
+/// <param name="Comparison">How the length is compared with <paramref name="Seconds"/>.</param>
+/// <param name="Seconds">The length the term names, in seconds.</param>
 /// <param name="Tolerance">Seconds either side of <paramref name="Seconds"/> for
 /// <see cref="SizeComparison.Approximately"/>.</param>
 public sealed record DurationFilter(SizeComparison Comparison, double Seconds, double Tolerance = 0)
 {
+    /// <summary>
+    /// Reads the value of a <c>d:</c> term (<c>&gt;10m</c>, <c>&lt;=30s</c>, <c>1:30:00</c>); without an operator, the
+    /// length is about the one typed, rounded to its unit.
+    /// </summary>
+    /// <returns>false when the value is not a duration.</returns>
     public static bool TryParse(string value, out DurationFilter filter)
     {
         filter = null!;

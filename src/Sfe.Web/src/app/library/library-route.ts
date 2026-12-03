@@ -24,6 +24,7 @@ const SORTS = new Set<string>(['name', 'modified', 'size', 'type', 'path', 'dura
 /** The sorts only a search has: they read the index (a folder is listed from disk) or group by folder. */
 export const SEARCH_SORTS = new Set<SortField>(['path', 'duration', 'resolution']);
 
+/** The library page's address read into its route values; unknown values fall back to their defaults. */
 export function readRoute(params: ParamMap): LibraryRoute {
     const sort = params.get('sort') ?? '';
     const connection = Number(params.get('c'));
@@ -72,6 +73,7 @@ export interface RestoreState {
 /** The history state of the page as it was opened, before the router replaces it (see main.ts). */
 export const initialHistoryState: RestoreState = readRestoreState(history.state);
 
+/** The scroll position kept in a history state; what isn't there or isn't valid is left out. */
 export function readRestoreState(state: unknown): RestoreState {
     if (!state || typeof state !== 'object') return {};
     const { scrollY, loaded, anchor, anchorTop } = state as Record<string, unknown>;

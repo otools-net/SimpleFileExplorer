@@ -29,11 +29,13 @@ COPY Directory.Build.props Sfe.slnx CHANGELOG.md ./
 COPY changelog/ changelog/
 COPY docs/ docs/
 COPY src/Sfe.Core/Sfe.Core.csproj src/Sfe.Core/
+COPY src/Sfe.Core.Postgres/Sfe.Core.Postgres.csproj src/Sfe.Core.Postgres/
 COPY src/Sfe.Api/Sfe.Api.csproj src/Sfe.Api/
 RUN rid="linux-$( [ "$TARGETARCH" = arm64 ] && echo arm64 || echo x64 )" \
     && dotnet restore src/Sfe.Api/Sfe.Api.csproj -r "$rid" -p:SfePortable=true
 COPY build/portable/ build/portable/
 COPY src/Sfe.Core/ src/Sfe.Core/
+COPY src/Sfe.Core.Postgres/ src/Sfe.Core.Postgres/
 COPY src/Sfe.Api/ src/Sfe.Api/
 COPY --from=web /src/src/Sfe.Api/wwwroot/ src/Sfe.Api/wwwroot/
 RUN rid="linux-$( [ "$TARGETARCH" = arm64 ] && echo arm64 || echo x64 )" \

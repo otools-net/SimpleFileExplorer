@@ -1,0 +1,10 @@
+# The jail of docs/administration/internet.md: keep them the same. logpath: SFE's logs folder (data/logs by
+# default; the Docker image's is /data/data/logs, in its data volume).
+[sfe]
+enabled = true
+filter = sfe
+logpath = /var/lib/sfe/logs/sfe-*.log
+logtimezone = UTC
+maxretry = 10
+findtime = 10m
+bantime = 1h

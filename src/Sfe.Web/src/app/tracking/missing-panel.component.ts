@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
-import { Api, ApiError } from '../core/api.service';
+import { Api, ApiError } from '../core/api/api.service';
 import { icu } from '../core/i18n/icu';
 import { MissingFileInfo } from './tracking.models';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';
 import { IconComponent } from '../shared/icon.component';
 import { TagChipComponent } from '../tags/tag-chip.component';
@@ -21,11 +21,12 @@ import { missingStatus, missingWas } from './tracking-texts';
     templateUrl: './missing-panel.component.html',
 })
 export class MissingPanelComponent {
+    private readonly api = inject(Api);
+    private readonly toasts = inject(ToastService);
+
     readonly openFolder = output<string>();
     readonly changed = output<void>();
 
-    private readonly api = inject(Api);
-    private readonly toasts = inject(ToastService);
     protected readonly items = signal<MissingFileInfo[]>([]);
     protected readonly total = signal(0);
     protected readonly enabled = signal(true);
@@ -40,11 +41,11 @@ export class MissingPanelComponent {
     private next: number | null = null;
     private generation = 0;
 
+    protected readonly was = missingWas;
+
     protected readonly status = computed(() => missingStatus(this.total(), this.enabled(), this.failure()));
     /** For the tab. */
     readonly badge = computed(() => (this.total() ? this.total().toLocaleString() : ''));
-
-    protected readonly was = missingWas;
 
     async load({ append = false } = {}): Promise<void> {
         const current = append ? this.generation : ++this.generation;
@@ -74,11 +75,6 @@ export class MissingPanelComponent {
 
     protected more(): void {
         void whileBusy(this.loadingMore, () => this.load({ append: true }));
-    }
-
-    private removeItem(item: MissingFileInfo): void {
-        this.items.update((items) => items.filter((other) => other !== item));
-        this.total.update((total) => Math.max(0, total - 1));
     }
 
     protected async relink(item: MissingFileInfo, path: string, action = path): Promise<void> {
@@ -157,5 +153,10 @@ other {Forget all # missing files and their tags?}}`,
             this.toasts.error($localize`Could not forget the missing files: ${(error as Error).message}:reason:`);
         }
         void this.load();
+    }
+
+    private removeItem(item: MissingFileInfo): void {
+        this.items.update((items) => items.filter((other) => other !== item));
+        this.total.update((total) => Math.max(0, total - 1));
     }
 }

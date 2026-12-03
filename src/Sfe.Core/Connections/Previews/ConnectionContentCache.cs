@@ -6,9 +6,10 @@ namespace Otools.Net.Sfe.Core.Connections.Previews;
 /// Files of connections downloaded whole into the server's cache (<see cref="ConnectionCacheStore"/>) for what must
 /// read them on the server: ffmpeg (a video converted while it plays, a picture the provider doesn't thumbnail, sizes
 /// and lengths). One download per file at a time, whoever asks; at most <see cref="DownloadsPerCaller"/> per caller and
-/// <see cref="MaxDownloads"/> for the server; none over <see cref="Options.ConnectionCacheOptions.MaxFileMegabytes"/>.
-/// The cache never decides access: the routes check the connection and its folder rules first, and give the item the
-/// provider told them (its id and version make the key). A download nobody waits for any more stops.
+/// <see cref="MaxDownloads"/> for the server; none over
+/// <see cref="Options.Server.ConnectionCacheOptions.MaxFileMegabytes"/>. The cache never decides access: the routes
+/// check the connection and its folder rules first, and give the item the provider told them (its id and version make
+/// the key). A download nobody waits for any more stops.
 /// </summary>
 public sealed class ConnectionContentCache(
     ConnectionCacheStore store,
@@ -185,15 +186,19 @@ public sealed class ConnectionContentCache(
     }
 
     /// <summary>Opens the read in a turn of the connection's gate (given back once it answers).</summary>
-    private async Task<RemoteContent> ReadAsync(IRemoteStorage storage, ContentAsk ask, CancellationToken token)
+    private async Task<RemoteContent> ReadAsync(
+        IRemoteStorage storage,
+        ContentAsk ask,
+        CancellationToken cancellationToken
+    )
     {
         if (gates.WaitLeft(ask.ConnectionId) is { } left)
             throw new RemoteStorageException(RemoteErrorKind.RateLimited, "The storage service asks to wait.", left);
-        using var turn = await gates.EnterAsync(ask.ConnectionId, token)
+        using var turn = await gates.EnterAsync(ask.ConnectionId, cancellationToken)
             ?? throw new RemoteStorageException(RemoteErrorKind.RateLimited, "The connection is busy.");
         try
         {
-            return await storage.OpenReadAsync(ask.Item.Path, null, token);
+            return await storage.OpenReadAsync(ask.Item.Path, null, cancellationToken);
         }
         catch (RemoteStorageException error) when (error.Kind == RemoteErrorKind.RateLimited)
         {
@@ -205,18 +210,23 @@ public sealed class ConnectionContentCache(
     /// <summary>The bytes a download may write: the size told (a file growing meanwhile is another version).</summary>
     private long MaxBytesOf(RemoteItem item) => Math.Min(item.Size ?? long.MaxValue, store.MaxFileBytes);
 
-    private static async Task<long> CopyAsync(Stream source, string part, long maxBytes, CancellationToken token)
+    private static async Task<long> CopyAsync(
+        Stream source,
+        string part,
+        long maxBytes,
+        CancellationToken cancellationToken
+    )
     {
         await using var target = new FileStream(part, FileMode.CreateNew, FileAccess.Write, FileShare.None);
         var buffer = new byte[81920];
         long written = 0;
         int read;
-        while ((read = await source.ReadAsync(buffer, token)) > 0)
+        while ((read = await source.ReadAsync(buffer, cancellationToken)) > 0)
         {
             written += read;
             if (written > maxBytes)
                 throw new ConnectionCacheException(CacheRefusal.TooLarge);
-            await target.WriteAsync(buffer.AsMemory(0, read), token);
+            await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
         }
         return written;
     }

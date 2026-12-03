@@ -31,8 +31,10 @@ public sealed class ScanCoordinator(
     private DateTimeOffset? _finishedAt;
     private string? _message;
 
+    /// <summary>The run of the last scan started; null before the first.</summary>
     public Task? Completion { get; private set; }
 
+    /// <summary>The state of the current or last scan, as the scan page shows it.</summary>
     public ScanStatus Status
     {
         get
@@ -60,6 +62,8 @@ public sealed class ScanCoordinator(
     }
 
     /// <summary>Starts scanning <paramref name="relativePath"/> recursively.</summary>
+    /// <param name="relativePath">The folder, relative to the library root.</param>
+    /// <param name="trigger">What started it, for the run history.</param>
     /// <param name="scheduleId">Schedule starting it, for the run history.</param>
     /// <returns>false when a scan is already running.</returns>
     public bool TryStart(string relativePath, TaskTrigger trigger = TaskTrigger.Manual, int? scheduleId = null)
@@ -80,17 +84,15 @@ public sealed class ScanCoordinator(
             _finishedAt = null;
             _message = null;
 
-            var progress = _progress;
+            var scan = new ScanAsked(fullPath, _path, _progress, trigger, scheduleId);
             var token = _current.Token;
-            var relative = _path;
-            Completion = Task.Run(
-                () => RunAsync(fullPath, relative, progress, trigger, scheduleId, token),
-                CancellationToken.None
-            );
+            Completion = Task.Run(() => RunAsync(scan, token), CancellationToken.None);
             return true;
         }
     }
 
+    /// <summary>Asks the running scan to stop.</summary>
+    /// <returns>false when no scan is running.</returns>
     public bool Cancel()
     {
         lock (_gate)
@@ -103,38 +105,18 @@ public sealed class ScanCoordinator(
         }
     }
 
-    private async Task RunAsync(
-        string fullPath,
-        string? relativePath,
-        ScanProgress progress,
-        TaskTrigger trigger,
-        int? scheduleId,
-        CancellationToken cancellationToken
-    )
+    private async Task RunAsync(ScanAsked scan, CancellationToken cancellationToken)
     {
+        var (fullPath, progress) = (scan.FullPath, scan.Progress);
         // From here on, what the scan logs goes into the run's log.
-        var run = history.Begin(BackgroundTaskKind.Scan, relativePath ?? string.Empty, trigger, scheduleId);
+        var run = history.Begin(
+            BackgroundTaskKind.Scan,
+            scan.RelativePath ?? string.Empty,
+            scan.Trigger,
+            scan.ScheduleId
+        );
         logger.LogInformation("Scan of {Path} started", fullPath);
-        ScanState outcome;
-        string? message = null;
-        try
-        {
-            await WaitForOperationsAsync(fullPath, cancellationToken);
-            await indexer.IndexAsync(fullPath, recursive: true, progress, cancellationToken);
-            // Files moved during the scan are only all indexed now, at their old and new places: match them up.
-            await RelinkAsync(progress, cancellationToken);
-            outcome = ScanState.Completed;
-        }
-        catch (OperationCanceledException)
-        {
-            outcome = ScanState.Cancelled;
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Scan of {Path} failed", fullPath);
-            outcome = ScanState.Failed;
-            message = ex.Message;
-        }
+        var (outcome, message) = await ScanAsync(fullPath, progress, cancellationToken);
 
         lock (_gate)
         {
@@ -167,30 +149,34 @@ public sealed class ScanCoordinator(
         );
     }
 
-    /// <summary>The counts of a scan in words, for the task list and the run history.</summary>
-    internal static string Describe(ScanProgress progress) =>
-        Describe(
-            progress.Directories,
-            0,
-            progress.Files,
-            progress.Removed,
-            progress.Relink?.Relinked ?? 0,
-            progress.Errors
-        );
+    /// <summary>The scan itself: its outcome, and the failure's message.</summary>
+    private async Task<(ScanState Outcome, string? Message)> ScanAsync(
+        string fullPath,
+        ScanProgress progress,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            await WaitForOperationsAsync(fullPath, cancellationToken);
+            await indexer.IndexAsync(fullPath, recursive: true, progress, cancellationToken);
+            // Files moved during the scan are only all indexed now, at their old and new places: match them up.
+            await TryRelinkAsync(progress, cancellationToken);
+            return (ScanState.Completed, null);
+        }
+        catch (OperationCanceledException)
+        {
+            return (ScanState.Cancelled, null);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Scan of {Path} failed", fullPath);
+            return (ScanState.Failed, ex.Message);
+        }
+    }
 
-    internal static string Describe(int directories, int queued, int files, int removed, int relinked, int errors) =>
-        string.Join(
-            ", ",
-            new[]
-            {
-                $"{directories:N0} folders scanned",
-                queued > 0 ? $"{queued:N0} waiting" : null,
-                $"{files:N0} files indexed",
-                removed > 0 ? $"{removed:N0} removed" : null,
-                relinked > 0 ? $"{relinked:N0} moved files relinked" : null,
-                errors > 0 ? $"{errors:N0} errors" : null,
-            }.OfType<string>()
-        );
+    /// <summary>The counts of a scan in words, for the task list and the run history.</summary>
+    internal static string Describe(ScanProgress progress) => ScanCounts.Of(progress).Describe();
 
     /// <summary>
     /// Removes a folder, its sub-folders and their files from the index (they stay on the disk). Tagged files are kept
@@ -310,7 +296,8 @@ public sealed class ScanCoordinator(
         }
     }
 
-    private async Task RelinkAsync(ScanProgress progress, CancellationToken cancellationToken)
+    /// <summary>The files moved during the scan matched up; a failure is counted and logged.</summary>
+    private async Task TryRelinkAsync(ScanProgress progress, CancellationToken cancellationToken)
     {
         try
         {
@@ -324,6 +311,7 @@ public sealed class ScanCoordinator(
         }
     }
 
+    /// <summary>Stops the running scan (the server is shutting down).</summary>
     public void Dispose()
     {
         _shutdown.Cancel();

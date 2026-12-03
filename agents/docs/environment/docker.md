@@ -3,6 +3,11 @@
 Files: `Dockerfile`, `build/docker/entrypoint.sh`, `.dockerignore`, `docker-compose.yml` (example); user doc
 [docs/docker.md](../../../docs/docker.md). Modes: [server-modes.md](../features/server-modes.md).
 
+- Compose examples per setup: `docker/<setup>/docker-compose.yml`, listed in `docker/README.md` (a user text) and in
+  the root README. A new example gets a folder, a line in both, and is checked by
+  [compose-examples-check](../../tools/compose-examples-check/README.md) (`--live` starts postgres, caddy, traefik).
+- An `environment:` key with only commented lines under it is refused by Compose ("must be a mapping"): keep one real
+  entry (the root file's `TZ`).
 - `docs/` is copied into the server stage (the help is built into `Sfe.Api.dll`: [help](../features/help.md)).
 - Three stages: `node:24-bookworm-slim` runs `npm ci` + `npm run build` (writes `src/Sfe.Api/wwwroot`); the SDK stage
   restores with only the project files first (layer cache), then publishes the **portable** build
@@ -16,6 +21,9 @@ Files: `Dockerfile`, `build/docker/entrypoint.sh`, `.dockerignore`, `docker-comp
 - Environment: `Sfe__Mode=External`, `Urls=http://+:8080`, `ASPNETCORE_HTTP_PORTS=` (empty: else "Overriding
   HTTP_PORTS" at each start), `Sfe__Root=/library`, `Sfe__Thumbnails__FfmpegPath=/usr/bin/ffmpeg`,
   `Sfe__OpenBrowser=false`. `HostingKind.Docker` comes from the base image's `DOTNET_RUNNING_IN_CONTAINER`.
+- The entry point is `/bin/sh` (dash): an environment variable with a dot in its name (`Logging__LogLevel__Microsoft.
+  AspNetCore…`) never reaches SFE. Pass such a setting on the command line (`command:` in compose,
+  `--Logging:LogLevel:…=…`); checked 2026-12-01 by `agents/tools/proxy-check/`.
 - **Data folders by variable** (the entry point, not the app): `SFE_DATA` (content root), `SFE_DATABASE_DIR` →
   `ConnectionStrings__Sfe=Data Source=<dir>/sfe.db` (other spaces' databases go beside it, `tenants/`), `SFE_CACHE_DIR`
   → `Sfe__Thumbnails__CacheDirectory` (thumbnails, trickplay, fingerprints, spaces' caches, server work folder),
@@ -27,7 +35,11 @@ Files: `Dockerfile`, `build/docker/entrypoint.sh`, `.dockerignore`, `docker-comp
 - Never built by `build/build.sh` / `build.ps1` (decided 2026-10-19); published by GitHub Actions
   (`.github/workflows/docker-image.yml`: tests, then `ghcr.io/otools-net/sfe` for both platforms; tags `vX.Y.Z` →
   version, `X.Y`, `latest`; `main` → `edge`; the `edge` branch → nothing; a manual run may add a tag of its own):
-  `.github/workflows/docker-image.yml`.
+  `.github/workflows/docker-image.yml`. Every Monday `.github/workflows/image-rebuild.yml` rebuilds the newest
+  release tag without pre-release (no cache, base pulled) and republishes its version, `X.Y` and `latest` (owner's
+  decision, 2026-12-01). `.github/workflows/dependencies.yml` (Mondays and each push to `edge`) fails on a
+  vulnerable NuGet package (`dotnet list … --vulnerable --include-transitive`) or npm package of the client
+  (`npm audit --omit=dev`).
 - `SFE_COMMIT` (build argument) → `-p:SourceRevisionId`: the commit shown next to the version, as `.git` isn't in the
   build context.
 - Docker Desktop not running gives "failed to connect … docker_engine": start it and wait for `docker version` to

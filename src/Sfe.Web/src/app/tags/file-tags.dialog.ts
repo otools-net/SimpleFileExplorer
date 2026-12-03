@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { LibraryItem } from '../core/models';
-import { FileTags, TagSummary } from '../core/tag.models';
+import { LibraryItem } from '../core/models/models';
+import { FileTags, TagSummary } from '../core/models/tag.models';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { Dialogs, registerDialog } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
 import { SheetComponent } from '../shared/sheet.component';
@@ -28,8 +28,7 @@ export class FileTagsDialog {
     private readonly toasts = inject(ToastService);
     protected readonly dialogs = inject(Dialogs);
     private readonly config = inject(ConfigService);
-    protected readonly canAssign = computed(() => this.config.rights().has(Rights.assignTags));
-    protected readonly canManage = computed(() => this.config.rights().has(Rights.manageTags));
+
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
     private readonly picker = viewChild.required<TagPickerComponent>('picker');
 
@@ -42,16 +41,19 @@ export class FileTagsDialog {
     /** Null while loading. */
     protected readonly current = signal<FileTags | null>(null);
 
-    protected readonly excluded = () => new Set(this.current()?.tags.map((tag) => tag.id));
-    protected readonly add = async (option: TagOption) => {
-        const tag = option.create ? await this.api.createTag({ name: option.create }) : option.tag!;
-        if (option.create) this.toasts.show(tagCreated(tag.name));
-        await this.change({ add: [tag.id] });
-    };
+    protected readonly canAssign = computed(() => this.config.rights().has(Rights.assignTags));
+    protected readonly canManage = computed(() => this.config.rights().has(Rights.manageTags));
 
     constructor() {
         registerDialog((dialogs) => dialogs.fileTags, this);
     }
+
+    protected readonly excluded = () => new Set(this.current()?.tags.map((tag) => tag.id));
+    protected readonly add = async (option: TagOption) => {
+        const tag = option.tag ? option.tag : await this.api.createTag({ name: option.create });
+        if (option.create) this.toasts.show(tagCreated(tag.name));
+        await this.change({ add: [tag.id] });
+    };
 
     async open(item: LibraryItem): Promise<void> {
         this.path = item.path;

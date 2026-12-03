@@ -1,11 +1,11 @@
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { ApiError } from '../core/api.service';
-import { DirectoryListing, LibraryItem } from '../core/models';
+import { ApiError } from '../core/api/api.service';
+import { DirectoryListing, LibraryItem } from '../core/models/models';
 import { SearchResults } from './library.models';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import {
     ALL_RIGHTS,
     ApiMock,
@@ -67,6 +67,26 @@ describe('ListingStore', () => {
     });
 
     afterEach(() => vi.restoreAllMocks());
+
+    it('refreshes what was loaded page by page, an item met twice once, the selection of what is left', async () => {
+        api.browse.mockResolvedValue(listing([folder, a, b], { total: 5 }));
+        await store.load();
+        store.select(a, true);
+        store.select(b, true);
+        api.browse
+            .mockResolvedValueOnce(listing([folder, a], { total: 5, limit: 3 }))
+            .mockResolvedValueOnce(listing([a, c, d], { offset: 2, total: 5 }));
+
+        await store.refresh();
+
+        expect(api.browse.mock.calls.slice(1).map(([query]) => [query.offset, query.limit])).toEqual([
+            [0, 3],
+            [2, 1],
+        ]);
+        expect(store.items()).toEqual([folder, a, c, d]);
+        expect([...store.selection()]).toEqual([a.path]);
+        expect(store.hasMore()).toBe(false);
+    });
 
     describe('folder rules', () => {
         it('narrows the rights of the space to those the folder rules give here and on each entry', async () => {
@@ -707,6 +727,45 @@ describe('ListingStore', () => {
             await store.loadMore();
 
             expect(store.items().map((i) => i.path)).toEqual(['Folder', 'New', 'a.jpg', 'b.mp4', 'c.txt', 'd.jpg']);
+        });
+
+        it('renames an item in place, selected still, a range then extending from its new name', async () => {
+            api.browse.mockResolvedValue(listing([folder, a, b, c]));
+            await store.load();
+            store.select(a, true);
+
+            const renamed = item('a2.jpg');
+            store.applyRenamed(a.path, renamed);
+
+            expect(store.revealed()).toBe('a2.jpg');
+            store.select(c, true, true);
+            expect(store.items().map((i) => i.path)).toEqual(['Folder', 'a2.jpg', 'b.mp4', 'c.txt']);
+            expect(store.selectedItems()).toEqual([renamed, b, c]);
+        });
+
+        it('takes removed items out of the counts and the selection, a range then selecting one item', async () => {
+            api.browse.mockResolvedValue(listing([folder, a, b, c], { directoryCount: 1, fileCount: 3 }));
+            await store.load();
+            store.select(a, true);
+            store.select(b, true);
+
+            store.applyRemoved([folder.path, b.path]);
+            store.select(c, true, true);
+
+            expect(store.items()).toEqual([a, c]);
+            expect(store.selectedItems()).toEqual([a, c]);
+            expect(store.listing()).toMatchObject({ total: 2, directoryCount: 0, fileCount: 2 });
+            expect(store.total()).toEqual({ count: 2, capped: false });
+        });
+
+        it('gives a file saved over its new size, time and picture size', async () => {
+            api.browse.mockResolvedValue(listing([a, b]));
+            await store.load();
+
+            store.applySaved(a.path, { size: 5, modified: '2026-12-01T10:00:00Z', width: 8, height: 6 });
+
+            expect(store.items()[0]).toMatchObject({ size: 5, modified: '2026-12-01T10:00:00Z', width: 8, height: 6 });
+            expect(store.items()[1]).toBe(b);
         });
     });
 });

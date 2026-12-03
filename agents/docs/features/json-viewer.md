@@ -1,7 +1,7 @@
 # JSON viewer
 
 Code: client `app/formats/json/` (`json-tree.ts` model, `json-view.component.ts`), `JSON_FORMAT` in
-`formats/formats.ts`, the JSON part of `styles/reader.css`, icons `unfold` / `fold` / `format`. Shared with the text
+`formats/formats.ts`, `styles/reader/json.css`, icons `unfold` / `fold` / `format`. Shared with the text
 view: `TextSession` (editing, saving, guards, changed elsewhere), `TextEditor` (source pane; `select`, `edit`),
 `text-document.ts`, the reading preferences (code profile). No server part: `GET`/`PUT api/files/text`. Tests:
 `json-tree.spec.ts`, `json-view.component.spec.ts`, a row in `formats.spec.ts`. User docs:

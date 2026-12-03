@@ -1,0 +1,28 @@
+dataServer: The data server must be an http:// or https:// address (optionally with {url} or {encodedUrl}), or empty.
+publicAddress: The address where people open SFE, starting with https:// (https://files.example.com/).
+scan.ignoredDirectories: Enter folder names, not paths.
+scan.ignoredFiles: Enter file names, not paths.
+scan.excludedFolders: “../out” is not a folder of the library: enter paths relative to the library, like Movies/Old.
+trickplay.excludedFolders: “../out” is not a folder of the library: enter paths relative to the library, like Movies/Old.
+thumbnails.excludedFolders: “../out” is not a folder of the library: enter paths relative to the library, like Movies/Old.
+fileTypes.images: Extensions can only contain letters, digits, “-” and “_”.
+fileTypes: “jpg” is in two lists: an extension can only be one kind of media.
+fileTypes.text: “mp3” is a kind of media: take it out of its media list first to show it as text.
+trickplay.folders: “../out” is not a folder of the library: enter paths relative to the library, like Movies/Series.
+player.externalUrl: Enter a link starting with the player's scheme, like vlc://{url} (at most 1000 characters), or leave it empty.
+player.externalName: The name can be at most 50 characters.
+streaming.mode: Choose when videos are converted from the list.
+streaming.maxHeight: The largest height must be between 144 and 4320 pixels, or 0 to keep the video's.
+editor.outputFolder: “../eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee” is not a folder of the library: enter a path relative to the library, like Edited or Photos/Edited, or leave it empty.
+keepAlive.mode: Choose which folders are kept alive from the list.
+keepAlive.method: Choose how the library folder is pinged from the list.
+keepAlive.folders: “.sfe” is not a folder of the library: enter paths relative to the library, like NAS/Photos.
+appearance.theme: Choose a theme from the list.
+browse.startPage: Choose a start page from the list.
+browse.dashboard: Arrange the dashboard from its page: a layout is card names separated by commas, columns by “|”.
+reading.theme: Choose colours from the list.
+reading.customFont: Enter a font's name (at most 100 characters, without quotes or brackets).
+reading.code.font: Choose a font from the list.
+reading.code.lineHeight: Choose a line height from the list.
+reading.prose.width: Choose a width from the list.
+reading.prose.padding: Choose margins from the list.

@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
-import { Api, ApiError } from '../core/api.service';
-import { InstallationView, ServerMode } from '../core/access.models';
-import { FolderPicker } from '../core/models';
+import { Api, ApiError } from '../core/api/api.service';
+import { InstallationView, ServerMode } from '../core/models/access.models';
+import { FolderPicker } from '../core/models/models';
 import { InstallationInput, InstallationSaved } from './account.models';
-import { valueOf } from '../shared/events';
+import { checkedOf, valueOf } from '../shared/events';
 import { FolderPickerComponent } from '../shared/folder-picker.component';
 import { IconComponent } from '../shared/icon.component';
 
@@ -30,10 +30,27 @@ export class InstallationFormComponent implements OnInit {
     /** Shown by the setup page: the mode may still go back from External to Local. */
     readonly setup = input(false);
 
-    protected readonly saved = signal<InstallationView | null>(null);
-    protected readonly settings = computed(() => this.saved() ?? this.initial());
+    private readonly saved = signal<InstallationView | null>(null);
 
     protected readonly chosenMode = signal<ServerMode>('local');
+    /** Shown for a value the server has none of. */
+    protected readonly notSet = $localize`:no value:not set`;
+
+    protected readonly root = signal<string | null>(null);
+    protected readonly network = signal(false);
+    protected readonly port = signal(5080);
+    protected readonly ffmpeg = signal('');
+    protected readonly pickFfmpeg = signal(false);
+    protected readonly requireHttps = signal(false);
+    /** This page is open over plain http: once https is required, signing in here stops working. */
+    protected readonly onHttp = location.protocol === 'http:';
+    protected readonly errors = signal<Record<string, string>>({});
+    protected readonly problem = signal<string | null>(null);
+
+    protected readonly valueOf = valueOf;
+    protected readonly checkedOf = checkedOf;
+
+    protected readonly settings = computed(() => this.saved() ?? this.initial());
     /**
      * External is chosen (saved or not yet): the library folder and ffmpeg come from the server's configuration only.
      */
@@ -56,30 +73,10 @@ export class InstallationFormComponent implements OnInit {
             ? $localize`SFE is External: only the server's configuration (Sfe:Mode) can make it Local again.`
             : $localize`Local can only be chosen from a browser on the server itself, at http://localhost.`;
     });
-    /** Shown for a value the server has none of. */
-    protected readonly notSet = $localize`:no value:not set`;
-
-    protected readonly root = signal<string | null>(null);
-    protected readonly network = signal(false);
-    protected readonly port = signal(5080);
-    protected readonly ffmpeg = signal('');
-    protected readonly pickFfmpeg = signal(false);
-    protected readonly errors = signal<Record<string, string>>({});
-    protected readonly problem = signal<string | null>(null);
-
-    protected readonly valueOf = valueOf;
-
-    /** The folder picker's source: the server's disks, through the token. */
-    protected readonly folders = (path: string | null): Promise<FolderPicker> =>
-        this.api.serverFolders(this.token(), path);
-
-    protected listFailed(reason: string): void {
-        this.problem.set($localize`Could not list the folders: ${reason}:reason:`);
-    }
-
-    ngOnInit(): void {
-        this.reset(this.initial());
-    }
+    /** "Use https only" is offered: an External server, outside the setup (no one has opened it over https yet). */
+    protected readonly httpsOffered = computed(
+        () => !!this.settings().requireHttps && this.external() && !this.setup(),
+    );
 
     /** What differs from the server's values; a locked one is never sent. */
     readonly changes = computed<InstallationInput>(() => {
@@ -96,8 +93,23 @@ export class InstallationFormComponent implements OnInit {
         // A mode not chosen yet is written as shown, so that the install says which one it is.
         if (view.mode && !view.mode.locked && (view.mode.value == null || this.chosenMode() !== view.modeInEffect))
             input.mode = this.chosenMode();
+        const https = view.requireHttps;
+        if (this.httpsOffered() && https && !https.locked && this.requireHttps() !== isOn(https.value))
+            input.requireHttps = this.requireHttps();
         return input;
     });
+
+    ngOnInit(): void {
+        this.reset(this.initial());
+    }
+
+    /** The folder picker's source: the server's disks, through the token. */
+    protected readonly folders = (path: string | null): Promise<FolderPicker> =>
+        this.api.serverFolders(this.token(), path);
+
+    protected listFailed(reason: string): void {
+        this.problem.set($localize`Could not list the folders: ${reason}:reason:`);
+    }
 
     /**
      * Saves what changed (nothing to send: the values as they are).
@@ -132,9 +144,15 @@ export class InstallationFormComponent implements OnInit {
         this.port.set(view.port);
         this.ffmpeg.set(view.ffmpegPath.value ?? '');
         this.pickFfmpeg.set(false);
+        this.requireHttps.set(isOn(view.requireHttps?.value ?? null));
         // Not chosen yet: Local for whoever is on the server's own computer, External for the others.
         this.chosenMode.set(
             view.mode?.value == null ? (view.onThisComputer ? 'local' : 'external') : (view.modeInEffect ?? 'local'),
         );
     }
+}
+
+/** A configuration value meaning true (`true`, or `True` as the server reads JSON's booleans). */
+function isOn(value: string | null): boolean {
+    return value?.toLowerCase() === 'true';
 }

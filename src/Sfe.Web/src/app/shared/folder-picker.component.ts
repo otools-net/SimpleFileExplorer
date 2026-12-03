@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, OnInit, output, signal } from '@angular/core';
-import { FolderPicker } from '../core/models';
+import { FolderPicker } from '../core/models/models';
 import { IconComponent } from './icon.component';
 
 /** Lists a folder of the server: `null` for the top (the allowed roots, or the drives and usual places). */

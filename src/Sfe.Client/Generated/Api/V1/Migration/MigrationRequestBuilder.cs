@@ -40,7 +40,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Migration
         {
         }
         /// <summary>
-        /// While an update is due (`required`, `running`, `failed`), or the install belongs to a later version(`newer`), every other route answers 503 `migration-required`. `log` and the text of `error` namefolders and servers: they are given only with the setup code in the header `X-SFE-Setup-Code` (as theupdate page sends it once typed); without it `log` is empty and `error` only says that there is one.
+        /// While an update is due (`required`, `running`, `failed`), or the install belongs to a later version(`newer`), every other route answers 503 `migration-required`. `log` and the text of `error` namefolders and servers: they are given only with the setup code in the header `X-SFE-Setup-Code` (as theupdate page sends it once typed); without it `log` is empty and `error` only says that there is one.`appVersion`, `databaseVersion` and `hosting` are told only while an update is due or the install is`newer`, with the setup code, or to a signed-in caller; otherwise `&quot;&quot;`, null and `other`.
         /// </summary>
         /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.MigrationInfo"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -83,7 +83,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Migration
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.MigrationInfo>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.MigrationInfo.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// While an update is due (`required`, `running`, `failed`), or the install belongs to a later version(`newer`), every other route answers 503 `migration-required`. `log` and the text of `error` namefolders and servers: they are given only with the setup code in the header `X-SFE-Setup-Code` (as theupdate page sends it once typed); without it `log` is empty and `error` only says that there is one.
+        /// While an update is due (`required`, `running`, `failed`), or the install belongs to a later version(`newer`), every other route answers 503 `migration-required`. `log` and the text of `error` namefolders and servers: they are given only with the setup code in the header `X-SFE-Setup-Code` (as theupdate page sends it once typed); without it `log` is empty and `error` only says that there is one.`appVersion`, `databaseVersion` and `hosting` are told only while an update is due or the install is`newer`, with the setup code, or to a signed-in caller; otherwise `&quot;&quot;`, null and `other`.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

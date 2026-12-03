@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.BearerAccess;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
@@ -12,26 +13,31 @@ namespace Otools.Net.Sfe.Api.Endpoints;
 /// </summary>
 public static class ProblemLog
 {
+    /// <summary>The log category of the problems logged.</summary>
     public const string Category = "Sfe.Api.Problems";
 
+    /// <summary>Logs the problems the routes of <paramref name="group"/> answer.</summary>
     public static RouteGroupBuilder LogProblems(this RouteGroupBuilder group)
     {
         group.AddEndpointFilter(
             async (context, next) =>
             {
                 var result = await next(context);
-                try
-                {
-                    await LogAsync(context.HttpContext, result);
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    // The answer goes out whatever the log does.
-                }
+                await TryLogAsync(context.HttpContext, result);
                 return result;
             }
         );
         return group;
+    }
+
+    /// <summary>The answer logged if it is a problem; what the log throws is ignored: the answer goes out.</summary>
+    private static async Task TryLogAsync(HttpContext http, object? result)
+    {
+        try
+        {
+            await LogAsync(http, result);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { }
     }
 
     private static async Task LogAsync(HttpContext http, object? result)

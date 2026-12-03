@@ -200,6 +200,8 @@
         @if (session.dirty()) {
             <span class="text-edited" data-edited i18n="the text has changes not saved">Edited</span>
         }
-        <span i18n="where the cursor is, line and column, shortened">Ln {{ cursor().line }}, Col {{ cursor().column }}</span>
+        <span
+            i18n="where the cursor is, line and column, shortened"
+        >Ln {{ cursor().line }}, Col {{ cursor().column }}</span>
     </footer>
 }

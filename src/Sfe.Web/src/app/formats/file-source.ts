@@ -1,7 +1,7 @@
 import { inject, InjectionToken } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 import { TextFile } from './format.models';
 
 /**
@@ -55,7 +55,7 @@ export const FILE_SOURCE = new InjectionToken<FileSource>('FILE_SOURCE', {
                     ? api.textFile(item.path, signal)
                     : api.textFile(item.path, signal, encoding);
             },
-            original: (item) => config.urls()!.original(item.path),
+            original: (item) => config.links.original(item.path),
             download: (item) => config.urls()?.download(item.path) ?? null,
         };
     },

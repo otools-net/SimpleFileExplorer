@@ -55,10 +55,13 @@ internal sealed record DriveSharedDriveList(List<DriveSharedDrive>? Drives, stri
 /// <summary>The account (<c>about</c>): who it is and its storage.</summary>
 internal sealed record DriveAbout(DriveUser? User, DriveQuota? StorageQuota);
 
+/// <param name="EmailAddress">The account's address.</param>
 /// <param name="PermissionId">The account's id in Drive, the same in every file it is given.</param>
+/// <param name="DisplayName">Its name.</param>
 internal sealed record DriveUser(string? EmailAddress, string? PermissionId, string? DisplayName);
 
 /// <param name="Limit">Absent for an account without a limit.</param>
+/// <param name="Usage">Bytes used.</param>
 internal sealed record DriveQuota(long? Limit, long? Usage);
 
 /// <summary>
@@ -84,6 +87,8 @@ internal sealed record GoogleTokenAnswer(
 internal sealed record GoogleClient(string Id, string Secret);
 
 /// <summary>An item to name in a folder (<see cref="DriveWrites.PlaceAsync"/>).</summary>
+/// <param name="Name">The name wanted.</param>
+/// <param name="IsFolder">The item is a folder.</param>
 /// <param name="Conflict">The choice when the name is taken.</param>
 /// <param name="Self">The item's id when it is already in Drive (moved, uploaded): its own name is no clash.</param>
 internal sealed record DrivePlacing(string Name, bool IsFolder, RemoteConflict Conflict, string? Self = null);
@@ -95,6 +100,7 @@ internal sealed record DriveFolder(string Id, string? DriveId);
 /// <param name="Name">As shown (<see cref="DriveNames"/>).</param>
 /// <param name="Folder">For a folder of Drive (My Drive, a shared drive, a folder): what lists it.</param>
 /// <param name="File">Drive's item; null for My Drive, a shared drive and the folders above them.</param>
+/// <param name="ReadOnly">The account can't change it.</param>
 internal sealed record DriveEntry(string Name, DriveFolder? Folder, DriveFile? File, bool ReadOnly)
 {
     public bool IsFolder => File?.IsFolder ?? true;

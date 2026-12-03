@@ -1,4 +1,4 @@
-/* ---------- Tag sidebar ---------- */
+/* Tag sidebar */
 
 .layout {
     display: flex;
@@ -65,7 +65,7 @@
     gap: 8px;
     min-width: 0;
     padding: 3px 4px;
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
 }
 
 .sidebar-tags li:hover {
@@ -94,7 +94,7 @@
     margin: 0 0 0 -4px;
     padding: 0 4px;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
     background: none;
     color: inherit;
     font: inherit;
@@ -108,7 +108,7 @@
 .sidebar-fold .icon {
     width: 14px;
     height: 14px;
-    transition: transform 0.15s;
+    transition: transform var(--duration-short);
 }
 .sidebar-fold[aria-expanded='false'] .icon {
     transform: rotate(-90deg);
@@ -140,7 +140,7 @@
 .storage-meter {
     height: 6px;
     overflow: hidden;
-    border-radius: 3px;
+    border-radius: var(--radius-3xs);
     background: var(--surface-3);
 }
 .storage-meter > span {
@@ -172,7 +172,7 @@
     min-width: 18px;
     margin-left: 2px;
     padding: 0 5px;
-    border-radius: 9px;
+    border-radius: var(--radius-badge);
     background: var(--accent);
     color: var(--accent-contrast);
     font-size: 11px;

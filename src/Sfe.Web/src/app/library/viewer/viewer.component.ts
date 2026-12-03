@@ -5,59 +5,37 @@ import {
     Component,
     computed,
     DestroyRef,
-    effect,
     ElementRef,
     inject,
     Injector,
     signal,
-    Type,
-    untracked,
     viewChild,
 } from '@angular/core';
 import { PinchGesture } from '@use-gesture/vanilla';
-import { ConfigService, withVersion } from '../../core/config.service';
-import { copyText, CopyPathService } from '../../core/copy-path.service';
-import { ToastService } from '../../core/toast.service';
+import { ConfigService } from '../../core/config.service';
 import { formatDate, formatSize, joinParts } from '../../core/format';
-import { LibraryItem } from '../../core/models';
-import { TagSummary } from '../../core/tag.models';
+import { LibraryItem } from '../../core/models/models';
+import { TagSummary } from '../../core/models/tag.models';
 import { FILE_VIEW_HOST, FileViewHost, formatOf } from '../../formats/formats';
-import { ItemMenu } from '../../files/item-menu';
-import { ContextMenu, ContextMenuDirective, MenuEntry, MenuTarget } from '../../menus/context-menu';
+import { ContextMenuDirective } from '../../menus/context-menu';
 import { IconComponent } from '../../shared/icon.component';
 import { TagChipComponent } from '../../tags/tag-chip.component';
 import { TagMenu } from '../../tags/tag-menu';
 import { tagQuery } from '../../tags/tags';
 import { TrickplayMarksService } from '../../trickplay/trickplay-marks.service';
-import { videoLinkTexts as links } from '../../player/player-texts';
 import { VideoPlayerComponent } from '../../player/video-player.component';
 import { Dialogs, registerDialog } from '../dialogs.service';
 import { ListingStore } from '../listing.store';
-import { QuickLinksService } from '../quick-links/quick-links.service';
-
-// Mouse wheel (not over a view that scrolls itself, such as text): down = next, up = previous. A touchpad sends a long
-// burst of small deltas (with inertia), so they add up to a step and the rest of the gesture is ignored until it
-// pauses, otherwise one flick would skip several files. Wheel notches are large: they only wait a short fixed time, so
-// each one still moves.
-const WHEEL_STEP = 50;
-const WHEEL_PAUSE_MS = 250;
-/** A press on the picture that moves less than this (CSS pixels) is a click (zoom), not a drag. */
-const CLICK_SLOP = 4;
-
-/**
- * Where a picture of `size` goes along one side of a stage `room` long: centred if it fits, else never leaving a gap.
- */
-function clampAxis(position: number, room: number, size: number): number {
-    return size <= room ? (room - size) / 2 : Math.min(0, Math.max(room - size, position));
-}
-
-/** Two fingers can make a picture this many times larger than it fits the screen, or its actual size if larger. */
-const PINCH_MAX_FIT = 3;
-/** Pinched back to within this much of the size that fits the screen: fitted again. */
-const PINCH_FIT_SLACK = 1.05;
-
-/** Where keys, the wheel and swipes belong to what is shown (a text view's own scrolling, cursor and shortcuts). */
-const OWNS_KEYS = '[data-owns-keys]';
+import { FormatViewLoader } from './format-view-loader';
+import { useTrickplay } from './player-trickplay';
+import { PictureZoom, PinchState, Size } from './picture-zoom';
+import { ProgressivePicture } from './progressive-picture';
+import { OWNS_KEYS, swipeStep, WheelSteps, wheelScroll } from './viewer-gestures';
+import { runViewerKey } from './viewer-keys';
+import { ShownFileMenu } from './shown-file-menu';
+import { ViewerLinks } from './viewer-links';
+import { ViewerMenu } from './viewer-menu';
+import { ViewerSteps } from './viewer-steps';
 
 /**
  * Full-screen preview for the files of the listing that have a viewer (images, videos, audio, and the formats of
@@ -78,20 +56,18 @@ export class ViewerComponent {
     private readonly dialogs = inject(Dialogs);
     private readonly marks = inject(TrickplayMarksService);
     protected readonly config = inject(ConfigService);
-    private readonly toasts = inject(ToastService);
-    protected readonly copyPaths = inject(CopyPathService);
-    private readonly quickLinks = inject(QuickLinksService);
-    protected readonly urls = this.config.urls;
+    protected readonly tagMenu = inject(TagMenu);
+
+    private readonly injector = inject(Injector);
+    private readonly destroyRef = inject(DestroyRef);
+
     private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
     private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
     private readonly player = viewChild(VideoPlayerComponent);
     private readonly picture = viewChild<ElementRef<HTMLImageElement>>('picture');
-    private readonly contextMenu = inject(ContextMenu);
-    private readonly itemMenu = inject(ItemMenu);
-    protected readonly tagMenu = inject(TagMenu);
     private readonly menuButton = viewChild<ElementRef<HTMLElement>>('menuButton');
 
-    private readonly injector = inject(Injector);
+    protected readonly urls = this.config.urls;
 
     /**
      * The file shown, by path: a refresh of the listing in place keeps it (with its new tags...), even when the files
@@ -100,40 +76,10 @@ export class ViewerComponent {
     private readonly opened = signal<{ item: LibraryItem; asText: boolean; edit: boolean; asArchive?: boolean } | null>(
         null,
     );
-    protected readonly editRequested = computed(() => this.opened()?.edit ?? false);
-    protected readonly item = computed((): LibraryItem | null => {
-        const opened = this.opened();
-        return opened ? (this.store.items().find((item) => item.path === opened.item.path) ?? opened.item) : null;
-    });
-    /** Its place among the files the viewer steps through; -1 when it isn't one of them (opened as text). */
-    protected readonly index = computed(() => {
-        const path = this.item()?.path;
-        return path === undefined ? -1 : this.store.viewable().findIndex((item) => item.path === path);
-    });
-    /** The viewable files loaded before and after the one shown, in listing order. */
-    protected readonly neighbours = computed(() => {
-        const items = this.store.items();
-        const path = this.item()?.path;
-        const at = items.findIndex((item) => item.path === path);
-        const find = (step: number): LibraryItem | null => {
-            for (let i = at + step; at >= 0 && i >= 0 && i < items.length; i += step) {
-                if (formatOf(items[i])) return items[i];
-            }
-            return null;
-        };
-        return { previous: find(-1), next: find(1) };
-    });
-    protected readonly format = computed(() =>
-        formatOf(this.item(), { asText: this.opened()?.asText, asArchive: this.opened()?.asArchive }),
-    );
-    /** The viewer's own markup for media; null for a format with a component. */
-    protected readonly builtin = computed(() => {
-        const view = this.format()?.view;
-        return view && 'builtin' in view ? view.builtin : null;
-    });
+    private readonly views = new FormatViewLoader(() => this.format());
     /** The component of the format shown, once loaded. */
-    protected readonly viewComponent = signal<Type<unknown> | null>(null);
-    protected readonly viewFailed = signal(false);
+    protected readonly viewComponent = this.views.component;
+    protected readonly viewFailed = this.views.failed;
     /** What the view shown asks before it is left (unsaved changes). */
     private readonly guards = new Set<() => boolean>();
     private readonly host: FileViewHost = {
@@ -149,6 +95,61 @@ export class ViewerComponent {
         providers: [{ provide: FILE_VIEW_HOST, useValue: this.host }],
         parent: this.injector,
     });
+    protected readonly unsupported = signal(false);
+    /** The server's conversion failed too. */
+    protected readonly converted = signal(false);
+
+    /** A large image shows its thumbnail, stretched to the stage, until the original has loaded and decoded. */
+    private readonly pictures = new ProgressivePicture();
+    protected readonly progressive = this.pictures.progressive;
+    protected readonly originalReady = this.pictures.originalReady;
+    protected readonly thumbnailFailed = this.pictures.thumbnailFailed;
+
+    /** A picture seen at its actual size (a click, Z) or at the size two fingers make, and dragged around. */
+    private readonly zoom = new PictureZoom({
+        picture: () => this.picture()?.nativeElement,
+        stage: () => this.stage().nativeElement,
+        showsPicture: () => this.builtin() === 'image',
+    });
+    protected readonly zoomable = this.zoom.zoomable;
+    protected readonly zoomed = this.zoom.zoomed;
+    protected readonly actualSize = this.zoom.actualSize;
+    protected readonly pictureTransform = this.zoom.transform;
+    protected readonly dragging = this.zoom.dragging;
+
+    private touchStart: Touch | null = null;
+    private readonly wheelSteps = new WheelSteps();
+    /** What the viewer's own keys do (`runViewerKey`). */
+    private readonly keyActions = {
+        zoomed: () => this.zoomed(),
+        zoomable: () => this.zoomable(),
+        zoomOut: () => this.zoomOut(),
+        toggleZoom: () => this.zoom.toggle(),
+        go: (step: -1 | 1) => void this.go(step),
+        playing: () => Boolean(this.player()),
+        popOut: () => this.popOut(),
+        showing: () => Boolean(this.item()),
+        openTags: () => this.openTags(),
+        editable: () => this.editable(),
+        edit: () => this.edit(),
+    };
+
+    protected readonly editRequested = computed(() => this.opened()?.edit ?? false);
+    protected readonly item = computed((): LibraryItem | null => {
+        const opened = this.opened();
+        return opened ? (this.store.items().find((item) => item.path === opened.item.path) ?? opened.item) : null;
+    });
+    private readonly steps = new ViewerSteps(this.store, this.item);
+    protected readonly index = this.steps.index;
+    protected readonly neighbours = this.steps.neighbours;
+    protected readonly format = computed(() =>
+        formatOf(this.item(), { asText: this.opened()?.asText, asArchive: this.opened()?.asArchive }),
+    );
+    /** The viewer's own markup for media; null for a format with a component. */
+    protected readonly builtin = computed(() => {
+        const view = this.format()?.view;
+        return view && 'builtin' in view ? view.builtin : null;
+    });
     /** The item on the stage, as a list of one (or none) so that each item gets elements of its own. */
     protected readonly shownItem = computed(
         () => {
@@ -157,18 +158,12 @@ export class ViewerComponent {
         },
         { equal: (a, b) => a[0]?.path === b[0]?.path },
     );
-    protected readonly unsupported = signal(false);
-    /** The server's conversion failed too. */
-    protected readonly converted = signal(false);
     /** The server's conversion of the video shown, one per item (a new one would start the player over). */
     protected readonly videoStream = computed(() => {
         const item = this.shownItem()[0];
         return item?.kind === 'video' ? this.config.videoStream(item.path) : null;
     });
-    private readonly loadingMore = signal(false);
-    protected readonly nextDisabled = computed(
-        () => this.loadingMore() || (!this.neighbours().next && !this.store.hasMore()),
-    );
+    protected readonly nextDisabled = this.steps.nextDisabled;
     protected readonly meta = computed(() => {
         const item = this.item();
         if (!item) return '';
@@ -187,217 +182,42 @@ export class ViewerComponent {
             '  ·  ',
         );
     });
-    /** "Open in new tab": the file itself, or its viewer's page for formats that have one. */
-    protected readonly fileUrl = computed(() => {
-        const item = this.item();
-        if (!item) return null;
-        if (!this.format()?.page || this.config.place()) return this.urls()!.file(item.path); // a connection's: no page
-        return this.opened()?.asArchive ? `${this.urls()!.view(item.path)}&asArchive=1` : this.urls()!.view(item.path);
+    private readonly links = new ViewerLinks(this.config, {
+        item: this.item,
+        format: this.format,
+        asArchive: () => this.opened()?.asArchive ?? false,
     });
-    /** The picture shown and its thumbnail, marked with its time: one saved over (the picture editor) shows again. */
-    protected readonly pictureUrls = computed(() => {
-        const item = this.item();
-        const urls = this.urls();
-        return item && urls
-            ? { file: withVersion(urls.file(item.path), item), thumbnail: withVersion(urls.thumbnail(item.path), item) }
-            : { file: null, thumbnail: null };
-    });
-    protected readonly downloadUrl = computed(() => (this.item() ? this.urls()!.download(this.item()!.path) : null));
-    /** The item can be opened in the external player (videos and audio, when the server has one for this session). */
-    protected readonly external = computed(() =>
-        Boolean((this.item()?.kind === 'video' || this.item()?.kind === 'audio') && this.urls()?.externalName),
-    );
+    private readonly fileUrl = this.links.fileUrl;
+    protected readonly pictureUrls = this.links.pictureUrls;
+    private readonly downloadUrl = this.links.downloadUrl;
+    protected readonly external = this.links.external;
 
     /** The picture can be edited (the right, and a server with the editor). */
-    protected readonly editable = computed(
+    private readonly editable = computed(
         () => this.item()?.kind === 'image' && this.can('files.edit') && Boolean(this.config.config()?.editor),
     );
 
-    /**
-     * The menu of the file shown (the ⋮ of the bar, a right click on the stage): what the viewer does with it (zoom,
-     * edit, a window of its own, links...), then what the item menu has that leaves it shown (copies, properties).
-     */
-    protected readonly menuTarget = computed((): MenuTarget | null => {
-        const item = this.item();
-        return item
-            ? { kind: 'file', key: `viewer:${item.path}`, name: item.name, item, entries: () => this.menuEntries() }
-            : null;
+    /** The menu of the file shown (the ⋮ of the bar, a right click on a picture or a video). */
+    private readonly shownMenu = new ShownFileMenu(inject(ViewerMenu), {
+        item: this.item,
+        builtin: this.builtin,
+        player: this.player,
+        button: () => this.menuButton()?.nativeElement,
+        zoomed: () => this.zoomed(),
+        zoomable: () => this.zoomable(),
+        editable: this.editable,
+        external: this.external,
+        fileUrl: this.fileUrl,
+        downloadUrl: this.downloadUrl,
+        can: (right) => this.can(right),
+        zoomIn: () => this.zoomIn(),
+        zoomOut: () => this.zoomOut(),
+        edit: () => this.edit(),
+        popOut: () => this.popOut(),
     });
-    /** A right click on a picture or a video: the same menu. Documents (text, PDF, EPUB...) keep the browser's. */
-    protected readonly stageMenu = computed(() =>
-        this.builtin() === 'image' || this.builtin() === 'video' ? this.menuTarget() : null,
-    );
-    protected readonly menuOpen = computed(() => this.contextMenu.open()?.target.key === this.menuTarget()?.key);
-    protected readonly menuEntries = computed((): MenuEntry[] => {
-        const item = this.item();
-        if (!item) return [];
-        // A video: the player's controls first (a right click on it), then what the viewer does with the file.
-        const entries: MenuEntry[] = item.kind === 'video' ? (this.player()?.menuEntries() ?? []) : [];
-        if (this.zoomed())
-            entries.push({
-                id: 'fit',
-                label: $localize`Fit to the screen`,
-                icon: 'zoom-out',
-                shortcut: 'Z',
-                title: $localize`Make the picture fit the screen. Z or a click on the picture does it too.`,
-                run: () => this.zoomOut(),
-            });
-        else if (this.zoomable())
-            entries.push({
-                id: 'actualSize',
-                label: $localize`Actual size`,
-                icon: 'zoom-in',
-                shortcut: 'Z',
-                title: $localize`Show the picture at its actual size (100%). Z or a click on the picture does it too.`,
-                run: () => this.zoomIn(),
-            });
-        if (this.editable())
-            entries.push({
-                id: 'crop',
-                label: $localize`Crop…`,
-                icon: 'crop',
-                shortcut: 'E',
-                title: $localize`Open the picture in the editor to crop it, then save it (E).`,
-                run: () => this.edit(),
-            });
-        if (this.quickLinks.addable()) {
-            const pinned = this.quickLinks.paths().has(item.path);
-            entries.push({
-                id: 'quickLink',
-                label: pinned ? $localize`Remove from quick links` : $localize`Add to quick links`,
-                icon: 'pin',
-                title: pinned
-                    ? $localize`Take “${item.name}:name:” out of your quick links.`
-                    : $localize`Show “${item.name}:name:” in your quick links, in the sidebar.`,
-                run: () => void this.quickLinks.toggle(item.path),
-            });
-        }
-        if (this.copyPaths.enabled())
-            entries.push({
-                id: 'copyPath',
-                label: $localize`Copy full path`,
-                icon: 'copy',
-                title: $localize`Copy where it is on the server.`,
-                run: () => this.copyPath(),
-            });
-        if (item.kind === 'video')
-            entries.push({
-                id: 'popOut',
-                label: $localize`Open in a new window`,
-                icon: 'window',
-                shortcut: 'W',
-                title: $localize`Play the video in a window of its own, from where it is now (W).`,
-                run: () => this.popOut(),
-            });
-        if (item.kind === 'video' && this.player())
-            entries.push({
-                id: 'copyTimeLink',
-                label: links.copyTimeLink(),
-                icon: 'clock',
-                title: links.copyTimeLinkHint(),
-                run: () => void this.copyTimeLink(),
-            });
-        if (this.external())
-            entries.push({
-                id: 'external',
-                label: links.external(this.urls()?.externalName),
-                icon: 'play',
-                title: links.externalHint(this.urls()?.externalName),
-                run: () => this.openExternal(),
-            });
-        entries.push({
-            id: 'newTab',
-            label: $localize`Open in new tab`,
-            icon: 'external',
-            title: $localize`Open “${item.name}:name:” in a tab of its own.`,
-            href: this.fileUrl() ?? undefined,
-            newTab: true,
-        });
-        if (this.can('files.download'))
-            entries.push({
-                id: 'download',
-                label: $localize`Download`,
-                icon: 'download',
-                title: $localize`Save this file to this device.`,
-                href: this.downloadUrl() ?? undefined,
-            });
-        // Not what would change or take away the file shown (rename, delete, move): the viewer doesn't follow them.
-        const kept = new Set(['copy', 'copyTo', 'properties']);
-        // Their keys are the listing's (Ctrl+C, Alt+Enter), not the viewer's; its menu has no groups.
-        entries.push(
-            ...this.itemMenu
-                .entries(item, true)
-                .filter((entry) => kept.has(entry.id))
-                .map((entry) => ({ ...entry, shortcut: undefined, group: undefined })),
-        );
-        return entries;
-    });
-
-    protected toggleMenu(): void {
-        const target = this.menuTarget();
-        const button = this.menuButton()?.nativeElement;
-        if (target && button) this.contextMenu.toggle(target, button);
-    }
-
-    /** The address of the player page playing the video shown from where it is now. */
-    private async copyTimeLink(): Promise<void> {
-        const item = this.item();
-        if (!item) return;
-        try {
-            await copyText(
-                new URL(this.urls()!.player(item.path, Math.floor(this.player()?.currentTime() ?? 0)), document.baseURI)
-                    .href,
-            );
-            this.toasts.show($localize`Link copied.`);
-        } catch {
-            this.toasts.show($localize`Could not copy the link.`, { level: 'error' });
-        }
-    }
-
-    /** The viewer's menu closes with the file it was for. */
-    private closeMenu(): void {
-        if (this.menuOpen()) this.contextMenu.close();
-    }
-
-    /** The session may use `right` on the item shown (a right of the space that the folder rules let through there). */
-    protected can(right: string): boolean {
-        return this.store.can(right, this.item());
-    }
-
-    /** A large image shows its thumbnail, stretched to the stage, until the original has loaded and decoded. */
-    protected readonly progressive = signal(false);
-    protected readonly originalReady = signal(false);
-    protected readonly thumbnailFailed = signal(false);
-    /** The original of a large image, loading behind its thumbnail. */
-    private pending: HTMLImageElement | null = null;
-
-    /** The original is shown smaller than it is (fitted to the stage): clicking it shows it at its actual size. */
-    protected readonly zoomable = signal(false);
-    /**
-     * The picture larger than it fits: at its actual size (a click, Z: one picture pixel per CSS pixel, as a browser
-     * shows a picture at 100%), or at the size two fingers made (`onPinch`).
-     */
-    protected readonly zoomed = signal(false);
-    /** The zoomed picture's size on the screen. */
-    protected readonly actualSize = signal({ width: 0, height: 0 });
-    /** The picture's size fitted to the stage, measured before it zooms: the smallest a pinch makes it. */
-    private fitSize = { width: 0, height: 0 };
-    /** The zoomed picture's top-left corner, relative to the stage. */
-    protected readonly pan = signal({ x: 0, y: 0 });
-    protected readonly dragging = signal(false);
-    private drag: {
-        pointerId: number;
-        startX: number;
-        startY: number;
-        panX: number;
-        panY: number;
-        moved: boolean;
-    } | null = null;
-
-    private touchStart: Touch | null = null;
-    private readonly destroyRef = inject(DestroyRef);
-    private wheelDelta = 0;
-    private wheelBlockedUntil = 0;
+    protected readonly stageMenu = this.shownMenu.stageTarget;
+    protected readonly menuOpen = this.shownMenu.isOpen;
+    protected readonly menuEntries = this.shownMenu.entries;
 
     constructor() {
         registerDialog((dialogs) => dialogs.viewer, this);
@@ -409,42 +229,7 @@ export class ViewerComponent {
             });
             this.destroyRef.onDestroy(() => pinch.destroy());
         });
-        // The component of a format, loaded the first time one of its files is shown.
-        effect(() => {
-            const format = this.format();
-            const view = format?.view;
-            untracked(() => {
-                this.viewFailed.set(false);
-                if (!view || !('load' in view)) {
-                    this.viewComponent.set(null);
-                    return;
-                }
-                void view.load().then(
-                    (component) => {
-                        if (this.format() === format) this.viewComponent.set(component);
-                    },
-                    () => {
-                        if (this.format() === format) this.viewFailed.set(true);
-                    },
-                );
-            });
-        });
-        // Scrub previews once the trickplay is there, if the player is still showing this video.
-        effect(() => {
-            const player = this.player();
-            const item = untracked(() => this.item());
-            if (!player || item?.kind !== 'video') return;
-            untracked(() => {
-                void this.marks
-                    .load(item.path, () => this.player() === player)
-                    .then((trickplay) => {
-                        if (trickplay && this.player() === player)
-                            player.setTrickplay(trickplay, (index) =>
-                                this.urls()!.trickplaySheet(item.path, index, trickplay.version),
-                            );
-                    });
-            });
-        });
+        useTrickplay(this.player, this.item, this.marks, () => this.config.links);
     }
 
     /**
@@ -475,214 +260,40 @@ export class ViewerComponent {
         return true;
     }
 
+    protected toggleMenu(): void {
+        this.shownMenu.toggle();
+    }
+
+    /** The session may use `right` on the item shown (a right of the space that the folder rules let through there). */
+    protected can(right: string): boolean {
+        return this.store.can(right, this.item());
+    }
+
     /** Esc closes the dialog by itself: not over unsaved changes the person keeps. */
     protected onCancel(event: Event): void {
         if (!this.confirmLeave()) event.preventDefault();
     }
 
-    private show(item: LibraryItem, asText = false, edit = false, asArchive = false): void {
-        this.closeMenu();
-        this.stopPending();
-        this.resetZoom();
-        this.opened.set({ item, asText, edit, asArchive });
-        this.unsupported.set(false);
-        this.converted.set(false);
-        this.thumbnailFailed.set(false);
-        this.originalReady.set(false);
-        this.progressive.set(this.config.isLargeImage(item));
-        if (this.progressive()) this.loadOriginal(item);
-        this.store.reportView(item);
-    }
-
-    /** If the browser can't show the original (e.g. TIFF), the thumbnail stays. */
-    private loadOriginal(item: LibraryItem): void {
-        const original = new Image();
-        this.pending = original;
-        original.src = this.urls()!.file(item.path);
-        // Rejected when the original can't be shown, or when the viewer moved on (see stopPending).
-        original.decode().then(
-            () => {
-                if (this.pending === original) {
-                    this.pending = null;
-                    this.originalReady.set(true);
-                }
-            },
-            () => {
-                if (this.pending === original) this.pending = null;
-            },
-        );
-    }
-
-    /** Moving on: stop downloading the original nobody will see. */
-    private stopPending(): void {
-        this.pending?.removeAttribute('src');
-        this.pending = null;
-    }
-
     protected async go(step: number): Promise<void> {
-        const from = this.item()?.path;
-        let target = step < 0 ? this.neighbours().previous : this.neighbours().next;
-        // Past the last one loaded: the next pages, until one of them has a file with a viewer.
-        while (!target && step > 0 && this.store.hasMore()) {
-            this.loadingMore.set(true);
-            let loaded: boolean;
-            try {
-                loaded = await this.store.loadMore();
-            } finally {
-                this.loadingMore.set(false);
-            }
-            if (!loaded || this.item()?.path !== from) return;
-            target = this.neighbours().next;
-        }
+        const target = await this.steps.target(step);
         if (target && this.confirmLeave()) this.show(target);
     }
 
     protected onClose(): void {
-        this.closeMenu();
-        this.stopPending();
-        this.resetZoom();
+        this.shownMenu.close();
+        this.pictures.stop();
+        this.zoom.reset();
         this.opened.set(null);
     }
 
-    /* ---------- Actual size (zoom) and drag ---------- */
-
-    private resetZoom(): void {
-        this.zoomed.set(false);
-        this.zoomable.set(false);
-        this.endDrag();
-    }
-
     /** Once the original is drawn, and when the window changes size: is it shown smaller than it is? */
-    protected measure(): void {
-        const picture = this.picture()?.nativeElement;
-        if (!picture || this.zoomed()) return;
-        const box = picture.getBoundingClientRect();
-        this.fitSize = { width: box.width, height: box.height };
-        this.zoomable.set(picture.naturalWidth > box.width + 1 || picture.naturalHeight > box.height + 1);
-    }
-
-    protected onResize(): void {
-        if (this.zoomed()) this.pan.update((pan) => this.clampPan(pan.x, pan.y));
-        else this.measure();
-    }
-
-    /** Shows the picture at its actual size, keeping the point clicked (else the centre) where it is on the screen. */
-    protected zoomIn(clientX?: number, clientY?: number): void {
-        const picture = this.picture()?.nativeElement;
-        if (!picture || this.zoomed() || !this.zoomable()) return;
-        this.zoomTo(picture, picture.naturalWidth, picture.naturalHeight, clientX, clientY);
-    }
-
-    /**
-     * Shows the picture `width` × `height`, keeping the point at `clientX`, `clientY` (else the centre) where it is.
-     */
-    private zoomTo(picture: HTMLImageElement, width: number, height: number, clientX?: number, clientY?: number): void {
-        const box = picture.getBoundingClientRect();
-        const stage = this.stage().nativeElement.getBoundingClientRect();
-        const x = clientX ?? box.left + box.width / 2;
-        const y = clientY ?? box.top + box.height / 2;
-        this.actualSize.set({ width, height });
-        this.zoomed.set(true);
-        this.pan.set(
-            this.clampPan(
-                x - stage.left - (box.width ? (x - box.left) / box.width : 0.5) * width,
-                y - stage.top - (box.height ? (y - box.top) / box.height : 0.5) * height,
-            ),
-        );
-    }
-
-    /**
-     * Two fingers on a picture: it follows their spread, around the point between them, from the size that fits the
-     * screen up to `PINCH_MAX_FIT` times it (or its actual size, if larger); let go near the fitted size, it fits
-     * again. A finger moving it once zoomed is the drag of `onPicturePointerMove`.
-     */
-    private onPinch({
-        first,
-        last,
-        movement: [scale],
-        origin: [x, y],
-        memo,
-    }: {
-        first: boolean;
-        last: boolean;
-        movement: [number, number];
-        origin: [number, number];
-        memo?: { width: number; height: number };
-    }): { width: number; height: number } | undefined {
-        const picture = this.picture()?.nativeElement;
-        if (!picture || this.builtin() !== 'image') return undefined;
-        if (first || !memo) {
-            // Not a drag nor a tap any more (nor a swipe: `onTouchStart` sees the two fingers).
-            this.endDrag();
-            if (!this.zoomed()) this.measure();
-            memo = this.zoomed() ? this.actualSize() : { ...this.fitSize };
-        }
-        const fit = this.fitSize;
-        if (!fit.width || !fit.height) return memo;
-        const largest = Math.max(picture.naturalWidth, fit.width * PINCH_MAX_FIT);
-        const width = Math.min(largest, Math.max(fit.width, memo.width * scale));
-        const height = (width * fit.height) / fit.width;
-        if (last && width <= fit.width * PINCH_FIT_SLACK) this.zoomOut();
-        else if (width > fit.width + 0.5 || this.zoomed()) this.zoomTo(picture, width, height, x, y);
-        return memo;
-    }
-
-    protected zoomOut(): void {
-        this.zoomed.set(false);
-        this.endDrag();
-    }
-
-    private clampPan(x: number, y: number): { x: number; y: number } {
-        const stage = this.stage().nativeElement.getBoundingClientRect();
-        const { width, height } = this.actualSize();
-        return { x: clampAxis(x, stage.width, width), y: clampAxis(y, stage.height, height) };
-    }
-
-    protected onPicturePointerDown(event: PointerEvent): void {
-        if (event.button !== 0 || !(this.zoomed() || this.zoomable())) return;
-        const pan = this.pan();
-        this.drag = {
-            pointerId: event.pointerId,
-            startX: event.clientX,
-            startY: event.clientY,
-            panX: pan.x,
-            panY: pan.y,
-            moved: false,
-        };
-        if (this.zoomed()) {
-            // Keeps the moves coming when the pointer leaves the picture, and stops the browser selecting it.
-            (event.target as Element).setPointerCapture?.(event.pointerId);
-            event.preventDefault();
-        }
-    }
-
-    protected onPicturePointerMove(event: PointerEvent): void {
-        const drag = this.drag;
-        if (!drag || event.pointerId !== drag.pointerId) return;
-        const dx = event.clientX - drag.startX;
-        const dy = event.clientY - drag.startY;
-        if (!drag.moved && Math.abs(dx) <= CLICK_SLOP && Math.abs(dy) <= CLICK_SLOP) return;
-        drag.moved = true;
-        if (this.zoomed()) {
-            this.dragging.set(true);
-            this.pan.set(this.clampPan(drag.panX + dx, drag.panY + dy));
-        }
-    }
-
+    protected readonly measure = (): void => this.zoom.measure();
+    protected readonly onResize = (): void => this.zoom.resize();
+    protected readonly onPicturePointerDown = (event: PointerEvent): void => this.zoom.pointerDown(event);
+    protected readonly onPicturePointerMove = (event: PointerEvent): void => this.zoom.pointerMove(event);
     /** A press that didn't move is a click: actual size, or back to fitting the screen. */
-    protected onPicturePointerUp(event: PointerEvent): void {
-        const drag = this.drag;
-        if (!drag || event.pointerId !== drag.pointerId) return;
-        this.endDrag();
-        if (drag.moved) return;
-        if (this.zoomed()) this.zoomOut();
-        else this.zoomIn(event.clientX, event.clientY);
-    }
-
-    protected endDrag(): void {
-        this.drag = null;
-        this.dragging.set(false);
-    }
+    protected readonly onPicturePointerUp = (event: PointerEvent): void => this.zoom.pointerUp(event);
+    protected readonly endDrag = (): void => this.zoom.endDrag();
 
     protected openTags(): void {
         const item = this.item();
@@ -695,42 +306,9 @@ export class ViewerComponent {
         if (item && this.editable()) void this.dialogs.imageEditor()?.open(item);
     }
 
-    protected openExternal(): void {
-        const item = this.item();
-        if (item)
-            this.config
-                .openExternal(item.path)
-                .catch((error: Error) =>
-                    this.toasts.error(
-                        $localize`Could not open “${item.name}:name:” in ${this.urls()?.externalName}:player:: \
-${error.message}:reason:`,
-                    ),
-                );
-    }
-
-    protected copyPath(): void {
-        const item = this.item();
-        if (item) void this.copyPaths.copy(item.path);
-    }
-
     protected searchTag(tag: TagSummary): void {
         if (!this.close()) return;
         this.store.navigate({ q: tagQuery(tag) });
-    }
-
-    /** Plays the current video in a window of its own, from where it is now; the viewer closes. */
-    protected popOut(): void {
-        const item = this.item();
-        if (!item || item.kind !== 'video') return;
-        const width = Math.min(1280, Math.round(screen.availWidth * 0.8));
-        const height = Math.min(Math.round((width * 9) / 16), Math.round(screen.availHeight * 0.8));
-        const opened = window.open(
-            this.urls()!.player(item.path, this.player()?.currentTime() ?? 0),
-            '_blank',
-            `popup,width=${width},height=${height}`,
-        );
-        // A blocked pop-up leaves the video playing here.
-        if (opened) this.close();
     }
 
     protected onKeydown(event: KeyboardEvent): void {
@@ -749,39 +327,10 @@ ${error.message}:reason:`,
         if ((event.key === ' ' || event.key === 'Enter') && target.closest?.('button, a')) return;
         if (target.matches?.('input[type="range"]') && event.key.startsWith('Arrow')) return;
         const player = this.player();
-        if (player?.handleKey(event)) {
-            event.preventDefault();
-            return;
-        }
-        const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
-        if (event.key === 'Escape' && this.zoomed()) {
-            // Back to the whole picture first; the next Esc closes.
-            event.preventDefault();
-            this.zoomOut();
-        } else if (event.key.toLowerCase() === 'z' && plain && (this.zoomed() || this.zoomable())) {
-            event.preventDefault();
-            if (this.zoomed()) this.zoomOut();
-            else this.zoomIn();
-        } else if (event.key === 'ArrowLeft') {
-            event.preventDefault();
-            void this.go(-1);
-        } else if (event.key === 'ArrowRight') {
-            event.preventDefault();
-            void this.go(1);
-        } else if (event.key.toLowerCase() === 'w' && plain && player) {
-            event.preventDefault();
-            this.popOut();
-        } else if (event.key.toLowerCase() === 't' && plain && this.item()) {
-            event.preventDefault();
-            this.openTags();
-        } else if (event.key.toLowerCase() === 'e' && plain && this.editable()) {
-            event.preventDefault();
-            this.edit();
-        }
+        if (player?.handleKey(event) || runViewerKey(event, this.keyActions)) event.preventDefault();
     }
 
-    /* ---------- Swipe left/right on touch screens ---------- */
-
+    /** Swipe left/right on touch screens. */
     protected onTouchStart(event: TouchEvent): void {
         // Dragging the video seek bar is not a swipe, nor is moving a picture shown at its actual size.
         const onControls = (event.target as Element).closest?.(`.player-controls, ${OWNS_KEYS}`);
@@ -790,11 +339,9 @@ ${error.message}:reason:`,
 
     protected onTouchEnd(event: TouchEvent): void {
         if (!this.touchStart) return;
-        const touch = event.changedTouches[0];
-        const dx = touch.clientX - this.touchStart.clientX;
-        const dy = touch.clientY - this.touchStart.clientY;
+        const step = swipeStep(this.touchStart, event.changedTouches[0]);
         this.touchStart = null;
-        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) void this.go(dx < 0 ? 1 : -1);
+        if (step) void this.go(step);
     }
 
     protected onWheel(event: WheelEvent): void {
@@ -803,25 +350,46 @@ ${error.message}:reason:`,
         event.preventDefault();
         if (this.zoomed()) {
             // A picture at its actual size scrolls instead, as a page would (Shift: sideways).
-            const lines = event.deltaMode === 0 ? 1 : WHEEL_STEP;
-            const dx = (event.shiftKey ? event.deltaY : event.deltaX) * lines;
-            const dy = (event.shiftKey ? 0 : event.deltaY) * lines;
-            this.pan.update((pan) => this.clampPan(pan.x - dx, pan.y - dy));
+            const { dx, dy } = wheelScroll(event);
+            this.zoom.scrollBy(dx, dy);
             return;
         }
-        const raw = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
-        // deltaMode 1 = lines, 2 = pages: count each as a full step.
-        const delta = event.deltaMode === 0 ? raw : Math.sign(raw) * WHEEL_STEP;
-        const now = performance.now();
-        if (now < this.wheelBlockedUntil) {
-            if (Math.abs(delta) < WHEEL_STEP) this.wheelBlockedUntil = now + WHEEL_PAUSE_MS;
-            return;
-        }
-        this.wheelDelta += delta;
-        if (Math.abs(this.wheelDelta) < WHEEL_STEP) return;
-        const step = this.wheelDelta > 0 ? 1 : -1;
-        this.wheelDelta = 0;
-        this.wheelBlockedUntil = now + WHEEL_PAUSE_MS;
-        void this.go(step);
+        const step = this.wheelSteps.step(event, performance.now());
+        if (step) void this.go(step);
+    }
+
+    /** Shows the picture at its actual size, keeping the point clicked (else the centre) where it is on the screen. */
+    private readonly zoomIn = (clientX?: number, clientY?: number): void => this.zoom.zoomIn(clientX, clientY);
+    private readonly zoomOut = (): void => this.zoom.zoomOut();
+
+    /** Plays the current video in a window of its own, from where it is now; the viewer closes. */
+    private popOut(): void {
+        const item = this.item();
+        if (!item || item.kind !== 'video') return;
+        const width = Math.min(1280, Math.round(screen.availWidth * 0.8));
+        const height = Math.min(Math.round((width * 9) / 16), Math.round(screen.availHeight * 0.8));
+        const opened = window.open(
+            this.config.links.player(item.path, this.player()?.currentTime() ?? 0),
+            '_blank',
+            `popup,width=${width},height=${height}`,
+        );
+        // A blocked pop-up leaves the video playing here.
+        if (opened) this.close();
+    }
+
+    private show(item: LibraryItem, asText = false, edit = false, asArchive = false): void {
+        this.shownMenu.close();
+        this.pictures.stop();
+        this.zoom.reset();
+        this.opened.set({ item, asText, edit, asArchive });
+        this.unsupported.set(false);
+        this.converted.set(false);
+        this.pictures.start(this.config.isLargeImage(item), () => this.config.links.file(item.path));
+        this.store.reportView(item);
+    }
+
+    /** Two fingers on the stage (`PinchGesture`): the picture follows them (`PictureZoom.pinch`). */
+    private onPinch(state: PinchState): Size | undefined {
+        return this.zoom.pinch(state);
     }
 }

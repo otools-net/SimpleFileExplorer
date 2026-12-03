@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Otools.Net.Sfe.Core.Connections;
 
 namespace Otools.Net.Sfe.Core.Data;
 
@@ -8,55 +7,113 @@ namespace Otools.Net.Sfe.Core.Data;
 /// server, in the database of <c>ConnectionStrings:Sfe</c> next to the first library's index. A context of its own,
 /// with its own migrations (<c>Data/AccessMigrations</c>), so that the other libraries' index databases don't carry it.
 /// </summary>
-public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbContext(options)
+public partial class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbContext(options)
 {
+    /// <summary>The history of the access migrations, apart from the index's.</summary>
     public const string MigrationsHistoryTable = "__AccessMigrationsHistory";
+
+    /// <summary>Longest account name.</summary>
     public const int MaxUserNameLength = 100;
+
+    /// <summary>Longest right name.</summary>
     public const int MaxRightLength = 64;
+
+    /// <summary>Longest setting key.</summary>
     public const int MaxSettingKeyLength = 200;
+
+    /// <summary>Longest log category.</summary>
     public const int MaxLogCategoryLength = 256;
 
     /// <summary>Found by name before the model can be trusted (<see cref="Upgrades.InstalledVersion"/>).</summary>
     public const string ServerPropertiesTable = "ServerProperties";
 
+    /// <summary>The libraries of the server.</summary>
     public DbSet<Tenant> Tenants => Set<Tenant>();
+
+    /// <summary>The accounts.</summary>
     public DbSet<UserAccount> Users => Set<UserAccount>();
+
+    /// <summary>The groups of a library.</summary>
     public DbSet<UserGroup> Groups => Set<UserGroup>();
+
+    /// <summary>Which accounts are in which groups.</summary>
     public DbSet<GroupMember> GroupMembers => Set<GroupMember>();
+
+    /// <summary>The rights each group has.</summary>
     public DbSet<GroupRight> GroupRights => Set<GroupRight>();
+
+    /// <summary>Rights turned off for a whole library.</summary>
     public DbSet<TenantDisabledRight> TenantDisabledRights => Set<TenantDisabledRight>();
+
+    /// <summary>Settings set for a library.</summary>
     public DbSet<TenantSetting> TenantSettings => Set<TenantSetting>();
+
+    /// <summary>Settings set by an account.</summary>
     public DbSet<UserSetting> UserSettings => Set<UserSetting>();
+
+    /// <summary>Facts about the install as a whole (the version that last set it up…).</summary>
     public DbSet<ServerProperty> ServerProperties => Set<ServerProperty>();
+
+    /// <summary>The quick links of the sidebar.</summary>
     public DbSet<QuickLink> QuickLinks => Set<QuickLink>();
+
+    /// <summary>The home folder of an account in a library.</summary>
     public DbSet<HomeFolder> HomeFolders => Set<HomeFolder>();
+
+    /// <summary>The files an account opened lately.</summary>
     public DbSet<RecentFile> RecentFiles => Set<RecentFile>();
+
+    /// <summary>Links given to external players, to list and revoke them.</summary>
+    public DbSet<ShareLink> ShareLinks => Set<ShareLink>();
+
+    /// <summary>Sign-ins of accounts.</summary>
+    public DbSet<UserSession> Sessions => Set<UserSession>();
+
+    /// <summary>The accounts' second steps at sign-in.</summary>
+    public DbSet<SecondStep> SecondSteps => Set<SecondStep>();
+
+    /// <summary>Access rules of folders.</summary>
     public DbSet<FolderRule> FolderRules => Set<FolderRule>();
+
+    /// <summary>The server's log.</summary>
     public DbSet<LogEntry> LogEntries => Set<LogEntry>();
+
+    /// <summary>Connections to other storages.</summary>
     public DbSet<Connection> Connections => Set<Connection>();
+
+    /// <summary>The libraries a server-level connection is offered to.</summary>
     public DbSet<ConnectionTenant> ConnectionTenants => Set<ConnectionTenant>();
+
+    /// <summary>What each group may do in a connection.</summary>
     public DbSet<ConnectionGroup> ConnectionGroups => Set<ConnectionGroup>();
+
+    /// <summary>Access rules of a connection's folders.</summary>
     public DbSet<ConnectionFolderRule> ConnectionFolderRules => Set<ConnectionFolderRule>();
+
+    /// <summary>Personal access tokens: programs acting as an account.</summary>
     public DbSet<AccessToken> AccessTokens => Set<AccessToken>();
 
+    /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        var isSqlServer = Database.IsSqlServer();
-        if (isSqlServer)
-            modelBuilder.HasDefaultSchema(SfeDbContext.Schema);
+        var dialect = ModelDialect.Of(Database);
+        if (dialect.Schema is { } schema)
+            modelBuilder.HasDefaultSchema(schema);
 
-        ConfigureAccounts(modelBuilder, isSqlServer);
-        ConfigureGroups(modelBuilder, isSqlServer);
+        ConfigureAccounts(modelBuilder, dialect);
+        ConfigureGroups(modelBuilder, dialect);
         ConfigureSettings(modelBuilder);
-        ConfigureQuickLinks(modelBuilder);
-        ConfigureFolderRules(modelBuilder);
-        ConfigureConnections(modelBuilder);
+        ConfigureUserTables(modelBuilder);
+        ConfigureFolderRules(modelBuilder, dialect);
+        ConfigureConnections(modelBuilder, dialect);
         ConfigureAccessTokens(modelBuilder);
         ConfigureLog(modelBuilder);
+        if (dialect.IsPostgres)
+            PostgresDates.Configure(modelBuilder);
     }
 
     /// <summary>Libraries and accounts, each found by a name unique whatever its case.</summary>
-    private static void ConfigureAccounts(ModelBuilder modelBuilder, bool isSqlServer)
+    private static void ConfigureAccounts(ModelBuilder modelBuilder, ModelDialect dialect)
     {
         modelBuilder.Entity<Tenant>(entity =>
         {
@@ -64,8 +121,7 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
             entity.Property(t => t.Slug).HasMaxLength(64).IsUnicode(false).IsRequired();
             entity.Property(t => t.Name).HasMaxLength(200).IsRequired();
             entity.HasIndex(t => t.Slug).IsUnique();
-            if (!isSqlServer)
-                entity.Property(t => t.Slug).UseCollation("NOCASE");
+            dialect.CaseInsensitive(entity.Property(t => t.Slug));
         });
 
         modelBuilder.Entity<UserAccount>(entity =>
@@ -73,21 +129,22 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
             entity.ToTable("Users");
             entity.Property(u => u.UserName).HasMaxLength(MaxUserNameLength).IsRequired();
             entity.Property(u => u.DisplayName).HasMaxLength(200);
+            entity.Property(u => u.Email).HasMaxLength(Mail.MailAddresses.MaxLength);
             entity.Property(u => u.Source).HasMaxLength(32).IsUnicode(false).IsRequired();
             entity.Property(u => u.ExternalId).HasMaxLength(400);
             entity.Property(u => u.Kind).HasConversion<string>().HasMaxLength(16).IsUnicode(false);
             entity.Property(u => u.SecurityStamp).HasMaxLength(64).IsUnicode(false).IsRequired();
-            // One account per name, whatever the case (SQL Server's default collation ignores it; SQLite needs NOCASE).
+            // One account per name, whatever the case (SQL Server's default collation ignores it; SQLite and PostgreSQL
+            // need a collation).
             entity.HasIndex(u => u.UserName).IsUnique();
             // A directory account is found again by the directory's own id, whatever its name has become.
             entity.HasIndex(u => new { u.Source, u.ExternalId }).IsUnique();
-            if (!isSqlServer)
-                entity.Property(u => u.UserName).UseCollation("NOCASE");
+            dialect.CaseInsensitive(entity.Property(u => u.UserName));
         });
     }
 
     /// <summary>The groups of each library, their members and their rights.</summary>
-    private static void ConfigureGroups(ModelBuilder modelBuilder, bool isSqlServer)
+    private static void ConfigureGroups(ModelBuilder modelBuilder, ModelDialect dialect)
     {
         modelBuilder.Entity<UserGroup>(entity =>
         {
@@ -102,8 +159,7 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
                 .WithMany(t => t.Groups)
                 .HasForeignKey(g => g.TenantId)
                 .OnDelete(DeleteBehavior.Cascade);
-            if (!isSqlServer)
-                entity.Property(g => g.Name).UseCollation("NOCASE");
+            dialect.CaseInsensitive(entity.Property(g => g.Name));
         });
 
         modelBuilder.Entity<GroupMember>(entity =>
@@ -181,59 +237,14 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
         });
     }
 
-    /// <summary>Each user's quick links, home folder and recent files, by library.</summary>
-    private static void ConfigureQuickLinks(ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<QuickLink>(entity =>
-        {
-            entity.ToTable("QuickLinks");
-            entity.Property(l => l.Path).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
-            // Not unique: paths compare as the host file system does (case-sensitive on Linux), which SQL Server's
-            // collation doesn't; QuickLinkService keeps one row per path.
-            entity.HasIndex(l => new { l.UserId, l.TenantId });
-            entity.HasIndex(l => l.TenantId);
-            entity.HasOne<UserAccount>().WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);
-            entity.HasOne<Tenant>().WithMany().HasForeignKey(l => l.TenantId).OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<HomeFolder>(entity =>
-        {
-            entity.ToTable("HomeFolders");
-            entity.HasKey(h => new { h.UserId, h.TenantId });
-            entity.Property(h => h.Path).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
-            entity.HasIndex(h => h.TenantId);
-            entity.HasOne<UserAccount>().WithMany().HasForeignKey(h => h.UserId).OnDelete(DeleteBehavior.Cascade);
-            entity.HasOne<Tenant>().WithMany().HasForeignKey(h => h.TenantId).OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<RecentFile>(entity =>
-        {
-            entity.ToTable("RecentFiles");
-            entity.Property(r => r.Path).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
-            // Not unique, as quick links: RecentFileService keeps one row per path as the host compares them.
-            entity.HasIndex(r => new
-            {
-                r.UserId,
-                r.TenantId,
-                r.OpenedAt,
-            });
-            entity.HasIndex(r => r.TenantId);
-            entity.HasOne<UserAccount>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
-            entity.HasOne<Tenant>().WithMany().HasForeignKey(r => r.TenantId).OnDelete(DeleteBehavior.Cascade);
-        });
-    }
-
     /// <summary>The rights given or taken on folders of a library, to a group or to an account.</summary>
-    private static void ConfigureFolderRules(ModelBuilder modelBuilder)
+    private static void ConfigureFolderRules(ModelBuilder modelBuilder, ModelDialect dialect)
     {
         modelBuilder.Entity<FolderRule>(entity =>
         {
             // A rule is for a group or for an account, never both nor neither.
             entity.ToTable("FolderRules", table =>
-                table.HasCheckConstraint(
-                    "CK_FolderRules_Principal",
-                    "(GroupId IS NULL AND UserId IS NOT NULL) OR (GroupId IS NOT NULL AND UserId IS NULL)"
-                )
+                table.HasCheckConstraint("CK_FolderRules_Principal", OnePrincipal(dialect))
             );
             entity.Property(r => r.Path).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
             entity.Property(r => r.Level).HasConversion<string>().HasMaxLength(16).IsUnicode(false);
@@ -293,98 +304,10 @@ public class AccessDbContext(DbContextOptions<AccessDbContext> options) : DbCont
             entity.HasOne<Tenant>().WithMany().HasForeignKey(t => t.TenantId).OnDelete(DeleteBehavior.Cascade);
         });
 
-    /// <summary>
-    /// Connections and who uses them. One cascade path only to each table (SQL Server refuses two): the database
-    /// removes a connection with its owner or its library, and the rows of who uses one with their library or group.
-    /// From a connection to those rows it does not cascade (<c>Tenants → Connections → ConnectionGroups</c> would
-    /// meet <c>Tenants → Groups → ConnectionGroups</c>): <see cref="ConnectionService"/> loads them with the
-    /// connection it removes, and EF deletes them with it. Only server-level connections have such rows from other
-    /// libraries, and nothing removes those but that service.
-    /// </summary>
-    private static void ConfigureConnections(ModelBuilder modelBuilder)
+    /// <summary>The check of a rule's principal: a group or an account, never both nor neither.</summary>
+    private static string OnePrincipal(ModelDialect dialect)
     {
-        modelBuilder.Entity<Connection>(entity =>
-        {
-            // Whose it is follows its level: an owner, a library, or neither.
-            entity.ToTable("Connections", table =>
-                table.HasCheckConstraint(
-                    "CK_Connections_Level",
-                    "(Level = 'Account' AND OwnerId IS NOT NULL AND TenantId IS NULL)"
-                        + " OR (Level = 'Library' AND OwnerId IS NULL AND TenantId IS NOT NULL)"
-                        + " OR (Level = 'Server' AND OwnerId IS NULL AND TenantId IS NULL)"
-                )
-            );
-            entity.Property(c => c.Kind).HasMaxLength(32).IsUnicode(false).IsRequired();
-            entity.Property(c => c.Name).HasMaxLength(200).IsRequired();
-            entity.Property(c => c.Level).HasConversion<string>().HasMaxLength(16).IsUnicode(false);
-            entity.Property(c => c.State).HasConversion<string>().HasMaxLength(24).IsUnicode(false);
-            entity.Property(c => c.RootPath).HasMaxLength(RemotePaths.MaxPathLength).IsRequired();
-            entity.Property(c => c.Account).HasMaxLength(400);
-            entity.Property(c => c.AccountId).HasMaxLength(400);
-            entity.HasIndex(c => c.OwnerId);
-            entity.HasIndex(c => c.TenantId);
-            entity.HasOne<UserAccount>().WithMany().HasForeignKey(c => c.OwnerId).OnDelete(DeleteBehavior.Cascade);
-            entity.HasOne<Tenant>().WithMany().HasForeignKey(c => c.TenantId).OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<ConnectionTenant>(entity =>
-        {
-            entity.ToTable("ConnectionTenants");
-            entity.HasKey(t => new { t.ConnectionId, t.TenantId });
-            entity.HasIndex(t => t.TenantId);
-            entity
-                .HasOne(t => t.Connection)
-                .WithMany(c => c.Tenants)
-                .HasForeignKey(t => t.ConnectionId)
-                .OnDelete(DeleteBehavior.ClientCascade);
-            entity.HasOne<Tenant>().WithMany().HasForeignKey(t => t.TenantId).OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<ConnectionGroup>(entity =>
-        {
-            entity.ToTable("ConnectionGroups");
-            entity.HasKey(g => new { g.ConnectionId, g.GroupId });
-            entity.Property(g => g.Level).HasConversion<string>().HasMaxLength(16).IsUnicode(false);
-            entity.HasIndex(g => g.GroupId);
-            entity
-                .HasOne(g => g.Connection)
-                .WithMany(c => c.Groups)
-                .HasForeignKey(g => g.ConnectionId)
-                .OnDelete(DeleteBehavior.ClientCascade);
-            entity.HasOne(g => g.Group).WithMany().HasForeignKey(g => g.GroupId).OnDelete(DeleteBehavior.Cascade);
-        });
-        ConfigureConnectionFolderRules(modelBuilder);
+        var (group, user) = (dialect.Column("GroupId"), dialect.Column("UserId"));
+        return $"({group} IS NULL AND {user} IS NOT NULL) OR ({group} IS NOT NULL AND {user} IS NULL)";
     }
-
-    /// <summary>
-    /// The folder rules of connections. The database removes them with their library or their account; not with
-    /// their connection nor their group (a second cascade path from <c>Tenants</c>): <see cref="ConnectionService"/>
-    /// and <see cref="Access.AccessService"/> delete them.
-    /// </summary>
-    private static void ConfigureConnectionFolderRules(ModelBuilder modelBuilder) =>
-        modelBuilder.Entity<ConnectionFolderRule>(entity =>
-        {
-            // A rule is for a group or for an account, never both nor neither.
-            entity.ToTable("ConnectionFolderRules", table =>
-                table.HasCheckConstraint(
-                    "CK_ConnectionFolderRules_Principal",
-                    "(GroupId IS NULL AND UserId IS NOT NULL) OR (GroupId IS NOT NULL AND UserId IS NULL)"
-                )
-            );
-            entity.Property(r => r.Path).HasMaxLength(RemotePaths.MaxPathLength).IsRequired();
-            entity.Property(r => r.Level).HasConversion<string>().HasMaxLength(16).IsUnicode(false);
-            entity.Property(r => r.ItemId).HasMaxLength(ConnectionFolderRule.MaxItemIdLength);
-            entity.HasIndex(r => new { r.TenantId, r.ConnectionId });
-            entity.HasIndex(r => r.ConnectionId);
-            entity.HasIndex(r => r.GroupId);
-            entity.HasIndex(r => r.UserId);
-            entity
-                .HasOne(r => r.Connection)
-                .WithMany(c => c.Rules)
-                .HasForeignKey(r => r.ConnectionId)
-                .OnDelete(DeleteBehavior.ClientCascade);
-            entity.HasOne<Tenant>().WithMany().HasForeignKey(r => r.TenantId).OnDelete(DeleteBehavior.Cascade);
-            entity.HasOne(r => r.Group).WithMany().HasForeignKey(r => r.GroupId).OnDelete(DeleteBehavior.ClientCascade);
-            entity.HasOne<UserAccount>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
-        });
 }

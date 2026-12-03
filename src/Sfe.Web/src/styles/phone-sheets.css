@@ -1,4 +1,4 @@
-/* ---------- Phone sheets ---------- */
+/* Phone sheets */
 
 /*
  * The rule for every menu or popup that opens at the bottom of a phone's screen (agents/docs/development/frontend.md):
@@ -12,7 +12,8 @@
  * Mark the popup `phone-sheet` and put a `sheet-backdrop` next to it (shown only on phones; a click on it closes the
  * popup). Its position on larger screens is its own; under 641 px these rules win (this file comes last). A popup
  * that must escape a transformed or clipping ancestor goes in the top layer (popover="manual") with its backdrop
- * inside it (DefaultTagsBadgeComponent). Modal dialogs (`dialog.sheet`) do the same below 761 px (trickplay.css).
+ * inside it (DefaultTagsBadgeComponent). Modal dialogs (`dialog.sheet`) do the same below 761 px
+ * (trickplay/phones.css).
  */
 .sheet-backdrop {
     display: none;
@@ -24,7 +25,7 @@
         inset: 0;
         z-index: 59;
         display: block;
-        background: rgb(0 0 0 / 0.45);
+        background: rgb(0 0 0 / 0.45); /* lighter than a dialog's backdrop: the page stays readable */
         pointer-events: auto;
         touch-action: none;
     }
@@ -32,7 +33,7 @@
     .phone-sheet {
         position: fixed !important;
         inset: auto 0 0 0 !important;
-        z-index: 60;
+        z-index: var(--layer-popover);
         width: auto !important;
         max-width: none !important;
         max-height: 75dvh !important;

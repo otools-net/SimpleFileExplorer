@@ -51,24 +51,21 @@ internal static class GoogleOAuth
     public static Task<GoogleTokenAnswer> ExchangeCodeAsync(
         HttpClient http,
         GoogleClient app,
-        string code,
-        string returnAddress,
-        string verifier,
+        GoogleCodeReturn back,
         CancellationToken cancellationToken
-    ) =>
-        PostAsync(
-            http,
-            new Dictionary<string, string>
-            {
-                ["grant_type"] = "authorization_code",
-                ["code"] = code,
-                ["client_id"] = app.Id,
-                ["client_secret"] = app.Secret,
-                ["redirect_uri"] = returnAddress,
-                ["code_verifier"] = verifier,
-            },
-            cancellationToken
-        );
+    )
+    {
+        var form = new Dictionary<string, string>
+        {
+            ["grant_type"] = "authorization_code",
+            ["code"] = back.Code,
+            ["client_id"] = app.Id,
+            ["client_secret"] = app.Secret,
+            ["redirect_uri"] = back.ReturnAddress,
+            ["code_verifier"] = back.Verifier,
+        };
+        return PostAsync(http, form, cancellationToken);
+    }
 
     /// <summary>A new access token for <paramref name="refreshToken"/>, and its lifetime in seconds.</summary>
     public static async Task<(string Token, int Seconds)> RefreshAsync(

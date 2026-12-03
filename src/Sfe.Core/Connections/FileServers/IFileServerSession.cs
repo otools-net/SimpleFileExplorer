@@ -35,6 +35,7 @@ public interface IFileServerSession : IAsyncDisposable
     /// </summary>
     Task<Stream> OpenWriteAsync(string path, long offset, CancellationToken cancellationToken);
 
+    /// <summary>Makes a folder; its parent is there.</summary>
     Task CreateFolderAsync(string path, CancellationToken cancellationToken);
 
     /// <summary>Moves or renames an item; nothing may be at <paramref name="to"/>.</summary>

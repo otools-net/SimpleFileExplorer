@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.ChunkedUploads;
 
 namespace Otools.Net.Sfe.Api;
 
@@ -9,8 +9,10 @@ namespace Otools.Net.Sfe.Api;
 /// </summary>
 public sealed class UploadSweepWorker(Uploads uploads, ILogger<UploadSweepWorker> logger) : BackgroundService
 {
+    /// <summary>How often uploads left unfinished are swept.</summary>
     public static readonly TimeSpan Interval = TimeSpan.FromMinutes(10);
 
+    /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(Interval);

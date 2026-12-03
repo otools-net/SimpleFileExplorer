@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { ConfigService } from '../core/config.service';
-import { TagSummary } from '../core/tag.models';
+import { TagSummary } from '../core/models/tag.models';
 import { IconComponent } from '../shared/icon.component';
 import { textOn } from './tags';
 
@@ -18,7 +18,7 @@ import { textOn } from './tags';
         '[class.hidden-tag]': 'tag().isHidden',
         '[attr.data-tag-id]': 'tag().id',
         '[style.--chip-bg]': 'color()?.hex ?? null',
-        '[style.--chip-text]': 'color() ? textOn(color()!.hex) : null',
+        '[style.--chip-text]': 'textColor()',
     },
     template: `
         @if (clickable()) {
@@ -55,12 +55,17 @@ export class TagChipComponent {
     readonly pick = output<TagSummary>();
     readonly remove = output<TagSummary>();
 
+    protected readonly Boolean = Boolean;
+
     protected readonly text = computed(() => this.label() ?? (this.tag().displayName || this.tag().name));
     protected readonly removeLabel = computed(() => $localize`Remove “${this.text()}:tag:”`);
     protected readonly color = computed(() => {
         const slug = this.tag().color;
         return slug ? (this.config.config()?.tagColors.find((color) => color.slug === slug) ?? null) : null;
     });
-    protected readonly textOn = textOn;
-    protected readonly Boolean = Boolean;
+    /** The text's color on the chip's: dark or light. */
+    protected readonly textColor = computed(() => {
+        const color = this.color();
+        return color ? textOn(color.hex) : null;
+    });
 }

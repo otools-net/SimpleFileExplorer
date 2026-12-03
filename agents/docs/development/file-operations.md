@@ -25,9 +25,9 @@ The rules every change to the library's files keeps: new folders and files, rena
   (`PathComparer`; `Photos2` is not under `Photos`) get the new prefix. Renaming a parent rewrites the deep rules.
   Case-only renames on Windows rewrite the stored path too. The root never moves.
 - Fail-safe order (disk and access database share no transaction), built in `FolderRuleService` (1.52.0):
-  1. `BeginMoveAsync(tenant, from, to, keepAccess, changedBy)` copies the subtree's rules to the new paths in one
-     `SaveChanges` (both protected; bumps `AccessChanges`) and returns a `FolderRuleMove` that **holds the space's
-     lock**: `await using` it;
+  1. `BeginMoveAsync(tenant, FolderMove(from, to), keepAccess, changedBy)` copies the subtree's rules to the new
+     paths in one `SaveChanges` (both protected; bumps `AccessChanges`) and returns a `FolderRuleMove` that **holds
+     the space's lock**: `await using` it;
   2. rename or move on disk;
   3. `move.CompleteAsync()` deletes the old paths' rules, or `move.AbortAsync()` deletes the copies (and pins).
   Disposing without either (an exception after the disk changed) only releases the lock: both sets stay. A crash
@@ -37,9 +37,9 @@ The rules every change to the library's files keeps: new folders and files, rena
 - Refused: the root, into itself, the same path, and any existing rule at or below the destination (stale rules of a
   folder that is gone would apply to the moved one: `Conflict`, remove or re-point them first).
 - Inheritance follows the new place: explicit rules move, inherited access comes from the new parent. Before moving,
-  `CompareMoveAsync(tenant, from, to)` gives each group, and each account with rules, whose level at the folder
-  changes (`FolderLevelChange`; null = an account without a say): anyone with `Gains` (Hidden → Read, Read → Write,
-  Guests included; an account at Hidden adds nothing) needs an explicit confirmation naming who gains what;
+  `CompareMoveAsync(tenant, FolderMove(from, to))` gives each group, and each account with rules, whose level at the
+  folder changes (`FolderLevelChange`; null = an account without a say): anyone with `Gains` (Hidden → Read,
+  Read → Write, Guests included; an account at Hidden adds nothing) needs an explicit confirmation naming who gains what;
   **Keep current access** (`keepAccess: true`) adds rules on the moved folder pinning each changed principal's
   previous level (an account without a say before gets Hidden). Comparing at the moved folder is enough: everything
   below either has its own rule (moved with it) or inherits the folder's level.

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input, signal, viewChild } from '@angular/core';
-import { Api } from '../core/api.service';
-import { TagDetails } from '../core/tag.models';
-import { ToastService } from '../core/toast.service';
+import { Api } from '../core/api/api.service';
+import { TagDetails } from '../core/models/tag.models';
+import { ToastService } from '../core/feedback/toast.service';
 import { IconComponent } from '../shared/icon.component';
 import { TagChipComponent } from './tag-chip.component';
 import { describeTag } from './tags';
@@ -48,13 +48,13 @@ let nextId = 0;
     templateUrl: './tag-picker.component.html',
 })
 export class TagPickerComponent {
+    private readonly api = inject(Api);
+    private readonly toasts = inject(ToastService);
+
     readonly placeholder = input('');
     readonly allowCreate = input(false);
     readonly exclude = input<() => ReadonlySet<number>>(() => new Set());
     readonly pick = input.required<(option: TagOption) => Promise<void>>();
-
-    private readonly api = inject(Api);
-    private readonly toasts = inject(ToastService);
     private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
 
     protected readonly listId = `tag-options-${++nextId}`;
@@ -74,7 +74,7 @@ export class TagPickerComponent {
         this.timer = setTimeout(() => this.refresh(), 150);
     }
 
-    async refresh(): Promise<void> {
+    protected async refresh(): Promise<void> {
         const input = this.input().nativeElement;
         const text = input.value.trim();
         const request = ++this.sequence;
@@ -111,12 +111,6 @@ export class TagPickerComponent {
         }
     }
 
-    private close(): void {
-        this.sequence++;
-        this.options.set([]);
-        this.active.set(-1);
-    }
-
     protected onBlur(): void {
         // When a press elsewhere takes the focus, collapsing the list right away would move what is under the
         // pointer before the release, and the click would miss its button: wait until the click is over.
@@ -151,6 +145,12 @@ export class TagPickerComponent {
             event.stopPropagation();
             this.close();
         }
+    }
+
+    private close(): void {
+        this.sequence++;
+        this.options.set([]);
+        this.active.set(-1);
     }
 
     private setActive(index: number): void {

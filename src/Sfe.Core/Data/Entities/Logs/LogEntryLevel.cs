@@ -7,11 +7,22 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public enum LogEntryLevel
 {
+    /// <summary>Step by step detail.</summary>
     Trace = 0,
+
+    /// <summary>Detail for finding a problem.</summary>
     Debug = 1,
+
+    /// <summary>What happened, in the normal course.</summary>
     Information = 2,
+
+    /// <summary>Something went wrong, and the server went on.</summary>
     Warning = 3,
+
+    /// <summary>Something failed.</summary>
     Error = 4,
+
+    /// <summary>The server or a library can't go on.</summary>
     Critical = 5,
 
     /// <summary>

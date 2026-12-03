@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
-import { ApiError } from '../../core/api.service';
-import { LibraryItem } from '../../core/models';
+import { ApiError } from '../../core/api/api.service';
+import { LibraryItem } from '../../core/models/models';
 import { SearchCoverage, SearchResults } from '../library.models';
 
 /** A place a search runs in: the library (`c` null) or a connection. */

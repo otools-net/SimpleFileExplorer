@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Otools.Net.Sfe.Core.Paths;
 
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>
 /// The library's file jobs (agents/docs/features/move-and-copy.md): their ids, the list the operations panel shows,
@@ -24,6 +24,7 @@ public sealed class JobBoard
                 .Select(j => j.View()),
         ];
 
+    /// <summary>The job <paramref name="id"/> as the operations panel shows it; null when there is none.</summary>
     public FileJobView? Find(int id) => _jobs.TryGetValue(id, out var job) ? job.View() : null;
 
     /// <summary>The job's task; for tests.</summary>
@@ -35,6 +36,7 @@ public sealed class JobBoard
     public bool Answer(int id, ConflictChoice choice, bool forAll) =>
         choice != ConflictChoice.Ask && _jobs.TryGetValue(id, out var job) && job.Answer(choice, forAll);
 
+    /// <summary>Stops the job <paramref name="id"/>; false when it is not running (or not there).</summary>
     public bool Cancel(int id)
     {
         if (!_jobs.TryGetValue(id, out var job) || job.State is FileJobState.Completed or FileJobState.Cancelled)

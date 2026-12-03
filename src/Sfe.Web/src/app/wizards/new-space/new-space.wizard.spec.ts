@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ApiError } from '../../core/api-error';
+import { ApiError } from '../../core/api/api-error';
 import { space } from '../../../testing/access';
 import {
     ApiMock,

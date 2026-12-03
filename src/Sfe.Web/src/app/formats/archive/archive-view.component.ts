@@ -11,88 +11,36 @@ import {
     Injector,
     input,
     signal,
-    Type,
     untracked,
     viewChild,
 } from '@angular/core';
-import { Api, API_BASE, ApiError } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { formatDate, formatSize } from '../../core/format';
-import { ArchiveItem } from '../../core/archive.models';
-import { LibraryItem } from '../../core/models';
-import { ArchiveAnswer, ArchiveListing } from '../format.models';
-import { pathToken } from '../../core/paths';
+import { ArchiveItem } from '../../core/models/archive.models';
+import { LibraryItem } from '../../core/models/models';
 import { Rights } from '../../core/rights';
-import { ToastService } from '../../core/toast.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { Dialogs } from '../../library/dialogs.service';
 import { ContextMenuDirective, MenuEntry, MenuTarget } from '../../menus/context-menu';
 import { OverflowItemDirective, OverflowMoreComponent, OverflowRowDirective } from '../../menus/overflow-row';
 import { VideoPlayerComponent } from '../../player/video-player.component';
 import { IconComponent } from '../../shared/icon.component';
-import { FILE_SOURCE, FileSource } from '../file-source';
-import { extensionOf, FILE_VIEW_HOST, FileFormat, FileViewHost, formatOf } from '../formats';
-import { quoted } from '../../files/file-dialog-texts';
+import { FILE_VIEW_HOST, FileFormat } from '../formats';
 import { VirtualRows } from '../virtual-rows';
+import { ArchivePasswordComponent } from './archive-password.component';
 import { archiveTexts, entryHint, entrySize, entrySizeHint, folderCounts, foundStatus } from './archive-texts';
+import { entryIcon, entryPath, entryUrl, entryWhere } from './archive-entries';
+import { ArchiveFind } from './archive-find';
+import { downloadEntry, newTabEntry, rowMenuEntries, rowMenuTarget, stepEntry } from './archive-menus';
+import { ArchiveEntryViewer } from './archive-entry-viewer';
+import { extractEntryChoice, extractFolderChoice } from './archive-extract';
+import { ArchiveFolders } from './archive-folders';
+import { tryPassword } from './archive-reading';
 
-/**
- * The first page of a folder, then larger ones while scrolling (keyset pages: one indexed range each on the server).
- */
-const FIRST_PAGE = 200;
-const NEXT_PAGE = 1000;
 /** Rows left below the screen when the next page is asked for. */
 const AHEAD = 60;
-/** How often the reading of a big archive's list is asked about. */
-const READING_POLL_MS = 600;
 const ROW_HEIGHT = 32;
-
-type ArchiveState = 'loading' | 'reading' | 'ready' | 'failed';
-
-/** A search's results so far: `next` goes on; `searching` while a page is asked for; `folder`: in that folder only. */
-interface Found {
-    query: string;
-    folder: number | null;
-    rows: ArchiveItem[];
-    next: string | null;
-    searching: boolean;
-}
-
-/** A search starts this long after the last key typed, with this many characters at least. */
-const FIND_DELAY_MS = 300;
-const FIND_MIN = 2;
-
-/**
- * The formats an entry is shown with in place (read only, read whole); others open in a tab (videos, audio) or
- * download.
- */
-const IN_PLACE: ReadonlySet<string> = new Set(['text', 'prose', 'markdown', 'json', 'csv', 'subtitles', 'pdf']);
-
-/** What the archive view shows by itself: pictures, videos (the app's player) and audio. */
-type Media = 'picture' | 'video' | 'audio';
-
-/**
- * An entry shown in place of the list: a picture, video or audio (`media`), or a format's view of it, reading it from
- * the archive.
- */
-interface Viewing {
-    entry: ArchiveItem;
-    media: Media | null;
-    /** Its row (previous / next go from it). */
-    index: number;
-    item: LibraryItem;
-    format: FileFormat | null;
-    component: Type<unknown> | null;
-    injector: Injector | null;
-    /** The document whose link opened it (Back returns there); null: opened from the list. */
-    back: Viewing | null;
-}
-
-/** What a folder shows: its first page (totals, trail, flags) and the rows loaded so far. */
-interface Shown {
-    listing: ArchiveListing;
-    rows: ArchiveItem[];
-    next: string | null;
-}
 
 /**
  * An archive (zip, 7z, rar, tar), explored without being unpacked (agents/docs/features/archive-reading.md): a folder
@@ -104,6 +52,7 @@ interface Shown {
     selector: 'sfe-archive-view',
     imports: [
         NgComponentOutlet,
+        ArchivePasswordComponent,
         VideoPlayerComponent,
         IconComponent,
         ContextMenuDirective,
@@ -120,31 +69,99 @@ interface Shown {
     templateUrl: './archive-view.component.html',
 })
 export class ArchiveViewComponent {
-    readonly item = input.required<LibraryItem>();
-    readonly format = input<FileFormat>();
-
     private readonly api = inject(Api);
     private readonly host = inject(FILE_VIEW_HOST);
     protected readonly config = inject(ConfigService);
     private readonly toasts = inject(ToastService);
     private readonly dialogs = inject(Dialogs);
+    private readonly injector = inject(Injector);
+
+    readonly item = input.required<LibraryItem>();
+    readonly format = input<FileFormat>();
     private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
     private readonly findBox = viewChild<ElementRef<HTMLInputElement>>('find');
     private readonly entryView = viewChild<ElementRef<HTMLElement>>('entryView');
-    private readonly injector = inject(Injector);
 
-    protected readonly state = signal<ArchiveState>('loading');
-    protected readonly read = signal(0);
-    protected readonly message = signal('');
-    protected readonly shown = signal<Shown | null>(null);
+    private readonly folders = new ArchiveFolders({
+        api: this.api,
+        toasts: this.toasts,
+        archivePath: () => this.item().path,
+        unlock: () => this.unlock(),
+        listed: (needsPassword) => {
+            if (needsPassword) this.asking.set(true);
+            this.selected.set(-1);
+            this.scroller().nativeElement.scrollTop = 0;
+        },
+    });
+    protected readonly state = this.folders.state;
+    protected readonly read = this.folders.read;
+    protected readonly message = this.folders.message;
+    protected readonly shown = this.folders.shown;
+    private readonly find = new ArchiveFind({
+        api: this.api,
+        toasts: this.toasts,
+        archivePath: () => this.item().path,
+        unlock: () => this.unlock(),
+        folderShown: () => this.shown()?.listing.folder.id ?? null,
+        started: () => {
+            this.selected.set(-1);
+            this.scroller().nativeElement.scrollTop = 0;
+        },
+        stopped: () => this.selected.set(-1),
+    });
     /** A search of the whole archive by name, while one is typed: its results replace the folder's rows. */
-    protected readonly found = signal<Found | null>(null);
+    protected readonly found = this.find.found;
     /** Find looks only right inside the folder shown (else in the whole archive). */
-    protected readonly findHere = signal(false);
-    protected readonly rows = computed(() => this.found()?.rows ?? this.shown()?.rows ?? []);
+    protected readonly findHere = this.find.here;
     protected readonly selected = signal(-1);
     protected readonly rowHeight = ROW_HEIGHT;
     protected readonly virtual = new VirtualRows(() => this.scroller()?.nativeElement ?? null, ROW_HEIGHT);
+    protected readonly texts = archiveTexts;
+
+    private readonly viewer = new ArchiveEntryViewer({
+        api: this.api,
+        toasts: this.toasts,
+        injector: this.injector,
+        fileHost: this.host,
+        archivePath: () => this.item().path,
+        unlock: () => this.unlock(),
+        canDownload: () => this.canDownload(),
+        rows: () => this.rows(),
+        pathIn: (entry) => entryPath(entry, this.found() !== null, this.shown()?.listing.path ?? null),
+        url: (entry, download) => this.entryUrl(entry, download),
+        entryView: () => this.entryView()?.nativeElement,
+        select: (index) => this.selected.set(index),
+        backToList: (index) => {
+            this.selected.set(index);
+            this.virtual.scrollTo(index);
+            this.scroller().nativeElement.focus({ preventScroll: true });
+        },
+    });
+    /** An entry shown in place of the list (Back: the list as it was). */
+    protected readonly viewing = this.viewer.viewing;
+    /** The video or audio shown can't be played: its download is offered. */
+    protected readonly cannotPlay = this.viewer.cannotPlay;
+
+    /** The unlock the password given answered: kept by this view only (never the password), sent with its requests. */
+    protected readonly unlock = signal<string | null>(null);
+    /** The password form shows: the list is encrypted, or a protected file was asked for. */
+    protected readonly asking = signal(false);
+    protected readonly unlocking = signal(false);
+    protected readonly showPassword = signal(false);
+    protected readonly passwordMessage = signal<string | null>(null);
+
+    protected readonly foundStatus = foundStatus;
+
+    protected readonly iconOf = entryIcon;
+    protected readonly titleOf = entryHint;
+    protected readonly sizeOf = entrySize;
+    protected readonly sizeTitle = entrySizeHint;
+    protected readonly countsOf = folderCounts;
+
+    protected readonly bytes = formatSize;
+    protected readonly date = formatDate;
+
+    protected readonly rows = computed(() => this.found()?.rows ?? this.shown()?.rows ?? []);
 
     /** The folder's rows in all (folders and entries right inside it), loaded or not. */
     protected readonly count = computed(() => {
@@ -170,76 +187,15 @@ export class ArchiveViewComponent {
             this.config.can(Rights.extractFiles) &&
             Boolean(this.dialogs.extract()),
     );
-    protected readonly texts = archiveTexts;
     protected readonly extractTitle = computed(() => archiveTexts.extractHint(this.parent() === undefined));
-    protected readonly extractEntry = (): MenuEntry => ({
-        id: 'extract',
-        label: archiveTexts.extract(),
-        icon: 'extract',
-        title: this.extractTitle(),
-        run: () => this.extractShown(),
-    });
-
-    /** An entry shown in place of the list (Back: the list as it was). */
-    protected readonly viewing = signal<Viewing | null>(null);
-    /**
-     * The video or audio shown can't be played (a format the browser doesn't read, too large unpacked): its download is
-     * offered.
-     */
-    protected readonly cannotPlay = signal(false);
-    protected readonly previousEntry = (): MenuEntry => ({
-        id: 'previous',
-        label: archiveTexts.previous(),
-        icon: 'up',
-        title: archiveTexts.previousHint(),
-        disabled: this.neighbour(-1) === null,
-        run: () => this.step(-1),
-    });
-    protected readonly nextEntry = (): MenuEntry => ({
-        id: 'next',
-        label: archiveTexts.next(),
-        icon: 'down',
-        title: archiveTexts.nextHint(),
-        disabled: this.neighbour(1) === null,
-        run: () => this.step(1),
-    });
-    protected readonly newTabEntry = (): MenuEntry => ({
-        id: 'newTab',
-        label: archiveTexts.newTab(),
-        icon: 'external',
-        title: archiveTexts.newTabHint(),
-        href: this.entryUrl(this.viewing()!.entry, false),
-        newTab: true,
-    });
-    protected readonly downloadEntry = (): MenuEntry => ({
-        id: 'download',
-        label: archiveTexts.download(),
-        icon: 'download',
-        title: archiveTexts.downloadHint(),
-        href: this.entryUrl(this.viewing()!.entry, true),
-    });
-    private readonly components = new Map<string, Promise<Type<unknown>>>();
-
-    /** The unlock the password given answered: kept by this view only (never the password), sent with its requests. */
-    protected readonly unlock = signal<string | null>(null);
-    /** The password form shows: the list is encrypted, or a protected file was asked for. */
-    protected readonly asking = signal(false);
-    protected readonly unlocking = signal(false);
-    protected readonly showPassword = signal(false);
-    protected readonly passwordMessage = signal<string | null>(null);
     protected readonly archiveDownload = computed(() =>
         this.canDownload() ? (this.config.urls()?.download(this.item().path) ?? null) : null,
     );
 
-    private abort: AbortController | null = null;
-    private loadingMore = false;
-    private findAbort: AbortController | null = null;
-    private findTimer: ReturnType<typeof setTimeout> | undefined;
-
     constructor() {
         afterNextRender(() => this.virtual.mount());
         inject(DestroyRef).onDestroy(() => {
-            this.abort?.abort();
+            this.folders.destroy();
             this.endFind();
             this.virtual.destroy();
         });
@@ -252,139 +208,66 @@ export class ArchiveViewComponent {
                 this.passwordMessage.set(null);
                 this.viewing.set(null);
                 this.endFind();
-                void this.open({});
+                void this.folders.open({});
             });
         });
         effect(() => this.virtual.setCount(this.count()));
         // More rows as they scroll in: the next page when the last rows drawn near the end of those loaded.
         effect(() => {
             const items = this.virtual.items();
-            const found = this.found();
-            if (found) {
-                if (
-                    found.next &&
-                    !found.searching &&
-                    items.length > 0 &&
-                    items[items.length - 1].index >= found.rows.length - AHEAD
-                )
-                    untracked(() => void this.search(found.query, found.next));
-                return;
-            }
-            const shown = this.shown();
-            if (!shown?.next || items.length === 0) return;
-            if (items[items.length - 1].index >= shown.rows.length - AHEAD) untracked(() => void this.loadMore());
+            const last = items.length > 0 ? items[items.length - 1].index : null;
+            if (this.found()) this.find.moreIfNear(last, AHEAD);
+            else this.folders.moreIfNear(last, AHEAD);
         });
     }
+
+    /** Typed in Find: the search starts after a pause; fewer than two characters, the folder again. */
+    protected readonly findTyped = (text: string): void => this.find.typed(text);
+    /** This folder only, or the whole archive: what is typed is looked for again at once. */
+    protected readonly toggleFindHere = (text: string): void => this.find.toggleHere(text);
+    protected readonly extractEntry = (): MenuEntry => ({
+        id: 'extract',
+        label: archiveTexts.extract(),
+        icon: 'extract',
+        title: this.extractTitle(),
+        run: () => this.extractShown(),
+    });
+    /** Back to the document whose link opened it, else to the list as it was, the entry's row selected. */
+    protected readonly closeEntry = (): void => this.viewer.close();
+    /** The row of the next entry shown in place, before (-1) or after (1) the one shown; null at an end. */
+    protected readonly neighbour = (direction: -1 | 1): number | null => this.viewer.neighbour(direction);
+    protected readonly step = (direction: -1 | 1): void => this.viewer.step(direction);
+    protected readonly previousEntry = (): MenuEntry => stepEntry(-1, this.viewer);
+    protected readonly nextEntry = (): MenuEntry => stepEntry(1, this.viewer);
+    // Offered only with an entry shown (the template's `viewing()` block).
+    protected readonly newTabEntry = (): MenuEntry => newTabEntry(this.shownUrl(false));
+    protected readonly downloadEntry = (): MenuEntry => downloadEntry(this.shownUrl(true));
 
     protected enter(folder: number | null): void {
         this.viewing.set(null);
         this.endFind();
-        void this.open({ folder });
-    }
-
-    /** Typed in Find: the search starts after a pause; fewer than two characters, the folder again. */
-    protected findTyped(text: string): void {
-        clearTimeout(this.findTimer);
-        const query = text.trim();
-        if (query.length < FIND_MIN) {
-            this.stopFind();
-            return;
-        }
-        this.findTimer = setTimeout(() => void this.search(query, null), FIND_DELAY_MS);
-    }
-
-    /** This folder only, or the whole archive: what is typed is looked for again at once. */
-    protected toggleFindHere(text: string): void {
-        this.findHere.update((here) => !here);
-        clearTimeout(this.findTimer);
-        const query = text.trim();
-        if (query.length >= FIND_MIN) void this.search(query, null);
+        void this.folders.open({ folder });
     }
 
     /** Back to the folder: the search stops and its box is emptied. */
     protected endFind(): void {
-        clearTimeout(this.findTimer);
         const box = this.findBox()?.nativeElement;
         if (box) box.value = '';
-        this.stopFind();
-    }
-
-    private stopFind(): void {
-        this.findAbort?.abort();
-        this.findAbort = null;
-        if (this.found()) {
-            this.found.set(null);
-            this.selected.set(-1);
-        }
+        this.find.stop();
     }
 
     /** A result's folder, opened (by its id: a deep one's path is shortened): the search ends. */
     protected showWhere(entry: ArchiveItem): void {
         this.endFind();
-        void this.open(entry.in != null ? { folder: entry.in } : entry.where ? { at: entry.where } : { folder: null });
-    }
-
-    /**
-     * A page of the search (`after`: the next one, added to those found). A page the server cut short with nothing
-     * found goes on at once; more come as the results scroll in.
-     */
-    private async search(query: string, after: string | null): Promise<void> {
-        if (!after) {
-            this.findAbort?.abort();
-            this.findAbort = new AbortController();
-            this.found.set({
-                query,
-                folder: this.findHere() ? (this.shown()?.listing.folder.id ?? null) : null,
-                rows: [],
-                next: null,
-                searching: true,
-            });
-            this.selected.set(-1);
-            this.scroller().nativeElement.scrollTop = 0;
-        } else {
-            this.found.update((found) => found && { ...found, searching: true });
-        }
-        const abort = this.findAbort!;
-        const folder = this.found()?.folder ?? null;
-        try {
-            for (let cursor = after; ;) {
-                const answer = await this.api.searchArchive(
-                    this.item().path,
-                    { q: query, ...(folder === null ? {} : { folder }), after: cursor, unlock: this.unlock() },
-                    abort.signal,
-                );
-                if (abort.signal.aborted) return;
-                if ('read' in answer) {
-                    await pause(READING_POLL_MS, abort.signal);
-                    continue;
-                }
-                const found = this.found();
-                if (!found || found.query !== query || found.folder !== folder) return;
-                this.found.set({
-                    query,
-                    folder,
-                    rows: [...found.rows, ...answer.items],
-                    next: answer.next,
-                    searching: answer.items.length === 0 && answer.next !== null,
-                });
-                if (answer.items.length > 0 || !answer.next) return;
-                cursor = answer.next;
-            }
-        } catch (error) {
-            if (abort.signal.aborted) return;
-            this.found.update((found) => found && { ...found, next: null, searching: false });
-            this.toasts.error(archiveTexts.searchFailed(error instanceof Error ? error.message : String(error)));
-        }
+        void this.folders.open(
+            entry.in != null ? { folder: entry.in } : entry.where ? { at: entry.where } : { folder: null },
+        );
     }
 
     /** A result's folder, short: deep down, its last two folders ("…/Day 2/Notes"); the title has it whole. */
     protected whereOf(entry: ArchiveItem): string {
-        const parts = entry.where ? entry.where.split('/') : [];
-        if (parts.length === 0) return this.item().name;
-        return parts.length > 3 ? `…/${parts.slice(-2).join('/')}` : entry.where!;
+        return entryWhere(entry, this.item().name);
     }
-
-    protected readonly foundStatus = foundStatus;
 
     protected goUp(): void {
         const parent = this.parent();
@@ -393,7 +276,7 @@ export class ArchiveViewComponent {
 
     protected goToPath(path: string): void {
         this.endFind();
-        void this.open({ at: path.trim().replace(/^\/+|\/+$/g, '') });
+        void this.folders.open({ at: path.trim().replace(/^\/+|\/+$/g, '') });
     }
 
     protected select(index: number): void {
@@ -404,7 +287,7 @@ export class ArchiveViewComponent {
         if (entry.kind === 'folder') this.enter(entry.id);
         else if (entry.kind === 'file' && this.canDownload() && entry.encrypted && !this.unlock())
             this.asking.set(true);
-        else if (this.inPlace(entry)) void this.show(entry, index);
+        else if (this.inPlace(entry)) void this.viewer.show(entry, index);
         else if (entry.kind === 'file' && this.canDownload())
             window.open(this.entryUrl(entry, false), '_blank', 'noopener');
     }
@@ -426,179 +309,11 @@ export class ArchiveViewComponent {
             return;
         event.preventDefault();
         this.select(index);
-        void this.show(entry, index);
-    }
-
-    /**
-     * How an entry is shown in place: a picture, a video (seeking in it when the zip stores it), audio, a format (text,
-     * PDF…), or null (a new tab, a download).
-     */
-    private placeOf(entry: ArchiveItem): FileFormat | Media | null {
-        if (entry.kind !== 'file' || !this.canDownload() || (entry.encrypted && !this.unlock())) return null;
-        if (entry.media) return entry.media === 'image' ? 'picture' : entry.media;
-        const format = formatOf(this.itemOf(entry));
-        return format && IN_PLACE.has(format.id) ? format : null;
-    }
-
-    /**
-     * A row's path in the archive: its folder's (the listing's, or a result's `where` when whole) and its name; null
-     * when unknown.
-     */
-    private pathIn(entry: ArchiveItem): string | null {
-        if (entry.at !== undefined) return entry.at;
-        const folder = this.found()
-            ? entry.where?.startsWith('…')
-                ? null
-                : (entry.where ?? null)
-            : (this.shown()?.listing.path ?? null);
-        return folder === null ? null : folder ? `${folder}/${entry.name}` : entry.name;
-    }
-
-    /** A file of the archive known by its path only (a link of a document): found by the server from it. */
-    private linked(path: string): ArchiveItem {
-        return {
-            kind: 'file',
-            id: 0,
-            name: path.slice(path.lastIndexOf('/') + 1),
-            size: 0,
-            packed: 0,
-            modified: null,
-            encrypted: false,
-            at: path,
-        };
+        void this.viewer.show(entry, index);
     }
 
     protected inPlace(entry: ArchiveItem): boolean {
-        return this.placeOf(entry) !== null;
-    }
-
-    /**
-     * The entry as the format views take it: its own path (positions remembered per entry), read through `FILE_SOURCE`.
-     */
-    private itemOf(entry: ArchiveItem): LibraryItem {
-        const name = entry.name;
-        const extension = extensionOf({ name } as LibraryItem);
-        return {
-            name,
-            path: `${this.item().path}#${entry.id > 0 ? entry.id : `at:${entry.at}`}`,
-            kind: entry.media ?? 'file',
-            extension: extension ? `.${extension}` : null,
-            size: entry.size,
-            modified: entry.modified,
-        };
-    }
-
-    /** Shows `entry` in place of the list; its format's view loaded on demand, reading it from the archive. */
-    private async show(shown: ArchiveItem, index: number, back: Viewing | null = null): Promise<void> {
-        const place = this.placeOf(shown);
-        if (!place) return;
-        const entry: ArchiveItem = { ...shown, at: this.pathIn(shown) };
-        const item = this.itemOf(entry);
-        this.cannotPlay.set(false);
-        if (typeof place === 'string') {
-            this.viewing.set({ entry, media: place, index, item, format: null, component: null, injector: null, back });
-            this.focusEntry();
-            return;
-        }
-        const injector = Injector.create({
-            providers: [
-                { provide: FILE_VIEW_HOST, useValue: this.entryHost },
-                { provide: FILE_SOURCE, useValue: this.entrySource(entry) },
-            ],
-            parent: this.injector,
-        });
-        const viewing: Viewing = { entry, media: null, index, item, format: place, component: null, injector, back };
-        this.viewing.set(viewing);
-        this.focusEntry();
-        if (!('load' in place.view)) return;
-        let loading = this.components.get(place.id);
-        if (!loading) this.components.set(place.id, (loading = place.view.load()));
-        try {
-            const component = await loading;
-            if (this.viewing() === viewing) this.viewing.set({ ...viewing, component });
-        } catch {
-            this.components.delete(place.id);
-            if (this.viewing() === viewing) {
-                this.viewing.set(null);
-                this.toasts.error(archiveTexts.viewerNotLoaded());
-            }
-        }
-    }
-
-    /** What an entry's view may do: read it (and save it with the right to download); never write. */
-    private readonly entryHost: FileViewHost = {
-        place: 'viewer',
-        can: (right) => (right === Rights.viewFiles || right === Rights.download) && this.host.can(right),
-        // A link of a document to another file of the archive: shown in its place, Back returning to the document.
-        open: (item) => void this.show(this.linked(item.path), -1, this.viewing()),
-    };
-
-    /** Reads `entry` from the archive, with the unlock given (the view's requests and addresses). */
-    private entrySource(entry: ArchiveItem): FileSource {
-        return {
-            library: false,
-            textFile: (_item, signal, encoding) =>
-                this.api.archiveText(
-                    this.item().path,
-                    entry.id > 0 ? entry.id : entry.at!,
-                    { encoding, unlock: this.unlock() },
-                    signal,
-                ),
-            original: () => this.entryUrl(entry, false),
-            download: () => (this.canDownload() ? this.entryUrl(entry, true) : null),
-            documents: {
-                path: entry.at ?? null,
-                links: {
-                    file: (path) => this.entryUrl(this.linked(path), false),
-                    view: (path) => this.entryUrl(this.linked(path), false),
-                    folder: (path) => this.entryUrl(this.linked(path), false),
-                    viewable: (path) => this.placeOf(this.linked(path)) !== null,
-                },
-            },
-        };
-    }
-
-    private focusEntry(): void {
-        setTimeout(() => this.entryView()?.nativeElement.focus({ preventScroll: true }));
-    }
-
-    /** Back to the document whose link opened it, else to the list as it was, the entry's row selected. */
-    protected closeEntry(): void {
-        const viewing = this.viewing();
-        if (!viewing) return;
-        this.cannotPlay.set(false);
-        if (viewing.back) {
-            this.viewing.set(viewing.back);
-            this.focusEntry();
-            return;
-        }
-        this.viewing.set(null);
-        this.selected.set(viewing.index);
-        this.virtual.scrollTo(viewing.index);
-        this.scroller().nativeElement.focus({ preventScroll: true });
-    }
-
-    /**
-     * The row of the next entry shown in place, before (-1) or after (1) the one shown, among the rows loaded; null at
-     * an end.
-     */
-    protected neighbour(direction: -1 | 1): number | null {
-        const viewing = this.viewing();
-        if (!viewing) return null;
-        const rows = this.rows();
-        if (viewing.index < 0) return null;
-        for (let index = viewing.index + direction; index >= 0 && index < rows.length; index += direction) {
-            if (rows[index] && this.inPlace(rows[index])) return index;
-        }
-        return null;
-    }
-
-    protected step(direction: -1 | 1): void {
-        const index = this.neighbour(direction);
-        if (index !== null) {
-            this.selected.set(index);
-            void this.show(this.rows()[index], index);
-        }
+        return this.viewer.placeOf(entry) !== null;
     }
 
     /** Tries `password` on the archive; once it opens, the folder shown is asked again with the unlock. */
@@ -607,55 +322,27 @@ export class ArchiveViewComponent {
         this.unlocking.set(true);
         this.passwordMessage.set(null);
         try {
-            for (;;) {
-                const answer = await this.api.unlockArchive(this.item().path, password);
-                if ('unlock' in answer) {
-                    this.unlock.set(answer.unlock);
-                    this.asking.set(false);
-                    await this.open({
-                        folder: this.shown()?.listing.needsPassword ? null : (this.shown()?.listing.folder.id ?? null),
-                    });
-                    return;
-                }
-                if (!('read' in answer)) {
-                    this.passwordMessage.set(answer.detail ?? archiveTexts.nothingLocked());
-                    return;
-                }
-                await pause(READING_POLL_MS, new AbortController().signal);
+            const answer = await tryPassword(this.api, this.item().path, password);
+            if ('problem' in answer) {
+                this.passwordMessage.set(answer.problem);
+                return;
             }
-        } catch (error) {
-            this.passwordMessage.set(
-                error instanceof ApiError && error.status === 429
-                    ? archiveTexts.tooManyTries()
-                    : error instanceof ApiError && error.type === 'wrong-password'
-                      ? archiveTexts.wrongPassword()
-                      : error instanceof Error
-                        ? error.message
-                        : String(error),
-            );
+            this.unlock.set(answer.unlock);
+            this.asking.set(false);
+            await this.folders.open({
+                folder: this.shown()?.listing.needsPassword ? null : (this.shown()?.listing.folder.id ?? null),
+            });
         } finally {
             this.unlocking.set(false);
         }
     }
 
     protected onKeydown(event: KeyboardEvent): void {
-        const target = event.target as HTMLElement;
-        const viewing = this.viewing();
-        if (viewing) {
-            // The entry's view keeps its keys (an editor, a find box); the bar and a picture: Esc back, ← → the files
-            // around.
-            if (event.defaultPrevented || target.closest('input, textarea, [contenteditable="true"], .cm-editor'))
-                return;
-            if (event.key === 'Escape') {
-                event.preventDefault();
-                this.closeEntry();
-            } else if (viewing.media === 'picture' && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
-                event.preventDefault();
-                this.step(event.key === 'ArrowLeft' ? -1 : 1);
-            }
+        if (this.viewing()) {
+            this.viewer.onKeydown(event);
             return;
         }
-        if (target.closest('input')) return;
+        if ((event.target as HTMLElement).closest('input')) return;
         const rows = this.rows();
         if (event.key === 'Backspace' && this.parent() !== undefined) {
             event.preventDefault();
@@ -676,213 +363,37 @@ export class ArchiveViewComponent {
      * download.
      */
     protected entryUrl(entry: ArchiveItem, download: boolean): string {
-        const query = new URLSearchParams();
-        if (download) query.set('download', 'true');
-        if (this.unlock()) query.set('unlock', this.unlock()!);
-        const search = query.toString();
-        const which =
-            entry.id > 0
-                ? `${entry.id}/${encodeURIComponent(entry.name)}`
-                : `at/${(entry.at ?? '').split('/').map(encodeURIComponent).join('/')}`;
-        return `${API_BASE}files/explore/entry/${pathToken(this.item().path)}/${which}${search ? '?' + search : ''}`;
+        return entryUrl(this.item().path, entry, download, this.unlock());
     }
 
     /** Extract…: the folder shown (the whole archive at its top), into a folder of the library picked in the dialog. */
     protected extractShown(): void {
         const listing = this.shown()?.listing;
-        const item = this.item();
         if (!listing) return;
         const top = this.parent() === undefined;
-        this.dialogs.extract()?.open({
-            path: item.path,
-            name: item.name,
-            unlock: this.unlock(),
-            folders: top ? undefined : [listing.folder.id],
-            what: top ? undefined : quoted(listing.folder.name),
-        });
-    }
-
-    /** Extract…: one entry (a folder with what it holds, or a file). */
-    protected extractOne(entry: ArchiveItem): void {
-        const item = this.item();
-        this.dialogs.extract()?.open({
-            path: item.path,
-            name: item.name,
-            unlock: this.unlock(),
-            what: quoted(entry.name),
-            folders: entry.kind === 'folder' ? [entry.id] : undefined,
-            files: entry.kind === 'folder' ? undefined : [entry.id],
-        });
+        this.dialogs.extract()?.open(extractFolderChoice(this.item(), top ? null : listing.folder, this.unlock()));
     }
 
     protected menuOf(entry: ArchiveItem): MenuTarget | null {
-        const entries: MenuEntry[] = [];
-        if (entry.kind === 'folder')
-            entries.push({
-                id: 'open',
-                label: archiveTexts.open(),
-                icon: 'folder',
-                title: archiveTexts.openFolderHint(),
-                run: () => this.enter(entry.id),
-            });
-        else if (this.inPlace(entry))
-            entries.push({
-                id: 'open',
-                label: archiveTexts.open(),
-                icon: 'file',
-                title: archiveTexts.showHereHint(),
-                run: () => this.activate(entry),
-            });
-        else if (entry.kind === 'file' && this.canDownload() && (!entry.encrypted || this.unlock())) {
-            entries.push({
-                id: 'newTab',
-                label: archiveTexts.newTab(),
-                icon: 'external',
-                title: archiveTexts.newTabHint(),
-                href: this.entryUrl(entry, false),
-                newTab: true,
-            });
-            entries.push({
-                id: 'download',
-                label: archiveTexts.download(),
-                icon: 'download',
-                title: archiveTexts.downloadHint(),
-                href: this.entryUrl(entry, true),
-            });
-        }
-        if ((entry.kind === 'folder' || entry.kind === 'file') && this.canExtract())
-            entries.push({
-                id: 'extract',
-                label: archiveTexts.extract(),
-                icon: 'extract',
-                title: archiveTexts.extractOneHint(entry.name),
-                run: () => this.extractOne(entry),
-            });
-        return entries.length
-            ? { kind: 'file', key: `archive:${this.item().path}:${entry.id}`, name: entry.name, entries: () => entries }
-            : null;
+        const entries = rowMenuEntries(entry, {
+            inPlace: (row) => this.inPlace(row),
+            canFetch: (row) => this.canDownload() && (!row.encrypted || Boolean(this.unlock())),
+            canExtract: () => this.canExtract(),
+            url: (row, download) => this.entryUrl(row, download),
+            enter: (folder) => this.enter(folder),
+            activate: (row) => this.activate(row),
+            extractOne: (row) => this.extractOne(row),
+        });
+        return entries.length ? rowMenuTarget(this.item().path, entry, entries) : null;
     }
 
-    protected iconOf(entry: ArchiveItem): string {
-        if (entry.kind === 'folder') return 'folder';
-        if (entry.kind !== 'file') return 'external';
-        const extension = entry.name.slice(entry.name.lastIndexOf('.') + 1).toLowerCase();
-        if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'bmp'].includes(extension)) return 'image';
-        if (['mp4', 'webm', 'mkv', 'mov', 'avi'].includes(extension)) return 'video';
-        if (['mp3', 'flac', 'ogg', 'wav', 'm4a', 'opus'].includes(extension)) return 'audio';
-        return 'file';
+    private shownUrl(download: boolean): string {
+        const shown = this.viewing();
+        return shown ? this.entryUrl(shown.entry, download) : '';
     }
 
-    protected readonly titleOf = entryHint;
-    protected readonly sizeOf = entrySize;
-    protected readonly sizeTitle = entrySizeHint;
-    protected readonly countsOf = folderCounts;
-
-    protected bytes(bytes: number): string {
-        return formatSize(bytes);
+    /** Extract…: one entry (a folder with what it holds, or a file). */
+    private extractOne(entry: ArchiveItem): void {
+        this.dialogs.extract()?.open(extractEntryChoice(this.item(), entry, this.unlock()));
     }
-
-    protected date(value: string | null): string {
-        return formatDate(value);
-    }
-
-    /** Shows a folder (or the root): asks until the archive's list is read, then its first page. */
-    private async open(where: { folder?: number | null; at?: string | null }): Promise<void> {
-        this.abort?.abort();
-        const abort = (this.abort = new AbortController());
-        this.loadingMore = false;
-        if (!this.shown()) this.state.set('loading');
-        try {
-            for (;;) {
-                const answer = await this.api.exploreArchive(
-                    this.item().path,
-                    { ...where, limit: FIRST_PAGE, unlock: this.unlock() },
-                    abort.signal,
-                );
-                if (abort.signal.aborted) return;
-                if (isListing(answer)) {
-                    this.shown.set({ listing: answer, rows: answer.items, next: answer.next });
-                    if (answer.needsPassword) this.asking.set(true);
-                    this.selected.set(-1);
-                    this.state.set('ready');
-                    this.scroller().nativeElement.scrollTop = 0;
-                    return;
-                }
-                if (!isReading(answer)) {
-                    this.fail(answer.detail ?? archiveTexts.cannotExplore());
-                    return;
-                }
-                this.state.set('reading');
-                this.read.set(answer.read);
-                await pause(READING_POLL_MS, abort.signal);
-            }
-        } catch (error) {
-            if (abort.signal.aborted) return;
-            this.fail(
-                error instanceof ApiError && error.status === 404
-                    ? archiveTexts.noSuchFolder()
-                    : error instanceof Error
-                      ? error.message
-                      : String(error),
-            );
-        }
-    }
-
-    private async loadMore(): Promise<void> {
-        const shown = this.shown();
-        if (!shown?.next || this.loadingMore) return;
-        this.loadingMore = true;
-        const abort = this.abort;
-        try {
-            const answer = await this.api.exploreArchive(
-                this.item().path,
-                { folder: shown.listing.folder.id, after: shown.next, limit: NEXT_PAGE, unlock: this.unlock() },
-                abort?.signal,
-            );
-            if (abort?.signal.aborted || this.shown() !== shown || !isListing(answer)) return;
-            this.shown.set({ listing: shown.listing, rows: [...shown.rows, ...answer.items], next: answer.next });
-        } catch {
-            // The next scroll asks again.
-        } finally {
-            this.loadingMore = false;
-        }
-    }
-
-    /**
-     * Nothing shown yet: the view says why. A folder that isn't there (Go to): the one shown stays, and a toast says
-     * so.
-     */
-    private fail(message: string): void {
-        if (this.shown()) {
-            this.state.set('ready');
-            this.toasts.error(message);
-            return;
-        }
-        this.message.set(message);
-        this.state.set('failed');
-    }
-}
-
-function isListing(answer: ArchiveAnswer): answer is ArchiveListing {
-    return 'items' in answer;
-}
-
-function isReading(answer: ArchiveAnswer): answer is { read: number } {
-    return 'read' in answer;
-}
-
-/** Waits `ms`, longer while the tab is hidden (nothing is asked then: battery). */
-function pause(ms: number, signal: AbortSignal): Promise<void> {
-    return new Promise((resolve) => {
-        const done = () => {
-            document.removeEventListener('visibilitychange', check);
-            signal.removeEventListener('abort', done);
-            resolve();
-        };
-        const check = () => {
-            if (!document.hidden) done();
-        };
-        signal.addEventListener('abort', done, { once: true });
-        setTimeout(() => (document.hidden ? document.addEventListener('visibilitychange', check) : done()), ms);
-    });
 }

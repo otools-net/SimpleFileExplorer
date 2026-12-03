@@ -40,6 +40,7 @@ public sealed class ListingIndexer : IDisposable
         new BoundedChannelOptions(MaxQueued) { FullMode = BoundedChannelFullMode.DropWrite, SingleReader = true }
     );
 
+    /// <summary>Starts the background loop that indexes the folders queued.</summary>
     public ListingIndexer(
         DirectoryIndexer indexer,
         ScanCoordinator scans,
@@ -125,15 +126,8 @@ public sealed class ListingIndexer : IDisposable
         }
 
         var progress = new ScanProgress();
-        try
-        {
-            await _indexer.IndexAsync(folder, recursive: false, progress, cancellationToken);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _logger.LogWarning(ex, "Indexing the listed folder {Folder} failed", folder);
+        if (!await TryIndexFolderAsync(folder, progress, cancellationToken))
             return false;
-        }
 
         if (progress.Files == 0 && progress.Removed == 0)
             return false;
@@ -147,6 +141,26 @@ public sealed class ListingIndexer : IDisposable
         return true;
     }
 
+    /// <summary>The folder indexed, not its sub-folders; false when that failed (logged).</summary>
+    private async Task<bool> TryIndexFolderAsync(
+        string folder,
+        ScanProgress progress,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            await _indexer.IndexAsync(folder, recursive: false, progress, cancellationToken);
+            return true;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Indexing the listed folder {Folder} failed", folder);
+            return false;
+        }
+    }
+
+    /// <summary>Stops the background loop; folders still queued are left.</summary>
     public void Dispose()
     {
         _queue.Writer.TryComplete();

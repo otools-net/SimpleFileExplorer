@@ -1,19 +1,34 @@
 # C# client library
 
-`Sfe.Client` is a .NET package for programs that work with an SFE server: list, read, upload, move, copy and delete
+`Otools.Net.Sfe.Client` is a .NET package for programs that work with an SFE server: list, read, upload, move, copy and delete
 files (in the library and in its [connections](../administration/connections.md)), search the index and tag files, without knowing the [API](api.md)'s routes, headers, upload chunks or job
 polling. It targets `netstandard2.0` (.NET Framework 4.6.2 and later, .NET Core, Mono) and `net8.0` and later.
 
-## Installing it from the release
+## Installing it
 
-The package is not on nuget.org: it comes with each SFE release, next to the portable packages, as
-`Sfe.Client.<version>.nupkg` (and `Sfe.Client.<version>.snupkg`, its symbols for the debugger). Put both in a folder,
-then add that folder as a package source and the package to your project:
+The package is on nuget.org, from version 2.0.0. Add it to your project with this command:
+
+```sh
+dotnet add package Otools.Net.Sfe.Client
+```
+
+Use the version of the package that matches the version of your SFE server. The package comes with its symbols for
+the debugger, with SourceLink, so a debugger can step into the library's code. The debugger reads that code from
+GitHub, at the commit that the package was built from.
+
+Each SFE release also has the package in its files, next to the portable packages:
+`Otools.Net.Sfe.Client.<version>.nupkg`, and `Otools.Net.Sfe.Client.<version>.snupkg` for the symbols. If you
+can't reach nuget.org, put both files in a folder, then add that folder as a package source and the package to your
+project:
 
 ```sh
 dotnet nuget add source C:\Packages\sfe --name sfe-local
-dotnet add package Sfe.Client
+dotnet add package Otools.Net.Sfe.Client
 ```
+
+Before 2.0 the package was named `Sfe.Client` (`Sfe.Client.<version>.nupkg` in the release), with the same
+namespace: a project moving to 2.0 replaces its reference to `Sfe.Client` with `Otools.Net.Sfe.Client`, its code
+unchanged.
 
 Built from the source, `build/build.ps1` (or `build/build.sh`) leaves it in `artifacts/`; `dotnet pack
 src/Sfe.Client -c Release -o <folder>` makes only the package.

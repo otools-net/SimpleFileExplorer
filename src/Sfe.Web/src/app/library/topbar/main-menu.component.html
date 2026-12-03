@@ -14,7 +14,7 @@
     }
 </button>
 <div class="popover menu-list" id="menu" role="menu" [hidden]="!isOpen()">
-    @if (accountVisible()) {
+    @if (accountVisible() && user(); as account) {
         <a
             class="menu-account"
             role="menuitem"
@@ -27,7 +27,7 @@
         >
             <svg sfeIcon="user"></svg>
             <span>
-                {{ user()!.displayName || user()!.userName }}
+                {{ account.displayName || account.userName }}
                 <small>{{ config()?.tenant?.name }}</small>
             </span>
         </a>

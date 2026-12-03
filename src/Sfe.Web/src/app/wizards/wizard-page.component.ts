@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal, v
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
-import { redirected } from '../core/api.service';
+import { redirected } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { ThemeService } from '../core/theme.service';
+import { ThemeService } from '../core/browser/theme.service';
 import { EmptyStateComponent } from '../shared/empty-state.component';
 import { IconComponent } from '../shared/icon.component';
 import { WizardComponent } from './wizard.component';
@@ -48,18 +48,20 @@ export class WizardPageComponent implements OnInit {
     private readonly theme = inject(ThemeService);
     private readonly router = inject(Router);
     private readonly title = inject(Title);
-    private readonly params = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
+
     private readonly wizard = viewChild(WizardComponent);
+
+    private readonly params = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
+    protected readonly definition = signal<WizardDefinition<unknown> | null>(null);
+    protected readonly problem = signal<string | null>(null);
+    protected readonly backHint = $localize`Back to the administration`;
 
     protected readonly entry = computed(() => findWizard(this.params().get('id')));
     /** What another site sent back after the wizard's Finish left for it (`made=7`): the query besides `id`. */
     protected readonly returned = computed(() => {
         const params = this.params();
-        return Object.fromEntries(params.keys.filter((key) => key !== 'id').map((key) => [key, params.get(key)!]));
+        return Object.fromEntries(params.keys.filter((key) => key !== 'id').map((key) => [key, params.get(key) ?? '']));
     });
-    protected readonly definition = signal<WizardDefinition<unknown> | null>(null);
-    protected readonly problem = signal<string | null>(null);
-    protected readonly backHint = $localize`Back to the administration`;
 
     async ngOnInit(): Promise<void> {
         const entry = this.entry();
@@ -76,14 +78,14 @@ export class WizardPageComponent implements OnInit {
         }
     }
 
-    /** The route's guard: asks before losing what was chosen. */
-    canLeave(): boolean {
-        return this.wizard()?.canLeave() ?? true;
-    }
-
     /** Back to the administration page the wizard belongs to. */
     protected leave(): void {
         const home = this.entry()?.home;
         void this.router.navigate(['/admin'], { queryParams: { section: home?.section, page: home?.page } });
+    }
+
+    /** The route's guard: asks before losing what was chosen. */
+    private canLeave(): boolean {
+        return this.wizard()?.canLeave() ?? true;
     }
 }

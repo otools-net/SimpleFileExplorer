@@ -1,0 +1,137 @@
+/* The colours and sizes every page reads, dark by default, then light. */
+:root {
+    --bg: #0f1115;
+    --surface: #171a21;
+    --surface-2: #1e222b;
+    --surface-3: #272c37;
+    --border: #2c313c;
+    --text: #e6e8ec;
+    --text-muted: #9aa1ad;
+    --accent: #f5b544;
+    --accent-contrast: #1b1406;
+    --folder: #f5b544;
+    --image: #6cc4a1;
+    --video: #7aa7ff;
+    --audio: #d48cf0;
+    --file: #9aa1ad;
+    --danger: #ff6b6b;
+    --copied: #5ec8e5;
+    --mark-bg: rgb(245 181 68 / 0.28);
+    --mark-text: inherit;
+    --shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-xs: 6px;
+    --radius-2xs: 4px;
+    --radius-3xs: 3px;
+    --radius-4xs: 2px;
+    /* Counts and small badges. */
+    --radius-badge: 9px;
+    /* Fully rounded ends: chips, pills, round buttons. */
+    --radius-pill: 999px;
+    /* A sheet rising from the bottom of a phone's screen. */
+    --radius-sheet: var(--radius) var(--radius) 0 0;
+    --duration-short: 0.15s;
+    --duration-medium: 0.2s;
+    --duration-long: 0.25s;
+    /* Menus, popovers and phone sheets above the page. */
+    --layer-popover: 60;
+    /* Panels floating over the listing (operations, scroll progress). */
+    --layer-floating: 21;
+    --topbar-h: 60px;
+    /* The compact location bar shown under the top bar once the location header has scrolled away. */
+    --location-strip-h: 38px;
+    --tile-min: 210px;
+    --font: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', sans-serif;
+    --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    color-scheme: dark;
+}
+
+/* Set by public/theme-boot.js and ThemeService from the browser's choice, the server default or the device's mode. */
+:root[data-theme='light'] {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f0f2f5;
+    --surface-3: #e5e8ed;
+    --border: #dde1e7;
+    --text: #1d2129;
+    --text-muted: #5f6774;
+    --accent: #c9860f;
+    --accent-contrast: #ffffff;
+    --folder: #d99a1e;
+    --image: #22936b;
+    --video: #2f6fe0;
+    --audio: #9c4fc2;
+    --file: #6b7380;
+    --copied: #0e8fb3;
+    --mark-bg: rgb(245 181 68 / 0.45);
+    --shadow: 0 10px 30px rgb(15 20 30 / 0.14);
+    color-scheme: light;
+}
+
+/*
+ * Values made from the theme's colours: defined on the root, where both themes set those colours, so they follow
+ * the theme.
+ */
+:root {
+    --success: #4caf7d;
+    /* Borders drawing the eye: a card hovered, a confirmation, a form being filled. */
+    --accent-border: color-mix(in srgb, var(--accent) 45%, var(--border));
+    /* A pressed toggle, a running task's card. */
+    --accent-border-strong: color-mix(in srgb, var(--accent) 55%, var(--border));
+    /* Progress tracks and chosen chips. */
+    --accent-tint: color-mix(in srgb, var(--accent) 18%, transparent);
+    /* What is happening now: a running task, a result found, the focus ring of search fields. */
+    --accent-glow: color-mix(in srgb, var(--accent) 22%, transparent);
+    --danger-tint: color-mix(in srgb, var(--danger) 18%, transparent);
+    /* Log entries and levels that are errors. */
+    --danger-tint-light: color-mix(in srgb, var(--danger) 16%, transparent);
+    /* Cards and forms set off from the page. */
+    --surface-card: color-mix(in srgb, var(--surface-2) 45%, var(--surface));
+    /* The head of a row of a list hovered (log entries, task runs). */
+    --row-hover: color-mix(in srgb, var(--surface-3) 45%, transparent);
+    /* Bars the listing scrolls under. */
+    --bar-glass: color-mix(in srgb, var(--bg) 82%, transparent);
+    --focus-ring: 0 0 0 3px var(--accent-glow);
+    /* The item selected, on its thumbnail. */
+    --selected-ring: 0 0 0 2px var(--accent);
+    /* A count or a dot set off from what it sits on. */
+    --badge-ring: 0 0 0 2px var(--bg);
+}
+
+/* Over pictures and video, and on the viewer's and the editor's dark stage: the same in both themes. */
+:root {
+    /* Text, icons and outlines drawn over a picture, a video or a dark shade. */
+    --on-media: #fff;
+    --media-black: #000;
+    /* Round buttons over a thumbnail or a video, and hovered. */
+    --media-button: rgb(0 0 0 / 0.55);
+    --media-button-hover: rgb(0 0 0 / 0.75);
+    /* Badges and marks on a thumbnail. */
+    --media-mark: rgb(0 0 0 / 0.62);
+    /* The selection box on a thumbnail, and its shadow. */
+    --media-select: rgb(0 0 0 / 0.45);
+    --media-select-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+    /* Bars over a video or a picture: the player's speed badge, the viewer's title bar. */
+    --media-bar-shade: rgb(0 0 0 / 0.6);
+    /* Small controls over a picture: crop handles, the viewer's arrows on phones. */
+    --media-control-shade: rgb(0 0 0 / 0.35);
+    /* Under the player's controls and its preview time. */
+    --player-shade: rgb(0 0 0 / 0.75);
+    --player-button-hover: rgb(255 255 255 / 0.15);
+    --stage-text: #f2f3f5;
+    --stage-muted: #a9afba;
+    /* The labels of the editor's panel. */
+    --stage-label: #c4c9d2;
+    /* The editor's darkest grey: lists, the checkerboard behind transparent pictures. */
+    --stage-panel: #1d1f23;
+    /* Lines and buttons at rest on the stage. */
+    --stage-tint: rgb(255 255 255 / 0.08);
+    /* A choice of the editor's panel, its border and hovered. */
+    --stage-choice: rgb(255 255 255 / 0.12);
+    /* The border of the editor's buttons. */
+    --stage-edge: rgb(255 255 255 / 0.16);
+    /* Buttons hovered on the stage, the player's seek hints. */
+    --stage-tint-hover: rgb(255 255 255 / 0.18);
+    --stage-shadow: 0 20px 60px rgb(0 0 0 / 0.6);
+}

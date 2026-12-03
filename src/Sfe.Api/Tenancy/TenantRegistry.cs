@@ -67,6 +67,7 @@ public sealed class TenantRegistry(
             await host.DisposeAsync();
     }
 
+    /// <inheritdoc/>
     public Task StartAsync(CancellationToken cancellationToken) =>
         migration.IsBlocking ? Task.CompletedTask : StartLibrariesAsync(cancellationToken);
 
@@ -75,16 +76,21 @@ public sealed class TenantRegistry(
     {
         foreach (var tenant in await accounts.GetTenantsAsync(cancellationToken))
         {
-            if (tenant.Disabled)
-                continue;
-            try
-            {
-                await GetAsync(tenant.Id, cancellationToken);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                logger.LogError(ex, "The library {Library} cannot start", tenant.Name);
-            }
+            if (!tenant.Disabled)
+                await TryStartAsync(tenant, cancellationToken);
+        }
+    }
+
+    /// <summary>One library started; a failure is logged and the others start all the same.</summary>
+    private async Task TryStartAsync(TenantInfo tenant, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await GetAsync(tenant.Id, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "The library {Library} cannot start", tenant.Name);
         }
     }
 
@@ -100,12 +106,14 @@ public sealed class TenantRegistry(
             await StartLibrariesAsync(cancellationToken);
     }
 
+    /// <inheritdoc/>
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         foreach (var id in _hosts.Keys.ToList())
             await StopAsync(id);
     }
 
+    /// <inheritdoc/>
     public async ValueTask DisposeAsync()
     {
         await StopAsync(CancellationToken.None);

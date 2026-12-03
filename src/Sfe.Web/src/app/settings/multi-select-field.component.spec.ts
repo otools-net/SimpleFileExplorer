@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ApiMock, mockApi, settle, testProviders } from '../../testing/fakes';
-import { ProviderSetup } from '../core/connection.models';
+import { ProviderSetup } from '../core/models/connection.models';
 import { MultiSelectField, MultiSelectFieldComponent } from './multi-select-field.component';
 
 const KINDS: MultiSelectField = {

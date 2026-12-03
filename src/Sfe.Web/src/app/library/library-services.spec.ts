@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { Api, ApiError } from '../core/api.service';
+import { Api, ApiError } from '../core/api/api.service';
 import { ScanStatus, TagSidebar } from './library.models';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { waitForTrickplay } from '../trickplay/trickplay';
 import {
     ApiMock,

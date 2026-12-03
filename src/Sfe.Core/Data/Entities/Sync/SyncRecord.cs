@@ -7,9 +7,13 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class SyncRecord
 {
+    /// <summary>The row's id.</summary>
     public long Id { get; set; }
 
+    /// <summary>The sync job.</summary>
     public int JobId { get; set; }
+
+    /// <summary>The sync job.</summary>
     public SyncJob? Job { get; set; }
 
     /// <summary>The file's folder, relative to the job's folders (the same on both sides; "" for their root).</summary>
@@ -18,6 +22,7 @@ public sealed class SyncRecord
     /// <summary>The file's name, as the source spells it.</summary>
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>The source file's size in bytes, as it was read.</summary>
     public long SourceSize { get; set; }
 
     /// <summary>UTC; null when the source keeps none.</summary>
@@ -26,6 +31,7 @@ public sealed class SyncRecord
     /// <summary>The source's content hash (of its own kind); null when it gives none.</summary>
     public string? SourceHash { get; set; }
 
+    /// <summary>The target file's size in bytes, as it was written.</summary>
     public long TargetSize { get; set; }
 
     /// <summary>UTC; null when the target keeps none.</summary>

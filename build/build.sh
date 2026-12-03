@@ -7,7 +7,7 @@
 #
 #   linux    artifacts/SFE-<version>-x86_64.AppImage (default target)
 #   windows  artifacts/SFE-<version>-win-x64.zip (cross-published; needs `zip`; not smoke-tested here)
-#   every target also packs the C# client library: artifacts/Sfe.Client.<version>.nupkg and .snupkg
+#   every target also packs the C# client library: artifacts/Otools.Net.Sfe.Client.<version>.nupkg and .snupkg
 #
 # Needs the .NET 10 SDK, Node.js (npm builds the web client) and curl (appimagetool is downloaded once into artifacts/tools).
 set -euo pipefail
@@ -63,17 +63,17 @@ RESULTS=()
 # The C# client library: the same version as the app, whatever the target (agents/docs/features/client-library.md).
 echo "==> Pack Sfe.Client"
 dotnet pack "$REPO/src/Sfe.Client/Sfe.Client.csproj" -c Release "-p:Version=$VERSION" -o "$ARTIFACTS" --nologo
-RESULTS+=("$ARTIFACTS/Sfe.Client.$VERSION.nupkg" "$ARTIFACTS/Sfe.Client.$VERSION.snupkg")
+RESULTS+=("$ARTIFACTS/Otools.Net.Sfe.Client.$VERSION.nupkg" "$ARTIFACTS/Otools.Net.Sfe.Client.$VERSION.snupkg")
 
 if [ "$TARGET" = linux ] || [ "$TARGET" = all ]; then
     PUBLISH="$(publish linux-x64)"
     APPIMAGE="$ARTIFACTS/SFE-$VERSION-x86_64.AppImage"
     echo "==> AppImage"
-    "$REPO/build/linux/make-appimage.sh" "$PUBLISH" "$APPIMAGE" "$VERSION"
+    bash "$REPO/build/linux/make-appimage.sh" "$PUBLISH" "$APPIMAGE" "$VERSION"
     RESULTS+=("$APPIMAGE")
     if [ "$SKIP_SMOKE" = 0 ]; then
         echo "==> Smoke test AppImage"
-        "$REPO/build/linux/smoke-test.sh" "$APPIMAGE"
+        bash "$REPO/build/linux/smoke-test.sh" "$APPIMAGE"
     fi
 fi
 

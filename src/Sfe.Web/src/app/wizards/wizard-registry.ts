@@ -1,4 +1,4 @@
-import type { ServerMode } from '../core/access.models';
+import type { ServerMode } from '../core/models/access.models';
 import { Right, Rights } from '../core/rights';
 import type { WizardDefinition } from './wizard-definition';
 

@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "Sfe.Api | v1",
-    "version": "1.86.0"
+    "version": "2.0.0-rc.1"
   },
   "servers": [
     {
@@ -16,6 +16,7 @@
           "Session"
         ],
         "summary": "Whether the server still needs its first administrator, and whether its environment gives the setup code.",
+        "description": "`hosting` is told only while the setup can be used (`available`) or to a signed-in caller; otherwise `other`.",
         "operationId": "GetSetup",
         "responses": {
           "200": {
@@ -246,7 +247,7 @@
           "Session"
         ],
         "summary": "Whether the install waits for its update to this version, with the changes since its version.",
-        "description": "While an update is due (`required`, `running`, `failed`), or the install belongs to a later version\n(`newer`), every other route answers 503 `migration-required`. `log` and the text of `error` name\nfolders and servers: they are given only with the setup code in the header `X-SFE-Setup-Code` (as the\nupdate page sends it once typed); without it `log` is empty and `error` only says that there is one.",
+        "description": "While an update is due (`required`, `running`, `failed`), or the install belongs to a later version\n(`newer`), every other route answers 503 `migration-required`. `log` and the text of `error` name\nfolders and servers: they are given only with the setup code in the header `X-SFE-Setup-Code` (as the\nupdate page sends it once typed); without it `log` is empty and `error` only says that there is one.\n`appVersion`, `databaseVersion` and `hosting` are told only while an update is due or the install is\n`newer`, with the setup code, or to a signed-in caller; otherwise `\"\"`, null and `other`.",
         "operationId": "GetMigration",
         "parameters": [
           {
@@ -712,6 +713,115 @@
         "x-sfe-session-only": true
       }
     },
+    "/api/v1/session/sign-out-everywhere": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Ends every other session of the signed-in account; this one is renewed.",
+        "description": "Its other browsers and devices sign in again; the links it gave to external players and Flash movies stop. Its access tokens keep working (revoke them on their own).",
+        "operationId": "SignOutEverywhere",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionInfo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.sessions"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/session/password-reset": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Asks for a code by e-mail to reset an account's forgotten password.",
+        "description": "When the server sends e-mail and `Sfe:Mail:ResetFor` allows the account, a code is mailed to the account's\nconfirmed address; it works once, for 30 minutes, and stops working if the\npassword changes meanwhile. Asking again mails the same code, at most once a minute and\n5 times an hour. The answer is the same whatever the name, so it doesn't tell\nwhich accounts exist or have an address.",
+        "operationId": "RequestPasswordReset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordResetRequested"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/session/password-reset/complete": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Sets a new password with the code mailed, unlocks the account and ends its sessions.",
+        "description": "Doesn't sign in: sign in with the new password next (the second step, if the account has one, is asked then). The account's address is told.",
+        "operationId": "CompletePasswordReset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetCompletion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-session-only": true
+      }
+    },
     "/api/v1/access/rights": {
       "get": {
         "tags": [
@@ -954,6 +1064,46 @@
             "server.users"
           ]
         ]
+      }
+    },
+    "/api/v1/access/users/{id}/sign-out": {
+      "post": {
+        "tags": [
+          "Access"
+        ],
+        "summary": "Ends every session of an account, as a new password would; its access tokens stay.",
+        "description": "Who may: as for its password (a space's administrator only for an account of that space alone, never a server administrator's). The caller's own session is renewed when it is theirs.",
+        "operationId": "SignOutUser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "tenant.members",
+            "server.users"
+          ]
+        ],
+        "x-sfe-session-only": true
       }
     },
     "/api/v1/access/groups": {
@@ -3199,13 +3349,154 @@
         ]
       }
     },
+    "/api/v1/session/second-step": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Finishes a sign-in whose password was right with the code of the account's second step.",
+        "description": "`ticket` is the `secondStep` of the sign-in's answer (5 minutes); `code` is the authenticator's, or one of the recovery codes. Wrong codes are counted as wrong passwords.",
+        "operationId": "CompleteSecondStep",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondStepInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionInfo"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/access/users/{id}/second-step": {
+      "delete": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Turns an account's second step off (its administrators): the way back of a lost phone.",
+        "description": "`askNew=true`: the account must set up a new one at its next sign-in (403 `second-step-required` until then), even if it had none. The account's confirmed address is told.",
+        "operationId": "TurnOffAccountSecondStep",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "askNew",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "tenant.members",
+            "server.users"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/access/users/{id}/password-reset": {
+      "post": {
+        "tags": [
+          "Access"
+        ],
+        "summary": "Mails an account a reset code, or makes one to hand over: the account chooses its password.",
+        "description": "`byMail`: a code mailed to the account's confirmed address (409 when it has none or mail is off). Otherwise a code is answered, shown once, that works for 24 hours on the sign-in page (Have a code from an administrator?). Both stop working if the password changes.",
+        "operationId": "ResetAccountPassword",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountResetInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResetMade"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "tenant.members",
+            "server.users"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
     "/api/v1/access/getting-started": {
       "get": {
         "tags": [
           "Access"
         ],
         "summary": "The first things to set up in the space, and which of them are done.",
-        "description": "Items, in order: `library` (the space's library folder is there; `server.settings`), `groups` (a group made\nby an administrator; `tenant.members`), `folders` (a folder rule; `tenant.members`), `accounts` (another\naccount in the space; `tenant.members` or `server.users`), `connection` (a connection the space can see:\nits own, one the server offers it, or the account's; `connections.library` or `connections.server`). Only\nthose whose right the session holds are listed.",
+        "description": "Items, in order: `library` (the space's library folder is there; `server.settings`), `groups` (a group made\nby an administrator; `tenant.members`), `folders` (a folder rule; `tenant.members`), `accounts` (another\naccount in the space; `tenant.members` or `server.users`), `connection` (a connection the space can see:\nits own, one the server offers it, or the account's; `connections.library` or `connections.server`),\n`exposure` (External servers: the exposure check, `api/system/exposure`, finds nothing to fix;\n`server.settings`). Only those whose right the session holds are listed.",
         "operationId": "GetGettingStarted",
         "responses": {
           "200": {
@@ -8407,6 +8698,712 @@
         ]
       }
     },
+    "/api/v1/me/share-links": {
+      "get": {
+        "tags": [
+          "Share links"
+        ],
+        "summary": "The links the signed-in account gave to external players that still work, newest first.",
+        "description": "Pages of 50: `before` is the `next` of the previous page.",
+        "operationId": "GetOwnShareLinks",
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLinkPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.external"
+          ]
+        ]
+      }
+    },
+    "/api/v1/me/share-links/{id}": {
+      "delete": {
+        "tags": [
+          "Share links"
+        ],
+        "summary": "Revokes one of the account's links: the player gets 403 from now on.",
+        "operationId": "RevokeOwnShareLink",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.external"
+          ]
+        ]
+      }
+    },
+    "/api/v1/access/users/{id}/share-links": {
+      "get": {
+        "tags": [
+          "Share links"
+        ],
+        "summary": "The links an account gave that still work (its administrators).",
+        "operationId": "GetAccountShareLinks",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLinkPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "tenant.members",
+            "server.users"
+          ]
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Share links"
+        ],
+        "summary": "Revokes every link an account gave (its administrators).",
+        "operationId": "RevokeAccountShareLinks",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "pattern": "^-?(?:0|[1-9]\\d*)$",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "format": "int32"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "tenant.members",
+            "server.users"
+          ]
+        ]
+      }
+    },
+    "/api/v1/me/sessions": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "The signed-in account's sessions, the last used first (`current`: this one).",
+        "operationId": "GetOwnSessions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessionView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.sessions"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/me/sessions/new-sign-ins": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "The account's sessions of the last two weeks signed in from an address its others never used (not this one): the client tells them once per browser.",
+        "operationId": "GetNewSignIns",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessionInfoRow"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.sessions"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/me/sessions/{sessionId}": {
+      "delete": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Ends one of the account's sessions: that browser must sign in again.",
+        "operationId": "EndOwnSession",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.sessions"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/access/users/{id}/sessions": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "An account's sessions.",
+        "operationId": "GetAccountSessions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessionView"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "tenant.members",
+            "server.users"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/access/users/{id}/sessions/{sessionId}": {
+      "delete": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Ends one session of an account (its administrators).",
+        "operationId": "EndAccountSession",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "tenant.members",
+            "server.users"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/me/second-step": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Whether the account's second step is on.",
+        "operationId": "GetOwnSecondStep",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecondStepStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.password"
+          ]
+        ],
+        "x-sfe-session-only": true
+      },
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Starts setting up a second step: its secret, as text and as an otpauth address for a QR code.",
+        "operationId": "BeginOwnSecondStep",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecondStepSetup"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.password"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/me/second-step/confirm": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Turns it on with a code of the app; answers ten recovery codes, shown once.",
+        "operationId": "ConfirmOwnSecondStep",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondStepCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecondStepConfirmed"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.password"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/me/second-step/off": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Turns it off, with the password and a code (or a recovery code).",
+        "operationId": "TurnOffOwnSecondStep",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondStepOff"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.password"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/me/email": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "The account's e-mail address.",
+        "operationId": "GetOwnEmail",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnEmailStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.password"
+          ]
+        ],
+        "x-sfe-session-only": true
+      },
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Mails a code to a new address for the account, with its password typed again.",
+        "description": "The address replaces the account's once the code is typed back (`me/email/confirm`, 15 minutes); one code a minute at most.",
+        "operationId": "BeginOwnEmail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnEmailInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnEmailStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.password"
+          ]
+        ],
+        "x-sfe-session-only": true
+      },
+      "delete": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Removes the account's address (and one waiting), with its password typed again.",
+        "operationId": "RemoveOwnEmail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnEmailRemoval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnEmailStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.password"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/me/email/confirm": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Makes the address waiting the account's, with the code mailed to it.",
+        "operationId": "ConfirmOwnEmail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnEmailCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnEmailStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "account.password"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
     "/api/v1/system/info": {
       "get": {
         "tags": [
@@ -8421,6 +9418,33 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SystemInfo"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ]
+      }
+    },
+    "/api/v1/system/exposure": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "What the server knows about how it is exposed to the internet, as items to look at.",
+        "description": "Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,\n`links-followed`, `service-local-system`, `old-ffmpeg`, `administrators-without-second-step`,\n`mail-without-tls`), a `level` (`warning`: to fix, `notice`: worth a look on a server for others), a `detail`\n(the proxy's public address, the spaces open to guests, the year of ffmpeg's source, the number of\nadministrators, the SMTP server) and the `setting` that changes it. A Local server only reports\n`unannounced-proxy`. What requests showed (https, plain http from the internet, a proxy that doesn't say so) is\nkept in memory since the start.",
+        "operationId": "GetExposure",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExposureReport"
                 }
               }
             }
@@ -8837,6 +9861,142 @@
           },
           "404": {
             "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ]
+      }
+    },
+    "/api/v1/mail": {
+      "get": {
+        "tags": [
+          "Mail"
+        ],
+        "summary": "How the server sends e-mail: the transport, what is missing for mail to go, and where the SMTP password comes from (never the password itself).",
+        "operationId": "GetMailStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailStatusView"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ]
+      }
+    },
+    "/api/v1/mail/password": {
+      "put": {
+        "tags": [
+          "Mail"
+        ],
+        "summary": "Sets the SMTP password; kept protected in a file readable by the server only, never sent back. A password in the configuration (Sfe:Mail:Password) wins over it.",
+        "operationId": "SetMailPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailPasswordInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ],
+        "x-sfe-session-only": true
+      },
+      "delete": {
+        "tags": [
+          "Mail"
+        ],
+        "summary": "Removes the SMTP password typed on the administration page.",
+        "operationId": "RemoveMailPassword",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          { }
+        ],
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ],
+        "x-sfe-session-only": true
+      }
+    },
+    "/api/v1/mail/test": {
+      "post": {
+        "tags": [
+          "Mail"
+        ],
+        "summary": "Sends a test message now with the settings saved, waiting for the SMTP server: `sent`, or the error as the server gave it. 5 a minute per caller.",
+        "operationId": "SendTestMail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailTestInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailTestView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
           }
         },
         "x-sfe-rights": [
@@ -10883,6 +12043,41 @@
               "string"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "AccountResetInput": {
+        "required": [
+          "byMail"
+        ],
+        "type": "object",
+        "properties": {
+          "byMail": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AccountResetMade": {
+        "required": [
+          "sent"
+        ],
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "expires": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -13072,6 +14267,12 @@
           "fastSignIn": {
             "type": "boolean"
           },
+          "publicAddress": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "browse": {
             "$ref": "#/components/schemas/BrowseSettings"
           },
@@ -13128,6 +14329,9 @@
           },
           "security": {
             "$ref": "#/components/schemas/SecuritySettings"
+          },
+          "mail": {
+            "$ref": "#/components/schemas/MailSettings"
           }
         }
       },
@@ -13267,6 +14471,53 @@
           },
           "exists": {
             "type": "boolean"
+          }
+        }
+      },
+      "ExposureItem": {
+        "required": [
+          "id",
+          "level"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/ExposureLevel"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "setting": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ExposureLevel": {
+        "enum": [
+          "warning",
+          "notice"
+        ]
+      },
+      "ExposureReport": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExposureItem"
+            }
           }
         }
       },
@@ -15111,6 +16362,12 @@
                 "$ref": "#/components/schemas/ServerMode"
               }
             ]
+          },
+          "requireHttps": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -15192,6 +16449,16 @@
           "onThisComputer": {
             "type": "boolean",
             "default": false
+          },
+          "requireHttps": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InstallationField"
+              }
+            ]
           }
         }
       },
@@ -15752,6 +17019,146 @@
           }
         }
       },
+      "MailPasswordInput": {
+        "required": [
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MailResetFor": {
+        "enum": [
+          "nobody",
+          "users",
+          "everyone"
+        ]
+      },
+      "MailSecurity": {
+        "enum": [
+          "auto",
+          "startTls",
+          "tls",
+          "none"
+        ]
+      },
+      "MailSettings": {
+        "type": "object",
+        "properties": {
+          "transport": {
+            "$ref": "#/components/schemas/MailTransport"
+          },
+          "host": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "port": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "security": {
+            "$ref": "#/components/schemas/MailSecurity"
+          },
+          "userName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fromAddress": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fromName": {
+            "type": "string"
+          },
+          "resetFor": {
+            "$ref": "#/components/schemas/MailResetFor"
+          }
+        }
+      },
+      "MailStatusView": {
+        "required": [
+          "transport",
+          "problem",
+          "password",
+          "folder"
+        ],
+        "type": "object",
+        "properties": {
+          "transport": {
+            "$ref": "#/components/schemas/MailTransport"
+          },
+          "problem": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "password": {
+            "type": "string"
+          },
+          "folder": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MailTestInput": {
+        "required": [
+          "to"
+        ],
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MailTestView": {
+        "required": [
+          "sent",
+          "error"
+        ],
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MailTransport": {
+        "enum": [
+          "none",
+          "smtp",
+          "folder"
+        ]
+      },
       "ManagedConnection": {
         "required": [
           "connection",
@@ -16055,6 +17462,92 @@
           }
         }
       },
+      "OwnEmailCode": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "OwnEmailInput": {
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "OwnEmailRemoval": {
+        "required": [
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "OwnEmailStatus": {
+        "required": [
+          "email",
+          "pending",
+          "pendingUntil",
+          "canSet",
+          "mailOn"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pending": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pendingUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "canSet": {
+            "type": "boolean"
+          },
+          "mailOn": {
+            "type": "boolean"
+          }
+        }
+      },
       "PasswordChange": {
         "required": [
           "current",
@@ -16073,6 +17566,64 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "PasswordResetCompletion": {
+        "required": [
+          "userName",
+          "code",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PasswordResetRequest": {
+        "required": [
+          "userName"
+        ],
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PasswordResetRequested": {
+        "required": [
+          "minutes"
+        ],
+        "type": "object",
+        "properties": {
+          "minutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -17496,6 +19047,112 @@
           }
         }
       },
+      "SecondStepCode": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SecondStepConfirmed": {
+        "required": [
+          "recoveryCodes"
+        ],
+        "type": "object",
+        "properties": {
+          "recoveryCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "SecondStepInput": {
+        "required": [
+          "ticket",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "ticket": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SecondStepOff": {
+        "required": [
+          "password",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SecondStepSetup": {
+        "required": [
+          "secret",
+          "address"
+        ],
+        "type": "object",
+        "properties": {
+          "secret": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          }
+        }
+      },
+      "SecondStepStatus": {
+        "required": [
+          "on",
+          "recoveryCodesLeft"
+        ],
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          },
+          "recoveryCodesLeft": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "SecuritySettings": {
         "type": "object",
         "properties": {
@@ -17655,6 +19312,59 @@
           },
           "canBrowse": {
             "type": "boolean"
+          },
+          "passwordWeak": {
+            "type": "boolean",
+            "default": false
+          },
+          "secondStep": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "passwordResetByMail": {
+            "type": "boolean",
+            "default": false
+          },
+          "passwordChangeRequired": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "SessionInfoRow": {
+        "required": [
+          "id",
+          "created",
+          "lastUsed",
+          "address",
+          "browser"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsed": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "browser": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -17679,6 +19389,45 @@
           },
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "SessionView": {
+        "required": [
+          "id",
+          "created",
+          "lastUsed",
+          "address",
+          "browser",
+          "current"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsed": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "browser": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "current": {
+            "type": "boolean"
           }
         }
       },
@@ -17921,6 +19670,69 @@
           "fastSignIn": {
             "type": "boolean",
             "default": false
+          }
+        }
+      },
+      "ShareLinkInfo": {
+        "required": [
+          "id",
+          "tenantId",
+          "path",
+          "created",
+          "expires"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "tenantId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "path": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ShareLinkPage": {
+        "required": [
+          "links",
+          "next"
+        ],
+        "type": "object",
+        "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShareLinkInfo"
+            }
+          },
+          "next": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
           }
         }
       },
@@ -21315,6 +23127,33 @@
             "items": {
               "$ref": "#/components/schemas/MembershipInfo"
             }
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "emailConfirmed": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "passwordChangeAsked": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "secondStepAsked": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -21368,6 +23207,16 @@
             }
           },
           "unlock": {
+            "type": "boolean",
+            "default": false
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "askPasswordChange": {
             "type": "boolean",
             "default": false
           }
@@ -21477,6 +23326,9 @@
       "name": "Recent files"
     },
     {
+      "name": "Share links"
+    },
+    {
       "name": "System"
     },
     {
@@ -21487,6 +23339,9 @@
     },
     {
       "name": "Help"
+    },
+    {
+      "name": "Mail"
     }
   ],
   "x-sfe-problem-types": [
@@ -21516,8 +23371,10 @@
     "not-protected",
     "not-text",
     "nothing-to-retry",
+    "password-change-required",
     "read-only",
     "scan-running",
+    "second-step-required",
     "session-only",
     "setup-required",
     "tenant-changed",

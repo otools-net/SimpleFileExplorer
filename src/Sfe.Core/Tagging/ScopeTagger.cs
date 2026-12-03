@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Paths;
@@ -25,6 +25,8 @@ public sealed class ScopeTagger(
     private const int BatchSize = FileTagRows.BatchSize;
 
     /// <summary>The indexed files of the scope, and how many of them have each tag.</summary>
+    /// <param name="scope">The folder or search.</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
     /// <param name="visible">Where the asker may see files (folder rules); null = everywhere.</param>
     /// <returns>null when the scope's folder is not a folder of the library.</returns>
     public async Task<ScopeTags?> GetTagsAsync(
@@ -39,6 +41,7 @@ public sealed class ScopeTagger(
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var graph = await TagGraph.LoadAsync(db, cancellationToken);
         var files = (await FilesAsync(db, graph, scope, directory, cancellationToken)).WhereVisible(
+            db,
             visible,
             f => f.FullName,
             paths
@@ -106,16 +109,47 @@ public sealed class ScopeTagger(
         }
 
         var files = (await FilesAsync(db, graph, scope, directory, cancellationToken)).WhereVisible(
+            db,
             visible,
             f => f.FullName,
             paths
         );
-        var count = 0;
-        var added = 0;
-        var removed = 0;
-        var lastId = 0;
+        var tally = new ChangeTally();
         try
         {
+            await tally.RunAsync(db, files, add, remove, cancellationToken);
+        }
+        finally
+        {
+            if (tally.Added + tally.Removed > 0)
+                tags.InvalidateFileCounts();
+        }
+
+        return new ScopeTagOutcome(
+            ScopeTagStatus.Ok,
+            new ScopeTagChangeResult(Describe(scope, directory), tally.Count, tally.Added, tally.Removed)
+        );
+    }
+
+    /// <summary>
+    /// The tags of a scope's files changed by batches in order of their index id, each read after the previous one is
+    /// written; what is done so far is kept when it stops in the middle.
+    /// </summary>
+    private sealed class ChangeTally
+    {
+        public int Count { get; private set; }
+        public int Added { get; private set; }
+        public int Removed { get; private set; }
+
+        public async Task RunAsync(
+            SfeDbContext db,
+            IQueryable<FileEntry> files,
+            List<int> add,
+            List<int> remove,
+            CancellationToken cancellationToken
+        )
+        {
+            var lastId = 0;
             while (true)
             {
                 var after = lastId;
@@ -126,30 +160,20 @@ public sealed class ScopeTagger(
                     .Take(BatchSize)
                     .ToListAsync(cancellationToken);
                 if (ids.Count == 0)
-                    break;
+                    return;
                 lastId = ids[^1];
-                count += ids.Count;
+                Count += ids.Count;
 
-                added += await FileTagRows.AddAsync(db, ids, add, cancellationToken);
+                Added += await FileTagRows.AddAsync(db, ids, add, cancellationToken);
 
                 if (remove.Count > 0)
                 {
-                    removed += await db
+                    Removed += await db
                         .FileTags.Where(l => ids.Contains(l.FileId) && remove.Contains(l.TagId))
                         .ExecuteDeleteAsync(cancellationToken);
                 }
             }
         }
-        finally
-        {
-            if (added + removed > 0)
-                tags.InvalidateFileCounts();
-        }
-
-        return new ScopeTagOutcome(
-            ScopeTagStatus.Ok,
-            new ScopeTagChangeResult(Describe(scope, directory), count, added, removed)
-        );
     }
 
     /// <summary>
@@ -177,7 +201,7 @@ public sealed class ScopeTagger(
 
         var files = db.Files.AsNoTracking();
         if (scope.Recursive)
-            return files.Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, directory));
+            return files.Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, directory));
 
         var folderId = await db
             .Directories.Where(d => d.FullName == directory)

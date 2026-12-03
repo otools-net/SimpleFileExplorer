@@ -24,6 +24,20 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public List<global::Otools.Net.Sfe.Client.Generated.Models.SessionTenant> GuestTenants { get; set; }
 #endif
+        /// <summary>The passwordChangeRequired property</summary>
+        public bool? PasswordChangeRequired { get; set; }
+        /// <summary>The passwordResetByMail property</summary>
+        public bool? PasswordResetByMail { get; set; }
+        /// <summary>The passwordWeak property</summary>
+        public bool? PasswordWeak { get; set; }
+        /// <summary>The secondStep property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? SecondStep { get; set; }
+#nullable restore
+#else
+        public string SecondStep { get; set; }
+#endif
         /// <summary>The setupAvailable property</summary>
         public bool? SetupAvailable { get; set; }
         /// <summary>The setupRequired property</summary>
@@ -58,6 +72,9 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public SessionInfo()
         {
             AdditionalData = new Dictionary<string, object>();
+            PasswordChangeRequired = false;
+            PasswordResetByMail = false;
+            PasswordWeak = false;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -79,6 +96,10 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             {
                 { "canBrowse", n => { CanBrowse = n.GetBoolValue(); } },
                 { "guestTenants", n => { GuestTenants = n.GetCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.SessionTenant>(global::Otools.Net.Sfe.Client.Generated.Models.SessionTenant.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "passwordChangeRequired", n => { PasswordChangeRequired = n.GetBoolValue(); } },
+                { "passwordResetByMail", n => { PasswordResetByMail = n.GetBoolValue(); } },
+                { "passwordWeak", n => { PasswordWeak = n.GetBoolValue(); } },
+                { "secondStep", n => { SecondStep = n.GetStringValue(); } },
                 { "setupAvailable", n => { SetupAvailable = n.GetBoolValue(); } },
                 { "setupRequired", n => { SetupRequired = n.GetBoolValue(); } },
                 { "tenant", n => { Tenant = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SessionTenant>(global::Otools.Net.Sfe.Client.Generated.Models.SessionTenant.CreateFromDiscriminatorValue); } },
@@ -95,6 +116,10 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("canBrowse", CanBrowse);
             writer.WriteCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.SessionTenant>("guestTenants", GuestTenants);
+            writer.WriteBoolValue("passwordChangeRequired", PasswordChangeRequired);
+            writer.WriteBoolValue("passwordResetByMail", PasswordResetByMail);
+            writer.WriteBoolValue("passwordWeak", PasswordWeak);
+            writer.WriteStringValue("secondStep", SecondStep);
             writer.WriteBoolValue("setupAvailable", SetupAvailable);
             writer.WriteBoolValue("setupRequired", SetupRequired);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SessionTenant>("tenant", Tenant);

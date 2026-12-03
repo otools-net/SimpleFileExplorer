@@ -1,9 +1,19 @@
 namespace Otools.Net.Sfe.Core.Search;
 
+/// <summary>The size of a file compared to a number of bytes (<c>s:</c>).</summary>
+/// <param name="Comparison">How the size is compared with <paramref name="Bytes"/>.</param>
+/// <param name="Bytes">The size the term names, in bytes.</param>
+/// <param name="Tolerance">Bytes either side of <paramref name="Bytes"/> for
+/// <see cref="SizeComparison.Approximately"/>.</param>
 public sealed record SizeFilter(SizeComparison Comparison, long Bytes, long Tolerance = 0)
 {
     private const long Kb = 1024;
 
+    /// <summary>
+    /// Reads the value of an <c>s:</c> term (<c>&lt;10mb</c>, <c>&gt;=1gb</c>, <c>700mb</c>); without an operator, the
+    /// size is about the one typed, rounded to its unit.
+    /// </summary>
+    /// <returns>false when the value is not a size.</returns>
     public static bool TryParse(string value, out SizeFilter filter)
     {
         filter = null!;

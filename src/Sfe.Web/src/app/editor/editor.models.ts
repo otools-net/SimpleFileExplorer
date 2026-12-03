@@ -1,4 +1,4 @@
-import type { SaveImageResult, SavedImage } from '../core/config.models';
+import type { SaveImageResult, SavedImage } from '../core/models/config.models';
 
 /**
  * Saving an edited picture over its original: its version, and whether this account may (`api/editor/images/access`).
@@ -11,6 +11,7 @@ export interface EditedImageAccess {
     permanent: boolean;
 }
 
+/** The edited picture was saved (the answer is not a refusal). */
 export function isSavedImage(result: SaveImageResult): result is SavedImage {
     return 'width' in result;
 }

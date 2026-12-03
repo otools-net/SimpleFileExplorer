@@ -23,7 +23,9 @@ const long MaxLargeMegabytes = 8 * 1024;
 var options = LoadOptions.Parse(args);
 if (options.LargeMegabytes > MaxLargeMegabytes)
 {
-    Console.Error.WriteLine($"--large-mb {options.LargeMegabytes}: more than 8 GB in one file is refused (testing.md).");
+    Console.Error.WriteLine(
+        $"--large-mb {options.LargeMegabytes}: more than 8 GB in one file is refused (testing.md)."
+    );
     return 2;
 }
 Directory.CreateDirectory(options.Work);
@@ -40,7 +42,15 @@ try
     }
     var timings = new RequestTimings { InnerHandler = new SocketsHttpHandler() };
     using var http = new HttpClient(timings) { Timeout = Timeout.InfiniteTimeSpan };
-    using var sfe = new SfeClient(http, new SfeClientOptions { BaseAddress = new Uri(url), Token = token, MaxRetries = 5 });
+    using var sfe = new SfeClient(
+        http,
+        new SfeClientOptions
+        {
+            BaseAddress = new Uri(url),
+            Token = token,
+            MaxRetries = 5,
+        }
+    );
     var report = new List<string>();
     var watch = server is null ? null : new MemoryWatch(server.Process);
 
@@ -85,7 +95,8 @@ sealed record LoadOptions(
     int SmallBytes,
     int Parallel,
     long LargeMegabytes,
-    bool Keep)
+    bool Keep
+)
 {
     public static LoadOptions Parse(string[] args)
     {
@@ -103,7 +114,8 @@ sealed record LoadOptions(
             (int)Number("--small-bytes", 4096),
             (int)Number("--parallel", 2),
             Number("--large-mb", 1024),
-            args.Contains("--keep"));
+            args.Contains("--keep")
+        );
     }
 
     /// <summary>What a run leaves in the work folder, the build kept (minutes to make again).</summary>
@@ -141,12 +153,17 @@ static class LoadRuns
         for (var folder = 0; folder < (files.Count + 499) / 500; folder++)
             await sfe.Files.CreateFolderAsync(SfePath.Combine(target, $"part {folder:D3}"));
 
-        Console.WriteLine($"\n== {files.Count:N0} files of {options.SmallBytes:N0} bytes, {options.Parallel} at a time");
+        Console.WriteLine(
+            $"\n== {files.Count:N0} files of {options.SmallBytes:N0} bytes, {options.Parallel} at a time"
+        );
         watch?.Start();
         var times = new double[files.Count];
         var clock = Stopwatch.StartNew();
         var done = 0;
-        await Parallel.ForAsync(0, files.Count, new ParallelOptions { MaxDegreeOfParallelism = options.Parallel },
+        await Parallel.ForAsync(
+            0,
+            files.Count,
+            new ParallelOptions { MaxDegreeOfParallelism = options.Parallel },
             async (i, token) =>
             {
                 var one = Stopwatch.StartNew();
@@ -156,14 +173,15 @@ static class LoadRuns
                 times[i] = one.Elapsed.TotalMilliseconds;
                 if (Interlocked.Increment(ref done) % 500 == 0)
                     Console.WriteLine($"  {done:N0} in {clock.Elapsed.TotalSeconds:N1} s");
-            });
+            }
+        );
         clock.Stop();
         var memory = watch?.Stop();
 
         var listed = 0L;
         await foreach (var folder in sfe.Files.ListAsync(target))
-            await foreach (var item in sfe.Files.ListAsync(folder.Path))
-                listed += item.Size == options.SmallBytes ? 1 : 0;
+        await foreach (var item in sfe.Files.ListAsync(folder.Path))
+            listed += item.Size == options.SmallBytes ? 1 : 0;
         var check = listed == files.Count ? $"{listed:N0} listed back" : $"FAILED: {listed:N0} listed back";
         Array.Sort(times);
         return $"| {files.Count:N0} small files ({options.Parallel} at a time) | {clock.Elapsed.TotalSeconds:N1} s, "
@@ -492,14 +510,17 @@ sealed class ScratchServer : IDisposable
         };
         http.DefaultRequestHeaders.Add("X-SFE-Request", "1");
         await WaitForAsync(http);
-        var setup = await http.PostAsJsonAsync("api/v1/setup", new
-        {
-            code = SetupCode,
-            userName = "admin",
-            password = "upload-load-password-1",
-            displayName = "Upload load",
-            libraryName = "Upload load",
-        });
+        var setup = await http.PostAsJsonAsync(
+            "api/v1/setup",
+            new
+            {
+                code = SetupCode,
+                userName = "admin",
+                password = "upload-load-password-1",
+                displayName = "Upload load",
+                libraryName = "Upload load",
+            }
+        );
         await Ensure(setup, "setup");
         var made = await http.PostAsJsonAsync("api/v1/me/tokens", new { name = "upload load" });
         await Ensure(made, "token");
@@ -529,6 +550,7 @@ sealed class ScratchServer : IDisposable
     {
         if (!response.IsSuccessStatusCode)
             throw new InvalidOperationException(
-                $"{what}: {(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}");
+                $"{what}: {(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}"
+            );
     }
 }

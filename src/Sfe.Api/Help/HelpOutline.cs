@@ -9,6 +9,7 @@ namespace Otools.Net.Sfe.Api.Help;
 /// </summary>
 public static partial class HelpOutline
 {
+    /// <summary>The title and the headings of a page of help, from its Markdown.</summary>
     public static (string? Title, IReadOnlyList<HelpHeading> Headings) Read(string markdown)
     {
         string? title = null;

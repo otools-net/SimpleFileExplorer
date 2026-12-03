@@ -1,6 +1,8 @@
 using System.Buffers;
 using Otools.Net.Sfe.Core.Connections;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.Jobs;
+using Otools.Net.Sfe.Core.Transfers.Hashes;
+using Otools.Net.Sfe.Core.Transfers.Jobs;
 
 namespace Otools.Net.Sfe.Core.Transfers;
 
@@ -33,13 +35,19 @@ internal sealed class TransferStream(JobRun job, ITransferEndpoint source, Trans
     private int _failures;
 
     /// <summary>Sends the whole file (<paramref name="size"/> bytes) through <paramref name="write"/>.</summary>
-    public async Task CopyAsync(ITransferWrite write, long size, int partSize, CancellationToken token)
+    public async Task CopyAsync(ITransferWrite write, long size, int partSize, CancellationToken cancellationToken)
     {
         var buffer = ArrayPool<byte>.Shared.Rent((int)Math.Max(1, Math.Min(partSize, size)));
         try
         {
             while (write.Offset < size)
-                await PartAsync(write, buffer.AsMemory(0, (int)Math.Min(partSize, size - write.Offset)), token);
+            {
+                await PartAsync(
+                    write,
+                    buffer.AsMemory(0, (int)Math.Min(partSize, size - write.Offset)),
+                    cancellationToken
+                );
+            }
         }
         finally
         {
@@ -50,13 +58,13 @@ internal sealed class TransferStream(JobRun job, ITransferEndpoint source, Trans
     public async ValueTask DisposeAsync() => await CloseReaderAsync();
 
     /// <summary>The next part: read at the write's offset and sent; a failure it survives is tried again.</summary>
-    private async Task PartAsync(ITransferWrite write, Memory<byte> buffer, CancellationToken token)
+    private async Task PartAsync(ITransferWrite write, Memory<byte> buffer, CancellationToken cancellationToken)
     {
         var offset = write.Offset;
         int length;
         try
         {
-            length = await SendAsync(write, offset, buffer, token);
+            length = await SendAsync(write, offset, buffer, cancellationToken);
         }
         catch (RemoteStorageException failure) when (Passing(failure.Kind) && MayTryAgain(offset))
         {
@@ -68,23 +76,28 @@ internal sealed class TransferStream(JobRun job, ITransferEndpoint source, Trans
     }
 
     /// <summary>Reads the part at <paramref name="offset"/> and writes it; answers its length.</summary>
-    private async Task<int> SendAsync(ITransferWrite write, long offset, Memory<byte> buffer, CancellationToken token)
+    private async Task<int> SendAsync(
+        ITransferWrite write,
+        long offset,
+        Memory<byte> buffer,
+        CancellationToken cancellationToken
+    )
     {
-        var length = await ReadAsync(offset, buffer, token);
-        await write.WriteAsync(buffer[..length], token);
+        var length = await ReadAsync(offset, buffer, cancellationToken);
+        await write.WriteAsync(buffer[..length], cancellationToken);
         return length;
     }
 
     /// <summary>The part at <paramref name="offset"/>, the source opened again there when it is elsewhere.</summary>
-    private async Task<int> ReadAsync(long offset, Memory<byte> buffer, CancellationToken token)
+    private async Task<int> ReadAsync(long offset, Memory<byte> buffer, CancellationToken cancellationToken)
     {
         if (_reader is null || _readerAt != offset)
         {
             await CloseReaderAsync();
-            _reader = await source.OpenReadAsync(file, offset, token);
+            _reader = await source.OpenReadAsync(file, offset, cancellationToken);
             _readerAt = offset;
         }
-        var length = await FillAsync(_reader, buffer, token);
+        var length = await FillAsync(_reader, buffer, cancellationToken);
         if (length == 0)
             throw new RemoteStorageException(RemoteErrorKind.Unavailable, $"“{file.Name}” ended before its size.");
         _readerAt += length;
@@ -134,13 +147,13 @@ internal sealed class TransferStream(JobRun job, ITransferEndpoint source, Trans
     }
 
     /// <summary>Reads until the buffer is full or the stream ends; the stream's failures as transfer errors.</summary>
-    private async Task<int> FillAsync(Stream stream, Memory<byte> buffer, CancellationToken token)
+    private async Task<int> FillAsync(Stream stream, Memory<byte> buffer, CancellationToken cancellationToken)
     {
         var filled = 0;
         try
         {
             int read;
-            while (filled < buffer.Length && (read = await stream.ReadAsync(buffer[filled..], token)) > 0)
+            while (filled < buffer.Length && (read = await stream.ReadAsync(buffer[filled..], cancellationToken)) > 0)
                 filled += read;
         }
         catch (IOException ex)

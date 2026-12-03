@@ -104,7 +104,9 @@
                             <span class="access-badge danger" i18n>Disabled</span>
                         }
                     </span>
-                    <span class="space-card-line"><svg sfeIcon="folder"></svg><span class="access-path">{{ space.root }}</span></span>
+                    <span class="space-card-line">
+                        <svg sfeIcon="folder"></svg><span class="access-path">{{ space.root }}</span>
+                    </span>
                     <span class="space-card-line"><svg sfeIcon="group"></svg><span i18n>{space.groups, plural,
                         one {{{ space.groups }} group} other {{{ space.groups }} groups}}</span></span>
                     <span class="space-card-line"><svg sfeIcon="user"></svg><span i18n>{space.members, plural,

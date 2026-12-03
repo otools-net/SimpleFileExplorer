@@ -1,10 +1,10 @@
 import { inject, Injectable } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { LibraryItem } from '../core/models';
-import { TagSummary } from '../core/tag.models';
+import { LibraryItem } from '../core/models/models';
+import { TagSummary } from '../core/models/tag.models';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { Dialogs } from '../library/dialogs.service';
 import { routeParams } from '../library/library-route';
 import { ListingStore } from '../library/listing.store';
@@ -33,7 +33,7 @@ export class TagMenu {
         };
     }
 
-    entries(tag: TagSummary, file: LibraryItem | null): MenuEntry[] {
+    private entries(tag: TagSummary, file: LibraryItem | null): MenuEntry[] {
         const name = tag.displayName || tag.name;
         const term = tagQuery(tag);
         const q = this.store.route().q.trim();

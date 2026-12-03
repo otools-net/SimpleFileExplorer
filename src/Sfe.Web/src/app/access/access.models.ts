@@ -1,4 +1,4 @@
-import type { FolderAccessEntry, FolderLevel, Membership, UserKind } from '../core/access.models';
+import type { FolderAccessEntry, FolderLevel, Membership, UserKind } from '../core/models/access.models';
 
 export type BuiltInGroup = 'administrators' | 'users' | 'guests';
 
@@ -63,6 +63,12 @@ export interface UserInfo {
     created: string;
     lastSignIn: string | null;
     groups: Membership[];
+    /** The account's e-mail address; null when it has none. */
+    email: string | null;
+    /** When the address was confirmed; null while it isn't (it then receives no password reset). */
+    emailConfirmed: string | null;
+    /** When an administrator asked for a new password at the next sign-in; null when none is asked. */
+    passwordChangeAsked: string | null;
 }
 
 export interface GroupInfo {

@@ -115,6 +115,37 @@
     }
 </fieldset>
 
+@if (httpsOffered()) {
+    <div class="field installation-https">
+        @if (view.requireHttps!.locked) {
+            <span class="field-label" i18n>Use https only</span>
+            <p class="installation-locked"><code>{{ view.requireHttps!.value }}</code><span class="field-hint" i18n>Set
+            by {{ view.requireHttps!.lockedBy }}.</span></p>
+        } @else {
+            <label class="check">
+                <input
+                    id="installation-https"
+                    type="checkbox"
+                    [checked]="requireHttps()"
+                    (change)="requireHttps.set(checkedOf($event))"
+                >
+                <span><ng-container i18n>Use https only</ng-container>
+                    <span class="field-hint" i18n>Once people open SFE over https (through a reverse proxy): the
+                    sign-in cookie is then never sent over plain http, and browsers keep to https. Applies when SFE
+                    starts again.</span>
+                </span>
+            </label>
+            @if (onHttp && requireHttps()) {
+                <span class="field-error" i18n>This page is open over http: once SFE starts again, signing in here
+                stops working. Open it over https first.</span>
+            }
+        }
+        @if (errors()['requireHttps']; as error) {
+            <span class="field-error">{{ error }}</span>
+        }
+    </div>
+}
+
 <div class="field installation-ffmpeg">
     <span class="field-label"><span translate="no">ffmpeg </span><span class="field-hint" i18n>(optional)</span></span>
     <p class="system-ffmpeg" [attr.data-found]="view.ffmpegFound ? 'yes' : 'no'">

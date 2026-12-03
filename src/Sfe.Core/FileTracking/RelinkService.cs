@@ -1,15 +1,15 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.FileHandling;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Tagging;
-using Otools.Net.Sfe.Core.Thumbnails;
-using Otools.Net.Sfe.Core.Trickplay;
+using static Otools.Net.Sfe.Core.FileTracking.RelinkCandidates;
 
 namespace Otools.Net.Sfe.Core.FileTracking;
 
@@ -28,13 +28,15 @@ public sealed class RelinkService(
     DirectoryIndexer indexer,
     TagService tags,
     DuplicateFinder finder,
-    ThumbnailService thumbnails,
-    TrickplayService trickplay,
+    RelinkPreviews previews,
     IOptionsMonitor<SfeOptions> options,
     ILogger<RelinkService> logger
 )
 {
+    /// <summary>Most missing files in a page.</summary>
     public const int MaxPageSize = 500;
+
+    /// <summary>Missing files in a page when no limit is asked for.</summary>
     public const int DefaultPageSize = 100;
 
     /// <summary>Candidates listed per missing file.</summary>
@@ -60,59 +62,71 @@ public sealed class RelinkService(
         await _gate.WaitAsync(cancellationToken);
         try
         {
-            await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-            var forgotten = 0;
-            if (settings.RetentionDays > 0)
-            {
-                var limit = DateTime.Now.AddDays(-settings.RetentionDays);
-                forgotten = await db
-                    .MissingFiles.Where(m => m.MissingSince < limit)
-                    .ExecuteDeleteAsync(cancellationToken);
-            }
-
-            var relinked = 0;
-            var used = new HashSet<int>();
-            var lastId = 0;
-            while (true)
-            {
-                var batch = await db
-                    .MissingFiles.AsNoTracking()
-                    .Where(m => m.Id > lastId)
-                    .OrderBy(m => m.Id)
-                    .Take(BatchSize)
-                    .ToListAsync(cancellationToken);
-                if (batch.Count == 0)
-                    break;
-                lastId = batch[^1].Id;
-
-                var candidates = await CandidatesAsync(db, batch, settings.MatchByName, cancellationToken);
-                foreach (var missing in batch)
-                {
-                    if (Choose(missing, candidates[missing.Id], used) is not { } target)
-                        continue;
-                    used.Add(target.Id);
-                    await RelinkAsync(db, missing, target, cancellationToken);
-                    relinked++;
-                }
-            }
-
-            var remaining = await db.MissingFiles.CountAsync(cancellationToken);
-            if (relinked + forgotten > 0)
-            {
-                logger.LogInformation(
-                    "Relinked {Relinked} moved files, forgot {Forgotten} missing for too long; "
-                        + "{Remaining} still missing",
-                    relinked,
-                    forgotten,
-                    remaining
-                );
-            }
-
-            return new RelinkPassResult(relinked, forgotten, remaining);
+            return await RunPassAsync(settings, cancellationToken);
         }
         finally
         {
             _gate.Release();
+        }
+    }
+
+    private async Task<RelinkPassResult> RunPassAsync(RelinkOptions settings, CancellationToken cancellationToken)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var forgotten = 0;
+        if (settings.RetentionDays > 0)
+        {
+            var limit = DateTime.Now.AddDays(-settings.RetentionDays);
+            forgotten = await db.MissingFiles.Where(m => m.MissingSince < limit).ExecuteDeleteAsync(cancellationToken);
+        }
+
+        var relinked = await RelinkAllAsync(db, settings.MatchByName, cancellationToken);
+        var remaining = await db.MissingFiles.CountAsync(cancellationToken);
+        if (relinked + forgotten > 0)
+        {
+            logger.LogInformation(
+                "Relinked {Relinked} moved files, forgot {Forgotten} missing for too long; "
+                    + "{Remaining} still missing",
+                relinked,
+                forgotten,
+                remaining
+            );
+        }
+
+        return new RelinkPassResult(relinked, forgotten, remaining);
+    }
+
+    /// <summary>
+    /// Relinks the missing files that have one likely new place, by batches in order of their id; a file taken by
+    /// one is not given to another.
+    /// </summary>
+    /// <returns>Missing files relinked.</returns>
+    private async Task<int> RelinkAllAsync(SfeDbContext db, bool matchByName, CancellationToken cancellationToken)
+    {
+        var relinked = 0;
+        var used = new HashSet<int>();
+        var lastId = 0;
+        while (true)
+        {
+            var batch = await db
+                .MissingFiles.AsNoTracking()
+                .Where(m => m.Id > lastId)
+                .OrderBy(m => m.Id)
+                .Take(BatchSize)
+                .ToListAsync(cancellationToken);
+            if (batch.Count == 0)
+                return relinked;
+            lastId = batch[^1].Id;
+
+            var candidates = await RelinkCandidates.FindAsync(db, paths, batch, matchByName, cancellationToken);
+            foreach (var missing in batch)
+            {
+                if (Choose(missing, candidates[missing.Id], used) is not { } target)
+                    continue;
+                used.Add(target.Id);
+                await RelinkAsync(db, missing, target, cancellationToken);
+                relinked++;
+            }
         }
     }
 
@@ -130,6 +144,9 @@ public sealed class RelinkService(
 
     /// <summary>Missing files to relink, oldest first, with the indexed files that may be them.</summary>
     /// <param name="after"><see cref="MissingFileResults.Next"/> of the previous page.</param>
+    /// <param name="limit">Missing files per page; null for <see cref="DefaultPageSize"/>, at most <see
+    /// cref="MaxPageSize"/>.</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
     /// <param name="visible">
     /// Where the asker may see files (folder rules): only the missing files that were there, and the candidates that
     /// are there, are listed (a missing file outside the library's folder is never listed then); null = everywhere.
@@ -143,7 +160,7 @@ public sealed class RelinkService(
     {
         var pageSize = Math.Clamp(limit ?? DefaultPageSize, 1, MaxPageSize);
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var query = db.MissingFiles.AsNoTracking().WhereVisible(visible, m => m.FullName, paths);
+        var query = db.MissingFiles.AsNoTracking().WhereVisible(db, visible, m => m.FullName, paths);
         var total = after is null ? await query.CountAsync(cancellationToken) : (int?)null;
         if (after is { } afterId)
             query = query.Where(m => m.Id > afterId);
@@ -158,7 +175,7 @@ public sealed class RelinkService(
                 .ToListAsync(cancellationToken)
         ).ToLookup(l => l.MissingFileId, l => l.TagId);
         var graph = await TagGraph.LoadAsync(db, cancellationToken);
-        var candidates = await CandidatesAsync(db, files, Settings.MatchByName, cancellationToken);
+        var candidates = await RelinkCandidates.FindAsync(db, paths, files, Settings.MatchByName, cancellationToken);
 
         var items = files
             .Select(m => new MissingFileInfo(
@@ -169,24 +186,7 @@ public sealed class RelinkService(
                 new DateTimeOffset(DateTime.SpecifyKind(m.LastWriteTime, DateTimeKind.Local)),
                 new DateTimeOffset(DateTime.SpecifyKind(m.MissingSince, DateTimeKind.Local)),
                 TagService.Summaries(graph, links[m.Id]),
-                candidates[m.Id]
-                    .Where(c =>
-                        visible is null || (paths.ToRelative(c.FullName) is { } relative && visible.Includes(relative))
-                    )
-                    .OrderByDescending(c => c.SameName)
-                    .ThenBy(c => c.FullName, StringComparer.CurrentCultureIgnoreCase)
-                    .Take(MaxCandidates)
-                    .Select(c =>
-                        finder.ToItem(
-                            c.FullName,
-                            c.Extension,
-                            c.Size,
-                            c.LastWriteTime,
-                            TagService.Summaries(graph, c.TagIds)
-                        )
-                    )
-                    .OfType<LibraryItem>()
-                    .ToList()
+                ShownCandidates(candidates[m.Id], visible, graph)
             ))
             .ToList();
 
@@ -194,10 +194,29 @@ public sealed class RelinkService(
         return new MissingFileResults(items, total, hasMore, hasMore ? files[^1].Id : null, Settings.Enabled);
     }
 
+    /// <summary>The candidates of a missing file the asker may see, same name first, as items of the library.</summary>
+    private List<LibraryItem> ShownCandidates(
+        IEnumerable<RelinkCandidates.Candidate> found,
+        PathFilter? visible,
+        TagGraph graph
+    ) =>
+        found
+            .Where(c => visible is null || (paths.ToRelative(c.FullName) is { } relative && visible.Includes(relative)))
+            .OrderByDescending(c => c.SameName)
+            .ThenBy(c => c.FullName, StringComparer.CurrentCultureIgnoreCase)
+            .Take(MaxCandidates)
+            .Select(c =>
+                finder.ToItem(c.FullName, c.Extension, c.Size, c.LastWriteTime, TagService.Summaries(graph, c.TagIds))
+            )
+            .OfType<LibraryItem>()
+            .ToList();
+
     /// <summary>
     /// Gives the tags of a missing file to a file of the library chosen by the user, and forgets the missing file.
     /// </summary>
+    /// <param name="missingId">The missing file's id.</param>
     /// <param name="relativePath">Any existing file: it is indexed if needed.</param>
+    /// <param name="cancellationToken">Stops the relinking.</param>
     /// <param name="visible">Where the asker may see files: a missing file that was elsewhere is not found.</param>
     public async Task<RelinkStatus> RelinkAsync(
         int missingId,
@@ -212,7 +231,7 @@ public sealed class RelinkService(
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         if (
             !await db
-                .MissingFiles.WhereVisible(visible, m => m.FullName, paths)
+                .MissingFiles.WhereVisible(db, visible, m => m.FullName, paths)
                 .AnyAsync(m => m.Id == missingId, cancellationToken)
         )
         {
@@ -259,6 +278,8 @@ public sealed class RelinkService(
     }
 
     /// <summary>Forgets a missing file and its tags (all of them when <paramref name="missingId"/> is null).</summary>
+    /// <param name="missingId">The missing file's id; null for all of them.</param>
+    /// <param name="cancellationToken">Stops the change.</param>
     /// <param name="visible">Where the asker may see files: only the missing files that were there are
     /// forgotten.</param>
     /// <returns>Missing files forgotten.</returns>
@@ -269,14 +290,12 @@ public sealed class RelinkService(
     )
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var query = (missingId is { } id ? db.MissingFiles.Where(m => m.Id == id) : db.MissingFiles).WhereVisible(
-            visible,
-            m => m.FullName,
-            paths
-        );
+        var rows = missingId is { } id ? db.MissingFiles.Where(m => m.Id == id) : db.MissingFiles;
+        var query = rows.WhereVisible(db, visible, m => m.FullName, paths);
         return await query.ExecuteDeleteAsync(cancellationToken);
     }
 
+    /// <summary>Missing files in the whole library.</summary>
     public async Task<int> CountAsync(CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
@@ -321,126 +340,7 @@ public sealed class RelinkService(
         });
 
         tags.InvalidateFileCounts();
-        MoveCache(missing.FullName, target.FullName);
+        previews.Move(missing.FullName, target.FullName);
         logger.LogInformation("Relinked {Old} to {New}", missing.FullName, target.FullName);
     }
-
-    /// <summary>
-    /// Moves the thumbnail and trickplay of the old path to the new one, so they are not rendered again. Both are
-    /// keyed by path and checked against the file's modification time, which a move keeps. Best effort.
-    /// </summary>
-    private void MoveCache(string oldPath, string newPath)
-    {
-        if (LibraryPaths.PathComparer.Equals(oldPath, newPath))
-            return;
-        try
-        {
-            var oldThumbnail = thumbnails.GetCachePath(oldPath);
-            var newThumbnail = thumbnails.GetCachePath(newPath);
-            if (File.Exists(oldThumbnail) && !File.Exists(newThumbnail))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(newThumbnail)!);
-                File.Move(oldThumbnail, newThumbnail);
-            }
-
-            var oldTrickplay = trickplay.GetCacheFolder(oldPath);
-            var newTrickplay = trickplay.GetCacheFolder(newPath);
-            if (Directory.Exists(oldTrickplay) && !Directory.Exists(newTrickplay))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(newTrickplay)!);
-                Directory.Move(oldTrickplay, newTrickplay);
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            logger.LogDebug(ex, "Could not move the cached previews of {Old} to {New}", oldPath, newPath);
-        }
-    }
-
-    /// <summary>An indexed file that may be where a missing file went.</summary>
-    /// <param name="SameName">Same file name (and extension) as the missing file.</param>
-    private sealed record Candidate(
-        int Id,
-        string FullName,
-        string? Extension,
-        long Size,
-        DateTime LastWriteTime,
-        DateTime RegisterTime,
-        string? Sha1,
-        bool SameName,
-        List<int> TagIds
-    );
-
-    /// <summary>
-    /// Indexed files of the library that may be each missing file: same size and fingerprint, or, when either has no
-    /// fingerprint and <paramref name="matchByName"/> is set, same name, extension, size and modification time.
-    /// </summary>
-    private async Task<ILookup<int, Candidate>> CandidatesAsync(
-        SfeDbContext db,
-        IReadOnlyCollection<MissingFile> missing,
-        bool matchByName,
-        CancellationToken cancellationToken
-    )
-    {
-        var sha1s = missing.Where(m => m.Sha1 is not null).Select(m => m.Sha1!).Distinct().ToList();
-        var names = matchByName ? missing.Select(m => m.Name).Distinct().ToList() : [];
-        if (sha1s.Count == 0 && names.Count == 0)
-            return Array.Empty<Candidate>().ToLookup(_ => 0);
-
-        var rows = await db
-            .Files.AsNoTracking()
-            .Where(f => (f.Sha1 != null && sha1s.Contains(f.Sha1)) || names.Contains(f.Name))
-            .Select(f => new
-            {
-                f.Id,
-                f.FullName,
-                f.Name,
-                f.Extension,
-                f.Size,
-                f.LastWriteTime,
-                f.RegisterTime,
-                f.Sha1,
-                TagIds = f.TagLinks.Select(l => l.TagId).ToList(),
-            })
-            .ToListAsync(cancellationToken);
-        rows = rows.Where(r => paths.ToRelative(r.FullName) is not null).ToList();
-
-        return missing
-            .SelectMany(m =>
-                rows.Where(r =>
-                        r.Size == m.Size
-                        && (
-                            r.Sha1 is not null && m.Sha1 is not null
-                                ? string.Equals(r.Sha1, m.Sha1, StringComparison.OrdinalIgnoreCase)
-                                : matchByName
-                                    && SameName(r.Name, r.Extension, m)
-                                    && SameTimestamp(r.LastWriteTime, m.LastWriteTime)
-                        )
-                    )
-                    .Select(r =>
-                        (
-                            m.Id,
-                            Candidate: new Candidate(
-                                r.Id,
-                                r.FullName,
-                                r.Extension,
-                                r.Size,
-                                r.LastWriteTime,
-                                r.RegisterTime,
-                                r.Sha1,
-                                SameName(r.Name, r.Extension, m),
-                                r.TagIds
-                            )
-                        )
-                    )
-            )
-            .ToLookup(x => x.Id, x => x.Candidate);
-    }
-
-    private static bool SameName(string name, string? extension, MissingFile missing) =>
-        string.Equals(name, missing.Name, StringComparison.OrdinalIgnoreCase)
-        && string.Equals(extension, missing.Extension, StringComparison.OrdinalIgnoreCase);
-
-    // Copies to another file system can round the time (FAT keeps it to 2 seconds).
-    private static bool SameTimestamp(DateTime a, DateTime b) => Math.Abs((a - b).TotalSeconds) <= 2;
 }

@@ -6,10 +6,12 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
-using Otools.Net.Sfe.Api.Endpoints;
+using Otools.Net.Sfe.Api.Endpoints.Installing;
+using Otools.Net.Sfe.Api.Endpoints.Sessions;
 using Otools.Net.Sfe.Api.Maintenance;
 using Otools.Net.Sfe.Api.Security;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Api.Security.InstallChecks;
+using Otools.Net.Sfe.Core.Access.ServerSetup;
 
 namespace Otools.Net.Sfe.Tests.Infrastructure;
 
@@ -34,7 +36,13 @@ public static class ApiClients
             builder.UseEnvironment("Testing");
             foreach (var (key, value) in settings)
                 builder.UseSetting(key, value);
-            builder.ConfigureServices(services => services.AddSingleton<IStartupFilter, TestAddressFilter>());
+            builder.ConfigureServices(services =>
+            {
+                services.AddSingleton<IStartupFilter, TestAddressFilter>();
+                services.AddSingleton<IStartupFilter, RateLimiterDisposal>();
+                if (MemoryProbe.On)
+                    services.AddSingleton<IStartupFilter, MemoryProbe.Tracker>();
+            });
         });
     }
 

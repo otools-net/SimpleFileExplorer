@@ -14,10 +14,10 @@ import {
 import { ConfigService } from '../../core/config.service';
 import { CopyPathService } from '../../core/copy-path.service';
 import { formatDate, formatSize, joinParts, kindIcon } from '../../core/format';
-import { LibraryItem } from '../../core/models';
-import { FileTransfers } from '../../files/file-transfers';
+import { LibraryItem } from '../../core/models/models';
+import { FileTransfers } from '../../files/transfers/file-transfers';
 import { BEING_WRITTEN_TITLE, isPartial, shownName } from '../../files/partial-files';
-import { ItemMenu, ItemMenuButtonComponent } from '../../files/item-menu';
+import { ItemMenu, ItemMenuButtonComponent } from '../../files/commands/item-menu';
 import { useContextMenu } from '../../menus/context-menu';
 import { HighlightComponent } from '../../shared/highlight.component';
 import { IconComponent } from '../../shared/icon.component';
@@ -45,9 +45,6 @@ import { PreviewsService } from './previews.service';
  */
 @Directive()
 abstract class FileItemBase {
-    readonly item = input.required<LibraryItem>();
-    readonly pattern = input<RegExp | null>(null);
-
     protected readonly store = inject(ListingStore);
     protected readonly actions = inject(ItemActions);
     private readonly copyPaths = inject(CopyPathService);
@@ -55,6 +52,14 @@ abstract class FileItemBase {
     private readonly menu = inject(ItemMenu);
     private readonly previews = inject(PreviewsService);
     private readonly transfers = inject(FileTransfers);
+
+    readonly item = input.required<LibraryItem>();
+    readonly pattern = input<RegExp | null>(null);
+
+    protected readonly previewFailed = signal(false);
+    /** What a file without an extension shows on its placeholder. */
+    protected readonly noExtension = $localize`:placeholder of a file without an extension:file`;
+
     /** Cut (Ctrl+X): faded until pasted. */
     protected readonly cut = computed(() => this.transfers.cutPaths().has(this.item().path));
 
@@ -75,7 +80,6 @@ abstract class FileItemBase {
                 .filter(() => !this.partial()),
         { equal: sameStrings },
     );
-    protected readonly previewFailed = signal(false);
     protected readonly hasPreview = computed(() => this.sources().length > 0 && !this.previewFailed());
     protected readonly selected = computed(() => this.store.selection().has(this.item().path));
     protected readonly copied = computed(() => this.copyPaths.copied().has(this.item().path));
@@ -90,11 +94,6 @@ abstract class FileItemBase {
             .filter(Boolean)
             .join('\n'),
     );
-    /** What a file without an extension shows on its placeholder. */
-    protected readonly noExtension = $localize`:placeholder of a file without an extension:file`;
-
-    /** The box of the preview, where the hover previews play. */
-    protected abstract previewContainer(): HTMLElement | undefined;
 
     constructor() {
         useContextMenu(() => this.menu.target(this.item()));
@@ -102,24 +101,28 @@ abstract class FileItemBase {
         const hover = inject(TrickplayHoverService);
         const animated = inject(AnimatedHoverService);
         const destroyRef = inject(DestroyRef);
+        // After the first render, the preview's container is there (the card itself before).
         afterNextRender(() => {
             if (this.isVideo())
                 hover.attach(
                     host,
-                    () => this.previewContainer()!,
+                    () => this.previewContainer() ?? host,
                     () => this.item().path,
                     destroyRef,
                 );
             else if (this.item().kind === 'image')
                 animated.attach(
                     host,
-                    () => this.previewContainer()!,
+                    () => this.previewContainer() ?? host,
                     () => this.item(),
                     () => this.hasPreview() && this.sources()[0] !== this.url(),
                     destroyRef,
                 );
         });
     }
+
+    /** The box of the preview, where the hover previews play. */
+    protected abstract previewContainer(): HTMLElement | undefined;
 }
 
 function sameStrings(a: string[], b: string[]): boolean {
@@ -161,12 +164,15 @@ function sameStrings(a: string[], b: string[]): boolean {
     templateUrl: './file-tile.component.html',
 })
 export class FileTileComponent extends FileItemBase {
-    private readonly previewBox = viewChild<ElementRef<HTMLElement>>('preview');
     private readonly shapes = inject(PreviewsService);
+
+    private readonly previewBox = viewChild<ElementRef<HTMLElement>>('preview');
+
     private readonly learned = signal<number | null>(null);
+
     /**
      * The preview's shape (width / height), which the tile takes: once loaded, else known before (an earlier render,
-     * the index: `PreviewsService.shapeOf`); without one, the layout's guess (files.css).
+     * the index: `PreviewsService.shapeOf`); without one, the layout's guess (files/grid.css).
      */
     protected readonly ratio = computed(() => {
         const ratio = this.hasPreview() ? (this.learned() ?? this.shapes.shapeOf(this.item())) : null;
@@ -204,7 +210,7 @@ export class FileTileComponent extends FileItemBase {
 /**
  * A file in the list view: check box, thumbnail, name, folder and tags, type, size (and resolution, duration), date and
  * buttons. A narrow list (a phone, landscape with the sidebar) gives the name the whole line and puts type, size and
- * resolution under it (`.row-meta`, shown by a container query in files.css) instead of their columns.
+ * resolution under it (`.row-meta`, shown by a container query in files/list.css) instead of their columns.
  */
 @Component({
     selector: 'div[sfeFileRow]',

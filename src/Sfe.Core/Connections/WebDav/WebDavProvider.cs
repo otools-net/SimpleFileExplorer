@@ -1,4 +1,7 @@
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Connections.Outbound;
+using Otools.Net.Sfe.Core.Connections.SignIns;
+using Otools.Net.Sfe.Core.Connections.Uploading;
+using Otools.Net.Sfe.Core.Options.Server;
 
 namespace Otools.Net.Sfe.Core.Connections.WebDav;
 
@@ -11,6 +14,7 @@ namespace Otools.Net.Sfe.Core.Connections.WebDav;
 /// </summary>
 public sealed class WebDavProvider(OutboundPolicy outbound, SpooledUploads spools) : IConnectionProvider
 {
+    /// <summary>The kind of WebDAV connections, as stored.</summary>
     public const string WebDavKind = "webdav";
 
     /// <summary>What a person types to connect.</summary>
@@ -23,8 +27,13 @@ public sealed class WebDavProvider(OutboundPolicy outbound, SpooledUploads spool
         ]
     );
 
+    /// <inheritdoc/>
     public string Kind => WebDavKind;
+
+    /// <inheritdoc/>
     public string Name => "WebDAV";
+
+    /// <inheritdoc/>
     public string Icon => "globe";
 
     /// <summary>
@@ -42,6 +51,7 @@ public sealed class WebDavProvider(OutboundPolicy outbound, SpooledUploads spool
             FreeSpace = true,
         };
 
+    /// <inheritdoc/>
     public IReadOnlyList<SignInMethod> SignInMethods(ConnectionOptions options) => [Method];
 
     /// <summary>
@@ -70,11 +80,13 @@ public sealed class WebDavProvider(OutboundPolicy outbound, SpooledUploads spool
         return new SignInStep(new ConnectionGrant(credentials.Write(), account, $"{name}@{credentials.Base}"));
     }
 
+    /// <inheritdoc/>
     public Task<ConnectionGrant> CompleteSignInAsync(
         SignInCompletion completion,
         CancellationToken cancellationToken
     ) => throw new RemoteStorageException(RemoteErrorKind.NotSupported, "WebDAV signs in in one step.");
 
+    /// <inheritdoc/>
     public IRemoteStorage Open(string credentials, string rootPath, ConnectionOptions options)
     {
         var read = WebDavCredentials.Read(credentials);
@@ -82,30 +94,36 @@ public sealed class WebDavProvider(OutboundPolicy outbound, SpooledUploads spool
         return new WebDavStorage(new WebDavApi(http, read), spools, http, rootPath);
     }
 
+    /// <inheritdoc/>
     public Task<ProviderTest> TestAsync(ConnectionOptions options, CancellationToken cancellationToken) =>
         Task.FromResult(
             new ProviderTest(true, "Nothing to set up: each person types their WebDAV server's address to connect.")
         );
 
     /// <summary>Any host, its address checked when connecting.</summary>
-    public static OutboundRule RuleOf(ConnectionOptions options) => new([], options.AllowPrivateAddresses);
+    public static OutboundRule RuleOf(ConnectionOptions options) =>
+        new([], options.AllowPrivateAddresses, options.AllowedHosts);
 
-    private async Task CheckAsync(WebDavCredentials credentials, ConnectionOptions options, CancellationToken token)
+    private async Task CheckAsync(
+        WebDavCredentials credentials,
+        ConnectionOptions options,
+        CancellationToken cancellationToken
+    )
     {
         using var http = outbound.CreateClient(RuleOf(options));
-        await CheckFolderAsync(new WebDavApi(http, credentials), token);
+        await CheckFolderAsync(new WebDavApi(http, credentials), cancellationToken);
     }
 
     /// <summary>
     /// The connection's address is a folder the name and password open; <see cref="RemoteErrorKind.Refused"/>
     /// saying what is wrong otherwise.
     /// </summary>
-    internal static async Task CheckFolderAsync(WebDavApi api, CancellationToken token)
+    internal static async Task CheckFolderAsync(WebDavApi api, CancellationToken cancellationToken)
     {
         List<WebDavEntry>? found;
         try
         {
-            found = await api.PropFindAsync("", 0, token);
+            found = await api.PropFindAsync("", 0, cancellationToken);
         }
         catch (RemoteStorageException error) when (error.Kind == RemoteErrorKind.CredentialsEnded)
         {

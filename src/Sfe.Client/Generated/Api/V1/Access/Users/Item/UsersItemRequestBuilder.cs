@@ -3,6 +3,11 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.PasswordReset;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SecondStep;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.Sessions;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.ShareLinks;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SignOut;
 using Otools.Net.Sfe.Client.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -17,6 +22,31 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class UsersItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The passwordReset property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.PasswordReset.PasswordResetRequestBuilder PasswordReset
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.PasswordReset.PasswordResetRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The secondStep property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SecondStep.SecondStepRequestBuilder SecondStep
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SecondStep.SecondStepRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The sessions property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.Sessions.SessionsRequestBuilder Sessions
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.Sessions.SessionsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The shareLinks property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.ShareLinks.ShareLinksRequestBuilder ShareLinks
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.ShareLinks.ShareLinksRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The signOut property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SignOut.SignOutRequestBuilder SignOut
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.SignOut.SignOutRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.UsersItemRequestBuilder"/> and sets the default values.
         /// </summary>

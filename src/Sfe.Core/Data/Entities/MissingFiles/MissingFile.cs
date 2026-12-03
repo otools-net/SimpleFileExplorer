@@ -8,16 +8,25 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class MissingFile
 {
+    /// <summary>The row's id.</summary>
     public int Id { get; set; }
 
     /// <summary>Absolute physical path where the file was.</summary>
     public string FullName { get; set; } = string.Empty;
 
-    /// <summary>File name without extension, as in <see cref="FileEntry.Name"/>.</summary>
+    /// <summary>File name without extension, as in <see cref="IndexEntry.Name"/>.</summary>
     public string Name { get; set; } = string.Empty;
+
+    /// <summary>The extension with its dot, as in <see cref="FileEntry.Extension"/>.</summary>
     public string Extension { get; set; } = string.Empty;
+
+    /// <summary>The size in bytes when it was last indexed.</summary>
     public long Size { get; set; }
+
+    /// <summary>Its fingerprint (<see cref="Indexing.FileFingerprint"/>); null when none was computed.</summary>
     public string? Sha1 { get; set; }
+
+    /// <summary>Its last change when it was last indexed.</summary>
     public DateTime LastWriteTime { get; set; }
 
     /// <summary>When the file was first indexed: the file it moved to was indexed later.</summary>
@@ -26,7 +35,9 @@ public sealed class MissingFile
     /// <summary>When the scan noticed it was gone.</summary>
     public DateTime MissingSince { get; set; }
 
+    /// <summary>The tags it had.</summary>
     public List<MissingFileTag> TagLinks { get; set; } = [];
 
+    /// <inheritdoc/>
     public override string ToString() => FullName;
 }

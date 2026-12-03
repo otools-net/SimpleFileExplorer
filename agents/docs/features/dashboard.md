@@ -2,7 +2,7 @@
 
 Code: client `src/app/dashboard/` (`dashboard-page.component.*`, `dashboard-widgets.ts` the registry,
 `dashboard-layout.ts`, `dashboard-moves.ts` and `dashboard-layout-saves.ts` (Arrange), `start-page.ts` the guard,
-`widgets/`), `styles/dashboard.css`; server the settings `Browse:StartPage` (`Options/StartPage.cs`, user key
+`widgets/`), `styles/dashboard.css`; server the settings `Browse:StartPage` (`Options/Browsing/StartPage.cs`, user key
 `browse.startPage`) and `Browse:Dashboard` (`browse.dashboard`), answered by `api/config` as `startPage` and
 `dashboard`. Tests: `dashboard.spec.ts`, `dashboard-moves.spec.ts`, `DashboardLayoutTests`, e2e `dashboard.spec.ts`.
 User docs: `docs/user-guide/browsing.md#dashboard`, `docs/administration/interface.md#browsing`.
@@ -70,3 +70,8 @@ User docs: `docs/user-guide/browsing.md#dashboard`, `docs/administration/interfa
   `dashboard.spec.ts` opens `./dashboard`; its Arrange test cancels, never saves (the devices run at once as one
   account). The docs-screenshots `library` scene opens `?path=` for the same reason;
   scene `dashboard` takes `dashboard.png`, `phone-dashboard.png` and `dashboard-arrange.png` (cancelled).
+
+## Testing gotcha
+
+- The dashboard page spec waits until no card shows a spinner: a new widget whose route the spec's `mockApi`
+  doesn't answer keeps spinning (unanswered mocks never resolve): mock it in `setUp`.

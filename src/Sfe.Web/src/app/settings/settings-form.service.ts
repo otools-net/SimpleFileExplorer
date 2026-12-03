@@ -1,18 +1,17 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Api, ApiError } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { SettingLevel, SettingState, SettingsView } from '../core/setting.models';
-import { SettingChanges } from './settings.models';
-import { readPreference, writePreference } from '../core/preferences';
+import { SettingLevel, SettingState, SettingsView } from '../core/models/setting.models';
+import { readPreference, writePreference } from '../core/browser/preferences';
 import { Rights, SETTINGS_RIGHTS } from '../core/rights';
 import { onlyInModeNote } from '../core/server-modes';
-import { ThemeService } from '../core/theme.service';
-import { ToastService } from '../core/toast.service';
-import { SearchHistory } from '../library/search-history.service';
-import { SidebarService } from '../library/sidebar/sidebar.service';
-import { tagHistoryTexts } from './tag-history-texts';
-import { getValue, SettingField, SettingGroup, SIMPLE_SETTINGS, TABS } from './settings-schema';
-import { partlySaved, resetTexts } from './settings-texts';
+import { SettingField, SettingGroup, SIMPLE_SETTINGS, TABS } from './settings-schema';
+import { lockedNote, refusedSummary } from './settings-texts';
+import { controlsOf, lockedKeys } from './setting-values';
+import { editsOf, LevelEdits, withoutLevel } from './level-edits';
+import { fieldsByKey, isSimpleGroup, presetsByFill, tabsByKey } from './settings-keys';
+import { SettingsSaving } from './settings-saving';
+import { SettingsHistories } from './settings-histories';
 
 const SHOW_ALL_KEY = 'sfe.settings.showAll';
 const LEVEL_KEY = 'sfe.settings.level';
@@ -23,61 +22,25 @@ export type ControlValue = string | boolean;
 export type SaveOutcome = 'saved' | 'invalid' | 'failed';
 
 /**
- * The changes not saved yet of a level: the controls changed, the locks ticked or unticked, the preset choices set
- * to "Custom…". Kept for a level while another one is shown, then put back over its settings, loaded again.
- */
-interface LevelEdits {
-    controls: Record<string, ControlValue>;
-    locked: ReadonlySet<string>;
-    unlocked: ReadonlySet<string>;
-    customPresets: ReadonlySet<string>;
-}
-
-/**
- * The levels in the order they save: a level above first, so that one below is checked against what it then inherits.
- */
-const SAVE_ORDER: SettingLevel[] = ['server', 'tenant', 'user'];
-
-export const settingFieldId = (key: string) => `setting-${key.replaceAll('.', '-')}`;
-export const isSimpleGroup = (group: SettingGroup) => group.fields.some((field) => SIMPLE_SETTINGS.has(field.key));
-
-/**
  * The server settings being edited on the administration page. Each tab of settings-schema.ts shows in its own
  * sub-page, but they are one form: changes are kept while moving between pages and saved together, and the errors
  * coming back mark the tabs (`faultyTabs`) holding them. Only the most used settings show until `showAll`.
  *
  * The levels (this space, the whole server) are edited one at a time, but each keeps its changes while another is
  * shown (`pending`), and Save saves every level changed. Only the settings changed are sent: a level's other values,
- * loaded before another level changed, never pin what it inherits.
+ * loaded before another level changed, never pin what it inherits. `SettingsSaving` saves and resets,
+ * `SettingsHistories` clears the history lists.
  */
 @Injectable()
 export class SettingsForm {
     private readonly api = inject(Api);
-    private readonly toasts = inject(ToastService);
-    private readonly sidebar = inject(SidebarService);
     private readonly config = inject(ConfigService);
-    private readonly theme = inject(ThemeService);
-    private readonly searchHistory = inject(SearchHistory);
 
-    private readonly fields = new Map(
-        TABS.flatMap((tab) => tab.groups.flatMap((group) => group.fields.map((field) => [field.key, field] as const))),
-    );
+    private readonly fields = fieldsByKey(TABS);
     /** Field or group key → tab id. */
-    private readonly tabOfKey = new Map(
-        TABS.flatMap((tab) =>
-            tab.groups.flatMap((group) => [
-                ...(group.key ? [[group.key, tab.id] as const] : []),
-                ...group.fields.map((field) => [field.key, tab.id] as const),
-            ]),
-        ),
-    );
-
+    private readonly tabOfKey = tabsByKey(TABS);
     /** Field filled by a `preset` choice → that choice. */
-    private readonly presetOfFill = new Map(
-        [...this.fields.values()].flatMap((field) =>
-            field.type === 'preset' ? [[field.fills.url, field] as const, [field.fills.name, field] as const] : [],
-        ),
-    );
+    private readonly presetOfFill = presetsByFill(this.fields);
     /** The `preset` choices set to "Custom…" (picked, or a filled field edited) since the form was filled. */
     private readonly customPresets = signal<ReadonlySet<string>>(new Set());
 
@@ -92,7 +55,17 @@ export class SettingsForm {
     readonly errors = signal<Record<string, string>>({});
     readonly summary = signal<string | null>(null);
     readonly customized = signal(false);
-    readonly saving = signal(false);
+    private readonly saver = new SettingsSaving({
+        fields: this.fields,
+        level: () => this.level(),
+        states: () => this.states(),
+        fill: (view) => this.fill(view),
+        showLevel: (level) => this.showLevel(level),
+        showErrors: (errors) => this.showErrors(errors),
+        forget: (level) => this.pending.update((pending) => withoutLevel(pending, level)),
+    });
+    private readonly histories = new SettingsHistories();
+    readonly saving = this.saver.saving;
     readonly showAll = signal(readPreference(SHOW_ALL_KEY, '0') === '1');
 
     /**
@@ -134,25 +107,22 @@ export class SettingsForm {
             ),
     );
     /** The changes not saved of the level shown; null when there are none. */
-    private readonly edits = computed<LevelEdits | null>(() => {
-        const saved = this.saved();
-        const controls = this.controls();
-        const savedLocks = this.savedLocks();
-        const locks = this.locks();
-        const changed = Object.fromEntries(Object.entries(controls).filter(([key, value]) => value !== saved[key]));
-        const locked = new Set([...locks].filter((key) => !savedLocks.has(key)));
-        const unlocked = new Set([...savedLocks].filter((key) => !locks.has(key)));
-        return Object.keys(changed).length || locked.size || unlocked.size
-            ? { controls: changed, locked, unlocked, customPresets: this.customPresets() }
-            : null;
-    });
-    /** The tabs of the level shown with changes not saved yet (values or locks). */
+    private readonly edits = computed<LevelEdits | null>(() =>
+        editsOf({
+            saved: this.saved(),
+            controls: this.controls(),
+            savedLocks: this.savedLocks(),
+            locks: this.locks(),
+            customPresets: this.customPresets(),
+        }),
+    );
+    /** The tabs of the level shown with changes not saved yet (values or locks); every key edited is a tab's. */
     readonly changedTabs = computed(() => {
         const edits = this.edits();
         return new Set(
             edits
-                ? [...Object.keys(edits.controls), ...edits.locked, ...edits.unlocked].map((key) =>
-                      this.tabOfKey.get(key)!,
+                ? [...Object.keys(edits.controls), ...edits.locked, ...edits.unlocked].flatMap(
+                      (key) => this.tabOfKey.get(key) ?? [],
                   )
                 : [],
         );
@@ -208,47 +178,6 @@ export class SettingsForm {
         await this.load();
     }
 
-    /** Keeps the changes of the level shown in `pending` (none: forgets what it had there). */
-    private keep(): void {
-        // Not loaded yet: its changes, if any, are still in `pending`.
-        if (!this.loaded()) return;
-        const edits = this.edits();
-        const level = this.level();
-        this.pending.update((pending) => {
-            const next = new Map(pending);
-            if (edits) next.set(level, edits);
-            else next.delete(level);
-            return next;
-        });
-    }
-
-    /**
-     * Puts the kept changes of `level` back over its settings, just loaded. A setting this level can no longer change
-     * (locked above, or no longer in the person's sections) drops its change, as does a lock it can no longer set.
-     */
-    private restore(level: SettingLevel): void {
-        const edits = this.pending().get(level);
-        if (!edits) return;
-        this.pending.update((pending) => {
-            const next = new Map(pending);
-            next.delete(level);
-            return next;
-        });
-        const editable = (key: string) => this.state(key)?.editable !== false;
-        const lockable = (key: string) => Boolean(this.state(key)?.lockable);
-        this.controls.update((controls) => ({
-            ...controls,
-            ...Object.fromEntries(Object.entries(edits.controls).filter(([key]) => key in controls && editable(key))),
-        }));
-        this.locks.update((locks) => {
-            const next = new Set(locks);
-            edits.locked.forEach((key) => lockable(key) && next.add(key));
-            edits.unlocked.forEach((key) => lockable(key) && next.delete(key));
-            return next;
-        });
-        this.customPresets.set(edits.customPresets);
-    }
-
     /** The state of a setting at this level; undefined from servers without levels. */
     state(key: string): SettingState | undefined {
         return this.states()?.[key];
@@ -261,30 +190,11 @@ export class SettingsForm {
         return state !== undefined && !state.editable;
     }
 
-    /** A setting only the other mode uses (`onlyIn`): the server ignores it in this one. */
-    private otherMode(field: SettingField): boolean {
-        const mode = this.config.config()?.mode;
-        return !!field.onlyIn && !!mode && mode !== field.onlyIn;
-    }
-
     /** Why a setting cannot change at this level; null when it can. */
     lockNote(field: SettingField): string | null {
-        if (this.otherMode(field)) return onlyInModeNote(field.onlyIn!);
+        if (field.onlyIn && this.otherMode(field)) return onlyInModeNote(field.onlyIn);
         const state = this.state(field.type === 'preset' ? field.fills.url : field.key);
-        if (!state || state.editable) return null;
-        switch (state.lockedBy) {
-            case 'environment':
-                return $localize`Set by the server's configuration: it can't be changed here.`;
-            case 'server':
-                return $localize`Locked by the server's settings.`;
-            case 'tenant':
-                return $localize`Locked by the space's settings.`;
-        }
-        const level = this.level();
-        if (state.scope === 'server' && level !== 'server')
-            return $localize`A setting of the whole server: server administrators change it in the server's settings.`;
-        if (level === 'server' && state.scope !== 'server') return $localize`Set in each space's own settings.`;
-        return $localize`You don't have the right to change the settings of this section.`;
+        return !state || state.editable ? null : lockedNote(state, this.level());
     }
 
     /** This level can lock the setting for the levels below (libraries, users). */
@@ -347,7 +257,7 @@ export class SettingsForm {
     /** The fields a `preset` choice fills are disabled while it is "None": there is nothing to write in them. */
     fieldDisabled(field: SettingField): boolean {
         const preset = this.presetOfFill.get(field.key);
-        return Boolean(preset) && this.presetValue(preset!) === '';
+        return preset !== undefined && this.presetValue(preset) === '';
     }
 
     /**
@@ -385,59 +295,68 @@ export class SettingsForm {
      * Saves the changes of every level, the server's before the space's, sending only the settings changed. A level
      * whose values are refused shows (with its errors) and keeps its changes; the levels saved before it stay saved.
      */
-    async save(): Promise<SaveOutcome> {
-        const shown = this.level();
+    save(): Promise<SaveOutcome> {
         const all = new Map(this.pending());
         const own = this.edits();
-        if (own) all.set(shown, own);
-        const levels = SAVE_ORDER.filter((level) => all.has(level));
+        if (own) all.set(this.level(), own);
+        return this.saver.save(all);
+    }
 
-        // Numbers are checked here first, in the order the levels save.
-        for (const level of levels) {
-            const local = this.invalidNumbers(all.get(level)!);
-            if (local) {
-                await this.showLevel(level);
-                this.showErrors(local);
-                return 'invalid';
-            }
-        }
+    /** Forgets the saved settings (after asking); true when done. */
+    reset(): Promise<boolean> {
+        return this.saver.reset();
+    }
 
-        const saved: SettingLevel[] = [];
-        this.saving.set(true);
-        try {
-            for (const level of levels) {
-                const changes = this.toChanges(all.get(level)!, level);
-                try {
-                    const view =
-                        level === 'user'
-                            ? await this.api.savePreferenceChanges(changes)
-                            : await this.api.saveSettingChanges(changes, this.states() ? level : undefined);
-                    saved.push(level);
-                    if (level === this.level()) this.fill(view);
-                    else
-                        this.pending.update((pending) => {
-                            const next = new Map(pending);
-                            next.delete(level);
-                            return next;
-                        });
-                } catch (error) {
-                    if (saved.length) await this.applied();
-                    if (error instanceof ApiError && error.errors) {
-                        await this.showLevel(level);
-                        this.showErrors(error.errors);
-                        if (saved.length) this.toasts.warning(partlySaved(level));
-                        return 'invalid';
-                    }
-                    this.toasts.error($localize`Could not save the settings: ${(error as Error).message}:reason:`);
-                    return 'failed';
-                }
-            }
-        } finally {
-            this.saving.set(false);
-        }
-        this.toasts.success(shown === 'user' ? $localize`Your settings saved.` : $localize`Settings saved.`);
-        if (saved.length) await this.applied();
-        return 'saved';
+    clearHistory(): Promise<void> {
+        return this.histories.clearTagHistory(this.control('tags.sidebarSearched') === true);
+    }
+
+    /** Kept by the browser, so nothing is asked of the server. */
+    clearSearchHistory(): void {
+        this.histories.clearSearchHistory();
+    }
+
+    /** Keeps the changes of the level shown in `pending` (none: forgets what it had there). */
+    private keep(): void {
+        // Not loaded yet: its changes, if any, are still in `pending`.
+        if (!this.loaded()) return;
+        const edits = this.edits();
+        const level = this.level();
+        this.pending.update((pending) => {
+            const next = new Map(pending);
+            if (edits) next.set(level, edits);
+            else next.delete(level);
+            return next;
+        });
+    }
+
+    /**
+     * Puts the kept changes of `level` back over its settings, just loaded. A setting this level can no longer change
+     * (locked above, or no longer in the person's sections) drops its change, as does a lock it can no longer set.
+     */
+    private restore(level: SettingLevel): void {
+        const edits = this.pending().get(level);
+        if (!edits) return;
+        this.pending.update((pending) => withoutLevel(pending, level));
+        const editable = (key: string) => this.state(key)?.editable !== false;
+        const lockable = (key: string) => Boolean(this.state(key)?.lockable);
+        this.controls.update((controls) => ({
+            ...controls,
+            ...Object.fromEntries(Object.entries(edits.controls).filter(([key]) => key in controls && editable(key))),
+        }));
+        this.locks.update((locks) => {
+            const next = new Set(locks);
+            edits.locked.forEach((key) => lockable(key) && next.add(key));
+            edits.unlocked.forEach((key) => lockable(key) && next.delete(key));
+            return next;
+        });
+        this.customPresets.set(edits.customPresets);
+    }
+
+    /** A setting only the other mode uses (`onlyIn`): the server ignores it in this one. */
+    private otherMode(field: SettingField): boolean {
+        const mode = this.config.config()?.mode;
+        return !!field.onlyIn && !!mode && mode !== field.onlyIn;
     }
 
     /** Shows `level` (its kept changes over its settings) unless it shows already. */
@@ -445,89 +364,12 @@ export class SettingsForm {
         if (level !== this.level()) await this.useLevel(level);
     }
 
-    /** What a level's changes send: the values as the server stores them, and the locks changed. */
-    private toChanges(edits: LevelEdits, level: SettingLevel): SettingChanges {
-        const values = Object.fromEntries(
-            Object.entries(edits.controls)
-                .filter(([key]) => this.fields.has(key))
-                .map(([key, control]) => [key, this.toValue(this.fields.get(key)!, control)]),
-        );
-        return level === 'user' ? { values } : { values, lock: [...edits.locked], unlock: [...edits.unlocked] };
-    }
-
-    /** Forgets the saved settings (after asking); true when done. */
-    async reset(): Promise<boolean> {
-        const level = this.level();
-        const texts = resetTexts(level);
-        if (!texts || !confirm(texts.question)) return false;
-        try {
-            this.fill(
-                await (level === 'user'
-                    ? this.api.resetPreferences()
-                    : this.api.resetSettings(this.states() ? level : undefined)),
-            );
-            this.toasts.show(texts.done);
-            await this.applied();
-            return true;
-        } catch (error) {
-            this.toasts.error($localize`Could not reset the settings: ${(error as Error).message}:reason:`);
-            return false;
-        }
-    }
-
-    async clearHistory(): Promise<void> {
-        if (!confirm(tagHistoryTexts(this.control('tags.sidebarSearched') === true).question)) return;
-        try {
-            await this.api.clearTagHistory();
-            this.sidebar.refresh();
-            this.toasts.show($localize`Tag history cleared.`);
-        } catch (error) {
-            this.toasts.error($localize`Could not clear the tag history: ${(error as Error).message}:reason:`);
-        }
-    }
-
-    /** Kept by the browser, so nothing is asked of the server. */
-    clearSearchHistory(): void {
-        if (!confirm($localize`Forget the searches made in this browser? The search box stops suggesting them.`))
-            return;
-        this.searchHistory.clear();
-        this.toasts.show($localize`Search history cleared.`);
-    }
-
-    /** The settings changed on the server: reload what the client derives from them (theme, links, page sizes...). */
-    private async applied(): Promise<void> {
-        this.sidebar.refresh();
-        try {
-            this.theme.setDefault((await this.config.load()).theme);
-        } catch (error) {
-            this.toasts.error($localize`Could not reload the settings: ${(error as Error).message}:reason:`);
-        }
-    }
-
     private fill(settings: SettingsView): void {
-        const controls: Record<string, ControlValue> = {};
-        for (const [key, field] of this.fields) {
-            if (field.type === 'preset') continue;
-            const value = getValue(settings.values, key);
-            controls[key] =
-                field.type === 'checkbox'
-                    ? Boolean(value)
-                    : field.type === 'list' || field.type === 'multi-select'
-                      ? ((value as string[] | null) ?? []).join('\n')
-                      : field.type === 'extensions'
-                        ? ((value as string[] | null) ?? []).join(', ')
-                        : value === null || value === undefined
-                          ? ''
-                          : String(value);
-        }
+        const controls = controlsOf(settings, this.fields);
         this.saved.set(controls);
         this.controls.set(controls);
         const states = settings.keys ?? null;
-        const locks = new Set(
-            Object.entries(states ?? {})
-                .filter(([, state]) => state.locked)
-                .map(([key]) => key),
-        );
+        const locks = lockedKeys(states);
         this.states.set(states);
         this.savedLocks.set(locks);
         this.locks.set(locks);
@@ -535,24 +377,6 @@ export class SettingsForm {
         this.customized.set(settings.customized);
         this.loaded.set(true);
         this.showErrors(null);
-    }
-
-    /** A control's value as the server stores it (a `preset` choice only fills other fields: not called for one). */
-    private toValue(field: SettingField, control: ControlValue): unknown {
-        if (field.type === 'checkbox') return Boolean(control);
-        if (field.type === 'number' || (field.type === 'select' && field.numeric))
-            return String(control).trim() === '' ? NaN : Number(control);
-        if (field.type === 'list' || field.type === 'multi-select')
-            return String(control)
-                .split('\n')
-                .map((v) => v.trim())
-                .filter(Boolean);
-        if (field.type === 'extensions')
-            return String(control)
-                .split(/[,\s]+/)
-                .map((v) => v.trim())
-                .filter(Boolean);
-        return String(control).trim() || null;
     }
 
     /** Shows `errors` (messages by setting key) next to their fields; messages for unknown keys go to the summary. */
@@ -566,23 +390,6 @@ export class SettingsForm {
         // An error about a setting the simple view hides needs it shown to be fixed.
         if (!this.showAll() && Object.keys(known).some((key) => !SIMPLE_SETTINGS.has(key))) this.showAll.set(true);
         this.errors.set(known);
-        this.summary.set(
-            errors
-                ? (this.faultyTabs().size
-                      ? $localize`Some settings need fixing (see the marked sections).`
-                      : $localize`Could not save the settings.`) + (remaining.length ? ` ${remaining.join(' ')}` : '')
-                : null,
-        );
-    }
-
-    /** The changed numbers that are not whole (or empty), checked before asking the server. */
-    private invalidNumbers(edits: LevelEdits): Record<string, string[]> | null {
-        const errors: Record<string, string[]> = {};
-        for (const [key, control] of Object.entries(edits.controls)) {
-            const field = this.fields.get(key);
-            if (field?.type === 'number' && !Number.isInteger(this.toValue(field, control)))
-                errors[key] = [$localize`Enter a whole number.`];
-        }
-        return Object.keys(errors).length ? errors : null;
+        this.summary.set(errors ? refusedSummary(this.faultyTabs().size > 0, remaining) : null);
     }
 }

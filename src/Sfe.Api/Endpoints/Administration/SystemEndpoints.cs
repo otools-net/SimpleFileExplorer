@@ -1,0 +1,96 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+using Otools.Net.Sfe.Api.Endpoints.Installing;
+using Otools.Net.Sfe.Api.Maintenance;
+using Otools.Net.Sfe.Api.Security.ExposureChecks;
+using Otools.Net.Sfe.Api.Security.RightChecks;
+using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.RightSets;
+using Otools.Net.Sfe.Core.Access.TwoStep;
+using Otools.Net.Sfe.Core.Mail;
+using Otools.Net.Sfe.Core.Paths;
+using Otools.Net.Sfe.Core.Thumbnails;
+
+namespace Otools.Net.Sfe.Api.Endpoints.Administration;
+
+/// <summary>What the server runs on and how it is (<c>api/system</c>), for its administrators.</summary>
+public static class SystemEndpoints
+{
+    private const string DownloadBackupDescription = """
+        The databases of the accounts and of every library's index (SQLite: copied while the app keeps working;
+        SQL Server: `BACKUP DATABASE … COPY_ONLY`, see `Sfe:Backup:SqlServerFolder`), `settings.json`, the
+        `appsettings*.json` of the content root, a `manifest.json` saying where each came from and a
+        `README.txt`. Thumbnail and trickplay caches are not included. It holds password hashes and connection
+        strings.
+        """;
+
+    private const string ExposureDescription = """
+        Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,
+        `links-followed`, `service-local-system`, `old-ffmpeg`, `administrators-without-second-step`,
+        `mail-without-tls`), a `level` (`warning`: to fix, `notice`: worth a look on a server for others), a `detail`
+        (the proxy's public address, the spaces open to guests, the year of ffmpeg's source, the number of
+        administrators, the SMTP server) and the `setting` that changes it. A Local server only reports
+        `unannounced-proxy`. What requests showed (https, plain http from the internet, a proxy that doesn't say so) is
+        kept in memory since the start.
+        """;
+
+    /// <summary>Maps the system routes (<c>/system</c>…).</summary>
+    public static RouteGroupBuilder MapSystemEndpoints(this RouteGroupBuilder api)
+    {
+        var system = api.MapGroup("/system").WithTags("System");
+
+        system
+            .MapGet("/info", async (LibraryPaths paths, Ffmpeg ffmpeg) =>
+                TypedResults.Ok(
+                    new SystemInfo(
+                        paths.Root,
+                        new FfmpegInfo(ffmpeg.Configured, ffmpeg.ExecutablePath, await ffmpeg.GetVersionAsync())
+                    )
+                )
+            )
+            .RequireRight(Rights.ServerSettings)
+            .WithName("GetSystemInfo")
+            .WithSummary("Where the library browsed is on the server's disk, and the ffmpeg executable found.");
+
+        system
+            .MapGet("/exposure", GetExposureAsync)
+            .RequireRight(Rights.ServerSettings)
+            .WithName("GetExposure")
+            .WithSummary("What the server knows about how it is exposed to the internet, as items to look at.")
+            .WithDescription(ExposureDescription);
+
+        system
+            .MapGet(
+                "/backup",
+                async (BackupSources backups, MigrationCoordinator migration, CancellationToken cancellationToken) =>
+                    MigrationEndpoints.BackupFile(
+                        await backups.WriteAsync(migration.DatabaseVersion, cancellationToken)
+                    )
+            )
+            .RequireRight(Rights.Backup)
+            .WithName("DownloadBackup")
+            .WithSummary("Downloads a backup (zip) of the databases and the configuration files.")
+            .WithDescription(DownloadBackupDescription);
+
+        return api;
+    }
+
+    private static async Task<Ok<ExposureReport>> GetExposureAsync(
+        ExposureCheck check,
+        AccessService accounts,
+        Ffmpeg ffmpeg,
+        HttpContext context,
+        CancellationToken cancellationToken
+    )
+    {
+        var services = context.RequestServices;
+        var items = check.List(
+            await accounts.GetCachedTenantsAsync(cancellationToken),
+            await ffmpeg.GetSourceYearAsync(),
+            services.GetRequiredService<TimeProvider>().GetUtcNow().Year
+        );
+        var count = await services.GetRequiredService<SecondSteps>().AdministratorsWithoutAsync(cancellationToken);
+        var mail = check.MailItem(services.GetRequiredService<MailSending>().Options);
+        ExposureItem?[] more = [check.SecondStepItem(count), mail];
+        return TypedResults.Ok(new ExposureReport([.. items, .. more.OfType<ExposureItem>()]));
+    }
+}

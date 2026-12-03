@@ -64,6 +64,7 @@ function kindOf<T extends EditOperation>(operation: T): EditKind<T> {
     return EDIT_KINDS[operation.kind] as EditKind<T>;
 }
 
+/** One edit as the list of edits names it ("Rotate right"). */
 export function describeEdit(operation: EditOperation): string {
     return kindOf(operation).describe(operation);
 }
@@ -95,10 +96,10 @@ export function renderEdits(
 ): HTMLCanvasElement {
     let current: CanvasImageSource = source;
     let currentSize: Size = size;
-    let canvas: HTMLCanvasElement | null = null;
-    for (const operation of operations.length ? operations : [null]) {
+    let canvas = createCanvas();
+    for (const [index, operation] of (operations.length ? operations : [null]).entries()) {
         const next = operation ? kindOf(operation).size(operation, currentSize) : currentSize;
-        canvas = createCanvas();
+        if (index > 0) canvas = createCanvas();
         canvas.width = next.width;
         canvas.height = next.height;
         const context = canvas.getContext('2d');
@@ -108,7 +109,7 @@ export function renderEdits(
         current = canvas;
         currentSize = next;
     }
-    return canvas!;
+    return canvas;
 }
 
 /** What a canvas can encode, and so what the editor saves. */

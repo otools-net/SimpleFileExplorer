@@ -1,9 +1,10 @@
 # Compression (zips made in the library)
 
-Code: `Core/Files/Compression/ZipWriter.cs` (the writer), `Core/Files/Archives.cs` (`CompressAsync`, the walk shared with
-downloads: `IZipTarget`, `DownloadTarget`, `CompressTarget`), `FileJobs.CompressAsync` (the job), `ArchiveBuildGate.Compressions`
-(one at a time per server), `FileEndpoints.Compress` (`POST api/files/jobs/compress`), `Api/Security/ArchiveAccess.cs`;
-client `files/compress.dialog.ts`, `FileTransfers.compress`/`canCompress`, `ItemMenu` (`compress`), the selection bar.
+Code: `Core/Files/Compression/Writing/ZipWriter.cs` (the writer), `Core/Files/ZipArchives/Archives.cs` (`CompressAsync`,
+the walk shared with downloads: `IZipTarget`, `DownloadTarget`, `CompressTarget`), `Files/Jobs/JobCompressions.cs` (the
+job; `ZipPlacing`: its name, indexing), `ArchiveBuildGate.Compressions` (one at a time per server),
+`FileEndpoints.Compress` (`POST api/files/jobs/compress`), `Api/Security/JobChecks/ArchiveAccess.cs`; client
+`files/archives/compress.dialog.ts`, `FileTransfers.compress`/`canCompress`, `ItemMenu` (`compress`), the selection bar.
 Tests: `ZipWriterTests`, `CompressJobTests`, `FileJobRouteTests` (one), `compress.spec.ts`; downloads' walk:
 `ArchivesTests`. User docs: `docs/user-guide/managing-files.md#compress-into-a-zip`.
 
@@ -40,9 +41,10 @@ Tests: `ZipWriterTests`, `CompressJobTests`, `FileJobRouteTests` (one), `compres
 
 - `CompressRequest {paths ≤ 10 000, target, name?, level 0–9 (6), skipCompressed (true), password?, conflicts}`;
   `api/files/jobs` refuses the kind. The password lives on the `Job` while it runs only.
-- Rights: `files.compress` at the target; the items and every folder walked through `IFileJobAccess.ArchiveAccessAsync()`
-  (an `ArchiveAccess` of the person's access then: `files.view` + `files.download`; hidden folders left out silently,
-  refused ones and links named in `SFE - left out.txt`). One result item for the whole job (`Total` 1).
+- Rights: `files.compress` at the target; the items and every folder walked through
+  `IFileJobAccess.ArchiveAccessAsync()` (an `ArchiveAccess` of the person's access then: `files.view` +
+  `files.download`; hidden folders left out silently, refused ones and links named in `SFE - left out.txt`). One result
+  item for the whole job (`Total` 1).
 - `Archives.Plan` (as downloads: nested items dropped, ` (2)` for same names); name: the request's, else the plan's
   `FileName`; `.zip` added; `FileNames.Check`.
 - Free space: refused when the index's sizes (`IndexedSizeAsync`, an upper bound) would pass the margin; read again

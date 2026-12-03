@@ -13,8 +13,8 @@ import {
 } from '@angular/core';
 import { ConfigService } from '../../core/config.service';
 import { formatSize, joinParts } from '../../core/format';
-import { LibraryItem } from '../../core/models';
-import { readPreference, writePreference } from '../../core/preferences';
+import { LibraryItem } from '../../core/models/models';
+import { readPreference, writePreference } from '../../core/browser/preferences';
 import { Rights } from '../../core/rights';
 import { IconComponent } from '../../shared/icon.component';
 import { FILE_VIEW_HOST, FileFormat } from '../formats';
@@ -31,6 +31,8 @@ export const EPUB_PLACES_KEY = 'sfe.epub.places';
 export const MAX_PLACES = 100;
 const SAVE_PLACE_MS = 500;
 const LINE_PIXELS = 48;
+/** The text size's step of each key with Ctrl (0: back to the usual size). */
+const SIZE_KEYS: Readonly<Record<string, 1 | -1 | 0>> = { '=': 1, '+': 1, '-': -1, _: -1, '0': 0 };
 function readPlaces(): Record<string, string> {
     try {
         const value = JSON.parse(readPreference(EPUB_PLACES_KEY) ?? '{}') as unknown;
@@ -46,6 +48,7 @@ export function readPlace(path: string): string | null {
     return typeof place === 'string' && place.startsWith('epubcfi(') ? place : null;
 }
 
+/** Keeps where `path` was left, for the last `MAX_PLACES` books read in this browser. */
 export function writePlace(path: string, cfi: string): void {
     const places = readPlaces();
     delete places[path];
@@ -76,16 +79,16 @@ export function writePlace(path: string, cfi: string): void {
     templateUrl: './epub-view.component.html',
 })
 export class EpubViewComponent {
-    readonly item = input.required<LibraryItem>();
-    readonly format = input<FileFormat | null>(null);
-    /** Opened ready to be changed: books are only read. */
-    readonly edit = input(false);
-
     private readonly config = inject(ConfigService);
     private readonly fileHost = inject(FILE_VIEW_HOST);
     protected readonly reading = inject(ReadingService);
     private readonly load = inject(EPUB_LOADER);
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+    readonly item = input.required<LibraryItem>();
+    readonly format = input<FileFormat | null>(null);
+    /** Opened ready to be changed: books are only read. */
+    readonly edit = input(false);
     private readonly stage = viewChild.required<ElementRef<HTMLDivElement>>('stage');
     private readonly frame = viewChild.required<ElementRef<HTMLDivElement>>('frame');
 
@@ -96,7 +99,7 @@ export class EpubViewComponent {
     protected readonly panelOpen = signal(false);
     protected readonly showToc = signal(readPreference(EPUB_TOC_KEY) === '1');
     protected readonly title = signal<string | null>(null);
-    protected readonly author = signal<string | null>(null);
+    private readonly author = signal<string | null>(null);
     protected readonly toc = signal<readonly EpubTocItem[]>([]);
     protected readonly place = signal<EpubPlace | null>(null);
     private handle: EpubHandle | null = null;
@@ -147,6 +150,67 @@ export class EpubViewComponent {
                 resize.observe(frame);
             });
         });
+    }
+
+    protected next(): void {
+        this.handle?.next();
+    }
+
+    protected previous(): void {
+        this.handle?.prev();
+    }
+
+    protected async setMode(mode: EpubMode): Promise<void> {
+        this.mode.set(mode);
+        writePreference(EPUB_MODE_KEY, mode);
+        await this.handle?.setMode(mode);
+    }
+
+    protected toggleToc(): void {
+        this.showToc.update((shown) => !shown);
+        writePreference(EPUB_TOC_KEY, this.showToc() ? '1' : '0');
+    }
+
+    protected goTo(event: Event, entry: EpubTocItem): void {
+        event.preventDefault();
+        this.handle?.display(entry.href);
+    }
+
+    /**
+     * Turning the pages: ← → Page Up / Down, Space (Shift+Space back); in the scroll layout, ↑ ↓ and the pages scroll.
+     * Also the keys pressed inside the book's pages. Ctrl+= / Ctrl+− / Ctrl+0: the text's size.
+     */
+    protected onKeydown(event: KeyboardEvent): void {
+        if (event.defaultPrevented || this.state() !== 'ready' || event.altKey) return;
+        if (event.ctrlKey || event.metaKey) this.sizeKey(event);
+        else if (!(event.target as Element | null)?.closest?.('input, select, textarea, .reading-panel'))
+            this.pageKey(event);
+    }
+
+    /** Ctrl+= / Ctrl+− / Ctrl+0: the text's size. */
+    private sizeKey(event: KeyboardEvent): void {
+        const step = SIZE_KEYS[event.key];
+        if (step === undefined) return;
+        event.preventDefault();
+        this.reading.changeSize('prose', step);
+    }
+
+    private pageKey(event: KeyboardEvent): void {
+        const scroll = this.mode() === 'scroll';
+        const forward =
+            event.key === 'ArrowRight' || event.key === 'PageDown' || (event.key === ' ' && !event.shiftKey);
+        const back = event.key === 'ArrowLeft' || event.key === 'PageUp' || (event.key === ' ' && event.shiftKey);
+        if (scroll && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+            event.preventDefault();
+            this.handle?.scrollBy(event.key === 'ArrowDown' ? LINE_PIXELS : -LINE_PIXELS);
+        } else if (scroll && (event.key === 'PageDown' || event.key === 'PageUp' || event.key === ' ')) {
+            event.preventDefault();
+            this.handle?.scrollBy(forward ? 1 : -1, true);
+        } else if (forward || back) {
+            event.preventDefault();
+            if (forward) this.next();
+            else this.previous();
+        }
     }
 
     private async open(item: LibraryItem, destroyed: () => boolean): Promise<void> {
@@ -212,69 +276,6 @@ export class EpubViewComponent {
                   ).href
                 : null,
         };
-    }
-
-    protected next(): void {
-        this.handle?.next();
-    }
-
-    protected previous(): void {
-        this.handle?.prev();
-    }
-
-    protected async setMode(mode: EpubMode): Promise<void> {
-        this.mode.set(mode);
-        writePreference(EPUB_MODE_KEY, mode);
-        await this.handle?.setMode(mode);
-    }
-
-    protected toggleToc(): void {
-        this.showToc.update((shown) => !shown);
-        writePreference(EPUB_TOC_KEY, this.showToc() ? '1' : '0');
-    }
-
-    protected goTo(event: Event, entry: EpubTocItem): void {
-        event.preventDefault();
-        this.handle?.display(entry.href);
-    }
-
-    /**
-     * Turning the pages: ← → Page Up / Down, Space (Shift+Space back); in the scroll layout, ↑ ↓ and the pages scroll.
-     * Also the keys pressed inside the book's pages. Ctrl+= / Ctrl+− / Ctrl+0: the text's size.
-     */
-    protected onKeydown(event: KeyboardEvent): void {
-        if (event.defaultPrevented || this.state() !== 'ready' || event.altKey) return;
-        if (event.ctrlKey || event.metaKey) {
-            const step =
-                event.key === '=' || event.key === '+'
-                    ? 1
-                    : event.key === '-' || event.key === '_'
-                      ? -1
-                      : event.key === '0'
-                        ? 0
-                        : null;
-            if (step !== null) {
-                event.preventDefault();
-                this.reading.changeSize('prose', step);
-            }
-            return;
-        }
-        if ((event.target as Element | null)?.closest?.('input, select, textarea, .reading-panel')) return;
-        const scroll = this.mode() === 'scroll';
-        const forward =
-            event.key === 'ArrowRight' || event.key === 'PageDown' || (event.key === ' ' && !event.shiftKey);
-        const back = event.key === 'ArrowLeft' || event.key === 'PageUp' || (event.key === ' ' && event.shiftKey);
-        if (scroll && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
-            event.preventDefault();
-            this.handle?.scrollBy(event.key === 'ArrowDown' ? LINE_PIXELS : -LINE_PIXELS);
-        } else if (scroll && (event.key === 'PageDown' || event.key === 'PageUp' || event.key === ' ')) {
-            event.preventDefault();
-            this.handle?.scrollBy(forward ? 1 : -1, true);
-        } else if (forward || back) {
-            event.preventDefault();
-            if (forward) this.next();
-            else this.previous();
-        }
     }
 }
 

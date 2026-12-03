@@ -11,6 +11,7 @@ public sealed class AccessDatabaseInitializer(
     ILogger<AccessDatabaseInitializer> logger
 )
 {
+    /// <summary>Applies the migrations not applied yet; on SQLite, adds the tables missing.</summary>
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);

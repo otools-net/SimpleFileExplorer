@@ -1,0 +1,162 @@
+/* The open section (its marks, head and panel), the overview's cards by group, the save bar. */
+
+/* A section with settings changed and not saved yet (or needing fixing). */
+.admin-mark {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-left: auto;
+    border-radius: 50%;
+    background: var(--accent);
+}
+.admin-mark.error {
+    background: var(--danger);
+}
+
+.admin-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    max-width: 960px;
+    min-height: calc(100dvh - var(--topbar-h));
+    padding: 24px 32px 0;
+}
+
+.admin-head h2 {
+    margin: 0;
+    font-size: 22px;
+}
+.admin-head p {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+}
+
+.admin-panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 28px;
+}
+
+/* The overview (no section open): the sections as cards, by group, each with links to its sub-pages. */
+.admin-overview {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 22px;
+    padding-bottom: 28px;
+}
+.admin-overview-group h3 {
+    margin: 0 0 10px;
+    scroll-margin-top: calc(var(--topbar-h) + 16px);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.admin-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+}
+.admin-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    transition: border-color var(--duration-short);
+}
+.admin-card:hover {
+    border-color: var(--accent-border);
+}
+.admin-card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.admin-card-title:hover {
+    color: var(--accent);
+}
+.admin-card-title .icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--accent);
+}
+.admin-card.has-error .admin-card-title {
+    color: var(--danger);
+}
+.admin-card p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+.admin-card-pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.admin-card-pages a {
+    display: inline-block;
+    padding: 3px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+        border-color var(--duration-short),
+        color var(--duration-short),
+        background var(--duration-short);
+}
+.admin-card-pages a:hover {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface-2));
+    color: var(--text);
+}
+.admin-card-pages a.has-error {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.admin-savebar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin: 0 -32px;
+    padding: 12px 32px max(12px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+}
+.admin-savebar .settings-summary {
+    flex-basis: 100%;
+}
+.admin-savebar-status {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+.admin-savebar.changed .admin-savebar-status {
+    color: var(--accent);
+    font-weight: 600;
+}

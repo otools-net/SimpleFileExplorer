@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ConfigService } from '../core/config.service';
-import { Notification, NOTIFICATION_LIMIT, Notifications } from '../core/notifications';
-import { ToastService } from '../core/toast.service';
-import { UndoHistory } from '../core/undo-history';
+import { Notification, NOTIFICATION_LIMIT, Notifications } from '../core/feedback/notifications';
+import { ToastService } from '../core/feedback/toast.service';
+import { UndoHistory } from '../core/feedback/undo-history';
 import { folderLink } from '../library/library-route';
 import { Popovers } from '../library/topbar/popovers.service';
 import {

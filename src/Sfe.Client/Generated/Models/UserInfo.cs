@@ -26,6 +26,16 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public string DisplayName { get; set; }
 #endif
+        /// <summary>The email property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Email { get; set; }
+#nullable restore
+#else
+        public string Email { get; set; }
+#endif
+        /// <summary>The emailConfirmed property</summary>
+        public DateTimeOffset? EmailConfirmed { get; set; }
         /// <summary>The groups property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -44,6 +54,10 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public DateTimeOffset? LastSignIn { get; set; }
         /// <summary>The lockedOut property</summary>
         public bool? LockedOut { get; set; }
+        /// <summary>The passwordChangeAsked property</summary>
+        public DateTimeOffset? PasswordChangeAsked { get; set; }
+        /// <summary>The secondStepAsked property</summary>
+        public DateTimeOffset? SecondStepAsked { get; set; }
         /// <summary>The source property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -88,12 +102,16 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "created", n => { Created = n.GetDateTimeOffsetValue(); } },
                 { "disabled", n => { Disabled = n.GetBoolValue(); } },
                 { "displayName", n => { DisplayName = n.GetStringValue(); } },
+                { "email", n => { Email = n.GetStringValue(); } },
+                { "emailConfirmed", n => { EmailConfirmed = n.GetDateTimeOffsetValue(); } },
                 { "groups", n => { Groups = n.GetCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.MembershipInfo>(global::Otools.Net.Sfe.Client.Generated.Models.MembershipInfo.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "id", n => { Id = n.GetIntValue(); } },
                 { "isServerAdmin", n => { IsServerAdmin = n.GetBoolValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.UserKind>(); } },
                 { "lastSignIn", n => { LastSignIn = n.GetDateTimeOffsetValue(); } },
                 { "lockedOut", n => { LockedOut = n.GetBoolValue(); } },
+                { "passwordChangeAsked", n => { PasswordChangeAsked = n.GetDateTimeOffsetValue(); } },
+                { "secondStepAsked", n => { SecondStepAsked = n.GetDateTimeOffsetValue(); } },
                 { "source", n => { Source = n.GetStringValue(); } },
                 { "userName", n => { UserName = n.GetStringValue(); } },
             };
@@ -108,12 +126,16 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteDateTimeOffsetValue("created", Created);
             writer.WriteBoolValue("disabled", Disabled);
             writer.WriteStringValue("displayName", DisplayName);
+            writer.WriteStringValue("email", Email);
+            writer.WriteDateTimeOffsetValue("emailConfirmed", EmailConfirmed);
             writer.WriteCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.MembershipInfo>("groups", Groups);
             writer.WriteIntValue("id", Id);
             writer.WriteBoolValue("isServerAdmin", IsServerAdmin);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.UserKind>("kind", Kind);
             writer.WriteDateTimeOffsetValue("lastSignIn", LastSignIn);
             writer.WriteBoolValue("lockedOut", LockedOut);
+            writer.WriteDateTimeOffsetValue("passwordChangeAsked", PasswordChangeAsked);
+            writer.WriteDateTimeOffsetValue("secondStepAsked", SecondStepAsked);
             writer.WriteStringValue("source", Source);
             writer.WriteStringValue("userName", UserName);
             writer.WriteAdditionalData(AdditionalData);

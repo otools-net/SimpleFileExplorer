@@ -6,7 +6,10 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class Tag
 {
+    /// <summary>The tag's id.</summary>
     public int Id { get; set; }
+
+    /// <summary>Its name.</summary>
     public string Name { get; set; } = string.Empty;
 
     /// <summary>Short name, searchable like the name; used to disambiguate child tags.</summary>
@@ -26,13 +29,25 @@ public sealed class Tag
     /// "Freddy (FNAF)". Always one of the parents.
     /// </summary>
     public int? DisambiguationId { get; set; }
+
+    /// <summary>The parent named after the name (<see cref="DisambiguationId"/>).</summary>
     public Tag? Disambiguation { get; set; }
 
+    /// <summary>Its other names.</summary>
     public List<TagAlias> Aliases { get; set; } = [];
+
+    /// <summary>The tags it inherits from.</summary>
     public List<TagParent> ParentLinks { get; set; } = [];
+
+    /// <summary>The tags inheriting from it.</summary>
     public List<TagParent> ChildLinks { get; set; } = [];
+
+    /// <summary>The files that have it.</summary>
     public List<FileTag> FileLinks { get; set; } = [];
+
+    /// <summary>When it was last searched or viewed; null before.</summary>
     public TagActivity? Activity { get; set; }
 
+    /// <inheritdoc/>
     public override string ToString() => Name;
 }

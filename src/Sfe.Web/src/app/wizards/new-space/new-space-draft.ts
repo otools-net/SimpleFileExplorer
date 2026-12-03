@@ -1,4 +1,4 @@
-import { TenantInput } from '../../core/access.models';
+import { TenantInput } from '../../core/models/access.models';
 
 /** What the new-space wizard asks for (plain values: a draft is compared and may be kept as JSON). */
 export interface NewSpaceDraft {

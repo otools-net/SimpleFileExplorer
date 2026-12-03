@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, Injectable, signal } from '@angular/core';
 import { ConfigService } from '../../core/config.service';
-import { readPreference, writePreference } from '../../core/preferences';
+import { readPreference, writePreference } from '../../core/browser/preferences';
 import { IconComponent } from '../../shared/icon.component';
 import { ListingStore } from '../listing.store';
 import { explain } from './search-explain';
@@ -33,44 +33,7 @@ export class SearchBoxState {
     imports: [IconComponent, NgTemplateOutlet],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'search-explain', role: 'note', '[attr.aria-label]': 'label' },
-    template: `
-        <ng-template #segments let-list>@for (segment of list; track $index) {@switch (segment.kind) {
-            @case ('text') {<ng-container>{{ segment.text }}</ng-container>}
-            @case ('strong') {<strong>{{ segment.text }}</strong>}
-            @case ('term') {<span class="q-term" [class]="'q-' + segment.type" [class.q-excluded]="segment.excluded" [attr.title]="segment.title">{{ segment.value }}</span>}
-            @case ('op') {<span class="q-op" [class.q-not]="segment.negation">{{ segment.word }}</span>}
-        }}</ng-template>
-
-        <button
-            type="button"
-            class="icon-button ghost small search-explain-close"
-            aria-label="Hide the explanation"
-            i18n-aria-label
-            title="Hide the explanation of the search."
-            i18n-title
-            (click)="search.setExplainOpen(false)"
-        >
-            <svg sfeIcon="close"></svg>
-        </button>
-        @let words = explanation();
-        <div class="search-explain-sentence"><ng-container
-            *ngTemplateOutlet="segments; context: { $implicit: words.sentence }"
-        /></div>
-        @if (words.alternatives.length) {
-            <ol class="search-explain-alternatives">
-                @for (alternative of words.alternatives; track $index) {
-                    <li><ng-container *ngTemplateOutlet="segments; context: { $implicit: alternative }" /></li>
-                }
-            </ol>
-        }
-        @if (words.notes.length) {
-            <ul class="search-explain-notes">
-                @for (note of words.notes; track $index) {
-                    <li><ng-container *ngTemplateOutlet="segments; context: { $implicit: note }" /></li>
-                }
-            </ul>
-        }
-    `,
+    templateUrl: './search-explain.component.html',
 })
 export class SearchExplainComponent {
     protected readonly search = inject(SearchBoxState);

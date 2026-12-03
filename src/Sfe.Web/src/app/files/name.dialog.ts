@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { Api, ApiError } from '../core/api.service';
-import { FileOperationResult, isFileConflict, LibraryItem } from '../core/models';
+import { Api, ApiError } from '../core/api/api.service';
+import { FileOperationResult, isFileConflict, LibraryItem } from '../core/models/models';
 import { PlaceFiles } from '../core/place-files';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
-import { UndoHistory } from '../core/undo-history';
+import { ToastService } from '../core/feedback/toast.service';
+import { UndoHistory } from '../core/feedback/undo-history';
 import { formatOf } from '../formats/formats';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';
 import { SheetComponent } from '../shared/sheet.component';
@@ -12,8 +12,8 @@ import { Dialogs, registerDialog } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
 import { QuickLinksService } from '../library/quick-links/quick-links.service';
 import { nameNotBack, quoted } from './file-dialog-texts';
-import { MadeUndo } from './undo-made';
-import { createdHint, createdText } from './undo-texts';
+import { MadeUndo } from './undo/undo-made';
+import { createdHint, createdText } from './undo/undo-texts';
 
 type Mode =
     { kind: 'folder'; parent: string } | { kind: 'file'; parent: string } | { kind: 'rename'; item: LibraryItem };
@@ -74,6 +74,7 @@ export class NameDialog {
     private readonly dialogs = inject(Dialogs);
     private readonly undos = inject(UndoHistory);
     private readonly made = inject(MadeUndo);
+
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
     private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
 
@@ -124,22 +125,6 @@ export class NameDialog {
     /** Asks for the new name of `item`. */
     rename(item: LibraryItem): void {
         this.show({ kind: 'rename', item }, item.name);
-    }
-
-    private show(mode: Mode, name: string): void {
-        this.mode.set(mode);
-        this.name.set(name);
-        this.error.set(null);
-        this.sheet().open();
-        // The name selected up to its extension (a file's), so that typing replaces the name and keeps the type.
-        const input = this.input().nativeElement;
-        input.value = name;
-        const dot =
-            mode.kind === 'file' || (mode.kind === 'rename' && mode.item.kind !== 'directory')
-                ? name.lastIndexOf('.')
-                : -1;
-        input.focus();
-        input.setSelectionRange(0, dot > 0 ? dot : name.length);
     }
 
     protected changed(event: Event): void {
@@ -195,6 +180,22 @@ export class NameDialog {
             if (format?.edits && this.store.can(Rights.viewFiles, result))
                 this.dialogs.viewer()?.open(result, { edit: true });
         }
+    }
+
+    private show(mode: Mode, name: string): void {
+        this.mode.set(mode);
+        this.name.set(name);
+        this.error.set(null);
+        this.sheet().open();
+        // The name selected up to its extension (a file's), so that typing replaces the name and keeps the type.
+        const input = this.input().nativeElement;
+        input.value = name;
+        const dot =
+            mode.kind === 'file' || (mode.kind === 'rename' && mode.item.kind !== 'directory')
+                ? name.lastIndexOf('.')
+                : -1;
+        input.focus();
+        input.setSelectionRange(0, dot > 0 ? dot : name.length);
     }
 
     /**

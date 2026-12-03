@@ -4,12 +4,13 @@ Code: `src/Sfe.Core/Transfers/` (`TransferJobs`, `TransferRun`, `TransferStart`,
 `TransferFileWriter`, `TransferCalls`, `TransferRetries`, `TransferRetry`, `TransferSummary`, `TransferTally`,
 `TransferSamePlace`, `TransferSignIns`, `ContentHashes`, `IncrementalContentHash`, `TransferHashes`,
 `ITransferEndpoint`, `ITransferWrite`, `LibraryTransferEndpoint`, `LibraryTransfers`, `LibraryTransferWrite`,
-`LibraryDisk`, `RemoteTransferEndpoint`, `RemoteTransferWrite`, `RemoteTransferSide`, `RemoteTransferChecks`, `IConnectionJobAccess`); Api
-`TransferEndpoints.cs`, `TransferContracts.cs`, `TransferOpening.cs`, `ConnectionJobAccess`; client
-`files/place-transfers.ts`, `file-transfers.ts`, `operations-panel.component.ts`, the folder picker's Places level.
-Tests: `TransferJobsTests`, `TransferRouteTests`, `TransferRetryTests`, `TransferCallsTests`,
-`LibraryTransferEndpointTests`, `RemoteTransferEndpointTests`, `place-transfers.spec.ts`. Inside one place:
-[move-and-copy](move-and-copy.md) (library), [connection-files](connection-files.md) (a connection's `transfer`).
+`LibraryDisk`, `RemoteTransferEndpoint`, `RemoteTransferWrite`, `RemoteTransferSide`, `RemoteTransferChecks`,
+`IConnectionJobAccess`); Api `TransferEndpoints.cs`, `TransferContracts.cs`, `TransferOpening.cs`,
+`ConnectionJobAccess`; client `files/transfers/place-transfers.ts`, `file-transfers.ts`,
+`operations-panel.component.ts`, the folder picker's Places level. Tests: `TransferJobsTests`, `TransferRouteTests`,
+`TransferRetryTests`, `TransferCallsTests`, `LibraryTransferEndpointTests`, `RemoteTransferEndpointTests`,
+`place-transfers.spec.ts`. Inside one place: [move-and-copy](move-and-copy.md) (library),
+[connection-files](connection-files.md) (a connection's `transfer`).
 
 ## Routes and jobs
 
@@ -58,8 +59,8 @@ Tests: `TransferJobsTests`, `TransferRouteTests`, `TransferRetryTests`, `Transfe
   source's index row, given to the file written once verified (a connection's row is made by the change told on
   upload), then a moved connection source loses its links; a moved library source goes to the trash with them.
   Never fails a file (logged). Files arriving in the library also get the folder's default tags. The dialog says
-  tags go with the files (`tagsTravel`). A library folder with rules may be moved out (as for a delete, its rules go into the trash
-  entry, [trash](trash.md); no warning of its own).
+  tags go with the files (`tagsTravel`). A library folder with rules may be moved out (as for a delete, its rules go
+  into the trash entry, [trash](trash.md); no warning of its own).
   A connection folder moved out loses its rules ([connection-folder-rules](connection-folder-rules.md)).
 
 ## Within one connection

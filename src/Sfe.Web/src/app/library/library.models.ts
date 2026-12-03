@@ -1,7 +1,7 @@
-import type { DirectoryListing, FolderExclusions, ItemKind, LibraryItem } from '../core/models';
-import type { TagUsage } from '../core/tag.models';
-import type { ScanState } from '../core/task.models';
-import type { FolderLevelName } from '../core/connection.models';
+import type { DirectoryListing, FolderExclusions, ItemKind, LibraryItem } from '../core/models/models';
+import type { TagUsage } from '../core/models/tag.models';
+import type { ScanState } from '../core/models/task.models';
+import type { FolderLevelName } from '../core/models/connection.models';
 
 export type SortField = 'name' | 'modified' | 'size' | 'type' | 'path' | 'duration' | 'resolution';
 

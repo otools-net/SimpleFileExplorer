@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, i
 import { RouterLink } from '@angular/router';
 import { CopyPathService } from '../../core/copy-path.service';
 import { icu } from '../../core/i18n/icu';
-import { LibraryItem } from '../../core/models';
+import { LibraryItem } from '../../core/models/models';
 import { Rights } from '../../core/rights';
-import { FileTransfers } from '../../files/file-transfers';
-import { ItemMenu, ItemMenuButtonComponent } from '../../files/item-menu';
+import { FileTransfers } from '../../files/transfers/file-transfers';
+import { ItemMenu, ItemMenuButtonComponent } from '../../files/commands/item-menu';
 import { useContextMenu } from '../../menus/context-menu';
 import { IconComponent } from '../../shared/icon.component';
 import { Dialogs } from '../dialogs.service';
@@ -49,17 +49,23 @@ import { BEING_WRITTEN_TITLE, isPartial, shownName } from '../../files/partial-f
     templateUrl: './folder-item.component.html',
 })
 export class FolderItemComponent {
-    readonly item = input.required<LibraryItem>();
-    /** Folders are cards with pictures (`config.folderPictures`), except in the list view. */
-    readonly cards = input(false);
-    /** Tagging a whole folder changes tags: hidden without the right (there, with folder rules). */
-    protected readonly canTag = computed(
-        () => this.store.can(Rights.assignTags, this.item()) || this.store.can(Rights.folderDefaultTags, this.item()),
-    );
     protected readonly store = inject(ListingStore);
     private readonly copyPaths = inject(CopyPathService);
     private readonly menu = inject(ItemMenu);
     protected readonly transfers = inject(FileTransfers);
+    private readonly dialogs = inject(Dialogs);
+
+    readonly item = input.required<LibraryItem>();
+    /** Folders are cards with pictures (`config.folderPictures`), except in the list view. */
+    readonly cards = input(false);
+
+    protected readonly tagsTitle = $localize`Add or remove tags on the files of this folder or of its sub-folders too \
+(asks first), or set the tags new files get.`;
+
+    /** Tagging a whole folder changes tags: hidden without the right (there, with folder rules). */
+    protected readonly canTag = computed(
+        () => this.store.can(Rights.assignTags, this.item()) || this.store.can(Rights.folderDefaultTags, this.item()),
+    );
     protected readonly copied = computed(() => this.copyPaths.copied().has(this.item().path));
     protected readonly unindexed = computed(() => this.item().indexed === false);
     /** Still being written (an extraction): marked, not opened. */
@@ -92,7 +98,6 @@ other {# indexed items directly in this folder (files and sub-folders, as of the
         ),
     );
     protected readonly tagsLabel = computed(() => $localize`Tags of the files in “${this.item().name}:name:”`);
-    private readonly dialogs = inject(Dialogs);
 
     constructor() {
         useContextMenu(() => this.menu.target(this.item()));

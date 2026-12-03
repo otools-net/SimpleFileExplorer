@@ -13,13 +13,13 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { formatDate, formatElapsed, joinParts } from '../core/format';
 import { textLocale } from '../core/i18n/icu';
-import { TaskInfo, TaskKind, TaskRunSummary } from '../core/task.models';
+import { TaskInfo, TaskKind, TaskRunSummary } from '../core/models/task.models';
 import { TaskOverview, TaskSchedule } from './task.models';
-import { ToastService } from '../core/toast.service';
-import { visibleInterval } from '../core/visible-interval';
+import { ToastService } from '../core/feedback/toast.service';
+import { visibleInterval } from '../core/browser/visible-interval';
 import { ListingStore } from '../library/listing.store';
 import { ScanService } from '../library/scan/scan.service';
 import { BusyDirective } from '../shared/busy.directive';
@@ -70,18 +70,19 @@ const CANCEL_QUESTIONS: Partial<Record<TaskKind, string>> = {
     templateUrl: './tasks-section.component.html',
 })
 export class TasksSectionComponent {
+    private readonly api = inject(Api);
+    private readonly toasts = inject(ToastService);
+    private readonly store = inject(ListingStore);
+    private readonly scan = inject(ScanService);
+
     /** The tab shown: tasks, schedules or history. */
     readonly tab = input.required<string>();
     /** Asks the page to show another tab of the section (e.g. `settings`). */
     readonly selectTab = output<string>();
     /** Asks the page to show the trickplay activity. */
     readonly openTrickplay = output<void>();
-
-    private readonly api = inject(Api);
-    private readonly toasts = inject(ToastService);
-    private readonly store = inject(ListingStore);
-    private readonly scan = inject(ScanService);
     private readonly history = viewChild.required(TaskHistoryComponent);
+
     /** `run=` of the address: the run the history opens on (a notification's link). */
     private readonly linkedRun = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
 
@@ -90,7 +91,7 @@ export class TasksSectionComponent {
     protected readonly icons = TASK_ICONS;
     protected readonly states = STATES;
     protected readonly outcomes = OUTCOMES;
-    protected readonly cancelQuestions = CANCEL_QUESTIONS;
+    private readonly cancelQuestions = CANCEL_QUESTIONS;
     protected readonly target = target;
     protected readonly formatDate = formatDate;
     protected readonly formatMoment = formatMoment;
@@ -109,7 +110,7 @@ export class TasksSectionComponent {
     /** Ticks the elapsed and relative times with each refresh. */
     protected readonly now = signal(Date.now());
 
-    protected readonly runningCount = computed(
+    private readonly runningCount = computed(
         () => this.overview()?.tasks.filter((t) => t.state === 'running').length ?? 0,
     );
     protected readonly sortedSchedules = computed(() =>
@@ -121,10 +122,13 @@ export class TasksSectionComponent {
     );
 
     /** The counts on the tabs: tasks running, schedules. */
-    readonly badges = computed((): Partial<Record<TasksTab, string>> => ({
-        tasks: this.runningCount() ? String(this.runningCount()) : '',
-        schedules: this.overview()?.schedules.length ? String(this.overview()!.schedules.length) : '',
-    }));
+    readonly badges = computed((): Partial<Record<TasksTab, string>> => {
+        const schedules = this.overview()?.schedules.length;
+        return {
+            tasks: this.runningCount() ? String(this.runningCount()) : '',
+            schedules: schedules ? String(schedules) : '',
+        };
+    });
 
     /** What runs and the next thing planned, at the top: the user sees when the server will be busy next. */
     protected readonly summary = computed(() => {
@@ -182,8 +186,10 @@ export class TasksSectionComponent {
             : $localize`From the schedule “${when}:schedule:”`;
     }
 
-    protected elapsed(startedAt: string): string {
-        return formatElapsed((this.now() - Date.parse(startedAt)) / 1000);
+    /** How long a running task has run, put after its state (" · 2m 05s"); nothing for the others. */
+    protected runningTime(task: TaskInfo): string {
+        if (task.state !== 'running' || !task.startedAt) return '';
+        return ' · ' + formatElapsed((this.now() - Date.parse(task.startedAt)) / 1000);
     }
 
     protected startTitle(task: TaskInfo): string {

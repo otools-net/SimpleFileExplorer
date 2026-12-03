@@ -1,0 +1,43 @@
+# SFE as the checklist of docs/administration/internet.md puts it online: the Docker image (External mode) listening
+# on localhost only, behind nginx's documented block with TLS, host names limited, https required, links read-only.
+# An attacker container calls it from "the internet". Run by run.sh; see README.md.
+name: sfe-security-check
+
+networks:
+  net:
+    ipam:
+      config:
+        - subnet: 172.31.251.0/24
+
+services:
+  sfe:
+    image: sfe:proxy-check
+    networks:
+      net:
+        ipv4_address: 172.31.251.2
+    mem_limit: 768m
+    environment:
+      Urls: http://localhost:8080
+      Sfe__Setup__Code: security-check-setup-code
+      AllowedHosts: "sfe.test;localhost"
+      Sfe__Security__RequireHttps: "true"
+      Sfe__Security__AnonymousGuests: "false"
+    # Options with a dot or in lists: on the command line (the entry point's /bin/sh drops such variables).
+    command:
+      - "--Sfe:Security:MinimumPasswordLength=12"
+      - "--Sfe:Logs:WriteFiles=true"
+
+  nginx:
+    image: nginx:1.27-alpine
+    network_mode: service:sfe
+    depends_on: [sfe]
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${SFE_PROXY_CERTS}:/certs:ro
+
+  attacker:
+    image: curlimages/curl:8.10.1
+    entrypoint: ["sleep", "infinity"]
+    networks:
+      net:
+        ipv4_address: 172.31.251.66

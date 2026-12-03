@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Otools.Net.Sfe.Api.Maintenance;
-using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.Uploading;
 using Otools.Net.Sfe.Core.Data;
 
 namespace Otools.Net.Sfe.Api;
@@ -17,8 +17,10 @@ public sealed class RemoteUploadSweepWorker(
     ILogger<RemoteUploadSweepWorker> logger
 ) : BackgroundService
 {
+    /// <summary>How often uploads left unfinished are swept.</summary>
     public static readonly TimeSpan Interval = TimeSpan.FromMinutes(10);
 
+    /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(Interval);
@@ -26,17 +28,23 @@ public sealed class RemoteUploadSweepWorker(
         {
             do
             {
-                try
-                {
-                    await SweepAsync(stoppingToken);
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    logger.LogWarning(ex, "Could not remove the abandoned uploads into connections");
-                }
+                await TrySweepAsync(stoppingToken);
             } while (await timer.WaitForNextTickAsync(stoppingToken));
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
+    }
+
+    /// <summary>One pass of <see cref="SweepAsync"/>; a failure is logged, the next pass goes on.</summary>
+    private async Task TrySweepAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            await SweepAsync(stoppingToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Could not remove the abandoned uploads into connections");
+        }
     }
 
     /// <summary>One pass: idle uploads, then those of connections removed (not while an update waits).</summary>

@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.FileHandling;
 
 namespace Otools.Net.Sfe.Core.Files.Compression;
 
@@ -8,7 +8,7 @@ namespace Otools.Net.Sfe.Core.Files.Compression;
 /// </summary>
 public static class ArchiveFormats
 {
-    /// <summary>The bytes <see cref="Detect"/> reads: tar's "ustar" mark sits at 257.</summary>
+    /// <summary>The bytes <see cref="Detect(string)"/> reads: tar's "ustar" mark sits at 257.</summary>
     private const int HeaderBytes = 512;
 
     private static readonly byte[] SevenZipMark = [0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C];

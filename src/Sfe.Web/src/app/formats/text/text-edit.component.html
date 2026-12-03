@@ -10,8 +10,8 @@
             ><svg sfeIcon="edit"></svg> <span i18n="start changing the text">Edit</span></button>
         } @else {
             @if (session.canSave()) {
-                <!-- The same label while saving: a wider "Saving…" made the toolbar (an overflow row) measure itself again in a
-                     loop on phones (ResizeObserver errors); the state shows as a busy button instead. -->
+                <!-- The same label while saving: a wider "Saving…" made the toolbar (an overflow row) measure itself
+                     again in a loop on phones (ResizeObserver errors); the state shows as a busy button instead. -->
                 <button
                     type="button"
                     class="text-action primary"

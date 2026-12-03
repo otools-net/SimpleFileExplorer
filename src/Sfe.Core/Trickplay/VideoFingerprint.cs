@@ -27,6 +27,7 @@ public sealed class VideoFingerprint
     private const uint Magic = 0x31504653; // "SFP1"
     private const int RecordBytes = sizeof(ulong) + 1;
 
+    /// <summary>A fingerprint of frames <paramref name="interval"/> seconds apart.</summary>
     public VideoFingerprint(int interval, ulong[] hashes, byte[] contrast)
     {
         if (hashes.Length != contrast.Length)
@@ -41,13 +42,16 @@ public sealed class VideoFingerprint
     /// </summary>
     public int Interval { get; }
 
+    /// <summary>The 64-bit hash of each frame, in order.</summary>
     public ulong[] Hashes { get; }
 
     /// <summary>Difference between the brightest and the darkest of the 9×8 pixels, per frame.</summary>
     public byte[] Contrast { get; }
 
+    /// <summary>Frames in the fingerprint.</summary>
     public int Count => Hashes.Length;
 
+    /// <summary>The frame has enough contrast to be compared (<see cref="MinimumContrast"/>).</summary>
     public bool IsInformative(int frame) => Contrast[frame] >= MinimumContrast;
 
     /// <summary>Bits that differ between two frame hashes (0 to 64).</summary>

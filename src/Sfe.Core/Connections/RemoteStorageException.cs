@@ -11,6 +11,7 @@ public sealed class RemoteStorageException(
     Exception? inner = null
 ) : Exception(message, inner)
 {
+    /// <summary>What went wrong.</summary>
     public RemoteErrorKind Kind { get; } = kind;
 
     /// <summary>For <see cref="RemoteErrorKind.RateLimited"/>: how long the provider asks to wait.</summary>

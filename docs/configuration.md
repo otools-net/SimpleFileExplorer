@@ -36,8 +36,8 @@ folder and ffmpeg are set here only.
 |---|---|
 | `Sfe:Mode` | `Local` (SFE on this computer, for its administrators) or `External` (opened by other people); chosen at the setup, see [Installation](administration/system.md#installation). None set = `Local`; an unknown word counts as `External` |
 | `Sfe:Root` | The library folder of the first space. `V:` is treated as `V:\`; `/srv/media` or `~/Videos` on Linux |
-| `ConnectionStrings:Sfe` | The first space's index. Add `TrustServerCertificate=True` for SQL Express |
-| `Sfe:Database:Provider` | `SqlServer` or `Sqlite` (see [Database](#database)) |
+| `ConnectionStrings:Sfe` | The first space's index. Add `TrustServerCertificate=True` for SQL Express; PostgreSQL: `Host=…;Database=…;Username=…;Password=…` |
+| `Sfe:Database:Provider` | `SqlServer`, `Sqlite` or `Postgres` (see [Database](#database)) |
 | `Sfe:Thumbnails:CacheDirectory` | Thumbnails and trickplay |
 | `Sfe:Thumbnails:FfmpegPath` | Default `ffmpeg` (found on the `PATH`) |
 | `Sfe:DataServer` | Optional web server already publishing the library ([Playback › Streaming](administration/playback.md#data-server)). The only other site SFE's pages may load pictures and media from |
@@ -46,6 +46,7 @@ folder and ffmpeg are set here only.
 | `Urls` | Listening address, default `http://*:5080` (portable packages: `http://localhost:5080`) |
 | `Sfe:InstallationFile` | Where the installation page saves (default `data/installation.json`); see [above](#where-settings-come-from) |
 | `Sfe:OpenBrowser` | Portable packages started by hand open the app in the browser (default `true`; never as a service). Also in [System › Start-up](administration/system.md#start-up); `--no-browser` on the command line wins |
+| `Sfe:PublicAddress` | The address where people open SFE (`https://files.example.com/`). With it, the password reset messages also carry a link to the page that takes the code. SFE never takes this address from a request. Also in [System › E-mail](administration/system.md#e-mail) |
 | `Sfe:FastSignIn` | The browser opened at start signs the only server administrator in with a one-time link (default `false`). Also in [System › Start-up](administration/system.md#start-up); see [Fast sign-in](first-start.md#fast-sign-in) |
 
 ## Sign-in, accounts and spaces
@@ -58,11 +59,14 @@ folder and ffmpeg are set here only.
 | `Sfe:Setup:Recover` | `true` opens the setup page again to reset a lost administrator password (with the code); turn it off afterwards |
 | `Sfe:Security:AnonymousGuests` | Default `true`: spaces may let visitors in without an account; `false` forbids it everywhere. Always off while `Sfe:Mode` is `Local` |
 | `Sfe:Security:SessionDays`, `MinimumPasswordLength`, `MaxFailedSignIns`, `LockoutMinutes`, `SignInsPerMinute` | Sign-in: 30 days, 8 characters, after 5 failures to an account from one address that address waits 15 minutes before trying it again (others still sign in), 10 attempts per minute and address |
-| `Sfe:Security:AccountLockoutFailures` | Default `50`: failures to a local account from all addresses together, after which the account itself is locked for `LockoutMinutes`; `0` never |
-| `Sfe:Security:LinksOutsideLibrary` | What a link in a library (symbolic link, junction) leading **outside** it allows: `Follow` (default: read and written through, e.g. a drive added to a library by a link) or `ReadOnly` (browsed, played and downloaded, but nothing is created, changed, renamed, moved away or deleted behind it). Use `ReadOnly` when other people can put links in a library folder outside SFE (a network share, SFTP, a shared computer): a link would otherwise let SFE's users write wherever the server's account can |
+| `Sfe:Security:RequireSecondStep` | Default `None`; `Administrators` (server administrators and members of a space's Administrators) or `Everyone` (every local account): who must have a [second step at sign-in](administration/my-account.md#second-step-at-sign-in). One without is taken to a page turning it on and reaches nothing else until it does; programs using access tokens aren't concerned. Only in the configuration |
+| `Sfe:Security:AdministratorMinimumPasswordLength` | Default `12`: the shortest new password of a server administrator or a member of a space's Administrators group. Every new password is also refused when it is one of the 10 000 most used or the account's name ([Password](administration/my-account.md#password)) |
+| `Sfe:Security:AccountLockoutFailures` | Default `50`: failures to a local account from all addresses together, after which the account itself is locked for `LockoutMinutes`; `0` never. A browser that signed in to the account before is not locked out by it ([Signing in](user-guide/signing-in.md#the-sign-in-page)) |
+| `Sfe:Security:LinksOutsideLibrary` | What a link in a library (symbolic link, junction) leading **outside** it allows: `Follow` (read and written through, e.g. a drive added to a library by a link; the default of installs made before 2.0) or `ReadOnly` (browsed, played and downloaded, but nothing is created, changed, renamed, moved away or deleted behind it; what a new install's setup writes in `data/installation.json` since 2.0, unless the configuration says otherwise). Use `ReadOnly` when other people can put links in a library folder outside SFE (a network share, SFTP, a shared computer): a link would otherwise let SFE's users write wherever the server's account can |
 | `Sfe:Security:LinkTargets` | With `ReadOnly`: folders outside the libraries that links may still be written through (full paths, `Sfe__Security__LinkTargets__0=D:\Media2`) |
-| `Sfe:Security:TrustedProxies` | Reverse proxies on other computers (addresses or networks like `10.0.0.0/8`) whose `X-Forwarded-For`/`X-Forwarded-Proto` are believed; one on this computer always is. See [https and a reverse proxy](installation.md#reaching-it-from-outside-https-and-a-reverse-proxy) |
-| `Sfe:Security:RequireHttps` | Default `false`; `true` when the app is only used over https: secure cookie, HSTS |
+| `Sfe:Security:TrustedProxies` | Reverse proxies on other computers (addresses or networks like `10.0.0.0/8`) whose `X-Forwarded-For`/`X-Forwarded-Proto` are believed; one on this computer always is. See [Putting SFE on the internet](administration/internet.md#the-reverse-proxy) |
+| `Sfe:Security:ForwardLimit` | Default `1`: how many proxies in a row SFE reads the visitor's address back through. `2` for a CDN in front of a proxy on this computer, with the CDN's address ranges in `TrustedProxies`; a hop not trusted ends the reading. 1 to 10. See [A CDN in front](administration/internet.md#a-cdn-in-front) |
+| `Sfe:Security:RequireHttps` | Default `false`; `true` when the app is only used over https: secure cookie, HSTS. Read at start; also **Use https only** on the installation page (`data/installation.json`) |
 | `Sfe:Security:KeysDirectory` | Keys signing the sign-in cookies and the external players' links (default `data/keys`); keep it, or everyone is signed out. Whoever reads it signs in as anyone: on Linux and macOS SFE creates it for its own account only, and warns in its log at start when an existing one is readable by others (`chmod -R go-rwx` closes it) |
 | `Sfe:Security:AccessTokens:Enabled`, `MaxLifetimeDays`, `MaxPerAccount` | Personal access tokens, for programs calling the [API](reference/api.md) as an account (made on [My account › Access tokens](administration/my-account.md#access-tokens); settings page: [Spaces & accounts › Token settings](administration/spaces-and-accounts.md#access-tokens)): allowed (default `true`; `false` stops those already made), their longest life (default `365` days; `0` no limit, at most `3650`), how many an account holds at once (default `20`, `1` to `1000`). Server settings; `Sfe:Locked` (`security.accessTokens.*`) fixes them |
 | `Sfe:Security:Directories` | Directories checking passwords, in order (empty = local accounts only; see [Directories](administration/spaces-and-accounts.md#directories-ldap)) |
@@ -95,6 +99,7 @@ These have a default in `appsettings.json` and can be changed on the page named;
 | `Sfe:KeepAlive:Mode`, `IntervalSeconds`, `TimeoutSeconds`, `Method` (`List`, `Touch`), `Folders` | [Keep alive](administration/keep-alive.md#settings) |
 | `Sfe:Connections:Enabled` (default `true`), `Providers` (kinds allowed, e.g. `dropbox`, `google-drive`; empty = all), `Levels` (`account`, `library`, `server`) | Connections to storage outside the libraries: whether the server may make them, of which kinds and at which levels (Administration › Connections, server administrators). Nothing can be connected until a kind is configured. To forbid them for good, set `Enabled` to `false` and add `connections.*` to `Sfe:Locked` |
 | `Sfe:Connections:AllowPrivateAddresses` (configuration only, default `false`) | A connection whose address a person types may reach this computer and its network |
+| `Sfe:Connections:AllowedHosts` (configuration only, default empty: any) | The hosts an address typed for WebDAV, Nextcloud, SFTP or FTP may name: names (`dav.example.com`) or every name under one (`*.example.com`). On a server for others, it keeps SFE from being used to contact servers of anyone's choosing. Failed sign-ins to providers are also limited to 10 an hour per account |
 | `Sfe:Connections:SessionsPerServer` (configuration only, default `4`) | The most sessions open at once to one account of an SFTP or FTP server, whatever the number of connections using it (servers limit them). Sessions are kept open 2 minutes for the next request; an operation finding them all busy waits up to a minute for one |
 | `Sfe:Connections:Dropbox:AppKey` | The key of the Dropbox app you register in Dropbox's App Console (Administration › Connections); without it Dropbox is not offered. Register there the return address the server shows (`…/api/connections/oauth/callback`, as people reach the server); when it can't match, people copy the code Dropbox shows instead |
 | `Sfe:Connections:Dropbox:AppSecret` (configuration only) | The app's secret, optional (sign-ins work without it). It wins over one set from the settings, which is kept in `connections/dropbox-app-secret.txt` beside the setup code, readable by the server only, never shown again and not in backups |
@@ -105,6 +110,22 @@ These have a default in `appsettings.json` and can be changed on the page named;
 | `Sfe:Files:Archives:MaxEntries`, `MaxDepth`, `MaxCompressedTarMegabytes`, `MaxEncryptedListEntries`, `MaxSevenZipListMegabytes`, `MaxPreviewMegabytes`, `MaxSkippedMegabytes`, `MaxCompressionRatio`, `CatalogBuilds`, `CatalogMegabytes`, `CompressJobs` | [Archives › Settings](user-guide/archives.md#settings) |
 | `Sfe:Tasks:LogRetentionDays` | [Background tasks › Settings](administration/background-tasks.md#settings) |
 | `Sfe:Logs:RetentionDays`, `WriteFiles` | [Logs › Settings](administration/logs.md#settings) |
+
+## E-mail
+
+How SFE sends e-mail to accounts (password resets and notices). Off by default. All but `Password` and `Folder` are
+also on the administration page ([System › E-mail](administration/system.md#e-mail)), as server settings;
+`Sfe:Locked` (`mail.*`) fixes them.
+
+| Setting | Notes |
+|---|---|
+| `Sfe:Mail:Transport` | `None` (default: no mail), `Smtp`, or `Folder` (each message written as an `.eml` file to `Folder`) |
+| `Sfe:Mail:Host`, `Port` | The SMTP server and its port (default `587`) |
+| `Sfe:Mail:Security` | `Auto` (default: TLS on port 465, STARTTLS on any other, refused when the server can't encrypt), `StartTls`, `Tls`, or `None` (only for a relay on this computer or its network) |
+| `Sfe:Mail:UserName`, `Password` | The SMTP account; empty user name: no sign-in. `Password` only here (for Docker: `Sfe__Mail__Password`); it wins over one typed on the administration page, which is kept protected beside the setup code (`mail/smtp-password.txt`), never shown again and not in backups |
+| `Sfe:Mail:FromAddress`, `FromName` | The sender's address (required to send; most providers only accept their account's own) and name (default `SFE`) |
+| `Sfe:Mail:ResetFor` | Which accounts can reset a forgotten password with a code that SFE mails to them: `Everyone` (default), `Users` (every account except the server administrators) or `Nobody`. Only accounts that sign in with a password kept by SFE, and that have a confirmed address, can do it |
+| `Sfe:Mail:Folder` | Where `Folder` writes the messages (default `data/mail`, relative to the content root), readable by the server's account only: they hold reset codes |
 
 ## Libraries on a network share (keep alive)
 
@@ -148,10 +169,18 @@ folder isn't writable (IIS under Program Files, `/opt/sfe`), point it elsewhere,
 - **SQLite** (`"Provider": "Sqlite"`, `"ConnectionStrings:Sfe": "Data Source=data/sfe.db"`): the simplest choice,
   especially on Linux.
 - **SQL Server:** the database is created or upgraded on startup (`Sfe:Database:MigrateOnStartup`).
+- **PostgreSQL** 15 or later (`"Provider": "Postgres"`,
+  `"ConnectionStrings:Sfe": "Host=db;Database=sfe;Username=sfe;Password=…"`): created or upgraded on startup too, its
+  tables in the schema `sfe`. The account needs to create databases (each further space has its own) and objects in
+  them: simplest, give it `CREATEDB` and let SFE create its databases. If the connection string sets a `Search Path`,
+  it must start with `sfe`. PostgreSQL needs ICU (the official images and packages have it). Back it up with
+  `pg_dump` ([Backup](administration/system.md#backup)). An existing SQLite or SQL Server index can't be moved to it:
+  start a new install there.
 - **Upgrades:** an existing index gets new tables and indexes on the next start, which can take a moment on a large
   library.
 - **Case sensitivity:** names are searched case-insensitively. Full paths follow the host file system: on Linux
   `photo.jpg` and `Photo.jpg` are two files. SQL Server's default collation can't index both (the scan reports an error
-  for that folder), and it limits paths to 260 characters (longer ones are skipped). SQLite has neither limit.
+  for that folder), and it limits paths to 260 characters (longer ones are skipped). SQLite has neither limit;
+  PostgreSQL follows the file system as SQLite does, and limits paths to 260 characters as SQL Server does.
 - **Moving an index between operating systems** is not supported (it stores physical paths): rescan instead.
 - Each further space has its own index: see [Spaces](administration/spaces-and-accounts.md#creating-a-space).

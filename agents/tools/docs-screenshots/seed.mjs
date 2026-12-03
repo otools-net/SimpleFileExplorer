@@ -79,7 +79,7 @@ console.log(await b.eval(js(`
     const list = groups.groups ?? groups;
     const users = list.find(g => /users/i.test(g.name));
     const guests = list.find(g => /guests/i.test(g.name));
-    await call('POST', 'api/v1/access/users', { userName: 'sam', displayName: 'Sam', password: 'sam-password-1', kind: 'user', isServerAdmin: false, disabled: false, groupIds: [users.id] });
+    await call('POST', 'api/v1/access/users', { userName: 'sam', displayName: 'Sam', password: 'sam-password-1', email: 'sam@example.com', kind: 'user', isServerAdmin: false, disabled: false, groupIds: [users.id] });
     await call('POST', 'api/v1/access/users', { userName: 'kids', displayName: 'Kids', password: 'kids-password-1', kind: 'guest', isServerAdmin: false, disabled: false, groupIds: [guests.id] });
     await call('POST', 'api/v1/access/groups', { name: 'Family editors', rights: ['library.browse', 'files.view', 'files.download', 'tags.view', 'tags.assign', 'files.edit'] });
     // Folder rules (Folder access on the space's page): visitors don't see the documents, Users may only read the inbox.

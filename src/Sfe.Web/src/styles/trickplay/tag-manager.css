@@ -1,0 +1,53 @@
+/* The tag manager dialog: its bar and the table of tags. */
+.tag-manager {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.tag-manager-bar {
+    display: flex;
+    gap: 8px;
+}
+.tag-manager-bar .tag-input-wrap {
+    flex: 1;
+    min-width: 0;
+}
+.tag-table {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.tag-table-heading {
+    margin-top: 12px;
+}
+
+.tag-row {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    cursor: pointer;
+    text-align: left;
+}
+
+.tag-row:hover {
+    background: var(--surface-2);
+}
+.tag-row-detail {
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tag-row-count {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}

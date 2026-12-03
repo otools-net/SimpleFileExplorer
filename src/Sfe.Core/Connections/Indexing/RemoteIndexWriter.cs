@@ -12,6 +12,7 @@ namespace Otools.Net.Sfe.Core.Connections.Indexing;
 /// again elsewhere in the same sync. What is gone is marked removed, and deleted when the sync ends
 /// (<see cref="RemoteIndexCleanup"/>). Memory: the rows of the batch only.
 /// </summary>
+/// <param name="db">The caller's context, in its transaction.</param>
 /// <param name="scope">The connection, its case rule, the current pass, and whether new folders are complete (the
 /// changes bring their items) or still to list (a full listing).</param>
 internal sealed class RemoteIndexWriter(SfeDbContext db, RemoteIndexScope scope)

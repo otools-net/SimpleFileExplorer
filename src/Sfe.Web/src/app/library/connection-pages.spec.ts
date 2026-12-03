@@ -2,14 +2,14 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ConfigService } from '../core/config.service';
-import { ConnectionsConfig } from '../core/config.models';
-import { ConnectionListing } from '../core/connection.models';
-import { DirectoryListing, LibraryItem } from '../core/models';
+import { ConnectionsConfig } from '../core/models/config.models';
+import { ConnectionListing } from '../core/models/connection.models';
+import { DirectoryListing, LibraryItem } from '../core/models/models';
 import { Rights } from '../core/rights';
 import { isViewable } from '../formats/formats';
 import { ApiMock, fakeConfig, item, loadConfig, mockApi, settle, testProviders } from '../../testing/fakes';
 import { enterPlace } from './connection-pages';
-import { FileDownloads } from '../files/downloads';
+import { FileDownloads } from '../files/archives/downloads';
 import { ListingStore } from './listing.store';
 import { ConnectionLinksComponent } from './sidebar/connection-links.component';
 

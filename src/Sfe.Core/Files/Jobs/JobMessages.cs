@@ -1,6 +1,7 @@
-using Otools.Net.Sfe.Core.Files.Compression;
+using Otools.Net.Sfe.Core.Files.Compression.Extraction;
+using Otools.Net.Sfe.Core.Files.ZipArchives;
 
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>
 /// What the library's file jobs say of an item done (compressions, extractions), for the operations panel.
@@ -61,4 +62,9 @@ internal static class JobMessages
 
     public static string Lower(string message) =>
         message.Length > 0 ? char.ToLowerInvariant(message[0]) + message[1..] : message;
+
+    /// <summary>
+    /// " and N more" when a list of <paramref name="count"/> names shows only <paramref name="shown"/>.
+    /// </summary>
+    public static string More(int count, int shown) => count > shown ? $" and {count - shown} more" : string.Empty;
 }

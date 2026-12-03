@@ -480,6 +480,35 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                     b.ToTable("RecentFiles", "SFE");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.SecondStep", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("Confirmed")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastStep")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RecoveryCodes")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Secret")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("SecondSteps", "SFE");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.ServerProperty", b =>
                 {
                     b.Property<string>("Key")
@@ -495,6 +524,45 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                     b.HasKey("Key");
 
                     b.ToTable("ServerProperties", "SFE");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.ShareLink", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Expires")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<DateTime?>("Revoked")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Expires");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId", "Id");
+
+                    b.ToTable("ShareLinks", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.Tenant", b =>
@@ -600,6 +668,13 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("Email")
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)");
+
+                    b.Property<DateTime?>("EmailConfirmed")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ExternalId")
                         .HasMaxLength(400)
                         .HasColumnType("nvarchar(400)");
@@ -622,8 +697,14 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                     b.Property<DateTime?>("LockedUntil")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("PasswordChangeAsked")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("PasswordHash")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("SecondStepAsked")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("SecurityStamp")
                         .IsRequired()
@@ -689,6 +770,41 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                         .IsUnique();
 
                     b.ToTable("Groups", "SFE");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.UserSession", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Browser")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool?>("FromNewAddress")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("LastUsed")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LastUsed");
+
+                    b.HasIndex("UserId", "LastUsed");
+
+                    b.ToTable("Sessions", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.UserSetting", b =>
@@ -898,6 +1014,29 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.SecondStep", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.UserAccount", null)
+                        .WithOne()
+                        .HasForeignKey("Otools.Net.Sfe.Core.Data.SecondStep", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.ShareLink", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Otools.Net.Sfe.Core.Data.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TenantDisabledRight", b =>
                 {
                     b.HasOne("Otools.Net.Sfe.Core.Data.Tenant", "Tenant")
@@ -927,6 +1066,15 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                         .IsRequired();
 
                     b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.UserSession", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.UserSetting", b =>

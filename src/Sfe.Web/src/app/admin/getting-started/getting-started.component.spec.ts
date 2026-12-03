@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ApiMock, fakeConfig, loadConfig, mockApi, settle, testProviders } from '../../../testing/fakes';
-import { ApiError } from '../../core/api.service';
+import { ApiError } from '../../core/api/api.service';
 import { Rights } from '../../core/rights';
 import { WIZARDS, WizardEntry } from '../../wizards/wizard-registry';
 import { ADMIN_SECTIONS } from '../admin-sections';

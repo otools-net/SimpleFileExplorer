@@ -11,27 +11,41 @@ public sealed class ScanProgress
     private int _removed;
     private int _errors;
 
+    /// <summary>The full path of a folder being scanned now; null when none.</summary>
     public string? CurrentDirectory { get; set; }
+
+    /// <summary>Folders scanned.</summary>
     public int Directories => _directories;
 
     /// <summary>
     /// Folders found but not scanned yet. The total is unknown up front: folders are discovered level by level.
     /// </summary>
     public int Queued => _queued;
+
+    /// <summary>Files written to the index (new, changed, or given what they lacked).</summary>
     public int Files => _files;
+
+    /// <summary>Files and folders removed from the index because they no longer exist.</summary>
     public int Removed => _removed;
+
+    /// <summary>Folders that couldn't be indexed (logged), and a relinking that failed.</summary>
     public int Errors => _errors;
 
     /// <summary>Missing files relinked after the scan; null until that pass ran.</summary>
     public RelinkPassResult? Relink { get; set; }
 
+    /// <summary>Counts a folder scanned.</summary>
     public void AddDirectory() => Interlocked.Increment(ref _directories);
 
+    /// <summary>Counts <paramref name="count"/> folders found.</summary>
     public void AddQueued(int count) => Interlocked.Add(ref _queued, count);
 
+    /// <summary>Counts a file written to the index.</summary>
     public void AddFile() => Interlocked.Increment(ref _files);
 
+    /// <summary>Counts <paramref name="count"/> rows removed from the index.</summary>
     public void AddRemoved(int count) => Interlocked.Add(ref _removed, count);
 
+    /// <summary>Counts an error.</summary>
     public void AddError() => Interlocked.Increment(ref _errors);
 }

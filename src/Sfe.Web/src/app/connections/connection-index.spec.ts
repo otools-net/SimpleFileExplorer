@@ -1,4 +1,4 @@
-import { ConnectionIndexStatus } from '../core/connection.models';
+import { ConnectionIndexStatus } from '../core/models/connection.models';
 import { target } from '../tasks/tasks';
 import { describeIndex } from './connection-index';
 

@@ -1,7 +1,7 @@
-import { Api } from '../core/api.service';
-import { FolderRuleChange } from '../core/access.models';
-import { ConnectionRule, ConnectionRuleView } from '../core/connection.models';
-import { FolderPicker } from '../core/models';
+import { Api } from '../core/api/api.service';
+import { FolderRuleChange } from '../core/models/access.models';
+import { ConnectionRule, ConnectionRuleView } from '../core/models/connection.models';
+import { FolderPicker } from '../core/models/models';
 import { FolderAccessReport, FolderRuleView, GroupInfo, UserInfo } from './access.models';
 
 /** A group a rule can be for, as the card shows it. */

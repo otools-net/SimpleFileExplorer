@@ -1,4 +1,4 @@
-/* ---------- Overflow rows (menus/overflow-row.ts): buttons that don't fit go into a "⋯" menu ---------- */
+/* Overflow rows (menus/overflow-row.ts): buttons that don't fit go into a "⋯" menu */
 
 /* One line, never wrapped; it may shrink below its buttons' width (that is when they leave). */
 .overflow-row {

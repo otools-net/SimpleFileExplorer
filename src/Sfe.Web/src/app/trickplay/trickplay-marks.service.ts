@@ -1,7 +1,7 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { TrickplayFileState, TrickplayManifest } from '../core/task.models';
+import { TrickplayFileState, TrickplayManifest } from '../core/models/task.models';
 import { ListingStore } from '../library/listing.store';
 import { waitForTrickplay } from './trickplay';
 
@@ -18,6 +18,14 @@ export class TrickplayMarksService {
     private readonly api = inject(Api);
     private readonly config = inject(ConfigService);
     private readonly store = inject(ListingStore);
+
+    private timer = 0;
+    private busy = false;
+    private polling: Promise<void> | null = null;
+
+    /** Path → state, for the videos with something going on. */
+    readonly states = signal<ReadonlyMap<string, TrickplayFileState>>(new Map());
+
     private readonly enabled = computed(() => Boolean(this.config.config()?.features.trickplay));
     private readonly videoPaths = computed(
         () =>
@@ -27,12 +35,6 @@ export class TrickplayMarksService {
                 .map((item) => item.path),
         { equal: (a, b) => a.length === b.length && a.every((path, i) => path === b[i]) },
     );
-    private timer = 0;
-    private busy = false;
-    private polling: Promise<void> | null = null;
-
-    /** Path → state, for the videos with something going on. */
-    readonly states = signal<ReadonlyMap<string, TrickplayFileState>>(new Map());
 
     constructor() {
         // A new page of the listing: ask for the states now.

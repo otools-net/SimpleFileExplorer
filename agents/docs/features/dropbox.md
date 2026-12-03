@@ -1,7 +1,7 @@
 # Dropbox
 
 Code: `src/Sfe.Core/Connections/Dropbox/` (`DropboxProvider`, `DropboxStorage`, `DropboxErrors`),
-`Settings/ConnectionSettings.cs` (`DropboxSettings`), `Connections/ProviderSecrets.cs`, `IRegisteredApp`; Api
+`Settings/Models/ConnectionSettings.cs` (`DropboxSettings`), `Connections/SignIns/ProviderSecrets.cs`, `IRegisteredApp`; Api
 `ConnectionProviderEndpoints.cs`, `ProviderSecretServices.cs`; client `connections/providers.component.ts`, `provider-setup.component.ts` (generic).
 Tests: `DropboxProviderTests`, `DropboxStorageTests`, `ConnectionProviderRouteTests`, transport
 `tests/Sfe.Tests/Infrastructure/Connections/RecordedDropbox.cs`. Manual check list:

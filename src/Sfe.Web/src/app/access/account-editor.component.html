@@ -69,6 +69,22 @@
                     @if (draft.id !== null) {
                         <span class="field-hint" i18n>A new password signs the account out everywhere.</span>
                     }
+                    @if (draft.password && draft.kind !== 'guest') {
+                        <label class="check">
+                            <input
+                                type="checkbox"
+                                [disabled]="limited()"
+                                [checked]="draft.askPasswordChange"
+                                (change)="change({ askPasswordChange: checkedOf($event) })"
+                            >
+                            <span><ng-container i18n>Ask for a new password at next sign-in</ng-container>
+                                <span class="field-hint" i18n>The person chooses their own password before they can
+                                    do anything else, so you don't keep knowing it.</span></span>
+                        </label>
+                    } @else if (draft.passwordChangeAsked) {
+                        <span class="field-hint" i18n>The account must choose a new password at its next
+                            sign-in.</span>
+                    }
                     @if (errors()['password']; as error) {
                         <span class="field-error">{{ error }}</span>
                     }
@@ -76,6 +92,66 @@
             } @else {
                 <p class="field-hint" i18n>Its password is checked by the sign-in directory {{ source() }}, and changed
                     there.</p>
+            }
+            <div class="field">
+                <label class="field-label" for="account-email"><ng-container i18n>E-mail address</ng-container>
+                    <span class="field-hint" i18n>(optional)</span></label>
+                <input
+                    id="account-email"
+                    type="email"
+                    autocomplete="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    placeholder="For example anna@example.com"
+                    i18n-placeholder
+                    [disabled]="limited()"
+                    [value]="draft.email"
+                    (input)="change({ email: valueOf($event) })"
+                >
+                <span class="field-hint" i18n>SFE sends password resets and notices about the account to this
+                    address. An address that you set here counts as confirmed, so make sure that it belongs to this
+                    person. When the address changes, SFE tells the old address.</span>
+                @if (errors()['email']; as error) {
+                    <span class="field-error">{{ error }}</span>
+                }
+            </div>
+            @if (draft.id !== null && !limited()) {
+                <sfe-sessions #sessions [account]="draft.id" />
+                <sfe-sign-out-everywhere
+                    [account]="{ id: draft.id, name: draft.userName }"
+                    (done)="sessions.load()"
+                />
+                <div class="field">
+                    <button
+                        type="button"
+                        class="button"
+                        title="Stop every link this account gave to external players"
+                        i18n-title
+                        (click)="revokeLinks(draft.id, draft.userName)"
+                        i18n
+                    >Revoke the links it gave</button>
+                    <button
+                        type="button"
+                        class="button"
+                        title="Reset this account's second step at sign-in, for a lost phone"
+                        i18n-title
+                        (click)="resetSecondStep(draft.id, draft.userName)"
+                        i18n
+                    >Reset its second step</button>
+                    <label class="check">
+                        <input
+                            type="checkbox"
+                            [checked]="askNewSecondStep()"
+                            (change)="askNewSecondStep.set(checkedOf($event))"
+                        >
+                        <span><ng-container i18n>Ask them to set up a new one at next sign-in</ng-container>
+                            <span class="field-hint" i18n>Without it, the password alone signs the account in until
+                                the person turns the second step on again.</span></span>
+                    </label>
+                </div>
+                @if (draft.local && resetTarget(); as target) {
+                    <sfe-account-reset [account]="target" />
+                }
             }
 
             <div class="access-subhead help-row">

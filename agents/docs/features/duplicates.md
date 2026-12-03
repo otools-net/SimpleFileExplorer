@@ -5,7 +5,11 @@ Code: `src/Sfe.Core/FileTracking/` (`DuplicateFinder`, `DuplicateRemover`, `File
 
 - Group by `(Size, Sha1)` on `IX_Files_Size_Sha1`; keep the query shape (no `InTree` for the whole library, order
   `Size DESC, Sha1 DESC`) for SQLite's covering index plan.
-- The fingerprint (`FileFingerprint`) is SHA1 of the first MB.
+- The fingerprint (`FileFingerprint`, version 2 since 2.0) is XxHash128 of the first and last MB and the size,
+  written `2:` + 32 hex (34 chars, fits the old `Sha1` column, name kept). Version 1 (SHA-1 of the first MB, 40 hex,
+  no prefix) is cleared from `Files` by the SQL Server migration `FingerprintsV2` and on SQLite at each start
+  (`OldFingerprints`: two ranges of the `Sha1` index, nothing read once done); `FileFingerprint.IsCurrent` tells
+  them apart (the indexer makes a non-current one again).
 - Pages by key (`after` cursor, no `OFFSET`).
 - `DuplicateRemover` must keep the byte comparison (`FileIdentity.SameContentAsync`) and the same-file refusal
   (`FileIdentity.SameFile`: links in every segment, volume/file id on Windows); order merge tags → trash.

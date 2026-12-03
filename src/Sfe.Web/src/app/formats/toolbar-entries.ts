@@ -29,6 +29,7 @@ export function modesEntry<T extends string>(
     };
 }
 
+/** The toolbar entry that shows or hides line numbers. */
 export function lineNumbersEntry(on: boolean, toggle: () => void): MenuEntry {
     return {
         id: 'lineNumbers',
@@ -40,6 +41,7 @@ export function lineNumbersEntry(on: boolean, toggle: () => void): MenuEntry {
     };
 }
 
+/** The toolbar entry that opens the find bar. */
 export function findEntry(
     disabled: boolean,
     find: () => void,
@@ -48,6 +50,7 @@ export function findEntry(
     return { id: 'find', label: $localize`Find`, icon: 'search', shortcut: 'Ctrl+F', title, disabled, run: find };
 }
 
+/** The toolbar entry that opens the reading settings. */
 export function readingEntry(
     open: boolean,
     toggle: () => void,

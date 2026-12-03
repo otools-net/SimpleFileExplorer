@@ -3,7 +3,7 @@
 Code: Core `Connections/Previews/` (`ConnectionCacheStore`, `ConnectionContentCache`, `CachedContent`,
 `ConnectionThumbnailStore`, `RemoteThumbnailBatches`, `ConnectionPreviews`, `PreviewAsk`, `RemoteCacheKey`,
 `MediaSniffer`), `Connections/Dropbox/DropboxThumbnails`, `IRemoteStorage.ThumbnailsAsync`, `RemoteMedia`,
-`RemoteThumbnail`, `Indexing/RemoteMediaRows`, `Options/ConnectionCacheOptions`, `Settings/ConnectionCacheSettings`,
+`RemoteThumbnail`, `Indexing/RemoteMediaRows`, `Options/Server/ConnectionCacheOptions`, `Settings/Models/ConnectionCacheSettings`,
 `Ffmpeg.ConnectionInputAsync`, `ThumbnailService.RenderCachedAsync`, `MediaDimensions.ReadCachedAsync`,
 `VideoStreamer.ProbeCachedAsync` / `TryBeginCached`; Api `ConnectionPreviewEndpoints` (thumbnails, text),
 `ConnectionTextEndpoint`, `ConnectionStreamingEndpoints`, `ConnectionPreviewFiles`, `ConnectionCacheProblems`,

@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.RightChecks;
 
 namespace Otools.Net.Sfe.Api;
 
@@ -15,8 +15,13 @@ namespace Otools.Net.Sfe.Api;
 /// </summary>
 public static class ApiDocument
 {
+    /// <summary>The OpenAPI extension naming the rights a route needs.</summary>
     public const string RightsExtension = "x-sfe-rights";
+
+    /// <summary>The OpenAPI extension naming the problem types a route may answer.</summary>
     public const string ProblemTypesExtension = "x-sfe-problem-types";
+
+    /// <summary>The OpenAPI extension of routes that refuse access tokens.</summary>
     public const string SessionOnlyExtension = "x-sfe-session-only";
 
     /// <summary>The name of the access tokens' security scheme in the document.</summary>
@@ -28,6 +33,7 @@ public static class ApiDocument
         `session-only`).
         """;
 
+    /// <summary>Sets up the API's OpenAPI document: its description, security scheme and SFE's extensions.</summary>
     public static void Configure(OpenApiOptions options)
     {
         options.AddDocumentTransformer(

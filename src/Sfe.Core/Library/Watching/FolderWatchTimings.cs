@@ -10,6 +10,7 @@ namespace Otools.Net.Sfe.Core.Library.Watching;
 /// </param>
 public sealed record FolderWatchTimings(TimeSpan Settle, TimeSpan MinGap, TimeSpan PollEvery, TimeSpan OwnChangeWindow)
 {
+    /// <summary>The timings the server uses.</summary>
     public static readonly FolderWatchTimings Default = new(
         TimeSpan.FromMilliseconds(300),
         TimeSpan.FromSeconds(2),

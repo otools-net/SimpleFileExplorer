@@ -1,15 +1,13 @@
-using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Search;
-using Otools.Net.Sfe.Core.Tagging;
 using Otools.Net.Sfe.Core.Tasks;
 using Otools.Net.Sfe.Core.Trickplay;
+using static Otools.Net.Sfe.Core.FileTracking.SimilarVideoGroups;
 
 namespace Otools.Net.Sfe.Core.FileTracking;
 
@@ -22,7 +20,7 @@ namespace Otools.Net.Sfe.Core.FileTracking;
 /// A comparison reads one fingerprint per indexed video, so it runs in the background on request (like a scan) and
 /// its groups are kept in memory until the next one: pages are cut from them.
 /// </remarks>
-public sealed class SimilarVideoFinder(
+public sealed partial class SimilarVideoFinder(
     IDbContextFactory<SfeDbContext> dbFactory,
     LibraryPaths paths,
     TrickplayService trickplay,
@@ -60,13 +58,10 @@ public sealed class SimilarVideoFinder(
         int MinimumPercent
     );
 
-    private sealed record StoredVideo(int Id, string FullName, long Size, int? Match, int Duration);
-
-    private sealed record StoredGroup(IReadOnlyList<StoredVideo> Videos, long WastedBytes);
-
     /// <summary>The comparison running; for tests.</summary>
     internal Task Completion { get; private set; } = Task.CompletedTask;
 
+    /// <summary>The comparison running, or the last one.</summary>
     public SimilarVideoStatus Status
     {
         get
@@ -124,98 +119,8 @@ public sealed class SimilarVideoFinder(
         string? message = null;
         try
         {
-            List<(int Id, string FullName, long Size)> videos;
-            await using (var db = await dbFactory.CreateDbContextAsync(cancellationToken))
-            {
-                var rows = await db
-                    .Files.AsNoTracking()
-                    .Where(SearchPredicateBuilder.HasExtension<FileEntry>(settings.FileTypes.Videos))
-                    .Select(f => new
-                    {
-                        f.Id,
-                        f.FullName,
-                        f.Size,
-                    })
-                    .ToListAsync(cancellationToken);
-                // Rows of another root (the setting changed) are left out.
-                videos =
-                [
-                    .. rows.Where(r => paths.ToRelative(r.FullName) is not null)
-                        .Select(r => (r.Id, r.FullName, r.Size)),
-                ];
-            }
-
-            lock (_gate)
-                _total = videos.Count;
-
-            var fingerprints = new VideoFingerprint?[videos.Count];
-            Parallel.For(
-                0,
-                videos.Count,
-                new ParallelOptions { MaxDegreeOfParallelism = ReadParallelism, CancellationToken = cancellationToken },
-                i =>
-                {
-                    fingerprints[i] = trickplay.GetFingerprint(videos[i].FullName);
-                    Interlocked.Increment(ref _checked);
-                }
-            );
-
-            var groups = new List<StoredGroup>();
-            var compared = 0;
-            // Frames of different intervals don't line up: only videos of one interval are compared.
-            foreach (
-                var interval in Enumerable
-                    .Range(0, videos.Count)
-                    .Where(i => fingerprints[i] is not null)
-                    .GroupBy(i => fingerprints[i]!.Interval)
-            )
-            {
-                List<int> indexes = [.. interval];
-                compared += indexes.Count;
-                var found = VideoMatcher.FindGroups(
-                    [.. indexes.Select(i => fingerprints[i]!)],
-                    [.. indexes.Select(i => videos[i].Size)],
-                    minimumPercent,
-                    cancellationToken
-                );
-                foreach (var group in found)
-                {
-                    List<StoredVideo> members =
-                    [
-                        .. group.Members.Select(m =>
-                        {
-                            var i = indexes[m.Video];
-                            var fingerprint = fingerprints[i]!;
-                            return new StoredVideo(
-                                videos[i].Id,
-                                videos[i].FullName,
-                                videos[i].Size,
-                                m.Percent,
-                                fingerprint.Count * fingerprint.Interval
-                            );
-                        }),
-                    ];
-                    groups.Add(new StoredGroup(members, members.Sum(v => v.Size) - members.Max(v => v.Size)));
-                }
-            }
-
-            // Most space to win back first, like the duplicates.
-            groups.Sort(
-                (a, b) =>
-                    b.WastedBytes != a.WastedBytes
-                        ? b.WastedBytes.CompareTo(a.WastedBytes)
-                        : string.CompareOrdinal(a.Videos[0].FullName, b.Videos[0].FullName)
-            );
-            _snapshot = new Snapshot(run, groups, videos.Count, compared, minimumPercent);
+            summary = await CompareAsync(run, settings, minimumPercent, cancellationToken);
             outcome = SimilarVideoState.Completed;
-            logger.LogInformation(
-                "Comparison of the videos finished: {Compared} of {Videos} videos compared, "
-                    + "{Groups} groups of similar videos",
-                compared,
-                videos.Count,
-                groups.Count
-            );
-            summary = $"{compared:N0} of {videos.Count:N0} videos compared, {groups.Count:N0} groups of similar videos";
         }
         catch (OperationCanceledException) when (!_shutdown.IsCancellationRequested)
         {
@@ -241,168 +146,85 @@ public sealed class SimilarVideoFinder(
             _finished = DateTimeOffset.Now;
         }
 
-        await record.CompleteAsync(
-            outcome switch
-            {
-                SimilarVideoState.Completed => TaskOutcome.Completed,
-                SimilarVideoState.Cancelled => TaskOutcome.Cancelled,
-                SimilarVideoState.Failed => TaskOutcome.Failed,
-                _ => TaskOutcome.Interrupted,
-            },
-            summary ?? message
-        );
+        await record.CompleteAsync(ToTaskOutcome(outcome), summary ?? message);
     }
 
-    /// <param name="relativeDirectory">Only groups with a video in this folder (or below) are listed; empty for
-    /// all.</param>
-    /// <param name="after"><see cref="SimilarVideoResults.Next"/> of the previous page; null for the first one.</param>
-    /// <param name="visible">
-    /// Where the asker may see files (folder rules): the other videos are left out of the groups, and groups with
-    /// fewer than two left out of the list; null = everywhere.
-    /// </param>
-    /// <returns>null when <paramref name="relativeDirectory"/> is invalid, or <paramref name="after"/> is not a page of
-    /// the last comparison.</returns>
-    public async Task<SimilarVideoResults?> FindAsync(
-        string? relativeDirectory,
-        string? after,
-        int? limit,
-        CancellationToken cancellationToken = default,
-        PathFilter? visible = null
+    /// <summary>Compares the indexed videos and keeps their groups for the pages.</summary>
+    /// <returns>The summary of the run.</returns>
+    private async Task<string> CompareAsync(
+        int run,
+        SfeOptions settings,
+        int minimumPercent,
+        CancellationToken cancellationToken
     )
     {
-        if (!paths.TryResolve(relativeDirectory, out var directory))
-            return null;
+        var videos = await LoadVideosAsync(settings, cancellationToken);
+        lock (_gate)
+            _total = videos.Count;
 
-        var status = Status;
-        var snapshot = _snapshot;
-        var path = paths.ToRelative(directory) ?? string.Empty;
-        var trickplayEnabled = options.CurrentValue.Trickplay.Enabled;
-        if (snapshot is null)
-        {
-            return after is null
-                ? new SimilarVideoResults(path, status, null, [], false, null, trickplayEnabled)
-                : null;
-        }
-
-        var start = 0;
-        if (after is not null)
-        {
-            var colon = after.IndexOf(':');
-            if (
-                colon <= 0
-                || !int.TryParse(after.AsSpan(0, colon), NumberStyles.None, CultureInfo.InvariantCulture, out var run)
-                || run != snapshot.Run
-                || !int.TryParse(after.AsSpan(colon + 1), NumberStyles.None, CultureInfo.InvariantCulture, out start)
-            )
-            {
-                return null;
-            }
-        }
-
-        var prefix = Path.TrimEndingDirectorySeparator(directory) + Path.DirectorySeparatorChar;
-        var groups = path is ""
-            ? snapshot.Groups
-            :
-            [
-                .. snapshot.Groups.Where(g =>
-                    g.Videos.Any(v => v.FullName.StartsWith(prefix, LibraryPaths.PathComparison))
-                ),
-            ];
-        if (visible is { IsEverything: false })
-            groups = [.. groups.Select(g => Visible(g, visible)).OfType<StoredGroup>()];
-        var pageSize = Math.Clamp(
-            limit ?? options.CurrentValue.FileTracking.Duplicates.GroupsPerPage,
-            1,
-            DuplicateFinder.MaxGroupsPerPage
+        var fingerprints = ReadFingerprints(videos, cancellationToken);
+        var groups = SimilarVideoGroups.Find(videos, fingerprints, minimumPercent, out var compared, cancellationToken);
+        _snapshot = new Snapshot(run, groups, videos.Count, compared, minimumPercent);
+        logger.LogInformation(
+            "Comparison of the videos finished: {Compared} of {Videos} videos compared, "
+                + "{Groups} groups of similar videos",
+            compared,
+            videos.Count,
+            groups.Count
         );
-        var page = groups.Skip(start).Take(pageSize).ToList();
-
-        var summary = after is null
-            ? new SimilarVideoSummary(
-                groups.Count,
-                groups.Sum(g => g.Videos.Count),
-                groups.Sum(g => g.WastedBytes),
-                snapshot.Videos,
-                snapshot.Compared,
-                snapshot.MinimumPercent
-            )
-            : null;
-        var results = await LoadAsync(page, cancellationToken);
-        var hasMore = start + page.Count < groups.Count;
-        return new SimilarVideoResults(
-            Path: path,
-            Status: status,
-            Summary: summary,
-            Groups: results,
-            HasMore: hasMore,
-            Next: hasMore ? $"{snapshot.Run}:{start + page.Count}" : null,
-            TrickplayEnabled: trickplayEnabled
-        );
+        return $"{compared:N0} of {videos.Count:N0} videos compared, {groups.Count:N0} groups of similar videos";
     }
 
-    /// <summary>The group with only the videos the asker may see; null when fewer than two are left.</summary>
-    private StoredGroup? Visible(StoredGroup group, PathFilter visible)
+    /// <summary>The indexed videos; rows of another root (the setting changed) are left out.</summary>
+    private async Task<List<(int Id, string FullName, long Size)>> LoadVideosAsync(
+        SfeOptions settings,
+        CancellationToken cancellationToken
+    )
     {
-        var videos = group
-            .Videos.Where(v => paths.ToRelative(v.FullName) is { } relative && visible.Includes(relative))
-            .ToList();
-        if (videos.Count == group.Videos.Count)
-            return group;
-        return videos.Count < 2 ? null : new StoredGroup(videos, videos.Sum(v => v.Size) - videos.Max(v => v.Size));
-    }
-
-    /// <summary>
-    /// The groups' videos as they are indexed now, with their tags; videos no longer indexed are left out.
-    /// </summary>
-    private async Task<List<SimilarVideoGroup>> LoadAsync(List<StoredGroup> page, CancellationToken cancellationToken)
-    {
-        List<int> ids = [.. page.SelectMany(g => g.Videos.Take(DuplicateFinder.MaxFilesPerGroup)).Select(v => v.Id)];
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var rows = await db
             .Files.AsNoTracking()
-            .Where(f => ids.Contains(f.Id))
+            .Where(SearchPredicateBuilder.HasExtension<FileEntry>(settings.FileTypes.Videos))
             .Select(f => new
             {
                 f.Id,
                 f.FullName,
-                f.Extension,
                 f.Size,
-                f.LastWriteTime,
-                TagIds = f.TagLinks.Select(l => l.TagId).ToList(),
             })
-            .ToDictionaryAsync(r => r.Id, cancellationToken);
-        var graph = await TagGraph.LoadAsync(db, cancellationToken);
-
-        var results = new List<SimilarVideoGroup>(page.Count);
-        foreach (var group in page)
-        {
-            List<SimilarVideo> videos = [];
-            foreach (var video in group.Videos.Take(DuplicateFinder.MaxFilesPerGroup))
-            {
-                if (
-                    rows.TryGetValue(video.Id, out var row)
-                    && string.Equals(row.FullName, video.FullName, LibraryPaths.PathComparison)
-                    && duplicates.ToItem(
-                        row.FullName,
-                        row.Extension,
-                        row.Size,
-                        row.LastWriteTime,
-                        TagService.Summaries(graph, row.TagIds)
-                    )
-                        is { } item
-                )
-                {
-                    videos.Add(new SimilarVideo(item, video.Match, video.Duration));
-                }
-            }
-
-            if (videos.Count > 1)
-                results.Add(new SimilarVideoGroup(group.Videos.Count, group.WastedBytes, videos));
-        }
-
-        return results;
+            .ToListAsync(cancellationToken);
+        return [.. rows.Where(r => paths.ToRelative(r.FullName) is not null).Select(r => (r.Id, r.FullName, r.Size))];
     }
 
+    /// <summary>The fingerprint of each video, null where it has none; counts them in the status.</summary>
+    private VideoFingerprint?[] ReadFingerprints(
+        List<(int Id, string FullName, long Size)> videos,
+        CancellationToken cancellationToken
+    )
+    {
+        var fingerprints = new VideoFingerprint?[videos.Count];
+        Parallel.For(
+            0,
+            videos.Count,
+            new ParallelOptions { MaxDegreeOfParallelism = ReadParallelism, CancellationToken = cancellationToken },
+            i =>
+            {
+                fingerprints[i] = trickplay.GetFingerprint(videos[i].FullName);
+                Interlocked.Increment(ref _checked);
+            }
+        );
+        return fingerprints;
+    }
+
+    private static TaskOutcome ToTaskOutcome(SimilarVideoState outcome) =>
+        outcome switch
+        {
+            SimilarVideoState.Completed => TaskOutcome.Completed,
+            SimilarVideoState.Cancelled => TaskOutcome.Cancelled,
+            SimilarVideoState.Failed => TaskOutcome.Failed,
+            _ => TaskOutcome.Interrupted,
+        };
+
+    /// <summary>Stops the comparison running.</summary>
     public void Dispose()
     {
         _shutdown.Cancel();

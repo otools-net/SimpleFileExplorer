@@ -1,9 +1,9 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { icu } from '../../core/i18n/icu';
 import { IndexedFolder, RemovedFromIndex } from '../library.models';
-import { ToastService } from '../../core/toast.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { BusyDirective, whileBusy } from '../../shared/busy.directive';
 import { SheetComponent } from '../../shared/sheet.component';
 import { registerDialog } from '../dialogs.service';
@@ -24,6 +24,7 @@ export class RemoveFromIndexDialog {
     private readonly api = inject(Api);
     private readonly toasts = inject(ToastService);
     private readonly store = inject(ListingStore);
+
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
 
     protected readonly path = signal('');
@@ -94,6 +95,10 @@ Try again when it has finished.`,
         }
     }
 
+    protected checkedOf(event: Event): boolean {
+        return (event.target as HTMLInputElement).checked;
+    }
+
     /** The folder quoted, or "the library" for its top. */
     private nameOf(path: string): string {
         return path ? `“${path}”` : $localize`:in a sentence:the library`;
@@ -117,9 +122,5 @@ other {{name} removed from the index (# files).}}}}`,
 other {{name} wasn't indexed.}}`,
                   values,
               );
-    }
-
-    protected checkedOf(event: Event): boolean {
-        return (event.target as HTMLInputElement).checked;
     }
 }

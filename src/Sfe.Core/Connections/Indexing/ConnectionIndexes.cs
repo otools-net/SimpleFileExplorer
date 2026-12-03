@@ -2,6 +2,9 @@ using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Connections.Indexing.Following;
+using Otools.Net.Sfe.Core.Connections.Indexing.Syncing;
+using Otools.Net.Sfe.Core.Connections.Sharing;
 using Otools.Net.Sfe.Core.Tasks;
 
 namespace Otools.Net.Sfe.Core.Connections.Indexing;
@@ -11,8 +14,7 @@ namespace Otools.Net.Sfe.Core.Connections.Indexing;
 /// started when the connection is first opened in the library (and again when its index is older than
 /// <see cref="SyncAfter"/>), by "Sync now", or for every connection the library indexes (the task's start, its
 /// schedules). Each sync is a run of the history. Rows of a connection the library no longer reaches (removed, no
-/// longer offered to it) are dropped (<see cref="PruneAsync"/>). Without the server's services (the Core's own tests)
-/// nothing runs.
+/// longer offered to it) are dropped (<see cref="PruneAsync"/>).
 /// </summary>
 public sealed class ConnectionIndexes(
     ConnectionIndexer indexer,
@@ -22,7 +24,7 @@ public sealed class ConnectionIndexes(
     TenantBinding tenant,
     TimeProvider clock,
     ILogger<ConnectionIndexes> logger,
-    ConnectionIndexSources? sources = null
+    ConnectionIndexSources sources
 ) : IDisposable
 {
     /// <summary>Opening a connection whose index is older than this syncs it.</summary>
@@ -36,8 +38,6 @@ public sealed class ConnectionIndexes(
     private readonly CancellationTokenSource _stopping = new();
     private int _all;
 
-    public bool IsAvailable => sources is not null;
-
     /// <summary>The syncs running now.</summary>
     public IReadOnlyList<ConnectionIndexRun> Running =>
         [.. _running.Values.Where(r => !r.Quiet).OrderBy(r => r.Started)];
@@ -49,11 +49,17 @@ public sealed class ConnectionIndexes(
     public async Task OpenedAsync(int connectionId, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
-        if (!IsAvailable || _running.ContainsKey(connectionId))
+        if (_running.ContainsKey(connectionId))
             return;
         if (_checked.TryGetValue(connectionId, out var last) && now - last < CheckEvery)
             return;
         _checked[connectionId] = now;
+        await TryStartIfStaleAsync(connectionId, now, cancellationToken);
+    }
+
+    /// <summary>A sync started when the connection's index is old; best effort (a failure is only logged).</summary>
+    private async Task TryStartIfStaleAsync(int connectionId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
         try
         {
             if (await IsStaleAsync(connectionId, now, cancellationToken))
@@ -74,7 +80,7 @@ public sealed class ConnectionIndexes(
     /// <summary>Starts a sync of one connection; false when one runs already (or nothing can run).</summary>
     public async Task<bool> StartAsync(int connectionId, TaskTrigger trigger, int? scheduleId)
     {
-        if (sources is null || _stopping.IsCancellationRequested)
+        if (_stopping.IsCancellationRequested)
             return false;
         var sync = new ConnectionIndexRun(connectionId, clock.GetUtcNow());
         while (!_running.TryAdd(connectionId, sync))
@@ -102,7 +108,7 @@ public sealed class ConnectionIndexes(
     /// </summary>
     public async Task<ConnectionFollowResult?> FollowAsync(int connectionId, CancellationToken cancellationToken)
     {
-        if (sources is null || _stopping.IsCancellationRequested)
+        if (_stopping.IsCancellationRequested)
             return null;
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var look = new ConnectionIndexRun(connectionId, clock.GetUtcNow()) { Quiet = true, Done = done.Task };
@@ -127,8 +133,6 @@ public sealed class ConnectionIndexes(
     /// <summary>Syncs every connection the library indexes, one after the other.</summary>
     public TaskStartResult StartAll(TaskTrigger trigger, int? scheduleId)
     {
-        if (sources is null)
-            return TaskStartResult.Unavailable;
         if (Interlocked.Exchange(ref _all, 1) == 1)
             return TaskStartResult.AlreadyRunning;
         _ = Task.Run(() => SyncAllAsync(trigger, scheduleId));
@@ -148,6 +152,9 @@ public sealed class ConnectionIndexes(
         return any;
     }
 
+    /// <summary>
+    /// How far the index of the connection <paramref name="connectionId"/> is, and its sync if one runs.
+    /// </summary>
     public async Task<ConnectionIndexStatus> StatusAsync(int connectionId, CancellationToken cancellationToken)
     {
         var state = await store.StateAsync(connectionId, cancellationToken);
@@ -183,8 +190,6 @@ public sealed class ConnectionIndexes(
     /// </summary>
     public async Task PruneAsync(CancellationToken cancellationToken)
     {
-        if (sources is null)
-            return;
         foreach (var id in await IndexedAsync(cancellationToken))
         {
             var info = await sources.Connections.FindAsync(id, cancellationToken);
@@ -201,8 +206,6 @@ public sealed class ConnectionIndexes(
     /// </summary>
     public async Task WatchAsync(TimeSpan every, CancellationToken stoppingToken)
     {
-        if (sources is null)
-            return;
         long? seen = null;
         while (!stoppingToken.IsCancellationRequested)
         {
@@ -216,6 +219,7 @@ public sealed class ConnectionIndexes(
         }
     }
 
+    /// <summary>Stops the running syncs (the library is closing).</summary>
     public void Dispose()
     {
         _stopping.Cancel();
@@ -241,7 +245,7 @@ public sealed class ConnectionIndexes(
         ConnectionInfo? info = null;
         try
         {
-            info = await sources!.Connections.FindAsync(sync.ConnectionId, _stopping.Token);
+            info = await sources.Connections.FindAsync(sync.ConnectionId, _stopping.Token);
             return info is not null && Reaches(info) ? info : null;
         }
         finally
@@ -281,7 +285,7 @@ public sealed class ConnectionIndexes(
     {
         try
         {
-            await new ConnectionIndexJob(indexer, store, history, sources!, logger).RunAsync(info, sync, started);
+            await new ConnectionIndexJob(indexer, store, history, sources, logger).RunAsync(info, sync, started);
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {

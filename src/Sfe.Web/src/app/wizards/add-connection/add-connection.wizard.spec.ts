@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { ApiError } from '../../core/api-error';
-import { ConnectionsConfig } from '../../core/config.models';
-import { ConnectionInfo, ProviderSetup } from '../../core/connection.models';
+import { ApiError } from '../../core/api/api-error';
+import { ConnectionsConfig } from '../../core/models/config.models';
+import { ConnectionInfo, ProviderSetup } from '../../core/models/connection.models';
 import { Rights } from '../../core/rights';
 import {
     ApiMock,

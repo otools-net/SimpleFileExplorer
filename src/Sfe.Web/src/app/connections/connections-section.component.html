@@ -44,7 +44,7 @@
                         <input
                             type="text"
                             data-rename
-                            [value]="renaming()!.name"
+                            [value]="renaming()?.name ?? ''"
                             (input)="renaming.set({ id: connection.id, name: value($event) })"
                             (keydown.enter)="saveName()"
                         />

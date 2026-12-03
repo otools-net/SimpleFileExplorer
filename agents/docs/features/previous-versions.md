@@ -1,11 +1,12 @@
 # Previous versions of a file
 
-Code: `Core/Files/PreviousVersions.cs`, `Trash.CopyInAsync` (where versions come from), `PathMoves.MoveVersionsAsync`;
-`Api/Endpoints/VersionEndpoints.cs` (`VersionContracts`, `VersionServices`, `FoundVersion`); client
-`files/versions.dialog.ts` (+ `.html`, `version-texts.ts`), `OrganisingCommands.versions`, the Properties line
-(`PropertiesDialog.loadVersions`), `styles/versions.css`. Tests: `PreviousVersionsTests`, `VersionRouteTests`,
-`versions.spec.ts`, `version-texts.spec.ts`, `item-commands.spec.ts`. User docs: `docs/user-guide/managing-files.md`
-(Previous versions). Screenshot `previous-versions.png` (docs-screenshots scene `versions`).
+Code: `Core/Files/TrashBin/PreviousVersions.cs`, `Trash.CopyInAsync` (where versions come from),
+`PathMoves.MoveVersionsAsync`; `Api/Endpoints/FileManagement/VersionEndpoints.cs` (`VersionContracts`,
+`VersionServices`, `FoundVersion`); client `files/properties/versions.dialog.ts` (+ `.html`, `version-texts.ts`),
+`OrganisingCommands.versions`, the Properties line (`PropertiesDialog.loadVersions`), `styles/versions.css`. Tests:
+`PreviousVersionsTests`, `VersionRouteTests`, `versions.spec.ts`, `version-texts.spec.ts`, `item-commands.spec.ts`. User
+docs: `docs/user-guide/managing-files.md` (Previous versions). Screenshot `previous-versions.png` (docs-screenshots
+scene `versions`).
 
 ## Decisions (release 2.0 step 4.2, owner's choice)
 

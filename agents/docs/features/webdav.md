@@ -1,8 +1,8 @@
 # WebDAV
 
 Code: `src/Sfe.Core/Connections/WebDav/` (`WebDavProvider`, `WebDavCredentials`, `WebDavApi`, `WebDavMultiStatus`,
-`WebDavErrors`, `WebDavStorage`, `WebDavWrites`, `WebDavUploads`), `Connections/SpooledUploads`,
-`Connections/OutboundBody`. Tests: `WebDavProviderTests`, `WebDavStorageTests`, `WebDavWriteTests`,
+`WebDavErrors`, `WebDavStorage`, `WebDavWrites`, `WebDavUploads`), `Connections/Uploading/SpooledUploads`,
+`Connections/Outbound/OutboundBody`. Tests: `WebDavProviderTests`, `WebDavStorageTests`, `WebDavWriteTests`,
 `SpooledUploadsTests`, `WebDavStoreTests` (Sfe.Client.Tests, the shared `FileStoreContract`), transport
 `tests/Sfe.Tests/Infrastructure/Connections/FakeWebDav.cs` (+ `.Writes.cs`). Manual check list:
 [agents/tools/webdav-check](../../tools/webdav-check/README.md). The provider contract:

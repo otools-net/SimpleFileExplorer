@@ -4,13 +4,14 @@ using System.Net.Http.Headers;
 using System.Security;
 using System.Text;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// A WebDAV server (RFC 4918) in memory as SFE uses it: the transport given to
-/// <see cref="Otools.Net.Sfe.Core.Connections.OutboundPolicy"/>, so no test calls a real server. Items by decoded path
-/// below <see cref="Address"/>, HTTP Basic sign-in (<see cref="Name"/>, <see cref="Password"/>), <c>PROPFIND</c> of
-/// depth 0 and 1 (items, quota), <c>GET</c> with ranges; writes in FakeWebDav.Writes.cs. Keeps every request;
+/// <see cref="Otools.Net.Sfe.Core.Connections.Outbound.OutboundPolicy"/>, so no test calls a real server. Items by
+/// decoded path below <see cref="Address"/>, HTTP Basic sign-in (<see cref="Name"/>, <see cref="Password"/>),
+/// <c>PROPFIND</c> of depth 0 and 1 (items, quota), <c>GET</c> with ranges; writes in FakeWebDav.Writes.cs. Keeps every
+/// request;
 /// <see cref="Failures"/> answers an error instead for a path; <see cref="RedirectsFolders"/> answers a folder asked
 /// without its <c>/</c> with a redirect (as Apache's mod_dav). <see cref="Nextcloud"/> makes one answering as a
 /// Nextcloud does besides (FakeWebDav.Nextcloud.cs).

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnIni
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { generatedCodeWhere, SetupCodeStepsComponent } from '../account/setup-code.component';
-import { Api, ApiError } from '../core/api.service';
+import { Api, ApiError } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { formatSize } from '../core/format';
 import { BackupLink, MigrationInfo } from './migration.models';
@@ -37,15 +37,20 @@ export class MigrationPageComponent implements OnInit {
     protected readonly error = signal<string | null>(null);
     protected readonly busy = signal(false);
     protected readonly backedUp = signal<BackupLink | null>(null);
-    /** This page ran the update, which is now done: it says so rather than leaving at once. */
-    protected readonly done = computed(() => this.started() && this.info()?.status === 'none');
     private readonly started = signal(false);
     private timer: ReturnType<typeof setTimeout> | null = null;
 
     protected readonly valueOf = valueOf;
-    protected readonly codeWhere = (info: MigrationInfo) => generatedCodeWhere(info.hosting, info.codeFile ?? null);
     protected readonly parts = changelogParts;
     protected readonly size = formatSize;
+
+    /** This page ran the update, which is now done: it says so rather than leaving at once. */
+    protected readonly done = computed(() => this.started() && this.info()?.status === 'none');
+    /** The update can be asked for: one is required, failed, or the files are newer than the database knows. */
+    protected readonly updatable = computed(() => {
+        const status = this.info()?.status;
+        return !this.done() && (status === 'required' || status === 'failed' || status === 'newer');
+    });
 
     constructor() {
         inject(Title).setTitle($localize`Update – SFE`);
@@ -55,6 +60,8 @@ export class MigrationPageComponent implements OnInit {
     ngOnInit(): Promise<void> {
         return this.load();
     }
+
+    protected readonly codeWhere = (info: MigrationInfo) => generatedCodeWhere(info.hosting, info.codeFile ?? null);
 
     protected async load(): Promise<void> {
         this.stopPolling();

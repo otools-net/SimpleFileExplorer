@@ -10,6 +10,8 @@ namespace Otools.Net.Sfe.Core.Connections.GoogleDrive;
 /// </summary>
 internal sealed record DriveChange(string? ChangeType, bool Removed, string? FileId, DriveFile? File);
 
+/// <param name="Changes">The changes of the page.</param>
+/// <param name="NextPageToken">Where the next page starts; null on the last.</param>
 /// <param name="NewStartPageToken">On the last page: where to ask from next time.</param>
 internal sealed record DriveChangeList(List<DriveChange>? Changes, string? NextPageToken, string? NewStartPageToken);
 
@@ -24,11 +26,14 @@ internal sealed record DriveThumbnailFile(
     DriveVideoMedia? VideoMediaMetadata = null
 );
 
+/// <param name="Width">Width in pixels, as stored.</param>
+/// <param name="Height">Height in pixels, as stored.</param>
 /// <param name="Rotation">Quarter turns clockwise from the picture as stored.</param>
 internal sealed record DriveImageMedia(int? Width, int? Height, int? Rotation);
 
 internal sealed record DriveVideoMedia(int? Width, int? Height, long? DurationMillis);
 
 /// <summary>A shared drive's page token in SFE's change cursor (<see cref="DriveChangeCursor"/>).</summary>
+/// <param name="Token">Where the shared drive's changes go on from.</param>
 /// <param name="Name">The shared drive's name as shown when the cursor was taken.</param>
 internal sealed record DriveCorpusToken(string Token, string Name);

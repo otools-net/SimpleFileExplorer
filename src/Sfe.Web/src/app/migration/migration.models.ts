@@ -1,5 +1,5 @@
 import type { HostingKind } from '../account/account.models';
-import type { ChangelogEntry, MigrationStatus } from '../core/access.models';
+import type { ChangelogEntry, MigrationStatus } from '../core/models/access.models';
 
 /** /api/migration: whether the install waits for its update to this version, and what changed since its version. */
 export interface MigrationInfo {

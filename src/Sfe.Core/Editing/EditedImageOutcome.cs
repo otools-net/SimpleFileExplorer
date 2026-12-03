@@ -1,10 +1,12 @@
-using Otools.Net.Sfe.Core.Files;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Files.TextFiles;
+using Otools.Net.Sfe.Core.Options.FileHandling;
 
 namespace Otools.Net.Sfe.Core.Editing;
 
+/// <summary>What saving an edited picture did.</summary>
 public enum EditedImageOutcome
 {
+    /// <summary>Saved, as a new file or over the original.</summary>
     Saved,
 
     /// <summary>The original is not a picture of the library (missing, outside the root, not an image type).</summary>
@@ -27,7 +29,8 @@ public enum EditedImageOutcome
     OtherFormat,
 
     /// <summary>
-    /// Saved over the original: <see cref="FileContent.OverwriteAsync"/> did not (see
+    /// Saved over the original:
+    /// <see cref="FileContent.OverwriteAsync(string, byte[], OverwriteRequest, CancellationToken)"/> did not (see
     /// <see cref="EditedImageResult.Written"/>).
     /// </summary>
     NotWritten,

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, output, signal, viewChild } from '@angular/core';
 import { fieldErrors } from '../access/access-parts';
-import { Api } from '../core/api.service';
-import { SyncJobInput, SyncJobView, SyncMode, SyncPlace } from '../core/sync.models';
+import { Api } from '../core/api/api.service';
+import { SyncJobInput, SyncJobView, SyncMode, SyncPlace } from '../core/models/sync.models';
 import { UsableConnections } from '../core/usable-connections';
 import { FolderBrowser, folderBrowser, FolderBrowserComponent } from '../files/folder-browser.component';
 import { checkedOf, valueOf } from '../shared/events';
@@ -35,6 +35,7 @@ type Side = 'source' | 'target';
 export class SyncJobEditorComponent {
     private readonly api = inject(Api);
     private readonly connections = inject(UsableConnections);
+
     protected readonly sheet = viewChild.required<SheetComponent>('sheet');
 
     readonly saved = output<SyncJobView>();
@@ -60,15 +61,16 @@ export class SyncJobEditorComponent {
 
     protected readonly source = folderBrowser();
     protected readonly target = folderBrowser();
-    protected readonly heading = computed(() =>
-        this.id() === null ? $localize`New sync job` : $localize`Change the sync job`,
-    );
     protected readonly sides: Side[] = ['source', 'target'];
     protected readonly modes: SyncMode[] = ['copy', 'mirror'];
     protected readonly modeNames = MODE_NAMES;
     protected readonly modeHints = MODE_HINTS;
     protected readonly valueOf = valueOf;
     protected readonly checkedOf = checkedOf;
+
+    protected readonly heading = computed(() =>
+        this.id() === null ? $localize`New sync job` : $localize`Change the sync job`,
+    );
 
     /** Opens the sheet on `job`, or on a new job (the library's root copied, nothing chosen as the target). */
     async open(job: SyncJobView | null = null): Promise<void> {
@@ -127,6 +129,11 @@ export class SyncJobEditorComponent {
         }
     }
 
+    /** The target is a connection: a run may need to replace and delete there for good. */
+    protected targetIsConnection(): boolean {
+        return (this.kept().target?.connection ?? this.target.connection()) !== null;
+    }
+
     private input(): SyncJobInput {
         const mirror = this.mode() === 'mirror';
         return {
@@ -139,11 +146,6 @@ export class SyncJobEditorComponent {
             deleteLimitPercent: mirror ? limitOf(this.percent()) : null,
             deleteLimitCount: mirror ? limitOf(this.count()) : null,
         };
-    }
-
-    /** The target is a connection: a run may need to replace and delete there for good. */
-    protected targetIsConnection(): boolean {
-        return (this.kept().target?.connection ?? this.target.connection()) !== null;
     }
 
     /** The side's folder: the job's while its picker stayed closed; with the places shown, none (the server tells). */

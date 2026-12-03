@@ -111,6 +111,33 @@ test('the getting-started list fits above the sections, opens an item, hides by 
     await expect(list).toBeVisible();
 });
 
+test('the exposure check fits beside the sections, its links big enough for a finger', async ({ page }) => {
+    await page.goto('./admin');
+    // An External server (the specs' one): the card always shows, with what it found or "Nothing found".
+    const card = page.locator('.admin-nav .exposure-check, .admin-overview .exposure-check');
+    await expect(card).toBeVisible();
+    await expect(card.locator('li, .exposure-check-quiet').first()).toBeVisible();
+    await expectFitsScreen(page);
+    await expectNothingCut(page);
+    await expectTapTargets(page, '.exposure-check header');
+    await expect(card.getByRole('link', { name: 'Putting SFE online' })).toHaveAttribute(
+        'href',
+        /help\?page=administration%2Finternet\.md$/,
+    );
+});
+
+// Found by sync.spec.ts (2026-11-30): the way back was 18 px high, passing only while nothing else was near it.
+test("a sub-page's way back to the sections is big enough for a finger", async ({ page }) => {
+    await page.goto('./admin?section=tasks&page=sync');
+    const back = page.locator('.admin-crumbs li').first().locator('a, button');
+    await expect(back).toBeVisible();
+    // Phones in portrait: a button back to the list of sections; wider: a link to the overview, not checked here.
+    if ((await back.evaluate((element) => element.tagName)) !== 'BUTTON') return;
+    expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+    await back.tap();
+    await expect(page.locator('.admin-nav')).toBeVisible();
+});
+
 // Found by the suite (2026-10-29): names without spaces (camera files, hashes) in the trash widened the page.
 test('long names in the trash keep the page within the screen', async ({ page, scratch }) => {
     const folder = `${scratch}/A_folder_named_without_any_space_${'x'.repeat(40)}`;

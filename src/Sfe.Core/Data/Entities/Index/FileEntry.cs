@@ -3,10 +3,16 @@ using Otools.Net.Sfe.Core.Search;
 
 namespace Otools.Net.Sfe.Core.Data;
 
+/// <summary>An indexed file of the library.</summary>
 public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
 {
+    /// <summary>The folder it is in.</summary>
     public int DirectoryId { get; set; }
+
+    /// <summary>The folder it is in.</summary>
     public DirectoryEntry? Directory { get; set; }
+
+    /// <inheritdoc/>
     public long Size { get; set; }
 
     /// <summary>Extension including the leading dot (e.g. <c>.mp4</c>); empty for a file without one.</summary>
@@ -17,7 +23,8 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
 
     /// <summary>
     /// Pixel width of an image or video, as shown (turned by its orientation metadata); 0 when it could not be read,
-    /// null when not read yet (other kinds of files, <see cref="Options.ScanOptions.ReadResolution"/> off, no ffmpeg).
+    /// null when not read yet (other kinds of files, <see cref="Options.Browsing.ScanOptions.ReadResolution"/> off, no
+    /// ffmpeg).
     /// </summary>
     public int? Width { get; set; }
 
@@ -36,15 +43,19 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
     /// </summary>
     public long? Pixels { get; private set; }
 
+    /// <summary>Its tags.</summary>
     public List<FileTag> TagLinks { get; set; } = [];
 
     /// <summary>The search sorts by the name itself (the library's collation).</summary>
     public static Expression<Func<FileEntry, string?>> SortName { get; } = f => f.Name;
 
+    /// <inheritdoc/>
     public static bool SortNameMayBeMissing => false;
 
+    /// <inheritdoc/>
     public static Expression<Func<FileEntry, bool>> IsTagged { get; } = f => f.TagLinks.Any();
 
+    /// <inheritdoc/>
     public static Expression<Func<FileEntry, bool>> HasAnyTag(int[] ids) =>
         f => f.TagLinks.Any(l => ids.Contains(l.TagId));
 }

@@ -1,8 +1,9 @@
 # Readability measurements
 
 Files: `measure.mjs` (the counts), `baseline.mjs` and `baseline.json` (the ratchet), `rewrap-comments.mjs` (long
-comments), `references.mjs` (outputs a refactoring must leave unchanged). The plan they serve:
-`agents/docs/development/readability-refactoring-plan.md`.
+comments), `references.mjs` (outputs a refactoring must leave unchanged). The rules they serve:
+`agents/docs/development/readability.md`; the refactoring they were made for ended 2026-12-03 (its plan in git:
+`git show c6f85742:agents/docs/development/readability-refactoring-plan.md`).
 
 Counts what is over the size limits of `agents/docs/development/readability.md` ("Sizes") and lists it worst first:
 the worklist of the refactoring, and how far it is. Reads the files git tracks, changes nothing. Node.js 22+ and the
@@ -30,8 +31,9 @@ node agents/tools/readability/measure.mjs --json > <tmp>/readability.json
 - The limits are the `LIMITS` constant at the top of `measure.mjs`: change them there and in `readability.md` together.
 - **C# is measured by its layout** (CSharpier's: Allman braces, 4 spaces, file-scoped namespaces), not parsed: a
   member is a `{` alone on its line at 4 or 8 spaces after a header with parentheses (past the `)` CSharpier puts on
-  its own line). Counts are close, not exact: a multi-line lambda assigned to a field and an expression-bodied
-  member (`=> x switch { … }`) are not functions; "nested" counts the blocks open at once (statements, lambdas, local
+  its own line), or an expression-bodied method (`Name(…) =>` at 4 or 8 spaces, up to the `;` that closes its
+  brackets). Counts are close, not exact: a multi-line lambda assigned to a field and an expression-bodied property
+  are not functions; "nested" counts the blocks open at once (statements, lambdas, local
   functions), not the braces of initializers. Run `dotnet csharpier format .` first if the layout is off.
   Migrations (`Data/*Migrations/`) and the generated client (`src/Sfe.Client/Generated/`) are left out.
 - TypeScript is exact: nesting counts `if`/loops/`switch`/`try` inside one another, `else if` staying at its `if`'s
@@ -234,3 +236,192 @@ parameter list and puts `var (…) = record;` lines first in its body; `deconstr
 writes such a line with `_` for the names the body does not use; `services_record(…)` the text of a services record
 file. A short script per endpoints file uses it (the pattern: [api-routes](../../docs/development/api-routes.md)).
 Then CSharpier, `dotnet format style` (usings), a build, and `references.mjs --only openapi,routes`.
+
+## Test files split by subject (C#, client specs)
+
+`split-test-class/` (Python 3): one C# test class moved, member by member, into classes or partial files by
+subject; one client spec moved, `describe` by `describe`, into specs by component; the checks that everything
+arrived unchanged ([its README](split-test-class/README.md)).
+
+## Stylesheets split by section
+
+`split-css.mjs` cuts a global stylesheet of `src/Sfe.Web/src/styles/` into a folder of parts at the lines given, in
+order, and leaves the file importing them (`styles/reader.css` -> `styles/reader/*.css`): the rules keep their order,
+so the built client stays the same. A part starting with a `/* ---------- Title ---------- */` banner gets a plain
+`/* Title. */`. It checks that the parts add up to the file.
+
+```sh
+node agents/tools/readability/split-css.mjs src/Sfe.Web/src/styles/access.css \
+    --head "Spaces & accounts, my account, folder access: one file per page or part, in the order the rules cascade." \
+    1:spaces 445:editors 631:my-account
+node agents/tools/readability/references.mjs <tmp>/after --only client   # identical to the "before" one
+```
+
+Choose the cuts at comments that start a subject; only consecutive lines go together (moving a rule past another can
+change which one wins).
+
+## Doc comments (C#)
+
+`doc-warnings.mjs` builds a project with its documentation file (into a temp folder: it can run beside a test run)
+and lists the missing doc comments (CS1591) and incomplete `<param>` lists (CS1573): per folder, or each member of
+one folder. `add-doc-comments.py` writes `<summary>` comments from a spec written by hand after reading the members:
+`@ <file>`, then `<start of the member's line> => <comment>` per member; long comments are wrapped at 120, a blank
+line is left between a commented member and its neighbours, line endings are kept. `<anchor> :: <name> => <text>`
+adds a `<param>` to a member that has a comment (CS1573), and puts its `<param>` tags in the signature's order.
+`=> <inheritdoc/>` writes that tag alone (overrides and interface members). `inherit-doc-spec.py` writes such a spec
+from `doc-warnings.mjs --folder` output: the overrides, and the members named as a member of an interface their type
+lists (extended interfaces and a few of .NET included); read it before applying it.
+Positional records with many parameters read better written by hand (`<param>` for every one).
+
+```sh
+node agents/tools/readability/doc-warnings.mjs [--project src/Sfe.Api]          # count per folder, most first
+node agents/tools/readability/doc-warnings.mjs --folder Data/Entities/Access     # file:line and member
+node agents/tools/readability/doc-warnings.mjs --folder . --tree                 # every one of the project
+python -X utf8 agents/tools/readability/add-doc-comments.py <tmp>/access.spec    # "not found" lines say what's left
+python -X utf8 agents/tools/readability/inherit-doc-spec.py <tmp>/warnings.txt > <tmp>/inherit.spec
+```
+
+The build also shows crefs that don't resolve (CS1574): fix them with the folder.
+
+## Exported functions of the client
+
+`ts-exports.mjs` lists the client's exported functions (`export function`, `export const f = (…) =>`) that miss a
+doc comment (`/** … */`, on the first signature of an overloaded one) or a stated return type (a constant with a
+function type states it through its type). Specs and testing helpers are left out. Read-only.
+
+```sh
+node agents/tools/readability/ts-exports.mjs                     # count per folder: docs, return types
+node agents/tools/readability/ts-exports.mjs --folder app/files  # file:line, name and what is missing
+node agents/tools/readability/ts-exports.mjs --docs | --returns  # one check only
+```
+
+## Members of the client's classes
+
+`ts-members.mjs` lists, for every class outside specs and testing helpers, the properties never written after the
+constructor but not `readonly`, the public members only the class's own template (or `host` bindings) uses (→
+`protected`), those nothing outside the class uses (→ `private`; a `protected` one its template doesn't use too), and
+the classes whose members are out of the rule's order (injected, inputs/outputs/queries, state, `computed`,
+constructor and hooks, methods, private methods; a property holding a function counts as a method).
+
+```sh
+node agents/tools/readability/ts-members.mjs                       # count per folder and finding (~30 s)
+node agents/tools/readability/ts-members.mjs --folder app/files    # file:line, member and finding
+node agents/tools/readability/ts-members.mjs --fix [--folder f]    # writes readonly, protected, private
+node agents/tools/readability/ts-members.mjs --fix-order [--folder f]  # sorts the members of each class
+```
+
+- Uses come from the TypeScript language service over the client and its specs (a member a spec uses stays public),
+  plus the binding expressions of every template (`{{ }}`, `[x]=`, `(x)=`, `@if (…)`): a member another template
+  reaches as `.name` stays public. Inputs, outputs, queries, members of an implemented interface or a base class
+  and lifecycle hooks are left alone. A write in a closure the constructor makes (an effect, a timer) counts as a
+  write.
+- After `--fix`: `ng build --configuration development --output-path <tmp>/x` (template access) and
+  `npx tsc -p tsconfig.spec.json --noEmit` (specs) in `src/Sfe.Web`, then Prettier on the changed `.ts` files.
+- `--fix-order` keeps each member's comments and its place within its group, puts a blank line between groups, and
+  leaves a class alone (and says why) when a property would come before another its initializer reads while the
+  object is built (`this.x` outside a function; a bare `this` handed to a helper counts as reading everything above
+  it). A property built from a later group's value (a helper made from a `computed`, an alias of its signals) goes
+  with that group. `--lazy-this --folder <file>` drops the bare-`this` rule for one file, once the helpers'
+  constructors are read and only store their host. Blank lines between groups can push a file at 400 lines over:
+  `measure.mjs --check` after.
+
+## Repeated CSS values
+
+`css-values.mjs` lists the design values the client's stylesheets repeat as literals: colours (`#hex`, `rgb()`,
+`color-mix()`) inside any value, and whole `box-shadow`, `text-shadow`, `border-radius`, `z-index` (10 and over) and
+`transition` values, each counted once per declaration. Custom property definitions, whole values using `var()`, and a
+declaration whose line ends with a comment (why its value stands alone: another purpose, a `::backdrop`) are left
+out. Read-only.
+
+```sh
+node agents/tools/readability/css-values.mjs           # values in 2 declarations or more
+node agents/tools/readability/css-values.mjs --where   # with file:line of each
+```
+
+To name values, replace them at the listed lines only (a script reading `--where`): the same literal elsewhere (inside
+another shadow) may mean something else. Then expand every new `var()` back to its definition and compare with
+`HEAD` (the CSS must read the same), and keep `::backdrop` rules literal: older browsers give it no custom property.
+
+## Async suffixes (C#)
+
+`async-suffix.py` lists the methods returning `Task` or `ValueTask` whose name lacks `Async`, and renames them:
+each declaration first, then each use the build names (unresolved names, members and crefs, by file, line and
+column; the build writes the documentation file so that crefs are checked), round by round. A method whose class
+already declares the new name is left alone and reported. Route names are given by `WithName`, so handlers renamed
+keep the OpenAPI document and the routes identical (`references.mjs --only openapi,routes`).
+
+```sh
+python -X utf8 agents/tools/readability/async-suffix.py list src/Sfe.Api src/Sfe.Core src/Sfe.Client --skip Detached.Run
+python -X utf8 agents/tools/readability/async-suffix.py rename src/Sfe.Api src/Sfe.Core src/Sfe.Client --skip Detached.Run
+python -X utf8 agents/tools/readability/async-suffix.py uses src/Sfe.Api   # the uses only, after a round stopped
+dotnet csharpier format src tests ; node agents/tools/readability/measure.mjs --check   # longer names wrap
+```
+
+## Files into a subfolder, namespace following (C#)
+
+```sh
+node agents/tools/readability/move-to-folder.mjs src/Sfe.Core/Settings/Levels \
+  src/Sfe.Core/Settings/SettingLayers.cs src/Sfe.Core/Settings/SettingRows.cs --dry-run   # lists what it rewrites
+node agents/tools/readability/move-to-folder.mjs src/Sfe.Core/Settings/Levels src/Sfe.Core/Settings/SettingLayers.cs …
+dotnet build Sfe.slnx -p:SfeSkipWebClient=true
+dotnet format style Sfe.slnx --diagnostics IDE0005 --severity warn   # the usings added for nothing
+dotnet csharpier format <the files it listed>
+```
+
+- The files come from one folder, the target is a subfolder of it; their namespace gets the subfolder's names
+  (`…Settings` -> `…Settings.Levels`). `git mv` keeps `git log --follow` and blame.
+- A file that saw the moved types through the old namespace (its own, a child's, or a `using`) and names one, in
+  code or in a comment, gets `using <new namespace>;`. Qualified names ending in a part of the old namespace
+  (`Settings.SettingLayers`, `Core.Settings.SettingLayers`, the full name, also in strings) get the subfolder.
+- A call to an extension method of a moved type (`api.MapFileEndpoints()`) names no type: such a call also makes a
+  file that saw the old namespace get the `using`.
+- A file without a namespace (`Program.cs`) sees the types only through its usings: it gets the new one when it had
+  the old.
+- Refuses a `partial` type whose other parts stay behind. Leaves `Migrations/`, `AccessMigrations/` and the
+  generated client alone (EF snapshots name types in strings: history).
+- Moved classes and records of `Sfe.Core` and `Sfe.Api` are added to `MovedLogCategories.cs` (old full name to new):
+  `LegacyLogCategories` copies a user's `Logging` rule naming the old category to the new one;
+  `LegacyLogCategoriesTests.EveryMovedClassExistsUnderItsNewName` checks the table.
+- A qualified cref made longer can pass 120 characters (`measure.mjs --check` names it): wrap its comment.
+- Crefs are not checked by the normal build: build once with `-p:GenerateDocumentationFile=true` and look for CS1574.
+- `python -X utf8 agents/tools/readability/rename-in-notes.py` after `git add`: the notes naming a moved file get its
+  new path (full, or without `src/Sfe.Core/`, with or without `.cs`; client files also from `src/app/`, `app/` or
+  the app's folder, with or without `.ts`). Longer paths push lines past 120: then
+  `node agents/tools/readability/rewrap-notes.mjs <the notes it changed>` (below). It also rewrites notes that tell
+  history (a file as it was split): put those lines back by hand.
+- Files already in the right folder but under their parent's namespace (IDE0130): `git mv` them up to the parent,
+  then let the tool move them back down; the paths stay, the namespace and the `using`s follow.
+- C# only; client files go with `move-ts-to-folder.mjs` (below).
+
+## Client files into a subfolder
+
+```sh
+A=src/Sfe.Web/src/app/core
+node agents/tools/readability/move-ts-to-folder.mjs $A/feedback $A/toast.service $A/notifications --dry-run
+node agents/tools/readability/move-ts-to-folder.mjs $A/feedback $A/toast.service $A/notifications
+git status --short src/Sfe.Web | awk '{print $NF}' | sed 's|^src/Sfe.Web/||' | grep -E '\.ts$' \
+  | (cd src/Sfe.Web && xargs -n 60 npx prettier --write --log-level warn)   # the command line is too long for one
+node agents/tools/i18n/extract.mjs                                          # messages.xlf names source files
+```
+
+- Prettier on the `.ts` files only: the templates aren't formatted by Prettier here, and it changes the whitespace
+  of their `i18n` texts (a new translation id).
+- An item is a path without extension (or one of its files): its `.ts`, `.spec.ts`, `.html` and `.css` move together
+  (`git mv`).
+- Every `./`/`../` string literal of every `.ts` (and `.css`) under `src/Sfe.Web/src` that names a file is resolved
+  against the old places and written again from the new ones: imports, `export … from`, lazy `import()`s of the
+  routes, `vi.mock`, `templateUrl`, `styleUrl`. A literal naming no file (`'./?path=Docs'`) stays.
+- Checks: `npm run build`, `npm test`, `references.mjs --only client` identical (`3rdpartylicenses.txt` may change
+  order, same size), `extract.mjs`: the same unit ids and sources, only reordered and new locations.
+
+## Notes over 120 characters
+
+```sh
+node agents/tools/readability/rewrap-notes.mjs agents/docs/features/mail.md …   # rewrites them
+node agents/tools/readability/rewrap-notes.mjs --check <files>                   # exit 1 when some are left
+```
+
+- For Markdown lines a rename made longer: the words past 120 characters move to the start of the paragraph's next
+  line, which passes its own overflow on. A paragraph's last line gets a new continuation line at its text's indent.
+- Tables, headings, HTML comments and fenced code are left alone; a line is cut only at a space, so one long path
+  stays long. A code span may end up across two lines (Markdown shows it as one).

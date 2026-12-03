@@ -17,12 +17,12 @@ internal static class RemoteIndexModel
     /// <summary>The content hashes kept; a longer one is not kept.</summary>
     public const int MaxHashLength = 128;
 
-    public static void Configure(ModelBuilder modelBuilder, bool isSqlServer)
+    public static void Configure(ModelBuilder modelBuilder, ModelDialect dialect)
     {
-        ConfigureDirectories(modelBuilder);
-        ConfigureFiles(modelBuilder, isSqlServer);
+        ConfigureDirectories(modelBuilder, dialect);
+        ConfigureFiles(modelBuilder, dialect);
         ConfigureTags(modelBuilder);
-        ConfigureNameKeys(modelBuilder, isSqlServer);
+        ConfigureNameKeys(modelBuilder, dialect);
         modelBuilder.Entity<RemoteIndexState>(entity =>
         {
             entity.ToTable("RemoteIndexes");
@@ -35,11 +35,16 @@ internal static class RemoteIndexModel
         });
     }
 
-    private static void ConfigureDirectories(ModelBuilder modelBuilder) =>
+    /// <remarks>
+    /// Keys (<c>FullName</c>) are compared byte by byte (<see cref="Connections.Indexing.RemoteTrees"/>'s ranges): the
+    /// default on SQLite, <c>C</c> on PostgreSQL, whose default follows the database's locale.
+    /// </remarks>
+    private static void ConfigureDirectories(ModelBuilder modelBuilder, ModelDialect dialect) =>
         modelBuilder.Entity<RemoteDirectory>(entity =>
         {
             entity.ToTable("RemoteDirectories");
             entity.Property(d => d.FullName).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
+            dialect.Key(entity.Property(d => d.FullName));
             entity.Property(d => d.DisplayPath).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
             entity.Property(d => d.Name).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
             entity.Property(d => d.ProviderId).HasMaxLength(MaxProviderIdLength);
@@ -65,28 +70,21 @@ internal static class RemoteIndexModel
                 .OnDelete(DeleteBehavior.NoAction);
         });
 
-    private static void ConfigureFiles(ModelBuilder modelBuilder, bool isSqlServer) =>
+    private static void ConfigureFiles(ModelBuilder modelBuilder, ModelDialect dialect) =>
         modelBuilder.Entity<RemoteFile>(entity =>
         {
             entity.ToTable("RemoteFiles");
             entity.Property(f => f.FullName).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
+            dialect.Key(entity.Property(f => f.FullName));
             entity.Property(f => f.DisplayPath).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
             entity.Property(f => f.Name).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
             entity.Property(f => f.Extension).HasMaxLength(SfeDbContext.MaxPathLength);
             entity.Property(f => f.ProviderId).HasMaxLength(MaxProviderIdLength);
             entity.Property(f => f.ContentHash).HasMaxLength(MaxHashLength).IsUnicode(false);
-            entity
-                .Property(f => f.Pixels)
-                .HasComputedColumnSql(
-                    isSqlServer ? "CAST([Width] AS bigint) * [Height]" : "\"Width\" * \"Height\"",
-                    stored: false
-                );
-            if (!isSqlServer)
-            {
-                // As the library's Files: names and extensions match whatever their case.
-                entity.Property(f => f.Name).UseCollation("NOCASE");
-                entity.Property(f => f.Extension).UseCollation("NOCASE");
-            }
+            dialect.Pixels(entity.Property(f => f.Pixels));
+            // As the library's Files: names and extensions match whatever their case.
+            dialect.CaseInsensitive(entity.Property(f => f.Name));
+            dialect.CaseInsensitive(entity.Property(f => f.Extension));
             entity.HasIndex(f => new { f.ConnectionId, f.FullName }).IsUnique();
             // Unique where set (SQL Server filters out the nulls by itself).
             entity.HasIndex(f => new { f.ConnectionId, f.ProviderId }).IsUnique();
@@ -160,11 +158,12 @@ internal static class RemoteIndexModel
     }
 
     /// <summary>
-    /// The names as listings sort them (<see cref="Library.NaturalComparer.KeyOf"/>): hex, compared byte by byte
-    /// (a binary collation on SQL Server; SQLite compares text that way). New since 1.86, nullable: rows indexed
-    /// before it are filled by the next sync (<see cref="Connections.Indexing.RemoteNameKeys"/>).
+    /// The names as listings sort them (<see cref="Library.NaturalComparer.KeyOf"/>): hex, compared byte by byte (a
+    /// binary collation on SQL Server, <c>C</c> on PostgreSQL; SQLite compares text that way). New since 1.86,
+    /// nullable: rows indexed before it are filled by the next sync
+    /// (<see cref="Connections.Indexing.RemoteNameKeys"/>).
     /// </summary>
-    private static void ConfigureNameKeys(ModelBuilder modelBuilder, bool isSqlServer)
+    private static void ConfigureNameKeys(ModelBuilder modelBuilder, ModelDialect dialect)
     {
         var files = modelBuilder.Entity<RemoteFile>().Property(f => f.NameKey);
         var folders = modelBuilder.Entity<RemoteDirectory>().Property(d => d.NameKey);
@@ -172,8 +171,8 @@ internal static class RemoteIndexModel
         {
             key.SetMaxLength(Library.NaturalComparer.MaxKeyLength);
             key.SetIsUnicode(false);
-            if (isSqlServer)
-                key.SetCollation("Latin1_General_BIN2");
+            if (dialect.BinaryCollation is { } binary)
+                key.SetCollation(binary);
         }
     }
 

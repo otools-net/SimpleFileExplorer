@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { InstallationView } from '../core/access.models';
+import { InstallationView } from '../core/models/access.models';
 import { SetupInfo } from './account.models';
 import { checkedOf, valueOf } from '../shared/events';
 import { IconComponent } from '../shared/icon.component';
@@ -33,6 +33,7 @@ export class SetupPageComponent implements OnInit {
     private readonly api = inject(Api);
     private readonly config = inject(ConfigService);
     private readonly router = inject(Router);
+
     private readonly installationForm = viewChild(InstallationFormComponent);
 
     protected readonly info = signal<SetupInfo | null>(null);
@@ -52,12 +53,22 @@ export class SetupPageComponent implements OnInit {
     protected readonly error = signal<string | null>(null);
     protected readonly errors = signal<Record<string, string>>({});
 
+    protected readonly backToCode = $localize`Go back to the setup code`;
+    protected readonly backToLibrary = $localize`Go back to the library folder`;
+
+    protected readonly valueOf = valueOf;
+    protected readonly checkedOf = checkedOf;
+
     protected readonly mismatch = computed(() => this.confirm() !== '' && this.confirm() !== this.password());
-    protected readonly codeWhere = computed(() =>
-        this.info() ? generatedCodeWhere(this.info()!.hosting, this.info()!.codeFile ?? null) : '',
-    );
+    protected readonly codeWhere = computed(() => {
+        const info = this.info();
+        return info ? generatedCodeWhere(info.hosting, info.codeFile ?? null) : '';
+    });
     /** A new install opened on the server's own computer: no code step. */
-    protected readonly codeFree = computed(() => this.info()?.codeRequired === false && !this.info()!.recover);
+    protected readonly codeFree = computed(() => {
+        const info = this.info();
+        return info?.codeRequired === false && !info.recover;
+    });
     /**
      * The server opens a browser when it starts (portable packages): it can sign the administrator in there, when
      * Local.
@@ -82,17 +93,11 @@ export class SetupPageComponent implements OnInit {
                 return null;
         }
     });
-
-    protected readonly backToCode = $localize`Go back to the setup code`;
-    protected readonly backToLibrary = $localize`Go back to the library folder`;
     protected readonly submitTitle = computed(() =>
         this.info()?.recover
             ? $localize`Give the administrator the new password and sign in`
             : $localize`Create the administrator and sign in`,
     );
-
-    protected readonly valueOf = valueOf;
-    protected readonly checkedOf = checkedOf;
 
     constructor() {
         inject(Title).setTitle($localize`Setup – SFE`);

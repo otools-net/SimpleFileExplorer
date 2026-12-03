@@ -23,6 +23,7 @@ public sealed class FolderWatchers : IDisposable
     private bool _disposed;
     private bool _toldFull;
 
+    /// <summary>The watchers of a library's folders, none yet.</summary>
     public FolderWatchers(LibraryPaths paths, LibraryBrowser browser, ILogger<FolderWatchers> logger)
     {
         (_paths, _browser, Logger) = (paths, browser, logger);
@@ -117,12 +118,21 @@ public sealed class FolderWatchers : IDisposable
             return;
         // A listener failing (a feed gone) must not stop the others.
         foreach (var handler in handlers.GetInvocationList().Cast<Action<string>>())
+            TryTell(handler, folder);
+    }
+
+    /// <summary>
+    /// One listener told of a folder changed; what it throws is logged, and the others are still told.
+    /// </summary>
+    private void TryTell(Action<string> handler, string folder)
+    {
+        try
         {
-            try
-            {
-                handler(folder);
-            }
-            catch (Exception ex) when (ex is not OutOfMemoryException) { }
+            handler(folder);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Logger.LogWarning(ex, "A part of SFE failed when it learned that the folder {Folder} changed", folder);
         }
     }
 
@@ -151,6 +161,7 @@ public sealed class FolderWatchers : IDisposable
         watched?.OwnChange();
     }
 
+    /// <inheritdoc/>
     public void Dispose()
     {
         List<WatchedFolder> folders;

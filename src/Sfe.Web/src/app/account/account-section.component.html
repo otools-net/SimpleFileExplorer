@@ -2,6 +2,9 @@
     @case ('tokens') {
         <sfe-my-tokens />
     }
+    @case ('links') {
+        <sfe-my-share-links />
+    }
     @case ('password') {
         @if (config.user()?.local === false) {
             <p class="muted" i18n>Your password is kept by your sign-in directory: change it there.</p>
@@ -51,6 +54,24 @@
                 <button type="submit" class="button primary" title="Change your account's password" i18n-title
                         [disabled]="busy() || mismatch() || !current() || !password()" i18n>Change the password</button>
             </form>
+        }
+        @if (config.can(rights.ownSessions)) {
+            <h3 class="access-subhead" i18n>Sessions</h3>
+            <sfe-sessions #sessions />
+            <sfe-sign-out-everywhere (done)="sessions.load()" />
+        }
+    }
+    @case ('email') {
+        <sfe-own-email />
+    }
+    @case ('second-step') {
+        @if (config.user()?.local === false) {
+            <p class="muted" i18n>
+                Your password is kept by your sign-in directory: a second step at sign-in is set up there, if it offers
+                one.
+            </p>
+        } @else {
+            <sfe-second-step />
         }
     }
     @default {

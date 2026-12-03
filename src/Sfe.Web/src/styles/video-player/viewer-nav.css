@@ -1,0 +1,52 @@
+/* The viewer's message and its previous / next arrows. */
+
+.viewer-stage .viewer-message {
+    color: var(--stage-muted);
+    text-align: center;
+}
+
+/* In the stage's cell with its bottom inset, so the arrows are level with the centre of the picture or video (and
+   its big play button), not with the centre of the window, which also holds the title bar. */
+.viewer-nav {
+    position: relative;
+    z-index: 1;
+    grid-area: 2 / 1;
+    align-self: center;
+    margin-bottom: var(--viewer-stage-bottom);
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 72px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--stage-tint);
+    color: var(--on-media);
+    cursor: pointer;
+}
+
+.viewer-nav:hover {
+    background: rgb(255 255 255 / 0.2);
+}
+.viewer-nav:disabled {
+    opacity: 0;
+    pointer-events: none;
+}
+.viewer-nav.prev {
+    justify-self: start;
+    margin-left: 8px;
+}
+.viewer-nav.next {
+    justify-self: end;
+    margin-right: 8px;
+}
+.viewer-nav .icon {
+    width: 28px;
+    height: 28px;
+}
+
+/* On touch screens the arrows would sit where videos are double-tapped to seek: swipe to change item instead. */
+@media (pointer: coarse) {
+    .viewer.has-video .viewer-nav {
+        display: none;
+    }
+}

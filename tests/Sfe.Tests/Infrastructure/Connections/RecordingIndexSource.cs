@@ -1,7 +1,7 @@
 using Otools.Net.Sfe.Core.Connections;
-using Otools.Net.Sfe.Core.Connections.Indexing;
+using Otools.Net.Sfe.Core.Connections.Indexing.Syncing;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// A sync's calls straight to a storage (no gate), each recorded as <c>list path @cursor</c> or

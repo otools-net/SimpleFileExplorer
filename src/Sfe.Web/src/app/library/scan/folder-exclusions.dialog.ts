@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
-import { Api } from '../../core/api.service';
-import { FolderExclusions } from '../../core/models';
+import { Api } from '../../core/api/api.service';
+import { FolderExclusions } from '../../core/models/models';
 import { ExclusionKind } from '../library.models';
 import { exclusionsSaved } from '../items/exclusions';
-import { ToastService } from '../../core/toast.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { BusyDirective, whileBusy } from '../../shared/busy.directive';
 import { SheetComponent } from '../../shared/sheet.component';
 import { registerDialog } from '../dialogs.service';
@@ -44,6 +44,7 @@ export class FolderExclusionsDialog {
     private readonly api = inject(Api);
     private readonly toasts = inject(ToastService);
     private readonly store = inject(ListingStore);
+
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
 
     protected readonly kinds = KINDS;
@@ -79,11 +80,6 @@ export class FolderExclusionsDialog {
         return !!from && from !== this.path();
     }
 
-    /** On the list itself. */
-    private listed(kind: ExclusionKind): boolean {
-        return this.state()[kind] === this.path();
-    }
-
     protected checked(kind: ExclusionKind): boolean {
         return this.edits()[kind] ?? !!this.state()[kind];
     }
@@ -109,5 +105,10 @@ export class FolderExclusionsDialog {
 
     protected checkedOf(event: Event): boolean {
         return (event.target as HTMLInputElement).checked;
+    }
+
+    /** On the list itself. */
+    private listed(kind: ExclusionKind): boolean {
+        return this.state()[kind] === this.path();
     }
 }

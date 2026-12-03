@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Otools.Net.Sfe.Core.Connections.ItemChanges;
 
 namespace Otools.Net.Sfe.Core.Connections.Indexing;
 
@@ -13,19 +14,24 @@ public sealed class ConnectionIndexUpdates : IDisposable
 {
     private readonly RemoteIndexTransactions _store;
     private readonly ILogger<ConnectionIndexUpdates> _logger;
-    private readonly IDisposable? _listening;
+    private readonly IDisposable _listening;
 
-    /// <param name="sources">The server's (null in the Core's own tests: nothing is heard).</param>
+    /// <param name="store">Writes the changes under the connection's lock.</param>
+    /// <param name="logger">Logs a change that couldn't be written.</param>
+    /// <param name="sources">The server's: what SFE changed in connections is heard there.</param>
     public ConnectionIndexUpdates(
         RemoteIndexTransactions store,
         ILogger<ConnectionIndexUpdates> logger,
-        ConnectionIndexSources? sources = null
+        ConnectionIndexSources sources
     )
     {
         (_store, _logger) = (store, logger);
-        _listening = sources?.Changes.Listen(ApplyAsync);
+        _listening = sources.Changes.Listen(ApplyAsync);
     }
 
+    /// <summary>
+    /// Writes <paramref name="change"/> into the rows of its connection, when this library indexes it.
+    /// </summary>
     public async Task ApplyAsync(ConnectionItemChange change, CancellationToken cancellationToken)
     {
         var id = change.ConnectionId;
@@ -89,5 +95,6 @@ public sealed class ConnectionIndexUpdates : IDisposable
     private static bool SameKey(RemoteIndexScope scope, string one, string other) =>
         RemoteIndexKeys.Key(one, scope.CaseInsensitive) == RemoteIndexKeys.Key(other, scope.CaseInsensitive);
 
+    /// <summary>Stops listening to the changes.</summary>
     public void Dispose() => _listening?.Dispose();
 }

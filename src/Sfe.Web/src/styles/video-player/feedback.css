@@ -1,0 +1,65 @@
+/* Feedback over the video: the seek hints of a double tap, the flash of a saved frame. */
+
+/* "−20 s" / "+10 s" feedback on the side that was double-tapped. */
+.player-hint {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: 35%;
+    font: 700 18px var(--font);
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.8);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.player-hint.back {
+    left: 0;
+    border-radius: 0 50% 50% 0 / 0 100% 100% 0;
+    background: radial-gradient(circle at 0 50%, var(--stage-tint-hover), transparent 70%);
+}
+.player-hint.forward {
+    right: 0;
+    border-radius: 50% 0 0 50% / 100% 0 0 100%;
+    background: radial-gradient(circle at 100% 50%, var(--stage-tint-hover), transparent 70%);
+}
+.player-hint.show {
+    animation: hint 0.65s ease-out forwards;
+}
+
+/* White flash when a frame is saved. */
+.player-flash {
+    position: absolute;
+    inset: 0;
+    background: var(--on-media);
+    opacity: 0;
+    pointer-events: none;
+}
+.player-flash.show {
+    animation: flash 0.35s ease-out;
+}
+
+@keyframes flash {
+    0% {
+        opacity: 0.5;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes hint {
+    0% {
+        opacity: 0;
+    }
+    15% {
+        opacity: 1;
+    }
+    70% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}

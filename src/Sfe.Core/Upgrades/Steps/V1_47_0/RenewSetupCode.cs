@@ -15,10 +15,13 @@ namespace Otools.Net.Sfe.Core.Upgrades.Steps.V1_47_0;
 /// </remarks>
 public sealed class RenewSetupCode : IUpgradeStep
 {
+    /// <inheritdoc/>
     public SemanticVersion Version { get; } = new(1, 47, 0);
 
+    /// <inheritdoc/>
     public string Description => "Renewing the setup code the server made itself (earlier versions logged it)";
 
+    /// <inheritdoc/>
     public Task RunAsync(UpgradeContext context, CancellationToken cancellationToken)
     {
         if (context.GeneratedCode is not { } code)

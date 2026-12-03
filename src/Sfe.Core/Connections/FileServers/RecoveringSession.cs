@@ -42,14 +42,14 @@ internal sealed class RecoveringSession(
 
     public Task CreateFolderAsync(string path, CancellationToken cancellationToken) =>
         RunAsync(
-            s => Done(s.CreateFolderAsync(path, cancellationToken)),
+            s => DoneAsync(s.CreateFolderAsync(path, cancellationToken)),
             async s => await s.GetAsync(path, cancellationToken) is { IsFolder: true },
             cancellationToken
         );
 
     public Task RenameAsync(string from, string to, CancellationToken cancellationToken) =>
         RunAsync(
-            s => Done(s.RenameAsync(from, to, cancellationToken)),
+            s => DoneAsync(s.RenameAsync(from, to, cancellationToken)),
             async s =>
                 await s.GetAsync(from, cancellationToken) is null
                 && await s.GetAsync(to, cancellationToken) is not null,
@@ -58,20 +58,20 @@ internal sealed class RecoveringSession(
 
     public Task DeleteFileAsync(string path, CancellationToken cancellationToken) =>
         RunAsync(
-            s => Done(s.DeleteFileAsync(path, cancellationToken)),
+            s => DoneAsync(s.DeleteFileAsync(path, cancellationToken)),
             async s => await s.GetAsync(path, cancellationToken) is null,
             cancellationToken
         );
 
     public Task DeleteFolderAsync(string path, CancellationToken cancellationToken) =>
         RunAsync(
-            s => Done(s.DeleteFolderAsync(path, cancellationToken)),
+            s => DoneAsync(s.DeleteFolderAsync(path, cancellationToken)),
             async s => await s.GetAsync(path, cancellationToken) is null,
             cancellationToken
         );
 
     public Task SetModifiedAsync(string path, DateTime modified, CancellationToken cancellationToken) =>
-        RunAsync(s => Done(s.SetModifiedAsync(path, modified, cancellationToken)), null, cancellationToken);
+        RunAsync(s => DoneAsync(s.SetModifiedAsync(path, modified, cancellationToken)), null, cancellationToken);
 
     public Task<RemoteSpace?> SpaceAsync(string path, CancellationToken cancellationToken) =>
         RunAsync(s => s.SpaceAsync(path, cancellationToken), null, cancellationToken);
@@ -150,7 +150,7 @@ internal sealed class RecoveringSession(
         return lost;
     }
 
-    private static async Task<bool> Done(Task operation)
+    private static async Task<bool> DoneAsync(Task operation)
     {
         await operation;
         return true;

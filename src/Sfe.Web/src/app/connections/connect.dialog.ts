@@ -1,12 +1,12 @@
 import { KeyValuePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, output, signal, viewChild } from '@angular/core';
-import { Api, ApiError } from '../core/api.service';
-import { ConnectionKind, ConnectionLevelName } from '../core/config.models';
+import { Api, ApiError } from '../core/api/api.service';
+import { ConnectionKind, ConnectionLevelName } from '../core/models/config.models';
 import { ConfigService } from '../core/config.service';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';
 import { checkedOf, valueOf } from '../shared/events';
 import { SheetComponent } from '../shared/sheet.component';
-import { ConnectionInfo, SignInBegun, SignInField, SignInKindName } from '../core/connection.models';
+import { ConnectionInfo, SignInBegun, SignInField, SignInKindName } from '../core/models/connection.models';
 import { icu } from '../core/i18n/icu';
 import { METHOD_NAMES, problemOf } from './sign-in';
 
@@ -28,12 +28,13 @@ export type ConnectPurpose = { level: ConnectionLevelName } | { reconnect: Conne
 export class ConnectDialog {
     private readonly config = inject(ConfigService);
     private readonly api = inject(Api);
+
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
 
     /** A connection made or signed in again. */
     readonly done = output<ConnectionInfo>();
 
-    protected readonly purpose = signal<ConnectPurpose | null>(null);
+    private readonly purpose = signal<ConnectPurpose | null>(null);
     protected readonly kindId = signal('');
     protected readonly method = signal<SignInKindName>('oAuthRedirect');
     protected readonly name = signal('');
@@ -44,6 +45,10 @@ export class ConnectDialog {
     protected readonly busy = signal(false);
     protected readonly errors = signal<Record<string, string>>({});
     protected readonly problem = signal<string | null>(null);
+
+    protected readonly methodNames = METHOD_NAMES;
+    protected readonly value = valueOf;
+    protected readonly checked = checkedOf;
 
     protected readonly kinds = computed(() => this.config.config()?.connections?.kinds ?? []);
     protected readonly kind = computed<ConnectionKind | null>(
@@ -68,10 +73,6 @@ library {Add a connection for this space} other {Add a connection for the server
             { level: purpose.level },
         );
     });
-
-    protected readonly methodNames = METHOD_NAMES;
-    protected readonly value = valueOf;
-    protected readonly checked = checkedOf;
 
     open(purpose: ConnectPurpose): void {
         this.purpose.set(purpose);
@@ -125,7 +126,7 @@ library {Add a connection for this space} other {Add a connection for the server
         window.location.assign(address);
     }
 
-    protected openTab(address: string): void {
+    private openTab(address: string): void {
         window.open(address, '_blank', 'noopener');
     }
 

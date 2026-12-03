@@ -34,7 +34,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Access.GettingStarted
         {
         }
         /// <summary>
-        /// Items, in order: `library` (the space&apos;s library folder is there; `server.settings`), `groups` (a group madeby an administrator; `tenant.members`), `folders` (a folder rule; `tenant.members`), `accounts` (anotheraccount in the space; `tenant.members` or `server.users`), `connection` (a connection the space can see:its own, one the server offers it, or the account&apos;s; `connections.library` or `connections.server`). Onlythose whose right the session holds are listed.
+        /// Items, in order: `library` (the space&apos;s library folder is there; `server.settings`), `groups` (a group madeby an administrator; `tenant.members`), `folders` (a folder rule; `tenant.members`), `accounts` (anotheraccount in the space; `tenant.members` or `server.users`), `connection` (a connection the space can see:its own, one the server offers it, or the account&apos;s; `connections.library` or `connections.server`),`exposure` (External servers: the exposure check, `api/system/exposure`, finds nothing to fix;`server.settings`). Only those whose right the session holds are listed.
         /// </summary>
         /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.GettingStartedView"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -52,7 +52,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Access.GettingStarted
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.GettingStartedView>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.GettingStartedView.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Items, in order: `library` (the space&apos;s library folder is there; `server.settings`), `groups` (a group madeby an administrator; `tenant.members`), `folders` (a folder rule; `tenant.members`), `accounts` (anotheraccount in the space; `tenant.members` or `server.users`), `connection` (a connection the space can see:its own, one the server offers it, or the account&apos;s; `connections.library` or `connections.server`). Onlythose whose right the session holds are listed.
+        /// Items, in order: `library` (the space&apos;s library folder is there; `server.settings`), `groups` (a group madeby an administrator; `tenant.members`), `folders` (a folder rule; `tenant.members`), `accounts` (anotheraccount in the space; `tenant.members` or `server.users`), `connection` (a connection the space can see:its own, one the server offers it, or the account&apos;s; `connections.library` or `connections.server`),`exposure` (External servers: the exposure check, `api/system/exposure`, finds nothing to fix;`server.settings`). Only those whose right the session holds are listed.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

@@ -13,8 +13,9 @@
     "watch": "ng build --watch --configuration development",
     "boot": "tsc -p tsconfig.boot.json",
     "test": "ng test --watch=false",
-    "format": "prettier --write \"src/**/*.{ts,html,css}\" \"../../tests/e2e/**/*.ts\"",
-    "format:check": "prettier --check \"src/**/*.{ts,html,css}\" \"../../tests/e2e/**/*.ts\""
+    "format": "prettier --write \"src/**/*.{ts,css}\" \"../../tests/e2e/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.{ts,css}\" \"../../tests/e2e/**/*.ts\"",
+    "lint": "eslint src"
   },
   "private": true,
   "dependencies": {
@@ -49,6 +50,7 @@
     "media-captions": "^0.0.18",
     "papaparse": "^5.7.0",
     "pdfjs-dist": "^6.4.299",
+    "qrcode": "1.5.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
@@ -56,9 +58,12 @@
     "@angular/build": "^22.2.2",
     "@angular/cli": "^22.2.2",
     "@angular/compiler-cli": "^22.2.0",
+    "angular-eslint": "^22.8.0",
+    "eslint": "^9.39.5",
     "jsdom": "^30.0.0",
     "prettier": "3.10.1",
     "typescript": "~6.0.2",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^5.0.0"
   }
 }

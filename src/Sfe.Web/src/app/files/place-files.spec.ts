@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { ConnectionListing, ConnectionPlace } from '../core/connection.models';
-import { DirectoryListing } from '../core/models';
+import { ConnectionListing, ConnectionPlace } from '../core/models/connection.models';
+import { DirectoryListing } from '../core/models/models';
 import { PlaceFiles } from '../core/place-files';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import {
     ApiMock,
     buttonNamed,
@@ -18,8 +18,8 @@ import {
 } from '../../testing/fakes';
 import { connectionPage, enterPlace } from '../library/connection-pages';
 import { ListingStore } from '../library/listing.store';
-import { DeleteDialog } from './delete.dialog';
-import { FileTransfers } from './file-transfers';
+import { DeleteDialog } from './deleting/delete.dialog';
+import { FileTransfers } from './transfers/file-transfers';
 
 const FILE_CHANGES = [
     Rights.createFolders,

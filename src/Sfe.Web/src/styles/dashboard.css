@@ -1,4 +1,4 @@
-/* ---------- Dashboard (dashboard/dashboard-page.component): the start page's cards in fixed columns ---------- */
+/* Dashboard (dashboard/dashboard-page.component): the start page's cards in fixed columns */
 
 .dashboard-page {
     display: block;
@@ -77,7 +77,7 @@
 }
 .dashboard-card .storage-meter {
     height: 8px;
-    border-radius: 4px;
+    border-radius: var(--radius-2xs);
 }
 
 /* Files: the folder Files opens, then its folders. */

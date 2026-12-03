@@ -9,6 +9,8 @@ namespace Otools.Net.Sfe.Core.Logs;
 /// <param name="To">Before this moment.</param>
 /// <param name="Tenant">Only the entries of this library; 0 = only the server's own (no library).</param>
 /// <param name="Before">The <see cref="LogPage.Next"/> of the previous page.</param>
+/// <param name="Limit">Entries on the page; <see cref="AuditLogService.DefaultPageSize"/> when null, at most <see
+/// cref="AuditLogService.MaxPageSize"/>.</param>
 public sealed record LogQuery(
     string? Text = null,
     IReadOnlyCollection<LogEntryLevel>? Levels = null,

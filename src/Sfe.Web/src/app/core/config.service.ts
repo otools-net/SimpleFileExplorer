@@ -1,10 +1,10 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Api, API_BASE } from './api.service';
+import { Api, API_BASE } from './api/api.service';
 import { formatDuration, formatResolution } from './format';
-import { ClientConfig, StreamProbe } from './config.models';
+import { ClientConfig, StreamProbe } from './models/config.models';
 import { atPlace } from './connection-place';
-import { ConnectionPlace } from './connection.models';
-import { LibraryItem } from './models';
+import { ConnectionPlace } from './models/connection.models';
+import { LibraryItem } from './models/models';
 import { encodePath } from './paths';
 import { setArchives, setFlashMovies, setTextExtensions } from '../formats/formats';
 
@@ -136,10 +136,12 @@ export function createUrls(config: ClientConfig, place: ConnectionPlace | null =
 @Injectable({ providedIn: 'root' })
 export class ConfigService {
     private readonly api = inject(Api);
+
     private readonly loaded = signal<ClientConfig | null>(null);
 
     /** The connection the listing shows (`?c=`); null for the library. Set by the pages showing its files. */
     readonly place = signal<ConnectionPlace | null>(null);
+
     /** Null until loaded; as `atPlace` makes it while a connection is shown. */
     readonly config = computed(() => {
         const config = this.loaded();
@@ -237,11 +239,6 @@ export class ConfigService {
         };
     }
 
-    private probe(path: string): Promise<StreamProbe> {
-        const place = this.place();
-        return place ? this.api.streamProbe(path, place.id) : this.api.streamProbe(path);
-    }
-
     /** The loaded configuration, for code that only runs once it is there. */
     get value(): ClientConfig {
         const config = this.config();
@@ -249,8 +246,18 @@ export class ConfigService {
         return config;
     }
 
+    /** The addresses of the files where the listing is, for code that only runs once the configuration is loaded. */
     get links(): Urls {
-        return this.urls()!;
+        const urls = this.urls();
+        if (!urls) throw new Error('The configuration is not loaded yet.');
+        return urls;
+    }
+
+    /** The addresses of the library's files (`libraryUrls`), once the configuration is loaded. */
+    get libraryLinks(): Urls {
+        const urls = this.libraryUrls();
+        if (!urls) throw new Error('The configuration is not loaded yet.');
+        return urls;
     }
 
     /**
@@ -304,5 +311,10 @@ export class ConfigService {
     isLargeImage(item: LibraryItem): boolean {
         const config = this.value;
         return item.kind === 'image' && config.features.thumbnails && (item.size ?? 0) > config.largeImageSize;
+    }
+
+    private probe(path: string): Promise<StreamProbe> {
+        const place = this.place();
+        return place ? this.api.streamProbe(path, place.id) : this.api.streamProbe(path);
     }
 }

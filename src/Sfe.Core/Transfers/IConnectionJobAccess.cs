@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.Sharing;
 
 namespace Otools.Net.Sfe.Core.Transfers;
 

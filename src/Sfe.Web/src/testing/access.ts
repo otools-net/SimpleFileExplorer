@@ -1,6 +1,6 @@
 /* Accounts, groups, spaces and rights as the access pages get them, for their specs. */
 
-import { FolderLevel } from '../app/core/access.models';
+import { FolderLevel } from '../app/core/models/access.models';
 import { Rights } from '../app/core/rights';
 import {
     GroupInfo,
@@ -27,6 +27,9 @@ export function user(id: number, userName: string, overrides: Partial<UserInfo> 
         created: '2026-01-01T00:00:00Z',
         lastSignIn: null,
         groups: [],
+        email: null,
+        emailConfirmed: null,
+        passwordChangeAsked: null,
         ...overrides,
     };
 }

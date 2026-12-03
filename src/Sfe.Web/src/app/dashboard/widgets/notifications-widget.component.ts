@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { icu } from '../../core/i18n/icu';
-import { Notifications } from '../../core/notifications';
+import { Notifications } from '../../core/feedback/notifications';
 import { formatRelative } from '../../tasks/tasks';
 
 /** Notifications the card lists; the bell lists them all. */

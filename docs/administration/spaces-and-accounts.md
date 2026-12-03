@@ -133,8 +133,9 @@ whether visitors may come in. The space starts with the three built-in groups an
 **Step by step** next to it opens the [new-space wizard](wizards.md#new-space): the same, one question at a time,
 each explained.
 
-- Its index goes next to the first space's (SQLite: `tenants/<short name>.db` beside the index file; SQL Server: the
-  database `<database>_<short name>` on the same server, which the server's account must be allowed to create), or
+- Its index goes next to the first space's (SQLite: `tenants/<short name>.db` beside the index file; SQL Server and
+  PostgreSQL: the database `<database>_<short name>` on the same server, which the server's account must be allowed to
+  create), or
   where `Sfe:Tenants:ConnectionString` says; its caches under `<CacheDirectory>/tenants/<short name>`.
 - Thumbnail and trickplay limits (`MaxConcurrency`, `Parallelism`) are for the whole server, not per space.
 
@@ -170,11 +171,34 @@ administrators, guest accounts, disabled and locked accounts, and accounts from 
 |---|---|
 | **User name** | Typed on the sign-in page; upper and lower case don't matter |
 | **Display name** | Shown in the menu instead of the user name |
-| **Password** / **New password** | At least 8 characters (`Sfe:Security:MinimumPasswordLength`). A new password signs the account out everywhere |
+| **Password** / **New password** | At least 8 characters (`Sfe:Security:MinimumPasswordLength`), 12 for an administrator (`AdministratorMinimumPasswordLength`); not one of the most used passwords nor the account's name ([Password](my-account.md#password)). A new password signs the account out everywhere. With **Ask for a new password at next sign-in** (ticked for someone else's account), the person must choose their own password before they can do anything else, so you don't keep knowing it. A guest account is never asked, because it can't change its password |
+| **E-mail address** | Optional. SFE sends password resets and notices about the account to this address. An address that you set here counts as confirmed, so make sure that it belongs to this person. When the address changes or is removed, SFE sends a message about it to the old address, if the server sends e-mail ([System › E-mail](system.md#e-mail)) |
 | **Kind of account** | **Regular account**: does what its groups allow. **Guest account**: can only look, whatever its groups allow, never getting a right that changes something; handy as a shared account for visitors or children |
 | **Server administrator** | Every right in every space, plus the spaces themselves, every account and the server's settings |
 | **Spaces and groups** | The groups it belongs to, space by space |
 | **Disabled** | Can't sign in; signed out everywhere, and the links it gave out stop working. Its tags stay |
+
+The account's **sessions** are listed in its editor (browser, address, last use), each with **End**.
+**Sign out everywhere** ends every session of the account at once, as a new password would, without changing it: its
+browsers and devices must sign in again and the links it gave to external players stop; its access tokens keep
+working. A space's administrator can do it for an account of that space alone, as for its password.
+
+**Send a reset e-mail** and **Make a reset code** let the person choose a new password themselves, so you never know
+it. **Send a reset e-mail** is there when the account has a confirmed address: SFE mails it a code, as when the
+person asks on the sign-in page. **Make a reset code** shows a code once, with a link: give it to the person by a way
+that you trust. They type it on the sign-in page, under **Have a code from an administrator?**, or they open the link.
+The code works once, for 24 hours, and stops working if the password changes meanwhile. A space's administrator can do
+this for an account of that space alone, as for its password.
+
+**Reset its second step** is for an account whose phone and recovery codes are lost. With **Ask them to set up a new
+one at next sign-in** (ticked by default), the person must turn a new second step on before they can do anything
+else. Without it, the password alone signs the account in until the person turns the second step on again. You can
+also tick it for an account that has no second step, to ask for one. SFE tells the account's address, if it has a
+confirmed one, of this reset and of a password that an administrator sets
+([Second step](my-account.md#second-step-at-sign-in)).
+
+**Revoke the links it gave** stops every link the account gave to external players
+([Share links](my-account.md#share-links)).
 
 A locked account (too many wrong passwords from many addresses) can be unlocked here. A locked-out server
 administrator recovers the account from the sign-in page with a code the server shows where it runs

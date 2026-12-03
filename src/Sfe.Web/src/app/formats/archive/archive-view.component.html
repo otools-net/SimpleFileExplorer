@@ -102,59 +102,31 @@
         <div class="text-message" data-failed>
             <p>{{ message() }}</p>
             @if (archiveDownload(); as url) {
-                <p><a class="button" [href]="url" download><svg sfeIcon="download"></svg><span i18n>Download the archive</span></a></p>
+                <p>
+                    <a class="button" [href]="url" download>
+                        <svg sfeIcon="download"></svg><span i18n>Download the archive</span>
+                    </a>
+                </p>
             }
         </div>
     }
 }
 @if (shown(); as current) {
     @if (asking()) {
-        <form class="archive-password" data-password (submit)="unlockWith(passwordBox.value); $event.preventDefault()">
-            <p class="archive-password-why">
-                <svg sfeIcon="lock"></svg>
-                {{ current.listing.needsPassword ? texts.lockedList() : texts.lockedFiles() }}
-                @if (current.listing.format === 'zip') {
-                    <span class="archive-password-hint" i18n>A zip's password protects only the content of its files:
-                    their names stay readable.</span>
-                }
-            </p>
-            <div class="archive-password-row">
-                <input
-                    #passwordBox
-                    [type]="showPassword() ? 'text' : 'password'"
-                    class="json-filter"
-                    data-password-box
-                    autocomplete="off"
-                    aria-label="Password" i18n-aria-label
-                    placeholder="Password" i18n-placeholder
-                    [disabled]="unlocking()"
-                />
-                <label
-                    class="archive-password-show"
-                    title="Show the password as you type it." i18n-title
-                ><input type="checkbox" [checked]="showPassword()" (change)="showPassword.set(!showPassword())" /><span i18n>Show</span></label>
-                <button
-                    type="submit"
-                    class="button primary"
-                    data-unlock
-                    [disabled]="unlocking()"
-                    title="Open the archive with this password." i18n-title i18n
-                >Open</button>
-                @if (!current.listing.needsPassword) {
-                    <button
-                        type="button"
-                        class="button"
-                        title="Keep browsing the archive without the password." i18n-title
-                        (click)="asking.set(false)" i18n
-                    >Not now</button>
-                }
-            </div>
-            @if (passwordMessage(); as problem) {
-                <p class="archive-password-problem" role="alert" data-password-problem>{{ problem }}</p>
-            }
-        </form>
+        <form
+            class="archive-password"
+            data-password
+            sfeArchivePassword
+            [listing]="current.listing"
+            [unlocking]="unlocking()"
+            [problem]="passwordMessage()"
+            [(showPassword)]="showPassword"
+            (unlock)="unlockWith($event)"
+            (later)="asking.set(false)"
+        ></form>
     } @else if (current.listing.protected && !current.listing.unlocked) {
-        <p class="archive-note" data-protected><svg sfeIcon="lock"></svg><span i18n>Some files are protected by a password.</span>
+        <p class="archive-note" data-protected>
+            <svg sfeIcon="lock"></svg><span i18n>Some files are protected by a password.</span>
             <button
                 type="button"
                 class="button"
@@ -384,7 +356,11 @@
                 ></audio>
             } @else if (shown.component) {
                 <ng-container
-                    *ngComponentOutlet="shown.component; inputs: { item: shown.item, format: shown.format }; injector: shown.injector ?? undefined"
+                    *ngComponentOutlet="
+                        shown.component;
+                        inputs: { item: shown.item, format: shown.format };
+                        injector: shown.injector ?? undefined
+                    "
                 />
             } @else {
                 <p class="text-message" i18n>Loading…</p>

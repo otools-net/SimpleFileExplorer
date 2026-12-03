@@ -46,6 +46,15 @@ export function subtitleTypeOf(name: string): SubtitleType {
 /** A timing line: `00:01:02,500 --> 00:01:04,000` (SRT) or `01:02.500 --> 01:04.000 align:start` (VTT). */
 const TIMING = /^\s*((?:\d+:)?\d{1,2}:\d{1,2}[.,]\d{1,3})\s*-->/;
 
+/** The cues of the file named `name`; a parser that fails gives no cues and its error as the only problem. */
+export async function parseSubtitleFile(text: string, name: string): Promise<SubtitleDocument> {
+    try {
+        return await parseSubtitles(text, subtitleTypeOf(name));
+    } catch (error) {
+        return { cues: [], problems: [{ message: (error as Error).message, line: 1 }] };
+    }
+}
+
 /**
  * Parses `text` (media-captions: the WebVTT parsing rules, SRT read as they are), then finds each cue's timing line,
  * so that the source can be shown at it: the next timing line starting when the cue starts.
@@ -167,8 +176,11 @@ export function shiftEdits(text: string, milliseconds: number): { offset: number
     return edits;
 }
 
+/** `time` moved by `milliseconds`, written as it was: a time `TIMING_TIMES` matched, so `TIME_PARTS` matches it. */
 function shiftTime(time: string, milliseconds: number): string {
-    const [, h, m, s, separator, fraction] = TIME_PARTS.exec(time)!;
+    const parts = TIME_PARTS.exec(time);
+    if (!parts) return time;
+    const [, h, m, s, separator, fraction] = parts;
     const value = ((Number(h ?? 0) * 60 + Number(m)) * 60 + Number(s)) * 1000 + Number(fraction.padEnd(3, '0'));
     return writeTimestamp(Math.max(0, value + milliseconds), h !== undefined, separator, h?.length ?? 2);
 }

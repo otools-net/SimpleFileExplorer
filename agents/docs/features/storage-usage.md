@@ -1,8 +1,8 @@
 # Space used and free
 
-Code: `Core/Files/DiskSpace.cs`, `StorageUsage.cs`, `TrashSize.cs`, `Trash.SizeAsync`;
-`Sfe.Api/Endpoints/StorageEndpoints.cs`, `StorageUsageCache.cs`, `FileEndpoints.ListTrash`;
-`src/Sfe.Web/src/app/library/sidebar/storage-bar.component.ts`, `storage-texts.ts`, `files/trash-texts.ts`.
+Code: `Core/Files/DiskAccess/DiskSpace.cs`, `StorageUsage.cs`, `TrashSize.cs`, `Trash.SizeAsync`;
+`Sfe.Api/Endpoints/Browsing/StorageEndpoints.cs`, `StorageUsageCache.cs`, `FileEndpoints.ListTrash`;
+`src/Sfe.Web/src/app/library/sidebar/storage-bar.component.ts`, `storage-texts.ts`, `files/deleting/trash-texts.ts`.
 
 ## Routes
 

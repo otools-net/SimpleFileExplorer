@@ -1,4 +1,4 @@
-/* ---------- States ---------- */
+/* States */
 
 .empty {
     display: grid;
@@ -35,7 +35,7 @@
 .skeleton .tile .info span {
     display: block;
     height: 12px;
-    border-radius: 4px;
+    border-radius: var(--radius-2xs);
 }
 .skeleton .tile .info span + span {
     width: 50%;

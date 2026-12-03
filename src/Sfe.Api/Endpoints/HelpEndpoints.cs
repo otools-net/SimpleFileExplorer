@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Net.Http.Headers;
 using Otools.Net.Sfe.Api.Help;
 using Otools.Net.Sfe.Api.Security;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Api.Security.ExposureChecks;
+using Otools.Net.Sfe.Api.Security.RightChecks;
+using Otools.Net.Sfe.Core.Access.ServerSetup;
 
 namespace Otools.Net.Sfe.Api.Endpoints;
 
@@ -26,16 +28,17 @@ public static class HelpEndpoints
         $"\"{typeof(HelpDocs).Assembly.ManifestModule.ModuleVersionId:N}\""
     );
 
+    /// <summary>Maps the help routes (<c>/help</c>…).</summary>
     public static RouteGroupBuilder MapHelpEndpoints(this RouteGroupBuilder api)
     {
         var help = api.MapGroup("/help").WithTags("Help");
 
-        help.MapGet("/", Index)
+        help.MapGet("/", IndexAsync)
             .AllowAnonymous()
             .WithName("GetHelpIndex")
             .WithSummary("The pages of the help with their titles and headings (for its contents and its search).");
 
-        help.MapGet("/files/{**path}", File)
+        help.MapGet("/files/{**path}", FileAsync)
             .AllowAnonymous()
             .NotLibraryPaths()
             .WithName("GetHelpFile")
@@ -45,7 +48,7 @@ public static class HelpEndpoints
         return api;
     }
 
-    private static async Task<Results<Ok<HelpIndex>, UnauthorizedHttpResult>> Index(
+    private static async Task<Results<Ok<HelpIndex>, UnauthorizedHttpResult>> IndexAsync(
         CurrentAccess current,
         SetupService setup,
         CancellationToken cancellationToken
@@ -54,7 +57,7 @@ public static class HelpEndpoints
             ? TypedResults.Ok(HelpDocs.Index)
             : TypedResults.Unauthorized();
 
-    private static async Task<Results<FileStreamHttpResult, NotFound, UnauthorizedHttpResult>> File(
+    private static async Task<Results<FileStreamHttpResult, NotFound, UnauthorizedHttpResult>> FileAsync(
         HttpContext context,
         CurrentAccess current,
         SetupService setup,

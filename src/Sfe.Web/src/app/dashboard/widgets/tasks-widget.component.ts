@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Api } from '../../core/api.service';
-import { TaskInfo } from '../../core/task.models';
+import { Api } from '../../core/api/api.service';
+import { TaskInfo, TaskRunSummary } from '../../core/models/task.models';
 import { IconComponent } from '../../shared/icon.component';
 import { formatRelative, OUTCOMES, TASK_ICONS, TASK_NAMES } from '../../tasks/tasks';
 
@@ -67,9 +67,10 @@ export class TasksWidgetComponent implements OnInit {
         const tasks = this.tasks();
         if (!tasks) return null;
         const running = tasks.filter((task) => task.state === 'running').map((task) => this.runningLine(task));
-        const wrong = tasks
-            .filter((task) => task.state !== 'running' && task.lastRun && WENT_WRONG.has(task.lastRun.outcome))
-            .map((task) => this.wrongLine(task));
+        const wrong = tasks.flatMap((task) => {
+            const run = task.state !== 'running' ? task.lastRun : null;
+            return run && WENT_WRONG.has(run.outcome) ? [this.wrongLine(task, run)] : [];
+        });
         return [...running, ...wrong];
     });
 
@@ -91,8 +92,7 @@ export class TasksWidgetComponent implements OnInit {
         return { task, running: true, text, queryParams: { section: 'tasks', page: 'tasks' } };
     }
 
-    private wrongLine(task: TaskInfo): TaskLine {
-        const run = task.lastRun!;
+    private wrongLine(task: TaskInfo, run: TaskRunSummary): TaskLine {
         const when = formatRelative(run.finished ?? run.started);
         const outcome = OUTCOMES[run.outcome];
         const text = [$localize`:a task's last run:${outcome}:outcome: ${when}:when:`, run.summary]

@@ -1,0 +1,82 @@
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ApiMock, fakeConfig, loadConfig, mockApi, settle, testProviders } from '../../../testing/fakes';
+import { Rights } from '../../core/rights';
+import type { ExposureReport } from '../admin.models';
+import { ExposureCheckComponent } from './exposure-check.component';
+import { exposureLines } from './exposure-texts';
+
+describe('Exposure check', () => {
+    @Component({ imports: [ExposureCheckComponent], template: `<sfe-exposure-check />` })
+    class Host {}
+
+    let api: ApiMock;
+    let fixture: ComponentFixture<Host>;
+    const element = () => fixture.nativeElement as HTMLElement;
+    const text = () => element().textContent!.replace(/\s+/g, ' ').trim();
+
+    const REPORT: ExposureReport = {
+        items: [
+            { id: 'links-followed', level: 'notice', setting: 'Sfe:Security:LinksOutsideLibrary' },
+            { id: 'unannounced-proxy', level: 'warning', detail: 'https://myserver' },
+        ],
+    };
+
+    async function create(report: ExposureReport, config = fakeConfig({ mode: 'external' })): Promise<void> {
+        api.exposure.mockResolvedValue(report);
+        await loadConfig(api, config);
+        fixture = TestBed.createComponent(Host);
+        await settle();
+        fixture.detectChanges();
+    }
+
+    beforeEach(() => {
+        api = mockApi();
+        TestBed.configureTestingModule({ providers: testProviders(api) });
+    });
+
+    afterEach(() => TestBed.resetTestingModule());
+
+    it('lists what was found, warnings first, with the setting that changes each and the help', async () => {
+        await create(REPORT);
+
+        const items = [...element().querySelectorAll('li')];
+        expect(items.map((item) => item.classList.contains('warning'))).toEqual([true, false]);
+        expect(items[0].textContent).toContain('https://myserver');
+        expect(items[1].querySelector('code')!.textContent).toBe('Sfe:Security:LinksOutsideLibrary');
+        expect(element().querySelector('.exposure-check-help')!.getAttribute('href')).toBe(
+            'help?page=administration%2Finternet.md',
+        );
+    });
+
+    it('leads from "https not required" to the installation page, where it is turned on', async () => {
+        await create({ items: [{ id: 'https-not-required', level: 'warning', setting: 'Sfe:Security:RequireHttps' }] });
+
+        const link = element().querySelector<HTMLAnchorElement>('li a')!;
+        expect(link.textContent).toBe('Use https only…');
+        expect(link.getAttribute('href')).toBe('/admin?section=system&page=installation');
+    });
+
+    it('says nothing was found on an External server set up well', async () => {
+        await create({ items: [] });
+
+        expect(text()).toContain('Nothing found');
+    });
+
+    it('stays out of the way of a Local server with nothing found', async () => {
+        await create({ items: [] }, fakeConfig({ mode: 'local' }));
+
+        expect(element().querySelector('.exposure-check')).toBeNull();
+    });
+
+    it('is not asked for without the right to the server settings', async () => {
+        await create(REPORT, fakeConfig({ rights: [Rights.browse] }));
+
+        expect(api.exposure).not.toHaveBeenCalled();
+        expect(element().querySelector('.exposure-check')).toBeNull();
+    });
+
+    it('leaves out an item this client does not know', () => {
+        expect(exposureLines([{ id: 'from-a-newer-server', level: 'warning' }])).toEqual([]);
+    });
+});

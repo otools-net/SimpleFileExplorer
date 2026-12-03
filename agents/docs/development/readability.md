@@ -11,8 +11,10 @@ it step by step **without changing what it does**. They are taken from guideline
 ([sources](#sources)), kept where this code already agrees with them, and sized from what was measured.
 
 - **New and changed code** follows every rule now.
-- **Existing code** is brought to them by the procedure in [Refactoring](#refactoring-existing-code); until then a
-  file over a limit is a known debt, not a model to copy.
+- **Existing code** was brought to them from 2026-11-12 to 2026-12-03 (the plan, in git:
+  `git show c6f85742:agents/docs/development/readability-refactoring-plan.md`); CI keeps it there
+  ([Checking](#checking)). Code that slips over a limit is fixed by the procedure in
+  [Refactoring](#refactoring-existing-code).
 - A rule that makes one piece of code harder to read loses there: say why in a comment, and keep the exception small.
 
 ## The one test
@@ -22,22 +24,21 @@ does and where they would change it. Everything below serves that.
 
 ## Sizes
 
-Limits, not targets: most code should be well under them. "Now" is what `measure.mjs` counted on 2026-11-12, after
-the formatters (phase 2 of the plan: CSharpier makes long calls longer in lines, so more functions passed 60);
+Limits, not targets: most code should be well under them. "Kept over" is what stays over on purpose (2026-12-03);
 server = `src/**/*.cs` without migrations and `src/Sfe.Client/Generated/`, client = `src/Sfe.Web/src/**/*.ts` without
 specs.
 
-| What | Limit | When over | Now over (server / client) |
+| What | Limit | When over | Kept over (server / client) |
 |---|---|---|---|
-| Line | 120 characters, comments too | break it ([Lines](#lines)) | 1 / 1132 lines (inline templates) |
-| Function or method | 60 lines | extract named steps | 90 / 12 |
-| Nesting inside a function | 3 levels | guard clauses, extract the inner block | 21 / 7 |
-| Parameters | 5 | one object for those that travel together | 119 / 2 |
-| Dependencies of a class (constructor, `inject()`) | 8 | the class has several jobs: split it | 6 / 6 |
-| File | 400 lines (tests: 800) | split by responsibility | 36 / 28 (tests: 5 / 3) |
+| Line | 120 characters, comments too | break it ([Lines](#lines)) | 1 (an allowed `cref`) / 0 |
+| Function or method | 60 lines | extract named steps | 0 / 0 |
+| Nesting inside a function | 3 levels | guard clauses, extract the inner block | 0 / 0 |
+| Parameters | 5 | one object for those that travel together | 3 constructors, kept / 0 |
+| Dependencies of a class (constructor, `inject()`) | 8 | the class has several jobs: split it | 0 / 0 |
+| File | 400 lines (tests: 800) | split by responsibility | 0 / 0, styles 0 (tests: 0 / 0) |
 | Top-level types in a C# file | 1 (see [C#](#c)) | one file per type | 0 (groups in `…Contracts.cs`, `…Models.cs`) |
-| Inline Angular template | 40 lines | move it to `name.component.html` | 56 |
-| Paths through a function (cyclomatic complexity) | 25, the analyzer's default (CA1502) | split by case | editor hint |
+| Inline Angular template | 40 lines | move it to `name.component.html` | 0 |
+| Paths through a function (cyclomatic complexity) | 25 (CA1502, ESLint `complexity`) | split by case | `Program.cs` / 0 |
 
 Where the numbers come from: 400-line files and small functions are the Angular style guide's long-standing advice;
 3 levels of nesting, 15 for cognitive complexity and 7 parameters are SonarSource's defaults; ESLint's own defaults are
@@ -155,7 +156,7 @@ On top of [frontend](frontend.md); from the Angular style guide and Google's Typ
 
 - **One concept per file, named after it** (`listing-position.ts`); no `utils.ts`/`helpers.ts`. The API's
   types are in `<area>.models.ts` next to the feature that uses them (`tags/tag.models.ts`); those several areas use
-  are in `core/`, by subject (`core/tag.models.ts`, `core/models.ts` for library items and the rest).
+  are in `core/`, by subject (`core/models/tag.models.ts`, `core/models/models.ts` for library items and the rest).
 - **Templates:** inline up to 40 lines; larger ones go in `name.component.html` (`templateUrl`), where the editor
   formats and checks them. In any template:
   - an element whose tag passes the line limit has **one attribute per line**, in the order: structure
@@ -184,10 +185,13 @@ On top of [frontend](frontend.md); from the Angular style guide and Google's Typ
 
 ## CSS
 
-- One partial per area in `styles/` ([frontend](frontend.md)), under 400 lines (`reader.css` is 869: split by part of
-  the reader).
+- One partial per area in `styles/` ([frontend](frontend.md)), under 400 lines; an area with several parts gets a
+  folder of its own, imported in order by the area's file (`styles/reader.css` imports `styles/reader/*.css`).
 - One selector per line in a list, one declaration per line, a blank line between rules.
 - A value used in several rules is a custom property with a name saying what it is for.
+  They are defined in `styles/base/colors.css` (theme colours and what is made from them, radii, durations, layers,
+  colours over pictures and video); a literal used for a purpose of its own says why in a comment on its line.
+  `css-values.mjs` lists the repeated ones ([tools](../../tools/readability/README.md)).
 
 ## Tests
 
@@ -195,8 +199,8 @@ On top of [frontend](frontend.md); from the Angular style guide and Google's Typ
   blank lines.
 - Tests may repeat values to stay readable alone, but not machinery: setup shared by three tests is a helper
   ([testing](testing.md)).
-- One test file per file or feature under test, with its name (`access.spec.ts` covering a whole folder is split
-  along the components it tests). Limit 800 lines.
+- One test file per file or feature under test, with its name (a spec covering a whole folder is split along the
+  components it tests, as `access.spec.ts` was). Limit 800 lines.
 
 ## Refactoring existing code
 
@@ -217,17 +221,31 @@ nothing else.
 - **Touching a file for another reason?** Leave what you touched within the rules, in a commit of its own before
   the change.
 
-Order, from mechanical to structural; each step is useful alone (the worklists, checks and traps of each step:
-[readability-refactoring-plan](readability-refactoring-plan.md)):
+Order, from mechanical to structural; each step is useful alone: format, long lines, one type per file,
+templates, long and deep functions (each after checking its tests), then classes with too many dependencies or
+lines (the only step that changes the design: one class per change, with what moves where in its commit message).
+Commits that only reformat go in `.git-blame-ignore-revs`.
 
-1. **Format:** `dotnet format Sfe.slnx --severity warn` (done 2026-11-12, one commit for `src/` and one for
-   `tests/`, both in `.git-blame-ignore-revs` so `git blame` skips them); `--verify-no-changes` passes since.
-2. **Long lines**, file by file, worst first (`measure.mjs` lists them).
-3. **One type per file** on the server; `models.ts` by area on the client.
-4. **Templates** over 40 lines into `.html` files, then their long tags and expressions.
-5. **Long and deep functions**, worst first, each after checking its tests.
-6. **Classes with too many dependencies or lines**: the only step that changes the design; one class per change,
-   with a short plan in the PR of what moves where.
+### Patterns to reuse
+
+- **Route maps:** descriptions in fields by their route, one `Map<Group>` per group or subject, registration order
+  kept ([api-routes](api-routes.md)).
+- **Handler parameters:** one services record per endpoints file bound with `[AsParameters]` (`ExploreServices`,
+  `TextServices`…), in its own file; query and header values in a request record in `<Area>Contracts.cs` with
+  `[FromQuery(Name = "…")]` and the same defaults; route values stay handler parameters. Bodies start with
+  `var (a, _, c) = services;`. A route served without a session gets a record of its own: it must never resolve
+  library services it did not take. `agents/tools/readability/handler_params.py` rewrites a handler this way.
+- **Query order:** a record's query values come in the OpenAPI document where the record is; a value that stays a
+  parameter goes after it, and so do the values after that one, so the order is unchanged.
+- **A file at its limit that must grow:** split it by subject into partial files first (`Trash.Restoring.cs`), or
+  on the client move pure helpers to a new file. Partials shorten files, not classes.
+- **Class split:** new classes take the old class's `ILogger<Old>` (log categories and their levels unchanged), are
+  registered next to it with the same lifetime; a part sharing mutable state with the rest stays a partial file.
+- **Long `Results<…>` types:** a fully qualified `using` alias at the top of the file.
+- **Client logic out of components:** plain helper classes created in field initialisers, their host callbacks
+  lazy (`() => T`, not `Signal<T>`); a helper may take the store itself as its host.
+- **Constructors kept over 5 parameters:** `TrickplayService` (8), `ListingIndexer` and `ThumbnailService` (6
+  singletons each, under 8 dependencies: a record of services would only hide them).
 
 ## Checking
 
@@ -245,19 +263,28 @@ node agents/tools/readability/rewrap-comments.mjs src tests
 # sizes: lines, files, functions, nesting, parameters, dependencies, templates; worst first
 node agents/tools/readability/measure.mjs
 node agents/tools/readability/measure.mjs --area client --top 40
+
+# client: sizes, nesting, complexity, no `any` nor `!`, simple templates (ESLint, errors; src/Sfe.Web)
+npm run lint
 ```
 
-- The editor shows the `.editorconfig` rules as you type (Visual Studio, Rider, VS Code with the C# extension);
-  `dotnet build` is not affected (code style does not run in builds, the code quality rules added are hints).
-- Nothing checks TypeScript style beyond the compiler's `strict` options. Proposed, once step 1 to 4 are done:
-  `angular-eslint` with `typescript-eslint` (rules `max-lines-per-function`, `max-depth`, `max-params`, `complexity`,
-  and `@angular-eslint/template/*` for templates), then `EnforceCodeStyleInBuild` on the server and both checks in
-  CI, so the limits hold by themselves.
+- The editor shows the `.editorconfig` rules as you type (Visual Studio, Rider, VS Code with the C# extension), and
+  `dotnet build` shows them too (`EnforceCodeStyleInBuild` and the documentation file in `Directory.Build.props`):
+  a build has 0 warnings, keep it so. CA1502 (complexity over 25) and CA1506 (class coupling) are warnings, except
+  CA1506 in `Endpoints/` and both in `Program.cs` (`.editorconfig` says why). The XML documentation files are built
+  but not published; tests and the sample don't need a doc comment on every member (CS1591, CS1573 off there).
+- The client's lint (`eslint.config.mjs`: `angular-eslint` with `typescript-eslint`) fails on any finding: the size
+  limits above, `complexity` 25, no `any`, no `!` outside specs, template conditions of at most 4. A `!` that must
+  stay (the template shows the value only when set) has its reason in a comment and an
+  `eslint-disable-next-line` for that rule alone; a long template condition is a `computed` value with a name.
+- CI runs them all on each push to `edge` and each pull request (`.github/workflows/checks.yml`): CSharpier, the
+  build with `-warnaserror`, both `dotnet format` checks, Prettier, ESLint and `measure.mjs --check`.
 
 ## Sources
 
-- [.NET C# coding conventions](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/coding-style/coding-conventions)
-  and the [.NET runtime coding style](https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/coding-style.md):
+- [.NET C# coding
+  conventions](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/coding-style/coding-conventions) and the
+  [.NET runtime coding style](https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/coding-style.md):
   layout, naming, `var`, braces, comments, catching specific exceptions.
 - [Framework design guidelines](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/): names of types
   and members.
@@ -272,3 +299,52 @@ node agents/tools/readability/measure.mjs --area client --top 40
 - [Refactoring catalog](https://refactoring.com/catalog/) (Martin Fowler): extract function, replace nested
   conditional with guard clauses, introduce parameter object, the small-steps-under-tests procedure.
 - [EditorConfig](https://editorconfig.org).
+
+## Traps met while refactoring
+
+- Run `dotnet csharpier format` and `npx prettier --write` on named files only: on a folder they reformat files
+  the change didn't touch.
+- `files/transfers/file-transfers.ts` is over the limit: a new toast there needs lines freed first, in a refactoring
+  commit of its own (helpers or models moved out). A new client route goes in its area's `core/api-<area>.ts` (the `Api`
+  class is a chain of route classes by area; `api.service.ts` keeps only the connections' routes and re-exports).
+- `$localize` texts moved to another file make `extract.mjs --check` fail (`messages.xlf` stores locations): run
+  `node agents/tools/i18n/extract.mjs` and commit `src/Sfe.Web/src/locale/messages.xlf` with the move.
+- A refactoring that frees lines writes the baseline (`measure.mjs --write-baseline` alone writes it; with
+  `--check` it doesn't); the step after it may raise it back a little.
+- **Strings keep their exact text.** A raw string literal (`"""`) or a template literal spread over lines adds the
+  line breaks: for user texts, log templates, OpenAPI descriptions and SQL compared in tests, prefer concatenation
+  (`"…" +` on each line) or a named constant. A test asserting the text, or the OpenAPI diff, catches a slip.
+- **Templates:** Angular (`preserveWhitespaces: false`) collapses a run of **two or more** whitespace characters in
+  text into one space, but keeps a lone newline: a wrapped text line at indentation 0 compiles to `\n` instead of
+  a space. Equal build sizes do not show it; the content hashes of `references.mjs` do.
+- **A rename by text** (a field to `_name`, a local constant): keep `this.name = name` constructor parameters and
+  string literals equal to the name, leave the content of raw string literals alone, rename inside interpolations.
+- `dotnet format` cannot fix IDE1006 names, nor the braces of an `if`/`else` chain where one branch already has
+  them: both by hand. Its MSTEST0037 fixes do not always compile (`Assert.EndsWith('\n', …)`,
+  `Assert.HasCount(long, …)`, `Assert.AreEqual(0, enumValue)`) and it reports nothing then: build the tests.
+- A layout change can hide functions from `measure.mjs` (CSharpier's `)` on its own line once did): compare its
+  `--json` counts before and after.
+- A server test can read client sources (`ApiTests.EverySettingOfTheClientsSettingsDialogExists` reads
+  `settings-schema.ts` with a regex): run `dotnet test` after a client reformat too.
+- `references.mjs` fails when another `dotnet` build runs at the same time: run it alone. It compares OpenAPI,
+  routes, EF models and the built client (content hashes, not sizes); `routes.txt` of an `[AsParameters]` change
+  differs in its `metadata` lines only.
+- Tests find handlers and types by reflection (`AccessTests.EveryRouteTakingAPathSaysHowFolderRulesApply`): run the
+  full .NET suite after a move or a handler change.
+- A folder or namespace is never named like a top-level namespace or a class (`Library`, `Files`, `Rights`,
+  `AccessTokens`): inside it, a qualified name binds to the namespace and the build fails (`CS0118`, `CS0234`).
+- A moved class keeps its users' `Logging` keys through `LegacyLogCategories` / `MovedLogCategories`.
+- Prettier never formats templates (`.html`): it rewraps their `i18n` texts, so changes translation ids. `npm run
+  format` and `format:check` leave them out; pass `.ts` and `.css` files only to `npx prettier --write`.
+- A member moved by `ts-members.mjs --fix-order`, or a line added above a `$localize`, makes `extract.mjs --check`
+  fail on locations only: run `extract.mjs` and commit `messages.xlf` (the ids are the same).
+- Angular drops whitespace-only text nodes, inside `@if`/`@for` too: breaking a template line between elements is
+  safe; inside a text it isn't (see the template trap above).
+- `measure.mjs` reads only the files git tracks: a new file is measured once it is added (`git add`).
+- `measure.mjs` counts characters; `awk length` counts bytes (curly quotes count 3).
+- Code metrics count a top-level `Program`'s local functions inside `<Main>$`: extracting one doesn't lower CA1502.
+- A doc-file build shows what a normal build hides (CS1734 `paramref`s naming a tuple's member, CS0419 crefs to an
+  overloaded method): the build has one since 2026-12-03, so they show at once.
+- `dotnet format style --diagnostics IDE0005 --severity warn` removes the `using`s a split left unused in one pass.
+- `rewrap-comments.mjs` and `dotnet csharpier format` take file paths, never `src` or `tests`: on a folder they
+  rewrap or reformat hundreds of files the change didn't touch.

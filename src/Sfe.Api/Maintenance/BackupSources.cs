@@ -1,11 +1,13 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Otools.Net.Sfe.Api.Tenancy;
 using Otools.Net.Sfe.Core;
 using Otools.Net.Sfe.Core.Backup;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Server;
 using Otools.Net.Sfe.Core.Settings;
 using Otools.Net.Sfe.Core.Upgrades;
 
@@ -28,7 +30,19 @@ public sealed class BackupSources(
 {
     /// <param name="installedVersion">The version the databases belong to
     /// (<see cref="MigrationCoordinator.DatabaseVersion"/>).</param>
+    /// <param name="cancellationToken">Stops the backup.</param>
     public async Task<BackupArchive> WriteAsync(string? installedVersion, CancellationToken cancellationToken = default)
+    {
+        var notes = new List<string>();
+        var databases = await DatabasesAsync(notes, cancellationToken);
+        return await writer.WriteAsync(
+            new BackupContents(installedVersion, Api.AppVersion.Version, databases, ConfigFiles(), notes),
+            cancellationToken
+        );
+    }
+
+    /// <summary>The first space's database (accounts, spaces, settings, its index), then the other spaces'.</summary>
+    private async Task<List<BackupDatabase>> DatabasesAsync(List<string> notes, CancellationToken cancellationToken)
     {
         var contentRoot = environment.ContentRootPath;
         var provider = configuration
@@ -40,7 +54,6 @@ public sealed class BackupSources(
             ?? throw new InvalidOperationException(
                 $"Connection string '{ServiceCollectionExtensions.ConnectionStringName}' is not configured."
             );
-        var notes = new List<string>();
         var databases = new List<BackupDatabase>
         {
             new(
@@ -51,7 +64,7 @@ public sealed class BackupSources(
             ),
         };
 
-        foreach (var (slug, name, connectionString) in await OtherLibrariesAsync(notes, cancellationToken))
+        foreach (var (slug, name, connectionString) in await TryListOtherLibrariesAsync(notes, cancellationToken))
         {
             var resolved = Resolve(
                 provider,
@@ -68,6 +81,12 @@ public sealed class BackupSources(
             );
         }
 
+        return databases;
+    }
+
+    /// <summary>The settings files and the installation file, and the appsettings files beside the server.</summary>
+    private List<BackupFile> ConfigFiles()
+    {
         var files = new List<BackupFile>
         {
             new("config/settings.json", settings.FilePath),
@@ -82,17 +101,17 @@ public sealed class BackupSources(
             }.Distinct()
         )
         {
-            files.Add(new BackupFile("config/" + name, Path.Combine(contentRoot, name)));
+            files.Add(new BackupFile("config/" + name, Path.Combine(environment.ContentRootPath, name)));
         }
 
-        return await writer.WriteAsync(
-            new BackupContents(installedVersion, Api.AppVersion.Version, databases, files, notes),
-            cancellationToken
-        );
+        return files;
     }
 
-    /// <summary>The libraries but the first; none before 1.34.0 (no such table).</summary>
-    private async Task<List<(string Slug, string Name, string? ConnectionString)>> OtherLibrariesAsync(
+    /// <summary>
+    /// The libraries but the first; none before 1.34.0 (no such table), nor when they can't be listed (logged, and
+    /// said in <paramref name="notes"/>).
+    /// </summary>
+    private async Task<List<(string Slug, string Name, string? ConnectionString)>> TryListOtherLibrariesAsync(
         List<string> notes,
         CancellationToken cancellationToken
     )
@@ -149,9 +168,17 @@ public sealed class BackupSources(
     }
 
     private static string Entry(DatabaseProvider provider, string connectionString, string folder) =>
-        provider == DatabaseProvider.Sqlite
-            ? $"{folder}/{Path.GetFileName(new SqliteConnectionStringBuilder(connectionString).DataSource)}"
-            : $"{folder}/{SqlServerDatabaseName(connectionString)}";
+        provider switch
+        {
+            DatabaseProvider.Sqlite =>
+                $"{folder}/{Path.GetFileName(new SqliteConnectionStringBuilder(connectionString).DataSource)}",
+            DatabaseProvider.Postgres => $"{folder}/{PostgresDatabaseName(connectionString)}",
+            _ => $"{folder}/{SqlServerDatabaseName(connectionString)}",
+        };
+
+    /// <summary>The database a PostgreSQL connection string names, or "database" when it names none.</summary>
+    private static string PostgresDatabaseName(string connectionString) =>
+        new NpgsqlConnectionStringBuilder(connectionString).Database is { Length: > 0 } name ? name : "database";
 
     /// <summary>The database a SQL Server connection string names, or "database" when it names none.</summary>
     private static string SqlServerDatabaseName(string connectionString) =>

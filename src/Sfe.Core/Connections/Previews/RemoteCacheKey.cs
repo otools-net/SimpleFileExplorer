@@ -21,6 +21,7 @@ public sealed record RemoteCacheKey(string File, string Version)
     public string Name => $"{File}-{Version}";
 
     /// <summary>The key of a file as the provider gives it.</summary>
+    /// <param name="item">The file as the provider told it.</param>
     /// <param name="caseInsensitive">The provider ignores the case of names: a file without an id is known by its
     /// path in lower case.</param>
     public static RemoteCacheKey Of(RemoteItem item, bool caseInsensitive) =>

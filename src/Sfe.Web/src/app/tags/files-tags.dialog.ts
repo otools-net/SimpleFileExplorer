@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { icu } from '../core/i18n/icu';
-import { LibraryItem } from '../core/models';
-import { TagSummary } from '../core/tag.models';
+import { LibraryItem } from '../core/models/models';
+import { TagSummary } from '../core/models/tag.models';
 import { FileTagChange } from './tag.models';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { Dialogs, registerDialog } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
 import { SheetComponent } from '../shared/sheet.component';
@@ -35,6 +35,7 @@ export class FilesTagsDialog {
     private readonly store = inject(ListingStore);
     private readonly toasts = inject(ToastService);
     protected readonly dialogs = inject(Dialogs);
+
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
     private readonly picker = viewChild.required<TagPickerComponent>('picker');
 
@@ -67,6 +68,10 @@ export class FilesTagsDialog {
     protected readonly onAll = computed(() => this.counts().filter((entry) => entry.count === this.items().length));
     protected readonly onSome = computed(() => this.counts().filter((entry) => entry.count < this.items().length));
 
+    constructor() {
+        registerDialog((dialogs) => dialogs.filesTags, this);
+    }
+
     protected readonly excluded = () => new Set(this.onAll().map((entry) => entry.tag.id));
 
     /** The hint of a tag on some of the files: on how many, and what a click does. */
@@ -80,14 +85,10 @@ other {On {some} of # files. Click to add it to all of them.}}`,
     }
 
     protected readonly add = async (option: TagOption) => {
-        const tag = option.create ? await this.api.createTag({ name: option.create }) : option.tag!;
+        const tag = option.tag ? option.tag : await this.api.createTag({ name: option.create });
         if (option.create) this.toasts.show(tagCreated(tag.name));
         await this.change({ add: [tag.id] });
     };
-
-    constructor() {
-        registerDialog((dialogs) => dialogs.filesTags, this);
-    }
 
     open(selected: LibraryItem[]): void {
         this.items.set(selected);

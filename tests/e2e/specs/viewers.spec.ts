@@ -14,6 +14,9 @@ const documents: [file: string, view: string, allowed?: RegExp][] = [
     ['Documents/Hut stories.epub', 'sfe-epub-view', /status of 404|frame is sandboxed/],
     ['Documents/Mountain trip.zip', 'sfe-archive-view'],
     ['Videos/Holidays/Campfire.en.srt', 'sfe-subtitles-view'],
+    // Ruffle in its frame of no origin: its files and the movie must be open to that frame (Cross-Origin-Resource-
+    // Policy, SecurityHeaders): the status line names the SWF version only once the movie is read.
+    ['Documents/Flash/Moon.swf', 'sfe-flash-view'],
 ];
 
 for (const [file, view, allowed] of documents) {
@@ -28,8 +31,16 @@ for (const [file, view, allowed] of documents) {
             await expect(shown).toBeVisible();
             // Something in it: text, a page drawn (PDF), a book's page (EPUB). Not the status line's words: a blank
             // book passed on them (found 2026-10-29: epub-document.ts, a resize before the first page was placed).
+            if (view === 'sfe-flash-view')
+                await expect(shown.locator('footer.text-status')).toContainText(/SWF \d+/, { timeout: 15_000 });
             const content =
-                view === 'sfe-pdf-view' ? 'canvas' : view === 'sfe-epub-view' ? '.epub-container iframe' : null;
+                view === 'sfe-pdf-view'
+                    ? 'canvas'
+                    : view === 'sfe-epub-view'
+                      ? '.epub-container iframe'
+                      : view === 'sfe-flash-view'
+                        ? 'iframe'
+                        : null;
             await expect
                 .poll(
                     () =>
@@ -48,10 +59,9 @@ for (const [file, view, allowed] of documents) {
             await page.waitForTimeout(500);
             await expectFitsScreen(page);
             await expectNothingCut(page);
-            await expectNoZoomOnFocus(
-                page,
-                'dialog.viewer[open] :is(input:not([type=checkbox]):not([type=radio]), textarea, select)',
-            );
+            // Sliders take no typing: iOS doesn't zoom into them (the Flash view's volume).
+            const typed = 'input:not([type=checkbox]):not([type=radio]):not([type=range])';
+            await expectNoZoomOnFocus(page, `dialog.viewer[open] :is(${typed}, textarea, select)`);
             await expectTapTargets(page, 'dialog.viewer[open] :is(.viewer-bar, [class*=toolbar])');
         });
     });

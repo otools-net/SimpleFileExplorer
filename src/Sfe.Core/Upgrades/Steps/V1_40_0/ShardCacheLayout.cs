@@ -28,10 +28,13 @@ public sealed partial class ShardCacheLayout : IUpgradeStep
     private const int ProgressEvery = 10_000;
     private const int ListedFailures = 20;
 
+    /// <inheritdoc/>
     public SemanticVersion Version { get; } = new(1, 40, 0);
 
+    /// <inheritdoc/>
     public string Description => "Moving the thumbnails and trickplay into the new folder layout";
 
+    /// <inheritdoc/>
     public Task RunAsync(UpgradeContext context, CancellationToken cancellationToken) =>
         Task.Run(
             () =>
@@ -63,7 +66,20 @@ public sealed partial class ShardCacheLayout : IUpgradeStep
     internal static Result Move(string cache, UpgradeContext context, CancellationToken cancellationToken)
     {
         var progress = new Progress(cache, context);
+        MoveThumbnails(cache, progress, cancellationToken);
+        var trickplay = Path.Combine(cache, TrickplayService.FolderName);
+        if (Directory.Exists(trickplay))
+            MoveTrickplays(trickplay, progress, cancellationToken);
 
+        progress.ReportFailures();
+        return new Result(progress.Thumbnails, progress.Trickplays, progress.Failed);
+    }
+
+    /// <summary>
+    /// Moves the thumbnails of the old folders of <paramref name="cache"/>; deletes their temporary files.
+    /// </summary>
+    private static void MoveThumbnails(string cache, Progress progress, CancellationToken cancellationToken)
+    {
         foreach (var folder in OldFolders(cache))
         {
             foreach (var file in Directory.EnumerateFiles(folder.Path))
@@ -87,36 +103,32 @@ public sealed partial class ShardCacheLayout : IUpgradeStep
 
             DeleteIfEmpty(folder.Path);
         }
+    }
 
-        var trickplay = Path.Combine(cache, TrickplayService.FolderName);
-        if (Directory.Exists(trickplay))
+    /// <summary>Moves the trickplay folders of the old folders of <paramref name="trickplay"/>.</summary>
+    private static void MoveTrickplays(string trickplay, Progress progress, CancellationToken cancellationToken)
+    {
+        foreach (var folder in OldFolders(trickplay))
         {
-            foreach (var folder in OldFolders(trickplay))
+            foreach (var video in Directory.EnumerateDirectories(folder.Path))
             {
-                foreach (var video in Directory.EnumerateDirectories(folder.Path))
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    var name = Path.GetFileName(video);
-                    if (IsOldHash(name))
-                    {
-                        progress.Try(
+                cancellationToken.ThrowIfCancellationRequested();
+                var name = Path.GetFileName(video);
+                if (!IsOldHash(name))
+                    continue;
+                progress.Try(
+                    video,
+                    () =>
+                        MoveFolder(
                             video,
-                            () =>
-                                MoveFolder(
-                                    video,
-                                    Path.Combine(trickplay, ThumbnailService.ShardedPath(Key(folder.Hash, name)))
-                                ),
-                            trickplay: true
-                        );
-                    }
-                }
-
-                DeleteIfEmpty(folder.Path);
+                            Path.Combine(trickplay, ThumbnailService.ShardedPath(Key(folder.Hash, name)))
+                        ),
+                    trickplay: true
+                );
             }
-        }
 
-        progress.ReportFailures();
-        return new Result(progress.Thumbnails, progress.Trickplays, progress.Failed);
+            DeleteIfEmpty(folder.Path);
+        }
     }
 
     private static IEnumerable<(string Path, string Hash)> OldFolders(string parent) =>

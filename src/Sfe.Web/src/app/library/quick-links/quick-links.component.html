@@ -20,13 +20,13 @@
             class="quick-link"
             [class.missing]="!link.exists"
             [class.current]="isCurrent(link)"
-            [class.dragged]="moving() === link.path"
-            [class.drop-before]="dropIndex() === i"
+            [class.dragged]="drops.moving() === link.path"
+            [class.drop-before]="drops.dropIndex() === i"
             [attr.data-quick-link]="link.path"
             [attr.data-kind]="link.kind"
             [attr.draggable]="!editing()"
-            (dragstart)="startMove($event, link)"
-            (dragend)="endDrag()"
+            (dragstart)="drops.startMove($event, link)"
+            (dragend)="drops.end()"
             [sfeContextMenu]="menuTarget(link, i)"
         >
             @if (link.kind === 'directory') {
@@ -44,7 +44,7 @@
             } @else {
                 <a
                     class="quick-link-target"
-                    [href]="config.libraryUrls()!.file(link.path)"
+                    [href]="config.libraryLinks.file(link.path)"
                     target="_blank"
                     rel="noopener"
                     draggable="false"
@@ -95,7 +95,7 @@
             <li class="sidebar-empty">{{ emptyText }}</li>
         }
     }
-    @if (links.links().length && dropIndex() === links.links().length) {
+    @if (links.links().length && drops.dropIndex() === links.links().length) {
         <li class="quick-link-drop-end" aria-hidden="true"></li>
     }
 </ul>

@@ -1,9 +1,9 @@
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.FileServers;
 using Otools.Net.Sfe.Core.Connections.Sftp;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Server;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// An SFTP server's sign-in in memory (<see cref="ISftpConnector"/>): its key (<see cref="Fingerprint"/>), the account
@@ -17,15 +17,19 @@ public sealed class FakeSftp : ISftpConnector
     public const string Fingerprint = "q4Tm0dHk8x2Yb7cE9fLwR1sVnJ3pZaUoGiK5eD6yXhQ";
     public const string Shown = "ssh-ed25519 SHA256:" + Fingerprint;
 
-    /// <summary>A private key as <c>ssh-keygen</c> writes it (not a real one: the fake compares texts).</summary>
-    public const string Key = """
+    /// <summary>
+    /// A private key as <c>ssh-keygen</c> writes it (not a real one: the fake compares texts), with LF line breaks as
+    /// <see cref="Otools.Net.Sfe.Core.Connections.Sftp.SftpKeys"/> makes them: a raw literal takes the source file's,
+    /// CRLF in a Windows checkout with <c>core.autocrlf</c>.
+    /// </summary>
+    public static readonly string Key = """
         -----BEGIN OPENSSH PRIVATE KEY-----
         b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtz
         c2gtZWQyNTUxOQAAACDfakefakefakefakefakefakefakefakefakefakefakeA
         AAAA==
         -----END OPENSSH PRIVATE KEY-----
 
-        """;
+        """.ReplaceLineEndings("\n");
 
     public FakeFileServer Server { get; } = new();
 

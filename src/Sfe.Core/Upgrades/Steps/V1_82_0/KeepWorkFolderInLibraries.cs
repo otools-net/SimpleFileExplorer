@@ -1,5 +1,6 @@
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.FileHandling;
 using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Settings.Models;
 
 namespace Otools.Net.Sfe.Core.Upgrades.Steps.V1_82_0;
 
@@ -16,15 +17,20 @@ namespace Otools.Net.Sfe.Core.Upgrades.Steps.V1_82_0;
 /// </remarks>
 public sealed class KeepWorkFolderInLibraries : IUpgradeStep
 {
+    /// <summary>The setting written.</summary>
     public const string Key = "files.workFolder";
 
+    /// <summary>The file telling the step ran.</summary>
     public const string MarkerName = "work-folder-kept.txt";
 
+    /// <inheritdoc/>
     public SemanticVersion Version { get; } = new(1, 82, 0);
 
+    /// <inheritdoc/>
     public string Description =>
         "Keeping the work folder of the existing libraries in the library (new ones get the server's)";
 
+    /// <inheritdoc/>
     public async Task RunAsync(UpgradeContext context, CancellationToken cancellationToken)
     {
         if (context.Settings is not { } settings || context.TenantIds is not { } tenants)

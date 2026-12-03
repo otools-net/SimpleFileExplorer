@@ -1,4 +1,4 @@
-import type { TrickplayState } from '../core/task.models';
+import type { TrickplayState } from '../core/models/task.models';
 
 export interface TrickplayStatus {
     state: TrickplayState;

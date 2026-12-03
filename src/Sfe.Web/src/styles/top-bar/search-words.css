@@ -1,0 +1,79 @@
+/* The search in words: values coloured by kind (words, tags, extensions, sizes), logic words in small caps. */
+.search-explain {
+    display: block;
+    position: relative;
+    margin: 10px 0 0 6px;
+    padding: 10px 40px 10px 14px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    line-height: 1.9;
+}
+.search-explain[hidden] {
+    display: none;
+}
+.search-explain-close {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    color: var(--text-muted);
+}
+.search-explain-sentence {
+    margin: 0;
+}
+.search-explain-alternatives {
+    margin: 2px 0 0;
+    padding-left: 14px;
+    list-style: none;
+}
+.search-explain-notes {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.q-term {
+    padding: 1px 6px;
+    border: 1px solid color-mix(in srgb, var(--q) 45%, transparent);
+    border-radius: var(--radius-xs);
+    background: color-mix(in srgb, var(--q) 14%, transparent);
+    color: color-mix(in srgb, var(--q) 80%, var(--text));
+    font-family: var(--mono);
+    font-size: 0.92em;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+.q-term.q-excluded {
+    border-style: dashed;
+}
+.q-text {
+    --q: var(--accent);
+}
+.q-tag {
+    --q: var(--audio);
+}
+.q-extension {
+    --q: var(--video);
+}
+.q-size {
+    --q: var(--image);
+}
+.q-folder {
+    --q: var(--folder);
+    font-family: var(--font);
+}
+.q-op {
+    color: var(--text-muted);
+    font-size: 0.78em;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.q-op.q-not {
+    color: var(--danger);
+}

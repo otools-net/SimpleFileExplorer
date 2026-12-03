@@ -159,6 +159,7 @@ export function moreFiles(count: number): string {
     return icu($localize`{count, plural, one {And # more file.} other {And # more files.}}`, { count });
 }
 
+/** The line under a list of videos cut short: "And 3 more videos." */
 export function moreVideos(count: number): string {
     return icu($localize`{count, plural, one {And # more video.} other {And # more videos.}}`, { count });
 }

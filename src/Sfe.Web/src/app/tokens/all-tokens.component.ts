@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Api } from '../core/api.service';
-import { AccessTokenInfo } from '../core/access-token.models';
-import { ToastService } from '../core/toast.service';
+import { Api } from '../core/api/api.service';
+import { AccessTokenInfo } from '../core/models/access-token.models';
+import { ToastService } from '../core/feedback/toast.service';
 import { valueOf } from '../shared/events';
 import { TokenRowComponent } from './token-row.component';
 
@@ -59,12 +59,12 @@ export class AllTokensComponent {
     protected readonly error = signal<string | null>(null);
     protected readonly filter = signal('');
 
+    protected readonly valueOf = valueOf;
+
     protected readonly shown = computed(() => {
         const words = this.filter().trim().toLowerCase();
         return this.tokens().filter((token) => `${token.name} ${token.userName}`.toLowerCase().includes(words));
     });
-
-    protected readonly valueOf = valueOf;
 
     constructor() {
         void this.load();

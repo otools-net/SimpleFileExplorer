@@ -7,12 +7,13 @@
  */
 
 import { CONNECTION_SETTINGS } from '../connections/connection-settings';
-import type { ServerMode } from '../core/access.models';
+import type { ServerMode } from '../core/models/access.models';
 import { TOKEN_SETTINGS } from '../tokens/token-settings';
 import { APPEARANCE_SETTINGS } from './tabs/appearance-settings';
 import { BROWSING_SETTINGS, SEARCH_SETTINGS } from './tabs/browsing-settings';
 import { EDITOR_SETTINGS, FILE_SETTINGS } from './tabs/files-settings';
 import { TAG_SETTINGS, TRACKING_SETTINGS } from './tabs/library-settings';
+import { MAIL_SETTINGS } from './tabs/mail-settings';
 import { PLAYER_SETTINGS, STREAMING_SETTINGS } from './tabs/playback-settings';
 import { THUMBNAIL_SETTINGS, TRICKPLAY_SETTINGS } from './tabs/preview-settings';
 import { FILE_TYPE_SETTINGS, INDEXING_SETTINGS, SKIPPED_SETTINGS } from './tabs/scanning-settings';
@@ -130,6 +131,13 @@ export const SIMPLE_SETTINGS: ReadonlySet<string> = new Set([
     'connections.enabled',
     'connections.providers',
     'connections.levels',
+    'mail.transport',
+    'mail.fromAddress',
+    'mail.host',
+    'mail.port',
+    'mail.userName',
+    'mail.resetFor',
+    'publicAddress',
 ]);
 
 /** The tabs, in the order of the administration page; each one's file says what it holds. */
@@ -148,6 +156,7 @@ export const TABS: SettingTab[] = [
     TASK_SETTINGS,
     LOG_SETTINGS,
     STARTUP_SETTINGS,
+    MAIL_SETTINGS,
     CONNECTION_SETTINGS,
     TAG_SETTINGS,
     EDITOR_SETTINGS,
@@ -156,15 +165,17 @@ export const TABS: SettingTab[] = [
     TOKEN_SETTINGS,
 ];
 
+/** The value at a dotted key (`reading.theme`); undefined when a part is missing. */
 export function getValue(values: unknown, key: string): unknown {
     return key
         .split('.')
         .reduce<unknown>((value, part) => (value as Record<string, unknown> | undefined)?.[part], values);
 }
 
+/** Sets the value at a dotted key; its parent objects must exist. */
 export function setValue(values: Record<string, unknown>, key: string, value: unknown): void {
     const parts = key.split('.');
-    const last = parts.pop()!;
+    const last = parts.pop() ?? key;
     const parent = parts.reduce<unknown>((target, part) => (target as Record<string, unknown>)[part], values);
     (parent as Record<string, unknown>)[last] = value;
 }

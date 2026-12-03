@@ -7,7 +7,7 @@
     Linux: an AppImage (artifacts/SFE-<version>-x86_64.AppImage). The .NET part is published here, the image is
     packed and tested in WSL (build/linux/make-appimage.sh, build/linux/smoke-test.sh). On a Linux machine, use
     build/build.sh instead.
-    Every target also packs the C# client library (artifacts/Sfe.Client.<version>.nupkg and its symbols .snupkg).
+    Every target also packs the C# client library (artifacts/Otools.Net.Sfe.Client.<version>.nupkg and its symbols .snupkg).
     Needs the .NET 10 SDK and Node.js (npm builds the web client); for Linux also WSL with curl (appimagetool is
     downloaded once into artifacts/tools).
 .EXAMPLE
@@ -90,8 +90,8 @@ $results = @()
 Invoke-Native 'Pack Sfe.Client' {
     dotnet pack $clientProject -c Release "-p:Version=$Version" -o $artifacts --nologo
 }
-$results += Join-Path $artifacts "Sfe.Client.$Version.nupkg"
-$results += Join-Path $artifacts "Sfe.Client.$Version.snupkg"
+$results += Join-Path $artifacts "Otools.Net.Sfe.Client.$Version.nupkg"
+$results += Join-Path $artifacts "Otools.Net.Sfe.Client.$Version.snupkg"
 
 if ($Target -in 'all', 'windows') {
     $publish = Publish-Portable 'win-x64'

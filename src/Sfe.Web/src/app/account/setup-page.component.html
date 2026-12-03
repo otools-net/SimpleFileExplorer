@@ -14,23 +14,24 @@
         <a class="setup-help" href="help?page=first-start.md" target="_blank"
            title="Open the help about the first start in a new tab." i18n-title i18n>Help</a>
     </header>
+    @let setup = info();
     @if (loadError(); as error) {
         <p class="form-error" role="alert" i18n>Could not reach the server: {{ error }}</p>
         <button type="button" class="button" title="Ask the server again" i18n-title (click)="load()" i18n
         >Try again</button>
-    } @else if (!info()) {
+    } @else if (!setup) {
         <div class="tag-loading"><span class="spinner"></span></div>
-    } @else if (!info()!.codeConfigured && !codeFree()) {
+    } @else if (!setup.codeConfigured && !codeFree()) {
         <div class="account-steps">
             <p i18n>
                 SFE has no administrator yet. So that only the person running the server can create one, the server
-                first needs a <strong>setup code</strong> of at least {{ info()!.minimumCodeLength }} characters, given
+                first needs a <strong>setup code</strong> of at least {{ setup.minimumCodeLength }} characters, given
                 in its environment. This page then asks for it.
             </p>
             <sfe-setup-code-steps
-                [hosting]="info()!.hosting"
-                [minimumCodeLength]="info()!.minimumCodeLength"
-                [codeTooShort]="info()!.codeTooShort"
+                [hosting]="setup.hosting"
+                [minimumCodeLength]="setup.minimumCodeLength"
+                [codeTooShort]="setup.codeTooShort"
             />
             <p class="field-hint" i18n>Pick a long code nobody can guess. After the setup, it's only asked for again to
             confirm an update after an upgrade.</p>
@@ -62,7 +63,7 @@
                     }
                 } @else {
                     <form class="account-form" novalidate (submit)="checkCode($event)">
-                        @if (info()!.recover) {
+                        @if (setup.recover) {
                             <p i18n>
                                 The server is in recovery mode. Enter the setup code, then either the name of a local
                                 administrator to give them a new password, or a new name to add an administrator.
@@ -88,7 +89,7 @@
                                 aria-describedby="setup-code-hint"
                             >
                             <span class="field-hint" id="setup-code-hint">
-                                @if (info()!.codeGenerated) {
+                                @if (setup.codeGenerated) {
                                     <ng-container i18n>SFE made this code when it started.
                                     {{ codeWhere() }}</ng-container>
                                 } @else {
@@ -125,6 +126,7 @@
                         change all of it later in Administration › System › Installation, except going back from
                         External to Local.
                     </p>
+                    <!-- The library step comes after the code (or the server's own computer) gave both. -->
                     <sfe-installation-form [token]="token()!" [initial]="installation()!" [setup]="true" />
                     <div class="wizard-actions">
                         @if (!codeFree()) {
@@ -150,7 +152,7 @@
             }
             @case ('account') {
                 <form class="account-form" novalidate (submit)="submit($event)">
-                    @if (info()!.recover) {
+                    @if (setup.recover) {
                         <p i18n>Enter the name of a local administrator to give them a new password, or a new name to
                         add an administrator.</p>
                     } @else {
@@ -205,7 +207,7 @@
                             class="field-hint"
                             id="setup-password-hint"
                             i18n
-                        >At least {{ info()!.minimumPasswordLength }} characters.</span>
+                        >At least {{ setup.minimumPasswordLength }} characters.</span>
                         @if (errors()['password']; as error) {
                             <span class="field-error">{{ error }}</span>
                         }
@@ -224,7 +226,7 @@
                             <span class="field-error" i18n>The two passwords differ.</span>
                         }
                     </div>
-                    @if (!info()!.recover) {
+                    @if (!setup.recover) {
                         <div class="field">
                             <label class="field-label" for="setup-library" i18n>Name of the first space</label>
                             <input
@@ -272,13 +274,13 @@
                         <button
                             type="button"
                             class="button"
-                            [title]="info()!.recover ? backToCode : backToLibrary"
-                            (click)="step.set(info()!.recover ? 'code' : 'library')"
+                            [title]="setup.recover ? backToCode : backToLibrary"
+                            (click)="step.set(setup.recover ? 'code' : 'library')"
                             i18n
                         >Back</button>
                         <button type="submit" class="button primary" [title]="submitTitle()"
                                 [disabled]="busy() || mismatch() || !userName().trim() || !password()">
-                            @if (info()!.recover) {
+                            @if (setup.recover) {
                                 <ng-container i18n>Restore the administrator</ng-container>
                             } @else {
                                 <ng-container i18n>Create the administrator</ng-container>

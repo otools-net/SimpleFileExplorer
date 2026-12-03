@@ -1,11 +1,11 @@
-/* ---------- The getting-started checklist (admin/getting-started) on the administration overview ---------- */
+/* The getting-started checklist (admin/getting-started) on the administration overview */
 
 .getting-started {
     display: flex;
     flex-direction: column;
     gap: 8px;
     padding: 14px 16px;
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+    border: 1px solid var(--accent-border);
     border-radius: var(--radius);
     background: var(--surface);
 }

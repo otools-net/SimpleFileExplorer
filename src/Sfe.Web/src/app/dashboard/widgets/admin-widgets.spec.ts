@@ -1,7 +1,7 @@
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { KeepAliveFolder } from '../../admin/admin.models';
-import { TaskInfo, TaskRunSummary } from '../../core/task.models';
+import { TaskInfo, TaskRunSummary } from '../../core/models/task.models';
 import { ScanStatus } from '../../library/library.models';
 import { ApiMock, loadConfig, mockApi, settle, testProviders } from '../../../testing/fakes';
 import { KeepAliveWidgetComponent } from './keep-alive-widget.component';

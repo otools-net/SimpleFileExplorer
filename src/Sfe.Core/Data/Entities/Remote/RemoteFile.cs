@@ -12,12 +12,16 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class RemoteFile : ISearchableFile<RemoteFile>
 {
+    /// <summary>The row's id.</summary>
     public long Id { get; set; }
 
     /// <summary>The connection (server-wide id, in the accounts' database: no foreign key).</summary>
     public int ConnectionId { get; set; }
 
+    /// <summary>The folder it is in.</summary>
     public long DirectoryId { get; set; }
+
+    /// <summary>The folder it is in.</summary>
     public RemoteDirectory? Directory { get; set; }
 
     /// <summary>The provider's id of the file, stable across renames; null when it gives none.</summary>
@@ -44,6 +48,7 @@ public sealed class RemoteFile : ISearchableFile<RemoteFile>
     /// </summary>
     public string? NameKey { get; set; }
 
+    /// <inheritdoc/>
     public long Size { get; set; }
 
     /// <summary>UTC, as the provider tells it (Dropbox: the date on its server).</summary>
@@ -73,6 +78,7 @@ public sealed class RemoteFile : ISearchableFile<RemoteFile>
     /// <summary>Gone at the provider: deleted at the end of the sync unless its id comes back.</summary>
     public bool Removed { get; set; }
 
+    /// <summary>Its tags.</summary>
     public List<RemoteFileTag> TagLinks { get; set; } = [];
 
     /// <summary>The search sorts names by their natural key, as the listings do (<see cref="NameKey"/>).</summary>
@@ -81,10 +87,13 @@ public sealed class RemoteFile : ISearchableFile<RemoteFile>
     /// <summary>Rows indexed before <see cref="NameKey"/> existed have none until a sync fills it.</summary>
     public static bool SortNameMayBeMissing => true;
 
+    /// <inheritdoc/>
     public static Expression<Func<RemoteFile, bool>> IsTagged { get; } = f => f.TagLinks.Any();
 
+    /// <inheritdoc/>
     public static Expression<Func<RemoteFile, bool>> HasAnyTag(int[] ids) =>
         f => f.TagLinks.Any(l => ids.Contains(l.TagId));
 
+    /// <inheritdoc/>
     public override string ToString() => DisplayPath;
 }

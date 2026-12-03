@@ -10,12 +10,12 @@ import {
 } from '@angular/core';
 import { fieldErrors, toggled } from '../access/access-parts';
 import { RightDefinition } from '../access/access.models';
-import { Api } from '../core/api.service';
-import { AccessTokenInfo } from '../core/access-token.models';
+import { Api } from '../core/api/api.service';
+import { AccessTokenInfo } from '../core/models/access-token.models';
 import { ConfigService } from '../core/config.service';
 import { copyText } from '../core/copy-path.service';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { checkedOf, valueOf } from '../shared/events';
 import { SheetComponent } from '../shared/sheet.component';
 import { expiryChoices, expiryOf, rightAreas, tokensConfig } from './token-parts';
@@ -40,6 +40,7 @@ export class TokenCreateComponent {
     private readonly api = inject(Api);
     private readonly config = inject(ConfigService);
     private readonly toasts = inject(ToastService);
+
     protected readonly sheet = viewChild.required<SheetComponent>('sheet');
 
     readonly created = output<AccessTokenInfo>();
@@ -50,12 +51,16 @@ export class TokenCreateComponent {
     protected readonly tenantId = signal<number | null>(null);
     protected readonly everyRight = signal(true);
     protected readonly chosen = signal<ReadonlySet<string>>(new Set());
-    protected readonly catalog = signal<RightDefinition[] | null>(null);
+    private readonly catalog = signal<RightDefinition[] | null>(null);
     protected readonly errors = signal<Record<string, string>>({});
     protected readonly problem = signal<string | null>(null);
     protected readonly saving = signal(false);
     /** The whole token, shown once after it was made. */
     protected readonly secret = signal<string | null>(null);
+
+    protected readonly valueOf = valueOf;
+    protected readonly checkedOf = checkedOf;
+
     protected readonly heading = computed(() =>
         this.secret() ? $localize`Your new token` : $localize`New access token`,
     );
@@ -63,9 +68,6 @@ export class TokenCreateComponent {
     protected readonly choices = computed(() => expiryChoices(tokensConfig(this.config.config())?.maxLifetimeDays));
     protected readonly tenants = computed(() => this.config.config()?.tenants ?? []);
     protected readonly areas = computed(() => rightAreas(this.config.config()?.rights ?? [], this.catalog()));
-
-    protected readonly valueOf = valueOf;
-    protected readonly checkedOf = checkedOf;
 
     constructor() {
         inject(DestroyRef).onDestroy(() => this.forget());

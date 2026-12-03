@@ -1,0 +1,141 @@
+@if (status(); as status) {
+    @if (!status.canSet) {
+        <p class="muted" i18n>
+            Your account comes from a sign-in directory, so an administrator sets its e-mail address.
+        </p>
+    } @else {
+        @if (status.email; as email) {
+            <p class="own-email-current"><ng-container i18n>Your address:</ng-container>
+                <strong translate="no">{{ email }}</strong></p>
+        } @else {
+            <p class="own-email-current" i18n>You have no e-mail address yet.</p>
+        }
+        <p class="field-hint" i18n>
+            SFE sends the messages about your account to this address, such as the code that resets a forgotten
+            password, and a notice when your address changes.
+        </p>
+
+        @if (status.pending; as pending) {
+            <form class="access-form account-password own-email-code" novalidate (submit)="confirm($event)">
+                <p i18n>
+                    SFE sent a code to <strong translate="no">{{ pending }}</strong>. Type the code here before
+                    {{ formatTime(status.pendingUntil!) }}. Until you type it, your address stays as it is.
+                </p>
+                <div class="field">
+                    <label class="field-label" for="own-email-code" i18n>Code from the message</label>
+                    <input
+                        id="own-email-code"
+                        type="text"
+                        autocomplete="one-time-code"
+                        autocapitalize="characters"
+                        spellcheck="false"
+                        [value]="code()"
+                        (input)="code.set(valueOf($event))"
+                    >
+                    <span class="field-hint" i18n>If the message doesn't arrive, look in the spam folder. After a
+                        minute, you can give the address again to get a new code.</span>
+                    @if (errors()['code']; as error) {
+                        <span class="field-error">{{ error }}</span>
+                    }
+                </div>
+                <div class="access-actions">
+                    <button type="submit" class="button primary" [disabled]="busy() || !code()" i18n>Confirm</button>
+                </div>
+            </form>
+        }
+
+        @switch (mode()) {
+            @case ('change') {
+                <form class="access-form account-password" novalidate (submit)="begin($event)">
+                    <div class="field">
+                        <label class="field-label" for="own-email-new" i18n>New address</label>
+                        <input
+                            id="own-email-new"
+                            type="email"
+                            autocomplete="email"
+                            autocapitalize="none"
+                            spellcheck="false"
+                            [value]="email()"
+                            (input)="email.set(valueOf($event))"
+                        >
+                        @if (errors()['email']; as error) {
+                            <span class="field-error">{{ error }}</span>
+                        }
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="own-email-password" i18n>Current password</label>
+                        <input
+                            id="own-email-password"
+                            type="password"
+                            autocomplete="current-password"
+                            [value]="password()"
+                            (input)="password.set(valueOf($event))"
+                        >
+                        @if (errors()['password']; as error) {
+                            <span class="field-error">{{ error }}</span>
+                        }
+                    </div>
+                    <div class="access-actions">
+                        <button
+                            type="submit"
+                            class="button primary"
+                            [disabled]="busy() || !email() || !password()"
+                            i18n
+                        >Send a code</button>
+                        <button type="button" class="button" (click)="cancel()" i18n>Cancel</button>
+                    </div>
+                </form>
+            }
+            @case ('remove') {
+                <form class="access-form account-password" novalidate (submit)="remove($event)">
+                    <p i18n>If you have no address, only an administrator can reset a forgotten password.</p>
+                    <div class="field">
+                        <label class="field-label" for="own-email-remove-password" i18n>Current password</label>
+                        <input
+                            id="own-email-remove-password"
+                            type="password"
+                            autocomplete="current-password"
+                            [value]="password()"
+                            (input)="password.set(valueOf($event))"
+                        >
+                        @if (errors()['password']; as error) {
+                            <span class="field-error">{{ error }}</span>
+                        }
+                    </div>
+                    <div class="access-actions">
+                        <button type="submit" class="button" [disabled]="busy() || !password()" i18n>Remove</button>
+                        <button type="button" class="button" (click)="cancel()" i18n>Cancel</button>
+                    </div>
+                </form>
+            }
+            @default {
+                @if (status.mailOn) {
+                    <div class="access-actions">
+                        <button type="button" class="button" (click)="open('change')">
+                            @if (status.pending) {
+                                <ng-container i18n>Use another address…</ng-container>
+                            } @else if (status.email) {
+                                <ng-container i18n>Change…</ng-container>
+                            } @else {
+                                <ng-container i18n>Add an address…</ng-container>
+                            }
+                        </button>
+                        @if (status.email) {
+                            <button type="button" class="button" (click)="open('remove')" i18n>Remove…</button>
+                        }
+                    </div>
+                } @else {
+                    <p class="field-hint" i18n>
+                        This server doesn't send e-mail, so it can't check a new address. Ask an administrator to set
+                        your address.
+                    </p>
+                    @if (status.email) {
+                        <div class="access-actions">
+                            <button type="button" class="button" (click)="open('remove')" i18n>Remove…</button>
+                        </div>
+                    }
+                }
+            }
+        }
+    }
+}

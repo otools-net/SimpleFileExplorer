@@ -1,4 +1,4 @@
-# Sfe.Client
+# Otools.Net.Sfe.Client
 
 The C# client of the HTTP API (v1) of **SFE — Simple File Explorer**: list, read, upload, move, copy and delete the
 files of an SFE server and of its connections (Dropbox…), search its index and tag files, without knowing routes,

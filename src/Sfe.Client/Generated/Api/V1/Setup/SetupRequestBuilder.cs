@@ -34,7 +34,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Setup
         {
         }
         /// <summary>
-        /// Whether the server still needs its first administrator, and whether its environment gives the setup code.
+        /// `hosting` is told only while the setup can be used (`available`) or to a signed-in caller; otherwise `other`.
         /// </summary>
         /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.SetupInfo"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -77,7 +77,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Setup
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.SessionInfo>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.SessionInfo.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Whether the server still needs its first administrator, and whether its environment gives the setup code.
+        /// `hosting` is told only while the setup can be used (`available`) or to a signed-in caller; otherwise `other`.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

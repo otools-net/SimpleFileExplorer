@@ -10,6 +10,7 @@ public sealed class ConnectionIndexLocks
 {
     private readonly ConcurrentDictionary<int, SemaphoreSlim> _locks = new();
 
+    /// <summary>Waits for the connection's turn; disposing what it gives lets the next writer in.</summary>
     public async Task<IDisposable> EnterAsync(int connectionId, CancellationToken cancellationToken)
     {
         var gate = _locks.GetOrAdd(connectionId, _ => new SemaphoreSlim(1, 1));

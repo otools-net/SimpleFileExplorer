@@ -1,6 +1,11 @@
 using Microsoft.AspNetCore.Authentication;
 using Otools.Net.Sfe.Api.Maintenance;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Api.Security.BearerAccess;
+using Otools.Net.Sfe.Api.Security.InstallChecks;
+using Otools.Net.Sfe.Api.Security.RightChecks;
+using Otools.Net.Sfe.Api.Security.SessionCookies;
+using Otools.Net.Sfe.Core.Access.RightSets;
+using Otools.Net.Sfe.Core.Access.ServerSetup;
 
 namespace Otools.Net.Sfe.Api.Security;
 
@@ -24,10 +29,16 @@ namespace Otools.Net.Sfe.Api.Security;
 /// </summary>
 public sealed class RequestGuard(RequestDelegate next)
 {
+    /// <summary>The header the client sends with every API request.</summary>
     public const string Header = "X-SFE-Request";
+
+    /// <summary>The problem type of a request before the setup.</summary>
     public const string SetupRequiredType = ProblemTypes.SetupRequired;
+
+    /// <summary>The problem type of a request before the update.</summary>
     public const string MigrationRequiredType = ProblemTypes.MigrationRequired;
 
+    /// <summary>Refuses what the guard refuses, else hands the request on.</summary>
     public async Task InvokeAsync(
         HttpContext context,
         SetupService setup,
@@ -37,69 +48,15 @@ public sealed class RequestGuard(RequestDelegate next)
     )
     {
         var path = context.Request.Path;
-        var api = ApiRoutes.IsApi(path);
         if (!ApiRoutes.IsApiOrDocument(path))
         {
             await next(context);
             return;
         }
 
-        if (api && LacksRequestHeader(context.Request))
+        if (await RefusalAsync(context, setup, migration, configuration) is { } refusal)
         {
-            await TypedResults
-                .Problem(
-                    $"Requests changing something need the {Header} header.",
-                    statusCode: StatusCodes.Status400BadRequest
-                )
-                .ExecuteAsync(context);
-            return;
-        }
-
-        await migration.RetryIfUnavailableAsync(context.RequestAborted);
-        if (migration.IsBlocking && !ApiRoutes.IsMigration(path))
-        {
-            await TypedResults
-                .Problem(
-                    "SFE is waiting for its update: open the app to update it.",
-                    statusCode: StatusCodes.Status503ServiceUnavailable,
-                    type: MigrationRequiredType
-                )
-                .ExecuteAsync(context);
-            return;
-        }
-
-        if (
-            !ApiRoutes.IsServerEntry(path)
-            && !ApiRoutes.IsHelp(path)
-            && await setup.IsRequiredAsync(context.RequestAborted)
-        )
-        {
-            await TypedResults
-                .Problem(
-                    "The server has no administrator yet: open the app to set it up.",
-                    statusCode: StatusCodes.Status503ServiceUnavailable,
-                    type: SetupRequiredType
-                )
-                .ExecuteAsync(context);
-            return;
-        }
-
-        // A Local server answers its own computer only. The setup, the session (to sign in as the server's
-        // administrator), the installation page (with the setup code, to switch to External) and the update page stay
-        // open: an install upgraded to Local while used from elsewhere is set to External from there.
-        if (
-            ServerModes.IsLocal(configuration)
-            && !LocalVisitor.IsOnThisComputer(context)
-            && !ApiRoutes.IsServerEntry(path)
-        )
-        {
-            await TypedResults
-                .Problem(
-                    "SFE is in Local mode: it only answers its own computer (http://localhost).",
-                    statusCode: StatusCodes.Status403Forbidden,
-                    type: ServerModes.LocalOnlyType
-                )
-                .ExecuteAsync(context);
+            await refusal.ExecuteAsync(context);
             return;
         }
 
@@ -113,6 +70,68 @@ public sealed class RequestGuard(RequestDelegate next)
         }
 
         await next(context);
+    }
+
+    /// <summary>
+    /// The first check refusing the request, in this order: the header of a change, the update waited for, the setup
+    /// not done, a Local server asked by another computer; null when none does.
+    /// </summary>
+    private static async Task<IResult?> RefusalAsync(
+        HttpContext context,
+        SetupService setup,
+        MigrationCoordinator migration,
+        IConfiguration configuration
+    )
+    {
+        var path = context.Request.Path;
+        if (ApiRoutes.IsApi(path) && LacksRequestHeader(context.Request))
+        {
+            return TypedResults.Problem(
+                $"Requests changing something need the {Header} header.",
+                statusCode: StatusCodes.Status400BadRequest
+            );
+        }
+
+        await migration.RetryIfUnavailableAsync(context.RequestAborted);
+        if (migration.IsBlocking && !ApiRoutes.IsMigration(path))
+        {
+            return TypedResults.Problem(
+                "SFE is waiting for its update: open the app to update it.",
+                statusCode: StatusCodes.Status503ServiceUnavailable,
+                type: MigrationRequiredType
+            );
+        }
+
+        if (
+            !ApiRoutes.IsServerEntry(path)
+            && !ApiRoutes.IsHelp(path)
+            && await setup.IsRequiredAsync(context.RequestAborted)
+        )
+        {
+            return TypedResults.Problem(
+                "The server has no administrator yet: open the app to set it up.",
+                statusCode: StatusCodes.Status503ServiceUnavailable,
+                type: SetupRequiredType
+            );
+        }
+
+        // A Local server answers its own computer only. The setup, the session (to sign in as the server's
+        // administrator), the installation page (with the setup code, to switch to External) and the update page stay
+        // open: an install upgraded to Local while used from elsewhere is set to External from there.
+        if (
+            !ServerModes.IsLocal(configuration)
+            || LocalVisitor.IsOnThisComputer(context)
+            || ApiRoutes.IsServerEntry(path)
+        )
+        {
+            return null;
+        }
+
+        return TypedResults.Problem(
+            "SFE is in Local mode: it only answers its own computer (http://localhost).",
+            statusCode: StatusCodes.Status403Forbidden,
+            type: ServerModes.LocalOnlyType
+        );
     }
 
     /// <summary>

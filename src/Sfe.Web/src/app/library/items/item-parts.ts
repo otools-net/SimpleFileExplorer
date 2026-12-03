@@ -4,7 +4,7 @@ import { ConfigService } from '../../core/config.service';
 import { BEING_WRITTEN, BEING_WRITTEN_TITLE, isPartial } from '../../files/partial-files';
 import { percentOf, WritingProgress } from '../../files/writing-progress';
 import { formatSize } from '../../core/format';
-import { LibraryItem } from '../../core/models';
+import { LibraryItem } from '../../core/models/models';
 import { HighlightComponent } from '../../shared/highlight.component';
 import { IconComponent } from '../../shared/icon.component';
 import { TagChipComponent } from '../../tags/tag-chip.component';
@@ -39,15 +39,18 @@ export const NOT_INDEXED = $localize`Not indexed yet: search, tags and duplicate
     `,
 })
 export class PartialMarkComponent {
-    readonly item = input.required<LibraryItem>();
     private readonly writing = inject(WritingProgress);
+
+    readonly item = input.required<LibraryItem>();
+
+    protected readonly label = BEING_WRITTEN;
+
     protected readonly partial = computed(() => isPartial(this.item()));
     private readonly progress = computed(() => (this.partial() ? this.writing.of(this.item().path) : undefined));
     protected readonly percent = computed(() => {
         const progress = this.progress();
         return progress ? percentOf(progress) : null;
     });
-    protected readonly label = BEING_WRITTEN;
     /** How far it is (written of its size), then what the mark means. */
     protected readonly title = computed(() => {
         const progress = this.progress();
@@ -81,9 +84,10 @@ export class PartialMarkComponent {
     `,
 })
 export class ItemTagsComponent {
-    readonly item = input.required<LibraryItem>();
     protected readonly actions = inject(ItemActions);
     protected readonly tagMenu = inject(TagMenu);
+
+    readonly item = input.required<LibraryItem>();
 
     protected findTitle(tag: string): string {
         return $localize`Find the files tagged “${tag}:tag:”.`;
@@ -104,10 +108,13 @@ export class ItemTagsComponent {
     `,
 })
 export class SelectBoxComponent {
-    readonly item = input.required<LibraryItem>();
     protected readonly store = inject(ListingStore);
-    protected readonly selected = computed(() => this.store.selection().has(this.item().path));
+
+    readonly item = input.required<LibraryItem>();
+
     protected readonly hint = $localize`Select it (Shift-click selects a range).`;
+
+    protected readonly selected = computed(() => this.store.selection().has(this.item().path));
     protected readonly label = computed(() => $localize`Select “${this.item().name}:name:”`);
 }
 
@@ -127,11 +134,14 @@ export class SelectBoxComponent {
     template: `<svg sfeIcon="tag"></svg>`,
 })
 export class TagButtonComponent {
-    readonly sfeTagButton = input.required<LibraryItem>();
-    protected readonly hint = $localize`See or change the tags of this file.`;
-    protected readonly label = computed(() => $localize`Tags of “${this.sfeTagButton().name}:name:”`);
     protected readonly actions = inject(ItemActions);
     protected readonly store = inject(ListingStore);
+
+    readonly sfeTagButton = input.required<LibraryItem>();
+
+    protected readonly hint = $localize`See or change the tags of this file.`;
+
+    protected readonly label = computed(() => $localize`Tags of “${this.sfeTagButton().name}:name:”`);
 }
 
 /** The folder of a search result, linking to it. */
@@ -155,11 +165,13 @@ export class TagButtonComponent {
     `,
 })
 export class ItemFolderComponent {
-    readonly item = input.required<LibraryItem>();
-    readonly pattern = input<RegExp | null>(null);
     protected readonly store = inject(ListingStore);
     protected readonly folder = inject(FolderMenu);
     private readonly config = inject(ConfigService);
+
+    readonly item = input.required<LibraryItem>();
+    readonly pattern = input<RegExp | null>(null);
+
     protected readonly name = computed(() => this.item().directory || this.config.config()?.rootName || '');
     protected readonly title = computed(() => $localize`Open the folder “${this.name()}:name:”.`);
 }
@@ -180,8 +192,10 @@ export class ItemFolderComponent {
     `,
 })
 export class LockMarkComponent {
-    readonly item = input.required<LibraryItem>();
     private readonly store = inject(ListingStore);
     private readonly config = inject(ConfigService);
+
+    readonly item = input.required<LibraryItem>();
+
     protected readonly lock = computed(() => itemLock(this.store.listing(), this.item(), this.config.place() !== null));
 }

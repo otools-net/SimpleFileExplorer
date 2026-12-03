@@ -62,8 +62,6 @@ export interface ParsedQuery {
     notes: Segment[][];
 }
 
-/* ---------- Parsing (see SearchQuery.Parse) ---------- */
-
 /**
  * A group lists its clauses in the order they were first typed: one `text` clause for all the words (included and
  * excluded), one `extension` clause for all the included extensions (they are OR-ed) and one for the excluded ones,
@@ -91,6 +89,7 @@ here it is searched as a character.`,
     return { fullPath, groups, notes };
 }
 
+/** The trimmed, non-empty parts of `value` between separators that aren't inside quotes. */
 export function splitOutsideQuotes(value: string, separator: string): string[] {
     const parts: string[] = [];
     let start = 0;

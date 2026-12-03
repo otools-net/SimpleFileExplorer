@@ -81,7 +81,8 @@ External):
      TVs, other computers; everyone still signs in), and the port. This one applies once SFE is started again.
    - **ffmpeg** (optional): whether it was found; to add it, download it from [ffmpeg.org](https://ffmpeg.org/), unzip
      it and pick its folder. Without it there are no video thumbnails, trickplay, video durations or converted videos.
-3. **Administrator**: name, display name, password, and the name of the first **space** (your library, its index, tags
+3. **Administrator**: name, display name, password (at least 12 characters, not one of the most used passwords), and
+   the name of the first **space** (your library, its index, tags
    and settings; more spaces come later in [Spaces & accounts](administration/spaces-and-accounts.md)). For the
    portable package and the AppImage set up as Local, **Sign me in when SFE starts on this computer** turns on
    [fast sign-in](#fast-sign-in).
@@ -128,7 +129,8 @@ itself got locked (guesses from many addresses, 50 by default) or you forgot the
 page, without restarting anything:
 
 1. **Recover the account** under the sign-in form; enter the administrator's name and **Show a recovery code on the
-   server**.
+   server**. If the server sends e-mail, the link is **Reset the password** instead: click it, then **Other ways back
+   in** ([Signing in](user-guide/signing-in.md#locked-out-or-forgot-the-password)).
 2. The code appears where SFE runs, as the [setup code](#the-setup-code) does: its console window or the service's
    output, and the file `recovery-code.txt` beside `setup-code.txt` in SFE's data folder (for a Windows service).
    Only whoever runs the server can read it, which is what it proves.

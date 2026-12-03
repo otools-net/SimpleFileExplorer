@@ -93,11 +93,22 @@ public static class ProblemTypes
     /// <summary>409: a retry of a job with nothing left to start again.</summary>
     public const string NothingToRetry = "nothing-to-retry";
 
+    /// <summary>
+    /// 403: an administrator who set this account's password asked for a new one: it changes it first
+    /// (<c>PUT session/password</c>).
+    /// </summary>
+    public const string PasswordChangeRequired = "password-change-required";
+
     /// <summary>409: the file is read-only; it is not saved over.</summary>
     public const string ReadOnly = "read-only";
 
     /// <summary>409: a scan of the library runs; try again once it ends.</summary>
     public const string ScanRunning = "scan-running";
+
+    /// <summary>
+    /// 403: the server requires a second step at sign-in of this account, which hasn't turned one on yet.
+    /// </summary>
+    public const string SecondStepRequired = "second-step-required";
 
     /// <summary>403: a route for signed-in sessions only, called with an access token.</summary>
     public const string SessionOnly = "session-only";
@@ -146,8 +157,10 @@ public static class ProblemTypes
         NotProtected,
         NotText,
         NothingToRetry,
+        PasswordChangeRequired,
         ReadOnly,
         ScanRunning,
+        SecondStepRequired,
         SessionOnly,
         SetupRequired,
         TenantChanged,

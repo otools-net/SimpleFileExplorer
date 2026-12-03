@@ -6,15 +6,31 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
-using Otools.Net.Sfe.Api.Endpoints;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Api.Endpoints.Sessions;
+using Otools.Net.Sfe.Api.Security.BearerAccess;
+using Otools.Net.Sfe.Api.Security.ExposureChecks;
+using Otools.Net.Sfe.Api.Security.InstallChecks;
+using Otools.Net.Sfe.Api.Security.PlayerLinks;
+using Otools.Net.Sfe.Api.Security.ProtectedSecrets;
+using Otools.Net.Sfe.Api.Security.RateLimits;
+using Otools.Net.Sfe.Api.Security.RightChecks;
+using Otools.Net.Sfe.Api.Security.ServedFiles;
+using Otools.Net.Sfe.Api.Security.SessionCookies;
+using Otools.Net.Sfe.Api.Security.SignInSteps;
+using Otools.Net.Sfe.Core.Access.ServerSetup;
+using Otools.Net.Sfe.Core.Access.TwoStep;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Accounts;
 using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Api.Security;
 
+/// <summary>Registers the services of sign-in, sessions, rights and the request guards.</summary>
 public static class SecurityServiceCollectionExtensions
 {
+    /// <summary>The most proxies in a row <see cref="SecurityOptions.ForwardLimit"/> may name.</summary>
+    private const int MaxForwardLimit = 10;
+
     /// <summary>
     /// Sign-in cookie, rights, and the keys signing both the cookie and the external players' links. Media are loaded
     /// by <c>&lt;img&gt;</c> and <c>&lt;video&gt;</c>, which send cookies but no other credentials: hence a cookie.
@@ -47,10 +63,20 @@ public static class SecurityServiceCollectionExtensions
 
         AddForwardedHeaders(services, security);
         services.AddSingleton<SignInThrottle>();
+        services.AddSingleton<RecoveryNotices>();
+        services.AddSingleton<PasswordResetLimits>();
+        services.AddSingleton<PasswordResetRequests>();
+        services.AddSingleton<KnownDevices>();
+        services.AddSingleton<SessionRows>();
+        services.AddSingleton<ISecondStepProtector, SecondStepSecrets>();
+        services.AddSingleton<SecondStepTickets>();
+        services.AddSingleton<ProviderSignInLimit>();
         services.AddSingleton<AppPolicySource>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<FastSignIn>();
         services.AddSingleton<LocalSetupLink>();
+        services.AddSingleton<UnannouncedProxy>();
+        services.AddSingleton<ExposureCheck>();
         services.AddSingleton<CatalogBuildLimits>();
 
         AddRateLimits(services, security);
@@ -69,6 +95,7 @@ public static class SecurityServiceCollectionExtensions
         TryCreatePrivate(keys);
         services.AddDataProtection().SetApplicationName("SFE").PersistKeysToFileSystem(new DirectoryInfo(keys));
         services.AddSingleton<Otools.Net.Sfe.Core.Connections.ICredentialProtector, ConnectionCredentials>();
+        services.AddSingleton<Otools.Net.Sfe.Core.Mail.IMailPasswordProtector, MailPasswordProtection>();
     }
 
     /// <summary>The sign-in cookie, or the access token of a request that carries a bearer.</summary>
@@ -120,6 +147,11 @@ public static class SecurityServiceCollectionExtensions
         services.Configure<ForwardedHeadersOptions>(options =>
         {
             options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.ForwardLimit = security.ForwardLimit is >= 1 and <= MaxForwardLimit
+                ? security.ForwardLimit
+                : throw new InvalidOperationException(
+                    $"Sfe:Security:ForwardLimit: {security.ForwardLimit} is not between 1 and {MaxForwardLimit}."
+                );
             var proxies = security.TrustedProxies.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p.Trim());
             foreach (var proxy in proxies)
                 Trust(options, proxy);

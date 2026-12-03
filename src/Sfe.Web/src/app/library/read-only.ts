@@ -1,4 +1,4 @@
-import { LibraryItem, ReadOnlyReason } from '../core/models';
+import { LibraryItem, ReadOnlyReason } from '../core/models/models';
 import { ListingPage } from './library.models';
 
 /** The location bar's chip for a folder the session can't change (agents/docs/features/item-access.md). */

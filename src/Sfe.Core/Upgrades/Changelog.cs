@@ -8,6 +8,7 @@ namespace Otools.Net.Sfe.Core.Upgrades;
 /// </summary>
 public static partial class Changelog
 {
+    /// <summary>The versions of <paramref name="markdown"/>, in its order.</summary>
     public static IReadOnlyList<ChangelogEntry> Parse(string markdown)
     {
         var entries = new List<ChangelogEntry>();

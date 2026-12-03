@@ -1,5 +1,7 @@
 <div class="settings-status" aria-live="polite" [attr.data-state]="activity()?.status?.state">
-    <div class="settings-status-line"><span class="settings-status-dot"></span><span class="settings-status-text">{{ stateText() }}</span></div>
+    <div class="settings-status-line">
+        <span class="settings-status-dot"></span><span class="settings-status-text">{{ stateText() }}</span>
+    </div>
     <div
         class="trickplay-progress"
         [hidden]="activity()?.status?.state !== 'running'"
@@ -23,7 +25,10 @@
 </div>
 @for (section of sections(); track section.key) {
     <section class="trickplay-section">
-        <header><h3>{{ section.title }}</h3><span class="trickplay-count">{{ section.total ? section.total.toLocaleString() : '' }}</span></header>
+        <header>
+            <h3>{{ section.title }}</h3>
+            <span class="trickplay-count">{{ section.total ? section.total.toLocaleString() : '' }}</span>
+        </header>
         <ul class="trickplay-list">
             @for (item of section.rows; track $index) {
                 <li class="trickplay-row" [class]="item.status" [title]="item.path">

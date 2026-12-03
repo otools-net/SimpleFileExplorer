@@ -1,0 +1,239 @@
+/* Duplicates & moved files. */
+sfe-tracking-section {
+    display: block;
+}
+sfe-tracking-section .settings-status-text {
+    white-space: normal;
+}
+.settings-status[data-state='found'] .settings-status-dot {
+    background: var(--accent);
+}
+.tracking-badge {
+    min-width: 18px;
+    padding: 1px 6px;
+    border-radius: var(--radius-badge);
+    background: var(--surface-3);
+    color: var(--text);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.tracking-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.tracking-group,
+.tracking-missing {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-card);
+}
+
+.tracking-group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin-bottom: 4px;
+}
+.tracking-group-head span,
+.tracking-more,
+.tracking-sub,
+.tracking-was {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+.tracking-more {
+    margin: 4px 0 0 56px;
+}
+.tracking-sub {
+    margin: 8px 0 2px;
+}
+.tracking-list,
+.tracking-missing-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.tracking-missing-list {
+    gap: 10px;
+}
+.tracking-missing {
+    container: tracking-missing / inline-size;
+}
+
+/* A narrow missing file (a phone): Choose file… and Forget on a line of their own under its text, on the right. The
+   row wraps here too, not only on a narrow screen: a narrow column on a wider one (landscape, beside the sidebar) gave
+   the buttons the whole line, the name none, and the row ran past the screen (e2e admin.spec.ts, the trash). */
+@container tracking-missing (max-width: 480px) {
+    .tracking-missing-head {
+        flex-wrap: wrap;
+    }
+    .tracking-missing-head > .tracking-actions {
+        flex-basis: 100%;
+    }
+}
+
+.tracking-row,
+.tracking-missing-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 6px 0;
+}
+.tracking-row {
+    border-bottom: 1px solid var(--border);
+}
+.tracking-row:last-child {
+    border-bottom: 0;
+}
+.tracking-thumb {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-3);
+    color: var(--text-muted);
+    object-fit: cover;
+}
+
+.tracking-file {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+}
+.tracking-name {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--text);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+a.tracking-name:hover {
+    color: var(--accent);
+}
+.tracking-folder {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.tracking-folder .icon {
+    flex: none;
+    width: 13px;
+    height: 13px;
+}
+.tracking-folder:hover {
+    color: var(--text);
+    text-decoration: underline;
+}
+.tracking-folder,
+.tracking-was {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* A finger's size on touch screens: the name and its folder, one above the other, were 17–19 px tall. */
+@media (pointer: coarse) {
+    .tracking-name,
+    .tracking-folder {
+        padding-block: 5px;
+    }
+}
+.tracking-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 2px;
+}
+.tracking-detail {
+    flex: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+.tracking-actions {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+}
+.tracking-candidates {
+    padding-left: 56px;
+}
+.tracking-similar {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+}
+.tracking-match {
+    padding: 1px 8px;
+    border-radius: var(--radius-badge);
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tracking-match.reference {
+    background: var(--surface-3);
+    color: var(--text-muted);
+    font-weight: 500;
+}
+.tracking-media {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.tracking-row {
+    flex-wrap: wrap;
+}
+.tracking-confirm {
+    display: flex;
+    flex: 1 0 calc(100% - 56px);
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    min-width: 0;
+    margin-left: 56px;
+    padding: 8px 10px;
+    border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--border));
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+    font-size: 13px;
+}
+
+.tracking-confirm strong {
+    overflow-wrap: anywhere;
+}
+.tracking-keep {
+    max-width: 100%;
+    margin: 0 4px;
+}

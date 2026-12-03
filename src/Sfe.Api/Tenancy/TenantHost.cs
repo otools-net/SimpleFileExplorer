@@ -1,18 +1,25 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.Data.Sqlite;
+using Npgsql;
 using Otools.Net.Sfe.Core;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
+using Otools.Net.Sfe.Core.Access.PersonalPlaces;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Logs;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Accounts;
+using Otools.Net.Sfe.Core.Options.Server;
+using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Settings.Levels;
 using Otools.Net.Sfe.Core.Streaming;
 using Otools.Net.Sfe.Core.Thumbnails;
 
 namespace Otools.Net.Sfe.Api.Tenancy;
 
 /// <summary>
-/// The services of one library (<see cref="ServiceCollectionExtensions.AddSfeCore"/>): its root, index, caches and
+/// The services of one library (<see cref="Core.ServiceCollectionExtensions.AddSfeCore"/>): its root, index, caches and
 /// background workers, over the configuration with the library's own root, connection string and cache folder. What
 /// the whole server shares (the server's settings, the ffmpeg limits, the log outputs) comes from the application.
 /// </summary>
@@ -27,9 +34,13 @@ public sealed class TenantHost : IAsyncDisposable
         _workers = workers;
     }
 
+    /// <summary>The library.</summary>
     public TenantInfo Tenant { get; }
+
+    /// <summary>Its services.</summary>
     public ServiceProvider Services { get; }
 
+    /// <summary>Builds the library's services and starts its background workers.</summary>
     public static async Task<TenantHost> StartAsync(
         TenantInfo tenant,
         IServiceProvider application,
@@ -52,8 +63,13 @@ public sealed class TenantHost : IAsyncDisposable
             services.AddSingleton(output is AuditLogProvider log ? log.ForTenant(tenant.Id) : output);
         AddServerServices(services, application);
         services.AddSfeCore(tenantConfiguration, contentRootPath, tenant.Id);
-        services.AddSingleton<Core.Sync.IScheduledSyncRuns>(library =>
-            ActivatorUtilities.CreateInstance<Endpoints.ScheduledSyncRuns>(library, application, library, tenant.Id)
+        services.AddSingleton<Core.Sync.Runs.IScheduledSyncRuns>(library =>
+            ActivatorUtilities.CreateInstance<Endpoints.SyncJobs.ScheduledSyncRuns>(
+                library,
+                application,
+                library,
+                tenant.Id
+            )
         );
         services.AddSingleton<IHostedService, TrickplayWorker>();
         services.AddSingleton<IHostedService, TaskScheduleWorker>();
@@ -62,6 +78,25 @@ public sealed class TenantHost : IAsyncDisposable
         services.AddSingleton<IHostedService, ConnectionIndexWorker>();
         var provider = services.BuildServiceProvider();
 
+        await TryInitializeIndexAsync(provider, tenant, configuration, cancellationToken);
+
+        var workers = provider.GetServices<IHostedService>().ToList();
+        foreach (var worker in workers)
+            await worker.StartAsync(cancellationToken);
+        return new TenantHost(tenant, provider, workers);
+    }
+
+    /// <summary>
+    /// The library's index database created or updated (unless the configuration says not to); a failure is logged
+    /// and the library starts all the same: browsing works without the index, search and scan report the problem.
+    /// </summary>
+    private static async Task TryInitializeIndexAsync(
+        ServiceProvider provider,
+        TenantInfo tenant,
+        IConfiguration configuration,
+        CancellationToken cancellationToken
+    )
+    {
         try
         {
             var migrate = configuration
@@ -74,7 +109,6 @@ public sealed class TenantHost : IAsyncDisposable
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            // Browsing works without the index: keep serving and let search/scan report the problem.
             provider
                 .GetRequiredService<ILogger<TenantHost>>()
                 .LogError(
@@ -84,11 +118,6 @@ public sealed class TenantHost : IAsyncDisposable
                     tenant.Name
                 );
         }
-
-        var workers = provider.GetServices<IHostedService>().ToList();
-        foreach (var worker in workers)
-            await worker.StartAsync(cancellationToken);
-        return new TenantHost(tenant, provider, workers);
     }
 
     /// <summary>
@@ -101,7 +130,9 @@ public sealed class TenantHost : IAsyncDisposable
         services.AddSingleton(application.GetRequiredService<SettingLayers>());
         services.AddSingleton(application.GetRequiredService<FfmpegLimits>());
         services.AddSingleton(application.GetRequiredService<VideoStreams>());
-        services.AddSingleton(application.GetRequiredService<Otools.Net.Sfe.Core.Files.Compression.ArchiveBuildGate>());
+        services.AddSingleton(
+            application.GetRequiredService<Otools.Net.Sfe.Core.Files.Compression.Catalogs.ArchiveBuildGate>()
+        );
         // File management moves the folder rules, quick links, home folders and recent files of what it renames (the
         // accounts' database).
         services.AddSingleton(application.GetRequiredService<FolderRuleService>());
@@ -184,11 +215,19 @@ public sealed class TenantHost : IAsyncDisposable
             return sqlite.ToString();
         }
 
+        if (provider == DatabaseProvider.Postgres)
+        {
+            var postgres = new NpgsqlConnectionStringBuilder(main);
+            postgres.Database = $"{(string.IsNullOrEmpty(postgres.Database) ? "sfe" : postgres.Database)}_{slug}";
+            return postgres.ToString();
+        }
+
         var sql = new SqlConnectionStringBuilder(main);
         sql.InitialCatalog = $"{(string.IsNullOrEmpty(sql.InitialCatalog) ? "SFE" : sql.InitialCatalog)}_{slug}";
         return sql.ToString();
     }
 
+    /// <inheritdoc/>
     public async ValueTask DisposeAsync()
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));

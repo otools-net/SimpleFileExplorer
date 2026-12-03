@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
-import { FolderAccessEntry } from '../../core/access.models';
-import { Api } from '../../core/api.service';
+import { FolderAccessEntry } from '../../core/models/access.models';
+import { Api } from '../../core/api/api.service';
 import { FOLDER_LEVELS } from '../../access/folder-levels';
 import { injectWizard } from '../wizard-context';
 import { levelLabel, ShareFolderDraft } from './share-folder-draft';
@@ -39,11 +39,13 @@ import { levelLabel, ShareFolderDraft } from './share-folder-draft';
 })
 export class ShareFolderLevelStep implements OnInit {
     private readonly api = inject(Api);
+
     protected readonly wizard = injectWizard<ShareFolderDraft>();
     protected readonly levels = FOLDER_LEVELS;
-    protected readonly account = computed(() => this.wizard.draft().who?.startsWith('u') ?? false);
     /** The group's or the account's entry in who has access to the folder today. */
     private readonly today = signal<FolderAccessEntry | null>(null);
+
+    protected readonly account = computed(() => this.wizard.draft().who?.startsWith('u') ?? false);
 
     /** What the group or the account may do there today, in a sentence. */
     protected readonly now = computed(() => {

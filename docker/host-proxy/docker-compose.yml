@@ -1,0 +1,37 @@
+# SFE behind a reverse proxy that runs on the Docker host itself (nginx, Apache, Caddy… installed on the server).
+# The proxy receives https from the internet and passes the requests to http://127.0.0.1:8080.
+#   docker compose up -d
+#   docker compose logs sfe      # the setup code, the first time
+# The block to give to each proxy is in docs/administration/internet.md.
+services:
+  sfe:
+    image: ghcr.io/otools-net/sfe:latest
+    restart: unless-stopped
+    networks:
+      - sfe
+    ports:
+      # SFE's plain-http port is published on the host's loopback only. Without "127.0.0.1:", anyone on the internet
+      # could reach SFE without https, beside the proxy, because Docker's published ports pass by the host's firewall.
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - sfe-data:/data
+      # Your library. Add ":ro" at the end if SFE should only browse it.
+      - /srv/media:/library
+    environment:
+      # Seen from inside the container, the host's proxy comes from this network. SFE believes what a proxy says about
+      # each visitor (their address, https) only when the proxy is named here.
+      Sfe__Security__TrustedProxies__0: 172.30.80.0/24
+      # SFE is only used over https: the cookie is marked secure, and browsers are told to always use https.
+      Sfe__Security__RequireHttps: "true"
+      # The address where people open SFE. Password reset messages then carry a link.
+      Sfe__PublicAddress: https://files.example.com/
+
+networks:
+  sfe:
+    ipam:
+      config:
+        # If you change this network, change TrustedProxies above to match.
+        - subnet: 172.30.80.0/24
+
+volumes:
+  sfe-data:

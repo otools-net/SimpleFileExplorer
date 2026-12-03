@@ -1,7 +1,7 @@
 using System.Globalization;
 using Microsoft.Extensions.Logging;
-using Otools.Net.Sfe.Core.Options;
-using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Options.Server;
+using Otools.Net.Sfe.Core.Settings.Levels;
 
 namespace Otools.Net.Sfe.Core.Connections.Previews;
 
@@ -30,6 +30,7 @@ public sealed class ConnectionCacheStore
     private (ConnectionCacheOptions Limits, DateTimeOffset Read)? _limits;
     private long? _bytes;
 
+    /// <summary>The cache in <paramref name="folder"/>, its limits read from <paramref name="settings"/>.</summary>
     public ConnectionCacheStore(
         string folder,
         SettingLayers settings,
@@ -100,6 +101,7 @@ public sealed class ConnectionCacheStore
             _held[path] = _held.GetValueOrDefault(path) + 1;
     }
 
+    /// <summary>Lets go of a hold taken by <see cref="Hold"/>: the file may be evicted once none is left.</summary>
     public void Release(string path)
     {
         lock (_gate)

@@ -1,6 +1,6 @@
-import { ApiError } from '../core/api.service';
+import { ApiError } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { ConnectionLevelName } from '../core/config.models';
+import { ConnectionLevelName } from '../core/models/config.models';
 import { Rights } from '../core/rights';
 
 /** Why a connection's folder or search could not be shown (agents/docs/features/connection-files.md). */

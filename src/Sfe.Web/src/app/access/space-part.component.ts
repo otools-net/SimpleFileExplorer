@@ -2,7 +2,7 @@ import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { Rights } from '../core/rights';
 import { valueOf } from '../shared/events';
@@ -56,10 +56,12 @@ export class SpacePartComponent {
     protected readonly catalog = signal<RightsCatalog | null>(null);
     protected readonly loaded = signal(false);
     protected readonly error = signal<string | null>(null);
+    private readonly params = toSignal(this.route.queryParamMap, { requireSync: true });
+
+    protected readonly valueOf = valueOf;
 
     protected readonly serverWide = computed(() => this.config.can(Rights.manageTenants));
     private readonly allAccounts = computed(() => this.config.can(Rights.manageUsers));
-    private readonly params = toSignal(this.route.queryParamMap, { requireSync: true });
     protected readonly folder = computed(() => this.params().get('folder'));
     /** Every account rather than one space's: Accounts without `space`, or for a space's administrator. */
     protected readonly everyAccount = computed(
@@ -79,8 +81,6 @@ export class SpacePartComponent {
     protected readonly candidates = computed(() => (this.allAccounts() ? this.users() : this.members()));
     /** The space picked; '' for every account. */
     protected readonly picked = computed(() => (this.everyAccount() ? '' : String(this.selected()?.id ?? '')));
-
-    protected readonly valueOf = valueOf;
 
     constructor() {
         void this.loadSpaces();

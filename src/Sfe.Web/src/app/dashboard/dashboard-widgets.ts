@@ -1,5 +1,5 @@
 import { Type } from '@angular/core';
-import { ClientConfig } from '../core/config.models';
+import { ClientConfig } from '../core/models/config.models';
 import { Rights } from '../core/rights';
 
 /**
@@ -99,6 +99,7 @@ export const DASHBOARD_WIDGETS: readonly DashboardWidget[] = [
     },
 ];
 
+/** The dashboard widget of that id; undefined for one this version doesn't know. */
 export function findWidget(id: string): DashboardWidget | undefined {
     return DASHBOARD_WIDGETS.find((widget) => widget.id === id);
 }

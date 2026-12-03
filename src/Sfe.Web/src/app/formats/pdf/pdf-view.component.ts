@@ -13,8 +13,8 @@ import {
 } from '@angular/core';
 import { ConfigService } from '../../core/config.service';
 import { formatSize, joinParts } from '../../core/format';
-import { LibraryItem } from '../../core/models';
-import { readPreference, writePreference } from '../../core/preferences';
+import { LibraryItem } from '../../core/models/models';
+import { readPreference, writePreference } from '../../core/browser/preferences';
 import { Rights } from '../../core/rights';
 import { MenuEntry } from '../../menus/context-menu';
 import { OverflowItemDirective, OverflowMoreComponent, OverflowRowDirective } from '../../menus/overflow-row';
@@ -67,15 +67,15 @@ function linkViewerStyles(version: string): void {
     templateUrl: './pdf-view.component.html',
 })
 export class PdfViewComponent {
-    readonly item = input.required<LibraryItem>();
-    readonly format = input<FileFormat | null>(null);
-    /** Opened ready to be changed: PDFs are only read. */
-    readonly edit = input(false);
-
     private readonly config = inject(ConfigService);
     private readonly fileSource = inject(FILE_SOURCE);
     private readonly fileHost = inject(FILE_VIEW_HOST);
     private readonly load = inject(PDF_LOADER);
+
+    readonly item = input.required<LibraryItem>();
+    readonly format = input<FileFormat | null>(null);
+    /** Opened ready to be changed: PDFs are only read. */
+    readonly edit = input(false);
     private readonly container = viewChild.required<ElementRef<HTMLDivElement>>('container');
     private readonly frame = viewChild.required<ElementRef<HTMLDivElement>>('frame');
     private readonly findBox = viewChild<ElementRef<HTMLInputElement>>('findBox');
@@ -88,7 +88,8 @@ export class PdfViewComponent {
     protected readonly more = {
         zoom: (): MenuEntry => {
             const current = this.scaleValue();
-            const choices = [...SCALES, ...(this.customScale() ? [this.customScale()!] : [])];
+            const custom = this.customScale();
+            const choices = [...SCALES, ...(custom ? [custom] : [])];
             return {
                 id: 'zoom',
                 label: pdfTexts.zoom(choices.find((choice) => choice.value === current)?.label ?? current),
@@ -136,11 +137,12 @@ export class PdfViewComponent {
     private readonly scale = signal(1);
     protected readonly query = signal('');
     protected readonly matches = signal<PdfMatches>({ current: 0, total: 0 });
-    protected readonly matchesText = computed(() => pdfTexts.matches(this.matches().current, this.matches().total));
     protected readonly dark = signal(readPreference(PDF_DARK_KEY) === '1');
     private handle: PdfHandle | null = null;
     private answer: ((password: string | null) => void) | null = null;
     private savePage: ReturnType<typeof setTimeout> | undefined;
+
+    protected readonly matchesText = computed(() => pdfTexts.matches(this.matches().current, this.matches().total));
 
     /** The outline as a list, each heading with its depth (those under it follow it). */
     protected readonly outlineRows = computed(() => {
@@ -157,9 +159,7 @@ export class PdfViewComponent {
     /** A zoom not in the list (Ctrl+= from 300 %, a number typed): shown as its percentage. */
     protected readonly customScale = computed(() => {
         const value = this.scaleValue();
-        return SCALES.some((choice) => choice.value === value)
-            ? null
-            : { value, label: pdfTexts.scale(value) };
+        return SCALES.some((choice) => choice.value === value) ? null : { value, label: pdfTexts.scale(value) };
     });
     protected readonly downloadUrl = computed(() =>
         this.fileHost.can(Rights.download) ? this.fileSource.download(this.item()) : null,
@@ -167,12 +167,7 @@ export class PdfViewComponent {
     protected readonly details = computed(() => {
         const size = this.item().size;
         return joinParts(
-            [
-                'PDF',
-                pdfTexts.pageCount(this.pages()),
-                size ? formatSize(size) : null,
-                this.title(),
-            ],
+            ['PDF', pdfTexts.pageCount(this.pages()), size ? formatSize(size) : null, this.title()],
             '  ·  ',
         );
     });
@@ -203,6 +198,120 @@ export class PdfViewComponent {
                 resize.observe(frame);
             });
         });
+    }
+
+    protected unlock(event: Event): void {
+        event.preventDefault();
+        const answer = this.answer;
+        this.answer = null;
+        this.state.set('loading');
+        answer?.(this.passwordBox()?.nativeElement.value ?? '');
+    }
+
+    protected goTo(page: number | string): void {
+        const number = Number(page);
+        if (this.handle && Number.isFinite(number)) this.handle.goTo(number);
+    }
+
+    protected setScale(value: string): void {
+        this.scaleValue.set(value);
+        this.handle?.setScale(value);
+    }
+
+    /** One step larger or smaller than the scale shown now (whatever chose it). */
+    protected zoom(direction: 1 | -1): void {
+        const current = this.scale();
+        const next =
+            direction > 0
+                ? (STEPS.find((step) => step > current + 0.01) ?? STEPS[STEPS.length - 1])
+                : ([...STEPS].reverse().find((step) => step < current - 0.01) ?? STEPS[0]);
+        this.setScale(String(next));
+    }
+
+    protected toggleOutline(): void {
+        this.showOutline.update((shown) => !shown);
+        writePreference(PDF_OUTLINE_KEY, this.showOutline() ? '1' : '0');
+    }
+
+    protected toggleDark(): void {
+        this.dark.update((dark) => !dark);
+        writePreference(PDF_DARK_KEY, this.dark() ? '1' : '0');
+    }
+
+    protected goToOutline(event: Event, entry: PdfOutlineItem): void {
+        event.preventDefault();
+        entry.go();
+    }
+
+    protected find(query: string): void {
+        this.query.set(query);
+        this.handle?.find(query, {});
+    }
+
+    protected onFindKeydown(event: KeyboardEvent): void {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            this.handle?.find(this.query(), { again: true, previous: event.shiftKey });
+        } else if (event.key === 'Escape' && this.query()) {
+            event.preventDefault();
+            event.stopPropagation();
+            (event.target as HTMLInputElement).value = '';
+            this.find('');
+        } else if (event.key === 'Escape' && this.findOpen()) {
+            event.preventDefault();
+            event.stopPropagation();
+            this.findOpen.set(false);
+        }
+    }
+
+    /** The magnifier of a phone: shows the find field under the bar (focused), or hides it. */
+    protected toggleFind(): void {
+        this.findOpen.set(!this.findOpen());
+        if (this.findOpen()) this.focusFind();
+    }
+
+    /** ← / → turn the pages (not while typing); Ctrl+= / Ctrl+− / Ctrl+0 zoom, rather than the whole page's. */
+    protected onKeydown(event: KeyboardEvent): void {
+        if (event.defaultPrevented || this.state() !== 'ready') return;
+        const typing = (event.target as Element).closest?.('input, select, textarea');
+        if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+            const step =
+                event.key === '=' || event.key === '+'
+                    ? 1
+                    : event.key === '-' || event.key === '_'
+                      ? -1
+                      : event.key === '0'
+                        ? 0
+                        : null;
+            if (step === null) return;
+            event.preventDefault();
+            if (step === 0) this.setScale('auto');
+            else this.zoom(step as 1 | -1);
+        } else if (
+            !typing &&
+            !event.altKey &&
+            !event.shiftKey &&
+            (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+        ) {
+            event.preventDefault();
+            this.goTo(this.page() + (event.key === 'ArrowRight' ? 1 : -1));
+        }
+    }
+
+    /** Ctrl+F finds in the document, rather than the browser in the page around it. */
+    protected onWindowKeydown(event: KeyboardEvent): void {
+        if (
+            event.defaultPrevented ||
+            this.state() !== 'ready' ||
+            !(event.ctrlKey || event.metaKey) ||
+            event.shiftKey ||
+            event.altKey ||
+            event.key.toLowerCase() !== 'f'
+        )
+            return;
+        event.preventDefault();
+        this.findOpen.set(true);
+        this.focusFind();
     }
 
     private async open(item: LibraryItem, destroyed: () => boolean): Promise<void> {
@@ -251,125 +360,11 @@ export class PdfViewComponent {
         }
     }
 
-    protected unlock(event: Event): void {
-        event.preventDefault();
-        const answer = this.answer;
-        this.answer = null;
-        this.state.set('loading');
-        answer?.(this.passwordBox()?.nativeElement.value ?? '');
-    }
-
-    protected goTo(page: number | string): void {
-        const number = Number(page);
-        if (this.handle && Number.isFinite(number)) this.handle.goTo(number);
-    }
-
-    protected setScale(value: string): void {
-        this.scaleValue.set(value);
-        this.handle?.setScale(value);
-    }
-
-    /** One step larger or smaller than the scale shown now (whatever chose it). */
-    protected zoom(direction: 1 | -1): void {
-        const current = this.scale();
-        const next =
-            direction > 0
-                ? (STEPS.find((step) => step > current + 0.01) ?? STEPS.at(-1)!)
-                : ([...STEPS].reverse().find((step) => step < current - 0.01) ?? STEPS[0]);
-        this.setScale(String(next));
-    }
-
-    protected toggleOutline(): void {
-        this.showOutline.update((shown) => !shown);
-        writePreference(PDF_OUTLINE_KEY, this.showOutline() ? '1' : '0');
-    }
-
-    protected toggleDark(): void {
-        this.dark.update((dark) => !dark);
-        writePreference(PDF_DARK_KEY, this.dark() ? '1' : '0');
-    }
-
-    protected goToOutline(event: Event, entry: PdfOutlineItem): void {
-        event.preventDefault();
-        entry.go();
-    }
-
-    protected find(query: string): void {
-        this.query.set(query);
-        this.handle?.find(query, {});
-    }
-
-    protected onFindKeydown(event: KeyboardEvent): void {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            this.handle?.find(this.query(), { again: true, previous: event.shiftKey });
-        } else if (event.key === 'Escape' && this.query()) {
-            event.preventDefault();
-            event.stopPropagation();
-            (event.target as HTMLInputElement).value = '';
-            this.find('');
-        } else if (event.key === 'Escape' && this.findOpen()) {
-            event.preventDefault();
-            event.stopPropagation();
-            this.findOpen.set(false);
-        }
-    }
-
-    /** The magnifier of a phone: shows the find field under the bar (focused), or hides it. */
-    protected toggleFind(): void {
-        this.findOpen.set(!this.findOpen());
-        if (this.findOpen()) this.focusFind();
-    }
-
     /** Once the field shows (a phone's is hidden until the magnifier opens it). */
     private focusFind(): void {
         setTimeout(() => {
             this.findBox()?.nativeElement.focus();
             this.findBox()?.nativeElement.select();
         });
-    }
-
-    /** ← / → turn the pages (not while typing); Ctrl+= / Ctrl+− / Ctrl+0 zoom, rather than the whole page's. */
-    protected onKeydown(event: KeyboardEvent): void {
-        if (event.defaultPrevented || this.state() !== 'ready') return;
-        const typing = (event.target as Element).closest?.('input, select, textarea');
-        if ((event.ctrlKey || event.metaKey) && !event.altKey) {
-            const step =
-                event.key === '=' || event.key === '+'
-                    ? 1
-                    : event.key === '-' || event.key === '_'
-                      ? -1
-                      : event.key === '0'
-                        ? 0
-                        : null;
-            if (step === null) return;
-            event.preventDefault();
-            if (step === 0) this.setScale('auto');
-            else this.zoom(step as 1 | -1);
-        } else if (
-            !typing &&
-            !event.altKey &&
-            !event.shiftKey &&
-            (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
-        ) {
-            event.preventDefault();
-            this.goTo(this.page() + (event.key === 'ArrowRight' ? 1 : -1));
-        }
-    }
-
-    /** Ctrl+F finds in the document, rather than the browser in the page around it. */
-    protected onWindowKeydown(event: KeyboardEvent): void {
-        if (
-            event.defaultPrevented ||
-            this.state() !== 'ready' ||
-            !(event.ctrlKey || event.metaKey) ||
-            event.shiftKey ||
-            event.altKey ||
-            event.key.toLowerCase() !== 'f'
-        )
-            return;
-        event.preventDefault();
-        this.findOpen.set(true);
-        this.focusFind();
     }
 }

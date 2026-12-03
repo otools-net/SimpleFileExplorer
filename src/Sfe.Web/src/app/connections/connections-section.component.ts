@@ -1,11 +1,11 @@
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ConnectionLevelName } from '../core/config.models';
+import { ConnectionLevelName } from '../core/models/config.models';
 import { ConfigService } from '../core/config.service';
 import { icu } from '../core/i18n/icu';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { checkedOf, valueOf } from '../shared/events';
 import { IconComponent } from '../shared/icon.component';
 import { ConnectDialog, ConnectPurpose } from './connect.dialog';
@@ -18,7 +18,7 @@ import {
     FolderLevelName,
     LEVEL_NAMES,
     ManagedConnection,
-} from '../core/connection.models';
+} from '../core/models/connection.models';
 import { ProvidersComponent } from './providers.component';
 import { UserInfo } from '../access/access.models';
 import { FolderAccessComponent } from '../access/folder-access.component';
@@ -38,12 +38,12 @@ import { describeIndex } from './connection-index';
     templateUrl: './connections-section.component.html',
 })
 export class ConnectionsSectionComponent {
-    /** `mine`, `shared` or `setup`. */
-    readonly tab = input.required<string>();
-
     private readonly config = inject(ConfigService);
     private readonly api = inject(Api);
     private readonly toasts = inject(ToastService);
+
+    /** `mine`, `shared` or `setup`. */
+    readonly tab = input.required<string>();
 
     protected readonly view = signal<ConnectionsView | null>(null);
     protected readonly loadError = signal<string | null>(null);
@@ -142,12 +142,6 @@ library {Sign in to a storage and add it for this space} other {Sign in to a sto
         }
     }
 
-    /** Not shown when the server doesn't tell (a connection this space doesn't use). */
-    private async loadIndex(id: number): Promise<void> {
-        const status = await this.api.connectionIndex(id).catch(() => null);
-        if (this.openId() === id) this.index.set(status);
-    }
-
     protected startRename(connection: ConnectionInfo): void {
         this.renaming.set({ id: connection.id, name: connection.name });
     }
@@ -231,6 +225,12 @@ whoever used it here no longer sees it.`,
         });
         if (this.config.can(Rights.manageMembers) && this.members().length === 0)
             this.members.set(await this.api.users().catch(() => []));
+    }
+
+    /** Not shown when the server doesn't tell (a connection this space doesn't use). */
+    private async loadIndex(id: number): Promise<void> {
+        const status = await this.api.connectionIndex(id).catch(() => null);
+        if (this.openId() === id) this.index.set(status);
     }
 
     /** Runs a change and loads the list again; false (and a toast) when it was refused. */

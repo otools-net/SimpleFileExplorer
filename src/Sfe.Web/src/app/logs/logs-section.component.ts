@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, output, signal } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { joinParts } from '../core/format';
 import { icu } from '../core/i18n/icu';
@@ -46,7 +46,7 @@ export class LogsSectionComponent {
     };
 
     protected readonly filters = signal<LogFilters>(NO_FILTERS);
-    protected readonly result = signal<LogSearchResult | null>(null);
+    private readonly result = signal<LogSearchResult | null>(null);
     protected readonly entries = signal<LogEntry[]>([]);
     protected readonly next = signal<number | null>(null);
     protected readonly loaded = signal(false);
@@ -54,6 +54,9 @@ export class LogsSectionComponent {
     protected readonly paging = signal(false);
     protected readonly error = signal<string | null>(null);
     protected readonly openId = signal<number | null>(null);
+
+    private typing: ReturnType<typeof setTimeout> | undefined;
+    private request: AbortController | null = null;
 
     protected readonly filtered = computed(() => hasFilters(this.filters()));
     protected readonly allSpaces = computed(() => this.result()?.allSpaces ?? false);
@@ -81,9 +84,6 @@ other {Entries are kept # days.}}`,
         return joinParts([kept, files, scope], ' ');
     });
 
-    private typing: ReturnType<typeof setTimeout> | undefined;
-    private request: AbortController | null = null;
-
     constructor() {
         inject(DestroyRef).onDestroy(() => {
             clearTimeout(this.typing);
@@ -93,7 +93,7 @@ other {Entries are kept # days.}}`,
     }
 
     /** The first page for the filters, replacing what is shown. */
-    async search(): Promise<void> {
+    protected async search(): Promise<void> {
         clearTimeout(this.typing);
         this.request?.abort();
         const request = (this.request = new AbortController());

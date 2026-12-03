@@ -10,19 +10,19 @@ Code: `src/Sfe.Core/Sync/` (`SyncJobStore`, `SyncJobChecks`, `SyncRunner`, `Sync
 `SyncJobRouteTests`, `SyncMirrorRouteTests`, `SyncScheduleRouteTests`, `SyncExclusionsTests`, `SyncGuardsTests`,
 `SyncLinesTests` (helper
 `SyncJobsApi`). Client: `app/sync/` (`SyncJobsComponent`, `SyncJobEditorComponent`, `SyncDryRunComponent`,
-`sync-texts.ts`, `sync.spec.ts`), models `core/sync.models.ts`, styles `styles/sync.css`; user docs
-`docs/administration/background-tasks.md#sync-jobs`. Why on transfers and not rclone: [sync-research](sync-research.md). Built in steps 7.2a1–a3 and 7.2b
-of the [release 2.0 plan](../development/release-2.0-plan.md).
+`sync-texts.ts`, `sync.spec.ts`), models `core/models/sync.models.ts`, styles `styles/sync.css`; user docs
+`docs/administration/background-tasks.md#sync-jobs`. Why on transfers and not rclone: [sync-research](sync-research.md).
+Built in steps 7.2a1–a3 and 7.2b of the [release 2.0 plan](../development/release-2.0-plan.md).
 
 ## Model
 
 - `SyncJobs` (library database): name, source and target (`*ConnectionId` null = the library, `*Path` relative to the
   place's root), `Mode` (`Copy`, `Mirror`), `ForGoodAllowed`, `Exclusions` (patterns, one per line),
-  `DeleteLimitPercent` (null: 50), `DeleteLimitCount` (null: none), `LastSourceFiles` (the source's files at the last full run), `OwnerId`,
-  `LastRun`, `LastSummary`. At most 100 per space. Words checked in `SyncJobChecks`: paths normalised by the
-  place's rules, the two folders not one inside the other in the same place (case ignored, the root holds all),
-  patterns (100, 200 characters, no `\`), limits (1–100 %, count ≥ 0). The mirror's four columns came in 7.2a2
-  (migration `SyncMirror`, nullable: SQLite adds them; tested by dropping them).
+  `DeleteLimitPercent` (null: 50), `DeleteLimitCount` (null: none), `LastSourceFiles` (the source's files at the last
+  full run), `OwnerId`, `LastRun`, `LastSummary`. At most 100 per space. Words checked in `SyncJobChecks`: paths
+  normalised by the place's rules, the two folders not one inside the other in the same place (case ignored, the root
+  holds all), patterns (100, 200 characters, no `\`), limits (1–100 %, count ≥ 0). The mirror's four columns came in
+  7.2a2 (migration `SyncMirror`, nullable: SQLite adds them; tested by dropping them).
 - Files of a job (`SyncFiles`): `{Thumbnails:CacheDirectory}/sync/{job id}/`: `deletes.jsonl` (a mirror run's, deleted
   at its end), `dry-run.jsonl` (the last dry run's list) and `dry-run.json` (its end: written last, missing while it
   runs). Any change of the job forgets the dry run; deleting the job deletes the folder.
@@ -136,6 +136,10 @@ of the [release 2.0 plan](../development/release-2.0-plan.md).
   `changeOrRefused` (`api-requests.ts`), which rejects instead of resolving with the problem.
 - The dry run sheet pages by `next`; a page read with no `next` while the dry run goes on is read again from the same
   offset by **Show more** and replaces itself (no line twice).
+- On phones: `tests/e2e/specs/sync.spec.ts` (a job made with both pickers, dry run and its list, run, schedule,
+  delete; a mirror's held deletes and **Run and delete**). A new job opens with the source picker open (its button
+  says Done): the spec reads `aria-expanded` before tapping. Jobs are shared by every worker: names carry the scratch
+  folder's.
 
 ## Gotchas
 

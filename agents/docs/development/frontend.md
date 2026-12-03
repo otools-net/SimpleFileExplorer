@@ -2,25 +2,31 @@
 
 Code: `src/Sfe.Web/src/app/`, styles in `src/Sfe.Web/src/styles/`. Build mechanics: [build.md](../environment/build.md).
 
+- A CommonJS npm package loaded with `import()` may put its functions under `default` once bundled (it worked in
+  Vitest, failed in the built app: `qrcode`, `account/second-step.component.ts`); a `@types/…` package that brings
+  Node's types into the app types its timers as Node's: declare the few functions used in `src/types/` instead.
 - Standalone components with `ChangeDetectionStrategy.OnPush`, `input()`/`output()`/`viewChild()`, state in signals
   (the app is zoneless: a change outside a signal is not drawn), `inject()`, built-in control flow
   (`@if`/`@for`/`@switch`), 4-space indents (root `.editorconfig`), `strict` + `strictTemplates`.
 - Sizes (lines, functions, files, inline templates), order of a class's members, what belongs in a template:
   [readability.md](readability.md).
-- Layout is Prettier's (root `.prettierrc.json`, 120 columns): `npm run format`, checked by `npm run format:check`.
+- Layout is Prettier's (root `.prettierrc.json`, 120 columns): `npm run format`, checked by `npm run format:check`
+  (and CI). Templates (`.html`) are left out: Prettier would rewrap their `i18n` texts, so change translation ids.
+- `npm run lint`: ESLint (`eslint.config.mjs`) with the limits of [readability](readability.md) (lines, functions,
+  depth, parameters, complexity), no `any`, no `!` outside specs, simple template conditions; warnings for now.
   It leaves inline templates alone (`embeddedLanguageFormatting: off`: its template formatting changes text nodes).
-- Only `core/api.service.ts` makes HTTP requests (promises; an `AbortSignal` cancels); URLs stay relative (virtual
+- Only `core/api/api.service.ts` makes HTTP requests (promises; an `AbortSignal` cancels); URLs stay relative (virtual
   directory).
 - Styling is global CSS in `src/styles/` by class name (`styles.css` imports one partial per area), no component
   styles; hosts carry the classes (`host: { class: 'tile' }`, attribute selectors like `article[sfeFileTile]`) so the
   DOM and the CSS stay as they were.
-- A `select` gets the app's look from `base.css` (border, `--surface-2`, ~32 px like a small button); an area
+- A `select` gets the app's look from `base/page.css` (border, `--surface-2`, ~32 px like a small button); an area
   styles its own over it (forms, toolbars, the sort box). Never leave one with the browser's box: it stood out beside
   the buttons of a row (folder rules, 2026-11-23).
 - Icons: `<svg sfeIcon="name">` from `IconSpriteComponent`.
 - New pages are lazy routes, new dialogs of the listing go in `ListingDialogsComponent` (deferred): the initial
   bundle has a budget ([bundle-size.md](bundle-size.md)).
-- Per-browser preferences through `core/preferences.ts`.
+- Per-browser preferences through `core/browser/preferences.ts`.
 - Every button (and icon link) gets a `title` hint saying what it does, with its shortcut if any.
 - A template event handler whose expression evaluates to `false` makes Angular call `preventDefault()`:
   `(pointerdown)="flag = a === b"` silently cancelled the mouse events of every press in the dialogs (native
@@ -45,10 +51,10 @@ Code: `src/Sfe.Web/src/app/`, styles in `src/Sfe.Web/src/styles/`. Build mechani
   viewer's ⋮ menu, the default tags panel, the player's speed menu. A popup under a transformed or clipping ancestor
   goes in the top layer (`popover="manual"`, `showPopover()`) with the backdrop inside it, else `position: fixed` is
   relative to that ancestor (`DefaultTagsBadgeComponent`). Modal dialogs (`dialog.sheet`) already do this below
-  761 px (`trickplay.css`, `base.css`: touch, the dialog `touch-action: none` and its `.sheet-body`
-  `overscroll-behavior: contain`, the root untouched; mouse, the root locked). Not sheets: toasts, the operations panel and the selection bar (status that
-  stays while the page is used), and the top bar's popovers (they open from the top).
-- **Touch (rules, 2026-10-29; e2e `tests/e2e`):** text fields are ≥ 16 px on touch screens (`base.css`, `pointer:
+  761 px (`trickplay/phones.css`, `base/page.css`: touch, the dialog `touch-action: none` and its `.sheet-body`
+  `overscroll-behavior: contain`, the root untouched; mouse, the root locked). Not sheets: toasts, the operations panel
+  and the selection bar (status that stays while the page is used), and the top bar's popovers (they open from the top).
+- **Touch (rules, 2026-10-29; e2e `tests/e2e`):** text fields are ≥ 16 px on touch screens (`base/page.css`, `pointer:
   coarse`; else iOS zooms the page into them); a list option that must keep the focus in its field prevents
   `mousedown`, never `pointerdown` (WebKit then cancels the tap: no click, the option not taken on an iPhone); buttons
   are ≥ 24 px each way on phones (`expectTapTargets`), a flex row's icon button `flex-shrink: 0`. Every item of an
@@ -58,7 +64,7 @@ Code: `src/Sfe.Web/src/app/`, styles in `src/Sfe.Web/src/styles/`. Build mechani
   → "Saving…"): show the state another way (`aria-busy`, a class).
 - **Accessibility (rules, 2026-10-29; e2e `a11y.spec.ts`):** `aria-controls` names only an element that is there
   (bind it, null while the list or panel is hidden); a text field with suggestions is `role="combobox"`; a link inside
-  a line of text is underlined (`p a:not([class])`, `base.css`).
+  a line of text is underlined (`p a:not([class])`, `base/page.css`).
 - **Closing on a tap outside (rule, 2026-10-29):** listen to `document:pointerdown`, not `click`: iOS Safari sends no
   click for a tap on what isn't clickable (text, an empty area), so the popup stayed open on iPhones (main menu,
   sidebar). A long press on iPhones: `ContextMenu.holdStart` ([context-menu](../features/context-menu.md)).
@@ -66,7 +72,8 @@ Code: `src/Sfe.Web/src/app/`, styles in `src/Sfe.Web/src/styles/`. Build mechani
   overflow row (`sfeOverflowRow`): one line, the buttons leaving right to left into a "⋯" menu, the developer saying
   which stay. Never `flex-wrap` or buttons cut off; space its items with `gap`, not margins. Check with
   `overflow.mjs` and `narrow-audit.mjs`: [overflow-menus](../features/overflow-menus.md).
-- **Battery (rule, 2026-10-26):** anything that polls or ticks uses `visibleInterval` (`core/visible-interval.ts`):
-  nothing while the tab is hidden, once right away when shown. A timer only while it has work (an `effect` on the state,
-  not a 1 s interval that checks). Animate `transform`/`opacity`, never `left`/`width` in an infinite animation (a
-  layout per frame). Measure with the [battery probe](../environment/battery-probe.md).
+- **Battery (rule, 2026-10-26):** anything that polls or ticks uses `visibleInterval`
+  (`core/browser/visible-interval.ts`): nothing while the tab is hidden, once right away when shown. A timer only while
+  it has work (an `effect` on the state, not a 1 s interval that checks). Animate `transform`/`opacity`, never
+  `left`/`width` in an infinite animation (a layout per frame). Measure with the [battery
+  probe](../environment/battery-probe.md).

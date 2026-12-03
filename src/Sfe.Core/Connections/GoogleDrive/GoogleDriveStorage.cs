@@ -1,4 +1,5 @@
 using System.Net;
+using Otools.Net.Sfe.Core.Connections.Outbound;
 
 namespace Otools.Net.Sfe.Core.Connections.GoogleDrive;
 
@@ -19,8 +20,11 @@ public sealed class GoogleDriveStorage : IRemoteStorage
     private readonly HttpClient _http;
     private readonly string _root;
 
+    /// <param name="api">Calls Drive's API.</param>
+    /// <param name="paths">Finds the item at a path of the account's tree.</param>
     /// <param name="http">Made by <see cref="OutboundPolicy"/> for <see cref="GoogleDriveProvider.Rule"/>; disposed
     /// with this.</param>
+    /// <param name="rootPath">The connection's root folder.</param>
     internal GoogleDriveStorage(GoogleDriveApi api, DrivePaths paths, HttpClient http, string rootPath)
     {
         _api = api;
@@ -33,6 +37,7 @@ public sealed class GoogleDriveStorage : IRemoteStorage
         _root = rootPath;
     }
 
+    /// <inheritdoc/>
     public async Task<RemotePage> ListAsync(string path, string? cursor, CancellationToken cancellationToken)
     {
         var full = Full(path);
@@ -52,19 +57,23 @@ public sealed class GoogleDriveStorage : IRemoteStorage
         return await PageAsync(path, folder, DriveListCursor.Read(cursor), cancellationToken);
     }
 
+    /// <inheritdoc/>
     public async Task<RemoteItem?> GetAsync(string path, CancellationToken cancellationToken) =>
         await _paths.EntryAsync(Full(path), cancellationToken) is { } entry ? ToItemAt(path, entry) : null;
 
+    /// <inheritdoc/>
     public async Task<RemoteContent> OpenReadAsync(string path, RemoteRange? range, CancellationToken cancellationToken)
     {
         var file = (await _paths.EntryAsync(Full(path), cancellationToken))?.File;
         if (file is null || file.IsFolder)
             throw new RemoteStorageException(RemoteErrorKind.NotFound, "No such file in Google Drive.");
         if (!file.Downloadable)
+        {
             throw new RemoteStorageException(
                 RemoteErrorKind.Refused,
                 "Google's own documents (Docs, Sheets, Slides…) can't be downloaded from SFE yet."
             );
+        }
 
         var response = await _api.DownloadAsync(file.Id, range, cancellationToken);
         var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
@@ -77,15 +86,18 @@ public sealed class GoogleDriveStorage : IRemoteStorage
         return new RemoteContent(stream, length, file.Size, served);
     }
 
+    /// <inheritdoc/>
     public async Task<RemoteSpace?> SpaceAsync(CancellationToken cancellationToken)
     {
         var about = await _api.AboutAsync("storageQuota(limit,usage)", cancellationToken);
         return about.StorageQuota is { Usage: { } used } quota ? new RemoteSpace(used, quota.Limit) : null;
     }
 
+    /// <inheritdoc/>
     public Task<RemoteChanges> ChangesAsync(string? cursor, CancellationToken cancellationToken) =>
         cursor is null ? _changes.StartAsync(cancellationToken) : _changes.ReadAsync(cursor, cancellationToken);
 
+    /// <inheritdoc/>
     public async Task<RemoteContent?> ThumbnailAsync(string path, int size, CancellationToken cancellationToken)
     {
         if (await ThumbnailOfAsync(path, size, cancellationToken) is not { } thumbnail)
@@ -112,12 +124,15 @@ public sealed class GoogleDriveStorage : IRemoteStorage
         return thumbnails;
     }
 
+    /// <inheritdoc/>
     public Task<string> BeginUploadAsync(string path, long length, CancellationToken cancellationToken) =>
         _uploads.BeginAsync(Below(path), length, cancellationToken);
 
+    /// <inheritdoc/>
     public Task AppendUploadAsync(string upload, long offset, Stream part, CancellationToken cancellationToken) =>
         _uploads.AppendAsync(upload, offset, part, cancellationToken);
 
+    /// <inheritdoc/>
     public async Task<RemoteItem> FinishUploadAsync(
         string upload,
         RemoteUploadTarget target,
@@ -128,9 +143,11 @@ public sealed class GoogleDriveStorage : IRemoteStorage
         return Written(target.Path, file);
     }
 
+    /// <inheritdoc/>
     public async Task<RemoteItem> CreateFolderAsync(string path, CancellationToken cancellationToken) =>
         Written(path, await _writes.CreateFolderAsync(Below(path), cancellationToken));
 
+    /// <inheritdoc/>
     public async Task<RemoteItem> MoveAsync(
         string from,
         string to,
@@ -144,6 +161,7 @@ public sealed class GoogleDriveStorage : IRemoteStorage
         return Written(to, await _writes.MoveAsync(Below(from), Below(to), conflict, cancellationToken));
     }
 
+    /// <inheritdoc/>
     public async Task<RemoteItem> CopyAsync(
         string from,
         string to,
@@ -151,9 +169,11 @@ public sealed class GoogleDriveStorage : IRemoteStorage
         CancellationToken cancellationToken
     ) => Written(to, await _writes.CopyAsync(Below(from), Below(to), conflict, cancellationToken));
 
+    /// <inheritdoc/>
     public Task DeleteAsync(string path, CancellationToken cancellationToken) =>
         _writes.DeleteAsync(Below(path), cancellationToken);
 
+    /// <inheritdoc/>
     public ValueTask DisposeAsync()
     {
         _http.Dispose();

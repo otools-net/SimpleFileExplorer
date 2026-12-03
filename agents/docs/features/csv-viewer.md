@@ -2,7 +2,7 @@
 
 Code: client `app/formats/csv/` (`csv-table.ts` model, `csv-view.component.ts`, `papaparse.d.ts`),
 `formats/virtual-rows.ts` (`VirtualRows`, reusable), `CSV_FORMAT` in `formats/formats.ts`, the CSV part of
-`styles/reader.css` (it reuses the JSON view's `.json-pane`, `.json-filter`, `.json-problem`, `.json-selection`).
+`styles/reader/csv.css` (it reuses the JSON view's `.json-pane`, `.json-filter`, `.json-problem`, `.json-selection`).
 Shared with the text view: `TextSession`, `TextEditor` (source pane), `text-document.ts`, the code reading profile.
 No server part. Tests: `csv-table.spec.ts`, `csv-view.component.spec.ts`, a row in `formats.spec.ts`. User docs:
 `docs/user-guide/text-files.md#csv-and-tsv`.

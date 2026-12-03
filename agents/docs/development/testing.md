@@ -13,15 +13,22 @@ phone-sized browsers): `tests/e2e/`, [testing-e2e.md](testing-e2e.md).
 - Not done until `dotnet test` and `npm test` pass. Agents run them with `node agents/tools/tests/run.mjs` (both;
   `dotnet`, `web` or `e2e` for one, runner arguments after `--`): it prints only the failed tests with their messages,
   the whole output in a log file ([README](../../tools/tests/README.md)).
-- A change seen on phones (layout, touch, menus, dialogs, viewers) also runs `cd tests/e2e && npm run e2e -- --grep
-  "@smoke|@reported"` and the specs of its area; a phone bug fix adds an end-to-end test that fails without it
-  ([testing-e2e.md](testing-e2e.md)). The whole suite runs before `edge` is merged into `main`.
+- **A new or changed .NET test also runs on Linux in WSL** before it is committed (owner's rule, 2026-11-30): CI runs
+  on Linux, where `\` and `:` are file-name characters, names are case-sensitive and Windows-only APIs are missing,
+  so a test passing here can fail there (1.87.0: two tests typed `\` as a separator). Run its classes with
+  [linux-tests](../../tools/linux-tests/README.md) (`SFE_TEST_FILTER`), then `wsl --shutdown`. A test that is right
+  on one system only says so (`Assert.Inconclusive` on the other), never a path that means another thing there.
+- A change seen on phones (layout, touch, menus, dialogs, viewers) also runs the quick set (`node
+  agents/tools/tests/run.mjs quick`, or `npm run e2e:quick` in `tests/e2e`) and the specs of its area; a phone bug
+  fix adds an end-to-end test that fails without it ([testing-e2e.md](testing-e2e.md)). The
+  whole suite runs before `edge` is merged into `main`.
 - **No file over 8 GB** in any test or load tool run (owner's rule, 2026-11-24): this machine hasn't the resources.
   Heavier runs (100+ GB) wait until there are: an open point in [release-2.0-plan](release-2.0-plan.md).
 
 ## Backend
 
-- Each test gets its own `TestLibrary` (temp tree with odd/Unicode names + own SQLite file, setup code, keys folder).
+- Each test gets its own `TestLibrary` (temp tree with odd/Unicode names + own SQLite file, setup code, keys folder;
+  with `SFE_TEST_POSTGRES`, its own PostgreSQL database instead: [testing-backend](testing-backend.md#postgresql)).
 - `CoreServices.CreateAsync` for Core (no accounts: the server level only).
 - `WebApplicationFactory<Program>` for HTTP through `ApiClients` (`CreateFactory`, `SetUpAsync` = signed in as the
   server administrator, `SignInAsync`, `Create` = a visitor; all send `X-SFE-Request`). The test server has no network

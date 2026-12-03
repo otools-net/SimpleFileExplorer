@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { ClientConfig } from '../../core/config.models';
-import { LibraryItem } from '../../core/models';
+import { ClientConfig } from '../../core/models/config.models';
+import { LibraryItem } from '../../core/models/models';
 import { ApiMock, fakeConfig, item, loadConfig, mockApi, testProviders } from '../../../testing/fakes';
 import { FileTileComponent } from './file-tile.component';
 

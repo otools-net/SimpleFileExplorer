@@ -1,6 +1,10 @@
 using System.Globalization;
+using Otools.Net.Sfe.Api.Security.BearerAccess;
+using Otools.Net.Sfe.Api.Security.SessionCookies;
 using Otools.Net.Sfe.Api.Tenancy;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
+using Otools.Net.Sfe.Core.Access.TokensAndLinks;
 
 namespace Otools.Net.Sfe.Api.Security;
 
@@ -23,6 +27,7 @@ public sealed class CurrentAccess(
     private Task<AccessState>? _state;
     private string? _guestTenant;
 
+    /// <summary>The request's library, account and access, read once per request.</summary>
     public Task<AccessState> GetAsync() => _state ??= ResolveAsync();
 
     /// <summary>

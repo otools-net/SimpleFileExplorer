@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Connections.Sharing;
+using Otools.Net.Sfe.Core.Connections.SignIns;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Logs;
-using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Settings.Levels;
 
 namespace Otools.Net.Sfe.Core.Connections;
 
@@ -25,8 +27,10 @@ public sealed class ConnectionService(
     /// <summary>The problem of a connection that cannot be opened before someone signs in to it again.</summary>
     public const string NeedsReconnectingProblem = "Sign in to the connection again.";
 
+    /// <summary>The problem of a connection that is off, or whose kind is not allowed on this server.</summary>
     public const string UnusableProblem = "The connection cannot be used: it is off, or not allowed on this server.";
 
+    /// <summary>Longest name of a connection.</summary>
     public const int MaxNameLength = 200;
 
     /// <summary>The account-level connections of <paramref name="ownerId"/>.</summary>
@@ -57,6 +61,7 @@ public sealed class ConnectionService(
         CancellationToken cancellationToken = default
     ) => ListAsync(c => c.Level == level, null, cancellationToken);
 
+    /// <summary>The connection with this id, with all its groups; null when there is none.</summary>
     public async Task<ConnectionInfo?> FindAsync(int id, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);

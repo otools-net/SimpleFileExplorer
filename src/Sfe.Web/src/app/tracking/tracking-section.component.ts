@@ -37,9 +37,9 @@ export type TrackingTab = 'duplicates' | 'similar' | 'missing';
     `,
 })
 export class TrackingSectionComponent {
-    readonly tab = input.required<string>();
-
     private readonly store = inject(ListingStore);
+
+    readonly tab = input.required<string>();
     private readonly duplicates = viewChild.required(DuplicatesPanelComponent);
     private readonly similar = viewChild.required(SimilarPanelComponent);
     private readonly missing = viewChild.required(MissingPanelComponent);

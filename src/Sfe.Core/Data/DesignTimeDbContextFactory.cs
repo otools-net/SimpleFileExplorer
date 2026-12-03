@@ -12,7 +12,7 @@ internal sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<S
     public SfeDbContext CreateDbContext(string[] args)
     {
         var options = new DbContextOptionsBuilder<SfeDbContext>();
-        SfeDatabase.Configure(options, Options.DatabaseProvider.SqlServer, ConnectionString);
+        SfeDatabase.Configure(options, Options.Server.DatabaseProvider.SqlServer, ConnectionString);
         return new SfeDbContext(options.Options);
     }
 }

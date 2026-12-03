@@ -1,4 +1,5 @@
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Connections.SignIns;
+using Otools.Net.Sfe.Core.Options.Server;
 
 namespace Otools.Net.Sfe.Core.Connections;
 
@@ -19,6 +20,7 @@ public interface IConnectionProvider
     /// <summary>The name of its icon in the web client.</summary>
     string Icon { get; }
 
+    /// <summary>What its storages can do.</summary>
     ProviderCapabilities Capabilities { get; }
 
     /// <summary>

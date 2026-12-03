@@ -1,5 +1,5 @@
 import { icu } from '../core/i18n/icu';
-import { TagScope } from '../core/tag.models';
+import { TagScope } from '../core/models/tag.models';
 
 /* The words of the tags dialog of a folder or a search (ScopeTagsDialog). */
 
@@ -34,6 +34,7 @@ export function whereOf({ path, recursive, query }: TagScope): string {
         : $localize`:where files are:at the top of the library`;
 }
 
+/** The tags dialog's subtitle: which files it changes. */
 export function subtitleOf({ path, recursive, query }: TagScope): string {
     if (query)
         return path ? $localize`Search “${query}:query:” in “${path}:folder:”` : $localize`Search “${query}:query:”`;
@@ -104,6 +105,7 @@ export function hintOf(create: boolean, having: number, folder: boolean): string
         .join(' ');
 }
 
+/** The question before a folder's default tag is given or taken away. */
 export function defaultQuestionOf(tag: string, remove: boolean, folder: string): string {
     return remove
         ? $localize`Stop giving “${tag}:tag:” to the files put into ${folder}:folder:?`

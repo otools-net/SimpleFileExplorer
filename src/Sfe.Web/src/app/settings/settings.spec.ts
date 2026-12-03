@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { ApiError } from '../core/api.service';
-import { SettingsValues, SettingsView } from '../core/setting.models';
+import { ApiError } from '../core/api/api.service';
+import { SettingsValues, SettingsView } from '../core/models/setting.models';
 import { SettingChanges } from './settings.models';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { SearchHistory } from '../library/search-history.service';
 import { SidebarService } from '../library/sidebar/sidebar.service';
 import { ADMIN_SECTIONS, locateSettings } from '../admin/admin-sections';

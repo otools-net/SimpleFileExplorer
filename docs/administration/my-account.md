@@ -1,7 +1,7 @@
 # My account
 
-**Administration › My account**: your own preferences, your password and your access tokens. It is the only section an account without
-any right to change something sees. Clicking your name at the top of the ⋮ menu opens it directly.
+**Administration › My account**: your own preferences, your password, your e-mail address, the second step at
+sign-in and your access tokens. It is the only section an account without any right to change something sees. Clicking your name at the top of the ⋮ menu opens it directly.
 
 ## Settings
 
@@ -23,6 +23,73 @@ and [Tags](tags.md#settings) pages.
 
 Changes your password (right `account.password`): your current one, then the new one twice, and **Change the password**.
 Your other sessions (other browsers and devices) end, and the links you gave to external players stop working.
+
+### Sessions
+
+Under **Sessions** (right `account.sessions`), the browsers and devices signed in to your account, the last used
+first: which browser, from which address, when it was last used. **End** signs one of them out; this browser is
+marked **This browser** (sign out from the ⋮ menu instead). When your account signs in from an address none of your
+other sessions came from, each of your browsers says so once, at its next load: "New sign-in to your account from
+…", with a link here. Not you? End that session, or sign out everywhere and change your password. **Sign out everywhere** ends your sessions on every other
+browser and device at once, without changing the password: use it after signing in on a computer that isn't yours,
+or when a device is lost. This browser stays signed in. The links you gave to external players stop working; your
+[access tokens](#access-tokens) don't (revoke them on their page).
+
+A new password needs at least 8 characters, 12 for an administrator (a server administrator, or a member of a
+space's Administrators group), and may be neither one of the 10 000 most used passwords nor the account's name:
+guessers try those first. A password set before these rules still works; signing in with one that breaks them shows
+a notice asking you to change it, with a link here.
+
+## E-mail
+
+![My account › E-mail](../images/admin-account-email.png)
+
+SFE sends the messages about your account to your e-mail address, such as the code that resets a forgotten
+password, and a notice when the address changes. This page needs the right `account.password`.
+
+To add an address or change it, click **Add an address…** or **Change…**. Type the new address and your current
+password, then click **Send a code**. SFE mails a code to the new address. Type the code under **Code from the
+message** and click **Confirm** within 15 minutes. Until you confirm it, your address stays as it was, and SFE sends
+nothing else to the new address. You can ask for a new code once a minute. When your address changes, SFE sends a
+message about it to the old address.
+
+To remove your address, click **Remove…** and type your password. If you have no address, only an administrator can
+reset a forgotten password.
+
+This page works only if the server sends e-mail ([System › E-mail](system.md#e-mail)). If it doesn't, an
+administrator can set your address in your account's editor ([Accounts](spaces-and-accounts.md#accounts)). The same
+is true for an account that comes from a sign-in directory. Wrong passwords and wrong codes count as failed sign-ins.
+After too many of them, you must wait a few minutes before you try again.
+
+## Second step at sign-in
+
+![Turning the second step on](../images/admin-account-second-step.png)
+
+Also called two-factor authentication (2FA) or TOTP (right `account.password`). **Turn on…** asks, after the
+password, for a six-digit code from an authenticator app on your phone (Aegis, Google Authenticator, 1Password,
+Bitwarden…): a stolen or guessed password is then no longer enough. Scan the QR code with
+the app (or type the key into it), type the code it shows, and **Turn it on**. SFE then shows ten **recovery codes**,
+once: keep them somewhere safe, away from the phone; each one signs you in once if you lose the app. **Turn off…**
+needs your password and a code (or a recovery code).
+
+A server may require it (`Sfe:Security:RequireSecondStep`, for administrators or everyone): an account concerned
+without one is taken, right after its password, to a page turning it on, and reaches nothing else until it does.
+
+Lost the phone and the recovery codes? An administrator resets your second step in your account's editor
+([Accounts](spaces-and-accounts.md#accounts)). They can ask you to set up a new one: then, after your password, SFE
+opens the page that turns it on, and nothing else until you do. A server administrator can also recover through the
+console ([Locked out](../first-start.md#locked-out-or-lost-administrator-password)), which turns it off too. Programs using an
+[access token](#access-tokens) and the fast sign-in link of the computer SFE runs on don't ask for it.
+
+## Share links
+
+![My account › Share links](../images/admin-account-links.png)
+
+The links you gave to [external players](playback.md#player) (VLC, Infuse…) that still work, newest first, each with
+**Revoke**: the player can no longer open the file with it. Links end by themselves when they expire
+(`Player:LinkLifetimeMinutes`), and all of them when you change your password or sign out everywhere. An
+administrator can revoke every link an account gave, from its editor in [Accounts](spaces-and-accounts.md#accounts).
+Links made before SFE 2.0 aren't listed; they work until they expire.
 
 ## Connections
 

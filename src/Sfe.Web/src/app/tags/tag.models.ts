@@ -1,4 +1,4 @@
-import type { FolderDefaults, TagScope, TagUsage } from '../core/tag.models';
+import type { FolderDefaults, TagScope, TagUsage } from '../core/models/tag.models';
 
 export interface TagInput {
     name: string;

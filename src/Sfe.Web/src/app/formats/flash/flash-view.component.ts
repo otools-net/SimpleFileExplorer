@@ -11,11 +11,11 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { formatSize, joinParts } from '../../core/format';
-import { LibraryItem } from '../../core/models';
-import { readPreference, writePreference } from '../../core/preferences';
+import { LibraryItem } from '../../core/models/models';
+import { readPreference, writePreference } from '../../core/browser/preferences';
 import { Rights } from '../../core/rights';
 import { MenuEntry } from '../../menus/context-menu';
 import { OverflowItemDirective, OverflowMoreComponent, OverflowRowDirective } from '../../menus/overflow-row';
@@ -49,26 +49,37 @@ function readVolume(): number {
     templateUrl: './flash-view.component.html',
 })
 export class FlashViewComponent {
-    readonly item = input.required<LibraryItem>();
-    readonly format = input<FileFormat | null>(null);
-    /** Opened ready to be changed: movies are only played. */
-    readonly edit = input(false);
-
     private readonly api = inject(Api);
     private readonly config = inject(ConfigService);
     private readonly fileHost = inject(FILE_VIEW_HOST);
     private readonly load = inject(FLASH_LOADER);
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+    readonly item = input.required<LibraryItem>();
+    readonly format = input<FileFormat | null>(null);
+    /** Opened ready to be changed: movies are only played. */
+    readonly edit = input(false);
     private readonly stage = viewChild.required<ElementRef<HTMLDivElement>>('stage');
 
     protected readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
     protected readonly message = signal('');
     protected readonly playing = signal(false);
-    protected readonly metadata = signal<FlashMetadata | null>(null);
+    private readonly metadata = signal<FlashMetadata | null>(null);
     protected readonly volume = signal(readVolume());
     protected readonly muted = signal(readPreference(FLASH_MUTED_KEY) === '1');
     private handle: FlashHandle | null = null;
     protected readonly texts = flashTexts;
+
+    protected readonly more = {
+        restart: (): MenuEntry => ({
+            id: 'restart',
+            label: flashTexts.restart(),
+            icon: 'refresh',
+            title: flashTexts.restartHint(),
+            disabled: this.state() !== 'ready',
+            run: () => this.restart(),
+        }),
+    };
 
     protected readonly downloadUrl = computed(() =>
         this.fileHost.can(Rights.download) ? (this.config.urls()?.download(this.item().path) ?? null) : null,
@@ -91,17 +102,6 @@ export class FlashViewComponent {
         );
     });
 
-    protected readonly more = {
-        restart: (): MenuEntry => ({
-            id: 'restart',
-            label: flashTexts.restart(),
-            icon: 'refresh',
-            title: flashTexts.restartHint(),
-            disabled: this.state() !== 'ready',
-            run: () => this.restart(),
-        }),
-    };
-
     constructor() {
         let destroyed = false;
         inject(DestroyRef).onDestroy(() => {
@@ -112,43 +112,6 @@ export class FlashViewComponent {
             const item = this.item();
             untracked(() => void this.open(item, () => destroyed));
         });
-    }
-
-    private async open(item: LibraryItem, destroyed: () => boolean): Promise<void> {
-        if (this.handle) return;
-        try {
-            const link = await this.api.flashLink(item.path);
-            if (destroyed()) return;
-            const handle = await this.load(
-                this.stage().nativeElement,
-                new URL(link.url, document.baseURI).href,
-                this.effectiveVolume(),
-                {
-                    metadata: (metadata) => this.metadata.set(metadata),
-                    state: (playing) => this.playing.set(playing),
-                    // As a key pressed inside the view: the viewer takes the focus back, the next Esc closes it.
-                    escape: () =>
-                        this.host.nativeElement.dispatchEvent(
-                            new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
-                        ),
-                },
-            );
-            if (destroyed()) {
-                handle.destroy();
-                return;
-            }
-            this.handle = handle;
-            this.state.set('ready');
-            handle.focus();
-        } catch (error) {
-            if (destroyed()) return;
-            this.message.set(flashTexts.couldNotPlay(String((error as Error)?.message ?? error)));
-            this.state.set('failed');
-        }
-    }
-
-    private effectiveVolume(): number {
-        return this.muted() ? 0 : this.volume();
     }
 
     protected togglePlay(): void {
@@ -188,5 +151,42 @@ export class FlashViewComponent {
                 () => this.handle?.focus(),
                 () => undefined,
             );
+    }
+
+    private async open(item: LibraryItem, destroyed: () => boolean): Promise<void> {
+        if (this.handle) return;
+        try {
+            const link = await this.api.flashLink(item.path);
+            if (destroyed()) return;
+            const handle = await this.load(
+                this.stage().nativeElement,
+                new URL(link.url, document.baseURI).href,
+                this.effectiveVolume(),
+                {
+                    metadata: (metadata) => this.metadata.set(metadata),
+                    state: (playing) => this.playing.set(playing),
+                    // As a key pressed inside the view: the viewer takes the focus back, the next Esc closes it.
+                    escape: () =>
+                        this.host.nativeElement.dispatchEvent(
+                            new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+                        ),
+                },
+            );
+            if (destroyed()) {
+                handle.destroy();
+                return;
+            }
+            this.handle = handle;
+            this.state.set('ready');
+            handle.focus();
+        } catch (error) {
+            if (destroyed()) return;
+            this.message.set(flashTexts.couldNotPlay(String((error as Error)?.message ?? error)));
+            this.state.set('failed');
+        }
+    }
+
+    private effectiveVolume(): number {
+        return this.muted() ? 0 : this.volume();
     }
 }

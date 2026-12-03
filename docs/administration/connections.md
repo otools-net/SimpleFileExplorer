@@ -81,6 +81,8 @@ when connecting ([below](#adding-a-connection)). Its tab says so; **Kinds allowe
 - A server on this computer or its network (a NAS at home: a private address such as `192.168.…`) is refused unless
   `Sfe:Connections:AllowPrivateAddresses` is `true` in the [configuration](../configuration.md): on a server others
   reach, it would let them call what the network hides.
+- `Sfe:Connections:AllowedHosts` (configuration) may name the only servers people may type, for WebDAV, Nextcloud,
+  SFTP and FTP alike; and an account's failed sign-ins to providers wait after 10 in an hour.
 - ownCloud works through its WebDAV address (`https://<host>/remote.php/dav/files/<user>/`), with an app password
   made in its security settings. For a Nextcloud, use the **Nextcloud** kind (below): it adds previews, its trash and
   folders shared for viewing only.

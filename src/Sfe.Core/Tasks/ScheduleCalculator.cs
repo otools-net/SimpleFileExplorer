@@ -10,16 +10,12 @@ public static class ScheduleCalculator
     /// First occurrence strictly after <paramref name="afterUtc"/>, or null when there is none (a one-off already
     /// past, a weekly schedule without days).
     /// </summary>
+    /// <param name="recurrence">When the schedule runs.</param>
+    /// <param name="afterUtc">The time to look after (UTC).</param>
     /// <param name="zone">Time zone whose clock weekly schedules follow (the server's).</param>
-    public static DateTime? Next(
-        ScheduleKind kind,
-        DateTime startUtc,
-        int intervalMinutes,
-        int days,
-        DateTime afterUtc,
-        TimeZoneInfo zone
-    )
+    public static DateTime? Next(Recurrence recurrence, DateTime afterUtc, TimeZoneInfo zone)
     {
+        var (kind, startUtc, intervalMinutes, days) = recurrence;
         startUtc = DateTime.SpecifyKind(startUtc, DateTimeKind.Utc);
         afterUtc = DateTime.SpecifyKind(afterUtc, DateTimeKind.Utc);
         switch (kind)
@@ -45,19 +41,11 @@ public static class ScheduleCalculator
     }
 
     /// <summary>The next <paramref name="count"/> occurrences after <paramref name="afterUtc"/>.</summary>
-    public static List<DateTime> NextRuns(
-        ScheduleKind kind,
-        DateTime startUtc,
-        int intervalMinutes,
-        int days,
-        DateTime afterUtc,
-        TimeZoneInfo zone,
-        int count
-    )
+    public static List<DateTime> NextRuns(Recurrence recurrence, DateTime afterUtc, TimeZoneInfo zone, int count)
     {
         var runs = new List<DateTime>(count);
         var after = afterUtc;
-        while (runs.Count < count && Next(kind, startUtc, intervalMinutes, days, after, zone) is { } next)
+        while (runs.Count < count && Next(recurrence, after, zone) is { } next)
         {
             runs.Add(next);
             after = next;

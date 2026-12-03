@@ -1,5 +1,5 @@
 import { DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { Api, API_BASE, TAB_ID } from '../core/api.service';
+import { Api, API_BASE, TAB_ID } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { KeepAliveState } from './library.models';
 import { Rights } from '../core/rights';
@@ -46,6 +46,7 @@ export class ChangeFeed {
     private readonly progress = inject(WritingProgress);
     private readonly api = inject(Api);
     private readonly tasks = inject(TaskNotices);
+
     /** The folder last named to the server for this feed (`watchedKey`); `undefined`: none since it opened. */
     private watched: string | null | undefined;
     private source: EventSource | null = null;
@@ -73,6 +74,11 @@ export class ChangeFeed {
      * for `SILENCE` (a server or network that hangs without closing the connection). Cleared when it opens again.
      */
     readonly serverLost = signal(false);
+
+    /** The feed was open when the page was left (`pagehide`) or hidden for a while: opened again when it shows. */
+    private parked = false;
+    /** Closed while the tab was hidden: changes may have been missed, read again once open. */
+    private missed = false;
 
     constructor() {
         // The folder shown is followed for changes made outside SFE: named on each move (and when the feed opens).
@@ -116,11 +122,6 @@ export class ChangeFeed {
         });
     }
 
-    /** The feed was open when the page was left (`pagehide`) or hidden for a while: opened again when it shows. */
-    private parked = false;
-    /** Closed while the tab was hidden: changes may have been missed, read again once open. */
-    private missed = false;
-
     /** Opens the feed (once), where the browser has EventSource and the session may browse. */
     start(): void {
         if (this.source || typeof EventSource === 'undefined' || !this.config.can(Rights.browse)) return;
@@ -137,6 +138,42 @@ export class ChangeFeed {
         this.source = null;
         this.watched = undefined;
         this.serverLost.set(false);
+    }
+
+    /**
+     * Tells `listener` of the folders changed elsewhere (not by this tab): an open file in the viewer checks whether it
+     * is one of them. Returns the way to stop.
+     */
+    listen(listener: (change: FolderChange) => void): () => void {
+        this.listeners.add(listener);
+        return () => this.listeners.delete(listener);
+    }
+
+    /**
+     * A change of the folder listed (the library's, or the connection's shown), made elsewhere: refreshed once the
+     * changes settle. Listeners hear the library's folders only.
+     */
+    changed(change: FolderChange): void {
+        if (change.outside && !this.live()) return;
+        const connection = change.connection ?? null;
+        if (!change.outside && connection === (this.store.route().c ?? null)) this.spaceChanges.update((n) => n + 1);
+        if (change.origin !== TAB_ID && connection === null) this.listeners.forEach((listener) => listener(change));
+        const route = this.store.route();
+        if (change.origin === TAB_ID || route.q || change.path !== route.path) return;
+        if (connection !== (route.c ?? null)) return;
+        this.settle();
+    }
+
+    /**
+     * Items being written in a library folder (any tab's, any person's it may see): their progress kept for the bars;
+     * the folder listed is refreshed when one isn't listed yet or one ended (it took its name, or went).
+     */
+    writing(change: FolderWriting): void {
+        const { started, ended } = this.progress.update(change);
+        const route = this.store.route();
+        if (route.q || route.c != null || change.path !== route.path) return;
+        const listed = new Set(this.store.items().map((item) => item.name));
+        if (ended.length > 0 || started.some((name) => !listed.has(name))) this.settle();
     }
 
     private open(): void {
@@ -212,42 +249,6 @@ export class ChangeFeed {
         this.retryTimer = undefined;
         this.source?.close();
         this.open();
-    }
-
-    /**
-     * Tells `listener` of the folders changed elsewhere (not by this tab): an open file in the viewer checks whether it
-     * is one of them. Returns the way to stop.
-     */
-    listen(listener: (change: FolderChange) => void): () => void {
-        this.listeners.add(listener);
-        return () => this.listeners.delete(listener);
-    }
-
-    /**
-     * A change of the folder listed (the library's, or the connection's shown), made elsewhere: refreshed once the
-     * changes settle. Listeners hear the library's folders only.
-     */
-    changed(change: FolderChange): void {
-        if (change.outside && !this.live()) return;
-        const connection = change.connection ?? null;
-        if (!change.outside && connection === (this.store.route().c ?? null)) this.spaceChanges.update((n) => n + 1);
-        if (change.origin !== TAB_ID && connection === null) this.listeners.forEach((listener) => listener(change));
-        const route = this.store.route();
-        if (change.origin === TAB_ID || route.q || change.path !== route.path) return;
-        if (connection !== (route.c ?? null)) return;
-        this.settle();
-    }
-
-    /**
-     * Items being written in a library folder (any tab's, any person's it may see): their progress kept for the bars;
-     * the folder listed is refreshed when one isn't listed yet or one ended (it took its name, or went).
-     */
-    writing(change: FolderWriting): void {
-        const { started, ended } = this.progress.update(change);
-        const route = this.store.route();
-        if (route.q || route.c != null || change.path !== route.path) return;
-        const listed = new Set(this.store.items().map((item) => item.name));
-        if (ended.length > 0 || started.some((name) => !listed.has(name))) this.settle();
     }
 
     /** Names the folder shown to the server, when the feed is open and it is another. */

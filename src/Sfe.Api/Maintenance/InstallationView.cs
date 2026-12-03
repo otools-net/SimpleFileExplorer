@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.InstallChecks;
 
 namespace Otools.Net.Sfe.Api.Maintenance;
 
@@ -10,12 +10,15 @@ namespace Otools.Net.Sfe.Api.Maintenance;
 /// <param name="FfmpegPath">ffmpeg as configured (<c>Sfe:Thumbnails:FfmpegPath</c>).</param>
 /// <param name="FfmpegFound">The executable found for it; null when there is none.</param>
 /// <param name="FfmpegVersion">The version it reports.</param>
-/// <param name="RestartRequired">The addresses saved differ from those the server listens on since it started.</param>
+/// <param name="RestartRequired">The addresses saved differ from those the server listens on since it started, or
+/// "use https only" from what it started with.</param>
 /// <param name="Mode"><c>Sfe:Mode</c> as configured; a null value = not chosen yet (the server then works as
 /// Local).</param>
 /// <param name="ModeInEffect">The mode the server works in (<see cref="ServerModes.InEffect"/>).</param>
 /// <param name="OnThisComputer">The visitor is on the server's own computer (<see cref="LocalVisitor"/>): only they may
 /// choose Local.</param>
+/// <param name="RequireHttps">"Use https only" (<c>Sfe:Security:RequireHttps</c>): the cookie is never sent over http,
+/// and browsers are told to keep to https (HSTS). Read at start.</param>
 public sealed record InstallationView(
     InstallationField Root,
     bool RootExists,
@@ -28,5 +31,6 @@ public sealed record InstallationView(
     bool RestartRequired,
     InstallationField Mode,
     ServerMode ModeInEffect,
-    bool OnThisComputer = false
+    bool OnThisComputer = false,
+    InstallationField? RequireHttps = null
 );

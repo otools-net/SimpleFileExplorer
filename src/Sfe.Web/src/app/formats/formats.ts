@@ -1,5 +1,20 @@
 import { InjectionToken, signal, Type } from '@angular/core';
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
+import { isContainer, isExplorable } from './archive-files';
+import { extensionOf } from './file-extension';
+import { isProseFile, isTextFile } from './text-files';
+
+export { extensionOf } from './file-extension';
+export {
+    isProseFile,
+    isTextFile,
+    PROSE_EXTENSIONS,
+    PROSE_NAMES,
+    setTextExtensions,
+    TEXT_EXTENSIONS,
+    TEXT_NAMES,
+} from './text-files';
+export { CONTAINER_EXTENSIONS, isContainer, isExplorable, isExtractable, setArchives } from './archive-files';
 
 /** The viewer's own markup for media: those formats keep it. */
 export type BuiltinView = 'image' | 'video' | 'audio';
@@ -46,265 +61,6 @@ export interface FileViewHost {
 
 export const FILE_VIEW_HOST = new InjectionToken<FileViewHost>('FILE_VIEW_HOST');
 
-/**
- * Extensions shown as text (lower case, without the dot). Media extensions are the server's (`Sfe:FileTypes`), so a
- * name here that the server calls a video (`.ts`) stays a video.
- */
-export const TEXT_EXTENSIONS: ReadonlySet<string> = new Set([
-    // Plain text, logs, notes
-    'txt',
-    'text',
-    'log',
-    'err',
-    'nfo',
-    'diz',
-    'asc',
-    'me',
-    '1st',
-    'md',
-    'markdown',
-    'mdown',
-    'mkd',
-    'rst',
-    'adoc',
-    'asciidoc',
-    'org',
-    'tex',
-    'bib',
-    // Data and configuration
-    'json',
-    'jsonc',
-    'json5',
-    'jsonl',
-    'ndjson',
-    'geojson',
-    'topojson',
-    'har',
-    'webmanifest',
-    'xml',
-    'xsd',
-    'xsl',
-    'xslt',
-    'plist',
-    'svg',
-    'yaml',
-    'yml',
-    'toml',
-    'ini',
-    'cfg',
-    'conf',
-    'config',
-    'properties',
-    'env',
-    'editorconfig',
-    'reg',
-    'inf',
-    'csv',
-    'tsv',
-    'psv',
-    'sql',
-    'graphql',
-    'gql',
-    'proto',
-    'prisma',
-    // Subtitles and playlists
-    'srt',
-    'vtt',
-    'ass',
-    'ssa',
-    'lrc',
-    'cue',
-    'm3u',
-    'm3u8',
-    'pls',
-    // Web
-    'html',
-    'htm',
-    'xhtml',
-    'css',
-    'scss',
-    'sass',
-    'less',
-    'js',
-    'mjs',
-    'cjs',
-    'jsx',
-    'tsx',
-    'mts',
-    'cts',
-    'vue',
-    'svelte',
-    'astro',
-    // Programming languages
-    'c',
-    'h',
-    'cc',
-    'cpp',
-    'cxx',
-    'hpp',
-    'hxx',
-    'ino',
-    'cs',
-    'csx',
-    'vb',
-    'fs',
-    'fsx',
-    'fsi',
-    'java',
-    'kt',
-    'kts',
-    'scala',
-    'groovy',
-    'gradle',
-    'go',
-    'rs',
-    'swift',
-    'm',
-    'mm',
-    'dart',
-    'py',
-    'pyw',
-    'pyi',
-    'rb',
-    'php',
-    'pl',
-    'pm',
-    'lua',
-    'r',
-    'jl',
-    'hs',
-    'elm',
-    'erl',
-    'ex',
-    'exs',
-    'clj',
-    'cljs',
-    'lisp',
-    'scm',
-    'ml',
-    'mli',
-    'nim',
-    'zig',
-    'v',
-    'sv',
-    'vhd',
-    'vhdl',
-    'asm',
-    's',
-    'pas',
-    'd',
-    'f',
-    'f90',
-    'cob',
-    'tcl',
-    // Scripts and builds
-    'sh',
-    'bash',
-    'zsh',
-    'fish',
-    'ksh',
-    'ps1',
-    'psm1',
-    'psd1',
-    'bat',
-    'cmd',
-    'vbs',
-    'ahk',
-    'awk',
-    'sed',
-    'csproj',
-    'vbproj',
-    'fsproj',
-    'props',
-    'targets',
-    'sln',
-    'slnx',
-    'resx',
-    'xaml',
-    'razor',
-    'cshtml',
-    'cmake',
-    'mk',
-    'mak',
-    'gitignore',
-    'gitattributes',
-    'gitmodules',
-    'dockerignore',
-    'npmrc',
-    'nvmrc',
-    'lock',
-    'patch',
-    'diff',
-]);
-
-/** Files without an extension, or whose whole name says they are text. */
-export const TEXT_NAMES: ReadonlySet<string> = new Set([
-    'readme',
-    'license',
-    'licence',
-    'copying',
-    'authors',
-    'contributors',
-    'changelog',
-    'changes',
-    'news',
-    'todo',
-    'notice',
-    'install',
-    'makefile',
-    'gnumakefile',
-    'dockerfile',
-    'containerfile',
-    'jenkinsfile',
-    'vagrantfile',
-    'gemfile',
-    'rakefile',
-    'procfile',
-    'brewfile',
-    'cmakelists.txt',
-    '.gitignore',
-    '.gitattributes',
-    '.editorconfig',
-    '.env',
-    '.bashrc',
-    '.zshrc',
-    '.profile',
-    '.npmrc',
-    'hosts',
-]);
-
-/**
- * The extension of the item's name, lower case without the dot ('' without one; `.gitignore` → `gitignore`). From
- * the name: the server's `extension` and the test fakes' differ (with or without the dot).
- */
-export function extensionOf(item: LibraryItem): string {
-    const dot = item.name.lastIndexOf('.');
-    return dot >= 0 ? item.name.slice(dot + 1).toLowerCase() : '';
-}
-
-/** The file's name and extension say it is text: only files the server doesn't call media. */
-/**
- * The library's own extensions shown as text (`Sfe:FileTypes:Text`, from the config): a signal, so that listings
- * follow.
- */
-const libraryTextExtensions = signal<ReadonlySet<string>>(new Set());
-
-export function setTextExtensions(extensions: readonly string[] | null | undefined): void {
-    libraryTextExtensions.set(
-        new Set((extensions ?? []).map((extension) => extension.toLowerCase().replace(/^\./, ''))),
-    );
-}
-
-export function isTextFile(item: LibraryItem): boolean {
-    if (item.kind !== 'file') return false;
-    const extension = extensionOf(item);
-    return (
-        TEXT_NAMES.has(item.name.toLowerCase()) ||
-        TEXT_EXTENSIONS.has(extension) ||
-        libraryTextExtensions().has(extension)
-    );
-}
-
 export const IMAGE_FORMAT: FileFormat = {
     id: 'image',
     label: $localize`:a kind of file:Picture`,
@@ -339,40 +95,6 @@ export const TEXT_FORMAT: FileFormat = {
     page: true,
     edits: true,
 };
-
-/** Text files meant to be read rather than run: wrapped, in a reading font (the prose profile). */
-export const PROSE_EXTENSIONS: ReadonlySet<string> = new Set([
-    'txt',
-    'text',
-    'md',
-    'markdown',
-    'mdown',
-    'mkd',
-    'rst',
-    'adoc',
-    'asciidoc',
-    'org',
-]);
-export const PROSE_NAMES: ReadonlySet<string> = new Set([
-    'readme',
-    'license',
-    'licence',
-    'copying',
-    'authors',
-    'contributors',
-    'changelog',
-    'changes',
-    'news',
-    'todo',
-    'notice',
-    'install',
-]);
-
-export function isProseFile(item: LibraryItem): boolean {
-    return (
-        item.kind === 'file' && (PROSE_NAMES.has(item.name.toLowerCase()) || PROSE_EXTENSIONS.has(extensionOf(item)))
-    );
-}
 
 export const PROSE_FORMAT: FileFormat = {
     id: 'prose',
@@ -475,6 +197,7 @@ export const EPUB_FORMAT: FileFormat = {
 /** The library plays Flash movies (`Player:Flash`, `config.flash`): a signal, so that listings follow. */
 const flashMovies = signal(false);
 
+/** Takes from the library's config whether it plays Flash movies. */
 export function setFlashMovies(enabled: boolean | null | undefined): void {
     flashMovies.set(enabled === true);
 }
@@ -489,49 +212,6 @@ export const FLASH_FORMAT: FileFormat = {
     page: true,
 };
 
-/**
- * Which archives the library explores (`config.archives`; null: none, without the right to view files or from an
- * older server): a signal, so that listings follow.
- */
-const archiveSettings = signal<{ maxCompressedTarMegabytes: number } | null>(null);
-
-export function setArchives(settings: { maxCompressedTarMegabytes: number } | null | undefined): void {
-    archiveSettings.set(settings ?? null);
-}
-
-/** Archives explored by their name; compressed tars (no list of entries: listing one decompresses it) up to a size. */
-const ARCHIVE_SUFFIXES: readonly string[] = ['.zip', '.7z', '.rar', '.tar'];
-const COMPRESSED_TAR_SUFFIXES: readonly string[] = ['.tar.gz', '.tgz', '.tar.bz2', '.tbz2', '.tbz', '.tar.xz', '.txz'];
-
-/**
- * The archive viewer is offered for `item` (agents/docs/features/archive-viewer.md): the server's rule
- * (`ArchiveFormats.IsExplorable`), from the listing alone. Never for one file compressed alone (`.gz`, `.xz`), nor a
- * compressed tar over the library's size; the server checks the bytes (a renamed file answers `not-explorable`).
- */
-export function isExplorable(item: LibraryItem): boolean {
-    const settings = archiveSettings();
-    if (!settings || item.kind !== 'file') return false;
-    const name = item.name.toLowerCase();
-    const longer = (suffix: string) => name.endsWith(suffix) && name.length > suffix.length;
-    if (COMPRESSED_TAR_SUFFIXES.some(longer))
-        return item.size === null || item.size <= settings.maxCompressedTarMegabytes * 1024 * 1024;
-    return ARCHIVE_SUFFIXES.some(longer);
-}
-
-/** One file compressed alone: extracted, never explored. */
-const SINGLE_SUFFIXES: readonly string[] = ['.gz', '.bz2', '.xz'];
-
-/**
- * `item` may be extracted (by its name: the server reads its bytes): every archive explored, compressed tars of any
- * size, and one file compressed alone. Not without `config.archives` (an older server).
- */
-export function isExtractable(item: LibraryItem): boolean {
-    if (!archiveSettings() || item.kind !== 'file') return false;
-    const name = item.name.toLowerCase();
-    const longer = (suffix: string) => name.endsWith(suffix) && name.length > suffix.length;
-    return [...ARCHIVE_SUFFIXES, ...COMPRESSED_TAR_SUFFIXES, ...SINGLE_SUFFIXES].some(longer);
-}
-
 /** Archives (zip, 7z, rar, tars): their folders and files, explored without unpacking them. */
 export const ARCHIVE_FORMAT: FileFormat = {
     id: 'archive',
@@ -542,60 +222,10 @@ export const ARCHIVE_FORMAT: FileFormat = {
     page: true,
 };
 
-/**
- * Files that are archives underneath (zips mostly: comics, books, office documents, packages) but keep their own
- * viewer or none: "Open as archive" explores them. The server reads the bytes, whatever the name.
- */
-export const CONTAINER_EXTENSIONS: ReadonlySet<string> = new Set([
-    'cbz',
-    'cbr',
-    'cb7',
-    'cbt',
-    'epub',
-    'docx',
-    'xlsx',
-    'pptx',
-    'docm',
-    'xlsm',
-    'pptm',
-    'odt',
-    'ods',
-    'odp',
-    'odg',
-    'vsdx',
-    'jar',
-    'war',
-    'ear',
-    'apk',
-    'aab',
-    'aar',
-    'ipa',
-    'xpi',
-    'crx',
-    'vsix',
-    'nupkg',
-    'snupkg',
-    'whl',
-    'appx',
-    'msix',
-    'kmz',
-    '3mf',
-    'sketch',
-]);
-
-/** `item` may be opened as an archive ("Open as archive"): a container by its name, not shown as an archive already. */
-export function isContainer(item: LibraryItem): boolean {
-    return (
-        item.kind === 'file' &&
-        archiveSettings() !== null &&
-        CONTAINER_EXTENSIONS.has(extensionOf(item)) &&
-        !isExplorable(item)
-    );
-}
-
 /** Only `PLACE_FORMATS` open: a connection is listed. */
 const placeFormatsOnly = signal(false);
 
+/** Limits the formats to `PLACE_FORMATS` while a connection is listed. */
 export function setPlaceFormatsOnly(only: boolean): void {
     placeFormatsOnly.set(only);
 }

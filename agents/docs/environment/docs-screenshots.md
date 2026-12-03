@@ -31,3 +31,12 @@ Tool: `agents/tools/docs-screenshots/` (how to add a scene: its `README.md`).
 - `local-only.png` is not made by the tool (its app is set up for this computer): taken by hand by opening a Local
   server through this machine's LAN address (any non-loopback IPv4) in headless Edge.
 - `check-links.mjs` checks the links of `README.md`, `AGENTS.md`, `agents/docs/` and `docs/`.
+
+## Gotchas met in the 2.0 work
+
+- The helper `filesReadOnly(b)` (`shots.mjs`) turns the space's Files read-only switch on and answers what puts it
+  back: reuse it for shots of what a read-only user sees.
+- Scenes can't sign in other accounts: the app runs in Local mode (administrators only). Show what another user sees
+  by switching the space's rights for the shot and back (scene `read-only`).
+- The scene for `operations-panel.png` is `files` (it calls `operations()` at its end), not `operations`; it
+  rewrites the other `files` images with no visible change: keep only those of the step.

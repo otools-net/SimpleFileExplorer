@@ -1,4 +1,4 @@
-import { ConnectionIndexStatus } from '../core/connection.models';
+import { ConnectionIndexStatus } from '../core/models/connection.models';
 import { icu } from '../core/i18n/icu';
 import { formatRelative } from '../tasks/tasks';
 

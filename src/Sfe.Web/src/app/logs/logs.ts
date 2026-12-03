@@ -60,6 +60,7 @@ export function toQuery(filters: LogFilters, before: number | null = null): LogQ
     };
 }
 
+/** Some filter narrows the log: text, levels, days or space. */
 export function hasFilters(filters: LogFilters): boolean {
     return (
         !!filters.text.trim() ||

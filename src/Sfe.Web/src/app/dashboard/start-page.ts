@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivateFn, Router, UrlTree } from '@angular/router';
-import { redirected } from '../core/api.service';
-import { ClientConfig } from '../core/config.models';
+import { redirected } from '../core/api/api.service';
+import { ClientConfig } from '../core/models/config.models';
 import { ConfigService } from '../core/config.service';
 import { HomeFolderService } from '../library/home-folder/home-folder.service';
 

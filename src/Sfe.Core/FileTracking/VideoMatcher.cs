@@ -47,6 +47,8 @@ internal static class VideoMatcher
     /// </summary>
     /// <param name="videos">Fingerprints of one interval.</param>
     /// <param name="sizes">File size of each video.</param>
+    /// <param name="minimumPercent">The least match, in percent.</param>
+    /// <param name="cancellationToken">Stops the comparison.</param>
     public static List<VideoGroup> FindGroups(
         IReadOnlyList<VideoFingerprint> videos,
         IReadOnlyList<long> sizes,
@@ -105,66 +107,7 @@ internal static class VideoMatcher
         CancellationToken cancellationToken
     )
     {
-        // One entry per band of each frame: band (2 bits) | band value (22) | video (24) | frame (16). Sorted, the
-        // frames sharing a band value are neighbours, by video then frame.
-        var entries = new List<ulong>();
-        for (var v = 0; v < Math.Min(videos.Count, MaxVideos); v++)
-        {
-            var video = videos[v];
-            ulong? previous = null;
-            for (var f = 0; f < Math.Min(video.Count, MaxFrames); f++)
-            {
-                // Flat frames match anything; a still scene repeats one hash, its first frame is enough.
-                var hash = video.Hashes[f];
-                if (!video.IsInformative(f) || hash == previous)
-                    continue;
-                previous = hash;
-                for (var b = 0; b < Bands.Length; b++)
-                {
-                    var (shift, bits) = Bands[b];
-                    var value = (hash >> shift) & ((1UL << bits) - 1);
-                    entries.Add(((ulong)(uint)b << 62) | (value << 40) | ((ulong)(uint)v << 16) | (uint)f);
-                }
-            }
-        }
-
-        var sorted = CollectionsMarshal.AsSpan(entries);
-        sorted.Sort();
-
-        var votes = new Dictionary<long, Dictionary<int, int>>();
-        for (var start = 0; start < sorted.Length; )
-        {
-            var key = sorted[start] >> 40;
-            var end = start + 1;
-            while (end < sorted.Length && sorted[end] >> 40 == key)
-                end++;
-
-            if (end - start <= BucketLimit)
-            {
-                for (var x = start; x < end; x++)
-                {
-                    for (var y = x + 1; y < end; y++)
-                    {
-                        int a = Video(sorted[x]),
-                            b = Video(sorted[y]);
-                        if (a == b)
-                            continue;
-                        ref var offsets = ref CollectionsMarshal.GetValueRefOrAddDefault(votes, PairKey(a, b), out _);
-                        offsets ??= [];
-                        CollectionsMarshal.GetValueRefOrAddDefault(
-                            offsets,
-                            Frame(sorted[y]) - Frame(sorted[x]),
-                            out _
-                        )++;
-                    }
-                }
-            }
-
-            start = end;
-            if ((start & 0xFFFF) == 0)
-                cancellationToken.ThrowIfCancellationRequested();
-        }
-
+        var votes = CountVotes(BandEntries(videos), cancellationToken);
         var pairs = new Dictionary<long, int>();
         foreach (var (pair, offsets) in votes)
         {
@@ -184,6 +127,87 @@ internal static class VideoMatcher
         }
 
         return pairs;
+    }
+
+    /// <summary>
+    /// One entry per band of each frame: band (2 bits) | band value (22) | video (24) | frame (16). Sorted, the
+    /// frames sharing a band value are neighbours, by video then frame.
+    /// </summary>
+    private static List<ulong> BandEntries(IReadOnlyList<VideoFingerprint> videos)
+    {
+        var entries = new List<ulong>();
+        for (var v = 0; v < Math.Min(videos.Count, MaxVideos); v++)
+            AddBandEntries(entries, videos[v], v);
+        CollectionsMarshal.AsSpan(entries).Sort();
+        return entries;
+    }
+
+    private static void AddBandEntries(List<ulong> entries, VideoFingerprint video, int v)
+    {
+        ulong? previous = null;
+        for (var f = 0; f < Math.Min(video.Count, MaxFrames); f++)
+        {
+            // Flat frames match anything; a still scene repeats one hash, its first frame is enough.
+            var hash = video.Hashes[f];
+            if (!video.IsInformative(f) || hash == previous)
+                continue;
+            previous = hash;
+            for (var b = 0; b < Bands.Length; b++)
+            {
+                var (shift, bits) = Bands[b];
+                var value = (hash >> shift) & ((1UL << bits) - 1);
+                entries.Add(((ulong)(uint)b << 62) | (value << 40) | ((ulong)(uint)v << 16) | (uint)f);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The offsets each pair of videos sharing band values votes for (by <see cref="PairKey"/>, then offset), one vote
+    /// per pair of frames sharing one.
+    /// </summary>
+    /// <param name="entries">Sorted <see cref="BandEntries"/>.</param>
+    /// <param name="cancellationToken">Stops the counting.</param>
+    private static Dictionary<long, Dictionary<int, int>> CountVotes(
+        List<ulong> entries,
+        CancellationToken cancellationToken
+    )
+    {
+        var sorted = CollectionsMarshal.AsSpan(entries);
+        var votes = new Dictionary<long, Dictionary<int, int>>();
+        for (var start = 0; start < sorted.Length; )
+        {
+            var key = sorted[start] >> 40;
+            var end = start + 1;
+            while (end < sorted.Length && sorted[end] >> 40 == key)
+                end++;
+
+            if (end - start <= BucketLimit)
+                VoteWithin(sorted[start..end], votes);
+
+            start = end;
+            if ((start & 0xFFFF) == 0)
+                cancellationToken.ThrowIfCancellationRequested();
+        }
+
+        return votes;
+    }
+
+    /// <summary>Votes of the frames of one band value: each pair of other videos, for its offset.</summary>
+    private static void VoteWithin(ReadOnlySpan<ulong> bucket, Dictionary<long, Dictionary<int, int>> votes)
+    {
+        for (var x = 0; x < bucket.Length; x++)
+        {
+            for (var y = x + 1; y < bucket.Length; y++)
+            {
+                int a = Video(bucket[x]),
+                    b = Video(bucket[y]);
+                if (a == b)
+                    continue;
+                ref var offsets = ref CollectionsMarshal.GetValueRefOrAddDefault(votes, PairKey(a, b), out _);
+                offsets ??= [];
+                CollectionsMarshal.GetValueRefOrAddDefault(offsets, Frame(bucket[y]) - Frame(bucket[x]), out _)++;
+            }
+        }
     }
 
     /// <summary>

@@ -54,6 +54,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public bool? OnThisComputer { get; set; }
         /// <summary>The port property</summary>
         public int? Port { get; set; }
+        /// <summary>The requireHttps property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.InstallationField? RequireHttps { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.InstallationField RequireHttps { get; set; }
+#endif
         /// <summary>The restartRequired property</summary>
         public bool? RestartRequired { get; set; }
         /// <summary>The root property</summary>
@@ -108,6 +116,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "network", n => { Network = n.GetBoolValue(); } },
                 { "onThisComputer", n => { OnThisComputer = n.GetBoolValue(); } },
                 { "port", n => { Port = n.GetIntValue(); } },
+                { "requireHttps", n => { RequireHttps = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.InstallationField>(global::Otools.Net.Sfe.Client.Generated.Models.InstallationField.CreateFromDiscriminatorValue); } },
                 { "restartRequired", n => { RestartRequired = n.GetBoolValue(); } },
                 { "root", n => { Root = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.InstallationField>(global::Otools.Net.Sfe.Client.Generated.Models.InstallationField.CreateFromDiscriminatorValue); } },
                 { "rootExists", n => { RootExists = n.GetBoolValue(); } },
@@ -129,6 +138,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteBoolValue("network", Network);
             writer.WriteBoolValue("onThisComputer", OnThisComputer);
             writer.WriteIntValue("port", Port);
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.InstallationField>("requireHttps", RequireHttps);
             writer.WriteBoolValue("restartRequired", RestartRequired);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.InstallationField>("root", Root);
             writer.WriteBoolValue("rootExists", RootExists);

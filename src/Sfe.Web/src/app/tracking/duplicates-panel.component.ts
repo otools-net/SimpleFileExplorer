@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { formatSize } from '../core/format';
 import { icu } from '../core/i18n/icu';
-import { isFileConflict, LibraryItem } from '../core/models';
-import { FileTags } from '../core/tag.models';
+import { isFileConflict, LibraryItem } from '../core/models/models';
+import { FileTags } from '../core/models/tag.models';
 import { DuplicateGroup, DuplicateResults } from './tracking.models';
-import { readPreference, writePreference } from '../core/preferences';
-import { ToastService } from '../core/toast.service';
-import { UndoHistory } from '../core/undo-history';
+import { readPreference, writePreference } from '../core/browser/preferences';
+import { ToastService } from '../core/feedback/toast.service';
+import { UndoHistory } from '../core/feedback/undo-history';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';
 import { checkedOf, valueOf } from '../shared/events';
 import { StatusBoxComponent, TrackingFileComponent } from './tracking-parts';
@@ -44,6 +44,10 @@ export interface RestoredCopy {
     templateUrl: './duplicate-group.component.html',
 })
 export class DuplicateGroupComponent {
+    private readonly api = inject(Api);
+    private readonly toasts = inject(ToastService);
+    private readonly undos = inject(UndoHistory);
+
     readonly group = input.required<DuplicateGroup>({ alias: 'sfeDuplicateGroup' });
     readonly canRemove = input(false);
     /** Copies removed are deleted for good (`Files:DeletePermanently`), not moved to the trash. */
@@ -52,9 +56,6 @@ export class DuplicateGroupComponent {
     readonly removed = output<RemovedCopy>();
     readonly restored = output<RestoredCopy>();
 
-    private readonly api = inject(Api);
-    private readonly toasts = inject(ToastService);
-    private readonly undos = inject(UndoHistory);
     private readonly removedPaths = signal<ReadonlySet<string>>(new Set());
     private readonly keptTags = signal<ReadonlyMap<string, FileTags['tags']>>(new Map());
     protected readonly confirming = signal<string | null>(null);
@@ -62,11 +63,6 @@ export class DuplicateGroupComponent {
     protected readonly removing = signal(false);
     protected readonly valueOf = valueOf;
     private destroyed = false;
-
-    constructor() {
-        // An Undo can come after the panel was reloaded.
-        inject(DestroyRef).onDestroy(() => (this.destroyed = true));
-    }
 
     protected readonly files = computed(() =>
         this.group()
@@ -94,6 +90,11 @@ export class DuplicateGroupComponent {
             ? $localize`Delete this file from the disk now. It can't be put back.`
             : $localize`Move this file to the trash now. It can be put back from there.`,
     );
+
+    constructor() {
+        // An Undo can come after the panel was reloaded.
+        inject(DestroyRef).onDestroy(() => (this.destroyed = true));
+    }
 
     protected confirmLabel(file: LibraryItem): string {
         return $localize`Remove “${file.name}:name:”`;
@@ -205,11 +206,12 @@ export class DuplicateGroupComponent {
     `,
 })
 export class DuplicatesPanelComponent {
+    private readonly api = inject(Api);
+
     readonly folder = input('');
     readonly openFolder = output<string>();
     readonly changed = output<void>();
 
-    private readonly api = inject(Api);
     protected readonly checkedOf = checkedOf;
     protected readonly folderOnly = signal(readPreference(SCOPE_KEY) === '1');
     protected readonly groups = signal<DuplicateGroup[]>([]);
@@ -227,9 +229,10 @@ export class DuplicatesPanelComponent {
 
     protected readonly status = computed(() => duplicatesStatus(this.first(), this.failure()));
     /** For the tab. */
-    readonly badge = computed(() =>
-        this.first()?.summary?.groups ? this.first()!.summary!.groups.toLocaleString() : '',
-    );
+    readonly badge = computed(() => {
+        const groups = this.first()?.summary?.groups;
+        return groups ? groups.toLocaleString() : '';
+    });
 
     async load({ append = false } = {}): Promise<void> {
         const current = append ? this.generation : ++this.generation;

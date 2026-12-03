@@ -1,0 +1,16 @@
+/* Background tasks on phones: actions full width, the next run and the log on the left. */
+@media (max-width: 600px) {
+    .task-card-actions {
+        width: 100%;
+    }
+    .schedule-next {
+        align-items: flex-start;
+        text-align: left;
+    }
+    .task-run-log {
+        margin-left: 0;
+    }
+    .task-log-level {
+        display: none;
+    }
+}

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { ApiError } from '../core/api.service';
-import { TaskInfo, TaskRunSummary } from '../core/task.models';
+import { ApiError } from '../core/api/api.service';
+import { TaskInfo, TaskRunSummary } from '../core/models/task.models';
 import { TaskOverview, TaskRunDetails, TaskSchedule } from './task.models';
 import { RemoveFromIndexDialog } from '../library/scan/remove-from-index.dialog';
 import { ApiMock, loadConfig, mockApi, settle, testProviders } from '../../testing/fakes';
@@ -173,6 +173,23 @@ describe('TasksSectionComponent', () => {
         expect(buttonNamed(card('Thumbnails'), 'Run now')).toBeUndefined();
         expect(element.querySelector('.task-summary')!.textContent).toContain('Running: Thumbnails');
         expect(element.querySelector('.task-summary')!.textContent).toContain('Next: Trickplay, ');
+    });
+
+    it('says how long a running task has run, after its state', async () => {
+        const started = new Date(Date.now() - 125_000).toISOString();
+        await create(
+            overview({
+                tasks: [
+                    task({ task: 'scan', state: 'running', startedAt: started }),
+                    task({ task: 'trickplay', state: 'running' }),
+                    task({ task: 'similarVideos', startedAt: started }),
+                ],
+            }),
+        );
+
+        expect(card('Index scan').querySelector('.task-state')!.textContent!.trim()).toMatch(/^Running · 2m 0[5-9]s$/);
+        expect(card('Trickplay').querySelector('.task-state')!.textContent!.trim()).toBe('Running');
+        expect(card('Similar videos').querySelector('.task-state')!.textContent!.trim()).toBe('Idle');
     });
 
     it('shows the tab asked for, and counts what runs and the schedules for the tab bar', async () => {

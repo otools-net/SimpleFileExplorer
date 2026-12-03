@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Otools.Net.Sfe.Core.Connections.Indexing.IndexListings;
 using Otools.Net.Sfe.Core.Library;
 
 namespace Otools.Net.Sfe.Core.Connections.Indexing;
@@ -12,13 +13,21 @@ internal static class RemoteNameKeys
 {
     public const int BatchSize = 1000;
 
-    public static async Task FillAsync(RemoteIndexTransactions store, int connectionId, CancellationToken token)
+    public static async Task FillAsync(
+        RemoteIndexTransactions store,
+        int connectionId,
+        CancellationToken cancellationToken
+    )
     {
-        while (await FillBatchAsync(store, connectionId, token) > 0) { }
+        while (await FillBatchAsync(store, connectionId, cancellationToken) > 0) { }
     }
 
     /// <returns>The rows filled.</returns>
-    private static async Task<int> FillBatchAsync(RemoteIndexTransactions store, int id, CancellationToken token)
+    private static async Task<int> FillBatchAsync(
+        RemoteIndexTransactions store,
+        int id,
+        CancellationToken cancellationToken
+    )
     {
         var filled = 0;
         await store.WriteAsync(
@@ -41,7 +50,7 @@ internal static class RemoteNameKeys
                     folder.NameKey = NaturalComparer.KeyOf(folder.Name);
                 filled = files.Count + folders.Count;
             },
-            token
+            cancellationToken
         );
         return filled;
     }

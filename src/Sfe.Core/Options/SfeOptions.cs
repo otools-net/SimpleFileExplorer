@@ -1,3 +1,10 @@
+using Otools.Net.Sfe.Core.Options.Accounts;
+using Otools.Net.Sfe.Core.Options.Browsing;
+using Otools.Net.Sfe.Core.Options.Email;
+using Otools.Net.Sfe.Core.Options.FileHandling;
+using Otools.Net.Sfe.Core.Options.Server;
+using Otools.Net.Sfe.Core.Options.Viewing;
+
 namespace Otools.Net.Sfe.Core.Options;
 
 /// <summary>
@@ -6,6 +13,7 @@ namespace Otools.Net.Sfe.Core.Options;
 /// </summary>
 public sealed class SfeOptions
 {
+    /// <summary>The configuration section of these options (<c>Sfe</c>).</summary>
     public const string SectionName = "Sfe";
 
     /// <summary>
@@ -40,35 +48,91 @@ public sealed class SfeOptions
     public bool FastSignIn { get; set; }
 
     /// <summary>
+    /// The address people open SFE at (<c>https://files.example.com/</c>), for the links in messages; none: messages
+    /// carry codes only. Never taken from a request (its Host header is the sender's to choose: plan D3).
+    /// </summary>
+    public string? PublicAddress { get; set; }
+
+    /// <summary>
     /// The configuration file the installation page writes (library folder, listening address, ffmpeg), between
     /// <c>appsettings*.json</c> and the environment. Relative paths are resolved against the content root.
     /// </summary>
     public string InstallationFile { get; set; } = "data/installation.json";
 
+    /// <inheritdoc cref="DatabaseOptions"/>
     public DatabaseOptions Database { get; set; } = new();
+
+    /// <inheritdoc cref="BrowseOptions"/>
     public BrowseOptions Browse { get; set; } = new();
+
+    /// <inheritdoc cref="SearchOptions"/>
     public SearchOptions Search { get; set; } = new();
+
+    /// <inheritdoc cref="ScanOptions"/>
     public ScanOptions Scan { get; set; } = new();
+
+    /// <inheritdoc cref="KeepAliveOptions"/>
     public KeepAliveOptions KeepAlive { get; set; } = new();
+
+    /// <inheritdoc cref="FileTypeOptions"/>
     public FileTypeOptions FileTypes { get; set; } = new();
+
+    /// <inheritdoc cref="ThumbnailOptions"/>
     public ThumbnailOptions Thumbnails { get; set; } = new();
+
+    /// <inheritdoc cref="TrickplayOptions"/>
     public TrickplayOptions Trickplay { get; set; } = new();
+
+    /// <inheritdoc cref="TagOptions"/>
     public TagOptions Tags { get; set; } = new();
+
+    /// <inheritdoc cref="PlayerOptions"/>
     public PlayerOptions Player { get; set; } = new();
+
+    /// <inheritdoc cref="StreamingOptions"/>
     public StreamingOptions Streaming { get; set; } = new();
+
+    /// <inheritdoc cref="FileTrackingOptions"/>
     public FileTrackingOptions FileTracking { get; set; } = new();
+
+    /// <inheritdoc cref="AppearanceOptions"/>
     public AppearanceOptions Appearance { get; set; } = new();
+
+    /// <inheritdoc cref="ReadingOptions"/>
     public ReadingOptions Reading { get; set; } = new();
+
+    /// <inheritdoc cref="TaskOptions"/>
     public TaskOptions Tasks { get; set; } = new();
+
+    /// <inheritdoc cref="LogOptions"/>
     public LogOptions Logs { get; set; } = new();
+
+    /// <inheritdoc cref="EditorOptions"/>
     public EditorOptions Editor { get; set; } = new();
+
+    /// <inheritdoc cref="FileManagementOptions"/>
     public FileManagementOptions Files { get; set; } = new();
+
+    /// <inheritdoc cref="SetupOptions"/>
     public SetupOptions Setup { get; set; } = new();
+
+    /// <inheritdoc cref="SecurityOptions"/>
     public SecurityOptions Security { get; set; } = new();
+
+    /// <inheritdoc cref="RightOptions"/>
     public RightOptions Rights { get; set; } = new();
+
+    /// <inheritdoc cref="TenantOptions"/>
     public TenantOptions Tenants { get; set; } = new();
+
+    /// <inheritdoc cref="BackupOptions"/>
     public BackupOptions Backup { get; set; } = new();
+
+    /// <inheritdoc cref="ConnectionOptions"/>
     public ConnectionOptions Connections { get; set; } = new();
+
+    /// <inheritdoc cref="MailOptions"/>
+    public MailOptions Mail { get; set; } = new();
 
     /// <summary>
     /// Settings the web client cannot change at any level: the configured value applies to every library and user.

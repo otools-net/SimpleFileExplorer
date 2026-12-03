@@ -1,6 +1,6 @@
 using Otools.Net.Sfe.Core.Connections;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// The storage of one account of <see cref="FakeProvider"/>: files and folders by full path (from the account's

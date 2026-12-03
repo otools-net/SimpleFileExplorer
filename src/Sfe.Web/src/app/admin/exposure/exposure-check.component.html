@@ -1,0 +1,33 @@
+@if (shown()) {
+    <section class="exposure-check" aria-labelledby="exposure-check-title">
+        <header>
+            <h3 id="exposure-check-title" i18n>Exposure check</h3>
+            <a class="exposure-check-help" [href]="help" target="_blank" i18n>Putting SFE online</a>
+        </header>
+        @if (lines().length) {
+            <ul>
+                @for (line of lines(); track line.id) {
+                    <li [class.warning]="line.warning">
+                        <svg [sfeIcon]="line.warning ? 'lock' : 'info'"></svg>
+                        <span>
+                            {{ line.text }}
+                            @if (line.setting) {
+                                <code translate="no">{{ line.setting }}</code>
+                            }
+                            @if (line.page; as page) {
+                                <a
+                                    routerLink="/admin"
+                                    [queryParams]="page.params"
+                                    [state]="state()"
+                                >{{ page.label }}</a>
+                            }
+                        </span>
+                    </li>
+                }
+            </ul>
+        } @else {
+            <p class="exposure-check-quiet" i18n>Nothing found: the server is set up as a server for others should
+            be.</p>
+        }
+    </section>
+}

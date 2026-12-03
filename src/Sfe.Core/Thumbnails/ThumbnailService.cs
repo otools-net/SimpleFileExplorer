@@ -4,15 +4,16 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Core.Thumbnails;
 
 /// <summary>
-/// JPEG previews for videos and images, rendered with ffmpeg and cached on disk.
-/// The cache layout is <c>{k[0..2]}/{k[2..4]}/{k[4..]}.bin</c> with <c>k</c> = <see cref="CacheKey"/>: two levels of
-/// 256 folders keep every folder small whatever the library's shape. An empty file means "no thumbnail".
-/// Keys are lower-cased only on case-insensitive file systems (Windows): a path finds its thumbnail whatever its case.
+/// JPEG previews for videos and images, rendered with ffmpeg and cached on disk. The cache layout is
+/// <c>{k[0..2]}/{k[2..4]}/{k[4..]}.bin</c> with <c>k</c> = <see cref="CacheKey(string)"/>: two levels of 256 folders
+/// keep every folder small whatever the library's shape. An empty file means "no thumbnail". Keys are lower-cased only
+/// on case-insensitive file systems (Windows): a path finds its thumbnail whatever its case.
 /// </summary>
 public sealed class ThumbnailService
 {
@@ -27,6 +28,7 @@ public sealed class ThumbnailService
     private CancellationTokenSource _cancel = new();
     private int _rendering;
 
+    /// <summary>The service; it follows changes of the thumbnail settings.</summary>
     public ThumbnailService(
         LibraryPaths paths,
         MediaClassifier classifier,
@@ -49,6 +51,7 @@ public sealed class ThumbnailService
     /// <summary>Limits concurrent ffmpeg runs, for every library together (<see cref="FfmpegLimits"/>).</summary>
     private SemaphoreSlim Concurrency() => _limits.Thumbnails(Options.MaxConcurrency);
 
+    /// <summary>Thumbnails are turned on in the settings.</summary>
     public bool IsEnabled => Options.Enabled;
 
     /// <summary>True when thumbnails can be generated (enabled and ffmpeg found).</summary>
@@ -170,7 +173,7 @@ public sealed class ThumbnailService
             Interlocked.Increment(ref _rendering);
             try
             {
-                rendered = await GenerateAsync(source, kind, cacheFile, cancellationToken);
+                rendered = await TryGenerateAsync(source, kind, cacheFile, cancellationToken);
             }
             finally
             {
@@ -196,6 +199,7 @@ public sealed class ThumbnailService
         }
     }
 
+    /// <summary>Where the thumbnail of <paramref name="sourceFullPath"/> is kept.</summary>
     public string GetCachePath(string sourceFullPath) =>
         Path.Combine(Options.CacheDirectory, ShardedPath(CacheKey(sourceFullPath)) + ".bin");
 
@@ -205,7 +209,11 @@ public sealed class ThumbnailService
         return cache.Exists && cache.LastWriteTimeUtc >= source.LastWriteTimeUtc;
     }
 
-    private async Task<bool> GenerateAsync(
+    /// <summary>
+    /// The thumbnail rendered into <paramref name="cacheFile"/>; false when none could be (a failure is logged and
+    /// nothing is cached, so the next request tries again).
+    /// </summary>
+    private async Task<bool> TryGenerateAsync(
         string source,
         ItemKind kind,
         string cacheFile,

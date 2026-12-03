@@ -1,5 +1,5 @@
 using Microsoft.Net.Http.Headers;
-using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.SessionCookies;
 
 namespace Otools.Net.Sfe.Api;
 

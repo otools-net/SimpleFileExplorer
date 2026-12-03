@@ -7,7 +7,7 @@ describe('settings texts', () => {
     });
 
     it('asks before resetting a level, and says what it follows then', () => {
-        expect(resetTexts('server')?.question).toContain("configuration file? This cannot be undone.");
+        expect(resetTexts('server')?.question).toContain('configuration file? This cannot be undone.');
         expect(resetTexts('tenant')?.done).toBe("This space follows the server's settings again.");
         expect(resetTexts('user')?.done).toBe("Your settings follow the space's again.");
         expect(resetTexts('environment')).toBeNull();

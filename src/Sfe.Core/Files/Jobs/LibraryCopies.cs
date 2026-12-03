@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Data;
+using Otools.Net.Sfe.Core.Files.DiskAccess;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Paths;
@@ -9,7 +10,7 @@ using Otools.Net.Sfe.Core.Search;
 using Otools.Net.Sfe.Core.Thumbnails;
 using Otools.Net.Sfe.Core.Trickplay;
 
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>
 /// The writing of the library's copies (<see cref="FileJobs"/>, agents/docs/features/move-and-copy.md): a file, or a
@@ -29,32 +30,25 @@ public sealed class LibraryCopies(
     private const int CopyBuffer = 1 << 20;
 
     /// <summary>
-    /// Copies the folder <paramref name="source"/> into <paramref name="destination"/>, made here; what is left out
-    /// (links, work folders, folders the person may not see) is added to <paramref name="skipped"/>.
+    /// Copies the folder <c>copy.Source</c> into <c>copy.Destination</c>, made here; what is left out (links, work
+    /// folders, folders the person may not see) is added to <c>copy.Skipped</c>.
     /// </summary>
-    internal async Task FolderAsync(
-        JobRun job,
-        string source,
-        string sourcePath,
-        string destination,
-        List<string> skipped,
-        CancellationToken token
-    )
+    internal async Task FolderAsync(JobRun job, FolderCopy copy, CancellationToken cancellationToken)
     {
-        Directory.CreateDirectory(destination);
+        Directory.CreateDirectory(copy.Destination);
         foreach (
-            var entry in new DirectoryInfo(source).EnumerateFileSystemInfos(
+            var entry in new DirectoryInfo(copy.Source).EnumerateFileSystemInfos(
                 "*",
                 new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = true }
             )
         )
         {
-            token.ThrowIfCancellationRequested();
-            var entryPath = LibraryClashes.Join(sourcePath, entry.Name);
+            cancellationToken.ThrowIfCancellationRequested();
+            var entryPath = LibraryClashes.Join(copy.SourcePath, entry.Name);
             // Links are never followed (nor made, which needs a privilege on Windows); work folders never copied.
             if (entry.LinkTarget is not null || work.Contains(entry.FullName))
             {
-                skipped.Add(entryPath);
+                copy.Skipped.Add(entryPath);
                 continue;
             }
             if (entry is DirectoryInfo)
@@ -62,23 +56,22 @@ public sealed class LibraryCopies(
                 // A folder the person may not see (or whose files they may not open) is left out.
                 if (!await job.Access.MayAsync(entryPath, Rights.ViewFiles))
                 {
-                    skipped.Add(entryPath);
+                    copy.Skipped.Add(entryPath);
                     continue;
                 }
-                await FolderAsync(
-                    job,
-                    entry.FullName,
-                    entryPath,
-                    Path.Combine(destination, entry.Name),
-                    skipped,
-                    token
-                );
+                var below = copy with
+                {
+                    Source = entry.FullName,
+                    SourcePath = entryPath,
+                    Destination = Path.Combine(copy.Destination, entry.Name),
+                };
+                await FolderAsync(job, below, cancellationToken);
             }
             else
             {
                 try
                 {
-                    await FileAsync(job, entry.FullName, Path.Combine(destination, entry.Name), token);
+                    await FileAsync(job, entry.FullName, Path.Combine(copy.Destination, entry.Name), cancellationToken);
                 }
                 catch (UnreadableException ex) when (ex.Inside is null)
                 {
@@ -92,7 +85,12 @@ public sealed class LibraryCopies(
     /// Copies the file <paramref name="source"/> to <paramref name="destination"/>, counting its bytes, with its
     /// modification time; nothing half written stays.
     /// </summary>
-    internal static async Task FileAsync(JobRun job, string source, string destination, CancellationToken token)
+    internal static async Task FileAsync(
+        JobRun job,
+        string source,
+        string destination,
+        CancellationToken cancellationToken
+    )
     {
         await using var input = OpenSource(source);
         try
@@ -107,9 +105,9 @@ public sealed class LibraryCopies(
             );
             var buffer = new byte[CopyBuffer];
             int read;
-            while ((read = await input.ReadAsync(buffer, token)) > 0)
+            while ((read = await input.ReadAsync(buffer, cancellationToken)) > 0)
             {
-                await output.WriteAsync(buffer.AsMemory(0, read), token);
+                await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
                 job.AddBytes(read);
             }
         }
@@ -142,78 +140,84 @@ public sealed class LibraryCopies(
     }
 
     /// <summary>
-    /// The copy <paramref name="destination"/> of <paramref name="source"/>, whole and named: indexed (a file now, a
-    /// folder added to <paramref name="copiedFolders"/> for a scan), with the originals' previews and, when asked,
-    /// their tags.
+    /// The copy <c>copy.Destination</c> of <c>copy.Source</c>, whole and named: indexed (a file now, a folder added to
+    /// the job's <see cref="JobRun.CopiedFolders"/> for a scan), with the originals' previews and, when asked, their
+    /// tags.
     /// </summary>
-    internal async Task AfterAsync(
-        JobRun job,
-        string source,
-        string destination,
-        bool isFolder,
-        List<string> copiedFolders,
-        string destinationPath,
-        CancellationToken token
-    )
+    internal async Task AfterAsync(JobRun job, JobItem copy, CancellationToken cancellationToken)
     {
+        var (source, destination) = (copy.Source, copy.Destination);
         browser.Invalidate(Path.GetDirectoryName(destination)!);
-        await using var db = await dbFactory.CreateDbContextAsync(token);
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         // Previews and tags come from the originals' index rows (at most what was indexed).
         var originals = await db
             .Files.AsNoTracking()
-            .Where(SearchPredicateBuilder.InTree<FileEntry>(f => f.FullName, source))
-            .Select(f => new { f.Id, f.FullName })
-            .ToListAsync(token);
+            .Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, source))
+            .Select(f => new Original(f.Id, f.FullName))
+            .ToListAsync(cancellationToken);
         foreach (var original in originals)
             CopyCache(original.FullName, destination + original.FullName[source.Length..]);
-
         if (job.Request.KeepTags)
-        {
-            var ids = originals.Select(o => o.Id).ToList();
-            var tagged = (
-                await db
-                    .FileTags.AsNoTracking()
-                    .Where(l => ids.Contains(l.FileId))
-                    .Select(l => new { l.FileId, l.TagId })
-                    .ToListAsync(token)
-            )
-                .GroupBy(l => l.FileId)
-                .ToDictionary(
-                    g => destination + originals.First(o => o.Id == g.Key).FullName[source.Length..],
-                    g => g.Select(l => l.TagId).ToList(),
-                    LibraryPaths.PathComparer
-                );
-            if (tagged.Count > 0)
-            {
-                var copies = await indexer.IndexFilesAsync([.. tagged.Keys], token);
-                // Indexed, the copies may have the default tags of their folder already.
-                var copyIds = copies.Values.ToList();
-                var existing = (
-                    await db
-                        .FileTags.AsNoTracking()
-                        .Where(l => copyIds.Contains(l.FileId))
-                        .Select(l => new { l.FileId, l.TagId })
-                        .ToListAsync(token)
-                )
-                    .Select(l => (l.FileId, l.TagId))
-                    .ToHashSet();
-                foreach (var (file, tagIds) in tagged)
-                {
-                    if (copies.TryGetValue(file, out var fileId))
-                    {
-                        foreach (var tagId in tagIds.Where(t => !existing.Contains((fileId, t))))
-                            db.FileTags.Add(new FileTag { FileId = fileId, TagId = tagId });
-                    }
-                }
-                await db.SaveChangesAsync(token);
-            }
-        }
+            await CopyTagsAsync(db, originals, source, destination, cancellationToken);
 
-        if (isFolder)
-            copiedFolders.Add(destinationPath);
+        if (copy.IsFolder)
+            job.CopiedFolders.Add(copy.DestinationPath);
         else
-            await indexer.IndexFilesAsync([destination], token);
+            await indexer.IndexFilesAsync([destination], cancellationToken);
     }
+
+    /// <summary>
+    /// The tags of the originals given to their copies, once indexed; tags a copy has already (the default tags of its
+    /// folder) are not added twice.
+    /// </summary>
+    private async Task CopyTagsAsync(
+        SfeDbContext db,
+        List<Original> originals,
+        string source,
+        string destination,
+        CancellationToken cancellationToken
+    )
+    {
+        var tagged = (await TagLinksAsync(db, [.. originals.Select(o => o.Id)], cancellationToken))
+            .GroupBy(l => l.FileId)
+            .ToDictionary(
+                g => destination + originals.First(o => o.Id == g.Key).FullName[source.Length..],
+                g => g.Select(l => l.TagId).ToList(),
+                LibraryPaths.PathComparer
+            );
+        if (tagged.Count == 0)
+            return;
+
+        var copies = await indexer.IndexFilesAsync([.. tagged.Keys], cancellationToken);
+        // Indexed, the copies may have the default tags of their folder already.
+        var existing = (await TagLinksAsync(db, [.. copies.Values], cancellationToken)).ToHashSet();
+        foreach (var (file, tagIds) in tagged)
+        {
+            if (!copies.TryGetValue(file, out var fileId))
+                continue;
+            foreach (var tagId in tagIds.Where(t => !existing.Contains((fileId, t))))
+                db.FileTags.Add(new FileTag { FileId = fileId, TagId = tagId });
+        }
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>The tag links of the files <paramref name="fileIds"/>.</summary>
+    private static async Task<List<(int FileId, int TagId)>> TagLinksAsync(
+        SfeDbContext db,
+        List<int> fileIds,
+        CancellationToken cancellationToken
+    )
+    {
+        var links = await db
+            .FileTags.AsNoTracking()
+            .Where(l => fileIds.Contains(l.FileId))
+            .Select(l => new { l.FileId, l.TagId })
+            .ToListAsync(cancellationToken);
+        return [.. links.Select(l => (l.FileId, l.TagId))];
+    }
+
+    /// <summary>The index row of a file copied: its id and full path.</summary>
+    private sealed record Original(int Id, string FullName);
 
     /// <summary>
     /// The thumbnail and trickplay of a copy are those of its original (same content, same modification time).

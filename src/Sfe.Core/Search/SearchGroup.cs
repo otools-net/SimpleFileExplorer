@@ -2,6 +2,15 @@ using Otools.Net.Sfe.Core.Library;
 
 namespace Otools.Net.Sfe.Core.Search;
 
+/// <summary>One alternative of a search (the terms between two commas): a file matches when it matches every term.
+/// </summary>
+/// <param name="Include">Texts the name (or the path, see <see cref="SearchQuery.MatchFullPath"/>) must
+/// contain.</param>
+/// <param name="Exclude">Texts it must not contain (<c>-term</c>).</param>
+/// <param name="Sizes">Size terms (<c>s:</c>).</param>
+/// <param name="Extensions">Extensions (<c>e:</c>), alternatives.</param>
+/// <param name="Tags">Tag terms (<c>t:</c>, <c>tag:</c>, <c>special:untagged</c>).</param>
+/// <param name="Dimensions">Width, height and resolution terms (<c>w:</c>, <c>h:</c>, <c>r:</c>).</param>
 /// <param name="ExcludedFilters"> One group per negated size, extension, resolution, duration or type term (<c>-s:</c>,
 /// <c>-e:</c>, <c>-w:</c>, <c>-h:</c>,
 /// <c>-r:</c>, <c>-d:</c>, <c>-type:</c>): files matching it are left out.
@@ -9,6 +18,7 @@ namespace Otools.Net.Sfe.Core.Search;
 /// <param name="Levels">High or low resolution terms (<c>r:hr</c>, <c>r:lr</c>).</param>
 /// <param name="Kinds">Kinds of file (<c>type:</c>), alternatives; <see cref="ItemKind.File"/> = none of the media
 /// kinds.</param>
+/// <param name="Durations">Duration terms (<c>d:</c>).</param>
 public sealed record SearchGroup(
     IReadOnlyList<string> Include,
     IReadOnlyList<string> Exclude,
@@ -22,6 +32,7 @@ public sealed record SearchGroup(
     IReadOnlyList<ItemKind> Kinds
 )
 {
+    /// <summary>The group has no term.</summary>
     public bool IsEmpty =>
         Include.Count == 0
         && Exclude.Count == 0

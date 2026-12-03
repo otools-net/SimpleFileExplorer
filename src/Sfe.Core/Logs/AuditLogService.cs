@@ -3,8 +3,8 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Data;
-using Otools.Net.Sfe.Core.Options;
-using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Options.Server;
+using Otools.Net.Sfe.Core.Settings.Levels;
 
 namespace Otools.Net.Sfe.Core.Logs;
 
@@ -24,9 +24,15 @@ public sealed class AuditLogService(
     ILogger<AuditLogService> logger
 )
 {
+    /// <summary>Entries on a page when the query names no limit.</summary>
     public const int DefaultPageSize = 100;
+
+    /// <summary>Entries on a page at most.</summary>
     public const int MaxPageSize = 500;
+
+    /// <summary>Characters of a searched text used; the rest is ignored.</summary>
     public const int MaxTextLength = 200;
+
     private const int BatchSize = 1000;
     private const int PurgeBatchSize = 5000;
     private const string FilePrefix = "sfe-";
@@ -80,7 +86,7 @@ public sealed class AuditLogService(
             if (_pending.Count > AuditLogProvider.MaxQueued)
                 _pending.RemoveRange(0, _pending.Count - AuditLogProvider.MaxQueued);
             if (database && _pending.Count > 0)
-                await WriteDatabaseAsync(cancellationToken);
+                await TryWriteDatabaseAsync(cancellationToken);
         }
         finally
         {
@@ -151,6 +157,24 @@ public sealed class AuditLogService(
         if (days <= 0)
             return;
         var limit = DateTime.UtcNow.AddDays(-days);
+        var deleted = await TryPurgeEntriesAsync(limit, cancellationToken);
+        var files = PurgeFiles(DateOnly.FromDateTime(limit));
+        if (deleted > 0 || files > 0)
+        {
+            logger.LogInformation(
+                "Forgot {Count} log entries and {Files} log files older than {Days} days",
+                deleted,
+                files,
+                days
+            );
+        }
+    }
+
+    /// <summary>
+    /// The entries older than <paramref name="limit"/> deleted; returns how many were, the failure of a slice logged.
+    /// </summary>
+    private async Task<int> TryPurgeEntriesAsync(DateTime limit, CancellationToken cancellationToken)
+    {
         var deleted = 0;
         try
         {
@@ -179,17 +203,7 @@ public sealed class AuditLogService(
         {
             logger.LogWarning(ex, "Cannot forget the old entries of the log");
         }
-
-        var files = PurgeFiles(DateOnly.FromDateTime(limit));
-        if (deleted > 0 || files > 0)
-        {
-            logger.LogInformation(
-                "Forgot {Count} log entries and {Files} log files older than {Days} days",
-                deleted,
-                files,
-                days
-            );
-        }
+        return deleted;
     }
 
     /// <summary>The name of the daily file of <paramref name="day"/> (UTC).</summary>
@@ -213,7 +227,10 @@ public sealed class AuditLogService(
         return line.Append('\n').ToString();
     }
 
-    private async Task WriteDatabaseAsync(CancellationToken cancellationToken)
+    /// <summary>
+    /// The entries waiting written to the database; on a failure they wait for the next try (said once, logged).
+    /// </summary>
+    private async Task TryWriteDatabaseAsync(CancellationToken cancellationToken)
     {
         try
         {

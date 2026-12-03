@@ -5,19 +5,38 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.EmailAddresses;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
+using Otools.Net.Sfe.Core.Access.Passwords;
+using Otools.Net.Sfe.Core.Access.PersonalPlaces;
+using Otools.Net.Sfe.Core.Access.ServerSetup;
+using Otools.Net.Sfe.Core.Access.SigningIn;
+using Otools.Net.Sfe.Core.Access.TokensAndLinks;
+using Otools.Net.Sfe.Core.Access.TwoStep;
 using Otools.Net.Sfe.Core.Backup;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Dropbox;
 using Otools.Net.Sfe.Core.Connections.Ftp;
 using Otools.Net.Sfe.Core.Connections.GoogleDrive;
+using Otools.Net.Sfe.Core.Connections.ItemChanges;
+using Otools.Net.Sfe.Core.Connections.Listings;
 using Otools.Net.Sfe.Core.Connections.Nextcloud;
+using Otools.Net.Sfe.Core.Connections.Outbound;
+using Otools.Net.Sfe.Core.Connections.Rules;
 using Otools.Net.Sfe.Core.Connections.Sftp;
+using Otools.Net.Sfe.Core.Connections.Sharing;
+using Otools.Net.Sfe.Core.Connections.SignIns;
+using Otools.Net.Sfe.Core.Connections.Uploading;
 using Otools.Net.Sfe.Core.Connections.WebDav;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Logs;
+using Otools.Net.Sfe.Core.Mail;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Accounts;
+using Otools.Net.Sfe.Core.Options.Server;
+using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Paths;
-using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Settings.Levels;
 using Otools.Net.Sfe.Core.Upgrades;
 
 namespace Otools.Net.Sfe.Core;
@@ -57,6 +76,7 @@ public static class AccessServiceCollectionExtensions
 
         AddAccounts(services, codePath);
         AddConnections(services, section, codePath, root);
+        AddMail(services, codePath, root);
         // The version the install belongs to (read before anything else at start-up), and its backups.
         services.AddSingleton<InstalledVersion>();
         services.AddSingleton<BackupWriter>();
@@ -100,14 +120,20 @@ public static class AccessServiceCollectionExtensions
         services.AddSingleton<AccessChanges>();
         services.AddSingleton<AccessDatabaseInitializer>();
         services.AddSingleton<AccessService>();
+        services.AddSingleton<ShareLinkStore>();
+        services.AddSingleton<SessionStore>();
+        services.AddSingleton<SecondSteps>();
         services.AddSingleton<RightsEvaluator>();
         services.AddSingleton<IUserDirectory, LocalUserDirectory>();
         services.AddSingleton<SignInService>();
         services.AddSingleton<SetupService>();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<ResetCodes>();
         // Its codes are kept beside the setup code (a service has no console to show them in).
         services.AddSingleton(sp => new AccountRecovery(
             sp.GetRequiredService<IDbContextFactory<AccessDbContext>>(),
             sp.GetRequiredService<AccessService>(),
+            sp.GetRequiredService<ResetCodes>(),
             Path.Combine(Path.GetDirectoryName(codePath)!, "recovery-code.txt"),
             sp.GetRequiredService<ILogger<AccountRecovery>>()
         ));
@@ -117,6 +143,31 @@ public static class AccessServiceCollectionExtensions
         services.AddSingleton<FolderRuleService>();
         services.AddSingleton<AccessTokens>();
         services.AddSingleton<GettingStarted>();
+    }
+
+    /// <summary>
+    /// Sending e-mail (agents/docs/features/mail.md): the transports, the settings of the server level read at each
+    /// message, the queue the Api's worker sends from, and the SMTP password typed on the administration page, kept
+    /// beside the setup code and protected by the Api's keys (<see cref="IMailPasswordProtector"/>, AddSfeSecurity).
+    /// </summary>
+    private static void AddMail(IServiceCollection services, string codePath, string root)
+    {
+        services.AddSingleton(sp => new MailPassword(
+            Path.Combine(Path.GetDirectoryName(codePath)!, "mail", "smtp-password.txt"),
+            sp.GetRequiredService<IMailPasswordProtector>()
+        ));
+        services.AddSingleton<IMailSender, SmtpMailSender>();
+        services.AddSingleton(new FolderMailSender(root));
+        services.AddSingleton<IMailSender>(sp => sp.GetRequiredService<FolderMailSender>());
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton(sp => new MailSending(
+            () => sp.GetRequiredService<SettingLayers>().ServerLevel().Mail,
+            sp.GetServices<IMailSender>(),
+            sp.GetRequiredService<TimeProvider>()
+        ));
+        services.AddSingleton<MailQueue>();
+        services.AddSingleton<EmailConfirmations>();
+        services.AddSingleton<MailResets>();
     }
 
     /// <summary>

@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { entryOf } from '../../testing/menus';
-import { TAB_ID } from '../core/api.service';
-import { DirectoryListing, LibraryItem } from '../core/models';
+import { TAB_ID } from '../core/api/api.service';
+import { DirectoryListing, LibraryItem } from '../core/models/models';
 import { FileJobView } from './file.models';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import {
     ApiMock,
     buttonNamed,
@@ -24,9 +24,9 @@ import { ListingStore } from '../library/listing.store';
 import { SidebarService } from '../library/sidebar/sidebar.service';
 import type { ViewerComponent } from '../library/viewer/viewer.component';
 import { BatchRenameDialog, BatchRenameRule, planRenames } from './batch-rename.dialog';
-import { FileTransfers } from './file-transfers';
+import { FileTransfers } from './transfers/file-transfers';
 import { ContextMenu, fromTouch } from '../menus/context-menu';
-import { ItemMenu } from './item-menu';
+import { ItemMenu } from './commands/item-menu';
 import { NameDialog } from './name.dialog';
 
 let api: ApiMock;

@@ -1,10 +1,12 @@
 using System.Collections.Concurrent;
+using Otools.Net.Sfe.Core.Files.FileChanges;
+using Otools.Net.Sfe.Core.Files.Writing;
 
-namespace Otools.Net.Sfe.Core.Files;
+namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>
 /// One move, copy, extraction or compression (<see cref="FileJobs"/>), or transfer with a connection
-/// (<see cref="Transfers.TransferJobs"/>): its progress and its answers.
+/// (<see cref="Transfers.Jobs.TransferJobs"/>): its progress and its answers.
 /// </summary>
 internal sealed class JobRun(
     int id,
@@ -63,6 +65,11 @@ internal sealed class JobRun(
     /// <summary>The partial folders the job writes into.</summary>
     public ConcurrentBag<string> Partials { get; init; } = [];
 
+    /// <summary>
+    /// The folders a library job copied or extracted, in the library: each scanned when the job ends.
+    /// </summary>
+    public List<string> CopiedFolders { get; } = [];
+
     /// <summary>A transfer's connection it reads from; null for the library.</summary>
     public int? FromConnection { get; init; }
 
@@ -87,7 +94,7 @@ internal sealed class JobRun(
             _results.Add(item);
     }
 
-    public async Task<ConflictChoice> ChooseAsync(FileJobConflict conflict, CancellationToken token)
+    public async Task<ConflictChoice> ChooseAsync(FileJobConflict conflict, CancellationToken cancellationToken)
     {
         Task<ConflictChoice> answer;
         lock (_gate)
@@ -102,7 +109,7 @@ internal sealed class JobRun(
         }
         try
         {
-            return await answer.WaitAsync(token);
+            return await answer.WaitAsync(cancellationToken);
         }
         finally
         {

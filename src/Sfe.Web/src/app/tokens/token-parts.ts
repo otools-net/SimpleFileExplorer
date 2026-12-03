@@ -1,6 +1,6 @@
-import { SessionTenant } from '../core/access.models';
-import { AccessTokenInfo, AccessTokensConfig } from '../core/access-token.models';
-import { ClientConfig } from '../core/config.models';
+import { SessionTenant } from '../core/models/access.models';
+import { AccessTokenInfo, AccessTokensConfig } from '../core/models/access-token.models';
+import { ClientConfig } from '../core/models/config.models';
 import { formatDate, joinParts } from '../core/format';
 import { icu } from '../core/i18n/icu';
 import { RightDefinition } from '../access/access.models';
@@ -81,7 +81,7 @@ export function tokensConfig(config: ClientConfig | null): AccessTokensConfig | 
 export function expiryChoices(maxLifetimeDays: number | undefined): ExpiryChoice[] {
     if (maxLifetimeDays === undefined) return [...USUAL_LIVES, { days: null, label: $localize`The longest allowed` }];
     if (maxLifetimeDays <= 0) return [...USUAL_LIVES, { days: null, label: $localize`Never expires` }];
-    const shorter = USUAL_LIVES.filter((choice) => choice.days! < maxLifetimeDays);
+    const shorter = USUAL_LIVES.filter((choice) => choice.days !== null && choice.days < maxLifetimeDays);
     const label = icu($localize`{days, plural, one {# day} other {# days}} (the longest allowed)`, {
         days: maxLifetimeDays,
     });

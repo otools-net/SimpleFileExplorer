@@ -1,16 +1,18 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.Writing;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Core.Library;
 
 /// <summary>Lists folders straight from disk.</summary>
-public sealed class LibraryBrowser(
+public sealed partial class LibraryBrowser(
     LibraryPaths paths,
     MediaClassifier classifier,
     IOptionsMonitor<SfeOptions> options,
-    ItemsBeingWritten writing
+    ItemsBeingWritten writing,
+    ILogger<LibraryBrowser> logger
 )
 {
     /// <summary>The files and folders being written in the library, and how far each is (for listings).</summary>
@@ -30,8 +32,11 @@ public sealed class LibraryBrowser(
 
     private sealed record ListingKey(string FullPath, SortField Sort, bool Descending, bool ShowHidden);
 
+    /// <param name="Key">The folder and the order it was listed in.</param>
     /// <param name="Version">Last write time of the folder: it changes when an entry is added, removed or
     /// renamed.</param>
+    /// <param name="Items">The folder's entries, sorted.</param>
+    /// <param name="DirectoryCount">How many of them are folders.</param>
     private sealed record CachedListing(ListingKey Key, DateTime Version, List<LibraryItem> Items, int DirectoryCount)
     {
         private Dictionary<string, int>? _positions;
@@ -46,6 +51,10 @@ public sealed class LibraryBrowser(
                 .ToDictionary(e => e.Name, e => e.index, LibraryPaths.PathComparer);
     }
 
+    /// <param name="relativePath">The folder, relative to the library root; null or empty for the root.</param>
+    /// <param name="offset">How many entries the page skips.</param>
+    /// <param name="limit">How many entries it holds at most.</param>
+    /// <param name="order">The sort; by name when null.</param>
     /// <param name="filter">What folder rules leave out; offsets and counts are those of what is left.</param>
     /// <returns>null when the folder does not exist or is outside the library.</returns>
     /// <remarks>
@@ -58,11 +67,11 @@ public sealed class LibraryBrowser(
         string? relativePath,
         int offset,
         int limit,
-        SortField sort = SortField.Name,
-        bool descending = false,
+        ListingOrder? order = null,
         ListingFilter? filter = null
     )
     {
+        var (sort, descending) = order ?? ListingOrder.Default;
         if (!paths.TryResolve(relativePath, out var fullPath))
             return null;
 
@@ -146,152 +155,6 @@ public sealed class LibraryBrowser(
         );
     }
 
-    /// <summary>The folders before and after a folder in its parent, listed with the given sort.</summary>
-    /// <param name="filter">What folder rules leave out of the parent's listing.</param>
-    /// <returns>null when the folder does not exist or is outside the library; no siblings for the root.</returns>
-    /// <remarks>
-    /// Reuses the parent's sorted listing while the parent is unchanged: stepping folder after folder through a parent
-    /// of many sub-folders lists it once.
-    /// </remarks>
-    public FolderSiblings? Siblings(
-        string? relativePath,
-        SortField sort = SortField.Name,
-        bool descending = false,
-        ListingFilter? filter = null
-    )
-    {
-        if (!paths.TryResolve(relativePath, out var fullPath))
-            return null;
-
-        var directory = new DirectoryInfo(fullPath);
-        if (!directory.Exists)
-            return null;
-
-        var path = paths.ToRelative(directory.FullName) ?? string.Empty;
-        if (path.Length == 0 || directory.Parent is not { } parent)
-            return new FolderSiblings(path, null, null, 0, 0);
-
-        var listing = GetListing(parent, sort, descending, reuse: true);
-        // Folders come first in a listing.
-        var folders = listing
-            .Items.Take(listing.DirectoryCount)
-            .Where(i => filter is null || filter.Shows(i.Name))
-            .ToList();
-        var index = folders.FindIndex(i => string.Equals(i.Path, path, LibraryPaths.PathComparison));
-        if (index < 0)
-            return new FolderSiblings(path, null, null, 0, folders.Count); // hidden, or created since the listing
-
-        return new FolderSiblings(
-            Path: path,
-            Previous: index > 0 ? folders[index - 1] : null,
-            Next: index < folders.Count - 1 ? folders[index + 1] : null,
-            Position: index + 1,
-            Count: folders.Count
-        );
-    }
-
-    /// <summary>Most pictures a folder card can show (<see cref="BrowseOptions.FolderPictures"/>).</summary>
-    public const int MaxFolderPictures = 16;
-
-    /// <summary>Folders one <see cref="Covers"/> call may name.</summary>
-    public const int MaxCoverPaths = 100;
-
-    /// <summary>
-    /// Entries read at most to find a folder's cover: a folder of a hundred thousand files is not read in full for
-    /// four pictures. NTFS lists in name order, so there the cover is the same; elsewhere it comes from the first ones.
-    /// </summary>
-    private const int MaxCoverEntries = 5000;
-
-    /// <summary>Covers kept; all are dropped when full (each costs one folder read to rebuild).</summary>
-    private const int CachedCovers = 4096;
-
-    private readonly Lock _coversGate = new();
-    private readonly Dictionary<CoverKey, CachedCover> _covers = [];
-
-    private sealed record CoverKey(string FullPath, bool ShowHidden, bool Videos, int Count);
-
-    private sealed record CachedCover(DateTime Version, IReadOnlyList<LibraryItem> Items);
-
-    /// <summary>
-    /// The first <see cref="BrowseOptions.FolderPictures"/> pictures (images, and videos when
-    /// <paramref name="videos"/>) of each folder, in name order, for the folder cards of a listing. Only the folder's
-    /// own files count, not its sub-folders. Empty lists when the setting is 0.
-    /// </summary>
-    /// <param name="videos">Include videos: only worth it when they have thumbnails.</param>
-    /// <returns>One cover per existing folder of the library; the others are left out.</returns>
-    /// <remarks>
-    /// Kept while the folder is unchanged (its last write time changes when an entry is added or removed).
-    /// </remarks>
-    public IReadOnlyList<FolderCover> Covers(IEnumerable<string> relativePaths, bool videos)
-    {
-        var showHidden = options.CurrentValue.ShowHiddenItems;
-        var count = Math.Clamp(options.CurrentValue.Browse.FolderPictures, 0, MaxFolderPictures);
-        var covers = new List<FolderCover>();
-        foreach (var relativePath in relativePaths)
-        {
-            if (!paths.TryResolve(relativePath, out var fullPath))
-                continue;
-
-            var directory = new DirectoryInfo(fullPath);
-            if (!directory.Exists || paths.ToRelative(directory.FullName) is not { } path)
-                continue;
-
-            var key = new CoverKey(directory.FullName, showHidden, videos, count);
-            var version = directory.LastWriteTimeUtc;
-            CachedCover? cached;
-            lock (_coversGate)
-                _covers.TryGetValue(key, out cached);
-
-            if (cached is null || cached.Version != version)
-            {
-                cached = new CachedCover(version, ReadCover(directory, videos, count));
-                lock (_coversGate)
-                {
-                    if (_covers.Count >= CachedCovers)
-                        _covers.Clear();
-                    _covers[key] = cached;
-                }
-            }
-
-            covers.Add(new FolderCover(path, cached.Items));
-        }
-
-        return covers;
-    }
-
-    private List<LibraryItem> ReadCover(DirectoryInfo directory, bool videos, int count)
-    {
-        // The smallest names so far, in order: a short insertion sort instead of sorting the whole folder.
-        var cover = new List<LibraryItem>(count + 1);
-        if (count == 0)
-            return cover;
-
-        try
-        {
-            foreach (var file in directory.EnumerateFiles("*", EnumerationOptions).Take(MaxCoverEntries))
-            {
-                var kind = classifier.Classify(file.Extension);
-                if (kind is not (ItemKind.Image or ItemKind.Video) || (kind == ItemKind.Video && !videos))
-                    continue;
-                if (cover.Count == count && NaturalComparer.Instance.Compare(file.Name, cover[^1].Name) >= 0)
-                    continue;
-                if (ToItem(file) is not { } item)
-                    continue;
-
-                var index = cover.FindIndex(c => NaturalComparer.Instance.Compare(item.Name, c.Name) < 0);
-                cover.Insert(index < 0 ? cover.Count : index, item);
-                if (cover.Count > count)
-                    cover.RemoveAt(count);
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // Unreadable or removed meanwhile: a card without pictures.
-        }
-
-        return cover;
-    }
-
     /// <summary>
     /// A folder (root-relative) was changed through SFE: file management, uploads, the trash (agents/docs/features/
     /// change-feed.md). Raised synchronously by <see cref="Invalidate"/>, in the request or job that changed it.
@@ -319,13 +182,22 @@ public sealed class LibraryBrowser(
         {
             // A listener failing (a connection gone) must not fail the operation that changed the folder.
             foreach (var handler in handlers.GetInvocationList().Cast<Action<string>>())
-            {
-                try
-                {
-                    handler(changed);
-                }
-                catch (Exception ex) when (ex is not OutOfMemoryException) { }
-            }
+                TryTell(handler, changed);
+        }
+    }
+
+    /// <summary>
+    /// One listener told of a folder changed; what it throws is logged, and the others are still told.
+    /// </summary>
+    private void TryTell(Action<string> handler, string folder)
+    {
+        try
+        {
+            handler(folder);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogWarning(ex, "A part of SFE failed when it learned that the folder {Folder} changed", folder);
         }
     }
 
@@ -360,6 +232,9 @@ public sealed class LibraryBrowser(
         return paths.ToRelative(folder);
     }
 
+    /// <param name="directory">The folder.</param>
+    /// <param name="sort">What the entries are sorted by.</param>
+    /// <param name="descending">Whether the order is reversed.</param>
     /// <param name="reuse">Take the cached listing when the folder is unchanged; false lists it from disk anew.</param>
     private CachedListing GetListing(DirectoryInfo directory, SortField sort, bool descending, bool reuse)
     {
@@ -433,6 +308,10 @@ public sealed class LibraryBrowser(
         };
     }
 
+    /// <summary>
+    /// The way from the library root to <paramref name="relativePath"/>: the root first, then each folder down to
+    /// it.
+    /// </summary>
     public IReadOnlyList<Breadcrumb> BuildBreadcrumbs(string relativePath)
     {
         var crumbs = new List<Breadcrumb> { new(paths.RootName, string.Empty) };
@@ -446,6 +325,7 @@ public sealed class LibraryBrowser(
         return crumbs;
     }
 
+    /// <summary>An extension as listings show it: lower case, without its dot; null when there is none.</summary>
     public static string? NormalizeExtension(string? extension) =>
         string.IsNullOrEmpty(extension) ? null : extension.TrimStart('.').ToLowerInvariant();
 

@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Paths;
-using Otools.Net.Sfe.Core.Sync;
+using Otools.Net.Sfe.Core.Sync.Runs;
 
 namespace Otools.Net.Sfe.Core.Tasks;
 
@@ -24,6 +24,7 @@ public sealed class TaskScheduleService(
     IScheduledSyncRuns? syncRuns = null
 ) : IDisposable
 {
+    /// <summary>Most schedules a library may have.</summary>
     public const int MaxSchedules = 100;
 
     /// <summary>A year: a longer interval is a typo.</summary>
@@ -52,6 +53,7 @@ public sealed class TaskScheduleService(
         : TimeZoneInfo.TryConvertWindowsIdToIanaId(Zone.Id, out var iana) ? iana
         : Zone.Id;
 
+    /// <summary>Every schedule with its next run; a sync job's schedule shows the job's name as its path.</summary>
     public async Task<List<TaskScheduleView>> ListAsync(CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
@@ -63,6 +65,7 @@ public sealed class TaskScheduleService(
         return [.. schedules.Select(s => View(s, now))];
     }
 
+    /// <summary>Adds a schedule after checking it; the errors by field when it is refused.</summary>
     public async Task<(TaskScheduleView? View, Dictionary<string, string[]>? Errors)> CreateAsync(
         TaskScheduleInput input,
         CancellationToken cancellationToken = default
@@ -121,7 +124,8 @@ public sealed class TaskScheduleService(
     }
 
     /// <summary>
-    /// A sync job's schedule shows its name (<see cref="TaskScheduleView.Path"/>); the error when there is no such job.
+    /// A sync job's schedule shows its name (<see cref="TaskScheduleInput.Path"/>); the error when there is no such
+    /// job.
     /// </summary>
     private static async Task<Dictionary<string, string[]>?> JobNameAsync(
         SfeDbContext db,
@@ -136,6 +140,7 @@ public sealed class TaskScheduleService(
         return name is null ? new() { ["jobId"] = ["There is no such sync job."] } : null;
     }
 
+    /// <summary>Removes a schedule; false when there is none of that id.</summary>
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
@@ -152,15 +157,7 @@ public sealed class TaskScheduleService(
         var (schedule, errors) = Validate(input, null, now, requireFuture: false);
         if (errors.Count > 0)
             return (null, errors);
-        var runs = ScheduleCalculator.NextRuns(
-            schedule!.Kind,
-            schedule.Start,
-            schedule.IntervalMinutes,
-            schedule.Days,
-            now,
-            Zone,
-            PreviewCount
-        );
+        var runs = ScheduleCalculator.NextRuns(RecurrenceOf(schedule!), now, Zone, PreviewCount);
         return ([.. runs.Select(Utc)], null);
     }
 
@@ -273,7 +270,9 @@ public sealed class TaskScheduleService(
     }
 
     private DateTime? Next(TaskSchedule s, DateTime afterUtc) =>
-        ScheduleCalculator.Next(s.Kind, s.Start, s.IntervalMinutes, s.Days, afterUtc, Zone);
+        ScheduleCalculator.Next(RecurrenceOf(s), afterUtc, Zone);
+
+    private static Recurrence RecurrenceOf(TaskSchedule s) => new(s.Kind, s.Start, s.IntervalMinutes, s.Days);
 
     private TaskScheduleView View(TaskSchedule s, DateTime now) =>
         new(
@@ -293,8 +292,10 @@ public sealed class TaskScheduleService(
     /// <summary>
     /// The schedule <paramref name="input"/> describes, normalized: fields its kind and task don't use are cleared.
     /// </summary>
+    /// <param name="input">The schedule asked for.</param>
     /// <param name="existing">The schedule being changed; a one-off whose time is kept needn't be in the
     /// future.</param>
+    /// <param name="now">The time now (UTC).</param>
     /// <param name="requireFuture">A one-off must not be in the past (unless off).</param>
     private static (TaskSchedule? Schedule, Dictionary<string, string[]> Errors) Validate(
         TaskScheduleInput input,
@@ -370,5 +371,6 @@ public sealed class TaskScheduleService(
 
     private static DateTimeOffset Utc(DateTime value) => new(DateTime.SpecifyKind(value, DateTimeKind.Utc));
 
+    /// <summary>Frees the signal that wakes the scheduler when schedules change.</summary>
     public void Dispose() => _changed.Dispose();
 }

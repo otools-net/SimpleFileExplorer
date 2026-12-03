@@ -1,15 +1,15 @@
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ApiMock, item, loadConfig, mockApi, settle, testProviders } from '../../testing/fakes';
-import { DirectoryListing, LibraryItem, ReadOnlyReason } from '../core/models';
+import { DirectoryListing, LibraryItem, ReadOnlyReason } from '../core/models/models';
 import { FileRowComponent, FileTileComponent } from './items/file-tile.component';
 import { FolderItemComponent } from './items/folder-item.component';
 import { ListingStore } from './listing.store';
 import { LocationComponent } from './location/location.component';
 import { itemLock, readOnlyText } from './read-only';
 import { entryOf, greyedIds } from '../../testing/menus';
-import { FileTransfers } from '../files/file-transfers';
-import { ItemMenu } from '../files/item-menu';
+import { FileTransfers } from '../files/transfers/file-transfers';
+import { ItemMenu } from '../files/commands/item-menu';
 import { FolderMenu } from './folder-menu';
 import { SidebarService } from './sidebar/sidebar.service';
 

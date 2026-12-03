@@ -13,11 +13,13 @@ summary line per suite, so a failure is known after one run.
 node agents/tools/tests/run.mjs                 # dotnet + web: the check before a change is done
 node agents/tools/tests/run.mjs dotnet -- --filter FullyQualifiedName~SomeTests
 node agents/tools/tests/run.mjs web -- --include=src/app/some/thing.spec.ts
-node agents/tools/tests/run.mjs e2e -- --grep "@smoke|@reported"
+node agents/tools/tests/run.mjs quick           # the e2e quick set (@smoke, @reported on android and iphone)
 ```
 
 - Arguments after `--` go to the runner (one suite named).
 - The whole output is in the `output.log` whose path is printed: read it only when the report isn't enough.
 - A hint about files locked by `testhost` means another session's tests are running: wait, don't kill it.
+- A new or changed .NET test also runs on Linux in WSL (its classes), and the whole .NET suite does before a version
+  bump or tag: CI is Linux (`agents/tools/linux-tests/README.md`, from PowerShell).
 - The full suites are long: run them in the background (`agents/docs/environment/long-runs.md`).
 - Details: `agents/tools/tests/README.md`.

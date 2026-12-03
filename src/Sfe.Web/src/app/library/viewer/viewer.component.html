@@ -112,7 +112,7 @@
                                 [class.dragging]="dragging()"
                                 [style.width.px]="zoomed() ? actualSize().width : null"
                                 [style.height.px]="zoomed() ? actualSize().height : null"
-                                [style.transform]="zoomed() ? 'translate(' + pan().x + 'px, ' + pan().y + 'px)' : null"
+                                [style.transform]="pictureTransform()"
                                 (load)="measure()"
                                 (dragstart)="$event.preventDefault()"
                                 (pointerdown)="onPicturePointerDown($event)"
@@ -124,9 +124,9 @@
                     }
                     @case ('video') {
                         <sfe-video-player
-                            [src]="urls()!.file(shown.path)"
+                            [src]="config.links.file(shown.path)"
                             [name]="shown.name"
-                            [poster]="urls()!.thumbnail(shown.path)"
+                            [poster]="config.links.thumbnail(shown.path)"
                             [seekStep]="config.config()?.seekSeconds ?? 10"
                             [loop]="config.config()?.loop ?? false"
                             [stream]="videoStream()"
@@ -136,7 +136,7 @@
                     }
                     @case ('audio') {
                         <audio
-                            [src]="urls()!.file(shown.path)"
+                            [src]="config.links.file(shown.path)"
                             controls
                             autoplay
                             preload="metadata"
@@ -146,7 +146,11 @@
                     @default {
                         @if (viewComponent(); as component) {
                             <ng-container
-                                *ngComponentOutlet="component; inputs: { item: shown, format: format(), edit: editRequested() }; injector: viewInjector"
+                                *ngComponentOutlet="
+                                    component;
+                                    inputs: { item: shown, format: format(), edit: editRequested() };
+                                    injector: viewInjector
+                                "
                             />
                         } @else if (viewFailed()) {
                             <div class="viewer-message"><p i18n>Could not load the viewer of this file. Reload the

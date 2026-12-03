@@ -32,8 +32,8 @@ once, as `sfe_` followed by two parts (`sfe_XXXX_...` below stands for yours). K
 - **Library:** a token made for one library works only there. Otherwise it works in the library named by the header
   `X-SFE-Tenant: <id>`, among those the account reaches, else in the account's first. `GET /api/v1/config` lists the
   account's libraries (`tenants`: `id`, `slug`, `name`) and tells which one the request works in (`tenant`).
-- **Routes refused to tokens** (403, problem type `session-only`): signing in and out, the password, account
-  recovery, switching space, the setup, installation and update pages, and the tokens themselves
+- **Routes refused to tokens** (403, problem type `session-only`): signing in and out, the password, the account's
+  own e-mail address (`/api/v1/me/email`), account recovery, switching space, the setup, installation and update pages, and the tokens themselves
   (`/api/v1/me/tokens`, `/api/v1/access/tokens`). A token never makes another token or changes a password.
 - **Jobs:** a move, copy, zip or extraction started with a token keeps the token's limits for each item, and stops
   at the next item once the token is revoked or expires.
@@ -42,7 +42,7 @@ once, as `sfe_` followed by two parts (`sfe_XXXX_...` below stands for yours). K
 
 | Answer | When |
 |---|---|
-| 401 | the token is wrong, expired or revoked; its account is disabled or deleted; tokens are switched off; or too many wrong tokens came from this address (it is refused every token for a while). `WWW-Authenticate: Bearer error="invalid_token"` |
+| 401 | the token is wrong, expired or revoked; its account is disabled or deleted; tokens are switched off; or too many wrong tokens came from this address (it is refused that token for a while, and every token after many different ones). `WWW-Authenticate: Bearer error="invalid_token"` |
 | 403 | the token or its account lacks the route's right; the library named isn't the token's or the account's; the route is session-only (`session-only`); a Local server answered another computer (`local-only`) |
 | 429 | too many requests of one kind (thumbnails, searches…) from the account in a short time: wait and try again. A token shares its account's budget |
 
@@ -136,8 +136,10 @@ their status.
 | `not-protected` | 409 | nothing in the archive has a password |
 | `not-text` | 415 | the file is not text |
 | `nothing-to-retry` | 409 | nothing of the job is left to start again |
+| `password-change-required` | 403 | an administrator asked this account to choose a new password: change it first (`PUT /api/v1/session/password`). Access tokens are not concerned |
 | `read-only` | 409 | the file is read-only: it isn't saved over |
 | `scan-running` | 409 | a scan runs there: try again once it ends |
+| `second-step-required` | 403 | the server requires a second step at sign-in of this account, which hasn't turned one on yet (My account › Second step at sign-in) |
 | `session-only` | 403 | the route needs a signed-in session: an access token may not call it |
 | `setup-required` | 503 | the server has no administrator yet (open the app) |
 | `tenant-changed` | 409 | the session is in another space now: reload |

@@ -5,12 +5,20 @@ using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Api;
 using Otools.Net.Sfe.Api.Endpoints;
+using Otools.Net.Sfe.Api.Endpoints.Browsing;
+using Otools.Net.Sfe.Api.Endpoints.Scanning;
 using Otools.Net.Sfe.Api.Maintenance;
 using Otools.Net.Sfe.Api.Security;
+using Otools.Net.Sfe.Api.Security.BearerAccess;
+using Otools.Net.Sfe.Api.Security.ExposureChecks;
+using Otools.Net.Sfe.Api.Security.InstallChecks;
+using Otools.Net.Sfe.Api.Security.RightChecks;
+using Otools.Net.Sfe.Api.Security.SignInSteps;
 using Otools.Net.Sfe.Api.Tenancy;
 using Otools.Net.Sfe.Core;
-using Otools.Net.Sfe.Core.Access;
-using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Access.RightSets;
+using Otools.Net.Sfe.Core.Access.ServerSetup;
+using Otools.Net.Sfe.Core.Options.Accounts;
 using Otools.Net.Sfe.Core.Paths;
 
 // "--help": the command-line options, grouped, and nothing else.
@@ -84,6 +92,10 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase))
 );
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<SearchProblems>();
+builder.Services.Configure<ExceptionHandlerOptions>(options =>
+    options.SuppressDiagnosticsCallback = context => SearchProblems.IsQuiet(context.Exception)
+);
 builder.Services.AddSingleton<LegacyPathLog>();
 builder.Services.AddSingleton<StorageUsageCache>();
 
@@ -97,6 +109,7 @@ var app = builder.Build();
 app.Lifetime.ApplicationStopped.Register(() => watchedFiles.ForEach(watcher => watcher.Dispose()));
 app.Logger.LogInformation("SFE {Version} ({Commit})", AppVersion.Version, AppVersion.Commit ?? "unknown commit");
 app.WarnIfKeysAreOpen();
+app.Services.GetRequiredService<ExposureCheck>().LogAtStart();
 
 // The unversioned paths answer as v1 (LegacyApiPaths): rewritten before routing picks the endpoint, here, where
 // WebApplication would have put it.
@@ -105,6 +118,7 @@ app.UseRouting();
 
 // The visitor's address and scheme behind a trusted reverse proxy, before anything reads them (sign-in limits, cookie).
 app.UseForwardedHeaders();
+app.UseMiddleware<ExposureNotes>();
 if (app.Services.GetRequiredService<IOptions<SecurityOptions>>().Value.RequireHttps)
     app.UseHsts();
 
@@ -117,6 +131,8 @@ app.UseStatusCodePages();
 app.UseAuthentication();
 app.UseMiddleware<AccessTokenAudit>();
 app.UseMiddleware<RequestGuard>();
+app.UseMiddleware<SecondStepGuard>();
+app.UseMiddleware<PasswordChangeGuard>();
 app.UseAuthorization();
 app.UseRateLimiter();
 app.UseMiddleware<TenantMiddleware>();
@@ -150,7 +166,7 @@ app.MapFallbackToFile("index.html");
 // confirmed with the setup code on the update page, before anything touches its databases or settings. Otherwise the
 // schema, the first library, the rights added since and the settings are brought up as at every start.
 var migration = app.Services.GetRequiredService<MigrationCoordinator>();
-await migration.InitializeAsync();
+await Detached.Run(() => migration.InitializeAsync()); // timers started from here: Detached says why
 var setupOptions = app.Services.GetRequiredService<IOptionsMonitor<SetupOptions>>();
 var code = setupOptions.CurrentValue;
 
@@ -183,7 +199,7 @@ switch (migration.Status)
         try
         {
             var setup = app.Services.GetRequiredService<SetupService>();
-            if (await setup.IsRequiredAsync() || code.Recover)
+            if (await Detached.Run(() => setup.IsRequiredAsync()) || code.Recover)
             {
                 code = EnsureSetupCode(code);
                 if (!code.HasUsableCode)
@@ -234,7 +250,7 @@ if (
 
 try
 {
-    await app.StartAsync();
+    await Detached.Run(() => app.StartAsync());
 }
 catch (IOException ex) when (ex.InnerException is AddressInUseException)
 {
@@ -277,6 +293,8 @@ SetupOptions EnsureSetupCode(SetupOptions current)
     return setupOptions.CurrentValue;
 }
 
+// The accounts were read once just above: when they can't be, that read logged the error ("Cannot read the accounts
+// and libraries") or the databases wait for their update. These two answer no then, without saying it again.
 async Task<bool> SetupStillRequiredAsync()
 {
     try

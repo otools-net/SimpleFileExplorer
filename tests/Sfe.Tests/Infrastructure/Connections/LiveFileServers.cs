@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Net.Sockets;
 using System.Text;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// What <c>SftpLiveTests</c> and <c>FtpLiveTests</c> do to the real servers of <c>agents/tools/sftp-check/</c> and

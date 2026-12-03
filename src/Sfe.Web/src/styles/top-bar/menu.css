@@ -1,0 +1,130 @@
+/* The top bar's buttons (segmented groups) and menus: the ⋮ menu, its version, mode and Undo. */
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.segmented {
+    display: inline-flex;
+}
+.segmented .icon-button {
+    border-radius: 0;
+    color: var(--text-muted);
+}
+.segmented .icon-button + .icon-button {
+    margin-left: -1px;
+}
+.segmented .icon-button:first-child {
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+.segmented .icon-button:last-child {
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.segmented .icon-button[aria-pressed='true'] {
+    position: relative;
+    background: var(--surface-3);
+    border-color: var(--accent-border-strong);
+    color: var(--accent);
+}
+.menu {
+    position: relative;
+}
+
+.popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 30;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.menu-list {
+    min-width: 220px;
+    padding: 6px;
+}
+
+.menu-list > button,
+.menu-list > a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+.menu-list > :is(button, a):hover {
+    background: var(--surface-2);
+}
+.menu-list > button:disabled {
+    opacity: 0.55;
+    cursor: progress;
+    background: none;
+}
+.menu-list .danger {
+    color: var(--danger);
+}
+.menu-list hr {
+    margin: 6px 4px;
+    border: 0;
+    border-top: 1px solid var(--border);
+}
+.menu-version {
+    margin: 4px 0 0;
+    padding: 6px 10px 2px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+/* The server's mode (Local / External): after the version in the ⋮ menu, and in System › About. */
+.mode-badge {
+    display: inline-block;
+    margin-inline-start: 6px;
+    padding: 0 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    line-height: 16px;
+    cursor: help;
+}
+.system-facts .mode-badge {
+    margin-inline: 0 8px;
+}
+.menu-account {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 6px 10px;
+    font-weight: 600;
+}
+.menu-account .icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--text-muted);
+}
+/* Undo in the ⋮ menu: what it would undo under its label, as the space under the account's name. */
+.menu-account span,
+.menu-undo span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.menu-account small,
+.menu-undo small {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 400;
+}

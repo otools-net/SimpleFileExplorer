@@ -1,21 +1,25 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Api, ApiError } from '../core/api.service';
+import { Api, ApiError } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { SessionInfo } from '../core/access.models';
+import { ToastService } from '../core/feedback/toast.service';
+import { SessionInfo } from '../core/models/access.models';
 import { checkedOf, valueOf } from '../shared/events';
 import { IconComponent } from '../shared/icon.component';
+import { tellWeakPassword } from './weak-password';
+import { PasswordResetComponent, PasswordResetDone } from './password-reset.component';
 
 /**
  * The sign-in page (`login?return=`): a name and password, and the libraries open to visitors without an account.
  * Opened by the Api when a request needs a session; back to `return` once signed in. A server administrator locked
  * out (or without the password) recovers the account there: the server shows a one-time code where it runs, and the
- * code with a new password unlocks the account and signs it in.
+ * code with a new password unlocks the account and signs it in. When the server mails reset codes, "Forgot your
+ * password?" opens that reset instead (`sfe-password-reset`); the message's link (`reset#u=…&c=…`) opens it filled in.
  */
 @Component({
     selector: 'sfe-login-page',
-    imports: [IconComponent, RouterLink],
+    imports: [IconComponent, RouterLink, PasswordResetComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'account-page' },
     templateUrl: './login-page.component.html',
@@ -24,6 +28,8 @@ export class LoginPageComponent implements OnInit {
     private readonly api = inject(Api);
     private readonly config = inject(ConfigService);
     private readonly router = inject(Router);
+    private readonly toasts = inject(ToastService);
+
     private readonly returnUrl = inject(ActivatedRoute).snapshot.queryParamMap.get('return');
 
     protected readonly session = signal<SessionInfo | null>(null);
@@ -38,12 +44,34 @@ export class LoginPageComponent implements OnInit {
     /** How long the code works, once asked for; null before. */
     protected readonly codeMinutes = signal<number | null>(null);
     protected readonly code = signal('');
+    /** Resetting the password with a code mailed (plan 3.3). */
+    protected readonly resetting = signal(false);
+    /** The reset opens on a code that an administrator handed over (plan 4.2). */
+    protected readonly codeGiven = signal(false);
+    /** The name and code of the message's link (`#u=…&c=…`), read once and taken out of the address. */
+    protected readonly linkName = signal('');
+    protected readonly linkCode = signal('');
+    /** The ticket of a right password, while the second step's code is asked. */
+    protected readonly secondStep = signal<string | null>(null);
     protected readonly confirm = signal('');
     protected readonly errors = signal<Record<string, string>>({});
-    protected readonly mismatch = computed(() => this.confirm() !== '' && this.confirm() !== this.password());
 
+    protected readonly resetTitle = $localize`Reset the password with a code that SFE mails to the account's address`;
+    protected readonly recoverTitle = $localize`Recover a server administrator's account with a code the server shows \
+where it runs`;
     protected readonly valueOf = valueOf;
     protected readonly checkedOf = checkedOf;
+
+    protected readonly mismatch = computed(() => this.confirm() !== '' && this.confirm() !== this.password());
+    /** The recovery's form is complete: a name, a code and the new password typed twice the same. */
+    protected readonly canSetPassword = computed(
+        () =>
+            !this.busy() &&
+            !!this.userName().trim() &&
+            !!this.code().trim() &&
+            !!this.password() &&
+            this.password() === this.confirm(),
+    );
 
     constructor() {
         inject(Title).setTitle($localize`Sign in – SFE`);
@@ -61,6 +89,7 @@ export class LoginPageComponent implements OnInit {
                 return;
             }
             this.session.set(session);
+            this.readResetLink();
         } catch (error) {
             this.session.set({
                 user: null,
@@ -77,29 +106,74 @@ export class LoginPageComponent implements OnInit {
 
     protected async signIn(event: Event): Promise<void> {
         event.preventDefault();
-        if (!this.userName().trim() || !this.password()) return;
+        await this.signInWithForm();
+    }
+
+    /** A reset worked: signs in with the new password, the second step asked as at any sign-in. */
+    protected async afterReset(reset: PasswordResetDone): Promise<void> {
+        this.resetting.set(false);
+        this.userName.set(reset.userName);
+        this.password.set(reset.password);
+        this.toasts.success($localize`Your password is changed. Your other sessions were signed out.`);
+        await this.signInWithForm();
+    }
+
+    /** The second step's code, with the ticket the right password gave. */
+    protected async completeSecondStep(event: Event): Promise<void> {
+        event.preventDefault();
+        const ticket = this.secondStep();
+        if (!ticket || !this.code().trim()) return;
         this.busy.set(true);
         this.error.set(null);
         try {
-            const session = await this.api.signIn(this.userName().trim(), this.password(), this.remember());
-            if (!session.canBrowse) {
-                this.error.set($localize`Your account isn't in any space yet: ask an administrator to add it to one.`);
-                return;
-            }
-            this.done();
+            const session = await this.api.completeSecondStep(ticket, this.code().trim());
+            this.done(session);
         } catch (error) {
             this.error.set((error as Error).message);
-            this.password.set('');
+            this.code.set('');
+            // An expired sign-in starts again from the password.
+            if ((error as Error).message.includes('expired')) this.secondStep.set(null);
         } finally {
             this.busy.set(false);
         }
     }
 
+    protected leaveSecondStep(): void {
+        this.secondStep.set(null);
+        this.code.set('');
+        this.error.set(null);
+    }
+
+    /** "Forgot your password?": the reset by e-mail when the server offers it, else the console recovery. */
     protected startRecovery(event: Event): void {
         event.preventDefault();
-        this.recovering.set(true);
+        if (this.session()?.passwordResetByMail) this.resetting.set(true);
+        else this.recovering.set(true);
         this.password.set('');
         this.error.set(null);
+    }
+
+    /** From the reset by e-mail to the console recovery (no address on the account). */
+    protected recoverOnConsole(): void {
+        this.resetting.set(false);
+        this.recovering.set(true);
+        this.error.set(null);
+    }
+
+    /** A code from an administrator (plan 4.2): the reset form, open on the code. */
+    protected useGivenCode(event: Event): void {
+        event.preventDefault();
+        this.recovering.set(false);
+        this.codeGiven.set(true);
+        this.resetting.set(true);
+        this.error.set(null);
+    }
+
+    protected leaveReset(): void {
+        this.resetting.set(false);
+        this.codeGiven.set(false);
+        this.linkName.set('');
+        this.linkCode.set('');
     }
 
     protected leaveRecovery(): void {
@@ -160,9 +234,53 @@ export class LoginPageComponent implements OnInit {
         }
     }
 
-    /** Signed in (or browsing as a guest): where the page was asked from, with the new session's configuration. */
-    private done(): void {
+    private async signInWithForm(): Promise<void> {
+        if (!this.userName().trim() || !this.password()) return;
+        this.busy.set(true);
+        this.error.set(null);
+        try {
+            const session = await this.api.signIn(this.userName().trim(), this.password(), this.remember());
+            if (session.secondStep) {
+                // The password was right: the second step's code finishes the sign-in (5.3b).
+                this.secondStep.set(session.secondStep);
+                this.password.set('');
+                return;
+            }
+            if (!session.canBrowse) {
+                this.error.set($localize`Your account isn't in any space yet: ask an administrator to add it to one.`);
+                return;
+            }
+            this.done(session);
+        } catch (error) {
+            this.error.set((error as Error).message);
+            this.password.set('');
+        } finally {
+            this.busy.set(false);
+        }
+    }
+
+    /** The message's link: `#u=name&c=code`, read then taken out of the address bar and the history. */
+    private readResetLink(): void {
+        const fragment = new URLSearchParams(location.hash.replace(/^#/, ''));
+        const code = fragment.get('c');
+        if (!code) return;
+        this.linkName.set(fragment.get('u') ?? '');
+        this.linkCode.set(code);
+        this.resetting.set(true);
+        history.replaceState(history.state, '', location.pathname + location.search);
+    }
+
+    /**
+     * Signed in (or browsing as a guest): where the page was asked from, with the new session's configuration; first
+     * the page changing the password when an administrator asked for a new one (nothing else would answer).
+     */
+    private done(session?: SessionInfo): void {
         this.config.clear();
+        if (session?.passwordChangeRequired) {
+            void this.router.navigate(['/password-change'], { replaceUrl: true });
+            return;
+        }
+        if (session?.passwordWeak) tellWeakPassword(this.toasts, this.router);
         void this.router.navigateByUrl(this.returnUrl && this.returnUrl.startsWith('/') ? this.returnUrl : '/', {
             replaceUrl: true,
         });

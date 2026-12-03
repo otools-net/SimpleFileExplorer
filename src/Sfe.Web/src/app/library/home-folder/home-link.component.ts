@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MenuEntry, MenuTarget, ContextMenuDirective } from '../../menus/context-menu';
-import { ToastService } from '../../core/toast.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { IconComponent } from '../../shared/icon.component';
 import { FolderMenu } from '../folder-menu';
+import { HomeFolder } from '../library.models';
 import { ListingStore } from '../listing.store';
 import { SidebarService } from '../sidebar/sidebar.service';
 import { HomeFolderService } from './home-folder.service';
@@ -30,7 +31,7 @@ import { HomeFolderService } from './home-folder.service';
                     [class.missing]="!home.exists"
                     [class.current]="current()"
                     data-home-folder
-                    [sfeContextMenu]="menuTarget()"
+                    [sfeContextMenu]="menuTarget(home)"
                 >
                     <a
                         class="quick-link-target"
@@ -38,8 +39,8 @@ import { HomeFolderService } from './home-folder.service';
                         [queryParams]="store.libraryParams(home.path)"
                         draggable="false"
                         [attr.aria-current]="current() ? 'page' : null"
-                        [title]="hint()"
-                        (click)="open($event)"
+                        [title]="hint(home)"
+                        (click)="open($event, home)"
                     >
                         <svg sfeIcon="home"></svg><span class="quick-link-name" i18n>Home</span>
                     </a>
@@ -66,8 +67,7 @@ export class HomeLinkComponent implements OnInit {
         void this.homes.load();
     }
 
-    protected hint(): string {
-        const home = this.homes.home()!;
+    protected hint(home: HomeFolder): string {
         const where = home.path ? `/${home.path}` : $localize`${home.name}:name: (the top of the library)`;
         if (!home.exists)
             return $localize`Your home folder, ${where}:place:, is not there: not made yet, moved or deleted.`;
@@ -76,9 +76,8 @@ export class HomeLinkComponent implements OnInit {
             : $localize`Open your home folder, ${where}:place: (given by the group “${home.group}:group:”).`;
     }
 
-    protected open(event: MouseEvent): void {
+    protected open(event: MouseEvent, home: HomeFolder): void {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        const home = this.homes.home()!;
         if (!home.exists) {
             event.preventDefault();
             this.toasts.warning(
@@ -90,13 +89,13 @@ export class HomeLinkComponent implements OnInit {
     }
 
     /** The folder's own entries (when it is there), then going back to the group's home folder. */
-    protected menuTarget(): MenuTarget {
-        const home = this.homes.home()!;
+    protected menuTarget(home: HomeFolder): MenuTarget {
+        const path = home.exists ? home.path : null;
         return {
             kind: 'folderLink',
             key: 'homeFolder',
-            name: home?.name ?? '',
-            entries: () => [...(home.exists ? this.folderEntries(home.path!) : []), ...this.choiceEntries()],
+            name: home.name ?? '',
+            entries: () => [...(path !== null ? this.folderEntries(path) : []), ...this.choiceEntries(home)],
         };
     }
 
@@ -117,8 +116,7 @@ export class HomeLinkComponent implements OnInit {
             );
     }
 
-    private choiceEntries(): MenuEntry[] {
-        const home = this.homes.home()!;
+    private choiceEntries(home: HomeFolder): MenuEntry[] {
         if (!home.chosen) return [];
         return [
             {

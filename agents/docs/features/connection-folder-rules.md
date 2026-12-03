@@ -1,10 +1,10 @@
 # Folder rules of connections
 
 Code: Core `Data/Entities/Access/ConnectionFolderRule.cs`, `AccessMigrations/20261114103741_*`,
-`Connections/ConnectionRuleService`, `ConnectionRuleChecks`, `ConnectionRuleModels`, `ConnectionPolicies`,
+`Connections/Rules/ConnectionRuleService`, `ConnectionRuleChecks`, `ConnectionRuleModels`, `ConnectionPolicies`,
 `ConnectionPolicyModels`, `ConnectionFolders`, `ConnectionAccess.FoldersAsync`, `RemoteSnapshot`,
 `ConnectionRuleMoves`, `ConnectionRuleMove`, `ConnectionRuleMoveRows`, `ConnectionMoveComparison`,
-`Transfers/RemoteTransferChecks`, `IConnectionJobAccess`; Access `FolderPolicy`, `FolderRuleMoves`; Api
+`Transfers/RemoteSide/RemoteTransferChecks`, `IConnectionJobAccess`; Access `FolderPolicy`, `FolderRuleMoves`; Api
 `ConnectionFolderRuleEndpoints` (`…Services`, `…Contracts`), `OpenConnection` (`At`, `Check`, `CheckThroughout`,
 `AnswerOf`), `ConnectionWriteChecks`, `ConnectionJobAccess`, `ConnectionMoves`, `ConnectionRuleIds`; client
 `access/folder-access.component.ts`, `access/folder-rules-source.ts`, `PlaceTransfers.answer`,

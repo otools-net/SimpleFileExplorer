@@ -17,7 +17,7 @@
                         @if (task.state === 'running') {
                             <span class="trickplay-spinner"></span>
                         }
-                        {{ states[task.state] }}{{ task.state === 'running' && task.startedAt ? ' · ' + elapsed(task.startedAt) : '' }}
+                        {{ states[task.state] }}{{ runningTime(task) }}
                     </span>
                 </div>
                 <div class="task-card-actions">
@@ -214,7 +214,7 @@
             </li>
         }
     </ul>
-    @if (overview() && !overview()!.schedules.length && !draft()) {
+    @if (overview()?.schedules.length === 0 && !draft()) {
         <p class="muted task-empty">
             @if (trickplayEvery(); as every) {
                 <ng-container i18n>No schedules yet. Trickplay still checks for new videos by itself every

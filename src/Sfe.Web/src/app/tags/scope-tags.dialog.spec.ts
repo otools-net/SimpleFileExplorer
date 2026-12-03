@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FolderDefaults, TagScope, TagSummary } from '../core/tag.models';
+import { FolderDefaults, TagScope, TagSummary } from '../core/models/tag.models';
 import { FolderDefaultTagsResult, ScopeTagChangeResult, ScopeTags } from './tag.models';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { Dialogs } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
 import { ConfigService } from '../core/config.service';

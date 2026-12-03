@@ -1,0 +1,10 @@
+/* Angular elements without a layout of their own. */
+sfe-root,
+sfe-library-page,
+sfe-listing {
+    display: block;
+}
+/* Only holds the listing page's dialogs. */
+sfe-listing-dialogs {
+    display: contents;
+}

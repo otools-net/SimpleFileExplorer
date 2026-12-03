@@ -2,8 +2,8 @@ import { Component, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { ApiMock, buttonNamed, installationView, mockApi, settle, testProviders } from '../../testing/fakes';
-import { ApiError } from '../core/api.service';
-import { SessionInfo } from '../core/access.models';
+import { ApiError } from '../core/api/api.service';
+import { SessionInfo } from '../core/models/access.models';
 import { SetupInfo } from './account.models';
 import { InstallationFormComponent } from './installation-form.component';
 import { LocalOnlyPageComponent, localAddress } from './local-only-page.component';
@@ -90,6 +90,26 @@ describe('LoginPageComponent', () => {
         expect(navigateByUrl).toHaveBeenCalledWith('/admin?section=tags', { replaceUrl: true });
     });
 
+    it('goes to the password change page first when an administrator asked for a new password', async () => {
+        await create(session(), '/admin');
+        api.signIn.mockResolvedValue(
+            session({
+                user: { id: 2, userName: 'ann', displayName: null, kind: 'user', isServerAdmin: false, local: true },
+                canBrowse: true,
+                passwordChangeRequired: true,
+            }),
+        );
+
+        type(element, '#login-name', 'ann');
+        type(element, '#login-password', 'given-by-admin-1');
+        await settle();
+        buttonNamed(element, 'Sign in')!.click();
+        await settle();
+
+        expect(navigate).toHaveBeenCalledWith(['/password-change'], { replaceUrl: true });
+        expect(navigateByUrl).not.toHaveBeenCalled();
+    });
+
     it('shows why a sign-in failed and empties the password', async () => {
         await create(session());
         api.signIn.mockRejectedValue(new ApiError(400, 'Wrong name or password.'));
@@ -167,6 +187,81 @@ describe('LoginPageComponent', () => {
 
         expect(api.completeRecovery).toHaveBeenCalledWith('admin', 'ab2c-de3f-gh4j-km5n', 'new-password-1', false);
         expect(navigateByUrl).toHaveBeenCalledWith('/admin', { replaceUrl: true });
+    });
+
+    it('resets a forgotten password by e-mail, then signs in with it', async () => {
+        await create(session({ passwordResetByMail: true }), '/admin');
+        api.requestPasswordReset.mockResolvedValue({ minutes: 30 });
+        api.completePasswordReset.mockResolvedValue(undefined);
+        api.signIn.mockResolvedValue(
+            session({
+                user: { id: 2, userName: 'ann', displayName: null, kind: 'user', isServerAdmin: false, local: true },
+                canBrowse: true,
+            }),
+        );
+
+        type(element, '#login-name', 'ann');
+        element.querySelector<HTMLAnchorElement>('a[title^="Reset the password"]')!.click();
+        await settle();
+        expect(element.querySelector('h1')!.textContent).toContain('Reset your password');
+        expect(element.querySelector<HTMLInputElement>('#reset-name')!.value).toBe('ann');
+        buttonNamed(element, 'Send a code by e-mail')!.click();
+        await settle();
+        expect(api.requestPasswordReset).toHaveBeenCalledWith('ann');
+        expect(element.textContent).toContain('works once, for 30 minutes');
+
+        type(element, '#reset-code', ' ab2c-de3f-gh4j-km5n ');
+        type(element, '#reset-password', 'new-password-1');
+        type(element, '#reset-confirm', 'new-password-1');
+        await settle();
+        buttonNamed(element, 'Set the password and sign in')!.click();
+        await settle();
+
+        expect(api.completePasswordReset).toHaveBeenCalledWith('ann', 'ab2c-de3f-gh4j-km5n', 'new-password-1');
+        expect(api.signIn).toHaveBeenCalledWith('ann', 'new-password-1', false);
+        expect(navigateByUrl).toHaveBeenCalledWith('/admin', { replaceUrl: true });
+    });
+
+    it("opens the reset filled in from the message's link, and takes the code out of the address", async () => {
+        history.replaceState(null, '', '/reset#u=ann&c=AB2C-DE3F-GH4J-KM5N');
+        await create(session({ passwordResetByMail: true }));
+
+        expect(element.querySelector<HTMLInputElement>('#reset-code-name')!.value).toBe('ann');
+        expect(element.querySelector<HTMLInputElement>('#reset-code')!.value).toBe('AB2C-DE3F-GH4J-KM5N');
+        expect(location.hash).toBe('');
+    });
+
+    it('takes a code from an administrator even when the server sends no mail', async () => {
+        await create(session());
+        api.completePasswordReset.mockResolvedValue(undefined);
+        api.signIn.mockResolvedValue(session({ canBrowse: true }));
+
+        element.querySelector<HTMLAnchorElement>('a[title^="Recover a server"]')!.click();
+        await settle();
+        [...element.querySelectorAll('a')].find((a) => a.textContent!.includes('Have a code from an'))!.click();
+        await settle();
+        type(element, '#reset-code-name', 'ann');
+        type(element, '#reset-code', 'AB2C-DE3F-GH4J-KM5N');
+        type(element, '#reset-password', 'new-password-1');
+        type(element, '#reset-confirm', 'new-password-1');
+        await settle();
+        buttonNamed(element, 'Set the password and sign in')!.click();
+        await settle();
+
+        expect(api.completePasswordReset).toHaveBeenCalledWith('ann', 'AB2C-DE3F-GH4J-KM5N', 'new-password-1');
+        expect(api.signIn).toHaveBeenCalledWith('ann', 'new-password-1', false);
+    });
+
+    it('leads an account without an address from the reset to the console recovery', async () => {
+        await create(session({ passwordResetByMail: true }));
+
+        element.querySelector<HTMLAnchorElement>('a[title^="Reset the password"]')!.click();
+        await settle();
+        element.querySelector<HTMLAnchorElement>('a[title^="Ask an administrator"]')!.click();
+        await settle();
+
+        expect(element.querySelector('h1')!.textContent).toContain('Recover the account');
+        expect(buttonNamed(element, 'Show a recovery code on the server')).toBeDefined();
     });
 
     it('shows a wrong recovery code by its field and stays', async () => {
@@ -512,6 +607,26 @@ describe('InstallationFormComponent', () => {
             root: 'D:\\Photos',
             ffmpegPath: 'C:\\Tools\\ffmpeg',
         });
+    });
+
+    it('offers "use https only" on an External server, and sends it once ticked', async () => {
+        const external = { value: 'External', locked: false, lockedBy: null };
+        const off = { value: null, locked: false, lockedBy: null };
+        const local = await create(installationView({ requireHttps: off }));
+        expect(local.element.querySelector('#installation-https')).toBeNull();
+        TestBed.resetTestingModule();
+
+        const { element, form } = await create(
+            installationView({ mode: external, modeInEffect: 'external', requireHttps: off }),
+        );
+        api.saveInstallation.mockResolvedValue({ settings: installationView(), restartRequired: true });
+        const box = element.querySelector<HTMLInputElement>('#installation-https')!;
+        box.click();
+        await settle();
+        await form.save();
+
+        expect(element.textContent).toContain('Applies when SFE starts again');
+        expect(api.saveInstallation).toHaveBeenCalledWith('the-token', { requireHttps: true });
     });
 
     it("shows what the server's environment sets, without a way to change it", async () => {

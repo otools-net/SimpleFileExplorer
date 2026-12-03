@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ConfigService } from '../../core/config.service';
-import { UsableConnection } from '../../core/connection.models';
+import { UsableConnection } from '../../core/models/connection.models';
 import { UsableConnections } from '../../core/usable-connections';
 import { IconComponent } from '../../shared/icon.component';
 

@@ -61,6 +61,24 @@ describe('csv-table', () => {
         expect(columnLetters(701)).toBe('ZZ');
     });
 
+    it('sizes columns by their longest cells, within limits, and finds numbers in nine cells of ten', () => {
+        const long = 'x'.repeat(500);
+        const numbers = Array.from({ length: 9 }, (_, index) => [String(index), '1', 'a']);
+        const rows = [['n', 'id', 'text'], ...numbers, ['ten', '', long], ['7']];
+
+        expect(columnsOf(rows, true)).toEqual([
+            { name: 'n', width: 4, numeric: true },
+            { name: 'id', width: 5, numeric: true },
+            { name: 'text', width: 41, numeric: false },
+        ]);
+        expect(columnsOf([...rows, ['more']], true)[0].numeric).toBe(false);
+        expect(columnsOf([['a'], ['a', 'b', 'c']], false).map((column) => column.numeric)).toEqual([
+            false,
+            false,
+            false,
+        ]);
+    });
+
     it('reads numbers written in the usual ways', () => {
         for (const [cell, value] of [
             ['12', 12],

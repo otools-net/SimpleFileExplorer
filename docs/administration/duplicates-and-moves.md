@@ -13,8 +13,8 @@ Groups of indexed files with the same size and fingerprint, biggest first, with 
 (right `tracking.duplicates`).
 
 - **Only in “folder”** compares only the folder being browsed.
-- The fingerprint (read by scans, [Scanning › Indexing](scanning.md#indexing)) covers the first megabyte, so files
-  differing only further in can show up; files indexed without one are not compared.
+- The fingerprint (read by scans, [Scanning › Indexing](scanning.md#indexing)) covers the first and the last megabyte
+  and the size, so large files differing only in between can show up; files indexed without one are not compared.
 - **Remove** moves a copy to the [trash](file-management.md#trash) and adds its tags to the copy you keep (right
   `tracking.duplicatesRemove`); **Undo** in the message puts it back, and so does **Restore** on the trash page, with
   its own tags. SFE first compares the two files byte for byte and refuses two paths to the same file (folder link,

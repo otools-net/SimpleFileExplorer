@@ -19,3 +19,13 @@
 - `warning: in the working copy of '…', LF will be replaced by CRLF` on every git command touching a changed LF file is
   harmless noise from the system gitconfig's `core.autocrlf=true` (commits stay LF): don't convert files to "fix" it;
   run git as `git -c core.safecrlf=false …` (e.g. `diff`, `status`, `add`) to keep the output clean.
+
+## Code written through the Bash tool
+
+- Code generated through the Bash tool (`node -e`, heredocs) loses `\` line continuations and `\n` escapes
+  (they become real breaks or vanish; a regex `\b` became an invisible backspace in a spec): write texts with the
+  Write / Edit tools.
+- Edit scripts (`rep(old, new)` over a file) are safest written to the scratchpad with the Write tool and run with
+  `node <file>`: a long quoted heredoc failed in the Bash tool ("unexpected EOF while looking for matching `'`").
+- `/tmp` in a Bash command is not `/tmp` for `node -e`: pass such paths as arguments, or use `$TEMP`.
+- Count line lengths by characters (`[...line].length`): `awk length` counts bytes, and `“ ”` are 3 each.

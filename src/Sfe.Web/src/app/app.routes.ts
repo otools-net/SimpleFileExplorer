@@ -56,6 +56,8 @@ export const routes: Routes = [
     // The user documentation shipped with the app.
     { path: 'help', loadComponent: () => import('./help/help-page.component').then((m) => m.HelpPageComponent) },
     { path: 'login', loadComponent: () => import('./account/login-page.component').then((m) => m.LoginPageComponent) },
+    // The link of a reset message (`reset#u=…&c=…`): the sign-in page, its reset filled in.
+    { path: 'reset', loadComponent: () => import('./account/login-page.component').then((m) => m.LoginPageComponent) },
     { path: 'setup', loadComponent: () => import('./account/setup-page.component').then((m) => m.SetupPageComponent) },
     // The update of an install to this version: the only page working until it is done.
     {
@@ -63,6 +65,16 @@ export const routes: Routes = [
         loadComponent: () => import('./migration/migration-page.component').then((m) => m.MigrationPageComponent),
     },
     // A Local server opened from another computer: where to open it, and the way to External for its administrator.
+    {
+        path: 'second-step',
+        loadComponent: () => import('./account/second-step-page.component').then((m) => m.SecondStepPageComponent),
+    },
+    // A new password an administrator asked for (403 `password-change-required`): nothing else answers until then.
+    {
+        path: 'password-change',
+        loadComponent: () =>
+            import('./account/password-change-page.component').then((m) => m.PasswordChangePageComponent),
+    },
     {
         path: 'local-only',
         loadComponent: () => import('./account/local-only-page.component').then((m) => m.LocalOnlyPageComponent),

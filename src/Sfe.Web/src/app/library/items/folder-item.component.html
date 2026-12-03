@@ -1,3 +1,4 @@
+@let indexed = indexedItems();
 <a
     class="folder item kind-directory"
     [class.card]="cards()"
@@ -21,8 +22,8 @@
         @if (exclusion(); as exclusion) {
             <span class="exclusion-chip" [title]="exclusionTitle()">{{ exclusion }}</span>
         }
-        @if (indexedItems() !== null) {
-            <span class="folder-count" [title]="countTitle()">{{ indexedItems()!.toLocaleString() }}</span>
+        @if (indexed !== null) {
+            <span class="folder-count" [title]="countTitle()">{{ indexed.toLocaleString() }}</span>
         }
     }
 </a>
@@ -38,8 +39,8 @@
                 (edit)="openTags()"
             />
         }
-        @if (indexedItems() !== null) {
-            <span class="badge folder-count">{{ indexedItems()!.toLocaleString() }}</span>
+        @if (indexed !== null) {
+            <span class="badge folder-count">{{ indexed.toLocaleString() }}</span>
         }
     </span>
 }
@@ -58,8 +59,7 @@
             type="button"
             class="icon-button small folder-tags-button"
             [attr.aria-label]="tagsLabel()"
-            title="Add or remove tags on the files of this folder or of its sub-folders too (asks first), or set the tags new files get."
-            i18n-title
+            [title]="tagsTitle"
             (click)="openTags()"
         >
             <svg sfeIcon="tag"></svg>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError } from '../../core/api.service';
+import { ApiError } from '../../core/api/api.service';
 import { encodingName, lineEndingName, textFailure } from './text-document';
 import { editorLabel, editorPhrases, failureMessage, textEditTexts, textViewTexts } from './text-texts';
 

@@ -1,0 +1,11 @@
+{
+	auto_https disable_redirects
+	skip_install_trust
+	admin off
+}
+
+# 8003: Caddy's usual two lines (its own certificate authority instead of Let's Encrypt here).
+sfe.test:8003 {
+	tls internal
+	reverse_proxy localhost:8080
+}

@@ -24,8 +24,8 @@
                         [value]="shorthand()"
                         (input)="shorthand.set(valueOf($event))"
                     >
-                    <span class="field-hint" i18n>Found by searches like the name, and shown when this tag tells another one
-                    apart.</span>
+                    <span class="field-hint" i18n>Found by searches like the name, and shown when this tag tells
+                    another one apart.</span>
                 </label>
                 <label class="field">
                     <span class="field-label" i18n>Aliases</span>
@@ -47,8 +47,8 @@
                     </div>
                     <sfe-tag-picker placeholder="Add a parent tag…" i18n-placeholder [exclude]="excludeFromParents"
                                     [pick]="addParent" />
-                    <span class="field-hint" i18n>This tag “is a” parent tag: files with it are also found by searching for its
-                    parents.</span>
+                    <span class="field-hint" i18n>This tag “is a” parent tag: files with it are also found by searching
+                    for its parents.</span>
                 </div>
                 <label class="field">
                     <span class="field-label" i18n>Tell apart with</span>
@@ -99,8 +99,10 @@
                         [checked]="isCategory()"
                         (change)="isCategory.set(checkedOf($event))"
                     >
-                    <span><strong i18n>Category</strong><span class="field-hint" i18n>Tags inheriting from this one are grouped
-                        under it.</span></span>
+                    <span>
+                        <strong i18n>Category</strong><span class="field-hint" i18n>Tags inheriting from this one are
+                            grouped under it.</span>
+                    </span>
                 </label>
                 <label class="check">
                     <input
@@ -109,32 +111,35 @@
                         [checked]="isHidden()"
                         (change)="isHidden.set(checkedOf($event))"
                     >
-                    <span><strong i18n>Hidden</strong><span class="field-hint" i18n>Files with this tag are left out of search
-                        results unless the search asks for it.</span></span>
+                    <span>
+                        <strong i18n>Hidden</strong><span class="field-hint" i18n>Files with this tag are left out of
+                            search results unless the search asks for it.</span>
+                    </span>
                 </label>
                 @if (error()) {
                     <p class="form-error" role="alert">{{ error() }}</p>
                 }
             </form>
-            @if (tag() && !tag()!.isBuiltIn) {
+            @let editing = tag();
+            @if (editing && !editing.isBuiltIn) {
                 <button
                     sheetFooter
                     type="button"
                     class="button danger"
                     title="Delete this tag and remove it from its files (asks first)."
                     i18n-title
-                    (click)="delete()"
+                    (click)="delete(editing)"
                     i18n
                 >Delete</button>
             }
-            @if (tag()) {
+            @if (editing) {
                 <button
                     sheetFooter
                     type="button"
                     class="button"
                     title="Search for the files with this tag."
                     i18n-title
-                    (click)="find()"
+                    (click)="find(editing)"
                 ><svg sfeIcon="search"></svg><ng-container i18n>Find files</ng-container></button>
             }
             <span sheetFooter class="spacer"></span>

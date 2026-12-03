@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
-import { Api } from '../core/api.service';
-import { AccessTokenInfo } from '../core/access-token.models';
+import { Api } from '../core/api/api.service';
+import { AccessTokenInfo } from '../core/models/access-token.models';
 import { ConfigService } from '../core/config.service';
 import { icu } from '../core/i18n/icu';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { IconComponent } from '../shared/icon.component';
 import { TokenCreateComponent } from './token-create.component';
 import { tokensConfig, tokenState } from './token-parts';

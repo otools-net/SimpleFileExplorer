@@ -7,6 +7,7 @@ namespace Otools.Net.Sfe.Core.Connections.Sftp;
 /// </summary>
 public static class SftpHostKeys
 {
+    /// <summary>What a fingerprint starts with.</summary>
     public const string Prefix = "SHA256:";
 
     /// <summary>

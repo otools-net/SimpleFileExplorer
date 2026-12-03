@@ -1,4 +1,4 @@
-/* ---------- Quick links (first section of the sidebar) ---------- */
+/* Quick links (first section of the sidebar) */
 
 /* A drop zone while folders or files are dragged: dashed, then lit when they are over it. */
 .quick-links {
@@ -7,8 +7,8 @@
     border: 1px dashed transparent;
     border-radius: var(--radius-sm);
     transition:
-        background 0.15s,
-        border-color 0.15s;
+        background var(--duration-short),
+        border-color var(--duration-short);
 }
 
 .quick-links.drop-ready {
@@ -42,7 +42,7 @@
     align-items: center;
     gap: 4px;
     min-width: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
 }
 
 .quick-link:hover,
@@ -143,7 +143,7 @@
 /* × appears on hover; in the edit mode, and on touch screens, the buttons stay. */
 .quick-link-remove {
     opacity: 0;
-    transition: opacity 0.15s;
+    transition: opacity var(--duration-short);
 }
 .quick-link:hover .quick-link-remove,
 .quick-link:focus-within .quick-link-remove,

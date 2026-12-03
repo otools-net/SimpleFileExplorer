@@ -1,4 +1,6 @@
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.RightSets;
+using Otools.Net.Sfe.Core.Settings.Levels;
+using Otools.Net.Sfe.Core.Settings.Models;
 
 namespace Otools.Net.Sfe.Core.Settings;
 
@@ -26,6 +28,8 @@ public static class SettingCatalog
         "streaming.copyVideo",
         "openBrowser",
         "fastSignIn",
+        // The address in the links of messages: whoever runs the server knows where people reach it.
+        "publicAddress",
         // Programs calling the API as an account: whoever runs the server decides.
         "security.accessTokens.enabled",
         "security.accessTokens.maxLifetimeDays",
@@ -108,10 +112,13 @@ public static class SettingCatalog
         // How the server starts: only its administrators (System › Start-up).
         ("openBrowser", Rights.ServerSettings),
         ("fastSignIn", Rights.ServerSettings),
+        ("publicAddress", Rights.ServerSettings),
         ("connections.", Rights.ServerSettings),
         ("security.", Rights.ServerSettings),
+        ("mail.", Rights.ServerSettings),
     ];
 
+    /// <summary>Every setting the web client may change, by key, with its level, right and scope.</summary>
     public static IReadOnlyList<SettingDefinition> All { get; } =
         SettingKeys
             .Flatten(SettingKeys.ToJson(new EditableSettings()))
@@ -130,14 +137,17 @@ public static class SettingCatalog
         StringComparer.Ordinal
     );
 
+    /// <summary>The setting of that key; null when there is none.</summary>
     public static SettingDefinition? Find(string key) => ByKey.GetValueOrDefault(key);
 
     /// <summary>
-    /// Server resources, and every connection setting (the providers' apps included,
-    /// <c>connections.dropbox.appKey</c>): whether the server calls other storage at all, whoever runs it decides.
+    /// Server resources, every connection setting (the providers' apps included, <c>connections.dropbox.appKey</c>):
+    /// whether the server calls other storage at all, whoever runs it decides; and how it sends e-mail.
     /// </summary>
     private static bool IsServerKey(string key) =>
-        ServerKeys.Contains(key) || key.StartsWith("connections.", StringComparison.Ordinal);
+        ServerKeys.Contains(key)
+        || key.StartsWith("connections.", StringComparison.Ordinal)
+        || key.StartsWith("mail.", StringComparison.Ordinal);
 
     /// <summary>
     /// <paramref name="pattern"/> names <paramref name="key"/>: equal, or a prefix ending with <c>*</c>

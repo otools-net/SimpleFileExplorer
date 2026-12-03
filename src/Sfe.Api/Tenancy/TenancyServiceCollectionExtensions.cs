@@ -8,6 +8,7 @@ using Otools.Net.Sfe.Core.Thumbnails;
 
 namespace Otools.Net.Sfe.Api.Tenancy;
 
+/// <summary>Registers the libraries' hosts and the request's library.</summary>
 public static class TenancyServiceCollectionExtensions
 {
     /// <summary>
@@ -29,22 +30,25 @@ public static class TenancyServiceCollectionExtensions
     {
         services.AddSingleton<FfmpegLimits>();
         services.AddSingleton<VideoStreams>();
-        services.AddSingleton<Otools.Net.Sfe.Core.Files.Compression.ArchiveBuildGate>();
-        services.AddSingleton<Security.ArchiveUnlocks>();
+        services.AddSingleton<Otools.Net.Sfe.Core.Files.Compression.Catalogs.ArchiveBuildGate>();
+        services.AddSingleton<Security.RateLimits.ArchiveUnlocks>();
         // The update of an install to this version, which the libraries wait for, and its backups.
         services.AddSingleton<Maintenance.MigrationCoordinator>();
         services.AddSingleton<Maintenance.BackupSources>();
         services.AddSingleton<Maintenance.BackupDownloads>();
         services.AddSingleton<Maintenance.InstallationSettings>();
-        services.AddSingleton<Security.InstallationAccess>();
+        services.AddSingleton<Security.InstallChecks.InstallationAccess>();
         services.AddSingleton<TenantRegistry>();
         services.AddHostedService(sp => sp.GetRequiredService<TenantRegistry>());
         // The server's log, written while the app runs (after the update gate: AuditLogWorker).
         services.AddHostedService<AuditLogWorker>();
+        services.AddHostedService<ExpiredRowSweep>();
         // The connections' cache: its folder checked, its age limit and removed connections kept.
         services.AddHostedService<ConnectionCacheWorker>();
         // Unfinished uploads into connections: read back at start, the abandoned ones removed.
         services.AddHostedService<RemoteUploadSweepWorker>();
+        // E-mail: the queued messages sent one after the other, requests never waiting for the SMTP server.
+        services.AddHostedService<MailWorker>();
         services.AddScoped<TenantScope>();
 
         // The types a library's services register, but those the whole server shares (registered here already).

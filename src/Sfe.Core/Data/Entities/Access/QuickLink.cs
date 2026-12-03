@@ -6,8 +6,13 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class QuickLink
 {
+    /// <summary>The link's id.</summary>
     public int Id { get; set; }
+
+    /// <summary>The account whose link it is.</summary>
     public int UserId { get; set; }
+
+    /// <summary>The library the target is in.</summary>
     public int TenantId { get; set; }
 
     /// <summary>Relative to the library root, '/' separated; empty for the root itself.</summary>

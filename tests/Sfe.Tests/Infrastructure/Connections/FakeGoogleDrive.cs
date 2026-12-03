@@ -5,15 +5,15 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Web;
 
-namespace Otools.Net.Sfe.Tests.Infrastructure;
+namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
 /// Google's token endpoint and Drive's REST API v3 as SFE uses them, in memory (shapes from Google's reference,
 /// agents/docs/features/google-drive.md): the transport given to
-/// <see cref="Otools.Net.Sfe.Core.Connections.OutboundPolicy"/>, so no test calls Google. Items by id under My Drive
-/// (<see cref="RootId"/>, also <c>root</c>) or a shared drive; queries of the shapes SFE sends; content with ranges;
-/// writes and resumable uploads (FakeGoogleDrive.Writes.cs), changes and thumbnails (FakeGoogleDrive.Changes.cs).
-/// Keeps every request; <see cref="Failures"/> answers an error instead for a path.
+/// <see cref="Otools.Net.Sfe.Core.Connections.Outbound.OutboundPolicy"/>, so no test calls Google. Items by id under My
+/// Drive (<see cref="RootId"/>, also <c>root</c>) or a shared drive; queries of the shapes SFE sends; content with
+/// ranges; writes and resumable uploads (FakeGoogleDrive.Writes.cs), changes and thumbnails
+/// (FakeGoogleDrive.Changes.cs). Keeps every request; <see cref="Failures"/> answers an error instead for a path.
 /// </summary>
 public sealed partial class FakeGoogleDrive : HttpMessageHandler
 {
@@ -149,10 +149,13 @@ public sealed partial class FakeGoogleDrive : HttpMessageHandler
         if (path == "/drive/v3/about")
             return About();
         if (path == "/drive/v3/drives")
+        {
             return Json(
                 HttpStatusCode.OK,
                 new JsonObject { ["drives"] = new JsonArray([.. _drives.Select(DriveJson)]) }
             );
+        }
+
         if (path == "/drive/v3/files")
             return List(query);
         if (FileId().Match(path) is { Success: true } match)

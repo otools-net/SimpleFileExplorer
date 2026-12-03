@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { kindIcon } from '../../core/format';
 import { parentPath } from '../../core/paths';
 import { HomeFolderService } from '../../library/home-folder/home-folder.service';
-import { QuickLink } from '../../library/library.models';
+import { HomeFolder, QuickLink } from '../../library/library.models';
 import { ListingStore } from '../../library/listing.store';
 import { QuickLinksService } from '../../library/quick-links/quick-links.service';
 import { IconComponent } from '../../shared/icon.component';
@@ -23,7 +23,7 @@ import { IconComponent } from '../../shared/icon.component';
             @if (home(); as home) {
                 <li class="quick-link" [class.missing]="!home.exists" data-home-folder>
                     <a class="quick-link-target" routerLink="/" [queryParams]="store.libraryParams(home.path!)"
-                       [title]="homeHint()">
+                       [title]="homeHint(home)">
                         <svg sfeIcon="home"></svg><span class="quick-link-name" i18n>Home</span>
                     </a>
                 </li>
@@ -43,7 +43,7 @@ import { IconComponent } from '../../shared/icon.component';
     `,
 })
 export class PlacesWidgetComponent implements OnInit {
-    protected readonly homes = inject(HomeFolderService);
+    private readonly homes = inject(HomeFolderService);
     protected readonly links = inject(QuickLinksService);
     protected readonly store = inject(ListingStore);
 
@@ -57,8 +57,7 @@ export class PlacesWidgetComponent implements OnInit {
         void this.links.load();
     }
 
-    protected homeHint(): string {
-        const home = this.home()!;
+    protected homeHint(home: HomeFolder): string {
         const where = home.path ? `/${home.path}` : $localize`${home.name}:name: (the top of the library)`;
         return home.exists
             ? $localize`Open your home folder, ${where}:place:.`

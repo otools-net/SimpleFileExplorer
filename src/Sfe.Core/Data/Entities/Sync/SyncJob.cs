@@ -6,8 +6,10 @@ namespace Otools.Net.Sfe.Core.Data;
 /// </summary>
 public sealed class SyncJob
 {
+    /// <summary>The job's id.</summary>
     public int Id { get; set; }
 
+    /// <summary>Its name, as its owner gave it.</summary>
     public string Name { get; set; } = string.Empty;
 
     /// <summary>The connection read from (in the accounts' database: no foreign key); null: the library.</summary>
@@ -22,7 +24,8 @@ public sealed class SyncJob
     /// <summary>The folder it is copied into, relative to the target's root ("" for the root).</summary>
     public string TargetPath { get; set; } = string.Empty;
 
-    public Sync.SyncMode Mode { get; set; }
+    /// <summary>What it does at the target: copy, or mirror.</summary>
+    public Sync.Jobs.SyncMode Mode { get; set; }
 
     /// <summary>
     /// The owner's tick for a target without a trash (a connection whose provider has none): what the job replaces
@@ -31,13 +34,13 @@ public sealed class SyncJob
     public bool ForGoodAllowed { get; set; }
 
     /// <summary>
-    /// Name patterns left out at both sides, one per line (<see cref="Sync.SyncExclusions"/>); null: none.
+    /// Name patterns left out at both sides, one per line (<see cref="Sync.Jobs.SyncExclusions"/>); null: none.
     /// </summary>
     public string? Exclusions { get; set; }
 
     /// <summary>
     /// A mirror run deletes nothing when it would delete more than this share of the target's files (percent);
-    /// null: <see cref="Sync.SyncGuards.DefaultPercent"/>.
+    /// null: <see cref="Sync.Deletes.SyncGuards.DefaultPercent"/>.
     /// </summary>
     public int? DeleteLimitPercent { get; set; }
 
@@ -65,5 +68,6 @@ public sealed class SyncJob
     /// <summary>How its last run ended, in a sentence (as the task history says it).</summary>
     public string? LastSummary { get; set; }
 
+    /// <summary>What its runs wrote, file by file.</summary>
     public List<SyncRecord> Records { get; set; } = [];
 }

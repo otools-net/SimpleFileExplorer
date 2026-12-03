@@ -14,3 +14,4 @@ agents/
 .vscode/
 .idea/
 *.user
+docker/

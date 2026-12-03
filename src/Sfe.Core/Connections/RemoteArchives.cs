@@ -1,7 +1,8 @@
 using System.IO.Compression;
 using System.Text;
-using Otools.Net.Sfe.Core.Access;
-using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Access.RightSets;
+using Otools.Net.Sfe.Core.Connections.Sharing;
+using Otools.Net.Sfe.Core.Files.ZipArchives;
 
 namespace Otools.Net.Sfe.Core.Connections;
 
@@ -16,8 +17,8 @@ namespace Otools.Net.Sfe.Core.Connections;
 public static class RemoteArchives
 {
     /// <summary>
-    /// Checks the chosen paths at the provider; <paramref name="rootName"/> names a zip of the root. An item the
-    /// provider names where <paramref name="folders"/> doesn't let the person download is missing.
+    /// Checks the chosen paths at the provider; <c>RootName</c> names a zip of the root. An item the
+    /// provider names where <c>Folders</c> doesn't let the person download is missing.
     /// </summary>
     public static async Task<RemoteArchivePlanResult> PlanAsync(
         IRemoteStorage storage,
@@ -57,8 +58,12 @@ public static class RemoteArchives
         return item.IsFolder ? access.IsVisible : access.Has(Rights.ViewFiles) && access.Has(Rights.Download);
     }
 
+    /// <param name="storage">The connection's storage.</param>
+    /// <param name="plan">The items to put in the zip.</param>
+    /// <param name="output">Where the zip is written.</param>
     /// <param name="limits">The space's limit of a zip (<see cref="Archives.MaxBytes"/>; 0 = none), and where the
     /// person may read (checked again at every item).</param>
+    /// <param name="cancellationToken">Stops the zip.</param>
     public static async Task<RemoteArchiveSummary> WriteAsync(
         IRemoteStorage storage,
         RemoteArchivePlan plan,
@@ -106,7 +111,7 @@ public static class RemoteArchives
         IRemoteStorage storage,
         ZipArchive zip,
         (long MaxBytes, ConnectionFolders Folders) limits,
-        CancellationToken token
+        CancellationToken cancellationToken
     )
     {
         private readonly long _maxBytes = limits.MaxBytes;
@@ -129,7 +134,7 @@ public static class RemoteArchives
                 string? cursor = null;
                 do
                 {
-                    var page = await storage.ListAsync(folder.Path, cursor, token);
+                    var page = await storage.ListAsync(folder.Path, cursor, cancellationToken);
                     foreach (var item in page.Items.Where(item => Readable(limits.Folders, item)))
                     {
                         var entry = $"{folder.Entry}/{Archives.EntryName(item.Name)}";
@@ -162,9 +167,9 @@ public static class RemoteArchives
             var entry = zip.CreateEntry(entryName, level);
             if (file.Modified is { } modified)
                 entry.LastWriteTime = Archives.ZipTime(modified.ToLocalTime());
-            await using var content = await storage.OpenReadAsync(file.Path, null, token);
-            await using var target = await entry.OpenAsync(token);
-            await content.Stream.CopyToAsync(target, Archives.CopyBuffer, token);
+            await using var content = await storage.OpenReadAsync(file.Path, null, cancellationToken);
+            await using var target = await entry.OpenAsync(cancellationToken);
+            await content.Stream.CopyToAsync(target, Archives.CopyBuffer, cancellationToken);
             Files++;
             Bytes += file.Size ?? 0;
         }

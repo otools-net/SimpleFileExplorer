@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Otools.Net.Sfe.Core.Connections.Indexing.Following;
+using Otools.Net.Sfe.Core.Connections.Indexing.Syncing;
 using Otools.Net.Sfe.Core.Data;
 
 namespace Otools.Net.Sfe.Core.Connections.Indexing;
@@ -91,7 +93,10 @@ public sealed class ConnectionIndexer(
             || state.RootPath != target.RootPath
             || state.AccountKey != target.AccountKey
         )
+        {
             return null;
+        }
+
         var progress = new ConnectionIndexProgress();
         var reader = new RemoteChangeReader(store, cleanup, _report, logger) { PurgeWhenUnchanged = false };
         if (!await reader.RunAsync(target, source, state, progress, cancellationToken))
@@ -143,7 +148,7 @@ public sealed class ConnectionIndexer(
         if (state is null)
         {
             logger.LogInformation("Connection {ConnectionId}: first listing", id);
-            await store.WriteAsync(id, (db, _) => Begin(db, target), cancellationToken);
+            await store.WriteAsync(id, (db, _) => BeginAsync(db, target), cancellationToken);
         }
         if (state is not { Pass: > 0 } going)
             return await StartPassAsync(target, source, cancellationToken);
@@ -164,18 +169,26 @@ public sealed class ConnectionIndexer(
     /// A listing resumed: what its pass met before the restart, so the task's counts go on from there instead of 0.
     /// Once per resumed sync (a count over the connection's rows), never per page.
     /// </summary>
-    private async Task CountMetAsync(int id, int pass, ConnectionIndexProgress progress, CancellationToken token)
+    private async Task CountMetAsync(
+        int id,
+        int pass,
+        ConnectionIndexProgress progress,
+        CancellationToken cancellationToken
+    )
     {
-        await using var db = await store.ContextAsync(token);
+        await using var db = await store.ContextAsync(cancellationToken);
         var folders = await db.RemoteDirectories.CountAsync(
             d => d.ConnectionId == id && d.Pass == pass && !d.Pending && !d.Removed,
-            token
+            cancellationToken
         );
-        var files = await db.RemoteFiles.CountAsync(f => f.ConnectionId == id && f.Pass == pass && !f.Removed, token);
+        var files = await db.RemoteFiles.CountAsync(
+            f => f.ConnectionId == id && f.Pass == pass && !f.Removed,
+            cancellationToken
+        );
         progress.Listed(folders, files);
     }
 
-    private Task Begin(SfeDbContext db, ConnectionIndexTarget target)
+    private Task BeginAsync(SfeDbContext db, ConnectionIndexTarget target)
     {
         db.RemoteIndexes.Add(
             new RemoteIndexState

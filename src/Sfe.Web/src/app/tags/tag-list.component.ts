@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { Api } from '../core/api.service';
-import { TagDetails } from '../core/tag.models';
+import { Api } from '../core/api/api.service';
+import { TagDetails } from '../core/models/tag.models';
 import { Dialogs } from '../library/dialogs.service';
 import { IconComponent } from '../shared/icon.component';
 import { TagChipComponent } from './tag-chip.component';

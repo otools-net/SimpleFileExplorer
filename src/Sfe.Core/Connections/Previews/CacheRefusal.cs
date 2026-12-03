@@ -6,7 +6,7 @@ public enum CacheRefusal
     /// <summary>Its size limit is 0, or its folder is one the app serves.</summary>
     Off,
 
-    /// <summary>Larger than <see cref="Options.ConnectionCacheOptions.MaxFileMegabytes"/>.</summary>
+    /// <summary>Larger than <see cref="Options.Server.ConnectionCacheOptions.MaxFileMegabytes"/>.</summary>
     TooLarge,
 
     /// <summary>The caller downloads as many files as it may at once, or the server does.</summary>

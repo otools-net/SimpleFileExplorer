@@ -15,7 +15,7 @@
             class="icon-button ghost"
             [attr.aria-label]="backHint()"
             [title]="backHint()"
-            (click)="back()"
+            (click)="nav.back()"
         >
             <svg sfeIcon="left"></svg>
         </button>
@@ -26,70 +26,30 @@
     <div class="admin-layout" [class.section-list]="sectionList()">
         @if (!phone() || sectionList()) {
             <nav class="admin-nav" aria-label="Administration sections" i18n-aria-label>
-                <div class="admin-search" role="search">
-                    <svg sfeIcon="search" class="search-icon"></svg>
-                    <input
-                        #searchBox
-                        type="search"
-                        placeholder="Find a setting…"
-                        i18n-placeholder
-                        aria-label="Find a setting or a page"
-                        i18n-aria-label
-                        [attr.aria-controls]="searching() ? 'admin-search-results' : null"
-                        title="Find the settings and pages whose name or description has these words (Enter opens the first one, Esc clears the box)"
-                        i18n-title
-                        spellcheck="false"
-                        autocomplete="off"
-                        enterkeyhint="go"
-                        [value]="query()"
-                        (input)="query.set(valueOf($event))"
-                        (keydown)="onSearchKey($event)"
-                    >
-                    @if (query()) {
-                        <button
-                            type="button"
-                            class="icon-button ghost small admin-search-clear"
-                            aria-label="Clear the search"
-                            i18n-aria-label
-                            title="Clear the search and show the sections again (Esc)"
-                            i18n-title
-                            (click)="query.set(''); searchBox.focus()"
-                        >
-                            <svg sfeIcon="close"></svg>
-                        </button>
-                    }
-                </div>
+                <div
+                    class="admin-search"
+                    role="search"
+                    sfeAdminSearchBox
+                    [(query)]="query"
+                    (openFirst)="openFirstResult()"
+                ></div>
                 @if (searching()) {
                     <p class="admin-search-count" role="status">{{ resultsCount() }}</p>
-                    <ul class="admin-search-results" id="admin-search-results" aria-label="Found" i18n-aria-label>
-                        @for (result of shownResults(); track $index) {
-                            <li>
-                                <a
-                                    [routerLink]="result.wizard ? '/wizard' : '/admin'"
-                                    [queryParams]="resultParams(result)"
-                                    [state]="linkState()"
-                                    [replaceUrl]="!phone() && !result.wizard"
-                                    [title]="result.setting ? openAtSetting(result.where) : openPlace(result.where)"
-                                    (click)="found(result)"
-                                >
-                                    <span class="admin-search-title"><ng-container
-                                        [ngTemplateOutlet]="markedText"
-                                        [ngTemplateOutletContext]="{ $implicit: result.title }"
-                                    /></span>
-                                    <small class="admin-search-where">{{ result.where }}</small>
-                                    @if (result.text) {
-                                        <small class="admin-search-text"><ng-container
-                                            [ngTemplateOutlet]="markedText"
-                                            [ngTemplateOutletContext]="{ $implicit: result.text }"
-                                        /></small>
-                                    }
-                                </a>
-                            </li>
-                        }
-                    </ul>
+                    <ul
+                        class="admin-search-results"
+                        id="admin-search-results"
+                        aria-label="Found"
+                        i18n-aria-label
+                        sfeAdminSearchResults
+                        [results]="shownResults()"
+                        [words]="words()"
+                        [linkState]="nav.linkState()"
+                        [phone]="phone()"
+                        (found)="found($event)"
+                    ></ul>
                 }
                 @if (sectionList() && !searching()) {
-                    <sfe-getting-started [state]="linkState()" [replaceUrl]="false" />
+                    <sfe-getting-started [state]="nav.linkState()" [replaceUrl]="false" />
                 }
                 @for (group of searching() ? [] : groups(); track group.id) {
                     <h2>{{ group.title }}</h2>
@@ -100,7 +60,7 @@
                                 <a
                                     routerLink="/admin"
                                     [queryParams]="{ section: item.id }"
-                                    [state]="linkState()"
+                                    [state]="nav.linkState()"
                                     [replaceUrl]="!phone()"
                                     [attr.aria-current]="open && item.subpages.length === 1 ? 'page' : null"
                                     [class.open]="open"
@@ -129,8 +89,8 @@
                                             <li>
                                                 <a
                                                     routerLink="/admin"
-                                                    [queryParams]="pageParams(item, page.id)"
-                                                    [state]="linkState()"
+                                                    [queryParams]="nav.pageParams(item, page.id)"
+                                                    [state]="nav.linkState()"
                                                     replaceUrl
                                                     [attr.aria-current]="page.id === subpage().id ? 'page' : null"
                                                     [class.has-error]="faulty([page])"
@@ -162,7 +122,7 @@
                     <p i18n>Everything you can change or look at, by section.</p>
                 </header>
                 <div class="admin-overview">
-                    <sfe-getting-started [state]="historyState" />
+                    <sfe-getting-started [state]="nav.historyState" />
                     @for (group of groups(); track group.id) {
                         <section class="admin-overview-group" [attr.aria-labelledby]="groupId(group.id)">
                             <h3 [id]="groupId(group.id)">{{ group.title }}</h3>
@@ -173,7 +133,7 @@
                                             class="admin-card-title"
                                             routerLink="/admin"
                                             [queryParams]="{ section: item.id }"
-                                            [state]="historyState"
+                                            [state]="nav.historyState"
                                             replaceUrl
                                             title="Open {{ item.title }}"
                                             i18n-title
@@ -192,12 +152,13 @@
                                                     <li>
                                                         <a
                                                             routerLink="/admin"
-                                                            [queryParams]="pageParams(item, page.id)"
-                                                            [state]="historyState"
+                                                            [queryParams]="nav.pageParams(item, page.id)"
+                                                            [state]="nav.historyState"
                                                             replaceUrl
                                                             [title]="page.description ?? ''"
                                                             [class.has-error]="faulty([page])"
-                                                        >{{ page.title }}</a>
+                                                            >{{ page.title }}</a
+                                                        >
                                                     </li>
                                                 }
                                             </ul>
@@ -210,7 +171,8 @@
                 </div>
             } @else if (!sectionList()) {
                 <header class="admin-head">
-                    <!-- Where this page is: Administration › group › section › sub-page (phones leave the group out). -->
+                    <!-- Where this page is: Administration › group › section › sub-page (phones leave the group
+                         out). -->
                     <nav class="admin-crumbs" aria-label="Breadcrumb" i18n-aria-label>
                         <ol>
                             <li>
@@ -220,18 +182,20 @@
                                         class="admin-crumb-link"
                                         title="Show the list of sections"
                                         i18n-title
-                                        (click)="back()"
+                                        (click)="nav.back()"
                                         i18n
-                                    >Administration</button>
+                                        >Administration</button
+                                    >
                                 } @else {
                                     <a
                                         routerLink="/admin"
-                                        [state]="historyState"
+                                        [state]="nav.historyState"
                                         replaceUrl
                                         title="Show every section"
                                         i18n-title
                                         i18n
-                                    >Administration</a>
+                                        >Administration</a
+                                    >
                                 }
                             </li>
                             <li class="admin-crumb-group">
@@ -241,11 +205,12 @@
                                     <a
                                         routerLink="/admin"
                                         [fragment]="groupId(section().group)"
-                                        [state]="historyState"
+                                        [state]="nav.historyState"
                                         replaceUrl
                                         title="Show the sections of {{ groupTitle() }}"
                                         i18n-title
-                                    >{{ groupTitle() }}</a>
+                                        >{{ groupTitle() }}</a
+                                    >
                                 }
                             </li>
                             @if (section().subpages.length > 1) {
@@ -253,11 +218,12 @@
                                     <a
                                         routerLink="/admin"
                                         [queryParams]="{ section: section().id }"
-                                        [state]="stayState()"
+                                        [state]="nav.stayState()"
                                         replaceUrl
                                         title="Open the first page of {{ section().title }}"
                                         i18n-title
-                                    >{{ section().title }}</a>
+                                        >{{ section().title }}</a
+                                    >
                                 </li>
                                 <li aria-current="page">{{ subpage().title }}</li>
                             } @else {
@@ -265,14 +231,22 @@
                             }
                         </ol>
                     </nav>
-                    <h2>{{ section().subpages.length > 1 ? subpage().title : section().title }}<a
-                           class="admin-help-link" [href]="helpLink()" target="_blank" aria-label="Help" i18n-aria-label
-                           title="Open the help about this page, in a new tab." i18n-title
-                        ><svg sfeIcon="help"></svg></a></h2>
+                    <h2
+                        >{{ section().subpages.length > 1 ? subpage().title : section().title
+                        }}<a
+                            class="admin-help-link"
+                            [href]="helpLink()"
+                            target="_blank"
+                            aria-label="Help"
+                            i18n-aria-label
+                            title="Open the help about this page, in a new tab."
+                            i18n-title
+                            ><svg sfeIcon="help"></svg></a
+                    ></h2>
                     <p>{{ subpage().description ?? section().description }}</p>
                 </header>
                 <!-- Phones have no sidebar: the sub-pages are chips. -->
-                @if (phone() && section().subpages.length > 1) {
+                @if (subpageChips()) {
                     <div
                         class="settings-tabs admin-chips"
                         role="tablist"
@@ -290,15 +264,16 @@
                                 [attr.aria-selected]="subpage().id === item.id"
                                 [tabIndex]="subpage().id === item.id ? 0 : -1"
                                 [class.has-error]="faulty([item])"
-                                (click)="select(item.id)"
+                                (click)="nav.select(item.id)"
                             >
                                 {{ item.title }}
                                 @if (badge(item.id); as badge) {
                                     <span class="tracking-badge">{{ badge }}</span>
                                 }
                                 @if (faulty([item])) {
-                                    <span class="settings-tab-error"><span class="visually-hidden" i18n> (needs
-                                    fixing)</span></span>
+                                    <span class="settings-tab-error"
+                                        ><span class="visually-hidden" i18n> (needs fixing)</span></span
+                                    >
                                 }
                             </button>
                         }
@@ -308,8 +283,8 @@
                 <div
                     id="admin-panel"
                     class="admin-panel"
-                    [attr.role]="phone() && section().subpages.length > 1 ? 'tabpanel' : null"
-                    [attr.aria-labelledby]="phone() && section().subpages.length > 1 ? 'admin-chip-' + subpage().id : null"
+                    [attr.role]="subpageChips() ? 'tabpanel' : null"
+                    [attr.aria-labelledby]="subpageChips() ? 'admin-chip-' + subpage().id : null"
                 >
                     @if (subpage().settings; as settings) {
                         @if (form.levels().length > 1) {
@@ -318,58 +293,20 @@
                                 role="tablist"
                                 aria-label="Settings of"
                                 i18n-aria-label
-                                (keydown)="onLevelKey($event)"
-                            >
-                                <button
-                                    type="button"
-                                    role="tab"
-                                    class="settings-tab"
-                                    id="settings-level-tenant"
-                                    aria-controls="settings-level-panel"
-                                    [attr.aria-selected]="form.level() === 'tenant'"
-                                    [tabIndex]="form.level() === 'tenant' ? 0 : -1"
-                                    title="This space's own settings, used instead of the server's: they apply to this space only"
-                                    i18n-title
-                                    (click)="form.useLevel('tenant')"
-                                >
-                                    @if (config.tenant(); as tenant) {
-                                        <ng-container i18n>This space ({{ tenant.name }})</ng-container>
-                                    } @else {
-                                        <ng-container i18n>This space</ng-container>
-                                    }
-                                    <ng-container
-                                        [ngTemplateOutlet]="levelMark"
-                                        [ngTemplateOutletContext]="{ $implicit: 'tenant' }"
-                                    />
-                                </button>
-                                <button
-                                    type="button"
-                                    role="tab"
-                                    class="settings-tab"
-                                    id="settings-level-server"
-                                    aria-controls="settings-level-panel"
-                                    [attr.aria-selected]="form.level() === 'server'"
-                                    [tabIndex]="form.level() === 'server' ? 0 : -1"
-                                    title="The server's settings: the defaults of every space, and what the whole server shares"
-                                    i18n-title
-                                    (click)="form.useLevel('server')"
-                                >
-                                    <ng-container i18n>Whole server</ng-container>
-                                    <ng-container
-                                        [ngTemplateOutlet]="levelMark"
-                                        [ngTemplateOutletContext]="{ $implicit: 'server' }"
-                                    />
-                                </button>
-                            </div>
+                                sfeSettingLevels
+                            ></div>
                         }
                         <sfe-settings-panel
                             [tab]="settings"
                             (submitted)="save()"
-                            (activity)="select('activity')"
+                            (activity)="nav.select('activity')"
                             [attr.id]="form.levels().length > 1 ? 'settings-level-panel' : null"
                             [attr.role]="form.levels().length > 1 ? 'tabpanel' : null"
                             [attr.aria-labelledby]="form.levels().length > 1 ? 'settings-level-' + form.level() : null"
                         />
+                        @if (settings === 'mail') {
+                            <sfe-mail-setup />
+                        }
                     } @else {
                         @switch (section().id) {
                             @case ('tags') {
@@ -390,13 +327,13 @@
                                 } @else {
                                     <sfe-tasks-section
                                         [tab]="subpage().id"
-                                        (selectTab)="select($event)"
-                                        (openTrickplay)="go('trickplay', 'activity')"
+                                        (selectTab)="nav.select($event)"
+                                        (openTrickplay)="nav.go('trickplay', 'activity')"
                                     />
                                 }
                             }
                             @case ('logs') {
-                                <sfe-logs-section (openSettings)="select('settings')" />
+                                <sfe-logs-section (openSettings)="nav.select('settings')" />
                             }
                             @case ('system') {
                                 <sfe-system-section [tab]="subpage().id" />
@@ -415,7 +352,7 @@
                                 <sfe-connections-section [tab]="subpage().id === 'setup' ? 'setup' : 'shared'" />
                             }
                             @case ('keepAlive') {
-                                <sfe-keep-alive-status (openSettings)="select('settings')" />
+                                <sfe-keep-alive-status (openSettings)="nav.select('settings')" />
                             }
                             @case ('scanning') {
                                 <sfe-exclusions-section />
@@ -433,81 +370,28 @@
             }
 
             @if (settingsShown() || form.changed() || form.summary()) {
-                <footer class="admin-savebar" [class.changed]="form.changed()">
-                    @if (form.summary(); as summary) {
-                        <p class="form-error settings-summary" role="alert">{{ summary }}</p>
-                    }
-                    <span class="admin-savebar-status">{{ saveStatus() }}</span>
-                    <span class="spacer"></span>
-                    @if (settingsShown()) {
-                        <label
-                            class="check settings-show-all"
-                            title="Show every setting instead of only the most used ones"
-                            i18n-title
-                        >
-                            <input
-                                type="checkbox"
-                                [checked]="form.showAll()"
-                                (change)="form.setShowAll(checked($event))"
-                            ><span i18n>Show all settings</span>
-                        </label>
-                        <button
-                            type="button"
-                            class="button"
-                            [disabled]="!form.customized()"
-                            [title]="resetHint()"
-                            (click)="form.reset()"
-                            i18n
-                        >Reset to defaults</button>
-                    }
-                    @if (form.changed()) {
-                        <button
-                            type="button"
-                            class="button"
-                            [title]="discardHint()"
-                            (click)="form.discard()"
-                            i18n
-                        >Discard</button>
-                    }
-                    <button type="button" class="button primary" [title]="saveHint()"
-                            [disabled]="form.saving() || !form.changed()" (click)="save()" i18n>Save</button>
-                </footer>
+                <footer
+                    class="admin-savebar"
+                    sfeAdminSavebar
+                    [class.changed]="form.changed()"
+                    [settingsShown]="settingsShown()"
+                    (save)="save()"
+                ></footer>
             }
         </main>
     </div>
     <sfe-tag-editor />
 }
 
-<!-- Text with the words searched for marked. -->
-<ng-template #markedText let-text>
-    <!-- On one line: no spaces between the parts. -->
-    @for (part of marked(text); track $index) {@if (part.match) {<mark>{{ part.text }}</mark>} @else {<span>{{ part.text }}</span>}}
-</ng-template>
-
-<!-- A dot on a level's tab while it has changes not saved yet (they stay while the other level shows). -->
-<ng-template #levelMark let-level>
-    @if (form.changedLevels().has(level)) {
-        <span
-            class="admin-mark"
-            title="Changed settings, not saved yet"
-            i18n-title
-        ><span class="visually-hidden" i18n> (not saved)</span></span>
-    }
-</ng-template>
-
 <!-- A dot for settings changed and not saved yet in these sub-pages, red when some need fixing. -->
 <ng-template #mark let-pages>
     @if (faulty(pages)) {
-        <span
-            class="admin-mark error"
-            title="Some settings here need fixing"
-            i18n-title
-        ><span class="visually-hidden" i18n> (needs fixing)</span></span>
+        <span class="admin-mark error" title="Some settings here need fixing" i18n-title
+            ><span class="visually-hidden" i18n> (needs fixing)</span></span
+        >
     } @else if (changed(pages)) {
-        <span
-            class="admin-mark"
-            title="Changed settings, not saved yet"
-            i18n-title
-        ><span class="visually-hidden" i18n> (not saved)</span></span>
+        <span class="admin-mark" title="Changed settings, not saved yet" i18n-title
+            ><span class="visually-hidden" i18n> (not saved)</span></span
+        >
     }
 </ng-template>

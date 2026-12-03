@@ -52,7 +52,7 @@
                                 }
                             </div>
                             <!-- A user's preferences only offer what concerns this browser. -->
-                            @switch (form.level() === 'user' && group.action !== 'browserTheme' && group.action !== 'clearSearchHistory' ? null : group.action) {
+                            @switch (actionAtLevel(form.level(), group.action)) {
                                 @case ('clearHistory') {
                                     <div class="settings-action">
                                         <button
@@ -63,7 +63,8 @@
                                             i18n
                                         >Clear tag history</button>
                                         <span class="field-hint" i18n
-                                            >Forgets the searched and viewed tags at once. Tags and files don't change.</span>
+                                            >Forgets the searched and viewed tags at once. Tags and files don't
+                                            change.</span>
                                     </div>
                                 }
                                 @case ('clearSearchHistory') {
@@ -77,7 +78,8 @@
                                             i18n
                                         >Clear search history</button>
                                         <span class="field-hint" i18n
-                                            >Forgets the searches kept by this browser. Other browsers keep theirs.</span>
+                                            >Forgets the searches kept by this browser. Other browsers keep
+                                            theirs.</span>
                                     </div>
                                 }
                                 @case ('trickplayStatus') {

@@ -1,4 +1,5 @@
-import { ArchiveItem } from '../../core/archive.models';
+import { ArchiveItem } from '../../core/models/archive.models';
+import { ApiError } from '../../core/api/api.service';
 import { formatSize } from '../../core/format';
 import { icu } from '../../core/i18n/icu';
 import { quoted } from '../../files/file-dialog-texts';
@@ -84,6 +85,17 @@ other {# entries are not listed: their names lead out of the archive, or they ar
     nothingLocked: () => $localize`Nothing in this archive is protected by a password.`,
     tooManyTries: () => $localize`Too many tries: wait a minute before the next one.`,
     wrongPassword: () => $localize`That password doesn't open this archive.`,
+    /** Why a folder couldn't be shown: not in the archive, or what went wrong. */
+    openProblem: (error: unknown): string => {
+        if (error instanceof ApiError && error.status === 404) return archiveTexts.noSuchFolder();
+        return error instanceof Error ? error.message : String(error);
+    },
+    /** Why a password didn't open the archive: too many tries, a wrong password, or what went wrong. */
+    passwordProblem: (error: unknown): string => {
+        if (error instanceof ApiError && error.status === 429) return archiveTexts.tooManyTries();
+        if (error instanceof ApiError && error.type === 'wrong-password') return archiveTexts.wrongPassword();
+        return error instanceof Error ? error.message : String(error);
+    },
     viewerNotLoaded: () => $localize`Could not load the viewer of this file. Reload the page to try again.`,
     searchFailed: (reason: string) => $localize`Could not search the archive: ${reason}:reason:`,
     cannotExplore: () => $localize`This file can't be explored.`,

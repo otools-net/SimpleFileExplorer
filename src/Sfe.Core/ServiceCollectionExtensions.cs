@@ -5,19 +5,31 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Access;
-using Otools.Net.Sfe.Core.Connections;
+using Otools.Net.Sfe.Core.Connections.SignIns;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Editing;
 using Otools.Net.Sfe.Core.Files;
+using Otools.Net.Sfe.Core.Files.ChunkedUploads;
+using Otools.Net.Sfe.Core.Files.FileChanges;
+using Otools.Net.Sfe.Core.Files.Jobs;
+using Otools.Net.Sfe.Core.Files.MovedPaths;
+using Otools.Net.Sfe.Core.Files.PropertyReads;
+using Otools.Net.Sfe.Core.Files.TextFiles;
+using Otools.Net.Sfe.Core.Files.TrashBin;
+using Otools.Net.Sfe.Core.Files.Writing;
+using Otools.Net.Sfe.Core.Files.ZipArchives;
 using Otools.Net.Sfe.Core.FileTracking;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.KeepAlive;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Logs;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Server;
+using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Search;
 using Otools.Net.Sfe.Core.Settings;
+using Otools.Net.Sfe.Core.Settings.Levels;
 using Otools.Net.Sfe.Core.Streaming;
 using Otools.Net.Sfe.Core.Tagging;
 using Otools.Net.Sfe.Core.Tasks;
@@ -26,10 +38,14 @@ using Otools.Net.Sfe.Core.Trickplay;
 
 namespace Otools.Net.Sfe.Core;
 
+/// <summary>Registers the Core's services.</summary>
 public static class ServiceCollectionExtensions
 {
+    /// <summary>The connection string of the first library's index and of the accounts.</summary>
     public const string ConnectionStringName = "Sfe";
 
+    /// <param name="services">The container.</param>
+    /// <param name="configuration">The settings.</param>
     /// <param name="contentRootPath">
     /// Folder that relative paths in the settings (thumbnail cache, SQLite database, settings file) are resolved
     /// against; the current directory when null.
@@ -47,14 +63,11 @@ public static class ServiceCollectionExtensions
         var configured = configuration.GetSection(SfeOptions.SectionName).Get<SfeOptions>() ?? new SfeOptions();
         ProviderApps.Read(configuration, configured);
 
-        // Settings saved from the web client: applied over the configuration, and a save updates IOptionsMonitor.
-        // With the accounts' database (AddSfeAccess), by level: the server's, then the library's (SettingLayers).
+        // Settings saved from the web client: applied over the configuration by level, the server's then the library's
+        // (SettingLayers, registered by AddSfeAccess and handed to each library), and a save updates IOptionsMonitor.
         AddSettingsStore(services, configured, basePath);
         services.AddSingleton<IOptionsChangeTokenSource<SfeOptions>>(sp => sp.GetRequiredService<SettingsStore>());
-        services.AddSingleton<IOptionsChangeTokenSource<SfeOptions>>(sp =>
-            (IOptionsChangeTokenSource<SfeOptions>?)sp.GetService<SettingLayers>()
-            ?? new ConfigurationChangeTokenSource<SfeOptions>(configuration)
-        );
+        services.AddSingleton<IOptionsChangeTokenSource<SfeOptions>>(sp => sp.GetRequiredService<SettingLayers>());
         services.AddSingleton(new TenantBinding(tenantId));
         AddLibraryOptions(services, configuration, basePath);
 
@@ -80,7 +93,7 @@ public static class ServiceCollectionExtensions
 
     /// <summary>
     /// The library's <see cref="SfeOptions"/>: the configuration, its file type defaults, the saved settings over it
-    /// (by level when the accounts' database is there), and the thumbnail cache resolved against
+    /// (by level), and the thumbnail cache resolved against
     /// <paramref name="basePath"/>.
     /// </summary>
     private static void AddLibraryOptions(IServiceCollection services, IConfiguration configuration, string basePath) =>
@@ -95,12 +108,8 @@ public static class ServiceCollectionExtensions
             )
             .PostConfigure<IServiceProvider>(
                 (options, sp) =>
-                {
-                    if (sp.GetService<SettingLayers>() is { } layers)
-                        layers.ApplyTo(options, sp.GetRequiredService<TenantBinding>().TenantId);
-                    else
-                        sp.GetRequiredService<SettingsStore>().Apply(options);
-                }
+                    sp.GetRequiredService<SettingLayers>()
+                        .ApplyTo(options, sp.GetRequiredService<TenantBinding>().TenantId)
             )
             .Validate(
                 o => !string.IsNullOrWhiteSpace(o.Root),
@@ -156,11 +165,15 @@ public static class ServiceCollectionExtensions
         // Shared by every library's services when the server hosts several (the host registers its own first).
         services.TryAddSingleton<FfmpegLimits>();
         services.AddSingleton<ThumbnailService>();
+        services.AddSingleton<TrickplayCache>();
+        services.AddSingleton<TrickplayGenerator>();
+        services.AddSingleton<TrickplayVideos>();
         services.AddSingleton<TrickplayService>();
         // Shared by every library (the application's instance, handed to each one), like FfmpegLimits.
         services.TryAddSingleton<VideoStreams>();
         services.AddSingleton<VideoStreamer>();
         services.AddSingleton<KeepAliveService>();
+        services.AddSingleton<TagFileCounts>();
         services.AddSingleton<TagService>();
         services.AddSingleton<ScopeTagger>();
     }
@@ -173,34 +186,62 @@ public static class ServiceCollectionExtensions
     {
         services.AddSingleton<EditedImages>();
         services.AddSingleton<WorkFolder>();
+        services.AddSingleton<IndexRowMoves>();
+        services.AddSingleton<LibraryPathMoves>();
+        services.AddSingleton<AccountPathMoves>();
+        services.AddSingleton<PreviewCacheMoves>();
         services.AddSingleton<PathMoves>();
+        services.AddSingleton<TrashChanges>();
+        services.AddSingleton<DeletedPreviews>();
+        services.AddSingleton<TrashStorage>();
+        services.AddSingleton<TrashIndex>();
+        services.AddSingleton<TrashFolderSettings>();
+        services.AddSingleton<TrashPurge>();
         services.AddSingleton<Trash>();
+        services.AddSingleton<TrashListing>();
+        services.AddSingleton<TrashRestorer>();
         services.AddSingleton<PreviousVersions>();
         services.AddSingleton<JobBoard>();
         services.AddSingleton<ItemsBeingWritten>();
         services.AddSingleton<LibraryClashes>();
         services.AddSingleton<LibraryCopies>();
+        services.AddSingleton<PartialItems>();
+        services.AddSingleton<IndexPathLength>();
+        services.AddSingleton<JobMoves>();
+        services.AddSingleton<JobCopies>();
+        services.AddSingleton<FileTransfers>();
+        services.AddSingleton<ExtractedPlacing>();
+        services.AddSingleton<JobExtractions>();
+        services.AddSingleton<ZipPlacing>();
+        services.AddSingleton<JobCompressions>();
+        services.AddSingleton<JobEndings>();
         services.AddSingleton<FileJobs>();
-        services.AddSingleton<Transfers.LibraryTransfers>();
-        services.AddSingleton<Transfers.LibraryTransferTags>();
+        services.AddSingleton<Transfers.LibrarySide.LibraryTransfers>();
+        services.AddSingleton<Transfers.LibrarySide.LibraryTransferTags>();
         services.AddSingleton<Transfers.TransferTagSides>();
-        services.AddSingleton<Transfers.TransferJobs>();
-        services.AddSingleton<Sync.SyncRecords>();
-        services.AddSingleton<Sync.SyncFiles>();
-        services.AddSingleton<Sync.SyncJobStore>();
-        services.AddSingleton<Sync.SyncRunner>();
+        services.AddSingleton<Transfers.Jobs.TransferJobs>();
+        services.AddSingleton<Sync.RunFiles.SyncRecords>();
+        services.AddSingleton<Sync.RunFiles.SyncFiles>();
+        services.AddSingleton<Sync.Jobs.SyncJobStore>();
+        services.AddSingleton<Sync.Runs.SyncRunner>();
         AddConnectionIndex(services);
         services.AddSingleton<UploadRecords>();
         services.AddSingleton<UploadPlaces>();
         services.AddSingleton<Uploads>();
+        services.AddSingleton<UploadChunks>();
+        services.AddSingleton<UploadArrivals>();
+        services.AddSingleton<UploadFinisher>();
         services.AddSingleton<Archives>();
         // Shared by every library (the application's instance, handed to each one), like FfmpegLimits.
-        services.TryAddSingleton<Files.Compression.ArchiveBuildGate>();
-        services.AddSingleton<Files.Compression.ArchiveCatalogs>();
+        services.TryAddSingleton<Files.Compression.Catalogs.ArchiveBuildGate>();
+        services.AddSingleton<Files.Compression.Catalogs.ArchiveCatalogs>();
         services.AddSingleton<Properties>();
         services.AddSingleton<FileContent>();
         services.AddSingleton<PropertyJobs>();
+        services.AddSingleton<NewNameChecks>();
         services.AddSingleton<FileOperations>();
+        services.AddSingleton<FileRenames>();
+        services.AddSingleton<FileDeletes>();
     }
 
     /// <summary>The background tasks, what they run (duplicates, similar videos, relinking), their schedules.</summary>
@@ -209,6 +250,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<DuplicateFinder>();
         services.AddSingleton<DuplicateRemover>();
         services.AddSingleton<SimilarVideoFinder>();
+        services.AddSingleton<RelinkPreviews>();
         services.AddSingleton<RelinkService>();
         services.AddSingleton<SettingsService>();
         services.AddSingleton<DatabaseInitializer>();
@@ -230,13 +272,13 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Connections.Indexing.RemoteIndexCleanup>();
         services.AddSingleton<Connections.Indexing.ConnectionIndexer>();
         services.AddSingleton<Connections.Indexing.ConnectionIndexes>();
-        services.AddSingleton<Connections.Indexing.ConnectionWatchers>();
+        services.AddSingleton<Connections.Indexing.Following.ConnectionWatchers>();
         services.AddSingleton<Connections.Indexing.ConnectionIndexUpdates>();
-        services.AddSingleton<Connections.Indexing.IndexListingPlaces>();
-        services.AddSingleton<Connections.Indexing.RemoteIndexListings>();
-        services.AddSingleton<Connections.Indexing.RemoteIndexSearch>();
-        services.AddSingleton<Connections.Indexing.RemoteFileTags>();
-        services.AddSingleton<Connections.Indexing.RemoteScopeTagger>();
+        services.AddSingleton<Connections.Indexing.IndexListings.IndexListingPlaces>();
+        services.AddSingleton<Connections.Indexing.IndexListings.RemoteIndexListings>();
+        services.AddSingleton<Connections.Indexing.IndexSearch.RemoteIndexSearch>();
+        services.AddSingleton<Connections.Indexing.IndexTags.RemoteFileTags>();
+        services.AddSingleton<Connections.Indexing.IndexTags.RemoteScopeTagger>();
         // Previews of connections' files; their cache is the server's (AddConnectionCache), handed to each library.
         services.AddSingleton<Connections.Indexing.RemoteMediaRows>();
         services.AddSingleton<Connections.Previews.ConnectionPreviews>();

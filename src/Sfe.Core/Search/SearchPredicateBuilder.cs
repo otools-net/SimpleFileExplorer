@@ -12,8 +12,11 @@ namespace Otools.Net.Sfe.Core.Search;
 /// </summary>
 public static class SearchPredicateBuilder
 {
+    /// <summary>The escape character of the <c>LIKE</c> patterns the search builds.</summary>
     public const string LikeEscape = "\\";
 
+    /// <summary>The predicate of <paramref name="query"/>: a file matches when it matches one of its groups.</summary>
+    /// <param name="query">The parsed search; an empty one matches every file.</param>
     /// <param name="resolveTag">
     /// Ids of the tags a tag term refers to, including the tags inheriting from them. Without it, tag terms match
     /// nothing.
@@ -70,20 +73,51 @@ public static class SearchPredicateBuilder
     /// <remarks>
     /// LIKE narrows the rows (and can use the index), but SQLite's LIKE ignores case whatever the column collation.
     /// The equality test that follows uses the column collation, which is case-sensitive on case-sensitive file
-    /// systems, so "Movies" does not also match a sibling "movies" folder on Linux.
+    /// systems, so "Movies" does not also match a sibling "movies" folder on Linux. PostgreSQL's LIKE can't use the
+    /// index (nor run on a nondeterministic collation before 18): a range narrows the rows there
+    /// (<see cref="PostgresTree"/>).
     /// </remarks>
-    public static Expression<Func<T, bool>> InTree<T>(Expression<Func<T, string>> fullName, string directory)
+    public static Expression<Func<T, bool>> InTree<T>(
+        SfeDbContext db,
+        Expression<Func<T, string>> fullName,
+        string directory
+    )
+    {
+        var test = db.Database.IsNpgsql() ? PostgresTree(directory) : LikeTree(directory);
+        var body = new ParameterReplacer(test.Parameters[0], fullName.Body).Visit(test.Body);
+        return Expression.Lambda<Func<T, bool>>(body, fullName.Parameters);
+    }
+
+    private static Expression<Func<string, bool>> LikeTree(string directory)
     {
         var (self, prefix) = TreeBounds(directory);
         var (selfPattern, nestedPattern) = TreePatterns(directory);
         var length = prefix.Length;
-
-        Expression<Func<string, bool>> test = name =>
+        return name =>
             (EF.Functions.Like(name, selfPattern, LikeEscape) || EF.Functions.Like(name, nestedPattern, LikeEscape))
             && (name == self || name.Substring(0, length) == prefix);
+    }
 
-        var body = new ParameterReplacer(test.Parameters[0], fullName.Body).Visit(test.Body);
-        return Expression.Lambda<Func<T, bool>>(body, fullName.Parameters);
+    /// <summary>
+    /// The folder itself, or the rows from the prefix up to the prefix and U+FFFF, which ICU sorts after every other
+    /// character (whatever the separator: <c>\</c> sorts after <c>]</c> there), on the path index. The range holds
+    /// what ICU's order puts there (another case, ignorable characters): an <c>ILIKE</c> (<see cref="PostgresLike"/>)
+    /// and the start compared under the column's collation keep the rows below the folder.
+    /// </summary>
+    private static Expression<Func<string, bool>> PostgresTree(string directory)
+    {
+        var (self, prefix) = TreeBounds(directory);
+        var (_, nestedPattern) = TreePatterns(directory);
+        var end = prefix + '￿';
+        var length = prefix.Length;
+        return name =>
+            name == self
+            || (
+                string.Compare(name, prefix) >= 0
+                && string.Compare(name, end) < 0
+                && EF.Functions.Like(name, nestedPattern, LikeEscape)
+                && name.Substring(0, length) == prefix
+            );
     }
 
     private static (string Self, string Prefix) TreeBounds(string directory)

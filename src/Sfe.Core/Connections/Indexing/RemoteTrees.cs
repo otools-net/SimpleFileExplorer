@@ -5,8 +5,9 @@ namespace Otools.Net.Sfe.Core.Connections.Indexing;
 
 /// <summary>
 /// The rows of a connection at a key and below it, as a query each provider seeks in its index on
-/// <c>(ConnectionId, FullName)</c>: SQL Server's <c>LIKE 'key/%'</c>; on SQLite a range (<c>&gt;= 'key/'</c> and
-/// <c>&lt; 'key0'</c>: <c>'0'</c> follows <c>'/'</c>), since its <c>LIKE</c> ignores case and can't use that index.
+/// <c>(ConnectionId, FullName)</c>: SQL Server's <c>LIKE 'key/%'</c>; on SQLite and PostgreSQL (keys in <c>C</c>) a
+/// range (<c>&gt;= 'key/'</c> and <c>&lt; 'key0'</c>: <c>'0'</c> follows <c>'/'</c>), since SQLite's <c>LIKE</c>
+/// ignores case and can't use that index.
 /// </summary>
 internal static class RemoteTrees
 {

@@ -1,3 +1,5 @@
+using Otools.Net.Sfe.Core.Connections.Outbound;
+
 namespace Otools.Net.Sfe.Core.Connections.FileServers;
 
 /// <summary>
@@ -27,6 +29,7 @@ public sealed class FileServerSessionPool : IAsyncDisposable
     private bool _disposed;
 
     /// <param name="operationsPerSession">Operations one session serves at once.</param>
+    /// <param name="clock">Tells the time of idle sessions (the system's by default).</param>
     /// <param name="waitLimit">How long an operation waits for a session (<see cref="WaitLimit"/> by default).</param>
     public FileServerSessionPool(int operationsPerSession, TimeProvider? clock = null, TimeSpan? waitLimit = null)
     {
@@ -87,6 +90,7 @@ public sealed class FileServerSessionPool : IAsyncDisposable
         Signal();
     }
 
+    /// <summary>Closes every session; later operations are refused.</summary>
     public async ValueTask DisposeAsync()
     {
         await _sweep.DisposeAsync();

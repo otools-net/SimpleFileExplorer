@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;
+using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Thumbnails;
 
@@ -36,6 +37,7 @@ public sealed partial class VideoStreamer(
     /// <summary>ffmpeg was found and streaming isn't turned off.</summary>
     public bool IsAvailable => Mode != StreamingMode.Off && ffmpeg.IsAvailable;
 
+    /// <summary>How videos are streamed, as the settings say.</summary>
     public StreamingMode Mode => options.CurrentValue.Streaming.Mode;
 
     /// <summary>
@@ -68,6 +70,10 @@ public sealed partial class VideoStreamer(
     /// Registers the stream of <paramref name="path"/> from <paramref name="start"/> seconds for
     /// <paramref name="viewer"/>.
     /// </summary>
+    /// <param name="path">The video, relative to the library root.</param>
+    /// <param name="probe">What ffmpeg read of it.</param>
+    /// <param name="start">Position in seconds.</param>
+    /// <param name="viewer">Who watches it.</param>
     /// <param name="client">The player asking (it replaces its own earlier stream), when it says.</param>
     /// <returns>Null when the server already converts <see cref="StreamingOptions.MaxStreams"/> videos.</returns>
     public VideoStream? TryBegin(string path, VideoProbe probe, double start, StreamViewer viewer, string? client)
@@ -78,14 +84,8 @@ public sealed partial class VideoStreamer(
         var settings = options.CurrentValue.Streaming;
         var transcoded = !(settings.CopyVideo && probe.BrowserPictures);
         start = Math.Max(0, probe.Duration is { } duration ? Math.Min(start, duration) : start);
-        var lease = streams.TryBegin(
-            client,
-            settings.MaxStreams,
-            LibraryPaths.NormalizeRelative(path) ?? path,
-            viewer,
-            start,
-            transcoded
-        );
+        var listed = LibraryPaths.NormalizeRelative(path) ?? path;
+        var lease = streams.TryBegin(new StreamStart(client, listed, viewer, start, transcoded), settings.MaxStreams);
         return lease is null ? null : new VideoStream(fullPath, start, transcoded, lease);
     }
 
@@ -112,7 +112,11 @@ public sealed partial class VideoStreamer(
     /// <see cref="TryBegin"/> for a video of a connection in the connections' cache: the stream holds
     /// <paramref name="content"/> until it ends (disposed with it, or now when the server converts too many).
     /// </summary>
-    /// <param name="label">What the list of streams shows of it.</param>
+    /// <param name="content">The cached copy streamed.</param>
+    /// <param name="asked">The video's probe, the second it starts at, and what the list of streams shows of it.
+    /// </param>
+    /// <param name="viewer">Who watches.</param>
+    /// <param name="client">The player asking (it replaces its own earlier stream), when it says.</param>
     public VideoStream? TryBeginCached(
         Connections.Previews.CachedContent content,
         (VideoProbe Probe, double Start, string Label) asked,
@@ -124,7 +128,10 @@ public sealed partial class VideoStreamer(
         var probe = asked.Probe;
         var transcoded = !(settings.CopyVideo && probe.BrowserPictures);
         var start = Math.Max(0, probe.Duration is { } duration ? Math.Min(asked.Start, duration) : asked.Start);
-        var lease = streams.TryBegin(client, settings.MaxStreams, asked.Label, viewer, start, transcoded);
+        var lease = streams.TryBegin(
+            new StreamStart(client, asked.Label, viewer, start, transcoded),
+            settings.MaxStreams
+        );
         if (lease is null)
         {
             content.Dispose();
@@ -241,7 +248,8 @@ public sealed partial class VideoStreamer(
     }
 
     /// <summary>
-    /// Reads <see cref="MediaDimensions.ProbeAsync"/>'s output: duration, then the first picture and sound streams.
+    /// Reads <see cref="MediaDimensions.ProbeAsync(string, CancellationToken)"/>'s output: duration, then the first
+    /// picture and sound streams.
     /// </summary>
     internal static VideoProbe Parse(string output)
     {

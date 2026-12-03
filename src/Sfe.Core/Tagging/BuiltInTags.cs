@@ -6,10 +6,16 @@ namespace Otools.Net.Sfe.Core.Tagging;
 /// </summary>
 public static class BuiltInTags
 {
+    /// <summary>Id of "Archived", a hidden tag: archived files are left out of search results.</summary>
     public const int Archived = 1;
+
+    /// <summary>Id of "Favorite".</summary>
     public const int Favorite = 2;
+
+    /// <summary>Id of "Meta Tags", the category of the other two.</summary>
     public const int Meta = 3;
 
+    /// <summary>The tag is one of these, which can't be deleted.</summary>
     public static bool IsBuiltIn(int tagId) => tagId is Archived or Favorite or Meta;
 
     // Seed data (HasData) uses anonymous objects: seeded entities cannot carry navigations.

@@ -1,9 +1,10 @@
 /*
  * The search box of the administration page: finds the sections, sub-pages and settings (settings-schema.ts) of the
  * sections a session sees, and the wizards it may open, by every word typed (any case, accents ignored) in their
- * titles, descriptions, choices and configuration keys. Those whose title holds every word come first.
+ * titles, descriptions, search words, choices and configuration keys. Those whose title holds every word come first.
  */
 
+import { icu } from '../core/i18n/icu';
 import { ADMIN_GROUP_TITLES, AdminSection, AdminSubpage } from './admin-sections';
 import { SettingField, SettingGroup, TABS } from '../settings/settings-schema';
 import type { WizardEntry } from '../wizards/wizard-registry';
@@ -24,11 +25,21 @@ export interface AdminSearchResult {
 /** The most results listed. */
 export const ADMIN_SEARCH_LIMIT = 40;
 
+/** What the results' count says: how many were found, or that only the first ones are shown. */
+export function resultsCount(count: number): string {
+    return count > ADMIN_SEARCH_LIMIT
+        ? icu($localize`The first {limit, number} of {count, number} found: add words to narrow them down.`, {
+              limit: ADMIN_SEARCH_LIMIT,
+              count,
+          })
+        : icu($localize`{count, plural, =0 {Nothing found} one {# found} other {# found}}`, { count });
+}
+
 /** Lower case without accents, so that "theme" finds "Thème" and the other way round. */
-export const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+export const normalize = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /** The words of a query, normalized. */
-export const searchWords = (query: string) => normalize(query).split(/\s+/).filter(Boolean);
+export const searchWords = (query: string): string[] => normalize(query).split(/\s+/).filter(Boolean);
 
 /** Everything of a setting a search looks in, besides its title. */
 function fieldText(field: SettingField, group: SettingGroup): string[] {
@@ -54,52 +65,74 @@ export function searchAdmin(
     if (!words.length) return [];
     const titled: AdminSearchResult[] = [];
     const others: AdminSearchResult[] = [];
-    const add = (result: AdminSearchResult, ...more: string[]) => {
+    const candidates = [
+        ...sections.flatMap(sectionCandidates),
+        ...wizardResults(sections, wizards).map((result) => ({ result, more: [result.text ?? '', result.words] })),
+    ];
+    for (const { result, more } of candidates) {
         const title = normalize(result.title);
         const all = normalize([result.title, result.where, ...more].join('\n'));
         if (words.every((word) => title.includes(word))) titled.push(result);
         else if (words.every((word) => all.includes(word))) others.push(result);
-    };
-    for (const section of sections) {
-        const single = section.subpages.length === 1;
-        add(
-            {
+    }
+    return [...titled, ...others];
+}
+
+/** What a search may find, with the texts it looks in besides the title and the place. */
+interface Candidate {
+    result: AdminSearchResult;
+    more: string[];
+}
+
+/** A section, its sub-pages (when it has several) and the settings on them, in this order. */
+function sectionCandidates(section: AdminSection): Candidate[] {
+    const single = section.subpages.length === 1;
+    const found: Candidate[] = [
+        {
+            result: {
                 section,
                 subpage: section.subpages[0],
                 title: section.title,
                 where: ADMIN_GROUP_TITLES[section.group],
                 text: section.description,
             },
-            section.description,
-        );
-        for (const subpage of section.subpages) {
-            const where = single ? section.title : `${section.title} › ${subpage.title}`;
-            if (!single)
-                add({
+            more: [section.description],
+        },
+    ];
+    for (const subpage of section.subpages) {
+        const where = single ? section.title : `${section.title} › ${subpage.title}`;
+        if (!single)
+            found.push({
+                result: {
                     section,
                     subpage,
                     title: subpage.title,
                     where: section.title,
                     text: subpage.description ?? section.description,
-                });
-            const tab = subpage.settings ? TABS.find((t) => t.id === subpage.settings) : undefined;
-            for (const group of tab?.groups ?? [])
-                for (const field of group.fields)
-                    add(
-                        {
-                            section,
-                            subpage,
-                            setting: field.key,
-                            title: field.label,
-                            where: `${where} › ${group.title}`,
-                            text: field.hint,
-                        },
-                        ...fieldText(field, group),
-                    );
-        }
+                },
+                more: [subpage.words ?? ''],
+            });
+        found.push(...settingCandidates(section, subpage, where));
     }
-    for (const result of wizardResults(sections, wizards)) add(result, result.text!, result.words);
-    return [...titled, ...others];
+    return found;
+}
+
+/** The settings of a sub-page's tab, placed at `where` › their group. */
+function settingCandidates(section: AdminSection, subpage: AdminSubpage, where: string): Candidate[] {
+    const tab = subpage.settings ? TABS.find((t) => t.id === subpage.settings) : undefined;
+    return (tab?.groups ?? []).flatMap((group) =>
+        group.fields.map((field) => ({
+            result: {
+                section,
+                subpage,
+                setting: field.key,
+                title: field.label,
+                where: `${where} › ${group.title}`,
+                text: field.hint,
+            },
+            more: fieldText(field, group),
+        })),
+    );
 }
 
 /** The wizards as results, under the section each belongs to (none when the session doesn't see it). */
@@ -115,6 +148,15 @@ function wizardResults(
         const { id, title, description: text, words } = wizard;
         return [{ section, subpage, wizard: id, title, where, text, words }];
     });
+}
+
+/** The address of a result: its wizard's page, or its section and sub-page (none for the section's first one). */
+export function resultParams(result: AdminSearchResult): Record<string, string | null> {
+    if (result.wizard) return { id: result.wizard };
+    return {
+        section: result.section.id,
+        page: result.subpage.id === result.section.subpages[0].id ? null : result.subpage.id,
+    };
 }
 
 /** `text` cut into the parts matching one of `words` and the others, to mark the first ones. */

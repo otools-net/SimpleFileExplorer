@@ -28,6 +28,10 @@ export class LocationLinks {
     /** The location header has scrolled under the top bar: set by `LocationComponent`. */
     readonly headHidden = signal(false);
 
+    /** The hint of a folder the session only passes through. */
+    readonly throughTitle = $localize`You can't open this folder: it only leads to the folders below it that you can \
+see.`;
+
     readonly crumbs = computed((): Crumb[] => {
         const path = this.store.route().path;
         const segments = path ? path.split('/') : [];
@@ -36,10 +40,6 @@ export class LocationLinks {
             ...segments.map((segment, i) => ({ name: segment, path: segments.slice(0, i + 1).join('/') })),
         ].map((crumb) => ({ ...crumb, through: this.store.passesThrough(crumb.path) }));
     });
-
-    /** The hint of a folder the session only passes through. */
-    readonly throughTitle = $localize`You can't open this folder: it only leads to the folders below it that you can \
-see.`;
 
     /** Parent, previous and next folder links, while browsing below the root; a null path is disabled. */
     readonly folderNav = computed((): FolderLink[] | null => {

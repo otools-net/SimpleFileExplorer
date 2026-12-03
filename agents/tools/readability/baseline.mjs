@@ -1,5 +1,5 @@
 // The ratchet of measure.mjs: what each file is over the limits by, kept in baseline.json, so that no file gets worse
-// while the old debt is paid off (agents/docs/development/readability-refactoring-plan.md). See README.md.
+// (agents/docs/development/readability.md, CI runs --check). See README.md.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 

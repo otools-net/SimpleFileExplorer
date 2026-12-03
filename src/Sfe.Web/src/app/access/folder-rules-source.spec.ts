@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ApiMock, buttonNamed, fakeConfig, loadConfig, mockApi, settle, testProviders } from '../../testing/fakes';
-import { Api } from '../core/api.service';
-import { ConnectionRuleView } from '../core/connection.models';
+import { Api } from '../core/api/api.service';
+import { ConnectionRuleView } from '../core/models/connection.models';
 import { FolderAccessComponent } from './folder-access.component';
 import { ConnectionRules, RuleGroup, RuleMember } from './folder-rules-source';
 

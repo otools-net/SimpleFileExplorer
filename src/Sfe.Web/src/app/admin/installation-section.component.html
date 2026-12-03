@@ -38,13 +38,14 @@
                     With another library folder, the first space shows other files: the next scan treats the files of
                     the old folder as gone (tagged ones are kept as moved files for a while).
                 </p>
+                <!-- Unlock sets the settings with the token. -->
                 <sfe-installation-form [token]="token()!" [initial]="settings()!" />
                 @if (restartRequired()) {
                     <p
                         class="installation-restart"
                         role="status"
                         i18n
-                    >The new network setting applies once SFE starts again: restart it (or its service).</p>
+                    >The new network or https setting applies once SFE starts again: restart it (or its service).</p>
                 }
                 <div class="settings-action inline">
                     <button

@@ -1,9 +1,9 @@
 # New folder and rename (file management, phase 1)
 
-Code: `src/Sfe.Core/Files/FileOperations.cs`, `src/Sfe.Api/Endpoints/FileEndpoints.cs`; client `app/files/`
-(`name.dialog.ts`, `item-menu.ts`), `ListingStore.applyAdded`/`applyRenamed`/`highlight`, the library page's keys,
-`location` (New folder button), `styles/file-management.css`. Tests: `FileOperationsTests`, `FileRouteTests`,
-`files.spec.ts`. User docs: `docs/user-guide/managing-files.md`.
+Code: `src/Sfe.Core/Files/FileChanges/FileOperations.cs`, `src/Sfe.Api/Endpoints/FileManagement/FileEndpoints.cs`;
+client `app/files/` (`name.dialog.ts`, `item-menu.ts`), `ListingStore.applyAdded`/`applyRenamed`/`highlight`, the
+library page's keys, `location` (New folder button), `styles/file-management/item-menu.css`. Tests:
+`FileOperationsTests`, `FileRouteTests`, `files.spec.ts`. User docs: `docs/user-guide/managing-files.md`.
 
 ## Server
 
@@ -29,9 +29,9 @@ Code: `src/Sfe.Core/Files/FileOperations.cs`, `src/Sfe.Api/Endpoints/FileEndpoin
 ## Client
 
 - Phones: the ⋮ is always shown (`hover: none`); Android's long press sends `contextmenu`, iOS Safari's doesn't.
-- `ItemMenu` (root service, `files/item-menu.ts`) builds the menu of a listed item (`target(item)`, `entries(item)`,
-  the `can…` checks) and `button[sfeItemMenu]` (⋮, hidden without `hasActions`); the menu itself is the app's one
-  context menu, `ContextMenu` + `sfe-context-menu` (`menus/context-menu.ts`, see
+- `ItemMenu` (root service, `files/commands/item-menu.ts`) builds the menu of a listed item (`target(item)`,
+  `entries(item)`, the `can…` checks) and `button[sfeItemMenu]` (⋮, hidden without `hasActions`); the menu itself is the
+  app's one context menu, `ContextMenu` + `sfe-context-menu` (`menus/context-menu.ts`, see
   [context-menu.md](context-menu.md)): `position: fixed`, moved back inside the window after
   render, Shift+right click gives the browser's. Closes on a pointerdown outside (not on its own trigger: the ⋮
   toggles), Esc/Tab, scroll, resize, navigation; item menus also on `generation`.
@@ -47,9 +47,9 @@ Code: `src/Sfe.Core/Files/FileOperations.cs`, `src/Sfe.Api/Endpoints/FileEndpoin
   a folder that isn't path-only. Listed in the search help for those with the rights.
 - The library page is in the initial bundle: these components count toward its 600 kB budget warning (631 kB at
   1.55.0).
-- **New file** (1.62.0): `POST api/files/new-file` (right `files.createFiles`, since 9), `FileOperations.CreateFileAsync`
-  (`FileMode.CreateNew`, indexed with `IndexFilesAsync`); `NameDialog.newFile` (mode `file`, `New file.txt` selected
-  up to its extension), the location bar's file-plus button. No editor.
+- **New file** (1.62.0): `POST api/files/new-file` (right `files.createFiles`, since 9),
+  `FileOperations.CreateFileAsync` (`FileMode.CreateNew`, indexed with `IndexFilesAsync`); `NameDialog.newFile` (mode
+  `file`, `New file.txt` selected up to its extension), the location bar's file-plus button. No editor.
 - **Undo** (1.62.0): after a rename, a toast's Undo renames back (`NameDialog.undoRename`); after a move job,
   `FileTransfers.undoMove` moves each item back into its old folder (one `transfer` per folder: the gains check runs).
   `ToastService.show` takes `actions` (several buttons); `toast.action` is the first. Since 2.0 every Undo goes

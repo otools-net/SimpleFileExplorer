@@ -11,7 +11,7 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { InheritedDefaultTag, TagSummary } from '../core/tag.models';
+import { InheritedDefaultTag, TagSummary } from '../core/models/tag.models';
 import { IconComponent } from '../shared/icon.component';
 import { TagChipComponent } from './tag-chip.component';
 import { listed } from './tags';
@@ -49,10 +49,10 @@ export class DefaultTagsBadgeComponent {
     readonly folder = input.required<string>();
     readonly editable = input(false);
     readonly edit = output<void>();
-
-    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly button = viewChild.required<ElementRef<HTMLButtonElement>>('button');
     private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
+
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     protected readonly id = `default-tags-${++nextId}`;
     protected readonly open = signal(false);
     protected readonly position = signal<{ top: number | null; bottom: number | null; left: number }>({

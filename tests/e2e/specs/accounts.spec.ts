@@ -1,30 +1,75 @@
 // Accounts and the connection on a phone: sign out from the main menu, a session
 // that ended (back to the sign-in page, then where it was), the server not answering (the ⋮ warning), saving a
 // preference. Each signs in on its own: signing out ends the session the other specs share.
-import type { Page } from '@playwright/test';
+import { request, type Page } from '@playwright/test';
 import { expect, openFolder, test } from '../fixtures/test';
 import { expectFitsScreen, expectTapTargets } from '../fixtures/layout';
-import { accounts } from '../paths';
+import fs from 'node:fs';
+import path from 'node:path';
+import { accounts, auth, baseURL, mailFolder, secondStepSecret } from '../paths';
+import { totp } from '../fixtures/totp';
 
-/** Signs `sam` in through the page, by finger. */
-async function signIn(page: Page): Promise<void> {
+/** Signs `sam` (or `account`) in through the page, by finger. */
+async function signIn(page: Page, account: { userName: string; password: string } = accounts.sam): Promise<void> {
     const name = page.getByLabel(/user name|name/i).first();
     await expect(name).toBeVisible();
     await name.tap();
-    await name.fill(accounts.sam.userName);
+    await name.fill(account.userName);
     await page
         .getByLabel(/password/i)
         .first()
-        .fill(accounts.sam.password);
+        .fill(account.password);
     await page
         .getByRole('button', { name: /sign in/i })
         .first()
         .tap();
 }
 
+/**
+ * Makes an account for this test and device, as an administrator does: with a confirmed address, and in `Users` (so
+ * that it sees the library) when `askPasswordChange`, which asks it for its own password at the next sign-in.
+ */
+async function makeAccount(name: string, password: string, askPasswordChange = false): Promise<void> {
+    const admin = await request.newContext({
+        baseURL,
+        storageState: auth('admin'),
+        extraHTTPHeaders: { 'X-SFE-Request': '1' },
+    });
+    const groups = (await (await admin.get('api/v1/access/groups')).json()) as { id: number; builtIn: string }[];
+    const users = groups.find((group) => group.builtIn === 'users')!;
+    const response = await admin.post('api/v1/access/users', {
+        data: {
+            userName: name,
+            password,
+            kind: 'user',
+            isServerAdmin: false,
+            disabled: false,
+            email: `${name}@example.com`,
+            groupIds: askPasswordChange ? [users.id] : [],
+            askPasswordChange,
+        },
+    });
+    expect(response.status(), await response.text()).toBe(201);
+    await admin.dispose();
+}
+
+/** The reset code mailed to `to`, read from the `.eml` files the app writes (scripts/server.mjs). */
+async function mailedCode(to: string): Promise<string> {
+    let code = '';
+    await expect(async () => {
+        const files = fs.existsSync(mailFolder) ? fs.readdirSync(mailFolder).filter((f) => f.endsWith('.eml')) : [];
+        const texts = files.map((f) => fs.readFileSync(path.join(mailFolder, f), 'utf8'));
+        const mail = texts.find((text) => text.includes(`<${to}>`) && text.includes('reset your password'));
+        code = /[A-Z2-9]{4}(-[A-Z2-9]{4}){3}/.exec(mail ?? '')?.[0] ?? '';
+        expect(code).not.toBe('');
+    }).toPass({ timeout: 15_000 });
+    return code;
+}
+
 test.describe('accounts', () => {
-    // Signed out: the app's requests are refused (401) until the sign-in page shows.
-    test.use({ storageState: { cookies: [], origins: [] }, allowedErrors: /status of 401/ });
+    // Signed out: the app's requests are refused (401) until the sign-in page shows; 400: a second step's code that
+    // another device of the run took first.
+    test.use({ storageState: { cookies: [], origins: [] }, allowedErrors: /status of 40[01]/ });
 
     test('sign out from the main menu', async ({ page }) => {
         await page.goto('./');
@@ -46,6 +91,91 @@ test.describe('accounts', () => {
         await signIn(page);
         await expect.poll(() => new URL(page.url()).searchParams.get('path')).toBe('Photos/2025 Mountains');
         await expect(page.locator('sfe-listing [data-path]').first()).toBeVisible();
+    });
+
+    test('a second step: the code after the password, typed by finger', async ({ page }) => {
+        await page.goto('./');
+        await signIn(page, accounts.tess);
+        const code = page.getByLabel('Code', { exact: true });
+        await expect(code).toBeVisible();
+        await expectFitsScreen(page);
+        await expectTapTargets(page, '.account-form');
+        // Each code works once: another device of the run may have taken this time step's, then the next one comes.
+        const secret = fs.readFileSync(secondStepSecret, 'utf8');
+        const listing = page.locator('sfe-listing [data-path]').first();
+        for (let attempt = 0; attempt < 4 && !(await listing.isVisible()); attempt++) {
+            if (attempt > 0) await page.waitForTimeout(30_000 - (Date.now() % 30_000) + 500);
+            await code.tap();
+            await code.fill(totp(secret, Date.now(), 1));
+            await page.getByRole('button', { name: 'Sign in', exact: true }).tap();
+            const answered = [listing, page.getByRole('alert')].map((shown) => shown.waitFor({ timeout: 5_000 }));
+            await Promise.race(answered).catch(() => {});
+        }
+        await expect(listing).toBeVisible();
+    });
+
+    test('a forgotten password reset with the code mailed, by finger', async ({ page }, testInfo) => {
+        // Its own account per device and run: the projects run at once, and a reset signs the account out everywhere.
+        const name = `reset-${testInfo.project.name}-${Date.now() % 1_000_000}`;
+        await makeAccount(name, 'old-password-1');
+        await page.goto('./login');
+        await page.getByRole('link', { name: 'Reset the password' }).tap();
+        const field = page.locator('#reset-name');
+        await field.tap();
+        await field.fill(name);
+        await page.getByRole('button', { name: 'Send a code by e-mail' }).tap();
+        await expect(page.locator('#reset-code')).toBeVisible();
+        await expectFitsScreen(page);
+        await expectTapTargets(page, '.account-form');
+
+        const code = await mailedCode(`${name}@example.com`);
+        await page.locator('#reset-code').fill(code);
+        await page.locator('#reset-password').fill('new-password-2');
+        await page.locator('#reset-confirm').fill('new-password-2');
+        await page.getByRole('button', { name: 'Set the password and sign in' }).tap();
+        // A new account is in no space: signed in, the page says so (the reset and the sign-in worked).
+        await expect(page.getByRole('alert')).toContainText("isn't in any space");
+    });
+
+    test('a password set by an administrator: changed on its page before anything else, by finger', async ({
+        page,
+    }, testInfo) => {
+        const name = `asked-${testInfo.project.name}-${Date.now() % 1_000_000}`;
+        await makeAccount(name, 'given-by-admin-1', true);
+        await page.goto('./');
+        await signIn(page, { userName: name, password: 'given-by-admin-1' });
+        await expect(page.getByRole('heading', { name: 'Choose a new password' })).toBeVisible();
+        await expectFitsScreen(page);
+        await expectTapTargets(page, '.account-form');
+
+        await page.locator('#change-current').fill('given-by-admin-1');
+        await page.locator('#change-password').fill('my-own-password-2');
+        await page.locator('#change-confirm').fill('my-own-password-2');
+        await page.getByRole('button', { name: 'Change the password' }).tap();
+        await expect(page.locator('sfe-listing [data-path]').first()).toBeVisible();
+    });
+
+    test('sign out everywhere: the other browser signs in again, this one stays', async ({ page, browser }) => {
+        const elsewhere = await browser.newContext({ baseURL: test.info().project.use.baseURL });
+        const other = await elsewhere.newPage();
+        await other.goto('./');
+        await signIn(other, accounts.pat);
+        await expect(other.locator('sfe-listing [data-path]').first()).toBeVisible();
+
+        await page.goto('./');
+        await signIn(page, accounts.pat);
+        await expect(page.locator('sfe-listing [data-path]').first()).toBeVisible();
+        await page.goto('./admin?section=account&page=password');
+        page.once('dialog', (dialog) => void dialog.accept());
+        await page.getByRole('button', { name: 'Sign out everywhere' }).tap();
+        await expect(page.locator('.toast').filter({ hasText: 'other browsers' })).toBeVisible();
+        await expectTapTargets(page, 'sfe-sign-out-everywhere');
+
+        await other.reload();
+        await expect(other.getByLabel(/password/i).first()).toBeVisible();
+        await page.reload();
+        await expect(page.getByRole('button', { name: 'Sign out everywhere' })).toBeVisible();
+        await elsewhere.close();
     });
 });
 

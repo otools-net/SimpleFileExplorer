@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { TagDetails, TagSummary } from '../core/tag.models';
+import { TagDetails, TagSummary } from '../core/models/tag.models';
 import { TagInput } from './tag.models';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { Dialogs, registerDialog } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
 import { checkedOf, valueOf } from '../shared/events';
@@ -30,6 +30,7 @@ export class TagEditorDialog {
     private readonly store = inject(ListingStore);
     private readonly toasts = inject(ToastService);
     private readonly dialogs = inject(Dialogs);
+
     private readonly sheet = viewChild.required<SheetComponent>('sheet');
     private readonly nameInput = viewChild.required<ElementRef<HTMLInputElement>>('nameInput');
 
@@ -46,6 +47,12 @@ export class TagEditorDialog {
     protected readonly isHidden = signal(false);
     protected readonly error = signal<string | null>(null);
     protected readonly saving = signal(false);
+    protected readonly valueOf = valueOf;
+    protected readonly checkedOf = checkedOf;
+
+    private result: TagEditResult = null;
+    private resolveOpen: ((result: TagEditResult) => void) | null = null;
+
     protected readonly heading = computed(() => (this.tag() ? $localize`Edit tag` : $localize`New tag`));
     protected readonly subtitle = computed(() => {
         const tag = this.tag();
@@ -62,21 +69,19 @@ export class TagEditorDialog {
             text: textOn(color.hex) as string | null,
         })),
     ]);
-    protected readonly valueOf = valueOf;
-    protected readonly checkedOf = checkedOf;
-
-    private result: TagEditResult = null;
-    private resolveOpen: ((result: TagEditResult) => void) | null = null;
-
-    protected readonly excludeFromParents = () =>
-        new Set([...(this.tag() ? [this.tag()!.id] : []), ...this.parents().map((p) => p.id)]);
-    protected readonly addParent = async (option: TagOption) => {
-        if (option.tag) this.parents.update((parents) => [...parents, option.tag!]);
-    };
 
     constructor() {
         registerDialog((dialogs) => dialogs.tagEditor, this);
     }
+
+    protected readonly excludeFromParents = (): Set<number> => {
+        const tag = this.tag();
+        return new Set([...(tag ? [tag.id] : []), ...this.parents().map((p) => p.id)]);
+    };
+    protected readonly addParent = async (option: TagOption) => {
+        const tag = option.tag;
+        if (tag) this.parents.update((parents) => [...parents, tag]);
+    };
 
     /** Opens the editor for a tag id, or for a new tag; resolves when it closes, with what it did. */
     async open(id: number | null = null, defaults: { name?: string } = {}): Promise<TagEditResult> {
@@ -97,19 +102,6 @@ export class TagEditorDialog {
         return new Promise((resolve) => {
             this.resolveOpen = resolve;
         });
-    }
-
-    private fill(details: TagDetails | null, defaults: { name?: string }): void {
-        this.tag.set(details);
-        this.parents.set(details ? [...details.parents] : []);
-        this.name.set(details?.name ?? defaults.name ?? '');
-        this.shorthand.set(details?.shorthand ?? '');
-        this.aliases.set(details?.aliases.join('\n') ?? '');
-        this.disambiguation.set(details?.disambiguationId != null ? String(details.disambiguationId) : '');
-        this.color.set(details?.color ?? '');
-        this.isCategory.set(details?.isCategory ?? false);
-        this.isHidden.set(details?.isHidden ?? false);
-        this.error.set(null);
     }
 
     protected removeParent(parent: TagSummary): void {
@@ -151,8 +143,7 @@ export class TagEditorDialog {
         }
     }
 
-    protected async delete(): Promise<void> {
-        const tag = this.tag()!;
+    protected async delete(tag: TagDetails): Promise<void> {
         const uses = removedFrom(tag.fileCount, this.config.can(Rights.useConnections));
         const question = uses
             ? $localize`Delete the tag “${tag.displayName}:tag:”? ${uses}:uses: This cannot be undone.`
@@ -168,8 +159,7 @@ export class TagEditorDialog {
         }
     }
 
-    protected find(): void {
-        const tag = this.tag()!;
+    protected find(tag: TagDetails): void {
         if (!this.dialogs.closeAll()) return;
         this.store.navigate({ q: tagQuery(tag) });
     }
@@ -177,5 +167,18 @@ export class TagEditorDialog {
     protected onClosed(): void {
         this.resolveOpen?.(this.result);
         this.resolveOpen = null;
+    }
+
+    private fill(details: TagDetails | null, defaults: { name?: string }): void {
+        this.tag.set(details);
+        this.parents.set(details ? [...details.parents] : []);
+        this.name.set(details?.name ?? defaults.name ?? '');
+        this.shorthand.set(details?.shorthand ?? '');
+        this.aliases.set(details?.aliases.join('\n') ?? '');
+        this.disambiguation.set(details?.disambiguationId != null ? String(details.disambiguationId) : '');
+        this.color.set(details?.color ?? '');
+        this.isCategory.set(details?.isCategory ?? false);
+        this.isHidden.set(details?.isHidden ?? false);
+        this.error.set(null);
     }
 }

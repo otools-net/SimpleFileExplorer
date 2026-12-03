@@ -12,26 +12,45 @@ run time: [app-version.md](../architecture/app-version.md).
 
 ## Versioning
 
-`<Version>` is semantic `major.minor.patch`; the build scripts accept nothing else. It changes **only when `edge` is
+`<Version>` is semantic `major.minor.patch`, with a pre-release part only for a pre-release (below); the build
+scripts accept nothing else. It changes **only when `edge` is
 merged into `main`**, once for everything merged, from the `## Unreleased` section of `CHANGELOG.md`:
 
 - only `### Fixed` → bump patch: `1.0.0` → `1.0.1`;
 - any `### Added` / `### Changed` → bump minor, reset patch: `1.0.1` → `1.1.0`;
-- major only when the user asks; nothing to merge in the changelog (docs, tests, build scripts, `AGENTS.md`,
+- major only when the user asks (2.0.0: the release-2.0 plan); nothing to merge in the changelog (docs, tests, build scripts, `AGENTS.md`,
   `agents/` only) → no bump.
+
+**Pre-releases** (`2.0.0-rc.1`, when the user wants one before a major): `<Version>` and the tag say it
+(`v2.0.0-rc.1`; the workflow refuses a tag differing from `Directory.Build.props`), the image gets only its own tag
+(never `latest` nor `2.0`), nuget.org never takes it, and the changelog names it like a version (`## 2.0.0-rc.1`,
+from `## Unreleased`). The release after it adds its own section (`## 2.0.0`) with what changed since, the
+pre-release's section kept: `SemanticVersion` orders them (`rc.9` < `rc.10` < the release), so the update page shows
+an install on 1.x both, and one on the pre-release only what came after.
+
+**Before a version bump or a tag**, the whole .NET suite passes on Linux in WSL too (owner's rule, 2026-11-30: CI
+runs on Linux, and 1.87.0 failed there with two tests passing on Windows): [linux-tests](../../tools/linux-tests/README.md)
+without `SFE_TEST_FILTER`, a long run, so in the background with its progress reported
+([long-runs](../environment/long-runs.md)). A failure there is fixed before the bump, not after the tag.
 
 ## Releasing (the Docker image)
 
 - A pushed tag `v<Version>` publishes `ghcr.io/otools-net/sfe:<Version>`, `:<major>.<minor>` and `:latest`
   (`.github/workflows/docker-image.yml`; it refuses a tag differing from `Directory.Build.props`). Tag the commit that
   bumps the version: `git tag v1.80.0`, `git push origin v1.80.0`, only when the user asks (it publishes).
+- The same tag builds the portable packages (jobs `appimage` on Linux, `windows` on a Windows runner, each with its
+  smoke test) and publishes the GitHub release `v<Version>` with them and `SHA256SUMS.txt` (job `release`); its notes
+  are the `## <Version>` section of `CHANGELOG.md` (missing = the job fails), a `-` in the version makes a pre-release.
+  "Run workflow" builds the packages as run artifacts only. Packages: [portable-build](../environment/portable-build.md).
 - Each push to `main` publishes the image `:edge` (the last merge, not released yet); the `edge` branch publishes
   nothing. Details: [docker.md](../environment/docker.md), `.github/workflows/docker-image.yml`.
 
 ## Changelog
 
 - Each commit on `edge` with a user-visible change adds its lines under `## Unreleased` at the top of `CHANGELOG.md`
-  (created when missing): `### Added` / `### Changed` / `### Fixed`, one short user-facing line per item. Not for
+  (created when missing): `### Added` / `### Changed` / `### Fixed`, one short user-facing line per item. A change
+  that breaks something for existing installs or programs (a major version only) goes in `### Breaking`, the first
+  section, saying what to do about it (the update page shows any section title). Not for
   docs, tests or build scripts alone.
 - Keep items short (two or three lines): what the user gets and the setting or route to look for; how it works goes
   in `docs/`. The 1.86.0 section alone was 400 lines, a third of the file.

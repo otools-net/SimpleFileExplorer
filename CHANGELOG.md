@@ -3,7 +3,206 @@
 What each version of SFE added or fixed. What an upgrade changes for an existing install (database, settings, first
 scan) is in [docs/upgrading.md](docs/upgrading.md).
 
-## Unreleased
+## 2.0.0
+
+The first stable version of 2.0. It has everything that is listed under 2.0.0-rc.1 below, and the change below.
+
+### Added
+
+- **The C# client library is on nuget.org.** Add it to a project with `dotnet add package Otools.Net.Sfe.Client`.
+  The release's files still include the package. See
+  [docs/reference/client-library.md](docs/reference/client-library.md#installing-it).
+
+## 2.0.0-rc.1
+
+### Breaking
+
+- **File fingerprints, version 2.** A file's fingerprint (duplicates, moved files) is now made from its first and
+  last megabyte and its size (XxHash128), no longer from its first megabyte alone (SHA-1): files that differ only at
+  their end are no longer taken for duplicates. Fingerprints read `2:` and 32 hexadecimal digits
+  (in `api/v1/duplicates` and Sfe.Client's `DuplicateGroup.Fingerprint`). The update clears the old ones
+  (SQL Server migration; SQLite at start) and the next scan makes them again, reading up to 2 MB of each file;
+  meanwhile duplicates leave those files out and missing files recorded before are recognised by name, size and
+  date. See [docs/upgrading.md](docs/upgrading.md#to-20).
+- **The C# client library's package is `Otools.Net.Sfe.Client`** (was `Sfe.Client`), like its namespace
+  (unchanged): a project referencing `Sfe.Client` changes that reference, not its code. The release's files are
+  `Otools.Net.Sfe.Client.<version>.nupkg` and `.snupkg`, its symbols with SourceLink to the source on GitHub. See
+  [docs/reference/client-library.md](docs/reference/client-library.md#installing-it).
+
+### Added
+
+- **Accounts can have an e-mail address** (for password resets by e-mail, coming next): `email` and
+  `emailConfirmed` in the accounts of `api/v1/access/users`; an address set by an administrator counts as confirmed.
+  Leaving `email` out of an update keeps the address; an empty one removes it. Existing accounts have none.
+- **E-mail address in the account editor** (Administration › Access › Accounts): an administrator can set or
+  remove an account's address, and the address counts as confirmed at once. A space's administrator can do this only
+  for the accounts that belong to their space alone. When the address changes, SFE sends a message about it to the
+  old address without naming the new one, and the server's log keeps a security line.
+- **Reset its second step** in the account editor (it was **Turn off its second step**): with **Ask them to set up
+  a new one at next sign-in**, ticked by default, the person must turn a new second step on before anything else
+  (`?askNew=true` on `DELETE api/v1/access/users/{id}/second-step`, `secondStepAsked` in the accounts). The account's
+  confirmed address is told when an administrator resets its second step or sets its password.
+- **Send a reset e-mail** and **Make a reset code** in the account editor: an administrator lets the person choose a
+  new password themselves. The e-mail goes to the account's confirmed address. The code is shown once, with a link, to
+  give to the person; it works once, for 24 hours, on the sign-in page under **Have a code from an administrator?**.
+  The route is `POST api/v1/access/users/{id}/password-reset`.
+- **Ask for a new password at next sign-in** in the account editor: when an administrator sets someone else's
+  password, the person must choose their own before they can do anything else (the page **Choose a new password**).
+  The tick is on by default for someone else's account. In the API, `askPasswordChange` in `access/users`,
+  `passwordChangeAsked` in the accounts, `passwordChangeRequired` in `session`, and the problem type
+  `password-change-required` (403) until `PUT api/v1/session/password`. Access tokens are not stopped.
+- **Forgot your password? Reset it by e-mail** from the sign-in page: when the server sends e-mail, the link under
+  the form is **Reset the password**. You type the name of your account, SFE mails a code to its confirmed address,
+  and the code with a new password signs you in. The second step at sign-in is still asked. **SFE's address for
+  links** (`Sfe:PublicAddress`, on System › E-mail) adds a link to the message, which opens the form filled in.
+  Server administrators can still recover their account with a code on the server's console.
+- **Password resets by e-mail in the API**: `POST api/v1/session/password-reset` mails a code to the account's
+  confirmed address, and `…/password-reset/complete` sets the new password with it. The first route gives the same
+  answer for every name, and mails one account at most once a minute. A reset unlocks the account, signs it out
+  everywhere and tells its address, but it doesn't sign in. The next sign-in still asks for the second step.
+- **Reset by e-mail** on Administration › System › E-mail (`Sfe:Mail:ResetFor`): it chooses which accounts can
+  reset a forgotten password with a code that SFE mails to them. The choices are every account (the default), every
+  account except the server administrators, or none. The sign-in page offers these resets in a later step.
+- **My account › E-mail**: you can add, change or remove your own e-mail address. You type your password, and SFE
+  mails a code to the new address. The new address replaces the old one only after you type the code, and SFE tells
+  the old address. The API routes are `api/v1/me/email`, `me/email/confirm` and `DELETE me/email` (with the
+  password); access tokens can't use them.
+- **E-mail settings** on Administration › System › E-mail (server administrators), and `Sfe:Mail:…` in the
+  configuration: SFE can send mail through an SMTP server (STARTTLS or TLS required unless told otherwise) or write
+  each message to a file. The page says what is missing, takes the SMTP password (kept protected, never shown
+  again) and sends a test message showing the SMTP server's own answer. The exposure check mentions mail sent
+  unencrypted to another computer. Nothing uses it yet: password resets by e-mail and notices to accounts come next.
+  Off by default. Routes `GET api/v1/mail`, `PUT`/`DELETE api/v1/mail/password` (sessions only),
+  `POST api/v1/mail/test`. See [docs/administration/system.md](docs/administration/system.md#e-mail).
+- **Exposure check** on the administration overview, for server administrators: what SFE knows about how it is
+  exposed to the internet, each point with the setting that changes it. A reverse proxy that doesn't say who its
+  visitors are, plain http from the internet, https used but not required; on an External server also host names not
+  limited, spaces open to guests, links followed out of the libraries, the Windows service as Local System, an old
+  ffmpeg. "Nothing found" when all is well; a Local server only shows it when something is wrong. The
+  getting-started checklist of an External server gains **Ready for the internet**, done while nothing is to fix.
+  The proxy and the configuration's points also go to the security log. Route `GET api/v1/system/exposure`. See
+  [docs/administration/README.md](docs/administration/README.md#exposure-check).
+- **Use https only** on Administration › System › Installation (External servers): `Sfe:Security:RequireHttps`
+  without editing a file, behind the setup code like the rest of the page. It applies once SFE starts again; SFE
+  never turns it on by itself. See [docs/administration/system.md](docs/administration/system.md#installation).
+- **Connections to typed addresses can be limited to named hosts** (`Sfe:Connections:AllowedHosts`), and failed
+  sign-ins to storage providers are limited to 10 an hour per account: SFE can no longer be used to try passwords
+  against any server. The connection rights say that the server itself contacts the addresses typed. See
+  [docs/configuration.md](docs/configuration.md).
+- **A second step at sign-in** (two-factor, TOTP): on its own page, My account › Second step at sign-in (found by
+  "2FA" or "TOTP" in the administration's search), turn on a six-digit code from an authenticator app (Aegis,
+  Google Authenticator, 1Password…) asked after the password, with ten one-time recovery codes. An administrator
+  turns an account's off (a lost phone); a server administrator's console recovery turns it off too. Access tokens
+  and the fast sign-in link don't ask for it. `Sfe:Security:RequireSecondStep` (`Administrators` or `Everyone`)
+  makes it a rule: an account without one turns it on before anything else. The exposure check tells of
+  administrators without one. Table `SecondSteps` (migrations `SecondSteps`). See
+  [docs/administration/my-account.md](docs/administration/my-account.md#second-step-at-sign-in).
+- **Sessions are kept by the server**: each sign-in is a row (when, from where, which browser), and signing out ends
+  it on the server too, so a copied cookie stops working with it. My account › Password lists your sessions, each
+  with End; an administrator sees and ends an account's in its editor. Routes `api/v1/me/sessions` and
+  `api/v1/access/users/{id}/sessions`. A sign-in from an address your other sessions never used is told to them at
+  their next load, with a link to the sessions (`api/v1/me/sessions/new-sign-ins`). Sessions from before the update are kept and get
+  their row at their next request. A new table `Sessions` (SQL Server and PostgreSQL migrations `Sessions`).
+- **Share links listed and revoked**: My account › Share links lists the links you gave to external players that still
+  work, each with Revoke; an administrator can revoke every link an account gave. Links made before 2.0 work until
+  they expire. A new table `ShareLinks` (SQL Server and PostgreSQL migrations `ShareLinks`). See
+  [docs/administration/my-account.md](docs/administration/my-account.md#share-links).
+- **Your own browser is no longer locked out with the strangers.** A browser that signed in to an account before is
+  known to it (a signed cookie, a year): others' wrong passwords no longer lock it out, neither the account's lock
+  nor the waits of their addresses; its own wrong passwords make it wait as any address. A new password or Sign out
+  everywhere forgets it. See [docs/user-guide/signing-in.md](docs/user-guide/signing-in.md).
+- **Sign out everywhere**: on My account › Password, end every other session of your account at once (a lost phone,
+  a computer that isn't yours) without changing the password; an administrator can do it for another account from
+  its editor, as for its password. Access tokens keep working. New right `account.sessions` (Administrators and
+  Users), routes `POST api/v1/session/sign-out-everywhere` and `POST api/v1/access/users/{id}/sign-out`. See
+  [docs/administration/my-account.md](docs/administration/my-account.md#password).
+- **Weak passwords refused**: a new password may be neither one of the 10 000 most used passwords nor the account's
+  name, and an administrator's needs at least 12 characters (`Sfe:Security:AdministratorMinimumPasswordLength`).
+  Passwords set before keep working; signing in with one that breaks the rules shows a notice asking to change it
+  (the sign-in's answer says `passwordWeak`). See [docs/administration/my-account.md](docs/administration/my-account.md#password).
+- **Putting SFE on the internet**, a page of the help: the checklist of settings, a checked block for nginx, Caddy,
+  Traefik and Apache (Apache never sends the scheme: `RequestHeader set X-Forwarded-Proto "https"`), IIS, Docker, a CDN
+  in front, a fail2ban filter for refused sign-ins, the firewall. The exposure check links there.
+  `docker-compose.yml` shows the port bound to `127.0.0.1` behind a proxy (Docker's ports pass by the host's
+  firewall). See [docs/administration/internet.md](docs/administration/internet.md).
+- **`Sfe:Security:ForwardLimit`** (default 1): a CDN in front of a reverse proxy, its ranges in `TrustedProxies` and
+  the limit at 2, gives each visitor their own address again instead of the CDN's. See
+  [docs/configuration.md](docs/configuration.md#sign-in-accounts-and-spaces).
+- **Portable packages with each release on GitHub**: the release of each version on the
+  [Releases page](https://github.com/otools-net/SimpleFileExplorer/releases) has the Windows package
+  (`SFE-<version>-win-x64.zip`, which holds `Sfe.Api.exe`) and the Linux AppImage. It also has `SHA256SUMS.txt`, so
+  that you can check the downloaded files. See [docs/installation.md](docs/installation.md#portable-packages).
+- **Docker compose examples for more setups**, each in its own folder under `docker/`: PostgreSQL, https behind
+  Caddy, https behind Traefik, a reverse proxy on the host, several libraries, and e-mail. The README lists them. See
+  [docker/README.md](docker/README.md).
+- **PostgreSQL** (15 or later) as a third database, next to SQLite and SQL Server: `Sfe:Database:Provider` =
+  `Postgres` and a connection string `Host=…;Database=…;Username=…;Password=…`. SFE creates and upgrades its
+  databases (schema `sfe`, one database per space), names and tags match whatever their case (Unicode, not ASCII
+  only), full paths follow the file system. Backups name its databases, to save with `pg_dump`. For new installs:
+  an existing one can't be moved to it. See [docs/configuration.md](docs/configuration.md#database) and the compose
+  example in [docs/docker.md](docs/docker.md#with-postgresql).
+
+### Changed
+
+- **New installs keep links leading out of a library read-only** (`Sfe:Security:LinksOutsideLibrary: ReadOnly`,
+  written by the setup): a link someone puts in a library can't be used to change files elsewhere on the server.
+  Existing installs keep `Follow`. See [docs/configuration.md](docs/configuration.md).
+
+- **The Docker image of the last release is rebuilt every week** on the newest base system and ffmpeg (same SFE):
+  pulling `latest` brings their security fixes. See [docs/docker.md](docs/docker.md#image-tags).
+
+### Fixed
+
+- **The repository's `docker-compose.yml` starts again as it is.** Docker Compose refused the file ("environment
+  must be a mapping") because every line under `environment:` was a comment. The file now sets the time zone (`TZ`)
+  to UTC, which was already the default.
+- **SFE now stops writing a zip download as soon as the browser cancels it.** This applies to folders and selections
+  that you download as a zip, from the library or from a connection. Before, some of the zip's writes did not check
+  whether the download was cancelled.
+- **On Windows, an upload no longer fails because another program reads one of SFE's files.** A virus scanner can
+  open a file for a moment just after SFE writes it. Before, a part of an upload could then fail with error 500. Now
+  SFE waits and tries again for about a second and a half. Saving the settings works the same way.
+- **When SFE can no longer read the settings of the libraries, the server's log now says so.** This happens when the
+  accounts' database stops answering after SFE has read it. SFE then uses the server's settings until the database
+  answers again, as before. Before, the log showed nothing. Now it shows one warning, and one more line when the
+  database answers again.
+- **An error in a part of SFE that follows folder changes is now in the server's log.** Before, SFE dropped the
+  error without a trace. The other parts are still told about the change, as before.
+- **Help links to a heading open the page at that heading** (`help?page=…#section`): it scrolled while the page
+  was still hidden, and the pictures above, loading after, pushed the heading down.
+- **The picture editor no longer holds a whole picture in memory while saving**: what the browser sends (up to
+  200 MB) goes through a temporary file of the work folder.
+- **Flash viewer on Safari (iPhone, iPad, Mac):** movies play; Ruffle's player was refused there and only an error
+  showed.
+- **Flash viewer on phones:** the volume slider is as tall as a finger (it was 16 px high, hard to grab).
+- **Security: a search holds at most 40 terms and 1 000 characters.** Each term costs one more pass over the index,
+  and anyone allowed to search (guests too) could send hundreds at once; a longer search is refused with the reason.
+  See [docs/reference/search-syntax.md](docs/reference/search-syntax.md).
+- **Security: a wrong access token no longer blocks the right ones from the same address.** Wrong tokens are counted
+  per token; an address is refused every token only after trying 20 different wrong ones. Asking again and again for
+  an administrator's recovery code no longer floods the console (the code is shown when new) nor the log (once a
+  minute).
+- **Security: isolation headers.** Every answer says that other sites may not keep a handle on SFE's windows
+  (`Cross-Origin-Opener-Policy`) nor load its answers into their pages (`Cross-Origin-Resource-Policy`; the same site
+  may when a data server is set), and that the camera, microphone, location, payment and USB are never used
+  (`Permissions-Policy`).
+- **Security: strangers are no longer told SFE's version and how it runs.** `GET api/v1/migration` and
+  `GET api/v1/setup` give the version and the hosting (Docker, systemd, Windows service…) only while an update is due
+  or the setup is open, with the setup code, or after sign-in; otherwise `appVersion` is empty, `databaseVersion`
+  null and `hosting` `other`. A scanner can't pick out the servers of one version.
+- **Security: connections refuse private addresses written in other forms.** An address typed for a WebDAV, SFTP or
+  FTP connection that carries a private IPv4 address in IPv6 (NAT64 `64:ff9b::`, 6to4, Teredo, `::a.b.c.d`), or falls
+  in a range kept for special uses (benchmarking, documentation), is refused like `10.0.0.0/8` unless
+  `Sfe:Connections:AllowPrivateAddresses` is on.
+- **Security: a reverse proxy that doesn't say it is one no longer makes every visitor "this computer".** Behind
+  nginx with a bare `proxy_pass` (no `proxy_set_header` lines), a Local server answered the whole internet and the
+  setup link and fast sign-in counted strangers as the server's own computer. SFE now also reads what the browser
+  says about the page it comes from (`Origin`, `Referer`, `Sec-Fetch-Site`): a page of another host is not this
+  computer. Programs on the computer itself (curl, an external player) work as before.
+- On phones, **Administration** at the top of an administration page (back to the list of sections) was too small a
+  target for a finger: it is now 24 px high.
+- **Recent files** put the file just opened below others when the server's clock had gone back since (a time
+  sync): it now comes first.
 
 ## Earlier versions
 

@@ -12,7 +12,8 @@
             } @else if (crumb.through) {
                 <span class="through" [title]="links.throughTitle">{{ crumb.name }}</span>
             } @else {
-                <!-- data-path: dragged onto the quick links, it adds the folder; data-drop: items dropped on it move there. -->
+                <!-- data-path: dragged onto the quick links, it adds the folder; data-drop: items dropped on it move
+                     there. -->
                 <a
                     routerLink="/"
                     [queryParams]="store.browseParams(crumb.path)"
@@ -127,7 +128,8 @@
             <!-- The folder can't be changed by the session: why, in its hint (item-access.md); nothing when it can. -->
             <span class="read-only-chip" [title]="readOnly"><svg sfeIcon="lock"></svg>{{ readOnlyLabel }}</span>
         }@if (defaultTags(); as defaults) {
-            <!-- The tags the files put here get, listed in its panel; Change… opens the folder's tags for those who may. -->
+            <!-- The tags the files put here get, listed in its panel; Change… opens the folder's tags for those who
+                 may. -->
             <sfe-default-tags-badge [own]="defaults.own" [inherited]="defaults.inherited" [folder]="folderLabel()"
                                     [editable]="canTag()" (edit)="openScopeTags()" />
         }@if (exclusion(); as exclusion) {

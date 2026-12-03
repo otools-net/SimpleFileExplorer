@@ -8,5 +8,6 @@ namespace Otools.Net.Sfe.Core.Connections.Ftp;
 public sealed class FtpCertificateException(string seen)
     : Exception("The FTP server's certificate is not trusted nor the one accepted.")
 {
+    /// <summary>The certificate's fingerprint.</summary>
     public string Seen { get; } = seen;
 }

@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
-import { Api } from './api.service';
+import { Api } from './api/api.service';
 import { ConfigService } from './config.service';
-import { PlaceTransferResults } from './connection.models';
-import { DeleteResults, FileConflict, FileOperationResult } from './models';
+import { PlaceTransferResults } from './models/connection.models';
+import { DeleteResults, FileConflict, FileOperationResult } from './models/models';
 import type { AccessGain } from '../files/file.models';
 
 /** How a move or copy on a connection treats names taken in the target. */

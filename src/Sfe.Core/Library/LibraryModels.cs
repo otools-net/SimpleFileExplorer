@@ -2,20 +2,39 @@ using Otools.Net.Sfe.Core.Tagging;
 
 namespace Otools.Net.Sfe.Core.Library;
 
+/// <summary>What an entry of a listing is, as its extension classifies it (<see cref="MediaClassifier"/>).
+/// </summary>
 public enum ItemKind
 {
+    /// <summary>A folder.</summary>
     Directory,
+
+    /// <summary>A file of an image extension.</summary>
     Image,
+
+    /// <summary>A file of a video extension.</summary>
     Video,
+
+    /// <summary>A file of an audio extension.</summary>
     Audio,
+
+    /// <summary>Any other file.</summary>
     File,
 }
 
+/// <summary>What a listing or a search is sorted by; folders come first when browsing.</summary>
 public enum SortField
 {
+    /// <summary>Name, in natural order (<see cref="NaturalComparer"/>).</summary>
     Name,
+
+    /// <summary>Last modification time.</summary>
     Modified,
+
+    /// <summary>Size in bytes.</summary>
     Size,
+
+    /// <summary>Extension.</summary>
     Type,
 
     /// <summary>Full path, grouping search results by folder; the same as <see cref="Name"/> when browsing.</summary>
@@ -33,7 +52,14 @@ public enum SortField
     Resolution,
 }
 
+/// <summary>A file or folder of a listing or of search results.</summary>
+/// <param name="Name">Its name, extension included.</param>
 /// <param name="Path">Path relative to the library root, '/' separated.</param>
+/// <param name="Kind">Folder, or the kind of file its extension says.</param>
+/// <param name="Extension">The extension in lower case, without its dot; null for folders and files without
+/// one.</param>
+/// <param name="Size">Size in bytes; null for folders.</param>
+/// <param name="Modified">Last modification time (UTC).</param>
 /// <param name="Directory">Parent folder (relative), only filled for search results.</param>
 /// <param name="Tags">Tags set on a file (not inherited ones); null for folders, or when the index is
 /// unavailable.</param>
@@ -80,8 +106,22 @@ public sealed record LibraryItem(
     bool? ReadOnly = null
 );
 
+/// <summary>A step of the way from the library root to a folder.</summary>
+/// <param name="Name">The folder's name; the library's name for the root.</param>
+/// <param name="Path">The folder, relative to the library root; empty for the root.</param>
 public sealed record Breadcrumb(string Name, string Path);
 
+/// <summary>A page of a folder's entries.</summary>
+/// <param name="Path">The folder, relative to the library root; empty for the root.</param>
+/// <param name="Name">Its name.</param>
+/// <param name="ParentPath">Its parent folder; null for the root.</param>
+/// <param name="Breadcrumbs">The way from the root to it.</param>
+/// <param name="Items">The entries of the page, folders first.</param>
+/// <param name="Offset">How many entries come before the page.</param>
+/// <param name="Limit">How many entries a page holds at most.</param>
+/// <param name="Total">How many entries the folder has (those folder rules show).</param>
+/// <param name="DirectoryCount">How many of them are folders.</param>
+/// <param name="FileCount">How many of them are files.</param>
 /// <param name="Access">What folder rules let the asker do here; null when none apply to it (every right of the
 /// space).</param>
 /// <param name="Exclusions">What the folder is kept out of (scans, trickplay, thumbnails); null when nothing.</param>
@@ -122,6 +162,8 @@ public sealed record FolderAccessView(
     bool ReadOnly = false
 );
 
+/// <summary>The folders before and after a folder in its parent.</summary>
+/// <param name="Path">The folder, relative to the library root.</param>
 /// <param name="Previous">The folder listed before this one in its parent; null for the first one or the root.</param>
 /// <param name="Next">The folder listed after this one; null for the last one or the root.</param>
 /// <param name="Position">1-based place of the folder among its parent's folders; 0 when not listed there
@@ -129,11 +171,18 @@ public sealed record FolderAccessView(
 /// <param name="Count">Number of folders in the parent.</param>
 public sealed record FolderSiblings(string Path, LibraryItem? Previous, LibraryItem? Next, int Position, int Count);
 
+/// <summary>The pictures shown on a folder's card.</summary>
 /// <param name="Path">The folder, relative to the library root.</param>
 /// <param name="Items">Its first pictures (images, videos with thumbnails) in name order; empty when it has
 /// none.</param>
 public sealed record FolderCover(string Path, IReadOnlyList<LibraryItem> Items);
 
+/// <summary>A page of search results.</summary>
+/// <param name="Query">The search, as typed.</param>
+/// <param name="Path">The folder searched in, relative to the library root; empty for the whole library.</param>
+/// <param name="Items">The matches of the page.</param>
+/// <param name="Limit">How many matches a page holds at most.</param>
+/// <param name="HasMore">There are matches after this page.</param>
 /// <param name="Next">Value of the <c>after</c> parameter that requests the next page; null on the last page.</param>
 /// <param name="Total">
 /// Number of matches, counted on the first page only (null on the next ones) and at most

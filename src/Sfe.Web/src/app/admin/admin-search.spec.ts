@@ -1,4 +1,4 @@
-import { markWords, searchAdmin } from './admin-search';
+import { markWords, resultParams, searchAdmin } from './admin-search';
 import { ADMIN_SECTIONS } from './admin-sections';
 import { TABS } from '../settings/settings-schema';
 import { WIZARDS } from '../wizards/wizard-registry';
@@ -52,6 +52,26 @@ describe('searchAdmin', () => {
         expect(searchAdmin('my account', ADMIN_SECTIONS)[0]).toMatchObject({ title: 'My account', where: 'Account' });
     });
 
+    it('finds a sub-page by its search words, never shown', () => {
+        for (const query of ['2FA', 'totp', 'two-factor'])
+            expect(searchAdmin(query, ADMIN_SECTIONS)[0]).toMatchObject({
+                title: 'Second step at sign-in',
+                where: 'My account',
+                subpage: expect.objectContaining({ id: 'second-step' }),
+            });
+    });
+
+    it("finds the account's own e-mail page by the words people type", () => {
+        for (const query of ['email', 'mail address'])
+            expect(searchAdmin(query, ADMIN_SECTIONS)).toContainEqual(
+                expect.objectContaining({
+                    title: 'E-mail',
+                    where: 'My account',
+                    subpage: expect.objectContaining({ id: 'email' }),
+                }),
+            );
+    });
+
     it('only looks in the sections given', () => {
         const account = ADMIN_SECTIONS.filter((section) => section.id === 'account');
         expect(searchAdmin('resolution', account)).toEqual([]);
@@ -76,5 +96,17 @@ describe('markWords', () => {
             { text: 'thème', match: true },
         ]);
         expect(markWords('Largest page', [])).toEqual([{ text: 'Largest page', match: false }]);
+    });
+});
+
+describe('resultParams', () => {
+    it("opens a result at its sub-page, its section's first without a page, and a wizard on its own page", () => {
+        const [listings] = searchAdmin('Pictures per folder', ADMIN_SECTIONS);
+        const [playback] = searchAdmin('Playback', ADMIN_SECTIONS);
+        const [wizard] = searchAdmin('visitors wizard', ADMIN_SECTIONS, WIZARDS);
+
+        expect(resultParams(listings)).toEqual({ section: 'interface', page: 'browsing' });
+        expect(resultParams(playback)).toEqual({ section: 'playback', page: null });
+        expect(resultParams(wizard)).toEqual({ id: 'new-space' });
     });
 });

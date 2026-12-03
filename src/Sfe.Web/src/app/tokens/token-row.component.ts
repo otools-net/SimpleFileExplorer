@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { AccessTokenInfo } from '../core/access-token.models';
+import { AccessTokenInfo } from '../core/models/access-token.models';
 import { ConfigService } from '../core/config.service';
 import { rightsSummary, tokenDates, tokenLibrary, tokenState } from './token-parts';
 

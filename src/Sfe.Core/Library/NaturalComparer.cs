@@ -12,10 +12,12 @@ public sealed class NaturalComparer : IComparer<string?>
 
     private const CompareOptions Options = CompareOptions.IgnoreCase | CompareOptions.NumericOrdering;
 
+    /// <summary>The comparer: it has no state.</summary>
     public static NaturalComparer Instance { get; } = new();
 
     private static readonly CompareInfo CompareInfo = CultureInfo.InvariantCulture.CompareInfo;
 
+    /// <inheritdoc/>
     public int Compare(string? x, string? y) => CompareInfo.Compare(x, y, Options);
 
     /// <summary>

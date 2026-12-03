@@ -14,6 +14,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The askPasswordChange property</summary>
+        public bool? AskPasswordChange { get; set; }
         /// <summary>The disabled property</summary>
         public bool? Disabled { get; set; }
         /// <summary>The displayName property</summary>
@@ -23,6 +25,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #nullable restore
 #else
         public string DisplayName { get; set; }
+#endif
+        /// <summary>The email property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Email { get; set; }
+#nullable restore
+#else
+        public string Email { get; set; }
 #endif
         /// <summary>The groupIds property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -60,6 +70,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public UserInput()
         {
             AdditionalData = new Dictionary<string, object>();
+            AskPasswordChange = false;
             Disabled = false;
             IsServerAdmin = false;
             Unlock = false;
@@ -82,8 +93,10 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "askPasswordChange", n => { AskPasswordChange = n.GetBoolValue(); } },
                 { "disabled", n => { Disabled = n.GetBoolValue(); } },
                 { "displayName", n => { DisplayName = n.GetStringValue(); } },
+                { "email", n => { Email = n.GetStringValue(); } },
                 { "groupIds", n => { GroupIds = n.GetCollectionOfPrimitiveValues<int?>()?.AsList(); } },
                 { "isServerAdmin", n => { IsServerAdmin = n.GetBoolValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.UserKind>(); } },
@@ -99,8 +112,10 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteBoolValue("askPasswordChange", AskPasswordChange);
             writer.WriteBoolValue("disabled", Disabled);
             writer.WriteStringValue("displayName", DisplayName);
+            writer.WriteStringValue("email", Email);
             writer.WriteCollectionOfPrimitiveValues<int?>("groupIds", GroupIds);
             writer.WriteBoolValue("isServerAdmin", IsServerAdmin);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.UserKind>("kind", Kind);
