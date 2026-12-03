@@ -220,12 +220,15 @@ Desktop                                                  Phone
   picture pixels with a tolerance that grows on touch screens.
   Done 2026-12-03: `selection.ts`, `EditorSelection`, `SelectLayerComponent`; the history became snapshots;
   the pinch moved into `EditorZoom` first (refactoring commit).
-- [ ] **C.7 Finish.** User docs rewritten whole (`picture-editor.md`: the layout, each tool, the keys table, new
+- [x] **C.7 Finish.** User docs rewritten whole (`picture-editor.md`: the layout, each tool, the keys table, new
   screenshots through the docs-screenshots scenes), the feature note brought up to date, a11y pass (`a11y.spec.ts`:
   the tool strip is a `toolbar` with `aria-pressed`, every option labelled, everything reachable by keys), the
   canvas-refused path still checked first (manual Firefox check of the note), then this plan deleted
   (once A, B, D and E are done too).
 
+  Done 2026-12-03: docs written step by step (C.2–C.8), every editor screenshot retaken; `a11y.spec.ts` audits the
+  editor with each tool and the audio player (no serious or critical finding). **Left for the owner**: the manual
+  Firefox check of the picture-editor note (`privacy.resistFingerprinting`), which no automated browser can do.
 - [x] **C.8 "Save a copy" first, asking where (D9).** May be taken any time after C.1. "Save a copy" becomes the
   primary button and Ctrl+S; "Save" (over the original) the second one, Ctrl+Shift+S, still only for those who may
   replace the file. Save a copy opens a small choice: **the editor's folder** (`Editor:OutputFolder`, its path shown)
