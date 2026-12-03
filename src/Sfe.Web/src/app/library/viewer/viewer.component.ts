@@ -30,7 +30,7 @@ import { FormatViewLoader } from './format-view-loader';
 import { useTrickplay } from './player-trickplay';
 import { PictureZoom, PinchState, Size } from './picture-zoom';
 import { ProgressivePicture } from './progressive-picture';
-import { OWNS_KEYS, swipeStep, WheelSteps, wheelScroll } from './viewer-gestures';
+import { OWNS_KEYS, StageGestures } from './viewer-gestures';
 import { runViewerKey } from './viewer-keys';
 import { ShownFileMenu } from './shown-file-menu';
 import { ViewerLinks } from './viewer-links';
@@ -122,8 +122,11 @@ export class ViewerComponent {
     protected readonly pictureTransform = this.zoom.transform;
     protected readonly dragging = this.zoom.dragging;
 
-    private touchStart: Touch | null = null;
-    private readonly wheelSteps = new WheelSteps();
+    private readonly gestures = new StageGestures({
+        go: (step) => void this.go(step),
+        zoomed: () => this.zoomed(),
+        scrollBy: (dx, dy) => this.zoom.scrollBy(dx, dy),
+    });
     /** What the viewer's own keys do (`runViewerKey`). */
     private readonly keyActions = {
         zoomed: () => this.zoomed(),
@@ -326,33 +329,10 @@ export class ViewerComponent {
         else if (item && this.itemKeys.run(event, item)) event.preventDefault();
     }
 
-    /** Swipe left/right on touch screens. */
-    protected onTouchStart(event: TouchEvent): void {
-        // Dragging the video seek bar is not a swipe, nor is moving a picture shown at its actual size.
-        const onControls = (event.target as Element).closest?.(`.player-controls, ${OWNS_KEYS}`);
-        this.touchStart = event.touches.length === 1 && !onControls && !this.zoomed() ? event.touches[0] : null;
-    }
-
-    protected onTouchEnd(event: TouchEvent): void {
-        if (!this.touchStart) return;
-        const step = swipeStep(this.touchStart, event.changedTouches[0]);
-        this.touchStart = null;
-        if (step) void this.go(step);
-    }
-
-    protected onWheel(event: WheelEvent): void {
-        // Ctrl+wheel is the browser zoom; the player's controls (seek bar) keep the wheel to themselves.
-        if (event.ctrlKey || (event.target as Element).closest?.(`.player-controls, ${OWNS_KEYS}`)) return;
-        event.preventDefault();
-        if (this.zoomed()) {
-            // A picture at its actual size scrolls instead, as a page would (Shift: sideways).
-            const { dx, dy } = wheelScroll(event);
-            this.zoom.scrollBy(dx, dy);
-            return;
-        }
-        const step = this.wheelSteps.step(event, performance.now());
-        if (step) void this.go(step);
-    }
+    /** Swipes on touch screens and the wheel: the previous or next file (`StageGestures`). */
+    protected readonly onTouchStart = (event: TouchEvent): void => this.gestures.touchstart(event);
+    protected readonly onTouchEnd = (event: TouchEvent): void => this.gestures.touchend(event);
+    protected readonly onWheel = (event: WheelEvent): void => this.gestures.wheel(event);
 
     /** Shows the picture at its actual size, keeping the point clicked (else the centre) where it is on the screen. */
     private readonly zoomIn = (clientX?: number, clientY?: number): void => this.zoom.zoomIn(clientX, clientY);

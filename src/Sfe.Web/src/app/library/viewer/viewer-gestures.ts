@@ -52,3 +52,51 @@ export function swipeStep(start: ScreenPoint, end: ScreenPoint): -1 | 0 | 1 {
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) return dx < 0 ? 1 : -1;
     return 0;
 }
+
+/** What the stage's swipes and wheel do in the viewer (`ViewerComponent`). */
+export interface StageGesturesHost {
+    /** Shows the previous (-1) or the next (1) file. */
+    go(step: -1 | 1): void;
+    /** A picture is shown at its actual size: the wheel scrolls it, a finger drags it. */
+    zoomed(): boolean;
+    scrollBy(dx: number, dy: number): void;
+}
+
+/**
+ * Swipes left and right on touch screens, and the wheel, on the viewer's stage: the previous or next file; the wheel
+ * scrolls a picture shown at its actual size instead. Not over the player's controls (the seek bar) nor in a view
+ * that owns its keys and scrolling (a text).
+ */
+export class StageGestures {
+    private touchStart: Touch | null = null;
+    private readonly wheelSteps = new WheelSteps();
+
+    constructor(private readonly host: StageGesturesHost) {}
+
+    touchstart(event: TouchEvent): void {
+        // Dragging the video seek bar is not a swipe, nor is moving a picture shown at its actual size.
+        const onControls = (event.target as Element).closest?.(`.player-controls, ${OWNS_KEYS}`);
+        this.touchStart = event.touches.length === 1 && !onControls && !this.host.zoomed() ? event.touches[0] : null;
+    }
+
+    touchend(event: TouchEvent): void {
+        if (!this.touchStart) return;
+        const step = swipeStep(this.touchStart, event.changedTouches[0]);
+        this.touchStart = null;
+        if (step) this.host.go(step);
+    }
+
+    wheel(event: WheelEvent): void {
+        // Ctrl+wheel is the browser zoom; the player's controls (seek bar) keep the wheel to themselves.
+        if (event.ctrlKey || (event.target as Element).closest?.(`.player-controls, ${OWNS_KEYS}`)) return;
+        event.preventDefault();
+        if (this.host.zoomed()) {
+            // A picture at its actual size scrolls instead, as a page would (Shift: sideways).
+            const { dx, dy } = wheelScroll(event);
+            this.host.scrollBy(dx, dy);
+            return;
+        }
+        const step = this.wheelSteps.step(event, performance.now());
+        if (step) this.host.go(step);
+    }
+}
