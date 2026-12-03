@@ -3,7 +3,21 @@
 What each version of SFE added or fixed. What an upgrade changes for an existing install (database, settings, first
 scan) is in [docs/upgrading.md](docs/upgrading.md).
 
-## Unreleased
+## 2.0.0-rc.1
+
+### Breaking
+
+- **File fingerprints, version 2.** A file's fingerprint (duplicates, moved files) is now made from its first and
+  last megabyte and its size (XxHash128), no longer from its first megabyte alone (SHA-1): files that differ only at
+  their end are no longer taken for duplicates. Fingerprints read `2:` and 32 hexadecimal digits
+  (in `api/v1/duplicates` and Sfe.Client's `DuplicateGroup.Fingerprint`). The update clears the old ones
+  (SQL Server migration; SQLite at start) and the next scan makes them again, reading up to 2 MB of each file;
+  meanwhile duplicates leave those files out and missing files recorded before are recognised by name, size and
+  date. See [docs/upgrading.md](docs/upgrading.md#to-20).
+- **The C# client library's package is `Otools.Net.Sfe.Client`** (was `Sfe.Client`), like its namespace
+  (unchanged): a project referencing `Sfe.Client` changes that reference, not its code. The release's files are
+  `Otools.Net.Sfe.Client.<version>.nupkg` and `.snupkg`, its symbols with SourceLink to the source on GitHub. See
+  [docs/reference/client-library.md](docs/reference/client-library.md#installing-it).
 
 ### Added
 
@@ -111,6 +125,12 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Docker compose examples for more setups**, each in its own folder under `docker/`: PostgreSQL, https behind
   Caddy, https behind Traefik, a reverse proxy on the host, several libraries, and e-mail. The README lists them. See
   [docker/README.md](docker/README.md).
+- **PostgreSQL** (15 or later) as a third database, next to SQLite and SQL Server: `Sfe:Database:Provider` =
+  `Postgres` and a connection string `Host=…;Database=…;Username=…;Password=…`. SFE creates and upgrades its
+  databases (schema `sfe`, one database per space), names and tags match whatever their case (Unicode, not ASCII
+  only), full paths follow the file system. Backups name its databases, to save with `pg_dump`. For new installs:
+  an existing one can't be moved to it. See [docs/configuration.md](docs/configuration.md#database) and the compose
+  example in [docs/docker.md](docs/docker.md#with-postgresql).
 
 ### Changed
 
@@ -169,34 +189,6 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   setup link and fast sign-in counted strangers as the server's own computer. SFE now also reads what the browser
   says about the page it comes from (`Origin`, `Referer`, `Sec-Fetch-Site`): a page of another host is not this
   computer. Programs on the computer itself (curl, an external player) work as before.
-
-## 2.0.0-rc.1
-
-### Breaking
-
-- **File fingerprints, version 2.** A file's fingerprint (duplicates, moved files) is now made from its first and
-  last megabyte and its size (XxHash128), no longer from its first megabyte alone (SHA-1): files that differ only at
-  their end are no longer taken for duplicates. Fingerprints read `2:` and 32 hexadecimal digits
-  (in `api/v1/duplicates` and Sfe.Client's `DuplicateGroup.Fingerprint`). The update clears the old ones
-  (SQL Server migration; SQLite at start) and the next scan makes them again, reading up to 2 MB of each file;
-  meanwhile duplicates leave those files out and missing files recorded before are recognised by name, size and
-  date. See [docs/upgrading.md](docs/upgrading.md#to-20).
-- **The C# client library's package is `Otools.Net.Sfe.Client`** (was `Sfe.Client`), like its namespace
-  (unchanged): a project referencing `Sfe.Client` changes that reference, not its code. The release's files are
-  `Otools.Net.Sfe.Client.<version>.nupkg` and `.snupkg`, its symbols with SourceLink to the source on GitHub. See
-  [docs/reference/client-library.md](docs/reference/client-library.md#installing-it).
-
-### Added
-
-- **PostgreSQL** (15 or later) as a third database, next to SQLite and SQL Server: `Sfe:Database:Provider` =
-  `Postgres` and a connection string `Host=…;Database=…;Username=…;Password=…`. SFE creates and upgrades its
-  databases (schema `sfe`, one database per space), names and tags match whatever their case (Unicode, not ASCII
-  only), full paths follow the file system. Backups name its databases, to save with `pg_dump`. For new installs:
-  an existing one can't be moved to it. See [docs/configuration.md](docs/configuration.md#database) and the compose
-  example in [docs/docker.md](docs/docker.md#with-postgresql).
-
-### Fixed
-
 - On phones, **Administration** at the top of an administration page (back to the list of sections) was too small a
   target for a finger: it is now 24 px high.
 - **Recent files** put the file just opened below others when the server's clock had gone back since (a time
