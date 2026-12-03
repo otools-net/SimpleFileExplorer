@@ -5,12 +5,13 @@ namespace Otools.Net.Sfe.Core.Files.MovedPaths;
 
 /// <summary>
 /// What accounts keep by path in this library, in the accounts' database, following a move: quick links, home
-/// folders, recent files.
+/// folders, folder orders, recent files.
 /// </summary>
 public sealed class AccountPathMoves(
     TenantBinding tenant,
     QuickLinkService quickLinks,
     HomeFolderService homeFolders,
+    FolderOrderService folderOrders,
     RecentFileService recentFiles
 )
 {
@@ -25,6 +26,13 @@ public sealed class AccountPathMoves(
     {
         if (move.IsFolder && tenant.TenantId is { } tenantId)
             await homeFolders.MovePathsAsync(tenantId, move.FromRelative, move.ToRelative, cancellationToken);
+    }
+
+    /// <summary>The orders kept for a moved folder and the folders below it.</summary>
+    internal async Task MoveFolderOrdersAsync(PathMove move, CancellationToken cancellationToken)
+    {
+        if (move.IsFolder && tenant.TenantId is { } tenantId)
+            await folderOrders.MovePathsAsync(tenantId, move.FromRelative, move.ToRelative, cancellationToken);
     }
 
     internal async Task MoveRecentFilesAsync(PathMove move, CancellationToken cancellationToken)

@@ -13,7 +13,7 @@ import { readPreference, writePreference } from '../core/browser/preferences';
 import { ToastService } from '../core/feedback/toast.service';
 import { restorePosition } from './items/listing-position';
 import { SidebarService } from './sidebar/sidebar.service';
-import { currentSort, LibraryRoute, RestoreState, routeParams } from './library-route';
+import { currentSort, folderOrderOf, LibraryRoute, RestoreState, routeParams } from './library-route';
 import { enterPlace } from './connection-pages';
 import { ListingSelection } from './listing-selection';
 import { ListingReveal } from './listing-reveal';
@@ -86,7 +86,12 @@ export class ListingStore {
     readonly searching = computed(() => Boolean(this.route().q));
     /** The search runs in every location the session uses, each apart (`EverywhereComponent`), not in the listing. */
     readonly everywhere = computed(() => Boolean(this.route().q && this.route().all));
-    readonly sort = computed(() => currentSort(this.route()));
+    /** The order this library folder keeps of its own (folder-order.md); null for the others and searches. */
+    readonly folderOrder = computed(() => folderOrderOf(this.route(), this.listing()));
+    /** The order the items are listed in: the folder's own, else the route's. */
+    readonly sort = computed(() => this.folderOrder()?.field ?? currentSort(this.route()));
+    readonly descending = computed(() => this.folderOrder()?.descending ?? this.route().desc);
+    readonly folderOrders = (): boolean => this.config.can(Rights.folderOrder);
     /** What folder rules let the session do in the folder listed; null when none apply to it, and for searches. */
     readonly folderAccess = computed(() => {
         const page = this.listing();
@@ -221,7 +226,7 @@ export class ListingStore {
         if (route.q || route.c || this.status() !== 'ready' || this.loading) return;
         const generation = this.generation();
         const wanted = Math.max(this.pageSize(), this.items().length);
-        const folder = { path: route.path, sort: this.sort(), desc: route.desc };
+        const folder = { path: route.path, sort: this.sort(), desc: this.descending() };
         const current = () => generation === this.generation();
         const again = await browseAgain(this.api, folder, wanted, this.pages.signal, current);
         if (!again || !current() || this.loading) return;
@@ -324,7 +329,7 @@ export class ListingStore {
             this.items().some((existing) => existing.path === item.path)
         )
             return;
-        this.loaded.add(item, this.sort() === 'name', route.desc);
+        this.loaded.add(item, this.sort() === 'name', this.descending());
         this.highlight(item.path);
     }
 

@@ -106,6 +106,8 @@ export type BrowseAsk = {
     limit: number;
     sort: SortField;
     desc: boolean;
+    /** List the folder in the order the account keeps for it, if any (library folders only). */
+    folderOrder?: boolean;
 };
 
 /**

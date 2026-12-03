@@ -66,6 +66,7 @@ Listing and getting around:
 | [quick-links](quick-links.md) | each user's quick links | `QuickLinkService`, `app/library/quick-links/` |
 | [dashboard](dashboard.md) | the dashboard page, widgets, start page setting | `app/dashboard/`, `StartPage` |
 | [recent-files](recent-files.md) | each account's last files opened | `RecentFileService`, `RecentFileEndpoints` |
+| [folder-order](folder-order.md) | an order kept per folder | `FolderOrderService`, `folder-order.service.ts` |
 | [home-folder](home-folder.md) | each account's home folder per space | `HomeFolderService`, `app/library/home-folder/` |
 | [selection-and-keys](selection-and-keys.md) | selection, the selection bar, arrow keys | `ListingStore`, `listing-keys.ts` |
 | [overflow-menus](overflow-menus.md) | narrow screens: button rows with "⋯", phone layouts | `menus/overflow-row.ts`, `styles/overflow.css` |

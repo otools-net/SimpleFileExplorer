@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Security.RateLimits;
 using Otools.Net.Sfe.Api.Security.RightChecks;
+using Otools.Net.Sfe.Core.Access.PersonalPlaces;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Library;
@@ -88,23 +89,25 @@ internal static class BrowseEndpoints
         [AsParameters] LibraryRequest library,
         [AsParameters] BrowseQuery query,
         WorkFolder workFolder,
+        FolderOrderService folderOrders,
         CancellationToken cancellationToken
     )
     {
         var (_, _, indexing) = index;
         var (browser, paths, current, _, options, loggerFactory, _) = library;
-        var (path, offset, limit, sort, desc) = query;
+        var (path, offset, limit, sort, desc, useFolderOrder) = query;
         // Parsed by hand: enum binding of query values is case-sensitive and the client sends "size", "name"...
         var sortField = Enum.TryParse<SortField>(sort, ignoreCase: true, out var parsed) ? parsed : SortField.Name;
         var page = options.CurrentValue.Browse;
         var state = await current.GetAsync();
         if (FolderListing(state, paths, path) is not { } folder)
             return TypedResults.NotFound();
+        var own = await OwnOrderAsync(folderOrders, state, path, cancellationToken);
         var listing = browser.List(
             path,
             Math.Max(0, offset),
             Clamp(limit, page.DefaultPageSize, page.MaxPageSize),
-            new ListingOrder(sortField, desc),
+            useFolderOrder && own is not null ? own : new ListingOrder(sortField, desc),
             folder.Filter
         );
         if (listing is null)
@@ -119,7 +122,7 @@ internal static class BrowseEndpoints
                 : TypedResults.NotFound();
         }
 
-        listing = ListingAccess.Mark(listing, state, library, workFolder, path);
+        listing = ListingAccess.Mark(listing, state, library, workFolder, path) with { FolderOrder = own };
         // Shown to everyone: it tells why a folder has no thumbnails or isn't found by searches.
         listing = FolderExclusions.Of(options.CurrentValue).Mark(listing);
 
@@ -130,6 +133,19 @@ internal static class BrowseEndpoints
             indexing.Listed(listing.Path);
         return TypedResults.Ok(listing);
     }
+
+    /// <summary>The order the signed-in account keeps for the folder <paramref name="path"/>; null for none.</summary>
+    private static async Task<ListingOrder?> OwnOrderAsync(
+        FolderOrderService folderOrders,
+        AccessState state,
+        string? path,
+        CancellationToken cancellationToken
+    ) =>
+        state is { User: { } user }
+        && state.Has(Rights.FolderOrder)
+        && LibraryPaths.NormalizeRelative(path) is { } folder
+            ? await folderOrders.GetAsync(user.Id, state.TenantId, folder, cancellationToken)
+            : null;
 
     /// <summary>
     /// The listing with the index's tags and resolutions and the folder's default tags; as far as it got when the

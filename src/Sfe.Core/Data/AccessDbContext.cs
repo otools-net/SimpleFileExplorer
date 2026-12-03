@@ -60,6 +60,9 @@ public partial class AccessDbContext(DbContextOptions<AccessDbContext> options) 
     /// <summary>The home folder of an account in a library.</summary>
     public DbSet<HomeFolder> HomeFolders => Set<HomeFolder>();
 
+    /// <summary>The order each account keeps for some folders, by library.</summary>
+    public DbSet<FolderOrder> FolderOrders => Set<FolderOrder>();
+
     /// <summary>The files an account opened lately.</summary>
     public DbSet<RecentFile> RecentFiles => Set<RecentFile>();
 

@@ -113,7 +113,8 @@ layout. Hover the number for its meaning.
 - Once you scroll down past the path, a slim bar under the top bar keeps these buttons and the folder's name (with its
   parent, or the search) in view; click the name to go back to the top.
 - The sort list (Name, Date modified, Size, Type) and the arrow next to it set the order and its direction. Searches
-  also sort by Duration, Resolution and Path ([Search results](search.md#results)).
+  also sort by Duration, Resolution and Path ([Search results](search.md#results)). The order you choose stays as you
+  go from folder to folder, unless a folder keeps an order of its own ([below](#an-order-per-folder)).
 - Long folders and search results load more items as you scroll. Once you scroll down, a small box at the bottom right
   says where you are: the page, how many items you have scrolled to out of the total, and a bar for the same.
 - Reloading the page, or coming back to it (from the viewer, the administration page or the browser's back button),
@@ -122,6 +123,21 @@ layout. Hover the number for its meaning.
   below it, <kbd>Home</kbd> and <kbd>End</kbd> to the first and last loaded, <kbd>Enter</kbd> opens it,
   <kbd>Space</kbd> selects it and <kbd>Shift</kbd>+arrows select the items passed. Until an item has the focus, the
   arrows scroll the page as usual.
+
+## An order per folder
+
+A folder can keep an order of its own: for example, you list your folders by name, but one folder of photos by date.
+Choose the order for that folder, then click the button next to the arrow (**Keep this order for this folder**, also
+in the folder's **⋯** menu). The button stays highlighted while the folder keeps its order.
+
+- When you open the folder again, from anywhere, it is listed in its own order. The other folders keep the order you
+  chose for them.
+- While the folder keeps its order, the sort list and the arrow change that order.
+- Click the button again to forget the folder's order: it is listed in the order of the other folders again.
+- Each account keeps its own orders, on the server: they follow you to your other browsers and devices, and they
+  follow a folder that you rename or move in SFE. A search keeps its own order, as before.
+
+![A folder that keeps its own order](../images/folder-order.png)
 
 ## Read-only folders and files
 

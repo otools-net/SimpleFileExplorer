@@ -160,11 +160,25 @@
             class="icon-button small sort-direction"
             aria-label="Sort direction"
             i18n-aria-label
-            [title]="store.route().desc ? sortDescending : sortAscending"
-            [class.desc]="store.route().desc"
-            (click)="store.navigate({ desc: !store.route().desc }, { replace: true })"
+            [title]="store.descending() ? sortDescending : sortAscending"
+            [class.desc]="store.descending()"
+            (click)="toggleDirection()"
         >
             <svg sfeIcon="up"></svg>
         </button>
+        <!-- An order of this folder's own (folder-order.md): it stays when the other folders change theirs. -->
+        @if (order.available()) {
+            <button
+                type="button"
+                class="icon-button small sort-keep"
+                [class.active]="order.kept()"
+                [attr.aria-pressed]="!!order.kept()"
+                [attr.aria-label]="keepLabel"
+                [title]="order.kept() ? keptHint : keepHint"
+                (click)="toggleKeep()"
+            >
+                <svg sfeIcon="sort-keep"></svg>
+            </button>
+        }
     </div>
 </div>

@@ -192,6 +192,13 @@ button.exclusion-chip:focus-visible {
     transform: rotate(180deg);
 }
 
+/* On while the folder keeps an order of its own (folder-order.md). */
+.sort-keep.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
 /* The compact location bar: sticky without height, so its bar lies over the listing and showing it moves nothing. */
 .location-strip {
     position: sticky;

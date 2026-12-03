@@ -134,6 +134,13 @@ const scenes = {
         await b.clickTitle('Show the items as a grid');
         await b.open('?path=Photos');
         await b.shot(OUT + 'library-folders.png');
+        // An order per folder: a folder of photos by date, newest first, kept (then forgotten, for the other scenes).
+        await b.open('?path=Photos%2F2024%20Beach%20trip&sort=modified&desc=1');
+        await b.click('section.location .sort-keep');
+        await sleep(1500);
+        await b.shot(OUT + 'folder-order.png', { x: 0, y: 0, width: 1280, height: 420 });
+        await b.click('section.location .sort-keep');
+        await sleep(800);
         await b.close();
     },
     /**

@@ -56,6 +56,7 @@ export const Rights = {
     ownSessions: 'account.sessions',
     quickLinks: 'account.quickLinks',
     homeFolder: 'account.homeFolder',
+    folderOrder: 'account.folderOrder',
     recentFiles: 'account.recentFiles',
     ownTokens: 'account.tokens',
     manageTokens: 'access.tokens',

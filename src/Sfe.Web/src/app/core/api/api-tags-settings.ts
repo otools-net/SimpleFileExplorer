@@ -11,6 +11,7 @@ import {
 } from '../../tags/tag.models';
 import { tagsRoute } from '../connection-place';
 import { SettingLevel, SettingsValues, SettingsView } from '../models/setting.models';
+import { FolderOrder } from '../models/models';
 import {
     FileTagChangeResult,
     FileTags,
@@ -82,6 +83,12 @@ export abstract class TagSettingsRoutes extends LibraryRoutes {
     readonly homeFolder = () => this.get<HomeFolder>('me/home-folder');
     readonly setHomeFolder = (path: string) => this.put<HomeFolder>('me/home-folder', { path });
     readonly clearHomeFolder = () => this.delete<HomeFolder>('me/home-folder');
+    /** Keeps `order` for the library folder `path` (folder-order.md). */
+    readonly setFolderOrder = (path: string, sort: FolderOrder['field'], descending: boolean) =>
+        this.put<{ path: string; order: FolderOrder | null }>('me/folder-order', { path, sort, descending });
+    /** Forgets the library folder `path`'s own order: it is listed as the others again. */
+    readonly clearFolderOrder = (path: string) =>
+        this.delete<{ path: string; order: null }>(withQuery('me/folder-order', { path }));
     readonly recentFiles = () => this.get<RecentFile[]>('me/recent-files');
     readonly recordRecentFile = (path: string) => this.post<void>('me/recent-files', { path });
     readonly clearRecentFiles = () => this.delete<void>('me/recent-files');

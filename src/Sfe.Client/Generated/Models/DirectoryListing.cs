@@ -50,6 +50,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #endif
         /// <summary>The fileCount property</summary>
         public int? FileCount { get; set; }
+        /// <summary>The folderOrder property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.ListingOrder? FolderOrder { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.ListingOrder FolderOrder { get; set; }
+#endif
         /// <summary>The items property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -121,6 +129,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "directoryCount", n => { DirectoryCount = n.GetIntValue(); } },
                 { "exclusions", n => { Exclusions = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.FolderExclusionState>(global::Otools.Net.Sfe.Client.Generated.Models.FolderExclusionState.CreateFromDiscriminatorValue); } },
                 { "fileCount", n => { FileCount = n.GetIntValue(); } },
+                { "folderOrder", n => { FolderOrder = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ListingOrder>(global::Otools.Net.Sfe.Client.Generated.Models.ListingOrder.CreateFromDiscriminatorValue); } },
                 { "items", n => { Items = n.GetCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.LibraryItem>(global::Otools.Net.Sfe.Client.Generated.Models.LibraryItem.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "limit", n => { Limit = n.GetIntValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
@@ -144,6 +153,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteIntValue("directoryCount", DirectoryCount);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.FolderExclusionState>("exclusions", Exclusions);
             writer.WriteIntValue("fileCount", FileCount);
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ListingOrder>("folderOrder", FolderOrder);
             writer.WriteCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.LibraryItem>("items", Items);
             writer.WriteIntValue("limit", Limit);
             writer.WriteStringValue("name", Name);

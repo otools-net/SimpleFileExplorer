@@ -144,6 +144,14 @@ export interface DirectoryListing {
     defaultTags?: FolderDefaults | null;
     /** Why the session can't change the folder's files; absent or null when it can. */
     readOnly?: ReadOnlyReason | null;
+    /** The order the account keeps for this folder (folder-order.md); absent or null when it keeps none. */
+    folderOrder?: FolderOrder | null;
+}
+
+/** An order of a folder: the field, and whether the largest, latest or last come first. */
+export interface FolderOrder {
+    field: 'name' | 'modified' | 'size' | 'type';
+    descending: boolean;
 }
 
 /** What folder rules let the session do in a folder. */

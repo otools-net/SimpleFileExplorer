@@ -138,6 +138,7 @@ public sealed class TenantHost : IAsyncDisposable
         services.AddSingleton(application.GetRequiredService<FolderRuleService>());
         services.AddSingleton(application.GetRequiredService<QuickLinkService>());
         services.AddSingleton(application.GetRequiredService<HomeFolderService>());
+        services.AddSingleton(application.GetRequiredService<FolderOrderService>());
         services.AddSingleton(application.GetRequiredService<RecentFileService>());
         // The index of connections' files: the connections, their gates and what SFE changes in them.
         services.AddSingleton(application.GetRequiredService<Core.Connections.Indexing.ConnectionIndexSources>());

@@ -22,6 +22,7 @@ import { exclusionChip, exclusionTitle } from '../items/exclusions';
 import { FolderMenu } from '../folder-menu';
 import { ContextMenu, ContextMenuDirective } from '../../menus/context-menu';
 import { ListingStore } from '../listing.store';
+import { FolderOrderService } from '../folder-order/folder-order.service';
 import { SearchBoxState, SearchExplainComponent } from '../search-explain/search-explain.component';
 import { PinButtonComponent } from '../quick-links/pin-button.component';
 import { FolderNavComponent } from './folder-nav.component';
@@ -61,6 +62,7 @@ export class LocationComponent {
     protected readonly links = inject(LocationLinks);
     protected readonly uploads = inject(UploadQueue);
     protected readonly folder = inject(FolderMenu);
+    protected readonly order = inject(FolderOrderService);
     private readonly contextMenu = inject(ContextMenu);
 
     private readonly head = viewChild.required<ElementRef<HTMLElement>>('head');
@@ -71,6 +73,11 @@ export class LocationComponent {
     protected readonly canCreateFile = this.folder.canCreateFile;
     protected readonly sortAscending = $localize`Ascending order (A to Z, smallest first). Click to reverse it.`;
     protected readonly sortDescending = $localize`Descending order (Z to A, largest first). Click to reverse it.`;
+    protected readonly keepLabel = $localize`Keep this order for this folder`;
+    protected readonly keepHint = $localize`Keep this order for this folder only. It stays when you list the other \
+folders in another order.`;
+    protected readonly keptHint = $localize`This folder keeps its own order. Click to list it in the order of the \
+other folders again.`;
     protected readonly canExclude = this.folder.canExclude;
     protected readonly readOnlyLabel = READ_ONLY_LABEL;
 
@@ -184,9 +191,20 @@ export class LocationComponent {
         this.folder.openScopeTags();
     }
 
+    /** Another sort: the folder's own order when it keeps one, else the order of every folder (the address). */
     protected changeSort(event: Event): void {
         const sort = (event.target as HTMLSelectElement).value as SortField;
-        this.store.navigate({ sort: sort === defaultSort(this.store.route()) ? '' : sort }, { replace: true });
+        if (this.order.kept()) void this.order.change(sort, this.store.descending());
+        else this.store.navigate({ sort: sort === defaultSort(this.store.route()) ? '' : sort }, { replace: true });
+    }
+
+    protected toggleDirection(): void {
+        if (this.order.kept()) void this.order.change(this.store.sort(), !this.store.descending());
+        else this.store.navigate({ desc: !this.store.route().desc }, { replace: true });
+    }
+
+    protected toggleKeep(): void {
+        void (this.order.kept() ? this.order.forget() : this.order.keep());
     }
 }
 

@@ -34,7 +34,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Browse
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public BrowseRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/browse{?desc*,limit*,offset*,path*,sort*}", pathParameters)
+        public BrowseRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/browse{?desc*,folderOrder*,limit*,offset*,path*,sort*}", pathParameters)
         {
         }
         /// <summary>
@@ -42,7 +42,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Browse
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public BrowseRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/browse{?desc*,limit*,offset*,path*,sort*}", rawUrl)
+        public BrowseRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/browse{?desc*,folderOrder*,limit*,offset*,path*,sort*}", rawUrl)
         {
         }
         /// <summary>
@@ -100,6 +100,10 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Browse
             #pragma warning disable CS1591
             [QueryParameter("desc")]
             public bool? Desc { get; set; }
+            #pragma warning restore CS1591
+            #pragma warning disable CS1591
+            [QueryParameter("folderOrder")]
+            public bool? FolderOrder { get; set; }
             #pragma warning restore CS1591
             #pragma warning disable CS1591
             [QueryParameter("limit")]

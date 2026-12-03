@@ -274,7 +274,7 @@ hint saying which case applies); the same entry in the folder's menu (`FolderMen
 changing the sort there changes the folder's own order; turning it off forgets it. Folders only: a search keeps its
 own orders (`SEARCH_SORTS`).
 
-- [ ] **E.1 Server: the orders kept (D10).** Table `FolderOrders` `(UserId, TenantId, ConnectionId?, Path)` → sort,
+- [x] **E.1 Server: the orders kept (D10).** Table `FolderOrders` `(UserId, TenantId, ConnectionId?, Path)` → sort,
   descending; migrations for the three providers ([database](database.md), tested path:
   [production-upgrades](production-upgrades.md)); a service after `HomeFolderService`'s pattern; `PathMoves` moves
   and deletes rows with their folder ([path-moves](../features/path-moves.md)), connection folders by their
@@ -285,7 +285,7 @@ own orders (`SEARCH_SORTS`).
   or search-only sorts stored by an older version fall back to name. Tests: service, routes and rights, a rename and
   a delete of the folder and of a parent, both kinds of listing (library, connection), SQL Server + PostgreSQL
   migration tests, Linux run.
-- [ ] **E.2 Client: the pin and the rule.** Decide first, and write it in the note: which wins when the address
+- [x] **E.2 Client: the pin and the rule.** Decide first, and write it in the note: which wins when the address
   names a sort and the folder has its own (proposal: the folder's own, links between folders marking the travelling
   order apart so a shared link's explicit `sort=` still wins when opened fresh). `ListingStore` and
   `library-route.ts` (`currentSort` takes the folder's order), the snapshot key and position restore unchanged for
@@ -294,6 +294,11 @@ own orders (`SEARCH_SORTS`).
   (overflow row). Tests: store and route specs, location spec, e2e `location.spec.ts` on phones (folder by name,
   subfolder pinned by date, in and out, Back). Docs: `browsing.md` with a screenshot; feature note
   `agents/docs/features/folder-order.md` + its index line; changelog.
+
+Done 2026-12-03 (E.1 and E.2 together, [folder-order](../features/folder-order.md)): library folders only (no
+`ConnectionId`: connection folders keep none for now); the rule chosen: a folder's own order wins over the address,
+an address with `sort=` included. Postgres migration added but not run against a real PostgreSQL here (Docker not
+started); the SQL Server migration ran on LocalDB (`SqlServerMigrationTests`).
 
 ## Progress
 

@@ -105,6 +105,7 @@ public sealed class PathMoves(
     {
         await TryStepAsync(move, "quick links", () => accounts.MoveQuickLinksAsync(move, cancellationToken));
         await TryStepAsync(move, "home folders", () => accounts.MoveHomeFoldersAsync(move, cancellationToken));
+        await TryStepAsync(move, "folder orders", () => accounts.MoveFolderOrdersAsync(move, cancellationToken));
         await TryStepAsync(move, "recent files", () => accounts.MoveRecentFilesAsync(move, cancellationToken));
     }
 

@@ -7,6 +7,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **An order per folder**: a folder can keep an order of its own, for example by date, while you list the other
+  folders by name. Choose the order, then click the new button next to the sort arrow (also in the folder's menu).
+  Each account keeps its own orders on the server, and they follow a folder that is renamed or moved in SFE. New
+  right `account.folderOrder` (Administrators and Users), new routes `api/v1/me/folder-order`, and
+  `GET api/v1/browse` takes `folderOrder=true` and tells a folder's own order (`folderOrder`).
 - **Change what you drew in the picture editor**: the select tool picks a shape or a text drawn since the last crop
   or turn. Move it, reshape it by its handles, change its colour or size, change a text's words with a double click,
   or delete it. Each change can be undone on its own.

@@ -1769,7 +1769,7 @@
         <note category="location">src/app/files/properties/properties.dialog.html:13</note>
         <note category="location">src/app/files/properties/properties.dialog.html:48</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:159,160</note>
-        <note category="location">src/app/library/location/location.component.ts:32</note>
+        <note category="location">src/app/library/location/location.component.ts:33</note>
         <note category="location">src/app/sync/sync-job-editor.component.html:4,5</note>
         <note category="location">src/app/tags/tag-editor.dialog.html:5,6</note>
         <note category="location">src/app/tokens/token-create.component.html:37,38</note>
@@ -11411,7 +11411,7 @@ Space “Holiday photos”
         <note category="location">src/app/files/commands/opening-commands.ts:63</note>
         <note category="location">src/app/formats/archive/archive-texts.ts:74</note>
         <note category="location">src/app/library/folder-link-menu.ts:76</note>
-        <note category="location">src/app/library/folder-menu.ts:146</note>
+        <note category="location">src/app/library/folder-menu.ts:148</note>
         <note category="location">src/app/library/quick-links/quick-link-menu.ts:87</note>
         <note category="location">src/app/library/topbar/search-history-menu.ts:29</note>
         <note category="location">src/app/menus/page-menus.ts:20</note>
@@ -11650,7 +11650,7 @@ Space “Holiday photos”
     <unit id="8834275305700439126">
       <notes>
         <note category="location">src/app/files/commands/organising-commands.ts:146</note>
-        <note category="location">src/app/library/folder-menu.ts:228</note>
+        <note category="location">src/app/library/folder-menu.ts:252</note>
         <note category="location">src/app/library/topbar/main-menu.component.html:134</note>
       </notes>
       <segment>
@@ -11660,7 +11660,7 @@ Space “Holiday photos”
     <unit id="672346442080462723">
       <notes>
         <note category="location">src/app/files/commands/organising-commands.ts:148,149</note>
-        <note category="location">src/app/library/folder-menu.ts:230,231</note>
+        <note category="location">src/app/library/folder-menu.ts:254,255</note>
         <note category="location">src/app/library/topbar/main-menu.component.html:130,131</note>
       </notes>
       <segment>
@@ -12231,7 +12231,7 @@ Space “Holiday photos”
     <unit id="179465360758381176">
       <notes>
         <note category="location">src/app/files/deleting/trash-texts.ts:60</note>
-        <note category="location">src/app/library/location/location.component.ts:126</note>
+        <note category="location">src/app/library/location/location.component.ts:133</note>
         <note category="location">src/app/tags/files-tags.dialog.ts:50</note>
       </notes>
       <segment>
@@ -12542,7 +12542,7 @@ Space “Holiday photos”
     <unit id="2433094695892425022">
       <notes>
         <note category="location">src/app/files/file-dialog-texts.ts:173</note>
-        <note category="location">src/app/library/location/location.component.ts:121</note>
+        <note category="location">src/app/library/location/location.component.ts:128</note>
       </notes>
       <segment>
         <source>{count, plural, one {# folder} other {# folders}}</source>
@@ -13285,7 +13285,7 @@ Space “Holiday photos”
     <unit id="8911059720204770105">
       <notes>
         <note category="location">src/app/files/properties/properties.dialog.html:19</note>
-        <note category="location">src/app/library/location/location.component.ts:38</note>
+        <note category="location">src/app/library/location/location.component.ts:39</note>
       </notes>
       <segment>
         <source>Path</source>
@@ -13297,7 +13297,7 @@ Space “Holiday photos”
         <note category="location">src/app/files/properties/properties.dialog.html:51</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:160,161</note>
         <note category="location">src/app/formats/reading/reading-panel.component.html:43,44</note>
-        <note category="location">src/app/library/location/location.component.ts:34</note>
+        <note category="location">src/app/library/location/location.component.ts:35</note>
       </notes>
       <segment>
         <source>Size</source>
@@ -18470,7 +18470,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2368997771735616018">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:129</note>
+        <note category="location">src/app/library/folder-menu.ts:131</note>
         <note category="location">src/app/tags/scope-tags-texts.ts:40</note>
       </notes>
       <segment>
@@ -18479,7 +18479,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3955577853807215207">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:138</note>
+        <note category="location">src/app/library/folder-menu.ts:140</note>
       </notes>
       <segment>
         <source>Search again</source>
@@ -18487,7 +18487,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1102717806459547726">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:138</note>
+        <note category="location">src/app/library/folder-menu.ts:140</note>
         <note category="location">src/app/logs/logs-section.component.html:29</note>
       </notes>
       <segment>
@@ -18496,7 +18496,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6389987424612884892">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:140</note>
+        <note category="location">src/app/library/folder-menu.ts:142</note>
       </notes>
       <segment>
         <source>Run this search again.</source>
@@ -18504,7 +18504,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6778458019726428143">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:140</note>
+        <note category="location">src/app/library/folder-menu.ts:142</note>
       </notes>
       <segment>
         <source>List this folder again, as it is now.</source>
@@ -18512,7 +18512,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8850285345908432056">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:149</note>
+        <note category="location">src/app/library/folder-menu.ts:151</note>
         <note category="location">src/app/library/topbar/search-history-menu.ts:31</note>
       </notes>
       <segment>
@@ -18521,15 +18521,41 @@ Space “Holiday photos”
     </unit>
     <unit id="483796065832816181">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:150</note>
+        <note category="location">src/app/library/folder-menu.ts:152</note>
       </notes>
       <segment>
         <source>Open this folder in a tab of its own.</source>
       </segment>
     </unit>
+    <unit id="6474193716509012892">
+      <notes>
+        <note category="location">src/app/library/folder-menu.ts:168</note>
+        <note category="location">src/app/library/location/location.component.ts:76</note>
+      </notes>
+      <segment>
+        <source>Keep this order for this folder</source>
+      </segment>
+    </unit>
+    <unit id="2942223787271960977">
+      <notes>
+        <note category="location">src/app/library/folder-menu.ts:171,172</note>
+      </notes>
+      <segment>
+        <source>This folder keeps its own order. Choose it again to list the folder in the order of the other folders.</source>
+      </segment>
+    </unit>
+    <unit id="2033099132712325075">
+      <notes>
+        <note category="location">src/app/library/folder-menu.ts:173,174</note>
+        <note category="location">src/app/library/location/location.component.ts:77,78</note>
+      </notes>
+      <segment>
+        <source>Keep this order for this folder only. It stays when you list the other folders in another order.</source>
+      </segment>
+    </unit>
     <unit id="1494518490116523821">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:163</note>
+        <note category="location">src/app/library/folder-menu.ts:187</note>
         <note category="location">src/app/library/selection-bar.component.html:38,39</note>
       </notes>
       <segment>
@@ -18538,7 +18564,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4914511472584220681">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:167</note>
+        <note category="location">src/app/library/folder-menu.ts:191</note>
       </notes>
       <segment>
         <source>Select every result loaded so far (Ctrl+A).</source>
@@ -18546,7 +18572,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1882410800718691119">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:168</note>
+        <note category="location">src/app/library/folder-menu.ts:192</note>
       </notes>
       <segment>
         <source>Select every item loaded so far (Ctrl+A).</source>
@@ -18554,7 +18580,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7006245163565872719">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:180</note>
+        <note category="location">src/app/library/folder-menu.ts:204</note>
       </notes>
       <segment>
         <source>Tag the results…</source>
@@ -18562,8 +18588,8 @@ Space “Holiday photos”
     </unit>
     <unit id="4356314757855843027">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:182</note>
-        <note category="location">src/app/library/location/location.component.ts:137</note>
+        <note category="location">src/app/library/folder-menu.ts:206</note>
+        <note category="location">src/app/library/location/location.component.ts:144</note>
       </notes>
       <segment>
         <source>Add or remove tags on all the results of this search (asks first).</source>
@@ -18571,7 +18597,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2618101617221155143">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:191</note>
+        <note category="location">src/app/library/folder-menu.ts:215</note>
       </notes>
       <segment>
         <source>Copy link</source>
@@ -18579,7 +18605,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6724454157373577964">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:193</note>
+        <note category="location">src/app/library/folder-menu.ts:217</note>
       </notes>
       <segment>
         <source>Copy the address of this search.</source>
@@ -18587,7 +18613,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8890504809170904482">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:207</note>
+        <note category="location">src/app/library/folder-menu.ts:231</note>
       </notes>
       <segment>
         <source>Paste</source>
@@ -18595,7 +18621,7 @@ Space “Holiday photos”
     </unit>
     <unit id="138465436799678551">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:218</note>
+        <note category="location">src/app/library/folder-menu.ts:242</note>
       </notes>
       <segment>
         <source>Tags of this folder…</source>
@@ -18603,7 +18629,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7357914119283669284">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:220,221</note>
+        <note category="location">src/app/library/folder-menu.ts:244,245</note>
       </notes>
       <segment>
         <source>Add or remove tags on all the files of this folder, or set the tags new files get (asks first).</source>
@@ -18611,7 +18637,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4036965784318891593">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:255</note>
+        <note category="location">src/app/library/folder-menu.ts:279</note>
       </notes>
       <segment>
         <source>New folder…</source>
@@ -18619,7 +18645,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4434941750967738192">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:258</note>
+        <note category="location">src/app/library/folder-menu.ts:282</note>
         <note category="location">src/app/library/location/location.component.html:90,91</note>
       </notes>
       <segment>
@@ -18628,7 +18654,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1281261867866819667">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:265</note>
+        <note category="location">src/app/library/folder-menu.ts:289</note>
       </notes>
       <segment>
         <source>New file…</source>
@@ -18636,7 +18662,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2946216077309757238">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:267</note>
+        <note category="location">src/app/library/folder-menu.ts:291</note>
         <note category="location">src/app/library/location/location.component.html:77,78</note>
       </notes>
       <segment>
@@ -18645,7 +18671,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8603245661498689638">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:275</note>
+        <note category="location">src/app/library/folder-menu.ts:299</note>
       </notes>
       <segment>
         <source>Upload files…</source>
@@ -18653,7 +18679,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4336506568523813036">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:277</note>
+        <note category="location">src/app/library/folder-menu.ts:301</note>
       </notes>
       <segment>
         <source>Upload files into this folder (or drop them on the page).</source>
@@ -18661,7 +18687,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8073633114296124789">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:283</note>
+        <note category="location">src/app/library/folder-menu.ts:307</note>
       </notes>
       <segment>
         <source>Upload a folder…</source>
@@ -18669,7 +18695,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7961767932124790903">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:285</note>
+        <note category="location">src/app/library/folder-menu.ts:309</note>
       </notes>
       <segment>
         <source>Upload a folder and everything in it into this folder.</source>
@@ -18677,7 +18703,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7574993740889368937">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:296</note>
+        <note category="location">src/app/library/folder-menu.ts:320</note>
         <note category="location">src/app/library/viewer/viewer-menu.ts:93</note>
         <note category="location">src/app/menus/context-menu.service.ts:143</note>
         <note category="location">src/app/player/player-page.component.ts:169</note>
@@ -18688,13 +18714,29 @@ Space “Holiday photos”
     </unit>
     <unit id="6318906429616077378">
       <notes>
-        <note category="location">src/app/library/folder-menu.ts:298</note>
+        <note category="location">src/app/library/folder-menu.ts:322</note>
         <note category="location">src/app/library/viewer/viewer-menu.ts:95</note>
         <note category="location">src/app/menus/context-menu.service.ts:145</note>
         <note category="location">src/app/player/player-page.component.ts:171</note>
       </notes>
       <segment>
         <source>Could not copy the link.</source>
+      </segment>
+    </unit>
+    <unit id="9084685747131631533">
+      <notes>
+        <note category="location">src/app/library/folder-order/folder-order.service.ts:55</note>
+      </notes>
+      <segment>
+        <source>Could not forget the order of this folder: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
+      </segment>
+    </unit>
+    <unit id="1252493175070379748">
+      <notes>
+        <note category="location">src/app/library/folder-order/folder-order.service.ts:66</note>
+      </notes>
+      <segment>
+        <source>Could not keep the order of this folder: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
       </segment>
     </unit>
     <unit id="8438399809220922698">
@@ -19131,7 +19173,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1423388579464336303">
       <notes>
-        <note category="location">src/app/library/listing.store.ts:203</note>
+        <note category="location">src/app/library/listing.store.ts:208</note>
       </notes>
       <segment>
         <source>Could not load more items: <ph id="0" equiv="reason" disp="error.message"/></source>
@@ -19327,7 +19369,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1826652001816486190">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:33</note>
+        <note category="location">src/app/library/location/location.component.ts:34</note>
         <note category="description">sort by</note>
       </notes>
       <segment>
@@ -19336,7 +19378,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8650499415827640724">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:35</note>
+        <note category="location">src/app/library/location/location.component.ts:36</note>
         <note category="description">sort by</note>
       </notes>
       <segment>
@@ -19345,7 +19387,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7410432243549869948">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:36</note>
+        <note category="location">src/app/library/location/location.component.ts:37</note>
         <note category="description">sort by</note>
       </notes>
       <segment>
@@ -19354,7 +19396,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1963136290621768454">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:37</note>
+        <note category="location">src/app/library/location/location.component.ts:38</note>
         <note category="description">sort by</note>
       </notes>
       <segment>
@@ -19363,7 +19405,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3319935011626673303">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:72</note>
+        <note category="location">src/app/library/location/location.component.ts:74</note>
       </notes>
       <segment>
         <source>Ascending order (A to Z, smallest first). Click to reverse it.</source>
@@ -19371,15 +19413,23 @@ Space “Holiday photos”
     </unit>
     <unit id="4327271727314590085">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:73</note>
+        <note category="location">src/app/library/location/location.component.ts:75</note>
       </notes>
       <segment>
         <source>Descending order (Z to A, largest first). Click to reverse it.</source>
       </segment>
     </unit>
+    <unit id="7659321276211865123">
+      <notes>
+        <note category="location">src/app/library/location/location.component.ts:79,80</note>
+      </notes>
+      <segment>
+        <source>This folder keeps its own order. Click to list it in the order of the other folders again.</source>
+      </segment>
+    </unit>
     <unit id="6758609140014513003">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:82</note>
+        <note category="location">src/app/library/location/location.component.ts:89</note>
       </notes>
       <segment>
         <source>Actions on this search.</source>
@@ -19387,7 +19437,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4303219403340452645">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:83</note>
+        <note category="location">src/app/library/location/location.component.ts:90</note>
       </notes>
       <segment>
         <source>Actions on this folder: new folder, upload, tags, quick link and more.</source>
@@ -19395,7 +19445,7 @@ Space “Holiday photos”
     </unit>
     <unit id="381473371299356146">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:92</note>
+        <note category="location">src/app/library/location/location.component.ts:99</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="hint" disp="this.exclusionTitle()"/> Click to change it.</source>
@@ -19403,7 +19453,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5398065907114229376">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:101</note>
+        <note category="location">src/app/library/location/location.component.ts:108</note>
         <note category="location">src/app/tags/default-tags-badge.component.ts:23</note>
       </notes>
       <segment>
@@ -19412,7 +19462,7 @@ Space “Holiday photos”
     </unit>
     <unit id="515860243307577709">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:138</note>
+        <note category="location">src/app/library/location/location.component.ts:145</note>
       </notes>
       <segment>
         <source>Add or remove tags on all the files of this folder, or of its sub-folders too (asks first).</source>
@@ -19420,7 +19470,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7340205217055436682">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:197</note>
+        <note category="location">src/app/library/location/location.component.ts:215</note>
       </notes>
       <segment>
         <source>{count, plural, one {#+ result in <ph id="0" equiv="path"/>} other {#+ results in <ph id="1" equiv="path"/>}}</source>
@@ -19428,7 +19478,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3514959794210909585">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:198</note>
+        <note category="location">src/app/library/location/location.component.ts:216</note>
       </notes>
       <segment>
         <source>{count, plural, one {# result in <ph id="0" equiv="path"/>} other {# results in <ph id="1" equiv="path"/>}}</source>
@@ -19436,7 +19486,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1391361389226793179">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:200</note>
+        <note category="location">src/app/library/location/location.component.ts:218</note>
       </notes>
       <segment>
         <source>{count, plural, one {#+ result} other {#+ results}}</source>
@@ -19444,7 +19494,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8866964221918555270">
       <notes>
-        <note category="location">src/app/library/location/location.component.ts:201</note>
+        <note category="location">src/app/library/location/location.component.ts:219</note>
       </notes>
       <segment>
         <source>{count, plural, one {# result} other {# results}}</source>
