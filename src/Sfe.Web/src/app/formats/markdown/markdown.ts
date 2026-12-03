@@ -95,11 +95,13 @@ function isExternal(href: string): boolean {
 /** Renders `text`, the content of the document at `documentPath`, into a fragment safe to insert. */
 export function renderMarkdown(text: string, documentPath: string, links: MarkdownLinks): RenderedMarkdown {
     const html = markdownIt().render(text);
-    const fragment = DOMPurify.sanitize(html, {
-        RETURN_DOM_FRAGMENT: true,
-        FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'iframe', 'object', 'embed'],
-        FORBID_ATTR: ['style', 'id', 'name'],
-    });
+    // DOMPurify answers null (3.5) when it can't parse the input: nothing is shown then.
+    const fragment =
+        DOMPurify.sanitize(html, {
+            RETURN_DOM_FRAGMENT: true,
+            FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'iframe', 'object', 'embed'],
+            FORBID_ATTR: ['style', 'id', 'name'],
+        }) ?? document.createDocumentFragment();
 
     const headings: MarkdownHeading[] = [];
     const used = new Map<string, number>();
