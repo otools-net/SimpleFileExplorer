@@ -13,6 +13,11 @@ The first stable version of 2.0. It has everything that is listed under 2.0.0-rc
   The release's files still include the package. See
   [docs/reference/client-library.md](docs/reference/client-library.md#installing-it).
 
+### Fixed
+
+- **Markdown documents are cleaned with DOMPurify 3.5.1.** The version before it had a moderate security advisory
+  (GHSA-qm7q-q8h9-jg8q). If DOMPurify can't read a document, the document is now shown empty.
+
 ## 2.0.0-rc.1
 
 ### Breaking
