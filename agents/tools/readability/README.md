@@ -1,8 +1,9 @@
 # Readability measurements
 
 Files: `measure.mjs` (the counts), `baseline.mjs` and `baseline.json` (the ratchet), `rewrap-comments.mjs` (long
-comments), `references.mjs` (outputs a refactoring must leave unchanged). The plan they serve:
-`agents/docs/development/readability-refactoring-plan.md`.
+comments), `references.mjs` (outputs a refactoring must leave unchanged). The rules they serve:
+`agents/docs/development/readability.md`; the refactoring they were made for ended 2026-12-03 (its plan in git:
+`git show c6f85742:agents/docs/development/readability-refactoring-plan.md`).
 
 Counts what is over the size limits of `agents/docs/development/readability.md` ("Sizes") and lists it worst first:
 the worklist of the refactoring, and how far it is. Reads the files git tracks, changes nothing. Node.js 22+ and the

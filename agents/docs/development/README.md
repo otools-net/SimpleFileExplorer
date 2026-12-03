@@ -37,8 +37,6 @@ are long and say nothing a feature or fix needs. A finished plan is deleted ([AG
 
 | Note | Covers | Code |
 |---|---|---|
-| [readability-handover](readability-handover.md) | readability refactoring: where it stands, how to resume | `agents/tools/readability/` |
-| [readability-refactoring-plan](readability-refactoring-plan.md) | plan: existing code brought to the readability rules | `agents/tools/readability/` |
 | [release-2.0-plan](release-2.0-plan.md) | plan: release 2.0, steps and owner's decisions | |
 | [security-audit-2026-11](security-audit-2026-11.md) | second audit: findings A1–A13 and their status | `Sfe.Api/Security/`, `LibraryPaths`, `Ffmpeg` |
 | [security-audit-2026-12](security-audit-2026-12.md) | third audit (open internet): B1–B14, going-online checklist | `LocalVisitor`, `SecurityHeaders`, `OutboundPolicy` |

@@ -3,7 +3,7 @@
 Files: `split_class.py` (a C# test class split), `verify.py` (its check), `sample-config.json` (the three kinds of
 file a config writes); `split_spec.py` (a client spec split by its top-level `describe`s), `verify_spec.py` (its
 check), `compare_vitest.py` (the tests of two Vitest runs compared). Python 3, no packages. Used for phase 7 of the
-[readability plan](../../../docs/development/readability-refactoring-plan.md) (`ApiTests`, `TaggingTests`,
+readability refactoring ([readability](../../../docs/development/readability.md); `ApiTests`, `TaggingTests`,
 `AccessTests`, `SearchCombinationTests`, `ExploreRouteTests`, `admin-page.spec.ts`, `items.spec.ts`,
 `access.spec.ts`, 2026-12-01).
 
