@@ -253,13 +253,16 @@ node agents/tools/readability/measure.mjs --area client --top 40
 npm run lint
 ```
 
-- The editor shows the `.editorconfig` rules as you type (Visual Studio, Rider, VS Code with the C# extension);
-  `dotnet build` is not affected (code style does not run in builds, the code quality rules added are hints).
+- The editor shows the `.editorconfig` rules as you type (Visual Studio, Rider, VS Code with the C# extension), and
+  `dotnet build` shows them too (`EnforceCodeStyleInBuild` and the documentation file in `Directory.Build.props`):
+  a build has 0 warnings, keep it so. CA1502 (complexity over 25) and CA1506 (class coupling) are warnings, except
+  CA1506 in `Endpoints/` and both in `Program.cs` (`.editorconfig` says why). The XML documentation files are built
+  but not published; tests and the sample don't need a doc comment on every member (CS1591, CS1573 off there).
 - The client's lint (`eslint.config.mjs`: `angular-eslint` with `typescript-eslint`) fails on any finding: the size
   limits above, `complexity` 25, no `any`, no `!` outside specs, template conditions of at most 4. A `!` that must
   stay (the template shows the value only when set) has its reason in a comment and an
   `eslint-disable-next-line` for that rule alone; a long template condition is a `computed` value with a name.
-- Proposed: `EnforceCodeStyleInBuild` on the server and both checks in CI, so the limits hold by themselves.
+- Proposed: both checks in CI, so the limits hold by themselves.
 
 ## Sources
 

@@ -204,9 +204,9 @@ dotnet_diagnostic.IDE0079.severity = warning
 # --- Size and complexity (code metrics; thresholds: the analyzers' defaults) ----------------------------------------
 # CA1502: a method with too many paths (cyclomatic complexity over 25). CA1505: low maintainability index.
 # CA1506: a type or method that knows too many other types. CA1501: inheritance too deep.
-dotnet_diagnostic.CA1502.severity = suggestion
-dotnet_diagnostic.CA1505.severity = suggestion
-dotnet_diagnostic.CA1506.severity = suggestion
+dotnet_diagnostic.CA1502.severity = warning
+dotnet_diagnostic.CA1505.severity = warning
+dotnet_diagnostic.CA1506.severity = warning
 dotnet_diagnostic.CA1501.severity = suggestion
 # CA1822: a member that uses nothing of its instance can be static (says so to the reader).
 dotnet_diagnostic.CA1822.severity = suggestion
@@ -295,3 +295,13 @@ dotnet_diagnostic.IDE0130.severity = none
 # EF entities: one class per file in subfolders, all in Otools.Net.Sfe.Core.Data (IDE0130 above).
 [src/Sfe.Core/Data/Entities/**.cs]
 dotnet_diagnostic.IDE0130.severity = none
+
+# The composition root and the route handlers name many types by nature (services, request and result types,
+# Results<…>): class coupling (CA1506) stays a hint there; the rule that counts is 8 dependencies per class, which
+# measure.mjs checks. Program's top-level statements and their local functions count as one method (CA1502).
+[src/Sfe.Api/Program.cs]
+dotnet_diagnostic.CA1502.severity = suggestion
+dotnet_diagnostic.CA1506.severity = suggestion
+
+[src/Sfe.Api/Endpoints/**.cs]
+dotnet_diagnostic.CA1506.severity = suggestion

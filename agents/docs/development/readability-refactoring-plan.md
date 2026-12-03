@@ -391,7 +391,10 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
   warnings, all in app code: 5 functions over complexity 25, 4 template conditions over 4, 68 `!`; specs may use `!`)
 - [x] ESLint rules made errors (2026-12-03: 68 `!` narrowed (guards, parameters, a type guard for drag events), one
   kept with its reason (`selection-bar`); 5 functions split, 4 template conditions as `computed`; `npm run lint` 0)
-- [ ] `EnforceCodeStyleInBuild`; CA1502/CA1505/CA1506 as warnings
+- [x] `EnforceCodeStyleInBuild`; CA1502/CA1505/CA1506 as warnings (2026-12-03: the build at 0 warnings: IDE0005 needs
+  `GenerateDocumentationFile`, which showed 28 wrong `paramref`/ambiguous `cref` in src, fixed; CS1573 off in tests;
+  `SearchPages.After` and `RelinkService.ListAsync` split; CA1506 left a hint in `Endpoints/` and `Program.cs`, whose
+  local functions count in `Main`; test nullable warnings fixed; a real bug found by CS9113 fixed apart, `781c80d7`)
 - [ ] CI workflow on `edge` and pull requests
 - [ ] Notes moved into [readability](readability.md), plan deleted, index line and links removed (after phase 9)
 

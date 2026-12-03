@@ -8,4 +8,19 @@
   <PropertyGroup>
     <Version>2.0.0-rc.1</Version>
   </PropertyGroup>
+  <!--
+    The code style of .editorconfig (IDE rules at warning) shows in every build, not only in the editor. IDE0005
+    (unused usings) needs the documentation file; it stays out of published output (Sfe.Client's package keeps its
+    own). Tests and the sample aren't documented member by member
+    (CS1591, CS1573).
+  -->
+  <PropertyGroup>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+  </PropertyGroup>
+  <PropertyGroup Condition="$(MSBuildProjectDirectory.Contains('tests')) Or $(MSBuildProjectDirectory.Contains('samples'))">
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+  </PropertyGroup>
 </Project>
