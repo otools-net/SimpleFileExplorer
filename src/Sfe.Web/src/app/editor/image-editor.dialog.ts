@@ -10,35 +10,25 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { Api, ApiError, editingSession } from '../core/api/api.service';
+import { Api, editingSession } from '../core/api/api.service';
 import { canvasCheck } from '../core/browser/canvas-probe';
 import { ConfigService } from '../core/config.service';
 import { LibraryItem } from '../core/models/models';
-import { EditedImageAccess, isSavedImage } from './editor.models';
-import {
-    cannotOpenText,
-    changedElsewhereQuestion,
-    destinationLine,
-    discardQuestion,
-    notSavedToast,
-    overwriteHint,
-    savedCopyToast,
-    savedOverToast,
-    sizeLine,
-    zoomText,
-} from './editor-texts';
+import { EditedImageAccess } from './editor.models';
+import { cannotOpenText, destinationLine, discardQuestion, overwriteHint, sizeLine, zoomText } from './editor-texts';
 import { EditHistory } from './edit-history';
 import { EditorKeyActions, runEditorKey } from './editor-keys';
 import { EditorZoom } from './editor-zoom';
 
 import { ToastService } from '../core/feedback/toast.service';
-import { BusyDirective, whileBusy } from '../shared/busy.directive';
+import { BusyDirective } from '../shared/busy.directive';
 import { IconComponent } from '../shared/icon.component';
 import { registerDialog } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
 import { CropFrameComponent } from './crop-frame.component';
 import { CropPanelComponent } from './crop-panel.component';
 import { CropTool } from './crop-tool';
+import { EditorSaving } from './editor-saving';
 import { TurnPanelComponent } from './turn-panel.component';
 import { DrawLayerComponent } from './draw-layer.component';
 import { DrawOptionsComponent } from './draw-options.component';
@@ -50,8 +40,6 @@ import {
     EDITOR_TOOLS,
     EditOperation,
     editedSize,
-    encode,
-    outputType,
     PICTURE_LOADER,
     renderEdits,
     Size,
@@ -135,7 +123,24 @@ export class ImageEditorDialog {
     });
     /** The crop frame, its ratio and its numbers. */
     protected readonly cropTool = new CropTool({ size: () => this.size(), active: () => this.activeTool() === 'crop' });
-    protected readonly saving = signal(false);
+    /** The saves: a copy, or over the original. */
+    protected readonly saves = new EditorSaving(
+        inject(Api),
+        inject(ListingStore),
+        inject(ConfigService),
+        inject(ToastService),
+        {
+            item: () => this.item(),
+            access: () => this.access(),
+            session: () => this.session,
+            edited: () => this.edited(),
+            saved: () => {
+                this.history.clear();
+                this.close();
+            },
+        },
+    );
+    protected readonly saving = this.saves.saving;
     /** The version opened and whether this account may save over it (null: not known, or not allowed). */
     protected readonly access = signal<EditedImageAccess | null>(null);
     /** The picture with the edits applied, shown on the stage. */
@@ -148,7 +153,7 @@ export class ImageEditorDialog {
     /** What the editor's keys run (`runEditorKey`). */
     private readonly keyActions: EditorKeyActions = {
         ready: () => Boolean(this.picture()),
-        save: (copy) => void (this.canOverwrite() && !copy ? this.saveOver() : this.save()),
+        save: (copy) => void (this.canOverwrite() && !copy ? this.saves.over() : this.saves.copy()),
         undo: () => this.undo(),
         redo: () => this.redo(),
         pendingCrop: () => this.pendingCrop(),
@@ -275,61 +280,6 @@ export class ImageEditorDialog {
         this.render();
     }
 
-    /** Saves the edited picture as a new file. */
-    protected async save(): Promise<void> {
-        const item = this.item();
-        const result = this.edited();
-        if (!item || !result) return;
-        try {
-            const saved = await whileBusy(this.saving, async () =>
-                this.api.saveEditedImage(item.path, await this.encode(item, result)),
-            );
-            this.history.clear();
-            this.close();
-            this.toasts.success(savedCopyToast(saved.path, saved, saved.size), { timeout: 8000 });
-        } catch (error) {
-            this.toasts.error(notSavedToast((error as Error).message));
-        }
-    }
-
-    /**
-     * Saves the edited picture over the original, if it is still the version opened; when it changed meanwhile,
-     * asks before saving over it anyway (`force`).
-     */
-    protected async saveOver(force = false): Promise<void> {
-        const item = this.item();
-        const access = this.access();
-        const result = this.edited();
-        if (!item || !access?.overwrite || !result) return;
-        try {
-            const saved = await whileBusy(this.saving, async () =>
-                this.api.saveEditedImageOver(
-                    item.path,
-                    await this.encode(item, result),
-                    this.session,
-                    force ? '*' : access.version,
-                ),
-            );
-            if (!isSavedImage(saved)) {
-                this.toasts.error(notSavedToast(saved.detail));
-                return;
-            }
-            this.store.applySaved(item.path, {
-                size: saved.size,
-                modified: saved.modified,
-                width: saved.width,
-                height: saved.height,
-            });
-            this.history.clear();
-            this.close();
-            this.toasts.success(savedOverToast(item.name, saved, saved.size, access.permanent), { timeout: 8000 });
-        } catch (error) {
-            if (error instanceof ApiError && error.status === 412) {
-                if (confirm(changedElsewhereQuestion())) await this.saveOver(true);
-            } else this.toasts.error(notSavedToast((error as Error).message));
-        }
-    }
-
     protected onKeydown(event: KeyboardEvent): void {
         if (runEditorKey(event, this.keyActions)) event.preventDefault();
         // The listing page's own shortcuts are for the page under the editor.
@@ -357,10 +307,6 @@ export class ImageEditorDialog {
         this.textLayer()?.commit();
         this.applyCrop();
         return this.operations().length ? this.result : null;
-    }
-
-    private encode(item: LibraryItem, result: HTMLCanvasElement): Promise<Blob> {
-        return encode(result, outputType(item.name), this.config.config()?.editor?.quality ?? 92);
     }
 
     private confirmDiscard(): boolean {

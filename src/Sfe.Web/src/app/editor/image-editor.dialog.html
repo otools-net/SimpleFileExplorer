@@ -46,7 +46,7 @@
                 i18n-title
                 data-save="copy"
                 [disabled]="!dirty() || saving()"
-                (click)="save()"
+                (click)="saves.copy()"
                 i18n
                 >Save a copy</button
             >
@@ -57,7 +57,7 @@
                 data-save="over"
                 [sfeBusy]="saving()"
                 [disabled]="!dirty() || saving()"
-                (click)="saveOver()"
+                (click)="saves.over()"
                 i18n
                 >Save</button
             >
@@ -70,7 +70,7 @@
                 data-save="copy"
                 [sfeBusy]="saving()"
                 [disabled]="!dirty() || saving()"
-                (click)="save()"
+                (click)="saves.copy()"
                 i18n
                 >Save a copy</button
             >
