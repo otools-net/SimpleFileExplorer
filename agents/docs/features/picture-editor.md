@@ -1,6 +1,7 @@
 # Picture editor
 
-Code: client `src/app/editor/` (`ImageEditorDialog`, `edits.ts`, `crop.ts`); server
+Code: client `src/app/editor/` (`ImageEditorDialog`, `edits.ts`, `crop.ts`, the crop tool in `crop-tool.ts`,
+`crop-frame.component.ts`, `crop-panel.component.ts`); server
 `src/Sfe.Core/Editing/EditedImages.cs`, `Sfe.Api/Endpoints/Viewers/EditorEndpoints.cs` (`POST` / `PUT
 api/editor/images`, `GET api/editor/images/access`). Tests: `EditorTests`, `image-editor.dialog.spec.ts`.
 

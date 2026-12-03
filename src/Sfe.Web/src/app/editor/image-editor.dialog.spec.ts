@@ -466,7 +466,7 @@ describe('ViewerComponent › Edit', () => {
         expect(await editButton(element)).toBeNull();
     });
 
-    it('greys it out without the right, as the listing does, and hides it from a server without the editor', async () => {
+    it('greys it out without the right, as the listing does; hides it from a server without editor', async () => {
         const without = await viewer(ALL_RIGHTS.filter((r) => r !== 'files.edit'));
         without.fixture.componentInstance.open(item('Media/photo.jpg', { kind: 'image' }));
         await settle();

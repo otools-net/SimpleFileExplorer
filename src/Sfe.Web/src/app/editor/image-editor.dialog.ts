@@ -5,13 +5,10 @@ import { ConfigService } from '../core/config.service';
 import { LibraryItem } from '../core/models/models';
 import { EditedImageAccess, isSavedImage } from './editor.models';
 import {
-    aspectHint,
     cannotOpenText,
     changedElsewhereQuestion,
-    cropFields,
     destinationLine,
     discardQuestion,
-    flipHint,
     notSavedToast,
     overwriteHint,
     savedCopyToast,
@@ -24,17 +21,9 @@ import { BusyDirective, whileBusy } from '../shared/busy.directive';
 import { IconComponent } from '../shared/icon.component';
 import { registerDialog } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
-import {
-    ASPECTS,
-    aspectRatio,
-    clampRect,
-    flipAspect,
-    largestAround,
-    fitAspect,
-    fullRect,
-    HANDLES,
-    sameRect,
-} from './crop';
+import { CropFrameComponent } from './crop-frame.component';
+import { CropPanelComponent } from './crop-panel.component';
+import { CropTool } from './crop-tool';
 import {
     describeEdit,
     EDITOR_TOOLS,
@@ -44,11 +33,9 @@ import {
     encode,
     outputType,
     PICTURE_LOADER,
-    Rect,
     renderEdits,
     Size,
 } from './edits';
-import { CropFrameDrag } from './crop-frame-drag';
 
 /**
  * The picture editor, over the viewer: the edits (EDIT_KINDS, one tool each) apply in turn to the original, each one
@@ -60,7 +47,7 @@ import { CropFrameDrag } from './crop-frame-drag';
  */
 @Component({
     selector: 'sfe-image-editor',
-    imports: [BusyDirective, IconComponent],
+    imports: [BusyDirective, IconComponent, CropFrameComponent, CropPanelComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './image-editor.dialog.html',
 })
@@ -73,14 +60,10 @@ export class ImageEditorDialog {
 
     private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
     private readonly canvasHost = viewChild.required<ElementRef<HTMLElement>>('canvasHost');
-    private readonly cropLayer = viewChild<ElementRef<HTMLElement>>('cropLayer');
 
     private readonly canvasReadable = canvasCheck();
     protected readonly tools = EDITOR_TOOLS;
-    protected readonly handles = HANDLES;
-    protected readonly aspects = ASPECTS;
     protected readonly describe = describeEdit;
-    protected readonly cropFields = cropFields();
 
     protected readonly item = signal<LibraryItem | null>(null);
     /** The original, decoded; null while loading. */
@@ -91,46 +74,30 @@ export class ImageEditorDialog {
     /** The size of the picture with the edits applied (what the tools work on). */
     protected readonly size = signal<Size>({ width: 0, height: 0 });
     protected readonly activeTool = signal<EditKindName | null>('crop');
-    protected readonly crop = signal<Rect>({ x: 0, y: 0, width: 0, height: 0 });
-    protected readonly aspect = signal('free');
+    /** The crop frame, its ratio and its numbers. */
+    protected readonly cropTool = new CropTool({ size: () => this.size(), active: () => this.activeTool() === 'crop' });
     protected readonly saving = signal(false);
     /** The version opened and whether this account may save over it (null: not known, or not allowed). */
     protected readonly access = signal<EditedImageAccess | null>(null);
     /** The picture with the edits applied, shown on the stage. */
     private result: HTMLCanvasElement | null = null;
-    protected readonly frame = new CropFrameDrag({
-        layer: () => this.cropLayer()?.nativeElement,
-        size: () => this.size(),
-        crop: this.crop,
-        ratio: () => this.ratio(),
-    });
     /** The editing session of the picture opened: its first save over it keeps the version before in the trash. */
     private session = '';
     /** Loads of pictures opened before the current one are dropped. */
     private generation = 0;
 
-    /** The current ratio the other way round (16:9 → 9:16); null without one. */
-    protected readonly flipped = computed(() => flipAspect(this.aspect()));
-    protected readonly isPortrait = computed(() => {
-        const ratio = aspectRatio(this.aspect(), this.size());
-        return ratio !== null && ratio < 1;
-    });
-
     /** The crop frame leaves part of the picture out: Save applies it first. */
-    protected readonly pendingCrop = computed(
-        () => this.activeTool() === 'crop' && this.size().width > 0 && !sameRect(this.crop(), fullRect(this.size())),
-    );
+    protected readonly pendingCrop = this.cropTool.pending;
     protected readonly dirty = computed(() => this.operations().length > 0 || this.pendingCrop());
     protected readonly subtitle = computed(() => {
         const picture = this.picture();
         if (!picture) return '';
         const original = { width: picture.naturalWidth, height: picture.naturalHeight };
-        const edited = this.pendingCrop() ? this.crop() : this.size();
+        const edited = this.pendingCrop() ? this.cropTool.crop() : this.size();
         return sizeLine(original, this.dirty() ? edited : null);
     });
     protected readonly canOverwrite = computed(() => this.access()?.overwrite === true);
     protected readonly overwriteHint = computed(() => overwriteHint(this.access()?.permanent === true));
-    protected readonly flipHint = computed(() => flipHint(this.flipped(), this.isPortrait()));
     protected readonly destination = computed(() =>
         destinationLine(
             this.config.config()?.editor?.outputFolder || null,
@@ -153,7 +120,7 @@ export class ImageEditorDialog {
         this.operations.set([]);
         this.size.set({ width: 0, height: 0 });
         this.activeTool.set('crop');
-        this.aspect.set('free');
+        this.cropTool.aspect.set('free');
         this.result = null;
         this.access.set(null);
         this.session = editingSession();
@@ -191,7 +158,7 @@ export class ImageEditorDialog {
 
     protected useTool(tool: EditKindName): void {
         this.activeTool.set(tool);
-        this.crop.set(fitAspect(fullRect(this.size()), this.ratio(), this.size()));
+        this.cropTool.frameAll();
     }
 
     /** Back to the picture before the last edit. */
@@ -202,51 +169,10 @@ export class ImageEditorDialog {
     }
 
     protected applyCrop(): void {
-        if (!this.pendingCrop()) return;
-        this.operations.update((list) => [...list, { kind: 'crop', rect: this.crop() }]);
+        const crop = this.cropTool.operation();
+        if (!crop) return;
+        this.operations.update((list) => [...list, crop]);
         this.render();
-    }
-
-    protected resetCrop(): void {
-        this.crop.set(fullRect(this.size()));
-    }
-
-    /** A ratio picked: the largest frame of that shape, around the centre of the current one (Free keeps the frame). */
-    protected setAspect(id: string): void {
-        this.aspect.set(id);
-        this.crop.set(largestAround(this.crop(), aspectRatio(id, this.size()), this.size()));
-    }
-
-    /** The same ratio, between landscape and portrait (16:9 ↔ 9:16), the frame keeping its centre. */
-    protected flipAspect(): void {
-        const flipped = this.flipped();
-        if (flipped) this.setAspect(flipped);
-    }
-
-    /** The shape drawn on a ratio's button (CSS aspect-ratio); the free one is square, dashed. */
-    protected shapeOf(id: string): number {
-        return aspectRatio(id, this.size().width ? this.size() : { width: 1, height: 1 }) ?? 1;
-    }
-
-    protected aspectHint([id, label]: [string, string]): string {
-        return aspectHint(id, label, this.size());
-    }
-
-    /** A number typed for the frame: the others follow the aspect ratio and the picture's edges. */
-    protected setCropField(field: keyof Rect, text: string): void {
-        const value = Number(text);
-        const current = this.crop();
-        if (text.trim() === '' || !Number.isFinite(value)) {
-            this.crop.set({ ...current });
-            return;
-        }
-        const ratio = this.ratio();
-        const next = { ...current, [field]: value };
-        if (ratio && field === 'width') next.height = value / ratio;
-        else if (ratio && field === 'height') next.width = value * ratio;
-        this.crop.set(
-            ratio ? fitAspect(clampRect(next, this.size()), ratio, this.size()) : clampRect(next, this.size()),
-        );
     }
 
     /** Saves the edited picture as a new file. */
@@ -332,26 +258,18 @@ export class ImageEditorDialog {
 
     protected onClose(): void {
         ++this.generation;
-        this.frame.cancel();
+        this.cropTool.frame.cancel();
         this.picture.set(null);
         this.operations.set([]);
         this.result = null;
         this.canvasHost().nativeElement.replaceChildren();
     }
 
-    protected percent(value: number, total: number): number {
-        return total ? (value / total) * 100 : 0;
-    }
-
-    protected valueOf(event: Event): string {
-        return (event.target as HTMLInputElement | HTMLSelectElement).value;
-    }
-
     /** A letter alone: X turns a crop's ratio round (crop tool, a ratio that can), another letter picks its tool. */
     private letterKey(event: KeyboardEvent, key: string): void {
-        if (key === 'x' && this.activeTool() === 'crop' && this.flipped()) {
+        if (key === 'x' && this.activeTool() === 'crop' && this.cropTool.flipped()) {
             event.preventDefault();
-            this.flipAspect();
+            this.cropTool.flipAspect();
             return;
         }
         const tool = this.tools.find((t) => t.key.toLowerCase() === key);
@@ -376,10 +294,6 @@ export class ImageEditorDialog {
         return !this.dirty() || this.saving() || confirm(discardQuestion());
     }
 
-    private ratio(): number | null {
-        return aspectRatio(this.aspect(), this.size());
-    }
-
     /** Draws the original with the edits, puts it on the stage, and frames the whole result. */
     private render(): void {
         const picture = this.picture();
@@ -393,6 +307,6 @@ export class ImageEditorDialog {
         }
         this.canvasHost().nativeElement.replaceChildren(this.result);
         this.size.set(editedSize(original, this.operations()));
-        this.crop.set(fitAspect(fullRect(this.size()), this.ratio(), this.size()));
+        this.cropTool.frameAll();
     }
 }

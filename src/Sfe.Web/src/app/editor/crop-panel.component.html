@@ -1,0 +1,81 @@
+<h3 i18n>Crop</h3>
+<div class="aspect-head">
+    <span id="aspect-label" i18n>Aspect ratio</span>
+    <button
+        type="button"
+        class="button small"
+        [disabled]="!ready() || !tool().flipped()"
+        (click)="tool().flipAspect()"
+        [title]="tool().flipHint()"
+    >
+        @if (tool().isPortrait()) {
+        <ng-container i18n>Landscape</ng-container>
+        } @else {
+        <ng-container i18n>Portrait</ng-container>
+        }
+    </button>
+</div>
+<div class="aspect-choices" role="radiogroup" aria-labelledby="aspect-label">
+    @for (choice of aspects; track choice[0]) {
+    <button
+        type="button"
+        role="radio"
+        class="aspect-choice"
+        [attr.aria-checked]="choice[0] === tool().aspect()"
+        [attr.data-aspect]="choice[0]"
+        [disabled]="!ready()"
+        [title]="tool().aspectHint(choice)"
+        (click)="tool().setAspect(choice[0])"
+    >
+        <span
+            class="aspect-shape"
+            [class.free]="choice[0] === 'free'"
+            [class.portrait]="tool().shapeOf(choice[0]) < 1"
+            [style.aspect-ratio]="tool().shapeOf(choice[0])"
+        ></span>
+        <span>{{ choice[1] }}</span>
+    </button>
+    }
+</div>
+<div class="crop-fields">
+    @for (field of fields; track field[0]) {
+    <label class="field">
+        <span>{{ field[1] }}</span>
+        <input
+            type="number"
+            min="0"
+            step="1"
+            [value]="tool().crop()[field[0]]"
+            [disabled]="!ready()"
+            [attr.data-field]="field[0]"
+            (change)="tool().setField(field[0], valueOf($event))"
+        />
+    </label>
+    }
+</div>
+<p class="field-hint" i18n
+    >Drag the frame's sides and corners to size it, drag inside it to move it, or drag outside it to draw a
+    new one. Sizes are in pixels of the picture.</p
+>
+<div class="editor-panel-actions">
+    <button
+        type="button"
+        class="button"
+        title="Put the frame around the whole picture."
+        i18n-title
+        [disabled]="!tool().pending()"
+        (click)="tool().wholePicture()"
+        i18n
+        >Whole picture</button
+    >
+    <button
+        type="button"
+        class="button primary"
+        title="Crop to the frame, then go on editing (Enter)."
+        i18n-title
+        [disabled]="!tool().pending()"
+        (click)="apply.emit()"
+        i18n
+        >Apply</button
+    >
+</div>

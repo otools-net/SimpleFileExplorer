@@ -181,9 +181,11 @@ Desktop                                                  Phone
   picture's full size (not the screen's), and be testable with `fakeCanvases()`. Write the choice under Decisions.
   The steps below are written for own code; with a library C.4–C.6 keep their content, not their code.
   Done 2026-12-03: own code, plus `perfect-freehand` for the pen (see Decisions).
-- [ ] **C.1 Room to grow.** Refactoring only, own commit: `image-editor.dialog.ts` is at 398 lines. The crop tool
+- [x] **C.1 Room to grow.** Refactoring only, own commit: `image-editor.dialog.ts` is at 398 lines. The crop tool
   becomes its own component (frame, ratios, numbers), the dialog keeps the picture, the operations and the saves;
   `EditorTool` gets what a tool declares (its options component, whether it draws on the picture). Specs unchanged.
+  Done 2026-12-03: `CropTool` (crop-tool.ts: frame, ratio, drags, numbers, `operation()`), `CropFrameComponent`,
+  `CropPanelComponent` (both `display: contents`, same DOM as before); the dialog 398 → 312 lines.
 - [ ] **C.2 The new layout**, with Crop alone in it, plus **Redo** (Ctrl+Y, Ctrl+Shift+Z: undone operations kept until
   a new edit) and **zoom** (fit by default; wheel with Ctrl, pinch, +/−, 0 = fit; the picture pans when larger than
   the stage; pointer positions go through one screen → picture-pixel function that crop and every drawing tool use).
