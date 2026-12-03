@@ -19,4 +19,7 @@ Code: `build/build.ps1`, `build/build.sh`, `build/portable/appsettings.json`, `b
 - CI: `.github/workflows/docker-image.yml` runs `build.sh --target linux --skip-tests` (ubuntu) and
   `build.ps1 -Target windows -SkipTests` (windows, Windows PowerShell) on a version tag, after its `test` job, and
   attaches both packages to the GitHub release ([versioning-and-changelog](../development/versioning-and-changelog.md)).
+- Scripts committed from Windows have no executable bit (`100644`), and WSL on `/mnt/c` hides it (every file looks
+  executable): the first CI run failed with "Permission denied" on `make-appimage.sh` (2026-12-03). `build.sh` calls
+  its scripts through `bash`; a new script run directly on Linux also gets `git update-index --chmod=+x <file>`.
 - Version in package names: [app-version.md](../architecture/app-version.md).

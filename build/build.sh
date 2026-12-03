@@ -69,11 +69,11 @@ if [ "$TARGET" = linux ] || [ "$TARGET" = all ]; then
     PUBLISH="$(publish linux-x64)"
     APPIMAGE="$ARTIFACTS/SFE-$VERSION-x86_64.AppImage"
     echo "==> AppImage"
-    "$REPO/build/linux/make-appimage.sh" "$PUBLISH" "$APPIMAGE" "$VERSION"
+    bash "$REPO/build/linux/make-appimage.sh" "$PUBLISH" "$APPIMAGE" "$VERSION"
     RESULTS+=("$APPIMAGE")
     if [ "$SKIP_SMOKE" = 0 ]; then
         echo "==> Smoke test AppImage"
-        "$REPO/build/linux/smoke-test.sh" "$APPIMAGE"
+        bash "$REPO/build/linux/smoke-test.sh" "$APPIMAGE"
     fi
 fi
 
