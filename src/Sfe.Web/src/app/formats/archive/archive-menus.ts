@@ -27,6 +27,11 @@ export function newTabEntry(href: string): MenuEntry {
     };
 }
 
+/** Extract…: the entry shown, or the archive (`title` says which), taken out into a folder of the library. */
+export function extractEntry(title: string, run: () => void): MenuEntry {
+    return { id: 'extract', label: archiveTexts.extract(), icon: 'extract', title, run };
+}
+
 /** Download: an entry's data saved, from `href`. */
 export function downloadEntry(href: string): MenuEntry {
     return {

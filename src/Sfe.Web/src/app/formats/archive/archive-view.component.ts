@@ -32,7 +32,7 @@ import { ArchivePasswordComponent } from './archive-password.component';
 import { archiveTexts, entryHint, entrySize, entrySizeHint, folderCounts, foundStatus } from './archive-texts';
 import { entryIcon, entryPath, entryUrl, entryWhere } from './archive-entries';
 import { ArchiveFind } from './archive-find';
-import { downloadEntry, newTabEntry, rowMenuEntries, rowMenuTarget, stepEntry } from './archive-menus';
+import { downloadEntry, extractEntry, newTabEntry, rowMenuEntries, rowMenuTarget, stepEntry } from './archive-menus';
 import { ArchiveEntryViewer } from './archive-entry-viewer';
 import { extractEntryChoice, extractFolderChoice } from './archive-extract';
 import { ArchiveFolders } from './archive-folders';
@@ -225,13 +225,7 @@ export class ArchiveViewComponent {
     protected readonly findTyped = (text: string): void => this.find.typed(text);
     /** This folder only, or the whole archive: what is typed is looked for again at once. */
     protected readonly toggleFindHere = (text: string): void => this.find.toggleHere(text);
-    protected readonly extractEntry = (): MenuEntry => ({
-        id: 'extract',
-        label: archiveTexts.extract(),
-        icon: 'extract',
-        title: this.extractTitle(),
-        run: () => this.extractShown(),
-    });
+    protected readonly extractEntry = (): MenuEntry => extractEntry(this.extractTitle(), () => this.extractShown());
     /** Back to the document whose link opened it, else to the list as it was, the entry's row selected. */
     protected readonly closeEntry = (): void => this.viewer.close();
     /** The row of the next entry shown in place, before (-1) or after (1) the one shown; null at an end. */
