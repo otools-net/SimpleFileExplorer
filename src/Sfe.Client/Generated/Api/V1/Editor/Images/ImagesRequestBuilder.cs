@@ -28,7 +28,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Editor.Images
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ImagesRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/editor/images{?path*,session*}", pathParameters)
+        public ImagesRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/editor/images{?path*,place*,session*}", pathParameters)
         {
         }
         /// <summary>
@@ -36,11 +36,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Editor.Images
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ImagesRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/editor/images{?path*,session*}", rawUrl)
+        public ImagesRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/editor/images{?path*,place*,session*}", rawUrl)
         {
         }
         /// <summary>
-        /// The body is the edited picture itself, as the web client&apos;s editor encoded it: JPEG, PNG or WebP (at most200 MB; the format is read from its bytes, not from `Content-Type`).`path` is the original. The new file goes to `Editor:OutputFolder` under the original&apos;s own folders(`Photos/2024/beach.jpg` → `Edited/Photos/2024/beach.jpg`), or next to the original as`beach (edited).jpg` when the setting is empty or the original is already in that folder. An existingname gets ` (2)`, ` (3)`... The file is indexed at once. Answers 201 with its path and size in pixels.
+        /// The body is the edited picture itself, as the web client&apos;s editor encoded it: JPEG, PNG or WebP (at most200 MB; the format is read from its bytes, not from `Content-Type`).`path` is the original. With `place=output` (the default), the new file goes to `Editor:OutputFolder`under the original&apos;s own folders (`Photos/2024/beach.jpg` → `Edited/Photos/2024/beach.jpg`), or next tothe original as `beach (edited).jpg` when the setting is empty or the original is already in that folder.With `place=beside`, it goes next to the original. An existing name gets ` (2)`, ` (3)`... The file isindexed at once. Answers 201 with its path and size in pixels.
         /// </summary>
         /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.EditedImage"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -81,7 +81,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Editor.Images
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.SavedImage>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.SavedImage.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// The body is the edited picture itself, as the web client&apos;s editor encoded it: JPEG, PNG or WebP (at most200 MB; the format is read from its bytes, not from `Content-Type`).`path` is the original. The new file goes to `Editor:OutputFolder` under the original&apos;s own folders(`Photos/2024/beach.jpg` → `Edited/Photos/2024/beach.jpg`), or next to the original as`beach (edited).jpg` when the setting is empty or the original is already in that folder. An existingname gets ` (2)`, ` (3)`... The file is indexed at once. Answers 201 with its path and size in pixels.
+        /// The body is the edited picture itself, as the web client&apos;s editor encoded it: JPEG, PNG or WebP (at most200 MB; the format is read from its bytes, not from `Content-Type`).`path` is the original. With `place=output` (the default), the new file goes to `Editor:OutputFolder`under the original&apos;s own folders (`Photos/2024/beach.jpg` → `Edited/Photos/2024/beach.jpg`), or next tothe original as `beach (edited).jpg` when the setting is empty or the original is already in that folder.With `place=beside`, it goes next to the original. An existing name gets ` (2)`, ` (3)`... The file isindexed at once. Answers 201 with its path and size in pixels.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -128,7 +128,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Editor.Images
             return new global::Otools.Net.Sfe.Client.Generated.Api.V1.Editor.Images.ImagesRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// The body is the edited picture itself, as the web client&apos;s editor encoded it: JPEG, PNG or WebP (at most200 MB; the format is read from its bytes, not from `Content-Type`).`path` is the original. The new file goes to `Editor:OutputFolder` under the original&apos;s own folders(`Photos/2024/beach.jpg` → `Edited/Photos/2024/beach.jpg`), or next to the original as`beach (edited).jpg` when the setting is empty or the original is already in that folder. An existingname gets ` (2)`, ` (3)`... The file is indexed at once. Answers 201 with its path and size in pixels.
+        /// The body is the edited picture itself, as the web client&apos;s editor encoded it: JPEG, PNG or WebP (at most200 MB; the format is read from its bytes, not from `Content-Type`).`path` is the original. With `place=output` (the default), the new file goes to `Editor:OutputFolder`under the original&apos;s own folders (`Photos/2024/beach.jpg` → `Edited/Photos/2024/beach.jpg`), or next tothe original as `beach (edited).jpg` when the setting is empty or the original is already in that folder.With `place=beside`, it goes next to the original. An existing name gets ` (2)`, ` (3)`... The file isindexed at once. Answers 201 with its path and size in pixels.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class ImagesRequestBuilderPostQueryParameters 
@@ -144,6 +144,19 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Editor.Images
             #pragma warning disable CS1591
             [QueryParameter("path")]
             public string Path { get; set; }
+            #pragma warning restore CS1591
+#endif
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            #pragma warning disable CS1591
+            [QueryParameter("place")]
+            public string? Place { get; set; }
+            #pragma warning restore CS1591
+#nullable restore
+#else
+            #pragma warning disable CS1591
+            [QueryParameter("place")]
+            public string Place { get; set; }
             #pragma warning restore CS1591
 #endif
         }

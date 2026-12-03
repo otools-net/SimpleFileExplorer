@@ -20,26 +20,27 @@ export function sizeLine(original: Size, edited: Size | null): string {
 /** The hint of Save, when it writes over the original. `permanent`: this space keeps no previous version. */
 export function overwriteHint(permanent: boolean): string {
     return permanent
-        ? $localize`Save the edits over the original picture. This space keeps no previous version (Ctrl+S).`
-        : $localize`Save the edits over the original picture. The version before goes to the trash (Ctrl+S).`;
+        ? $localize`Save the edits over the original picture. This space keeps no previous version (Ctrl+Shift+S).`
+        : $localize`Save the edits over the original picture. The version before goes to the trash (Ctrl+Shift+S).`;
 }
 
 /**
- * Where the editor saves, under its buttons: a copy goes to `folder` (Administration › Media › Picture editor) or
- * next to the original; with `overwrite`, Save writes over the original too.
+ * Where the editor saves, in its status bar: a copy goes to `folder` (Administration › Media › Picture editor) or
+ * next to the original, or the person chooses between both (`choice`); with `overwrite`, Save writes over the
+ * original too.
  */
-export function destinationLine(folder: string | null, overwrite: boolean, permanent: boolean): string {
-    if (!overwrite)
-        return folder
-            ? $localize`Saved as a new file in “${folder}:folder:”, in the same folders as the original.`
-            : $localize`Saved as a new file next to the original, with “(edited)” in its name.`;
+export function destinationLine(folder: string | null, overwrite: boolean, permanent: boolean, choice = false): string {
+    const copy = choice
+        ? $localize`Save a copy asks where the new file goes: in “${folder}:folder:”, in the same folders as the \
+original, or next to the original.`
+        : folder
+          ? $localize`Save a copy makes a new file in “${folder}:folder:”, in the same folders as the original.`
+          : $localize`Save a copy makes a new file next to the original, with “(edited)” in its name.`;
+    if (!overwrite) return copy;
     const over = permanent
         ? $localize`Save writes over the original.`
         : $localize`Save writes over the original, and the version before goes to the trash.`;
-    const copy = folder
-        ? $localize`Save a copy makes a new file in “${folder}:folder:”, in the same folders as the original.`
-        : $localize`Save a copy makes a new file next to the original, with “(edited)” in its name.`;
-    return `${over} ${copy}`;
+    return `${copy} ${over}`;
 }
 
 /** The hint of an aspect ratio's button; `size` is the picture's (0 × 0 while it loads). */

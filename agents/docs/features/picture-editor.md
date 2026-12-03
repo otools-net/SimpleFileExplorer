@@ -43,6 +43,13 @@ api/editor/images`, `GET api/editor/images/access`). Tests: `EditorTests`, `imag
   3 px emits `grabbed` so the dialog renders without the edit (`render(hidden)`), previews it on its canvas, emits
   `dropped` on the lift). Handles work only on the edit already selected. Selecting adopts its colour and width
   (`DrawTool.adopt`). `render` resets the crop frame and the zoom only when the picture's size changed.
+- **Where a copy goes** (plan C.8, decision D9): `POST api/editor/images?place=output|beside` (`EditedImagePlace`;
+  left out = output, as before: older clients and `Sfe.Client` unchanged; another word: 400). `GET …/access` adds
+  `copyPlaces` (`EditedImageCopyPlaces`: `outputFolder`, null when it is the picture's own folder, and whether the
+  account may write in each: `files.edit` there, a folder SFE writes to). The client (`copy-places.ts`): Save a copy is
+  the primary button; with two places it opens the app's menu (`ContextMenu.toggle`, kind `overflow`) with both, the
+  last chosen first (`sfe.editor.copyPlace`), greyed with a reason; Ctrl+S saves where the last copy went
+  (`quickCopyPlace`), Ctrl+Shift+S over the original. Saves live in `EditorSaving` (`editor-saving.ts`).
 - **Menu entry**: "Edit picture…" (`editPicture`, icon `edit`; was "Crop…", decision D7).
 - **What is sent is spooled to a file** of the work folder (`EditedImages.SpoolFolder`, `editor/`, `DeleteOnClose`),
   checked and copied from there, never held in memory whole (first audit #9, plan 6.2); saving over goes through

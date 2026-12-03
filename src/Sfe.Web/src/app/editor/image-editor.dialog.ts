@@ -22,6 +22,7 @@ import { EditorZoom } from './editor-zoom';
 
 import { ToastService } from '../core/feedback/toast.service';
 import { BusyDirective } from '../shared/busy.directive';
+import { ContextMenu } from '../menus/context-menu';
 import { IconComponent } from '../shared/icon.component';
 import { registerDialog } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
@@ -29,6 +30,7 @@ import { CropFrameComponent } from './crop-frame.component';
 import { CropPanelComponent } from './crop-panel.component';
 import { CropTool } from './crop-tool';
 import { EditorSaving } from './editor-saving';
+import { copyChoices, quickCopyPlace } from './copy-places';
 import { TurnPanelComponent } from './turn-panel.component';
 import { DrawLayerComponent } from './draw-layer.component';
 import { DrawOptionsComponent } from './draw-options.component';
@@ -78,6 +80,7 @@ export class ImageEditorDialog {
     private readonly config = inject(ConfigService);
     private readonly toasts = inject(ToastService);
     private readonly loadPicture = inject(PICTURE_LOADER);
+    private readonly menu = inject(ContextMenu);
     private readonly destroyRef = inject(DestroyRef);
     private readonly injector = inject(Injector);
 
@@ -153,7 +156,8 @@ export class ImageEditorDialog {
     /** What the editor's keys run (`runEditorKey`). */
     private readonly keyActions: EditorKeyActions = {
         ready: () => Boolean(this.picture()),
-        save: (copy) => void (this.canOverwrite() && !copy ? this.saves.over() : this.saves.copy()),
+        // Ctrl+S: a copy, where the last one went; Ctrl+Shift+S: over the original, when it may be.
+        save: (shift) => void (shift && this.canOverwrite() ? this.saves.over() : this.quickCopy()),
         undo: () => this.undo(),
         redo: () => this.redo(),
         pendingCrop: () => this.pendingCrop(),
@@ -180,9 +184,10 @@ export class ImageEditorDialog {
     protected readonly overwriteHint = computed(() => overwriteHint(this.access()?.permanent === true));
     protected readonly destination = computed(() =>
         destinationLine(
-            this.config.config()?.editor?.outputFolder || null,
+            this.access()?.copyPlaces?.outputFolder ?? (this.config.config()?.editor?.outputFolder || null),
             this.canOverwrite(),
             this.access()?.permanent === true,
+            Boolean(this.access()?.copyPlaces?.outputFolder),
         ),
     );
 
@@ -278,6 +283,22 @@ export class ImageEditorDialog {
         if (!crop) return;
         this.history.add(crop);
         this.render();
+    }
+
+    /** Save a copy: there at once with one place, else the choice of the two, the last one chosen first. */
+    protected chooseCopy(button: HTMLElement): void {
+        const choices = copyChoices(this.access()?.copyPlaces, (place) => void this.saves.copy(place));
+        if (!choices) void this.saves.copy();
+        else
+            this.menu.toggle(
+                { kind: 'overflow', key: 'editor-copy', name: button.textContent ?? '', entries: () => choices },
+                button,
+            );
+    }
+
+    /** Ctrl+S: a copy where the last one went (or the one place this account may write to). */
+    private quickCopy(): void {
+        void this.saves.copy(quickCopyPlace(this.access()?.copyPlaces) ?? undefined);
     }
 
     protected onKeydown(event: KeyboardEvent): void {

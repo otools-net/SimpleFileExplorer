@@ -226,7 +226,7 @@ Desktop                                                  Phone
   canvas-refused path still checked first (manual Firefox check of the note), then this plan deleted
   (once A, B, D and E are done too).
 
-- [ ] **C.8 "Save a copy" first, asking where (D9).** May be taken any time after C.1. "Save a copy" becomes the
+- [x] **C.8 "Save a copy" first, asking where (D9).** May be taken any time after C.1. "Save a copy" becomes the
   primary button and Ctrl+S; "Save" (over the original) the second one, Ctrl+Shift+S, still only for those who may
   replace the file. Save a copy opens a small choice: **the editor's folder** (`Editor:OutputFolder`, its path shown)
   or **the same folder as the picture** (saved as `name (edited).ext`), the last choice remembered per browser and
@@ -239,6 +239,9 @@ Desktop                                                  Phone
   `Sfe.Client` updated ([api-versioning](api-versioning.md)), no database change. Tests: `EditorTests` (both places,
   refused folder, default unchanged; Linux run), dialog spec, e2e on phones. Docs: `picture-editor.md` (saving, the
   keys table changes), the `editor.outputFolder` setting's hint.
+
+  Done 2026-12-03: `EditedImagePlace`, `copyPlaces`, `copy-places.ts`; the saves moved to `EditorSaving` first
+  (refactoring commit); the OpenAPI baseline and the generated client follow.
 
 Kept out: resize, brightness / contrast / filters, eraser and fill bucket (they need pixel work, not shapes), layers,
 blur / pixelate to hide parts (worth its own step later: it is what people annotate screenshots for).

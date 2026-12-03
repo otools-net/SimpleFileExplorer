@@ -303,7 +303,8 @@ describe('ImageEditorDialog', () => {
         await settle(10);
 
         expect(HTMLCanvasElement.prototype.toBlob).toHaveBeenCalledWith(expect.any(Function), 'image/jpeg', 0.92);
-        expect(api.saveEditedImage).toHaveBeenCalledWith('Media/photo.jpg', expect.any(Blob));
+        // A server that doesn't list the places: one place, no question, the server's default.
+        expect(api.saveEditedImage).toHaveBeenCalledWith('Media/photo.jpg', expect.any(Blob), undefined);
         const sent = api.saveEditedImage.mock.calls[0][1];
         expect(await sent.text()).toBe('1000x800');
         expect(dialog().open).toBe(false);
@@ -360,7 +361,7 @@ describe('ImageEditorDialog', () => {
         ).toEqual(['“photo.jpg” saved (1000 × 3000, 2 KB). The version before is in the trash.']);
     });
 
-    it('asks before saving over a picture changed meanwhile; Ctrl+Shift+S saves a copy', async () => {
+    it('asks before saving over a picture changed meanwhile (Ctrl+Shift+S); Ctrl+S saves a copy', async () => {
         await setUp();
         api.editedImageAccess.mockResolvedValue({ version: 'v1', overwrite: true, permanent: false });
         api.saveEditedImageOver.mockRejectedValueOnce(new ApiError(412, 'Changed')).mockResolvedValueOnce({
@@ -376,7 +377,9 @@ describe('ImageEditorDialog', () => {
         await open();
         await setField('width', '1000');
 
-        dialog().dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true }));
+        dialog().dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'S', ctrlKey: true, shiftKey: true, bubbles: true }),
+        );
         await settle(10);
 
         expect(confirm).toHaveBeenCalledWith(
@@ -387,9 +390,7 @@ describe('ImageEditorDialog', () => {
 
         await open();
         await setField('width', '1000');
-        dialog().dispatchEvent(
-            new KeyboardEvent('keydown', { key: 'S', ctrlKey: true, shiftKey: true, bubbles: true }),
-        );
+        dialog().dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true }));
         await settle(10);
         expect(api.saveEditedImage).toHaveBeenCalledTimes(1);
     });
@@ -402,7 +403,9 @@ describe('ImageEditorDialog', () => {
 
         expect(button('Save')).toBeUndefined();
         expect(button('Save a copy').classList).toContain('primary');
-        expect(element.querySelector('.editor-destination')!.textContent).toContain('Saved as a new file in “Edited”');
+        expect(element.querySelector('.editor-destination')!.textContent).toContain(
+            'Save a copy makes a new file in “Edited”',
+        );
     });
 
     it('stays open with the edits when the save fails', async () => {

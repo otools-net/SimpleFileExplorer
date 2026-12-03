@@ -235,6 +235,46 @@ public sealed class EditorTests
     }
 
     [TestMethod]
+    public async Task ACopyGoesNextToTheOriginalWhenAsked()
+    {
+        var factory = Factory();
+        var admin = await ApiClients.SetUpAsync(factory, TestContext.CancellationToken);
+
+        var access = await GetAsync<EditedImageAccess>(admin, $"{V1}/editor/images/access?path=Media/photo.jpg");
+        using var beside = await PostImageAsync(admin, "Media/photo.jpg", Jpeg(30, 20), "beside");
+        var image = await beside.Content.ReadFromJsonAsync<EditedImage>(Json, TestContext.CancellationToken);
+        using var output = await PostImageAsync(admin, "Media/photo.jpg", Jpeg(30, 20), "output");
+        using var wrong = await PostImageAsync(admin, "Media/photo.jpg", Jpeg(30, 20), "elsewhere");
+
+        Assert.AreEqual(new EditedImageCopyPlaces("Edited/Media", Output: true, Beside: true), access.CopyPlaces);
+        Assert.AreEqual(HttpStatusCode.Created, beside.StatusCode);
+        Assert.AreEqual("Media/photo (edited).jpg", image!.Path);
+        Assert.AreEqual(HttpStatusCode.Created, output.StatusCode);
+        Assert.IsTrue(File.Exists(_library.FullPath("Edited/Media/photo.jpg")));
+        Assert.AreEqual(HttpStatusCode.BadRequest, wrong.StatusCode);
+    }
+
+    [TestMethod]
+    public async Task APictureInTheOutputFolderHasOnePlaceForItsCopy()
+    {
+        var factory = Factory();
+        var admin = await ApiClients.SetUpAsync(factory, TestContext.CancellationToken);
+        Directory.CreateDirectory(_library.FullPath("Edited/Media"));
+        await File.WriteAllBytesAsync(
+            _library.FullPath("Edited/Media/photo.jpg"),
+            Jpeg(30, 20),
+            TestContext.CancellationToken
+        );
+
+        var access = await GetAsync<EditedImageAccess>(
+            admin,
+            $"{V1}/editor/images/access?path=Edited/Media/photo.jpg"
+        );
+
+        Assert.AreEqual(new EditedImageCopyPlaces(null, Output: true, Beside: true), access.CopyPlaces);
+    }
+
+    [TestMethod]
     public async Task GuestsAndAccountsWithoutTheRightCannotSave()
     {
         var factory = Factory();
@@ -612,12 +652,18 @@ public sealed class EditorTests
         return factory;
     }
 
-    private Task<HttpResponseMessage> PostImageAsync(HttpClient client, string path, byte[] content)
+    private Task<HttpResponseMessage> PostImageAsync(
+        HttpClient client,
+        string path,
+        byte[] content,
+        string? place = null
+    )
     {
         var body = new ByteArrayContent(content);
         body.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+        var where = place is null ? "" : $"&place={place}";
         return client.PostAsync(
-            $"{V1}/editor/images?path={Uri.EscapeDataString(path)}",
+            $"{V1}/editor/images?path={Uri.EscapeDataString(path)}{where}",
             body,
             TestContext.CancellationToken
         );

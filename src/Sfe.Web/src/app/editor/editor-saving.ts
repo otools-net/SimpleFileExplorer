@@ -8,6 +8,7 @@ import { whileBusy } from '../shared/busy.directive';
 import { EditedImageAccess, isSavedImage } from './editor.models';
 import { changedElsewhereQuestion, notSavedToast, savedCopyToast, savedOverToast } from './editor-texts';
 import { encode, outputType } from './edits';
+import { CopyPlace, rememberCopyPlace } from './copy-places';
 
 /** What saving reads of the picture editor, and what it tells it. */
 export interface EditorSavingHost {
@@ -38,14 +39,15 @@ export class EditorSaving {
         private readonly host: EditorSavingHost,
     ) {}
 
-    /** Saves the edited picture as a new file. */
-    async copy(): Promise<void> {
+    /** Saves the edited picture as a new file, in `place` (the server's default without one), remembered. */
+    async copy(place?: CopyPlace): Promise<void> {
         const item = this.host.item();
         const result = this.host.edited();
         if (!item || !result) return;
+        if (place) rememberCopyPlace(place);
         try {
             const saved = await whileBusy(this.saving, async () =>
-                this.api.saveEditedImage(item.path, await this.encode(item, result)),
+                this.api.saveEditedImage(item.path, await this.encode(item, result), place),
             );
             this.host.saved();
             this.toasts.success(savedCopyToast(saved.path, saved, saved.size), { timeout: 8000 });

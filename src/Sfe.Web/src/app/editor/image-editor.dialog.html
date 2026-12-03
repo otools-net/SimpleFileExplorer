@@ -42,39 +42,28 @@
             <button
                 type="button"
                 class="button"
-                title="Save the edited picture as a new file. The original stays as it is (Ctrl+Shift+S)."
-                i18n-title
-                data-save="copy"
-                [disabled]="!dirty() || saving()"
-                (click)="saves.copy()"
-                i18n
-                >Save a copy</button
-            >
-            <button
-                type="button"
-                class="button primary"
                 [title]="overwriteHint()"
                 data-save="over"
-                [sfeBusy]="saving()"
                 [disabled]="!dirty() || saving()"
                 (click)="saves.over()"
                 i18n
                 >Save</button
             >
-            } @else {
+            }
             <button
+                #copyButton
                 type="button"
                 class="button primary"
                 title="Save the edited picture as a new file. The original stays as it is (Ctrl+S)."
                 i18n-title
                 data-save="copy"
+                aria-haspopup="menu"
                 [sfeBusy]="saving()"
                 [disabled]="!dirty() || saving()"
-                (click)="saves.copy()"
+                (click)="chooseCopy(copyButton)"
                 i18n
                 >Save a copy</button
             >
-            }
             <button
                 type="button"
                 class="icon-button"

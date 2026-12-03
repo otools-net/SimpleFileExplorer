@@ -49,9 +49,24 @@ public sealed class EditedImages(
     /// <param name="sourcePath">The original, relative to the library root.</param>
     /// <param name="content">The edited picture's bytes, as the browser encoded them.</param>
     /// <param name="cancellationToken">Stops the saving.</param>
+    public Task<EditedImageResult> SaveAsync(
+        string? sourcePath,
+        Stream content,
+        CancellationToken cancellationToken = default
+    ) => SaveAsync(sourcePath, content, EditedImagePlace.Output, cancellationToken);
+
+    /// <summary>
+    /// Saves <paramref name="content"/> as the edited version of the picture <paramref name="sourcePath"/>, in
+    /// <paramref name="place"/>.
+    /// </summary>
+    /// <param name="sourcePath">The original, relative to the library root.</param>
+    /// <param name="content">The edited picture's bytes, as the browser encoded them.</param>
+    /// <param name="place">The folder for edited pictures, or next to the original.</param>
+    /// <param name="cancellationToken">Stops the saving.</param>
     public async Task<EditedImageResult> SaveAsync(
         string? sourcePath,
         Stream content,
+        EditedImagePlace place,
         CancellationToken cancellationToken = default
     )
     {
@@ -65,7 +80,7 @@ public sealed class EditedImages(
             return problem;
         var (format, size) = (Detect(buffer)!.Value, ReadSize(buffer)!.Value);
 
-        var folder = TargetFolder(source);
+        var folder = TargetFolder(source, place);
         if (folder is null || !paths.TryResolve(folder, out var folderFull))
         {
             return new(
@@ -223,14 +238,14 @@ public sealed class EditedImages(
 
     /// <summary>
     /// The folder the edited version of <paramref name="source"/> goes to: the original's folders under the output
-    /// folder; the original's own folder when the setting is empty or the original is already in the output folder
-    /// (editing an edited picture again).
+    /// folder; the original's own folder when the setting is empty, when the original is already in the output folder
+    /// (editing an edited picture again), or when <paramref name="place"/> asks for it.
     /// </summary>
-    public string? TargetFolder(string source)
+    public string? TargetFolder(string source, EditedImagePlace place = EditedImagePlace.Output)
     {
         var sourceFolder = ParentOf(source);
         var configured = options.CurrentValue.Editor.OutputFolder;
-        if (string.IsNullOrWhiteSpace(configured))
+        if (place == EditedImagePlace.Beside || string.IsNullOrWhiteSpace(configured))
             return sourceFolder;
 
         var output = LibraryPaths.NormalizeRelative(configured.Trim());

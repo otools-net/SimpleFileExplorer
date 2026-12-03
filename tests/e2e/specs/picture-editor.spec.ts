@@ -28,6 +28,8 @@ test.describe('picture editor', () => {
         await editor.locator('[data-turn="rotate-right"]').tap();
         await expect(editor.locator('.viewer-title span')).toHaveText(/2400 × 1600 → 1600 × 2400|^$/);
         await editor.locator('[data-save="copy"]').tap();
+        // Two places (the folder for edited pictures, next to the original): the first is the editor's folder.
+        await page.locator('.item-menu[role="menu"] [data-entry="copy-output"]').tap();
 
         await expect(page.locator('.toast').last()).toContainText('1600 × 2400');
     });
@@ -57,6 +59,8 @@ test.describe('picture editor', () => {
         expect(pixel[0]).toBeGreaterThan(180);
         expect(pixel[1]).toBeLessThan(90);
         await editor.locator('[data-save="copy"]').tap();
+        // Two places (the folder for edited pictures, next to the original): the first is the editor's folder.
+        await page.locator('.item-menu[role="menu"] [data-entry="copy-output"]').tap();
         await expect(page.locator('.toast').last()).toContainText('2400 × 1600');
     });
 

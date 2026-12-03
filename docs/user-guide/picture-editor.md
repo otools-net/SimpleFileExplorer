@@ -3,7 +3,7 @@
 **Edit picture…** in the viewer's **⋮** menu (or the E key), or in a picture's
 [item menu](managing-files.md#the-item-menu) (right click), opens a picture in the editor, for accounts with the right
 `files.edit`. The result is saved over the original (**Save**), or as a new file, the original left as it is
-(**Save a copy**).
+(**Save a copy**, the main button).
 
 ![The picture editor](../images/image-editor.png)
 
@@ -46,8 +46,8 @@ window scrolls. **Fit** (or the 0 key) makes the whole picture fit the window ag
 | **Redo** | Ctrl+Y or Ctrl+Shift+Z | Makes again the edit that Undo took back, until you make a new edit |
 | −, +, **Fit** | −, +, 0 | Zooms out, zooms in, or fits the picture to the window |
 | **Delete** (select tool) | Delete | Takes the selected shape or text out of the picture |
-| **Save** | Ctrl+S | Saves the result over the original (when you may: see below) |
-| **Save a copy** | Ctrl+S, or Ctrl+Shift+S beside **Save** | Saves the result as a new file |
+| **Save a copy** | Ctrl+S | Saves the result as a new file. It asks where (see below); Ctrl+S saves where the last copy went |
+| **Save** | Ctrl+Shift+S | Saves the result over the original (when you may: see below) |
 | × | Esc | Closes the editor |
 
 ## Rotating and flipping
@@ -125,11 +125,19 @@ good, and `files.createFiles`), with `files.edit` there too. Otherwise **Save a 
 
 ## Where the copy goes
 
-The result is saved in the folder for edited pictures under the original's own folders
-(`Photos/2024/beach.jpg` becomes `Edited/Photos/2024/beach.jpg`), with ` (2)`, ` (3)`... added when that name is
-taken. The folder is set in [Picture editor](../administration/picture-editor.md) (default `Edited`); when it is
-empty, edited pictures go next to their originals as `beach (edited).jpg`. Pictures already in that folder are saved
-next to themselves. The new file is added to the index at once, so search finds it straight away.
+**Save a copy** asks where the new file goes:
+
+- **In the folder for edited pictures**, under the original's own folders (`Photos/2024/beach.jpg` becomes
+  `Edited/Photos/2024/beach.jpg`). The folder is set in [Picture editor](../administration/picture-editor.md)
+  (`Edited` by default).
+- **Next to the original**, as `beach (edited).jpg`.
+
+The place you chose last comes first, and the browser remembers it: Ctrl+S saves there without asking. A place where
+you may not add files is greyed out, and its hint says why. When the folder for edited pictures is empty in the
+settings, or when the picture is already in that folder, there is only one place and the editor doesn't ask.
+
+A name that is taken gets ` (2)`, ` (3)`... added. The new file is added to the index at once, so search finds it
+straight away.
 
 ## Good to know
 

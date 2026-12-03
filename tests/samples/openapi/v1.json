@@ -2848,11 +2848,18 @@
           "Editor"
         ],
         "summary": "Saves an edited picture as a new file of the library; the original is never changed.",
-        "description": "The body is the edited picture itself, as the web client's editor encoded it: JPEG, PNG or WebP (at most\n200 MB; the format is read from its bytes, not from `Content-Type`).\n`path` is the original. The new file goes to `Editor:OutputFolder` under the original's own folders\n(`Photos/2024/beach.jpg` → `Edited/Photos/2024/beach.jpg`), or next to the original as\n`beach (edited).jpg` when the setting is empty or the original is already in that folder. An existing\nname gets ` (2)`, ` (3)`... The file is indexed at once. Answers 201 with its path and size in pixels.",
+        "description": "The body is the edited picture itself, as the web client's editor encoded it: JPEG, PNG or WebP (at most\n200 MB; the format is read from its bytes, not from `Content-Type`).\n`path` is the original. With `place=output` (the default), the new file goes to `Editor:OutputFolder`\nunder the original's own folders (`Photos/2024/beach.jpg` → `Edited/Photos/2024/beach.jpg`), or next to\nthe original as `beach (edited).jpg` when the setting is empty or the original is already in that folder.\nWith `place=beside`, it goes next to the original. An existing name gets ` (2)`, ` (3)`... The file is\nindexed at once. Answers 201 with its path and size in pixels.",
         "operationId": "SaveEditedImage",
         "parameters": [
           {
             "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "place",
             "in": "query",
             "schema": {
               "type": "string"
@@ -14377,7 +14384,8 @@
         "required": [
           "version",
           "overwrite",
-          "permanent"
+          "permanent",
+          "copyPlaces"
         ],
         "type": "object",
         "properties": {
@@ -14388,6 +14396,31 @@
             "type": "boolean"
           },
           "permanent": {
+            "type": "boolean"
+          },
+          "copyPlaces": {
+            "$ref": "#/components/schemas/EditedImageCopyPlaces"
+          }
+        }
+      },
+      "EditedImageCopyPlaces": {
+        "required": [
+          "outputFolder",
+          "output",
+          "beside"
+        ],
+        "type": "object",
+        "properties": {
+          "outputFolder": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "output": {
+            "type": "boolean"
+          },
+          "beside": {
             "type": "boolean"
           }
         }

@@ -32,6 +32,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Changed
 
+- **Save a copy is the picture editor's main button, and it asks where the copy goes**: in the folder for edited
+  pictures or next to the original. The place you chose last comes first, and Ctrl+S saves there without asking.
+  **Save** (over the original) is now Ctrl+Shift+S. In the API, `POST /api/v1/editor/images` takes `place`
+  (`output`, the default, or `beside`), and `GET /api/v1/editor/images/access` tells where the account may save a
+  copy (`copyPlaces`).
 - **The viewer's ⋮ menu, and a right click on a picture or a video in the viewer, have the whole item menu of the
   file**, as the listing has it: Rename…, Move to…, Delete…, Cut, Tags…, Compress… and the other entries are there
   too, after the viewer's own entries. They act on the file shown, not on the files selected in the listing. The

@@ -10,18 +10,18 @@ describe('picture editor texts', () => {
 
     it('says where a copy goes, and what Save does when it may write over the original', () => {
         expect(destinationLine(null, false, false)).toBe(
-            'Saved as a new file next to the original, with “(edited)” in its name.',
+            'Save a copy makes a new file next to the original, with “(edited)” in its name.',
         );
         expect(destinationLine('Edited', false, false)).toBe(
-            'Saved as a new file in “Edited”, in the same folders as the original.',
+            'Save a copy makes a new file in “Edited”, in the same folders as the original.',
         );
         expect(destinationLine(null, true, false)).toBe(
-            'Save writes over the original, and the version before goes to the trash. ' +
-                'Save a copy makes a new file next to the original, with “(edited)” in its name.',
+            'Save a copy makes a new file next to the original, with “(edited)” in its name. ' +
+                'Save writes over the original, and the version before goes to the trash.',
         );
-        expect(destinationLine('Edited', true, true)).toBe(
-            'Save writes over the original. ' +
-                'Save a copy makes a new file in “Edited”, in the same folders as the original.',
+        expect(destinationLine('Edited/Media', true, true, true)).toBe(
+            'Save a copy asks where the new file goes: in “Edited/Media”, in the same folders as the original, ' +
+                'or next to the original. Save writes over the original.',
         );
     });
 
