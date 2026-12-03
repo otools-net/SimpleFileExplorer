@@ -93,6 +93,8 @@
         <sfe-crop-panel [tool]="cropTool" [ready]="!!picture()" (apply)="applyCrop()" />
         } @else if (activeTool() === 'rotate') {
         <sfe-turn-panel [ready]="!!picture()" (edit)="addEdit($event)" />
+        } @else if (shapeTool(); as shape) {
+        <sfe-draw-options [tool]="drawTool" [shape]="shape" />
         }
     </div>
     <!-- The tools, in a column at the left (a row at the bottom on phones). -->
@@ -128,6 +130,8 @@
             <div #canvasHost class="editor-canvas"></div>
             @if (activeTool() === 'crop' && picture()) {
             <sfe-crop-frame [tool]="cropTool" [size]="size()" />
+            } @else if (picture() && shapeTool(); as shape) {
+            <sfe-draw-layer [tool]="drawTool" [shape]="shape" [size]="size()" (drawn)="addEdit($event)" />
             }
         </div>
     </div>

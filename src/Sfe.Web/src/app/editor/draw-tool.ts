@@ -1,0 +1,86 @@
+import { signal } from '@angular/core';
+import { readPreference, writePreference } from '../core/browser/preferences';
+import { ShapeOperation, Size } from './edits';
+import { Point } from './shape-edits';
+
+/** The colours offered as swatches; any other comes from the browser's colour picker. */
+export const COLOURS: readonly { value: string; label: () => string }[] = [
+    { value: '#e53935', label: () => $localize`:a colour:Red` },
+    { value: '#fb8c00', label: () => $localize`:a colour:Orange` },
+    { value: '#fdd835', label: () => $localize`:a colour:Yellow` },
+    { value: '#43a047', label: () => $localize`:a colour:Green` },
+    { value: '#1e88e5', label: () => $localize`:a colour:Blue` },
+    { value: '#8e24aa', label: () => $localize`:a colour:Purple` },
+    { value: '#ffffff', label: () => $localize`:a colour:White` },
+    { value: '#000000', label: () => $localize`:a colour:Black` },
+];
+
+/**
+ * The widths offered, as a share of the picture's longer side: a line looks as thick on a small picture as on a large
+ * one (a "medium" line is 16 px on a 4000 px photo, 4 px on a 1000 px screenshot).
+ */
+export const SIZES: readonly { share: number; label: () => string }[] = [
+    { share: 0.002, label: () => $localize`:a line's width:Thin` },
+    { share: 0.004, label: () => $localize`:a line's width:Medium` },
+    { share: 0.008, label: () => $localize`:a line's width:Thick` },
+    { share: 0.016, label: () => $localize`:a line's width:Very thick` },
+];
+
+const COLOUR_KEY = 'sfe.editor.colour';
+const SIZE_KEY = 'sfe.editor.size';
+const FILL_KEY = 'sfe.editor.fill';
+
+/**
+ * What the drawing tools share (pen, line, arrow, rectangle, ellipse): the colour, the width and whether boxes are
+ * filled, remembered by this browser; and the shape operation that a drag makes with them.
+ */
+export class DrawTool {
+    readonly colour = signal(validColour(readPreference(COLOUR_KEY)) ?? COLOURS[0].value);
+    readonly size = signal(validSize(readPreference(SIZE_KEY)) ?? 1);
+    readonly fill = signal(readPreference(FILL_KEY) === '1');
+
+    setColour(colour: string): void {
+        const valid = validColour(colour);
+        if (!valid) return;
+        this.colour.set(valid);
+        writePreference(COLOUR_KEY, valid);
+    }
+
+    setSize(index: number): void {
+        if (!SIZES[index]) return;
+        this.size.set(index);
+        writePreference(SIZE_KEY, String(index));
+    }
+
+    setFill(fill: boolean): void {
+        this.fill.set(fill);
+        writePreference(FILL_KEY, fill ? '1' : '0');
+    }
+
+    /** The width of a line on a picture of `picture` size, in its pixels (at least 2). */
+    width(picture: Size): number {
+        return Math.max(2, Math.round(Math.max(picture.width, picture.height) * SIZES[this.size()].share));
+    }
+
+    /** The edit drawing `shape` through `points` with the current colour, width and fill. */
+    operation(shape: ShapeOperation['shape'], points: Point[], picture: Size): ShapeOperation {
+        const boxed = shape === 'rect' || shape === 'ellipse';
+        return {
+            kind: 'shape',
+            shape,
+            points,
+            colour: this.colour(),
+            width: this.width(picture),
+            fill: boxed && this.fill(),
+        };
+    }
+}
+
+function validColour(value: string | null): string | null {
+    return value && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : null;
+}
+
+function validSize(value: string | null): number | null {
+    const index = Number(value);
+    return value !== null && Number.isInteger(index) && SIZES[index] ? index : null;
+}

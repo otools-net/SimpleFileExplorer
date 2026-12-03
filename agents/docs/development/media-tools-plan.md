@@ -200,12 +200,14 @@ Desktop                                                  Phone
   Known and said in the docs: a JPEG is encoded again (not a lossless rotation), as every edit here.
   Done 2026-12-03: `turn-edits.ts`, tool `rotate` (R) with `sfe-turn-panel`; tools now have ids of their own
   (`ToolId`) and the kinds they make.
-- [ ] **C.4 Shapes: line, arrow, rectangle, ellipse, pen.** One operation `shape` (`shape`, points in picture pixels,
+- [x] **C.4 Shapes: line, arrow, rectangle, ellipse, pen.** One operation `shape` (`shape`, points in picture pixels,
   `colour`, `width`, `fill`), drawn by drag (Shift: straight lines at 45°, squares, circles), shown live on an overlay
   canvas over the result so a drag doesn't render the whole chain, added to the operations on release. Arrow head
   sized from the width. The pen smooths its points. The last colour and width are remembered per browser
   (`preferences`). New icons drawn into the local sprite. Tests: each shape's calls on a fake context, the drag in
   the dialog spec, e2e drawing an arrow with a finger and checking a pixel of the saved copy.
+  Done 2026-12-03: `shape-edits.ts`, `DrawTool`, `DrawLayerComponent`, `DrawOptionsComponent`; widths are shares of
+  the picture's size (four), not pixels; the e2e reads a pixel of the result canvas, not of the saved copy.
 - [ ] **C.5 Text.** A click places a text box (a `<textarea>` over the picture, in the picture's scale); Enter adds a
   line, Ctrl+Enter or a click outside places it, Esc drops it. Operation `text` (position, lines, size, colour,
   optional background) drawn with `fillText` in the system's sans-serif (no font downloaded). The editor's keys (C, R,

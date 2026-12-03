@@ -418,6 +418,26 @@ const scenes = {
         await b.click('[data-turn="rotate-right"]');
         await sleep(800);
         await b.shot(OUT + 'image-editor-rotate.png');
+        // Drawing: an arrow pointing at the sun and a box around it, after the turn is undone.
+        await b.click('button[aria-label="Undo"]');
+        await sleep(600);
+        const drag = async (tool, from, to) => {
+            await b.click(`[data-tool="${tool}"]`);
+            await sleep(300);
+            const box = await b.rect('.draw-layer');
+            const at = ([x, y]) => [box.x + box.width * x, box.y + box.height * y];
+            await b.mouse('mouseMoved', ...at(from));
+            await b.mouse('mousePressed', ...at(from));
+            for (let i = 1; i <= 6; i++) {
+                const step = [from[0] + ((to[0] - from[0]) * i) / 6, from[1] + ((to[1] - from[1]) * i) / 6];
+                await b.mouse('mouseMoved', ...at(step), { buttons: 1 });
+            }
+            await b.mouse('mouseReleased', ...at(to));
+            await sleep(400);
+        };
+        await drag('rect', [0.4, 0.22], [0.62, 0.5]);
+        await drag('arrow', [0.15, 0.8], [0.38, 0.5]);
+        await b.shot(OUT + 'image-editor-draw.png');
         await b.close();
         // A phone: the picture, then the tool's options and the tools within reach of a thumb.
         const phone = await session({ width: 390, height: 844, mobile: true });

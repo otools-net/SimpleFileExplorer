@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core';
+import { Point, SHAPE } from './shape-edits';
 import { FLIP, ROTATE } from './turn-edits';
 
 /*
@@ -37,7 +38,20 @@ export interface FlipOperation {
     axis: 'horizontal' | 'vertical';
 }
 
-export type EditOperation = CropOperation | RotateOperation | FlipOperation;
+/** A shape drawn over the picture, in its pixels: from the first point to the last, or through all of them (pen). */
+export interface ShapeOperation {
+    kind: 'shape';
+    shape: 'line' | 'arrow' | 'rect' | 'ellipse' | 'pen';
+    points: Point[];
+    /** A CSS colour (`#rrggbb`). */
+    colour: string;
+    /** The line's width, in the picture's pixels. */
+    width: number;
+    /** A rectangle or an ellipse filled with the colour, not only outlined. */
+    fill: boolean;
+}
+
+export type EditOperation = CropOperation | RotateOperation | FlipOperation | ShapeOperation;
 
 export type EditKindName = EditOperation['kind'];
 
@@ -60,10 +74,11 @@ export const EDIT_KINDS: { [K in EditKindName]: EditKind<Extract<EditOperation, 
     },
     rotate: ROTATE,
     flip: FLIP,
+    shape: SHAPE,
 };
 
 /** The editor's tools, each a button of its tool strip. */
-export type ToolId = 'crop' | 'rotate';
+export type ToolId = 'crop' | 'rotate' | ShapeOperation['shape'];
 
 /** A tool of the editor: the edits it makes, its button (its name, its hint with the key) and its shortcut. */
 export interface EditorTool {
@@ -92,7 +107,52 @@ export const EDITOR_TOOLS: readonly EditorTool[] = [
         icon: 'rotate-right',
         key: 'R',
     },
+    {
+        id: 'pen',
+        kinds: ['shape'],
+        label: $localize`Pen`,
+        hint: $localize`Draw freely on the picture (P).`,
+        icon: 'pen',
+        key: 'P',
+    },
+    {
+        id: 'line',
+        kinds: ['shape'],
+        label: $localize`Line`,
+        hint: $localize`Draw a straight line. Hold Shift to keep it at a multiple of 45° (L).`,
+        icon: 'line',
+        key: 'L',
+    },
+    {
+        id: 'arrow',
+        kinds: ['shape'],
+        label: $localize`Arrow`,
+        hint: $localize`Draw an arrow, from where it starts to where it points. Hold Shift to keep it straight (A).`,
+        icon: 'arrow',
+        key: 'A',
+    },
+    {
+        id: 'rect',
+        kinds: ['shape'],
+        label: $localize`Rectangle`,
+        hint: $localize`Draw a rectangle. Hold Shift to draw a square (B).`,
+        icon: 'rect',
+        key: 'B',
+    },
+    {
+        id: 'ellipse',
+        kinds: ['shape'],
+        label: $localize`Ellipse`,
+        hint: $localize`Draw an ellipse. Hold Shift to draw a circle (O).`,
+        icon: 'ellipse',
+        key: 'O',
+    },
 ];
+
+/** The tools that draw a shape. */
+export function isShapeTool(tool: ToolId | null): tool is ShapeOperation['shape'] {
+    return tool === 'pen' || tool === 'line' || tool === 'arrow' || tool === 'rect' || tool === 'ellipse';
+}
 
 function kindOf<T extends EditOperation>(operation: T): EditKind<T> {
     return EDIT_KINDS[operation.kind] as EditKind<T>;

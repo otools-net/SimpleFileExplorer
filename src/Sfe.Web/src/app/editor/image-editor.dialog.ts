@@ -39,6 +39,9 @@ import { CropFrameComponent } from './crop-frame.component';
 import { CropPanelComponent } from './crop-panel.component';
 import { CropTool } from './crop-tool';
 import { TurnPanelComponent } from './turn-panel.component';
+import { DrawLayerComponent } from './draw-layer.component';
+import { DrawOptionsComponent } from './draw-options.component';
+import { DrawTool } from './draw-tool';
 import {
     EDITOR_TOOLS,
     EditOperation,
@@ -49,6 +52,7 @@ import {
     renderEdits,
     Size,
     ToolId,
+    isShapeTool,
 } from './edits';
 
 /**
@@ -61,7 +65,15 @@ import {
  */
 @Component({
     selector: 'sfe-image-editor',
-    imports: [BusyDirective, IconComponent, CropFrameComponent, CropPanelComponent, TurnPanelComponent],
+    imports: [
+        BusyDirective,
+        IconComponent,
+        CropFrameComponent,
+        CropPanelComponent,
+        TurnPanelComponent,
+        DrawOptionsComponent,
+        DrawLayerComponent,
+    ],
     host: { '(window:resize)': 'zoom.measure()' },
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './image-editor.dialog.html',
@@ -96,6 +108,13 @@ export class ImageEditorDialog {
     protected readonly activeLabel = computed(() => EDITOR_TOOLS.find((tool) => tool.id === this.activeTool())?.label);
     /** The picture's zoom on the stage: it fits at first. */
     protected readonly zoom = new EditorZoom({ stage: () => this.stage().nativeElement, size: () => this.size() });
+    /** The drawing tools' colour, width and fill. */
+    protected readonly drawTool = new DrawTool();
+    /** The shape the tool in use draws; null for the other tools. */
+    protected readonly shapeTool = computed(() => {
+        const tool = this.activeTool();
+        return isShapeTool(tool) ? tool : null;
+    });
     /** The crop frame, its ratio and its numbers. */
     protected readonly cropTool = new CropTool({ size: () => this.size(), active: () => this.activeTool() === 'crop' });
     protected readonly saving = signal(false);

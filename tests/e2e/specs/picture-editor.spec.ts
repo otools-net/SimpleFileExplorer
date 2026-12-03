@@ -31,4 +31,32 @@ test.describe('picture editor', () => {
 
         await expect(page.locator('.toast').last()).toContainText('1600 × 2400');
     });
+
+    test('an arrow drawn by a drag is on the picture, in its colour, and saved with it', async ({ page, scratch }) => {
+        await openFolder(page, scratch);
+        await tapWhenSettled(page, item(page, `${scratch}/A.jpg`).locator('.item-menu-button'));
+        await page.locator('.item-menu[role="menu"] [data-entry="editPicture"]').tap();
+        const editor = page.locator('dialog.image-editor[open]');
+        await expect(editor.locator('.editor-canvas canvas')).toBeAttached();
+        await editor.locator('[data-tool="arrow"]').tap();
+        await editor.locator('.draw-swatch[aria-label="Red"]').tap();
+
+        const box = (await editor.locator('.draw-layer').boundingBox())!;
+        await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5);
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5, { steps: 5 });
+        await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.5, { steps: 5 });
+        await page.mouse.up();
+
+        await expect(editor.locator('button[aria-label="Undo"]')).toHaveAttribute('title', /Arrow/);
+        // The middle of the shaft, on the picture itself (not the preview): red.
+        const pixel = await editor.locator('.editor-canvas canvas').evaluate((canvas: HTMLCanvasElement) => {
+            const data = canvas.getContext('2d')!.getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data;
+            return [...data.slice(0, 3)];
+        });
+        expect(pixel[0]).toBeGreaterThan(180);
+        expect(pixel[1]).toBeLessThan(90);
+        await editor.locator('[data-save="copy"]').tap();
+        await expect(page.locator('.toast').last()).toContainText('2400 × 1600');
+    });
 });

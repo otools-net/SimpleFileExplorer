@@ -6,9 +6,12 @@ export function dimensions({ width, height }: Size): string {
     return $localize`:a picture's width and height:${width}:width: × ${height}:height:`;
 }
 
-/** The size of the picture opened, and the size it will have once edited ("4000 × 3000 → 1600 × 1200"). */
+/**
+ * The size of the picture opened, and the size it will have once edited ("4000 × 3000 → 1600 × 1200"); once when the
+ * edits keep it (drawing, a half turn).
+ */
 export function sizeLine(original: Size, edited: Size | null): string {
-    if (!edited) return dimensions(original);
+    if (!edited || (edited.width === original.width && edited.height === original.height)) return dimensions(original);
     const before = dimensions(original);
     const after = dimensions(edited);
     return $localize`:sizes before and after the edits:${before}:original: → ${after}:edited:`;

@@ -60,6 +60,25 @@ own. Crop after turning: the crop frame is in the turned picture.
 A JPEG picture is encoded again when it is saved, as for every edit: the editor doesn't turn the picture without
 re-encoding it, as some photo tools can.
 
+## Drawing
+
+Five tools draw on the picture. Drag on the picture to draw, with the mouse, a pen or a finger:
+
+| Tool | Key | |
+|---|---|---|
+| **Pen** | P | Draws freely, where the pointer goes. The line is smoothed |
+| **Line** | L | Draws a straight line. Hold Shift to keep it at a multiple of 45° |
+| **Arrow** | A | Draws an arrow from where you start to where it points. Hold Shift to keep it straight |
+| **Rectangle** | B | Draws a rectangle. Hold Shift to draw a square |
+| **Ellipse** | O | Draws an ellipse. Hold Shift to draw a circle |
+
+The options bar sets the **colour** (eight swatches, or any other colour from the last button), the **line width**
+(four widths, from thin to very thick) and, for rectangles and ellipses, **Fill**. A width is the same share of the
+picture's size on any picture, so a line looks as thick on a small screenshot as on a large photo. The browser
+remembers these choices for the next time. Each shape is one edit: **Undo** takes it back.
+
+![An arrow and a box drawn on a picture](../images/image-editor-draw.png)
+
 ## Saving over the original
 
 **Save** is there for those who may replace the picture: as for [text files](editing-text.md), the rights to delete it

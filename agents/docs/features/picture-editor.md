@@ -20,6 +20,13 @@ api/editor/images`, `GET api/editor/images/access`). Tests: `EditorTests`, `imag
   handlers, each kind in a file of its own (`turn-edits.ts`: `rotate` in quarter turns clockwise, `flip`
   horizontal / vertical; drawn by moving the origin then `rotate` / `scale`). A tool whose buttons edit at once emits
   the operation (`sfe-turn-panel` → `addEdit`). Tests: `fakeCanvases().calls` records every context call.
+- **Drawing** (plan C.4): kind `shape` (`shape-edits.ts`: line, arrow, rect, ellipse from the first to the last
+  point; pen through all, outlined by `perfect-freehand` and filled), one tool per shape (`isShapeTool`).
+  `DrawTool` keeps colour, width (a share of the picture's longer side, at least 2 px: `SIZES`) and fill, in
+  `sfe.editor.colour` / `size` / `fill`. `DrawLayerComponent` takes the drags over the picture and previews on a
+  canvas of its box's size × `devicePixelRatio` (not the picture's: a 6000 px photo would be 100 MB), scaled to
+  picture pixels; the edit is emitted on the lift (`drawn` → `addEdit`), a click without a drag draws nothing but a
+  pen dot. Shift: `constrain`.
 - **Menu entry**: "Edit picture…" (`editPicture`, icon `edit`; was "Crop…", decision D7).
 - **What is sent is spooled to a file** of the work folder (`EditedImages.SpoolFolder`, `editor/`, `DeleteOnClose`),
   checked and copied from there, never held in memory whole (first audit #9, plan 6.2); saving over goes through

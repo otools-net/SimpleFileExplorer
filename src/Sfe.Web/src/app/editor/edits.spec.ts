@@ -20,7 +20,7 @@ describe('edits', () => {
     afterEach(() => vi.restoreAllMocks());
 
     it('has a handler and a tool for every kind of edit', () => {
-        expect(Object.keys(EDIT_KINDS).sort()).toEqual(EDITOR_TOOLS.flatMap((tool) => tool.kinds).sort());
+        expect(Object.keys(EDIT_KINDS).sort()).toEqual([...new Set(EDITOR_TOOLS.flatMap((tool) => tool.kinds))].sort());
         expect(describeEdit(crop(0, 0, 800, 600))).toBe('Crop to 800 × 600');
         expect(describeEdit({ kind: 'rotate', turns: 1 })).toBe('Rotate right');
         expect(describeEdit({ kind: 'rotate', turns: 3 })).toBe('Rotate left');

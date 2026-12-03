@@ -160,3 +160,13 @@
 .aspect-choice[aria-checked='true'] .aspect-shape {
     border-color: var(--accent);
 }
+
+/* The drawing tools' layer: the picture's box, taking the drags; the shape is previewed on it while drawn. */
+.draw-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    touch-action: none;
+}

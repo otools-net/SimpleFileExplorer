@@ -7,6 +7,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Drawing in the picture editor**: a pen, lines, arrows, rectangles and ellipses, in any colour, in four widths, and
+  filled or not for rectangles and ellipses. Hold Shift for straight lines, squares and circles. The browser
+  remembers the colour, the width and the fill.
 - **Rotate and flip in the picture editor**: turn a picture a quarter turn to the left or right, or mirror it from
   left to right or from top to bottom. Each change can be undone on its own.
 - **The picture editor has a new layout, Redo and zoom.** The tools are in a column at the left (a row at the bottom

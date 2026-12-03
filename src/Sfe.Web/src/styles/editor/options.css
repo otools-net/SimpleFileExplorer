@@ -104,3 +104,58 @@
     width: 18px;
     height: 18px;
 }
+
+/* Drawing tools: the colour swatches and picker, the line widths, Fill. */
+.draw-colours,
+.draw-sizes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.draw-swatch {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 2px solid var(--stage-edge);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+}
+.draw-swatch[aria-checked='true'] {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+.draw-picker input {
+    width: 32px;
+    height: 28px;
+    padding: 0 2px;
+    cursor: pointer;
+}
+.draw-size {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 30px;
+    padding: 0 6px;
+    border: 1px solid var(--stage-edge);
+    border-radius: var(--radius-sm);
+    background: var(--stage-tint);
+    cursor: pointer;
+}
+.draw-size > span {
+    width: 100%;
+    border-radius: var(--radius-pill);
+}
+.draw-size[aria-checked='true'] {
+    border-color: var(--accent);
+}
+.draw-fill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+@media (pointer: coarse) {
+    .draw-swatch {
+        width: 32px;
+        height: 32px;
+    }
+}
