@@ -169,9 +169,7 @@ describe('FlashViewComponent', () => {
         failure = new Error('not a SWF');
         await show();
 
-        expect(element.querySelector('.text-message')!.textContent).toContain(
-            'Could not play the movie: not a SWF.',
-        );
+        expect(element.querySelector('.text-message')!.textContent).toContain('Could not play the movie: not a SWF.');
         expect(element.querySelector('a.button')).not.toBeNull();
         expect(element.querySelector<HTMLElement>('.flash-stage')!.hidden).toBe(true);
     });
