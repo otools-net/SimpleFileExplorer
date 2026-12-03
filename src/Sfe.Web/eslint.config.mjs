@@ -4,7 +4,7 @@ import angular from 'angular-eslint';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-const level = 'warn';
+const level = 'error';
 
 export default defineConfig(
     { ignores: ['dist/**', '.angular/**', 'node_modules/**', 'public/**'] },

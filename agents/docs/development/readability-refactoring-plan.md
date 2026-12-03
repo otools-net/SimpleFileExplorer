@@ -389,7 +389,8 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
 
 - [x] ESLint in `src/Sfe.Web` (warnings), `npm run lint` (2026-12-03: `eslint.config.mjs`, angular-eslint 22; 77
   warnings, all in app code: 5 functions over complexity 25, 4 template conditions over 4, 68 `!`; specs may use `!`)
-- [ ] ESLint rules made errors
+- [x] ESLint rules made errors (2026-12-03: 68 `!` narrowed (guards, parameters, a type guard for drag events), one
+  kept with its reason (`selection-bar`); 5 functions split, 4 template conditions as `computed`; `npm run lint` 0)
 - [ ] `EnforceCodeStyleInBuild`; CA1502/CA1505/CA1506 as warnings
 - [ ] CI workflow on `edge` and pull requests
 - [ ] Notes moved into [readability](readability.md), plan deleted, index line and links removed (after phase 9)

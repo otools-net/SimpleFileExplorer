@@ -13,11 +13,20 @@ Files: [readability-refactoring-plan](readability-refactoring-plan.md) (the chec
 | 5 Functions | done: none over 60 lines or nested over 3; 3 constructors with more than 5 parameters kept on purpose (`TrickplayService` 8, `ListingIndexer` 6, `ThumbnailService` 6); `measure.mjs` counts expression-bodied methods since this session |
 | 6 Classes | done: no class over 8 dependencies or file over 400 lines (server, client, styles); no optional service left in a constructor but `WebDavStorage`'s previews (a provider's capability) |
 | 7 Rules no tool measures | `catch (Exception)` reviewed in every server folder (a list of catches to narrow or log is in the plan: fix commits with tests); doc comments: none missing in Sfe.Core, Sfe.Api, Sfe.Client (CS1591 + CS1573 0, `doc-warnings.mjs`) nor on the client's exported functions (`ts-exports.mjs`); client: no `any`, every exported function states its return type, `)!` assertions 127 -> 27 (each with its reason); no section banner left anywhere; every server method returning a task ends in `Async` (`async-suffix.py`); client members `readonly`/`protected`/`private` and in order (`ts-members.mjs` 0); repeated CSS values named (`css-values.mjs` 0); open: the catches to narrow or log (fix commits) |
-| 8 Checks | not started |
+| 8 Checks | `npm run lint` (ESLint) clean and its rules errors; next `EnforceCodeStyleInBuild`, CI |
 | 9 Folders and namespaces | done: every folder of about 20 items or more grouped by subject (server, tests, client `app/core` and `app/files`), namespaces follow folders and IDE0130 is a warning (but `Sfe.Client` and `Data/Entities`); tools `move-to-folder.mjs` (C#), `move-ts-to-folder.mjs` (client) |
 
 `measure.mjs` totals: server 1 long line (a `cref` with an overload signature in `SettingsService.cs:176`, can't
 wrap: an allowed exception), server tests 5 long lines, 3 many-parameter constructors; everything else 0.
+
+## Session of 2026-12-03 (third, one session, no sub-agents)
+
+- Phase 8.2: the lint's 77 warnings to 0, rules made errors. A `!` became a guard, a parameter (`highlight(editor,
+  …)`, `resume(kept, resume)`), a type guard (`takes(event): event is … & { dataTransfer }`), or a constant
+  (`SYSTEM_MONO`); one kept with an `eslint-disable-next-line` and its reason.
+- Traps: `npx prettier --write $(git diff --name-only)` also formats the `.html` templates (new translation ids):
+  pass `.ts` files only. A member moved by `ts-members.mjs --fix-order`, or any line added above a `$localize`,
+  makes `extract.mjs --check` fail on locations only: run `extract.mjs` and commit `messages.xlf`.
 
 ## Session of 2026-12-03 (second, one session, no sub-agents)
 

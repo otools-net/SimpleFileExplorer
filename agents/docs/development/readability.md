@@ -248,14 +248,18 @@ node agents/tools/readability/rewrap-comments.mjs src tests
 # sizes: lines, files, functions, nesting, parameters, dependencies, templates; worst first
 node agents/tools/readability/measure.mjs
 node agents/tools/readability/measure.mjs --area client --top 40
+
+# client: sizes, nesting, complexity, no `any` nor `!`, simple templates (ESLint, errors; src/Sfe.Web)
+npm run lint
 ```
 
 - The editor shows the `.editorconfig` rules as you type (Visual Studio, Rider, VS Code with the C# extension);
   `dotnet build` is not affected (code style does not run in builds, the code quality rules added are hints).
-- Nothing checks TypeScript style beyond the compiler's `strict` options. Proposed, once step 1 to 4 are done:
-  `angular-eslint` with `typescript-eslint` (rules `max-lines-per-function`, `max-depth`, `max-params`, `complexity`,
-  and `@angular-eslint/template/*` for templates), then `EnforceCodeStyleInBuild` on the server and both checks in
-  CI, so the limits hold by themselves.
+- The client's lint (`eslint.config.mjs`: `angular-eslint` with `typescript-eslint`) fails on any finding: the size
+  limits above, `complexity` 25, no `any`, no `!` outside specs, template conditions of at most 4. A `!` that must
+  stay (the template shows the value only when set) has its reason in a comment and an
+  `eslint-disable-next-line` for that rule alone; a long template condition is a `computed` value with a name.
+- Proposed: `EnforceCodeStyleInBuild` on the server and both checks in CI, so the limits hold by themselves.
 
 ## Sources
 
