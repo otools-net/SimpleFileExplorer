@@ -11,7 +11,7 @@ export interface ShownFile {
     asArchive(): boolean;
 }
 
-/** The addresses of the file the viewer shows: its page, the picture and thumbnail, the download. */
+/** The addresses of the file the viewer shows: its page, the picture and its thumbnail. */
 export class ViewerLinks {
     /** "Open in new tab": the file itself, or its viewer's page for formats that have one. */
     readonly fileUrl = computed(() => {
@@ -28,10 +28,6 @@ export class ViewerLinks {
         return item && urls
             ? { file: withVersion(urls.file(item.path), item), thumbnail: withVersion(urls.thumbnail(item.path), item) }
             : { file: null, thumbnail: null };
-    });
-    readonly downloadUrl = computed(() => {
-        const item = this.shown.item();
-        return item ? this.config.links.download(item.path) : null;
     });
     /** The item can be opened in the external player (videos and audio, when the server has one for this session). */
     readonly external = computed(() => {

@@ -7,6 +7,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Changed
 
+- **The viewer's ⋮ menu, and a right click on a picture or a video in the viewer, have the whole item menu of the
+  file**, as the listing has it: Rename…, Move to…, Delete…, Cut, Tags…, Compress… and the other entries are there
+  too, after the viewer's own entries. They act on the file shown, not on the files selected in the listing.
 - **The viewer stays with the file that it shows.** When you rename the file, the viewer shows it under its new name,
   and a video goes on from where it was. When the file is deleted or moved, the viewer shows the next file, or the
   one before it if there is no next file, and closes when there is none left. If the change was made somewhere else,

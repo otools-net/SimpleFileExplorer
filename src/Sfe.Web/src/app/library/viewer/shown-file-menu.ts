@@ -14,20 +14,18 @@ export interface ShownFileMenuHost {
     button(): HTMLElement | undefined;
     zoomed(): boolean;
     zoomable(): boolean;
-    editable(): boolean;
     external(): boolean;
     fileUrl: Signal<string | null>;
-    downloadUrl: Signal<string | null>;
-    can(right: string): boolean;
     zoomIn(): void;
     zoomOut(): void;
-    edit(): void;
     popOut(): void;
+    /** Closes the viewer; false when the file shown has changes the person keeps. */
+    close(): boolean;
 }
 
 /**
- * The menu of the file shown (the ⋮ of the bar, a right click on the stage): what the viewer does with it (zoom,
- * edit, a window of its own, links...), then what the item menu has that leaves it shown (copies, properties).
+ * The menu of the file shown (the ⋮ of the bar, a right click on the stage): what the viewer does with it (zoom, a
+ * window of its own, links...), then the item menu of the file, as the listing has it.
  * Made by `ViewerComponent`; its entries come from `ViewerMenu`.
  */
 export class ShownFileMenu {
@@ -52,19 +50,15 @@ export class ShownFileMenu {
             playerEntries: item.kind === 'video' ? (host.player()?.menuEntries() ?? []) : [],
             zoomed: host.zoomed(),
             zoomable: host.zoomable(),
-            editable: host.editable(),
             playing: Boolean(host.player()),
             external: host.external(),
             fileUrl: host.fileUrl(),
-            downloadUrl: host.downloadUrl(),
-            canDownload: host.can('files.download'),
             zoomIn: () => host.zoomIn(),
             zoomOut: () => host.zoomOut(),
-            edit: () => host.edit(),
-            copyPath: () => this.copyPath(),
             popOut: () => host.popOut(),
             copyTimeLink: () => void this.copyTimeLink(),
             openExternal: () => this.openExternal(),
+            close: () => host.close(),
         });
     });
 
@@ -83,11 +77,6 @@ export class ShownFileMenu {
     /** The viewer's menu closes with the file it was for. */
     close(): void {
         if (this.isOpen()) this.menu.close();
-    }
-
-    private copyPath(): void {
-        const item = this.host.item();
-        if (item) this.menu.copyPath(item);
     }
 
     private openExternal(): void {

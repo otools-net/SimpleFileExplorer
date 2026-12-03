@@ -101,7 +101,7 @@ Compress, Previous versions… are left out on purpose: "the viewer doesn't foll
   Done 2026-12-03 ([viewer-follow](../features/viewer-follow.md)): a rename made elsewhere reaches the tab as a
   refresh, so it is treated as the file leaving (toast, next file). The e2e check comes with B.2, which gives the
   viewer its Rename and Delete.
-- [ ] **B.2 One menu: the item's, plus the viewer's.** `ViewerMenu.entries` = a first group "view" (a video's or an
+- [x] **B.2 One menu: the item's, plus the viewer's.** `ViewerMenu.entries` = a first group "view" (a video's or an
   audio file's player entries, Actual size / Fit, Open in a new window, Copy link at this time, external player) then
   `ItemCommands.menu({ item, targets: [item] })` whole, **with its groups and greyed reasons**, for the file alone
   (never the listing's selection). Dropped from the viewer's own list because the registry has them: Crop / Edit,
@@ -111,6 +111,9 @@ Compress, Previous versions… are left out on purpose: "the viewer doesn't foll
   menu, for every file. Tests: `viewer-menu` spec comparing its ids with the item menu's for a picture, a video, a
   read-only folder, an account without rights; `menus.spec.ts` e2e (right click, and the hold on an iPhone);
   `agents/tools/visual-check/context-menus.mjs` run.
+  Done 2026-12-03 for pictures and videos (`viewer-menu.spec.ts`, e2e `viewer-menu.spec.ts`); audio joins with A.2.
+  Without the right, Crop… is now greyed with its reason in the viewer (the registry's rule), no longer hidden.
+  Screenshot `viewer-menu.png` retaken with B.3.
 - [ ] **B.3 The listing's keys in the viewer.** Delete / Shift+Delete, F2, Ctrl+C, Alt+Enter act on the file shown
   (`viewer-keys.ts`), not in text fields or readers that own those keys (the stage marked `own`). Docs: `viewer.md`
   (menu table, keys), `managing-files.md` one sentence; context-menu note's table row rewritten.

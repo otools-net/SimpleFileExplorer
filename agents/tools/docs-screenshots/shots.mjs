@@ -402,7 +402,7 @@ const scenes = {
         await sleep(300);
         await b.click('.viewer button[aria-label="More actions"]');
         await sleep(300);
-        await b.click('.item-menu [data-entry="crop"]');
+        await b.click('.item-menu [data-entry="editPicture"]');
         await sleep(2000);
         await b.shot(OUT + 'image-editor.png');
         await b.clickText('button', '16:9');

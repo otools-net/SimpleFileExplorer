@@ -23,22 +23,24 @@ The top right of the viewer holds three buttons: **Tags**, **⋮** (more actions
 
 The **⋮** menu offers what applies to the file shown (Esc closes it). A right click on the picture or the video opens the same
 menu (documents keep their own right click, or the browser's menu). For a video, the [player's controls](video-player.md#its-menu) come
-first.
+first. Then come the entries of the viewer itself:
 
 | Entry | Key | |
 |---|---|---|
 | Actual size / Fit to the screen | Z | Pictures larger than the screen: [100%](#actual-size) or whole again |
-| Crop… | E | Opens a picture in the [picture editor](picture-editor.md) (right `files.edit`) |
-| Add to quick links / Remove from quick links | | Keeps the file in your [quick links](browsing.md#quick-links), in the sidebar |
-| Copy full path | | When [copying paths](browsing.md#copying-full-paths) is on |
 | Open in a new window | W | Videos: moves the video to a [window of its own](video-player.md#its-own-window) |
+| Copy link at this time | | Videos: copies a link that plays the video from where it is now |
 | Open in … | | Videos and audio: an [external player](video-player.md#external-player) such as VLC |
-| Open in new tab | | The file itself (a text file: its [page of its own](text-files.md#a-page-of-its-own)), in a new browser tab |
-| Download | | Saves the file (right `files.download`) |
-| Copy, Copy to… | | Keeps the file to paste into a folder of the listing, or copies it into a folder you pick ([Managing files](managing-files.md#move-and-copy)) |
-| Properties | | Its size, dates and what SFE knows of it ([Properties](managing-files.md#properties)) |
 
-Renaming, moving and deleting are done from the listing, where the file's own menu has them.
+After a line, the menu has the same entries as the file's [item menu](managing-files.md#the-item-menu) in the listing:
+**Open in new tab**, **Crop…** (key <kbd>E</kbd>), **Cut**, **Copy**, **Rename…**, **Move to…**, **Copy to…**,
+**Tags…** (key <kbd>T</kbd>), the quick links, **Download**, **Copy full path**, **Delete…**, **Properties** and the
+others that apply. They act on the file shown, never on the files selected in the listing. An entry that your rights
+don't allow is greyed out, and its hint says why.
+
+When you rename the file shown, the viewer shows it under its new name. When you delete it or move it to another
+folder, the viewer shows the next file, or the one before it if there is no next file. When no file is left, the
+viewer closes.
 
 ![The viewer's menu, from a right click on the picture](../images/viewer-menu.png)
 

@@ -262,8 +262,8 @@ try {
     await b.waitFor('dialog.viewer[open] .viewer-stage img');
     await sleep(800);
     await rightClick(b, 'dialog.viewer .viewer-stage img');
-    if (await b.eval(`Boolean(document.querySelector('.item-menu [data-entry="crop"]'))`)) {
-        await b.realClick('.item-menu [data-entry="crop"]');
+    if (await b.eval(`Boolean(document.querySelector('.item-menu [data-entry="editPicture"]'))`)) {
+        await b.realClick('.item-menu [data-entry="editPicture"]');
         await b.waitFor('dialog.image-editor[open] .editor-canvas');
         await sleep(1500);
         await b.eval(recorder);

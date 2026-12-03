@@ -177,9 +177,7 @@ export class ViewerComponent {
         format: this.format,
         asArchive: () => this.opened()?.asArchive ?? false,
     });
-    private readonly fileUrl = this.links.fileUrl;
     protected readonly pictureUrls = this.links.pictureUrls;
-    private readonly downloadUrl = this.links.downloadUrl;
     protected readonly external = this.links.external;
 
     /** The picture can be edited (the right, and a server with the editor). */
@@ -195,15 +193,12 @@ export class ViewerComponent {
         button: () => this.menuButton()?.nativeElement,
         zoomed: () => this.zoomed(),
         zoomable: () => this.zoomable(),
-        editable: this.editable,
         external: this.external,
-        fileUrl: this.fileUrl,
-        downloadUrl: this.downloadUrl,
-        can: (right) => this.can(right),
+        fileUrl: this.links.fileUrl,
         zoomIn: () => this.zoomIn(),
         zoomOut: () => this.zoomOut(),
-        edit: () => this.edit(),
         popOut: () => this.popOut(),
+        close: () => this.close(),
     });
     protected readonly stageMenu = this.shownMenu.stageTarget;
     protected readonly menuOpen = this.shownMenu.isOpen;

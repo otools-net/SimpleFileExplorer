@@ -1,12 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { ConfigService } from '../../core/config.service';
-import { copyText, CopyPathService } from '../../core/copy-path.service';
+import { copyText } from '../../core/copy-path.service';
 import { LibraryItem } from '../../core/models/models';
 import { ToastService } from '../../core/feedback/toast.service';
 import { ItemMenu } from '../../files/commands/item-menu';
 import { ContextMenu, MenuEntry, MenuTarget } from '../../menus/context-menu';
 import { videoLinkTexts as links } from '../../player/player-texts';
-import { QuickLinksService } from '../quick-links/quick-links.service';
 
 /** What the viewer's menu reads of the file shown and the viewer (ViewerComponent), and what its entries run. */
 export interface ViewerMenuSource {
@@ -15,34 +14,38 @@ export interface ViewerMenuSource {
     playerEntries: MenuEntry[];
     zoomed: boolean;
     zoomable: boolean;
-    editable: boolean;
     /** The video's player is shown (its time can be linked). */
     playing: boolean;
     /** It can be opened in the external player. */
     external: boolean;
+    /** "Open in new tab": its viewer's page as it is opened (as an archive...), or the file itself. */
     fileUrl: string | null;
-    downloadUrl: string | null;
-    canDownload: boolean;
     zoomIn(): void;
     zoomOut(): void;
-    edit(): void;
-    copyPath(): void;
     popOut(): void;
     copyTimeLink(): void;
     openExternal(): void;
+    /** Closes the viewer, before an entry that shows something else in its place (the file in its folder). */
+    close(): boolean;
 }
 
+/** Entries of the item menu that the viewer leaves out: the file is open already. */
+const HIDDEN = new Set(['open']);
+/** Entries of the item menu that show the listing: the viewer closes first. */
+const LEAVE_VIEWER = new Set(['openFolder']);
+/** The keys of the item menu's entries that the viewer handles too (viewer-keys.ts); the others' keys are left out. */
+const VIEWER_KEYS: Readonly<Record<string, string>> = { editPicture: 'E', tags: 'T' };
+
 /**
- * The menu of the file shown in the viewer (its ⋮, a right click on the stage): what the viewer does with it (zoom,
- * edit, a window of its own, links...), then what the item menu has that leaves it shown (copies, properties); and
- * what its entries do with the clipboard, the quick links and the external player.
+ * The menu of the file shown in the viewer (its ⋮, a right click on the stage): what the viewer does with it (the
+ * player, zoom, a window of its own, links), then the item menu of the file alone, as the listing has it (rename,
+ * delete, move… with the same groups and greyed entries); and what the viewer's own entries do with the clipboard and
+ * the external player.
  */
 @Injectable({ providedIn: 'root' })
 export class ViewerMenu {
     private readonly config = inject(ConfigService);
     private readonly toasts = inject(ToastService);
-    private readonly copyPaths = inject(CopyPathService);
-    private readonly quickLinks = inject(QuickLinksService);
     private readonly contextMenu = inject(ContextMenu);
     private readonly itemMenu = inject(ItemMenu);
     private readonly urls = this.config.urls;
@@ -63,32 +66,17 @@ export class ViewerMenu {
     entries(viewer: ViewerMenuSource): MenuEntry[] {
         const item = viewer.item;
         // A video: the player's controls first (a right click on it), then what the viewer does with the file.
-        const entries: MenuEntry[] = item.kind === 'video' ? [...viewer.playerEntries] : [];
-        entries.push(...this.pictureEntries(viewer));
-        if (this.quickLinks.addable()) entries.push(this.quickLinkEntry(item));
-        if (this.copyPaths.enabled())
-            entries.push({
-                id: 'copyPath',
-                label: $localize`Copy full path`,
-                icon: 'copy',
-                title: $localize`Copy where it is on the server.`,
-                run: () => viewer.copyPath(),
-            });
-        entries.push(...this.videoEntries(viewer), ...this.openEntries(viewer));
-        // Not what would change or take away the file shown (rename, delete, move): the viewer doesn't follow them.
-        const kept = new Set(['copy', 'copyTo', 'properties']);
-        // Their keys are the listing's (Ctrl+C, Alt+Enter), not the viewer's; its menu has no groups.
-        entries.push(
-            ...this.itemMenu
-                .entries(item, true)
-                .filter((entry) => kept.has(entry.id))
-                .map((entry) => ({ ...entry, shortcut: undefined, group: undefined })),
-        );
-        return entries;
-    }
-
-    copyPath(item: LibraryItem): void {
-        void this.copyPaths.copy(item.path);
+        const own: MenuEntry[] = [
+            ...(item.kind === 'video' ? viewer.playerEntries : []),
+            ...this.zoomEntries(viewer),
+            ...this.videoEntries(viewer),
+        ];
+        // The file alone, not the listing's selection.
+        const itemEntries = this.itemMenu
+            .entries(item, true)
+            .filter((entry) => !HIDDEN.has(entry.id))
+            .map((entry) => this.inViewer(entry, viewer));
+        return [...own.map((entry) => ({ ...entry, group: 'view' })), ...itemEntries];
     }
 
     /** Copies the address of the player page playing `item` from `seconds`. */
@@ -110,50 +98,49 @@ ${error.message}:reason:`,
         );
     }
 
-    /** Actual size or fit to the screen, and the editor. */
-    private pictureEntries(viewer: ViewerMenuSource): MenuEntry[] {
-        const entries: MenuEntry[] = [];
-        if (viewer.zoomed)
-            entries.push({
-                id: 'fit',
-                label: $localize`Fit to the screen`,
-                icon: 'zoom-out',
-                shortcut: 'Z',
-                title: $localize`Make the picture fit the screen. Z or a click on the picture does it too.`,
-                run: () => viewer.zoomOut(),
-            });
-        else if (viewer.zoomable)
-            entries.push({
-                id: 'actualSize',
-                label: $localize`Actual size`,
-                icon: 'zoom-in',
-                shortcut: 'Z',
-                title: $localize`Show the picture at its actual size (100%). Z or a click on the picture does it too.`,
-                run: () => viewer.zoomIn(),
-            });
-        if (viewer.editable)
-            entries.push({
-                id: 'crop',
-                label: $localize`Crop…`,
-                icon: 'crop',
-                shortcut: 'E',
-                title: $localize`Open the picture in the editor to crop it, then save it (E).`,
-                run: () => viewer.edit(),
-            });
-        return entries;
+    /** An item menu's entry as the viewer shows it: the viewer's keys only, and closing first where it must. */
+    private inViewer(entry: MenuEntry, viewer: ViewerMenuSource): MenuEntry {
+        const shown: MenuEntry = { ...entry, shortcut: VIEWER_KEYS[entry.id] };
+        if (entry.id === 'newTab' && viewer.fileUrl) shown.href = viewer.fileUrl;
+        if (LEAVE_VIEWER.has(entry.id) && entry.run) {
+            const run = entry.run;
+            shown.run = () => {
+                if (viewer.close()) run();
+            };
+        }
+        if (entry.submenu) {
+            const submenu = entry.submenu;
+            shown.submenu = () => submenu().map((inner) => this.inViewer(inner, viewer));
+        }
+        return shown;
     }
 
-    private quickLinkEntry(item: LibraryItem): MenuEntry {
-        const pinned = this.quickLinks.paths().has(item.path);
-        return {
-            id: 'quickLink',
-            label: pinned ? $localize`Remove from quick links` : $localize`Add to quick links`,
-            icon: 'pin',
-            title: pinned
-                ? $localize`Take “${item.name}:name:” out of your quick links.`
-                : $localize`Show “${item.name}:name:” in your quick links, in the sidebar.`,
-            run: () => void this.quickLinks.toggle(item.path),
-        };
+    /** Actual size or fit to the screen. */
+    private zoomEntries(viewer: ViewerMenuSource): MenuEntry[] {
+        if (viewer.zoomed)
+            return [
+                {
+                    id: 'fit',
+                    label: $localize`Fit to the screen`,
+                    icon: 'zoom-out',
+                    shortcut: 'Z',
+                    title: $localize`Make the picture fit the screen. Z or a click on the picture does it too.`,
+                    run: () => viewer.zoomOut(),
+                },
+            ];
+        if (viewer.zoomable)
+            return [
+                {
+                    id: 'actualSize',
+                    label: $localize`Actual size`,
+                    icon: 'zoom-in',
+                    shortcut: 'Z',
+                    title: $localize`Show the picture at its actual size (100%). \
+Z or a click on the picture does it too.`,
+                    run: () => viewer.zoomIn(),
+                },
+            ];
+        return [];
     }
 
     /** A window of its own, a link to where it is now, the external player. */
@@ -183,29 +170,6 @@ ${error.message}:reason:`,
                 icon: 'play',
                 title: links.externalHint(this.urls()?.externalName),
                 run: () => viewer.openExternal(),
-            });
-        return entries;
-    }
-
-    /** A tab of its own, and the download. */
-    private openEntries(viewer: ViewerMenuSource): MenuEntry[] {
-        const entries: MenuEntry[] = [
-            {
-                id: 'newTab',
-                label: $localize`Open in new tab`,
-                icon: 'external',
-                title: $localize`Open “${viewer.item.name}:name:” in a tab of its own.`,
-                href: viewer.fileUrl ?? undefined,
-                newTab: true,
-            },
-        ];
-        if (viewer.canDownload)
-            entries.push({
-                id: 'download',
-                label: $localize`Download`,
-                icon: 'download',
-                title: $localize`Save this file to this device.`,
-                href: viewer.downloadUrl ?? undefined,
             });
         return entries;
     }

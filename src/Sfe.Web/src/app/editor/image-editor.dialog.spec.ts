@@ -440,14 +440,14 @@ describe('ViewerComponent › Edit', () => {
         return { fixture, element: fixture.nativeElement as HTMLElement, editorDialog };
     }
 
-    /** Crop, in the viewer's ⋮ menu (opened for it). */
+    /** Crop… (the item menu's), in the viewer's ⋮ menu (opened for it). */
     const editButton = async (element: HTMLElement) => {
         const more = element.querySelector<HTMLButtonElement>('button[aria-label="More actions"]');
         if (more && !document.querySelector('.item-menu')) {
             more.click();
             await settle();
         }
-        return document.querySelector<HTMLButtonElement>('.item-menu [data-entry="crop"]');
+        return document.querySelector<HTMLButtonElement>('.item-menu [data-entry="editPicture"]');
     };
 
     afterEach(() => TestBed.resetTestingModule());
@@ -466,11 +466,11 @@ describe('ViewerComponent › Edit', () => {
         expect(await editButton(element)).toBeNull();
     });
 
-    it('hides it without the right, or from a server without the editor', async () => {
+    it('greys it out without the right, as the listing does, and hides it from a server without the editor', async () => {
         const without = await viewer(ALL_RIGHTS.filter((r) => r !== 'files.edit'));
         without.fixture.componentInstance.open(item('Media/photo.jpg', { kind: 'image' }));
         await settle();
-        expect(await editButton(without.element)).toBeNull();
+        expect((await editButton(without.element))!.getAttribute('aria-disabled')).toBe('true');
 
         TestBed.resetTestingModule();
         const older = await viewer(ALL_RIGHTS, false);
