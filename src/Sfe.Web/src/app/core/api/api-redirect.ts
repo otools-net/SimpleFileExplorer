@@ -9,29 +9,24 @@ import { Router } from '@angular/router';
  * Anything else: nothing.
  */
 export function redirectAfterRefusal(router: Router, status: number, type: string | null): void {
-    if (
-        status !== 401 &&
-        !(status === 503 && (type === 'setup-required' || type === 'migration-required')) &&
-        !(
-            status === 403 &&
-            (type === 'local-only' || type === 'second-step-required' || type === 'password-change-required')
-        )
-    )
-        return;
     const page = router.url.split('?')[0];
-    if (status === 403 && type === 'password-change-required') {
-        if (page !== '/password-change') void router.navigate(['/password-change']);
+    if (status === 401) {
+        if (!SIGN_IN_FREE.includes(page))
+            void router.navigate(['/login'], { queryParams: { return: router.url === '/' ? null : router.url } });
         return;
     }
-    if (status === 403 && type === 'second-step-required') {
-        if (page !== '/second-step') void router.navigate(['/second-step']);
-        return;
-    }
-    if (status === 403 && type === 'local-only') {
-        if (page !== '/local-only' && page !== '/login') void router.navigate(['/local-only']);
-    } else if (status === 503 && type === 'migration-required') {
-        if (page !== '/migration') void router.navigate(['/migration']);
-    } else if (status === 503 && type === 'setup-required' && page !== '/setup') void router.navigate(['/setup']);
-    else if (status === 401 && page !== '/login' && page !== '/setup' && page !== '/migration')
-        void router.navigate(['/login'], { queryParams: { return: router.url === '/' ? null : router.url } });
+    const target = REFUSAL_PAGES[`${status} ${type}`];
+    if (target && page !== target.page && !target.stays.includes(page)) void router.navigate([target.page]);
 }
+
+/** The pages a request without a session leaves where they are: they work signed out. */
+const SIGN_IN_FREE: readonly string[] = ['/login', '/setup', '/migration'];
+
+/** The page of each other refusal (status and problem type), and the pages besides it that it leaves alone. */
+const REFUSAL_PAGES: Readonly<Record<string, { page: string; stays: readonly string[] }>> = {
+    '403 password-change-required': { page: '/password-change', stays: [] },
+    '403 second-step-required': { page: '/second-step', stays: [] },
+    '403 local-only': { page: '/local-only', stays: ['/login'] },
+    '503 migration-required': { page: '/migration', stays: [] },
+    '503 setup-required': { page: '/setup', stays: [] },
+};

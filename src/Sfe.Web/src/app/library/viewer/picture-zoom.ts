@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { clampAxis } from './clamp-axis';
 
 /** A press on the picture that moves less than this (CSS pixels) is a click (zoom), not a drag. */
@@ -46,7 +46,7 @@ export class PictureZoom {
     /** The zoomed picture's size on the screen. */
     readonly actualSize = signal<Size>({ width: 0, height: 0 });
     /** The zoomed picture's top-left corner, relative to the stage. */
-    readonly pan = signal({ x: 0, y: 0 });
+    private readonly pan = signal({ x: 0, y: 0 });
     readonly dragging = signal(false);
     /** The picture's size fitted to the stage, measured before it zooms: the smallest a pinch makes it. */
     private fitSize: Size = { width: 0, height: 0 };
@@ -58,6 +58,12 @@ export class PictureZoom {
         panY: number;
         moved: boolean;
     } | null = null;
+
+    /** The picture's CSS transform: moved by `pan` while zoomed. */
+    readonly transform = computed(() => {
+        const pan = this.pan();
+        return this.zoomed() ? `translate(${pan.x}px, ${pan.y}px)` : null;
+    });
 
     constructor(private readonly host: PictureZoomHost) {}
 

@@ -188,11 +188,15 @@ export class ScheduleFormComponent {
         this.time.set(schedule ? start.time : '03:00');
         this.enabled.set(schedule?.enabled ?? true);
         this.days.set(schedule?.kind === 'weekly' ? schedule.days : 0b011_1110);
-        const minutes = schedule?.kind === 'interval' ? schedule.intervalMinutes : 360;
+        this.fillInterval(schedule?.kind === 'interval' ? schedule.intervalMinutes : 360);
+        this.errors.set({});
+    }
+
+    /** The interval's fields: `minutes` in the largest unit that counts it whole. */
+    private fillInterval(minutes: number): void {
         const unit: Unit = minutes % 1440 === 0 ? 'days' : minutes % 60 === 0 ? 'hours' : 'minutes';
         this.unit.set(unit);
         this.every.set(minutes / UNIT_MINUTES[unit]);
-        this.errors.set({});
     }
 
     private async loadPreview(value: TaskScheduleInput): Promise<void> {

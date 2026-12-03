@@ -108,7 +108,7 @@
                 }
             }
         }
-        @if (!done() && (info.status === 'required' || info.status === 'failed' || info.status === 'newer')) {
+        @if (updatable()) {
             @if (!info.codeConfigured) {
                 <div class="account-steps">
                     <p i18n>

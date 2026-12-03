@@ -31,6 +31,8 @@ export const EPUB_PLACES_KEY = 'sfe.epub.places';
 export const MAX_PLACES = 100;
 const SAVE_PLACE_MS = 500;
 const LINE_PIXELS = 48;
+/** The text size's step of each key with Ctrl (0: back to the usual size). */
+const SIZE_KEYS: Readonly<Record<string, 1 | -1 | 0>> = { '=': 1, '+': 1, '-': -1, _: -1, '0': 0 };
 function readPlaces(): Record<string, string> {
     try {
         const value = JSON.parse(readPreference(EPUB_PLACES_KEY) ?? '{}') as unknown;
@@ -180,22 +182,20 @@ export class EpubViewComponent {
      */
     protected onKeydown(event: KeyboardEvent): void {
         if (event.defaultPrevented || this.state() !== 'ready' || event.altKey) return;
-        if (event.ctrlKey || event.metaKey) {
-            const step =
-                event.key === '=' || event.key === '+'
-                    ? 1
-                    : event.key === '-' || event.key === '_'
-                      ? -1
-                      : event.key === '0'
-                        ? 0
-                        : null;
-            if (step !== null) {
-                event.preventDefault();
-                this.reading.changeSize('prose', step);
-            }
-            return;
-        }
-        if ((event.target as Element | null)?.closest?.('input, select, textarea, .reading-panel')) return;
+        if (event.ctrlKey || event.metaKey) this.sizeKey(event);
+        else if (!(event.target as Element | null)?.closest?.('input, select, textarea, .reading-panel'))
+            this.pageKey(event);
+    }
+
+    /** Ctrl+= / Ctrl+− / Ctrl+0: the text's size. */
+    private sizeKey(event: KeyboardEvent): void {
+        const step = SIZE_KEYS[event.key];
+        if (step === undefined) return;
+        event.preventDefault();
+        this.reading.changeSize('prose', step);
+    }
+
+    private pageKey(event: KeyboardEvent): void {
         const scroll = this.mode() === 'scroll';
         const forward =
             event.key === 'ArrowRight' || event.key === 'PageDown' || (event.key === ' ' && !event.shiftKey);

@@ -114,7 +114,7 @@ export class ViewerComponent {
     protected readonly zoomable = this.zoom.zoomable;
     protected readonly zoomed = this.zoom.zoomed;
     protected readonly actualSize = this.zoom.actualSize;
-    protected readonly pan = this.zoom.pan;
+    protected readonly pictureTransform = this.zoom.transform;
     protected readonly dragging = this.zoom.dragging;
 
     private touchStart: Touch | null = null;

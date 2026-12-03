@@ -112,7 +112,7 @@
                                 [class.dragging]="dragging()"
                                 [style.width.px]="zoomed() ? actualSize().width : null"
                                 [style.height.px]="zoomed() ? actualSize().height : null"
-                                [style.transform]="zoomed() ? 'translate(' + pan().x + 'px, ' + pan().y + 'px)' : null"
+                                [style.transform]="pictureTransform()"
                                 (load)="measure()"
                                 (dragstart)="$event.preventDefault()"
                                 (pointerdown)="onPicturePointerDown($event)"

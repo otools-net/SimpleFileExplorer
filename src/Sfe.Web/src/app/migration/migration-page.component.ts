@@ -46,6 +46,11 @@ export class MigrationPageComponent implements OnInit {
 
     /** This page ran the update, which is now done: it says so rather than leaving at once. */
     protected readonly done = computed(() => this.started() && this.info()?.status === 'none');
+    /** The update can be asked for: one is required, failed, or the files are newer than the database knows. */
+    protected readonly updatable = computed(() => {
+        const status = this.info()?.status;
+        return !this.done() && (status === 'required' || status === 'failed' || status === 'newer');
+    });
 
     constructor() {
         inject(Title).setTitle($localize`Update – SFE`);

@@ -366,11 +366,6 @@ export class ArchiveViewComponent {
         return entryUrl(this.item().path, entry, download, this.unlock());
     }
 
-    private shownUrl(download: boolean): string {
-        const shown = this.viewing();
-        return shown ? this.entryUrl(shown.entry, download) : '';
-    }
-
     /** Extract…: the folder shown (the whole archive at its top), into a folder of the library picked in the dialog. */
     protected extractShown(): void {
         const listing = this.shown()?.listing;
@@ -390,6 +385,11 @@ export class ArchiveViewComponent {
             extractOne: (row) => this.extractOne(row),
         });
         return entries.length ? rowMenuTarget(this.item().path, entry, entries) : null;
+    }
+
+    private shownUrl(download: boolean): string {
+        const shown = this.viewing();
+        return shown ? this.entryUrl(shown.entry, download) : '';
     }
 
     /** Extract…: one entry (a folder with what it holds, or a file). */

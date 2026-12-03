@@ -320,23 +320,7 @@ export class ImageEditorDialog {
             (target as HTMLElement).blur?.();
             event.preventDefault();
             this.applyCrop();
-        } else if (
-            key === 'x' &&
-            !command &&
-            !event.altKey &&
-            !typing &&
-            this.activeTool() === 'crop' &&
-            this.flipped()
-        ) {
-            event.preventDefault();
-            this.flipAspect();
-        } else if (!command && !event.altKey && !typing) {
-            const tool = this.tools.find((t) => t.key.toLowerCase() === key);
-            if (tool && this.picture()) {
-                event.preventDefault();
-                this.useTool(tool.id);
-            }
-        }
+        } else if (!command && !event.altKey && !typing) this.letterKey(event, key);
         // The listing page's own shortcuts are for the page under the editor.
         event.stopPropagation();
     }
@@ -361,6 +345,20 @@ export class ImageEditorDialog {
 
     protected valueOf(event: Event): string {
         return (event.target as HTMLInputElement | HTMLSelectElement).value;
+    }
+
+    /** A letter alone: X turns a crop's ratio round (crop tool, a ratio that can), another letter picks its tool. */
+    private letterKey(event: KeyboardEvent, key: string): void {
+        if (key === 'x' && this.activeTool() === 'crop' && this.flipped()) {
+            event.preventDefault();
+            this.flipAspect();
+            return;
+        }
+        const tool = this.tools.find((t) => t.key.toLowerCase() === key);
+        if (tool && this.picture()) {
+            event.preventDefault();
+            this.useTool(tool.id);
+        }
     }
 
     /** The picture to save (a frame left on the stage is applied first); null when there is nothing to save. */

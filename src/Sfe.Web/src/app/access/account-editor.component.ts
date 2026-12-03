@@ -114,32 +114,7 @@ export class AccountEditorComponent {
 
     /** Opens the account, or a new one; `space` puts a new account in that space's Users group. */
     open(user: UserInfo | null, space: number | null = null): void {
-        const managed = new Set(this.spaces().map((s) => s.id));
-        const memberships = user?.groups ?? [];
-        const here = memberships.filter((m) => managed.has(m.tenantId));
-        const elsewhere = memberships.filter((m) => !managed.has(m.tenantId));
-        const start = !user && space !== null ? this.usersGroup(space) : undefined;
-        this.draft.set({
-            id: user?.id ?? null,
-            userName: user?.userName ?? '',
-            displayName: user?.displayName ?? '',
-            password: '',
-            email: user?.email ?? '',
-            // Someone else's account (a new one too) chooses its own password; one's own doesn't need to.
-            askPasswordChange: user?.id !== this.config.user()?.id,
-            passwordChangeAsked: Boolean(user?.passwordChangeAsked),
-            hasAddress: Boolean(user?.email && user.emailConfirmed),
-            kind: user?.kind ?? 'user',
-            isServerAdmin: user?.isServerAdmin ?? false,
-            disabled: user?.disabled ?? false,
-            unlock: false,
-            local: (user?.source ?? 'local') === 'local',
-            lockedOut: user?.lockedOut ?? false,
-            spaceIds: user ? [...new Set(here.map((m) => m.tenantId))] : space !== null ? [space] : [],
-            groupIds: new Set(user ? here.map((m) => m.groupId) : start ? [start.id] : []),
-            otherGroupIds: elsewhere.map((m) => m.groupId),
-            otherSpaces: new Set(elsewhere.map((m) => m.tenantId)).size,
-        });
+        this.draft.set(user ? this.userDraft(user) : this.newDraft(space));
         this.source.set(user?.source ?? 'local');
         this.errors.set({});
         this.problem.set(null);
@@ -269,6 +244,58 @@ export class AccountEditorComponent {
         } finally {
             this.saving.set(false);
         }
+    }
+
+    private userDraft(user: UserInfo): AccountDraft {
+        const managed = new Set(this.spaces().map((s) => s.id));
+        const here = user.groups.filter((m) => managed.has(m.tenantId));
+        const elsewhere = user.groups.filter((m) => !managed.has(m.tenantId));
+        return {
+            id: user.id,
+            userName: user.userName,
+            displayName: user.displayName ?? '',
+            password: '',
+            email: user.email ?? '',
+            // Someone else's account chooses its own password; one's own doesn't need to.
+            askPasswordChange: user.id !== this.config.user()?.id,
+            passwordChangeAsked: Boolean(user.passwordChangeAsked),
+            hasAddress: Boolean(user.email && user.emailConfirmed),
+            kind: user.kind ?? 'user',
+            isServerAdmin: user.isServerAdmin,
+            disabled: user.disabled,
+            unlock: false,
+            local: (user.source ?? 'local') === 'local',
+            lockedOut: user.lockedOut ?? false,
+            spaceIds: [...new Set(here.map((m) => m.tenantId))],
+            groupIds: new Set(here.map((m) => m.groupId)),
+            otherGroupIds: elsewhere.map((m) => m.groupId),
+            otherSpaces: new Set(elsewhere.map((m) => m.tenantId)).size,
+        };
+    }
+
+    /** A new account, in `space`'s Users group when given; it chooses its own password. */
+    private newDraft(space: number | null): AccountDraft {
+        const start = space !== null ? this.usersGroup(space) : undefined;
+        return {
+            id: null,
+            userName: '',
+            displayName: '',
+            password: '',
+            email: '',
+            askPasswordChange: true,
+            passwordChangeAsked: false,
+            hasAddress: false,
+            kind: 'user',
+            isServerAdmin: false,
+            disabled: false,
+            unlock: false,
+            local: true,
+            lockedOut: false,
+            spaceIds: space !== null ? [space] : [],
+            groupIds: new Set(start ? [start.id] : []),
+            otherGroupIds: [],
+            otherSpaces: 0,
+        };
     }
 
     private usersGroup(space: number): GroupInfo | undefined {

@@ -49,6 +49,11 @@ with a code the server shows where it runs`;
     protected readonly valueOf = valueOf;
 
     protected readonly mismatch = computed(() => this.confirm() !== '' && this.confirm() !== this.password());
+    /** Every field is filled in, the password typed twice the same. */
+    protected readonly complete = computed(
+        () =>
+            !!this.userName().trim() && !!this.code().trim() && !!this.password() && this.password() === this.confirm(),
+    );
 
     ngOnInit(): void {
         this.userName.set(this.initialName());

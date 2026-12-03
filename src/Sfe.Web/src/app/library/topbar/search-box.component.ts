@@ -71,6 +71,11 @@ export class SearchBoxComponent {
     private suggestTimer = 0;
     private sequence = 0;
 
+    /** The id of the suggestion picked with the arrows, for the screen readers; null when none is. */
+    protected readonly activeId = computed(() =>
+        this.suggesting() && this.active() >= 0 ? `${this.listId}-${this.active()}` : null,
+    );
+
     protected readonly scopeText = computed(() => scopeText(this.store.route(), this.scopeMenu.scopes()));
     protected readonly scopeTitle = computed(() => scopeTitle(this.store.route(), this.scopeMenu.scopes()));
     /** How many files the search found, once its results are listed and only while the box still holds its query. */
