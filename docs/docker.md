@@ -20,6 +20,9 @@ Then open `http://<the host>:8080`, enter the setup code, and create the adminis
 The repository's `docker-compose.yml` does the same with `docker compose up -d`; its comments show the optional
 settings below.
 
+The repository's [docker/](../docker/README.md) folder has a compose example for each of these setups: PostgreSQL,
+https behind Caddy, https behind Traefik, a reverse proxy on the host, several libraries, and e-mail.
+
 ### Behind a reverse proxy
 
 `-p 8080:8080` publishes SFE's plain-http port on every address of the host, and Docker's published ports pass by
@@ -36,7 +39,8 @@ docker run -d --name sfe -p 127.0.0.1:8080:8080 \
 ```
 
 The compose file has the same lines, commented. A proxy in another container of the same compose file needs no
-published port at all. [Putting SFE on the internet](administration/internet.md) has the proxies' blocks and the rest
+published port at all: the [caddy](../docker/caddy/docker-compose.yml) and
+[traefik](../docker/traefik/docker-compose.yml) examples show this. [Putting SFE on the internet](administration/internet.md) has the proxies' blocks and the rest
 of the checklist.
 
 ### Image tags

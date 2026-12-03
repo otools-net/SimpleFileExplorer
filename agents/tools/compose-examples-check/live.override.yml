@@ -1,0 +1,16 @@
+# What run.sh --live changes in an example to run it on this machine: the image built from this checkout, an empty
+# volume as the library, a fixed setup code, no port published on the host, and a visitor on the proxy's network.
+services:
+  sfe:
+    image: ${SFE_IMAGE:-sfe:proxy-check}
+    mem_limit: 768m
+    ports: !reset []
+    volumes: !override
+      - sfe-data:/data
+    environment:
+      Sfe__Setup__Code: examples-check-setup-code
+      Sfe__Security__SignInsPerMinute: "1000"
+
+  visitor:
+    image: curlimages/curl:8.10.1
+    entrypoint: ["sleep", "infinity"]

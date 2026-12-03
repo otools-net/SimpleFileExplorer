@@ -3,6 +3,11 @@
 Files: `Dockerfile`, `build/docker/entrypoint.sh`, `.dockerignore`, `docker-compose.yml` (example); user doc
 [docs/docker.md](../../../docs/docker.md). Modes: [server-modes.md](../features/server-modes.md).
 
+- Compose examples per setup: `docker/<setup>/docker-compose.yml`, listed in `docker/README.md` (a user text) and in
+  the root README. A new example gets a folder, a line in both, and is checked by
+  [compose-examples-check](../../tools/compose-examples-check/README.md) (`--live` starts postgres, caddy, traefik).
+- An `environment:` key with only commented lines under it is refused by Compose ("must be a mapping"): keep one real
+  entry (the root file's `TZ`).
 - `docs/` is copied into the server stage (the help is built into `Sfe.Api.dll`: [help](../features/help.md)).
 - Three stages: `node:24-bookworm-slim` runs `npm ci` + `npm run build` (writes `src/Sfe.Api/wwwroot`); the SDK stage
   restores with only the project files first (layer cache), then publishes the **portable** build

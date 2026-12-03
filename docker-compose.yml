@@ -2,7 +2,8 @@
 #   docker compose up -d
 #   docker compose logs sfe      # the setup code, the first time
 #   docker compose pull && docker compose up -d      # an update
-# See docs/docker.md.
+# See docs/docker.md. Examples for other setups (PostgreSQL, https behind Caddy or Traefik, several libraries,
+# e-mail) are in the docker/ folder.
 services:
   sfe:
     image: ghcr.io/otools-net/sfe:latest
@@ -40,8 +41,8 @@ services:
       # the visitors' addresses and https.
       # Sfe__Security__TrustedProxies__0: 172.16.0.0/12
       # Sfe__Security__RequireHttps: "true"
-      # The time zone of schedules and logs (default UTC).
-      # TZ: Europe/London
+      # The time zone of schedules and logs. Replace it with yours, for example Europe/London.
+      TZ: Etc/UTC
 
 volumes:
   sfe-data:

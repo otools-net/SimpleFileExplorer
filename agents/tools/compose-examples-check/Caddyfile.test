@@ -1,0 +1,10 @@
+{
+	skip_install_trust
+	admin off
+}
+
+# The example's two lines, with Caddy's own certificate.
+files.example.com {
+	tls internal
+	reverse_proxy sfe:8080
+}

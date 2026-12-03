@@ -108,6 +108,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   [Releases page](https://github.com/otools-net/SimpleFileExplorer/releases) has the Windows package
   (`SFE-<version>-win-x64.zip`, which holds `Sfe.Api.exe`) and the Linux AppImage. It also has `SHA256SUMS.txt`, so
   that you can check the downloaded files. See [docs/installation.md](docs/installation.md#portable-packages).
+- **Docker compose examples for more setups**, each in its own folder under `docker/`: PostgreSQL, https behind
+  Caddy, https behind Traefik, a reverse proxy on the host, several libraries, and e-mail. The README lists them. See
+  [docker/README.md](docker/README.md).
 
 ### Changed
 
@@ -120,6 +123,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Fixed
 
+- **The repository's `docker-compose.yml` starts again as it is.** Docker Compose refused the file ("environment
+  must be a mapping") because every line under `environment:` was a comment. The file now sets the time zone (`TZ`)
+  to UTC, which was already the default.
 - **SFE now stops writing a zip download as soon as the browser cancels it.** This applies to folders and selections
   that you download as a zip, from the library or from a connection. Before, some of the zip's writes did not check
   whether the download was cancelled.

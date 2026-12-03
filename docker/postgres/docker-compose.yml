@@ -1,0 +1,40 @@
+# SFE with PostgreSQL as its database, instead of the built-in SQLite. For a new install only: SFE can't move an
+# existing install to PostgreSQL.
+#   docker compose up -d
+#   docker compose logs sfe      # the setup code, the first time
+# Before the first start, change both "change-me" passwords below to one password of your own.
+# See docs/docker.md ("With PostgreSQL").
+services:
+  sfe:
+    image: ghcr.io/otools-net/sfe:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - sfe-data:/data
+      # Your library. Add ":ro" at the end if SFE should only browse it.
+      - /srv/media:/library
+    environment:
+      Sfe__Database__Provider: Postgres
+      ConnectionStrings__Sfe: Host=db;Database=sfe;Username=sfe;Password=change-me
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sfe
+      POSTGRES_PASSWORD: change-me
+    volumes:
+      # The postgres images 18 and later keep their data here. Earlier images use /var/lib/postgresql/data.
+      - sfe-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "sfe"]
+      interval: 5s
+      retries: 12
+
+volumes:
+  sfe-data:
+  sfe-db:

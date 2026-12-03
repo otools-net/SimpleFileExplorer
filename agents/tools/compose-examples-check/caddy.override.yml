@@ -1,0 +1,11 @@
+# Caddy with its own certificate authority instead of Let's Encrypt, under the example's name.
+services:
+  caddy:
+    ports: !reset []
+    volumes: !override
+      - ${SFE_CHECK_DIR}/Caddyfile.test:/etc/caddy/Caddyfile:ro
+    networks:
+      proxy:
+        aliases: [files.example.com]
+  visitor:
+    networks: [proxy]

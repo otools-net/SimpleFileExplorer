@@ -1,0 +1,38 @@
+# SFE with several libraries (one space each), and the database, the caches and the logs on volumes of their own.
+#   docker compose up -d
+#   docker compose logs sfe      # the setup code, the first time
+# The first space uses /library. Add the other spaces in Administration › Spaces, and give each one a folder under
+# /libraries. See docs/docker.md ("Folders" and "Settings").
+services:
+  sfe:
+    image: ghcr.io/otools-net/sfe:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - sfe-data:/data
+      # The library of the first space.
+      - /srv/media:/library
+      # The folders of the other spaces. Add one line for each folder.
+      - /srv/family:/libraries/family
+      - /srv/work:/libraries/work
+      # The database on its own volume, and the caches (thumbnails, trickplay) on a fast disk of the host.
+      - sfe-database:/database
+      - /mnt/fast-disk/sfe-cache:/cache
+      - sfe-logs:/logs
+    environment:
+      # Spaces can use the folders below these two. Without these lines, a space can only use a folder inside /library.
+      Sfe__Tenants__UseAllowedRoots: "true"
+      Sfe__Tenants__AllowedRoots__0: /library
+      Sfe__Tenants__AllowedRoots__1: /libraries
+      # Where the database, the caches and the logs go. Without these lines, they are inside /data.
+      SFE_DATABASE_DIR: /database
+      SFE_CACHE_DIR: /cache
+      SFE_LOGS_DIR: /logs
+      # The time zone of schedules and logs (UTC without this line).
+      TZ: Europe/London
+
+volumes:
+  sfe-data:
+  sfe-database:
+  sfe-logs:

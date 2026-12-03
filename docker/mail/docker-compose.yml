@@ -1,0 +1,31 @@
+# SFE that sends e-mail through your SMTP server, so that people can reset a forgotten password by e-mail.
+#   docker compose up -d
+#   docker compose logs sfe      # the setup code, the first time
+# Replace the SMTP values below with those of your e-mail provider. Then type the SMTP password on
+# Administration › System › E-mail, and send a test message from that page. SFE keeps the password protected in
+# /data.
+# See docs/administration/system.md ("E-mail") and docs/configuration.md.
+services:
+  sfe:
+    image: ghcr.io/otools-net/sfe:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - sfe-data:/data
+      # Your library. Add ":ro" at the end if SFE should only browse it.
+      - /srv/media:/library
+    environment:
+      Sfe__Mail__Transport: Smtp
+      Sfe__Mail__Host: smtp.example.com
+      # With port 587, SFE uses STARTTLS. With port 465, it uses TLS. SFE refuses a server that can't encrypt.
+      Sfe__Mail__Port: "587"
+      Sfe__Mail__UserName: you@example.com
+      # The sender's address. Most providers only accept the address of the account above.
+      Sfe__Mail__FromAddress: you@example.com
+      Sfe__Mail__FromName: SFE
+      # The address where people open SFE. Password reset messages then carry a link.
+      Sfe__PublicAddress: http://files.example.com:8080/
+
+volumes:
+  sfe-data:

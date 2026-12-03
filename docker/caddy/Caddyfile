@@ -1,0 +1,4 @@
+# Replace files.example.com with the name that people type to open SFE.
+files.example.com {
+	reverse_proxy sfe:8080
+}

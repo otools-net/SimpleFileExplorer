@@ -1,0 +1,52 @@
+# SFE on the internet behind Caddy, which gets the https certificate by itself (Let's Encrypt).
+# Before the first start:
+#   1. Point your name (files.example.com) at this server, and open ports 80 and 443 to it.
+#   2. Replace files.example.com in the Caddyfile and in Sfe__PublicAddress below.
+#   docker compose up -d
+#   docker compose logs sfe      # the setup code, the first time
+# Then open https://files.example.com. See docs/administration/internet.md for the rest of the checklist.
+services:
+  sfe:
+    image: ghcr.io/otools-net/sfe:latest
+    restart: unless-stopped
+    # SFE publishes no port: only Caddy reaches it, on the network below.
+    networks:
+      - proxy
+    volumes:
+      - sfe-data:/data
+      # Your library. Add ":ro" at the end if SFE should only browse it.
+      - /srv/media:/library
+    environment:
+      # SFE believes what Caddy says about each visitor (their address, https) because Caddy is on this network.
+      Sfe__Security__TrustedProxies__0: 172.30.80.0/24
+      # SFE is only used over https: the cookie is marked secure, and browsers are told to always use https.
+      Sfe__Security__RequireHttps: "true"
+      # The address where people open SFE. Password reset messages then carry a link.
+      Sfe__PublicAddress: https://files.example.com/
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    networks:
+      - proxy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Caddy keeps its certificates here: keep this volume.
+      - caddy-data:/data
+      - caddy-config:/config
+
+networks:
+  proxy:
+    ipam:
+      config:
+        # If you change this network, change TrustedProxies above to match.
+        - subnet: 172.30.80.0/24
+
+volumes:
+  sfe-data:
+  caddy-data:
+  caddy-config:

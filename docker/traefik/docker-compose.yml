@@ -1,0 +1,68 @@
+# SFE on the internet behind Traefik, which gets the https certificate by itself (Let's Encrypt).
+# Before the first start:
+#   1. Point your name (files.example.com) at this server, and open ports 80 and 443 to it.
+#   2. Replace files.example.com (twice) and you@example.com below.
+#   docker compose up -d
+#   docker compose logs sfe      # the setup code, the first time
+# Then open https://files.example.com. See docs/administration/internet.md for the rest of the checklist.
+services:
+  sfe:
+    image: ghcr.io/otools-net/sfe:latest
+    restart: unless-stopped
+    # SFE publishes no port: only Traefik reaches it, on the network below.
+    networks:
+      - proxy
+    volumes:
+      - sfe-data:/data
+      # Your library. Add ":ro" at the end if SFE should only browse it.
+      - /srv/media:/library
+    environment:
+      # SFE believes what Traefik says about each visitor (their address, https) because Traefik is on this network.
+      Sfe__Security__TrustedProxies__0: 172.30.80.0/24
+      # SFE is only used over https: the cookie is marked secure, and browsers are told to always use https.
+      Sfe__Security__RequireHttps: "true"
+      # The address where people open SFE. Password reset messages then carry a link.
+      Sfe__PublicAddress: https://files.example.com/
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.sfe.rule=Host(`files.example.com`)
+      - traefik.http.routers.sfe.entrypoints=websecure
+      - traefik.http.routers.sfe.tls.certresolver=letsencrypt
+      - traefik.http.services.sfe.loadbalancer.server.port=8080
+
+  traefik:
+    image: traefik:v3
+    restart: unless-stopped
+    networks:
+      - proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      # Visitors who type http are sent to https.
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      # Let's Encrypt sends its warnings about the certificate to this address.
+      - --certificatesresolvers.letsencrypt.acme.email=you@example.com
+      - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.letsencrypt.acme.tlschallenge=true
+    volumes:
+      # Traefik reads the labels of the containers through Docker's socket.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Traefik keeps its certificates here: keep this volume.
+      - traefik-letsencrypt:/letsencrypt
+
+networks:
+  proxy:
+    ipam:
+      config:
+        # If you change this network, change TrustedProxies above to match.
+        - subnet: 172.30.80.0/24
+
+volumes:
+  sfe-data:
+  traefik-letsencrypt:
