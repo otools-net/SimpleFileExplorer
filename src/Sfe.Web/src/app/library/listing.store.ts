@@ -7,7 +7,7 @@ import { Rights } from '../core/rights';
 import { isViewable } from '../formats/formats';
 import { LibraryItem } from '../core/models/models';
 import { FileTags, TagDetails, TagScope, TagSummary } from '../core/models/tag.models';
-import { FolderSiblings, ListingPage } from './library.models';
+import { FolderSiblings, ListingEdit, ListingPage } from './library.models';
 import { parentPath, pathDepth } from '../core/paths';
 import { readPreference, writePreference } from '../core/browser/preferences';
 import { ToastService } from '../core/feedback/toast.service';
@@ -60,6 +60,8 @@ export class ListingStore {
     readonly error = signal<ApiError | null>(null);
     /** Bumped on navigation so stale responses are dropped; components reset their per-listing state on it. */
     readonly generation = signal(0);
+    /** The last rename or removal this tab applied (`applyRenamed`, `applyRemoved`). */
+    readonly lastEdit = signal<ListingEdit | null>(null);
     private readonly picked = new ListingSelection(() => this.items());
     /** Paths of the selected files and folders (tagged, renamed... together); cleared on navigation. */
     readonly selection = this.picked.paths;
@@ -333,12 +335,14 @@ export class ListingStore {
     applyRenamed(oldPath: string, item: LibraryItem): void {
         this.loaded.change((existing) => (existing.path === oldPath ? item : existing));
         this.picked.renamed(oldPath, item.path);
+        this.lastEdit.set({ kind: 'renamed', from: oldPath, item });
         this.highlight(item.path);
     }
 
     /** Listed items just deleted: taken out of the listing, its counts and the selection, without loading it again. */
     applyRemoved(paths: readonly string[]): void {
         const gone = new Set(paths);
+        this.lastEdit.set({ kind: 'removed', paths });
         if (this.loaded.remove(gone)) this.picked.removed(gone);
     }
 

@@ -7,6 +7,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Changed
 
+- **The viewer stays with the file that it shows.** When you rename the file, the viewer shows it under its new name,
+  and a video goes on from where it was. When the file is deleted or moved, the viewer shows the next file, or the
+  one before it if there is no next file, and closes when there is none left. If the change was made somewhere else,
+  a message says that the file is no longer in the folder.
 - **The selection bar's Move and Copy buttons are now called Move to… and Copy to…**, as in the item menu. Both
   buttons open a folder picker, and the new names say so.
 

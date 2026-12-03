@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { PinchGesture } from '@use-gesture/vanilla';
 import { ConfigService } from '../../core/config.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { LibraryItem } from '../../core/models/models';
 import { TagSummary } from '../../core/models/tag.models';
 import { FILE_VIEW_HOST, FileViewHost, formatOf } from '../../formats/formats';
@@ -33,6 +34,7 @@ import { OWNS_KEYS, swipeStep, WheelSteps, wheelScroll } from './viewer-gestures
 import { runViewerKey } from './viewer-keys';
 import { ShownFileMenu } from './shown-file-menu';
 import { ViewerLinks } from './viewer-links';
+import { ViewerFollow } from './viewer-follow';
 import { ViewerMenu } from './viewer-menu';
 import { popOutVideo, viewerMeta } from './viewer-meta';
 import { ViewerSteps } from './viewer-steps';
@@ -140,6 +142,8 @@ export class ViewerComponent {
         return opened ? (this.store.items().find((item) => item.path === opened.item.path) ?? opened.item) : null;
     });
     private readonly steps = new ViewerSteps(this.store, this.item);
+    /** Where a video starts: 0, or where it was when the file was renamed while shown. */
+    protected readonly resumeAt = signal(0);
     protected readonly index = this.steps.index;
     protected readonly neighbours = this.steps.neighbours;
     protected readonly format = computed(() =>
@@ -207,6 +211,12 @@ export class ViewerComponent {
 
     constructor() {
         registerDialog((dialogs) => dialogs.viewer, this);
+        new ViewerFollow(this.store, inject(ToastService), {
+            path: computed(() => this.opened()?.item.path ?? null),
+            renamed: (item) => this.renamed(item),
+            show: (item) => this.show(item),
+            close: () => this.dialog().nativeElement.close(),
+        });
         // Two fingers zoom a picture (@use-gesture: touch, pointer and Safari's gesture events alike). Not the wheel
         // with Ctrl: the browser's own zoom, as over a video or a document.
         afterNextRender(() => {
@@ -356,7 +366,17 @@ export class ViewerComponent {
         if (popOutVideo(item, this.player()?.currentTime() ?? 0, this.config)) this.close();
     }
 
+    /** The file shown, renamed: shown again under its new path, as it was opened, a video from where it was. */
+    private renamed(item: LibraryItem): void {
+        const opened = this.opened();
+        if (!opened) return;
+        const seconds = this.player()?.currentTime() ?? 0;
+        this.show(item, opened.asText, opened.edit, opened.asArchive ?? false);
+        this.resumeAt.set(seconds);
+    }
+
     private show(item: LibraryItem, asText = false, edit = false, asArchive = false): void {
+        this.resumeAt.set(0);
         this.shownMenu.close();
         this.pictures.stop();
         this.zoom.reset();

@@ -90,7 +90,7 @@ viewer's own entries, then only Copy, Copy to… and Properties of the item menu
 Compress, Previous versions… are left out on purpose: "the viewer doesn't follow a file that changes or goes"
 ([context-menu](../features/context-menu.md)). So the work is to make it follow, then show everything.
 
-- [ ] **B.1 The viewer follows the file shown.** Renamed (here or elsewhere, the change feed): the viewer shows it
+- [x] **B.1 The viewer follows the file shown.** Renamed (here or elsewhere, the change feed): the viewer shows it
   under its new name, same position, a playing video not restarted (the `@for` tracks the path: track an identity that
   survives a rename, or keep the element). Deleted or moved out of the listing: D4, with the toast the item menu
   already has for "no longer in this folder" when it wasn't this tab's doing. Today `ViewerComponent.item` falls back
@@ -98,6 +98,9 @@ Compress, Previous versions… are left out on purpose: "the viewer doesn't foll
   applies a rename (old path → new path must be knowable), and that the name, delete, move, tags and properties
   dialogs open **above** the viewer's modal `<dialog>` and give the focus back to it. Tests: viewer spec (rename,
   delete of first / middle / last / only file, a change-feed removal), e2e in `viewers.spec.ts`.
+  Done 2026-12-03 ([viewer-follow](../features/viewer-follow.md)): a rename made elsewhere reaches the tab as a
+  refresh, so it is treated as the file leaving (toast, next file). The e2e check comes with B.2, which gives the
+  viewer its Rename and Delete.
 - [ ] **B.2 One menu: the item's, plus the viewer's.** `ViewerMenu.entries` = a first group "view" (a video's or an
   audio file's player entries, Actual size / Fit, Open in a new window, Copy link at this time, external player) then
   `ItemCommands.menu({ item, targets: [item] })` whole, **with its groups and greyed reasons**, for the file alone
