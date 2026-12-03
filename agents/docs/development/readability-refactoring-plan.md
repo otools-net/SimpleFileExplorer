@@ -387,7 +387,8 @@ Compacted on 2026-12-02: their items and how each was done are in this file's hi
 
 ### Phase 8: checks
 
-- [ ] ESLint in `src/Sfe.Web` (warnings), `npm run lint`
+- [x] ESLint in `src/Sfe.Web` (warnings), `npm run lint` (2026-12-03: `eslint.config.mjs`, angular-eslint 22; 77
+  warnings, all in app code: 5 functions over complexity 25, 4 template conditions over 4, 68 `!`; specs may use `!`)
 - [ ] ESLint rules made errors
 - [ ] `EnforceCodeStyleInBuild`; CA1502/CA1505/CA1506 as warnings
 - [ ] CI workflow on `edge` and pull requests
@@ -685,6 +686,9 @@ the new classes are registered where the old one was (per library container or r
 3. **CI** (`.github/workflows/`, a workflow on pushes to `edge` and pull requests): `dotnet csharpier check .`,
    `dotnet format style` and `dotnet format analyzers` with `--verify-no-changes --severity warn`,
    `npm run format:check`, `npm run lint`, `node agents/tools/readability/measure.mjs --check`.
+   Trap (2026-12-03): `npm run format:check` fails on 106 templates (`.html`) at `edge`: Prettier would rewrap
+   them, and in an `i18n` element that changes the text's whitespace, so its translation id. Before CI runs it:
+   format the templates once and check `extract.mjs` (same ids), or leave `.html` out of `format:check`.
 4. Move what stays true into [readability](readability.md) (the checks, the traps of phases 2–5), set its "Now
    over" column to 0 or remove it, delete this plan, its line in `AGENTS.md` and the links to it
    (`node agents/tools/docs-screenshots/check-links.mjs`).

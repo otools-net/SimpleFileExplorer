@@ -11,6 +11,8 @@ Code: `src/Sfe.Web/src/app/`, styles in `src/Sfe.Web/src/styles/`. Build mechani
 - Sizes (lines, functions, files, inline templates), order of a class's members, what belongs in a template:
   [readability.md](readability.md).
 - Layout is Prettier's (root `.prettierrc.json`, 120 columns): `npm run format`, checked by `npm run format:check`.
+- `npm run lint`: ESLint (`eslint.config.mjs`) with the limits of [readability](readability.md) (lines, functions,
+  depth, parameters, complexity), no `any`, no `!` outside specs, simple template conditions; warnings for now.
   It leaves inline templates alone (`embeddedLanguageFormatting: off`: its template formatting changes text nodes).
 - Only `core/api/api.service.ts` makes HTTP requests (promises; an `AbortSignal` cancels); URLs stay relative (virtual
   directory).

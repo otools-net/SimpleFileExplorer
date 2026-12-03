@@ -27,7 +27,10 @@ wrap: an allowed exception), server tests 5 long lines, 3 many-parameter constru
 - Traps: a test folder named like a class (`Rights`, `AccessTokens`, a helper's `ApiContract`) hides the class; Prettier
   on templates rewraps `i18n` texts (new translation ids): `.ts` only; the bundler orders modules by path, so a
   client move changes minified names but nothing else.
-- Next: phase 8 (ESLint, `EnforceCodeStyleInBuild`, CI), then the plan's last item.
+- Phase 8.1: `npm run lint` (ESLint, warnings). `wizard-page.component.spec.ts` ("opens the wizard named in its
+  address") waits four fixed turns for the lazy wizard: it failed twice while the .NET suite loaded the CPU, passed
+  when idle; worth waiting on the element instead.
+- Next: phase 8.2 (the lint's 77 warnings, then errors), `EnforceCodeStyleInBuild`, CI, then the plan's last item.
 
 ## Session of 2026-12-03 (one session, no sub-agents)
 
