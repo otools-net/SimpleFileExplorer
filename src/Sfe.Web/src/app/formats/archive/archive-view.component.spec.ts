@@ -386,7 +386,7 @@ describe('ArchiveViewComponent', () => {
                 );
                 element.querySelector<HTMLButtonElement>('[data-next]')!.click();
                 await stable();
-                expect(element.querySelector<HTMLAudioElement>('[data-entry-audio]')!.getAttribute('src')).toBe(
+                expect(element.querySelector<HTMLAudioElement>('[data-entry-audio] audio')!.getAttribute('src')).toBe(
                     `api/v1/files/explore/entry/${token}/12/song.mp3`,
                 );
                 expect(
@@ -394,7 +394,7 @@ describe('ArchiveViewComponent', () => {
                     'data.bin has no viewer',
                 ).toBe(true);
 
-                element.querySelector<HTMLAudioElement>('[data-entry-audio]')!.dispatchEvent(new Event('error'));
+                element.querySelector<HTMLAudioElement>('[data-entry-audio] audio')!.dispatchEvent(new Event('error'));
                 await stable();
                 expect(element.querySelector('[data-cannot-play] a')!.getAttribute('href')).toBe(
                     `api/v1/files/explore/entry/${token}/12/song.mp3?download=true`,

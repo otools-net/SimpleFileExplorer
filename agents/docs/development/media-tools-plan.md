@@ -62,7 +62,7 @@ Mute and volume.
   Done 2026-12-03: `SeekBar` takes `media()`, a `SeekSource` and a `SeekBarPreview`; F, S, C are optional in
   `PlayerKeyActions`; `seekEntry`, `speedEntry`, `loopEntry` take a `PlayerTexts`. No CSS moved: the control row's
   classes (`.player-row`, `.player-button`, `.player-seek`…) are not scoped to the video player.
-- [ ] **A.2 `sfe-audio-player` in the viewer.** The component (inputs `src`, `name`, `seekStep`, `loop`; output
+- [x] **A.2 `sfe-audio-player` in the viewer.** The component (inputs `src`, `name`, `seekStep`, `loop`; output
   `unsupported`, `ended`), the same keys as the video (Space, ← →, M, L, speed keys: `runPlayerKey`), the same
   settings (`seekSeconds`, `loop`), speed handled as the video's, `menuEntries()` (Play, Speed ▸, Loop, Mute).
   The viewer uses it for `audio`; the unsupported message stays. The archive viewer uses it too. Phone layout: the
@@ -71,6 +71,9 @@ Mute and volume.
   seek (`tests/samples/media`, an mp3 of ~20 s through `update-samples.mjs`; `sine-440hz-2s.wav` is too short).
   Docs: `docs/user-guide/video-player.md` gets an "Audio" section with a screenshot, `viewer.md` its keys. Note:
   `agents/docs/features/audio-player.md` + its index line.
+  Done 2026-12-03 ([audio-player](../features/audio-player.md)): no new sample (the docs library's `Music/` has a
+  95 s MP3); the old e2e of the browser's audio bar (`video.spec.ts`) moved into `audio.spec.ts`; speed is the app's
+  menu, not a popup; the output is `finished` (lint: no DOM event names).
 - [ ] **A.3 Play next, and the phone's own controls.** D2: at `ended`, the viewer steps to the next **audio** file of
   the listing (`ViewerSteps.target`, loading further pages as → does) when "Play next" is on. Media Session API
   (`navigator.mediaSession`: title = the name, play / pause / previous / next / seek handlers): the lock screen, a

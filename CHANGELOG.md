@@ -5,6 +5,13 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ## Unreleased
 
+### Added
+
+- **Audio files play in an audio player of SFE's own**, in the viewer and inside archives, instead of the browser's
+  bar. It has the same keys as the video player (Space or K, J, L, M, R), a speed button with rates from 0.5× to 2×,
+  a loop button, a volume slider, and the same right-click menu. On a phone, the controls that don't fit go into a
+  **⋯** menu. The **Loop videos** setting now applies to audio files too.
+
 ### Changed
 
 - **The viewer's ⋮ menu, and a right click on a picture or a video in the viewer, have the whole item menu of the

@@ -13,7 +13,7 @@ from and how the server converts videos (**Streaming**), and the videos it conve
 | Setting | Default | |
 |---|---|---|
 | **Jump back / forward (seconds)** | 10 | Used by the player's back and forward buttons, the J and L keys and a double tap on the picture (`Sfe:Player:SeekSeconds`) |
-| **Loop videos** | off | Videos start over when they end; the player's loop button (R) switches it for the video on screen (`Sfe:Player:Loop`) |
+| **Loop videos** | off | Videos and audio files start over when they end. The player's loop button (R) switches it for the file that is playing (`Sfe:Player:Loop`) |
 
 Users can change both for themselves in [My account](my-account.md). The player itself is described in
 [Video player](../user-guide/video-player.md).

@@ -684,7 +684,20 @@ const scenes = {
         await sleep(1200);
         await b.shot(OUT + 'library-audio.png', { x: 0, y: 0, width: 1280, height: 360 });
         await b.clickTitle('Show the items as a grid');
+        // The audio player in the viewer, paused part-way through.
+        await b.click('a.item-link[href*="Evening"]');
+        await sleep(2500);
+        await b.eval(`(async () => { const a = document.querySelector('sfe-audio-player audio'); a.pause(); a.currentTime = 37.2; await new Promise(r => setTimeout(r, 800)); return 1; })()`);
+        await b.shot(OUT + 'audio-player.png');
         await b.close();
+        // A phone: the controls that don't fit (the volume first) leave the row.
+        const phone = await session({ width: 390, height: 844, mobile: true });
+        await phone.open('?path=Music');
+        await phone.click('a.item-link[href*="Evening"]');
+        await sleep(2500);
+        await phone.eval(`(async () => { const a = document.querySelector('sfe-audio-player audio'); a.pause(); a.currentTime = 37.2; await new Promise(r => setTimeout(r, 800)); return 1; })()`);
+        await phone.shot(OUT + 'audio-player-phone.png');
+        await phone.close();
     },
     async tags() {
         const b = await session();

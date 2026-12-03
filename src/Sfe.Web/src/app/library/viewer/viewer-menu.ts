@@ -10,7 +10,7 @@ import { videoLinkTexts as links } from '../../player/player-texts';
 /** What the viewer's menu reads of the file shown and the viewer (ViewerComponent), and what its entries run. */
 export interface ViewerMenuSource {
     item: LibraryItem;
-    /** A video's player controls, first in the menu. */
+    /** A video's or an audio file's player controls, first in the menu. */
     playerEntries: MenuEntry[];
     zoomed: boolean;
     zoomable: boolean;
@@ -76,12 +76,8 @@ export class ViewerMenu {
 
     entries(viewer: ViewerMenuSource): MenuEntry[] {
         const item = viewer.item;
-        // A video: the player's controls first (a right click on it), then what the viewer does with the file.
-        const own: MenuEntry[] = [
-            ...(item.kind === 'video' ? viewer.playerEntries : []),
-            ...this.zoomEntries(viewer),
-            ...this.videoEntries(viewer),
-        ];
+        // A video or an audio file: the player's controls first, then what the viewer does with the file.
+        const own: MenuEntry[] = [...viewer.playerEntries, ...this.zoomEntries(viewer), ...this.videoEntries(viewer)];
         // The file alone, not the listing's selection.
         const itemEntries = this.itemMenu
             .entries(item, true)

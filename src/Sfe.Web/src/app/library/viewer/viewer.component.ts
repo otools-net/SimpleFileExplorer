@@ -23,6 +23,7 @@ import { TagChipComponent } from '../../tags/tag-chip.component';
 import { TagMenu } from '../../tags/tag-menu';
 import { tagQuery } from '../../tags/tags';
 import { TrickplayMarksService } from '../../trickplay/trickplay-marks.service';
+import { AudioPlayerComponent } from '../../player/audio-player.component';
 import { VideoPlayerComponent } from '../../player/video-player.component';
 import { Dialogs, registerDialog } from '../dialogs.service';
 import { ListingStore } from '../listing.store';
@@ -49,7 +50,14 @@ import { ViewerSteps } from './viewer-steps';
  */
 @Component({
     selector: 'sfe-viewer',
-    imports: [NgComponentOutlet, IconComponent, TagChipComponent, VideoPlayerComponent, ContextMenuDirective],
+    imports: [
+        NgComponentOutlet,
+        IconComponent,
+        TagChipComponent,
+        VideoPlayerComponent,
+        AudioPlayerComponent,
+        ContextMenuDirective,
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { '(window:resize)': 'onResize()' },
     templateUrl: './viewer.component.html',
@@ -69,6 +77,7 @@ export class ViewerComponent {
     private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
     private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
     private readonly player = viewChild(VideoPlayerComponent);
+    private readonly audio = viewChild(AudioPlayerComponent);
     private readonly picture = viewChild<ElementRef<HTMLImageElement>>('picture');
     private readonly menuButton = viewChild<ElementRef<HTMLElement>>('menuButton');
 
@@ -196,6 +205,7 @@ export class ViewerComponent {
         item: this.item,
         builtin: this.builtin,
         player: this.player,
+        audio: this.audio,
         button: () => this.menuButton()?.nativeElement,
         zoomed: () => this.zoomed(),
         zoomable: () => this.zoomable(),
@@ -323,7 +333,7 @@ export class ViewerComponent {
         // A focused button or link handles Space/Enter itself; the seek bar handles the arrows itself.
         if ((event.key === ' ' || event.key === 'Enter') && target.closest?.('button, a')) return;
         if (target.matches?.('input[type="range"]') && event.key.startsWith('Arrow')) return;
-        const player = this.player();
+        const player = this.player() ?? this.audio();
         const item = this.item();
         if (player?.handleKey(event) || runViewerKey(event, this.keyActions)) event.preventDefault();
         else if (item && this.itemKeys.run(event, item)) event.preventDefault();

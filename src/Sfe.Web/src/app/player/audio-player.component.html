@@ -1,0 +1,121 @@
+<audio
+    #audio
+    [src]="src()"
+    [loop]="looping()"
+    preload="metadata"
+    (play)="updatePlayState()"
+    (pause)="updatePlayState()"
+    (ended)="onEnded()"
+    (timeupdate)="updateTime()"
+    (durationchange)="updateTime()"
+    (progress)="updateTime()"
+    (loadedmetadata)="updateTime()"
+    (volumechange)="updateVolume()"
+    (error)="unsupported.emit()"
+></audio>
+<div class="audio-cover" aria-hidden="true"><svg sfeIcon="audio"></svg></div>
+<div class="audio-name">{{ name() }}</div>
+<input
+    #seek
+    type="range"
+    class="player-seek audio-seek"
+    min="0"
+    max="0"
+    step="any"
+    value="0"
+    [attr.aria-label]="own.position()"
+    (input)="onSeekInput()"
+    (change)="onSeekRelease($event)"
+    (pointerup)="onSeekRelease($event)"
+    (pointercancel)="onSeekRelease($event)"
+>
+<div class="audio-times" aria-hidden="true"><span>{{ timeParts()[0] }}</span><span>{{ timeParts()[1] }}</span></div>
+<!-- One line: what doesn't fit goes into the "⋯" menu, from the right (the volume first); play and mute stay. -->
+<div class="player-row audio-row" [sfeOverflowRow]="own.controls()">
+    <button
+        type="button"
+        class="player-button player-seek-button"
+        [sfeOverflowItem]="more.back"
+        [title]="texts.backHint(seekStep())"
+        [attr.aria-label]="texts.back(seekStep())"
+        (click)="stepSeek(-1)"
+    >
+        <svg sfeIcon="rewind"></svg><span
+            class="player-step"
+            [class.long]="seekStep() >= 100"
+            aria-hidden="true"
+        >{{ seekStep() }}</span>
+    </button>
+    <button
+        type="button"
+        class="player-button audio-play"
+        [sfeOverflowItem]="null"
+        overflowStay
+        [title]="texts.playHint(paused())"
+        [attr.aria-label]="texts.play(paused())"
+        (click)="togglePlay()"
+    >
+        <svg [sfeIcon]="paused() ? 'play' : 'pause'"></svg>
+    </button>
+    <button
+        type="button"
+        class="player-button player-seek-button"
+        [sfeOverflowItem]="more.forward"
+        [title]="texts.forwardHint(seekStep())"
+        [attr.aria-label]="texts.forward(seekStep())"
+        (click)="stepSeek(1)"
+    >
+        <svg sfeIcon="forward"></svg><span
+            class="player-step"
+            [class.long]="seekStep() >= 100"
+            aria-hidden="true"
+        >{{ seekStep() }}</span>
+    </button>
+    <button
+        #speedButton
+        type="button"
+        class="player-button player-speed"
+        [sfeOverflowItem]="more.speed"
+        [title]="texts.speedHint()"
+        [attr.aria-label]="texts.speed(speed())"
+        aria-haspopup="menu"
+        (click)="toggleSpeedMenu(speedButton)"
+    >{{ texts.rate(speed()) }}</button>
+    <button
+        type="button"
+        class="player-button player-toggle"
+        [sfeOverflowItem]="more.loop"
+        [class.on]="looping()"
+        [title]="texts.loopHint(looping())"
+        [attr.aria-label]="texts.loop(false)"
+        [attr.aria-pressed]="looping()"
+        (click)="toggleLoop()"
+    >
+        <svg sfeIcon="loop"></svg>
+    </button>
+    <button
+        type="button"
+        class="player-button"
+        [sfeOverflowItem]="null"
+        overflowStay
+        [title]="texts.muteHint(muted())"
+        [attr.aria-label]="texts.mute(muted())"
+        (click)="toggleMute()"
+    >
+        <svg [sfeIcon]="muted() ? 'muted' : 'volume'"></svg>
+    </button>
+    <input
+        type="range"
+        class="audio-volume"
+        min="0"
+        max="1"
+        step="0.05"
+        [value]="volume()"
+        [sfeOverflowItem]="null"
+        [overflowPriority]="-1"
+        [attr.aria-label]="own.volume()"
+        [title]="own.volumeHint()"
+        (input)="setVolume($any($event.target).value)"
+    >
+    <button class="player-button" sfeOverflowMore></button>
+</div>

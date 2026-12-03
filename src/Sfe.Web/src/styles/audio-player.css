@@ -1,0 +1,75 @@
+/*
+ * The audio player (player/audio-player.component.ts), in the viewer: a card on the dark stage with the file's icon
+ * and name, the seek bar with the times under it, and one row of controls. The controls, the seek bar and the rows'
+ * buttons are the video player's (video-player/controls.css, video-player/seek-bar.css).
+ */
+.audio-player {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    width: min(560px, 100%);
+    padding: 24px 20px 12px;
+    border-radius: var(--radius);
+    background: var(--player-shade);
+    box-shadow: var(--stage-shadow);
+    color: var(--on-media);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.audio-player:focus {
+    outline: none;
+}
+
+.audio-cover {
+    display: grid;
+    place-items: center;
+    width: 120px;
+    height: 120px;
+    margin-bottom: 6px;
+    border-radius: var(--radius);
+    background: rgb(255 255 255 / 0.08);
+}
+.audio-cover .icon {
+    width: 56px;
+    height: 56px;
+    opacity: 0.8;
+}
+
+.audio-name {
+    max-width: 100%;
+    margin-bottom: 8px;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.audio-seek {
+    margin: 0;
+}
+
+.audio-times {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
+}
+
+/* The controls in the middle of the card; the volume and the "⋯" at the end. */
+.audio-row {
+    justify-content: center;
+    width: 100%;
+}
+.audio-play .icon {
+    width: 32px;
+    height: 32px;
+}
+
+.audio-volume {
+    width: 96px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}

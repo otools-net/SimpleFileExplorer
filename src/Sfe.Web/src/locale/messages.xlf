@@ -12055,7 +12055,7 @@ Space “Holiday photos”
         <note category="location">src/app/files/folder-browser.component.html:56,57</note>
         <note category="location">src/app/files/properties/properties.dialog.html:176,178</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:96,98</note>
-        <note category="location">src/app/formats/archive/archive-view.component.html:366,367</note>
+        <note category="location">src/app/formats/archive/archive-view.component.html:365,366</note>
         <note category="location">src/app/formats/csv/csv-view.component.html:125,127</note>
         <note category="location">src/app/formats/epub/epub-view.component.html:71,72</note>
         <note category="location">src/app/formats/flash/flash-view.component.html:78,79</note>
@@ -15508,6 +15508,7 @@ Space “Holiday photos”
     <unit id="434404492084234684">
       <notes>
         <note category="location">src/app/formats/flash/flash-view.component.html:53</note>
+        <note category="location">src/app/player/audio-player-texts.ts:23</note>
       </notes>
       <segment>
         <source>Volume</source>
@@ -18121,7 +18122,7 @@ Space “Holiday photos”
     <unit id="7574993740889368937">
       <notes>
         <note category="location">src/app/library/folder-menu.ts:296</note>
-        <note category="location">src/app/library/viewer/viewer-menu.ts:86</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:93</note>
         <note category="location">src/app/menus/context-menu.service.ts:143</note>
         <note category="location">src/app/player/player-page.component.ts:169</note>
       </notes>
@@ -18132,7 +18133,7 @@ Space “Holiday photos”
     <unit id="6318906429616077378">
       <notes>
         <note category="location">src/app/library/folder-menu.ts:298</note>
-        <note category="location">src/app/library/viewer/viewer-menu.ts:88</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:95</note>
         <note category="location">src/app/menus/context-menu.service.ts:145</note>
         <note category="location">src/app/player/player-page.component.ts:171</note>
       </notes>
@@ -21585,7 +21586,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2199151846913915004">
       <notes>
-        <note category="location">src/app/library/viewer/viewer-menu.ts:95,96</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:102,103</note>
       </notes>
       <segment>
         <source>Could not open “<ph id="0" equiv="name" disp="item.name"/>” in <ph id="1" equiv="player" disp="this.urls()?.externalName"/>: <ph id="2" equiv="reason" disp="error.message"/></source>
@@ -21593,7 +21594,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3777155993939830193">
       <notes>
-        <note category="location">src/app/library/viewer/viewer-menu.ts:124</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:131</note>
       </notes>
       <segment>
         <source>Fit to the screen</source>
@@ -21601,7 +21602,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8816396990333430278">
       <notes>
-        <note category="location">src/app/library/viewer/viewer-menu.ts:127</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:134</note>
       </notes>
       <segment>
         <source>Make the picture fit the screen. Z or a click on the picture does it too.</source>
@@ -21609,7 +21610,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1391318635220807024">
       <notes>
-        <note category="location">src/app/library/viewer/viewer-menu.ts:135</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:142</note>
       </notes>
       <segment>
         <source>Actual size</source>
@@ -21617,7 +21618,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5170175621114821948">
       <notes>
-        <note category="location">src/app/library/viewer/viewer-menu.ts:138,139</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:145,146</note>
       </notes>
       <segment>
         <source>Show the picture at its actual size (100%). Z or a click on the picture does it too.</source>
@@ -21625,7 +21626,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3261835072235742785">
       <notes>
-        <note category="location">src/app/library/viewer/viewer-menu.ts:152</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:159</note>
       </notes>
       <segment>
         <source>Open in a new window</source>
@@ -21633,7 +21634,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7509820946474023407">
       <notes>
-        <note category="location">src/app/library/viewer/viewer-menu.ts:155</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:162</note>
       </notes>
       <segment>
         <source>Play the video in a window of its own, from where it is now (W).</source>
@@ -22425,6 +22426,87 @@ The search index is updated in the background. This can take a while on large fo
         <source>{kind, select, library {The index scan of the whole library failed.} scan {The index scan of “<ph id="0" equiv="path"/>” failed.} trickplay {Making trickplay failed.} similarVideos {The search for similar videos failed.} trashPurge {The trash purge failed.} connectionIndex {The index of “<ph id="1" equiv="path"/>” could not be brought up to date.} sync {The sync job “<ph id="2" equiv="path"/>” failed.} other {A background task failed.}}</source>
       </segment>
     </unit>
+    <unit id="561072888470378314">
+      <notes>
+        <note category="location">src/app/player/audio-player-texts.ts:10</note>
+      </notes>
+      <segment>
+        <source>Play the audio file (K).</source>
+      </segment>
+    </unit>
+    <unit id="2281676163414128263">
+      <notes>
+        <note category="location">src/app/player/audio-player-texts.ts:10</note>
+      </notes>
+      <segment>
+        <source>Pause the audio file (K).</source>
+      </segment>
+    </unit>
+    <unit id="8496298896962949711">
+      <notes>
+        <note category="location">src/app/player/audio-player-texts.ts:13</note>
+      </notes>
+      <segment>
+        <source>Stop playing the audio file again when it ends (R).</source>
+      </segment>
+    </unit>
+    <unit id="368303502899443504">
+      <notes>
+        <note category="location">src/app/player/audio-player-texts.ts:14</note>
+      </notes>
+      <segment>
+        <source>Play the audio file again from the start each time it ends (R).</source>
+      </segment>
+    </unit>
+    <unit id="8523689896870387009">
+      <notes>
+        <note category="location">src/app/player/audio-player-texts.ts:15</note>
+      </notes>
+      <segment>
+        <source>Choose how fast the audio file plays.</source>
+      </segment>
+    </unit>
+    <unit id="8209229040572754514">
+      <notes>
+        <note category="location">src/app/player/audio-player-texts.ts:16</note>
+      </notes>
+      <segment>
+        <source>Play the audio file at <ph id="0" equiv="rate" disp="rate"/>× its normal speed.</source>
+      </segment>
+    </unit>
+    <unit id="6682090802196488132">
+      <notes>
+        <note category="location">src/app/player/audio-player-texts.ts:21</note>
+      </notes>
+      <segment>
+        <source>Position in the audio file</source>
+      </segment>
+    </unit>
+    <unit id="7469513492988584788">
+      <notes>
+        <note category="location">src/app/player/audio-player-texts.ts:22</note>
+      </notes>
+      <segment>
+        <source>Audio controls</source>
+      </segment>
+    </unit>
+    <unit id="3637803936866921541">
+      <notes>
+        <note category="location">src/app/player/audio-player-texts.ts:24</note>
+      </notes>
+      <segment>
+        <source>Set how loud the audio file plays.</source>
+      </segment>
+    </unit>
+    <unit id="8276953537592451474">
+      <notes>
+        <note category="location">src/app/player/audio-player-texts.ts:25</note>
+        <note category="location">src/app/player/video-player.component.html:129,130</note>
+      </notes>
+      <segment>
+        <source>Playback speed</source>
+      </segment>
+    </unit>
     <unit id="5456004118682026312">
       <notes>
         <note category="location">src/app/player/player-page.component.html:18,19</note>
@@ -22710,7 +22792,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3542313592365378769">
       <notes>
-        <note category="location">src/app/player/player-texts.ts:54</note>
+        <note category="location">src/app/player/player-texts.ts:57</note>
       </notes>
       <segment>
         <source>Copy link at this time</source>
@@ -22718,7 +22800,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3521725009632362893">
       <notes>
-        <note category="location">src/app/player/player-texts.ts:55</note>
+        <note category="location">src/app/player/player-texts.ts:58</note>
       </notes>
       <segment>
         <source>Copy a link that plays the video from where it is now.</source>
@@ -22726,7 +22808,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2755128506738561313">
       <notes>
-        <note category="location">src/app/player/player-texts.ts:56</note>
+        <note category="location">src/app/player/player-texts.ts:59</note>
       </notes>
       <segment>
         <source>Open in <ph id="0" equiv="player" disp="player"/></source>
@@ -22734,7 +22816,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6844326956071804726">
       <notes>
-        <note category="location">src/app/player/player-texts.ts:58</note>
+        <note category="location">src/app/player/player-texts.ts:61</note>
       </notes>
       <segment>
         <source>Play it in <ph id="0" equiv="player" disp="player"/> through a link that works without signing in, for a while.</source>
@@ -22754,14 +22836,6 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>Player controls</source>
-      </segment>
-    </unit>
-    <unit id="8276953537592451474">
-      <notes>
-        <note category="location">src/app/player/video-player.component.html:129,130</note>
-      </notes>
-      <segment>
-        <source>Playback speed</source>
       </segment>
     </unit>
     <unit id="8864372147340061401">

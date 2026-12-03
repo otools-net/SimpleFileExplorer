@@ -10,7 +10,9 @@ public sealed partial class PlayerOptions
     /// </summary>
     public int SeekSeconds { get; set; } = 10;
 
-    /// <summary>Videos start over at their end; the player's loop button switches it for the video on screen.</summary>
+    /// <summary>
+    /// Videos and audio files start over at their end; the player's loop button switches it for the file playing.
+    /// </summary>
     public bool Loop { get; set; }
 
     /// <summary>Name of the external player on its button (e.g. "Open in VLC").</summary>

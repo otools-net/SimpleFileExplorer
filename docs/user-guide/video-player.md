@@ -1,6 +1,7 @@
 # Video player
 
-Videos and audio files play in SFE's own player, in the [viewer](viewer.md) or in a window of its own.
+Videos play in SFE's own player, in the [viewer](viewer.md) or in a window of its own. Audio files have a player of
+their own in the viewer ([below](#audio-files)).
 
 ![A video in the viewer](../images/video-viewer.png)
 
@@ -39,6 +40,31 @@ A right click on the video (in the viewer, or in its own window) opens a menu wi
 **Full screen** and, where the browser has it, **Picture in picture**. In the viewer the file's menu follows (Open in
 a new window, **Copy link at this time**, Open in new tab, Download…); in its own window, Copy link at this time,
 Download and Copy full path. Hold **Shift** for the browser's own video menu.
+
+## Audio files
+
+Audio files (MP3, FLAC, OGG, WAV and the others that the server lists as audio) play in the viewer, in SFE's audio
+player. It shows the file's name, a seek bar with the position and the length under it, and one row of controls.
+Audio files inside an [archive](archives.md) play in it too.
+
+![An audio file in the viewer](../images/audio-player.png)
+
+| Control | Key | |
+|---|---|---|
+| Play / pause | Space or K | The file starts to play when it opens, if the browser allows it |
+| Back / forward | J / L | Jumps by **Jump back / forward**, as for videos |
+| Speed (`1×`) | | Lists the rates, 0.5× to 2× |
+| Loop | R | Starts the file over when it ends; the **Loop videos** setting decides whether it is on when a file opens |
+| Mute | M | |
+| Volume | | A slider. On a phone, use the phone's own volume buttons instead |
+
+The arrow keys still show the previous or the next file of the folder, as in the rest of the viewer. A right click on
+the player opens the viewer's menu, with **Play**, **Speed**, **Loop** and **Mute** first.
+
+When the player is too narrow for all its controls, the volume slider leaves the row first. Then the other buttons
+leave from the right into a **⋯ More actions** button. **Play** and **Mute** always stay.
+
+![The audio player on a phone](../images/audio-player-phone.png)
 
 ## Formats the browser can't play
 

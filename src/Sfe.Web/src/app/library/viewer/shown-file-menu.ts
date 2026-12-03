@@ -1,6 +1,7 @@
 import { computed, Signal } from '@angular/core';
 import { LibraryItem } from '../../core/models/models';
 import { MenuEntry, MenuTarget } from '../../menus/context-menu';
+import { AudioPlayerComponent } from '../../player/audio-player.component';
 import { VideoPlayerComponent } from '../../player/video-player.component';
 import { ViewerMenu } from './viewer-menu';
 
@@ -10,6 +11,7 @@ export interface ShownFileMenuHost {
     /** The viewer's own markup shown (`image`, `video`...); null for a format with a component. */
     builtin: Signal<string | null>;
     player: Signal<VideoPlayerComponent | undefined>;
+    audio: Signal<AudioPlayerComponent | undefined>;
     /** The ⋮ of the bar. */
     button(): HTMLElement | undefined;
     zoomed(): boolean;
@@ -35,10 +37,10 @@ export class ShownFileMenu {
             ? { kind: 'file', key: `viewer:${item.path}`, name: item.name, item, entries: () => this.entries() }
             : null;
     });
-    /** A right click on a picture or a video: the same menu. Documents (text, PDF, EPUB...) keep the browser's. */
+    /** A right click on a picture, a video or an audio file: the same menu. Documents (text, PDF...) keep theirs. */
     readonly stageTarget = computed(() => {
         const builtin = this.host.builtin();
-        return builtin === 'image' || builtin === 'video' ? this.target() : null;
+        return builtin === 'image' || builtin === 'video' || builtin === 'audio' ? this.target() : null;
     });
     readonly isOpen = computed(() => this.menu.isOpen(this.target()));
     readonly entries = computed((): MenuEntry[] => {
@@ -47,7 +49,12 @@ export class ShownFileMenu {
         if (!item) return [];
         return this.menu.entries({
             item,
-            playerEntries: item.kind === 'video' ? (host.player()?.menuEntries() ?? []) : [],
+            playerEntries:
+                item.kind === 'video'
+                    ? (host.player()?.menuEntries() ?? [])
+                    : item.kind === 'audio'
+                      ? (host.audio()?.menuEntries() ?? [])
+                      : [],
             zoomed: host.zoomed(),
             zoomable: host.zoomable(),
             playing: Boolean(host.player()),

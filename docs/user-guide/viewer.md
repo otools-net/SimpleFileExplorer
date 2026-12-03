@@ -1,7 +1,7 @@
 # Viewer
 
-Clicking a file in a listing opens it full screen over the page: pictures as they are, videos and audio in SFE's own
-[player](video-player.md), [text files](text-files.md) with their lines numbered and their code highlighted, and
+Clicking a file in a listing opens it full screen over the page: pictures as they are, videos in SFE's own
+[player](video-player.md), audio files in its [audio player](video-player.md#audio-files), [text files](text-files.md) with their lines numbered and their code highlighted, and
 [Flash movies](#flash-movies) played as Flash Player did, and [archives](archives.md) (zip, 7z, rar, tar) as folders of
 their own. Other files open in a new tab or download, as the browser chooses.
 
@@ -21,9 +21,9 @@ The top right of the viewer holds three buttons: **Tags**, **⋮** (more actions
 | ⋮ | | The menu below |
 | × | Esc, the phone's Back | Back to the listing, scrolled where you were (a click or a tap around the file leaves the viewer open) |
 
-The **⋮** menu offers what applies to the file shown (Esc closes it). A right click on the picture or the video opens the same
-menu (documents keep their own right click, or the browser's menu). For a video, the [player's controls](video-player.md#its-menu) come
-first. Then come the entries of the viewer itself:
+The **⋮** menu offers what applies to the file shown (Esc closes it). A right click on the picture, the video or the
+audio player opens the same menu (documents keep their own right click, or the browser's menu). For a video or an audio
+file, the [player's controls](video-player.md#its-menu) come first. Then come the entries of the viewer itself:
 
 | Entry | Key | |
 |---|---|---|

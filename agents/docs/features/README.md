@@ -107,6 +107,7 @@ Media, viewers, players:
 | [viewer-follow](viewer-follow.md) | the viewer after its file is renamed, deleted or moved | `ViewerFollow`, `ListingStore.lastEdit` |
 | [picture-editor](picture-editor.md) | browser edits, server saves | `app/editor/`, `Core/Editing/`, `EditorEndpoints` |
 | [video-player](video-player.md) | shared player, size, cinema mode | `app/player/` |
+| [audio-player](audio-player.md) | the audio player in the viewer and archives | `AudioPlayerComponent`, `audio-player-texts.ts` |
 | [video-streams](video-streams.md) | ffmpeg conversion while playing | `Core/Streaming/` |
 | [external-player](external-player.md) | external player links, file tokens | `FileLinks`, `PlayerOptions` |
 | [data-server](data-server.md) | serving files from another server | `DataServerUrl` |

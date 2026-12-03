@@ -24,6 +24,7 @@ import { ToastService } from '../../core/feedback/toast.service';
 import { Dialogs } from '../../library/dialogs.service';
 import { ContextMenuDirective, MenuEntry, MenuTarget } from '../../menus/context-menu';
 import { OverflowItemDirective, OverflowMoreComponent, OverflowRowDirective } from '../../menus/overflow-row';
+import { AudioPlayerComponent } from '../../player/audio-player.component';
 import { VideoPlayerComponent } from '../../player/video-player.component';
 import { IconComponent } from '../../shared/icon.component';
 import { FILE_VIEW_HOST, FileFormat } from '../formats';
@@ -54,6 +55,7 @@ const ROW_HEIGHT = 32;
         NgComponentOutlet,
         ArchivePasswordComponent,
         VideoPlayerComponent,
+        AudioPlayerComponent,
         IconComponent,
         ContextMenuDirective,
         OverflowRowDirective,
