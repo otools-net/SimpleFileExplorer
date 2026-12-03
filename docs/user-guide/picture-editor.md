@@ -1,10 +1,28 @@
 # Picture editor
 
-**Crop…** in the viewer's **⋮** menu (or the E key), or in a picture's [item menu](managing-files.md#the-item-menu) (right
-click), opens a picture in the editor, for accounts with the right `files.edit`. The result is saved over the
-original (**Save**), or as a new file, the original left as it is (**Save a copy**).
+**Edit picture…** in the viewer's **⋮** menu (or the E key), or in a picture's
+[item menu](managing-files.md#the-item-menu) (right click), opens a picture in the editor, for accounts with the right
+`files.edit`. The result is saved over the original (**Save**), or as a new file, the original left as it is
+(**Save a copy**).
 
 ![The picture editor](../images/image-editor.png)
+
+## The editor's parts
+
+The editor is laid out as most photo editors are:
+
+- The **title bar** shows the picture's name and its size before and after the edits (`2400 × 1600 → 2400 × 1350`).
+  It also holds **Undo** and **Redo**, the saves and **×** (close).
+- The **options bar** under it shows what the tool in use offers.
+- The **tools** are in a column at the left. On a phone they are a row at the bottom of the screen, under their
+  options.
+- The **status bar** at the bottom shows the zoom and says where a copy is saved.
+
+![The picture editor on a phone](../images/image-editor-phone.png)
+
+The picture fits the window at first. Use **−** and **+** in the status bar (or the − and + keys), or Ctrl and the
+mouse wheel, to zoom in and out. On a touch screen, spread two fingers on the picture. A picture larger than the
+window scrolls. **Fit** (or the 0 key) makes the whole picture fit the window again.
 
 ## Cropping
 
@@ -12,22 +30,24 @@ original (**Save**), or as a new file, the original left as it is (**Save a copy
 
 - drag the frame's sides and corners, drag inside it to move it, drag outside it to draw a new one, or type its
   position and size in pixels (Left, Top, Width, Height);
-- the **Aspect ratio** buttons keep the frame to a shape: Free, Original (the picture's own), Square (1:1), 4:3, 3:2,
-  5:4, 7:5, 16:9, 16:10 and 21:9, each also in portrait (3:4, 2:3, 4:5, 5:7, 9:16, 10:16, 9:21). Picking one gives the
-  largest frame of that shape around the current frame's centre;
+- the ratio button (**Free** at first) lists the shapes that the frame can keep: Free, Original (the picture's own),
+  Square (1:1), 4:3, 3:2, 5:4, 7:5, 16:9, 16:10 and 21:9, each also in portrait (3:4, 2:3, 4:5, 5:7, 9:16, 10:16,
+  9:21). Picking one gives the largest frame of that shape around the current frame's centre;
 - the **Portrait** / **Landscape** button (or X) turns the chosen ratio the other way round.
+
+![The shapes that the crop frame can keep](../images/image-editor-ratios.png)
 
 ![Cropping to 16:9](../images/image-editor-crop.png)
 
 | Button | Key | |
 |---|---|---|
 | **Apply** | Enter | Crops and lets you go on |
-| **Undo** | Ctrl+Z | Takes the last edit back |
+| **Undo** | Ctrl+Z | Takes the last edit back. Its hint names the edit |
+| **Redo** | Ctrl+Y or Ctrl+Shift+Z | Makes again the edit that Undo took back, until you make a new edit |
+| −, +, **Fit** | −, +, 0 | Zooms out, zooms in, or fits the picture to the window |
 | **Save** | Ctrl+S | Saves the result over the original (when you may: see below) |
 | **Save a copy** | Ctrl+S, or Ctrl+Shift+S beside **Save** | Saves the result as a new file |
 | × | Esc | Closes the editor |
-
-The heading shows the picture's size before and after (`2400 × 1600 → 2400 × 1350`).
 
 ## Saving over the original
 

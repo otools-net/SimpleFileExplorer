@@ -405,10 +405,25 @@ const scenes = {
         await b.click('.item-menu [data-entry="editPicture"]');
         await sleep(2000);
         await b.shot(OUT + 'image-editor.png');
+        // The ratios are listed by the ratio picker of the options bar.
+        await b.click('.aspect-pick');
+        await sleep(400);
+        await b.shot(OUT + 'image-editor-ratios.png');
         await b.clickText('button', '16:9');
         await sleep(800);
         await b.shot(OUT + 'image-editor-crop.png');
         await b.close();
+        // A phone: the picture, then the tool's options and the tools within reach of a thumb.
+        const phone = await session({ width: 390, height: 844, mobile: true });
+        await phone.open('?path=Photos%2F2025%20Mountains');
+        await phone.click('a.item-link[href*="Summit"]');
+        await sleep(2000);
+        await phone.click('.viewer button[aria-label="More actions"]');
+        await sleep(400);
+        await phone.click('.item-menu [data-entry="editPicture"]');
+        await sleep(2000);
+        await phone.shot(OUT + 'image-editor-phone.png');
+        await phone.close();
     },
     /** Text files in the viewer: a script highlighted, then a log with the find bar. */
     async textViewer() {

@@ -637,7 +637,7 @@
         <note category="location">src/app/connections/connections-section.component.html:58,59</note>
         <note category="location">src/app/connections/provider-setup.component.html:51,52</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:77,78</note>
-        <note category="location">src/app/editor/image-editor.dialog.html:65,66</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:62,63</note>
         <note category="location">src/app/formats/text/text-edit-bar.component.html:95,96</note>
         <note category="location">src/app/formats/text/text-edit.component.html:25,27</note>
         <note category="location">src/app/library/scan/folder-exclusions.dialog.html:44,45</note>
@@ -8648,7 +8648,7 @@ Space “Holiday photos”
     <unit id="5775346636203685655">
       <notes>
         <note category="location">src/app/core/feedback/undo-history.ts:60</note>
-        <note category="location">src/app/editor/image-editor.dialog.html:36</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:22</note>
         <note category="location">src/app/library/topbar/main-menu.component.html:98</note>
       </notes>
       <segment>
@@ -9554,18 +9554,17 @@ Space “Holiday photos”
         <source>Open the folder they go into: its operations panel pauses or cancels them.</source>
       </segment>
     </unit>
-    <unit id="2184922477427494351">
+    <unit id="7764260141725656089">
       <notes>
-        <note category="location">src/app/editor/crop-panel.component.html:1,2</note>
-        <note category="location">src/app/editor/edits.ts:60</note>
+        <note category="location">src/app/editor/crop-panel.component.html:8,9</note>
       </notes>
       <segment>
-        <source>Crop</source>
+        <source>Choose the shape the frame keeps.</source>
       </segment>
     </unit>
     <unit id="7814358426066520520">
       <notes>
-        <note category="location">src/app/editor/crop-panel.component.html:3,4</note>
+        <note category="location">src/app/editor/crop-panel.component.html:22</note>
       </notes>
       <segment>
         <source>Aspect ratio</source>
@@ -9573,7 +9572,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1403507799985368460">
       <notes>
-        <note category="location">src/app/editor/crop-panel.component.html:12</note>
+        <note category="location">src/app/editor/crop-panel.component.html:54</note>
       </notes>
       <segment>
         <source>Landscape</source>
@@ -9581,23 +9580,15 @@ Space “Holiday photos”
     </unit>
     <unit id="9024440163320108713">
       <notes>
-        <note category="location">src/app/editor/crop-panel.component.html:14</note>
+        <note category="location">src/app/editor/crop-panel.component.html:56</note>
       </notes>
       <segment>
         <source>Portrait</source>
       </segment>
     </unit>
-    <unit id="6467131701379807873">
-      <notes>
-        <note category="location">src/app/editor/crop-panel.component.html:57,60</note>
-      </notes>
-      <segment>
-        <source>Drag the frame&apos;s sides and corners to size it, drag inside it to move it, or drag outside it to draw a new one. Sizes are in pixels of the picture.</source>
-      </segment>
-    </unit>
     <unit id="2079688332808908502">
       <notes>
-        <note category="location">src/app/editor/crop-panel.component.html:64,65</note>
+        <note category="location">src/app/editor/crop-panel.component.html:79,80</note>
       </notes>
       <segment>
         <source>Put the frame around the whole picture.</source>
@@ -9605,7 +9596,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1182437934247858051">
       <notes>
-        <note category="location">src/app/editor/crop-panel.component.html:69,70</note>
+        <note category="location">src/app/editor/crop-panel.component.html:84,85</note>
       </notes>
       <segment>
         <source>Whole picture</source>
@@ -9613,7 +9604,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4420305756416645267">
       <notes>
-        <note category="location">src/app/editor/crop-panel.component.html:74,75</note>
+        <note category="location">src/app/editor/crop-panel.component.html:89,90</note>
       </notes>
       <segment>
         <source>Crop to the frame, then go on editing (Enter).</source>
@@ -9621,7 +9612,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4391289919356861627">
       <notes>
-        <note category="location">src/app/editor/crop-panel.component.html:79,80</note>
+        <note category="location">src/app/editor/crop-panel.component.html:94,95</note>
       </notes>
       <segment>
         <source>Apply</source>
@@ -9900,12 +9891,62 @@ Space “Holiday photos”
         <source>This browser can&apos;t open this picture for editing.</source>
       </segment>
     </unit>
+    <unit id="4230762333388587897">
+      <notes>
+        <note category="location">src/app/editor/editor-texts.ts:110</note>
+      </notes>
+      <segment>
+        <source>Undo: <ph id="0" equiv="edit" disp="edit"/> (Ctrl+Z).</source>
+      </segment>
+    </unit>
+    <unit id="7974006371251937760">
+      <notes>
+        <note category="location">src/app/editor/editor-texts.ts:110</note>
+      </notes>
+      <segment>
+        <source>Undo the last edit (Ctrl+Z).</source>
+      </segment>
+    </unit>
+    <unit id="7863910364677284136">
+      <notes>
+        <note category="location">src/app/editor/editor-texts.ts:116</note>
+      </notes>
+      <segment>
+        <source>Redo: <ph id="0" equiv="edit" disp="edit"/> (Ctrl+Y).</source>
+      </segment>
+    </unit>
+    <unit id="8514727148940122674">
+      <notes>
+        <note category="location">src/app/editor/editor-texts.ts:117</note>
+      </notes>
+      <segment>
+        <source>Make again the edit that Undo took back (Ctrl+Y).</source>
+      </segment>
+    </unit>
+    <unit id="1355561718756975760">
+      <notes>
+        <note category="location">src/app/editor/editor-texts.ts:122</note>
+        <note category="location">src/app/files/uploads/upload-texts.ts:16</note>
+        <note category="description">the zoom of the picture</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="percent" disp="percent"/>%</source>
+      </segment>
+    </unit>
     <unit id="6749849515531362622">
       <notes>
         <note category="location">src/app/editor/edits.ts:46</note>
       </notes>
       <segment>
         <source>Crop to <ph id="0" equiv="width" disp="rect.width"/> × <ph id="1" equiv="height" disp="rect.height"/></source>
+      </segment>
+    </unit>
+    <unit id="2184922477427494351">
+      <notes>
+        <note category="location">src/app/editor/edits.ts:60</note>
+      </notes>
+      <segment>
+        <source>Crop</source>
       </segment>
     </unit>
     <unit id="988483223797524765">
@@ -9924,26 +9965,17 @@ Space “Holiday photos”
         <source>This browser can&apos;t edit a picture of <ph id="0" equiv="width" disp="size.width"/> × <ph id="1" equiv="height" disp="size.height"/> pixels.</source>
       </segment>
     </unit>
-    <unit id="7266541713615823497">
+    <unit id="4221042196936324014">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:15</note>
-        <note category="location">src/app/editor/image-editor.dialog.html:111,112</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:33</note>
       </notes>
       <segment>
-        <source>Edits</source>
-      </segment>
-    </unit>
-    <unit id="7974006371251937760">
-      <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:33,34</note>
-      </notes>
-      <segment>
-        <source>Undo the last edit (Ctrl+Z).</source>
+        <source>Redo</source>
       </segment>
     </unit>
     <unit id="5145810439464723756">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:48,49</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:45,46</note>
       </notes>
       <segment>
         <source>Save the edited picture as a new file. The original stays as it is (Ctrl+Shift+S).</source>
@@ -9951,8 +9983,8 @@ Space “Holiday photos”
     </unit>
     <unit id="5932044959827373686">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:54,55</note>
-        <note category="location">src/app/editor/image-editor.dialog.html:78,79</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:51,52</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:75,76</note>
         <note category="location">src/app/formats/text/text-edit-bar.component.html:32,33</note>
         <note category="location">src/app/formats/text/text-edit.component.html:37</note>
       </notes>
@@ -9962,7 +9994,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5777469051457190291">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:71,72</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:68,69</note>
       </notes>
       <segment>
         <source>Save the edited picture as a new file. The original stays as it is (Ctrl+S).</source>
@@ -9970,7 +10002,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8091884340438952862">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:84,85</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:81,82</note>
       </notes>
       <segment>
         <source>Close the editor without saving (Esc). Asks first when there are edits.</source>
@@ -9978,7 +10010,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7819314041543176992">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:87</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:84</note>
         <note category="location">src/app/files/properties/properties.dialog.html:191,192</note>
         <note category="location">src/app/files/transfers/operations-panel.component.ts:71</note>
         <note category="location">src/app/files/uploads/uploads-panel.component.html:42</note>
@@ -9997,12 +10029,68 @@ Space “Holiday photos”
         <source>Close</source>
       </segment>
     </unit>
+    <unit id="1684734235599362204">
+      <notes>
+        <note category="location">src/app/editor/image-editor.dialog.html:97</note>
+      </notes>
+      <segment>
+        <source>Tools</source>
+      </segment>
+    </unit>
     <unit id="5332007597191952376">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:98</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:118,119</note>
       </notes>
       <segment>
         <source>Loading the picture…</source>
+      </segment>
+    </unit>
+    <unit id="2304370440227010473">
+      <notes>
+        <note category="location">src/app/editor/image-editor.dialog.html:138,139</note>
+      </notes>
+      <segment>
+        <source>Zoom out (−).</source>
+      </segment>
+    </unit>
+    <unit id="944767796496567082">
+      <notes>
+        <note category="location">src/app/editor/image-editor.dialog.html:140,141</note>
+      </notes>
+      <segment>
+        <source>Zoom out</source>
+      </segment>
+    </unit>
+    <unit id="1939052369714531370">
+      <notes>
+        <note category="location">src/app/editor/image-editor.dialog.html:151,152</note>
+      </notes>
+      <segment>
+        <source>Zoom in (+).</source>
+      </segment>
+    </unit>
+    <unit id="6500061599200357251">
+      <notes>
+        <note category="location">src/app/editor/image-editor.dialog.html:154</note>
+      </notes>
+      <segment>
+        <source>Zoom in</source>
+      </segment>
+    </unit>
+    <unit id="1274713567238651239">
+      <notes>
+        <note category="location">src/app/editor/image-editor.dialog.html:163,164</note>
+      </notes>
+      <segment>
+        <source>Make the whole picture fit the window (0).</source>
+      </segment>
+    </unit>
+    <unit id="3369331556227169824">
+      <notes>
+        <note category="location">src/app/editor/image-editor.dialog.html:168,169</note>
+      </notes>
+      <segment>
+        <source>Fit</source>
       </segment>
     </unit>
     <unit id="6555802535094387331">
@@ -10911,20 +10999,20 @@ Space “Holiday photos”
         <source>Open it in the viewer, ready to be changed.</source>
       </segment>
     </unit>
-    <unit id="4401326409179569796">
+    <unit id="2017932481007074718">
       <notes>
         <note category="location">src/app/files/commands/opening-commands.ts:136</note>
       </notes>
       <segment>
-        <source>Crop…</source>
+        <source>Edit picture…</source>
       </segment>
     </unit>
-    <unit id="2115798594495502321">
+    <unit id="2744782305153217896">
       <notes>
         <note category="location">src/app/files/commands/opening-commands.ts:138</note>
       </notes>
       <segment>
-        <source>Crop the picture, then save it over the original or as a new file.</source>
+        <source>Open the picture in the editor to change it. Save it over the original or as a new file.</source>
       </segment>
     </unit>
     <unit id="3732296122988145060">
@@ -13775,15 +13863,6 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>Could not move <ph id="0" equiv="name" disp="quoted(name)"/> to the trash: <ph id="1" equiv="reason" disp="reason"/></source>
-      </segment>
-    </unit>
-    <unit id="1355561718756975760">
-      <notes>
-        <note category="location">src/app/files/uploads/upload-texts.ts:16</note>
-        <note category="description">a percentage</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="percent" disp="value"/>%</source>
       </segment>
     </unit>
     <unit id="3996701746880230427">

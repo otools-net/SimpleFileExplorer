@@ -128,14 +128,14 @@ export class OpeningCommands {
         return refused(entry, allowed, 'edit', [item.name]);
     }
 
-    /** A picture the editor can crop (a server with the editor). */
+    /** A picture the editor can change (a server with the editor). */
     private editPicture({ item }: ItemScope): ItemMenuEntry | null {
         if (item.kind !== 'image' || !this.config.config()?.editor || !this.dialogs.imageEditor()) return null;
         const entry: ItemMenuEntry = {
             id: 'editPicture',
-            label: $localize`Crop…`,
-            icon: 'crop',
-            title: $localize`Crop the picture, then save it over the original or as a new file.`,
+            label: $localize`Edit picture…`,
+            icon: 'edit',
+            title: $localize`Open the picture in the editor to change it. Save it over the original or as a new file.`,
             run: () => void this.dialogs.imageEditor()?.open(item),
         };
         return refused(entry, this.store.can(Rights.editImages, item), 'edit', [item.name]);

@@ -104,3 +104,20 @@ export function cropFields(): [keyof Rect, string][] {
 export function cannotOpenText(): string {
     return $localize`This browser can't open this picture for editing.`;
 }
+
+/** The hint of Undo, naming the edit it takes back ("Crop to 800 × 600"); null when there is none. */
+export function undoHint(edit: string | null): string {
+    return edit ? $localize`Undo: ${edit}:edit: (Ctrl+Z).` : $localize`Undo the last edit (Ctrl+Z).`;
+}
+
+/** The hint of Redo, naming the edit it makes again; null when there is none. */
+export function redoHint(edit: string | null): string {
+    return edit
+        ? $localize`Redo: ${edit}:edit: (Ctrl+Y).`
+        : $localize`Make again the edit that Undo took back (Ctrl+Y).`;
+}
+
+/** The zoom of the picture on the stage, in percent ("50%"). */
+export function zoomText(percent: number): string {
+    return $localize`:the zoom of the picture:${percent}:percent:%`;
+}

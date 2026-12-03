@@ -1,0 +1,95 @@
+/* The options bar: what the tool in use offers, in one row that wraps on narrow screens. */
+.editor-options {
+    grid-area: options;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px 14px;
+    min-height: 48px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--stage-tint);
+    background: rgb(255 255 255 / 0.03);
+}
+.editor-options:empty {
+    display: none;
+}
+
+.editor-options :is(input, select) {
+    padding: 5px 7px;
+    border: 1px solid var(--stage-edge);
+    border-radius: var(--radius-sm);
+    background: rgb(255 255 255 / 0.06);
+    color: inherit;
+    font: inherit;
+}
+.editor-options option {
+    background: #1d1f23;
+}
+.editor-options .field {
+    display: grid;
+    gap: 2px;
+}
+.editor-options .field > span {
+    font-size: 11px;
+    color: var(--stage-label);
+}
+.editor-options-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+}
+
+/* Crop: the ratio picker, opening the list of shapes under it. */
+.aspect-pick-wrap {
+    position: relative;
+}
+.aspect-pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.aspect-pick .aspect-shape {
+    width: 18px;
+    max-height: 14px;
+}
+.aspect-pick .aspect-shape.portrait {
+    height: 14px;
+}
+.aspect-pick .aspect-shape.free {
+    width: 12px;
+    height: 12px;
+}
+.aspect-pick .icon {
+    width: 14px;
+    height: 14px;
+}
+.aspect-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 2;
+    width: min(400px, calc(100vw - 24px));
+    padding: 10px;
+    border: 1px solid var(--stage-edge);
+    border-radius: var(--radius-sm);
+    background: #16181c;
+    box-shadow: var(--stage-shadow);
+}
+.aspect-menu[hidden] {
+    display: none;
+}
+/* On phones the options are under the picture: the list opens upwards. */
+@media (max-width: 640px) {
+    .aspect-menu {
+        top: auto;
+        bottom: calc(100% + 6px);
+    }
+}
+
+.crop-fields {
+    display: flex;
+    gap: 8px;
+}
+.crop-fields input {
+    width: 76px;
+}

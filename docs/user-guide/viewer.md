@@ -33,14 +33,14 @@ file, the [player's controls](video-player.md#its-menu) come first. Then come th
 | Open in … | | Videos and audio: an [external player](video-player.md#external-player) such as VLC |
 
 After a line, the menu has the same entries as the file's [item menu](managing-files.md#the-item-menu) in the listing:
-**Open in new tab**, **Crop…**, **Cut**, **Copy**, **Rename…**, **Move to…**, **Copy to…**, **Tags…**, the quick
+**Open in new tab**, **Edit picture…**, **Cut**, **Copy**, **Rename…**, **Move to…**, **Copy to…**, **Tags…**, the quick
 links, **Download**, **Copy full path**, **Delete…**, **Properties** and the others that apply. They act on the file
 shown, never on the files selected in the listing. An entry that your rights don't allow is greyed out, and its hint
 says why. The keys of the listing work on the file shown too:
 
 | Key | |
 |---|---|
-| E | **Crop…**: opens a picture in the [picture editor](picture-editor.md) |
+| E | **Edit picture…**: opens a picture in the [picture editor](picture-editor.md) |
 | T | **Tags…** |
 | F2 | **Rename…** |
 | Del | **Delete…** (Shift+Del deletes it for good) |

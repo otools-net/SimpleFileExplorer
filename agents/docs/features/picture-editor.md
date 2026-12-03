@@ -5,6 +5,18 @@ Code: client `src/app/editor/` (`ImageEditorDialog`, `edits.ts`, `crop.ts`, the 
 `src/Sfe.Core/Editing/EditedImages.cs`, `Sfe.Api/Endpoints/Viewers/EditorEndpoints.cs` (`POST` / `PUT
 api/editor/images`, `GET api/editor/images/access`). Tests: `EditorTests`, `image-editor.dialog.spec.ts`.
 
+- **Layout** (2026-12-03, plan C.2; Paint.NET / Photopea on a desktop, Google Photos / iOS Markup on a phone): grid
+  areas bar / options / tools + stage / status (`styles/editor/layout.css`); ≤ 640 px: bar / stage / options / tools,
+  no status bar. The options bar shows the active tool's options (`sfe-crop-panel` for crop: a ratio picker opening
+  `.aspect-menu` with the `.aspect-choice` radios, always in the DOM, `hidden` when shut; it opens upwards on phones).
+- **Undo / Redo**: `EditHistory` (`edit-history.ts`): `add` clears what Redo would bring back; the hints name the
+  edit (`undoHint`, `redoHint`). Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z.
+- **Zoom**: `EditorZoom` (`editor-zoom.ts`): `level` null = fit (CSS `max-width/height: calc(100cq… - 32px)` on the
+  canvas, the stage a size container), else the picture's box in px (`.editor-stage.zoomed`, the stage scrolls). The
+  fit level is measured from the stage (skipped while it has no size: jsdom, hidden); every render fits again. −, +, 0,
+  Ctrl+wheel, `PinchGesture` (as the viewer). Tools measure the picture's box (`getBoundingClientRect`), so they work
+  at any zoom.
+- **Menu entry**: "Edit picture…" (`editPicture`, icon `edit`; was "Crop…", decision D7).
 - **What is sent is spooled to a file** of the work folder (`EditedImages.SpoolFolder`, `editor/`, `DeleteOnClose`),
   checked and copied from there, never held in memory whole (first audit #9, plan 6.2); saving over goes through
   `FileContent.OverwriteAsync(…, Stream, …)`, whose version token is read back from the file written.

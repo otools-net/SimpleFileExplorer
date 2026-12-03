@@ -186,11 +186,14 @@ Desktop                                                  Phone
   `EditorTool` gets what a tool declares (its options component, whether it draws on the picture). Specs unchanged.
   Done 2026-12-03: `CropTool` (crop-tool.ts: frame, ratio, drags, numbers, `operation()`), `CropFrameComponent`,
   `CropPanelComponent` (both `display: contents`, same DOM as before); the dialog 398 → 312 lines.
-- [ ] **C.2 The new layout**, with Crop alone in it, plus **Redo** (Ctrl+Y, Ctrl+Shift+Z: undone operations kept until
+- [x] **C.2 The new layout**, with Crop alone in it, plus **Redo** (Ctrl+Y, Ctrl+Shift+Z: undone operations kept until
   a new edit) and **zoom** (fit by default; wheel with Ctrl, pinch, +/−, 0 = fit; the picture pans when larger than
   the stage; pointer positions go through one screen → picture-pixel function that crop and every drawing tool use).
   D7 here (labels, hints, docs). Phone layout with it; the e2e crop specs adapted; all screenshots of
   `docs/user-guide/picture-editor.md` taken again.
+  Done 2026-12-03: `EditHistory`, `EditorZoom`, `styles/editor/` (layout, crop, options); the crop hint paragraph
+  left the UI (the docs keep it). Panning a zoomed picture by touch is the stage's scroll only where the picture
+  doesn't take the touch (`touch-action: none` on it, for the frame's drags): revisit with C.4's tools.
 - [ ] **C.3 Rotate and flip.** Operations `rotate` (90° left / right, 180°) and `flip` (horizontal / vertical):
   `size` swaps the sides for 90°, `draw` uses a transform; applied at once (no Apply), each undoable. Tests: sizes,
   the pixel that moves (a 2×1 fake picture), the dialog, e2e saving a rotated copy and reading its size back.

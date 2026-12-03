@@ -7,6 +7,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **The picture editor has a new layout, Redo and zoom.** The tools are in a column at the left (a row at the bottom
+  on phones), the options of the tool in use are in a bar above the picture, and a status bar shows the zoom. Redo
+  (Ctrl+Y) makes again what Undo took back. Zoom with − and +, Ctrl and the wheel, or two fingers, and **Fit** (0)
+  fits the picture again. The crop ratios are listed by a ratio button. The menu entry **Crop…** is now called
+  **Edit picture…**.
 - **Audio files play in an audio player of SFE's own**, in the viewer and inside archives, instead of the browser's
   bar. It has the same keys as the video player (Space or K, J, L, M, R), a speed button with rates from 0.5× to 2×,
   a loop button, a volume slider, and the same right-click menu. On a phone, the controls that don't fit go into a
