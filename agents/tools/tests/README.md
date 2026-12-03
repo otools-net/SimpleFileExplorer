@@ -26,7 +26,7 @@ dotnet: FAILED: 2412 passed, 1 failed, 5 skipped (311 s)
 
   FAILED DiskSpaceTests.ReportsTheFreeSpace
     Assert.AreEqual failed. Expected:<1>. Actual:<2>.
-      at Otools.Net.Sfe.Tests.DiskSpaceTests.ReportsTheFreeSpace() in …\DiskSpaceTests.cs:line 19
+      at Otools.Net.Sfe.Tests.Browsing.DiskSpaceTests.ReportsTheFreeSpace() in …\Browsing\DiskSpaceTests.cs:line 19
 
   full output: …\dotnet\output.log
 ```

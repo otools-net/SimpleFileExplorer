@@ -10,7 +10,7 @@ check), `compare_vitest.py` (the tests of two Vitest runs compared). Python 3, n
 ## C# test classes
 
 ```sh
-cp tests/Sfe.Tests/ApiTests.cs <tmp>/ApiTests.orig.cs                    # the copy the split reads
+cp tests/Sfe.Tests/PublicApi/ApiTests.cs <tmp>/ApiTests.orig.cs                    # the copy the split reads
 python agents/tools/readability/split-test-class/split_class.py <tmp>/ApiTests.orig.cs list
 python agents/tools/readability/split-test-class/split_class.py <tmp>/ApiTests.orig.cs <tmp>/api.json tests/Sfe.Tests
 dotnet format style Sfe.slnx --diagnostics IDE0005 --severity info --include <the new files>   # unused usings

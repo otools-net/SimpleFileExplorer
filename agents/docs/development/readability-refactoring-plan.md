@@ -528,7 +528,39 @@ folder. One folder per item; its grouping is written here before starting.
     `SyncJobInput`, `SyncJobChecks`, `SyncExclusions`, `SyncMode`, `SyncPlace`); `SyncAction`, `SyncDecision`,
     `SyncFolder`, `SyncProblem`, `SyncProblemKind` stay
     (2026-12-02: 28 files moved; OpenAPI, routes, EF identical; full .NET suite 3035 passed with `Transfers`)
-- [ ] `tests/Sfe.Tests` (249 files at its root): by area, mirroring `src/`
+- [x] `tests/Sfe.Tests` (249 files at its root): by area, mirroring `src/`: `Accounts` (`Access`, `AccountEmail`,
+  `EmailConfirmations`, `OwnEmailRoute`, `UpdateUser`, `Tenant`, `HomeFolder`, `QuickLink`, `RecentFile`),
+  `SigningIn` (`AccountResetRoute`, `KnownDevice`, `Password*`, `RecoveryNotices`, `ResetCodes`, `SecondStep*`,
+  `Session*`, `SignIn*`, `SignOutEverywhere`, `Totp`), `TokensAndLinks` (`AccessToken*`, `ShareLink`), `AccessRights`
+  (`AnonymousRoute`, `FolderAccessRoute`, `FolderPolicy`, `FolderRule*`, `ItemAccessRoute`, `RightCatalog` with its
+  folder, `RightsRoute`), `Installing` (`GettingStartedRoute`, `Installation`, `LocalStart`, `ServerMode`,
+  `SetupName`, `SecretFiles`, `ProgramFolderAccess`), `WebSecurity` (`AppPolicy`, `ExposureCheck`,
+  `IsolationHeaders`, `UnannouncedProxy`, `VersionDisclosure`, `RequestGuard`, `ForwardLimit`), `PublicApi`
+  (`Api`, `ApiBreaks`, `OpenApi*`, `RouteExport`, `ProblemTypes`, `VersionRoute`, `ClientConfigRoute`, `Help*`),
+  `AppSettings` (`ConfigRoute`, `ConfigurationWatcher`, `DashboardLayout`, `EditableSettingsRoundTrip`,
+  `LayeredSettings`, `ServerLevelCache`, `Setting*`, `Settings*` with the `SettingsValidation/` answers,
+  `StartPage`), `Mailing` (`Mail*`, `SmtpMailSender`), `Upgrading` (`CacheLayoutUpgrade`, `LegacyLogCategories`,
+  `LegacyPath`, `*Migration`, `WorkFolderUpgrade`), `Administration` (`KeepAlive*`, `Log`, `Task*`), `TestTools`
+  (`TestSamples`, `TestServerMemory`, `SlowWork`, `FakeStorage`), `ArchiveFiles` (`Archive*`, `CompressJob`,
+  `EpubEntries`, `ExploreRoute`, `Extract*`, `SevenZipList`, `Zip*`), `FileManagement` (`ChunkDigest`, `DiskWrites`,
+  `FileJob*`, `FileNames`, `FileOperations`, `FileRoute`, `FolderMerge`, `ItemsBeingWritten`, `PreviousVersions`,
+  `Trash*`, `Upload*`), `Browsing` (`BrowseRoute`, `ChangeFeedRoute`, `DiskSpace`, `Library*` but transfers,
+  `MountPoints`, `Propert*`, `RawFileRoute`, `ServerFiles`, `StorageRoute`), `Viewers` (`Editor`, `FileContent`,
+  `Text*`, `Subtitles`, `FlashRoute`, `Streaming`, `Trickplay`, `FfmpegInput`, `Media*`, `ImageAnimation`),
+  `Scanning` (`AttachIndexData`, `FileFingerprint`, `FileTracking`, `FolderChangeListener`, `FolderExclusion*`,
+  `FolderWatchers`, `IndexAndSearch`, `IndexRoute`, `Listing*`, `ScanDescription`), `Searching` (`Search*`),
+  `FileTagging` (`FileTagChange`, `FolderDefaultTag*`, `Tag*`, `Tagging`), `Duplicates` (`DuplicateRemover`,
+  `SimilarVideo*`, `VideoMatcher`), `ConnectionSetup` (`Connection*` of access, credentials, data, gates, limits,
+  policies, providers, routes, service, settings, sign-in, wizard; `OutboundPolicy`), `ConnectionRules`
+  (`ConnectionFolder*`, `ConnectionRule*`), `ConnectionFiles` (`Connection*` of content, files, previews, read-only,
+  relay, tags, uploads, writes; `RemoteFileTags`, `RemoteListing*`, `RemotePaths`, `RemoteUploads`,
+  `SpooledUploads`), `RemoteIndexing` (`ConnectionIndex*`, `ConnectionSearchRoute`, `RemoteIndex*`), `CloudDrives`
+  (`Dropbox*`, `GoogleDrive*`, `Nextcloud*`), `FileProtocols` (`Ftp*`, `Sftp*`, `WebDav*`, `FileServer*`),
+  `Transferring` (`ContentHash`, `*TransferEndpoint`, `Transfer*`), `SyncJobs` (`Sync*`); `MSTestSettings` stays.
+  Not named like a namespace of `src/` nor a class (`Mail`, `Settings`, `Sync`, `Transfers`, `ConnectionIndexes`)
+  (2026-12-03: 248 files and the two answer folders moved into 28 subfolders; `Rights`, `AccessTokens` and
+  `ApiContract` renamed after the first build: classes of `src/` and of `Infrastructure` (a test folder shadows a
+  class even when the code reaches it through a `using`); `ApiTests` reaches `src/` with one more `..`)
 - [ ] Client: `app/files` (69), `app/core` (44), `app/account` (26)
 - [ ] Notes: `source-layout`, the `Code` columns of the areas' indexes (`agents/docs/*/README.md`) and the feature
   notes name the new folders
@@ -650,6 +682,8 @@ scan. Each such folder gets subfolders by subject, and a moved C# file's namespa
   with at least 3 files; a file used by every group stays at the folder's root. The grouping is written in the plan
   before the move, as phase 6's splits are. A subfolder is never named like a namespace under `Sfe.Core` or `Sfe.Api`
   (`Library`, `Files`, `Mail`, `Streaming`, `Tasks`…): inside the folder, a qualified `Library.X` would bind to it.
+  Nor like a class (`Rights`, `AccessTokens`, a test helper's `ApiContract`): the namespace hides the class even
+  where a `using` brings it, and the build fails (`CS0118`, `CS0234`).
 - **One commit per folder, nothing else in it:** `git mv` only, so `git log --follow` and blame keep the history;
   namespace lines and `using`s changed by the tool, `dotnet format` for the order of `using`s.
 - **Namespaces and what reads them:**

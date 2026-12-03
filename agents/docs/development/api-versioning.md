@@ -117,7 +117,7 @@ list (`x-sfe-problem-types`), so the baseline refuses a word removed.
 
 ## The compatibility net
 
-Code: `tests/Sfe.Tests/OpenApiBaselineTests.cs`, `ApiBreaksTests.cs`, `Infrastructure/OpenApi/` (`ApiContract`,
+Code: `tests/Sfe.Tests/PublicApi/OpenApiBaselineTests.cs`, `ApiBreaksTests.cs`, `Infrastructure/OpenApi/` (`ApiContract`,
 `ApiSchemas`, `ApiBreaks`), `src/Sfe.Api/ApiDocument.cs`; baseline `tests/samples/openapi/v1.json`.
 
 - The v1 document (`/openapi/v1.json`) is committed as `tests/samples/openapi/v1.json`. `OpenApiBaselineTests`

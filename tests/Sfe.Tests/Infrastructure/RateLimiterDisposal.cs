@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Otools.Net.Sfe.Tests.TestTools;
 
 namespace Otools.Net.Sfe.Tests.Infrastructure;
 

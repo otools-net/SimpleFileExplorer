@@ -4,7 +4,7 @@
     "src/Sfe.Core/Settings/SettingsService.cs": {"longLines":1},
     "src/Sfe.Core/Thumbnails/ThumbnailService.cs": {"manyParameterFunctions":1},
     "src/Sfe.Core/Trickplay/TrickplayService.cs": {"manyParameterFunctions":1},
-    "tests/Sfe.Tests/MediaResolutionTests.cs": {"longLines":4},
-    "tests/Sfe.Tests/SessionRowTests.cs": {"longLines":1}
+    "tests/Sfe.Tests/SigningIn/SessionRowTests.cs": {"longLines":1},
+    "tests/Sfe.Tests/Viewers/MediaResolutionTests.cs": {"longLines":4}
   }
 }
