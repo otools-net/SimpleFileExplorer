@@ -4,8 +4,9 @@
 
 Reads `git diff --cached -M --name-status`, then in every tracked `.md` under `agents/` and `AGENTS.md` replaces
 each old path by its new one: the full path (`src/Sfe.Core/Files/Compression/ZipWriter.cs`), the path without
-`src/Sfe.Core/` or `src/Sfe.Api/` (`Files/Compression/ZipWriter.cs`, `Core/Files/…`), each with or without `.cs`.
-Prints the notes it changed. Line lengths are not rewrapped.
+`src/Sfe.Core/` or `src/Sfe.Api/` (`Files/Compression/ZipWriter.cs`, `Core/Files/…`), each with or without `.cs`;
+for the client, the path from `src/app/`, `app/` or the app's folder (`core/api/api.service.ts`), with or without
+`.ts`. Prints the notes it changed. Line lengths are not rewrapped.
 """
 
 import re
@@ -26,9 +27,12 @@ def forms(old, new):
     for root, short in (("src/Sfe.Core/", ["Core/", ""]), ("src/Sfe.Api/", ["Api/", ""])):
         if old.startswith(root) and new.startswith(root):
             pairs += [(s + old[len(root):], s + new[len(root):]) for s in short]
-    with_cs = [(o, n) for o, n in pairs]
-    without = [(o[:-3], n[:-3]) for o, n in pairs if o.endswith(".cs") and n.endswith(".cs")]
-    return with_cs + without
+    app = "src/Sfe.Web/src/app/"
+    if old.startswith(app) and new.startswith(app):
+        pairs += [(s + old[len(app):], s + new[len(app):]) for s in ("src/app/", "app/", "")]
+    with_ext = [(o, n) for o, n in pairs]
+    without = [(o[:-3], n[:-3]) for o, n in pairs if o[-3:] in (".cs", ".ts") and n[-3:] == o[-3:]]
+    return with_ext + without
 
 
 notes = [

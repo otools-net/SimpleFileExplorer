@@ -384,9 +384,30 @@ dotnet csharpier format <the files it listed>
 - A qualified cref made longer can pass 120 characters (`measure.mjs --check` names it): wrap its comment.
 - Crefs are not checked by the normal build: build once with `-p:GenerateDocumentationFile=true` and look for CS1574.
 - `python -X utf8 agents/tools/readability/rename-in-notes.py` after `git add`: the notes naming a moved file get its
-  new path (full, or without `src/Sfe.Core/`, with or without `.cs`). Longer paths push lines past 120: then
-  `node agents/tools/readability/rewrap-notes.mjs <the notes it changed>` (below).
-- C# only; client files (imports, lazy routes, `messages.xlf`) are moved by hand or by a later extension.
+  new path (full, or without `src/Sfe.Core/`, with or without `.cs`; client files also from `src/app/`, `app/` or
+  the app's folder, with or without `.ts`). Longer paths push lines past 120: then
+  `node agents/tools/readability/rewrap-notes.mjs <the notes it changed>` (below). It also rewrites notes that tell
+  history (a file as it was split): put those lines back by hand.
+- C# only; client files go with `move-ts-to-folder.mjs` (below).
+
+## Client files into a subfolder
+
+```sh
+A=src/Sfe.Web/src/app/core
+node agents/tools/readability/move-ts-to-folder.mjs $A/feedback $A/toast.service $A/notifications --dry-run
+node agents/tools/readability/move-ts-to-folder.mjs $A/feedback $A/toast.service $A/notifications
+git status --short src/Sfe.Web | awk '{print $NF}' | sed 's|^src/Sfe.Web/||' | grep -E '\.(ts|css|html)$' \
+  | (cd src/Sfe.Web && xargs -n 60 npx prettier --write --log-level warn)   # the command line is too long for one
+node agents/tools/i18n/extract.mjs                                          # messages.xlf names source files
+```
+
+- An item is a path without extension (or one of its files): its `.ts`, `.spec.ts`, `.html` and `.css` move together
+  (`git mv`).
+- Every `./`/`../` string literal of every `.ts` (and `.css`) under `src/Sfe.Web/src` that names a file is resolved
+  against the old places and written again from the new ones: imports, `export … from`, lazy `import()`s of the
+  routes, `vi.mock`, `templateUrl`, `styleUrl`. A literal naming no file (`'./?path=Docs'`) stays.
+- Checks: `npm run build`, `npm test`, `references.mjs --only client` identical (`3rdpartylicenses.txt` may change
+  order, same size), `extract.mjs`: the same unit ids and sources, only reordered and new locations.
 
 ## Notes over 120 characters
 
