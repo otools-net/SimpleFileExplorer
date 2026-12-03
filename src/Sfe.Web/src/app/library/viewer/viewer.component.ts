@@ -13,7 +13,6 @@ import {
 } from '@angular/core';
 import { PinchGesture } from '@use-gesture/vanilla';
 import { ConfigService } from '../../core/config.service';
-import { formatDate, formatSize, joinParts } from '../../core/format';
 import { LibraryItem } from '../../core/models/models';
 import { TagSummary } from '../../core/models/tag.models';
 import { FILE_VIEW_HOST, FileViewHost, formatOf } from '../../formats/formats';
@@ -35,6 +34,7 @@ import { runViewerKey } from './viewer-keys';
 import { ShownFileMenu } from './shown-file-menu';
 import { ViewerLinks } from './viewer-links';
 import { ViewerMenu } from './viewer-menu';
+import { popOutVideo, viewerMeta } from './viewer-meta';
 import { ViewerSteps } from './viewer-steps';
 
 /**
@@ -166,21 +166,7 @@ export class ViewerComponent {
     protected readonly nextDisabled = this.steps.nextDisabled;
     protected readonly meta = computed(() => {
         const item = this.item();
-        if (!item) return '';
-        const index = this.index();
-        const position =
-            index < 0 ? null : `${index + 1} / ${this.store.viewable().length}${this.store.hasMore() ? '+' : ''}`;
-        return joinParts(
-            [
-                position,
-                this.config.resolution(item),
-                this.config.duration(item),
-                formatSize(item.size),
-                formatDate(item.modified),
-                item.directory,
-            ],
-            '  ·  ',
-        );
+        return item ? viewerMeta(item, this.index(), this.store, this.config) : '';
     });
     private readonly links = new ViewerLinks(this.config, {
         item: this.item,
@@ -366,15 +352,8 @@ export class ViewerComponent {
     private popOut(): void {
         const item = this.item();
         if (!item || item.kind !== 'video') return;
-        const width = Math.min(1280, Math.round(screen.availWidth * 0.8));
-        const height = Math.min(Math.round((width * 9) / 16), Math.round(screen.availHeight * 0.8));
-        const opened = window.open(
-            this.config.links.player(item.path, this.player()?.currentTime() ?? 0),
-            '_blank',
-            `popup,width=${width},height=${height}`,
-        );
         // A blocked pop-up leaves the video playing here.
-        if (opened) this.close();
+        if (popOutVideo(item, this.player()?.currentTime() ?? 0, this.config)) this.close();
     }
 
     private show(item: LibraryItem, asText = false, edit = false, asArchive = false): void {
