@@ -2,7 +2,7 @@
 
 Code: `src/Sfe.Core/Connections/` (`ConnectionService`, `ConnectionSharing`, `ConnectionAccess`, `ConnectionRows`,
 `ConnectionLevels`, `ConnectionSignInFlow`, `PendingSignIns`, `ProviderSecrets`),
-`src/Sfe.Core/Access/ConnectionRights.cs`, `src/Sfe.Core/Settings/Models/ConnectionSettings.cs`,
+`src/Sfe.Core/Access/RightSets/ConnectionRights.cs`, `src/Sfe.Core/Settings/Models/ConnectionSettings.cs`,
 `src/Sfe.Core/Data/Entities/Access/Connection*.cs`,
 `src/Sfe.Api/Security/ConnectionCredentials.cs`, `src/Sfe.Api/Endpoints/ConnectionSetup/ConnectionEndpoints.cs`,
 `ConnectionSignInEndpoints.cs`, `ConnectionManagers.cs`, `ConnectionProviderEndpoints.cs`; client `app/connections/`,

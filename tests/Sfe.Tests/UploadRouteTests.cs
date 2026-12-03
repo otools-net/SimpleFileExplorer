@@ -8,6 +8,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Otools.Net.Sfe.Api;
 using Otools.Net.Sfe.Api.Endpoints.FileManagement;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
+using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files.ChunkedUploads;
 using Otools.Net.Sfe.Core.Files.Jobs;

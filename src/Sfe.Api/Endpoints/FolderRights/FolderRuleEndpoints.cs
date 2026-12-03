@@ -3,6 +3,8 @@ using Otools.Net.Sfe.Api.Endpoints.Administration;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Tenancy;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
+using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Logs;
 using Otools.Net.Sfe.Core.Paths;

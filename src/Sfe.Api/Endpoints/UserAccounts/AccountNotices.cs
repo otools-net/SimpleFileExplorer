@@ -1,4 +1,5 @@
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.EmailAddresses;
 using Otools.Net.Sfe.Core.Mail;
 
 namespace Otools.Net.Sfe.Api.Endpoints.UserAccounts;

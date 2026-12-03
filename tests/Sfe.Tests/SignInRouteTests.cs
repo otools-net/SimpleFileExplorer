@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Otools.Net.Sfe.Api.Endpoints.Installing;
 using Otools.Net.Sfe.Api.Endpoints.Sessions;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.Passwords;
+using Otools.Net.Sfe.Core.Access.ServerSetup;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Tests.Infrastructure;
 

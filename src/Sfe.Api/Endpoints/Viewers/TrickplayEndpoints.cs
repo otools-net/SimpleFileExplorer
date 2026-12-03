@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Net.Http.Headers;
 using Otools.Net.Sfe.Api.Security;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Trickplay;
 

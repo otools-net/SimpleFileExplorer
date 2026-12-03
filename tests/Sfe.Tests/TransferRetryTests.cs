@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Files.FileChanges;

@@ -1,5 +1,6 @@
 using Otools.Net.Sfe.Api.Tenancy;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.ServerSetup;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Options.Server;

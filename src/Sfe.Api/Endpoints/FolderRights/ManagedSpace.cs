@@ -1,7 +1,7 @@
 using Otools.Net.Sfe.Api.Endpoints.UserAccounts;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Tenancy;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Api.Endpoints.FolderRights;

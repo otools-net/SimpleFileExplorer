@@ -8,6 +8,8 @@ using Microsoft.Extensions.DependencyInjection;
 using MimeKit;
 using Otools.Net.Sfe.Api.Endpoints.Sessions;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.EmailAddresses;
+using Otools.Net.Sfe.Core.Access.TwoStep;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Logs;
 using Otools.Net.Sfe.Tests.Infrastructure;

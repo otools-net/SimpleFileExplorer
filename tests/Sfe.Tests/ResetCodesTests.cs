@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.Passwords;
 
 namespace Otools.Net.Sfe.Tests;
 

@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Options;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Files.FileChanges;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Paths;

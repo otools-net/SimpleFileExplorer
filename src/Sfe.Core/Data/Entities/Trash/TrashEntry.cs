@@ -44,7 +44,7 @@ public sealed class TrashEntry
 
     /// <summary>
     /// The folder rules of a folder and below it, as JSON, given back by a restore
-    /// (<see cref="Access.FolderRuleService"/>).
+    /// (<see cref="Access.FolderPolicies.FolderRuleService"/>).
     /// </summary>
     public string? Rules { get; set; }
 

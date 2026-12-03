@@ -1,6 +1,6 @@
 using System.IO.Compression;
 using System.Text;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Connections.Sharing;
 using Otools.Net.Sfe.Core.Files.ZipArchives;
 

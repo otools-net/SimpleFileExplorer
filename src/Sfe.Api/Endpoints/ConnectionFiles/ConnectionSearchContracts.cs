@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Options;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Indexing;
 using Otools.Net.Sfe.Core.Connections.Indexing.IndexSearch;

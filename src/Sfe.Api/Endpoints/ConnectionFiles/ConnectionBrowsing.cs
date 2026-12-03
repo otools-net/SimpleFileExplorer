@@ -1,5 +1,5 @@
 using Otools.Net.Sfe.Api.Endpoints.ConnectionSetup;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Indexing.IndexListings;
 using Otools.Net.Sfe.Core.Connections.Indexing.IndexTags;

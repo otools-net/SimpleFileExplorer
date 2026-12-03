@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Logging;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Files.DiskAccess;
 using Otools.Net.Sfe.Core.Files.FileChanges;

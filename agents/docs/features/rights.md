@@ -1,6 +1,6 @@
 # Rights
 
-Code: `src/Sfe.Core/Access/RightCatalog.cs` (+ `Rights` ids), `RightsEvaluator.cs`, `AccessService.cs`;
+Code: `src/Sfe.Core/Access/RightSets/RightCatalog.cs` (+ `Rights` ids), `RightsEvaluator.cs`, `AccessService.cs`;
 `src/Sfe.Api/Security/` (`RequireRight`, policy provider, `CurrentAccess`); client `core/rights.ts`,
 `core/config.service.ts` (`can`/`canAny`). User docs: `docs/reference/` (rights).
 

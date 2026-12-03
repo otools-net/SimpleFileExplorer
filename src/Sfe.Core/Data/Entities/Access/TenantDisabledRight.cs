@@ -9,6 +9,6 @@ public sealed class TenantDisabledRight
     /// <summary>The library, when loaded.</summary>
     public Tenant? Tenant { get; set; }
 
-    /// <summary>The right's id (<see cref="Access.RightCatalog"/>).</summary>
+    /// <summary>The right's id (<see cref="Access.RightSets.RightCatalog"/>).</summary>
     public string Right { get; set; } = string.Empty;
 }

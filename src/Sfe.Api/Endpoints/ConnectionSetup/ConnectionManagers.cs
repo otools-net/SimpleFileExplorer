@@ -14,9 +14,9 @@ public static class ConnectionManagers
     /// <summary>The rights, one of which lets a session manage some connection.</summary>
     public static readonly string[] Rights =
     [
-        Core.Access.Rights.OwnConnections,
-        Core.Access.Rights.LibraryConnections,
-        Core.Access.Rights.ServerConnections,
+        Core.Access.RightSets.Rights.OwnConnections,
+        Core.Access.RightSets.Rights.LibraryConnections,
+        Core.Access.RightSets.Rights.ServerConnections,
     ];
 
     /// <summary>
@@ -27,10 +27,11 @@ public static class ConnectionManagers
         state.User is { } user
         && draft.Level switch
         {
-            ConnectionLevel.Account => draft.OwnerId == user.Id && state.Has(Core.Access.Rights.OwnConnections),
+            ConnectionLevel.Account => draft.OwnerId == user.Id
+                && state.Has(Core.Access.RightSets.Rights.OwnConnections),
             ConnectionLevel.Library => draft.TenantId == state.Tenant?.Id
-                && state.Has(Core.Access.Rights.LibraryConnections),
-            ConnectionLevel.Server => state.Has(Core.Access.Rights.ServerConnections),
+                && state.Has(Core.Access.RightSets.Rights.LibraryConnections),
+            ConnectionLevel.Server => state.Has(Core.Access.RightSets.Rights.ServerConnections),
             _ => false,
         };
 

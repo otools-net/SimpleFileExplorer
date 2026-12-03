@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.Passwords;
 using Otools.Net.Sfe.Core.Logs;
 
 namespace Otools.Net.Sfe.Api.Security;

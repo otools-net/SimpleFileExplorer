@@ -9,6 +9,7 @@ using Otools.Net.Sfe.Api.Endpoints.ChangeFeed;
 using Otools.Net.Sfe.Api.Endpoints.FileManagement;
 using Otools.Net.Sfe.Api.Tenancy;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.KeepAlive;

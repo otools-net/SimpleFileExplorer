@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Otools.Net.Sfe.Core.Access.Passwords;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Options.Accounts;
 

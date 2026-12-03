@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Api.Maintenance;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.TokensAndLinks;
 using Otools.Net.Sfe.Core.Logs;
 
 namespace Otools.Net.Sfe.Api.Security;

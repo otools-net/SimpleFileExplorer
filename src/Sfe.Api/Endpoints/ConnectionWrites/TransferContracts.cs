@@ -1,5 +1,6 @@
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Connections.ItemChanges;
 using Otools.Net.Sfe.Core.Connections.Listings;
 using Otools.Net.Sfe.Core.Connections.Rules;

@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.RightSets;
 
 namespace Otools.Net.Sfe.Api.Endpoints.UserAccounts;
 

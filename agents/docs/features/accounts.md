@@ -87,8 +87,8 @@ Accounts, Groups, GuestAccess; Libraries), `src/app/account/` (LoginPage, Accoun
   (not for an account the space shares: `limited`). Tokens stay (their own revoke).
 - **Password rules** (`PasswordRules`, audit B3): length (`MinimumPasswordLength`; an administrator's, server
   administrator or member of a space's Administrators, `AdministratorMinimumPasswordLength` 12), not among the
-  10 000 commonest (`Access/CommonPasswords/`, SecLists, MIT, an embedded resource read once, compared lower-cased),
-  not the account's name. Checked by `AccessService.NewPasswordErrorAsync` on create, update (with the groups and
+  10 000 commonest (`Access/Passwords/CommonPasswords/`, SecLists, MIT, an embedded resource read once, compared
+  lower-cased), not the account's name. Checked by `AccessService.NewPasswordErrorAsync` on create, update (with the groups and
   server-administrator status it will have), one's own change and recovery (an update). At sign-in only, the
   password typed is checked again: `SessionInfo.PasswordWeak`, and the sign-in page shows `tellWeakPassword`'s
   notice (a link to My account › Password); never refused.

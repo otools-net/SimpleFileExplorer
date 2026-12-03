@@ -1,6 +1,7 @@
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Tenancy;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Settings;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Viewers;

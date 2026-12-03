@@ -7,6 +7,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Otools.Net.Sfe.Api.Endpoints.ConnectionSetup;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Sharing;
 using Otools.Net.Sfe.Core.Connections.SignIns;
@@ -159,7 +160,10 @@ public sealed class ConnectionRouteTests
         Assert.AreEqual(HttpStatusCode.BadRequest, empty.StatusCode);
         var after = (await changed.Content.ReadFromJsonAsync<ConnectionInfo>(Json, Cancel))!;
         Assert.AreEqual(("Renamed", true), (after.Name, after.ReadOnly));
-        Assert.AreEqual(Otools.Net.Sfe.Core.Access.FolderLevel.Read, (await ListAsync(_admin)).Usable.Single().Access);
+        Assert.AreEqual(
+            Otools.Net.Sfe.Core.Access.FolderPolicies.FolderLevel.Read,
+            (await ListAsync(_admin)).Usable.Single().Access
+        );
     }
 
     private async Task<ConnectionInfo> MakeAsync(ConnectionDraft draft)

@@ -14,7 +14,7 @@ public sealed record UpgradeContext(
     IReadOnlyList<string> CacheDirectories,
     Action<string> Note,
     ILogger Logger,
-    Access.GeneratedSetupCode? GeneratedCode = null,
+    Access.ServerSetup.GeneratedSetupCode? GeneratedCode = null,
     Settings.Levels.SettingLayers? Settings = null,
     IReadOnlyList<int>? TenantIds = null
 );

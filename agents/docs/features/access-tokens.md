@@ -1,6 +1,6 @@
 # Access tokens
 
-Code: `Core/Access/AccessTokens.cs`, `AccessTokenSecret`, `AccessTokenModels`, `AccessTokenRights`,
+Code: `Core/Access/TokensAndLinks/AccessTokens.cs`, `AccessTokenSecret`, `AccessTokenModels`, `AccessTokenRights`,
 `Core/Data/Entities/Access/AccessToken.cs`, `Data/AccessMigrations/20261114172624_AccessTokens`,
 `Core/Options/Accounts/AccessTokenOptions`, `Core/Settings/Models/AccessTokenSettings`; `Sfe.Api/Security/AccessTokenAuthentication`,
 `BearerTokens`, `CurrentAccess`, `RequestGuard`, `SessionOnlyRoutes`, `SessionOnlyMetadata`, `AccessTokenAudit`,

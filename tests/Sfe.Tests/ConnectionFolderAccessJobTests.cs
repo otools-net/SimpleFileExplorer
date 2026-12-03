@@ -6,6 +6,7 @@ using Otools.Net.Sfe.Api.Endpoints.ConnectionWrites;
 using Otools.Net.Sfe.Api.Endpoints.FileManagement;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Connections.Sharing;
 using Otools.Net.Sfe.Core.Files.ChunkedUploads;
 using Otools.Net.Sfe.Core.Files.FileChanges;

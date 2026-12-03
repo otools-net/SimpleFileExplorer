@@ -1,5 +1,5 @@
 using Otools.Net.Sfe.Api.Endpoints.FolderRights;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Connections.Rules;
 
 namespace Otools.Net.Sfe.Api.Endpoints.ConnectionSetup;

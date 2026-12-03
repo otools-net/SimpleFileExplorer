@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Otools.Net.Sfe.Api.Endpoints.Sessions;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.Passwords;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Tests.Infrastructure;
 

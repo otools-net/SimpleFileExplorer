@@ -3,7 +3,7 @@ using Otools.Net.Sfe.Api.Endpoints.Browsing;
 using Otools.Net.Sfe.Api.Endpoints.ConnectionFiles;
 using Otools.Net.Sfe.Api.Endpoints.ConnectionWrites;
 using Otools.Net.Sfe.Api.Security;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.ItemChanges;
 using Otools.Net.Sfe.Core.Connections.Listings;
@@ -113,7 +113,9 @@ public sealed record ManagedConnection(
 public sealed record ConnectionLibrariesInput(bool AllLibraries, int[]? LibraryIds);
 
 /// <summary>The groups of the request's library using a connection, with their level (Read or Write).</summary>
-public sealed record ConnectionGroupsInput(Dictionary<int, Otools.Net.Sfe.Core.Access.FolderLevel>? Groups);
+public sealed record ConnectionGroupsInput(
+    Dictionary<int, Otools.Net.Sfe.Core.Access.FolderPolicies.FolderLevel>? Groups
+);
 
 /// <summary>A page of a connection's folder (<c>GET api/connections/{id}/browse</c>).</summary>
 public sealed record ConnectionBrowseQuery(

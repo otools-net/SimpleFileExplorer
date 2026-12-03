@@ -1,6 +1,6 @@
 using Otools.Net.Sfe.Api.Endpoints.Browsing;
 using Otools.Net.Sfe.Api.Security;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Files.PropertyReads;
 using Otools.Net.Sfe.Core.Library;

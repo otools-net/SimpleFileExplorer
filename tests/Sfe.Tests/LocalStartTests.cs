@@ -11,6 +11,7 @@ using Otools.Net.Sfe.Api.Endpoints.Sessions;
 using Otools.Net.Sfe.Api.Maintenance;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.ServerSetup;
 using Otools.Net.Sfe.Core.Settings.Levels;
 using Otools.Net.Sfe.Tests.Infrastructure;
 

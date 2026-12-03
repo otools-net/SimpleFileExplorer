@@ -14,6 +14,13 @@ internal static class MovedLogCategories
     {
         // move-to-folder.mjs: entries below
         ["Otools.Net.Sfe.Api.Endpoints.ScheduledSyncRuns"] = "Otools.Net.Sfe.Api.Endpoints.SyncJobs.ScheduledSyncRuns",
+        ["Otools.Net.Sfe.Core.Access.AccessTokens"] = "Otools.Net.Sfe.Core.Access.TokensAndLinks.AccessTokens",
+        ["Otools.Net.Sfe.Core.Access.AccountRecovery"] = "Otools.Net.Sfe.Core.Access.Passwords.AccountRecovery",
+        ["Otools.Net.Sfe.Core.Access.GeneratedSetupCode"] = "Otools.Net.Sfe.Core.Access.ServerSetup.GeneratedSetupCode",
+        ["Otools.Net.Sfe.Core.Access.LocalUserDirectory"] = "Otools.Net.Sfe.Core.Access.SigningIn.LocalUserDirectory",
+        ["Otools.Net.Sfe.Core.Access.MailResets"] = "Otools.Net.Sfe.Core.Access.Passwords.MailResets",
+        ["Otools.Net.Sfe.Core.Access.SetupService"] = "Otools.Net.Sfe.Core.Access.ServerSetup.SetupService",
+        ["Otools.Net.Sfe.Core.Access.SignInService"] = "Otools.Net.Sfe.Core.Access.SigningIn.SignInService",
         ["Otools.Net.Sfe.Core.Connections.ConnectionChanges"] =
             "Otools.Net.Sfe.Core.Connections.ItemChanges.ConnectionChanges",
         ["Otools.Net.Sfe.Core.Connections.ConnectionRuleService"] =

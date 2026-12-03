@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.TokensAndLinks;
 using Otools.Net.Sfe.Core.Data;
 
 namespace Otools.Net.Sfe.Tests.Infrastructure;

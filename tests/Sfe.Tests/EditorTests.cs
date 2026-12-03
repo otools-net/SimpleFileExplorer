@@ -11,6 +11,7 @@ using Otools.Net.Sfe.Api.Endpoints.AppSettings;
 using Otools.Net.Sfe.Api.Endpoints.UserAccounts;
 using Otools.Net.Sfe.Api.Endpoints.Viewers;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Editing;
 using Otools.Net.Sfe.Core.Search;

@@ -88,8 +88,8 @@ public sealed class SecurityOptions
     public int SignInsPerMinute { get; set; } = 10;
 
     /// <summary>
-    /// Where accounts and passwords are checked, in order (<see cref="Access.IUserDirectory.Source"/>); empty = the
-    /// local accounts only. A directory such as LDAP added later is listed here.
+    /// Where accounts and passwords are checked, in order (<see cref="Access.SigningIn.IUserDirectory.Source"/>); empty
+    /// = the local accounts only. A directory such as LDAP added later is listed here.
     /// </summary>
     public List<string> Directories { get; set; } = [];
 

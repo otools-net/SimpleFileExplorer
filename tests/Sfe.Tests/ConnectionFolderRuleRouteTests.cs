@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Otools.Net.Sfe.Api.Endpoints.Administration;
 using Otools.Net.Sfe.Api.Endpoints.ConnectionSetup;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Connections;
 using Otools.Net.Sfe.Core.Connections.Rules;
 using Otools.Net.Sfe.Core.Connections.Sharing;

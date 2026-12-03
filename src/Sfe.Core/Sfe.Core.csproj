@@ -29,7 +29,10 @@
 
   <!-- The commonest passwords, refused for new ones (Access/PasswordRules.cs; source and licence beside it). -->
   <ItemGroup>
-    <EmbeddedResource Include="Access\CommonPasswords\common-passwords.txt" LogicalName="common-passwords.txt" />
+    <EmbeddedResource
+      Include="Access\Passwords\CommonPasswords\common-passwords.txt"
+      LogicalName="common-passwords.txt"
+    />
   </ItemGroup>
 
   <ItemGroup>

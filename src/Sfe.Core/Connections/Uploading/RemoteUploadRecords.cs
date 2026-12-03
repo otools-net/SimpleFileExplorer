@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.ServerSetup;
 
 namespace Otools.Net.Sfe.Core.Connections.Uploading;
 

@@ -1,6 +1,6 @@
 # Home folder
 
-Code: `src/Sfe.Core/Access/HomeFolderService.cs` (`HomeFolderChoice`, `GroupHomeFolder`), entity
+Code: `src/Sfe.Core/Access/PersonalPlaces/HomeFolderService.cs` (`HomeFolderChoice`, `GroupHomeFolder`), entity
 `Data/Entities/Access/HomeFolder.cs`, `UserGroup.HomeFolder`, `GroupChanges` (the group's default checked), route
 `api/me/home-folder` in `src/Sfe.Api/Endpoints/MyAccount/HomeFolderEndpoints.cs`; client `src/app/library/home-folder/`
 (`HomeFolderService`, `section[sfeHomeLink]`), the item command `homeFolder` (`files/organising-commands.ts`), the

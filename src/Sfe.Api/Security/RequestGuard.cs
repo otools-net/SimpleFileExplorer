@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication;
 using Otools.Net.Sfe.Api.Maintenance;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.RightSets;
+using Otools.Net.Sfe.Core.Access.ServerSetup;
 
 namespace Otools.Net.Sfe.Api.Security;
 

@@ -1,6 +1,6 @@
 namespace Otools.Net.Sfe.Core.Data;
 
-/// <summary>A right granted to a group, by its id in <see cref="Access.RightCatalog"/>.</summary>
+/// <summary>A right granted to a group, by its id in <see cref="Access.RightSets.RightCatalog"/>.</summary>
 public sealed class GroupRight
 {
     /// <summary>The group.</summary>

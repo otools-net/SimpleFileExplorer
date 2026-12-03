@@ -1,5 +1,5 @@
 using MimeKit;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.ServerSetup;
 using Otools.Net.Sfe.Core.Options.Email;
 using Otools.Net.Sfe.Core.Paths;
 

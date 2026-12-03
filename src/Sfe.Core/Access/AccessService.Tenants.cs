@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Data;
 
 namespace Otools.Net.Sfe.Core.Access;

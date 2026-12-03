@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Otools.Net.Sfe.Api;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.TwoStep;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Tests.Infrastructure;
 using static Otools.Net.Sfe.Tests.Infrastructure.TokenClients;

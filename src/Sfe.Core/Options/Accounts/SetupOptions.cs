@@ -23,8 +23,8 @@ public sealed class SetupOptions
 
     /// <summary>
     /// Where the server keeps the setup code it makes itself when none is configured
-    /// (<see cref="Access.GeneratedSetupCode"/>), so that nobody has to edit a file before the first start. Relative
-    /// paths are resolved against the content root.
+    /// (<see cref="Access.ServerSetup.GeneratedSetupCode"/>), so that nobody has to edit a file before the first start.
+    /// Relative paths are resolved against the content root.
     /// </summary>
     public string CodeFile { get; set; } = "data/setup-code.txt";
 
@@ -49,10 +49,10 @@ public sealed class SetupOptions
         if (!HasUsableCode)
             return false;
         return CodeIsGenerated
-            ? Access.PasswordHashing.SameSecret(
-                Access.GeneratedSetupCode.Normalize(input),
-                Access.GeneratedSetupCode.Normalize(Code)
+            ? Access.Passwords.PasswordHashing.SameSecret(
+                Access.ServerSetup.GeneratedSetupCode.Normalize(input),
+                Access.ServerSetup.GeneratedSetupCode.Normalize(Code)
             )
-            : Access.PasswordHashing.SameSecret(input?.Trim() ?? string.Empty, Code!.Trim());
+            : Access.Passwords.PasswordHashing.SameSecret(input?.Trim() ?? string.Empty, Code!.Trim());
     }
 }

@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.DataProtection;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.TwoStep;
 
 namespace Otools.Net.Sfe.Api.Security;
 

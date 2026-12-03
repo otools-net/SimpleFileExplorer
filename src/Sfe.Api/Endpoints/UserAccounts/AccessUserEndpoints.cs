@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Endpoints.Sessions;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.RightSets;
 using static Otools.Net.Sfe.Api.Endpoints.UserAccounts.AccessEndpoints;
 
 namespace Otools.Net.Sfe.Api.Endpoints.UserAccounts;

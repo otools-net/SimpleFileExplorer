@@ -2,7 +2,7 @@ namespace Otools.Net.Sfe.Core.Options.Accounts;
 
 /// <summary>
 /// Personal access tokens (<c>Sfe:Security:AccessTokens</c>): programs calling the API as an account
-/// (<see cref="Access.AccessTokens"/>). Server settings, lockable from the configuration.
+/// (<see cref="Access.TokensAndLinks.AccessTokens"/>). Server settings, lockable from the configuration.
 /// </summary>
 public sealed class AccessTokenOptions
 {

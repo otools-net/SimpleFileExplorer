@@ -1,5 +1,5 @@
 using Otools.Net.Sfe.Api.Endpoints.FileManagement;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Files.ZipArchives;
 using Otools.Net.Sfe.Core.Paths;

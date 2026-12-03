@@ -7,6 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Otools.Net.Sfe.Api.Endpoints.FileManagement;
 using Otools.Net.Sfe.Api.Endpoints.Viewers;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
+using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files.TextFiles;
 using Otools.Net.Sfe.Core.Files.ZipArchives;

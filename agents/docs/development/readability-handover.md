@@ -202,7 +202,7 @@ node agents/tools/readability/measure.mjs --check ; node agents/tools/readabilit
 
 ## Environment traps that cost time
 
-- `src/Sfe.Core/Access/PathFilter.cs` is `-text` in git and LF in the working copy: a script splitting on `\r\n`
+- `src/Sfe.Core/Access/FolderPolicies/PathFilter.cs` is `-text` in git and LF in the working copy: a script splitting on `\r\n`
   sees one line. Keep each file's own line ending.
 - A doc build can run during a `--no-build` suite in the same worktree with its output elsewhere:
   `-p:IntermediateOutputPath=<tmp>/obj/ -o <tmp>/bin`.

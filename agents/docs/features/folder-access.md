@@ -2,7 +2,7 @@
 
 Status: built (1.51–1.54): right kinds ([right-kinds.md](right-kinds.md)), rules, evaluation, moves, enforcement on
 every route, management API and the **Folder access** sub-page of Spaces & accounts. What file management must still do with it:
-[file-operations.md](../development/file-operations.md). Code: `Core/Access/FolderPolicy.cs` (`FolderPolicy`,
+[file-operations.md](../development/file-operations.md). Code: `Core/Access/FolderPolicies/FolderPolicy.cs` (`FolderPolicy`,
 `FolderPrincipal`, `FolderAccess`, `PathFilter`, `PathFilterQueries.WhereVisible`), `FolderRuleService.cs`
 (`FolderRuleMove`), `RightsEvaluator` (`EffectiveAccess.Folders`/`At`/`FilterFor`), `Data/Entities/Access/FolderRule.cs`,
 `AccessMigrations/*_FolderRules`; `Api/Security/FolderChecks.cs` (`At`, `Check`, `Visible`, `Seen`,

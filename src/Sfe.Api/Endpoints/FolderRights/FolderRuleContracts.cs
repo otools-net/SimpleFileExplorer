@@ -1,4 +1,4 @@
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
 
 namespace Otools.Net.Sfe.Api.Endpoints.FolderRights;
 

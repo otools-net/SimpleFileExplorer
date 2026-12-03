@@ -436,7 +436,17 @@ folder. One folder per item; its grouping is written here before starting.
   `Uploads`, `Archives`, `Properties`, `PathMoves`)
   (2026-12-03: 77 files moved, 10 log categories recorded; OpenAPI, routes, EF identical; full suite 3034 passed, 1
   known race (`OwnEmailRouteTests` read a mail still being written; passed 3 times alone, fixed after))
-- [ ] `src/Sfe.Core/Access` (78)
+- [x] `src/Sfe.Core/Access` (78): `RightSets` (`Rights`, `Right*` but the evaluator, the `*Rights` parts of the
+  catalog), `FolderPolicies` (`Folder*`, `KeptFolderRule`, `GroupRules`, `PathFilter*`, `PathRegion`,
+  `EffectiveAccess`, `RightsEvaluator`), `Passwords` (`Password*`, `NewPasswords`, `Reset*`, `MailResets`,
+  `AccountRecovery`, the `CommonPasswords/` list), `TwoStep` (`SecondStep*` but resets, `ISecondStepProtector`,
+  `Totp`, `Base32`), `SigningIn` (`SignIn*`, `*UserDirectory`, `Directory*`, `SessionInfoRow`, `SessionStore`),
+  `TokensAndLinks` (`AccessToken*` but rights, `ShareLink*`), `EmailAddresses` (`AccountEmail*`, `EmailBegin`,
+  `EmailConfirmations`, `PendingEmail`), `PersonalPlaces` (`HomeFolder*`, `QuickLink*`, `RecentFile*`), `ServerSetup`
+  (`Setup*`, `GeneratedSetupCode`, `GettingStarted*`, `SecretFiles`); the `AccessService` partials, `AccessChanges`,
+  `AccessModels`, `AccessSubject`, `GroupChanges`, `GroupHomeFolder`, `NewTenants`, `TenantBinding` stay
+  (2026-12-03: 87 files and the password list moved (`Sfe.Core.csproj` names its new path); 9 log categories;
+  OpenAPI, routes, EF identical; 8 crefs rewrapped; full suite 3035 passed)
 - [ ] `src/Sfe.Api/Security` (71)
 - [x] `src/Sfe.Core/Connections` (64), `Connections/Indexing` (53)
   - [x] `Connections`: `Rules` (`ConnectionRule*`, `ConnectionMoveComparison`), `Sharing` (`ConnectionAccess`,

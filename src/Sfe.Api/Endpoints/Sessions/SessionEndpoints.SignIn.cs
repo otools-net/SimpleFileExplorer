@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.Passwords;
+using Otools.Net.Sfe.Core.Access.SigningIn;
+using Otools.Net.Sfe.Core.Access.TwoStep;
 using Otools.Net.Sfe.Core.Logs;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Sessions;

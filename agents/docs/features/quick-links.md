@@ -1,6 +1,6 @@
 # Quick links
 
-Code: `src/Sfe.Core/Access/QuickLinkService.cs`, entity in `Data/Entities/Access/`, route `api/me/quick-links` in
+Code: `src/Sfe.Core/Access/PersonalPlaces/QuickLinkService.cs`, entity in `Data/Entities/Access/`, route `api/me/quick-links` in
 `src/Sfe.Api/Endpoints/`; client `src/app/library/quick-links/` (`QuickLinksService`, `QuickLinksComponent`,
 `button[sfePin]`), `ListingStore.reveal`.
 

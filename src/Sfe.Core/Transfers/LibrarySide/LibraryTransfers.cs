@@ -39,7 +39,8 @@ public sealed class LibraryTransfers(
 
     /// <summary>
     /// The library's side for one job of <paramref name="actor"/>. <paramref name="writeRight"/>: what writing there
-    /// and taking a source away needs (<see cref="Access.Rights.CopyFiles"/> or <see cref="Access.Rights.MoveFiles"/>).
+    /// and taking a source away needs (<see cref="Access.RightSets.Rights.CopyFiles"/> or
+    /// <see cref="Access.RightSets.Rights.MoveFiles"/>).
     /// <paramref name="partials"/>: where the partial files it writes are told (the job's, so that an extraction in
     /// the same folder leaves them). <paramref name="tags"/>: the tags carried with the files (none without it).
     /// </summary>

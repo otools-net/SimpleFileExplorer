@@ -2,7 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using Otools.Net.Sfe.Api.Endpoints.ConnectionSetup;
 using Otools.Net.Sfe.Api.Endpoints.Viewers;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.FolderPolicies;
+using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Thumbnails;
 using Otools.Net.Sfe.Tests.Infrastructure;
 

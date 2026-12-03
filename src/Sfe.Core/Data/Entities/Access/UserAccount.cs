@@ -50,7 +50,7 @@ public sealed class UserAccount
     /// <summary>The directory's own id of the account (e.g. an LDAP object GUID); null for local accounts.</summary>
     public string? ExternalId { get; set; }
 
-    /// <summary>PBKDF2 hash (<see cref="Access.PasswordHashing"/>); null for directory accounts.</summary>
+    /// <summary>PBKDF2 hash (<see cref="Access.Passwords.PasswordHashing"/>); null for directory accounts.</summary>
     public string? PasswordHash { get; set; }
 
     /// <summary>A user or a guest.</summary>

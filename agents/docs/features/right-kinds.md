@@ -1,6 +1,6 @@
 # Right kinds: Read/Write and what a folder must allow
 
-Code: `src/Sfe.Core/Access/RightCatalog.cs` (`RightKind`, `FolderLevel`, `RightDefinition.Kind`/`AtFolder`/
+Code: `src/Sfe.Core/Access/RightSets/RightCatalog.cs` (`RightKind`, `FolderLevel`, `RightDefinition.Kind`/`AtFolder`/
 `ChangesFiles`, `WriteSelector`, `FileWriteSelector`); client `access/access.models.ts`, `access/access-parts.ts`
 (`rightMark`, `changingRights`, `fileChangingRights`), `group-editor`, `space-editor`. Tests: `RightCatalogTests`,
 `RightsRouteTests.TheServerCanSwitchOffEveryRightThatChangesFiles`/`TheServerCanBeMadeReadOnly`. Folder rules, which use

@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Otools.Net.Sfe.Core.Access.EmailAddresses;
+using Otools.Net.Sfe.Core.Access.Passwords;
 using Otools.Net.Sfe.Core.Data;
 
 namespace Otools.Net.Sfe.Core.Access;

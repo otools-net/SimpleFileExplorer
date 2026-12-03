@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Api.Security;
-using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.TokensAndLinks;
 using Otools.Net.Sfe.Core.Options.Accounts;
 
 namespace Otools.Net.Sfe.Api;

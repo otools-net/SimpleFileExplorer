@@ -2,8 +2,8 @@ namespace Otools.Net.Sfe.Core.Data;
 
 /// <summary>
 /// A personal access token: a program presenting it acts as <see cref="UserId"/>, with at most the account's rights
-/// (<see cref="Access.AccessTokens"/>). Only a hash of its secret is kept; the token is shown once, when made. Removed
-/// with its account and with the library it is limited to.
+/// (<see cref="Access.TokensAndLinks.AccessTokens"/>). Only a hash of its secret is kept; the token is shown once, when
+/// made. Removed with its account and with the library it is limited to.
 /// </summary>
 public sealed class AccessToken
 {

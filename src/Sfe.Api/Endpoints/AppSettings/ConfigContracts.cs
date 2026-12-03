@@ -91,8 +91,8 @@ public sealed record ConnectionsConfig(IReadOnlyList<string> Levels, IReadOnlyLi
 /// <param name="Theme">Theme of the browsers that have not picked one themselves.</param>
 /// <param name="Version">Version of the server (<c>Directory.Build.props</c>), e.g. <c>1.2.0</c>.</param>
 /// <param name="Commit">Short hash of the commit it was built from, when known.</param>
-/// <param name="Rights">What the session may do in the library (<see cref="Otools.Net.Sfe.Core.Access.Rights"/>): the
-/// client hides the rest.</param>
+/// <param name="Rights">What the session may do in the library
+/// (<see cref="Otools.Net.Sfe.Core.Access.RightSets.Rights"/>): the client hides the rest.</param>
 /// <param name="User">The signed-in account; null for a visitor without one.</param>
 /// <param name="Tenant">The library being browsed.</param>
 /// <param name="Tenants">The libraries the account can switch to (empty for a visitor without one).</param>

@@ -8,6 +8,8 @@ using Microsoft.Data.Sqlite;
 using Otools.Net.Sfe.Api.Endpoints.FileManagement;
 using Otools.Net.Sfe.Api.Endpoints.MyAccount;
 using Otools.Net.Sfe.Core.Access;
+using Otools.Net.Sfe.Core.Access.PersonalPlaces;
+using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Tests.Infrastructure;
 
