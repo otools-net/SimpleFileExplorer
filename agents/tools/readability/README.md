@@ -267,8 +267,8 @@ one folder. `add-doc-comments.py` writes `<summary>` comments from a spec writte
 `@ <file>`, then `<start of the member's line> => <comment>` per member; long comments are wrapped at 120, a blank
 line is left between a commented member and its neighbours, line endings are kept. `<anchor> :: <name> => <text>`
 adds a `<param>` to a member that has a comment (CS1573), and puts its `<param>` tags in the signature's order.
-`=> <inheritdoc/>` writes that tag alone (overrides and interface members). `inherit-doc-spec.py` writes such a spec from
-`doc-warnings.mjs --folder` output: the overrides, and the members named as a member of an interface their type
+`=> <inheritdoc/>` writes that tag alone (overrides and interface members). `inherit-doc-spec.py` writes such a spec
+from `doc-warnings.mjs --folder` output: the overrides, and the members named as a member of an interface their type
 lists (extended interfaces and a few of .NET included); read it before applying it.
 Positional records with many parameters read better written by hand (`<param>` for every one).
 
@@ -384,5 +384,18 @@ dotnet csharpier format <the files it listed>
 - A qualified cref made longer can pass 120 characters (`measure.mjs --check` names it): wrap its comment.
 - Crefs are not checked by the normal build: build once with `-p:GenerateDocumentationFile=true` and look for CS1574.
 - `python -X utf8 agents/tools/readability/rename-in-notes.py` after `git add`: the notes naming a moved file get its
-  new path (full, or without `src/Sfe.Core/`, with or without `.cs`).
+  new path (full, or without `src/Sfe.Core/`, with or without `.cs`). Longer paths push lines past 120: then
+  `node agents/tools/readability/rewrap-notes.mjs <the notes it changed>` (below).
 - C# only; client files (imports, lazy routes, `messages.xlf`) are moved by hand or by a later extension.
+
+## Notes over 120 characters
+
+```sh
+node agents/tools/readability/rewrap-notes.mjs agents/docs/features/mail.md …   # rewrites them
+node agents/tools/readability/rewrap-notes.mjs --check <files>                   # exit 1 when some are left
+```
+
+- For Markdown lines a rename made longer: the words past 120 characters move to the start of the paragraph's next
+  line, which passes its own overflow on. A paragraph's last line gets a new continuation line at its text's indent.
+- Tables, headings, HTML comments and fenced code are left alone; a line is cut only at a space, so one long path
+  stays long. A code span may end up across two lines (Markdown shows it as one).
