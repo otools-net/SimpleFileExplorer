@@ -38,6 +38,10 @@ without `SFE_TEST_FILTER`, a long run, so in the background with its progress re
 - A pushed tag `v<Version>` publishes `ghcr.io/otools-net/sfe:<Version>`, `:<major>.<minor>` and `:latest`
   (`.github/workflows/docker-image.yml`; it refuses a tag differing from `Directory.Build.props`). Tag the commit that
   bumps the version: `git tag v1.80.0`, `git push origin v1.80.0`, only when the user asks (it publishes).
+- The same tag builds the portable packages (jobs `appimage` on Linux, `windows` on a Windows runner, each with its
+  smoke test) and publishes the GitHub release `v<Version>` with them and `SHA256SUMS.txt` (job `release`); its notes
+  are the `## <Version>` section of `CHANGELOG.md` (missing = the job fails), a `-` in the version makes a pre-release.
+  "Run workflow" builds the packages as run artifacts only. Packages: [portable-build](../environment/portable-build.md).
 - Each push to `main` publishes the image `:edge` (the last merge, not released yet); the `edge` branch publishes
   nothing. Details: [docker.md](../environment/docker.md), `.github/workflows/docker-image.yml`.
 

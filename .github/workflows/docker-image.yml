@@ -4,6 +4,9 @@
 # - a push to main publishes :edge, the work not released yet;
 # - a push to the edge branch (where the work is done until it is ready) builds nothing: it is not in "on: push";
 # - "Run workflow" (Actions tab) builds the branch chosen, and publishes it under the tag typed there, if any.
+# A version tag also builds the portable packages (jobs appimage and windows: SFE-<version>-x86_64.AppImage and
+# SFE-<version>-win-x64.zip with Sfe.Api.exe) and attaches them to the tag's GitHub release (job release); "Run
+# workflow" builds them as the run's artifacts only.
 # The tests run first; nothing is published when they fail.
 name: Docker image
 
@@ -213,3 +216,103 @@ jobs:
             SFE_COMMIT=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # The portable packages (docs/installation.md#portable-packages, agents/docs/environment/portable-build.md), built
+  # by the same scripts as on a desktop and smoke-tested there (the tests ran in the jobs above): for a version tag,
+  # and for "Run workflow" (kept as the run's artifacts only). A push to main builds none.
+  appimage:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/Sfe.Web/package-lock.json
+
+      # The version of Directory.Build.props (the tag's, checked by the job test); the smoke test starts the AppImage.
+      - name: AppImage
+        run: bash build/build.sh --target linux --skip-tests
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SFE-x86_64.AppImage
+          path: artifacts/SFE-*-x86_64.AppImage
+          if-no-files-found: error
+
+  windows:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/Sfe.Web/package-lock.json
+
+      # The zip holds SFE\Sfe.Api.exe with wwwroot and appsettings.json beside it; the smoke test unzips and starts it.
+      - name: Windows package (Sfe.Api.exe)
+        shell: powershell
+        run: ./build/build.ps1 -Target windows -SkipTests
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SFE-win-x64
+          path: artifacts/SFE-*-win-x64.zip
+          if-no-files-found: error
+
+  # The GitHub release of a version tag: the packages, their SHA-256 sums, and the version's section of CHANGELOG.md
+  # as its notes; a tag with a pre-release part (v2.0.0-rc.1) makes a pre-release. A re-run replaces the files.
+  release:
+    needs: [test-postgres, appimage, windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v5
+        with:
+          path: packages
+          merge-multiple: true
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # The section "## <version>" of CHANGELOG.md, up to the next "## " heading.
+          awk -v heading="## $version" '$0 == heading { found = 1; next } /^## / && found { exit } found' \
+            CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no section '## $version': the merge into main names it."
+            exit 1
+          fi
+          (cd packages && sha256sum SFE-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          prerelease=()
+          case "$version" in *-*) prerelease=(--prerelease) ;; esac
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" packages/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" packages/* --verify-tag --title "SFE $version" \
+              --notes-file notes.md "${prerelease[@]}"
+          fi

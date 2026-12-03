@@ -16,4 +16,7 @@ Code: `build/build.ps1`, `build/build.sh`, `build/portable/appsettings.json`, `b
 - `build/windows/*.cmd` (install-service / uninstall-service) are published in the win-x64 package; `.cmd` files are
   CRLF ([line-endings.md](line-endings.md)).
 - `--no-tests` / `-NoTests`: no tests at all (= skip tests + skip smoke test), for a quick package.
+- CI: `.github/workflows/docker-image.yml` runs `build.sh --target linux --skip-tests` (ubuntu) and
+  `build.ps1 -Target windows -SkipTests` (windows, Windows PowerShell) on a version tag, after its `test` job, and
+  attaches both packages to the GitHub release ([versioning-and-changelog](../development/versioning-and-changelog.md)).
 - Version in package names: [app-version.md](../architecture/app-version.md).

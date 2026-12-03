@@ -104,6 +104,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **`Sfe:Security:ForwardLimit`** (default 1): a CDN in front of a reverse proxy, its ranges in `TrustedProxies` and
   the limit at 2, gives each visitor their own address again instead of the CDN's. See
   [docs/configuration.md](docs/configuration.md#sign-in-accounts-and-spaces).
+- **Portable packages with each release on GitHub**: the release of each version on the
+  [Releases page](https://github.com/otools-net/SimpleFileExplorer/releases) has the Windows package
+  (`SFE-<version>-win-x64.zip`, which holds `Sfe.Api.exe`) and the Linux AppImage. It also has `SHA256SUMS.txt`, so
+  that you can check the downloaded files. See [docs/installation.md](docs/installation.md#portable-packages).
 
 ### Changed
 

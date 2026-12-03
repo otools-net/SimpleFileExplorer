@@ -20,6 +20,9 @@ Optional, for every way:
 ## Portable packages
 
 Self-contained packages that need no .NET install: `SFE-<version>-win-x64.zip` and `SFE-<version>-x86_64.AppImage`.
+You can download them from the release of each version on the
+[Releases page](https://github.com/otools-net/SimpleFileExplorer/releases), which also has `SHA256SUMS.txt` to
+check the downloaded files.
 Nothing needs editing before the first start: the [setup page](first-start.md#the-setup-page) asks for the library
 folder, who may open SFE and ffmpeg. They start with neutral settings: library root `~` (your home folder) until you
 pick one, SQLite index, `ffmpeg` from the `PATH`, system commands off, listening on **`http://localhost:5080` only**
@@ -189,7 +192,7 @@ proxy. In short:
   `Sfe:Security:TrustedProxies` (e.g. `"TrustedProxies": [ "192.168.1.2" ]`, or
   `Sfe__Security__TrustedProxies__0=192.168.1.2`); one on the same computer is believed as it is.
 - Once the app is only used over https: `Sfe:Security:RequireHttps` = `true` (or **Use https only** in
-  [Administration › System › Installation](administration/system.md#installation)), then restart SFE.
+  [Administration â€º System â€º Installation](administration/system.md#installation)), then restart SFE.
 - Name the addresses people use: `AllowedHosts` (e.g. `"AllowedHosts": "photos.example.com;nas.local;localhost"`).
   SFE then refuses requests for any other host name, which keeps a web page elsewhere from reaching it through a
   name it controls (DNS rebinding).
