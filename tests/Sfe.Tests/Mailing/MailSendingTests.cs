@@ -47,8 +47,8 @@ public sealed class MailSendingTests
         );
         Assert.AreEqual("\"SFE\" <sfe@example.com>", message.From.ToString());
         Assert.AreEqual("\"Ann\" <ann@example.com>", message.To.ToString());
-        Assert.AreEqual("Code: 123456", message.TextBody.Trim());
-        Assert.AreEqual("<p>Code: <b>123456</b></p>", message.HtmlBody.Trim());
+        Assert.AreEqual("Code: 123456", message.TextBody?.Trim());
+        Assert.AreEqual("<p>Code: <b>123456</b></p>", message.HtmlBody?.Trim());
         Assert.AreEqual("auto-generated", message.Headers["Auto-Submitted"]);
         Assert.EndsWith("@example.com", message.MessageId);
         if (!OperatingSystem.IsWindows())

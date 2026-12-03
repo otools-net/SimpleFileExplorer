@@ -87,7 +87,8 @@ public sealed class AccountResetRouteTests
 
         var made = await ResetAsync(admin, ann.Id, byMail: true);
         var message = await MailAsync();
-        var code = System.Text.RegularExpressions.Regex.Match(message.TextBody, "[A-Z2-9]{4}(-[A-Z2-9]{4}){3}").Value;
+        var body = message.TextBody ?? "";
+        var code = System.Text.RegularExpressions.Regex.Match(body, "[A-Z2-9]{4}(-[A-Z2-9]{4}){3}").Value;
         using var done = await CompleteAsync(ApiClients.Create(factory), "ann", code);
 
         Assert.AreEqual(new AccountResetMade(true), made);

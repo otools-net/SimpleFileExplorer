@@ -9,8 +9,8 @@ using Otools.Net.Sfe.Core.Transfers.RemoteSide;
 namespace Otools.Net.Sfe.Tests.Infrastructure.Connections;
 
 /// <summary>
-/// A <see cref="RemoteTransferEndpoint"/> over <paramref name="side"/> as the server makes one, with the tags of
-/// <paramref name="services"/>' library and changes told to nobody.
+/// A <see cref="RemoteTransferEndpoint"/> over <c>side</c> as the server makes one, with the tags of
+/// <c>services</c>' library and changes told to nobody.
 /// </summary>
 public static class TestRemoteEndpoints
 {

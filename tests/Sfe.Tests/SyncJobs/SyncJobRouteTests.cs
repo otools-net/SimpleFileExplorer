@@ -255,7 +255,8 @@ public sealed class SyncJobRouteTests
         var groups = await admin.GetFromJsonAsync<List<GroupInfo>>($"{V1}/access/groups", Json, Cancel);
 
         Assert.AreEqual(HttpStatusCode.Created, saved.StatusCode, await saved.Content.ReadAsStringAsync(Cancel));
-        Assert.Contains(Rights.ManageSync, groups!.Single(g => g.BuiltIn == BuiltInGroup.Administrators).Rights);
+        Assert.IsNotNull(groups);
+        Assert.Contains(Rights.ManageSync, groups.Single(g => g.BuiltIn == BuiltInGroup.Administrators).Rights);
         Assert.DoesNotContain(Rights.ManageSync, groups.Single(g => g.BuiltIn == BuiltInGroup.Users).Rights);
     }
 

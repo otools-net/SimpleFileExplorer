@@ -177,7 +177,7 @@ public sealed partial class PasswordResetRouteTests
 
     private static string To(MimeMessage message) => message.To.Mailboxes.Single().Address;
 
-    private static string CodeIn(MimeMessage message) => CodePattern().Match(message.TextBody).Value;
+    private static string CodeIn(MimeMessage message) => CodePattern().Match(message.TextBody ?? "").Value;
 
     [GeneratedRegex("[A-Z2-9]{4}(-[A-Z2-9]{4}){3}")]
     private static partial Regex CodePattern();

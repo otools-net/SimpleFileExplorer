@@ -199,7 +199,7 @@ public sealed class MailQueueTests
             var call = Interlocked.Increment(ref _calls) - 1;
             if (call < failures.Length)
                 throw failures[call];
-            Sent.Enqueue(message.Subject);
+            Sent.Enqueue(message.Subject ?? "");
             return Task.CompletedTask;
         }
     }

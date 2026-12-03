@@ -160,7 +160,7 @@ public sealed partial class OwnEmailRouteTests
             (to, AccountEmailNotices.CodeSubject),
             (message.To.Mailboxes.Single().Address, message.Subject)
         );
-        return CodePattern().Match(message.TextBody).Value;
+        return CodePattern().Match(message.TextBody ?? "").Value;
     }
 
     [GeneratedRegex("[A-Z2-9]{4}(-[A-Z2-9]{4}){3}")]

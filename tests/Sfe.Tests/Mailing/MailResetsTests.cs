@@ -166,7 +166,7 @@ public sealed partial class MailResetsTests
         await CreateAsync(admin, "ann b", "ann@example.com");
 
         await factory.Services.GetRequiredService<MailResets>().RequestAsync("ann b", Cancel);
-        var text = (await MailsAsync(1))[0].TextBody;
+        var text = (await MailsAsync(1))[0].TextBody ?? "";
 
         if (link is null)
             Assert.IsFalse(text.Contains("reset#", StringComparison.Ordinal), text);
@@ -188,7 +188,7 @@ public sealed partial class MailResetsTests
         using var wrong = await PatchServerAsync(admin, "files.example.com");
         using var saved = await PatchServerAsync(admin, " https://files.example.com/ ");
         await factory.Services.GetRequiredService<MailResets>().RequestAsync("ann", Cancel);
-        var text = (await MailsAsync(1))[0].TextBody;
+        var text = (await MailsAsync(1))[0].TextBody ?? "";
 
         var definition = SettingCatalog.Find("publicAddress")!;
         Assert.AreEqual((SettingLevel.Server, Rights.ServerSettings), (definition.Scope, definition.Right));
@@ -248,7 +248,7 @@ public sealed partial class MailResetsTests
 
     private static string To(MimeMessage message) => message.To.Mailboxes.Single().Address;
 
-    private static string CodeIn(MimeMessage message) => CodePattern().Match(message.TextBody).Value;
+    private static string CodeIn(MimeMessage message) => CodePattern().Match(message.TextBody ?? "").Value;
 
     [GeneratedRegex("[A-Z2-9]{4}(-[A-Z2-9]{4}){3}")]
     private static partial Regex CodePattern();

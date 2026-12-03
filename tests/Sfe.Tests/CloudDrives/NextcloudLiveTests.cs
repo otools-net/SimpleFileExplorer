@@ -156,7 +156,8 @@ public sealed class NextcloudLiveTests
     private async Task<string> TrashedAsync()
     {
         using var http = new HttpClient(Transport());
-        var id = _grant.AccountId![.._grant.AccountId.IndexOf('@', StringComparison.Ordinal)];
+        var account = _grant.AccountId!;
+        var id = account[..account.IndexOf('@', StringComparison.Ordinal)];
         using var request = new HttpRequestMessage(
             new HttpMethod("PROPFIND"),
             new Uri(new Uri(Address!), $"remote.php/dav/trashbin/{Uri.EscapeDataString(id)}/trash/")
