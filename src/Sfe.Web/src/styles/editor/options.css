@@ -93,3 +93,14 @@
 .crop-fields input {
     width: 76px;
 }
+
+/* A tool's buttons with an icon and a name (rotate and flip). */
+.editor-option-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.editor-option-button .icon {
+    width: 18px;
+    height: 18px;
+}

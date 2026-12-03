@@ -246,6 +246,28 @@ describe('ImageEditorDialog', () => {
         expect(button('Redo').disabled).toBe(true);
     });
 
+    it('rotates and flips at once with the rotate tool, each one undone on its own', async () => {
+        await setUp();
+        await open();
+
+        element.querySelector<HTMLButtonElement>('[data-tool="rotate"]')!.click();
+        await settle();
+        element.querySelector<HTMLButtonElement>('[data-turn="rotate-right"]')!.click();
+        await settle();
+        expect(subtitle()).toBe('4000 × 3000 → 3000 × 4000');
+        element.querySelector<HTMLButtonElement>('[data-turn="flip-horizontal"]')!.click();
+        await settle();
+        expect(button('Undo').title).toBe('Undo: Flip horizontally (Ctrl+Z).');
+
+        button('Undo').click();
+        await settle();
+        expect(button('Undo').title).toBe('Undo: Rotate right (Ctrl+Z).');
+        // R picks the tool too; C goes back to the crop, its frame around the turned picture.
+        dialog().dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
+        await settle();
+        expect(frame()).toEqual([0, 0, 3000, 4000]);
+    });
+
     it('zooms with its buttons and keys, and fits again with 0', async () => {
         await setUp();
         await open();

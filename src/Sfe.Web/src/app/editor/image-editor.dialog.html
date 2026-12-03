@@ -91,6 +91,8 @@
     <div class="editor-options" role="toolbar" [attr.aria-label]="activeLabel()">
         @if (activeTool() === 'crop') {
         <sfe-crop-panel [tool]="cropTool" [ready]="!!picture()" (apply)="applyCrop()" />
+        } @else if (activeTool() === 'rotate') {
+        <sfe-turn-panel [ready]="!!picture()" (edit)="addEdit($event)" />
         }
     </div>
     <!-- The tools, in a column at the left (a row at the bottom on phones). -->

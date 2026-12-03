@@ -412,6 +412,12 @@ const scenes = {
         await b.clickText('button', '16:9');
         await sleep(800);
         await b.shot(OUT + 'image-editor-crop.png');
+        // Rotate and flip: a quarter turn to the right, made at once.
+        await b.click('[data-tool="rotate"]');
+        await sleep(300);
+        await b.click('[data-turn="rotate-right"]');
+        await sleep(800);
+        await b.shot(OUT + 'image-editor-rotate.png');
         await b.close();
         // A phone: the picture, then the tool's options and the tools within reach of a thumb.
         const phone = await session({ width: 390, height: 844, mobile: true });

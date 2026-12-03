@@ -16,6 +16,10 @@ api/editor/images`, `GET api/editor/images/access`). Tests: `EditorTests`, `imag
   fit level is measured from the stage (skipped while it has no size: jsdom, hidden); every render fits again. −, +, 0,
   Ctrl+wheel, `PinchGesture` (as the viewer). Tools measure the picture's box (`getBoundingClientRect`), so they work
   at any zoom.
+- **Tools and kinds**: `EDITOR_TOOLS` lists tools (`ToolId`) with the `kinds` of edit they make; `EDIT_KINDS` the
+  handlers, each kind in a file of its own (`turn-edits.ts`: `rotate` in quarter turns clockwise, `flip`
+  horizontal / vertical; drawn by moving the origin then `rotate` / `scale`). A tool whose buttons edit at once emits
+  the operation (`sfe-turn-panel` → `addEdit`). Tests: `fakeCanvases().calls` records every context call.
 - **Menu entry**: "Edit picture…" (`editPicture`, icon `edit`; was "Crop…", decision D7).
 - **What is sent is spooled to a file** of the work folder (`EditedImages.SpoolFolder`, `editor/`, `DeleteOnClose`),
   checked and copied from there, never held in memory whole (first audit #9, plan 6.2); saving over goes through

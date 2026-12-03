@@ -1,10 +1,11 @@
 import { InjectionToken } from '@angular/core';
+import { FLIP, ROTATE } from './turn-edits';
 
 /*
  * The picture editor's edits. Each edit is an operation (a kind and its parameters) that the browser applies in turn
- * on a canvas (renderEdits); the server only stores the encoded result, as a new file. A new kind of edit (rotate,
- * flip, resize...) adds its operation to `EditOperation` and its handler to EDIT_KINDS, and a tool to EDITOR_TOOLS for
- * the editor's bar: the history, the undo, the preview and the save follow.
+ * on a canvas (renderEdits); the server only stores the encoded result, as a new file. A new kind of edit adds its
+ * operation to `EditOperation` and its handler to EDIT_KINDS (in a file of its own: turn-edits.ts...), and a tool to
+ * EDITOR_TOOLS (or its kind to a tool's `kinds`): the history, the undo, the preview and the save follow.
  */
 
 export interface Size {
@@ -24,7 +25,19 @@ export interface CropOperation {
     rect: Rect;
 }
 
-export type EditOperation = CropOperation;
+/** Turns the picture by quarter turns, clockwise: 1 right, 2 upside down, 3 left. */
+export interface RotateOperation {
+    kind: 'rotate';
+    turns: 1 | 2 | 3;
+}
+
+/** Mirrors the picture: left to right (`horizontal`) or top to bottom (`vertical`). */
+export interface FlipOperation {
+    kind: 'flip';
+    axis: 'horizontal' | 'vertical';
+}
+
+export type EditOperation = CropOperation | RotateOperation | FlipOperation;
 
 export type EditKindName = EditOperation['kind'];
 
@@ -45,11 +58,17 @@ export const EDIT_KINDS: { [K in EditKindName]: EditKind<Extract<EditOperation, 
             context.drawImage(input, rect.x, rect.y, rect.width, rect.height, 0, 0, rect.width, rect.height),
         describe: ({ rect }) => $localize`Crop to ${rect.width}:width: × ${rect.height}:height:`,
     },
+    rotate: ROTATE,
+    flip: FLIP,
 };
 
-/** A tool of the editor's bar: the edit it makes, its button (its name, its hint with the key) and its shortcut. */
+/** The editor's tools, each a button of its tool strip. */
+export type ToolId = 'crop' | 'rotate';
+
+/** A tool of the editor: the edits it makes, its button (its name, its hint with the key) and its shortcut. */
 export interface EditorTool {
-    id: EditKindName;
+    id: ToolId;
+    kinds: readonly EditKindName[];
     label: string;
     hint: string;
     icon: string;
@@ -57,7 +76,22 @@ export interface EditorTool {
 }
 
 export const EDITOR_TOOLS: readonly EditorTool[] = [
-    { id: 'crop', label: $localize`Crop`, hint: $localize`Crop the picture (C).`, icon: 'crop', key: 'C' },
+    {
+        id: 'crop',
+        kinds: ['crop'],
+        label: $localize`Crop`,
+        hint: $localize`Crop the picture (C).`,
+        icon: 'crop',
+        key: 'C',
+    },
+    {
+        id: 'rotate',
+        kinds: ['rotate', 'flip'],
+        label: $localize`Rotate and flip`,
+        hint: $localize`Turn the picture a quarter turn, or mirror it (R).`,
+        icon: 'rotate-right',
+        key: 'R',
+    },
 ];
 
 function kindOf<T extends EditOperation>(operation: T): EditKind<T> {

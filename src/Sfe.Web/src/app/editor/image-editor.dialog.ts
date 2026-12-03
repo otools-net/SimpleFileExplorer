@@ -38,7 +38,18 @@ import { ListingStore } from '../library/listing.store';
 import { CropFrameComponent } from './crop-frame.component';
 import { CropPanelComponent } from './crop-panel.component';
 import { CropTool } from './crop-tool';
-import { EDITOR_TOOLS, EditKindName, editedSize, encode, outputType, PICTURE_LOADER, renderEdits, Size } from './edits';
+import { TurnPanelComponent } from './turn-panel.component';
+import {
+    EDITOR_TOOLS,
+    EditOperation,
+    editedSize,
+    encode,
+    outputType,
+    PICTURE_LOADER,
+    renderEdits,
+    Size,
+    ToolId,
+} from './edits';
 
 /**
  * The picture editor, over the viewer: the edits (EDIT_KINDS, one tool each) apply in turn to the original, each one
@@ -50,7 +61,7 @@ import { EDITOR_TOOLS, EditKindName, editedSize, encode, outputType, PICTURE_LOA
  */
 @Component({
     selector: 'sfe-image-editor',
-    imports: [BusyDirective, IconComponent, CropFrameComponent, CropPanelComponent],
+    imports: [BusyDirective, IconComponent, CropFrameComponent, CropPanelComponent, TurnPanelComponent],
     host: { '(window:resize)': 'zoom.measure()' },
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './image-editor.dialog.html',
@@ -80,7 +91,7 @@ export class ImageEditorDialog {
     protected readonly operations = this.history.operations;
     /** The size of the picture with the edits applied (what the tools work on). */
     protected readonly size = signal<Size>({ width: 0, height: 0 });
-    protected readonly activeTool = signal<EditKindName | null>('crop');
+    protected readonly activeTool = signal<ToolId | null>('crop');
     /** The name of the tool in use, for its options bar. */
     protected readonly activeLabel = computed(() => EDITOR_TOOLS.find((tool) => tool.id === this.activeTool())?.label);
     /** The picture's zoom on the stage: it fits at first. */
@@ -177,7 +188,7 @@ export class ImageEditorDialog {
         if (this.confirmDiscard()) this.close();
     }
 
-    protected useTool(tool: EditKindName): void {
+    protected useTool(tool: ToolId): void {
         this.activeTool.set(tool);
         this.cropTool.frameAll();
     }
@@ -195,6 +206,13 @@ export class ImageEditorDialog {
     /** Ctrl + wheel zooms the picture; the wheel alone scrolls a zoomed one. */
     protected onWheel(event: WheelEvent): void {
         if (this.picture()) this.zoom.wheel(event);
+    }
+
+    /** An edit made at once by a tool's button (rotate, flip): one more step, which Undo takes back. */
+    protected addEdit(edit: EditOperation): void {
+        if (!this.picture() || this.saving()) return;
+        this.history.add(edit);
+        this.render();
     }
 
     protected applyCrop(): void {

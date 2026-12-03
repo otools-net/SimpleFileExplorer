@@ -9935,7 +9935,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6749849515531362622">
       <notes>
-        <note category="location">src/app/editor/edits.ts:46</note>
+        <note category="location">src/app/editor/edits.ts:59</note>
       </notes>
       <segment>
         <source>Crop to <ph id="0" equiv="width" disp="rect.width"/> × <ph id="1" equiv="height" disp="rect.height"/></source>
@@ -9943,7 +9943,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2184922477427494351">
       <notes>
-        <note category="location">src/app/editor/edits.ts:60</note>
+        <note category="location">src/app/editor/edits.ts:82</note>
       </notes>
       <segment>
         <source>Crop</source>
@@ -9951,15 +9951,31 @@ Space “Holiday photos”
     </unit>
     <unit id="988483223797524765">
       <notes>
-        <note category="location">src/app/editor/edits.ts:60</note>
+        <note category="location">src/app/editor/edits.ts:83</note>
       </notes>
       <segment>
         <source>Crop the picture (C).</source>
       </segment>
     </unit>
+    <unit id="7852556881136407687">
+      <notes>
+        <note category="location">src/app/editor/edits.ts:90</note>
+      </notes>
+      <segment>
+        <source>Rotate and flip</source>
+      </segment>
+    </unit>
+    <unit id="1695882103857625461">
+      <notes>
+        <note category="location">src/app/editor/edits.ts:91</note>
+      </notes>
+      <segment>
+        <source>Turn the picture a quarter turn, or mirror it (R).</source>
+      </segment>
+    </unit>
     <unit id="8746519276533221521">
       <notes>
-        <note category="location">src/app/editor/edits.ts:83</note>
+        <note category="location">src/app/editor/edits.ts:117</note>
       </notes>
       <segment>
         <source>This browser can&apos;t edit a picture of <ph id="0" equiv="width" disp="size.width"/> × <ph id="1" equiv="height" disp="size.height"/> pixels.</source>
@@ -10031,7 +10047,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1684734235599362204">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:97</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:99</note>
       </notes>
       <segment>
         <source>Tools</source>
@@ -10039,7 +10055,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5332007597191952376">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:118,119</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:120,121</note>
       </notes>
       <segment>
         <source>Loading the picture…</source>
@@ -10047,7 +10063,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2304370440227010473">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:138,139</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:140,141</note>
       </notes>
       <segment>
         <source>Zoom out (−).</source>
@@ -10055,7 +10071,7 @@ Space “Holiday photos”
     </unit>
     <unit id="944767796496567082">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:140,141</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:142,143</note>
       </notes>
       <segment>
         <source>Zoom out</source>
@@ -10063,7 +10079,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1939052369714531370">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:151,152</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:153,154</note>
       </notes>
       <segment>
         <source>Zoom in (+).</source>
@@ -10071,7 +10087,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6500061599200357251">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:154</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:156</note>
       </notes>
       <segment>
         <source>Zoom in</source>
@@ -10079,7 +10095,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1274713567238651239">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:163,164</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:165,166</note>
       </notes>
       <segment>
         <source>Make the whole picture fit the window (0).</source>
@@ -10087,10 +10103,86 @@ Space “Holiday photos”
     </unit>
     <unit id="3369331556227169824">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:168,169</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:170,171</note>
       </notes>
       <segment>
         <source>Fit</source>
+      </segment>
+    </unit>
+    <unit id="5546339789714773759">
+      <notes>
+        <note category="location">src/app/editor/turn-edits.ts:16</note>
+        <note category="location">src/app/editor/turn-panel.component.ts:53</note>
+      </notes>
+      <segment>
+        <source>Rotate right</source>
+      </segment>
+    </unit>
+    <unit id="3624887810607887590">
+      <notes>
+        <note category="location">src/app/editor/turn-edits.ts:16</note>
+        <note category="location">src/app/editor/turn-panel.component.ts:47</note>
+      </notes>
+      <segment>
+        <source>Rotate left</source>
+      </segment>
+    </unit>
+    <unit id="4860392404594651827">
+      <notes>
+        <note category="location">src/app/editor/turn-edits.ts:16</note>
+      </notes>
+      <segment>
+        <source>Rotate 180°</source>
+      </segment>
+    </unit>
+    <unit id="8015743768813100087">
+      <notes>
+        <note category="location">src/app/editor/turn-edits.ts:32</note>
+        <note category="location">src/app/editor/turn-panel.component.ts:59</note>
+      </notes>
+      <segment>
+        <source>Flip horizontally</source>
+      </segment>
+    </unit>
+    <unit id="6643592877852604873">
+      <notes>
+        <note category="location">src/app/editor/turn-edits.ts:32</note>
+        <note category="location">src/app/editor/turn-panel.component.ts:65</note>
+      </notes>
+      <segment>
+        <source>Flip vertically</source>
+      </segment>
+    </unit>
+    <unit id="3070256725106007968">
+      <notes>
+        <note category="location">src/app/editor/turn-panel.component.ts:48</note>
+      </notes>
+      <segment>
+        <source>Turn the picture a quarter turn to the left.</source>
+      </segment>
+    </unit>
+    <unit id="6060811874359124212">
+      <notes>
+        <note category="location">src/app/editor/turn-panel.component.ts:54</note>
+      </notes>
+      <segment>
+        <source>Turn the picture a quarter turn to the right.</source>
+      </segment>
+    </unit>
+    <unit id="271268559174631886">
+      <notes>
+        <note category="location">src/app/editor/turn-panel.component.ts:60</note>
+      </notes>
+      <segment>
+        <source>Mirror the picture from left to right.</source>
+      </segment>
+    </unit>
+    <unit id="7610499167479357811">
+      <notes>
+        <note category="location">src/app/editor/turn-panel.component.ts:66</note>
+      </notes>
+      <segment>
+        <source>Mirror the picture from top to bottom.</source>
       </segment>
     </unit>
     <unit id="6555802535094387331">

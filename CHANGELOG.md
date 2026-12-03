@@ -7,6 +7,8 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Rotate and flip in the picture editor**: turn a picture a quarter turn to the left or right, or mirror it from
+  left to right or from top to bottom. Each change can be undone on its own.
 - **The picture editor has a new layout, Redo and zoom.** The tools are in a column at the left (a row at the bottom
   on phones), the options of the tool in use are in a bar above the picture, and a status bar shows the zoom. Redo
   (Ctrl+Y) makes again what Undo took back. Zoom with − and +, Ctrl and the wheel, or two fingers, and **Fit** (0)

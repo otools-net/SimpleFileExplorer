@@ -194,10 +194,12 @@ Desktop                                                  Phone
   Done 2026-12-03: `EditHistory`, `EditorZoom`, `styles/editor/` (layout, crop, options); the crop hint paragraph
   left the UI (the docs keep it). Panning a zoomed picture by touch is the stage's scroll only where the picture
   doesn't take the touch (`touch-action: none` on it, for the frame's drags): revisit with C.4's tools.
-- [ ] **C.3 Rotate and flip.** Operations `rotate` (90° left / right, 180°) and `flip` (horizontal / vertical):
+- [x] **C.3 Rotate and flip.** Operations `rotate` (90° left / right, 180°) and `flip` (horizontal / vertical):
   `size` swaps the sides for 90°, `draw` uses a transform; applied at once (no Apply), each undoable. Tests: sizes,
   the pixel that moves (a 2×1 fake picture), the dialog, e2e saving a rotated copy and reading its size back.
   Known and said in the docs: a JPEG is encoded again (not a lossless rotation), as every edit here.
+  Done 2026-12-03: `turn-edits.ts`, tool `rotate` (R) with `sfe-turn-panel`; tools now have ids of their own
+  (`ToolId`) and the kinds they make.
 - [ ] **C.4 Shapes: line, arrow, rectangle, ellipse, pen.** One operation `shape` (`shape`, points in picture pixels,
   `colour`, `width`, `fill`), drawn by drag (Shift: straight lines at 45°, squares, circles), shown live on an overlay
   canvas over the result so a drag doesn't render the whole chain, added to the operations on release. Arrow head

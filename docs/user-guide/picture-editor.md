@@ -49,6 +49,17 @@ window scrolls. **Fit** (or the 0 key) makes the whole picture fit the window ag
 | **Save a copy** | Ctrl+S, or Ctrl+Shift+S beside **Save** | Saves the result as a new file |
 | × | Esc | Closes the editor |
 
+## Rotating and flipping
+
+**Rotate and flip** (the R key) turns the picture a quarter turn to the left or to the right, or mirrors it from left
+to right or from top to bottom. Each button changes the picture at once, and **Undo** takes each change back on its
+own. Crop after turning: the crop frame is in the turned picture.
+
+![A picture turned a quarter to the right](../images/image-editor-rotate.png)
+
+A JPEG picture is encoded again when it is saved, as for every edit: the editor doesn't turn the picture without
+re-encoding it, as some photo tools can.
+
 ## Saving over the original
 
 **Save** is there for those who may replace the picture: as for [text files](editing-text.md), the rights to delete it
