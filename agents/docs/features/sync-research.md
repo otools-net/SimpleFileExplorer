@@ -2,7 +2,7 @@
 
 About: IDEA-021 (saved sync jobs between any two SFE places), the owner's choice to **build on SFE transfers**
 (`src/Sfe.Core/Transfers/`, [transfers](transfers.md)), and what step 7.2 of the
-[release 2.0 plan](../development/release-2.0-plan.md) should take from existing tools. Written 2026-11-29 from the
+release 2.0 plan (in git history) should take from existing tools. Written 2026-11-29 from the
 tools' documentation; nothing was installed or measured.
 
 ## Verdict

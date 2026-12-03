@@ -12,7 +12,7 @@ Code: `src/Sfe.Core/Sync/` (`SyncJobStore`, `SyncJobChecks`, `SyncRunner`, `Sync
 `SyncJobsApi`). Client: `app/sync/` (`SyncJobsComponent`, `SyncJobEditorComponent`, `SyncDryRunComponent`,
 `sync-texts.ts`, `sync.spec.ts`), models `core/models/sync.models.ts`, styles `styles/sync.css`; user docs
 `docs/administration/background-tasks.md#sync-jobs`. Why on transfers and not rclone: [sync-research](sync-research.md).
-Built in steps 7.2a1–a3 and 7.2b of the [release 2.0 plan](../development/release-2.0-plan.md).
+Built in steps 7.2a1–a3 and 7.2b of the release 2.0 plan (in git history).
 
 ## Model
 

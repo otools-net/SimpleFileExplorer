@@ -2,8 +2,8 @@
 
 Code: `ConnectionWriteEndpoints` (delete), `IRemoteStorage.DeleteAsync`, `ProviderCapabilities.OwnTrash`,
 `RemoteTransferEndpoint` (a moved source, a replaced target), the delete dialog's `place.ownTrash`. Library trash:
-[trash](trash.md). Analysis of step 6.2 of the [release 2.0 plan](../development/release-2.0-plan.md), decided by
-the owner on 2026-11-28.
+[trash](trash.md). Analysis of step 6.2 of the release 2.0 plan (in git history), decided by the owner on
+2026-11-28; restoring from a provider's trash is an open point of [after-2.0-plan](../development/after-2.0-plan.md).
 
 ## Today
 
