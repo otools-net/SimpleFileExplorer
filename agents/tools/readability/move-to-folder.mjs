@@ -71,7 +71,7 @@ for (const file of files) {
         const partial = /\bpartial\b/.test(m[0]);
         moved.set(m[2], { kind: m[1], generic: Boolean(m[3]), partial });
     }
-    for (const m of text.matchAll(/^\s+(?:public|internal)\s+static\s+[^=;{]*?(\w+)(?:<[^>(]*>)?\(\s*this\s/gm))
+    for (const m of text.matchAll(/^\s+(?:public|internal)\s+static\s+[^=;{]*?\b(\w+)(?:<[^>(]*>)?\(\s*this\s/gm))
         extensions.add(m[1]);
 }
 const newNamespace = `${oldNamespace}.${subNamespace}`;
