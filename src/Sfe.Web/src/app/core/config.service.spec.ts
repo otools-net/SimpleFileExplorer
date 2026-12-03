@@ -75,7 +75,10 @@ describe('createUrls', () => {
 
 describe('withVersion', () => {
     it('marks the addresses of a file saved over in this tab only, not those of a data server', () => {
-        expect(withVersion('api/v1/files/raw/a.jpg', { path: 'a.jpg' })).toBe('api/v1/files/raw/a.jpg');
+        // A path no other spec saves: the specs share one module (`isolate: false`), and its saved times with it.
+        expect(withVersion('api/v1/files/raw/never-saved.jpg', { path: 'never-saved.jpg' })).toBe(
+            'api/v1/files/raw/never-saved.jpg',
+        );
 
         markSaved('b.jpg', '2026-10-19T10:00:00Z');
 
@@ -85,7 +88,10 @@ describe('withVersion', () => {
             `api/v1/thumbnails/b.jpg?x=1&v=${time}`,
         );
         expect(withVersion('http://nas/files/b.jpg', { path: 'b.jpg' })).toBe('http://nas/files/b.jpg');
-        expect(withVersion('api/v1/files/raw/a.jpg', { path: 'a.jpg' })).toBe('api/v1/files/raw/a.jpg');
+        // A path no other spec saves: the specs share one module (`isolate: false`), and its saved times with it.
+        expect(withVersion('api/v1/files/raw/never-saved.jpg', { path: 'never-saved.jpg' })).toBe(
+            'api/v1/files/raw/never-saved.jpg',
+        );
     });
 });
 
