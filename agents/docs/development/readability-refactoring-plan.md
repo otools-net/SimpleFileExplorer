@@ -561,10 +561,10 @@ folder. One folder per item; its grouping is written here before starting.
   (2026-12-03: 248 files and the two answer folders moved into 28 subfolders; `Rights`, `AccessTokens` and
   `ApiContract` renamed after the first build: classes of `src/` and of `Infrastructure` (a test folder shadows a
   class even when the code reaches it through a `using`); `ApiTests` reaches `src/` with one more `..`)
-- [ ] Client: `app/files` (69), `app/core` (44), `app/account` (26); a component's `.ts`, `.html`, `.css` and spec
+- [x] Client: `app/files` (69), `app/core` (44), `app/account` (26); a component's `.ts`, `.html`, `.css` and spec
   count as one item. Tool first: `move-ts-to-folder.mjs` (relative imports, dynamic `import()`s, `vi.mock`s and
   `templateUrl`/`styleUrl` of the moved files and of the files importing them)
-  - [ ] `app/files` (62 items): `commands` (`*-commands`, `file-actions`, `file-clipboard`, `drag-items`,
+  - [x] `app/files` (62 items): `commands` (`*-commands`, `file-actions`, `file-clipboard`, `drag-items`,
     `item-command-texts`, `item-drops`, `item-menu`, `item-scope`), `uploads` (`chunk-digest`, `picked-files`,
     `place-uploads` spec, `upload*`, `uploads*`), `transfers` (`file-transfers`, `place-transfers`, `transfer*` but
     commands, `operations-*`), `archives` (`archive-job-toasts`, `compress*`, `extract*`, `downloads`), `properties`
@@ -572,11 +572,13 @@ folder. One folder per item; its grouping is written here before starting.
     `trash-*`), `undo` (`undo` spec, `undo-made`, `undo-texts`); `file.models`, `file-dialog-texts`,
     `folder-browser`, `name.dialog`, `batch-rename.dialog`, `partial-files`, `writing-progress` and the specs
     `files`, `place-files`, `comfort` stay
+    (2026-12-03: 75 files moved; same translation units once the templates were left out of Prettier (it rewrapped
+    an `i18n` text: new id); build the same but minified names (modules in another order); `npm test` 1773 passed)
   - [x] `app/core` (45 items): `api` (`api-*`, `api.service`), `models` (`*.models`), `browser` (`canvas-probe`,
     `scrollbar-width`, `visible-interval`, `preferences`, `theme.service`), `feedback` (`toast.service`,
     `notifications`, `undo-history`); the rest stays
-    (2026-12-03: 34 files moved, 268 rewritten; build identical but `3rdpartylicenses.txt`'s order; same
-    translation units; `npm test` 1773 passed)
+    (2026-12-03: 34 files moved; build identical but `3rdpartylicenses.txt`'s order; same translation units;
+    `npm test` 1773 passed)
   - `app/account`: 18 items, under the threshold: stays
 - [ ] Notes: `source-layout`, the `Code` columns of the areas' indexes (`agents/docs/*/README.md`) and the feature
   notes name the new folders

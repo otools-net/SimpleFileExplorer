@@ -1,5 +1,5 @@
-import { pickedFiles } from '../../files/picked-files';
-import { UploadQueue } from '../../files/uploads';
+import { pickedFiles } from '../../files/uploads/picked-files';
+import { UploadQueue } from '../../files/uploads/uploads';
 import {
     afterNextRender,
     ChangeDetectionStrategy,

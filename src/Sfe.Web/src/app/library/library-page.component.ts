@@ -16,7 +16,7 @@ import { baseName } from '../core/paths';
 import { ThemeService } from '../core/browser/theme.service';
 import { usePageMenu } from '../menus/context-menu';
 import { FolderMenu } from './folder-menu';
-import { OperationsPanelComponent } from '../files/operations-panel.component';
+import { OperationsPanelComponent } from '../files/transfers/operations-panel.component';
 import { ChangeFeed } from './change-feed.service';
 import { EmptyStateComponent } from '../shared/empty-state.component';
 import { ListingComponent } from './items/listing.component';

@@ -11,7 +11,7 @@ import { Dialogs } from '../dialogs.service';
 import { ListingStore } from '../listing.store';
 import { SidebarService } from '../sidebar/sidebar.service';
 import { CopyPathService } from '../../core/copy-path.service';
-import { ItemMenu } from '../../files/item-menu';
+import { ItemMenu } from '../../files/commands/item-menu';
 import { FileRowComponent, FileTileComponent } from './file-tile.component';
 import { FolderItemComponent } from './folder-item.component';
 

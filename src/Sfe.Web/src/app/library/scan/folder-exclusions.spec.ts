@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { DirectoryListing, FolderExclusions, LibraryItem } from '../../core/models/models';
 import { Rights } from '../../core/rights';
 import { ToastService } from '../../core/feedback/toast.service';
-import { ItemMenu } from '../../files/item-menu';
+import { ItemMenu } from '../../files/commands/item-menu';
 import {
     ApiMock,
     buttonNamed,

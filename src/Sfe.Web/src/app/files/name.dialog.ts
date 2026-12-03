@@ -12,8 +12,8 @@ import { Dialogs, registerDialog } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
 import { QuickLinksService } from '../library/quick-links/quick-links.service';
 import { nameNotBack, quoted } from './file-dialog-texts';
-import { MadeUndo } from './undo-made';
-import { createdHint, createdText } from './undo-texts';
+import { MadeUndo } from './undo/undo-made';
+import { createdHint, createdText } from './undo/undo-texts';
 
 type Mode =
     { kind: 'folder'; parent: string } | { kind: 'file'; parent: string } | { kind: 'rename'; item: LibraryItem };

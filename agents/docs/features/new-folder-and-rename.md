@@ -29,9 +29,9 @@ library page's keys, `location` (New folder button), `styles/file-management/ite
 ## Client
 
 - Phones: the ⋮ is always shown (`hover: none`); Android's long press sends `contextmenu`, iOS Safari's doesn't.
-- `ItemMenu` (root service, `files/item-menu.ts`) builds the menu of a listed item (`target(item)`, `entries(item)`,
-  the `can…` checks) and `button[sfeItemMenu]` (⋮, hidden without `hasActions`); the menu itself is the app's one
-  context menu, `ContextMenu` + `sfe-context-menu` (`menus/context-menu.ts`, see
+- `ItemMenu` (root service, `files/commands/item-menu.ts`) builds the menu of a listed item (`target(item)`,
+  `entries(item)`, the `can…` checks) and `button[sfeItemMenu]` (⋮, hidden without `hasActions`); the menu itself is the
+  app's one context menu, `ContextMenu` + `sfe-context-menu` (`menus/context-menu.ts`, see
   [context-menu.md](context-menu.md)): `position: fixed`, moved back inside the window after
   render, Shift+right click gives the browser's. Closes on a pointerdown outside (not on its own trigger: the ⋮
   toggles), Esc/Tab, scroll, resize, navigation; item menus also on `generation`.

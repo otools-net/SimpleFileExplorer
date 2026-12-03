@@ -2,8 +2,8 @@
 
 Code: `src/Sfe.Core/Files/ZipArchives/Archives.cs` (`IArchiveAccess`, `ArchiveVerdict`),
 `Api/Endpoints/ArchiveFiles/ArchiveEndpoints.cs`, `Api/Security/PlayerLinks/ArchiveLinks.cs`; client
-`app/files/downloads.ts` (`FileDownloads`), the Download button of `selection-bar.component.ts`, the `download` entry of
-`item-menu.ts`. Tests: `ArchivesTests`, `ArchiveRouteTests`, `downloads.spec.ts`. User docs:
+`app/files/archives/downloads.ts` (`FileDownloads`), the Download button of `selection-bar.component.ts`, the `download`
+entry of `item-menu.ts`. Tests: `ArchivesTests`, `ArchiveRouteTests`, `downloads.spec.ts`. User docs:
 `docs/user-guide/managing-files.md#download-several-files-or-a-folder`.
 
 ## Decisions (2026-10-17)

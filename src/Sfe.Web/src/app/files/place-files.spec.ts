@@ -18,8 +18,8 @@ import {
 } from '../../testing/fakes';
 import { connectionPage, enterPlace } from '../library/connection-pages';
 import { ListingStore } from '../library/listing.store';
-import { DeleteDialog } from './delete.dialog';
-import { FileTransfers } from './file-transfers';
+import { DeleteDialog } from './deleting/delete.dialog';
+import { FileTransfers } from './transfers/file-transfers';
 
 const FILE_CHANGES = [
     Rights.createFolders,

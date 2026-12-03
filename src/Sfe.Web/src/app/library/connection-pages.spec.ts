@@ -9,7 +9,7 @@ import { Rights } from '../core/rights';
 import { isViewable } from '../formats/formats';
 import { ApiMock, fakeConfig, item, loadConfig, mockApi, settle, testProviders } from '../../testing/fakes';
 import { enterPlace } from './connection-pages';
-import { FileDownloads } from '../files/downloads';
+import { FileDownloads } from '../files/archives/downloads';
 import { ListingStore } from './listing.store';
 import { ConnectionLinksComponent } from './sidebar/connection-links.component';
 

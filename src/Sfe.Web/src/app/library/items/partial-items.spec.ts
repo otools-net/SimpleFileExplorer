@@ -3,7 +3,7 @@ import { usableIds } from '../../../testing/menus';
 import { TestBed } from '@angular/core/testing';
 import { ApiMock, item, loadConfig, mockApi, testProviders } from '../../../testing/fakes';
 import { LibraryItem } from '../../core/models/models';
-import { ItemMenu } from '../../files/item-menu';
+import { ItemMenu } from '../../files/commands/item-menu';
 import { isPartial } from '../../files/partial-files';
 import { WritingProgress } from '../../files/writing-progress';
 import { Dialogs } from '../dialogs.service';

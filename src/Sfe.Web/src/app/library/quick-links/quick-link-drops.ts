@@ -2,7 +2,7 @@ import { ElementRef, inject, signal } from '@angular/core';
 import { ConfigService } from '../../core/config.service';
 import { QuickLink } from '../library.models';
 import { DRAG_ITEMS, DRAG_LINK, QuickLinksService } from './quick-links.service';
-import { dragItemsData, parseDragItems } from '../../files/drag-items';
+import { dragItemsData, parseDragItems } from '../../files/commands/drag-items';
 
 /**
  * Drag and drop of the quick links: folders and files dragged from the page are added where they are dropped, links

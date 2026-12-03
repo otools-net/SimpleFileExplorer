@@ -1,6 +1,6 @@
 import { ArchiveItem } from '../../core/models/archive.models';
 import { LibraryItem } from '../../core/models/models';
-import type { ExtractChoice } from '../../files/extract.dialog';
+import type { ExtractChoice } from '../../files/archives/extract.dialog';
 import { quoted } from '../../files/file-dialog-texts';
 
 /**

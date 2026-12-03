@@ -5,14 +5,14 @@ Code: Api `ConnectionFileEndpoints` (browse, raw, thumbnails, properties), `Conn
 `ConnectionTagEndpoints`, `ConnectionTagChanges`, `ConnectionWriteEndpoints`, `ConnectionWriteChecks`,
 `ConnectionUploadEndpoints` (`ConnectionUploadSteps`,
 `ConnectionUploadNames`), `ConnectionProblems`, `OpenConnection`, `RemoteFileResult`, `RemoteRanges`; Core
-`Connections/Listings/RemoteListings` (`RemoteSnapshot`, `RemoteSort`), `Connections/Indexing/IndexListings/RemoteIndexListings`,
-`RemoteArchives`, `RemoteUploads` (`RemoteUploadRecords`), `ConnectionGates`; Api `RemoteUploadSweepWorker`. Client
-`library/connection-pages.ts`, `place-files.ts`, `place-transfers.ts`, `place-properties.ts`, `upload-places.ts`,
-`files/drag-items.ts`, `file-clipboard.ts`. Tests: `ConnectionFileRouteTests`, `ConnectionSearchRouteTests`,
-`RemoteIndexSearchTests`, `ConnectionWriteRouteTests`, `ConnectionUploadRouteTests`, `RemoteUploadsTests`,
-`ConnectionGatesTests`, `RemoteListingsTests`, `place-*.spec.ts`. The connection itself:
-[connections](connections.md); who sees what inside it: [connection-folder-rules](connection-folder-rules.md); copies
-with the library: [transfers](transfers.md).
+`Connections/Listings/RemoteListings` (`RemoteSnapshot`, `RemoteSort`),
+`Connections/Indexing/IndexListings/RemoteIndexListings`, `RemoteArchives`, `RemoteUploads` (`RemoteUploadRecords`),
+`ConnectionGates`; Api `RemoteUploadSweepWorker`. Client `library/connection-pages.ts`, `place-files.ts`,
+`place-transfers.ts`, `place-properties.ts`, `upload-places.ts`, `files/commands/drag-items.ts`, `file-clipboard.ts`.
+Tests: `ConnectionFileRouteTests`, `ConnectionSearchRouteTests`, `RemoteIndexSearchTests`, `ConnectionWriteRouteTests`,
+`ConnectionUploadRouteTests`, `RemoteUploadsTests`, `ConnectionGatesTests`, `RemoteListingsTests`, `place-*.spec.ts`.
+The connection itself: [connections](connections.md); who sees what inside it:
+[connection-folder-rules](connection-folder-rules.md); copies with the library: [transfers](transfers.md).
 
 ## Opening a connection for a request
 

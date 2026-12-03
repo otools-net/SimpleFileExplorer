@@ -396,11 +396,13 @@ dotnet csharpier format <the files it listed>
 A=src/Sfe.Web/src/app/core
 node agents/tools/readability/move-ts-to-folder.mjs $A/feedback $A/toast.service $A/notifications --dry-run
 node agents/tools/readability/move-ts-to-folder.mjs $A/feedback $A/toast.service $A/notifications
-git status --short src/Sfe.Web | awk '{print $NF}' | sed 's|^src/Sfe.Web/||' | grep -E '\.(ts|css|html)$' \
+git status --short src/Sfe.Web | awk '{print $NF}' | sed 's|^src/Sfe.Web/||' | grep -E '\.ts$' \
   | (cd src/Sfe.Web && xargs -n 60 npx prettier --write --log-level warn)   # the command line is too long for one
 node agents/tools/i18n/extract.mjs                                          # messages.xlf names source files
 ```
 
+- Prettier on the `.ts` files only: the templates aren't formatted by Prettier here, and it changes the whitespace
+  of their `i18n` texts (a new translation id).
 - An item is a path without extension (or one of its files): its `.ts`, `.spec.ts`, `.html` and `.css` move together
   (`git mv`).
 - Every `./`/`../` string literal of every `.ts` (and `.css`) under `src/Sfe.Web/src` that names a file is resolved

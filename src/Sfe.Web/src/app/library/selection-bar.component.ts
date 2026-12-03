@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject } from '@angular/core';
 import { icu } from '../core/i18n/icu';
-import { ItemCommands } from '../files/item-commands';
-import { ItemCommandId, ItemMenuEntry, ItemScope } from '../files/item-scope';
+import { ItemCommands } from '../files/commands/item-commands';
+import { ItemCommandId, ItemMenuEntry, ItemScope } from '../files/commands/item-scope';
 import { MenuEntry } from '../menus/context-menu';
 import { OverflowItemDirective, OverflowMoreComponent, OverflowRowDirective } from '../menus/overflow-row';
 import { IconComponent } from '../shared/icon.component';

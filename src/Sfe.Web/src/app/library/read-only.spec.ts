@@ -8,8 +8,8 @@ import { ListingStore } from './listing.store';
 import { LocationComponent } from './location/location.component';
 import { itemLock, readOnlyText } from './read-only';
 import { entryOf, greyedIds } from '../../testing/menus';
-import { FileTransfers } from '../files/file-transfers';
-import { ItemMenu } from '../files/item-menu';
+import { FileTransfers } from '../files/transfers/file-transfers';
+import { ItemMenu } from '../files/commands/item-menu';
 import { FolderMenu } from './folder-menu';
 import { SidebarService } from './sidebar/sidebar.service';
 

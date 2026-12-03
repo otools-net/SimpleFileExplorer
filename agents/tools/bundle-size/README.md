@@ -11,7 +11,7 @@ npx ng build --stats-json --output-path <tmp>/sfe-bundle
 node agents/tools/bundle-size/breakdown.mjs <tmp>/sfe-bundle/browser-stats.json --top 40
 
 # the chain of static imports from main.ts to a file ("not initial" when only import() or @defer reach it)
-node agents/tools/bundle-size/why.mjs <tmp>/sfe-bundle/browser-stats.json files/properties.dialog.ts @use-gesture/core
+node agents/tools/bundle-size/why.mjs <tmp>/sfe-bundle/browser-stats.json files/properties/properties.dialog.ts @use-gesture/core
 ```
 
 - The sizes are esbuild's `bytesInOutput`, before Angular's last minification: compare them with one another, don't

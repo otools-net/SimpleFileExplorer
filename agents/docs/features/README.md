@@ -127,14 +127,14 @@ File operations:
 |---|---|---|
 | [new-folder-and-rename](new-folder-and-rename.md) | new folder, rename, item menu, F2 / Shift+N | `FileOperations`, `FileEndpoints`, `app/files/` |
 | [batch-rename](batch-rename.md) | several items renamed at once | `app/files/batch-rename.dialog.ts` |
-| [trash](trash.md) | delete, trash, restore, purge task | `Trash`, `FileTree`, `app/files/delete.dialog.ts` |
+| [trash](trash.md) | delete, trash, restore, purge task | `Trash`, `FileTree`, `app/files/deleting/delete.dialog.ts` |
 | [previous-versions](previous-versions.md) | versions kept in the trash when saved over | `PreviousVersions`, `VersionEndpoints` |
 | [undo](undo.md) | Ctrl+Z, the tab's history of actions | `UndoHistory`, `MadeUndo`, `app.ts` |
-| [move-and-copy](move-and-copy.md) | move/copy jobs, name clashes, clipboard, drops | `FileJobs`, `FileJobAccess`, `app/files/file-transfers.ts` |
-| [uploads](uploads.md) | resumable chunked uploads, folder uploads | `Uploads`, `UploadEndpoints`, `app/files/uploads.ts` |
+| [move-and-copy](move-and-copy.md) | move/copy jobs, name clashes, clipboard, drops | `FileJobs`, `FileJobAccess`, `app/files/transfers/file-transfers.ts` |
+| [uploads](uploads.md) | resumable chunked uploads, folder uploads | `Uploads`, `UploadEndpoints`, `app/files/uploads/uploads.ts` |
 | [archives](archives.md) | downloads as one streamed zip, one-time links | `Archives`, `ArchiveEndpoints`, `ArchiveLinks` |
-| [compression](compression.md) | zips made in the library (`ZipWriter`) | `ZipWriter`, `JobCompressions`, `files/compress.dialog.ts` |
-| [archive-extraction](archive-extraction.md) | extracting archives | `ArchiveExtractor`, `JobExtractions`, `files/extract.dialog.ts` |
+| [compression](compression.md) | zips made in the library (`ZipWriter`) | `ZipWriter`, `JobCompressions`, `files/archives/compress.dialog.ts` |
+| [archive-extraction](archive-extraction.md) | extracting archives | `ArchiveExtractor`, `JobExtractions`, `files/archives/extract.dialog.ts` |
 | [archive-reading](archive-reading.md) | reading zip/7z/rar/tar without unpacking, catalogs | `Core/Files/Compression/` |
 | [properties](properties.md) | properties sheet, folder totals, checksums | `Properties`, `PropertyJobs`, `PropertyEndpoints` |
 | [storage-usage](storage-usage.md) | space used and free, the sidebar's bar | `DiskSpace`, `StorageEndpoints`, `StorageUsageCache` |

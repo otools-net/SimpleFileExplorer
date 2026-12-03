@@ -24,10 +24,10 @@ import { LibraryPageComponent } from '../library/library-page.component';
 import { ListingStore } from '../library/listing.store';
 import { SidebarService } from '../library/sidebar/sidebar.service';
 import { ContextMenu, ContextMenuComponent } from '../menus/context-menu';
-import { ItemMenu } from './item-menu';
+import { ItemMenu } from './commands/item-menu';
 import { QuickLinksService } from '../library/quick-links/quick-links.service';
 import { NameDialog } from './name.dialog';
-import { FileTransfers } from './file-transfers';
+import { FileTransfers } from './transfers/file-transfers';
 import { SearchBoxComponent } from '../library/topbar/search-box.component';
 
 let api: ApiMock;

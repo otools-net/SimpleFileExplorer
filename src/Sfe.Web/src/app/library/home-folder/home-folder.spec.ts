@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConfigService } from '../../core/config.service';
 import { Rights } from '../../core/rights';
 import { ToastService } from '../../core/feedback/toast.service';
-import { ItemMenu } from '../../files/item-menu';
+import { ItemMenu } from '../../files/commands/item-menu';
 import { ContextMenu } from '../../menus/context-menu';
 import {
     ALL_RIGHTS,

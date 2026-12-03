@@ -7,12 +7,12 @@ Code: `src/Sfe.Api/Endpoints/Browsing/ListingAccess.cs` (`SfeReason`, `DiskReaso
 `library/read-only.ts` (`readOnlyReason`, `readOnlyText`, `itemLock`), `LockMarkComponent` (`items/item-parts.ts`),
 the chip in `location/location.component.html`, `.read-only-chip` (`styles/location.css`), `.lock-mark`
 (`styles/items.css`); `placeRefusal` with `ItemCommands.onDisk` and `FolderMenu.onDisk` (menus);
-`files/access-texts.ts` and `files/item-access.component.*` (the Access section, `styles/item-access.css`).
-Connections: `ConnectionAccessReport`, `RemoteReadOnlyFolders`, `ConnectionFileServices.ProviderRefusesAsync`,
-`ConnectionFolders.RuleFolder` / `ChangesFiles`, `RemoteItem.ReadOnly`, `ProviderCapabilities.ReadOnlyItems`,
-`UsableConnection.ReadOnly`. Tests: `ListingReadOnlyRouteTests`, `ItemAccessRouteTests`,
-`ConnectionReadOnlyRouteTests`, `FolderPolicyTests.TheFolderARuleIsSetOnIsTold`, `DiskWritesTests`,
-`read-only.spec.ts`, `properties.spec.ts`, `place-properties.spec.ts`; on Linux through WSL with
+`files/properties/access-texts.ts` and `files/properties/item-access.component.*` (the Access section,
+`styles/item-access.css`). Connections: `ConnectionAccessReport`, `RemoteReadOnlyFolders`,
+`ConnectionFileServices.ProviderRefusesAsync`, `ConnectionFolders.RuleFolder` / `ChangesFiles`, `RemoteItem.ReadOnly`,
+`ProviderCapabilities.ReadOnlyItems`, `UsableConnection.ReadOnly`. Tests: `ListingReadOnlyRouteTests`,
+`ItemAccessRouteTests`, `ConnectionReadOnlyRouteTests`, `FolderPolicyTests.TheFolderARuleIsSetOnIsTold`,
+`DiskWritesTests`, `read-only.spec.ts`, `properties.spec.ts`, `place-properties.spec.ts`; on Linux through WSL with
 `agents/tools/linux-tests/run.sh --readonly-mount` (`access(2)` refused and `EROFS` checked there, 2026-11-26).
 Done in plan steps 4.6a (library listings), 4.6b (Properties and menus), 4.6c (connections), 2026-11-26/27.
 

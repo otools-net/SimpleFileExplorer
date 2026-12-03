@@ -281,8 +281,8 @@ node agents/tools/readability/measure.mjs --area client --top 40
 
 - Run `dotnet csharpier format` and `npx prettier --write` on named files only: on a folder they reformat files
   the change didn't touch.
-- `files/file-transfers.ts` is over the limit: a new toast there needs lines freed first, in a refactoring commit of
-  its own (helpers or models moved out). A new client route goes in its area's `core/api-<area>.ts` (the `Api`
+- `files/transfers/file-transfers.ts` is over the limit: a new toast there needs lines freed first, in a refactoring
+  commit of its own (helpers or models moved out). A new client route goes in its area's `core/api-<area>.ts` (the `Api`
   class is a chain of route classes by area; `api.service.ts` keeps only the connections' routes and re-exports).
 - `$localize` texts moved to another file make `extract.mjs --check` fail (`messages.xlf` stores locations): run
   `node agents/tools/i18n/extract.mjs` and commit `src/Sfe.Web/src/locale/messages.xlf` with the move.

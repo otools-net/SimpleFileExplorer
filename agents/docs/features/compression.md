@@ -4,9 +4,9 @@ Code: `Core/Files/Compression/Writing/ZipWriter.cs` (the writer), `Core/Files/Zi
 the walk shared with downloads: `IZipTarget`, `DownloadTarget`, `CompressTarget`), `Files/Jobs/JobCompressions.cs` (the
 job; `ZipPlacing`: its name, indexing), `ArchiveBuildGate.Compressions` (one at a time per server),
 `FileEndpoints.Compress` (`POST api/files/jobs/compress`), `Api/Security/JobChecks/ArchiveAccess.cs`; client
-`files/compress.dialog.ts`, `FileTransfers.compress`/`canCompress`, `ItemMenu` (`compress`), the selection bar. Tests:
-`ZipWriterTests`, `CompressJobTests`, `FileJobRouteTests` (one), `compress.spec.ts`; downloads' walk: `ArchivesTests`.
-User docs: `docs/user-guide/managing-files.md#compress-into-a-zip`.
+`files/archives/compress.dialog.ts`, `FileTransfers.compress`/`canCompress`, `ItemMenu` (`compress`), the selection bar.
+Tests: `ZipWriterTests`, `CompressJobTests`, `FileJobRouteTests` (one), `compress.spec.ts`; downloads' walk:
+`ArchivesTests`. User docs: `docs/user-guide/managing-files.md#compress-into-a-zip`.
 
 ## Decisions (2026-10-26)
 

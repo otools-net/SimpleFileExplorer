@@ -3,7 +3,7 @@ import { ConfigService } from '../../core/config.service';
 import { copyText, CopyPathService } from '../../core/copy-path.service';
 import { LibraryItem } from '../../core/models/models';
 import { ToastService } from '../../core/feedback/toast.service';
-import { ItemMenu } from '../../files/item-menu';
+import { ItemMenu } from '../../files/commands/item-menu';
 import { ContextMenu, MenuEntry, MenuTarget } from '../../menus/context-menu';
 import { videoLinkTexts as links } from '../../player/player-texts';
 import { QuickLinksService } from '../quick-links/quick-links.service';

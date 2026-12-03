@@ -24,9 +24,9 @@ import { ListingStore } from '../library/listing.store';
 import { SidebarService } from '../library/sidebar/sidebar.service';
 import type { ViewerComponent } from '../library/viewer/viewer.component';
 import { BatchRenameDialog, BatchRenameRule, planRenames } from './batch-rename.dialog';
-import { FileTransfers } from './file-transfers';
+import { FileTransfers } from './transfers/file-transfers';
 import { ContextMenu, fromTouch } from '../menus/context-menu';
-import { ItemMenu } from './item-menu';
+import { ItemMenu } from './commands/item-menu';
 import { NameDialog } from './name.dialog';
 
 let api: ApiMock;
