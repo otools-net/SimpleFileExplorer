@@ -55,10 +55,13 @@ and the control row's styles. Its controls always show. Layout, top to bottom: t
 file's name; the cover with A.4), the seek bar with both times, one row: Back, Play, Forward, Speed, Loop, Play next,
 Mute and volume.
 
-- [ ] **A.1 Shared parts take any media element.** Refactoring only, own commit: the helpers of `app/player/` that
+- [x] **A.1 Shared parts take any media element.** Refactoring only, own commit: the helpers of `app/player/` that
   type `HTMLVideoElement` but only use `HTMLMediaElement` members are widened (`SeekBar`, `player-keys`,
   `PlayerSource` where it applies); the control row's CSS that both players need moves out of the video-only rules.
   No behaviour change; the video specs pass untouched.
+  Done 2026-12-03: `SeekBar` takes `media()`, a `SeekSource` and a `SeekBarPreview`; F, S, C are optional in
+  `PlayerKeyActions`; `seekEntry`, `speedEntry`, `loopEntry` take a `PlayerTexts`. No CSS moved: the control row's
+  classes (`.player-row`, `.player-button`, `.player-seek`…) are not scoped to the video player.
 - [ ] **A.2 `sfe-audio-player` in the viewer.** The component (inputs `src`, `name`, `seekStep`, `loop`; output
   `unsupported`, `ended`), the same keys as the video (Space, ← →, M, L, speed keys: `runPlayerKey`), the same
   settings (`seekSeconds`, `loop`), speed handled as the video's, `menuEntries()` (Play, Speed ▸, Loop, Mute).

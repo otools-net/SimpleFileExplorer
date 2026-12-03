@@ -188,7 +188,7 @@ export class VideoPlayerComponent {
     });
     private readonly seekBar = new SeekBar({
         bar: () => this.seekRef().nativeElement,
-        video: () => this.video,
+        media: () => this.video,
         source: this.source,
         preview: this.seekPreview,
         timeText: (text) => this.timeText.set(text),

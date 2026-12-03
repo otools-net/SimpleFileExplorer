@@ -49,6 +49,9 @@ sound here.`,
     pictureInPictureHint: () => $localize`Keep the video playing in a small window, above the other windows.`,
 };
 
+/** The texts of a player: the video's (`playerTexts`), or the audio player's, which say "the audio file". */
+export type PlayerTexts = typeof playerTexts;
+
 /** The links to a video that the viewer's and the player page's menus give. */
 export const videoLinkTexts = {
     copyTimeLink: () => $localize`Copy link at this time`,

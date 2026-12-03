@@ -1,11 +1,11 @@
 import { MenuEntry } from '../menus/context-menu';
-import { playerTexts as texts } from './player-texts';
+import { PlayerTexts, playerTexts } from './player-texts';
 
 /** The rates the speed button offers. */
 export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 /** Back (-1) or forward (1) by `seekStep` seconds. */
-export function seekEntry(direction: -1 | 1, seekStep: number, run: () => void): MenuEntry {
+export function seekEntry(direction: -1 | 1, seekStep: number, run: () => void, texts = playerTexts): MenuEntry {
     return direction < 0
         ? {
               id: 'back',
@@ -29,7 +29,11 @@ export function seekEntry(direction: -1 | 1, seekStep: number, run: () => void):
  * Speed › the rates, the one playing (`speed`, read when the rates show) checked; `setSpeed` plays at the one
  * picked.
  */
-export function speedEntry(speed: () => number, setSpeed: (rate: number) => void): MenuEntry {
+export function speedEntry(
+    speed: () => number,
+    setSpeed: (rate: number) => void,
+    texts: PlayerTexts = playerTexts,
+): MenuEntry {
     return {
         id: 'speed',
         label: texts.speed(speed()),
@@ -48,6 +52,7 @@ export function speedEntry(speed: () => number, setSpeed: (rate: number) => void
 
 /** Convert: the server's conversion played instead of the file. */
 export function convertEntry(run: () => void): MenuEntry {
+    const texts = playerTexts;
     return { id: 'convert', label: texts.convert(), icon: 'refresh', title: texts.convertHint(), run };
 }
 
@@ -55,7 +60,7 @@ export function convertEntry(run: () => void): MenuEntry {
  * Loop: in the "⋯" menu (`checked`) an on/off entry with a check mark; in the context menu, its label says what it
  * does.
  */
-export function loopEntry(looping: boolean, checked: boolean, run: () => void): MenuEntry {
+export function loopEntry(looping: boolean, checked: boolean, run: () => void, texts = playerTexts): MenuEntry {
     return {
         id: 'loop',
         label: texts.loop(checked ? false : looping),
@@ -69,6 +74,7 @@ export function loopEntry(looping: boolean, checked: boolean, run: () => void): 
 
 /** Save this frame. */
 export function saveFrameEntry(run: () => void): MenuEntry {
+    const texts = playerTexts;
     return {
         id: 'saveFrame',
         label: texts.saveFrame(),
@@ -81,6 +87,7 @@ export function saveFrameEntry(run: () => void): MenuEntry {
 
 /** Cinema mode, on or off (a check mark). */
 export function cinemaEntry(cinema: boolean, run: () => void): MenuEntry {
+    const texts = playerTexts;
     return {
         id: 'cinema',
         label: texts.cinema(false),
@@ -117,6 +124,7 @@ export interface PlayerMenuActions {
  * in picture where the browser has it.
  */
 export function playerMenuEntries(state: PlayerMenuState, actions: PlayerMenuActions): MenuEntry[] {
+    const texts = playerTexts;
     const { paused, muted, fullscreen } = state;
     const entries: MenuEntry[] = [
         {
