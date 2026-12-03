@@ -223,7 +223,7 @@ export class PdfViewComponent {
         const current = this.scale();
         const next =
             direction > 0
-                ? (STEPS.find((step) => step > current + 0.01) ?? STEPS.at(-1)!)
+                ? (STEPS.find((step) => step > current + 0.01) ?? STEPS[STEPS.length - 1])
                 : ([...STEPS].reverse().find((step) => step < current - 0.01) ?? STEPS[0]);
         this.setScale(String(next));
     }

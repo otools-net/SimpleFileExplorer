@@ -59,7 +59,8 @@ export class SettingsSaving {
         this.saving.set(true);
         try {
             for (const level of levels) {
-                const stopped = await this.saveLevel(level, all.get(level)!, saved);
+                const edits = all.get(level);
+                const stopped = edits && (await this.saveLevel(level, edits, saved));
                 if (stopped) return stopped;
             }
         } finally {
@@ -99,7 +100,8 @@ export class SettingsSaving {
         all: ReadonlyMap<SettingLevel, LevelEdits>,
     ): Promise<boolean> {
         for (const level of levels) {
-            const local = invalidNumbers(all.get(level)!.controls, this.host.fields);
+            const edits = all.get(level);
+            const local = edits && invalidNumbers(edits.controls, this.host.fields);
             if (local) {
                 await this.host.showLevel(level);
                 this.host.showErrors(local);

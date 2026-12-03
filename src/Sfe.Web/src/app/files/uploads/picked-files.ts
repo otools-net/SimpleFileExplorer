@@ -8,10 +8,11 @@ export async function droppedFiles(data: DataTransfer): Promise<PickedFile[]> {
     const entries = [...(data.items ?? [])].map((item) =>
         item.kind === 'file' ? (item.webkitGetAsEntry?.() ?? null) : null,
     );
-    if (!entries.length || entries.some((entry) => entry === null))
+    const readable = entries.filter((entry) => entry !== null);
+    if (!entries.length || readable.length < entries.length)
         return [...data.files].map((file) => ({ file, name: file.name }));
     const files: PickedFile[] = [];
-    for (const entry of entries) await walk(entry!, '', files);
+    for (const entry of readable) await walk(entry, '', files);
     return files;
 }
 

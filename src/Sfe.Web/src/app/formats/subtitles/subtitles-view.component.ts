@@ -148,7 +148,8 @@ export class SubtitlesViewComponent {
         const cues = this.document()?.cues ?? [];
         const shown = this.filter.filtering() ? this.order().length : null;
         const overlaps = cues.filter((cue) => cue.overlaps).length;
-        return cueCounts(cues.length, shown, cues.length ? formatSpan(cues.at(-1)!.end) : null, overlaps);
+        const last = cues.at(-1);
+        return cueCounts(cues.length, shown, last ? formatSpan(last.end) : null, overlaps);
     });
     protected readonly videoName = computed(() => this.video()?.split('/').at(-1) ?? '');
     protected readonly downloadUrl = computed(() =>

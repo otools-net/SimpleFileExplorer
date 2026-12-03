@@ -58,7 +58,7 @@ export class ItemMenu {
                 const listed = !!item && items.some((other) => other.path === item.path);
                 if (!item || watched !== item.path) {
                     // A new menu: only an item of the listing can leave it.
-                    watched = listed ? item!.path : null;
+                    watched = item && listed ? item.path : null;
                     return;
                 }
                 if (!listed) {

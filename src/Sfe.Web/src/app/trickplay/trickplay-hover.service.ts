@@ -43,7 +43,11 @@ export class TrickplayHoverService {
         enabled: () => this.enabled(),
         ready: async (path) => ((await this.load(path))?.count ?? 0) > 0,
         isReady: (path) => (this.known.get(path)?.count ?? 0) > 0,
-        play: (container, path) => this.play(container, path, this.known.get(path)!),
+        play: (container, path) => {
+            // Asked once `isReady` said yes: the manifest is known.
+            const info = this.known.get(path);
+            return info ? this.play(container, path, info) : () => undefined;
+        },
     };
 
     private readonly enabled = computed(() => {
@@ -104,7 +108,9 @@ export class TrickplayHoverService {
         const canvas = Object.assign(document.createElement('canvas'), { className: 'trickplay-hover', width, height });
         const progress = Object.assign(document.createElement('span'), { className: 'trickplay-hover-progress' });
         const bar = progress.appendChild(document.createElement('span'));
-        const context = canvas.getContext('2d')!;
+        const context = canvas.getContext('2d');
+        // No canvas to draw on (too many in the page): the thumbnail stays.
+        if (!context) return () => undefined;
         let frame = 0;
         let shown = false;
 

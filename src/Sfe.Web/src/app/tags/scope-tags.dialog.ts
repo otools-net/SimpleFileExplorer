@@ -155,17 +155,17 @@ export class ScopeTagsDialog {
     /** A tag chosen as a default: asks whether the files already there get it too. */
     protected readonly pickDefault = async (option: TagOption) => {
         this.pendingDefault.set(
-            option.create
-                ? { name: option.create, tag: null, create: option.create, remove: false }
-                : { name: option.tag!.displayName, tag: option.tag!, remove: false },
+            option.tag
+                ? { name: option.tag.displayName, tag: option.tag, remove: false }
+                : { name: option.create, tag: null, create: option.create, remove: false },
         );
     };
     /** A tag chosen in the picker: asks before adding it. */
     protected readonly pick = async (option: TagOption) => {
         this.pending.set(
-            option.create
-                ? { name: option.create, tag: null, create: option.create, remove: false }
-                : { name: option.tag!.displayName, tag: option.tag!, remove: false },
+            option.tag
+                ? { name: option.tag.displayName, tag: option.tag, remove: false }
+                : { name: option.create, tag: null, create: option.create, remove: false },
         );
     };
 
@@ -204,7 +204,7 @@ export class ScopeTagsDialog {
             await whileBusy(this.savingDefault, async () => {
                 let tag = pending.tag;
                 if (!tag) {
-                    tag = await this.api.createTag({ name: pending.create! });
+                    tag = await this.api.createTag({ name: pending.create ?? pending.name });
                     this.toasts.show(tagCreated(tag.name));
                     this.pendingDefault.set({ ...pending, tag });
                 }
@@ -265,7 +265,7 @@ export class ScopeTagsDialog {
             await whileBusy(this.applying, async () => {
                 let tag = pending.tag;
                 if (!tag) {
-                    tag = await this.api.createTag({ name: pending.create! });
+                    tag = await this.api.createTag({ name: pending.create ?? pending.name });
                     this.toasts.show(tagCreated(tag.name));
                     this.pending.set({ ...pending, tag });
                 }

@@ -85,7 +85,7 @@ other {On {some} of # files. Click to add it to all of them.}}`,
     }
 
     protected readonly add = async (option: TagOption) => {
-        const tag = option.create ? await this.api.createTag({ name: option.create }) : option.tag!;
+        const tag = option.tag ? option.tag : await this.api.createTag({ name: option.create });
         if (option.create) this.toasts.show(tagCreated(tag.name));
         await this.change({ add: [tag.id] });
     };

@@ -52,7 +52,7 @@ export class SettingsPanelComponent {
     protected readonly actionAtLevel = actionAtLevel;
 
     // `tab` names one of `TABS`: the pages showing the panel take it from there.
-    protected readonly schema = computed(() => TABS.find((tab) => tab.id === this.tab())!);
+    protected readonly schema = computed(() => TABS.find((tab) => tab.id === this.tab()) ?? TABS[0]);
     /** In the simple view, a tab without any of its settings shows a way to the full view instead. */
     protected readonly onlyAdvanced = computed(
         () => this.form.level() !== 'user' && !this.form.showAll() && !this.schema().groups.some(isSimpleGroup),

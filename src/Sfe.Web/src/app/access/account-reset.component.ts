@@ -51,11 +51,13 @@ export class AccountResetComponent {
     protected async makeCode(): Promise<void> {
         const { id, name } = this.account();
         await this.run(async () => {
-            const made = await this.api.resetAccountPassword(id, false);
-            const fragment = `u=${encodeURIComponent(name)}&c=${made.code}`;
+            // Asked without mail, the server answers with the code to hand over.
+            const { code, expires } = await this.api.resetAccountPassword(id, false);
+            if (!code || !expires) return;
+            const fragment = `u=${encodeURIComponent(name)}&c=${code}`;
             this.handed.set({
-                code: made.code!,
-                expires: made.expires!,
+                code,
+                expires,
                 link: new URL(`reset#${fragment}`, document.baseURI).href,
             });
         });

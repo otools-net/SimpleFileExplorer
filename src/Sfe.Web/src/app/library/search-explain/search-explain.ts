@@ -263,7 +263,7 @@ function dimensionPhrase(clause: Extract<Clause, { kind: 'dimension' }>): Segmen
         ];
     return [
         ...not(clause.negated),
-        ...(clause.width !== null ? side(clause.width, true) : side(clause.height!, false)),
+        ...(clause.width !== null ? side(clause.width, true) : side(clause.height ?? 0, false)),
     ];
 }
 

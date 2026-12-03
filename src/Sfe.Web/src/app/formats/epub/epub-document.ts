@@ -282,7 +282,7 @@ class EpubReader implements EpubHandle {
             .addStylesheet(fontsUrl, 'reader-fonts')
             .then(() =>
                 contents.document
-                    .querySelector(`link[href="${CSS.escape(this.style.fontsUrl!)}"]`)
+                    .querySelector(`link[href="${CSS.escape(fontsUrl)}"]`)
                     ?.setAttribute('data-reader-fonts', ''),
             );
     }

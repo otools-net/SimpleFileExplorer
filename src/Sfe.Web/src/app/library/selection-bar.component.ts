@@ -101,6 +101,8 @@ other {Select the # items loaded so far (Ctrl+A). Scroll down to load more.}}`,
     }
 
     private inMore(action: keyof SelectionBarComponent['more']): MenuEntry {
+        // The bar shows an action's button, so its entry here, only while the action is usable.
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         return { ...this.actions()[action]!, group: undefined };
     }
 }

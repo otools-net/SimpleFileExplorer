@@ -175,7 +175,7 @@ export function getValue(values: unknown, key: string): unknown {
 /** Sets the value at a dotted key; its parent objects must exist. */
 export function setValue(values: Record<string, unknown>, key: string, value: unknown): void {
     const parts = key.split('.');
-    const last = parts.pop()!;
+    const last = parts.pop() ?? key;
     const parent = parts.reduce<unknown>((target, part) => (target as Record<string, unknown>)[part], values);
     (parent as Record<string, unknown>)[last] = value;
 }

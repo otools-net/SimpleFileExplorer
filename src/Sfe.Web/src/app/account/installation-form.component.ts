@@ -93,7 +93,8 @@ export class InstallationFormComponent implements OnInit {
         // A mode not chosen yet is written as shown, so that the install says which one it is.
         if (view.mode && !view.mode.locked && (view.mode.value == null || this.chosenMode() !== view.modeInEffect))
             input.mode = this.chosenMode();
-        if (this.httpsOffered() && !view.requireHttps!.locked && this.requireHttps() !== isOn(view.requireHttps!.value))
+        const https = view.requireHttps;
+        if (this.httpsOffered() && https && !https.locked && this.requireHttps() !== isOn(https.value))
             input.requireHttps = this.requireHttps();
         return input;
     });

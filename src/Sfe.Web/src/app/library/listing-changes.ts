@@ -25,7 +25,8 @@ export function insertItem(items: LibraryItem[], item: LibraryItem, byName: bool
         ? sameKind.find((e) => compareNames(item.name, e.existing.name) * (desc ? -1 : 1) < 0)
         : sameKind[0];
     // Folders come first: a folder sorting after every loaded one goes before the first file.
-    const index = after?.index ?? (sameKind.length ? sameKind.at(-1)!.index + 1 : folder ? 0 : items.length);
+    const last = sameKind.at(-1);
+    const index = after?.index ?? (last ? last.index + 1 : folder ? 0 : items.length);
     return [...items.slice(0, index), item, ...items.slice(index)];
 }
 

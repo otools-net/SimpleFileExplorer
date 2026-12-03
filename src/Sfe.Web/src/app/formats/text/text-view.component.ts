@@ -198,7 +198,7 @@ export class TextViewComponent {
             else {
                 this.editor = this.createEditor(part.text, false);
                 this.state.set('ready');
-                void this.highlight(item);
+                void this.highlight(this.editor, item);
             }
             if (offset < 0) this.editor.scrollToEnd();
             else this.editor.scrollToLine(1);
@@ -290,7 +290,7 @@ export class TextViewComponent {
         // Where it was last read in this browser (not a new file, opened to be written).
         const line = untracked(this.edit) ? null : readPosition(item.path);
         if (line) this.editor.scrollToLine(line);
-        await this.highlight(item);
+        await this.highlight(this.editor, item);
     }
 
     private createEditor(text: string, editable: boolean): TextEditor {
@@ -310,9 +310,9 @@ export class TextViewComponent {
         return editor;
     }
 
-    private async highlight(item: LibraryItem): Promise<void> {
+    private async highlight(editor: TextEditor, item: LibraryItem): Promise<void> {
         try {
-            this.language.set(await this.editor!.setLanguage(item.name));
+            this.language.set(await editor.setLanguage(item.name));
         } catch {
             // Its highlighting couldn't be loaded (offline after an update): plain text.
         }

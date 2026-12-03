@@ -85,8 +85,8 @@ export class QuickLinksService {
      */
     dragPaths(target: EventTarget | null): string[] | null {
         const element = target instanceof Element ? target.closest<HTMLElement>('[data-path]') : null;
-        if (!element || element.closest('.quick-links')) return null;
-        const path = element.getAttribute('data-path')!;
+        const path = element?.getAttribute('data-path');
+        if (!element || path == null || element.closest('.quick-links')) return null;
         return this.store.isSelected(path) ? this.store.selectedItems().map((item) => item.path) : [path];
     }
 

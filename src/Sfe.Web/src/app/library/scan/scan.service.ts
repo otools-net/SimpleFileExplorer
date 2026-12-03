@@ -98,8 +98,8 @@ export class ScanService {
         // A folder kept out of scans: nothing to do there (the server refuses it too).
         const listing = this.store.listing();
         const through = listing && !this.store.searching() && 'exclusions' in listing ? listing.exclusions?.scan : null;
-        if (through) {
-            this.toasts.show(excludedFromScans(name, through, through === listing!.path));
+        if (listing && through) {
+            this.toasts.show(excludedFromScans(name, through, through === listing.path));
             return;
         }
         if (!confirm(scanQuestion(name, this.skipped()))) return;

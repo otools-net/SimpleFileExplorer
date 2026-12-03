@@ -137,7 +137,7 @@ export function rowsOf(root: Node | null, options: RowOptions): JsonRow[] {
         let total = 0;
         for (const member of membersOf(node)) {
             const memberId = childId(id, member.key);
-            if (holds && !keep!.has(memberId)) continue;
+            if (holds && !keep?.has(memberId)) continue;
             total++;
             if (count < limit) {
                 count++;

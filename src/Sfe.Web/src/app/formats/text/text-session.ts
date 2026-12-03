@@ -168,6 +168,7 @@ export class TextSession {
             return;
         }
         const text = this.toSave();
+        if (!text) return;
         this.saving.set(true);
         try {
             const result = await this.api.saveText(this.item.path, text, this.session, force ? '*' : file.version);
@@ -257,6 +258,7 @@ export class TextSession {
         const item = this.item;
         if (!item || !this.editor || this.saving() || !name.trim()) return;
         const text = this.toSave();
+        if (!text) return;
         this.saving.set(true);
         try {
             const result = await this.api.saveTextCopy(parentPath(item.path), name.trim(), text);
@@ -285,6 +287,7 @@ export class TextSession {
     download(): void {
         if (!this.item || !this.editor) return;
         const text = this.toSave();
+        if (!text) return;
         const blob = new Blob([text.text.replace(/\n/g, LINE_BREAKS[text.lineEnding] ?? '\n')], {
             type: 'text/plain;charset=utf-8',
         });
@@ -342,11 +345,12 @@ export class TextSession {
         if (this.problem()?.kind === 'not-encodable') this.problem.set(null);
     }
 
-    /** Saving runs on a file shown, in the editor. */
-    private toSave(): TextToSave {
-        const file = this.file()!;
+    /** What saving sends: null without a file shown in the editor. */
+    private toSave(): TextToSave | null {
+        const file = this.file();
+        if (!file || !this.editor) return null;
         return {
-            text: this.editor!.text(),
+            text: this.editor.text(),
             encoding: this.encoding() ?? file.encoding,
             lineEnding: this.lineEnding() ?? lineEndingOf(file),
         };

@@ -75,9 +75,10 @@ export function changesOf(
     fields: ReadonlyMap<string, SettingField>,
 ): SettingChanges {
     const values = Object.fromEntries(
-        Object.entries(edits.controls)
-            .filter(([key]) => fields.has(key))
-            .map(([key, control]) => [key, storedValue(fields.get(key)!, control)]),
+        Object.entries(edits.controls).flatMap(([key, control]) => {
+            const field = fields.get(key);
+            return field ? [[key, storedValue(field, control)] as const] : [];
+        }),
     );
     return level === 'user' ? { values } : { values, lock: [...edits.locked], unlock: [...edits.unlocked] };
 }

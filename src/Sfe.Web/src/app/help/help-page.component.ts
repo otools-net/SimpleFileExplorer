@@ -157,7 +157,7 @@ export class HelpPageComponent {
         const rendered = renderMarkdown(text, page, this.links);
         // A heading's link in the page: its address in the help, so a new tab opens it too.
         for (const anchor of rendered.fragment.querySelectorAll<HTMLAnchorElement>('a[data-anchor]'))
-            anchor.setAttribute('href', helpLink(page, anchor.dataset['anchor']!.replace(/^md-/, '')));
+            anchor.setAttribute('href', helpLink(page, (anchor.dataset['anchor'] ?? '').replace(/^md-/, '')));
         element.replaceChildren(rendered.fragment);
         void highlightFences(element);
         const title = rendered.headings.find((heading) => heading.level === 1)?.text;

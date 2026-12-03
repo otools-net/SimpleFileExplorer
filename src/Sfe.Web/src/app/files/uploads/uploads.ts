@@ -265,7 +265,7 @@ export class UploadQueue {
                 this.changed();
             }
             if ((item.state as UploadState) !== 'uploading') return;
-            await this.finish(batch, item);
+            await this.finish(batch, item, id);
         } catch (error) {
             if ((item.state as UploadState) === 'uploading') this.fail(item, (error as Error).message);
         } finally {
@@ -279,10 +279,12 @@ export class UploadQueue {
      * cancelled meanwhile. Throws after the last try, or for a chunk the server refuses.
      */
     private async sendChunk(batch: UploadBatch, item: UploadItem, id: string): Promise<ChunkStep> {
+        // `next` picks only items with their file.
+        if (!item.file) return 'stop';
         const abort = new AbortController();
         this.aborts.set(item.key, abort);
         try {
-            const chunk = await readChunk(item.file!, item.sent, this.chunkBytes);
+            const chunk = await readChunk(item.file, item.sent, this.chunkBytes);
             const upload = await this.api.sendUploadChunk(id, item.sent, chunk, abort.signal, batch.connection);
             item.sent = upload.received;
             item.tries = 0;
@@ -311,8 +313,8 @@ export class UploadQueue {
         return 'next';
     }
 
-    private async finish(batch: UploadBatch, item: UploadItem): Promise<void> {
-        const result = await this.api.finishUpload(item.id!, item.choice, batch.connection);
+    private async finish(batch: UploadBatch, item: UploadItem, id: string): Promise<void> {
+        const result = await this.api.finishUpload(id, item.choice, batch.connection);
         if (result === null) {
             item.state = 'skipped';
         } else if (isFileConflict(result)) {

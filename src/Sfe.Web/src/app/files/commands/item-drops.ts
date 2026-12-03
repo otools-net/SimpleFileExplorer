@@ -33,8 +33,8 @@ export class ItemDrops {
     start(event: DragEvent): void {
         const element =
             event.target instanceof Element ? event.target.closest<HTMLElement>('sfe-listing [data-path]') : null;
-        if (!element || !event.dataTransfer) return;
-        const path = element.getAttribute('data-path')!;
+        const path = element?.getAttribute('data-path');
+        if (path == null || !event.dataTransfer) return;
         const paths = this.store.isSelected(path) ? this.store.selectedItems().map((item) => item.path) : [path];
         if (!event.dataTransfer.getData(DRAG_ITEMS))
             event.dataTransfer.setData(DRAG_ITEMS, dragItemsData(paths, this.places.here()));
@@ -48,7 +48,7 @@ export class ItemDrops {
             this.highlight(place?.element ?? null);
             if (place) {
                 event.preventDefault();
-                event.dataTransfer!.dropEffect = 'copy';
+                if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
             }
             return;
         }
@@ -131,7 +131,7 @@ export class ItemDrops {
 
     /** The folder a drop target stands for: `DROP_TARGET` finds only elements with a `data-drop`. */
     private dropPath(target: HTMLElement): string {
-        return target.getAttribute('data-drop')!;
+        return target.getAttribute('data-drop') ?? '';
     }
 
     private dropTarget(event: DragEvent): HTMLElement | null {

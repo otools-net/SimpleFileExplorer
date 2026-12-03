@@ -67,7 +67,7 @@ export function searchAdmin(
     const others: AdminSearchResult[] = [];
     const candidates = [
         ...sections.flatMap(sectionCandidates),
-        ...wizardResults(sections, wizards).map((result) => ({ result, more: [result.text!, result.words] })),
+        ...wizardResults(sections, wizards).map((result) => ({ result, more: [result.text ?? '', result.words] })),
     ];
     for (const { result, more } of candidates) {
         const title = normalize(result.title);

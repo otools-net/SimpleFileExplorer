@@ -168,8 +168,8 @@ export function sortRecords(
         let order = 0;
         if (numeric) {
             // Every record has its key: set above.
-            const x = keys.get(a)!;
-            const y = keys.get(b)!;
+            const x = keys.get(a) ?? Number.NaN;
+            const y = keys.get(b) ?? Number.NaN;
             order = Number.isNaN(x) || Number.isNaN(y) ? collator.compare(left, right) : x - y;
         } else order = collator.compare(left, right);
         return order === 0 ? a - b : order * sign;

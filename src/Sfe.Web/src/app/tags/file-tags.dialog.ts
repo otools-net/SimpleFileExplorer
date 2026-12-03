@@ -50,7 +50,7 @@ export class FileTagsDialog {
 
     protected readonly excluded = () => new Set(this.current()?.tags.map((tag) => tag.id));
     protected readonly add = async (option: TagOption) => {
-        const tag = option.create ? await this.api.createTag({ name: option.create }) : option.tag!;
+        const tag = option.tag ? option.tag : await this.api.createTag({ name: option.create });
         if (option.create) this.toasts.show(tagCreated(tag.name));
         await this.change({ add: [tag.id] });
     };

@@ -86,7 +86,8 @@ export class SeekPreview {
     }
 
     private showFrame(seconds: number): void {
-        const trickplay = this.trickplay!;
+        const trickplay = this.trickplay;
+        if (!trickplay) return;
         const { info, sheetUrl } = trickplay;
         // Every sheet is requested on the first preview, and the images kept, so moving along the bar doesn't wait.
         trickplay.sheets ??= Array.from({ length: info.sheets }, (_, index) =>

@@ -55,11 +55,12 @@ export class QuickLinkDrops {
 
     /** Takes a link moved, or items of the page while links can be added, and shows where they would go. */
     over(event: DragEvent): void {
-        const types = event.dataTransfer?.types ?? [];
+        const transfer = event.dataTransfer;
+        const types = transfer?.types ?? [];
         const moving = types.includes(DRAG_LINK);
-        if (!moving && (!types.includes(DRAG_ITEMS) || !this.links.addable())) return;
+        if (!transfer || (!moving && (!types.includes(DRAG_ITEMS) || !this.links.addable()))) return;
         event.preventDefault();
-        event.dataTransfer!.dropEffect = moving ? 'move' : 'link';
+        transfer.dropEffect = moving ? 'move' : 'link';
         this.dropIndex.set(this.indexAt(event.clientY));
     }
 

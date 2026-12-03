@@ -60,7 +60,7 @@ export class WizardPageComponent implements OnInit {
     /** What another site sent back after the wizard's Finish left for it (`made=7`): the query besides `id`. */
     protected readonly returned = computed(() => {
         const params = this.params();
-        return Object.fromEntries(params.keys.filter((key) => key !== 'id').map((key) => [key, params.get(key)!]));
+        return Object.fromEntries(params.keys.filter((key) => key !== 'id').map((key) => [key, params.get(key) ?? '']));
     });
 
     async ngOnInit(): Promise<void> {

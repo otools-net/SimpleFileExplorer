@@ -43,9 +43,10 @@ export function entryIcon(entry: ArchiveItem): string {
  * the archive, the archive's name.
  */
 export function entryWhere(entry: ArchiveItem, archiveName: string): string {
-    const parts = entry.where ? entry.where.split('/') : [];
-    if (parts.length === 0) return archiveName;
-    return parts.length > 3 ? `…/${parts.slice(-2).join('/')}` : entry.where!;
+    const where = entry.where;
+    if (!where) return archiveName;
+    const parts = where.split('/');
+    return parts.length > 3 ? `…/${parts.slice(-2).join('/')}` : where;
 }
 
 /**

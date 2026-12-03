@@ -101,19 +101,19 @@ abstract class FileItemBase {
         const hover = inject(TrickplayHoverService);
         const animated = inject(AnimatedHoverService);
         const destroyRef = inject(DestroyRef);
-        // After the first render, the preview's container is there.
+        // After the first render, the preview's container is there (the card itself before).
         afterNextRender(() => {
             if (this.isVideo())
                 hover.attach(
                     host,
-                    () => this.previewContainer()!,
+                    () => this.previewContainer() ?? host,
                     () => this.item().path,
                     destroyRef,
                 );
             else if (this.item().kind === 'image')
                 animated.attach(
                     host,
-                    () => this.previewContainer()!,
+                    () => this.previewContainer() ?? host,
                     () => this.item(),
                     () => this.hasPreview() && this.sources()[0] !== this.url(),
                     destroyRef,

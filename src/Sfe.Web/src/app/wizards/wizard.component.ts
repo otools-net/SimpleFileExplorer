@@ -19,7 +19,7 @@ import { helpLink } from '../help/help-files';
 import { HelpComponent } from '../shared/help.component';
 import { IconComponent } from '../shared/icon.component';
 import { WIZARD_CONTEXT, WizardContext } from './wizard-context';
-import { WizardDefinition, WizardEnd, WizardRedirect, WizardStep } from './wizard-definition';
+import { WizardDefinition, WizardEnd, WizardRedirect, WizardResume, WizardStep } from './wizard-definition';
 import { keepDraft, takeDraft } from './wizard-kept';
 import { requestFieldErrors, requestProblem } from './wizard-run';
 
@@ -103,7 +103,7 @@ export class WizardComponent implements OnInit {
     ngOnInit(): void {
         const kept = takeDraft(this.definition().id);
         const resume = this.definition().resume;
-        if (kept !== null && resume && Object.keys(this.returned()).length) void this.resume(kept);
+        if (kept !== null && resume && Object.keys(this.returned()).length) void this.resume(kept, resume);
         else this.start();
     }
 
@@ -125,7 +125,7 @@ export class WizardComponent implements OnInit {
         if (this.stage().kind === 'review') return this.finish();
         const step = this.current();
         if (!step) return;
-        if (step.check && !(await this.check(step))) return;
+        if (!(await this.check(step))) return;
         const following = this.steps()[this.steps().indexOf(step) + 1];
         this.go(following ? { kind: 'step', id: following.id } : { kind: 'review' });
     }
@@ -161,10 +161,12 @@ export class WizardComponent implements OnInit {
 
     /** The step's check: refusals of its fields (or earlier steps') keep it; those of later steps wait for them. */
     private async check(step: Step): Promise<boolean> {
+        const check = step.check;
+        if (!check) return true;
         const steps = this.steps();
         const fields = new Set(steps.slice(0, steps.indexOf(step) + 1).flatMap((s) => s.fields));
         try {
-            await this.request(() => step.check!(this.draft()));
+            await this.request(() => check(this.draft()));
             return true;
         } catch (error) {
             const refused = requestFieldErrors(error);
@@ -204,12 +206,12 @@ export class WizardComponent implements OnInit {
     }
 
     /** Back from another site: the kept draft at the review, then the end (or the refusal above Finish). */
-    private async resume(kept: unknown): Promise<void> {
+    private async resume(kept: unknown, resume: WizardResume<unknown>): Promise<void> {
         this.initial = JSON.stringify(this.definition().initialDraft());
         this.draft.set(kept);
         this.go({ kind: 'review' });
         try {
-            const end = await this.request(() => this.definition().resume!.run(kept, this.returned()));
+            const end = await this.request(() => resume.run(kept, this.returned()));
             this.ended.set(end);
             this.go({ kind: 'end' });
         } catch (error) {

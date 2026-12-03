@@ -240,8 +240,8 @@ export class ArchiveViewComponent {
     protected readonly previousEntry = (): MenuEntry => stepEntry(-1, this.viewer);
     protected readonly nextEntry = (): MenuEntry => stepEntry(1, this.viewer);
     // Offered only with an entry shown (the template's `viewing()` block).
-    protected readonly newTabEntry = (): MenuEntry => newTabEntry(this.entryUrl(this.viewing()!.entry, false));
-    protected readonly downloadEntry = (): MenuEntry => downloadEntry(this.entryUrl(this.viewing()!.entry, true));
+    protected readonly newTabEntry = (): MenuEntry => newTabEntry(this.shownUrl(false));
+    protected readonly downloadEntry = (): MenuEntry => downloadEntry(this.shownUrl(true));
 
     protected enter(folder: number | null): void {
         this.viewing.set(null);
@@ -364,6 +364,11 @@ export class ArchiveViewComponent {
      */
     protected entryUrl(entry: ArchiveItem, download: boolean): string {
         return entryUrl(this.item().path, entry, download, this.unlock());
+    }
+
+    private shownUrl(download: boolean): string {
+        const shown = this.viewing();
+        return shown ? this.entryUrl(shown.entry, download) : '';
     }
 
     /** Extract…: the folder shown (the whole archive at its top), into a folder of the library picked in the dialog. */

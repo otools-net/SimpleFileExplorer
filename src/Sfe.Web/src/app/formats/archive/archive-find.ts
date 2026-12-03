@@ -87,7 +87,9 @@ export class ArchiveFind {
     private async search(query: string, after: string | null): Promise<void> {
         if (!after) this.begin(query);
         else this.found.update((found) => found && { ...found, searching: true });
-        const abort = this.abort!;
+        // `begin` made the controller; none once the search was stopped.
+        const abort = this.abort;
+        if (!abort) return;
         const folder = this.found()?.folder ?? null;
         try {
             await this.searchPages(query, folder, after, abort.signal);

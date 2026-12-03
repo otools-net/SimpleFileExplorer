@@ -53,7 +53,8 @@ export function scopeTagsChange(
         // A folder scope is indexed before it is tagged.
         if (item.indexed === false) item = { ...item, indexed: true };
         const tags = item.tags ?? [];
-        if (change.add && !tags.some((t) => t.id === change.add!.id)) return { ...item, tags: [...tags, change.add] };
+        const added = change.add;
+        if (added && !tags.some((t) => t.id === added.id)) return { ...item, tags: [...tags, added] };
         if (change.remove !== undefined && tags.some((t) => t.id === change.remove))
             return { ...item, tags: tags.filter((t) => t.id !== change.remove) };
         return item;

@@ -79,7 +79,8 @@ export class TagEditorDialog {
         return new Set([...(tag ? [tag.id] : []), ...this.parents().map((p) => p.id)]);
     };
     protected readonly addParent = async (option: TagOption) => {
-        if (option.tag) this.parents.update((parents) => [...parents, option.tag!]);
+        const tag = option.tag;
+        if (tag) this.parents.update((parents) => [...parents, tag]);
     };
 
     /** Opens the editor for a tag id, or for a new tag; resolves when it closes, with what it did. */

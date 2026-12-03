@@ -171,7 +171,7 @@ export class ArchiveEntryViewer {
             textFile: (_item, signal, encoding) =>
                 this.host.api.archiveText(
                     this.host.archivePath(),
-                    entry.id > 0 ? entry.id : entry.at!,
+                    entry.id > 0 ? entry.id : (entry.at ?? ''),
                     { encoding, unlock: this.host.unlock() },
                     signal,
                 ),

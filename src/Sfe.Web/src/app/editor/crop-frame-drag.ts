@@ -49,11 +49,10 @@ export class CropFrameDrag {
         const dx = (event.clientX - drag.startX) * drag.scale;
         const dy = (event.clientY - drag.startY) * drag.scale;
         const { size, ratio } = { size: this.host.size(), ratio: this.host.ratio() };
-        this.host.crop.set(
-            drag.origin
-                ? rectFromPoints(drag.origin, { x: drag.origin.x + dx, y: drag.origin.y + dy }, size, ratio)
-                : dragRect(drag.start, drag.handle!, { x: dx, y: dy }, size, ratio),
-        );
+        // A drag has a handle, or an origin when it started outside the frame.
+        const { origin, handle } = drag;
+        if (origin) this.host.crop.set(rectFromPoints(origin, { x: origin.x + dx, y: origin.y + dy }, size, ratio));
+        else if (handle) this.host.crop.set(dragRect(drag.start, handle, { x: dx, y: dy }, size, ratio));
     }
 
     end(event: PointerEvent): void {

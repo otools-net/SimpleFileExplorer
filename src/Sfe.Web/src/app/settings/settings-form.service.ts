@@ -121,8 +121,8 @@ export class SettingsForm {
         const edits = this.edits();
         return new Set(
             edits
-                ? [...Object.keys(edits.controls), ...edits.locked, ...edits.unlocked].map((key) =>
-                      this.tabOfKey.get(key)!,
+                ? [...Object.keys(edits.controls), ...edits.locked, ...edits.unlocked].flatMap(
+                      (key) => this.tabOfKey.get(key) ?? [],
                   )
                 : [],
         );
@@ -192,7 +192,7 @@ export class SettingsForm {
 
     /** Why a setting cannot change at this level; null when it can. */
     lockNote(field: SettingField): string | null {
-        if (this.otherMode(field)) return onlyInModeNote(field.onlyIn!);
+        if (field.onlyIn && this.otherMode(field)) return onlyInModeNote(field.onlyIn);
         const state = this.state(field.type === 'preset' ? field.fills.url : field.key);
         return !state || state.editable ? null : lockedNote(state, this.level());
     }
@@ -257,7 +257,7 @@ export class SettingsForm {
     /** The fields a `preset` choice fills are disabled while it is "None": there is nothing to write in them. */
     fieldDisabled(field: SettingField): boolean {
         const preset = this.presetOfFill.get(field.key);
-        return Boolean(preset) && this.presetValue(preset!) === '';
+        return preset !== undefined && this.presetValue(preset) === '';
     }
 
     /**
