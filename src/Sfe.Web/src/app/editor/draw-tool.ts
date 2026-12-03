@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { readPreference, writePreference } from '../core/browser/preferences';
-import { ShapeOperation, Size } from './edits';
+import { ShapeOperation, Size, TextOperation } from './edits';
 import { Point } from './shape-edits';
 
 /** The colours offered as swatches; any other comes from the browser's colour picker. */
@@ -26,18 +26,31 @@ export const SIZES: readonly { share: number; label: () => string }[] = [
     { share: 0.016, label: () => $localize`:a line's width:Very thick` },
 ];
 
+/** The sizes of text offered, as a share of the picture's longer side. */
+export const TEXT_SIZES: readonly { share: number; label: () => string }[] = [
+    { share: 0.025, label: () => $localize`:a text's size:Small` },
+    { share: 0.04, label: () => $localize`:a text's size:Medium` },
+    { share: 0.06, label: () => $localize`:a text's size:Large` },
+    { share: 0.09, label: () => $localize`:a text's size:Very large` },
+];
+
 const COLOUR_KEY = 'sfe.editor.colour';
+const TEXT_SIZE_KEY = 'sfe.editor.textSize';
+const BACKGROUND_KEY = 'sfe.editor.textBackground';
 const SIZE_KEY = 'sfe.editor.size';
 const FILL_KEY = 'sfe.editor.fill';
 
 /**
- * What the drawing tools share (pen, line, arrow, rectangle, ellipse): the colour, the width and whether boxes are
- * filled, remembered by this browser; and the shape operation that a drag makes with them.
+ * What the drawing tools share (pen, line, arrow, rectangle, ellipse, text): the colour, the width, whether boxes are
+ * filled, the text's size and background, remembered by this browser; and the edits made with them.
  */
 export class DrawTool {
     readonly colour = signal(validColour(readPreference(COLOUR_KEY)) ?? COLOURS[0].value);
-    readonly size = signal(validSize(readPreference(SIZE_KEY)) ?? 1);
+    readonly size = signal(validIndex(readPreference(SIZE_KEY), SIZES) ?? 1);
     readonly fill = signal(readPreference(FILL_KEY) === '1');
+    readonly textSize = signal(validIndex(readPreference(TEXT_SIZE_KEY), TEXT_SIZES) ?? 1);
+    /** Text on a box of the opposite tone: on at first. */
+    readonly background = signal(readPreference(BACKGROUND_KEY) !== '0');
 
     setColour(colour: string): void {
         const valid = validColour(colour);
@@ -55,6 +68,34 @@ export class DrawTool {
     setFill(fill: boolean): void {
         this.fill.set(fill);
         writePreference(FILL_KEY, fill ? '1' : '0');
+    }
+
+    setTextSize(index: number): void {
+        if (!TEXT_SIZES[index]) return;
+        this.textSize.set(index);
+        writePreference(TEXT_SIZE_KEY, String(index));
+    }
+
+    setBackground(background: boolean): void {
+        this.background.set(background);
+        writePreference(BACKGROUND_KEY, background ? '1' : '0');
+    }
+
+    /** The size of text on a picture of `picture` size, in its pixels (at least 10). */
+    letters(picture: Size): number {
+        return Math.max(10, Math.round(Math.max(picture.width, picture.height) * TEXT_SIZES[this.textSize()].share));
+    }
+
+    /** The edit writing `lines` from `position` with the current colour, size and background. */
+    textOperation(position: [number, number], lines: string[], picture: Size): TextOperation {
+        return {
+            kind: 'text',
+            position,
+            lines,
+            size: this.letters(picture),
+            colour: this.colour(),
+            background: this.background(),
+        };
     }
 
     /** The width of a line on a picture of `picture` size, in its pixels (at least 2). */
@@ -80,7 +121,7 @@ function validColour(value: string | null): string | null {
     return value && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : null;
 }
 
-function validSize(value: string | null): number | null {
+function validIndex(value: string | null, list: readonly unknown[]): number | null {
     const index = Number(value);
-    return value !== null && Number.isInteger(index) && SIZES[index] ? index : null;
+    return value !== null && Number.isInteger(index) && list[index] ? index : null;
 }

@@ -7,6 +7,8 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Text in the picture editor**: click where the text should start and type. Four sizes, the colours of the drawing
+  tools, and a background box that keeps the text readable on any picture.
 - **Drawing in the picture editor**: a pen, lines, arrows, rectangles and ellipses, in any colour, in four widths, and
   filled or not for rectangles and ellipses. Hold Shift for straight lines, squares and circles. The browser
   remembers the colour, the width and the fill.

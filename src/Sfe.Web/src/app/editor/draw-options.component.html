@@ -20,25 +20,48 @@
         />
     </label>
 </div>
-<div class="draw-sizes" role="radiogroup" [attr.aria-label]="texts.width">
-    @for (size of sizes; track $index) {
-        <button
-            type="button"
-            role="radio"
-            class="draw-size"
-            [attr.data-size]="$index"
-            [attr.aria-checked]="tool().size() === $index"
-            [attr.aria-label]="size.label()"
-            [title]="size.label()"
-            (click)="tool().setSize($index)"
-        >
-            <span [style.height.px]="2 + $index * 3" [style.background]="tool().colour()"></span>
-        </button>
-    }
-</div>
-@if (boxed()) {
+@if (shape() === 'text') {
+    <div class="draw-sizes" role="radiogroup" [attr.aria-label]="texts.textSize">
+        @for (size of textSizes; track $index) {
+            <button
+                type="button"
+                role="radio"
+                class="draw-size text-size"
+                [attr.data-text-size]="$index"
+                [attr.aria-checked]="tool().textSize() === $index"
+                [attr.aria-label]="size.label()"
+                [title]="size.label()"
+                [style.font-size.px]="11 + $index * 3"
+                (click)="tool().setTextSize($index)"
+                >A</button
+            >
+        }
+    </div>
     <label class="draw-fill">
-        <input type="checkbox" [checked]="tool().fill()" (change)="tool().setFill(checked($event))" />
-        <span i18n>Fill</span>
+        <input type="checkbox" [checked]="tool().background()" (change)="tool().setBackground(checked($event))" />
+        <span i18n>Background</span>
     </label>
+} @else {
+    <div class="draw-sizes" role="radiogroup" [attr.aria-label]="texts.width">
+        @for (size of sizes; track $index) {
+            <button
+                type="button"
+                role="radio"
+                class="draw-size"
+                [attr.data-size]="$index"
+                [attr.aria-checked]="tool().size() === $index"
+                [attr.aria-label]="size.label()"
+                [title]="size.label()"
+                (click)="tool().setSize($index)"
+            >
+                <span [style.height.px]="2 + $index * 3" [style.background]="tool().colour()"></span>
+            </button>
+        }
+    </div>
+    @if (boxed()) {
+        <label class="draw-fill">
+            <input type="checkbox" [checked]="tool().fill()" (change)="tool().setFill(checked($event))" />
+            <span i18n>Fill</span>
+        </label>
+    }
 }

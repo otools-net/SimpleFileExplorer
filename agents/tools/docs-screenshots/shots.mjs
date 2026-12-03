@@ -438,6 +438,19 @@ const scenes = {
         await drag('rect', [0.4, 0.22], [0.62, 0.5]);
         await drag('arrow', [0.15, 0.8], [0.38, 0.5]);
         await b.shot(OUT + 'image-editor-draw.png');
+        // Text: a caption where the arrow starts, placed by a click on its tool's button (the box loses the focus).
+        await b.click('[data-tool="text"]');
+        await sleep(300);
+        const textBox = await b.rect('.text-layer');
+        await b.mouse('mouseMoved', textBox.x + textBox.width * 0.06, textBox.y + textBox.height * 0.84);
+        await b.mouse('mousePressed', textBox.x + textBox.width * 0.06, textBox.y + textBox.height * 0.84);
+        await b.mouse('mouseReleased', textBox.x + textBox.width * 0.06, textBox.y + textBox.height * 0.84);
+        await sleep(300);
+        await b.type('The summit at dawn');
+        await sleep(300);
+        await b.shot(OUT + 'image-editor-text.png');
+        await b.click('[data-tool="text"]');
+        await sleep(600);
         await b.close();
         // A phone: the picture, then the tool's options and the tools within reach of a thumb.
         const phone = await session({ width: 390, height: 844, mobile: true });

@@ -79,6 +79,19 @@ remembers these choices for the next time. Each shape is one edit: **Undo** take
 
 ![An arrow and a box drawn on a picture](../images/image-editor-draw.png)
 
+## Writing text
+
+**Text** (the T key) writes on the picture. Click or tap where the text should start: a box opens there, and what you
+type shows in the picture's scale, colour and size. Enter starts a new line. To place the text, press Ctrl+Enter, or
+click elsewhere on the picture, which also starts the next text there. Esc drops the text being typed. While you type
+in the box, the editor's keys (T, C and the others) are letters.
+
+The options bar sets the **colour**, shared with the drawing tools, the **size** of the letters (four sizes, a share
+of the picture's size, like the line widths) and **Background**: a box behind the text, white behind dark text and
+black behind light text, so that the text can be read on any picture. Background is on at first.
+
+![A text being written on a picture](../images/image-editor-text.png)
+
 ## Saving over the original
 
 **Save** is there for those who may replace the picture: as for [text files](editing-text.md), the rights to delete it

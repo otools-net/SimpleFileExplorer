@@ -59,4 +59,24 @@ test.describe('picture editor', () => {
         await editor.locator('[data-save="copy"]').tap();
         await expect(page.locator('.toast').last()).toContainText('2400 × 1600');
     });
+
+    test('a text typed where the picture is tapped is written on it', async ({ page, scratch }) => {
+        await openFolder(page, scratch);
+        await tapWhenSettled(page, item(page, `${scratch}/A.jpg`).locator('.item-menu-button'));
+        await page.locator('.item-menu[role="menu"] [data-entry="editPicture"]').tap();
+        const editor = page.locator('dialog.image-editor[open]');
+        await expect(editor.locator('.editor-canvas canvas')).toBeAttached();
+        await editor.locator('[data-tool="text"]').tap();
+
+        const layer = (await editor.locator('.text-layer').boundingBox())!;
+        await page.touchscreen.tap(layer.x + layer.width * 0.3, layer.y + layer.height * 0.4);
+        const box = editor.locator('.text-draft');
+        await expect(box).toBeFocused();
+        await page.keyboard.type('Summit');
+        await page.keyboard.press('Control+Enter');
+
+        await expect(box).toHaveCount(0);
+        await expect(editor.locator('button[aria-label="Undo"]')).toHaveAttribute('title', /Text “Summit”/);
+        await expect(editor).toBeVisible();
+    });
 });

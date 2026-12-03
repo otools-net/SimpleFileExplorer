@@ -95,6 +95,8 @@
         <sfe-turn-panel [ready]="!!picture()" (edit)="addEdit($event)" />
         } @else if (shapeTool(); as shape) {
         <sfe-draw-options [tool]="drawTool" [shape]="shape" />
+        } @else if (activeTool() === 'text') {
+        <sfe-draw-options [tool]="drawTool" shape="text" />
         }
     </div>
     <!-- The tools, in a column at the left (a row at the bottom on phones). -->
@@ -132,6 +134,8 @@
             <sfe-crop-frame [tool]="cropTool" [size]="size()" />
             } @else if (picture() && shapeTool(); as shape) {
             <sfe-draw-layer [tool]="drawTool" [shape]="shape" [size]="size()" (drawn)="addEdit($event)" />
+            } @else if (picture() && activeTool() === 'text') {
+            <sfe-text-layer [tool]="drawTool" [size]="size()" (written)="addEdit($event)" />
             }
         </div>
     </div>

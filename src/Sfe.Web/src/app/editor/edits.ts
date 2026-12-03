@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import { Point, SHAPE } from './shape-edits';
+import { TEXT } from './text-edits';
 import { FLIP, ROTATE } from './turn-edits';
 
 /*
@@ -51,7 +52,20 @@ export interface ShapeOperation {
     fill: boolean;
 }
 
-export type EditOperation = CropOperation | RotateOperation | FlipOperation | ShapeOperation;
+/** Lines of text written on the picture, from their top left corner, in its pixels. */
+export interface TextOperation {
+    kind: 'text';
+    position: Point;
+    lines: string[];
+    /** The letters' size, in the picture's pixels. */
+    size: number;
+    /** A CSS colour (`#rrggbb`). */
+    colour: string;
+    /** On a box of the opposite tone, to read on any picture. */
+    background: boolean;
+}
+
+export type EditOperation = CropOperation | RotateOperation | FlipOperation | ShapeOperation | TextOperation;
 
 export type EditKindName = EditOperation['kind'];
 
@@ -75,10 +89,11 @@ export const EDIT_KINDS: { [K in EditKindName]: EditKind<Extract<EditOperation, 
     rotate: ROTATE,
     flip: FLIP,
     shape: SHAPE,
+    text: TEXT,
 };
 
 /** The editor's tools, each a button of its tool strip. */
-export type ToolId = 'crop' | 'rotate' | ShapeOperation['shape'];
+export type ToolId = 'crop' | 'rotate' | ShapeOperation['shape'] | 'text';
 
 /** A tool of the editor: the edits it makes, its button (its name, its hint with the key) and its shortcut. */
 export interface EditorTool {
@@ -146,6 +161,14 @@ export const EDITOR_TOOLS: readonly EditorTool[] = [
         hint: $localize`Draw an ellipse. Hold Shift to draw a circle (O).`,
         icon: 'ellipse',
         key: 'O',
+    },
+    {
+        id: 'text',
+        kinds: ['text'],
+        label: $localize`Text`,
+        hint: $localize`Write on the picture: click where the text starts (T).`,
+        icon: 'text',
+        key: 'T',
     },
 ];
 

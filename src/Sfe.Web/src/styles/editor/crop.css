@@ -170,3 +170,24 @@
     cursor: crosshair;
     touch-action: none;
 }
+
+/* The text tool's layer: a click places a text box, drawn at the picture's scale in the text's font and colour. */
+.text-layer {
+    position: absolute;
+    inset: 0;
+    cursor: text;
+    touch-action: none;
+}
+.text-draft {
+    position: absolute;
+    min-width: 4ch;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 1px dashed rgb(255 255 255 / 0.85);
+    outline-offset: 4px;
+    background: rgb(0 0 0 / 0.15);
+    resize: none;
+    overflow: hidden;
+    white-space: pre;
+}

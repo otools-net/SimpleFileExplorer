@@ -152,6 +152,8 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    min-height: 32px; /* a finger's target, the label included */
+    cursor: pointer;
 }
 @media (pointer: coarse) {
     .draw-swatch {

@@ -43,6 +43,7 @@ import { TurnPanelComponent } from './turn-panel.component';
 import { DrawLayerComponent } from './draw-layer.component';
 import { DrawOptionsComponent } from './draw-options.component';
 import { DrawTool } from './draw-tool';
+import { TextLayerComponent } from './text-layer.component';
 import {
     EDITOR_TOOLS,
     EditOperation,
@@ -74,6 +75,7 @@ import {
         TurnPanelComponent,
         DrawOptionsComponent,
         DrawLayerComponent,
+        TextLayerComponent,
     ],
     host: { '(window:resize)': 'zoom.measure()' },
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -90,6 +92,7 @@ export class ImageEditorDialog {
     private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
     private readonly canvasHost = viewChild.required<ElementRef<HTMLElement>>('canvasHost');
     private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
+    private readonly textLayer = viewChild(TextLayerComponent);
 
     private readonly canvasReadable = canvasCheck();
     protected readonly tools = EDITOR_TOOLS;
@@ -335,6 +338,8 @@ export class ImageEditorDialog {
     /** The picture to save (a frame left on the stage is applied first); null when there is nothing to save. */
     private edited(): HTMLCanvasElement | null {
         if (!this.item() || !this.result || this.saving()) return null;
+        // A text still being typed is placed, a crop frame left on the picture is applied.
+        this.textLayer()?.commit();
         this.applyCrop();
         return this.operations().length ? this.result : null;
     }

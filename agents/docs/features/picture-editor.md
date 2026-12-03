@@ -27,6 +27,13 @@ api/editor/images`, `GET api/editor/images/access`). Tests: `EditorTests`, `imag
   canvas of its box's size × `devicePixelRatio` (not the picture's: a 6000 px photo would be 100 MB), scaled to
   picture pixels; the edit is emitted on the lift (`drawn` → `addEdit`), a click without a drag draws nothing but a
   pen dot. Shift: `constrain`.
+- **Text** (plan C.5): kind `text` (`text-edits.ts`: lines from a top-left point, `textBaseline` top, line height
+  1.25, the system's sans-serif at 600, no font downloaded; `background` = a box of the opposite tone, `isLight`).
+  `TextLayerComponent`: a press on `.text-layer` places the text being typed (`commit`) and opens a `<textarea>`
+  there, scaled to the screen (`font` from the picture's letters × the layer's scale), focused by an
+  `afterRenderEffect`; Ctrl+Enter or a blur places it, Esc drops it (`preventDefault`: the dialog's cancel doesn't
+  fire), every key stops at the box except Ctrl+S (placed, then saved). `edited()` commits it before a save. Text
+  size and background are `DrawTool`'s (`sfe.editor.textSize`, `textBackground`).
 - **Menu entry**: "Edit picture…" (`editPicture`, icon `edit`; was "Crop…", decision D7).
 - **What is sent is spooled to a file** of the work folder (`EditedImages.SpoolFolder`, `editor/`, `DeleteOnClose`),
   checked and copied from there, never held in memory whole (first audit #9, plan 6.2); saving over goes through

@@ -208,10 +208,12 @@ Desktop                                                  Phone
   the dialog spec, e2e drawing an arrow with a finger and checking a pixel of the saved copy.
   Done 2026-12-03: `shape-edits.ts`, `DrawTool`, `DrawLayerComponent`, `DrawOptionsComponent`; widths are shares of
   the picture's size (four), not pixels; the e2e reads a pixel of the result canvas, not of the saved copy.
-- [ ] **C.5 Text.** A click places a text box (a `<textarea>` over the picture, in the picture's scale); Enter adds a
+- [x] **C.5 Text.** A click places a text box (a `<textarea>` over the picture, in the picture's scale); Enter adds a
   line, Ctrl+Enter or a click outside places it, Esc drops it. Operation `text` (position, lines, size, colour,
   optional background) drawn with `fillText` in the system's sans-serif (no font downloaded). The editor's keys (C, R,
   P…) and the dialog's Esc stay out of the text box; the browser's own right click stays in it. Tests as C.4.
+  Done 2026-12-03: `text-edits.ts`, `TextLayerComponent`; the editor's keys moved to `editor-keys.ts` first
+  (refactoring commit). The e2e build's first try can fail on a stale static web asset; the tool's second try builds.
 - [ ] **C.6 Select, move, change, delete (D5).** The Select tool picks a shape or a text placed since the last crop /
   rotate (those fix what is under them): move it, drag its handles, change its colour or width in the options bar,
   edit a text by double click, Delete removes it; each change replaces its operation and is one Undo. Hit tests in
