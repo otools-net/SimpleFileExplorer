@@ -28,7 +28,12 @@ Taken by the owner on 2026-12-03:
 - **D5** Drawn shapes stay movable until the picture is saved or cropped / rotated (step C.6); before that step, a
   shape is only undone.
 - **D6** A library for the drawing layer (Konva) or our own canvas code: decided by the measurements of C.0, leaning
-  to our own code until C.6.
+  to our own code until C.6. **Decided 2026-12-03 (C.0): our own code** on the existing operations (`EDIT_KINDS`),
+  with `perfect-freehand` (MIT, 1.2.3, no dependencies, a few kB) for the pen's strokes only. Why not Konva (MIT,
+  10.12, ~150 kB minified): the editor is in the listing dialogs chunk, fetched after the first render of every
+  listing (bundle-size.md), and Konva would replace the edit model (a list of operations rendered from the
+  original) by its own scene graph. Lines, arrows, boxes, ellipses and text are a few canvas calls each; hit tests for
+  C.6 are distances to segments and boxes.
 - **D7** The menu entry "Crop…" becomes "Edit picture…"; the key E stays.
 - **D8** A button that opens the dialog picking where to copy or move is named "Copy to…" / "Move to…" (step D.1).
 - **D9** In the picture editor "Save a copy" is the default save, and asks where: the editor's folder or the
@@ -170,11 +175,12 @@ Desktop                                                  Phone
 
 ### Steps
 
-- [ ] **C.0 Library or own code (D6), half a session.** Measure, in the lazy editor chunk
+- [x] **C.0 Library or own code (D6), half a session.** Measure, in the lazy editor chunk
   ([bundle-size](bundle-size.md)): Konva (MIT; shapes, handles, hit tests, touch) and `perfect-freehand` (MIT, pen
   strokes only), against own code on the operations. A candidate must be MIT-like, work fully local, export at the
   picture's full size (not the screen's), and be testable with `fakeCanvases()`. Write the choice under Decisions.
   The steps below are written for own code; with a library C.4–C.6 keep their content, not their code.
+  Done 2026-12-03: own code, plus `perfect-freehand` for the pen (see Decisions).
 - [ ] **C.1 Room to grow.** Refactoring only, own commit: `image-editor.dialog.ts` is at 398 lines. The crop tool
   becomes its own component (frame, ratios, numbers), the dialog keeps the picture, the operations and the saves;
   `EditorTool` gets what a tool declares (its options component, whether it draws on the picture). Specs unchanged.
