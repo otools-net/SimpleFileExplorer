@@ -7,6 +7,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Change what you drew in the picture editor**: the select tool picks a shape or a text drawn since the last crop
+  or turn. Move it, reshape it by its handles, change its colour or size, change a text's words with a double click,
+  or delete it. Each change can be undone on its own.
 - **Text in the picture editor**: click where the text should start and type. Four sizes, the colours of the drawing
   tools, and a background box that keeps the text readable on any picture.
 - **Drawing in the picture editor**: a pen, lines, arrows, rectangles and ellipses, in any colour, in four widths, and

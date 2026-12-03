@@ -161,3 +161,9 @@
         height: 32px;
     }
 }
+
+.editor-options-hint {
+    align-self: center;
+    color: var(--stage-muted);
+    font-size: 13px;
+}

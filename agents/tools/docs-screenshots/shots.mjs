@@ -451,6 +451,16 @@ const scenes = {
         await b.shot(OUT + 'image-editor-text.png');
         await b.click('[data-tool="text"]');
         await sleep(600);
+        // Select: the arrow picked, its box and its two handles shown.
+        await b.click('[data-tool="select"]');
+        await sleep(300);
+        const selectBox = await b.rect('.select-layer');
+        const onArrow = [selectBox.x + selectBox.width * 0.265, selectBox.y + selectBox.height * 0.65];
+        await b.mouse('mouseMoved', ...onArrow);
+        await b.mouse('mousePressed', ...onArrow);
+        await b.mouse('mouseReleased', ...onArrow);
+        await sleep(500);
+        await b.shot(OUT + 'image-editor-select.png');
         await b.close();
         // A phone: the picture, then the tool's options and the tools within reach of a thumb.
         const phone = await session({ width: 390, height: 844, mobile: true });
@@ -789,7 +799,7 @@ const scenes = {
         // A phone: the bar on one line, the count short, the buttons that don't fit in its "⋯" menu.
         const phone = await session({ width: 390, height: 844, mobile: true });
         await phone.open('?path=Photos');
-        await phone.eval(`document.querySelector('.select-box input').click(); 1`);
+        await phone.eval(`document.querySelector('.selection-box input').click(); 1`);
         await sleep(400);
         await phone.clickText('.selection-bar button', 'Select all');
         await phone.click('.selection-bar > .overflow-more.shown');
@@ -1153,7 +1163,7 @@ const scenes = {
         await b.key('Escape', 'Escape', 27);
         await sleep(400);
         // A folder and a file selected: the bar counts both and offers what applies.
-        await b.realClick('.folder-item[data-path="Photos/2025 Mountains"] .select-box input');
+        await b.realClick('.folder-item[data-path="Photos/2025 Mountains"] .selection-box input');
         await b.realClick('input[aria-label="Select “Sunrise.jpg”"]');
         await sleep(600);
         await b.shot(OUT + 'selection-folders.png');

@@ -45,6 +45,7 @@ window scrolls. **Fit** (or the 0 key) makes the whole picture fit the window ag
 | **Undo** | Ctrl+Z | Takes the last edit back. Its hint names the edit |
 | **Redo** | Ctrl+Y or Ctrl+Shift+Z | Makes again the edit that Undo took back, until you make a new edit |
 | −, +, **Fit** | −, +, 0 | Zooms out, zooms in, or fits the picture to the window |
+| **Delete** (select tool) | Delete | Takes the selected shape or text out of the picture |
 | **Save** | Ctrl+S | Saves the result over the original (when you may: see below) |
 | **Save a copy** | Ctrl+S, or Ctrl+Shift+S beside **Save** | Saves the result as a new file |
 | × | Esc | Closes the editor |
@@ -91,6 +92,23 @@ of the picture's size, like the line widths) and **Background**: a box behind th
 black behind light text, so that the text can be read on any picture. Background is on at first.
 
 ![A text being written on a picture](../images/image-editor-text.png)
+
+## Changing what you drew
+
+**Select** (the V key) picks a shape or a text that you drew since the last crop, turn or flip. Click or tap it: a
+dashed box shows around it. A crop, a turn or a flip makes what was drawn before it part of the picture, so it can't
+be selected any more.
+
+- Drag it to move it.
+- Drag one of its round handles to reshape it: the ends of a line or an arrow, two corners of a rectangle or an
+  ellipse. A pen stroke and a text have no handles: they only move.
+- Pick another colour, width or size in the options bar to change it.
+- Double-click a text to change what it says, in the text box. Esc leaves it as it was, and an empty box deletes it.
+- **Delete** in the options bar, or the Delete key, takes it out of the picture.
+
+Each change is one step that **Undo** takes back, and its hint names it ("Undo: Arrow moved").
+
+![An arrow selected, with its handles](../images/image-editor-select.png)
 
 ## Saving over the original
 

@@ -214,10 +214,12 @@ Desktop                                                  Phone
   P…) and the dialog's Esc stay out of the text box; the browser's own right click stays in it. Tests as C.4.
   Done 2026-12-03: `text-edits.ts`, `TextLayerComponent`; the editor's keys moved to `editor-keys.ts` first
   (refactoring commit). The e2e build's first try can fail on a stale static web asset; the tool's second try builds.
-- [ ] **C.6 Select, move, change, delete (D5).** The Select tool picks a shape or a text placed since the last crop /
+- [x] **C.6 Select, move, change, delete (D5).** The Select tool picks a shape or a text placed since the last crop /
   rotate (those fix what is under them): move it, drag its handles, change its colour or width in the options bar,
   edit a text by double click, Delete removes it; each change replaces its operation and is one Undo. Hit tests in
   picture pixels with a tolerance that grows on touch screens.
+  Done 2026-12-03: `selection.ts`, `EditorSelection`, `SelectLayerComponent`; the history became snapshots;
+  the pinch moved into `EditorZoom` first (refactoring commit).
 - [ ] **C.7 Finish.** User docs rewritten whole (`picture-editor.md`: the layout, each tool, the keys table, new
   screenshots through the docs-screenshots scenes), the feature note brought up to date, a11y pass (`a11y.spec.ts`:
   the tool strip is a `toolbar` with `aria-pressed`, every option labelled, everything reachable by keys), the

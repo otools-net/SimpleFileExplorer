@@ -6,6 +6,7 @@ import {
     DestroyRef,
     ElementRef,
     inject,
+    Injector,
     signal,
     viewChild,
 } from '@angular/core';
@@ -43,6 +44,8 @@ import { DrawLayerComponent } from './draw-layer.component';
 import { DrawOptionsComponent } from './draw-options.component';
 import { DrawTool } from './draw-tool';
 import { TextLayerComponent } from './text-layer.component';
+import { SelectLayerComponent } from './select-layer.component';
+import { EditorSelection } from './editor-selection';
 import {
     EDITOR_TOOLS,
     EditOperation,
@@ -75,6 +78,7 @@ import {
         DrawOptionsComponent,
         DrawLayerComponent,
         TextLayerComponent,
+        SelectLayerComponent,
     ],
     host: { '(window:resize)': 'zoom.measure()' },
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -87,6 +91,7 @@ export class ImageEditorDialog {
     private readonly toasts = inject(ToastService);
     private readonly loadPicture = inject(PICTURE_LOADER);
     private readonly destroyRef = inject(DestroyRef);
+    private readonly injector = inject(Injector);
 
     private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
     private readonly canvasHost = viewChild.required<ElementRef<HTMLElement>>('canvasHost');
@@ -118,6 +123,16 @@ export class ImageEditorDialog {
         const tool = this.activeTool();
         return isShapeTool(tool) ? tool : null;
     });
+    /** The select tool: the edit picked, and its changes. */
+    protected readonly selection = new EditorSelection({
+        history: this.history,
+        drawTool: this.drawTool,
+        size: () => this.size(),
+        render: (hidden) => this.render(hidden),
+        useTool: (tool) => this.useTool(tool),
+        // The text tool's box exists once the tool is shown.
+        editText: (text) => afterNextRender(() => this.textLayer()?.edit(text), { injector: this.injector }),
+    });
     /** The crop frame, its ratio and its numbers. */
     protected readonly cropTool = new CropTool({ size: () => this.size(), active: () => this.activeTool() === 'crop' });
     protected readonly saving = signal(false);
@@ -144,6 +159,7 @@ export class ImageEditorDialog {
         zoomOut: () => this.zoom.zoomOut(),
         fit: () => this.zoom.fit(),
         useTool: (tool) => this.useTool(tool),
+        deleteSelected: () => this.activeTool() === 'select' && this.selection.delete(),
     };
     /** The crop frame leaves part of the picture out: Save applies it first. */
     protected readonly pendingCrop = this.cropTool.pending;
@@ -182,6 +198,7 @@ export class ImageEditorDialog {
         this.picture.set(null);
         this.error.set(null);
         this.history.clear();
+        this.selection.clear();
         this.zoom.fit();
         this.size.set({ width: 0, height: 0 });
         this.activeTool.set('crop');
@@ -223,16 +240,19 @@ export class ImageEditorDialog {
 
     protected useTool(tool: ToolId): void {
         this.activeTool.set(tool);
+        if (tool !== 'select') this.selection.selected.set(null);
         this.cropTool.frameAll();
     }
 
     /** Back to the picture before the last edit. */
     protected undo(): void {
+        this.selection.clear();
         if (this.history.undo()) this.render();
     }
 
     /** The last edit taken back by Undo, made again. */
     protected redo(): void {
+        this.selection.clear();
         if (this.history.redo()) this.render();
     }
 
@@ -348,20 +368,27 @@ export class ImageEditorDialog {
     }
 
     /** Draws the original with the edits, puts it on the stage, and frames the whole result. */
-    private render(): void {
+    /**
+     * Draws the original with the edits (without the one at `hidden`: being dragged or changed) and puts it on the
+     * stage. When the picture's size changes, the crop frame is around the whole result and the picture fits again.
+     */
+    protected render(hidden?: number): void {
         const picture = this.picture();
         if (!picture) return;
         const original = { width: picture.naturalWidth, height: picture.naturalHeight };
+        const shown = this.operations().filter((_, index) => index !== hidden);
         try {
-            this.result = renderEdits(picture, original, this.operations());
+            this.result = renderEdits(picture, original, shown);
         } catch (error) {
             this.error.set((error as Error).message);
             return;
         }
         this.canvasHost().nativeElement.replaceChildren(this.result);
-        this.size.set(editedSize(original, this.operations()));
+        const size = editedSize(original, this.operations());
+        const before = this.size();
+        if (size.width === before.width && size.height === before.height) return;
+        this.size.set(size);
         this.cropTool.frameAll();
-        // A new size: the picture fits the stage again.
         this.zoom.fit();
         this.zoom.measure();
     }

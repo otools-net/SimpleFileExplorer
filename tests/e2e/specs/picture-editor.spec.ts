@@ -79,4 +79,43 @@ test.describe('picture editor', () => {
         await expect(editor.locator('button[aria-label="Undo"]')).toHaveAttribute('title', /Text “Summit”/);
         await expect(editor).toBeVisible();
     });
+
+    test('a box drawn is selected, moved and deleted with the select tool', async ({ page, scratch }) => {
+        await openFolder(page, scratch);
+        await tapWhenSettled(page, item(page, `${scratch}/A.jpg`).locator('.item-menu-button'));
+        await page.locator('.item-menu[role="menu"] [data-entry="editPicture"]').tap();
+        const editor = page.locator('dialog.image-editor[open]');
+        await expect(editor.locator('.editor-canvas canvas')).toBeAttached();
+        const undo = editor.locator('button[aria-label="Undo"]');
+        const dragOn = async (selector: string, from: [number, number], to: [number, number]) => {
+            const box = (await editor.locator(selector).boundingBox())!;
+            const at = ([x, y]: [number, number]) => [box.x + box.width * x, box.y + box.height * y] as const;
+            await page.mouse.move(...at(from));
+            await page.mouse.down();
+            await page.mouse.move(...at([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]), { steps: 4 });
+            await page.mouse.move(...at(to), { steps: 4 });
+            await page.mouse.up();
+        };
+
+        await editor.locator('[data-tool="rect"]').tap();
+        await dragOn('.draw-layer', [0.3, 0.3], [0.6, 0.6]);
+        await expect(undo).toHaveAttribute('title', /Rectangle/);
+
+        await editor.locator('[data-tool="select"]').tap();
+        // Picked on its outline (an empty box is picked by its lines): its dashed box shows around it.
+        await dragOn('.select-layer', [0.45, 0.3], [0.45, 0.3]);
+        const picture = (await editor.locator('.select-layer').boundingBox())!;
+        const before = (await editor.locator('.selection-box').boundingBox())!;
+        expect(before.height / picture.height).toBeGreaterThan(0.25);
+        // Dragged by its outline, a tenth of the picture down: the box follows.
+        await dragOn('.select-layer', [0.45, 0.3], [0.55, 0.4]);
+        await expect(undo).toHaveAttribute('title', /Rectangle moved/);
+        const after = (await editor.locator('.selection-box').boundingBox())!;
+        expect((after.y - before.y) / picture.height).toBeCloseTo(0.1, 1);
+        expect((after.x - before.x) / picture.width).toBeCloseTo(0.1, 1);
+
+        await editor.getByRole('button', { name: 'Delete' }).tap();
+        await expect(undo).toHaveAttribute('title', /Rectangle deleted/);
+        await expect(editor.locator('.selection-box')).toHaveCount(0);
+    });
 });

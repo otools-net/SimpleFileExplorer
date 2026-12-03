@@ -18,12 +18,14 @@ export interface EditorKeyActions {
     zoomOut(): void;
     fit(): void;
     useTool(tool: ToolId): void;
+    /** Delete or Backspace: the edit selected goes; false when none is. */
+    deleteSelected(): boolean;
 }
 
 /**
  * Runs the editor's shortcut for `event`: Ctrl+S saves, Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes, Enter applies a
- * crop, and alone (not in a field): + − 0 zoom, X turns the crop's ratio round, a tool's letter picks it. Returns
- * whether the key was used; the event is left as it is otherwise.
+ * crop, and alone (not in a field): + − 0 zoom, X turns the crop's ratio round, Delete takes the edit selected out, a
+ * tool's letter picks it. Returns whether the key was used; the event is left as it is otherwise.
  */
 export function runEditorKey(event: KeyboardEvent, actions: EditorKeyActions): boolean {
     const target = event.target as Element;
@@ -47,6 +49,7 @@ function letterKey(key: string, actions: EditorKeyActions): boolean {
     else if (key === '-' || key === '−') actions.zoomOut();
     else if (key === '0') actions.fit();
     else if (key === 'x' && actions.canFlipAspect()) actions.flipAspect();
+    else if (key === 'delete' || key === 'backspace') return actions.deleteSelected();
     else {
         const tool = EDITOR_TOOLS.find((each) => each.key.toLowerCase() === key);
         if (!tool) return false;

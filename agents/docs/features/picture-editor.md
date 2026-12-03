@@ -9,8 +9,9 @@ api/editor/images`, `GET api/editor/images/access`). Tests: `EditorTests`, `imag
   areas bar / options / tools + stage / status (`styles/editor/layout.css`); ≤ 640 px: bar / stage / options / tools,
   no status bar. The options bar shows the active tool's options (`sfe-crop-panel` for crop: a ratio picker opening
   `.aspect-menu` with the `.aspect-choice` radios, always in the DOM, `hidden` when shut; it opens upwards on phones).
-- **Undo / Redo**: `EditHistory` (`edit-history.ts`): `add` clears what Redo would bring back; the hints name the
-  edit (`undoHint`, `redoHint`). Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z.
+- **Undo / Redo**: `EditHistory` (`edit-history.ts`) keeps snapshots of the list of edits, each with its name: `add`
+  an edit, or `replace(index, edit | null, label)` one (moved, changed, deleted); a new change clears what Redo would
+  bring back; the hints name the change (`undoHint`, `redoHint`). Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z.
 - **Zoom**: `EditorZoom` (`editor-zoom.ts`): `level` null = fit (CSS `max-width/height: calc(100cq… - 32px)` on the
   canvas, the stage a size container), else the picture's box in px (`.editor-stage.zoomed`, the stage scrolls). The
   fit level is measured from the stage (skipped while it has no size: jsdom, hidden); every render fits again. −, +, 0,
@@ -34,6 +35,14 @@ api/editor/images`, `GET api/editor/images/access`). Tests: `EditorTests`, `imag
   `afterRenderEffect`; Ctrl+Enter or a blur places it, Esc drops it (`preventDefault`: the dialog's cancel doesn't
   fire), every key stops at the box except Ctrl+S (placed, then saved). `edited()` commits it before a save. Text
   size and background are `DrawTool`'s (`sfe.editor.textSize`, `textBackground`).
+- **Select** (plan C.6, decision D5): `selection.ts` (pure: `firstMovable` = after the last crop / rotate / flip,
+  `hitTest` topmost first with a reach of 6 screen px, 16 for a finger, `boundsOf`, `moved`, `handlesOf`: a line's
+  ends or a box's two corners, none for pen or text), `EditorSelection` (state and the history steps: dropped,
+  `restyle` from the options bar's `changed`, `delete`, text changed through the text tool: `editText` → the text
+  layer's `edit`, then `textWritten` / `cleared` / `dropped`), `SelectLayerComponent` (a press selects; a drag past
+  3 px emits `grabbed` so the dialog renders without the edit (`render(hidden)`), previews it on its canvas, emits
+  `dropped` on the lift). Handles work only on the edit already selected. Selecting adopts its colour and width
+  (`DrawTool.adopt`). `render` resets the crop frame and the zoom only when the picture's size changed.
 - **Menu entry**: "Edit picture…" (`editPicture`, icon `edit`; was "Crop…", decision D7).
 - **What is sent is spooled to a file** of the work folder (`EditedImages.SpoolFolder`, `editor/`, `DeleteOnClose`),
   checked and copied from there, never held in memory whole (first audit #9, plan 6.2); saving over goes through

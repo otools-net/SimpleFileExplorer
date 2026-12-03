@@ -1102,6 +1102,7 @@
         <note category="location">src/app/access/space-groups.component.html:87,88</note>
         <note category="location">src/app/access/space-members.component.html:109</note>
         <note category="location">src/app/access/spaces-page.component.html:59,60</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:113,114</note>
         <note category="location">src/app/files/deleting/delete.dialog.ts:66</note>
         <note category="location">src/app/library/selection-bar.component.html:72,73</note>
         <note category="location">src/app/sync/sync-jobs.component.html:126,127</note>
@@ -9646,7 +9647,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4531310590867542081">
       <notes>
-        <note category="location">src/app/editor/draw-options.component.html:42,43</note>
+        <note category="location">src/app/editor/draw-options.component.html:46,47</note>
       </notes>
       <segment>
         <source>Background</source>
@@ -9654,7 +9655,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1632138162683568461">
       <notes>
-        <note category="location">src/app/editor/draw-options.component.html:64,65</note>
+        <note category="location">src/app/editor/draw-options.component.html:68,69</note>
       </notes>
       <segment>
         <source>Fill</source>
@@ -9662,7 +9663,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8621747926428260404">
       <notes>
-        <note category="location">src/app/editor/draw-options.component.ts:26</note>
+        <note category="location">src/app/editor/draw-options.component.ts:28</note>
         <note category="location">src/app/tags/tag-editor.dialog.html:71,72</note>
         <note category="location">src/app/tags/tag-editor.dialog.html:72</note>
       </notes>
@@ -9672,7 +9673,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8104216394746677791">
       <notes>
-        <note category="location">src/app/editor/draw-options.component.ts:27</note>
+        <note category="location">src/app/editor/draw-options.component.ts:29</note>
       </notes>
       <segment>
         <source>Another colour</source>
@@ -9680,7 +9681,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4717209058677074131">
       <notes>
-        <note category="location">src/app/editor/draw-options.component.ts:28</note>
+        <note category="location">src/app/editor/draw-options.component.ts:30</note>
       </notes>
       <segment>
         <source>Line width</source>
@@ -9688,7 +9689,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4547376068759243702">
       <notes>
-        <note category="location">src/app/editor/draw-options.component.ts:29</note>
+        <note category="location">src/app/editor/draw-options.component.ts:31</note>
         <note category="location">src/app/settings/tabs/appearance-settings.ts:109</note>
         <note category="location">src/app/settings/tabs/appearance-settings.ts:166</note>
       </notes>
@@ -10129,9 +10130,25 @@ Space “Holiday photos”
         <source>Crop to <ph id="0" equiv="width" disp="rect.width"/> × <ph id="1" equiv="height" disp="rect.height"/></source>
       </segment>
     </unit>
-    <unit id="2184922477427494351">
+    <unit id="3797570084942068182">
       <notes>
         <note category="location">src/app/editor/edits.ts:112</note>
+      </notes>
+      <segment>
+        <source>Select</source>
+      </segment>
+    </unit>
+    <unit id="8324803235964480534">
+      <notes>
+        <note category="location">src/app/editor/edits.ts:113</note>
+      </notes>
+      <segment>
+        <source>Select a shape or a text drawn since the last crop or turn, to move it, change it or delete it (V).</source>
+      </segment>
+    </unit>
+    <unit id="2184922477427494351">
+      <notes>
+        <note category="location">src/app/editor/edits.ts:121</note>
       </notes>
       <segment>
         <source>Crop</source>
@@ -10139,7 +10156,7 @@ Space “Holiday photos”
     </unit>
     <unit id="988483223797524765">
       <notes>
-        <note category="location">src/app/editor/edits.ts:113</note>
+        <note category="location">src/app/editor/edits.ts:122</note>
       </notes>
       <segment>
         <source>Crop the picture (C).</source>
@@ -10147,7 +10164,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7852556881136407687">
       <notes>
-        <note category="location">src/app/editor/edits.ts:120</note>
+        <note category="location">src/app/editor/edits.ts:129</note>
       </notes>
       <segment>
         <source>Rotate and flip</source>
@@ -10155,7 +10172,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1695882103857625461">
       <notes>
-        <note category="location">src/app/editor/edits.ts:121</note>
+        <note category="location">src/app/editor/edits.ts:130</note>
       </notes>
       <segment>
         <source>Turn the picture a quarter turn, or mirror it (R).</source>
@@ -10163,7 +10180,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4547808938813895333">
       <notes>
-        <note category="location">src/app/editor/edits.ts:128</note>
+        <note category="location">src/app/editor/edits.ts:137</note>
       </notes>
       <segment>
         <source>Pen</source>
@@ -10171,7 +10188,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7508304240612717575">
       <notes>
-        <note category="location">src/app/editor/edits.ts:129</note>
+        <note category="location">src/app/editor/edits.ts:138</note>
       </notes>
       <segment>
         <source>Draw freely on the picture (P).</source>
@@ -10179,7 +10196,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8543119714580512727">
       <notes>
-        <note category="location">src/app/editor/edits.ts:136</note>
+        <note category="location">src/app/editor/edits.ts:145</note>
         <note category="location">src/app/editor/shape-edits.ts:24</note>
       </notes>
       <segment>
@@ -10188,7 +10205,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4297928116818566776">
       <notes>
-        <note category="location">src/app/editor/edits.ts:137</note>
+        <note category="location">src/app/editor/edits.ts:146</note>
       </notes>
       <segment>
         <source>Draw a straight line. Hold Shift to keep it at a multiple of 45° (L).</source>
@@ -10196,7 +10213,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6565791317520947983">
       <notes>
-        <note category="location">src/app/editor/edits.ts:144</note>
+        <note category="location">src/app/editor/edits.ts:153</note>
         <note category="location">src/app/editor/shape-edits.ts:25</note>
       </notes>
       <segment>
@@ -10205,7 +10222,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1108294811755022682">
       <notes>
-        <note category="location">src/app/editor/edits.ts:145</note>
+        <note category="location">src/app/editor/edits.ts:154</note>
       </notes>
       <segment>
         <source>Draw an arrow, from where it starts to where it points. Hold Shift to keep it straight (A).</source>
@@ -10213,7 +10230,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6984675258712446825">
       <notes>
-        <note category="location">src/app/editor/edits.ts:152</note>
+        <note category="location">src/app/editor/edits.ts:161</note>
         <note category="location">src/app/editor/shape-edits.ts:26</note>
       </notes>
       <segment>
@@ -10222,7 +10239,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3144422361733034192">
       <notes>
-        <note category="location">src/app/editor/edits.ts:153</note>
+        <note category="location">src/app/editor/edits.ts:162</note>
       </notes>
       <segment>
         <source>Draw a rectangle. Hold Shift to draw a square (B).</source>
@@ -10230,7 +10247,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8917972192085102885">
       <notes>
-        <note category="location">src/app/editor/edits.ts:160</note>
+        <note category="location">src/app/editor/edits.ts:169</note>
         <note category="location">src/app/editor/shape-edits.ts:27</note>
       </notes>
       <segment>
@@ -10239,7 +10256,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6689778615049658564">
       <notes>
-        <note category="location">src/app/editor/edits.ts:161</note>
+        <note category="location">src/app/editor/edits.ts:170</note>
       </notes>
       <segment>
         <source>Draw an ellipse. Hold Shift to draw a circle (O).</source>
@@ -10247,7 +10264,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6162693758764653365">
       <notes>
-        <note category="location">src/app/editor/edits.ts:168</note>
+        <note category="location">src/app/editor/edits.ts:177</note>
         <note category="location">src/app/formats/formats.ts:90</note>
         <note category="location">src/app/formats/formats.ts:101</note>
         <note category="location">src/app/formats/text/text-view.component.html:5</note>
@@ -10260,7 +10277,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6196858018589045479">
       <notes>
-        <note category="location">src/app/editor/edits.ts:169</note>
+        <note category="location">src/app/editor/edits.ts:178</note>
       </notes>
       <segment>
         <source>Write on the picture: click where the text starts (T).</source>
@@ -10268,7 +10285,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8746519276533221521">
       <notes>
-        <note category="location">src/app/editor/edits.ts:200</note>
+        <note category="location">src/app/editor/edits.ts:209</note>
       </notes>
       <segment>
         <source>This browser can&apos;t edit a picture of <ph id="0" equiv="width" disp="size.width"/> × <ph id="1" equiv="height" disp="size.height"/> pixels.</source>
@@ -10338,9 +10355,25 @@ Space “Holiday photos”
         <source>Close</source>
       </segment>
     </unit>
+    <unit id="2612095758312308078">
+      <notes>
+        <note category="location">src/app/editor/image-editor.dialog.html:109,110</note>
+      </notes>
+      <segment>
+        <source>Take the selected shape or text out of the picture (Delete).</source>
+      </segment>
+    </unit>
+    <unit id="8734673514746231345">
+      <notes>
+        <note category="location">src/app/editor/image-editor.dialog.html:117,118</note>
+      </notes>
+      <segment>
+        <source>Click a shape or a text drawn since the last crop or turn to move it, change it or delete it.</source>
+      </segment>
+    </unit>
     <unit id="1684734235599362204">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:103</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:122</note>
       </notes>
       <segment>
         <source>Tools</source>
@@ -10348,7 +10381,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5332007597191952376">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:124,125</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:143</note>
       </notes>
       <segment>
         <source>Loading the picture…</source>
@@ -10356,7 +10389,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2304370440227010473">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:148,149</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:184,185</note>
       </notes>
       <segment>
         <source>Zoom out (−).</source>
@@ -10364,7 +10397,7 @@ Space “Holiday photos”
     </unit>
     <unit id="944767796496567082">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:150,151</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:186,187</note>
       </notes>
       <segment>
         <source>Zoom out</source>
@@ -10372,7 +10405,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1939052369714531370">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:161,162</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:197,198</note>
       </notes>
       <segment>
         <source>Zoom in (+).</source>
@@ -10380,7 +10413,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6500061599200357251">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:164</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:199,200</note>
       </notes>
       <segment>
         <source>Zoom in</source>
@@ -10388,7 +10421,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1274713567238651239">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:173,174</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:209,210</note>
       </notes>
       <segment>
         <source>Make the whole picture fit the window (0).</source>
@@ -10396,10 +10429,34 @@ Space “Holiday photos”
     </unit>
     <unit id="3369331556227169824">
       <notes>
-        <note category="location">src/app/editor/image-editor.dialog.html:178,179</note>
+        <note category="location">src/app/editor/image-editor.dialog.html:214,215</note>
       </notes>
       <segment>
         <source>Fit</source>
+      </segment>
+    </unit>
+    <unit id="1367110518705475999">
+      <notes>
+        <note category="location">src/app/editor/selection.ts:111</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="edit" disp="edit"/> moved</source>
+      </segment>
+    </unit>
+    <unit id="4119389067108737388">
+      <notes>
+        <note category="location">src/app/editor/selection.ts:112</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="edit" disp="edit"/> deleted</source>
+      </segment>
+    </unit>
+    <unit id="9036316983093357564">
+      <notes>
+        <note category="location">src/app/editor/selection.ts:113</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="edit" disp="edit"/> changed</source>
       </segment>
     </unit>
     <unit id="6239276262538810115">
@@ -10420,7 +10477,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2052709075905405105">
       <notes>
-        <note category="location">src/app/editor/text-layer.component.ts:64</note>
+        <note category="location">src/app/editor/text-layer.component.ts:69</note>
       </notes>
       <segment>
         <source>Text to write on the picture</source>

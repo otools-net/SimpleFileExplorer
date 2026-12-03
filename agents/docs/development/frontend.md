@@ -20,6 +20,9 @@ Code: `src/Sfe.Web/src/app/`, styles in `src/Sfe.Web/src/styles/`. Build mechani
 - Styling is global CSS in `src/styles/` by class name (`styles.css` imports one partial per area), no component
   styles; hosts carry the classes (`host: { class: 'tile' }`, attribute selectors like `article[sfeFileTile]`) so the
   DOM and the CSS stay as they were.
+- **A new class name may already be taken**: every stylesheet is global, so a short name collides (the editor's
+  `.select-box` took the listing's check box rules in `selection.css`: an opaque box, placed wrong). Grep
+  `src/styles/` for a new name first, or prefix it with its area (`selection-box`, `audio-…`, `draw-…`).
 - A `select` gets the app's look from `base/page.css` (border, `--surface-2`, ~32 px like a small button); an area
   styles its own over it (forms, toolbars, the sort box). Never leave one with the browser's box: it stood out beside
   the buttons of a row (folder rules, 2026-11-23).

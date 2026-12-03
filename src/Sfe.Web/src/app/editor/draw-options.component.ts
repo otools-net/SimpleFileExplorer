@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { COLOURS, DrawTool, SIZES, TEXT_SIZES } from './draw-tool';
 import { ShapeOperation } from './edits';
 
@@ -17,6 +17,8 @@ export class DrawOptionsComponent {
     readonly tool = input.required<DrawTool>();
     /** The drawing tool in use: a shape, or text. */
     readonly shape = input.required<ShapeOperation['shape'] | 'text'>();
+    /** A choice was made (the select tool applies it to the edit selected). */
+    readonly changed = output<void>();
 
     protected readonly colours = COLOURS;
     protected readonly sizes = SIZES;
@@ -28,6 +30,12 @@ export class DrawOptionsComponent {
         width: $localize`Line width`,
         textSize: $localize`Text size`,
     };
+
+    /** Runs `change` on the tool, then says so. */
+    protected set(change: (tool: DrawTool) => void): void {
+        change(this.tool());
+        this.changed.emit();
+    }
 
     protected valueOf(event: Event): string {
         return (event.target as HTMLInputElement).value;

@@ -8,7 +8,7 @@
             [attr.aria-checked]="tool().colour() === colour.value"
             [attr.aria-label]="colour.label()"
             [title]="colour.label()"
-            (click)="tool().setColour(colour.value)"
+            (click)="set((tool) => tool.setColour(colour.value))"
         ></button>
     }
     <label class="draw-picker" [title]="texts.other">
@@ -16,7 +16,7 @@
             type="color"
             [value]="tool().colour()"
             [attr.aria-label]="texts.other"
-            (input)="tool().setColour(valueOf($event))"
+            (input)="set((tool) => tool.setColour(valueOf($event)))"
         />
     </label>
 </div>
@@ -32,13 +32,17 @@
                 [attr.aria-label]="size.label()"
                 [title]="size.label()"
                 [style.font-size.px]="11 + $index * 3"
-                (click)="tool().setTextSize($index)"
+                (click)="set((tool) => tool.setTextSize($index))"
                 >A</button
             >
         }
     </div>
     <label class="draw-fill">
-        <input type="checkbox" [checked]="tool().background()" (change)="tool().setBackground(checked($event))" />
+        <input
+            type="checkbox"
+            [checked]="tool().background()"
+            (change)="set((tool) => tool.setBackground(checked($event)))"
+        />
         <span i18n>Background</span>
     </label>
 } @else {
@@ -52,7 +56,7 @@
                 [attr.aria-checked]="tool().size() === $index"
                 [attr.aria-label]="size.label()"
                 [title]="size.label()"
-                (click)="tool().setSize($index)"
+                (click)="set((tool) => tool.setSize($index))"
             >
                 <span [style.height.px]="2 + $index * 3" [style.background]="tool().colour()"></span>
             </button>
@@ -60,7 +64,7 @@
     </div>
     @if (boxed()) {
         <label class="draw-fill">
-            <input type="checkbox" [checked]="tool().fill()" (change)="tool().setFill(checked($event))" />
+            <input type="checkbox" [checked]="tool().fill()" (change)="set((tool) => tool.setFill(checked($event)))" />
             <span i18n>Fill</span>
         </label>
     }

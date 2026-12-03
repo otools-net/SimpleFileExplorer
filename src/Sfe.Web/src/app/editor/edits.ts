@@ -93,7 +93,7 @@ export const EDIT_KINDS: { [K in EditKindName]: EditKind<Extract<EditOperation, 
 };
 
 /** The editor's tools, each a button of its tool strip. */
-export type ToolId = 'crop' | 'rotate' | ShapeOperation['shape'] | 'text';
+export type ToolId = 'select' | 'crop' | 'rotate' | ShapeOperation['shape'] | 'text';
 
 /** A tool of the editor: the edits it makes, its button (its name, its hint with the key) and its shortcut. */
 export interface EditorTool {
@@ -106,6 +106,15 @@ export interface EditorTool {
 }
 
 export const EDITOR_TOOLS: readonly EditorTool[] = [
+    {
+        id: 'select',
+        kinds: [],
+        label: $localize`Select`,
+        hint: $localize`Select a shape or a text drawn since the last crop or turn, to move it, change it or \
+delete it (V).`,
+        icon: 'select',
+        key: 'V',
+    },
     {
         id: 'crop',
         kinds: ['crop'],

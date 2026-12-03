@@ -96,8 +96,27 @@
         } @else if (shapeTool(); as shape) {
         <sfe-draw-options [tool]="drawTool" [shape]="shape" />
         } @else if (activeTool() === 'text') {
-        <sfe-draw-options [tool]="drawTool" shape="text" />
-        }
+        <sfe-draw-options [tool]="drawTool" shape="text" (changed)="selection.restyle()" />
+        } @else if (activeTool() === 'select') { @if (selection.operation(); as selected) {
+        <sfe-draw-options
+            [tool]="drawTool"
+            [shape]="selected.kind === 'text' ? 'text' : selected.shape"
+            (changed)="selection.restyle()"
+        />
+        <button
+            type="button"
+            class="button small editor-option-button"
+            title="Take the selected shape or text out of the picture (Delete)."
+            i18n-title
+            (click)="selection.delete()"
+        >
+            <svg sfeIcon="trash"></svg><span i18n>Delete</span>
+        </button>
+        } @else {
+        <span class="editor-options-hint" i18n
+            >Click a shape or a text drawn since the last crop or turn to move it, change it or delete it.</span
+        >
+        } }
     </div>
     <!-- The tools, in a column at the left (a row at the bottom on phones). -->
     <div class="editor-tools" role="toolbar" aria-label="Tools" i18n-aria-label aria-orientation="vertical">
@@ -135,7 +154,24 @@
             } @else if (picture() && shapeTool(); as shape) {
             <sfe-draw-layer [tool]="drawTool" [shape]="shape" [size]="size()" (drawn)="addEdit($event)" />
             } @else if (picture() && activeTool() === 'text') {
-            <sfe-text-layer [tool]="drawTool" [size]="size()" (written)="addEdit($event)" />
+            <sfe-text-layer
+                [tool]="drawTool"
+                [size]="size()"
+                (written)="selection.textWritten($event) || addEdit($event)"
+                (cleared)="selection.textWritten(null)"
+                (dropped)="selection.textDropped()"
+            />
+            } @else if (picture() && activeTool() === 'select') {
+            <sfe-select-layer
+                [operations]="operations()"
+                [from]="selection.from()"
+                [size]="size()"
+                [selected]="selection.selected()"
+                (selectedChange)="selection.select($event)"
+                (grabbed)="render($event)"
+                (dropped)="selection.dropped($event.index, $event.operation, $event.change)"
+                (editText)="selection.editText($event)"
+            />
             }
         </div>
     </div>

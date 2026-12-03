@@ -98,6 +98,26 @@ export class DrawTool {
         };
     }
 
+    /** The choices of an edit already drawn, made the current ones (it was selected): its colour, width, fill... */
+    adopt(operation: ShapeOperation | TextOperation, picture: Size): void {
+        this.setColour(operation.colour);
+        if (operation.kind === 'text') {
+            this.setTextSize(nearest(TEXT_SIZES, picture, operation.size));
+            this.setBackground(operation.background);
+        } else {
+            this.setSize(nearest(SIZES, picture, operation.width));
+            if (operation.shape === 'rect' || operation.shape === 'ellipse') this.setFill(operation.fill);
+        }
+    }
+
+    /** `operation` with the current choices: the colour and the width or size; the fill or background. */
+    restyle<T extends ShapeOperation | TextOperation>(operation: T, picture: Size): T {
+        if (operation.kind === 'text')
+            return { ...operation, colour: this.colour(), size: this.letters(picture), background: this.background() };
+        const boxed = operation.shape === 'rect' || operation.shape === 'ellipse';
+        return { ...operation, colour: this.colour(), width: this.width(picture), fill: boxed && this.fill() };
+    }
+
     /** The width of a line on a picture of `picture` size, in its pixels (at least 2). */
     width(picture: Size): number {
         return Math.max(2, Math.round(Math.max(picture.width, picture.height) * SIZES[this.size()].share));
@@ -115,6 +135,13 @@ export class DrawTool {
             fill: boxed && this.fill(),
         };
     }
+}
+
+/** The choice of `list` whose size on `picture` is the nearest to `pixels`. */
+function nearest(list: readonly { share: number }[], picture: Size, pixels: number): number {
+    const side = Math.max(picture.width, picture.height);
+    const distances = list.map(({ share }) => Math.abs(side * share - pixels));
+    return distances.indexOf(Math.min(...distances));
 }
 
 function validColour(value: string | null): string | null {
