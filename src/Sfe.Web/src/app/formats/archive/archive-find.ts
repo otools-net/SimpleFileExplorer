@@ -1,6 +1,6 @@
 import { signal, untracked } from '@angular/core';
-import { Api } from '../../core/api.service';
-import { ToastService } from '../../core/toast.service';
+import { Api } from '../../core/api/api.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { archiveTexts } from './archive-texts';
 import { pause, READING_POLL_MS } from './archive-reading';
 import { Found } from './archive-view.models';

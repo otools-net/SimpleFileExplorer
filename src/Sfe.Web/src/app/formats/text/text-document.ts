@@ -1,4 +1,4 @@
-import { ApiError } from '../../core/api.service';
+import { ApiError } from '../../core/api/api.service';
 import { formatSize, joinParts } from '../../core/format';
 import { TextFile } from '../format.models';
 import { encodingNames, failureMessage, lineEndingNames, textViewTexts } from './text-texts';

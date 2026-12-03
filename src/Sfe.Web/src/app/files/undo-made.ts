@@ -1,9 +1,9 @@
 import { inject, Injectable } from '@angular/core';
-import { Api, ApiError } from '../core/api.service';
+import { Api, ApiError } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { baseName } from '../core/paths';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { ListingStore } from '../library/listing.store';
 import { deletedToast, notDeleted, notDeletedOne } from './file-dialog-texts';
 import { changedSince, notTrashed } from './undo-texts';

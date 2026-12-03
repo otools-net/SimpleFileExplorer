@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 
 /**
  * The files and folders of the listing selected to be tagged, renamed... together, and the one a shift-click extends

@@ -1,9 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { fakeCanvases, setMediaQuery, settle } from '../../testing/fakes';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { VideoStream } from '../core/config.service';
-import { StreamProbe } from '../core/config.models';
+import { StreamProbe } from '../core/models/config.models';
 import { By } from '@angular/platform-browser';
 import { ContextMenuComponent } from '../menus/context-menu';
 import { OverflowRowDirective } from '../menus/overflow-row';

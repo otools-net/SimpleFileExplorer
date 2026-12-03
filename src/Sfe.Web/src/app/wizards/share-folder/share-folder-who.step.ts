@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { injectWizard } from '../wizard-context';
 import { ShareFolderDraft, Who } from './share-folder-draft';
 

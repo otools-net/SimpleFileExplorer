@@ -10,12 +10,12 @@ import {
 } from '@angular/core';
 import { fieldErrors, toggled } from '../access/access-parts';
 import { RightDefinition } from '../access/access.models';
-import { Api } from '../core/api.service';
-import { AccessTokenInfo } from '../core/access-token.models';
+import { Api } from '../core/api/api.service';
+import { AccessTokenInfo } from '../core/models/access-token.models';
 import { ConfigService } from '../core/config.service';
 import { copyText } from '../core/copy-path.service';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { checkedOf, valueOf } from '../shared/events';
 import { SheetComponent } from '../shared/sheet.component';
 import { expiryChoices, expiryOf, rightAreas, tokensConfig } from './token-parts';

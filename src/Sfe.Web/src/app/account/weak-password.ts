@@ -1,5 +1,5 @@
 import { Router } from '@angular/router';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 
 /** How long the notice stays: it asks for something, read before it goes (it stays in the notification centre). */
 export const WEAK_PASSWORD_TIMEOUT = 20_000;

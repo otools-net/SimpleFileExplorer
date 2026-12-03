@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { Api, ApiError } from '../core/api.service';
+import { Api, ApiError } from '../core/api/api.service';
 import { mockApi, type ApiMock } from '../../testing/fakes';
-import type { SessionInfo } from '../core/access.models';
+import type { SessionInfo } from '../core/models/access.models';
 import { PasswordChangePageComponent } from './password-change-page.component';
 
 describe('PasswordChangePageComponent', () => {

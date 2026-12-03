@@ -1,5 +1,5 @@
-import { ArchiveItem } from '../../core/archive.models';
-import { ApiError } from '../../core/api.service';
+import { ArchiveItem } from '../../core/models/archive.models';
+import { ApiError } from '../../core/api/api.service';
 import { formatSize } from '../../core/format';
 import { icu } from '../../core/i18n/icu';
 import { quoted } from '../../files/file-dialog-texts';

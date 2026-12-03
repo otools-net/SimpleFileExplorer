@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { parentPath } from '../core/paths';
-import { ToastAction } from '../core/toast.service';
-import { UndoHistory } from '../core/undo-history';
+import { ToastAction } from '../core/feedback/toast.service';
+import { UndoHistory } from '../core/feedback/undo-history';
 import { FileJobItem, FileJobView } from './file.models';
 import { jobPlaces, TransferPlaces } from './place-transfers';
 import { MadeUndo } from './undo-made';

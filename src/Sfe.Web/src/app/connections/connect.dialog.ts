@@ -1,12 +1,12 @@
 import { KeyValuePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, output, signal, viewChild } from '@angular/core';
-import { Api, ApiError } from '../core/api.service';
-import { ConnectionKind, ConnectionLevelName } from '../core/config.models';
+import { Api, ApiError } from '../core/api/api.service';
+import { ConnectionKind, ConnectionLevelName } from '../core/models/config.models';
 import { ConfigService } from '../core/config.service';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';
 import { checkedOf, valueOf } from '../shared/events';
 import { SheetComponent } from '../shared/sheet.component';
-import { ConnectionInfo, SignInBegun, SignInField, SignInKindName } from '../core/connection.models';
+import { ConnectionInfo, SignInBegun, SignInField, SignInKindName } from '../core/models/connection.models';
 import { icu } from '../core/i18n/icu';
 import { METHOD_NAMES, problemOf } from './sign-in';
 

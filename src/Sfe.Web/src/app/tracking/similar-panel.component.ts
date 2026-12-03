@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { formatDuration, formatSize } from '../core/format';
 import { icu } from '../core/i18n/icu';
 import { SimilarVideoResults } from './tracking.models';
-import { readPreference, writePreference } from '../core/preferences';
-import { ToastService } from '../core/toast.service';
+import { readPreference, writePreference } from '../core/browser/preferences';
+import { ToastService } from '../core/feedback/toast.service';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';
 import { checkedOf } from '../shared/events';
 import { StatusBoxComponent, TrackingFileComponent } from './tracking-parts';

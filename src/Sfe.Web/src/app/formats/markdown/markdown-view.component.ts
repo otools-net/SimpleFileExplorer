@@ -11,12 +11,12 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
-import { LibraryItem } from '../../core/models';
+import { LibraryItem } from '../../core/models/models';
 import { TextFile } from '../format.models';
 import { baseName } from '../../core/paths';
-import { readPreference, writePreference } from '../../core/preferences';
+import { readPreference, writePreference } from '../../core/browser/preferences';
 import { Rights } from '../../core/rights';
 import { IconComponent } from '../../shared/icon.component';
 import { FILE_VIEW_HOST, FileFormat, formatOf } from '../formats';

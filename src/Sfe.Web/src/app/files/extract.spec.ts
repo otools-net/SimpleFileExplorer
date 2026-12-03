@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { entryOf, usableIds } from '../../testing/menus';
-import { DirectoryListing, LibraryItem } from '../core/models';
+import { DirectoryListing, LibraryItem } from '../core/models/models';
 import { FileJobView } from './file.models';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { isExtractable } from '../formats/formats';
 import {
     ApiMock,

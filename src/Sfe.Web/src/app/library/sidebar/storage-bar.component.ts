@@ -8,7 +8,7 @@ import {
     signal,
     untracked,
 } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { Rights } from '../../core/rights';
 import { StorageUsage } from '../library.models';

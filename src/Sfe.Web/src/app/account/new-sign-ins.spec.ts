@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Api } from '../core/api.service';
-import { ToastService } from '../core/toast.service';
+import { Api } from '../core/api/api.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { NewSignIn, NewSignInNotices } from './new-sign-ins';
 
 describe('NewSignInNotices', () => {

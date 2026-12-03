@@ -1,5 +1,5 @@
-import type { KeepAliveMethod, KeepAliveMode } from '../core/models';
-import type { StreamingMode } from '../core/config.models';
+import type { KeepAliveMethod, KeepAliveMode } from '../core/models/models';
+import type { StreamingMode } from '../core/models/config.models';
 
 /** A folder kept alive (api/keep-alive). */
 export interface KeepAliveFolder {

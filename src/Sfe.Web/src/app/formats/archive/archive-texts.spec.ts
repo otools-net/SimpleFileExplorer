@@ -1,5 +1,5 @@
-import { ArchiveItem } from '../../core/archive.models';
-import { ApiError } from '../../core/api.service';
+import { ArchiveItem } from '../../core/models/archive.models';
+import { ApiError } from '../../core/api/api.service';
 import { ArchiveListing } from '../format.models';
 import { archiveTexts as texts, entryHint, entrySize, entrySizeHint, folderCounts, foundStatus } from './archive-texts';
 

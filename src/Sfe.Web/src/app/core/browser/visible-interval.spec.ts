@@ -1,4 +1,4 @@
-import { setHidden } from '../../testing/fakes';
+import { setHidden } from '../../../testing/fakes';
 import { visibleInterval } from './visible-interval';
 
 describe('visibleInterval', () => {

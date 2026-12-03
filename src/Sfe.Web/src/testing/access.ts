@@ -1,6 +1,6 @@
 /* Accounts, groups, spaces and rights as the access pages get them, for their specs. */
 
-import { FolderLevel } from '../app/core/access.models';
+import { FolderLevel } from '../app/core/models/access.models';
 import { Rights } from '../app/core/rights';
 import {
     GroupInfo,

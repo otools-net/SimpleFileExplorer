@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { LibraryItem } from '../core/models';
-import { ToastService } from '../core/toast.service';
+import { LibraryItem } from '../core/models/models';
+import { ToastService } from '../core/feedback/toast.service';
 import {
     ApiMock,
     buttonNamed,

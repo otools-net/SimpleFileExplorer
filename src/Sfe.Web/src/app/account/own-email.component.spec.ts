@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Api, ApiError } from '../core/api.service';
+import { Api, ApiError } from '../core/api/api.service';
 import { OwnEmailComponent, OwnEmailStatus } from './own-email.component';
 
 describe('OwnEmailComponent', () => {

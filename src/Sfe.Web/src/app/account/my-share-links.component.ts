@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { Api } from '../core/api.service';
-import { ToastService } from '../core/toast.service';
+import { Api } from '../core/api/api.service';
+import { ToastService } from '../core/feedback/toast.service';
 
 /** A link given to an external player, as `GET me/share-links` lists it. */
 export interface ShareLinkInfo {

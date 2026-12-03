@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { entryOf } from '../../testing/menus';
-import { TAB_ID } from '../core/api.service';
-import { DirectoryListing, LibraryItem } from '../core/models';
+import { TAB_ID } from '../core/api/api.service';
+import { DirectoryListing, LibraryItem } from '../core/models/models';
 import { FileJobView } from './file.models';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import {
     ApiMock,
     buttonNamed,

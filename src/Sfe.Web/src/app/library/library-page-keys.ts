@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 import { parentPath } from '../core/paths';
 import { Rights } from '../core/rights';
 import { FileActions } from '../files/file-actions';

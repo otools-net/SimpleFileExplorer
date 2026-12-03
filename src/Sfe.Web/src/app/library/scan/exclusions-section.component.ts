@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Api } from '../../core/api.service';
-import { FolderPicker } from '../../core/models';
+import { Api } from '../../core/api/api.service';
+import { FolderPicker } from '../../core/models/models';
 import { ExcludedFolder, ExclusionKind } from '../library.models';
-import { ToastService } from '../../core/toast.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { BusyDirective, whileBusy } from '../../shared/busy.directive';
 import { FolderPickerComponent, FolderSource } from '../../shared/folder-picker.component';
 import { IconComponent } from '../../shared/icon.component';

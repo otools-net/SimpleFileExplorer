@@ -1,4 +1,4 @@
-import { ArchiveItem } from '../../core/archive.models';
+import { ArchiveItem } from '../../core/models/archive.models';
 import { MenuEntry, MenuTarget } from '../../menus/context-menu';
 import { archiveTexts } from './archive-texts';
 

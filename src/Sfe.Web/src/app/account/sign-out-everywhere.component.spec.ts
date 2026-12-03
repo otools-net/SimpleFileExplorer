@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { Api } from '../core/api.service';
-import { ToastService } from '../core/toast.service';
+import { Api } from '../core/api/api.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { SignOutEverywhereComponent } from './sign-out-everywhere.component';
 
 describe('SignOutEverywhereComponent', () => {

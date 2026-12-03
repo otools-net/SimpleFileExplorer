@@ -1,7 +1,7 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 import {
     CompressRequest,
     ConflictChoice,
@@ -12,7 +12,7 @@ import {
 } from './file.models';
 import { baseName, parentPath } from '../core/paths';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { isExtractable } from '../formats/formats';
 import { Dialogs } from '../library/dialogs.service';
 import { currentPosition } from '../library/items/listing-position';

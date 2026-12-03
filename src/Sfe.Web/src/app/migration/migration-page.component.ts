@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnIni
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { generatedCodeWhere, SetupCodeStepsComponent } from '../account/setup-code.component';
-import { Api, ApiError } from '../core/api.service';
+import { Api, ApiError } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { formatSize } from '../core/format';
 import { BackupLink, MigrationInfo } from './migration.models';

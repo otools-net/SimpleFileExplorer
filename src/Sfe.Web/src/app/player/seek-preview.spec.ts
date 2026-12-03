@@ -1,4 +1,4 @@
-import { TrickplayManifest } from '../core/task.models';
+import { TrickplayManifest } from '../core/models/task.models';
 import { frameTile } from './seek-preview';
 
 const info: TrickplayManifest = {

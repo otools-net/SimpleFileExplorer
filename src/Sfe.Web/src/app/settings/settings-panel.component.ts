@@ -12,7 +12,7 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { ThemeChoice, ThemeService } from '../core/theme.service';
+import { ThemeChoice, ThemeService } from '../core/browser/theme.service';
 import { checkedOf, valueOf } from '../shared/events';
 import { HelpComponent } from '../shared/help.component';
 import { IconComponent } from '../shared/icon.component';

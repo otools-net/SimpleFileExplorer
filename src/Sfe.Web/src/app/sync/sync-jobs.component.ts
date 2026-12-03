@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { formatDate } from '../core/format';
-import { SyncJobView, SyncPlace } from '../core/sync.models';
-import { ToastService } from '../core/toast.service';
+import { SyncJobView, SyncPlace } from '../core/models/sync.models';
+import { ToastService } from '../core/feedback/toast.service';
 import { UsableConnections } from '../core/usable-connections';
-import { visibleInterval } from '../core/visible-interval';
+import { visibleInterval } from '../core/browser/visible-interval';
 import { IconComponent } from '../shared/icon.component';
 import { ScheduleDraft, ScheduleFormComponent } from '../tasks/schedule-form.component';
 import { SyncDryRunComponent } from './sync-dry-run.component';

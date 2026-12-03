@@ -12,14 +12,14 @@ import {
     testProviders,
     type,
 } from '../../testing/fakes';
-import { ConnectionsConfig } from '../core/config.models';
+import { ConnectionsConfig } from '../core/models/config.models';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { ConnectDialog } from './connect.dialog';
 import { problemOf } from './sign-in';
-import { ConnectionInfo, ConnectionsView, ProviderSetup } from '../core/connection.models';
-import { ApiError } from '../core/api.service';
-import { SettingState } from '../core/setting.models';
+import { ConnectionInfo, ConnectionsView, ProviderSetup } from '../core/models/connection.models';
+import { ApiError } from '../core/api/api.service';
+import { SettingState } from '../core/models/setting.models';
 import { connectionsLanding } from './connections-landing';
 import { ConnectionsSectionComponent } from './connections-section.component';
 import { ProvidersComponent } from './providers.component';
@@ -202,7 +202,7 @@ describe('Connections', () => {
 
         it("shows the server's refusals by field, and a problem as it is", async () => {
             await open();
-            const { ApiError } = await import('../core/api.service');
+            const { ApiError } = await import('../core/api/api.service');
             api.authorizeConnection.mockRejectedValueOnce(
                 new ApiError(400, 'Invalid', { name: ['A connection has a name.'] }),
             );

@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { ApiError } from '../core/api.service';
-import { DirectoryListing, LibraryItem } from '../core/models';
-import { UploadChunk } from '../core/api-query';
+import { ApiError } from '../core/api/api.service';
+import { DirectoryListing, LibraryItem } from '../core/models/models';
+import { UploadChunk } from '../core/api/api-query';
 import { UploadInfo } from './file.models';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import {
     ApiMock,
     buttonNamed,

@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { defineWizard, WizardEnd } from '../wizard-definition';
 import { accessLines, levelLabel, ruleChange, ShareFolderDraft } from './share-folder-draft';
 import { ShareFolderFolderStep } from './share-folder-folder.step';

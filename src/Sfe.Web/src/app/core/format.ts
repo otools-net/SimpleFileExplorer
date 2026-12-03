@@ -1,4 +1,4 @@
-import { ItemKind } from './models';
+import { ItemKind } from './models/models';
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' });

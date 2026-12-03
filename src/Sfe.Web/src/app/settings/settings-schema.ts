@@ -7,7 +7,7 @@
  */
 
 import { CONNECTION_SETTINGS } from '../connections/connection-settings';
-import type { ServerMode } from '../core/access.models';
+import type { ServerMode } from '../core/models/access.models';
 import { TOKEN_SETTINGS } from '../tokens/token-settings';
 import { APPEARANCE_SETTINGS } from './tabs/appearance-settings';
 import { BROWSING_SETTINGS, SEARCH_SETTINGS } from './tabs/browsing-settings';

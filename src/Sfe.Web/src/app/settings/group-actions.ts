@@ -1,4 +1,4 @@
-import { SettingLevel } from '../core/setting.models';
+import { SettingLevel } from '../core/models/setting.models';
 import { GroupAction } from './settings-schema';
 
 /**

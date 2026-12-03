@@ -1,11 +1,11 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { icu } from '../../core/i18n/icu';
 import { QuickLink } from '../library.models';
 import { baseName } from '../../core/paths';
 import { Rights } from '../../core/rights';
-import { ToastService } from '../../core/toast.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { ListingStore } from '../listing.store';
 
 /** Drag data of folders and files of the page (a JSON array of paths): dropped on the quick links, they are added. */

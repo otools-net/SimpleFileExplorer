@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { ApiError } from '../core/api-error';
+import { ApiError } from '../core/api/api-error';
 import { Rights } from '../core/rights';
 import { builtIns, catalog, group, member, space, user, WORK } from '../../testing/access';
 import {

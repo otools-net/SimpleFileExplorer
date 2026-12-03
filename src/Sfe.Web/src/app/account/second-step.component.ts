@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, output, signal } from '@angular/core';
-import { Api, ApiError } from '../core/api.service';
-import { ToastService } from '../core/toast.service';
+import { Api, ApiError } from '../core/api/api.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { valueOf } from '../shared/events';
 
 /** Whether the account's second step is on, as `GET me/second-step` says. */

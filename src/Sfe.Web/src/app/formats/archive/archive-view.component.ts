@@ -14,13 +14,13 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { formatDate, formatSize } from '../../core/format';
-import { ArchiveItem } from '../../core/archive.models';
-import { LibraryItem } from '../../core/models';
+import { ArchiveItem } from '../../core/models/archive.models';
+import { LibraryItem } from '../../core/models/models';
 import { Rights } from '../../core/rights';
-import { ToastService } from '../../core/toast.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { Dialogs } from '../../library/dialogs.service';
 import { ContextMenuDirective, MenuEntry, MenuTarget } from '../../menus/context-menu';
 import { OverflowItemDirective, OverflowMoreComponent, OverflowRowDirective } from '../../menus/overflow-row';

@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, effect, ElementRef, inject, OnInit,
 import { RouterLink } from '@angular/router';
 import { ConfigService } from '../../core/config.service';
 import { icu } from '../../core/i18n/icu';
-import { TagSummary, TagUsage } from '../../core/tag.models';
+import { TagSummary, TagUsage } from '../../core/models/tag.models';
 import { TrashCount } from '../library.models';
-import { readPreference, writePreference } from '../../core/preferences';
+import { readPreference, writePreference } from '../../core/browser/preferences';
 import { Rights } from '../../core/rights';
 import { IconComponent } from '../../shared/icon.component';
 import { ContextMenuDirective } from '../../menus/context-menu';

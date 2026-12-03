@@ -1,6 +1,6 @@
 import { formatDate, formatSize, joinParts } from '../core/format';
 import { icu } from '../core/i18n/icu';
-import { ClashSide } from '../core/models';
+import { ClashSide } from '../core/models/models';
 import { baseName } from '../core/paths';
 import { FileClipboard } from './file-clipboard';
 import { quoted } from './file-dialog-texts';

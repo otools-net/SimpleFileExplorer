@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QuickLink } from '../library.models';
 import { Rights } from '../../core/rights';
-import { ToastService } from '../../core/toast.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import {
     ALL_RIGHTS,
     ApiMock,

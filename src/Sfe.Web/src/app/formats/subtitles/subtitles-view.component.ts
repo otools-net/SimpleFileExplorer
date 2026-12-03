@@ -11,13 +11,13 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
-import { LibraryItem } from '../../core/models';
+import { LibraryItem } from '../../core/models/models';
 import { TextFile } from '../format.models';
-import { readPreference, writePreference } from '../../core/preferences';
+import { readPreference, writePreference } from '../../core/browser/preferences';
 import { Rights } from '../../core/rights';
-import { ToastService } from '../../core/toast.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { IconComponent } from '../../shared/icon.component';
 import { FILE_VIEW_HOST, FileFormat } from '../formats';
 import { ReadingPanelComponent } from '../reading/reading-panel.component';

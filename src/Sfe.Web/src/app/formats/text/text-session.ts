@@ -1,10 +1,10 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
-import { Api, ApiError, editingSession } from '../../core/api.service';
+import { Api, ApiError, editingSession } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
-import { isFileConflict, LibraryItem } from '../../core/models';
+import { isFileConflict, LibraryItem } from '../../core/models/models';
 import { isSaved, TextFile, TextToSave } from '../format.models';
 import { parentPath } from '../../core/paths';
-import { ToastService } from '../../core/toast.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { ChangeFeed } from '../../library/change-feed.service';
 import { FILE_VIEW_HOST } from '../formats';
 import { TextEditor } from './codemirror';

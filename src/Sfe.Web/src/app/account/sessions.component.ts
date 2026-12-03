@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
-import { Api } from '../core/api.service';
-import { ToastService } from '../core/toast.service';
+import { Api } from '../core/api/api.service';
+import { ToastService } from '../core/feedback/toast.service';
 
 /** A signed-in session of an account, as `GET me/sessions` lists it. */
 export interface SessionRow {

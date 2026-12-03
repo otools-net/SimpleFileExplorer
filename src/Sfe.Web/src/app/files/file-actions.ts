@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { ConfigService } from '../core/config.service';
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 import { Rights } from '../core/rights';
 import { Dialogs } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';

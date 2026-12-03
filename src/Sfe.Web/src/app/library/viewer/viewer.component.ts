@@ -14,8 +14,8 @@ import {
 import { PinchGesture } from '@use-gesture/vanilla';
 import { ConfigService } from '../../core/config.service';
 import { formatDate, formatSize, joinParts } from '../../core/format';
-import { LibraryItem } from '../../core/models';
-import { TagSummary } from '../../core/tag.models';
+import { LibraryItem } from '../../core/models/models';
+import { TagSummary } from '../../core/models/tag.models';
 import { FILE_VIEW_HOST, FileViewHost, formatOf } from '../../formats/formats';
 import { ContextMenuDirective } from '../../menus/context-menu';
 import { IconComponent } from '../../shared/icon.component';

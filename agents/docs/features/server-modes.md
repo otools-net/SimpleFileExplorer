@@ -4,7 +4,7 @@ Code: `src/Sfe.Api/Security/InstallChecks/ServerModes.cs`, `Maintenance/Installa
 `Endpoints/Installing/InstallationEndpoints.cs`, `Security/RequestGuard.cs`, `Security/SessionCookies/SfeSession.cs`
 (`ValidateAsync`), `Endpoints/Sessions/SessionEndpoints.cs` (`SignIn`), `AccessService.IsAdministratorAsync`; client
 `account/installation-form.component.ts` (mode fieldset), `setup-page` (`[setup]="true"`),
-`account/local-only-page.component.ts`, `core/api.service.ts` (403 `local-only`). Tests: `InstallationTests` (mode
+`account/local-only-page.component.ts`, `core/api/api.service.ts` (403 `local-only`). Tests: `InstallationTests` (mode
 tests), `ServerModeTests`, `account.spec.ts`. The Docker image (External): [docker](../environment/docker.md).
 
 - `Sfe:Mode` is read as a word (`ServerModes.Configured`), never bound into `SfeOptions`: the binder throws on a

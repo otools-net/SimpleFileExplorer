@@ -1,5 +1,5 @@
 import type { Params } from '@angular/router';
-import type { ServerMode } from '../../core/access.models';
+import type { ServerMode } from '../../core/models/access.models';
 import { canOpenWizard, findWizard } from '../../wizards/wizard-registry';
 import { GettingStartedView } from '../admin.models';
 import { GETTING_STARTED, GettingStartedEntry } from './getting-started-items';

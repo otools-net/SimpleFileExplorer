@@ -1,9 +1,9 @@
 import { inject, signal } from '@angular/core';
-import { Api, ApiError } from '../core/api.service';
+import { Api, ApiError } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { SettingLevel, SettingState, SettingsView } from '../core/setting.models';
-import { ThemeService } from '../core/theme.service';
-import { ToastService } from '../core/toast.service';
+import { SettingLevel, SettingState, SettingsView } from '../core/models/setting.models';
+import { ThemeService } from '../core/browser/theme.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { SidebarService } from '../library/sidebar/sidebar.service';
 import type { SaveOutcome } from './settings-form.service';
 import { LevelEdits } from './level-edits';

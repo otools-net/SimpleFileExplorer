@@ -1,4 +1,4 @@
-import type { SaveImageResult, SavedImage } from '../core/config.models';
+import type { SaveImageResult, SavedImage } from '../core/models/config.models';
 
 /**
  * Saving an edited picture over its original: its version, and whether this account may (`api/editor/images/access`).

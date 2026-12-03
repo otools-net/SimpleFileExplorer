@@ -1,4 +1,4 @@
-import { SettingLevel, SettingState, SettingsView } from '../core/setting.models';
+import { SettingLevel, SettingState, SettingsView } from '../core/models/setting.models';
 import type { ControlValue } from './settings-form.service';
 import { getValue, SettingField } from './settings-schema';
 import { SettingChanges } from './settings.models';

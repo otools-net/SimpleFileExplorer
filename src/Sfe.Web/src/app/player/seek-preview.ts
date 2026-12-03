@@ -1,5 +1,5 @@
 import { formatDuration as formatTime } from '../core/format';
-import { TrickplayManifest } from '../core/task.models';
+import { TrickplayManifest } from '../core/models/task.models';
 
 /** The elements of the seek bar's preview, and the player (a frame takes at most a third of its width). */
 export interface SeekPreviewElements {

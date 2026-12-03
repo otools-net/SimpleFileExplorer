@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AccountSectionComponent } from '../account/account-section.component';
-import { SessionInfo } from '../core/access.models';
+import { SessionInfo } from '../core/models/access.models';
 import { HelpComponent } from '../shared/help.component';
 import { ApiMock, buttonNamed, loadConfig, mockApi, settingsValues, settle, testProviders } from '../../testing/fakes';
 

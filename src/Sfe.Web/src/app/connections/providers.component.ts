@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
-import { Api } from '../core/api.service';
-import { ProviderSetup } from '../core/connection.models';
-import { SettingState } from '../core/setting.models';
+import { Api } from '../core/api/api.service';
+import { ProviderSetup } from '../core/models/connection.models';
+import { SettingState } from '../core/models/setting.models';
 import { IconComponent } from '../shared/icon.component';
 import { ProviderSetupComponent } from './provider-setup.component';
 

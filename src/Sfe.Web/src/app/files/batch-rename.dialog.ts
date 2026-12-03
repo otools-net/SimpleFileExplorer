@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { PlaceFiles } from '../core/place-files';
-import { isFileConflict, LibraryItem } from '../core/models';
-import { ToastService } from '../core/toast.service';
-import { UndoHistory } from '../core/undo-history';
+import { isFileConflict, LibraryItem } from '../core/models/models';
+import { ToastService } from '../core/feedback/toast.service';
+import { UndoHistory } from '../core/feedback/undo-history';
 import { registerDialog } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
 import { BusyDirective } from '../shared/busy.directive';

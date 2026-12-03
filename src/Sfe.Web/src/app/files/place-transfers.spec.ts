@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ApiError } from '../core/api.service';
+import { ApiError } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { ConnectionsConfig } from '../core/config.models';
-import { ConnectionListing, ConnectionPlace, ConnectionsView } from '../core/connection.models';
+import { ConnectionsConfig } from '../core/models/config.models';
+import { ConnectionListing, ConnectionPlace, ConnectionsView } from '../core/models/connection.models';
 import { UsableConnections } from '../core/usable-connections';
-import { DirectoryListing, LibraryItem } from '../core/models';
+import { DirectoryListing, LibraryItem } from '../core/models/models';
 import {
     ApiMock,
     buttonNamed,

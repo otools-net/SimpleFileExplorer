@@ -1,6 +1,6 @@
-import type { LibraryItem } from '../core/models';
-import type { TagSummary } from '../core/tag.models';
-import type { DuplicateSummary, SimilarVideoState } from '../core/task.models';
+import type { LibraryItem } from '../core/models/models';
+import type { TagSummary } from '../core/models/tag.models';
+import type { DuplicateSummary, SimilarVideoState } from '../core/models/task.models';
 
 export interface DuplicateGroup {
     size: number;

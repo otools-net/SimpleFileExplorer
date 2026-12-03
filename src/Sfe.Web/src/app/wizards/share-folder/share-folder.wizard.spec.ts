@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { ApiError } from '../../core/api-error';
-import { FolderAccessEntry } from '../../core/access.models';
+import { ApiError } from '../../core/api/api-error';
+import { FolderAccessEntry } from '../../core/models/access.models';
 import { FolderAccessReport } from '../../access/access.models';
 import { group, user } from '../../../testing/access';
 import { ApiMock, buttonNamed, mockApi, settle, testProviders } from '../../../testing/fakes';

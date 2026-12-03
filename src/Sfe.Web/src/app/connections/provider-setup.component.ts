@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
-import { Api, ApiError } from '../core/api.service';
-import { ToastService } from '../core/toast.service';
+import { Api, ApiError } from '../core/api/api.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';
 import { valueOf } from '../shared/events';
-import { ProviderSetup, ProviderSetupField, ProviderTest } from '../core/connection.models';
-import { SettingState } from '../core/setting.models';
+import { ProviderSetup, ProviderSetupField, ProviderTest } from '../core/models/connection.models';
+import { SettingState } from '../core/models/setting.models';
 
 /**
  * Administration › Connections › Providers, one kind: the settings of its app (Dropbox's app key, server settings

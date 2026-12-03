@@ -1,4 +1,4 @@
-import { FolderLevel } from '../core/access.models';
+import { FolderLevel } from '../core/models/access.models';
 
 /** The levels a folder rule sets, as the pages name them (the Folder access card, the share-a-folder wizard). */
 export const FOLDER_LEVELS: { level: FolderLevel; label: string; hint: string }[] = [

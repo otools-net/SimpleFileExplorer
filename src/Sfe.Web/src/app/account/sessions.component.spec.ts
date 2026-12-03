@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { SessionRow, SessionsComponent } from './sessions.component';
 
 describe('SessionsComponent', () => {

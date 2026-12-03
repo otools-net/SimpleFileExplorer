@@ -1,5 +1,5 @@
 import { Type } from '@angular/core';
-import { ClientConfig } from '../core/config.models';
+import { ClientConfig } from '../core/models/config.models';
 import { Rights } from '../core/rights';
 
 /**

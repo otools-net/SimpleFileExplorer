@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { LibraryItem } from '../core/models';
-import { FileTags, TagSummary } from '../core/tag.models';
+import { LibraryItem } from '../core/models/models';
+import { FileTags, TagSummary } from '../core/models/tag.models';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { Dialogs, registerDialog } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
 import { SheetComponent } from '../shared/sheet.component';

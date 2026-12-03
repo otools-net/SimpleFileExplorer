@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { copyText } from '../core/copy-path.service';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { fromTouch, isTextField, keepsBrowserMenu, linkAt } from './browser-menu';
 import { MenuTarget, OpenMenu } from './menu-target';
 import { linkMenu, pageMenu } from './page-menus';

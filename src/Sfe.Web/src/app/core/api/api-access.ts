@@ -7,15 +7,22 @@ import {
     RightsCatalog,
     TenantDetails,
     UserInfo,
-} from '../access/access.models';
-import type { ShareLinkPage } from '../account/my-share-links.component';
-import type { SessionRow } from '../account/sessions.component';
-import type { NewSignIn } from '../account/new-sign-ins';
-import type { SecondStepSetup, SecondStepStatus } from '../account/second-step.component';
-import type { OwnEmailStatus } from '../account/own-email.component';
-import { FolderRuleChange, GroupInput, SessionInfo, TenantAccess, TenantInput, UserInput } from './access.models';
-import { AccessTokenDraft, AccessTokenInfo, CreatedAccessToken } from './access-token.models';
-import { FolderPicker } from './models';
+} from '../../access/access.models';
+import type { ShareLinkPage } from '../../account/my-share-links.component';
+import type { SessionRow } from '../../account/sessions.component';
+import type { NewSignIn } from '../../account/new-sign-ins';
+import type { SecondStepSetup, SecondStepStatus } from '../../account/second-step.component';
+import type { OwnEmailStatus } from '../../account/own-email.component';
+import {
+    FolderRuleChange,
+    GroupInput,
+    SessionInfo,
+    TenantAccess,
+    TenantInput,
+    UserInput,
+} from '../models/access.models';
+import { AccessTokenDraft, AccessTokenInfo, CreatedAccessToken } from '../models/access-token.models';
+import { FolderPicker } from '../models/models';
 
 /**
  * The routes of access (a base of `Api`): accounts, their sessions and second steps, groups, folder rules, access

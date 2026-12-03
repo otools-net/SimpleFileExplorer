@@ -1,4 +1,4 @@
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 
 /**
  * The extension of the item's name, lower case without the dot ('' without one; `.gitignore` → `gitignore`). From

@@ -1,5 +1,5 @@
-import { ArchiveItem } from '../../core/archive.models';
-import { LibraryItem } from '../../core/models';
+import { ArchiveItem } from '../../core/models/archive.models';
+import { LibraryItem } from '../../core/models/models';
 import type { ExtractChoice } from '../../files/extract.dialog';
 import { quoted } from '../../files/file-dialog-texts';
 

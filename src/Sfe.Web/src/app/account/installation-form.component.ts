@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
-import { Api, ApiError } from '../core/api.service';
-import { InstallationView, ServerMode } from '../core/access.models';
-import { FolderPicker } from '../core/models';
+import { Api, ApiError } from '../core/api/api.service';
+import { InstallationView, ServerMode } from '../core/models/access.models';
+import { FolderPicker } from '../core/models/models';
 import { InstallationInput, InstallationSaved } from './account.models';
 import { checkedOf, valueOf } from '../shared/events';
 import { FolderPickerComponent } from '../shared/folder-picker.component';

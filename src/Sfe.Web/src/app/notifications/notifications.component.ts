@@ -8,8 +8,8 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { NotificationView, Notifications } from '../core/notifications';
-import { ToastAction, ToastLevel, ToastService } from '../core/toast.service';
+import { NotificationView, Notifications } from '../core/feedback/notifications';
+import { ToastAction, ToastLevel, ToastService } from '../core/feedback/toast.service';
 import { Popovers } from '../library/topbar/popovers.service';
 import { IconComponent } from '../shared/icon.component';
 import { formatRelative } from '../tasks/tasks';

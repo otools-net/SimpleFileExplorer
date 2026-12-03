@@ -1,4 +1,4 @@
-import type { ServerMode } from '../../core/access.models';
+import type { ServerMode } from '../../core/models/access.models';
 
 /*
  * The items of the getting-started checklist, in order. The server says which ones the session sees (by the right of

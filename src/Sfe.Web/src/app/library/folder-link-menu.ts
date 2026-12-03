@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConfigService } from '../core/config.service';
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 import { baseName } from '../core/paths';
 import { Rights } from '../core/rights';
 import { FileTransfers, pasteTitle } from '../files/file-transfers';

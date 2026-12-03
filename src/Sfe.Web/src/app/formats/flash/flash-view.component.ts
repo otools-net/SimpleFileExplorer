@@ -11,11 +11,11 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { formatSize, joinParts } from '../../core/format';
-import { LibraryItem } from '../../core/models';
-import { readPreference, writePreference } from '../../core/preferences';
+import { LibraryItem } from '../../core/models/models';
+import { readPreference, writePreference } from '../../core/browser/preferences';
 import { Rights } from '../../core/rights';
 import { MenuEntry } from '../../menus/context-menu';
 import { OverflowItemDirective, OverflowMoreComponent, OverflowRowDirective } from '../../menus/overflow-row';

@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { DirectoryListing, LibraryItem } from '../core/models';
+import { DirectoryListing, LibraryItem } from '../core/models/models';
 import { ListingPage } from './library.models';
 import { changeItems, countAdded, countRemoved, insertItem } from './listing-changes';
 import { ItemChange } from './listing-tags';

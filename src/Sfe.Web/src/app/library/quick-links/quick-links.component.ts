@@ -4,7 +4,7 @@ import { ConfigService } from '../../core/config.service';
 import { kindIcon } from '../../core/format';
 import { QuickLink } from '../library.models';
 import { ContextMenuDirective, MenuTarget } from '../../menus/context-menu';
-import { ToastService } from '../../core/toast.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { IconComponent } from '../../shared/icon.component';
 import { ListingStore } from '../listing.store';
 import { SidebarService } from '../sidebar/sidebar.service';

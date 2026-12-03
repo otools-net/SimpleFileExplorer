@@ -11,9 +11,9 @@ import {
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { Api, redirected } from '../core/api.service';
+import { Api, redirected } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { copyText, CopyPathService } from '../core/copy-path.service';
 import { MenuEntry, usePageMenu } from '../menus/context-menu';
 import { baseName } from '../core/paths';

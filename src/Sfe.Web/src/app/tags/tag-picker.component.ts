@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input, signal, viewChild } from '@angular/core';
-import { Api } from '../core/api.service';
-import { TagDetails } from '../core/tag.models';
-import { ToastService } from '../core/toast.service';
+import { Api } from '../core/api/api.service';
+import { TagDetails } from '../core/models/tag.models';
+import { ToastService } from '../core/feedback/toast.service';
 import { IconComponent } from '../shared/icon.component';
 import { TagChipComponent } from './tag-chip.component';
 import { describeTag } from './tags';

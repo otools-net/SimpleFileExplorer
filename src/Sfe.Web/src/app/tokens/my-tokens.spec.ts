@@ -12,11 +12,11 @@ import {
     testProviders,
     type,
 } from '../../testing/fakes';
-import { ApiError } from '../core/api.service';
-import { AccessTokenInfo } from '../core/access-token.models';
-import { ClientConfig } from '../core/config.models';
+import { ApiError } from '../core/api/api.service';
+import { AccessTokenInfo } from '../core/models/access-token.models';
+import { ClientConfig } from '../core/models/config.models';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { MyTokensComponent } from './my-tokens.component';
 import { TokenCreateComponent } from './token-create.component';
 

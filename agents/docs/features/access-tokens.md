@@ -2,13 +2,14 @@
 
 Code: `Core/Access/TokensAndLinks/AccessTokens.cs`, `AccessTokenSecret`, `AccessTokenModels`, `AccessTokenRights`,
 `Core/Data/Entities/Access/AccessToken.cs`, `Data/AccessMigrations/20261114172624_AccessTokens`,
-`Core/Options/Accounts/AccessTokenOptions`, `Core/Settings/Models/AccessTokenSettings`; `Sfe.Api/Security/AccessTokenAuthentication`,
-`BearerTokens`, `CurrentAccess`, `RequestGuard`, `SessionOnlyRoutes`, `SessionOnlyMetadata`, `AccessTokenAudit`,
-`JobToken`, `FileJobAccess`, `ConnectionJobAccess`; `Endpoints/UserAccounts/TokenEndpoints`, `TokenAdministration`,
-`AccessTokensConfig`, `ApiDocument`; client `src/app/tokens/`, `core/access-token.models.ts`,
-`styles/access-tokens.css`. User docs: `docs/reference/api.md#calling-with-a-token`,
-`docs/administration/my-account.md#access-tokens`, `spaces-and-accounts.md#access-tokens`. Attack vectors and their
-tests: [security](../development/security.md#access-tokens).
+`Core/Options/Accounts/AccessTokenOptions`, `Core/Settings/Models/AccessTokenSettings`;
+`Sfe.Api/Security/AccessTokenAuthentication`, `BearerTokens`, `CurrentAccess`, `RequestGuard`, `SessionOnlyRoutes`,
+`SessionOnlyMetadata`, `AccessTokenAudit`, `JobToken`, `FileJobAccess`, `ConnectionJobAccess`;
+`Endpoints/UserAccounts/TokenEndpoints`, `TokenAdministration`, `AccessTokensConfig`, `ApiDocument`; client
+`src/app/tokens/`, `core/models/access-token.models.ts`, `styles/access-tokens.css`. User docs:
+`docs/reference/api.md#calling-with-a-token`, `docs/administration/my-account.md#access-tokens`,
+`spaces-and-accounts.md#access-tokens`. Attack vectors and their tests:
+[security](../development/security.md#access-tokens).
 
 Personal access tokens let a program call any v1 route with `Authorization: Bearer <token>`, as its account.
 
@@ -134,8 +135,8 @@ Personal access tokens let a program call any v1 route with `Authorization: Bear
 
 - **Known gap:** external player and Flash links made with a token still carry the account, not the token: they
   keep the account's rights and outlive a revoked token until they expire.
-- `EverySettingOfTheClientsSettingsDialogExists` reads `token-settings.ts` too. `SETTINGS_RIGHTS` has no `accessTokens` entry (the sub-page names
-  `server.settings` itself).
+- `EverySettingOfTheClientsSettingsDialogExists` reads `token-settings.ts` too. `SETTINGS_RIGHTS` has no `accessTokens`
+  entry (the sub-page names `server.settings` itself).
 - Tests: helpers in `tests/Sfe.Tests/Infrastructure/TokenClients` (`Bearer` client without cookies, `CreateAsync`
   through the service).
 - SQLite adds only nullable columns to existing tables; the tokens are a new table, fine on both providers.

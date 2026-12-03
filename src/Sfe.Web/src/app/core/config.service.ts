@@ -1,10 +1,10 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Api, API_BASE } from './api.service';
+import { Api, API_BASE } from './api/api.service';
 import { formatDuration, formatResolution } from './format';
-import { ClientConfig, StreamProbe } from './config.models';
+import { ClientConfig, StreamProbe } from './models/config.models';
 import { atPlace } from './connection-place';
-import { ConnectionPlace } from './connection.models';
-import { LibraryItem } from './models';
+import { ConnectionPlace } from './models/connection.models';
+import { LibraryItem } from './models/models';
 import { encodePath } from './paths';
 import { setArchives, setFlashMovies, setTextExtensions } from '../formats/formats';
 

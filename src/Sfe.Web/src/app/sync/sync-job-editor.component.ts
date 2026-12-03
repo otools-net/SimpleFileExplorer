@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, output, signal, viewChild } from '@angular/core';
 import { fieldErrors } from '../access/access-parts';
-import { Api } from '../core/api.service';
-import { SyncJobInput, SyncJobView, SyncMode, SyncPlace } from '../core/sync.models';
+import { Api } from '../core/api/api.service';
+import { SyncJobInput, SyncJobView, SyncMode, SyncPlace } from '../core/models/sync.models';
 import { UsableConnections } from '../core/usable-connections';
 import { FolderBrowser, folderBrowser, FolderBrowserComponent } from '../files/folder-browser.component';
 import { checkedOf, valueOf } from '../shared/events';

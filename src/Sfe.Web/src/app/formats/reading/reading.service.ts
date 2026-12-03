@@ -1,8 +1,8 @@
 import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { Rights } from '../../core/rights';
-import { readPreference, writePreference } from '../../core/preferences';
+import { readPreference, writePreference } from '../../core/browser/preferences';
 import {
     DEFAULT_READING,
     fontFamily,

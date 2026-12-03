@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
-import { Api } from '../core/api.service';
-import { ToastService } from '../core/toast.service';
+import { Api } from '../core/api/api.service';
+import { ToastService } from '../core/feedback/toast.service';
 
 /**
  * Sign out everywhere (audit B6): every session of an account ends at once (its browsers and devices, its external

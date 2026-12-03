@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { isFileConflict } from '../core/models';
+import { isFileConflict } from '../core/models/models';
 import { TrashItem, TrashSize } from './file.models';
 import {
     describeTrashed,
@@ -20,7 +20,7 @@ import {
 } from './trash-texts';
 import { parentPath } from '../core/paths';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';
 import { IconComponent } from '../shared/icon.component';
 import { ListingStore } from '../library/listing.store';

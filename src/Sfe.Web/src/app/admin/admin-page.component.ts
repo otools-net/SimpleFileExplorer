@@ -17,9 +17,9 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { redirected } from '../core/api.service';
+import { redirected } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { ThemeService } from '../core/theme.service';
+import { ThemeService } from '../core/browser/theme.service';
 import { LogsSectionComponent } from '../logs/logs-section.component';
 import { SettingsForm } from '../settings/settings-form.service';
 import { settingFieldId } from '../settings/settings-keys';

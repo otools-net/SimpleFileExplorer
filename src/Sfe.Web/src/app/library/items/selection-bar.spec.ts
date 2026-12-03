@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { DirectoryListing, LibraryItem } from '../../core/models';
+import { DirectoryListing, LibraryItem } from '../../core/models/models';
 import { FileTagsDialog } from '../../tags/file-tags.dialog';
 import { FilesTagsDialog } from '../../tags/files-tags.dialog';
 import { ApiMock, fakeConfig, item, loadConfig, mockApi, settle, testProviders } from '../../../testing/fakes';

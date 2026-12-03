@@ -1,5 +1,5 @@
 import { InjectionToken, signal, Type } from '@angular/core';
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 import { isContainer, isExplorable } from './archive-files';
 import { extensionOf } from './file-extension';
 import { isProseFile, isTextFile } from './text-files';

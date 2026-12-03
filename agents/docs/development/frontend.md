@@ -12,7 +12,7 @@ Code: `src/Sfe.Web/src/app/`, styles in `src/Sfe.Web/src/styles/`. Build mechani
   [readability.md](readability.md).
 - Layout is Prettier's (root `.prettierrc.json`, 120 columns): `npm run format`, checked by `npm run format:check`.
   It leaves inline templates alone (`embeddedLanguageFormatting: off`: its template formatting changes text nodes).
-- Only `core/api.service.ts` makes HTTP requests (promises; an `AbortSignal` cancels); URLs stay relative (virtual
+- Only `core/api/api.service.ts` makes HTTP requests (promises; an `AbortSignal` cancels); URLs stay relative (virtual
   directory).
 - Styling is global CSS in `src/styles/` by class name (`styles.css` imports one partial per area), no component
   styles; hosts carry the classes (`host: { class: 'tile' }`, attribute selectors like `article[sfeFileTile]`) so the
@@ -23,7 +23,7 @@ Code: `src/Sfe.Web/src/app/`, styles in `src/Sfe.Web/src/styles/`. Build mechani
 - Icons: `<svg sfeIcon="name">` from `IconSpriteComponent`.
 - New pages are lazy routes, new dialogs of the listing go in `ListingDialogsComponent` (deferred): the initial
   bundle has a budget ([bundle-size.md](bundle-size.md)).
-- Per-browser preferences through `core/preferences.ts`.
+- Per-browser preferences through `core/browser/preferences.ts`.
 - Every button (and icon link) gets a `title` hint saying what it does, with its shortcut if any.
 - A template event handler whose expression evaluates to `false` makes Angular call `preventDefault()`:
   `(pointerdown)="flag = a === b"` silently cancelled the mouse events of every press in the dialogs (native
@@ -49,8 +49,8 @@ Code: `src/Sfe.Web/src/app/`, styles in `src/Sfe.Web/src/styles/`. Build mechani
   goes in the top layer (`popover="manual"`, `showPopover()`) with the backdrop inside it, else `position: fixed` is
   relative to that ancestor (`DefaultTagsBadgeComponent`). Modal dialogs (`dialog.sheet`) already do this below
   761 px (`trickplay/phones.css`, `base/page.css`: touch, the dialog `touch-action: none` and its `.sheet-body`
-  `overscroll-behavior: contain`, the root untouched; mouse, the root locked). Not sheets: toasts, the operations panel and the selection bar (status that
-  stays while the page is used), and the top bar's popovers (they open from the top).
+  `overscroll-behavior: contain`, the root untouched; mouse, the root locked). Not sheets: toasts, the operations panel
+  and the selection bar (status that stays while the page is used), and the top bar's popovers (they open from the top).
 - **Touch (rules, 2026-10-29; e2e `tests/e2e`):** text fields are ≥ 16 px on touch screens (`base/page.css`, `pointer:
   coarse`; else iOS zooms the page into them); a list option that must keep the focus in its field prevents
   `mousedown`, never `pointerdown` (WebKit then cancels the tap: no click, the option not taken on an iPhone); buttons
@@ -69,7 +69,8 @@ Code: `src/Sfe.Web/src/app/`, styles in `src/Sfe.Web/src/styles/`. Build mechani
   overflow row (`sfeOverflowRow`): one line, the buttons leaving right to left into a "⋯" menu, the developer saying
   which stay. Never `flex-wrap` or buttons cut off; space its items with `gap`, not margins. Check with
   `overflow.mjs` and `narrow-audit.mjs`: [overflow-menus](../features/overflow-menus.md).
-- **Battery (rule, 2026-10-26):** anything that polls or ticks uses `visibleInterval` (`core/visible-interval.ts`):
-  nothing while the tab is hidden, once right away when shown. A timer only while it has work (an `effect` on the state,
-  not a 1 s interval that checks). Animate `transform`/`opacity`, never `left`/`width` in an infinite animation (a
-  layout per frame). Measure with the [battery probe](../environment/battery-probe.md).
+- **Battery (rule, 2026-10-26):** anything that polls or ticks uses `visibleInterval`
+  (`core/browser/visible-interval.ts`): nothing while the tab is hidden, once right away when shown. A timer only while
+  it has work (an `effect` on the state, not a 1 s interval that checks). Animate `transform`/`opacity`, never
+  `left`/`width` in an infinite animation (a layout per frame). Measure with the [battery
+  probe](../environment/battery-probe.md).

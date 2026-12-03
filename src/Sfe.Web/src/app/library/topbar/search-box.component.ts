@@ -9,9 +9,9 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { icu } from '../../core/i18n/icu';
-import { TagDetails } from '../../core/tag.models';
+import { TagDetails } from '../../core/models/tag.models';
 import { ContextMenu, ContextMenuDirective, MenuTarget } from '../../menus/context-menu';
 import { IconComponent } from '../../shared/icon.component';
 import { TagChipComponent } from '../../tags/tag-chip.component';

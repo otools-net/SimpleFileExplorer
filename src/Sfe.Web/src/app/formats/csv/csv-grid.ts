@@ -1,5 +1,5 @@
 import { computed, signal } from '@angular/core';
-import { writePreference, readPreference } from '../../core/preferences';
+import { writePreference, readPreference } from '../../core/browser/preferences';
 import {
     columnsOf,
     CsvDelimiter,

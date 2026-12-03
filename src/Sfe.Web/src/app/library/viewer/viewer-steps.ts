@@ -1,5 +1,5 @@
 import { computed, Signal, signal } from '@angular/core';
-import { LibraryItem } from '../../core/models';
+import { LibraryItem } from '../../core/models/models';
 import { formatOf } from '../../formats/formats';
 import { ListingStore } from '../listing.store';
 

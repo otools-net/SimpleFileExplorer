@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { ApiMock, fakeConfig, limitedConfig, loadConfig, mockApi, settle, testProviders } from '../../../testing/fakes';
-import { ApiError } from '../../core/api.service';
-import { ClientConfig, ConnectionLevelName } from '../../core/config.models';
-import { UsableConnection } from '../../core/connection.models';
+import { ApiError } from '../../core/api/api.service';
+import { ClientConfig, ConnectionLevelName } from '../../core/models/config.models';
+import { UsableConnection } from '../../core/models/connection.models';
 import { Rights } from '../../core/rights';
 import { ListingStore } from '../listing.store';
 import { SidebarService } from '../sidebar/sidebar.service';

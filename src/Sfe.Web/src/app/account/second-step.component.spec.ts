@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { SecondStepComponent, SecondStepStatus } from './second-step.component';
 
 vi.mock('qrcode', () => ({ toDataURL: vi.fn(async () => 'data:image/png;base64,AAAA') }));

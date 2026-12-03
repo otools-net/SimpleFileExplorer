@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { ApiError } from '../core/api.service';
-import { ItemProperties } from '../core/models';
+import { ApiError } from '../core/api/api.service';
+import { ItemProperties } from '../core/models/models';
 import { ApiMock, item, loadConfig, mockApi, settle, testProviders } from '../../testing/fakes';
 import { READING_KEY } from './reading/reading.service';
 import { ViewPageComponent } from './view-page.component';

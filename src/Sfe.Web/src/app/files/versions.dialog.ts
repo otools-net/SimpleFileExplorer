@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
-import { Api, API_BASE } from '../core/api.service';
+import { Api, API_BASE } from '../core/api/api.service';
 import { markSaved } from '../core/config.service';
-import { isFileConflict, LibraryItem } from '../core/models';
-import { ToastService } from '../core/toast.service';
+import { isFileConflict, LibraryItem } from '../core/models/models';
+import { ToastService } from '../core/feedback/toast.service';
 import { registerDialog } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
 import { BusyDirective } from '../shared/busy.directive';

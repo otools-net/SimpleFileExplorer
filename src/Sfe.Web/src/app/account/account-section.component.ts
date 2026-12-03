@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { Api, ApiError } from '../core/api.service';
+import { Api, ApiError } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { SettingsForm } from '../settings/settings-form.service';
 import { SettingsPanelComponent } from '../settings/settings-panel.component';
 import { TABS } from '../settings/settings-schema';

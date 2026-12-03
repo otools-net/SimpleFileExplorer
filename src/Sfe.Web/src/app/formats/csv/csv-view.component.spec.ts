@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { EditorView } from '@codemirror/view';
-import { ApiError } from '../../core/api.service';
+import { ApiError } from '../../core/api/api.service';
 import { TextAccess, TextFile } from '../format.models';
 import { ApiMock, item, loadConfig, mockApi, settle, testProviders } from '../../../testing/fakes';
 import { OverflowRowDirective } from '../../menus/overflow-row';

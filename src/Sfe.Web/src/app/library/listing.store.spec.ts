@@ -1,11 +1,11 @@
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { ApiError } from '../core/api.service';
-import { DirectoryListing, LibraryItem } from '../core/models';
+import { ApiError } from '../core/api/api.service';
+import { DirectoryListing, LibraryItem } from '../core/models/models';
 import { SearchResults } from './library.models';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import {
     ALL_RIGHTS,
     ApiMock,

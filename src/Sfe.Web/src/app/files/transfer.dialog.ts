@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ConfigService } from '../core/config.service';
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 import { AccessGain, FileJobKind, FileJobRequest } from './file.models';
 import { baseName, parentPath } from '../core/paths';
 import { Rights } from '../core/rights';

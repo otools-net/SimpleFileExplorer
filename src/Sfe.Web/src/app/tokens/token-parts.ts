@@ -1,6 +1,6 @@
-import { SessionTenant } from '../core/access.models';
-import { AccessTokenInfo, AccessTokensConfig } from '../core/access-token.models';
-import { ClientConfig } from '../core/config.models';
+import { SessionTenant } from '../core/models/access.models';
+import { AccessTokenInfo, AccessTokensConfig } from '../core/models/access-token.models';
+import { ClientConfig } from '../core/models/config.models';
 import { formatDate, joinParts } from '../core/format';
 import { icu } from '../core/i18n/icu';
 import { RightDefinition } from '../access/access.models';

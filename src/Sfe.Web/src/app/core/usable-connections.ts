@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { Api } from './api.service';
+import { Api } from './api/api.service';
 import { ConfigService } from './config.service';
-import { UsableConnection } from './connection.models';
+import { UsableConnection } from './models/connection.models';
 import { Rights } from './rights';
 
 /**

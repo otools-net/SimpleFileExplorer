@@ -15,7 +15,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Api, API_BASE, ApiError } from '../core/api.service';
+import { Api, API_BASE, ApiError } from '../core/api/api.service';
 import { renderMarkdown, highlightFences } from '../formats/markdown/markdown';
 import { ReadingService } from '../formats/reading/reading.service';
 import { IconComponent } from '../shared/icon.component';

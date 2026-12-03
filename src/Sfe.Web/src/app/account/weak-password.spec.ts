@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { tellWeakPassword, WEAK_PASSWORD_TIMEOUT } from './weak-password';
 
 describe('tellWeakPassword', () => {

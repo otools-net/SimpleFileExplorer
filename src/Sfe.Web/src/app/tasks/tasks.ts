@@ -1,6 +1,6 @@
 import { formatDate, formatTime } from '../core/format';
 import { icu, textLocale } from '../core/i18n/icu';
-import { TaskInfo, TaskKind, TaskOutcome, TaskTrigger } from '../core/task.models';
+import { TaskInfo, TaskKind, TaskOutcome, TaskTrigger } from '../core/models/task.models';
 import { ScheduleKind, TaskSchedule, TaskScheduleInput } from './task.models';
 
 /*

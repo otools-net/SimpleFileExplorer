@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
-import { Api } from '../../core/api.service';
-import { ConnectionLevelName } from '../../core/config.models';
+import { Api } from '../../core/api/api.service';
+import { ConnectionLevelName } from '../../core/models/config.models';
 import { ConfigService } from '../../core/config.service';
-import { LEVEL_NAMES, NamedItem } from '../../core/connection.models';
+import { LEVEL_NAMES, NamedItem } from '../../core/models/connection.models';
 import { Rights } from '../../core/rights';
 import { valueOf } from '../../shared/events';
 import { injectWizard } from '../wizard-context';

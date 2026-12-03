@@ -1,5 +1,5 @@
 import { inject, WritableSignal } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { FolderSiblings, ListingPage, SortField } from './library.models';
 import { LibraryRoute } from './library-route';

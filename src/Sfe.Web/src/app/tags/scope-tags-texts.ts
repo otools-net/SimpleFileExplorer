@@ -1,5 +1,5 @@
 import { icu } from '../core/i18n/icu';
-import { TagScope } from '../core/tag.models';
+import { TagScope } from '../core/models/tag.models';
 
 /* The words of the tags dialog of a folder or a search (ScopeTagsDialog). */
 

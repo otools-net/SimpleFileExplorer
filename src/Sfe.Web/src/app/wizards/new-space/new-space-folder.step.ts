@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { FolderPickerComponent, FolderSource } from '../../shared/folder-picker.component';
 import { injectWizard } from '../wizard-context';
 import { folderName, NewSpaceDraft } from './new-space-draft';

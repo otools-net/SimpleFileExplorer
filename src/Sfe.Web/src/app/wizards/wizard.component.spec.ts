@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { ApiError } from '../core/api-error';
-import { Api } from '../core/api.service';
+import { ApiError } from '../core/api/api-error';
+import { Api } from '../core/api/api.service';
 import { mockApi, settle, testProviders, type } from '../../testing/fakes';
 import { WizardHarness } from '../../testing/wizard-harness';
 import { injectWizard } from './wizard-context';

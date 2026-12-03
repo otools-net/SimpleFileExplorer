@@ -1,5 +1,5 @@
-import { ApiError } from '../core/api-error';
-import { UploadChunk } from '../core/api-query';
+import { ApiError } from '../core/api/api-error';
+import { UploadChunk } from '../core/api/api-query';
 
 /**
  * The `Content-Digest` of an upload's chunk (RFC 9530: `sha-256=:<base64>:`), which the server checks before the

@@ -1,4 +1,4 @@
-import { ArchiveItem } from '../../core/archive.models';
+import { ArchiveItem } from '../../core/models/archive.models';
 import { pathToken } from '../../core/paths';
 import { entryIcon, entryItem, entryPath, entryUrl, entryWhere, filePlace, linkedEntry } from './archive-entries';
 

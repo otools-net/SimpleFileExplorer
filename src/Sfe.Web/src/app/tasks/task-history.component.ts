@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { formatDate, formatElapsed, joinParts } from '../core/format';
 import { icu } from '../core/i18n/icu';
-import { TaskKind, TaskRunSummary } from '../core/task.models';
+import { TaskKind, TaskRunSummary } from '../core/models/task.models';
 import { TaskRunDetails } from './task.models';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';
 import { IconComponent } from '../shared/icon.component';
 import { OUTCOME_ICONS, OUTCOMES, target, TASK_NAMES, TRIGGERS } from './tasks';

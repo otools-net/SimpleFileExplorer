@@ -1,9 +1,9 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { icu } from '../../core/i18n/icu';
 import { IndexedFolder, RemovedFromIndex } from '../library.models';
-import { ToastService } from '../../core/toast.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { BusyDirective, whileBusy } from '../../shared/busy.directive';
 import { SheetComponent } from '../../shared/sheet.component';
 import { registerDialog } from '../dialogs.service';

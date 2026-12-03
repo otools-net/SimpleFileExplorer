@@ -1,4 +1,4 @@
-import type { AccessGain } from '../files/file.models';
+import type { AccessGain } from '../../files/file.models';
 import type { FolderDefaults, TagSummary } from './tag.models';
 
 /*

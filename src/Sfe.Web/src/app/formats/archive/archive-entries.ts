@@ -1,6 +1,6 @@
-import { API_BASE } from '../../core/api.service';
-import { ArchiveItem } from '../../core/archive.models';
-import { LibraryItem } from '../../core/models';
+import { API_BASE } from '../../core/api/api.service';
+import { ArchiveItem } from '../../core/models/archive.models';
+import { LibraryItem } from '../../core/models/models';
 import { pathToken } from '../../core/paths';
 import { extensionOf, FileFormat, formatOf } from '../formats';
 import { Media } from './archive-view.models';

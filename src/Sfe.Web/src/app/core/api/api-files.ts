@@ -14,10 +14,10 @@ import {
     TrashPage,
     FileVersions,
     VersionRestore,
-} from '../files/file.models';
-import { TrashCount, StorageUsage } from '../library/library.models';
-import { ArchiveLink, DeleteResults, UploadCheck, FileOperationResult, FileLink } from './models';
-import { uploadsRoute } from './connection-place';
+} from '../../files/file.models';
+import { TrashCount, StorageUsage } from '../../library/library.models';
+import { ArchiveLink, DeleteResults, UploadCheck, FileOperationResult, FileLink } from '../models/models';
+import { uploadsRoute } from '../connection-place';
 
 /**
  * The routes of file operations (a base of `Api`): links, new folders and files, renames, deletes, the trash,

@@ -1,6 +1,6 @@
 import { effect, inject, Injectable, signal } from '@angular/core';
-import { Api } from '../../core/api.service';
-import { LibraryItem } from '../../core/models';
+import { Api } from '../../core/api/api.service';
+import { LibraryItem } from '../../core/models/models';
 import { ListingStore } from '../listing.store';
 
 const MAX_COVER_PATHS = 100; // folders per covers request (LibraryBrowser.MaxCoverPaths)

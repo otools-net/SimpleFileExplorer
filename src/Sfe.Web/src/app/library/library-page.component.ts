@@ -9,11 +9,11 @@ import {
     viewChild,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { redirected } from '../core/api.service';
+import { redirected } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { takeStartConfig } from '../dashboard/start-page';
 import { baseName } from '../core/paths';
-import { ThemeService } from '../core/theme.service';
+import { ThemeService } from '../core/browser/theme.service';
 import { usePageMenu } from '../menus/context-menu';
 import { FolderMenu } from './folder-menu';
 import { OperationsPanelComponent } from '../files/operations-panel.component';

@@ -1,7 +1,7 @@
 import { afterNextRender, inject, Injector, signal } from '@angular/core';
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 import { baseName, parentPath } from '../core/paths';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { isViewable } from '../formats/formats';
 import { Dialogs } from './dialogs.service';
 import { LibraryRoute } from './library-route';

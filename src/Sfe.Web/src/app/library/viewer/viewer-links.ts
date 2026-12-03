@@ -1,6 +1,6 @@
 import { computed, Signal } from '@angular/core';
 import { ConfigService, withVersion } from '../../core/config.service';
-import { LibraryItem } from '../../core/models';
+import { LibraryItem } from '../../core/models/models';
 import { FileFormat } from '../../formats/formats';
 
 /** The file the viewer shows, as `ViewerLinks` reads it. */

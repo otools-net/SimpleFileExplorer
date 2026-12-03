@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MenuEntry, MenuTarget, ContextMenuDirective } from '../../menus/context-menu';
-import { ToastService } from '../../core/toast.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { IconComponent } from '../../shared/icon.component';
 import { FolderMenu } from '../folder-menu';
 import { HomeFolder } from '../library.models';

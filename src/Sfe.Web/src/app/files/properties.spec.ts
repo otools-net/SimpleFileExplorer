@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { entryOf, usableIds } from '../../testing/menus';
-import { ItemProperties, LibraryItem } from '../core/models';
+import { ItemProperties, LibraryItem } from '../core/models/models';
 import { PropertyJob } from './file.models';
 import { Rights } from '../core/rights';
 import {

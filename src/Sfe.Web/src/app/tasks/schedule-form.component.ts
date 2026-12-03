@@ -9,9 +9,9 @@ import {
     output,
     signal,
 } from '@angular/core';
-import { Api, ApiError } from '../core/api.service';
+import { Api, ApiError } from '../core/api/api.service';
 import { formatDate } from '../core/format';
-import { TaskKind } from '../core/task.models';
+import { TaskKind } from '../core/models/task.models';
 import { TaskSchedule, TaskScheduleInput } from './task.models';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';
 import { IconComponent } from '../shared/icon.component';

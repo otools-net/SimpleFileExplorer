@@ -1,6 +1,6 @@
 import { formatSize } from '../core/format';
 import { icu } from '../core/i18n/icu';
-import { SyncAction, SyncJobView, SyncListItem, SyncMode, SyncRunView } from '../core/sync.models';
+import { SyncAction, SyncJobView, SyncListItem, SyncMode, SyncRunView } from '../core/models/sync.models';
 
 export const MODE_NAMES: Record<SyncMode, string> = {
     copy: $localize`:sync job mode:Copy the changes`,

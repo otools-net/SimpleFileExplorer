@@ -8,12 +8,12 @@ import {
     viewChild,
     WritableSignal,
 } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { copyText, CopyPathService } from '../core/copy-path.service';
 import { formatDate, formatDuration, formatResolution, joinParts } from '../core/format';
-import { PlaceProperties } from '../core/connection.models';
-import { ItemProperties, LibraryItem } from '../core/models';
+import { PlaceProperties } from '../core/models/connection.models';
+import { ItemProperties, LibraryItem } from '../core/models/models';
 import { ChecksumAlgorithm, FolderTotals, PropertyJob } from './file.models';
 import { placeProperties, providerName } from './place-properties';
 import { versionCount } from './version-texts';
@@ -29,7 +29,7 @@ import {
     totalsText,
 } from './properties-texts';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { Dialogs, registerDialog } from '../library/dialogs.service';
 import { SheetComponent } from '../shared/sheet.component';
 import { TagChipComponent } from '../tags/tag-chip.component';

@@ -1,10 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { ConfigService } from '../core/config.service';
 import { icu } from '../core/i18n/icu';
-import { readPreference, writePreference } from '../core/preferences';
+import { readPreference, writePreference } from '../core/browser/preferences';
 import { Rights } from '../core/rights';
-import { TaskKind } from '../core/task.models';
-import { ToastAction, ToastLevel, ToastService } from '../core/toast.service';
+import { TaskKind } from '../core/models/task.models';
+import { ToastAction, ToastLevel, ToastService } from '../core/feedback/toast.service';
 
 /** The change feed's `task` event: a run of a background task that ended (agents/docs/features/notifications.md). */
 export interface TaskEnded {

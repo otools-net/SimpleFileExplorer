@@ -4,7 +4,7 @@
  * account is in a space when it is in at least one of the space's groups, and may be in several spaces.
  */
 
-import { ApiError } from '../core/api.service';
+import { ApiError } from '../core/api/api.service';
 import { GroupInfo, RightDefinition, UserInfo } from './access.models';
 
 /** A space as the account and group editors name it. */

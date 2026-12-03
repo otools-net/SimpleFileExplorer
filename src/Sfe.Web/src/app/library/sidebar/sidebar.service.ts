@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { TagSidebar, TrashCount } from '../library.models';
-import { readPreference, writePreference } from '../../core/preferences';
+import { readPreference, writePreference } from '../../core/browser/preferences';
 
 const PREFERENCE = 'sfe.sidebar';
 

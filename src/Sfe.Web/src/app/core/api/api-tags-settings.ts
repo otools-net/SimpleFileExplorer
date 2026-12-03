@@ -1,10 +1,16 @@
 import { LibraryRoutes } from './api-library';
 import { withLevel, withQuery } from './api-query';
-import { HomeFolder, QuickLink, RecentFile, TagSidebar } from '../library/library.models';
-import { SettingChanges } from '../settings/settings.models';
-import { FileTagChange, FolderDefaultTagsResult, ScopeTagChangeResult, ScopeTags, TagInput } from '../tags/tag.models';
-import { tagsRoute } from './connection-place';
-import { SettingLevel, SettingsValues, SettingsView } from './setting.models';
+import { HomeFolder, QuickLink, RecentFile, TagSidebar } from '../../library/library.models';
+import { SettingChanges } from '../../settings/settings.models';
+import {
+    FileTagChange,
+    FolderDefaultTagsResult,
+    ScopeTagChangeResult,
+    ScopeTags,
+    TagInput,
+} from '../../tags/tag.models';
+import { tagsRoute } from '../connection-place';
+import { SettingLevel, SettingsValues, SettingsView } from '../models/setting.models';
 import {
     FileTagChangeResult,
     FileTags,
@@ -14,7 +20,7 @@ import {
     TagDetails,
     TagScope,
     TagSearchResults,
-} from './tag.models';
+} from '../models/tag.models';
 
 /**
  * The routes of tags, settings and the account's own lists (a base of `Api`): tags of files and folders, settings

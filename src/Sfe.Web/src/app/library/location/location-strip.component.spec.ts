@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DirectoryListing } from '../../core/models';
+import { DirectoryListing } from '../../core/models/models';
 import {
     ApiMock,
     fakeConfig,

@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { ConfigService } from './config.service';
+import { ConfigService } from '../config.service';
 import { ToastAction, ToastService } from './toast.service';
 
 /** How many actions a tab keeps to undo; older ones are forgotten. */

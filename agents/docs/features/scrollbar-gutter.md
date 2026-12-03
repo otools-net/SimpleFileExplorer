@@ -11,6 +11,6 @@ Code: `src/Sfe.Web/src/styles/base/page.css`.
   (`html:has(...) { overflow: hidden; scrollbar-gutter: auto }`). A new bottom sheet goes in that rule.
 - The viewer (`dialog.viewer`, full screen) does the same **at every width**: without it a strip of the page's
   scrollbar, or the gutter's empty room, showed beside it. Check: `agents/tools/visual-check/viewer-scrollbar.mjs`.
-- That rule also pads the page with `--scrollbar-w` (`core/scrollbar-width.ts`, measured on a probe by `App`):
+- That rule also pads the page with `--scrollbar-w` (`core/browser/scrollbar-width.ts`, measured on a probe by `App`):
   without it the page widens, names wrap less, the page gets shorter, the scroll position is clamped and that scroll
   closes the item menu. Check: `agents/tools/visual-check/phone-sheets.mjs`.

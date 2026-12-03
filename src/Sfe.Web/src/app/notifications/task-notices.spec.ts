@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { Notifications } from '../core/notifications';
+import { Notifications } from '../core/feedback/notifications';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { fakeConfig, loadConfig, mockApi, limitedConfig, testProviders } from '../../testing/fakes';
 import { TaskEnded, taskEndedMessage, TaskNotices } from './task-notices';
 

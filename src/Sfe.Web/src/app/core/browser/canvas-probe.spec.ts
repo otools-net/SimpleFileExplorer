@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { fakeCanvases } from '../../testing/fakes';
+import { fakeCanvases } from '../../../testing/fakes';
 import { CANVAS_REFUSED, canvasCheck, canvasReadable } from './canvas-probe';
-import { ToastService } from './toast.service';
+import { ToastService } from '../feedback/toast.service';
 
 describe('canvas probe', () => {
     afterEach(() => vi.restoreAllMocks());

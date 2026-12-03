@@ -1,5 +1,5 @@
 import { icu } from '../core/i18n/icu';
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 import { FileJobKind } from './file.models';
 
 /** Items cut or copied (Ctrl+X, Ctrl+C), pasted into a folder by Ctrl+V or the menu. */

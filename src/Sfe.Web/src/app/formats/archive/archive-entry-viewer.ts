@@ -1,8 +1,8 @@
 import { Injector, signal, Type } from '@angular/core';
-import { Api } from '../../core/api.service';
-import { ArchiveItem } from '../../core/archive.models';
+import { Api } from '../../core/api/api.service';
+import { ArchiveItem } from '../../core/models/archive.models';
 import { Rights } from '../../core/rights';
-import { ToastService } from '../../core/toast.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { FILE_SOURCE, FileSource } from '../file-source';
 import { FILE_VIEW_HOST, FileFormat, FileViewHost } from '../formats';
 import { entryItem, filePlace, linkedEntry } from './archive-entries';

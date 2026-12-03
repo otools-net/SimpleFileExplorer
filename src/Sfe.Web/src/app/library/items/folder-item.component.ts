@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, i
 import { RouterLink } from '@angular/router';
 import { CopyPathService } from '../../core/copy-path.service';
 import { icu } from '../../core/i18n/icu';
-import { LibraryItem } from '../../core/models';
+import { LibraryItem } from '../../core/models/models';
 import { Rights } from '../../core/rights';
 import { FileTransfers } from '../../files/file-transfers';
 import { ItemMenu, ItemMenuButtonComponent } from '../../files/item-menu';

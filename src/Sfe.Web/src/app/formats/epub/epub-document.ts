@@ -1,6 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import { pathToken } from '../../core/paths';
-import { API_BASE } from '../../core/api.service';
+import { API_BASE } from '../../core/api/api.service';
 
 /**
  * How a book is laid out: one page at a time, two side by side (when the window is wide enough), or one long scroll.

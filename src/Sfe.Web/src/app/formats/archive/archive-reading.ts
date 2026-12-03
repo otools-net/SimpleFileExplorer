@@ -1,4 +1,4 @@
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ArchiveAnswer, ArchiveListing } from '../format.models';
 import { archiveTexts } from './archive-texts';
 

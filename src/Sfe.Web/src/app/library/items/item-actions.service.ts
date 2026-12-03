@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { ConfigService } from '../../core/config.service';
 import { formatOf, isViewable } from '../../formats/formats';
-import { LibraryItem } from '../../core/models';
-import { TagSummary } from '../../core/tag.models';
+import { LibraryItem } from '../../core/models/models';
+import { TagSummary } from '../../core/models/tag.models';
 import { tagQuery } from '../../tags/tags';
 import { isPartial } from '../../files/partial-files';
 import { Dialogs } from '../dialogs.service';

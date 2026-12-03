@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
-import { ApiError } from '../../core/api-error';
-import { Api } from '../../core/api.service';
-import { ConnectRequest } from '../../core/connection.models';
+import { ApiError } from '../../core/api/api-error';
+import { Api } from '../../core/api/api.service';
+import { ConnectRequest } from '../../core/models/connection.models';
 import { LANDING_ERRORS } from '../../connections/connections-landing';
 import { METHOD_NAMES, problemOf } from '../../connections/sign-in';
 import { defineWizard, WizardEnd } from '../wizard-definition';

@@ -1,4 +1,4 @@
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 import { MenuEntry } from '../menus/context-menu';
 import { RefusedAction, refusedText } from './item-command-texts';
 

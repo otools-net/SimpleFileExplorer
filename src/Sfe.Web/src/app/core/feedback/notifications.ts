@@ -1,6 +1,6 @@
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { ConfigService } from './config.service';
-import { readPreference, writePreference } from './preferences';
+import { ConfigService } from '../config.service';
+import { readPreference, writePreference } from '../browser/preferences';
 import type { ToastAction, ToastLevel } from './toast.service';
 
 /** How many notifications a browser keeps per account and space, and for how long. */

@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { ConfigService } from './config.service';
-import { ToastService } from './toast.service';
+import { ToastService } from './feedback/toast.service';
 
 /**
  * Copying the full path on the server of a folder or file (`Browse:CopyPaths`): the root comes from /api/config

@@ -1,5 +1,5 @@
-import type { DeleteStatus, FileConflict, FileJobConflict, FileJobState, LibraryItem } from '../core/models';
-import type { FolderLevel } from '../core/access.models';
+import type { DeleteStatus, FileConflict, FileJobConflict, FileJobState, LibraryItem } from '../core/models/models';
+import type { FolderLevel } from '../core/models/access.models';
 
 export type FileJobKind = 'move' | 'copy' | 'extract' | 'compress';
 

@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { InstallationView } from '../core/access.models';
+import { InstallationView } from '../core/models/access.models';
 import { SetupInfo } from './account.models';
 import { checkedOf, valueOf } from '../shared/events';
 import { IconComponent } from '../shared/icon.component';

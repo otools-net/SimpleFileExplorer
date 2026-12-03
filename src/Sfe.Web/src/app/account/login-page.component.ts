@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Api, ApiError } from '../core/api.service';
+import { Api, ApiError } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { ToastService } from '../core/toast.service';
-import { SessionInfo } from '../core/access.models';
+import { ToastService } from '../core/feedback/toast.service';
+import { SessionInfo } from '../core/models/access.models';
 import { checkedOf, valueOf } from '../shared/events';
 import { IconComponent } from '../shared/icon.component';
 import { tellWeakPassword } from './weak-password';

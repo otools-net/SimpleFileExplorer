@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { checkedOf, valueOf } from '../shared/events';
 import { baseName, encodePath, parentPath } from './paths';
-import { readPreference, writePreference } from './preferences';
-import { trackScrollbarWidth } from './scrollbar-width';
-import { ToastService } from './toast.service';
+import { readPreference, writePreference } from './browser/preferences';
+import { trackScrollbarWidth } from './browser/scrollbar-width';
+import { ToastService } from './feedback/toast.service';
 
 describe('paths', () => {
     it('encodes each segment, keeping the separators', () => {

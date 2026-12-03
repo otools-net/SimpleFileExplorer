@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
 import { MailStatus, MailTestResult } from '../admin.models';
-import { Api, ApiError } from '../../core/api.service';
-import { ToastService } from '../../core/toast.service';
+import { Api, ApiError } from '../../core/api/api.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { SettingsForm } from '../../settings/settings-form.service';
 import { BusyDirective, whileBusy } from '../../shared/busy.directive';
 import { valueOf } from '../../shared/events';

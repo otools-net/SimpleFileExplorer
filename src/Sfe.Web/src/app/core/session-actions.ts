@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { Api } from './api.service';
+import { Api } from './api/api.service';
 import { ConfigService } from './config.service';
-import { ToastService } from './toast.service';
+import { ToastService } from './feedback/toast.service';
 
 /** Ending the session or moving it to another space of the account (the ⋮ menu), with a toast when it fails. */
 @Injectable({ providedIn: 'root' })

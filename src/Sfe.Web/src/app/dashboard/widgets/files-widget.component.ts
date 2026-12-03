@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { icu } from '../../core/i18n/icu';
-import { DirectoryListing } from '../../core/models';
+import { DirectoryListing } from '../../core/models/models';
 import { ListingStore } from '../../library/listing.store';
 import { IconComponent } from '../../shared/icon.component';
 

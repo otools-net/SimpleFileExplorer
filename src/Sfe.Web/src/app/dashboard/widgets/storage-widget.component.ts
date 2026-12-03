@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { StorageUsage } from '../../library/library.models';
 import { storageHint, storageLevel, storageLine, usedShare } from '../../library/sidebar/storage-texts';
 

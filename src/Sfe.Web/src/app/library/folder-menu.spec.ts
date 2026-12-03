@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ConfigService } from '../core/config.service';
-import { DirectoryListing, LibraryItem } from '../core/models';
+import { DirectoryListing, LibraryItem } from '../core/models/models';
 import { Rights } from '../core/rights';
 import { ApiMock, fakeConfig, item, limitedConfig, loadConfig, mockApi, testProviders } from '../../testing/fakes';
 import { FileTransfers } from '../files/file-transfers';

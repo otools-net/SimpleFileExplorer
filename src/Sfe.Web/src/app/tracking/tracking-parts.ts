@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, si
 import { ConfigService } from '../core/config.service';
 import { CopyPathService } from '../core/copy-path.service';
 import { formatDate, kindIcon } from '../core/format';
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 import { parentPath } from '../core/paths';
 import { Rights } from '../core/rights';
 import { ItemActions } from '../library/items/item-actions.service';

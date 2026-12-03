@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { baseName } from '../core/paths';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { folderLink } from '../library/library-route';
 import { ListingStore } from '../library/listing.store';
 import { quoted } from './file-dialog-texts';

@@ -1,4 +1,4 @@
-import { ClientConfig } from '../core/config.models';
+import { ClientConfig } from '../core/models/config.models';
 import { DashboardWidget, findWidget } from './dashboard-widgets';
 
 /**

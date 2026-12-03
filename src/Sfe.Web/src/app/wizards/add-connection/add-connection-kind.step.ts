@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Api } from '../../core/api.service';
-import { ConnectionKind } from '../../core/config.models';
+import { Api } from '../../core/api/api.service';
+import { ConnectionKind } from '../../core/models/config.models';
 import { ConfigService } from '../../core/config.service';
-import { ProviderSetup } from '../../core/connection.models';
+import { ProviderSetup } from '../../core/models/connection.models';
 import { Rights } from '../../core/rights';
 import { injectWizard } from '../wizard-context';
 import { AddConnectionDraft, settingUp, withMethod } from './add-connection-draft';

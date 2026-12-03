@@ -1,9 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { ConnectionPlace } from '../core/connection.models';
+import { ConnectionPlace } from '../core/models/connection.models';
 import { Rights } from '../core/rights';
 import {
     ApiMock,

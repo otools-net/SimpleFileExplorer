@@ -12,7 +12,7 @@ import {
     testProviders,
     type,
 } from '../../testing/fakes';
-import { ApiError } from '../core/api.service';
+import { ApiError } from '../core/api/api.service';
 import { SystemInfo } from './admin.models';
 import { Rights } from '../core/rights';
 import { findSection, visibleSections } from './admin-sections';

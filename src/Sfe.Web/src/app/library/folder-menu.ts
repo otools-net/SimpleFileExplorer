@@ -2,7 +2,7 @@ import { computed, inject, Injectable } from '@angular/core';
 import { ConfigService } from '../core/config.service';
 import { copyText } from '../core/copy-path.service';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { FileTransfers, pasteTitle } from '../files/file-transfers';
 import { pickedFiles } from '../files/picked-files';
 import { UploadQueue } from '../files/uploads';

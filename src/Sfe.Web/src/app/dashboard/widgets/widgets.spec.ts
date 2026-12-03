@@ -1,10 +1,10 @@
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { ClientConfig } from '../../core/config.models';
-import { Notifications } from '../../core/notifications';
-import { TagUsage } from '../../core/tag.models';
-import { ToastService } from '../../core/toast.service';
+import { ClientConfig } from '../../core/models/config.models';
+import { Notifications } from '../../core/feedback/notifications';
+import { TagUsage } from '../../core/models/tag.models';
+import { ToastService } from '../../core/feedback/toast.service';
 import { RecentFile } from '../../library/library.models';
 import { ListingStore } from '../../library/listing.store';
 import { ApiMock, fakeConfig, loadConfig, mockApi, settle, tag, testProviders } from '../../../testing/fakes';

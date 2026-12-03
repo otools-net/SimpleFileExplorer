@@ -1,7 +1,7 @@
 import { computed, DestroyRef, effect, inject, Injectable } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { TrickplayManifest } from '../core/task.models';
+import { TrickplayManifest } from '../core/models/task.models';
 import { ListingStore } from '../library/listing.store';
 import { CardHover, PlayingPreview } from './card-hover';
 

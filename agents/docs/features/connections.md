@@ -6,12 +6,12 @@ Code: `src/Sfe.Core/Connections/` (`ConnectionService`, `ConnectionSharing`, `Co
 `src/Sfe.Core/Data/Entities/Access/Connection*.cs`,
 `src/Sfe.Api/Security/ProtectedSecrets/ConnectionCredentials.cs`,
 `src/Sfe.Api/Endpoints/ConnectionSetup/ConnectionEndpoints.cs`, `ConnectionSignInEndpoints.cs`, `ConnectionManagers.cs`,
-`ConnectionProviderEndpoints.cs`; client `app/connections/`, `library/connection-pages.ts`, `core/connection.models.ts`.
-Tests: `ConnectionServiceTests`, `ConnectionAccessTests`, `ConnectionDataTests`, `ConnectionCredentialsTests`,
-`ConnectionSettingsTests`, `ConnectionSignInFlowTests`, `ConnectionSignInRouteTests`, `ConnectionRouteTests`,
-`ConnectionProviderRouteTests`, `connections.spec.ts`, helpers in `tests/Sfe.Tests/Infrastructure/Connections/`
-(`ConnectionWorld`, `FakeProvider`, `FakeProtector`, `RecordedDropbox`). User docs:
-[docs/administration/connections.md](../../../docs/administration/connections.md).
+`ConnectionProviderEndpoints.cs`; client `app/connections/`, `library/connection-pages.ts`,
+`core/models/connection.models.ts`. Tests: `ConnectionServiceTests`, `ConnectionAccessTests`, `ConnectionDataTests`,
+`ConnectionCredentialsTests`, `ConnectionSettingsTests`, `ConnectionSignInFlowTests`, `ConnectionSignInRouteTests`,
+`ConnectionRouteTests`, `ConnectionProviderRouteTests`, `connections.spec.ts`, helpers in
+`tests/Sfe.Tests/Infrastructure/Connections/` (`ConnectionWorld`, `FakeProvider`, `FakeProtector`, `RecordedDropbox`).
+User docs: [docs/administration/connections.md](../../../docs/administration/connections.md).
 
 Related notes: [connection-files](connection-files.md) (browse, read, change, upload, properties),
 [transfers](transfers.md) (between the library and a connection), [connection-folder-rules](connection-folder-rules.md),

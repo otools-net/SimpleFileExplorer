@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
-import { Api, ApiError } from '../core/api.service';
-import { UserKind } from '../core/access.models';
+import { Api, ApiError } from '../core/api/api.service';
+import { UserKind } from '../core/models/access.models';
 import { GroupInfo, UserInfo } from './access.models';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { ConfigService } from '../core/config.service';
 import { checkedOf, valueOf } from '../shared/events';
 import { HelpComponent } from '../shared/help.component';

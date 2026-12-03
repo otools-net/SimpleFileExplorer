@@ -1,4 +1,4 @@
-import type { TaskInfo, TaskKind, TaskLogLine, TaskRunSummary } from '../core/task.models';
+import type { TaskInfo, TaskKind, TaskLogLine, TaskRunSummary } from '../core/models/task.models';
 
 /** `weekly` with every day is shown as "every day". */
 export type ScheduleKind = 'once' | 'interval' | 'weekly';

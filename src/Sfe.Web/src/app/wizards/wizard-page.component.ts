@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal, v
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
-import { redirected } from '../core/api.service';
+import { redirected } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { ThemeService } from '../core/theme.service';
+import { ThemeService } from '../core/browser/theme.service';
 import { EmptyStateComponent } from '../shared/empty-state.component';
 import { IconComponent } from '../shared/icon.component';
 import { WizardComponent } from './wizard.component';

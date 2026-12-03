@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { Api, ApiError, editingSession } from '../core/api.service';
-import { canvasCheck } from '../core/canvas-probe';
+import { Api, ApiError, editingSession } from '../core/api/api.service';
+import { canvasCheck } from '../core/browser/canvas-probe';
 import { ConfigService } from '../core/config.service';
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 import { EditedImageAccess, isSavedImage } from './editor.models';
 import {
     aspectHint,
@@ -19,7 +19,7 @@ import {
     sizeLine,
 } from './editor-texts';
 
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';
 import { IconComponent } from '../shared/icon.component';
 import { registerDialog } from '../library/dialogs.service';

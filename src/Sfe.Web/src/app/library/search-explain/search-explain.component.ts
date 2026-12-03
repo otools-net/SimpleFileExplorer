@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, Injectable, signal } from '@angular/core';
 import { ConfigService } from '../../core/config.service';
-import { readPreference, writePreference } from '../../core/preferences';
+import { readPreference, writePreference } from '../../core/browser/preferences';
 import { IconComponent } from '../../shared/icon.component';
 import { ListingStore } from '../listing.store';
 import { explain } from './search-explain';

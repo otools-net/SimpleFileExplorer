@@ -1,8 +1,8 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { SettingLevel, SettingState, SettingsView } from '../core/setting.models';
-import { readPreference, writePreference } from '../core/preferences';
+import { SettingLevel, SettingState, SettingsView } from '../core/models/setting.models';
+import { readPreference, writePreference } from '../core/browser/preferences';
 import { Rights, SETTINGS_RIGHTS } from '../core/rights';
 import { onlyInModeNote } from '../core/server-modes';
 import { SettingField, SettingGroup, SIMPLE_SETTINGS, TABS } from './settings-schema';

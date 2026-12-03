@@ -1,13 +1,13 @@
 import { FileRoutes } from './api-files';
 import { API_BASE } from './api-requests';
 import { params, withQuery } from './api-query';
-import { EditedImageAccess } from '../editor/editor.models';
-import { ChecksumAlgorithm, FolderTotals, PropertyJob } from '../files/file.models';
-import { ArchiveAnswer, TextFile, TextPart, TextToSave } from '../formats/format.models';
-import { ArchiveSearchAnswer, ArchiveUnlockAnswer } from './archive.models';
-import { TextVersion, SubtitleVideo, SaveTextResult, EditedImage, SaveImageResult } from './config.models';
-import { ItemProperties, FileOperationResult } from './models';
-import { placeRoute } from './connection-place';
+import { EditedImageAccess } from '../../editor/editor.models';
+import { ChecksumAlgorithm, FolderTotals, PropertyJob } from '../../files/file.models';
+import { ArchiveAnswer, TextFile, TextPart, TextToSave } from '../../formats/format.models';
+import { ArchiveSearchAnswer, ArchiveUnlockAnswer } from '../models/archive.models';
+import { TextVersion, SubtitleVideo, SaveTextResult, EditedImage, SaveImageResult } from '../models/config.models';
+import { ItemProperties, FileOperationResult } from '../models/models';
+import { placeRoute } from '../connection-place';
 
 /**
  * The routes of what files hold (a base of `Api`): properties, archives explored, texts read and saved, pictures

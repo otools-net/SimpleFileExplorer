@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output, signal } from '@angular/core';
-import { ToastService } from '../../core/toast.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { BusyDirective, whileBusy } from '../../shared/busy.directive';
 import { IconComponent } from '../../shared/icon.component';
 import {

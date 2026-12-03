@@ -1,10 +1,10 @@
 import { MaintenanceRoutes } from './api-maintenance';
 import { API_BASE } from './api-requests';
 import { params } from './api-query';
-import { InstallationInput, InstallationSaved, SetupInfo } from '../account/account.models';
-import { BackupLink, MigrationInfo } from '../migration/migration.models';
-import { InstallationGrant, InstallationView, SessionInfo, SetupInput } from './access.models';
-import { FolderPicker } from './models';
+import { InstallationInput, InstallationSaved, SetupInfo } from '../../account/account.models';
+import { BackupLink, MigrationInfo } from '../../migration/migration.models';
+import { InstallationGrant, InstallationView, SessionInfo, SetupInput } from '../models/access.models';
+import { FolderPicker } from '../models/models';
 
 /**
  * The routes of the session (a base of `Api`): signing in and out, recovery, the setup, the installation and the

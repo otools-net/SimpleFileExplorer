@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { Api, API_BASE } from '../core/api.service';
+import { Api, API_BASE } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { SystemInfo } from './admin.models';
 import { Rights } from '../core/rights';

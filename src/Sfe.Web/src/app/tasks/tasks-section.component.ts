@@ -13,13 +13,13 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { formatDate, formatElapsed, joinParts } from '../core/format';
 import { textLocale } from '../core/i18n/icu';
-import { TaskInfo, TaskKind, TaskRunSummary } from '../core/task.models';
+import { TaskInfo, TaskKind, TaskRunSummary } from '../core/models/task.models';
 import { TaskOverview, TaskSchedule } from './task.models';
-import { ToastService } from '../core/toast.service';
-import { visibleInterval } from '../core/visible-interval';
+import { ToastService } from '../core/feedback/toast.service';
+import { visibleInterval } from '../core/browser/visible-interval';
 import { ListingStore } from '../library/listing.store';
 import { ScanService } from '../library/scan/scan.service';
 import { BusyDirective } from '../shared/busy.directive';

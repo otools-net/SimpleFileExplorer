@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import {
     appliedOf,
@@ -16,10 +16,10 @@ import {
     subtitleOf,
     whereOf,
 } from './scope-tags-texts';
-import { FolderDefaults, TagScope, TagSummary, TagUsage } from '../core/tag.models';
+import { FolderDefaults, TagScope, TagSummary, TagUsage } from '../core/models/tag.models';
 import { ScopeTags } from './tag.models';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { Dialogs, registerDialog } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';

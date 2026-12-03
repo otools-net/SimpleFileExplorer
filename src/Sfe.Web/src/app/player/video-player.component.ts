@@ -12,11 +12,11 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { canvasCheck } from '../core/canvas-probe';
+import { canvasCheck } from '../core/browser/canvas-probe';
 import { formatDuration as formatTime } from '../core/format';
 import { VideoStream } from '../core/config.service';
-import { TrickplayManifest } from '../core/task.models';
-import { readPreference, writePreference } from '../core/preferences';
+import { TrickplayManifest } from '../core/models/task.models';
+import { readPreference, writePreference } from '../core/browser/preferences';
 import { MenuEntry } from '../menus/context-menu';
 import { OverflowItemDirective, OverflowMoreComponent, OverflowRowDirective } from '../menus/overflow-row';
 import { IconComponent } from '../shared/icon.component';

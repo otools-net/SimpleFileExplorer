@@ -1,5 +1,5 @@
 import { DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { Api, API_BASE, TAB_ID } from '../core/api.service';
+import { Api, API_BASE, TAB_ID } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { KeepAliveState } from './library.models';
 import { Rights } from '../core/rights';

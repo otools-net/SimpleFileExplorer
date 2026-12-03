@@ -1,5 +1,5 @@
 import { computed, Signal } from '@angular/core';
-import { LibraryItem } from '../../core/models';
+import { LibraryItem } from '../../core/models/models';
 import { MenuEntry, MenuTarget } from '../../menus/context-menu';
 import { VideoPlayerComponent } from '../../player/video-player.component';
 import { ViewerMenu } from './viewer-menu';

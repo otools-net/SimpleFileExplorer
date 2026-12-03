@@ -1,4 +1,4 @@
-import type { InstallationView, ServerMode } from '../core/access.models';
+import type { InstallationView, ServerMode } from '../core/models/access.models';
 
 export type HostingKind = 'windowsService' | 'systemd' | 'iis' | 'docker' | 'appImage' | 'portable' | 'other';
 

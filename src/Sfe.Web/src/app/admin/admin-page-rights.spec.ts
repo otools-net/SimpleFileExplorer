@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { ApiError } from '../core/api.service';
-import { ClientConfig } from '../core/config.models';
-import { SettingLevel, SettingState, SettingsValues, SettingsView } from '../core/setting.models';
+import { ApiError } from '../core/api/api.service';
+import { ClientConfig } from '../core/models/config.models';
+import { SettingLevel, SettingState, SettingsValues, SettingsView } from '../core/models/setting.models';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import {
     ApiMock,
     buttonNamed,

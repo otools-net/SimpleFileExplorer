@@ -14,7 +14,7 @@ import {
 import { ConfigService } from '../../core/config.service';
 import { CopyPathService } from '../../core/copy-path.service';
 import { formatDate, formatSize, joinParts, kindIcon } from '../../core/format';
-import { LibraryItem } from '../../core/models';
+import { LibraryItem } from '../../core/models/models';
 import { FileTransfers } from '../../files/file-transfers';
 import { BEING_WRITTEN_TITLE, isPartial, shownName } from '../../files/partial-files';
 import { ItemMenu, ItemMenuButtonComponent } from '../../files/item-menu';

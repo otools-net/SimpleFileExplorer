@@ -1,4 +1,4 @@
-import { FolderLevel, FolderRuleChange } from '../../core/access.models';
+import { FolderLevel, FolderRuleChange } from '../../core/models/access.models';
 import { FolderAccessReport } from '../../access/access.models';
 import { FOLDER_LEVELS } from '../../access/folder-levels';
 import type { WizardReviewLine } from '../wizard-definition';

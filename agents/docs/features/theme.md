@@ -1,7 +1,7 @@
 # Theme (light / dark)
 
-Code: `src/Sfe.Web/src/theme-boot.ts`, `core/theme.service.ts`, `styles/base/colors.css`; server `Sfe:Appearance:Theme`
-(enum `Theme`). Build of the boot script: [build.md](../environment/build.md).
+Code: `src/Sfe.Web/src/theme-boot.ts`, `core/browser/theme.service.ts`, `styles/base/colors.css`; server
+`Sfe:Appearance:Theme` (enum `Theme`). Build of the boot script: [build.md](../environment/build.md).
 
 - `styles/base/colors.css` has the dark palette on `:root`, the light one on `:root[data-theme="light"]`; there is no
   `prefers-color-scheme` rule, because JS always sets `data-theme` to `light`/`dark`.

@@ -1,6 +1,6 @@
 import { parentPath } from '../core/paths';
-import { LibraryItem } from '../core/models';
-import { FileTags, TagDetails, TagScope, TagSummary } from '../core/tag.models';
+import { LibraryItem } from '../core/models/models';
+import { FileTags, TagDetails, TagScope, TagSummary } from '../core/models/tag.models';
 import { LibraryRoute } from './library-route';
 
 /** A change to a listed item: the item itself when it has nothing to change. */

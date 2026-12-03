@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from '../app';
-import { ApiError } from '../core/api.service';
+import { ApiError } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { ConnectionPlace } from '../core/connection.models';
-import { DirectoryListing, LibraryItem } from '../core/models';
+import { ConnectionPlace } from '../core/models/connection.models';
+import { DirectoryListing, LibraryItem } from '../core/models/models';
 import { Rights } from '../core/rights';
-import { Toast, ToastService } from '../core/toast.service';
-import { UNDO_LIMIT, UndoEntry, UndoHistory } from '../core/undo-history';
+import { Toast, ToastService } from '../core/feedback/toast.service';
+import { UNDO_LIMIT, UndoEntry, UndoHistory } from '../core/feedback/undo-history';
 import {
     ApiMock,
     fakeConfig,

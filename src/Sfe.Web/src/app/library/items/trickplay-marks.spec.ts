@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { ApiError } from '../../core/api.service';
-import { DirectoryListing, LibraryItem } from '../../core/models';
+import { ApiError } from '../../core/api/api.service';
+import { DirectoryListing, LibraryItem } from '../../core/models/models';
 import { TrickplayMarksService } from '../../trickplay/trickplay-marks.service';
 import { ApiMock, fakeConfig, item, loadConfig, mockApi, settle, testProviders } from '../../../testing/fakes';
 import { ListingStore } from '../listing.store';

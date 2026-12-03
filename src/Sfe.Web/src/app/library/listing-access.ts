@@ -1,4 +1,4 @@
-import { FolderAccessView, LibraryItem } from '../core/models';
+import { FolderAccessView, LibraryItem } from '../core/models/models';
 
 /**
  * The folder rules of the folder listed (`access`, null when none apply) let `right` through there, or on `item` of

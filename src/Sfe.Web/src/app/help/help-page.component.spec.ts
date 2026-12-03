@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { Api, ApiError } from '../core/api.service';
+import { Api, ApiError } from '../core/api/api.service';
 import { ApiMock, mockApi, settle, type } from '../../testing/fakes';
 import { HelpPageComponent } from './help-page.component';
 import { HelpIndex } from './help.models';

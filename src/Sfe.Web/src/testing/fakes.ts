@@ -2,16 +2,16 @@ import { ApplicationRef, ChangeDetectionStrategy, Component, EnvironmentProvider
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Mock } from 'vitest';
-import { Api } from '../app/core/api.service';
+import { Api } from '../app/core/api/api.service';
 import { AdminPageComponent, leaveAdminPage } from '../app/admin/admin-page.component';
 import { routes } from '../app/app.routes';
 import { ConfigService } from '../app/core/config.service';
-import { InstallationView } from '../app/core/access.models';
-import { AccessTokenInfo } from '../app/core/access-token.models';
-import { ClientConfig } from '../app/core/config.models';
-import { LibraryItem } from '../app/core/models';
-import { SettingsValues } from '../app/core/setting.models';
-import { FileTagChangeResult, FileTags, TagDetails, TagSummary } from '../app/core/tag.models';
+import { InstallationView } from '../app/core/models/access.models';
+import { AccessTokenInfo } from '../app/core/models/access-token.models';
+import { ClientConfig } from '../app/core/models/config.models';
+import { LibraryItem } from '../app/core/models/models';
+import { SettingsValues } from '../app/core/models/setting.models';
+import { FileTagChangeResult, FileTags, TagDetails, TagSummary } from '../app/core/models/tag.models';
 import { Rights } from '../app/core/rights';
 import { TABS } from '../app/settings/settings-schema';
 

@@ -1,6 +1,6 @@
 import { formatSize } from '../core/format';
 import { icu, textLocale } from '../core/i18n/icu';
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 import { parentPath } from '../core/paths';
 import { FolderTotals, PropertyJob } from './file.models';
 

@@ -1,6 +1,6 @@
-import { Api } from '../core/api.service';
-import { ClientConfig } from '../core/config.models';
-import { ConnectionPlace, PlaceProperties } from '../core/connection.models';
+import { Api } from '../core/api/api.service';
+import { ClientConfig } from '../core/models/config.models';
+import { ConnectionPlace, PlaceProperties } from '../core/models/connection.models';
 
 /*
  * Properties of a connection's item (`?c=`, agents/docs/features/connections.md): what its provider tells, read

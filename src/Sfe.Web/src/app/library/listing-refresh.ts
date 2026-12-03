@@ -1,5 +1,5 @@
-import { Api } from '../core/api.service';
-import { DirectoryListing, LibraryItem } from '../core/models';
+import { Api } from '../core/api/api.service';
+import { DirectoryListing, LibraryItem } from '../core/models/models';
 import { SortField } from './library.models';
 
 /** A folder's items loaded again (`ListingStore.refresh`): by path, in order, and the last page received. */

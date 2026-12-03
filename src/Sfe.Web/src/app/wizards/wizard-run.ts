@@ -1,5 +1,5 @@
 import { WritableSignal } from '@angular/core';
-import { ApiError } from '../core/api-error';
+import { ApiError } from '../core/api/api-error';
 
 /** What a page made of steps shows while one of its requests runs, and when the server refuses it. */
 export interface RunState {

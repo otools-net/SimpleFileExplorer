@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, output, signal } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { formatDate } from '../core/format';
 import { icu } from '../core/i18n/icu';
 import { KeepAliveFolder, KeepAliveView } from './admin.models';
-import { ToastService } from '../core/toast.service';
-import { visibleInterval } from '../core/visible-interval';
+import { ToastService } from '../core/feedback/toast.service';
+import { visibleInterval } from '../core/browser/visible-interval';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';
 import { IconComponent } from '../shared/icon.component';
 

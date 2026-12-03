@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Api } from '../../core/api.service';
-import { TaskInfo } from '../../core/task.models';
+import { Api } from '../../core/api/api.service';
+import { TaskInfo } from '../../core/models/task.models';
 import { IconComponent } from '../../shared/icon.component';
 import { formatRelative, OUTCOMES, TASK_ICONS, TASK_NAMES } from '../../tasks/tasks';
 

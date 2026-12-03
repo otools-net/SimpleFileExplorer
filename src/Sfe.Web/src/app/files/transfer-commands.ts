@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 import { Dialogs } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
 import { FileActions } from './file-actions';

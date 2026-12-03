@@ -8,7 +8,7 @@ import {
     OnInit,
     signal,
 } from '@angular/core';
-import { ClashSide } from '../core/models';
+import { ClashSide } from '../core/models/models';
 import { ConflictChoice, FileJobView } from './file.models';
 import { baseName } from '../core/paths';
 import { checkedOf } from '../shared/events';
@@ -21,7 +21,7 @@ import { UploadsPanelComponent } from './uploads-panel.component';
 import { UploadQueue } from './uploads';
 import { ItemDrops } from './item-drops';
 import { canRetryTransfer, jobPlaces, PlaceTransfers } from './place-transfers';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import {
     clashSide,
     clipboardText,

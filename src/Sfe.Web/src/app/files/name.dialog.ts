@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { Api, ApiError } from '../core/api.service';
-import { FileOperationResult, isFileConflict, LibraryItem } from '../core/models';
+import { Api, ApiError } from '../core/api/api.service';
+import { FileOperationResult, isFileConflict, LibraryItem } from '../core/models/models';
 import { PlaceFiles } from '../core/place-files';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
-import { UndoHistory } from '../core/undo-history';
+import { ToastService } from '../core/feedback/toast.service';
+import { UndoHistory } from '../core/feedback/undo-history';
 import { formatOf } from '../formats/formats';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';
 import { SheetComponent } from '../shared/sheet.component';

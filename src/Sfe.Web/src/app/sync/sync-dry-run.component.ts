@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { formatDate } from '../core/format';
-import { SyncJobView, SyncListItem } from '../core/sync.models';
+import { SyncJobView, SyncListItem } from '../core/models/sync.models';
 import { SheetComponent } from '../shared/sheet.component';
 import { ACTION_NAMES, itemDetail } from './sync-texts';
 

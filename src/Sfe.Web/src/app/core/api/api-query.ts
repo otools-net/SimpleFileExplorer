@@ -1,5 +1,5 @@
 import { HttpHeaders, HttpParams } from '@angular/common/http';
-import { SettingLevel } from './setting.models';
+import { SettingLevel } from '../models/setting.models';
 
 /** A value of a request's query. */
 export type QueryValue = string | number | boolean | null | undefined;

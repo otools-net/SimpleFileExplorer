@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { ApiError, problemType, toApiError } from './api-error';
 import { params, QueryValue } from './api-query';
 import { redirectAfterRefusal } from './api-redirect';
-import { takeSetupLink } from './setup-link';
+import { takeSetupLink } from '../setup-link';
 
 /**
  * The base of every address of the server's API: requests, file addresses, the change feed. Relative, so the app also

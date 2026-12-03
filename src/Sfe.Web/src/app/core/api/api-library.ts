@@ -14,15 +14,15 @@ import {
     SearchResults,
     SortField,
     ConnectionSearchResults,
-} from '../library/library.models';
-import { LogQuery, LogSearchResult } from '../logs/log.models';
-import { TaskOverview, TaskRunDetails, TaskSchedule, TaskScheduleInput } from '../tasks/task.models';
-import { ClientConfig } from './config.models';
-import { DirectoryListing, FolderExclusions } from './models';
-import { TaskActionResult, TaskInfo, TaskKind, TaskRunPage } from './task.models';
-import { helpFile } from '../help/help-files';
-import { HelpIndex } from '../help/help.models';
-import { SyncDryRunPage, SyncJobInput, SyncJobView } from './sync.models';
+} from '../../library/library.models';
+import { LogQuery, LogSearchResult } from '../../logs/log.models';
+import { TaskOverview, TaskRunDetails, TaskSchedule, TaskScheduleInput } from '../../tasks/task.models';
+import { ClientConfig } from '../models/config.models';
+import { DirectoryListing, FolderExclusions } from '../models/models';
+import { TaskActionResult, TaskInfo, TaskKind, TaskRunPage } from '../models/task.models';
+import { helpFile } from '../../help/help-files';
+import { HelpIndex } from '../../help/help.models';
+import { SyncDryRunPage, SyncJobInput, SyncJobView } from '../models/sync.models';
 
 /**
  * The routes of the library (the base of `Api`): the client's configuration, the help, browsing and searching, the

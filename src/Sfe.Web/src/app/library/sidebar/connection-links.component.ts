@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
-import { UsableConnection } from '../../core/connection.models';
+import { UsableConnection } from '../../core/models/connection.models';
 import { Rights } from '../../core/rights';
 import { IconComponent } from '../../shared/icon.component';
 import { FileTransfers } from '../../files/file-transfers';

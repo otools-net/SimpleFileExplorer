@@ -1,4 +1,4 @@
-import type { ServerMode } from './access.models';
+import type { ServerMode } from './models/access.models';
 
 /**
  * The words naming the server's mode (Local / External, agents/docs/features/server-modes.md): the ⋮ menu's badge,

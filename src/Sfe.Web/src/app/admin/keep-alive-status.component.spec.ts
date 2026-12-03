@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { ClientConfig } from '../core/config.models';
+import { ClientConfig } from '../core/models/config.models';
 import { KeepAliveFolder, KeepAliveView } from './admin.models';
 import { Rights } from '../core/rights';
 import {

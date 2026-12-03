@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { UploadInfo } from './file.models';
 import { baseName } from '../core/paths';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { BusyDirective } from '../shared/busy.directive';
 import { IconComponent } from '../shared/icon.component';
 import { FolderMenu } from '../library/folder-menu';
@@ -90,7 +90,6 @@ export class UploadsSectionComponent implements OnInit {
         } catch (error) {
             const reason = (error as Error).message;
             this.toasts.error($localize`Could not cancel the upload of “${name}:name:”: ${reason}:reason:`);
-
         } finally {
             this.busy.set(null);
         }

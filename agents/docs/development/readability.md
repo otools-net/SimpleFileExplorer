@@ -155,7 +155,7 @@ On top of [frontend](frontend.md); from the Angular style guide and Google's Typ
 
 - **One concept per file, named after it** (`listing-position.ts`); no `utils.ts`/`helpers.ts`. The API's
   types are in `<area>.models.ts` next to the feature that uses them (`tags/tag.models.ts`); those several areas use
-  are in `core/`, by subject (`core/tag.models.ts`, `core/models.ts` for library items and the rest).
+  are in `core/`, by subject (`core/models/tag.models.ts`, `core/models/models.ts` for library items and the rest).
 - **Templates:** inline up to 40 lines; larger ones go in `name.component.html` (`templateUrl`), where the editor
   formats and checks them. In any template:
   - an element whose tag passes the line limit has **one attribute per line**, in the order: structure
@@ -259,8 +259,9 @@ node agents/tools/readability/measure.mjs --area client --top 40
 
 ## Sources
 
-- [.NET C# coding conventions](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/coding-style/coding-conventions)
-  and the [.NET runtime coding style](https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/coding-style.md):
+- [.NET C# coding
+  conventions](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/coding-style/coding-conventions) and the
+  [.NET runtime coding style](https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/coding-style.md):
   layout, naming, `var`, braces, comments, catching specific exceptions.
 - [Framework design guidelines](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/): names of types
   and members.

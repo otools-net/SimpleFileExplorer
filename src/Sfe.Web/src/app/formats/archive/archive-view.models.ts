@@ -1,6 +1,6 @@
 import { Injector, Type } from '@angular/core';
-import { ArchiveItem } from '../../core/archive.models';
-import { LibraryItem } from '../../core/models';
+import { ArchiveItem } from '../../core/models/archive.models';
+import { LibraryItem } from '../../core/models/models';
 import { ArchiveListing } from '../format.models';
 import { FileFormat } from '../formats';
 

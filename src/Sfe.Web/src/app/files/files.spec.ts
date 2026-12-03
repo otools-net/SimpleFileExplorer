@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { entryOf, usableIds } from '../../testing/menus';
 import { Router } from '@angular/router';
-import { ApiError } from '../core/api.service';
+import { ApiError } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { ToastService } from '../core/toast.service';
-import { DirectoryListing, LibraryItem } from '../core/models';
+import { ToastService } from '../core/feedback/toast.service';
+import { DirectoryListing, LibraryItem } from '../core/models/models';
 import { Rights } from '../core/rights';
 import {
     ApiMock,

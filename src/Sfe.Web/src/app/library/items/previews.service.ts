@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { ConfigService, withVersion } from '../../core/config.service';
-import { LibraryItem } from '../../core/models';
+import { LibraryItem } from '../../core/models/models';
 
 /**
  * Previews of the listed files (thumbnails or originals), and the tile shapes learned from them: a tile is as wide

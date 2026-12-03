@@ -1,6 +1,6 @@
 import { linkedSignal } from '@angular/core';
 import { VideoStream } from '../core/config.service';
-import { StreamProbe } from '../core/config.models';
+import { StreamProbe } from '../core/models/config.models';
 
 /** What the video element plays: the file, or the conversion from `offset` seconds into the video. */
 export interface Playback {

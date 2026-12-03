@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
-import { Api } from '../../core/api.service';
-import { FolderExclusions } from '../../core/models';
+import { Api } from '../../core/api/api.service';
+import { FolderExclusions } from '../../core/models/models';
 import { ExclusionKind } from '../library.models';
 import { exclusionsSaved } from '../items/exclusions';
-import { ToastService } from '../../core/toast.service';
+import { ToastService } from '../../core/feedback/toast.service';
 import { BusyDirective, whileBusy } from '../../shared/busy.directive';
 import { SheetComponent } from '../../shared/sheet.component';
 import { registerDialog } from '../dialogs.service';

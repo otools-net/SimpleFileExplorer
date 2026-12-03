@@ -5,7 +5,7 @@ import { ConfigService } from '../../core/config.service';
 import { Rights } from '../../core/rights';
 import { modeName, modeSummary } from '../../core/server-modes';
 import { SessionActions } from '../../core/session-actions';
-import { UndoHistory } from '../../core/undo-history';
+import { UndoHistory } from '../../core/feedback/undo-history';
 import { IconComponent } from '../../shared/icon.component';
 import { ChangeFeed } from '../change-feed.service';
 import { Dialogs } from '../dialogs.service';

@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
-import { Api } from '../core/api.service';
-import { ToastService } from '../core/toast.service';
+import { Api } from '../core/api/api.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { SearchHistory } from '../library/search-history.service';
 import { SidebarService } from '../library/sidebar/sidebar.service';
 import { tagHistoryTexts } from './tag-history-texts';

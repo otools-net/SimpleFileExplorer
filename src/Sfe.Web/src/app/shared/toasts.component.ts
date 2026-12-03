@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, effect, ElementRef, inject } from '@angular/core';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 
 /** The toasts of ToastService, in the corner of the page and above open dialogs. */
 @Component({

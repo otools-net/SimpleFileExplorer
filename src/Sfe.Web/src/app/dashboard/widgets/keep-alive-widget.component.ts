@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { KeepAliveFolder, KeepAliveView } from '../../admin/admin.models';
-import { Api } from '../../core/api.service';
+import { Api } from '../../core/api/api.service';
 import { icu } from '../../core/i18n/icu';
 import { formatRelative } from '../../tasks/tasks';
 

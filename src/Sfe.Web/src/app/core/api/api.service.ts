@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { AccessRoutes } from './api-access';
 import { withQuery } from './api-query';
-import { BrowseAsk } from '../library/library.models';
-import { FolderPicker } from './models';
+import { BrowseAsk } from '../../library/library.models';
+import { FolderPicker } from '../models/models';
 import {
     ConnectionChange,
     ConnectionIndexStatus,
@@ -18,11 +18,11 @@ import {
     SignInBegun,
     SignInDone,
     SignInKindName,
-} from './connection.models';
+} from '../models/connection.models';
 
 export { ApiError, redirected } from './api-error';
 export { API_BASE, TAB_ID } from './api-requests';
-export { editingSession } from './editing-session';
+export { editingSession } from '../editing-session';
 
 /**
  * The JSON API of the server. Routes are written below `API_BASE` (`config` is `api/v1/config`), relative, so the app

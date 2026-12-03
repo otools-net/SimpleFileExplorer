@@ -1,5 +1,5 @@
-import { ClientConfig } from './config.models';
-import { ConnectionPlace } from './connection.models';
+import { ClientConfig } from './models/config.models';
+import { ConnectionPlace } from './models/connection.models';
 import { Rights } from './rights';
 
 /**

@@ -1,4 +1,4 @@
-import { ItemAccess, ItemAction, ReadOnlyReason } from '../core/models';
+import { ItemAccess, ItemAction, ReadOnlyReason } from '../core/models/models';
 
 /**
  * The sentences of the properties sheet's Access section (agents/docs/features/item-access.md): what the session may

@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { CopyPathService } from '../../core/copy-path.service';
-import { LibraryItem } from '../../core/models';
+import { LibraryItem } from '../../core/models/models';
 import { MenuEntry, MenuTarget } from '../../menus/context-menu';
 import { Dialogs } from '../dialogs.service';
 import { FolderMenu } from '../folder-menu';

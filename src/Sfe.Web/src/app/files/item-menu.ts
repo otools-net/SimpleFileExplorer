@@ -9,8 +9,8 @@ import {
     input,
     untracked,
 } from '@angular/core';
-import { ToastService } from '../core/toast.service';
-import { LibraryItem } from '../core/models';
+import { ToastService } from '../core/feedback/toast.service';
+import { LibraryItem } from '../core/models/models';
 import { ContextMenu, MenuTarget } from '../menus/context-menu';
 import { IconComponent } from '../shared/icon.component';
 import { ListingStore } from '../library/listing.store';

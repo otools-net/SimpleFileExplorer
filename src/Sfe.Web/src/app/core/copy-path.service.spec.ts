@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ApiMock, fakeConfig, loadConfig, mockApi, testProviders } from '../../testing/fakes';
 import { CopyPathService } from './copy-path.service';
-import { ToastService } from './toast.service';
+import { ToastService } from './feedback/toast.service';
 
 describe('CopyPathService', () => {
     const secure = (value: boolean) => Object.defineProperty(window, 'isSecureContext', { value, configurable: true });

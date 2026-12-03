@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
-import { FolderAccessEntry } from '../../core/access.models';
-import { Api } from '../../core/api.service';
+import { FolderAccessEntry } from '../../core/models/access.models';
+import { Api } from '../../core/api/api.service';
 import { FOLDER_LEVELS } from '../../access/folder-levels';
 import { injectWizard } from '../wizard-context';
 import { levelLabel, ShareFolderDraft } from './share-folder-draft';

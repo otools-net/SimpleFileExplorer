@@ -1,5 +1,5 @@
-import { ApiError } from '../../core/api.service';
-import { LibraryItem } from '../../core/models';
+import { ApiError } from '../../core/api/api.service';
+import { LibraryItem } from '../../core/models/models';
 import { EverywhereLocation, EverywherePage, EverywhereSearch } from './everywhere-search';
 
 const library: EverywhereLocation = { c: null, name: 'Library' };

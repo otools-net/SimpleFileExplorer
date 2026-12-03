@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ApiError } from '../core/api.service';
-import { DirectoryListing } from '../core/models';
-import { ToastService } from '../core/toast.service';
+import { ApiError } from '../core/api/api.service';
+import { DirectoryListing } from '../core/models/models';
+import { ToastService } from '../core/feedback/toast.service';
 import { ApiMock, loadConfig, mockApi, settle, testProviders } from '../../testing/fakes';
 import { ListingStore } from '../library/listing.store';
 import { SidebarService } from '../library/sidebar/sidebar.service';

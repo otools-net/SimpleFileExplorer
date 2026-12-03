@@ -1,5 +1,5 @@
 import { icu, textLocale } from '../../core/i18n/icu';
-import { FolderExclusions } from '../../core/models';
+import { FolderExclusions } from '../../core/models/models';
 
 /*
  * How a folder kept out of scans, trickplay or thumbnails is described: a short chip in the listing, a sentence in its

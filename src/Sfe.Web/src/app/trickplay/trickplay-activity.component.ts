@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { formatElapsed, formatTime, joinParts } from '../core/format';
 import { icu } from '../core/i18n/icu';
 import { TrickplayActivity } from './trickplay.models';
 import { lastCheck, passCounts } from './trickplay-texts';
 import { moreVideos } from '../tracking/tracking-texts';
-import { ToastService } from '../core/toast.service';
-import { visibleInterval } from '../core/visible-interval';
+import { ToastService } from '../core/feedback/toast.service';
+import { visibleInterval } from '../core/browser/visible-interval';
 import { BusyDirective, whileBusy } from '../shared/busy.directive';
 import { IconComponent } from '../shared/icon.component';
 

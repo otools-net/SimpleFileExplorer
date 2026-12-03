@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Api } from '../core/api.service';
-import { FolderLevel } from '../core/access.models';
-import { FolderPicker } from '../core/models';
+import { Api } from '../core/api/api.service';
+import { FolderLevel } from '../core/models/access.models';
+import { FolderPicker } from '../core/models/models';
 import { FolderAccessReport, FolderRuleView } from './access.models';
 import { FOLDER_LEVELS } from './folder-levels';
 import { FolderRulesSource, libraryRules, RuleGroup, RuleMember } from './folder-rules-source';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { valueOf } from '../shared/events';
 import { HelpComponent } from '../shared/help.component';
 import { IconComponent } from '../shared/icon.component';

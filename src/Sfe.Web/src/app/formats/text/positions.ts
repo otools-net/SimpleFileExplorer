@@ -1,4 +1,4 @@
-import { readPreference, writePreference } from '../../core/preferences';
+import { readPreference, writePreference } from '../../core/browser/preferences';
 
 /** Where each text file was last read, in this browser: `{ path: first line shown }`, the most recent last. */
 export const POSITIONS_KEY = 'sfe.text.positions';

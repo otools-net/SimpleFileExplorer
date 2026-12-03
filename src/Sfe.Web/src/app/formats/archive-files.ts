@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 import { extensionOf } from './file-extension';
 
 /**

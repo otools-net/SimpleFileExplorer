@@ -1,9 +1,9 @@
 import { effect, inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 
 /** A sign-in from an address the account's other sessions never used, as `GET me/sessions/new-sign-ins` tells it. */
 export interface NewSignIn {

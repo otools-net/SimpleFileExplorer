@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ConfigService } from '../core/config.service';
-import { ConnectionsConfig } from '../core/config.models';
+import { ConnectionsConfig } from '../core/models/config.models';
 import { FILE_SOURCE } from '../formats/file-source';
 import { TextFile } from '../formats/format.models';
 import { formatOf } from '../formats/formats';

@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { ConfigService } from '../core/config.service';
 import { TextPart } from '../core/format';
-import { readPreference, writePreference } from '../core/preferences';
+import { readPreference, writePreference } from '../core/browser/preferences';
 
 const KEY = 'sfe.searchHistory';
 

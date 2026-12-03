@@ -1,4 +1,4 @@
-import { SettingLevel, SettingState } from '../core/setting.models';
+import { SettingLevel, SettingState } from '../core/models/setting.models';
 
 /**
  * The questions, toasts and notes of the settings form (saving, resetting, a setting locked), as whole messages

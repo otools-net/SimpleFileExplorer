@@ -9,7 +9,7 @@ import {
     signal,
 } from '@angular/core';
 import { formatElapsed } from '../../core/format';
-import { visibleInterval } from '../../core/visible-interval';
+import { visibleInterval } from '../../core/browser/visible-interval';
 import { IconComponent } from '../../shared/icon.component';
 import { describeScan, ScanService } from './scan.service';
 

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { ApiError } from '../core/api.service';
-import { TaskInfo, TaskRunSummary } from '../core/task.models';
+import { ApiError } from '../core/api/api.service';
+import { TaskInfo, TaskRunSummary } from '../core/models/task.models';
 import { TaskOverview, TaskRunDetails, TaskSchedule } from './task.models';
 import { RemoveFromIndexDialog } from '../library/scan/remove-from-index.dialog';
 import { ApiMock, loadConfig, mockApi, settle, testProviders } from '../../testing/fakes';

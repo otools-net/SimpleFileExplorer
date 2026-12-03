@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { ToastService } from './toast.service';
+import { ToastService } from '../feedback/toast.service';
 
 /*
  * Whether the page may read back what it draws on a canvas, asked before work that needs it (the picture editor's
@@ -24,7 +24,6 @@ export const CANVAS_REFUSED = $localize`Could not read the picture drawn: this b
 the pictures it draws, which editing a picture and saving a video frame need. Firefox does this when \
 privacy.resistFingerprinting is on. Allow the permission it asks for (the picture icon in the address bar), \
 then try again.`;
-
 
 /** Draws a known colour and reads it back; false when the browser refuses, changes it or has no 2D canvas. */
 export function canvasReadable(): boolean {

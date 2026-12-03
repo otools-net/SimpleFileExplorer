@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 import { ConfigService } from '../core/config.service';
 import { Rights } from '../core/rights';
 import { ListingStore } from '../library/listing.store';

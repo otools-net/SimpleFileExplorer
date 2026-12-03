@@ -1,9 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { ConfigService } from '../core/config.service';
-import { PlaceTransferItem } from '../core/connection.models';
+import { PlaceTransferItem } from '../core/models/connection.models';
 import { baseName, parentPath } from '../core/paths';
 import { AccessQuestion, PlaceConflict, PlaceFiles } from '../core/place-files';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { UsableConnections } from '../core/usable-connections';
 import { Dialogs } from '../library/dialogs.service';
 import { currentPosition } from '../library/items/listing-position';

@@ -4,7 +4,7 @@ import { ConfigService } from '../../core/config.service';
 import { BEING_WRITTEN, BEING_WRITTEN_TITLE, isPartial } from '../../files/partial-files';
 import { percentOf, WritingProgress } from '../../files/writing-progress';
 import { formatSize } from '../../core/format';
-import { LibraryItem } from '../../core/models';
+import { LibraryItem } from '../../core/models/models';
 import { HighlightComponent } from '../../shared/highlight.component';
 import { IconComponent } from '../../shared/icon.component';
 import { TagChipComponent } from '../../tags/tag-chip.component';

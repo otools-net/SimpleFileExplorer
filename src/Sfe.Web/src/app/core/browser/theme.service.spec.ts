@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { setMediaQuery } from '../../testing/fakes';
+import { setMediaQuery } from '../../../testing/fakes';
 import { ThemeService } from './theme.service';
 
 describe('ThemeService', () => {

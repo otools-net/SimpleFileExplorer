@@ -1,4 +1,4 @@
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 
 /**
  * One entry of a context menu: an action (`run`), a link (`href`; `newTab` opens it in a tab of its own, as a real

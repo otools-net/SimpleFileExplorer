@@ -7,13 +7,13 @@ import {
     MailTestResult,
     StreamingStatus,
     SystemInfo,
-} from '../admin/admin.models';
-import { DuplicateResults, MissingFileResults, SimilarVideoResults } from '../tracking/tracking.models';
-import { TrickplayActivity, TrickplayStatus } from '../trickplay/trickplay.models';
-import { StreamProbe } from './config.models';
-import { placeRoute } from './connection-place';
-import { RelinkPassResult, RemovedDuplicate, TrickplayManifest, TrickplayStates } from './task.models';
-import { encodePath } from './paths';
+} from '../../admin/admin.models';
+import { DuplicateResults, MissingFileResults, SimilarVideoResults } from '../../tracking/tracking.models';
+import { TrickplayActivity, TrickplayStatus } from '../../trickplay/trickplay.models';
+import { StreamProbe } from '../models/config.models';
+import { placeRoute } from '../connection-place';
+import { RelinkPassResult, RemovedDuplicate, TrickplayManifest, TrickplayStates } from '../models/task.models';
+import { encodePath } from '../paths';
 
 /**
  * The routes of the background work (a base of `Api`): trickplay, duplicates, similar videos, missing files,

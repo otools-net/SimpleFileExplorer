@@ -11,10 +11,10 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { Api, ApiError } from '../../core/api.service';
+import { Api, ApiError } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
 import { formatSize } from '../../core/format';
-import { LibraryItem } from '../../core/models';
+import { LibraryItem } from '../../core/models/models';
 import { TextFile } from '../format.models';
 import { Rights } from '../../core/rights';
 import { MenuEntry } from '../../menus/context-menu';

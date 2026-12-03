@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { usableIds } from '../../testing/menus';
 import { ConfigService } from '../core/config.service';
-import { PlaceProperties } from '../core/connection.models';
-import { ItemProperties, LibraryItem } from '../core/models';
+import { PlaceProperties } from '../core/models/connection.models';
+import { ItemProperties, LibraryItem } from '../core/models/models';
 import {
     ApiMock,
     buttonNamed,

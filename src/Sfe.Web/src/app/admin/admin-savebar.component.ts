@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { SettingLevel } from '../core/setting.models';
+import { SettingLevel } from '../core/models/setting.models';
 import { SettingsForm } from '../settings/settings-form.service';
 import { checkedOf } from '../shared/events';
 import { locateSettings } from './admin-sections';

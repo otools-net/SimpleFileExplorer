@@ -1,12 +1,12 @@
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
-import { Api, ApiError } from '../core/api.service';
+import { Api, ApiError } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { isFileConflict, LibraryItem } from '../core/models';
+import { isFileConflict, LibraryItem } from '../core/models/models';
 import { ConflictChoice } from './file.models';
 import { baseName } from '../core/paths';
 import { Rights } from '../core/rights';
 import { UsableConnections } from '../core/usable-connections';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { isRefusedChunk, readChunk } from './chunk-digest';
 import { currentPosition } from '../library/items/listing-position';
 import { ListingStore } from '../library/listing.store';

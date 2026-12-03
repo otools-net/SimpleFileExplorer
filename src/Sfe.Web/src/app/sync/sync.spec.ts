@@ -11,10 +11,10 @@ import {
     testProviders,
     type,
 } from '../../testing/fakes';
-import { ApiError } from '../core/api.service';
-import { DirectoryListing, LibraryItem } from '../core/models';
-import { SyncCounts, SyncJobView, SyncListItem, SyncRunView } from '../core/sync.models';
-import { ToastService } from '../core/toast.service';
+import { ApiError } from '../core/api/api.service';
+import { DirectoryListing, LibraryItem } from '../core/models/models';
+import { SyncCounts, SyncJobView, SyncListItem, SyncRunView } from '../core/models/sync.models';
+import { ToastService } from '../core/feedback/toast.service';
 import { SyncJobsComponent } from './sync-jobs.component';
 import { deletesHeld, itemDetail, limitOf, patternsOf, runText } from './sync-texts';
 

@@ -1,11 +1,11 @@
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ConnectionLevelName } from '../core/config.models';
+import { ConnectionLevelName } from '../core/models/config.models';
 import { ConfigService } from '../core/config.service';
 import { icu } from '../core/i18n/icu';
 import { Rights } from '../core/rights';
-import { ToastService } from '../core/toast.service';
+import { ToastService } from '../core/feedback/toast.service';
 import { checkedOf, valueOf } from '../shared/events';
 import { IconComponent } from '../shared/icon.component';
 import { ConnectDialog, ConnectPurpose } from './connect.dialog';
@@ -18,7 +18,7 @@ import {
     FolderLevelName,
     LEVEL_NAMES,
     ManagedConnection,
-} from '../core/connection.models';
+} from '../core/models/connection.models';
 import { ProvidersComponent } from './providers.component';
 import { UserInfo } from '../access/access.models';
 import { FolderAccessComponent } from '../access/folder-access.component';

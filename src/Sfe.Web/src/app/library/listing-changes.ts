@@ -1,4 +1,4 @@
-import { LibraryItem } from '../core/models';
+import { LibraryItem } from '../core/models/models';
 import { ListingPage } from './library.models';
 
 /** `items` with `change` applied to each; the same array when it changed none (signals then see no change). */

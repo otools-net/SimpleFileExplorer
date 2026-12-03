@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { Rights } from '../core/rights';
 import { ApiMock, fakeConfig, limitedConfig, loadConfig, mockApi, settle } from '../../testing/fakes';
 import { routes } from '../app.routes';

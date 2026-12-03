@@ -17,7 +17,8 @@ path in the same change, and that path is tested:
   itself needs, `GeneratedSetupCode.Ensure`).
 - **Settings:** never rename or remove a key of `SfeOptions`/`EditableSettings` silently (saved `settings.json` files
   and appsettings use it); a new key needs no step (`SettingsStore` keeps the configured value for keys missing from
-  the file); per-browser keys (`core/preferences.ts`, `sfe.*`) are read in their old form too, or dropped harmlessly.
+  the file); per-browser keys (`core/browser/preferences.ts`, `sfe.*`) are read in their old form too, or dropped
+  harmlessly.
 - **Caches** (thumbnails, trickplay, fingerprints): a layout change either reads the old one, rebuilds it lazily
   without breaking listings meanwhile, or moves it with an upgrade step (next bullet).
 - **Upgrade steps:** anything outside the databases' schemas (cache layouts, stored files) that an update must convert

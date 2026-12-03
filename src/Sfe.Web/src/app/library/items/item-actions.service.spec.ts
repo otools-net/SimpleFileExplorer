@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DirectoryListing, LibraryItem } from '../../core/models';
+import { DirectoryListing, LibraryItem } from '../../core/models/models';
 import { ApiMock, fakeConfig, item, loadConfig, mockApi, summary, tag, testProviders } from '../../../testing/fakes';
 import { Dialogs } from '../dialogs.service';
 import { ListingStore } from '../listing.store';

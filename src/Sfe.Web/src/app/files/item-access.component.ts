@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { ItemAccess } from '../core/models';
+import { ItemAccess } from '../core/models/models';
 import { IconComponent } from '../shared/icon.component';
 import { accessLines, placeText, ruleFolderText } from './access-texts';
 

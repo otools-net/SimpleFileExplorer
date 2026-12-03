@@ -13,8 +13,8 @@ import {
 } from '@angular/core';
 import { ConfigService } from '../../core/config.service';
 import { formatSize, joinParts } from '../../core/format';
-import { LibraryItem } from '../../core/models';
-import { readPreference, writePreference } from '../../core/preferences';
+import { LibraryItem } from '../../core/models/models';
+import { readPreference, writePreference } from '../../core/browser/preferences';
 import { Rights } from '../../core/rights';
 import { IconComponent } from '../../shared/icon.component';
 import { FILE_VIEW_HOST, FileFormat } from '../formats';

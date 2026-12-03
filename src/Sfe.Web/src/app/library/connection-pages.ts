@@ -1,7 +1,7 @@
-import { Api } from '../core/api.service';
+import { Api } from '../core/api/api.service';
 import { ConfigService } from '../core/config.service';
-import { ConnectionListing, ConnectionPlace } from '../core/connection.models';
-import { DirectoryListing } from '../core/models';
+import { ConnectionListing, ConnectionPlace } from '../core/models/connection.models';
+import { DirectoryListing } from '../core/models/models';
 import { setPlaceFormatsOnly } from '../formats/formats';
 import { LibraryRoute } from './library-route';
 import { ConnectionSearchResults, SearchAsk, SearchCoverage, SearchResults, SortField } from './library.models';

@@ -1,7 +1,7 @@
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ApiMock, item, loadConfig, mockApi, settle, testProviders } from '../../testing/fakes';
-import { DirectoryListing, LibraryItem, ReadOnlyReason } from '../core/models';
+import { DirectoryListing, LibraryItem, ReadOnlyReason } from '../core/models/models';
 import { FileRowComponent, FileTileComponent } from './items/file-tile.component';
 import { FolderItemComponent } from './items/folder-item.component';
 import { ListingStore } from './listing.store';

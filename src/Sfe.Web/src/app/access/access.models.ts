@@ -1,4 +1,4 @@
-import type { FolderAccessEntry, FolderLevel, Membership, UserKind } from '../core/access.models';
+import type { FolderAccessEntry, FolderLevel, Membership, UserKind } from '../core/models/access.models';
 
 export type BuiltInGroup = 'administrators' | 'users' | 'guests';
 

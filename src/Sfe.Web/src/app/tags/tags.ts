@@ -1,5 +1,5 @@
 import { icu, textLocale } from '../core/i18n/icu';
-import { TagDetails, TagSummary } from '../core/tag.models';
+import { TagDetails, TagSummary } from '../core/models/tag.models';
 
 /*
  * Tags follow TagStudio's model: a name, a shorthand, aliases, parent tags (a file tagged "Shrek" is found by
