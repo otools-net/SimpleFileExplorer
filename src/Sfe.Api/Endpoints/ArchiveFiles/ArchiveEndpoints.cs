@@ -195,12 +195,12 @@ public static class ArchiveEndpoints
         return summary;
     }
 
-    /// <summary>The caller's access in this request.</summary>
     /// <summary>
     /// The response as a stream for the zip, which writes small parts (headers, the directory) synchronously: those are
     /// kept in the response's buffer and sent with the next asynchronous write (the server refuses synchronous writes).
+    /// A write or flush given no token of its own stops with the request (<paramref name="requestAborted"/>).
     /// </summary>
-    internal sealed class ResponseStream(PipeWriter writer, CancellationToken cancellationToken) : Stream
+    internal sealed class ResponseStream(PipeWriter writer, CancellationToken requestAborted) : Stream
     {
         public override bool CanRead => false;
         public override bool CanSeek => false;
@@ -225,9 +225,7 @@ public static class ArchiveEndpoints
         )
         {
             writer.Write(buffer.Span);
-            var result = await writer.FlushAsync(
-                cancellationToken.CanBeCanceled ? cancellationToken : cancellationToken
-            );
+            var result = await writer.FlushAsync(cancellationToken.CanBeCanceled ? cancellationToken : requestAborted);
             if (result.IsCanceled || result.IsCompleted)
                 throw new OperationCanceledException(cancellationToken);
         }
@@ -235,7 +233,7 @@ public static class ArchiveEndpoints
         public override void Flush() { }
 
         public override async Task FlushAsync(CancellationToken cancellationToken) =>
-            await writer.FlushAsync(cancellationToken.CanBeCanceled ? cancellationToken : cancellationToken);
+            await writer.FlushAsync(cancellationToken.CanBeCanceled ? cancellationToken : requestAborted);
 
         public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
 

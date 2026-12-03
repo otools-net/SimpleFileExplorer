@@ -116,6 +116,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Fixed
 
+- **SFE now stops writing a zip download as soon as the browser cancels it.** This applies to folders and selections
+  that you download as a zip, from the library or from a connection. Before, some of the zip's writes did not check
+  whether the download was cancelled.
 - **On Windows, an upload no longer fails because another program reads one of SFE's files.** A virus scanner can
   open a file for a moment just after SFE writes it. Before, a part of an upload could then fail with error 500. Now
   SFE waits and tries again for about a second and a half. Saving the settings works the same way.
