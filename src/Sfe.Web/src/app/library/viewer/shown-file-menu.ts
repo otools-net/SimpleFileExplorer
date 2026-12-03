@@ -1,7 +1,7 @@
 import { computed, Signal } from '@angular/core';
 import { LibraryItem } from '../../core/models/models';
 import { MenuEntry, MenuTarget } from '../../menus/context-menu';
-import { AudioPlayerComponent } from '../../player/audio-player.component';
+import type { AudioPlayerComponent } from '../../player/audio-player.component';
 import { VideoPlayerComponent } from '../../player/video-player.component';
 import { ViewerMenu } from './viewer-menu';
 

@@ -136,16 +136,20 @@
                         />
                     }
                     @case ('audio') {
-                        <sfe-audio-player
-                            [src]="config.links.file(shown.path)"
-                            [name]="shown.name"
-                            [seekStep]="config.config()?.seekSeconds ?? 10"
-                            [loop]="config.config()?.loop ?? false"
-                            [listed]="true"
-                            (unsupported)="unsupported.set(true)"
-                            (finished)="playAudio(1, true)"
-                            (skip)="playAudio($event)"
-                        />
+                        <!-- Loaded when an audio file is first shown: not in the first download (bundle-size.md). -->
+                        @defer (on immediate) {
+                            <sfe-audio-player
+                                #audioPlayer
+                                [src]="config.links.file(shown.path)"
+                                [name]="shown.name"
+                                [seekStep]="config.config()?.seekSeconds ?? 10"
+                                [loop]="config.config()?.loop ?? false"
+                                [listed]="true"
+                                (unsupported)="unsupported.set(true)"
+                                (finished)="playAudio(1, true)"
+                                (skip)="playAudio($event)"
+                            />
+                        }
                     }
                     @default {
                         @if (viewComponent(); as component) {

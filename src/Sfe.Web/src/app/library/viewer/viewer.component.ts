@@ -77,7 +77,8 @@ export class ViewerComponent {
     private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
     private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
     private readonly player = viewChild(VideoPlayerComponent);
-    private readonly audio = viewChild(AudioPlayerComponent);
+    /** By its name, not its class: the class would bring the deferred player into the first download. */
+    private readonly audio = viewChild<AudioPlayerComponent>('audioPlayer');
     private readonly picture = viewChild<ElementRef<HTMLImageElement>>('picture');
     private readonly menuButton = viewChild<ElementRef<HTMLElement>>('menuButton');
 

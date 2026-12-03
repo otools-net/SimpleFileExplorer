@@ -18,7 +18,8 @@ used by `library/viewer/viewer.component.html` and `formats/archive/archive-view
   phones, no popup of its own as the video has.
 - Starts playing when shown (`play()` after the first render; refused autoplay leaves it paused). `finished` fires at
   the end unless looping (`ended` would clash with the DOM event: `@angular-eslint/no-output-native`).
-- In the viewer: `viewChild(AudioPlayerComponent)`; its `handleKey` runs where the video's would; its `menuEntries()`
+- In the viewer: deferred (`@defer (on immediate)`, [bundle-size](../development/bundle-size.md)), reached as
+  `viewChild<AudioPlayerComponent>('audioPlayer')`; its `handleKey` runs where the video's would; its `menuEntries()`
   (Play, Speed ▸, Loop, Mute) come first in the viewer's menu, and a right click on the stage opens that menu for audio
   too (`ShownFileMenu.stageTarget`).
 - **Play next** (only with `listed`, the viewer; decision D2 of 2026-12-03): on by default, `sfe.player.playNext`
