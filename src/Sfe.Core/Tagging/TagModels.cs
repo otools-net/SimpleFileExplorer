@@ -166,6 +166,13 @@ public sealed record TagScope(string? Path, bool Recursive = false, string? Quer
 {
     /// <summary>The scope is the matches of a search, not a folder's files.</summary>
     public bool IsSearch => !string.IsNullOrWhiteSpace(Query);
+
+    /// <summary>
+    /// Whose favourites and ratings the search's <c>fav:</c> and <c>rating:</c> read: the asker's, set by the server,
+    /// never taken from a request; null: nobody's.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int? Account { get; init; }
 }
 
 /// <summary>The tags of the files of a <see cref="TagScope"/>.</summary>

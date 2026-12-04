@@ -2382,7 +2382,7 @@
           "Library"
         ],
         "summary": "Searches the file index.",
-        "description": "`,` separates alternatives (OR), a space separates required terms (AND), `-term` excludes,\r\n`s:<10mb` / `s:>=1gb` / `s:700mb` filter by size, `e:mp4` by extension, `w:>=1920` / `h:<720` /\r\n`r:1920x1080` by resolution, `d:>10m` by duration, `type:image` / `type:video` / `type:audio` /\r\n`type:other` by kind of file, a leading `*` matches the whole path instead of the file name, `t:name`\r\n(or `tag:\"two words\"`) finds files with a tag or any tag inheriting from it, and `special:untagged`\r\nfiles without tags. A `-` before any term (`-e:mp4`, `-s:>1gb`, `-w:1920`, `-t:name`) finds the files\r\nthat term doesn't. Files with a hidden tag (Archived) are left out unless the search names that tag.\r\n\r\n`sort` is `path` (default, grouped by folder), `name`, `modified`, `size`, `type`, `duration` or\r\n`resolution` (width × height); `desc` reverses it. The last two list the files whose value is known\r\nfirst, then the others by path, in both directions.\r\nPages follow each other by passing the previous page's `next` as `after`, with the same sort.\r\nThe first page also gives `total`, the number of matches counted up to 10,000 (`totalCapped` when there\r\nare more); the next pages leave it null.",
+        "description": "`,` separates alternatives (OR), a space separates required terms (AND), `-term` excludes,\r\n`s:<10mb` / `s:>=1gb` / `s:700mb` filter by size, `e:mp4` by extension, `w:>=1920` / `h:<720` /\r\n`r:1920x1080` by resolution, `d:>10m` by duration, `type:image` / `type:video` / `type:audio` /\r\n`type:other` by kind of file, a leading `*` matches the whole path instead of the file name, `t:name`\r\n(or `tag:\"two words\"`) finds files with a tag or any tag inheriting from it, and `special:untagged`\r\nfiles without tags. `fav:yes` finds the signed-in account's favourites, `rating:4` / `rating:>=4` /\r\n`rating:none` its ratings (a visitor has none). A `-` before any term (`-e:mp4`, `-s:>1gb`, `-w:1920`,\r\n`-t:name`, `-fav:yes`) finds the files that term doesn't. Files with a hidden tag (Archived) are left out\r\nunless the search names that tag.\r\n\r\n`sort` is `path` (default, grouped by folder), `name`, `modified`, `size`, `type`, `duration` or\r\n`resolution` (width × height); `desc` reverses it. The last two list the files whose value is known\r\nfirst, then the others by path, in both directions.\r\nPages follow each other by passing the previous page's `next` as `after`, with the same sort.\r\nThe first page also gives `total`, the number of matches counted up to 10,000 (`totalCapped` when there\r\nare more); the next pages leave it null.",
         "operationId": "Search",
         "parameters": [
           {
@@ -8954,6 +8954,106 @@
         ]
       }
     },
+    "/api/v1/me/marks": {
+      "put": {
+        "tags": [
+          "Favourites and ratings"
+        ],
+        "summary": "Adds a file to the account's favourites or takes it out, or rates it.",
+        "description": "Each account has its own favourites and ratings. Listings and searches then give `favourite` and `rating`\non each file, and the search terms `fav:yes`, `rating:4`, `rating:>=4` and `rating:none` find them.\nFiles of the library only, not of connections. A file not indexed yet is indexed (its folder only) first.",
+        "operationId": "MarkFile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileMarkInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileMarkView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "account.marks"
+          ]
+        ]
+      }
+    },
+    "/api/v1/me/marks/batch": {
+      "put": {
+        "tags": [
+          "Favourites and ratings"
+        ],
+        "summary": "Adds files to the account's favourites or takes them out, or rates them.",
+        "description": "The same change on up to 1000 files; a file the account may not mark\nfails the whole change, as a file that isn't there does.",
+        "operationId": "MarkFiles",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileMarksInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FileMarkView"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "account.marks"
+          ]
+        ]
+      }
+    },
     "/api/v1/me/share-links": {
       "get": {
         "tags": [
@@ -15244,6 +15344,92 @@
           }
         }
       },
+      "FileMarkInput": {
+        "required": [
+          "path"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "favourite": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "rating": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "FileMarksInput": {
+        "required": [
+          "paths"
+        ],
+        "type": "object",
+        "properties": {
+          "paths": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "favourite": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "rating": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "FileMarkView": {
+        "required": [
+          "path",
+          "favourite",
+          "rating"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "favourite": {
+            "type": "boolean"
+          },
+          "rating": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "FileOperationStatus": {
         "enum": [
           "done",
@@ -17257,6 +17443,21 @@
               "null",
               "boolean"
             ]
+          },
+          "favourite": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "rating": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -23834,6 +24035,9 @@
     },
     {
       "name": "Recent files"
+    },
+    {
+      "name": "Favourites and ratings"
     },
     {
       "name": "Share links"

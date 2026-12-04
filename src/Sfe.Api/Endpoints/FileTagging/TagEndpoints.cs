@@ -295,7 +295,12 @@ public static class TagEndpoints
         if (state.At(paths, path) is not { IsVisible: true })
             return TypedResults.NotFound();
         return
-            await tagger.GetTagsAsync(new TagScope(path, recursive, q), cancellationToken, state.Visible()) is { } tags
+            await tagger.GetTagsAsync(
+                new TagScope(path, recursive, q) { Account = state.MarkingAccount() },
+                cancellationToken,
+                state.Visible()
+            )
+                is { } tags
             ? TypedResults.Ok(tags)
             : TypedResults.NotFound();
     }
@@ -314,7 +319,7 @@ public static class TagEndpoints
         if (state.At(paths, change.Path) is not { IsVisible: true })
             return TypedResults.NotFound();
         var where = state.Access.FilterFor(Rights.AssignTags) is { IsEverything: false } filter ? filter : null;
-        var outcome = await tagger.ChangeAsync(change, cancellationToken, where);
+        var outcome = await tagger.ChangeAsync(change, cancellationToken, where, state.MarkingAccount());
         return outcome.Status switch
         {
             ScopeTagStatus.Ok => TypedResults.Ok(outcome.Result!),

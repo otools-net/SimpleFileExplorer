@@ -157,6 +157,30 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.ToTable("Files", "sfe");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FileMark", b =>
+                {
+                    b.Property<int>("FileId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Favourite")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("Rating")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("FileId", "UserId");
+
+                    b.HasIndex("UserId", "Favourite");
+
+                    b.ToTable("FileMarks", "sfe");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FileTag", b =>
                 {
                     b.Property<int>("FileId")
@@ -1052,6 +1076,17 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.Navigation("Directory");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FileMark", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.FileEntry", "File")
+                        .WithMany("Marks")
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("File");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FileTag", b =>
                 {
                     b.HasOne("Otools.Net.Sfe.Core.Data.FileEntry", "File")
@@ -1231,6 +1266,8 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FileEntry", b =>
                 {
+                    b.Navigation("Marks");
+
                     b.Navigation("TagLinks");
                 });
 

@@ -87,6 +87,11 @@ public enum SortField
 /// Browsing only, for a file: true when the disk marks it read-only (the attribute on Windows; elsewhere the mode bits
 /// leave the server's account no write), so it can't be saved over; null otherwise.
 /// </param>
+/// <param name="Favourite">
+/// For a file of the library, when the signed-in account may mark files: true when it is one of its favourites; null
+/// otherwise (agents/docs/features/favourites-and-ratings.md).
+/// </param>
+/// <param name="Rating">For a file, the stars (1 to 5) the signed-in account gave it; null when none.</param>
 public sealed record LibraryItem(
     string Name,
     string Path,
@@ -103,7 +108,9 @@ public sealed record LibraryItem(
     int? IndexedItems = null,
     FolderExclusionState? Excluded = null,
     IReadOnlyList<TagSummary>? DefaultTags = null,
-    bool? ReadOnly = null
+    bool? ReadOnly = null,
+    bool? Favourite = null,
+    int? Rating = null
 );
 
 /// <summary>A step of the way from the library root to a folder.</summary>

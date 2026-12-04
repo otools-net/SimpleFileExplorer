@@ -33,6 +33,7 @@ namespace Otools.Net.Sfe.Tests.Searching;
 /// (<see cref="SetResolutionsAsync"/>): photo.jpg 4032×3024, Holiday 2020.mp4 1920×1080, Episode 2.mkv 1280×720,
 /// Episode 10.mkv unreadable (0×0), every other file unknown; all HR by the default thresholds (photos 1500, videos
 /// 720). Durations: Holiday 2020.mp4 1:30:00.4, Episode 2.mkv 25:00, Episode 10.mkv unreadable (0), others unknown.
+/// Favourites and ratings of the searching account: <see cref="MarkLibraryAsync"/>.
 /// </remarks>
 [TestClass]
 public sealed partial class SearchCombinationTests
@@ -111,6 +112,7 @@ public sealed partial class SearchCombinationTests
         Assert.AreEqual(0, progress.Errors, log.ToString());
         await TagLibraryAsync();
         await SetResolutionsAsync();
+        await MarkLibraryAsync();
     }
 
     [TestCleanup]
@@ -140,6 +142,7 @@ public sealed partial class SearchCombinationTests
                             Query = query,
                             Folder = path,
                             Limit = 100,
+                            Account = Account,
                         },
                         TestContext.CancellationToken
                     )

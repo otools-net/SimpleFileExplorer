@@ -73,6 +73,9 @@ public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(op
     /// <summary>How far each connection's sync into the index is.</summary>
     public DbSet<RemoteIndexState> RemoteIndexes => Set<RemoteIndexState>();
 
+    /// <summary>The favourites and ratings of each account.</summary>
+    public DbSet<FileMark> FileMarks => Set<FileMark>();
+
     /// <summary>The saved sync jobs.</summary>
     public DbSet<SyncJob> SyncJobs => Set<SyncJob>();
 
@@ -133,6 +136,7 @@ public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(op
         ConfigureTasks(modelBuilder);
         RemoteIndexModel.Configure(modelBuilder, dialect);
         SyncModel.Configure(modelBuilder);
+        FileMarkModel.Configure(modelBuilder);
         if (dialect.IsPostgres)
             PostgresDates.Configure(modelBuilder);
     }

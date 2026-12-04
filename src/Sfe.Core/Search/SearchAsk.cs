@@ -30,4 +30,9 @@ public sealed record SearchAsk
 
     /// <summary>Where the asker may see files (folder rules); null = everywhere.</summary>
     public PathFilter? Visible { get; init; }
+
+    /// <summary>
+    /// The account whose favourites and ratings <c>fav:</c> and <c>rating:</c> read; null for nobody's (a visitor).
+    /// </summary>
+    public int? Account { get; init; }
 }

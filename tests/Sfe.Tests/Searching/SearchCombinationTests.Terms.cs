@@ -314,6 +314,12 @@ public sealed partial class SearchCombinationTests
             "t:animal",
             "t:vac",
             "special:untagged",
+            "fav:yes",
+            "fav:no",
+            "rating:4",
+            "rating:>=4",
+            "rating:<3",
+            "rating:none",
         ];
         foreach (var term in terms)
         {

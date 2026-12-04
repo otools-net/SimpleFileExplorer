@@ -199,6 +199,9 @@ public static class Rights
     /// <summary>Keep the list of files one opened lately (the dashboard's Recent files).</summary>
     public const string RecentFiles = "account.recentFiles";
 
+    /// <summary>Mark one's own favourite files and rate them (agents/docs/features/favourites-and-ratings.md).</summary>
+    public const string Marks = "account.marks";
+
     /// <summary>Make, see and revoke one's own personal access tokens.</summary>
     public const string OwnTokens = "account.tokens";
 

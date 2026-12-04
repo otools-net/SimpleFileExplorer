@@ -24,25 +24,29 @@ public static class SearchPredicateBuilder
     /// <param name="highResolution">What <c>r:hr</c> and <c>r:lr</c> compare with; without it, they match
     /// nothing.</param>
     /// <param name="kinds">What <c>type:</c> compares with; without it, type terms match nothing.</param>
+    /// <param name="account">Whose favourites and ratings <c>fav:</c> and <c>rating:</c> read; without one, nobody's
+    /// (<see cref="SearchMarkTerms"/>).</param>
     public static Expression<Func<T, bool>> Build<T>(
         SearchQuery query,
         Func<string, IReadOnlyCollection<int>>? resolveTag = null,
         HighResolution? highResolution = null,
-        MediaKinds? kinds = null
+        MediaKinds? kinds = null,
+        int? account = null
     )
         where T : class, ISearchableFile<T>
     {
         if (query.IsEmpty)
             return _ => true;
 
-        var context = new Context(resolveTag ?? (_ => []), highResolution, kinds);
+        var context = new Context(resolveTag ?? (_ => []), highResolution, kinds, account);
         return query.Groups.Select(group => BuildGroup<T>(group, query.MatchFullPath, context)).Aggregate(Or);
     }
 
     private sealed record Context(
         Func<string, IReadOnlyCollection<int>> ResolveTag,
         HighResolution? HighResolution,
-        MediaKinds? Kinds
+        MediaKinds? Kinds,
+        int? Account
     );
 
     /// <summary>Files with at least one of the tags.</summary>
@@ -151,6 +155,7 @@ public static class SearchPredicateBuilder
         if (group.Kinds.Count > 0)
             conditions.Add(group.Kinds.Select(kind => Kind<T>(kind, context.Kinds)).Aggregate(Or));
         conditions.AddRange(group.Tags.Select(tag => Tag<T>(tag, context.ResolveTag)));
+        conditions.AddRange(group.Marks.Select(mark => SearchMarkTerms.Mark<T>(mark, context.Account)));
         conditions.AddRange(
             group.ExcludedFilters.Select(excluded => Negate(BuildGroup<T>(excluded, matchFullPath, context)))
         );
@@ -289,10 +294,10 @@ public static class SearchPredicateBuilder
         };
     }
 
-    private static Expression<Func<T, bool>> Negate<T>(Expression<Func<T, bool>> predicate) =>
+    internal static Expression<Func<T, bool>> Negate<T>(Expression<Func<T, bool>> predicate) =>
         Expression.Lambda<Func<T, bool>>(Expression.Not(predicate.Body), predicate.Parameters);
 
-    private static Expression<Func<T, bool>> And<T>(Expression<Func<T, bool>> left, Expression<Func<T, bool>> right) =>
+    internal static Expression<Func<T, bool>> And<T>(Expression<Func<T, bool>> left, Expression<Func<T, bool>> right) =>
         Combine(left, right, Expression.AndAlso);
 
     private static Expression<Func<T, bool>> Or<T>(Expression<Func<T, bool>> left, Expression<Func<T, bool>> right) =>

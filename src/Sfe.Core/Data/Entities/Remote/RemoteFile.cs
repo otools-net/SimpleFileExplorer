@@ -95,5 +95,9 @@ public sealed class RemoteFile : ISearchableFile<RemoteFile>
         f => f.TagLinks.Any(l => ids.Contains(l.TagId));
 
     /// <inheritdoc/>
+    /// <remarks>Connection files have no favourites nor ratings (yet): none matches.</remarks>
+    public static Expression<Func<RemoteFile, bool>> HasMark(Expression<Func<FileMark, bool>> mark) => _ => false;
+
+    /// <inheritdoc/>
     public override string ToString() => DisplayPath;
 }

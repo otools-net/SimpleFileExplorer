@@ -60,6 +60,7 @@ public static class ApiEndpoints
         api.MapHomeFolderEndpoints();
         api.MapFolderOrderEndpoints();
         api.MapRecentFileEndpoints();
+        api.MapFileMarkEndpoints();
         api.MapShareLinkEndpoints();
         api.MapSessionListEndpoints();
         api.MapSecondStepEndpoints();

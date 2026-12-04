@@ -55,7 +55,8 @@ public sealed class FileSearchService(
         var parsed = SearchQuery.Parse(ask.Query);
         var graph = await TagGraph.LoadAsync(db, cancellationToken);
         var terms = SearchTagTerms.Of(parsed, graph);
-        var files = Matches(db, parsed, terms, directory).WhereVisible(db, ask.Visible, f => f.FullName, paths);
+        var files = Matches(db, parsed, terms, directory, ask.Account)
+            .WhereVisible(db, ask.Visible, f => f.FullName, paths);
 
         // The tags the search names (not their descendants) become the "last searched" ones. Next pages of the same
         // search don't count again, nor count the matches again.
@@ -96,28 +97,35 @@ public sealed class FileSearchService(
 
     /// <summary>
     /// The indexed files a search matches in <paramref name="directory"/> and below, unordered: what a search lists,
-    /// and what tagging the results of a search changes (<see cref="ScopeTagger"/>).
+    /// and what tagging the results of a search changes (<see cref="ScopeTagger"/>), which leaves out what folder rules
+    /// hide itself. <c>fav:</c> and <c>rating:</c> read the favourites and ratings of <c>account</c>; null: nobody's.
     /// </summary>
     public IQueryable<FileEntry> Matches(
         SfeDbContext db,
         TagGraph graph,
         string? query,
         string directory,
-        PathFilter? visible = null
+        int? account = null
     )
     {
         var parsed = SearchQuery.Parse(query);
-        return Matches(db, parsed, SearchTagTerms.Of(parsed, graph), directory)
-            .WhereVisible(db, visible, f => f.FullName, paths);
+        return Matches(db, parsed, SearchTagTerms.Of(parsed, graph), directory, account);
     }
 
-    private IQueryable<FileEntry> Matches(SfeDbContext db, SearchQuery parsed, SearchTagTerms terms, string directory)
+    private IQueryable<FileEntry> Matches(
+        SfeDbContext db,
+        SearchQuery parsed,
+        SearchTagTerms terms,
+        string directory,
+        int? account
+    )
     {
         var predicate = SearchPredicateBuilder.Build<FileEntry>(
             parsed,
             terms.Resolve,
             settings.HighResolution(),
-            settings.MediaKinds()
+            settings.MediaKinds(),
+            account
         );
         var files = db
             .Files.AsNoTracking()

@@ -58,6 +58,7 @@ export const Rights = {
     homeFolder: 'account.homeFolder',
     folderOrder: 'account.folderOrder',
     recentFiles: 'account.recentFiles',
+    marks: 'account.marks',
     ownTokens: 'account.tokens',
     manageTokens: 'access.tokens',
     apiDocs: 'system.apiDocs',

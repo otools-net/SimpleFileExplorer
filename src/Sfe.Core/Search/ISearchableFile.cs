@@ -55,4 +55,7 @@ public interface ISearchableFile<TSelf>
 
     /// <summary>Files with at least one of the tags <paramref name="ids"/>.</summary>
     static abstract Expression<Func<TSelf, bool>> HasAnyTag(int[] ids);
+
+    /// <summary>Files with a favourite or rating row for which <paramref name="mark"/> holds.</summary>
+    static abstract Expression<Func<TSelf, bool>> HasMark(Expression<Func<Data.FileMark, bool>> mark);
 }

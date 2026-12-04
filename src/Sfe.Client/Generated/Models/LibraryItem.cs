@@ -48,6 +48,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public string Extension { get; set; }
 #endif
+        /// <summary>The favourite property</summary>
+        public bool? Favourite { get; set; }
         /// <summary>The height property</summary>
         public int? Height { get; set; }
         /// <summary>The indexed property</summary>
@@ -74,6 +76,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public string Path { get; set; }
 #endif
+        /// <summary>The rating property</summary>
+        public int? Rating { get; set; }
         /// <summary>The readOnly property</summary>
         public bool? ReadOnly { get; set; }
         /// <summary>The size property</summary>
@@ -118,6 +122,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "duration", n => { Duration = n.GetDoubleValue(); } },
                 { "excluded", n => { Excluded = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.FolderExclusionState>(global::Otools.Net.Sfe.Client.Generated.Models.FolderExclusionState.CreateFromDiscriminatorValue); } },
                 { "extension", n => { Extension = n.GetStringValue(); } },
+                { "favourite", n => { Favourite = n.GetBoolValue(); } },
                 { "height", n => { Height = n.GetIntValue(); } },
                 { "indexed", n => { Indexed = n.GetBoolValue(); } },
                 { "indexedItems", n => { IndexedItems = n.GetIntValue(); } },
@@ -125,6 +130,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "modified", n => { Modified = n.GetDateTimeOffsetValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "path", n => { Path = n.GetStringValue(); } },
+                { "rating", n => { Rating = n.GetIntValue(); } },
                 { "readOnly", n => { ReadOnly = n.GetBoolValue(); } },
                 { "size", n => { Size = n.GetLongValue(); } },
                 { "tags", n => { Tags = n.GetCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.TagSummary>(global::Otools.Net.Sfe.Client.Generated.Models.TagSummary.CreateFromDiscriminatorValue)?.AsList(); } },
@@ -143,6 +149,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteDoubleValue("duration", Duration);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.FolderExclusionState>("excluded", Excluded);
             writer.WriteStringValue("extension", Extension);
+            writer.WriteBoolValue("favourite", Favourite);
             writer.WriteIntValue("height", Height);
             writer.WriteBoolValue("indexed", Indexed);
             writer.WriteIntValue("indexedItems", IndexedItems);
@@ -150,6 +157,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteDateTimeOffsetValue("modified", Modified);
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("path", Path);
+            writer.WriteIntValue("rating", Rating);
             writer.WriteBoolValue("readOnly", ReadOnly);
             writer.WriteLongValue("size", Size);
             writer.WriteCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.TagSummary>("tags", Tags);

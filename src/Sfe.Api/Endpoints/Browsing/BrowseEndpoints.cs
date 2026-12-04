@@ -6,6 +6,7 @@ using Otools.Net.Sfe.Core.Access.PersonalPlaces;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Library;
+using Otools.Net.Sfe.Core.Marking;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Search;
 using Otools.Net.Sfe.Core.Thumbnails;
@@ -34,8 +35,10 @@ internal static class BrowseEndpoints
         `r:1920x1080` by resolution, `d:>10m` by duration, `type:image` / `type:video` / `type:audio` /
         `type:other` by kind of file, a leading `*` matches the whole path instead of the file name, `t:name`
         (or `tag:"two words"`) finds files with a tag or any tag inheriting from it, and `special:untagged`
-        files without tags. A `-` before any term (`-e:mp4`, `-s:>1gb`, `-w:1920`, `-t:name`) finds the files
-        that term doesn't. Files with a hidden tag (Archived) are left out unless the search names that tag.
+        files without tags. `fav:yes` finds the signed-in account's favourites, `rating:4` / `rating:>=4` /
+        `rating:none` its ratings (a visitor has none). A `-` before any term (`-e:mp4`, `-s:>1gb`, `-w:1920`,
+        `-t:name`, `-fav:yes`) finds the files that term doesn't. Files with a hidden tag (Archived) are left out
+        unless the search names that tag.
 
         `sort` is `path` (default, grouped by folder), `name`, `modified`, `size`, `type`, `duration` or
         `resolution` (width × height); `desc` reverses it. The last two list the files whose value is known
@@ -93,7 +96,7 @@ internal static class BrowseEndpoints
         CancellationToken cancellationToken
     )
     {
-        var (_, _, indexing) = index;
+        var (_, _, indexing, marks) = index;
         var (browser, paths, current, _, options, loggerFactory, _) = library;
         var (path, offset, limit, sort, desc, useFolderOrder) = query;
         // Parsed by hand: enum binding of query values is case-sensitive and the client sends "size", "name"...
@@ -127,6 +130,11 @@ internal static class BrowseEndpoints
         listing = FolderExclusions.Of(options.CurrentValue).Mark(listing);
 
         listing = await TryMarkIndexDataAsync(index, listing, loggerFactory, path, cancellationToken);
+        var logger = loggerFactory.CreateLogger(typeof(LibraryEndpoints));
+        listing = listing with
+        {
+            Items = await ListingMarks.AttachAsync(marks, state, listing.Items, logger, cancellationToken),
+        };
 
         // Scan as you go: after the first page, in the background; the listings are told when the index changed.
         if (offset <= 0)
@@ -249,12 +257,13 @@ internal static class BrowseEndpoints
 
     private static async Task<Results<Ok<SearchResults>, NotFound>> SearchAsync(
         FileSearchService search,
+        FileMarkService marks,
         [AsParameters] LibraryRequest library,
         [AsParameters] LibrarySearchQuery query,
         CancellationToken cancellationToken
     )
     {
-        var (_, paths, current, _, options, _, _) = library;
+        var (_, paths, current, _, options, loggerFactory, _) = library;
         var (q, path, after, limit, sort, desc) = query;
         var sortField = Enum.TryParse<SortField>(sort, ignoreCase: true, out var parsed) ? parsed : SortField.Path;
         var page = options.CurrentValue.Search;
@@ -269,11 +278,20 @@ internal static class BrowseEndpoints
             Limit = Clamp(limit, page.DefaultPageSize, page.MaxPageSize),
             Order = new ListingOrder(sortField, desc),
             Visible = state.Visible(),
+            Account = state.MarkingAccount(),
         };
         var results = await search.SearchAsync(ask, cancellationToken);
-        return results is null
-            ? TypedResults.NotFound()
-            : TypedResults.Ok(results with { Items = state.Seen(paths, results.Items) });
+        if (results is null)
+            return TypedResults.NotFound();
+        var logger = loggerFactory.CreateLogger(typeof(LibraryEndpoints));
+        var items = await ListingMarks.AttachAsync(
+            marks,
+            state,
+            state.Seen(paths, results.Items),
+            logger,
+            cancellationToken
+        );
+        return TypedResults.Ok(results with { Items = items });
     }
 
     private static int Clamp(int? requested, int fallback, int max) =>

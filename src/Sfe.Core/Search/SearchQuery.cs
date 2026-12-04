@@ -28,6 +28,8 @@ namespace Otools.Net.Sfe.Core.Search;
 /// <item>a leading <c>*</c> matches against the whole path instead of the file name.</item>
 /// <item><c>t:name</c> or <c>tag:name</c> finds files with a tag named so (name, shorthand or alias), or with any tag
 /// inheriting from it (TagStudio's tag search). <c>special:untagged</c> finds files without tags.</item>
+/// <item><c>fav:yes</c> / <c>fav:no</c>, <c>rating:4</c>, <c>rating:&gt;=4</c>, <c>rating:none</c> find the searching
+/// account's favourites and ratings (<see cref="MarkFilter"/>, <see cref="SearchMarkTerms"/>).</item>
 /// <item>double quotes keep spaces and commas in a term: <c>t:"Science Fiction"</c>. In tag names, <c>_</c> also
 /// stands for a space.</item>
 /// </list>
@@ -206,13 +208,18 @@ public sealed record SearchQuery(bool MatchFullPath, IReadOnlyList<SearchGroup> 
         public List<DurationFilter> Durations { get; } = [];
         public List<ResolutionLevel> Levels { get; } = [];
         public List<ItemKind> Kinds { get; } = [];
+        public List<MarkFilter> Marks { get; } = [];
 
         public SearchGroup ToGroup(
             List<string> include,
             List<string> exclude,
             List<TagFilter> tags,
             List<SearchGroup> excludedFilters
-        ) => new(include, exclude, Sizes, Extensions, tags, Dimensions, excludedFilters, Durations, Levels, Kinds);
+        ) =>
+            new(include, exclude, Sizes, Extensions, tags, Dimensions, excludedFilters, Durations, Levels, Kinds)
+            {
+                Marks = Marks,
+            };
     }
 
     private static readonly string[] FilterPrefixes =
@@ -227,7 +234,8 @@ public sealed record SearchQuery(bool MatchFullPath, IReadOnlyList<SearchGroup> 
     ];
 
     private static bool IsFilter(string token) =>
-        FilterPrefixes.Any(p => token.StartsWith(p, StringComparison.OrdinalIgnoreCase));
+        FilterPrefixes.Any(p => token.StartsWith(p, StringComparison.OrdinalIgnoreCase))
+        || MarkFilter.IsMarkTerm(token);
 
     /// <summary>
     /// Adds a size, resolution, duration, extension or type filter; false when the token is none. Malformed ones are
@@ -238,7 +246,12 @@ public sealed record SearchQuery(bool MatchFullPath, IReadOnlyList<SearchGroup> 
         if (!IsFilter(token))
             return false;
 
-        if (token.StartsWith(SizePrefix, StringComparison.OrdinalIgnoreCase))
+        if (MarkFilter.IsMarkTerm(token))
+        {
+            if (MarkFilter.TryParse(token, out var mark))
+                filters.Marks.Add(mark);
+        }
+        else if (token.StartsWith(SizePrefix, StringComparison.OrdinalIgnoreCase))
         {
             if (SizeFilter.TryParse(token[SizePrefix.Length..], out var size))
                 filters.Sizes.Add(size);

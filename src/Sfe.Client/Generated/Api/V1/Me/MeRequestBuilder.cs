@@ -5,6 +5,7 @@ using Microsoft.Kiota.Abstractions;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.FolderOrder;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.HomeFolder;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Marks;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Preferences;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.RecentFiles;
@@ -38,6 +39,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.HomeFolder.HomeFolderRequestBuilder HomeFolder
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.HomeFolder.HomeFolderRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The marks property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Marks.MarksRequestBuilder Marks
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Marks.MarksRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The preferences property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Preferences.PreferencesRequestBuilder Preferences

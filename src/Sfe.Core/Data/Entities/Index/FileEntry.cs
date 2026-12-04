@@ -46,6 +46,9 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
     /// <summary>Its tags.</summary>
     public List<FileTag> TagLinks { get; set; } = [];
 
+    /// <summary>The favourites and ratings accounts gave it.</summary>
+    public List<FileMark> Marks { get; set; } = [];
+
     /// <summary>The search sorts by the name itself (the library's collation).</summary>
     public static Expression<Func<FileEntry, string?>> SortName { get; } = f => f.Name;
 
@@ -58,4 +61,14 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
     /// <inheritdoc/>
     public static Expression<Func<FileEntry, bool>> HasAnyTag(int[] ids) =>
         f => f.TagLinks.Any(l => ids.Contains(l.TagId));
+
+    /// <inheritdoc/>
+    /// <remarks><c>f.Marks.Any(mark)</c>, built by hand: the compiler can't put an expression into a lambda.</remarks>
+    public static Expression<Func<FileEntry, bool>> HasMark(Expression<Func<FileMark, bool>> mark)
+    {
+        var file = Expression.Parameter(typeof(FileEntry), "f");
+        var marks = Expression.Property(file, nameof(Marks));
+        var any = Expression.Call(typeof(Enumerable), nameof(Enumerable.Any), [typeof(FileMark)], marks, mark);
+        return Expression.Lambda<Func<FileEntry, bool>>(any, file);
+    }
 }
