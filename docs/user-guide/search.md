@@ -64,6 +64,27 @@ administrator can remove the button for everyone ([Interface › Search](../admi
 - Files with a hidden tag, like **Archived**, only show up when the search names that tag (or a parent of it).
 - The [tag button next to the location](tags.md#a-whole-folder-or-every-search-result) tags every result at once.
 
+## Saving a search
+
+![Naming a search to save in the quick links](../images/search-save.png)
+
+You can keep a search that you run often in your [quick links](browsing.md#quick-links). While its results are shown,
+click the pin button in the search box. You can also right-click the page, or tap **⋯** at the end of the path's
+line on a phone, and choose **Save this search…**. On a narrow phone, only this menu has it. SFE asks for a name and proposes the search in words. Change the name if you
+want, then click **Save**.
+
+![A saved search in the quick links](../images/saved-search.png)
+
+- The quick links show a saved search with a magnifier. A click runs the search again, in the same folder and in the
+  same order as when you saved it.
+- The menu of a saved search (right click, or **⋮**) runs it in a new tab, renames it, and tags every file that it
+  finds (**Tag every match…**, as the [tag button](tags.md#a-whole-folder-or-every-search-result) does). You move and
+  remove a saved search as you move and remove any other quick link.
+- The **Saved searches** card of the [dashboard](browsing.md#dashboard) shows how many files each search finds. Above
+  10,000, the card shows `10,000+`.
+- Only the library's searches can be saved. A search of a connection, or a search **Everywhere**, can't be saved.
+- Saved searches count in the 100 links of your quick links. Like the other quick links, they belong to your account.
+
 ## Everywhere
 
 **Everywhere** searches the library and every connection you may use with the same query, each on its own: the results

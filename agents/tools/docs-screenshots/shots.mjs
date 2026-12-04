@@ -145,8 +145,8 @@ const scenes = {
     },
     /**
      * The dashboard, the start page: Home (the administrator's own choice, forgotten after, as in `homeFolder`), the
-     * files (the top's folders), quick links, notifications, tag history, storage and uploads, then the administrators'
-     * index scan, background tasks and keep alive; on a phone, its cards in one column.
+     * files (the top's folders), quick links, a saved search, notifications, tag history, storage and uploads, then the
+     * administrators' index scan, background tasks and keep alive; on a phone, its cards in one column.
      */
     async dashboard() {
         const b = await session({ height: 840 });
@@ -155,6 +155,8 @@ const scenes = {
         // Recent files: opened oldest first, so the trip diary tops the list (forgotten after, as Home).
         for (const path of ['Documents/Huts.csv', 'Documents/Hut handbook.pdf', 'Documents/Trip diary.txt'])
             await b.eval(api('POST', 'api/v1/me/recent-files', { path }));
+        // A saved search, for the Saved searches card (removed after, as Home).
+        await b.eval(api('POST', 'api/v1/me/quick-links/search', { name: 'Beach photos', query: 't:Beach' }));
         await b.open('', 3000);
         await b.shot(OUT + 'dashboard.png', { x: 0, y: 0, width: 1280, height: 800 });
         const phone = await session({ width: 390, height: 844, mobile: true });
@@ -170,6 +172,9 @@ const scenes = {
         await b.click('[data-arrange="cancel"]');
         await b.eval(api('DELETE', 'api/v1/me/home-folder'));
         await b.eval(api('DELETE', 'api/v1/me/recent-files'));
+        await b.eval(`fetch('api/v1/me/quick-links', { headers: { 'X-SFE-Request': '1' } }).then(r => r.json())
+            .then(links => Promise.all(links.filter(l => l.query).map(l => fetch('api/v1/me/quick-links?id=' + l.id,
+                { method: 'DELETE', headers: { 'X-SFE-Request': '1' } })))).then(() => 1)`);
         await b.close();
     },
     async quickLinks() {
@@ -877,6 +882,30 @@ const scenes = {
         await b.clickTitle('Explain');
         await sleep(800);
         await b.shot(OUT + 'search-explain.png');
+        await b.close();
+    },
+    /**
+     * A search saved in the quick links: the dialog naming it (the query's wording proposed), then the sidebar with
+     * it; removed after, so the other scenes' sidebars don't have it.
+     */
+    async savedSearch() {
+        const b = await session();
+        await b.open('?path=Photos&q=e%3Ajpg&sort=modified&desc=1', 3000);
+        await b.clickTitle('Save this search in the quick links');
+        await sleep(800);
+        await b.shot(OUT + 'search-save.png');
+        await b.eval(`(() => {
+            const input = document.querySelector('sfe-search-link-dialog input[name="name"]');
+            input.value = 'JPEG photos';
+            input.dispatchEvent(new Event('input'));
+            return 1;
+        })()`);
+        await b.click('button[type="submit"][form="search-link-form"]');
+        await sleep(1200);
+        await b.shot(OUT + 'saved-search.png', { x: 0, y: 60, width: 260, height: 220 });
+        await b.eval(`fetch('api/v1/me/quick-links', { headers: { 'X-SFE-Request': '1' } }).then(r => r.json())
+            .then(links => Promise.all(links.filter(l => l.query).map(l => fetch('api/v1/me/quick-links?id=' + l.id,
+                { method: 'DELETE', headers: { 'X-SFE-Request': '1' } })))).then(() => 1)`);
         await b.close();
     },
     async searchBox() {

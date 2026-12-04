@@ -63,7 +63,7 @@ Listing and getting around:
 | [location-bar](location-bar.md) | compact sticky location bar | `app/library/location/` |
 | [scroll-progress](scroll-progress.md) | position counter in the listing | `ScrollProgressComponent` |
 | [scrollbar-gutter](scrollbar-gutter.md) | stable scrollbar gutter | `styles/base/page.css` |
-| [quick-links](quick-links.md) | each user's quick links | `QuickLinkService`, `app/library/quick-links/` |
+| [quick-links](quick-links.md) | each user's quick links and saved searches | `QuickLinkService`, `app/library/quick-links/` |
 | [dashboard](dashboard.md) | the dashboard page, widgets, start page setting | `app/dashboard/`, `StartPage` |
 | [recent-files](recent-files.md) | each account's last files opened | `RecentFileService`, `RecentFileEndpoints` |
 | [folder-order](folder-order.md) | an order kept per folder | `FolderOrderService`, `folder-order.service.ts` |

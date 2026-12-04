@@ -47,6 +47,9 @@ User docs: `docs/user-guide/browsing.md#dashboard`, `docs/administration/interfa
     `widgets/files-widget.spec.ts`.
   - `places`: home folder and quick links; a file's link opens it in its folder (`reveal(path, null, true)`, as
     `recent`).
+  - `searches` (`account.quickLinks` and `library.browse`): the saved searches of the quick links, each with its
+    match count (`SearchCounts`, a minute's cache); spec `widgets/saved-searches-widget.spec.ts`
+    ([quick-links](quick-links.md#saved-searches-search-links-21)).
   - `recent` (`account.recentFiles`): [recent files](recent-files.md), the latest 10.
   - `notifications` (`library.browse`): the latest 5 of `Notifications`, read only (the header's bell acts on them);
     reading them marks nothing read.

@@ -15,15 +15,13 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Saved searches**: the quick links can hold searches too. Each search link keeps its name, the search, the
   folder that it searches and the order of its matches. Search links count in the 100 links of the list. New routes
 - **Saved searches**: the quick links can hold searches too. While a search is shown, click the pin button by the
-  search box (on narrow phones, choose **Save this search…** in the search's menu), and give the search a name. The
-  sidebar shows it with a magnifier, and a click runs it again in the same folder and order. Its menu renames it.
-  A new dashboard card, **Saved searches**, shows how many files each search finds (up to 10,000, with a plus
-  above that).
-  Each search link keeps its name, the search, the folder that it searches and the order of its matches. Search
-  links count in the 100 links of the list, and they need no new right (`account.quickLinks`). New routes
-  `POST api/v1/me/quick-links/search` and `PATCH api/v1/me/quick-links/{id}`. `GET api/v1/me/quick-links` gives
-  each link an `id`, and a search link its `query` and `order`. `POST api/v1/me/quick-links` moves links by `ids`,
-  and `DELETE` removes one by `id`.
+  search box, or choose **Save this search…** in the search's menu, and give the search a name. The sidebar shows
+  it with a magnifier, and a click runs it again in the same folder and in the same order. Its menu renames it and
+  tags every file that it finds (**Tag every match…**). A new dashboard card, **Saved searches**, shows how many
+  files each search finds (up to 10,000, with a plus above that). Saved searches count in the 100 links of the
+  quick links and need no new right (`account.quickLinks`). New routes `POST api/v1/me/quick-links/search` and
+  `PATCH api/v1/me/quick-links/{id}`. `GET api/v1/me/quick-links` gives each link an `id`, and a saved search its
+  `query` and `order`. `POST api/v1/me/quick-links` moves links by `ids`, and `DELETE` removes one by `id`.
 - **An order per folder**: a folder can keep an order of its own, for example by date, while you list the other
   folders by name. Choose the order, then click the new button next to the sort arrow (also in the folder's menu).
   Each account keeps its own orders on the server, and they follow a folder that is renamed or moved in SFE. New

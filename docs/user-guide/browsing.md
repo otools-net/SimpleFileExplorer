@@ -22,6 +22,8 @@ side, one under the other on a phone.
 - **Home and quick links**: your [home folder](#home-folder) and your [quick links](#quick-links). A folder opens
   its listing, a file its folder with the file shown (in the [viewer](viewer.md) when it has one); those not there
   any more show faded.
+- **Saved searches**: the searches that you [saved in your quick links](search.md#saving-a-search), each with the
+  number of files that it finds. A search opens its results.
 - **Recent files**: the last ten files of the space you opened (in the viewer or a tab of their own), newest first,
   with when. Each opens as a quick link does; one moved or renamed in SFE follows, one deleted shows faded.
   **Forget** empties the list (the files stay). SFE keeps your last 50, for your account only (right
@@ -176,6 +178,7 @@ access of Windows Explorer. Each account has its own, in each space; visitors wi
   instead.
 - A link whose folder or file was moved, renamed or deleted stays in the list, struck through, until you remove it.
 - At most 100 links per list.
+- The quick links can also hold searches, shown with a magnifier: see [Saving a search](search.md#saving-a-search).
 
 **Adding.** Drag a folder, a file or a breadcrumb of the path onto the quick links, and drop it where it should go: a
 line shows the place. Dragging one of several selected files adds all of them. Without dragging:

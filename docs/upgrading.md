@@ -36,6 +36,9 @@ to the earlier version by installing it again.
 - **Folder orders get a table** (`FolderOrders`, added by the update's migration; on SQLite at start), and the
   Administrators and Users groups of every space get the new right `account.folderOrder` once. Nothing changes
   until an account keeps an order for a folder.
+- **Quick links can hold searches.** The update adds four empty columns to the `QuickLinks` table (on SQLite, SFE
+  adds them at start). The quick links that you have stay as they are. A browser tab that still shows the earlier
+  version shows a saved search as a link to the folder that the search looks in, until you reload it.
 - **The picture editor's Save a copy asks where the copy goes** when the folder for edited pictures is set. A program
   calling `POST api/v1/editor/images` without `place` saves as before, in that folder.
 
