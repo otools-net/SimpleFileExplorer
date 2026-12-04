@@ -1,0 +1,97 @@
+<div class="slideshow-bar" role="toolbar" aria-label="Slideshow" i18n-aria-label (pointerdown)="showControls()">
+    <button
+        type="button"
+        class="icon-button"
+        aria-label="Previous"
+        i18n-aria-label
+        title="Show the previous picture (←)."
+        i18n-title
+        (click)="step(-1)"
+    ><svg sfeIcon="left"></svg></button>
+    @if (playing()) {
+        <button
+            type="button"
+            class="icon-button slideshow-play"
+            aria-label="Pause"
+            i18n-aria-label
+            title="Pause the slideshow (Space). A tap on the picture does it too."
+            i18n-title
+            (click)="toggle()"
+        ><svg sfeIcon="pause"></svg></button>
+    } @else {
+        <button
+            type="button"
+            class="icon-button slideshow-play"
+            aria-label="Play"
+            i18n-aria-label
+            title="Play the slideshow on (Space). A tap on the picture does it too."
+            i18n-title
+            (click)="toggle()"
+        ><svg sfeIcon="play"></svg></button>
+    }
+    <button
+        type="button"
+        class="icon-button"
+        aria-label="Next"
+        i18n-aria-label
+        title="Show the next picture (→)."
+        i18n-title
+        (click)="step(1)"
+    ><svg sfeIcon="right"></svg></button>
+    <select
+        class="slideshow-interval"
+        aria-label="Time for each picture"
+        i18n-aria-label
+        title="How long each picture stays on the screen."
+        i18n-title
+        [value]="settings.interval()"
+        (change)="setInterval($any($event.target).value)"
+    >
+        @for (seconds of intervals; track seconds) {
+            <option [value]="seconds" [selected]="seconds === settings.interval()" i18n>{{ seconds }} s</option>
+        }
+    </select>
+    <button
+        type="button"
+        class="icon-button"
+        aria-label="Shuffle"
+        i18n-aria-label
+        title="Show the pictures in a random order, picked from those that the listing has loaded so far."
+        i18n-title
+        [attr.aria-pressed]="settings.shuffle()"
+        [class.active]="settings.shuffle()"
+        (click)="settings.toggleShuffle()"
+    ><svg sfeIcon="shuffle"></svg></button>
+    <button
+        type="button"
+        class="icon-button"
+        aria-label="Videos"
+        i18n-aria-label
+        title="Play the videos too. Each video plays to its end, then the slideshow goes on."
+        i18n-title
+        [attr.aria-pressed]="settings.videos()"
+        [class.active]="settings.videos()"
+        (click)="settings.toggleVideos()"
+    ><svg sfeIcon="video"></svg></button>
+    @if (fullscreenOffered) {
+        <button
+            type="button"
+            class="icon-button"
+            aria-label="Full screen"
+            i18n-aria-label
+            title="Show the slideshow on the whole screen."
+            i18n-title
+            [attr.aria-pressed]="fullscreen()"
+            (click)="toggleFullscreen()"
+        ><svg [sfeIcon]="fullscreen() ? 'exit-fullscreen' : 'fullscreen'"></svg></button>
+    }
+    <button
+        type="button"
+        class="icon-button"
+        aria-label="Stop the slideshow"
+        i18n-aria-label
+        title="Stop the slideshow (Esc). The viewer stays on this picture."
+        i18n-title
+        (click)="stop()"
+    ><svg sfeIcon="close"></svg></button>
+</div>

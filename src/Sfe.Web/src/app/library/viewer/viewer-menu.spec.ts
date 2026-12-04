@@ -52,6 +52,8 @@ function source(shown: LibraryItem, changes: Partial<ViewerMenuSource> = {}): Vi
         zoomIn: vi.fn(),
         zoomOut: vi.fn(),
         popOut: vi.fn(),
+        slideshow: false,
+        toggleSlideshow: vi.fn(),
         copyTimeLink: vi.fn(),
         openExternal: vi.fn(),
         close: vi.fn(() => true),
@@ -90,6 +92,20 @@ describe('ViewerMenu', () => {
         expect(viewer.entries(source(photo)).find((entry) => entry.id === 'rename')!.disabled).toBeFalsy();
     });
 
+    it('starts the slideshow, or stops it while it plays, with its key', async () => {
+        await setUp();
+        const viewer = TestBed.inject(ViewerMenu);
+        const shown = source(photo);
+
+        const start = viewer.entries(shown).find((entry) => entry.id === 'slideshow')!;
+        const stop = viewer.entries({ ...shown, slideshow: true }).find((entry) => entry.id === 'slideshow')!;
+        start.run!();
+
+        expect([start.label, start.shortcut, start.group]).toEqual(['Slideshow', 'P', 'view']);
+        expect(stop.label).toBe('Stop the slideshow');
+        expect(shown.toggleSlideshow).toHaveBeenCalledTimes(1);
+    });
+
     it('greys out what the rights forbid there, as the item menu does', async () => {
         await setUp(limitedConfig([Rights.browse, Rights.viewFiles]));
         const entries = TestBed.inject(ViewerMenu).entries(source(photo));
@@ -97,7 +113,7 @@ describe('ViewerMenu', () => {
 
         expect(greyedIds(entries)).toEqual(greyedIds(items));
         expect(greyedIds(entries)).toEqual(expect.arrayContaining(['rename', 'delete']));
-        expect(usableIds(entries)).toEqual(usableIds(items).filter((id) => id !== 'open'));
+        expect(usableIds(itemPart(entries))).toEqual(usableIds(items).filter((id) => id !== 'open'));
     });
 
     it('greys out the changes a folder on a read-only disk refuses', async () => {

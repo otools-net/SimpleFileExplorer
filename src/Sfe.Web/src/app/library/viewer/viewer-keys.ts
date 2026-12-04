@@ -14,12 +14,14 @@ export interface ViewerKeyActions {
     openTags(): void;
     editable(): boolean;
     edit(): void;
+    /** P: starts the slideshow (it stops it itself while it is on). */
+    toggleSlideshow(): void;
 }
 
 /**
  * Runs the viewer's shortcut for `event`: Esc fits a zoomed picture back (the next Esc closes), Z zooms, the arrows
- * step through the files, W pops a video out, T opens the tags, E the picture editor. Returns false when the key isn't
- * one of them (or does nothing now).
+ * step through the files, W pops a video out, T opens the tags, E the picture editor, P starts the slideshow.
+ * Returns false when the key isn't one of them (or does nothing now).
  */
 export function runViewerKey(event: KeyboardEvent, actions: ViewerKeyActions): boolean {
     const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
@@ -31,6 +33,7 @@ export function runViewerKey(event: KeyboardEvent, actions: ViewerKeyActions): b
     else if (key === 'w' && plain && actions.playing()) actions.popOut();
     else if (key === 't' && plain && actions.showing()) actions.openTags();
     else if (key === 'e' && plain && actions.editable()) actions.edit();
+    else if (key === 'p' && plain && actions.showing()) actions.toggleSlideshow();
     else return false;
     return true;
 }

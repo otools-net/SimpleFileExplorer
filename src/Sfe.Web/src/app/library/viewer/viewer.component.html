@@ -5,6 +5,7 @@
     i18n-aria-label
     tabindex="-1"
     [class.has-video]="item()?.kind === 'video'"
+    [class.slideshow-on]="slideshow.on()"
     (close)="onClose()"
     (cancel)="onCancel($event)"
     (keydown)="onKeydown($event)"
@@ -129,10 +130,11 @@
                             [poster]="config.links.thumbnail(shown.path)"
                             [seekStep]="config.config()?.seekSeconds ?? 10"
                             [startAt]="resumeAt()"
-                            [loop]="config.config()?.loop ?? false"
+                            [loop]="!slideshow.on() && (config.config()?.loop ?? false)"
                             [stream]="videoStream()"
                             [cinemaButton]="true"
                             (unsupported)="unsupported.set(true); converted.set($event)"
+                            (finished)="slideshow.videoFinished()"
                         />
                     }
                     @case ('audio') {
@@ -189,4 +191,10 @@
         [disabled]="nextDisabled()"
         (click)="go(1)"
     ><svg sfeIcon="right"></svg></button>
+    @if (slideshow.on()) {
+        <!-- Loaded when a slideshow first starts: not in the first download (bundle-size.md). -->
+        @defer (on immediate) {
+            <sfe-slideshow #slideshowView [host]="slideshow.host" />
+        }
+    }
 </dialog>

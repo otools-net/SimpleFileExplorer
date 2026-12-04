@@ -15,6 +15,7 @@ import { ListingStore } from './listing.store';
 import { FolderOrderService } from './folder-order/folder-order.service';
 import { placeRefusal, readOnlyText } from './read-only';
 import { SearchScopeMenu } from './topbar/search-scope-menu';
+import { slideshowAccepts } from './viewer/slideshow/slideshow-items';
 
 /**
  * What can be done to the folder listed, or the search: the buttons of the location header and the menu of the
@@ -155,6 +156,25 @@ export class FolderMenu {
                 group: 'view',
             },
             ...this.keepOrderEntry(),
+            ...this.slideshowEntry(),
+        ];
+    }
+
+    /** Plays the pictures listed as a slideshow, from the first one (slideshow.md); offered when one is loaded. */
+    private slideshowEntry(): MenuEntry[] {
+        const viewer = this.dialogs.viewer();
+        if (!viewer || !this.store.items().some(slideshowAccepts(false))) return [];
+        return [
+            {
+                id: 'slideshow',
+                label: $localize`Slideshow`,
+                icon: 'slideshow',
+                title: this.store.route().q
+                    ? $localize`Show the pictures that this search found, one after another.`
+                    : $localize`Show the pictures of this folder, one after another.`,
+                run: () => void viewer.slideshow.start(),
+                group: 'view',
+            },
         ];
     }
 

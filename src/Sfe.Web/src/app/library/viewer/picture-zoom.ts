@@ -24,7 +24,10 @@ export interface PinchState {
     memo?: Size;
 }
 
-/** What the zoom needs from the viewer: the picture shown, the stage, and whether a picture is shown at all. */
+/**
+ * What the zoom needs from the viewer: the picture shown, the stage, and whether a picture that may zoom is shown (not
+ * during a slideshow).
+ */
 export interface PictureZoomHost {
     picture(): HTMLImageElement | undefined;
     stage(): HTMLElement;
@@ -137,7 +140,7 @@ export class PictureZoom {
     }
 
     pointerDown(event: PointerEvent): void {
-        if (event.button !== 0 || !(this.zoomed() || this.zoomable())) return;
+        if (event.button !== 0 || !this.host.showsPicture() || !(this.zoomed() || this.zoomable())) return;
         const pan = this.pan();
         this.drag = {
             pointerId: event.pointerId,

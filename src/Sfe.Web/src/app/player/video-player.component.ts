@@ -101,6 +101,8 @@ export class VideoPlayerComponent {
     readonly cinemaButton = input(false);
     /** The browser can't play the video; true when the server's conversion failed too. */
     readonly unsupported = output<boolean>();
+    /** The video played to its end (not when it loops; `ended` would clash with the DOM event). */
+    readonly finished = output();
     private readonly videoRef = viewChild.required<ElementRef<HTMLVideoElement>>('video');
     private readonly seekRef = viewChild.required<ElementRef<HTMLInputElement>>('seek');
     private readonly previewRef = viewChild.required<ElementRef<HTMLElement>>('preview');
@@ -138,10 +140,7 @@ export class VideoPlayerComponent {
     protected readonly fast = this.gestures.fast;
     protected readonly fastRate = FAST_RATE;
     protected readonly speeds = SPEEDS;
-    /**
-     * Room above the button: the player clips the list. Short players (a wide video on a phone) get the rates in two
-     * rows, and a scroll bar when even that doesn't fit.
-     */
+    /** Room above the button, which the player clips: short players get the rates in two rows, then a scroll bar. */
     protected speedMenuHeight = 0;
     protected readonly looping = linkedSignal(() => this.loop());
     private readonly source = new PlayerSource({
@@ -352,6 +351,7 @@ export class VideoPlayerComponent {
     protected onEnded(): void {
         this.source.ended(this.looping());
         this.updatePlayState();
+        if (!this.looping()) this.finished.emit();
     }
 
     protected updatePlayState(): void {

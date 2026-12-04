@@ -13,6 +13,7 @@ function actions(state: Partial<Record<'zoomed' | 'zoomable' | 'playing' | 'show
         popOut: vi.fn(),
         openTags: vi.fn(),
         edit: vi.fn(),
+        toggleSlideshow: vi.fn(),
     } satisfies ViewerKeyActions;
 }
 
@@ -62,5 +63,14 @@ describe('runViewerKey', () => {
             false,
         ]);
         expect(runViewerKey(key('t', { altKey: true }), viewer)).toBe(false);
+    });
+
+    it('starts the slideshow with P while a file is shown, not with a modifier', () => {
+        const viewer = actions();
+        expect(runViewerKey(key('P'), viewer)).toBe(true);
+        expect(viewer.toggleSlideshow).toHaveBeenCalledTimes(1);
+
+        expect(runViewerKey(key('p', { ctrlKey: true }), viewer)).toBe(false);
+        expect(runViewerKey(key('p'), actions({ showing: false }))).toBe(false);
     });
 });

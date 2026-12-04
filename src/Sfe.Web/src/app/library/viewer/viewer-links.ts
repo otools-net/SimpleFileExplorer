@@ -39,4 +39,12 @@ export class ViewerLinks {
         private readonly config: ConfigService,
         private readonly shown: ShownFile,
     ) {}
+
+    /** What the viewer loads to show the picture `item`: a large one's thumbnail first, then the picture itself. */
+    pictureLoads(item: LibraryItem): string[] {
+        const urls = this.config.urls();
+        if (!urls) return [];
+        const file = withVersion(urls.file(item.path), item);
+        return this.config.isLargeImage(item) ? [withVersion(urls.thumbnail(item.path), item), file] : [file];
+    }
 }

@@ -1,0 +1,62 @@
+/* The slideshow over the viewer (library/viewer/slideshow/): its control bar, which hides while it plays, and the
+   copy of the picture that leaves, fading out over the next one (cross-fade.ts). */
+
+/* Under the title bar: a video's own controls are at the bottom. */
+.slideshow {
+    position: relative;
+    z-index: 2;
+    grid-area: 2 / 1;
+    align-self: start;
+    justify-self: center;
+    max-width: calc(100% - 16px);
+    margin-top: 8px;
+    transition: opacity var(--duration-long);
+}
+.slideshow:not(.controls-visible) {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.slideshow-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 6px;
+    border-radius: var(--radius-pill);
+    background: var(--media-bar-shade);
+}
+.viewer .slideshow-bar .icon-button.active {
+    background: var(--stage-tint-hover);
+    color: var(--accent);
+}
+.slideshow-interval {
+    min-height: 32px;
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: var(--stage-tint);
+    color: var(--stage-text);
+}
+.slideshow-interval option {
+    color: initial;
+}
+
+/* While it plays and its bar is hidden, nothing else covers the picture either. */
+.viewer.slideshow-on:has(.slideshow:not(.controls-visible)) :is(.viewer-bar, .viewer-nav) {
+    opacity: 0;
+    pointer-events: none;
+}
+.viewer.slideshow-on:has(.slideshow:not(.controls-visible)) {
+    cursor: none;
+}
+
+.slideshow-fade {
+    position: fixed;
+    z-index: 1;
+    margin: 0;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+    pointer-events: none;
+}

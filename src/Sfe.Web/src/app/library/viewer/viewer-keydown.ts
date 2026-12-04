@@ -17,11 +17,14 @@ export interface ViewerKeydownHost {
     item: Signal<LibraryItem | null>;
     actions: ViewerKeyActions;
     itemKeys: ViewerItemKeys;
+    /** The slideshow, which takes Space, Esc and the arrows while it is on. */
+    slideshow: KeyedPlayer;
 }
 
 /**
  * Who gets a key pressed in the viewer: a view that owns its keys (a text), a focused button or the seek bar, the
- * player, the viewer's own keys (`runViewerKey`), then the listing's keys on the file shown (`ViewerItemKeys`).
+ * slideshow, the player, the viewer's own keys (`runViewerKey`), then the listing's keys on the file shown
+ * (`ViewerItemKeys`).
  */
 export class ViewerKeydown {
     constructor(private readonly host: ViewerKeydownHost) {}
@@ -38,11 +41,12 @@ export class ViewerKeydown {
             return;
         }
         if (target instanceof HTMLMediaElement && event.key === ' ') return;
-        // A focused button or link handles Space/Enter itself; the seek bar handles the arrows itself.
-        if ((event.key === ' ' || event.key === 'Enter') && target.closest?.('button, a')) return;
-        if (target.matches?.('input[type="range"]') && event.key.startsWith('Arrow')) return;
+        // A focused button, link or list handles Space/Enter itself; the seek bar and lists handle the arrows.
+        if ((event.key === ' ' || event.key === 'Enter') && target.closest?.('button, a, select')) return;
+        if (target.matches?.('input[type="range"], select') && event.key.startsWith('Arrow')) return;
         const item = this.host.item();
-        if (this.host.player()?.handleKey(event) || runViewerKey(event, this.host.actions)) event.preventDefault();
+        if (this.host.slideshow.handleKey(event)) event.preventDefault();
+        else if (this.host.player()?.handleKey(event) || runViewerKey(event, this.host.actions)) event.preventDefault();
         else if (item && this.host.itemKeys.run(event, item)) event.preventDefault();
     }
 }

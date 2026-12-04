@@ -23,6 +23,9 @@ export interface ViewerMenuSource {
     zoomIn(): void;
     zoomOut(): void;
     popOut(): void;
+    /** A slideshow is on. */
+    slideshow: boolean;
+    toggleSlideshow(): void;
     copyTimeLink(): void;
     openExternal(): void;
     /** Closes the viewer, before an entry that shows something else in its place (the file in its folder). */
@@ -78,6 +81,7 @@ export class ViewerMenu {
         const item = viewer.item;
         // A video or an audio file: the player's controls first, then what the viewer does with the file.
         const own: MenuEntry[] = [...viewer.playerEntries, ...this.zoomEntries(viewer), ...this.videoEntries(viewer)];
+        own.push(this.slideshowEntry(viewer));
         // The file alone, not the listing's selection.
         const itemEntries = this.itemMenu
             .entries(item, true)
@@ -148,6 +152,27 @@ Z or a click on the picture does it too.`,
                 },
             ];
         return [];
+    }
+
+    /** Slideshow, or Stop the slideshow while it is on. */
+    private slideshowEntry(viewer: ViewerMenuSource): MenuEntry {
+        if (viewer.slideshow)
+            return {
+                id: 'slideshow',
+                label: $localize`Stop the slideshow`,
+                icon: 'slideshow',
+                shortcut: 'P',
+                title: $localize`Stop the slideshow (P or Esc). The viewer stays on this file.`,
+                run: () => viewer.toggleSlideshow(),
+            };
+        return {
+            id: 'slideshow',
+            label: $localize`Slideshow`,
+            icon: 'slideshow',
+            shortcut: 'P',
+            title: $localize`Show the pictures of this listing one after another, from this one (P).`,
+            run: () => viewer.toggleSlideshow(),
+        };
     }
 
     /** A window of its own, a link to where it is now, the external player. */

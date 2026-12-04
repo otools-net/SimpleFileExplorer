@@ -21,6 +21,9 @@ export interface ShownFileMenuHost {
     zoomIn(): void;
     zoomOut(): void;
     popOut(): void;
+    /** A slideshow is on. */
+    slideshow: Signal<boolean>;
+    toggleSlideshow(): void;
     /** Closes the viewer; false when the file shown has changes the person keeps. */
     close(): boolean;
 }
@@ -63,6 +66,8 @@ export class ShownFileMenu {
             zoomIn: () => host.zoomIn(),
             zoomOut: () => host.zoomOut(),
             popOut: () => host.popOut(),
+            slideshow: host.slideshow(),
+            toggleSlideshow: () => host.toggleSlideshow(),
             copyTimeLink: () => void this.copyTimeLink(),
             openExternal: () => this.openExternal(),
             close: () => host.close(),
