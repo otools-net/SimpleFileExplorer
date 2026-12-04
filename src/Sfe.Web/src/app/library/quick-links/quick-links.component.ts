@@ -8,7 +8,8 @@ import { ToastService } from '../../core/feedback/toast.service';
 import { IconComponent } from '../../shared/icon.component';
 import { ListingStore } from '../listing.store';
 import { SidebarService } from '../sidebar/sidebar.service';
-import { QuickLinksService } from './quick-links.service';
+import { isSearchLink, linkKey, QuickLinksService } from './quick-links.service';
+import { searchLinkHint, searchLinkParams } from './search-links';
 import { QuickLinkMenu, removeTitle } from './quick-link-menu';
 import { QuickLinkDrops } from './quick-link-drops';
 
@@ -57,6 +58,9 @@ to keep them at hand.`;
     protected readonly removeTitle = removeTitle;
 
     private readonly route = computed(() => this.store.route());
+    protected readonly key = linkKey;
+    protected readonly isSearch = isSearchLink;
+    protected readonly searchParams = searchLinkParams;
 
     ngOnInit(): void {
         void this.links.load();
@@ -80,10 +84,12 @@ to keep them at hand.`;
 
     protected isCurrent(link: QuickLink): boolean {
         const route = this.route();
+        if (isSearchLink(link)) return !route.c && !route.all && route.q === link.query && route.path === link.path;
         return link.kind === 'directory' && !route.q && route.path === link.path;
     }
 
     protected hint(link: QuickLink): string {
+        if (isSearchLink(link)) return searchLinkHint(link);
         const where = link.path ? `/${link.path}` : $localize`${link.name}:name: (the top of the library)`;
         return link.exists ? where : $localize`${where}:place:: not there any more (moved, renamed or deleted).`;
     }
@@ -121,6 +127,13 @@ to keep them at hand.`;
 
     /** A gone target stays listed (it may come back): the user removes it. */
     private notFound(link: QuickLink): void {
+        if (isSearchLink(link)) {
+            this.toasts.show(
+                $localize`The folder that “${link.name}:name:” searches is not there any more. It was moved, renamed \
+or deleted. Remove the search with ×.`,
+            );
+            return;
+        }
         this.toasts.show(
             $localize`“${link.name}:name:” is not there any more: it was moved, renamed or deleted. \
 Remove its link with ×.`,

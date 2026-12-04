@@ -17,6 +17,7 @@ import type { ViewerComponent } from './viewer/viewer.component';
 import type { RemoveFromIndexDialog } from './scan/remove-from-index.dialog';
 import type { FolderExclusionsDialog } from './scan/folder-exclusions.dialog';
 import type { SearchHelpDialog } from './topbar/search-help.dialog';
+import type { SearchLinkDialog } from './quick-links/search-link.dialog';
 
 /**
  * The dialogs of the listing page, which register themselves here when they are created, so that any part of the
@@ -35,6 +36,8 @@ export class Dialogs {
     readonly folderExclusions = signal<FolderExclusionsDialog | null>(null);
     readonly imageEditor = signal<ImageEditorDialog | null>(null);
     readonly searchHelp = signal<SearchHelpDialog | null>(null);
+    /** Save this search, and Rename of a saved search. */
+    readonly searchLink = signal<SearchLinkDialog | null>(null);
     /** New folder and Rename. */
     readonly name = signal<NameDialog | null>(null);
     readonly delete = signal<DeleteDialog | null>(null);

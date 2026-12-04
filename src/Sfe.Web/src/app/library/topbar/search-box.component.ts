@@ -21,6 +21,9 @@ import { ListingStore } from '../listing.store';
 import { SearchBoxState } from '../search-explain/search-explain.component';
 import { matchedParts, SearchHistory } from '../search-history.service';
 import { SearchHelpDialog } from './search-help.dialog';
+import { Dialogs } from '../dialogs.service';
+import { ConfigService } from '../../core/config.service';
+import { canSaveSearch, saveSearch } from '../quick-links/save-search';
 import { historyEntryTarget } from './search-history-menu';
 import { scopeText, scopeTitle } from './search-scope';
 import { SearchScopeMenu } from './search-scope-menu';
@@ -49,6 +52,8 @@ export class SearchBoxComponent {
     private readonly history = inject(SearchHistory);
     private readonly scopeMenu = inject(SearchScopeMenu);
     private readonly menu = inject(ContextMenu);
+    private readonly dialogs = inject(Dialogs);
+    private readonly config = inject(ConfigService);
 
     private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
 
@@ -94,6 +99,13 @@ export class SearchBoxComponent {
         };
     });
 
+    /** The search shown can be saved in the quick links, while the box still holds its query. */
+    protected readonly canSave = computed(
+        () =>
+            canSaveSearch(this.store.route(), this.config, this.dialogs) &&
+            this.search.text().trim() === this.store.route().q,
+    );
+
     constructor() {
         // While typing, keep the box as is (e.g. a trailing space) when it already matches the route.
         effect(() => {
@@ -104,6 +116,10 @@ export class SearchBoxComponent {
                 this.search.text.set(input.value);
             });
         });
+    }
+
+    protected save(): void {
+        saveSearch(this.store.route(), this.dialogs);
     }
 
     protected parts(query: string) {

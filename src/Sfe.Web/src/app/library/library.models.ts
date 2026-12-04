@@ -44,14 +44,34 @@ export interface RecentFile {
     exists: boolean;
 }
 
+/**
+ * A quick link: a folder, a file, or a saved search (`query` set: it searches the folder `path`, and `name` is the
+ * name the user gave it).
+ */
 export interface QuickLink {
+    /** Names the link to move, rename or remove it (absent from servers before saved searches). */
+    id?: number;
     path: string;
     name: string;
-    /** `directory`, or the kind of file by its extension, as it was when added. */
+    /** `directory`, or the kind of file by its extension, as it was when added; `directory` for a search. */
     kind: ItemKind;
     extension: string | null;
-    /** False once it was moved, renamed or deleted. */
+    /** False once it was moved, renamed or deleted (a search's folder). */
     exists: boolean;
+    /** The search a search link runs; absent or null for a folder or file. */
+    query?: string | null;
+    /** The order of a search link's matches; absent or null for the search's default. */
+    order?: { field: SortField; descending: boolean } | null;
+}
+
+/** A search to save in the quick links (`POST me/quick-links/search`). */
+export interface SearchLinkAdd {
+    name: string;
+    query: string;
+    path: string;
+    /** Null for the search's default order. */
+    sort: SortField | null;
+    descending: boolean;
 }
 
 export type ExclusionKind = keyof FolderExclusions;

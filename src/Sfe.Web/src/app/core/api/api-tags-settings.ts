@@ -1,6 +1,6 @@
 import { LibraryRoutes } from './api-library';
 import { withLevel, withQuery } from './api-query';
-import { HomeFolder, QuickLink, RecentFile, TagSidebar } from '../../library/library.models';
+import { HomeFolder, QuickLink, RecentFile, SearchLinkAdd, TagSidebar } from '../../library/library.models';
 import { SettingChanges } from '../../settings/settings.models';
 import {
     FileTagChange,
@@ -80,6 +80,14 @@ export abstract class TagSettingsRoutes extends LibraryRoutes {
     readonly addQuickLinks = (paths: string[], position: number | null = null) =>
         this.post<QuickLink[]>('me/quick-links', { paths, position });
     readonly removeQuickLink = (path: string) => this.delete<QuickLink[]>(withQuery('me/quick-links', { path }));
+    /** Moves the links `ids` (any kind) before the link at `position`; answers the whole list. */
+    readonly moveQuickLinks = (ids: number[], position: number) =>
+        this.post<QuickLink[]>('me/quick-links', { ids, position });
+    /** Removes the link `id` (a saved search, or any other); answers the whole list. */
+    readonly removeQuickLinkId = (id: number) => this.delete<QuickLink[]>(withQuery('me/quick-links', { id }));
+    /** Saves a search at the end of the quick links; answers the whole list. */
+    readonly addSearchLink = (search: SearchLinkAdd) => this.post<QuickLink[]>('me/quick-links/search', search);
+    readonly renameSearchLink = (id: number, name: string) => this.patch<QuickLink[]>(`me/quick-links/${id}`, { name });
     readonly homeFolder = () => this.get<HomeFolder>('me/home-folder');
     readonly setHomeFolder = (path: string) => this.put<HomeFolder>('me/home-folder', { path });
     readonly clearHomeFolder = () => this.delete<HomeFolder>('me/home-folder');

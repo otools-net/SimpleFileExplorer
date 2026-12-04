@@ -15,21 +15,33 @@
     }
 </div>
 <ul class="quick-link-list">
-    @for (link of links.links(); track link.path; let i = $index, first = $first, last = $last) {
+    @for (link of links.links(); track key(link); let i = $index, first = $first, last = $last) {
         <li
             class="quick-link"
             [class.missing]="!link.exists"
             [class.current]="isCurrent(link)"
-            [class.dragged]="drops.moving() === link.path"
+            [class.dragged]="drops.moving() === key(link)"
             [class.drop-before]="drops.dropIndex() === i"
-            [attr.data-quick-link]="link.path"
-            [attr.data-kind]="link.kind"
+            [attr.data-quick-link]="key(link)"
+            [attr.data-kind]="isSearch(link) ? 'search' : link.kind"
             [attr.draggable]="!editing()"
             (dragstart)="drops.startMove($event, link)"
             (dragend)="drops.end()"
             [sfeContextMenu]="menuTarget(link, i)"
         >
-            @if (link.kind === 'directory') {
+            @if (isSearch(link)) {
+                <a
+                    class="quick-link-target"
+                    routerLink="/"
+                    [queryParams]="searchParams(link)"
+                    draggable="false"
+                    [attr.aria-current]="isCurrent(link) ? 'page' : null"
+                    [title]="hint(link)"
+                    (click)="openFolder($event, link)"
+                >
+                    <svg sfeIcon="search"></svg><span class="quick-link-name">{{ link.name }}</span>
+                </a>
+            } @else if (link.kind === 'directory') {
                 <a
                     class="quick-link-target"
                     routerLink="/"
@@ -63,7 +75,7 @@
                         title="Move “{{ link.name }}” up."
                         i18n-title
                         [attr.aria-label]="moveUpLabel(link)"
-                        (click)="links.move(link.path, i - 1)"
+                        (click)="links.move(key(link), i - 1)"
                     >
                         <svg sfeIcon="up"></svg>
                     </button>
@@ -74,7 +86,7 @@
                         title="Move “{{ link.name }}” down."
                         i18n-title
                         [attr.aria-label]="moveDownLabel(link)"
-                        (click)="links.move(link.path, i + 2)"
+                        (click)="links.move(key(link), i + 2)"
                     >
                         <svg sfeIcon="down"></svg>
                     </button>
@@ -84,7 +96,7 @@
                     class="icon-button ghost small quick-link-remove"
                     [title]="removeTitle(link)"
                     [attr.aria-label]="removeLabel(link)"
-                    (click)="links.remove(link.path)"
+                    (click)="links.remove(key(link))"
                 >
                     <svg sfeIcon="close"></svg>
                 </button>

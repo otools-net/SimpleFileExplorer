@@ -69,6 +69,30 @@ export function explain(query: string, path: string): Explanation {
     return { sentence, alternatives, notes };
 }
 
+/**
+ * A short name for the query: its wording without the folder searched ("Files with “cat” in their name"), the query
+ * itself when it has nothing to search for. Proposed as the name of a saved search.
+ */
+export function searchName(query: string): string {
+    const { fullPath, groups } = parseQuery(query);
+    if (!groups.length) return query.trim();
+    const what = groups.flatMap((group, i) => [
+        ...(i ? [text(' '), OPS.or(), text(' ')] : []),
+        ...groupPhrase(group, fullPath),
+    ]);
+    return plainText(phrase($localize`:the name proposed for a saved search:Files ${slot('what')}:what:`, { what }));
+}
+
+/** Segments as plain text: the searched values in quotes, the logical words in small letters. */
+function plainText(segments: Segment[]): string {
+    return segments
+        .map((segment) => {
+            if (segment.kind === 'term') return `“${segment.value}”`;
+            return segment.kind === 'op' ? segment.word : segment.text;
+        })
+        .join('');
+}
+
 /** What some kinds of terms need said about them (once per search). */
 function clauseNotes(groups: Group[]): Segment[][] {
     const has = (test: (clause: Clause) => boolean) => groups.some((group) => group.clauses.some(test));

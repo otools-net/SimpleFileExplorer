@@ -1,7 +1,7 @@
 import { ElementRef, inject, signal } from '@angular/core';
 import { ConfigService } from '../../core/config.service';
 import { QuickLink } from '../library.models';
-import { DRAG_ITEMS, DRAG_LINK, QuickLinksService } from './quick-links.service';
+import { DRAG_ITEMS, DRAG_LINK, linkKey, QuickLinksService } from './quick-links.service';
 import { dragItemsData, parseDragItems } from '../../files/commands/drag-items';
 
 /**
@@ -19,7 +19,7 @@ export class QuickLinkDrops {
      * it.
      */
     readonly dropIndex = signal<number | null>(null);
-    /** The link being dragged to another place. */
+    /** The link being dragged to another place (its `linkKey`). */
     readonly moving = signal<string | null>(null);
 
     constructor(private readonly editing: () => boolean) {}
@@ -48,9 +48,9 @@ export class QuickLinkDrops {
     /** A link dragged to another place in the list. */
     startMove(event: DragEvent, link: QuickLink): void {
         if (this.editing() || !event.dataTransfer) return;
-        event.dataTransfer.setData(DRAG_LINK, link.path);
+        event.dataTransfer.setData(DRAG_LINK, linkKey(link));
         event.dataTransfer.effectAllowed = 'move';
-        this.moving.set(link.path);
+        this.moving.set(linkKey(link));
     }
 
     /** Takes a link moved, or items of the page while links can be added, and shows where they would go. */

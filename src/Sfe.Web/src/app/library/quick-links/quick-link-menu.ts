@@ -8,10 +8,12 @@ import { ItemActions } from '../items/item-actions.service';
 import { QuickLink } from '../library.models';
 import { ListingStore } from '../listing.store';
 import { SidebarService } from '../sidebar/sidebar.service';
-import { QuickLinksService } from './quick-links.service';
+import { isSearchLink, linkKey, QuickLinksService } from './quick-links.service';
+import { SearchLinkMenu } from './search-link-menu';
 
 /** Removing a link never touches the folder or file it leads to: the hint says so. */
 export function removeTitle(link: QuickLink): string {
+    if (isSearchLink(link)) return $localize`Take the search “${link.name}:name:” out of the quick links.`;
     return link.kind === 'directory'
         ? $localize`Take “${link.name}:name:” out of the quick links. The folder stays where it is.`
         : $localize`Take “${link.name}:name:” out of the quick links. The file stays where it is.`;
@@ -30,17 +32,22 @@ export class QuickLinkMenu {
     private readonly actions = inject(ItemActions);
     private readonly copyPaths = inject(CopyPathService);
     private readonly dialogs = inject(Dialogs);
+    private readonly searches = inject(SearchLinkMenu);
 
     target(link: QuickLink, index: number): MenuTarget {
         return {
             kind: link.kind === 'directory' ? 'folderLink' : 'fileLink',
-            key: `quickLink:${link.path}`,
+            key: `quickLink:${linkKey(link)}`,
             name: link.name,
-            entries: () => [...(link.exists ? this.targetEntries(link) : []), ...this.listEntries(link, index)],
+            entries: () => [
+                ...(link.exists || isSearchLink(link) ? this.targetEntries(link) : []),
+                ...this.listEntries(link, index),
+            ],
         };
     }
 
     private targetEntries(link: QuickLink): MenuEntry[] {
+        if (isSearchLink(link)) return this.searches.entries(link);
         return link.kind === 'directory' ? this.folderEntries(link) : this.fileEntries(link);
     }
 
@@ -118,7 +125,7 @@ export class QuickLinkMenu {
                 label: $localize`Move up`,
                 icon: 'up',
                 title: $localize`Move “${link.name}:name:” up in the quick links.`,
-                run: () => void this.links.move(link.path, index - 1),
+                run: () => void this.links.move(linkKey(link), index - 1),
             });
         if (index < this.links.links().length - 1)
             entries.push({
@@ -126,14 +133,14 @@ export class QuickLinkMenu {
                 label: $localize`Move down`,
                 icon: 'down',
                 title: $localize`Move “${link.name}:name:” down in the quick links.`,
-                run: () => void this.links.move(link.path, index + 2),
+                run: () => void this.links.move(linkKey(link), index + 2),
             });
         entries.push({
             id: 'remove',
             label: $localize`Remove from quick links`,
             icon: 'close',
             title: removeTitle(link),
-            run: () => void this.links.remove(link.path),
+            run: () => void this.links.remove(linkKey(link)),
         });
         return entries;
     }

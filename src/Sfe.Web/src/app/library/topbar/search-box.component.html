@@ -36,6 +36,19 @@
 >{{ scopeText() }}</button>
 <button
     type="button"
+    class="icon-button ghost search-save-button"
+    aria-label="Save this search"
+    i18n-aria-label
+    title="Save this search in the quick links, under a name that you choose."
+    i18n-title
+    aria-haspopup="dialog"
+    [hidden]="!canSave()"
+    (click)="save()"
+>
+    <svg sfeIcon="pin"></svg>
+</button>
+<button
+    type="button"
     class="icon-button ghost search-explain-button"
     aria-label="Explain this search"
     i18n-aria-label

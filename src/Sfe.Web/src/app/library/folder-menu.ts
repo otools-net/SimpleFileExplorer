@@ -14,6 +14,7 @@ import { routeParams } from './library-route';
 import { ListingStore } from './listing.store';
 import { FolderOrderService } from './folder-order/folder-order.service';
 import { placeRefusal, readOnlyText } from './read-only';
+import { saveSearchEntry } from './quick-links/save-search';
 import { SearchScopeMenu } from './topbar/search-scope-menu';
 import { slideshowAccepts } from './viewer/slideshow/slideshow-items';
 
@@ -230,6 +231,7 @@ another order.`,
         const searchIn = this.scopeMenu.entry();
         if (searchIn) entries.push({ ...searchIn, group: 'organise' });
         const href = this.store.pageUrl(routeParams(this.store.route()));
+        entries.push(...saveSearchEntry(this.store.route(), this.config, this.dialogs));
         entries.push({
             id: 'copyLink',
             label: $localize`Copy link`,

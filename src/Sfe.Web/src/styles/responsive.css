@@ -93,13 +93,18 @@
 
 /*
  * Narrow phones (360–400 px) leave the box little room beside the layout, notifications and ⋮ buttons: the
- * magnifier goes, and the syntax help gives way to the explain button while a search shows (back once it's cleared).
+ * magnifier goes, the syntax help gives way to the explain button while a search shows (back once it's cleared), and
+ * the save button goes (the search's menu has it).
  */
 @media (max-width: 400px) {
     .search .search-icon {
         display: none;
     }
     .search-explain-button:not([hidden]) ~ .search-help-button {
+        display: none;
+    }
+    /* Saved from the search's menu (⋮) there: "Save this search…". */
+    .search-save-button {
         display: none;
     }
 }
