@@ -156,14 +156,20 @@ Seen in VS Code, Linear, GitHub, Stash, Gmail (behaviour only). Code: `app.ts` (
 
 Bugs seen by the quick-win agents outside their feature: each a fix commit with a test and a `CHANGELOG.md` line.
 
-- [ ] **`RecentFileService.RecordAsync` race** (2026-12-04): two records for one account at once throw
+- [x] **`RecentFileService.RecordAsync` race** (2026-12-04): two records for one account at once throw
   `DbUpdateConcurrencyException` (500 on `api/v1/me/recent-files`); parallel e2e workers hit it, two devices of one
-  account could too. `slideshow.spec.ts` allows that error until it is fixed: remove it then.
-- [ ] **e2e at full parallelism**: `api/v1/files/changes` answers 429 (12 feeds per caller) and fails random viewer,
+  account could too. Fixed 2026-12-05 (`6d111b9d`): untracked reads, `ExecuteUpdate`/`ExecuteDelete` by id that
+  accept 0 rows; race tests on SQLite, SQL Server, PostgreSQL; the slideshow spec's allowance removed. Left:
+  `MovePathsAsync` still saves tracked rows (a rename racing a record: rare).
+- [x] **e2e at full parallelism**: `api/v1/files/changes` answers 429 (12 feeds per caller) and fails random viewer,
   navigation and video tests; they pass at `--workers=3` and in the quick set. Raise the limit for the e2e server or
-  give each worker its own caller.
-- [ ] **e2e workers vs the change feed**: with the default 16 workers every page signs in as admin and passes
-  `ChangeEndpoints.MaxStreamsPerCaller` (12); `SFE_E2E_WORKERS=8` avoids it (same root as the item above).
+  give each worker its own caller. Fixed 2026-12-05 (`ed92a7d0`): `SFE_E2E_CHANGE_FEEDS_PER_CALLER`, read only in
+  Development (`ChangeFeedLimit`), set to 200 by the e2e server; production keeps 12. Full suite at 16 workers: 0 × 429.
+- [ ] **Landscape e2e failures** (found 2026-12-05, fail at 2 workers too, so not load): tap targets under 24 px in
+  landscape (`audio.spec.ts:43`, `:94`: the volume slider 96×16; `picture-editor.spec.ts:9`, `:67`, `:87`: tool
+  buttons 38×22), and `phone-link.spec.ts:8` timing out on landscape (QR code ⋮ entry).
+- [ ] **e2e flakes under load**: `menus.spec.ts:219` (listing scrolled 89 px), `video.spec.ts:138` (full screen not
+  left), `tags.spec.ts:82`, `trickplay.spec.ts:12` on android-small; each passes alone.
 - [ ] **Initial bundle over its warning** on `edge` before the epic (1.04 MB against 980 kB):
   [bundle-size](../bundle-size.md) — find what grew, move it to a lazy chunk.
 
