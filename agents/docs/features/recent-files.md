@@ -9,6 +9,11 @@ Code: `src/Sfe.Core/Access/PersonalPlaces/RecentFileService.cs` (`RecentFileEntr
   cascade with the account and the space. Newest first by `OpenedAt`; a file opened again moves to the top (one row
   per path, compared as the host does: `LibraryPaths.PathComparer`, so no unique index); `MaxFiles` = 50, the oldest
   deleted on each record.
+- Records of one account run at once (two devices, the client's parallel requests): `RecordAsync` reads untracked and
+  writes by `ExecuteUpdate`/`ExecuteDelete` by id (0 rows is fine) plus an insert, never tracked updates or deletes
+  (they threw `DbUpdateConcurrencyException`, a 500, when another record had deleted the row). Two records of one
+  new path can leave two rows: listings show the newer (`DistinctBy`), the next record deletes the other. Tested on
+  SQLite/PostgreSQL (`RecentFileTests`) and SQL Server (`RecentFileSqlServerTests`, `SFE_TEST_SQLSERVER`).
 - Recorded by the client: `ListingStore.reportView` (the viewer, an item clicked, Open in new tab) posts the path
   for a library file (not a folder, not a connection) when the session has `account.recentFiles`; failures are
   silent. The route checks `files.view` at the file and that it is a file (404 otherwise).

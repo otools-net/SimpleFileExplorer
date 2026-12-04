@@ -87,6 +87,9 @@ The first stable version of 2.0. It has everything that is listed under 2.0.0-rc
 
 - **Markdown documents are cleaned with DOMPurify 3.5.1.** The version before it had a moderate security advisory
   (GHSA-qm7q-q8h9-jg8q). If DOMPurify can't read a document, the document is now shown empty.
+- **Recent files records every file again when one account opens several files at the same time.** This happens,
+  for example, when you use SFE on a phone and on a computer at once. The server sometimes answered with an error,
+  and the file was missing from the dashboard's **Recent files** card.
 
 ## 2.0.0-rc.1
 

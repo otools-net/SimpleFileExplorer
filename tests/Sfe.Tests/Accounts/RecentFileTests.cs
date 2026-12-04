@@ -96,6 +96,22 @@ public sealed class RecentFileTests
         Assert.AreEqual("File 5.txt", files[^1].Path);
     }
 
+    /// <summary>
+    /// Two devices of one account opening files at once: each record reads the list, then moves, adds and trims
+    /// rows another record may have just changed or deleted. None fails, and the list stays capped and without
+    /// duplicates.
+    /// </summary>
+    [TestMethod]
+    public async Task FilesOpenedAtOnceByOneAccountAreAllRecorded()
+    {
+        var factory = Factory();
+        var admin = await ApiClients.SetUpAsync(factory, Token);
+        var userId = await UserIdAsync(admin);
+        var service = factory.Services.GetRequiredService<RecentFileService>();
+
+        await RecentFileRaces.RecordAtOnceAsync(service, userId, 1, Token);
+    }
+
     [TestMethod]
     public async Task AFileOpenedAfterTheClockWentBackStillComesFirst()
     {

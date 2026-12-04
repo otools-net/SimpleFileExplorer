@@ -28,11 +28,6 @@ async function tapPicture(page: Page): Promise<void> {
 }
 
 test.describe('slideshow', () => {
-    // Each file shown is recorded in the account's recent files: these tests, run at once by one account, made the
-    // server's RecentFileService.RecordAsync fail with a DbUpdateConcurrencyException (500), a race of the server
-    // reported with the slideshow (2026-12-04), not something the slideshow does wrong.
-    test.use({ allowedErrors: /api\/v1\/me\/recent-files/ });
-
     test('starts from the menu and shows the next picture after the interval', async ({ page }) => {
         await startSlideshow(page);
 
