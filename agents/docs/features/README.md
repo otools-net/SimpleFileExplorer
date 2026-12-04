@@ -105,6 +105,7 @@ Media, viewers, players:
 | [hover-preview](hover-preview.md) | trickplay on hover / hold | `TrickplayHoverService` |
 | [animated-hover](animated-hover.md) | large animated images played on hover | `ImageAnimation`, `AnimatedHoverService` |
 | [picture-zoom](picture-zoom.md) | pictures in the viewer: size, drag, pinch | `library/viewer/viewer.component.ts` |
+| [slideshow](slideshow.md) | the viewer's slideshow: timer, shuffle, full screen, wake lock | `library/viewer/slideshow/` |
 | [viewer-follow](viewer-follow.md) | the viewer after its file is renamed, deleted or moved | `ViewerFollow`, `ListingStore.lastEdit` |
 | [picture-editor](picture-editor.md) | browser edits, server saves | `app/editor/`, `Core/Editing/`, `EditorEndpoints` |
 | [video-player](video-player.md) | shared player, size, cinema mode | `app/player/` |

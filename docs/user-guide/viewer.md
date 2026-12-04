@@ -28,6 +28,7 @@ file, the [player's controls](video-player.md#its-menu) come first. Then come th
 | Entry | Key | |
 |---|---|---|
 | Actual size / Fit to the screen | Z | Pictures larger than the screen: [100%](#actual-size) or whole again |
+| Slideshow / Stop the slideshow | P | Shows the pictures of the listing one after another, starting from this one ([slideshow](#slideshow)) |
 | Open in a new window | W | Videos: moves the video to a [window of its own](video-player.md#its-own-window) |
 | Copy link at this time | | Videos: copies a link that plays the video from where it is now |
 | Open in … | | Videos and audio: an [external player](video-player.md#external-player) such as VLC |
@@ -71,6 +72,39 @@ the screen for a small one), and bring them together to make it smaller; let go 
 screen again. One finger then moves it around.
 
 A large photo shown through its thumbnail can be seen at its actual size once its original has loaded.
+
+## Slideshow
+
+A slideshow shows the pictures of the listing one after another, in the viewer. To start it, press <kbd>P</kbd> or
+choose **Slideshow** in the **⋮** menu. It starts with the picture shown. You can also start it from the menu of the
+page itself (right-click an empty part of the listing): it then starts with the first picture of the folder or of the
+search.
+
+![A slideshow, paused, with its bar at the top](../images/viewer-slideshow.png)
+
+Each picture stays on the screen for 5 seconds, then the next picture of the listing comes. After the last picture,
+the slideshow starts again with the first one. The slideshow skips audio files and documents. It also skips videos,
+unless you turn videos on. While the slideshow plays, SFE asks the browser to keep the screen on.
+
+A small bar at the top controls the slideshow. It hides while the slideshow plays, and it comes back when you move the
+mouse, press a key or tap the picture.
+
+| Button | Key | |
+|---|---|---|
+| ‹ / › | ← / → | Shows the previous or the next picture at once. The time of the next picture starts again. |
+| ❚❚ / ▶ | Space | Pauses the slideshow, or plays it on. A click or a tap on the picture does the same. |
+| 3 s, 5 s, 10 s, 20 s | | Sets how long each picture stays on the screen. This browser keeps your choice. |
+| Shuffle | | Shows the pictures in a random order. This browser keeps your choice. |
+| Videos | | Plays the videos too. Each video plays to its end, then the slideshow goes on. This browser keeps your choice. |
+| Full screen | | Shows the slideshow on the whole screen. <kbd>Esc</kbd> leaves the full screen. |
+| × | Esc, P | Stops the slideshow. The viewer stays open on the picture shown. |
+
+- A swipe, or the ‹ and › at the sides of the viewer, also show another file. The slideshow goes on from that file.
+- SFE loads a long folder or a search a part at a time. In order, the slideshow loads the next part when it reaches
+  the end of what is loaded. In shuffle, it picks from the pictures that are loaded so far, so a picture further down
+  a long folder can only come after you have scrolled to it. <kbd>←</kbd> goes back through the pictures shown.
+- The pictures fade into each other. If your system asks for less motion, they change without fading.
+- An iPhone has no full screen for a slideshow, so the button isn't there.
 
 ## Flash movies
 

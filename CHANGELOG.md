@@ -7,6 +7,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Slideshow**: the viewer can show the pictures of a folder or a search one after another. Press P in the viewer,
+  or choose **Slideshow** in its ⋮ menu or in the folder's menu. Each picture stays 3, 5, 10 or 20 seconds, and this
+  browser keeps your choice. Space pauses the slideshow, the arrow keys go to the previous or the next picture, and
+  Esc stops it. Its small bar also offers shuffle, full screen, and videos, which then play to their end. The screen
+  stays on while the slideshow plays, and the pictures fade into each other.
 - **An order per folder**: a folder can keep an order of its own, for example by date, while you list the other
   folders by name. Choose the order, then click the new button next to the sort arrow (also in the folder's menu).
   Each account keeps its own orders on the server, and they follow a folder that is renamed or moved in SFE. New

@@ -95,6 +95,20 @@ describe('ViewerComponent › Slideshow', () => {
         expect(button('Play')).toBeTruthy();
     });
 
+    it('pauses with Space even when a button of the viewer has the focus', async () => {
+        fixture.componentInstance.open(one);
+        await settle();
+        await key('p');
+        await vi.waitFor(() => expect(bar()).toBeTruthy());
+
+        const space = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+        button('Tags').dispatchEvent(space);
+        await settle();
+
+        expect(space.defaultPrevented).toBe(true);
+        expect(button('Play')).toBeTruthy();
+    });
+
     it('pauses on a tap on the picture instead of zooming it', async () => {
         fixture.componentInstance.open(one);
         await settle();

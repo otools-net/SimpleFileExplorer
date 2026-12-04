@@ -41,12 +41,18 @@ export class ViewerKeydown {
             return;
         }
         if (target instanceof HTMLMediaElement && event.key === ' ') return;
-        // A focused button, link or list handles Space/Enter itself; the seek bar and lists handle the arrows.
-        if ((event.key === ' ' || event.key === 'Enter') && target.closest?.('button, a, select')) return;
+        // The seek bar and lists handle the arrows themselves.
         if (target.matches?.('input[type="range"], select') && event.key.startsWith('Arrow')) return;
+        // While a slideshow plays, Space is its pause, even on a button the viewer focused when it opened (Tags, ⋮);
+        // the buttons of its own bar keep Space and Enter.
+        if (!target.closest?.('.slideshow') && this.host.slideshow.handleKey(event)) {
+            event.preventDefault();
+            return;
+        }
+        // A focused button, link or list handles Space/Enter itself.
+        if ((event.key === ' ' || event.key === 'Enter') && target.closest?.('button, a, select')) return;
         const item = this.host.item();
-        if (this.host.slideshow.handleKey(event)) event.preventDefault();
-        else if (this.host.player()?.handleKey(event) || runViewerKey(event, this.host.actions)) event.preventDefault();
+        if (this.host.player()?.handleKey(event) || runViewerKey(event, this.host.actions)) event.preventDefault();
         else if (item && this.host.itemKeys.run(event, item)) event.preventDefault();
     }
 }

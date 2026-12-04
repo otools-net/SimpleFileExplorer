@@ -377,6 +377,19 @@ const scenes = {
         await b.eval(settings({ 'keepAlive.mode': 'off', 'keepAlive.folders': [] }));
         await b.close();
     },
+    /** The slideshow over the viewer (P), paused so that its bar stays for the shot. */
+    async slideshow() {
+        const b = await session();
+        await b.open('?path=Photos%2F2025%20Mountains');
+        await b.click('a.item-link[href*="Summit"]');
+        await sleep(2500);
+        await b.key('p', 'KeyP', 80);
+        await sleep(1500);
+        await b.key(' ', 'Space', 32);
+        await sleep(800);
+        await b.shot(OUT + 'viewer-slideshow.png');
+        await b.close();
+    },
     async viewer() {
         const b = await session();
         await b.open('?path=Photos%2F2025%20Mountains');

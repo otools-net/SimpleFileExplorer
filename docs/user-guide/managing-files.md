@@ -55,8 +55,9 @@ has the menu, with **Properties** at least. The selection bar's buttons are the 
 Right-clicking elsewhere on the page also opens SFE's menu, for what is under the pointer:
 
 - **The page itself** (an empty part of the listing, the counts, the buttons): the folder you are viewing. Refresh,
-  Open in new tab, New folder, New file, Upload, Paste, Select all, its tags, quick link, Copy full path,
-  Properties. In a search: Search again, Open in new tab, Select all, Tag the results, Search in, Copy link.
+  Open in new tab, [Slideshow](viewer.md#slideshow), New folder, New file, Upload, Paste, Select all, its tags, quick
+  link, Copy full path, Properties. In a search: Search again, Open in new tab, Slideshow, Select all, Tag the
+  results, Search in, Copy link.
 - **A folder's name in the path** at the top, the **up / previous / next** buttons, and the folder shown under a
   search result: Open, Open in new tab, Paste into, quick link, Copy full path, Properties.
 - **A quick link** in the sidebar: the same for its folder or file, then Move up, Move down and Remove.
