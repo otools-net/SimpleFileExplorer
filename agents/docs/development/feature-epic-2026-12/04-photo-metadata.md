@@ -1,0 +1,46 @@
+# 4. Photo metadata, timeline, memories, map
+
+Research items B1, B2, B4, B3 ([research](../feature-research-2026-12.md)). Seen in Immich, PhotoPrism, digiKam,
+Nextcloud Memories (AGPL/GPL): **clean room**, from the EXIF, XMP and IPTC specifications
+([clean-room](../clean-room.md)). Every step also follows the list in the [README](README.md).
+
+## B1. EXIF / XMP / IPTC in the index — M/L
+
+- [ ] **B1.1 Reader.** MetadataExtractor (Apache-2.0; check the version's licence) behind a small `PhotoDetails`
+  reader in `Core/Indexing/`: date taken (with offset when known), camera make/model, lens, exposure, ISO, focal
+  length, GPS, title, keywords, rating. One header read per picture/video at scan time, next to `MediaDimensions`.
+  Tests on committed samples with known tags (`tests/samples/`, through `update-samples.mjs`; a JPEG, HEIC, MP4,
+  a RAW if small).
+- [ ] **B1.2 Columns and migration.** Typed columns for what is searched and sorted (`TakenAt`, `CameraMake`,
+  `CameraModel`, `Latitude`, `Longitude`, `Iso`), indexes for keyset sorting; the rest read on demand. Migration on
+  the three providers; no blob per file.
+- [ ] **B1.3 Backfill task.** "Read photo details": batches, resumable, low priority, a progress line; listings work
+  meanwhile; scans fill new files.
+- [ ] **B1.4 Search and sort.** `taken:2024-07`, `taken:>=2024`, `camera:"X100V"`, `iso:>3200`, `gps:yes`, all
+  negatable; "Date taken" sort with keyset cursors; `search-explain` mirror.
+- [ ] **B1.5 Shown.** Properties sheet (and E2 later) shows the details; docs with screenshots.
+
+## B2. Timeline with a scrubbable date bar — M, after B1
+
+- [ ] **B2.1 Buckets endpoint.** Count per month for a scope (folder tree or search), cached like tag counts and
+  dropped on change; keyset pages by `TakenAt`.
+- [ ] **B2.2 Client.** A timeline view: days/months grouped, a virtual list sized from the bucket counts before
+  loading, a right-hand year/month scrubber that jumps anywhere; files without a date at the end. Phones: the
+  scrubber as a thumb. e2e and docs.
+
+## B4. "On this day" — S, after B1
+
+- [ ] **B4.1** An index-friendly day-of-year (or month+day) column filled with `TakenAt`; a query for this day in
+  earlier years (capped); a dashboard widget with the pictures grouped by year. Docs.
+
+## B3. Map of photos, fully local — L, after B1
+
+- [ ] **B3.0 Decide the map data** (owner): bundled low-detail world (Natural Earth, public domain) only, or also an
+  administrator's PMTiles file (OpenStreetMap data: ODbL, attribution shown). MapLibre GL (BSD-3) in a lazy chunk;
+  check [bundle-size](../bundle-size.md).
+- [ ] **B3.1 Server clustering.** Grid clusters per zoom level for a scope, so millions of points never reach the
+  browser; a cluster's pictures as a search.
+- [ ] **B3.2 Map page.** Clusters, select an area to search it, open a picture. No external tile URL
+  ([fully-local](../fully-local.md)).
+- [ ] **B3.3 Place names.** Offline GeoNames cities file (CC BY 4.0: attribution) and a nearest-city lookup at
+  scan/backfill time; `place:Lisbon`.

@@ -1,0 +1,78 @@
+# 3. Protocols, sign-in and administration
+
+Research items F1, E8, F2, F3, F4, F5, F7, F8 ([research](../feature-research-2026-12.md)). Built from public
+specifications (WebDAV RFC 4918, OpenID Connect, WebAuthn, LDAP, Prometheus text format); Nextcloud, Seafile and
+Jellyfin code is not read ([clean-room](../clean-room.md)). Every step also follows the list in the
+[README](README.md). F6 (more connection providers) is at the end.
+
+## F1. WebDAV server for the libraries — L
+
+- [ ] **F1.0 Design note** `agents/docs/features/webdav-server.md`: route `/dav/{space}/`, methods and their mapping
+  to existing services, auth by access tokens as basic-auth passwords ("app passwords"), how rights and folder rules
+  apply (`FolderPolicy`), streaming PROPFIND, LOCK model, a setting to turn it on (off by default), clients to test.
+- [ ] **F1.1 Read-only.** OPTIONS, PROPFIND depth 0/1 (streamed, never buffered; depth infinity refused), GET/HEAD
+  with ranges; the existing WebDAV *client* code as the first test client; a check tool in `agents/tools/` driving
+  `rclone` or `curl` (and Windows' WebClient by hand).
+- [ ] **F1.2 Writes.** PUT streamed through the partial-file mechanism, MKCOL, DELETE to trash, MOVE/COPY through
+  file jobs (so undo, versions and rules still apply), `Overwrite` header, PROPPATCH accepted for times only.
+- [ ] **F1.3 Locks.** LOCK/UNLOCK (class 2) in memory with timeouts, enough for Office, Finder and Windows; tests per
+  client quirk. Rate limits; audit lines.
+- [ ] **F1.4 Docs and help pages** per client (Windows: https and the 50 MB WebClient limit; macOS Finder; Linux;
+  Infuse, VLC, nPlayer, KOReader, FolderSync, PhotoSync) with screenshots.
+
+## E8. Phone backup through standard apps — S, after F1
+
+- [ ] **E8.1 "Phones" help page**: PhotoSync, FolderSync, Möbius Sync set up against WebDAV with an access token and
+  the home folder as target, screenshots. Optional per-account "camera uploads" folder; date sorting later via D6.
+
+## F2. Single sign-on (OIDC) and proxy sign-in — M
+
+- [ ] **F2.1 OIDC.** A second `IUserDirectory` with ASP.NET Core's OpenID Connect handler; settings on the System
+  page (issuer, client id/secret stored like connection secrets, scopes, group claim) with a Test button; accounts
+  created or linked on first sign-in (linking by confirmed e-mail only when allowed); groups mapped from claims; the
+  second step left to the provider. A local administrator always keeps working. Tests with a fake OIDC server.
+- [ ] **F2.2 Trusted proxy header.** A header naming the user, accepted only from `TrustedProxies`; off by default;
+  security audit item; docs for Authelia/Authentik.
+- [ ] **F2.3 Docs** per provider (Authentik, Authelia, Keycloak, Pocket ID, Zitadel, Google).
+
+## F3. Passkeys — S/M
+
+- [ ] **F3.1** `Passkeys` table (credential id, public key, counter, name, created, last used) in the accounts
+  database; WebAuthn ceremonies with the .NET 10 Identity APIs (or a small MIT library); My account: add, rename,
+  remove; sign in with a passkey, or as the second step. https or localhost only (say so on the page). e2e with a
+  virtual authenticator (Playwright CDP).
+
+## F4. LDAP / Active Directory — M
+
+- [ ] **F4.1** A third `IUserDirectory` (System.DirectoryServices.Protocols): bind + search, groups synced at sign-in,
+  StartTLS/LDAPS; settings with Test; tests against a container (OpenLDAP or lldap) in a check tool.
+
+## F5. Quotas — M
+
+- [ ] **F5.1 Usage.** Usage per account (by owner of uploads? or per home folder: decide and write it down), kept up
+  to date by uploads, moves and deletes, with a recount task from the index sizes.
+- [ ] **F5.2 Limits.** Checked when an upload starts and as chunks arrive (and WebDAV PUT); shown on the storage bar
+  and in the account editor. Docs.
+
+## F7. Webhooks — S/M
+
+- [ ] **F7.1** `Webhooks` table (space, URL, events, secret, enabled); signed JSON payloads (HMAC-SHA256 header),
+  retries with back-off in the task system; outbound limits as connections (`AllowedHosts`, `OutboundPolicy`, no
+  private addresses unless allowed); events: files added, scan/sync ended, task failed, sign-in from a new place.
+  Admin page with a "Send test" button and the last deliveries. Docs with Home Assistant, ntfy, Gotify, n8n.
+
+## F8. Health and metrics — S
+
+- [ ] **F8.1** `/health` (live, ready) for Docker and Kubernetes; Dockerfile `HEALTHCHECK`.
+- [ ] **F8.2** Optional Prometheus `/metrics` through OpenTelemetry's exporter (Apache-2.0): request counts, task
+  queue lengths, scan rates, cache sizes; off by default, behind a token or local only. Docs.
+
+## F6. More connection providers — M each
+
+Each implements `IConnectionProvider`, passes the contract tests
+([connection-providers](../../features/connection-providers.md)) and has a check tool in `agents/tools/`.
+
+- [ ] **F6.1 S3-compatible** (AWS SDK, Apache-2.0): AWS, Backblaze B2, MinIO, Wasabi, Garage; check tool on MinIO in
+  Docker.
+- [ ] **F6.2 SMB without mounting**: SMBLibrary is LGPL-3.0, so **ask the owner** first; otherwise skip.
+- [ ] **F6.3 OneDrive** via Microsoft Graph (OAuth like Google Drive).

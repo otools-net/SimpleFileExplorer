@@ -1,0 +1,94 @@
+# Epic: features from the 2026-12 research
+
+Source: [feature-research-2026-12](../feature-research-2026-12.md) (what each item is, where it was seen, what it
+entails). This folder cuts every item there into **steps of one session each**, with checklists, so the work can be
+picked up by any session. The item ids (A1, B8…) are the research note's. Delete this folder once the epic is
+finished, moving what stays true into the feature notes ([AGENTS.md](../../../../AGENTS.md), "Keeping these notes
+current").
+
+## Files, in the order to work them
+
+| # | File | Items | Size |
+|---|---|---|---|
+| 1 | [01-quick-wins](01-quick-wins.md) | B8 slideshow, D2 saved searches, A4 favourites and ratings, F9 QR code, D4 library health, E3 palette and shortcuts | S–S/M each |
+| 2 | [02-sharing](02-sharing.md) | A1 public shares, A2 file drop, A3 collections, A5 descriptions, A6 activity | M–L |
+| 3 | [03-protocols-and-sign-in](03-protocols-and-sign-in.md) | F1 WebDAV server, E8 phone backup, F2 OIDC, F3 passkeys, F4 LDAP, F5 quotas, F7 webhooks, F8 metrics | S–L |
+| 4 | [04-photo-metadata](04-photo-metadata.md) | B1 EXIF/XMP, B2 timeline, B4 on this day, B3 map | S–L |
+| 5 | [05-browsing-and-interface](05-browsing-and-interface.md) | E1 folder tree, E2 details panel, E7 PWA, E5 justified grid, E6 rubber band, E4 two panes, E10–E12 | S–M |
+| 6 | [06-pictures-and-formats](06-pictures-and-formats.md) | B7 HEIC/RAW/stacks/office/3D, B5 similar pictures | S–M each |
+| 7 | [07-video-music-reading](07-video-music-reading.md) | C1 watched/resume, C2 music, C3 tracks and markers, C4 comics, C5 OPDS, C6 casting | S–L |
+| 8 | [08-search-and-organisation](08-search-and-organisation.md) | D1 filter panel, D5 treemap, D7 XMP sidecars, D6 workflows, D3 full text | M–L |
+| 9 | [09-data-safety](09-data-safety.md) | G1 integrity check, G2 offline drives | M–L |
+| 10 | [10-local-ml-and-languages](10-local-ml-and-languages.md) | B6 OCR/CLIP/faces, E9 languages | M–XL |
+
+The order follows the research note's "Suggested order": quick wins, then the biggest gaps against competitors
+(sharing, WebDAV, OIDC, photo metadata, tree and details panel, PWA), then media depth, then the large projects.
+A file's steps may be taken in any order unless a step says **after**.
+
+Started 2026-12-04 on `edge` at `2400fffd` (2.0.0 released; `## Unreleased` heads for 2.1.0). Work already on `edge`
+that overlaps: the [media-tools-plan](../media-tools-plan.md) gave SFE an audio player with Play next and the Media
+Session API, the item menu in the viewer and a fuller picture editor; its step A.4 (cover picture of audio files) is
+the same as B7's "audio cover art" and is done there, not twice.
+
+## How to work this epic
+
+- **A session takes the first unticked step** whose "after" steps are ticked. It ticks the step **in the commit that
+  does it**, with a few words worth knowing (a decision, a trap). A step found too big is split here into sub-steps
+  before starting.
+- **Every feature step ends with this list** (not repeated in the files; a step's own checklist adds to it):
+  - [ ] a right for each new action or route ([rights](../../features/rights.md)), route names it
+  - [ ] migration path for any schema, setting or cache change, tested on SQLite, SQL Server and PostgreSQL
+    ([production-upgrades](../production-upgrades.md), [database](../database.md), [postgres](../postgres.md))
+  - [ ] nothing proportional to a folder or the index per request ([scale](../scale.md))
+  - [ ] no external URL in the client ([fully-local](../fully-local.md)); heavy code in a lazy chunk
+    ([bundle-size](../bundle-size.md))
+  - [ ] .NET and client tests; e2e quick set and the area's specs when phones see it
+    ([testing](../testing.md), [testing-e2e](../testing-e2e.md)); new .NET tests also on Linux in WSL
+  - [ ] OpenAPI baseline updated when routes change ([api-versioning](../api-versioning.md))
+  - [ ] texts written with the `user-texts` skill; user docs in `docs/` with screenshots ([user-docs](../user-docs.md))
+  - [ ] `CHANGELOG.md` lines under `## Unreleased`
+  - [ ] a feature note in `agents/docs/features/` (or the existing one updated) and its index line
+  - [ ] new code within the [readability](../readability.md) limits
+  - [ ] licences respected ([clean-room](../clean-room.md)): no code from GPL/AGPL projects (Immich, PhotoPrism,
+    Stash, TagSpaces, Nextcloud, Jellyfin…), built from behaviour and public specs; each new dependency's licence
+    checked and named in the commit
+- **Decisions** taken on the way go under "Decisions" below, dated. Questions for the owner go under "Open
+  questions"; a step blocked by one is skipped, not guessed.
+
+### Sessions with a coordinator and sub-agents
+
+- At most **2 sub-agents** at a time, a fresh one per feature (or per step when a feature is large). Each works in
+  its own worktree: `git worktree add -b epic-<x> <tmp>/sfe-wt-<x> edge`, commits there as `dev@otools.net` with
+  `claude: <summary>` messages, and never edits this folder, `AGENTS.md` or the indexes the coordinator owns.
+- **Never two schema changes at once**: a batch holds at most one step that adds a migration, so the EF model
+  snapshots don't clash. Two client-heavy steps in one batch must not touch the same component.
+- An agent runs its own tests on its branch (`node agents/tools/tests/run.mjs`; runs share 2 slots machine-wide)
+  and ends with a report: commits, checklist items done and left, traps, lines for this plan.
+- **Clean room:** an agent's prompt carries the step's functional description from this folder and the line
+  "do not open the source of other projects (`<tmp>/sfe-research/` or online)"; it builds from SFE's code and public
+  specifications only ([clean-room](../clean-room.md)).
+- The coordinator rebases each branch on `edge` (`CHANGELOG.md` conflicts are expected: keep both), fast-forwards
+  `edge`, ticks the steps here, runs the full suites on the combined `edge`, and removes the worktree and branch.
+- Nothing is pushed unless the owner asks.
+
+## Progress
+
+| File | Done | Left |
+|---|---|---|
+| 01-quick-wins | 0 | 6 features |
+| 02 to 10 | 0 | everything |
+
+## Decisions
+
+- 2026-12-04 (coordinator): favourites and ratings are **per account**, in their own table, not tags (a tag is
+  shared by the space; a favourite is personal). A space-wide rating is left for later.
+- 2026-12-04 (coordinator): saved searches are **quick links that hold a query** (one list, one sidebar section,
+  same ordering and dashboard), not a second table.
+- 2026-12-04 (coordinator): the QR code ships first; mDNS announcement is a separate, opt-in step.
+
+## Open questions (for the owner)
+
+- A1 public shares open SFE to people with no account: on by default for new installs, or off until an
+  administrator turns them on? (The plan assumes **off**.)
+- B6 local machine learning: worth its weight (models of 150 MB+, a worker)? The plan keeps it last.
+- E9 languages: which first language, and are `docs/` translated too?

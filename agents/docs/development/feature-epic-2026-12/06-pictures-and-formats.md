@@ -1,0 +1,31 @@
+# 6. Pictures and file formats
+
+Research items B7 and B5 ([research](../feature-research-2026-12.md)). Seen in Immich, PhotoPrism, digiKam
+(AGPL/GPL: clean room), Czkawka (MIT core: may be read for the hash idea, not its GPL GUIs)
+([clean-room](../clean-room.md)). Every step also follows the list in the [README](README.md).
+
+## B7. HEIC, RAW, PSD, office, 3D — S to M each
+
+- [ ] **B7.1 HEIC/HEIF.** Thumbnails and viewing through ffmpeg (already used; no libheif, LGPL); serve a converted
+  JPEG/WebP to browsers that can't show HEIC, cached like thumbnails; dimensions in the index. Sample in
+  `tests/samples/`.
+- [ ] **B7.2 RAW** (CR2/CR3/NEF/ARW/DNG/RAF): the embedded full-size JPEG preview (offsets read by MetadataExtractor,
+  so after B1.1) as thumbnail and viewer picture, with a "RAW" mark.
+- [ ] **B7.3 Pairs and stacks.** `IMG_1.CR2` + `IMG_1.JPG`, bursts, Live Photos (`.HEIC` + `.MOV`) shown as one tile
+  with a stack badge, grouped at listing time by name pattern on the page (setting per user); hover plays the motion
+  part. Decide what a selection/delete of a stack does (all parts: say so).
+- [ ] **B7.4 Office previews.** DOCX/XLSX/PPTX/ODT: thumbnails from `docProps/thumbnail.jpeg` (zip reading exists);
+  client preview with docx-preview (Apache-2.0) and SheetJS CE (Apache-2.0; take it from its own registry,
+  check the licence of that build), lazy chunks.
+- [ ] **B7.5 3D models** (glTF/GLB/STL/OBJ): three.js (MIT) viewer in a lazy chunk.
+- [ ] **B7.6 PSD/AI/EPS** embedded preview; **SVG** thumbnails rasterised on the server safely (no scripts, no
+  external refs).
+- [ ] **B7.7 Audio waveform/spectrogram thumbnail** through ffmpeg (cover art is the media-tools plan's A.4).
+
+## B5. Similar pictures (perceptual hash) — M
+
+- [ ] **B5.1 Hash.** 64-bit dHash (or pHash) from the thumbnail SFE already makes (no extra decode), stored on the
+  index (migration + backfill task). Tests on committed near-duplicates (resized, re-encoded, cropped).
+- [ ] **B5.2 Matching.** Hamming distance through a BK-tree or multi-index buckets (never all-pairs), threshold
+  setting; groups as the similar-videos finder makes them.
+- [ ] **B5.3 UI.** Reuse the similar-videos page and the duplicate remover; docs with screenshots.

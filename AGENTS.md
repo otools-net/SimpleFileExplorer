@@ -55,6 +55,8 @@ photo/video/audio, index, search, tag, find duplicates and similar videos), with
 - **Scale:** millions of files; nothing proportional to a folder or the index per request
   ([scale](agents/docs/development/scale.md)).
 - **Fully local:** no external URL in the client ([fully-local](agents/docs/development/fully-local.md)).
+- **Licence (MIT):** never copy from GPL/AGPL or unlicensed projects; a feature seen there is rebuilt clean-room from
+  its behaviour; no GPL/AGPL dependency ([clean-room](agents/docs/development/clean-room.md)).
 - **Git:** work is committed on the `edge` branch, merged into `main` when ready; messages `claude: <short summary>`;
   commit only when asked ([versioning-and-changelog](agents/docs/development/versioning-and-changelog.md)).
 - **Readable code:** new and changed code keeps the size limits and rules of

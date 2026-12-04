@@ -1,0 +1,47 @@
+# 8. Search and organisation
+
+Research items D1, D5, D7, D6, D3 ([research](../feature-research-2026-12.md)). D2 and D4 are quick wins
+([01](01-quick-wins.md)). Seen in PhotoPrism, Immich, TagSpaces, Nextcloud (AGPL: clean room), Everything, WizTree
+(closed: behaviour only) ([clean-room](../clean-room.md)). Every step also follows the list in the
+[README](README.md).
+
+## D1. Filter panel and autocomplete — M
+
+- [ ] **D1.1 Suggest endpoint.** `GET api/search/suggest?q=` : tags by prefix, term names, folders by prefix
+  (capped, indexed prefix queries only).
+- [ ] **D1.2 Autocomplete** in the search box (keys, phones).
+- [ ] **D1.3 Filter panel** writing the existing query language (type, date, size, resolution, duration, tags; later
+  rating, camera, place); the server does not change.
+- [ ] **D1.4 Facet counts** on demand for the current query, capped and with a timeout, skipped above a threshold.
+
+## D5. Storage analyser (treemap) — M
+
+- [ ] **D5.1 Folder totals** stored per folder at scan time (check `IndexedFolderStats`, it may already hold them).
+- [ ] **D5.2 Treemap page** drawn on canvas in a lazy chunk, drill-down, coloured by type, "Open folder" and
+  "Biggest files here". Read the `dataviz` skill first.
+
+## D7. Tags that travel with the files (XMP sidecars) — M
+
+- [ ] **D7.1 Export task** (opt-in per space, never writing without being asked): tags, ratings, descriptions into
+  `name.ext.xmp` sidecars; hierarchical tags as `lr:hierarchicalSubject`. Written from the XMP specification.
+- [ ] **D7.2 Import at scan time** of sidecar and embedded keywords (after B1.1), conflict rules (newest wins, or SFE
+  wins: decide), dry run.
+
+## D6. Workflows: rules on new files — L
+
+- [ ] **D6.0 Design note**: triggers, filters (search language on one file), actions, run-as-author rights, dry run,
+  run log, limits; owner reads it.
+- [ ] **D6.1 Engine** on the task system; triggers from uploads, the change feed and scans; filter evaluation on a
+  single file.
+- [ ] **D6.2 Actions** reusing file jobs (move/copy/rename by pattern with `{taken:yyyy}` after B1, tag, compress,
+  notify); undo, trash and partial-file rules kept.
+- [ ] **D6.3 Webhook action** (after F7) with outbound limits.
+- [ ] **D6.4 UI**: rules page, dry run, run log. Docs.
+
+## D3. Full-text search inside documents — L
+
+- [ ] **D3.1 Extraction** at scan time, size-capped per file: text, Markdown, subtitles, PDF (PdfPig, Apache-2.0),
+  DOCX/ODT (Open XML SDK, MIT), EPUB.
+- [ ] **D3.2 Index.** Lucene.NET (Apache-2.0) in the work folder, the same on all three databases; updated with the
+  scan and change feed; rebuild task.
+- [ ] **D3.3 `text:` term** combined with the others by file id; snippets in results. Docs.

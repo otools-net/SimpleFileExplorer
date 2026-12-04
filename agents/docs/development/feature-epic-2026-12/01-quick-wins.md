@@ -1,0 +1,135 @@
+# 1. Quick wins
+
+Research items B8, D2, A4, F9, D4, E3 ([research](../feature-research-2026-12.md)). Small features with a large
+effect on daily use. B4 ("On this day") needs B1's dates and is in [04-photo-metadata](04-photo-metadata.md).
+Every step also follows the list in this folder's [README](README.md) ("Every feature step ends with this list").
+
+Order of the batches (two features at a time, never two migrations at once, never two in the same component):
+1. QW1 slideshow (client, viewer) + QW2 saved searches (quick links, one migration)
+2. QW3 favourites and ratings (one migration, tiles, search) + QW4 QR code (admin overview)
+3. QW5 library health (search terms, a page) + QW6 command palette and shortcut sheet (last: it lists every key,
+   the new ones included)
+
+## QW1. Slideshow (B8) — S, client only
+
+Seen in PhotoPrism, Immich, Piwigo, Lychee (AGPL/GPL: behaviour only, [clean-room](../clean-room.md)).
+Code: `app/library/viewer/` (`viewer-steps.ts` steps and loads further pages, `viewer-keys.ts`, `viewer-menu.ts`),
+`app/settings/` (a browse setting), the player's `finished` output.
+
+- [ ] **QW1.1 Play the listing as a slideshow.** A "Slideshow" entry in the viewer's menu and the folder menu (and
+  a key in the viewer, e.g. `P`; check `viewer-keys.ts` for a free one): starts at the file shown (or the first
+  picture of the listing), steps with `ViewerSteps` (which loads further pages, so a search or a folder of thousands
+  works with nothing loaded in advance), skips what the viewer can't show. Interval (3/5/10/20 s, remembered per
+  browser), pause/resume on Space, ←/→ step and restart the timer, Esc stops. A visible small control bar that hides
+  like the video controls. Videos: off by default; on = play them through and go on at `finished`.
+  Audio files are skipped.
+- [ ] **QW1.2 Shuffle, full screen, screen kept awake, cross-fade.** Shuffle = a random next item among the pages
+  loaded (no full list on the client: say so in the docs). Full screen through the Fullscreen API; Wake Lock API
+  (`navigator.wakeLock`) while playing, released on pause/stop/hidden tab, guarded where missing. A cross-fade
+  between pictures (`prefers-reduced-motion`: none). The next picture is preloaded (`progressive-picture.ts`).
+- [ ] **QW1.3 Docs and tests.** Vitest: the timer (fake timers), pause, stops at the end (or loops: one option),
+  video waits for `finished`, wake lock released. e2e on phones (`viewers.spec.ts` or a new `slideshow.spec.ts`):
+  start, pause by tap, swipe. `docs/user-guide/viewer.md` "Slideshow" with a screenshot; key in the keys list.
+  Feature note `slideshow.md`.
+
+## QW2. Saved searches (D2) — S/M, one migration
+
+Decision (README): a quick link can hold a search. Code: `Core/Access/QuickLinkService.cs`, its entity in
+`Data/Entities/Access/`, `api/me/quick-links`, client `app/library/quick-links/`, dashboard widgets
+([quick-links](../../features/quick-links.md), [dashboard](../../features/dashboard.md)).
+
+- [ ] **QW2.1 Server: a quick link holds a query.** `QuickLinks` gets `Query` (nullable, ≤ 1 000 like
+  `SearchQuery.MaxLength`), `Name` (nullable, ≤ 100) and `Sort` (nullable); a link is a path link *or* a search
+  link (the path is then the scope folder, `""` for the space). Migration on SQLite, SQL Server and PostgreSQL;
+  existing rows untouched. `POST api/me/quick-links/search` `{ name, query, scope, sort }` (refused when the query
+  does not parse: the same 400 as search), rename `PATCH`, the 100-link limit shared. The list answers the kind
+  `search`. Tests: service, endpoints, migration on each provider, OpenAPI baseline.
+- [ ] **QW2.2 Client: save, open, list.** "Save this search" button by the search box when a query is shown (asks a
+  name, proposes the query's wording from `search-explain`); the sidebar's quick links show search links with a
+  search icon; opening one runs the search in its scope with its sort. Rename and delete as other links.
+  Rights: `account.quickLinks` (no new right: say so in the note).
+- [ ] **QW2.3 Live count.** On the dashboard, a "Saved searches" widget lists them with their number of matches,
+  fetched per link through the existing count of `search-sort` (capped like it; shown as "1 000+" above the cap),
+  cached briefly in the client. Never counted in the sidebar (one request per link would be too many).
+- [ ] **QW2.4 Scope tagging and docs.** A search link's menu offers "Tag every match" (scope tagging already takes a
+  search). Docs: `docs/user-guide/searching.md` (or the search page) section "Saving a search" with a screenshot;
+  feature note `quick-links.md` updated (not a new note).
+
+## QW3. Favourites and ratings (A4) — S/M, one migration
+
+Decision (README): per account, own table. Seen in digiKam, Lightroom, Eagle, Stash, Immich, Nextcloud, Finder
+(behaviour only). Code: `Core/Tagging/` for the pattern of per-file data attached to listings
+(`TagService.AttachIndexDataAsync`, `ItemIndexData`), `Core/Search/`, `app/library/items/`, `viewer-keys.ts`.
+
+- [ ] **QW3.1 Data and API.** `FileMarks` (user, file id of the index, `Favourite` bool, `Rating` 0–5 nullable,
+  `UpdatedAt`) in each space's database, unique (user, file); rows removed with the file and followed through moves
+  like tags ([path-moves](../../features/path-moves.md)). `PUT api/me/marks` `{ path, favourite?, rating? }` and a
+  batch form for a selection (capped). New right `account.marks` (Administrators and Users; not guests). Listings
+  and searches attach the marks of the page's files in one batch query, like tags. Not for connection files at
+  first (say so).
+- [ ] **QW3.2 Search terms.** `fav:yes` / `-fav:yes`, `rating:4`, `rating:>=4`, `rating:none`, through
+  `SearchQuery.AddFilter` (negatable: [search-terms](../../features/search-terms.md)); the account's marks only.
+  A sort "Rating" with keyset cursors ([search-sort](../../features/search-sort.md)) if cheap, else left out.
+  Client mirror in `search-explain`. Tests: `SearchCombinationTests` negation test extended.
+- [ ] **QW3.3 Client.** A heart on tiles and list rows (on hover with a mouse, always when set), the item menu's
+  "Add to favourites", the selection bar; in the viewer, `F`? (check free keys; Lightroom uses `0`–`5` for ratings)
+  and `0`–`5`, stars in the viewer's bar. A "Favourites" entry in the sidebar that runs `fav:yes` across the space,
+  and a dashboard widget "Favourites".
+- [ ] **QW3.4 Docs and e2e.** Docs page section with screenshots (tile heart, viewer stars); e2e on phones (heart
+  tap, no conflict with long-press selection); feature note `favourites-and-ratings.md`.
+
+## QW4. QR code to open SFE on a phone (F9) — S
+
+Seen in copyparty (MIT). Code: `app/admin/` overview, `api/system/info` (the addresses SFE answers on),
+`ServerModes`.
+
+- [ ] **QW4.1 QR code on the administration overview.** A card "Open on your phone" with a QR code of the address
+  the administrator is using (or a choice of the server's addresses on the local network, from the server), drawn
+  in the browser by a bundled library (MIT, small; check its licence and size, in a lazy chunk) or our own encoder.
+  No external URL. Also in My account for any user? Decide in the step (likely the location menu "Open on phone").
+  Tests: the address chosen, the card hidden when the address is `localhost` only (a phone can't reach it: say so).
+  Docs: administration overview page.
+- [ ] **QW4.2 Announce `sfe.local` on the network (mDNS), opt-in.** After QW4.1, separate. Local mode only, a
+  server setting off by default, a responder (library MIT, e.g. Makaretu.Dns, or our own minimal responder), its
+  name configurable. Security note: tells the network SFE is there; the exposure check mentions it. Tests with a
+  fake socket. Docs: installation page.
+
+## QW5. Library health (D4) — S each
+
+Seen in Czkawka (MIT core), dupeGuru (GPL: behaviour only), WizTree. Code: `Core/Search/`, `Core/Indexing/`
+(`DirectoryIndexer`), `Connections/Previews/MediaSniffer.cs`, `Files/FileChanges/FileNames.cs`.
+
+- [ ] **QW5.1 Terms that need no new column.** `s:0` already finds empty files (check); add `empty:folder`?
+  Only if folders are rows of the index (check `indexing`); `name:temp` = the temporary files list (`*.tmp`,
+  `Thumbs.db`, `.DS_Store`, `desktop.ini`, `~$*`) as one term over names; `name:refused` = names other systems
+  refuse (rules of `FileNames`) if expressible in SQL, else in the scan (QW5.2). Negatable; explained.
+- [ ] **QW5.2 Flags set during scans.** A small `HealthFlags` bit column on the index (migration + backfill on the
+  next scan, no forced rescan): content does not match the extension (`MediaSniffer` on the bytes already read),
+  media that failed to read (ffprobe or image header failed: the scan already knows), refused names. Term
+  `health:badext`, `health:broken`, `health:name`. One migration: never in the same batch as another.
+- [ ] **QW5.3 "Library health" page.** Under the tools (the duplicates' neighbour), a list of ready-made searches
+  with their counts (capped, computed on demand when the page opens, not per listing), each opening the search;
+  "biggest files" = a search sorted by size. Selection → Trash uses the existing delete. Right: the search right
+  (no new one). Docs with a screenshot; feature note `library-health.md`.
+
+## QW6. Command palette and shortcut sheet (E3) — S
+
+Seen in VS Code, Linear, GitHub, Stash, Gmail (behaviour only). Code: `app.ts` (global keys), `admin/admin-search.ts`
+(indexing of admin entries), `files/commands/` (`ItemCommands`, the action registry), `menus/`, every
+`*-keys.ts`.
+
+- [ ] **QW6.1 Shortcut registry and `?` sheet.** One registry of keys per area (listing, viewer, video, audio,
+  editor, text) that the key handlers read their bindings from, so the sheet can't drift; `?` (Shift+/) opens a
+  dialog listing the current page's keys, grouped; also in the Help menu. Refactoring the handlers to read the
+  registry is its own commit (no behaviour change), then the sheet.
+- [ ] **QW6.2 `Ctrl+K` palette.** One box: folders (quick links, recent folders, then a folder-name lookup through
+  the search API limited to folders, debounced), actions from the action registry allowed for the current page and
+  selection, admin sections (`admin-search`), and "Search for …" as the last line. Arrow keys, Enter, Esc; a phone
+  gets it from the ⋮ menu. Never `Ctrl+K` inside inputs that use it (text editor: check).
+- [ ] **QW6.3 Docs and tests.** Vitest for the registry (every handler's key in it: a test that fails on a binding
+  not registered), palette results and keys; e2e desktop only; docs page "Keyboard" generated or checked against the
+  registry; feature note `command-palette.md`.
+
+## Done
+
+(Steps move here as one line each when the feature is finished.)

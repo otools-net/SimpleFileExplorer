@@ -1,0 +1,63 @@
+# 5. Browsing and interface
+
+Research items E1, E2, E7, E5, E6, E4, E10, E11, E12 ([research](../feature-research-2026-12.md)). E3 is a quick
+win ([01](01-quick-wins.md)), E8 is with WebDAV ([03](03-protocols-and-sign-in.md)), E9 with ML
+([10](10-local-ml-and-languages.md)). Behaviour of desktop file managers and photo apps only
+([clean-room](../clean-room.md)). Every step also follows the list in the [README](README.md).
+
+## E1. Folder tree pane — M
+
+- [ ] **E1.1 Endpoint.** Child folders only, paged by keyset, with a "has children" flag cheap enough per page (from
+  the index, or a disk peek capped per page).
+- [ ] **E1.2 Pane.** A collapsible tree on the left (desktop), loading on open, virtual scrolling for thousands of
+  children, the current folder revealed and highlighted, open state per browser; phones: a sheet from the location
+  bar. Keyboard: arrows, Enter.
+- [ ] **E1.3 Drops.** A tree node is a drop target (`DRAG_ITEMS`, move jobs). Docs, e2e.
+
+## E2. Details panel — M
+
+- [ ] **E2.1 Endpoint.** One "file details" answer (properties, tags, marks, versions count, shares, description,
+  photo details when B1 is there) to avoid six requests.
+- [ ] **E2.2 Panel.** Right-hand panel toggled with `I` / `Alt+Enter`, following the selection; width remembered;
+  editable tags/rating/description in place; phones keep the properties sheet. Docs, e2e.
+
+## E7. Installable app (PWA) with share target — M
+
+- [ ] **E7.1 Manifest and icons**; install prompts on Android/desktop; iOS "Add to Home Screen" docs.
+- [ ] **E7.2 Service worker** caching only the app shell (never API answers or library files); updated at version
+  changes without breaking the migration page; a test that the worker never caches `/api/`.
+- [ ] **E7.3 Share target** (Android): the worker receives the POST and hands the files to the upload code, which
+  asks the folder. Docs for Android Chrome.
+
+## E5. Justified grid and tile size slider — S/M
+
+- [ ] **E5.1 Size slider** for every grid, kept per browser.
+- [ ] **E5.2 Justified rows** from the indexed width/height ([resolution](../../features/resolution.md)); unknown
+  sizes as squares; works with virtual scrolling and infinite pages.
+
+## E6. Rubber-band selection and touch gestures — S
+
+- [ ] **E6.1 Rectangle selection** with the mouse, auto-scroll near edges, Ctrl/Shift to add; no clash with drag
+  and drop.
+- [ ] **E6.2 Touch**: long-press then slide selects a run; e2e on phones.
+
+## E4. Two panes side by side — M
+
+- [ ] **E4.1 Refactoring**: `ListingStore` scoped to a pane (own commit, no behaviour change).
+- [ ] **E4.2 Second pane**: library ↔ library or ↔ connection; F5/F6 copy/move; desktop only. Docs.
+
+## E10. Branding and accent colour — S
+
+- [ ] **E10.1** Server name, logo, accent colour, sign-in background as server settings, images in the work folder;
+  CSS custom properties set before first paint; contrast check of the colour. Docs.
+
+## E11. Accessibility pass — M
+
+- [ ] **E11.1** axe-core (MPL-2.0, bundled) checks in the Playwright suite for every page (the media-tools plan
+  already started an audit: reuse it).
+- [ ] **E11.2** Fix what it finds, area by area (one commit each); a rule in [frontend](../frontend.md).
+
+## E12. Statistics page — S/M
+
+- [ ] **E12.1** A nightly task writes the numbers (files by type, by year, by size band, growth, top tags, largest
+  folders) to a small table; a page and dashboard widgets with a lazy chart chunk (read the `dataviz` skill).

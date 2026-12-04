@@ -1,0 +1,66 @@
+# 2. Sharing and working together
+
+Research items A1, A2, A3, A5, A6 ([research](../feature-research-2026-12.md)). Seen in Nextcloud, Seafile
+(AGPL/GPL), Immich (AGPL): **clean room**, behaviour only; FileBrowser Quantum and copyparty may be read
+([clean-room](../clean-room.md)). Every step also follows the list in the [README](README.md).
+
+A1 opens SFE to people with no account: read [security](../security.md) and the
+[security-audit-2026-12](../security-audit-2026-12.md) going-online checklist before A1.1.
+
+## A1. Public share links for files and folders — M/L
+
+- [ ] **A1.0 Design note** (no code): `agents/docs/features/public-shares.md` draft: data model, token format and
+  length, how rights are checked per request (the owner's *current* rights and folder rules), the anonymous route
+  group and its rate limits, what the guest page shows, what follows renames, what the exposure check says, the
+  setting that turns shares on (per space, off by default unless the owner says otherwise). Owner reads it.
+- [ ] **A1.1 Data and owner API.** Extend `ShareLinks` (target kind file/folder/selection/search, path or index file
+  id, expiry, password hash, download limit and count, allow download, show sub-folders, created by, created at) with
+  a migration on the three providers; existing external-player links untouched. Owner routes: create, list mine,
+  change, revoke. Right `files.share` (Read kind). Links follow renames ([path-moves](../../features/path-moves.md))
+  and die with their target.
+- [ ] **A1.2 Anonymous routes.** `/s/{token}` group: listing (paged), raw file with ranges, thumbnail, zip of a
+  folder through the existing streamed zip; password check with its own rate limit and a short-lived cookie scoped
+  to the token; each request re-checks the owner's rights and the link's options. Security headers and sandbox as
+  library content. Audit log lines. Tests: every option, revoked/expired/limit reached, owner losing the right,
+  path traversal in the token routes.
+- [ ] **A1.3 Guest page.** A lazy `share` route: stripped listing (no sidebar, no admin), the viewer, download
+  buttons by option, a password page. Phone layout and e2e.
+- [ ] **A1.4 Share dialog and "My shares".** "Share…" on a file, folder, selection and search; the options; copy
+  link; QR code (reuse QW4). My account › Share links lists them with counts; administrators see every link of a
+  space and can revoke.
+- [ ] **A1.5 Exposure and settings.** A space setting turning shares on/off; the exposure check warns when shares
+  are on without https; a line in the next security audit. Docs: user guide "Sharing" and administration pages with
+  screenshots.
+
+## A2. Upload-only links ("file drop") — S, after A1
+
+- [ ] **A2.1 Upload option on folder shares.** "Guests can only send files" (no listing); uploads reuse resumable
+  `Uploads` under the share token; clashing names kept as both; a size quota per link and per file; the owner gets
+  a notification. Guest page: a drop zone and progress. Tests: quota, clashes, partial-file rules, no listing leak.
+
+## A3. Collections (albums) — M
+
+- [ ] **A3.0 Decide**: own tables (recommended) vs a tag with order and cover. Write it under Decisions.
+- [ ] **A3.1 Data and API.** `Collections` (space, owner, name, cover file id, shared with the space or not) and
+  `CollectionItems` (collection, file id, position) keyed by the index's file identity so moves keep them
+  ([missing-files](../../features/missing-files.md) relinking). Keyset paging; reorder by moving a block. Right
+  `collections.edit` (and read through the files' own rights: an item the reader can't see is not shown).
+- [ ] **A3.2 Client.** "Add to collection…" in item menu and selection bar; a collection page reusing the listing
+  and viewer; drag to reorder (phones: Move up/down); set cover; sidebar section. Docs, e2e.
+- [ ] **A3.3 Share a collection** as one A1 link (target kind collection).
+
+## A5. Descriptions and comments — M
+
+- [ ] **A5.1 Descriptions.** `FileNotes` (file id, text ≤ 10 000, author, updated) per space; Markdown through the
+  existing safe renderer; shown under the viewer and in properties; search term `desc:word`. Right `files.describe`.
+- [ ] **A5.2 Comments (optional, ask the owner first).** A thread per file with author and date; notifications to
+  the people in the thread.
+- [ ] **A5.3 Text with the files** (after D7): read/write XMP `dc:description` or `descript.ion`, opt-in.
+
+## A6. Activity feed — M
+
+- [ ] **A6.1 Data.** `Activity` table per space (kind, path, actor, time, count for grouped events), written by file
+  jobs, uploads, tags and trash; capped and pruned by a scheduled task; reading filtered by the reader's folder
+  rights at read time (keyset pages, a cap per page).
+- [ ] **A6.2 Page and widget.** "Activity" page per folder and space, a dashboard widget "Recently added", grouped
+  ("Ana added 120 files to Photos/2026"). Kept apart from the admin log. Docs.

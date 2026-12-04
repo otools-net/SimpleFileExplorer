@@ -19,6 +19,7 @@ it covers. A new note gets its line here ([AGENTS.md](../../../AGENTS.md), "Keep
 | [bundle-size](bundle-size.md) | the client's initial download: budget, what is lazy | `angular.json`, `agents/tools/bundle-size/` |
 | [frontend](frontend.md) | Angular conventions, CSS, icons, phone sheets | `src/Sfe.Web/src/` |
 | [fully-local](fully-local.md) | no external resources | `ApiTests` |
+| [clean-room](clean-room.md) | features seen elsewhere: licences, clean-room rule, dependencies | `LICENSE` |
 | [security](security.md) | security rules, first audit, attack vectors to test | `Sfe.Api/Security/` |
 | [file-operations](file-operations.md) | rules for changing library files | `FolderRuleService.BeginMoveAsync` |
 | [ui-texts](ui-texts.md) | texts users read: UK English, tone, glossary | `.claude/skills/user-texts/`, `agents/tools/texts/` |
@@ -39,5 +40,7 @@ are long and say nothing a feature or fix needs. A finished plan is deleted ([AG
 |---|---|---|
 | [after-2.0-plan](after-2.0-plan.md) | open points left by release 2.0, its lasting decisions | |
 | [media-tools-plan](media-tools-plan.md) | plan: audio player, viewer's item menu, picture editor, order per folder | `app/player/`, `app/library/viewer/`, `app/editor/` |
+| [feature-research-2026-12](feature-research-2026-12.md) | research: similar apps compared, feature ideas and their cost | |
+| [feature-epic-2026-12](feature-epic-2026-12/README.md) | plan: the research's features in steps with checklists, quick wins first | |
 | [security-audit-2026-11](security-audit-2026-11.md) | second audit: findings A1–A13 and their status | `Sfe.Api/Security/`, `LibraryPaths`, `Ffmpeg` |
 | [security-audit-2026-12](security-audit-2026-12.md) | third audit (open internet): B1–B14, going-online checklist | `LocalVisitor`, `SecurityHeaders`, `OutboundPolicy` |
