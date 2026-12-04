@@ -8465,7 +8465,7 @@
           "Quick links"
         ],
         "summary": "Adds folders and files to the quick links, or moves those already there; answers the whole list.",
-        "description": "Every new path must be a folder or file of the library. A list holds at most 100\nlinks: an addition going past it is refused as a whole. `ids` names links already in the list (search links\ntoo) to move to `position`.",
+        "description": "Every new path must be a folder or file of the library. A list holds at most 100\r\nlinks: an addition going past it is refused as a whole. `ids` names links already in the list (search links\r\ntoo) to move to `position`.",
         "operationId": "AddQuickLinks",
         "requestBody": {
           "content": {
@@ -8566,7 +8566,7 @@
           "Quick links"
         ],
         "summary": "Saves a search in the quick links; answers the whole list.",
-        "description": "The search is checked as `GET api/v1/search` checks it: one it refuses (too long, too many terms) is refused\nhere with the same answer. `path` must be a folder of the library. The link counts in the\n100 links of the list.",
+        "description": "The search is checked as `GET api/v1/search` checks it: one it refuses (too long, too many terms) is refused\r\nhere with the same answer. `path` must be a folder of the library. The link counts in the\r\n100 links of the list.",
         "operationId": "AddSearchLink",
         "requestBody": {
           "content": {
@@ -9674,6 +9674,33 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SystemInfo"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "server.settings"
+          ]
+        ]
+      }
+    },
+    "/api/v1/system/addresses": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "The addresses phones on the local network may open SFE at, for its QR code.",
+        "description": "From the addresses the server listens on (`Urls`): one listening on every address (`http://*:5000`) gives this\r\ncomputer's addresses on private networks (10.x, 172.16-31.x, 192.168.x); `thisComputerOnly` is true when it\r\nlistens on `localhost` only. The client adds the virtual directory. Nothing is given inside a container.",
+        "operationId": "GetNetworkAddresses",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NetworkAddresses"
                 }
               }
             }
@@ -17810,6 +17837,24 @@
           },
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "NetworkAddresses": {
+        "required": [
+          "addresses",
+          "thisComputerOnly"
+        ],
+        "type": "object",
+        "properties": {
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "thisComputerOnly": {
+            "type": "boolean"
           }
         }
       },
