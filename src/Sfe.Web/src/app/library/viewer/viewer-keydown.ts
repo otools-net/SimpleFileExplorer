@@ -1,0 +1,48 @@
+import { Signal } from '@angular/core';
+import { LibraryItem } from '../../core/models/models';
+import { OWNS_KEYS } from './viewer-gestures';
+import { ViewerItemKeys } from './viewer-item-keys';
+import { runViewerKey, ViewerKeyActions } from './viewer-keys';
+
+/** A player shown in the viewer, which may take a key for itself. */
+export interface KeyedPlayer {
+    handleKey(event: KeyboardEvent): boolean;
+}
+
+/** What the viewer's keys reach (`ViewerComponent`). */
+export interface ViewerKeydownHost {
+    dialog(): HTMLDialogElement;
+    /** The video's or the audio file's player shown, if any. */
+    player(): KeyedPlayer | undefined;
+    item: Signal<LibraryItem | null>;
+    actions: ViewerKeyActions;
+    itemKeys: ViewerItemKeys;
+}
+
+/**
+ * Who gets a key pressed in the viewer: a view that owns its keys (a text), a focused button or the seek bar, the
+ * player, the viewer's own keys (`runViewerKey`), then the listing's keys on the file shown (`ViewerItemKeys`).
+ */
+export class ViewerKeydown {
+    constructor(private readonly host: ViewerKeydownHost) {}
+
+    run(event: KeyboardEvent): void {
+        const target = event.target as Element;
+        if (target.closest?.(OWNS_KEYS)) {
+            // The view's keys are its own (arrows move its cursor); Esc leaves it first (unless it used it), then
+            // closes.
+            if (event.key === 'Escape' && !event.defaultPrevented) {
+                event.preventDefault();
+                this.host.dialog().focus();
+            }
+            return;
+        }
+        if (target instanceof HTMLMediaElement && event.key === ' ') return;
+        // A focused button or link handles Space/Enter itself; the seek bar handles the arrows itself.
+        if ((event.key === ' ' || event.key === 'Enter') && target.closest?.('button, a')) return;
+        if (target.matches?.('input[type="range"]') && event.key.startsWith('Arrow')) return;
+        const item = this.host.item();
+        if (this.host.player()?.handleKey(event) || runViewerKey(event, this.host.actions)) event.preventDefault();
+        else if (item && this.host.itemKeys.run(event, item)) event.preventDefault();
+    }
+}

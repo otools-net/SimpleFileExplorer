@@ -31,8 +31,8 @@ import { FormatViewLoader } from './format-view-loader';
 import { useTrickplay } from './player-trickplay';
 import { PictureZoom, PinchState, Size } from './picture-zoom';
 import { ProgressivePicture } from './progressive-picture';
-import { OWNS_KEYS, StageGestures } from './viewer-gestures';
-import { runViewerKey } from './viewer-keys';
+import { StageGestures } from './viewer-gestures';
+import { ViewerKeydown } from './viewer-keydown';
 import { ShownFileMenu } from './shown-file-menu';
 import { ViewerLinks } from './viewer-links';
 import { ViewerFollow } from './viewer-follow';
@@ -66,8 +66,6 @@ export class ViewerComponent {
     private readonly store = inject(ListingStore);
     private readonly dialogs = inject(Dialogs);
     private readonly marks = inject(TrickplayMarksService);
-    /** Delete, F2, Ctrl+C... on the file shown, as in the listing. */
-    private readonly itemKeys = inject(ViewerItemKeys);
     protected readonly config = inject(ConfigService);
     protected readonly tagMenu = inject(TagMenu);
 
@@ -220,6 +218,15 @@ export class ViewerComponent {
     protected readonly stageMenu = this.shownMenu.stageTarget;
     protected readonly menuOpen = this.shownMenu.isOpen;
     protected readonly menuEntries = this.shownMenu.entries;
+    /** The viewer's keys, the player's, and the listing's on the file shown (Delete, F2, Ctrl+C...). */
+    private readonly keydown = new ViewerKeydown({
+        dialog: () => this.dialog().nativeElement,
+        player: () => this.player() ?? this.audio(),
+        item: this.item,
+        actions: this.keyActions,
+        itemKeys: inject(ViewerItemKeys),
+    });
+    protected readonly onKeydown = (event: KeyboardEvent): void => this.keydown.run(event);
 
     constructor() {
         registerDialog((dialogs) => dialogs.viewer, this);
@@ -324,27 +331,6 @@ export class ViewerComponent {
     protected searchTag(tag: TagSummary): void {
         if (!this.close()) return;
         this.store.navigate({ q: tagQuery(tag) });
-    }
-
-    protected onKeydown(event: KeyboardEvent): void {
-        const target = event.target as Element;
-        if (target.closest?.(OWNS_KEYS)) {
-            // The view's keys are its own (arrows move its cursor); Esc leaves it first (unless it used it), then
-            // closes.
-            if (event.key === 'Escape' && !event.defaultPrevented) {
-                event.preventDefault();
-                this.dialog().nativeElement.focus();
-            }
-            return;
-        }
-        if (target instanceof HTMLMediaElement && event.key === ' ') return;
-        // A focused button or link handles Space/Enter itself; the seek bar handles the arrows itself.
-        if ((event.key === ' ' || event.key === 'Enter') && target.closest?.('button, a')) return;
-        if (target.matches?.('input[type="range"]') && event.key.startsWith('Arrow')) return;
-        const player = this.player() ?? this.audio();
-        const item = this.item();
-        if (player?.handleKey(event) || runViewerKey(event, this.keyActions)) event.preventDefault();
-        else if (item && this.itemKeys.run(event, item)) event.preventDefault();
     }
 
     /** Swipes on touch screens and the wheel: the previous or next file (`StageGestures`). */
