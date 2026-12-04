@@ -1,0 +1,17 @@
+/* "Open on your phone" (admin/phone-card, shared/qr): its card is drawn like the exposure check's. */
+.phone-link {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+.phone-link p {
+    margin: 0;
+}
+.phone-link-code {
+    background: #fff; /* a QR code is read on white, in both themes */
+}
+.phone-link-address {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}

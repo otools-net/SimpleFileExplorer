@@ -8,6 +8,7 @@ import {
     StreamingStatus,
     SystemInfo,
 } from '../../admin/admin.models';
+import type { NetworkAddresses } from '../../shared/qr/phone-addresses';
 import { DuplicateResults, MissingFileResults, SimilarVideoResults } from '../../tracking/tracking.models';
 import { TrickplayActivity, TrickplayStatus } from '../../trickplay/trickplay.models';
 import { StreamProbe } from '../models/config.models';
@@ -64,6 +65,7 @@ export abstract class MaintenanceRoutes extends TagSettingsRoutes {
     /** Where the library is on the server's disk, and the ffmpeg found. */
     readonly systemInfo = () => this.get<SystemInfo>('system/info');
     readonly exposure = () => this.get<ExposureReport>('system/exposure');
+    readonly networkAddresses = () => this.get<NetworkAddresses>('system/addresses');
     readonly mailStatus = () => this.get<MailStatus>('mail');
     readonly setMailPassword = (password: string) => this.put<void>('mail/password', { password });
     readonly removeMailPassword = () => this.delete<void>('mail/password');

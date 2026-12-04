@@ -1,0 +1,64 @@
+@switch (choice().block) {
+    @case ('local-mode') {
+        <p class="phone-link-why" i18n
+            >SFE is in Local mode, so it answers this computer only and a phone can't open it. To open SFE on a phone,
+            switch to External mode on the
+            <a routerLink="/admin" [queryParams]="installation" [state]="state()">Installation page</a>.</p
+        >
+    }
+    @case ('this-computer-only') {
+        <p class="phone-link-why" i18n
+            >SFE listens on this computer only (localhost), so a phone can't reach it. To change that, choose “The other
+            devices on my network too” under “Who can open SFE” on the
+            <a routerLink="/admin" [queryParams]="installation" [state]="state()">Installation page</a>, then start SFE
+            again.</p
+        >
+    }
+    @case ('not-found') {
+        <p class="phone-link-why" i18n
+            >SFE couldn't find the address of this computer on the local network. Open SFE in this browser with the
+            computer's network address instead of localhost, and the code will show it.</p
+        >
+    }
+    @case ('loopback-page') {
+        <p class="phone-link-why" i18n
+            >The address of this page works on this computer only, because it uses localhost. Open SFE with the
+            computer's network address instead, and the code will show it.</p
+        >
+    }
+    @default {
+        <p class="phone-link-how" i18n
+            >Scan this code with your phone's camera to open SFE there. The phone must be on the same network as this
+            computer.</p
+        >
+        @if (several()) {
+            <label class="phone-link-pick">
+                <span i18n>Address</span>
+                <select
+                    title="Choose the address that your phone can reach: usually the one on your home network."
+                    i18n-title
+                    (change)="pick($event)"
+                >
+                    @for (option of choice().addresses; track option) {
+                        <option [value]="option" [selected]="option === address()">{{ option }}</option>
+                    }
+                </select>
+            </label>
+        }
+        @if (image(); as image) {
+            <img
+                class="phone-link-code"
+                [src]="image"
+                [width]="size"
+                [height]="size"
+                alt="QR code of the address"
+                i18n-alt
+            />
+        } @else if (failed()) {
+            <p class="form-error" i18n>Could not draw the QR code. You can type the address below on your phone.</p>
+        } @else {
+            <div class="phone-link-code" [style.width.px]="size" [style.height.px]="size" aria-hidden="true"></div>
+        }
+        <code class="phone-link-address" translate="no">{{ address() }}</code>
+    }
+}

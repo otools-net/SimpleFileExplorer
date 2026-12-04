@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Endpoints.Installing;
 using Otools.Net.Sfe.Api.Maintenance;
@@ -33,6 +35,12 @@ public static class SystemEndpoints
         kept in memory since the start.
         """;
 
+    private const string AddressesDescription = """
+        From the addresses the server listens on (`Urls`): one listening on every address (`http://*:5000`) gives this
+        computer's addresses on private networks (10.x, 172.16-31.x, 192.168.x); `thisComputerOnly` is true when it
+        listens on `localhost` only. The client adds the virtual directory. Nothing is given inside a container.
+        """;
+
     /// <summary>Maps the system routes (<c>/system</c>…).</summary>
     public static RouteGroupBuilder MapSystemEndpoints(this RouteGroupBuilder api)
     {
@@ -50,6 +58,13 @@ public static class SystemEndpoints
             .RequireRight(Rights.ServerSettings)
             .WithName("GetSystemInfo")
             .WithSummary("Where the library browsed is on the server's disk, and the ffmpeg executable found.");
+
+        system
+            .MapGet("/addresses", GetAddresses)
+            .RequireRight(Rights.ServerSettings)
+            .WithName("GetNetworkAddresses")
+            .WithSummary("The addresses phones on the local network may open SFE at, for its QR code.")
+            .WithDescription(AddressesDescription);
 
         system
             .MapGet("/exposure", GetExposureAsync)
@@ -72,6 +87,16 @@ public static class SystemEndpoints
             .WithDescription(DownloadBackupDescription);
 
         return api;
+    }
+
+    private static Ok<NetworkAddresses> GetAddresses(IServer server)
+    {
+        var bound = server.Features.Get<IServerAddressesFeature>()?.Addresses ?? [];
+        var (origins, thisComputerOnly) = LocalNetworkAddresses.Describe(
+            bound,
+            LocalNetworkAddresses.OfThisComputer()
+        );
+        return TypedResults.Ok(new NetworkAddresses(origins, thisComputerOnly));
     }
 
     private static async Task<Ok<ExposureReport>> GetExposureAsync(

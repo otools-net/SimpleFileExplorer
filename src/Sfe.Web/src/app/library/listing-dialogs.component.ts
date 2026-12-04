@@ -16,6 +16,7 @@ import { TagManagerDialog } from '../tags/tag-manager.dialog';
 import { FolderExclusionsDialog } from './scan/folder-exclusions.dialog';
 import { RemoveFromIndexDialog } from './scan/remove-from-index.dialog';
 import { SearchLinkDialog } from './quick-links/search-link.dialog';
+import { PhoneLinkDialog } from './phone-link/phone-link.dialog';
 
 /**
  * The dialogs of the listing page (each registers itself in `Dialogs`). The page shows them in a `@defer` block, so
@@ -43,6 +44,7 @@ import { SearchLinkDialog } from './quick-links/search-link.dialog';
         VersionsDialog,
         BatchRenameDialog,
         SearchLinkDialog,
+        PhoneLinkDialog,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
@@ -62,6 +64,7 @@ import { SearchLinkDialog } from './quick-links/search-link.dialog';
         <sfe-versions-dialog />
         <sfe-batch-rename-dialog />
         <sfe-search-link-dialog />
+        <sfe-phone-link-dialog />
         <!-- Shown after the viewer (this component follows it): it opens over it. -->
         <sfe-image-editor />
     `,

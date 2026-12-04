@@ -171,6 +171,15 @@
         i18n-title
         (click)="run(toggleFullscreen)"
     ><svg sfeIcon="fullscreen"></svg><ng-container i18n>Full screen</ng-container></button>
+    @if (canPhoneLink()) {
+        <button
+            type="button"
+            role="menuitem"
+            title="Show a QR code of this page, to open it on your phone."
+            i18n-title
+            (click)="run(openPhoneLink)"
+        ><svg sfeIcon="qr"></svg><ng-container i18n>Open on your phone…</ng-container></button>
+    }
     @if (user()) {
         <button
             type="button"

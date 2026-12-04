@@ -12,6 +12,7 @@ import { Dialogs } from '../dialogs.service';
 import { ListingStore } from '../listing.store';
 import { LocationComponent } from '../location/location.component';
 import { RemoveFromIndexDialog } from '../scan/remove-from-index.dialog';
+import type { PhoneLinkDialog } from '../phone-link/phone-link.dialog';
 import type { ScopeTagsDialog } from '../../tags/scope-tags.dialog';
 import { ScanService } from '../scan/scan.service';
 import { SidebarService } from '../sidebar/sidebar.service';
@@ -353,6 +354,20 @@ describe('MainMenuComponent', () => {
         entry('Remove from index')!.click();
 
         expect(removal.open).toHaveBeenCalled();
+        expect(TestBed.inject(Popovers).open()).toBeNull();
+    });
+
+    it('offers "Open on your phone" once its dialog is there, closing first', async () => {
+        await create();
+        expect(entry('Open on your phone')).toBeUndefined();
+
+        const phoneLink = { open: vi.fn() };
+        TestBed.inject(Dialogs).phoneLink.set(phoneLink as unknown as PhoneLinkDialog);
+        TestBed.inject(Popovers).toggle('menu');
+        await settle();
+        entry('Open on your phone')!.click();
+
+        expect(phoneLink.open).toHaveBeenCalled();
         expect(TestBed.inject(Popovers).open()).toBeNull();
     });
 

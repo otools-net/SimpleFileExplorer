@@ -15,11 +15,12 @@ import { Popovers } from './popovers.service';
 
 /**
  * The ⋮ menu: who is signed in, Undo (the tab's latest action that can be undone, as Ctrl+Z), scanning the folder
- * browsed or taking it out of the index, the other spaces of the account, full screen, the administration page
- * (settings, tags, duplicates, background tasks, people...), signing out, the version and the server's mode. Each
- * entry shows only with its right. While keep alive pings the library folder, a dot on the button says how it goes:
- * green, or a yellow ! when the folder doesn't answer (and a line in the menu, a link for `settings.keepAlive`). The
- * yellow ! also shows, for everyone, while the server doesn't answer (`ChangeFeed.serverLost`), with its own line.
+ * browsed or taking it out of the index, the other spaces of the account, full screen, a QR code of the page for a
+ * phone, the administration page (settings, tags, duplicates, background tasks, people...), signing out, the version
+ * and the server's mode. Each entry shows only with its right. While keep alive pings the library folder, a dot on the
+ * button says how it goes: green, or a yellow ! when the folder doesn't answer (and a line in the menu, a link for
+ * `settings.keepAlive`). The yellow ! also shows, for everyone, while the server doesn't answer
+ * (`ChangeFeed.serverLost`), with its own line.
  */
 @Component({
     selector: 'sfe-main-menu',
@@ -71,6 +72,8 @@ export class MainMenuComponent {
         const config = this.config();
         return config?.tenants.filter((tenant) => tenant.id !== config.tenant?.id) ?? [];
     });
+    /** Once the listing dialogs' chunk has registered it. */
+    protected readonly canPhoneLink = computed(() => Boolean(this.dialogs.phoneLink()));
     protected readonly warning = computed(() => this.serverLost() || this.keepAlive() === 'failing');
     protected readonly keepAliveText = computed(() =>
         this.keepAlive() === 'failing' ? $localize`Network folder not answering` : $localize`Network folder answering`,
@@ -133,6 +136,7 @@ export class MainMenuComponent {
         if (document.fullscreenElement) void document.exitFullscreen();
         else void document.documentElement.requestFullscreen?.();
     };
+    protected readonly openPhoneLink = () => this.dialogs.phoneLink()?.open();
     protected readonly signOut = () => this.session.signOut();
 
     /** Closes the menu, then runs the entry's action. */

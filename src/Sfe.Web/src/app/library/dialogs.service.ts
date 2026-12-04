@@ -18,6 +18,7 @@ import type { RemoveFromIndexDialog } from './scan/remove-from-index.dialog';
 import type { FolderExclusionsDialog } from './scan/folder-exclusions.dialog';
 import type { SearchHelpDialog } from './topbar/search-help.dialog';
 import type { SearchLinkDialog } from './quick-links/search-link.dialog';
+import type { PhoneLinkDialog } from './phone-link/phone-link.dialog';
 
 /**
  * The dialogs of the listing page, which register themselves here when they are created, so that any part of the
@@ -52,6 +53,8 @@ export class Dialogs {
     readonly versions = signal<VersionsDialog | null>(null);
     /** Several items renamed at once. */
     readonly batchRename = signal<BatchRenameDialog | null>(null);
+    /** Open on your phone… (a QR code of the page's address). */
+    readonly phoneLink = signal<PhoneLinkDialog | null>(null);
 
     /**
      * Closes the open dialogs, e.g. before searching for a tag picked in one; none when the viewer shows a file with

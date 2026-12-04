@@ -13,5 +13,12 @@ public sealed record FfmpegInfo(string Configured, string? Path, string? Version
 /// <param name="Ffmpeg">The ffmpeg executable thumbnails, trickplay and streaming run.</param>
 public sealed record SystemInfo(string Root, FfmpegInfo Ffmpeg);
 
+/// <param name="Addresses">The origins (<c>http://192.168.1.20:5000</c>) phones on the local network may open: the
+/// server's own addresses on private networks, for each address it listens on; empty when it listens on this computer
+/// only or none was found (in a container, its addresses are the container's: none is given).</param>
+/// <param name="ThisComputerOnly">The server listens on <c>localhost</c> (127.0.0.1, [::1]) only: no other device
+/// reaches it.</param>
+public sealed record NetworkAddresses(IReadOnlyList<string> Addresses, bool ThisComputerOnly);
+
 /// <summary>What the exposure check found (<see cref="ExposureCheck"/>); empty when nothing.</summary>
 public sealed record ExposureReport(IReadOnlyList<ExposureItem> Items);

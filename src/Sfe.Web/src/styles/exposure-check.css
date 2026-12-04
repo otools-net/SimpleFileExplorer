@@ -1,6 +1,7 @@
 /* The exposure check (admin/exposure) on the administration overview */
 
-.exposure-check {
+.exposure-check,
+.phone-card {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -22,7 +23,8 @@
     justify-content: space-between;
     gap: 4px 10px;
 }
-.exposure-check h3 {
+.exposure-check h3,
+.phone-card h3 {
     margin: 0;
     font-size: 15px;
 }

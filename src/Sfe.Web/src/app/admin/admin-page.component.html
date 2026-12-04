@@ -123,6 +123,7 @@
                 </header>
                 <div class="admin-overview">
                     <sfe-getting-started [state]="nav.historyState" />
+                    <sfe-phone-card [state]="nav.historyState" />
                     @for (group of groups(); track group.id) {
                         <section class="admin-overview-group" [attr.aria-labelledby]="groupId(group.id)">
                             <h3 [id]="groupId(group.id)">{{ group.title }}</h3>

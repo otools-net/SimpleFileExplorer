@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, OnInit, output, signal } fr
 import { Api, ApiError } from '../core/api/api.service';
 import { ToastService } from '../core/feedback/toast.service';
 import { valueOf } from '../shared/events';
+import { qrCodeImage } from '../shared/qr/qr-code';
 
 /** Whether the account's second step is on, as `GET me/second-step` says. */
 export interface SecondStepStatus {
@@ -13,14 +14,6 @@ export interface SecondStepStatus {
 export interface SecondStepSetup {
     secret: string;
     address: string;
-}
-
-/** The QR code of an otpauth address, drawn here (no external service): the `qrcode` package, loaded when needed. */
-async function qrCode(address: string): Promise<string> {
-    // A CommonJS package: bundled, its functions may sit under `default`.
-    const loaded = await import('qrcode');
-    const toDataURL = loaded.toDataURL ?? loaded.default.toDataURL;
-    return toDataURL(address, { margin: 2, width: 220, errorCorrectionLevel: 'M' });
 }
 
 /**
@@ -59,7 +52,7 @@ export class SecondStepComponent implements OnInit {
         await this.run(async () => {
             const setup = await this.api.beginSecondStep();
             this.setup.set(setup);
-            this.qr.set(await qrCode(setup.address));
+            this.qr.set(await qrCodeImage(setup.address, 220));
         });
     }
 

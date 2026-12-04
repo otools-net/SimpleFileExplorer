@@ -2,6 +2,7 @@
 #pragma warning disable CS0618
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions;
+using Otools.Net.Sfe.Client.Generated.Api.V1.System.Addresses;
 using Otools.Net.Sfe.Client.Generated.Api.V1.System.Backup;
 using Otools.Net.Sfe.Client.Generated.Api.V1.System.Exposure;
 using Otools.Net.Sfe.Client.Generated.Api.V1.System.Info;
@@ -17,6 +18,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.System
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SystemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The addresses property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.System.Addresses.AddressesRequestBuilder Addresses
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.System.Addresses.AddressesRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The backup property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.System.Backup.BackupRequestBuilder Backup
         {

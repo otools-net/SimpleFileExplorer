@@ -1,4 +1,4 @@
-// The one function of the `qrcode` package SFE uses (account/second-step.component.ts): its own types package would
+// The one function of the `qrcode` package SFE uses (shared/qr/qr-code.ts): its own types package would
 // bring Node's into the app (timers typed as Node's).
 declare module 'qrcode' {
     type ToDataUrl = (
