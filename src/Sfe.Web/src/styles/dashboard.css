@@ -231,3 +231,13 @@
     opacity: 0.35;
     cursor: default;
 }
+
+/* Saved searches: how many files each one finds, at the end of its row. */
+.saved-search-count {
+    flex: none;
+    margin-left: auto;
+    padding-left: 8px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}

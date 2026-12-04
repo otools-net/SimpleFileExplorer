@@ -130,7 +130,7 @@ describe('dashboard', () => {
 
             const columns = arrangeLayout(DEFAULT_LAYOUT, can(ALL_RIGHTS));
             expect(columns.map((column) => column.map((widget) => widget.id))).toEqual([
-                ['files', 'places', 'notifications', 'scan'],
+                ['files', 'places', 'searches', 'notifications', 'scan'],
                 ['recent', 'storage', 'uploads', 'tags', 'tasks', 'keepAlive'],
             ]);
         });
@@ -213,6 +213,7 @@ describe('dashboard', () => {
             expect(cards(element)).toEqual([
                 'files',
                 'places',
+                'searches',
                 'notifications',
                 'scan',
                 'recent',

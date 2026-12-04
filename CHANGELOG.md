@@ -17,6 +17,8 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Saved searches**: the quick links can hold searches too. While a search is shown, click the pin button by the
   search box (on narrow phones, choose **Save this search…** in the search's menu), and give the search a name. The
   sidebar shows it with a magnifier, and a click runs it again in the same folder and order. Its menu renames it.
+  A new dashboard card, **Saved searches**, shows how many files each search finds (up to 10,000, with a plus
+  above that).
   Each search link keeps its name, the search, the folder that it searches and the order of its matches. Search
   links count in the 100 links of the list, and they need no new right (`account.quickLinks`). New routes
   `POST api/v1/me/quick-links/search` and `PATCH api/v1/me/quick-links/{id}`. `GET api/v1/me/quick-links` gives

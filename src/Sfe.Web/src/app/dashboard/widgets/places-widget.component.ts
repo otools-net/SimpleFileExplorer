@@ -5,7 +5,8 @@ import { parentPath } from '../../core/paths';
 import { HomeFolderService } from '../../library/home-folder/home-folder.service';
 import { HomeFolder, QuickLink } from '../../library/library.models';
 import { ListingStore } from '../../library/listing.store';
-import { QuickLinksService } from '../../library/quick-links/quick-links.service';
+import { isSearchLink, linkKey, QuickLinksService } from '../../library/quick-links/quick-links.service';
+import { searchLinkHint, searchLinkParams } from '../../library/quick-links/search-links';
 import { IconComponent } from '../../shared/icon.component';
 
 /**
@@ -28,9 +29,9 @@ import { IconComponent } from '../../shared/icon.component';
                     </a>
                 </li>
             }
-            @for (link of links.links(); track link.path) {
-                <li class="quick-link" [class.missing]="!link.exists" [attr.data-quick-link]="link.path">
-                    <a class="quick-link-target" routerLink="/" [queryParams]="store.libraryParams(folderOf(link))"
+            @for (link of links.links(); track key(link)) {
+                <li class="quick-link" [class.missing]="!link.exists" [attr.data-quick-link]="key(link)">
+                    <a class="quick-link-target" routerLink="/" [queryParams]="params(link)"
                        [title]="hint(link)" (click)="openFile($event, link)">
                         <svg [sfeIcon]="icon(link)"></svg><span class="quick-link-name">{{ link.name }}</span>
                     </a>
@@ -46,6 +47,7 @@ export class PlacesWidgetComponent implements OnInit {
     private readonly homes = inject(HomeFolderService);
     protected readonly links = inject(QuickLinksService);
     protected readonly store = inject(ListingStore);
+    protected readonly key = linkKey;
 
     protected readonly home = computed(() => {
         const home = this.homes.enabled() ? this.homes.home() : null;
@@ -64,16 +66,18 @@ export class PlacesWidgetComponent implements OnInit {
             : $localize`Your home folder, ${where}:place:, is not there: not made yet, moved or deleted.`;
     }
 
-    /** The folder a link opens: itself, or the one holding the file. */
-    protected folderOf(link: QuickLink): string {
-        return link.kind === 'directory' ? link.path : parentPath(link.path);
+    /** What a link opens: a saved search's results, a folder, or the folder holding the file. */
+    protected params(link: QuickLink) {
+        if (isSearchLink(link)) return searchLinkParams(link);
+        return this.store.libraryParams(link.kind === 'directory' ? link.path : parentPath(link.path));
     }
 
     protected icon(link: QuickLink): string {
-        return kindIcon[link.kind];
+        return isSearchLink(link) ? 'search' : kindIcon[link.kind];
     }
 
     protected hint(link: QuickLink): string {
+        if (isSearchLink(link)) return searchLinkHint(link);
         const where = link.path ? `/${link.path}` : $localize`${link.name}:name: (the top of the library)`;
         if (!link.exists) return $localize`${where}:place:: not there any more (moved, renamed or deleted).`;
         return link.kind === 'directory' ? where : $localize`Open ${where}:place:.`;
