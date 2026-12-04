@@ -459,8 +459,15 @@ namespace Otools.Net.Sfe.Core.Postgres.AccessMigrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<bool?>("Descending")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsFolder")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("Path")
                         .IsRequired()
@@ -469,6 +476,14 @@ namespace Otools.Net.Sfe.Core.Postgres.AccessMigrations
 
                     b.Property<int>("Position")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Query")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Sort")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<int>("TenantId")
                         .HasColumnType("integer");

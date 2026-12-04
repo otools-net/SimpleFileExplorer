@@ -13,7 +13,8 @@ public static class QuickLinkEndpoints
 {
     private static readonly string AddQuickLinksDescription = $"""
         Every new path must be a folder or file of the library. A list holds at most {QuickLinkService.MaxLinks}
-        links: an addition going past it is refused as a whole.
+        links: an addition going past it is refused as a whole. `ids` names links already in the list (search links
+        too) to move to `position`.
         """;
 
     /// <summary>Maps the quick link routes (<c>/me/quick-links</c>…).</summary>
@@ -42,8 +43,11 @@ public static class QuickLinkEndpoints
             .MapDelete("/", RemoveAsync)
             .FolderScoped("removes a link of the subject's own list, wherever it leads")
             .WithName("RemoveQuickLink")
-            .WithSummary("Removes the quick link to `path` (the folder or file stays); answers the whole list.");
+            .WithSummary(
+                "Removes the quick link `id`, or the one to `path` (the folder or file stays); answers the whole list."
+            );
 
+        links.MapSearchLinkEndpoints();
         return api;
     }
 
@@ -69,7 +73,9 @@ public static class QuickLinkEndpoints
         var (service, current, paths, classifier) = services;
         if (await current.GetAsync() is not { User: { } user } state)
             return TypedResults.Forbid();
-        if (input.Paths is not { Count: > 0 } requested)
+        var requested = input.Paths ?? [];
+        var ids = input.Ids ?? [];
+        if (requested.Count + ids.Count == 0)
         {
             return TypedResults.ValidationProblem(
                 new Dictionary<string, string[]> { ["paths"] = ["Name at least one folder or file."] }
@@ -80,11 +86,15 @@ public static class QuickLinkEndpoints
             return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["paths"] = [TooMany] });
 
         // Links already there may point to something gone: they can still move.
-        var known = (await service.GetAsync(user.Id, state.TenantId, cancellationToken)).ToDictionary(
-            l => l.Path,
-            LibraryPaths.PathComparer
-        );
+        var list = await service.GetAsync(user.Id, state.TenantId, cancellationToken);
+        var known = list.Where(l => l.Search is null).ToDictionary(l => l.Path, LibraryPaths.PathComparer);
         var entries = new List<QuickLinkEntry>();
+        foreach (var id in ids)
+        {
+            if (list.FirstOrDefault(l => l.Id == id) is not { } link)
+                return TypedResults.NotFound();
+            entries.Add(link);
+        }
         foreach (var raw in requested)
         {
             if (LibraryPaths.NormalizeRelative(raw) is not { } path)
@@ -122,28 +132,31 @@ public static class QuickLinkEndpoints
     private static async Task<Results<Ok<IReadOnlyList<QuickLinkView>>, ForbidHttpResult>> RemoveAsync(
         [AsParameters] QuickLinkServices services,
         string? path,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        int? id = null
     )
     {
         var (service, current, paths, classifier) = services;
         if (await current.GetAsync() is not { User: { } user } state)
             return TypedResults.Forbid();
-        var links = await service.RemoveAsync(
-            user.Id,
-            state.TenantId,
-            LibraryPaths.NormalizeRelative(path) ?? path ?? "",
-            cancellationToken
-        );
+        var links = id is { } linkId
+            ? await service.RemoveIdAsync(user.Id, state.TenantId, linkId, cancellationToken)
+            : await service.RemoveAsync(
+                user.Id,
+                state.TenantId,
+                LibraryPaths.NormalizeRelative(path) ?? path ?? "",
+                cancellationToken
+            );
         return TypedResults.Ok(View(links, paths, classifier, state));
     }
 
-    private static readonly string TooMany =
-        $"Quick links hold at most {QuickLinkService.MaxLinks} folders and files: remove some first.";
+    internal static readonly string TooMany =
+        $"The quick links can hold at most {QuickLinkService.MaxLinks} links. Remove some links first.";
 
     /// <summary>
     /// The links as the sidebar shows them; one leading where the subject no longer sees is shown as missing.
     /// </summary>
-    private static IReadOnlyList<QuickLinkView> View(
+    internal static IReadOnlyList<QuickLinkView> View(
         IReadOnlyList<QuickLinkEntry> links,
         LibraryPaths paths,
         MediaClassifier classifier,
@@ -157,10 +170,18 @@ public static class QuickLinkEndpoints
                     paths.TryResolve(link.Path, out var full)
                     && (link.IsFolder ? Directory.Exists(full) : File.Exists(full))
                     && state.At(paths, link.Path) is { IsVisible: true };
+                if (link.Search is { } search)
+                {
+                    return new QuickLinkView(link.Path, search.Name, ItemKind.Directory, null, exists, link.Id)
+                    {
+                        Query = search.Query,
+                        Order = search.Order,
+                    };
+                }
                 if (link.IsFolder)
-                    return new QuickLinkView(link.Path, name, ItemKind.Directory, null, exists);
+                    return new QuickLinkView(link.Path, name, ItemKind.Directory, null, exists, link.Id);
                 var extension = LibraryBrowser.NormalizeExtension(Path.GetExtension(name));
-                return new QuickLinkView(link.Path, name, classifier.Classify(extension), extension, exists);
+                return new QuickLinkView(link.Path, name, classifier.Classify(extension), extension, exists, link.Id);
             }),
         ];
 }

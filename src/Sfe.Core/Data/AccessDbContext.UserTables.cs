@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Otools.Net.Sfe.Core.Search;
 
 namespace Otools.Net.Sfe.Core.Data;
 
@@ -27,8 +28,11 @@ public partial class AccessDbContext
         {
             entity.ToTable("QuickLinks");
             entity.Property(l => l.Path).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
+            entity.Property(l => l.Query).HasMaxLength(SearchQuery.MaxLength);
+            entity.Property(l => l.Name).HasMaxLength(QuickLink.MaxNameLength);
+            entity.Property(l => l.Sort).HasMaxLength(20);
             // Not unique: paths compare as the host file system does (case-sensitive on Linux), which SQL Server's
-            // collation doesn't; QuickLinkService keeps one row per path.
+            // collation doesn't; QuickLinkService keeps one row per path (search links aside).
             entity.HasIndex(l => new { l.UserId, l.TenantId });
             entity.HasIndex(l => l.TenantId);
             entity.HasOne<UserAccount>().WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);

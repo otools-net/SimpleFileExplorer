@@ -24,6 +24,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public string Extension { get; set; }
 #endif
+        /// <summary>The id property</summary>
+        public int? Id { get; set; }
         /// <summary>The kind property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Models.ItemKind? Kind { get; set; }
         /// <summary>The name property</summary>
@@ -34,6 +36,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public string Name { get; set; }
 #endif
+        /// <summary>The order property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.ListingOrder? Order { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.ListingOrder Order { get; set; }
+#endif
         /// <summary>The path property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -41,6 +51,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #nullable restore
 #else
         public string Path { get; set; }
+#endif
+        /// <summary>The query property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Query { get; set; }
+#nullable restore
+#else
+        public string Query { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Models.QuickLinkView"/> and sets the default values.
@@ -69,9 +87,12 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             {
                 { "exists", n => { Exists = n.GetBoolValue(); } },
                 { "extension", n => { Extension = n.GetStringValue(); } },
+                { "id", n => { Id = n.GetIntValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.ItemKind>(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
+                { "order", n => { Order = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ListingOrder>(global::Otools.Net.Sfe.Client.Generated.Models.ListingOrder.CreateFromDiscriminatorValue); } },
                 { "path", n => { Path = n.GetStringValue(); } },
+                { "query", n => { Query = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -83,9 +104,12 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("exists", Exists);
             writer.WriteStringValue("extension", Extension);
+            writer.WriteIntValue("id", Id);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.ItemKind>("kind", Kind);
             writer.WriteStringValue("name", Name);
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ListingOrder>("order", Order);
             writer.WriteStringValue("path", Path);
+            writer.WriteStringValue("query", Query);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

@@ -12,6 +12,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   browser keeps your choice. Space pauses the slideshow, the arrow keys go to the previous or the next picture, and
   Esc stops it. Its small bar also offers shuffle, full screen, and videos, which then play to their end. The screen
   stays on while the slideshow plays, and the pictures fade into each other.
+- **Saved searches**: the quick links can hold searches too. Each search link keeps its name, the search, the
+  folder that it searches and the order of its matches. Search links count in the 100 links of the list. New routes
+  `POST api/v1/me/quick-links/search` and `PATCH api/v1/me/quick-links/{id}`. `GET api/v1/me/quick-links` gives
+  each link an `id`, and a search link its `query` and `order`. `POST api/v1/me/quick-links` moves links by `ids`,
+  and `DELETE` removes one by `id`.
 - **An order per folder**: a folder can keep an order of its own, for example by date, while you list the other
   folders by name. Choose the order, then click the new button next to the sort arrow (also in the folder's menu).
   Each account keeps its own orders on the server, and they follow a folder that is renamed or moved in SFE. New

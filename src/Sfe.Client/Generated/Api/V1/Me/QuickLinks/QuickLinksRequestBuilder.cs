@@ -3,6 +3,8 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks.Item;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks.Search;
 using Otools.Net.Sfe.Client.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -17,12 +19,29 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class QuickLinksRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The search property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks.Search.SearchRequestBuilder Search
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks.Search.SearchRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>Gets an item from the Otools.Net.Sfe.Client.Generated.api.v1.me.quickLinks.item collection</summary>
+        /// <param name="position">Unique identifier of the item</param>
+        /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks.Item.QuickLinksItemRequestBuilder"/></returns>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks.Item.QuickLinksItemRequestBuilder this[int position]
+        {
+            get
+            {
+                var urlTplParams = new Dictionary<string, object>(PathParameters);
+                urlTplParams.Add("id", position);
+                return new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks.Item.QuickLinksItemRequestBuilder(urlTplParams, RequestAdapter);
+            }
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks.QuickLinksRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public QuickLinksRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/me/quick-links{?path*}", pathParameters)
+        public QuickLinksRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/me/quick-links{?id*,path*}", pathParameters)
         {
         }
         /// <summary>
@@ -30,11 +49,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public QuickLinksRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/me/quick-links{?path*}", rawUrl)
+        public QuickLinksRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/me/quick-links{?id*,path*}", rawUrl)
         {
         }
         /// <summary>
-        /// Removes the quick link to `path` (the folder or file stays); answers the whole list.
+        /// Removes the quick link `id`, or the one to `path` (the folder or file stays); answers the whole list.
         /// </summary>
         /// <returns>A List&lt;global::Otools.Net.Sfe.Client.Generated.Models.QuickLinkView&gt;</returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -72,7 +91,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks
             return collectionResult?.AsList();
         }
         /// <summary>
-        /// Every new path must be a folder or file of the library. A list holds at most 100links: an addition going past it is refused as a whole.
+        /// Every new path must be a folder or file of the library. A list holds at most 100links: an addition going past it is refused as a whole. `ids` names links already in the list (search linkstoo) to move to `position`.
         /// </summary>
         /// <returns>A List&lt;global::Otools.Net.Sfe.Client.Generated.Models.QuickLinkView&gt;</returns>
         /// <param name="body">The request body</param>
@@ -98,7 +117,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks
             return collectionResult?.AsList();
         }
         /// <summary>
-        /// Removes the quick link to `path` (the folder or file stays); answers the whole list.
+        /// Removes the quick link `id`, or the one to `path` (the folder or file stays); answers the whole list.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -136,7 +155,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks
             return requestInfo;
         }
         /// <summary>
-        /// Every new path must be a folder or file of the library. A list holds at most 100links: an addition going past it is refused as a whole.
+        /// Every new path must be a folder or file of the library. A list holds at most 100links: an addition going past it is refused as a whole. `ids` names links already in the list (search linkstoo) to move to `position`.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>
@@ -167,11 +186,15 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks
             return new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks.QuickLinksRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Removes the quick link to `path` (the folder or file stays); answers the whole list.
+        /// Removes the quick link `id`, or the one to `path` (the folder or file stays); answers the whole list.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class QuickLinksRequestBuilderDeleteQueryParameters 
         {
+            #pragma warning disable CS1591
+            [QueryParameter("id")]
+            public int? Id { get; set; }
+            #pragma warning restore CS1591
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
             #pragma warning disable CS1591

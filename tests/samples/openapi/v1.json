@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "Sfe.Api | v1",
-    "version": "2.0.0-rc.1"
+    "version": "2.0.0"
   },
   "servers": [
     {
@@ -40,7 +40,7 @@
           "Session"
         ],
         "summary": "Creates the first administrator (or, with Sfe:Setup:Recover, restores one) and signs it in.",
-        "description": "Needs the setup code of the server's environment (`Sfe:Setup:Code`, at least 12 characters): without it\nthe server cannot be set up from the web. Refused once an administrator exists, unless\n`Sfe:Setup:Recover` is on. A new install (no account yet) set up from the server's own computer, in the\nbrowser SFE opened or with the link its console shows (its token in the header `X-SFE-Setup-Link`),\nneeds no code (`codeRequired` false in `GetSetup`, unless `Sfe:Setup:LocalWithoutCode` is off).\n`fastSignIn` turns on `Sfe:FastSignIn` for the browser SFE opens when it starts.",
+        "description": "Needs the setup code of the server's environment (`Sfe:Setup:Code`, at least 12 characters): without it\r\nthe server cannot be set up from the web. Refused once an administrator exists, unless\r\n`Sfe:Setup:Recover` is on. A new install (no account yet) set up from the server's own computer, in the\r\nbrowser SFE opened or with the link its console shows (its token in the header `X-SFE-Setup-Link`),\r\nneeds no code (`codeRequired` false in `GetSetup`, unless `Sfe:Setup:LocalWithoutCode` is off).\r\n`fastSignIn` turns on `Sfe:FastSignIn` for the browser SFE opens when it starts.",
         "operationId": "CompleteSetup",
         "requestBody": {
           "content": {
@@ -86,7 +86,7 @@
           "Installation"
         ],
         "summary": "Checks the setup code and answers the installation settings with a token for the other installation routes.",
-        "description": "The token goes in the `X-SFE-Installation` header; it lasts an hour, and ends when the setup code\nchanges. A new install set up from the server's own computer needs no code (see `CompleteSetup`). Once\nthe server has an administrator, every installation route also needs a signed-in server administrator\n(401 without a session, 403 for other accounts).",
+        "description": "The token goes in the `X-SFE-Installation` header; it lasts an hour, and ends when the setup code\r\nchanges. A new install set up from the server's own computer needs no code (see `CompleteSetup`). Once\r\nthe server has an administrator, every installation route also needs a signed-in server administrator\r\n(401 without a session, 403 for other accounts).",
         "operationId": "CheckInstallationCode",
         "requestBody": {
           "content": {
@@ -156,7 +156,7 @@
           "Installation"
         ],
         "summary": "Saves the library folder, listening address, ffmpeg or the server's mode into the installation file (data/installation.json).",
-        "description": "Needs the token of `CheckInstallationCode` in the `X-SFE-Installation` header. A new folder or ffmpeg\nstarts the libraries again at once; a new address applies after a restart (`restartRequired`). Values\nset by the server's environment variables or command line cannot be changed here. The mode (`Sfe:Mode`)\ngoes from Local to External here, never back once the server has its administrator; Local is only chosen\nfrom a browser on the server's own computer.",
+        "description": "Needs the token of `CheckInstallationCode` in the `X-SFE-Installation` header. A new folder or ffmpeg\r\nstarts the libraries again at once; a new address applies after a restart (`restartRequired`). Values\r\nset by the server's environment variables or command line cannot be changed here. The mode (`Sfe:Mode`)\r\ngoes from Local to External here, never back once the server has its administrator; Local is only chosen\r\nfrom a browser on the server's own computer.",
         "operationId": "SaveInstallation",
         "requestBody": {
           "content": {
@@ -247,7 +247,7 @@
           "Session"
         ],
         "summary": "Whether the install waits for its update to this version, with the changes since its version.",
-        "description": "While an update is due (`required`, `running`, `failed`), or the install belongs to a later version\n(`newer`), every other route answers 503 `migration-required`. `log` and the text of `error` name\nfolders and servers: they are given only with the setup code in the header `X-SFE-Setup-Code` (as the\nupdate page sends it once typed); without it `log` is empty and `error` only says that there is one.\n`appVersion`, `databaseVersion` and `hosting` are told only while an update is due or the install is\n`newer`, with the setup code, or to a signed-in caller; otherwise `\"\"`, null and `other`.",
+        "description": "While an update is due (`required`, `running`, `failed`), or the install belongs to a later version\r\n(`newer`), every other route answers 503 `migration-required`. `log` and the text of `error` name\r\nfolders and servers: they are given only with the setup code in the header `X-SFE-Setup-Code` (as the\r\nupdate page sends it once typed); without it `log` is empty and `error` only says that there is one.\r\n`appVersion`, `databaseVersion` and `hosting` are told only while an update is due or the install is\r\n`newer`, with the setup code, or to a signed-in caller; otherwise `\"\"`, null and `other`.",
         "operationId": "GetMigration",
         "parameters": [
           {
@@ -425,7 +425,7 @@
           "Session"
         ],
         "summary": "Signs in with a name and password.",
-        "description": "`remember` keeps the session after the browser closes (for `Sfe:Security:SessionDays` without use). A\nLocal server (`Sfe:Mode`) lets only administrators in (server administrators, members of a space's\nAdministrators group): others get 400 `local-administrators-only`.",
+        "description": "`remember` keeps the session after the browser closes (for `Sfe:Security:SessionDays` without use). A\r\nLocal server (`Sfe:Mode`) lets only administrators in (server administrators, members of a space's\r\nAdministrators group): others get 400 `local-administrators-only`.",
         "operationId": "SignIn",
         "requestBody": {
           "content": {
@@ -556,7 +556,7 @@
           "Session"
         ],
         "summary": "Signs the server's only administrator in with the one-time link of the browser SFE opened at start, then opens the app.",
-        "description": "Only with `Sfe:FastSignIn` (Administration › System › Start-up), from the server's own computer, while\nthe server has a single enabled administrator. The link (`token`) is made when SFE starts, works once\nand for 1 minute. Whatever happens, the answer sends the browser to\nthe app.",
+        "description": "Only with `Sfe:FastSignIn` (Administration › System › Start-up), from the server's own computer, while\r\nthe server has a single enabled administrator. The link (`token`) is made when SFE starts, works once\r\nand for 1 minute. Whatever happens, the answer sends the browser to\r\nthe app.",
         "operationId": "FastSignIn",
         "parameters": [
           {
@@ -584,7 +584,7 @@
           "Session"
         ],
         "summary": "Asks for a one-time code to recover a server administrator's account; the server shows it only where it runs.",
-        "description": "For a server administrator locked out (wrong passwords from someone else) or who forgot the password.\nThe code appears in the server's console and in `recovery-code.txt` beside the setup code file, for\n15 minutes; asking again shows the same code. The answer is the\nsame whatever the name, so it doesn't tell which accounts exist.",
+        "description": "For a server administrator locked out (wrong passwords from someone else) or who forgot the password.\r\nThe code appears in the server's console and in `recovery-code.txt` beside the setup code file, for\r\n15 minutes; asking again shows the same code. The answer is the\r\nsame whatever the name, so it doesn't tell which accounts exist.",
         "operationId": "RequestAccountRecovery",
         "requestBody": {
           "content": {
@@ -753,7 +753,7 @@
           "Session"
         ],
         "summary": "Asks for a code by e-mail to reset an account's forgotten password.",
-        "description": "When the server sends e-mail and `Sfe:Mail:ResetFor` allows the account, a code is mailed to the account's\nconfirmed address; it works once, for 30 minutes, and stops working if the\npassword changes meanwhile. Asking again mails the same code, at most once a minute and\n5 times an hour. The answer is the same whatever the name, so it doesn't tell\nwhich accounts exist or have an address.",
+        "description": "When the server sends e-mail and `Sfe:Mail:ResetFor` allows the account, a code is mailed to the account's\r\nconfirmed address; it works once, for 30 minutes, and stops working if the\r\npassword changes meanwhile. Asking again mails the same code, at most once a minute and\r\n5 times an hour. The answer is the same whatever the name, so it doesn't tell\r\nwhich accounts exist or have an address.",
         "operationId": "RequestPasswordReset",
         "requestBody": {
           "content": {
@@ -976,7 +976,7 @@
           "Access"
         ],
         "summary": "Changes an account (a new password or status ends its sessions).",
-        "description": "Server administrators replace every group of the account (`groupIds`: those of all its spaces). A\nspace's administrator changes only the account's groups in that space, unless the account belongs to\nthat space alone and is no server administrator.",
+        "description": "Server administrators replace every group of the account (`groupIds`: those of all its spaces). A\r\nspace's administrator changes only the account's groups in that space, unless the account belongs to\r\nthat space alone and is no server administrator.",
         "operationId": "UpdateUser",
         "parameters": [
           {
@@ -1230,7 +1230,7 @@
           "Access"
         ],
         "summary": "Changes a group's name, directory group, rights and members.",
-        "description": "The Guests group cannot get a right guests may never have. Only server administrators add accounts that\nare in none of the space's groups yet. `tenant`: the id of another space than the request's one (server administrators only).",
+        "description": "The Guests group cannot get a right guests may never have. Only server administrators add accounts that\r\nare in none of the space's groups yet. `tenant`: the id of another space than the request's one (server administrators only).",
         "operationId": "UpdateGroup",
         "parameters": [
           {
@@ -1448,7 +1448,7 @@
           "Access tokens"
         ],
         "summary": "Makes an access token for programs calling the API as the signed-in account.",
-        "description": "The answer holds the whole token (`secret`) once: it is never shown again, only its first characters\n(`prefix`). `expires` (UTC) defaults to the longest life the server allows; `tenantId` limits the token to\none space the account reaches; `rights` limits it to some of the account's rights (none: all of them, as\nthey are at each use). 403 when tokens are turned off, 409 when the account holds as many as allowed.",
+        "description": "The answer holds the whole token (`secret`) once: it is never shown again, only its first characters\r\n(`prefix`). `expires` (UTC) defaults to the longest life the server allows; `tenantId` limits the token to\r\none space the account reaches; `rights` limits it to some of the account's rights (none: all of them, as\r\nthey are at each use). 403 when tokens are turned off, 409 when the account holds as many as allowed.",
         "operationId": "CreateOwnAccessToken",
         "requestBody": {
           "content": {
@@ -1567,7 +1567,7 @@
           "Access tokens"
         ],
         "summary": "The access tokens of the accounts one administers, revoked and expired ones too, newest first.",
-        "description": "Server administrators see every account's tokens; a space's administrators those of the accounts of the\nspaces where they hold `access.tokens`, but no server administrator's.",
+        "description": "Server administrators see every account's tokens; a space's administrators those of the accounts of the\r\nspaces where they hold `access.tokens`, but no server administrator's.",
         "operationId": "GetAccessTokens",
         "responses": {
           "200": {
@@ -1684,7 +1684,7 @@
           "Access"
         ],
         "summary": "Sets the level of a group or an account at a folder (`hidden`, `read`, `write`), or removes its rule (`level: null`); answers every rule.",
-        "description": "The nearest rule above a path decides each group's and account's level there; a group without one has\n`write`. An account rule only adds to what its groups give. A space has at most\n250 rules. With `validateOnly=true`, only the checks run (a wizard's step): 204,\nnothing changed. `tenant`: the id of another space than the request's one (server administrators only).",
+        "description": "The nearest rule above a path decides each group's and account's level there; a group without one has\r\n`write`. An account rule only adds to what its groups give. A space has at most\r\n250 rules. With `validateOnly=true`, only the checks run (a wizard's step): 204,\r\nnothing changed. `tenant`: the id of another space than the request's one (server administrators only).",
         "operationId": "SetFolderRule",
         "parameters": [
           {
@@ -1762,7 +1762,7 @@
           "Access"
         ],
         "summary": "Moves the rules of a folder that is no longer there (and of its sub-folders) to another folder.",
-        "description": "For a folder moved or renamed outside SFE. 409 while `from` still exists, or when `to` (or a folder\nbelow it) has rules already. `tenant`: the id of another space than the request's one (server administrators only).",
+        "description": "For a folder moved or renamed outside SFE. 409 while `from` still exists, or when `to` (or a folder\r\nbelow it) has rules already. `tenant`: the id of another space than the request's one (server administrators only).",
         "operationId": "RepointFolderRules",
         "parameters": [
           {
@@ -1968,7 +1968,7 @@
           "Spaces"
         ],
         "summary": "Creates a space on a folder inside the allowed roots, with its own index, tags, settings and groups.",
-        "description": "The index of its library goes to `Sfe:Tenants:ConnectionString` (with `{tenant}` for its short name),\nelse next to the first space's (SQLite: `tenants/{slug}.db` beside its file; SQL Server: database\n`{database}_{slug}` on the same server, which the server's account must be allowed to create). Its\ncaches go under `{CacheDirectory}/tenants/{slug}`. With `validateOnly=true`, only the checks run (folder,\nname, short name, rights): 204 when the space would be created, nothing made (a wizard's steps ask so).",
+        "description": "The index of its library goes to `Sfe:Tenants:ConnectionString` (with `{tenant}` for its short name),\r\nelse next to the first space's (SQLite: `tenants/{slug}.db` beside its file; SQL Server: database\r\n`{database}_{slug}` on the same server, which the server's account must be allowed to create). Its\r\ncaches go under `{CacheDirectory}/tenants/{slug}`. With `validateOnly=true`, only the checks run (folder,\r\nname, short name, rights): 204 when the space would be created, nothing made (a wizard's steps ask so).",
         "operationId": "CreateTenant",
         "parameters": [
           {
@@ -2500,7 +2500,7 @@
           "Library"
         ],
         "summary": "Whether a picture is animated (GIF, APNG, WebP or AVIF with more than one frame).",
-        "description": "Read from the file's structure, without decoding it. The listings ask before playing the original of an\nimage they show through its thumbnail, on hover.",
+        "description": "Read from the file's structure, without decoding it. The listings ask before playing the original of an\r\nimage they show through its thumbnail, on hover.",
         "operationId": "GetImageAnimation",
         "parameters": [
           {
@@ -2540,7 +2540,7 @@
           "Library"
         ],
         "summary": "A link to a file that works without signing in, for a while: for external players.",
-        "description": "The link (`api/files/shared/{token}/{name}`, relative to the app) works for\n`Player:LinkLifetimeMinutes`. It stops working earlier when the account that asked for it changes its\npassword, is disabled, or loses the right to view files or use external players.",
+        "description": "The link (`api/files/shared/{token}/{name}`, relative to the app) works for\r\n`Player:LinkLifetimeMinutes`. It stops working earlier when the account that asked for it changes its\r\npassword, is disabled, or loses the right to view files or use external players.",
         "operationId": "CreateFileLink",
         "requestBody": {
           "content": {
@@ -2856,7 +2856,7 @@
           "Editor"
         ],
         "summary": "Saves an edited picture as a new file of the library; the original is never changed.",
-        "description": "The body is the edited picture itself, as the web client's editor encoded it: JPEG, PNG or WebP (at most\n200 MB; the format is read from its bytes, not from `Content-Type`).\n`path` is the original. With `place=output` (the default), the new file goes to `Editor:OutputFolder`\nunder the original's own folders (`Photos/2024/beach.jpg` → `Edited/Photos/2024/beach.jpg`), or next to\nthe original as `beach (edited).jpg` when the setting is empty or the original is already in that folder.\nWith `place=beside`, it goes next to the original. An existing name gets ` (2)`, ` (3)`... The file is\nindexed at once. Answers 201 with its path and size in pixels.",
+        "description": "The body is the edited picture itself, as the web client's editor encoded it: JPEG, PNG or WebP (at most\r\n200 MB; the format is read from its bytes, not from `Content-Type`).\r\n`path` is the original. With `place=output` (the default), the new file goes to `Editor:OutputFolder`\r\nunder the original's own folders (`Photos/2024/beach.jpg` → `Edited/Photos/2024/beach.jpg`), or next to\r\nthe original as `beach (edited).jpg` when the setting is empty or the original is already in that folder.\r\nWith `place=beside`, it goes next to the original. An existing name gets ` (2)`, ` (3)`... The file is\r\nindexed at once. Answers 201 with its path and size in pixels.",
         "operationId": "SaveEditedImage",
         "parameters": [
           {
@@ -2897,7 +2897,7 @@
           "Editor"
         ],
         "summary": "Saves an edited picture over the original.",
-        "description": "The body is the edited picture, in the original's own format (JPEG, PNG or WebP; 400 otherwise: save a\ncopy instead). Needs `If-Match` with the version the editor started from (`*`: whatever is there now):\n428 (`version-required`) without it, 412 (`file-changed`) when the\npicture changed meanwhile. The previous version goes to the trash at the first save of an editing\n`session` (not in a space that always deletes for good); the picture keeps its tags. 409 for a link\n(`file-is-link`), a read-only file (`read-only`) or a scan running\n(`scan-running`). Answers the picture's size in pixels, its new version (also the\nETag) and time.",
+        "description": "The body is the edited picture, in the original's own format (JPEG, PNG or WebP; 400 otherwise: save a\r\ncopy instead). Needs `If-Match` with the version the editor started from (`*`: whatever is there now):\r\n428 (`version-required`) without it, 412 (`file-changed`) when the\r\npicture changed meanwhile. The previous version goes to the trash at the first save of an editing\r\n`session` (not in a space that always deletes for good); the picture keeps its tags. 409 for a link\r\n(`file-is-link`), a read-only file (`read-only`) or a scan running\r\n(`scan-running`). Answers the picture's size in pixels, its new version (also the\r\nETag) and time.",
         "operationId": "SaveEditedImageOver",
         "parameters": [
           {
@@ -2991,7 +2991,7 @@
           "Files"
         ],
         "summary": "Moves or copies files and folders between the library and a connection, in the background.",
-        "description": "`kind` `move` or `copy`; `from`: a `connection` (null: the library) and its `paths` (at most\n1000); `to`: a `connection` (null: the library) and the folder `path`. Within the library\nuse `api/files/jobs` (400 here). Within one connection `api/connections/{id}/files/transfer` does it at\nonce when its provider moves or copies on its side (400 here then); else this job does, the bytes going through\nthe server (a folder into itself fails, a copy into its own folder keeps both). A connection the caller may not\nuse answers 404, one it only reads 403 when written to (the target, a move's source), 409 when it cannot be\nopened (sign in again). Answers 202 with the job, followed through `api/files/jobs/{id}`;\n`fromConnection` and `toConnection` name its sides. Files are verified (size, and the content hash when a side\ngives one) before a move takes its source away: into SFE's trash in the library, the provider's in a\nconnection.",
+        "description": "`kind` `move` or `copy`; `from`: a `connection` (null: the library) and its `paths` (at most\r\n1000); `to`: a `connection` (null: the library) and the folder `path`. Within the library\r\nuse `api/files/jobs` (400 here). Within one connection `api/connections/{id}/files/transfer` does it at\r\nonce when its provider moves or copies on its side (400 here then); else this job does, the bytes going through\r\nthe server (a folder into itself fails, a copy into its own folder keeps both). A connection the caller may not\r\nuse answers 404, one it only reads 403 when written to (the target, a move's source), 409 when it cannot be\r\nopened (sign in again). Answers 202 with the job, followed through `api/files/jobs/{id}`;\r\n`fromConnection` and `toConnection` name its sides. Files are verified (size, and the content hash when a side\r\ngives one) before a move takes its source away: into SFE's trash in the library, the provider's in a\r\nconnection.",
         "operationId": "StartTransfer",
         "requestBody": {
           "content": {
@@ -3022,7 +3022,7 @@
           "Files"
         ],
         "summary": "Starts again the failed items of one of the caller's ended transfers.",
-        "description": "Starts again, as a new job, the items of an ended transfer that failed or were not reached, with the same\nplaces and conflict choice, for 24 hours after it ended (and while the server runs): a folder already at the\ntarget is gone into, a file there of the same size (and, for a move, content hash) counts as transferred, a\nfile whose writing broke is written again from its start. Access is checked again as\n`api/files/jobs/transfer` checks it. Answers 202 with the new job (its own id, followed through\n`api/files/jobs/{id}`); 404 for a job that is not one of the\ncaller's transfers; 409 `job-running` while it runs, `nothing-to-retry` when nothing failed (or it was\nstarted again already, or is too old).",
+        "description": "Starts again, as a new job, the items of an ended transfer that failed or were not reached, with the same\r\nplaces and conflict choice, for 24 hours after it ended (and while the server runs): a folder already at the\r\ntarget is gone into, a file there of the same size (and, for a move, content hash) counts as transferred, a\r\nfile whose writing broke is written again from its start. Access is checked again as\r\n`api/files/jobs/transfer` checks it. Answers 202 with the new job (its own id, followed through\r\n`api/files/jobs/{id}`); 404 for a job that is not one of the\r\ncaller's transfers; 409 `job-running` while it runs, `nothing-to-retry` when nothing failed (or it was\r\nstarted again already, or is too old).",
         "operationId": "RetryTransfer",
         "parameters": [
           {
@@ -3055,7 +3055,7 @@
           "Library"
         ],
         "summary": "The space used and free on the drive holding a library folder.",
-        "description": "`path`: the library folder shown (empty: the library's folder); a junction, a mounted folder or a link on\nits way is measured on the volume it leads to. A folder the session may not browse, or that is not there,\ngives the library's folder.`used`, `total` and `free` in bytes; `reported` false (the numbers null) when the drive or the provider\ndoesn't tell. A provider may give `used` without `total` (no limit known). Read again at most every two\nminutes.",
+        "description": "`path`: the library folder shown (empty: the library's folder); a junction, a mounted folder or a link on\r\nits way is measured on the volume it leads to. A folder the session may not browse, or that is not there,\r\ngives the library's folder.`used`, `total` and `free` in bytes; `reported` false (the numbers null) when the drive or the provider\r\ndoesn't tell. A provider may give `used` without `total` (no limit known). Read again at most every two\r\nminutes.",
         "operationId": "GetLibraryStorage",
         "parameters": [
           {
@@ -3091,7 +3091,7 @@
           "Connections"
         ],
         "summary": "The space used and free in a connection's account, as its provider reports it.",
-        "description": "`used`, `total` and `free` in bytes; `reported` false (the numbers null) when the drive or the provider\ndoesn't tell. A provider may give `used` without `total` (no limit known). Read again at most every two\nminutes.",
+        "description": "`used`, `total` and `free` in bytes; `reported` false (the numbers null) when the drive or the provider\r\ndoesn't tell. A provider may give `used` without `total` (no limit known). Read again at most every two\r\nminutes.",
         "operationId": "GetConnectionStorage",
         "parameters": [
           {
@@ -3130,7 +3130,7 @@
           "Files"
         ],
         "summary": "A file inside an EPUB book (a chapter, a style, a picture, a font), for the reader.",
-        "description": "`book` is the book's path, UTF-8 in base64url, so that the links inside the book (`../images/cover.jpg`)\nresolve under it. `entry` is the file's name in the book's zip (any case when it isn't found as\nwritten); 404 for one that isn't there, a folder, or one larger than\n64 MB. Read from the zip as asked, never unpacked; sandboxed as\nthe library's files are.",
+        "description": "`book` is the book's path, UTF-8 in base64url, so that the links inside the book (`../images/cover.jpg`)\r\nresolve under it. `entry` is the file's name in the book's zip (any case when it isn't found as\r\nwritten); 404 for one that isn't there, a folder, or one larger than\r\n64 MB. Read from the zip as asked, never unpacked; sandboxed as\r\nthe library's files are.",
         "operationId": "GetEpubEntry",
         "parameters": [
           {
@@ -3168,7 +3168,7 @@
           "Files"
         ],
         "summary": "Extracts an archive (zip, 7z, rar, tar, gz…), all of it or the entries chosen, in the background.",
-        "description": "Starts an extraction job and answers its first state (202), followed as moves and copies are\n(`GET api/files/jobs/:id`, `answer`, `cancel`). `newFolder` (default): into a new folder named after the\narchive (after its one top folder when it has one), never mixed with what is there; else straight into\n`target`, where name clashes are asked as `conflicts` says. `folders` and `files` (at most\n10000, ids of the archive's listing: its list must have been read, else 409\n`archive-reading`) choose what is extracted, each from its own name. Names leading out of the folder,\nlinks, names the system refuses, and files claiming more than `Files:Archives:MaxCompressionRatio` times\ntheir packed size are left out and listed in the result. A protected archive needs `unlock` (or\n`password`): a wrong one fails the job before anything stays. Cancelled or failed, nothing half written\nstays. At most 10 a minute per caller.",
+        "description": "Starts an extraction job and answers its first state (202), followed as moves and copies are\r\n(`GET api/files/jobs/:id`, `answer`, `cancel`). `newFolder` (default): into a new folder named after the\r\narchive (after its one top folder when it has one), never mixed with what is there; else straight into\r\n`target`, where name clashes are asked as `conflicts` says. `folders` and `files` (at most\r\n10000, ids of the archive's listing: its list must have been read, else 409\r\n`archive-reading`) choose what is extracted, each from its own name. Names leading out of the folder,\r\nlinks, names the system refuses, and files claiming more than `Files:Archives:MaxCompressionRatio` times\r\ntheir packed size are left out and listed in the result. A protected archive needs `unlock` (or\r\n`password`): a wrong one fails the job before anything stays. Cancelled or failed, nothing half written\r\nstays. At most 10 a minute per caller.",
         "operationId": "ExtractArchive",
         "requestBody": {
           "content": {
@@ -3218,7 +3218,7 @@
           "Files"
         ],
         "summary": "A link that plays a Flash movie (`.swf`) in the viewer, opening the files of its folder to it, read only.",
-        "description": "The link (`api/files/flash/{token}/{name}`, relative to the app) works for\n12 hours, and stops earlier when the account changes its password, is\ndisabled, or loses the right to view the files. 404 when the library doesn't play Flash movies\n(`Player:Flash`) or the file isn't a `.swf`.",
+        "description": "The link (`api/files/flash/{token}/{name}`, relative to the app) works for\r\n12 hours, and stops earlier when the account changes its password, is\r\ndisabled, or loses the right to view the files. 404 when the library doesn't play Flash movies\r\n(`Player:Flash`) or the file isn't a `.swf`.",
         "operationId": "CreateFlashLink",
         "requestBody": {
           "content": {
@@ -3258,7 +3258,7 @@
           "Files"
         ],
         "summary": "A file of a Flash movie's folder (the movie, its levels, music, data), for Ruffle: the token stands for the sign-in.",
-        "description": "`entry` is relative to the movie's folder; its subfolders are open, nothing above it. Answered to any\norigin (the player's frame has none) without credentials, sandboxed as the library's files are.",
+        "description": "`entry` is relative to the movie's folder; its subfolders are open, nothing above it. Answered to any\r\norigin (the player's frame has none) without credentials, sandboxed as the library's files are.",
         "operationId": "GetFlashFile",
         "parameters": [
           {
@@ -3296,7 +3296,7 @@
           "Files"
         ],
         "summary": "Server-sent events: `changed` with `{ path, origin }` (and `connection` for a connection's) each time a folder is changed through SFE; `keepAlive` with `{ state }`; `trash`; `writing` with `{ path, items }`; `task`; `ping`.",
-        "description": "Open with `EventSource`; `origin` is the `X-SFE-Tab` header of the request that changed it (a tab\nskips its own). `keepAlive` comes first, then each time keep alive's state changes: `none` (off, or\nnothing pinged), `ok`, `failing`; no folder nor error is named. `trash` (to callers with files.delete or\nfiles.deletePermanently) when something came into or left the trash: ask its count again. `writing` with\n`{ path, items: [{ name, finalName, bytesDone, bytesTotal }] }` when items being written in a folder the\ncaller sees moved on, started or ended (at most every 300 ms\nper folder, and every 3 s while some are; `name` ends with\n`.sfe-partial`, `bytesTotal` 0 when unknown, `items` empty once the last one ended). `changed` with\n`outside` true: a folder changed outside SFE (another program), told only for folders some tab watches\n(`PUT files/changes/watch`, naming the feed's `tab`). `task` with `{ id, task, path, outcome, summary,\nfinished, mine }` when a background task's run ended: to the account that started it (`mine`), and failed\nruns to callers with tasks.view; transfers are not told. `since` (the latest `finished` seen) also sends\nthose that ended since then, among the last 50 the server keeps in memory. A `ping` event\nafter 25 s without anything keeps it open; it ends after\n10 minutes and the browser opens it again. 12 at once per\ncaller (429).",
+        "description": "Open with `EventSource`; `origin` is the `X-SFE-Tab` header of the request that changed it (a tab\r\nskips its own). `keepAlive` comes first, then each time keep alive's state changes: `none` (off, or\r\nnothing pinged), `ok`, `failing`; no folder nor error is named. `trash` (to callers with files.delete or\r\nfiles.deletePermanently) when something came into or left the trash: ask its count again. `writing` with\r\n`{ path, items: [{ name, finalName, bytesDone, bytesTotal }] }` when items being written in a folder the\r\ncaller sees moved on, started or ended (at most every 300 ms\r\nper folder, and every 3 s while some are; `name` ends with\r\n`.sfe-partial`, `bytesTotal` 0 when unknown, `items` empty once the last one ended). `changed` with\r\n`outside` true: a folder changed outside SFE (another program), told only for folders some tab watches\r\n(`PUT files/changes/watch`, naming the feed's `tab`). `task` with `{ id, task, path, outcome, summary,\r\nfinished, mine }` when a background task's run ended: to the account that started it (`mine`), and failed\r\nruns to callers with tasks.view; transfers are not told. `since` (the latest `finished` seen) also sends\r\nthose that ended since then, among the last 50 the server keeps in memory. A `ping` event\r\nafter 25 s without anything keeps it open; it ends after\r\n10 minutes and the browser opens it again. 12 at once per\r\ncaller (429).",
         "operationId": "FolderChanges",
         "parameters": [
           {
@@ -3333,7 +3333,7 @@
           "Files"
         ],
         "summary": "Follows the folder a tab shows for changes made outside SFE, while the tab's feed is open.",
-        "description": "The `X-SFE-Tab` header names the tab, whose feed was opened with `?tab=` the same; `path` is the\nfolder it shows (`\"\"` the top of the library), `null` none. The folder is followed until the tab names\nanother, or its feed closes (a feed opened again needs it named again). Changes are then told as\n`changed` with `outside` true to every feed whose caller sees the folder. `watching` false: no feed of\nthis tab is open in this library, or the folder is missing or hidden.",
+        "description": "The `X-SFE-Tab` header names the tab, whose feed was opened with `?tab=` the same; `path` is the\r\nfolder it shows (`\"\"` the top of the library), `null` none. The folder is followed until the tab names\r\nanother, or its feed closes (a feed opened again needs it named again). Changes are then told as\r\n`changed` with `outside` true to every feed whose caller sees the folder. `watching` false: no feed of\r\nthis tab is open in this library, or the folder is missing or hidden.",
         "operationId": "WatchFolder",
         "requestBody": {
           "content": {
@@ -3511,7 +3511,7 @@
           "Access"
         ],
         "summary": "The first things to set up in the space, and which of them are done.",
-        "description": "Items, in order: `library` (the space's library folder is there; `server.settings`), `groups` (a group made\nby an administrator; `tenant.members`), `folders` (a folder rule; `tenant.members`), `accounts` (another\naccount in the space; `tenant.members` or `server.users`), `connection` (a connection the space can see:\nits own, one the server offers it, or the account's; `connections.library` or `connections.server`),\n`exposure` (External servers: the exposure check, `api/system/exposure`, finds nothing to fix;\n`server.settings`). Only those whose right the session holds are listed.",
+        "description": "Items, in order: `library` (the space's library folder is there; `server.settings`), `groups` (a group made\r\nby an administrator; `tenant.members`), `folders` (a folder rule; `tenant.members`), `accounts` (another\r\naccount in the space; `tenant.members` or `server.users`), `connection` (a connection the space can see:\r\nits own, one the server offers it, or the account's; `connections.library` or `connections.server`),\r\n`exposure` (External servers: the exposure check, `api/system/exposure`, finds nothing to fix;\r\n`server.settings`). Only those whose right the session holds are listed.",
         "operationId": "GetGettingStarted",
         "responses": {
           "200": {
@@ -3542,7 +3542,7 @@
           "Connections"
         ],
         "summary": "Searches the library's index of a connection's files.",
-        "description": "The search of `GET api/search` (same terms, sorts, `after` paging and `total` on the first page), on the\nlibrary's index of the connection: paths are relative to the connection's root, `path` is the folder searched\nwith everything below it. The index holds what the provider tells when listing: width, height and duration\nare mostly unknown, so `w:`, `h:`, `r:` and `d:` rarely match. `coverage` says how much of the connection the\nindex holds: `none` (not indexed in this library yet: nothing found, the first sync starts), `partial` (being\nlisted, or not synced for a while) or `complete`. Folder rules apply: hidden folders and files are in no page\nnor count. Names sort as the connection's listings sort them; files indexed before that key existed come\nafter the others, by path.",
+        "description": "The search of `GET api/search` (same terms, sorts, `after` paging and `total` on the first page), on the\r\nlibrary's index of the connection: paths are relative to the connection's root, `path` is the folder searched\r\nwith everything below it. The index holds what the provider tells when listing: width, height and duration\r\nare mostly unknown, so `w:`, `h:`, `r:` and `d:` rarely match. `coverage` says how much of the connection the\r\nindex holds: `none` (not indexed in this library yet: nothing found, the first sync starts), `partial` (being\r\nlisted, or not synced for a while) or `complete`. Folder rules apply: hidden folders and files are in no page\r\nnor count. Names sort as the connection's listings sort them; files indexed before that key existed come\r\nafter the others, by path.",
         "operationId": "SearchConnection",
         "parameters": [
           {
@@ -3653,7 +3653,7 @@
           "Index"
         ],
         "summary": "Starts indexing a folder recursively in the background.",
-        "description": "Folders excluded from scans (`Scan:ExcludedFolders`) are skipped and what the index has of them stays\nas it is; a folder excluded itself, or inside an excluded one, is refused (400).",
+        "description": "Folders excluded from scans (`Scan:ExcludedFolders`) are skipped and what the index has of them stays\r\nas it is; a folder excluded itself, or inside an excluded one, is refused (400).",
         "operationId": "StartScan",
         "requestBody": {
           "content": {
@@ -3776,7 +3776,7 @@
           "Index"
         ],
         "summary": "Removes a folder and its sub-folders from the index; the files stay on the disk.",
-        "description": "Tagged files are kept as missing files with their tags (unless relinking is off): scanning the folder\nagain gives the tags back. With `exclude=true` the folder is also added to `Scan:ExcludedFolders`, so\nthat scans of its parents skip it (not for the library root). 409 while a scan runs.",
+        "description": "Tagged files are kept as missing files with their tags (unless relinking is off): scanning the folder\r\nagain gives the tags back. With `exclude=true` the folder is also added to `Scan:ExcludedFolders`, so\r\nthat scans of its parents skip it (not for the library root). 409 while a scan runs.",
         "operationId": "RemoveFolderFromIndex",
         "parameters": [
           {
@@ -3867,7 +3867,7 @@
           "Index"
         ],
         "summary": "Keeps a folder (with its sub-folders) out of scans, trickplay or thumbnails, or lets them in again.",
-        "description": "Changes the space's `Scan:ExcludedFolders`, `Trickplay:ExcludedFolders` and\n`Thumbnails:ExcludedFolders`. A folder no longer on the disk can only be taken off them. What is already\nindexed or made stays: scans keep the folder's index rows as they are. A folder excluded through a\nlisted parent can only be let in again by taking the parent off the list (400). Answers what the folder\nis kept out of afterwards.",
+        "description": "Changes the space's `Scan:ExcludedFolders`, `Trickplay:ExcludedFolders` and\r\n`Thumbnails:ExcludedFolders`. A folder no longer on the disk can only be taken off them. What is already\r\nindexed or made stays: scans keep the folder's index rows as they are. A folder excluded through a\r\nlisted parent can only be let in again by taking the parent off the list (400). Answers what the folder\r\nis kept out of afterwards.",
         "operationId": "SetFolderExclusions",
         "requestBody": {
           "content": {
@@ -4597,7 +4597,7 @@
           "Trickplay"
         ],
         "summary": "Which of the given videos are waiting for their trickplay or being processed.",
-        "description": "Takes up to 5000 library paths; videos with nothing to do are left out of\n`files`. `running` tells whether the job is busy at all: the client may check less often when not.",
+        "description": "Takes up to 5000 library paths; videos with nothing to do are left out of\r\n`files`. `running` tells whether the job is busy at all: the client may check less often when not.",
         "operationId": "GetTrickplayStates",
         "requestBody": {
           "content": {
@@ -4650,7 +4650,7 @@
           "Trickplay"
         ],
         "summary": "Trickplay of a video: its description, or one of its sheets with `?sheet=n`.",
-        "description": "404 when the video has no trickplay yet. A video of the configured folders is then queued, ahead of the\nbackground pass, unless `queue=false` (a thumbnail preview only shows what exists). Sheets are JPEG\nimages; their URL should carry the description's `version` (e.g. `&v=`): they are cached by the browser.",
+        "description": "404 when the video has no trickplay yet. A video of the configured folders is then queued, ahead of the\r\nbackground pass, unless `queue=false` (a thumbnail preview only shows what exists). Sheets are JPEG\r\nimages; their URL should carry the description's `version` (e.g. `&v=`): they are cached by the browser.",
         "operationId": "GetTrickplay",
         "parameters": [
           {
@@ -4750,7 +4750,7 @@
           "Streaming"
         ],
         "summary": "A video converted by ffmpeg while it plays (H.264 and AAC in fragmented MP4), from `t` seconds.",
-        "description": "For browsers that can't play the file itself. The response has no length and no ranges: to seek, ask\nagain with another `t` (its times start at 0 there). `id` names the player: a new request with the same\n`id` stops its earlier stream. 503 while the server converts `Streaming:MaxStreams` videos already.",
+        "description": "For browsers that can't play the file itself. The response has no length and no ranges: to seek, ask\r\nagain with another `t` (its times start at 0 there). `id` names the player: a new request with the same\r\n`id` stops its earlier stream. 503 while the server converts `Streaming:MaxStreams` videos already.",
         "operationId": "PlayVideoStream",
         "parameters": [
           {
@@ -4826,7 +4826,7 @@
           "Tasks"
         ],
         "summary": "The background tasks with their state and last run, the schedules with their next run.",
-        "description": "Tasks: `scan`, `trickplay`, `similarVideos`, `thumbnails`. `automaticNextRun` is when a task runs by\nitself next (trickplay's periodic check), whatever the schedules. Weekly schedules follow the clock of\nthe server's `timeZone`.",
+        "description": "Tasks: `scan`, `trickplay`, `similarVideos`, `thumbnails`. `automaticNextRun` is when a task runs by\r\nitself next (trickplay's periodic check), whatever the schedules. Weekly schedules follow the clock of\r\nthe server's `timeZone`.",
         "operationId": "GetTasks",
         "responses": {
           "200": {
@@ -4910,7 +4910,7 @@
           "Tasks"
         ],
         "summary": "Stops a running task.",
-        "description": "A scan keeps what it indexed so far. Trickplay stops its pass and the player's queue (the periodic\npasses go on). Thumbnails drops the renders running and waiting. 409 when it wasn't running.",
+        "description": "A scan keeps what it indexed so far. Trickplay stops its pass and the player's queue (the periodic\r\npasses go on). Thumbnails drops the renders running and waiting. 409 when it wasn't running.",
         "operationId": "CancelTask",
         "parameters": [
           {
@@ -5464,7 +5464,7 @@
           "Files"
         ],
         "summary": "Creates an empty file.",
-        "description": "Creates the empty file `name` in the folder `path` (never over anything: 409 `file-exists` when the\nname is taken, even by an item the caller doesn't see) and indexes it. Answers the new file as listings\nshow it; 400 for a name that can't be used, 404 when the folder is not there, 409 `scan-running`\nduring a scan.",
+        "description": "Creates the empty file `name` in the folder `path` (never over anything: 409 `file-exists` when the\r\nname is taken, even by an item the caller doesn't see) and indexes it. Answers the new file as listings\r\nshow it; 400 for a name that can't be used, 404 when the folder is not there, 409 `scan-running`\r\nduring a scan.",
         "operationId": "CreateFile",
         "requestBody": {
           "content": {
@@ -5514,7 +5514,7 @@
           "Files"
         ],
         "summary": "Creates a folder.",
-        "description": "Creates the folder `name` in the folder `path`, and indexes it at once when its parent is indexed.\nAnswers the new folder as listings show it; 400 for a name that can't be used (with the reason), 404\nwhen the folder `path` is not there, 409 `file-exists` when something of that name is (even one the\ncaller doesn't see), 409 `scan-running` while a scan runs over the folder.",
+        "description": "Creates the folder `name` in the folder `path`, and indexes it at once when its parent is indexed.\r\nAnswers the new folder as listings show it; 400 for a name that can't be used (with the reason), 404\r\nwhen the folder `path` is not there, 409 `file-exists` when something of that name is (even one the\r\ncaller doesn't see), 409 `scan-running` while a scan runs over the folder.",
         "operationId": "CreateFolder",
         "requestBody": {
           "content": {
@@ -5564,7 +5564,7 @@
           "Files"
         ],
         "summary": "Renames a file or folder, in its folder.",
-        "description": "Renames `path` to `name` in the same folder. A case-only change (`photo.jpg` → `Photo.jpg`) is allowed\non Windows. What SFE keeps by path follows: the index (tags), folder access rules, quick links, settings\nnaming folders, schedules, thumbnails and trickplay. A folder can be renamed only by someone who may\nrename everywhere below it. Answers the renamed item; 400 for a name that can't be used, 404, 403, 409\n`file-exists`, `scan-running` or `folder-rules` (rules are set where the folder would go),\n500 when the disk refuses (a file in use, no write access).",
+        "description": "Renames `path` to `name` in the same folder. A case-only change (`photo.jpg` → `Photo.jpg`) is allowed\r\non Windows. What SFE keeps by path follows: the index (tags), folder access rules, quick links, settings\r\nnaming folders, schedules, thumbnails and trickplay. A folder can be renamed only by someone who may\r\nrename everywhere below it. Answers the renamed item; 400 for a name that can't be used, 404, 403, 409\r\n`file-exists`, `scan-running` or `folder-rules` (rules are set where the folder would go),\r\n500 when the disk refuses (a file in use, no write access).",
         "operationId": "RenameItem",
         "requestBody": {
           "content": {
@@ -5614,7 +5614,7 @@
           "Files"
         ],
         "summary": "Deletes files and folders, to the trash or for good.",
-        "description": "Deletes each of `paths` (at most 1000): to the space's trash, or for good with `permanent`\n(always when `Files:DeletePermanently` is on, which then needs `files.deletePermanently`). A link is\ndeleted as a link. Answers 200 with a result per path: `done` (with `trashId` when it went to the\ntrash), `notFound` (also what the caller doesn't see), `forbidden`, `scanRunning`, `trashUnavailable` (a\nfolder with links on another drive than the trash: delete it permanently instead), `failed` (in use, no\nwrite access), with a message.",
+        "description": "Deletes each of `paths` (at most 1000): to the space's trash, or for good with `permanent`\r\n(always when `Files:DeletePermanently` is on, which then needs `files.deletePermanently`). A link is\r\ndeleted as a link. Answers 200 with a result per path: `done` (with `trashId` when it went to the\r\ntrash), `notFound` (also what the caller doesn't see), `forbidden`, `scanRunning`, `trashUnavailable` (a\r\nfolder with links on another drive than the trash: delete it permanently instead), `failed` (in use, no\r\nwrite access), with a message.",
         "operationId": "DeleteItems",
         "requestBody": {
           "content": {
@@ -5699,7 +5699,7 @@
           "Files"
         ],
         "summary": "Moves or copies files and folders, in the background.",
-        "description": "Starts a job and answers its first state (202). `conflicts` says what to do when the target holds an\nitem of the same name: `ask` (the job waits: `GET` shows the `conflict`, `POST /answer` replies),\n`replace` (needs the right to delete there: the replaced item goes to the trash), `skip`, `keepBoth`\n(` (2)` added), `merge` (a folder meeting a folder goes into it, each name they share asked; other\nclashes asked; the result has `merged`). Moves keep tags, folder rules (`keepAccess` pins each\ngroup's current access), quick links and caches; copies never follow links, leave out folders the caller\nmay not see, and get the tags of their originals with `keepTags`. Results per item in `results`.",
+        "description": "Starts a job and answers its first state (202). `conflicts` says what to do when the target holds an\r\nitem of the same name: `ask` (the job waits: `GET` shows the `conflict`, `POST /answer` replies),\r\n`replace` (needs the right to delete there: the replaced item goes to the trash), `skip`, `keepBoth`\r\n(` (2)` added), `merge` (a folder meeting a folder goes into it, each name they share asked; other\r\nclashes asked; the result has `merged`). Moves keep tags, folder rules (`keepAccess` pins each\r\ngroup's current access), quick links and caches; copies never follow links, leave out folders the caller\r\nmay not see, and get the tags of their originals with `keepTags`. Results per item in `results`.",
         "operationId": "StartFileJob",
         "requestBody": {
           "content": {
@@ -5777,7 +5777,7 @@
           "Files"
         ],
         "summary": "Compresses files and folders into one zip in a folder of the library, in the background.",
-        "description": "Starts a compression job and answers its first state (202), followed as moves and copies are. `paths` (1\nto 10,000), `target` the folder the zip goes into, `name` (`.zip` added; default: the\nonly item's name, else their folder's), `level` 0 (stored) to 9 (default 6), `skipCompressed` (default\ntrue: pictures, videos, archives… stored whatever the level), `password` (AES-256; the names stay\nreadable). What the caller may not see is left out silently, links and folders they may not download are\nnamed in `SFE - left out.txt`. One compression at a time on the server\n(`Files:Archives:CompressJobs`). A name taken in the target is asked as `conflicts` says. Its result\ntells the ratio achieved.",
+        "description": "Starts a compression job and answers its first state (202), followed as moves and copies are. `paths` (1\r\nto 10,000), `target` the folder the zip goes into, `name` (`.zip` added; default: the\r\nonly item's name, else their folder's), `level` 0 (stored) to 9 (default 6), `skipCompressed` (default\r\ntrue: pictures, videos, archives… stored whatever the level), `password` (AES-256; the names stay\r\nreadable). What the caller may not see is left out silently, links and folders they may not download are\r\nnamed in `SFE - left out.txt`. One compression at a time on the server\r\n(`Files:Archives:CompressJobs`). A name taken in the target is asked as `conflicts` says. Its result\r\ntells the ratio achieved.",
         "operationId": "CompressFiles",
         "requestBody": {
           "content": {
@@ -6061,7 +6061,7 @@
           "Files"
         ],
         "summary": "Puts a file or folder of the trash back where it was.",
-        "description": "Back with the tags of its files and a folder's access rules; its folder is made again if it is gone, and\n` (2)` is added to the name when it is taken there. Answers the restored item; 404, 409\n`scan-running`, 500 when the disk refuses.",
+        "description": "Back with the tags of its files and a folder's access rules; its folder is made again if it is gone, and\r\n` (2)` is added to the name when it is taken there. Answers the restored item; 404, 409\r\n`scan-running`, 500 when the disk refuses.",
         "operationId": "RestoreFromTrash",
         "parameters": [
           {
@@ -6164,7 +6164,7 @@
           "Sync jobs"
         ],
         "summary": "Saves a sync job.",
-        "description": "`source` and `target`: a `connection` (null: the library) and a folder `path` there (empty: the root), not one\ninside the other. `mode`: `copy` (new and changed files copied, nothing deleted) or `mirror` (also deletes\nat the target what the source no longer has, to its trash, after the walk). `exclusions`: name patterns left\nout at both sides (`*`, `?`, `**`; with a `/`, a path from the job's folders). `deleteLimitPercent` (1–100,\ndefault 50, from 10 files on) and `deleteLimitCount`: past them a mirror run deletes nothing. A target\nconnection without a trash (WebDAV, SFTP, FTP…) needs `forGoodAllowed`: the files the job replaces or deletes\nthere are gone for good. A connection the caller may not use answers 404, one it only reads 403 as a target,\n409 when it cannot be opened (sign in again). Changing a job's folders forgets what it wrote (the next run\ncompares the files again, taking those already the same as its own); any change forgets its dry run.",
+        "description": "`source` and `target`: a `connection` (null: the library) and a folder `path` there (empty: the root), not one\r\ninside the other. `mode`: `copy` (new and changed files copied, nothing deleted) or `mirror` (also deletes\r\nat the target what the source no longer has, to its trash, after the walk). `exclusions`: name patterns left\r\nout at both sides (`*`, `?`, `**`; with a `/`, a path from the job's folders). `deleteLimitPercent` (1–100,\r\ndefault 50, from 10 files on) and `deleteLimitCount`: past them a mirror run deletes nothing. A target\r\nconnection without a trash (WebDAV, SFTP, FTP…) needs `forGoodAllowed`: the files the job replaces or deletes\r\nthere are gone for good. A connection the caller may not use answers 404, one it only reads 403 as a target,\r\n409 when it cannot be opened (sign in again). Changing a job's folders forgets what it wrote (the next run\r\ncompares the files again, taking those already the same as its own); any change forgets its dry run.",
         "operationId": "CreateSyncJob",
         "requestBody": {
           "content": {
@@ -6237,7 +6237,7 @@
           "Sync jobs"
         ],
         "summary": "Changes a sync job (409 while it runs).",
-        "description": "`source` and `target`: a `connection` (null: the library) and a folder `path` there (empty: the root), not one\ninside the other. `mode`: `copy` (new and changed files copied, nothing deleted) or `mirror` (also deletes\nat the target what the source no longer has, to its trash, after the walk). `exclusions`: name patterns left\nout at both sides (`*`, `?`, `**`; with a `/`, a path from the job's folders). `deleteLimitPercent` (1–100,\ndefault 50, from 10 files on) and `deleteLimitCount`: past them a mirror run deletes nothing. A target\nconnection without a trash (WebDAV, SFTP, FTP…) needs `forGoodAllowed`: the files the job replaces or deletes\nthere are gone for good. A connection the caller may not use answers 404, one it only reads 403 as a target,\n409 when it cannot be opened (sign in again). Changing a job's folders forgets what it wrote (the next run\ncompares the files again, taking those already the same as its own); any change forgets its dry run.",
+        "description": "`source` and `target`: a `connection` (null: the library) and a folder `path` there (empty: the root), not one\r\ninside the other. `mode`: `copy` (new and changed files copied, nothing deleted) or `mirror` (also deletes\r\nat the target what the source no longer has, to its trash, after the walk). `exclusions`: name patterns left\r\nout at both sides (`*`, `?`, `**`; with a `/`, a path from the job's folders). `deleteLimitPercent` (1–100,\r\ndefault 50, from 10 files on) and `deleteLimitCount`: past them a mirror run deletes nothing. A target\r\nconnection without a trash (WebDAV, SFTP, FTP…) needs `forGoodAllowed`: the files the job replaces or deletes\r\nthere are gone for good. A connection the caller may not use answers 404, one it only reads 403 as a target,\r\n409 when it cannot be opened (sign in again). Changing a job's folders forgets what it wrote (the next run\r\ncompares the files again, taking those already the same as its own); any change forgets its dry run.",
         "operationId": "UpdateSyncJob",
         "parameters": [
           {
@@ -6315,7 +6315,7 @@
           "Sync jobs"
         ],
         "summary": "Runs a sync job now, in the background.",
-        "description": "Starts a run in the background (202 with the job and its `run`, followed through `api/sync-jobs/{id}`): the\nsource walked folder by folder; a file missing at the target is copied, one changed at the source since the job\nwrote it is replaced (the old one to the target's trash), one changed at the target since is left alone and\ncounted as a conflict, one already the same (size, and content hash when both sides give the same kind) is\ntaken as the job's. Files are verified as transfers verify them. A mirror then deletes what the source no longer\nhas, unless a source folder could not be read or a guard holds the deletes (the source empty while the last run\nsaw files, more than the job's limits): `allowDeletes` lets them go past the guards. `dryRun` writes nothing\nand lists what the run would do (`api/sync-jobs/{id}/dry-run`). The places are checked again as the job is\nsaved; 409 while it runs already. Its end is in the task history (task `sync`) and the job's `lastSummary`\n(a dry run's with its list).",
+        "description": "Starts a run in the background (202 with the job and its `run`, followed through `api/sync-jobs/{id}`): the\r\nsource walked folder by folder; a file missing at the target is copied, one changed at the source since the job\r\nwrote it is replaced (the old one to the target's trash), one changed at the target since is left alone and\r\ncounted as a conflict, one already the same (size, and content hash when both sides give the same kind) is\r\ntaken as the job's. Files are verified as transfers verify them. A mirror then deletes what the source no longer\r\nhas, unless a source folder could not be read or a guard holds the deletes (the source empty while the last run\r\nsaw files, more than the job's limits): `allowDeletes` lets them go past the guards. `dryRun` writes nothing\r\nand lists what the run would do (`api/sync-jobs/{id}/dry-run`). The places are checked again as the job is\r\nsaved; 409 while it runs already. Its end is in the task history (task `sync`) and the job's `lastSummary`\r\n(a dry run's with its list).",
         "operationId": "RunSyncJob",
         "parameters": [
           {
@@ -6512,7 +6512,7 @@
           "Files"
         ],
         "summary": "Starts an upload.",
-        "description": "Checks the folder, the name (a path below the folder for a folder upload: its folders are made at the\nfinish), the size (`Files:Uploads:MaxFileSizeMegabytes`, the free space kept) and answers the upload\n(201) with its `id`. Then `PUT /<id>?offset=` sends the bytes in chunks of at most\n16 MB, and `POST /<id>/finish` puts the file in the folder.",
+        "description": "Checks the folder, the name (a path below the folder for a folder upload: its folders are made at the\r\nfinish), the size (`Files:Uploads:MaxFileSizeMegabytes`, the free space kept) and answers the upload\r\n(201) with its `id`. Then `PUT /<id>?offset=` sends the bytes in chunks of at most\r\n16 MB, and `POST /<id>/finish` puts the file in the folder.",
         "operationId": "StartUpload",
         "requestBody": {
           "content": {
@@ -6638,7 +6638,7 @@
           "Files"
         ],
         "summary": "Appends a chunk (the body) at `offset`.",
-        "description": "`offset` must be the bytes the server has: another one answers 409 with the upload, to resend from\nthere (a reply lost on the way). A chunk passing the size, or 16 MB,\nis refused (400). With `Content-Digest: sha-256=:…:` (RFC 9530) the bytes are checked against it\nbefore they count: a chunk that doesn't match is dropped (400 `chunk-digest`), send it again; a digest\nthat can't be read is refused (400). Answers the upload.",
+        "description": "`offset` must be the bytes the server has: another one answers 409 with the upload, to resend from\r\nthere (a reply lost on the way). A chunk passing the size, or 16 MB,\r\nis refused (400). With `Content-Digest: sha-256=:…:` (RFC 9530) the bytes are checked against it\r\nbefore they count: a chunk that doesn't match is dropped (400 `chunk-digest`), send it again; a digest\r\nthat can't be read is refused (400). Answers the upload.",
         "operationId": "SendUploadChunk",
         "parameters": [
           {
@@ -6734,7 +6734,7 @@
           "Files"
         ],
         "summary": "Puts a fully sent upload into its folder.",
-        "description": "`conflicts` says what to do when the name is taken: `ask` (409 `file-exists`, to ask and\nfinish again), `replace` (the file there goes to the trash; needs the right to delete there), `skip`\n(the upload is removed, 204), `keepBoth` (` (2)` added). Answers the new file as listings show it.",
+        "description": "`conflicts` says what to do when the name is taken: `ask` (409 `file-exists`, to ask and\r\nfinish again), `replace` (the file there goes to the trash; needs the right to delete there), `skip`\r\n(the upload is removed, 204), `keepBoth` (` (2)` added). Answers the new file as listings show it.",
         "operationId": "FinishUpload",
         "parameters": [
           {
@@ -6804,7 +6804,7 @@
           "Files"
         ],
         "summary": "Names the files and folders of a zip; answers the link that downloads it.",
-        "description": "At most 10,000 items. Each must be seen, openable and downloadable; a folder brings\neverything in it. The link works once, for the caller, within 2\nminutes. 429 when the caller already downloads 2 zips; 400 when the space's\n`Files:MaxArchiveMegabytes` is smaller than what the index knows of them.",
+        "description": "At most 10,000 items. Each must be seen, openable and downloadable; a folder brings\r\neverything in it. The link works once, for the caller, within 2\r\nminutes. 429 when the caller already downloads 2 zips; 400 when the space's\r\n`Files:MaxArchiveMegabytes` is smaller than what the index knows of them.",
         "operationId": "CreateArchive",
         "requestBody": {
           "content": {
@@ -6854,7 +6854,7 @@
           "Files"
         ],
         "summary": "Downloads a zip named by CreateArchive (once).",
-        "description": "Written while it is sent (no size known in advance). Links are not followed; folders the caller doesn't\nsee are left out; links, unreadable files and folders the caller may not download are listed in\n“SFE - left out.txt” inside the zip. A zip passing `Files:MaxArchiveMegabytes` (the index was\nbehind) is cut off: the download fails.",
+        "description": "Written while it is sent (no size known in advance). Links are not followed; folders the caller doesn't\r\nsee are left out; links, unreadable files and folders the caller may not download are listed in\r\n“SFE - left out.txt” inside the zip. A zip passing `Files:MaxArchiveMegabytes` (the index was\r\nbehind) is cut off: the download fails.",
         "operationId": "DownloadArchive",
         "parameters": [
           {
@@ -6961,7 +6961,7 @@
           "Files"
         ],
         "summary": "Counts a folder's files, folders and bytes on the disk, in the background.",
-        "description": "Answers the job, followed with `GET jobs/<id>`. Links are not followed; at most\n2,000,000 entries (`capped`). One count per caller at a time: a new one stops\nthe previous.",
+        "description": "Answers the job, followed with `GET jobs/<id>`. Links are not followed; at most\r\n2,000,000 entries (`capped`). One count per caller at a time: a new one stops\r\nthe previous.",
         "operationId": "CountFolder",
         "requestBody": {
           "content": {
@@ -7112,7 +7112,7 @@
           "Files"
         ],
         "summary": "A file's content as text, with its encoding, line ending, version and what the caller may do with it.",
-        "description": "At most 10 MB: larger files answer 413 (`too-large`), files that aren't\ntext 415 (`not-text`). A byte order mark gives the encoding; otherwise valid UTF-8 is UTF-8 and\nanything else windows-1252; `encoding` (`utf-8`, `windows-1252`, `utf-16le`, `utf-16be`) reads it\notherwise (Reopen with encoding). `access` says whether the caller may save over it, save a copy or\ndownload it.",
+        "description": "At most 10 MB: larger files answer 413 (`too-large`), files that aren't\r\ntext 415 (`not-text`). A byte order mark gives the encoding; otherwise valid UTF-8 is UTF-8 and\r\nanything else windows-1252; `encoding` (`utf-8`, `windows-1252`, `utf-16le`, `utf-16be`) reads it\r\notherwise (Reopen with encoding). `access` says whether the caller may save over it, save a copy or\r\ndownload it.",
         "operationId": "GetTextFile",
         "parameters": [
           {
@@ -7156,7 +7156,7 @@
           "Files"
         ],
         "summary": "Saves text over a file, as an OS text editor does.",
-        "description": "Needs `If-Match` with the version the editor started from (`*`: whatever is there now): 428\n(`version-required`) without it, 412 (`file-changed`) when the file changed meanwhile. The text is\nwritten in `encoding` with `lineEnding` (`lf`, `crlf`, `cr`); characters the encoding can't hold answer\n422 (`not-encodable`, with `characters`). The previous version goes to the trash at the first save\nof an editing `session` (not in a space that always deletes for good); the file keeps its tags. 409 for\na link (`file-is-link`), a read-only file (`read-only`) or a scan running\n(`scan-running`). Answers the new version (also the ETag).",
+        "description": "Needs `If-Match` with the version the editor started from (`*`: whatever is there now): 428\r\n(`version-required`) without it, 412 (`file-changed`) when the file changed meanwhile. The text is\r\nwritten in `encoding` with `lineEnding` (`lf`, `crlf`, `cr`); characters the encoding can't hold answer\r\n422 (`not-encodable`, with `characters`). The previous version goes to the trash at the first save\r\nof an editing `session` (not in a space that always deletes for good); the file keeps its tags. 409 for\r\na link (`file-is-link`), a read-only file (`read-only`) or a scan running\r\n(`scan-running`). Answers the new version (also the ETag).",
         "operationId": "SaveTextFile",
         "parameters": [
           {
@@ -7214,7 +7214,7 @@
           "Files"
         ],
         "summary": "Saves text as a new file.",
-        "description": "Creates the file `name` in the folder `path` with the text in `encoding` and `lineEnding`, never over\nanything (409 `file-exists`, even for an item the caller doesn't see). Answers the new\nfile as listings show it; 400 for a name that can't be used, 422 (`not-encodable`) as when saving.",
+        "description": "Creates the file `name` in the folder `path` with the text in `encoding` and `lineEnding`, never over\r\nanything (409 `file-exists`, even for an item the caller doesn't see). Answers the new\r\nfile as listings show it; 400 for a name that can't be used, 422 (`not-encodable`) as when saving.",
         "operationId": "SaveTextCopy",
         "requestBody": {
           "content": {
@@ -7264,7 +7264,7 @@
           "Files"
         ],
         "summary": "A part of a text file of any size, at whole lines: large files and logs.",
-        "description": "About `length` bytes (default 256 KB, at most 1024 KB) from `offset`, or\nthe last ones without an offset (`offset=-1`): cut after the first and the last line break, so that\n`end` is where the next part starts. Decoded as the whole file would be, or in `encoding`. 415\n(`not-text`) for a binary file.",
+        "description": "About `length` bytes (default 256 KB, at most 1024 KB) from `offset`, or\r\nthe last ones without an offset (`offset=-1`): cut after the first and the last line break, so that\r\n`end` is where the next part starts. Decoded as the whole file would be, or in `encoding`. 415\r\n(`not-text`) for a binary file.",
         "operationId": "GetTextPart",
         "parameters": [
           {
@@ -7334,7 +7334,7 @@
           "Files"
         ],
         "summary": "The version of a text file now: has it changed since it was opened?",
-        "description": "Read only when its size or time differ from those of `known` (the version the viewer has). Files over\n10 MB have no version (null): only their size and time.",
+        "description": "Read only when its size or time differ from those of `known` (the version the viewer has). Files over\r\n10 MB have no version (null): only their size and time.",
         "operationId": "GetTextVersion",
         "parameters": [
           {
@@ -7380,7 +7380,7 @@
           "Files"
         ],
         "summary": "The video a subtitle file belongs to: next to it, named as it is without its language marks.",
-        "description": "`Film.en.forced.srt` belongs to `Film.en.forced`, `Film.en` or `Film` with one of the library's video\nextensions, in that order. `path` is null when there is none, or none the caller may see. A few file\nchecks, not a listing of the folder.",
+        "description": "`Film.en.forced.srt` belongs to `Film.en.forced`, `Film.en` or `Film` with one of the library's video\r\nextensions, in that order. `path` is null when there is none, or none the caller may see. A few file\r\nchecks, not a listing of the folder.",
         "operationId": "GetSubtitleVideo",
         "parameters": [
           {
@@ -7419,7 +7419,7 @@
           "Files"
         ],
         "summary": "The previous versions of a file, kept in the trash when it was saved over.",
-        "description": "The copies of the file's content kept in the trash before it was saved over (text editor, picture editor),\nnewest first: `deletedAt` is when it was saved over, `deletedBy` who saved it. `restoreOver`,\n`restoreCopy` and `download` say what the caller may do with them. A version follows its file when it is\nrenamed or moved in SFE; it is purged with the trash.",
+        "description": "The copies of the file's content kept in the trash before it was saved over (text editor, picture editor),\r\nnewest first: `deletedAt` is when it was saved over, `deletedBy` who saved it. `restoreOver`,\r\n`restoreCopy` and `download` say what the caller may do with them. A version follows its file when it is\r\nrenamed or moved in SFE; it is purged with the trash.",
         "operationId": "ListFileVersions",
         "parameters": [
           {
@@ -7539,7 +7539,7 @@
           "Files"
         ],
         "summary": "Puts a previous version in place of its file; the content it had becomes a version.",
-        "description": "Puts the version in place of the file, swapped in whole: the content the file has first becomes a version\nitself (`trashId`), the version restored leaves the list. The file keeps its tags. Needs the rights of\nsaving over the file (files.delete at it and its folder, files.createFiles in its folder), in a space that\nkeeps deleted files in the trash. 409 `scan-running` while a scan works there.",
+        "description": "Puts the version in place of the file, swapped in whole: the content the file has first becomes a version\r\nitself (`trashId`), the version restored leaves the list. The file keeps its tags. Needs the rights of\r\nsaving over the file (files.delete at it and its folder, files.createFiles in its folder), in a space that\r\nkeeps deleted files in the trash. 409 `scan-running` while a scan works there.",
         "operationId": "RestoreFileVersion",
         "parameters": [
           {
@@ -7582,7 +7582,7 @@
           "Files"
         ],
         "summary": "A folder of an archive (zip, 7z, rar, tar), in pages: its folders first, then its files, by name.",
-        "description": "`folder` is a folder's id (from a previous answer; the root without it) or `at` its path inside the\narchive. The first question about an archive reads its list once, in the background: 202 with the\nentries read so far until it is ready (ask again). `after` is the previous page's `next`; `limit` at\nmost 1000 (default 200). An archive not read yet starts its read,\n30 a minute per caller at most (429 past it). 409 (`not-explorable`)\nfor a file that isn't an archive SFE explores (one file compressed alone, a compressed tar over\n`Files:Archives:MaxCompressedTarMegabytes`, a name its bytes deny); 422 (`archive-unreadable`) when it\ncan't be read now. `complete` false: the list stopped (`stopped` says why).",
+        "description": "`folder` is a folder's id (from a previous answer; the root without it) or `at` its path inside the\r\narchive. The first question about an archive reads its list once, in the background: 202 with the\r\nentries read so far until it is ready (ask again). `after` is the previous page's `next`; `limit` at\r\nmost 1000 (default 200). An archive not read yet starts its read,\r\n30 a minute per caller at most (429 past it). 409 (`not-explorable`)\r\nfor a file that isn't an archive SFE explores (one file compressed alone, a compressed tar over\r\n`Files:Archives:MaxCompressedTarMegabytes`, a name its bytes deny); 422 (`archive-unreadable`) when it\r\ncan't be read now. `complete` false: the list stopped (`stopped` says why).",
         "operationId": "ExploreArchive",
         "parameters": [
           {
@@ -7676,7 +7676,7 @@
           "Files"
         ],
         "summary": "Folders and files of an archive, or of one of its folders, whose name holds a text (any case).",
-        "description": "`q` (at least 2 characters) is looked for in the names of the whole archive, the catalog\nlooked through for 1000 ms at most per request: a page may hold fewer than `limit`\n(default 100, at most 1000) and still have a `next` (ask again with `after`). Each\nitem has `where`, the path of its folder. With `folder` (a folder's id), only what is right inside that\nfolder, in its order (folders first, by name), without `where`. 202 while the list is read, as for\n`GET explore`.",
+        "description": "`q` (at least 2 characters) is looked for in the names of the whole archive, the catalog\r\nlooked through for 1000 ms at most per request: a page may hold fewer than `limit`\r\n(default 100, at most 1000) and still have a `next` (ask again with `after`). Each\r\nitem has `where`, the path of its folder. With `folder` (a folder's id), only what is right inside that\r\nfolder, in its order (folders first, by name), without `where`. 202 while the list is read, as for\r\n`GET explore`.",
         "operationId": "SearchArchive",
         "parameters": [
           {
@@ -7770,7 +7770,7 @@
           "Files"
         ],
         "summary": "One file inside an archive, decompressed as it is read: for the viewer, or downloaded.",
-        "description": "`archive` is the archive's path, UTF-8 in base64url; `id` the entry's id in its listing; `name` its name\n(the browser's file name). Sandboxed as the library's files are, inline only for what the browser shows\nsafely (pictures, audio, video, plain text), downloaded otherwise or with `download=true`. Larger than\n`Files:Archives:MaxPreviewMegabytes` only with `download=true` (413 `too-large` otherwise). An\nentry claiming more than `Files:Archives:MaxCompressionRatio` times its packed size is refused (422);\none that would unpack more than `Files:Archives:MaxSkippedMegabytes` of the files before it (a solid 7z\nor rar, a compressed tar) too (413 `too-large`: extract it). Its data is held to the size the\narchive declares: more or less is a broken archive, and the download is cut off. `unlock` (from\n`unlock`) opens an encrypted entry, or any of an archive whose list is encrypted.",
+        "description": "`archive` is the archive's path, UTF-8 in base64url; `id` the entry's id in its listing; `name` its name\r\n(the browser's file name). Sandboxed as the library's files are, inline only for what the browser shows\r\nsafely (pictures, audio, video, plain text), downloaded otherwise or with `download=true`. Larger than\r\n`Files:Archives:MaxPreviewMegabytes` only with `download=true` (413 `too-large` otherwise). An\r\nentry claiming more than `Files:Archives:MaxCompressionRatio` times its packed size is refused (422);\r\none that would unpack more than `Files:Archives:MaxSkippedMegabytes` of the files before it (a solid 7z\r\nor rar, a compressed tar) too (413 `too-large`: extract it). Its data is held to the size the\r\narchive declares: more or less is a broken archive, and the download is cut off. `unlock` (from\r\n`unlock`) opens an encrypted entry, or any of an archive whose list is encrypted.",
         "operationId": "GetArchiveEntry",
         "parameters": [
           {
@@ -7832,7 +7832,7 @@
           "Files"
         ],
         "summary": "One file inside an archive by its path in the archive, as `entry/{archive}/{id}/{name}` serves it.",
-        "description": "`at` is the file's path inside the archive (folders separated by `/`; as written, else in any case): the\naddress the links and pictures of a document of the archive lead to. The same rights, checks and answers\nas by id.",
+        "description": "`at` is the file's path inside the archive (folders separated by `/`; as written, else in any case): the\r\naddress the links and pictures of a document of the archive lead to. The same rights, checks and answers\r\nas by id.",
         "operationId": "GetArchiveEntryAt",
         "parameters": [
           {
@@ -7884,7 +7884,7 @@
           "Files"
         ],
         "summary": "A text file inside an archive, decoded as `GET api/files/text` decodes a library file; read only.",
-        "description": "`id` is the entry's id in the archive's listing (or `at` its path in the archive); `encoding` reads it\nin that encoding rather than the one it seems to have. Up to 10 MB\n(413 `too-large`: download it); 415 `not-text` when it isn't text. `access`\nallows nothing: an entry is never saved over. The same checks as `GET explore/entry` (password,\ncompression ratio, files before it in a solid block).",
+        "description": "`id` is the entry's id in the archive's listing (or `at` its path in the archive); `encoding` reads it\r\nin that encoding rather than the one it seems to have. Up to 10 MB\r\n(413 `too-large`: download it); 415 `not-text` when it isn't text. `access`\r\nallows nothing: an entry is never saved over. The same checks as `GET explore/entry` (password,\r\ncompression ratio, files before it in a solid block).",
         "operationId": "GetArchiveEntryText",
         "parameters": [
           {
@@ -7956,7 +7956,7 @@
           "Files"
         ],
         "summary": "Tries a password on an archive; answers an unlock for the requests that need it.",
-        "description": "Checked on the archive itself: its encrypted list (7z, rar), else its smallest encrypted file read\nthrough (its checks and authentication). 422 (`wrong-password`) for a wrong one, 409\n(`not-protected`) for an archive that has nothing encrypted, 202 while its list is still being\nread. At most 10 a minute per caller (429). The password stays in the\nserver's memory only, behind the unlock: never logged, never answered; the unlock serves its caller\nonly, for this archive as it is, until 15 minutes unused or a sign-out.",
+        "description": "Checked on the archive itself: its encrypted list (7z, rar), else its smallest encrypted file read\r\nthrough (its checks and authentication). 422 (`wrong-password`) for a wrong one, 409\r\n(`not-protected`) for an archive that has nothing encrypted, 202 while its list is still being\r\nread. At most 10 a minute per caller (429). The password stays in the\r\nserver's memory only, behind the unlock: never logged, never answered; the unlock serves its caller\r\nonly, for this archive as it is, until 15 minutes unused or a sign-out.",
         "operationId": "UnlockArchive",
         "requestBody": {
           "content": {
@@ -8006,7 +8006,7 @@
           "Settings"
         ],
         "summary": "Settings of a level, with the values in effect and, for each, where it comes from and whether it can be changed.",
-        "description": "`level` is `server` (the server settings page, over the configuration files: server administrators) or\n`tenant` (the library's settings, over the server's). Without it: `server` for server administrators,\n`tenant` otherwise. The library root, the database, ffmpeg and the system commands are only set in the\nconfiguration files.",
+        "description": "`level` is `server` (the server settings page, over the configuration files: server administrators) or\r\n`tenant` (the library's settings, over the server's). Without it: `server` for server administrators,\r\n`tenant` otherwise. The library root, the database, ffmpeg and the system commands are only set in the\r\nconfiguration files.",
         "operationId": "GetSettings",
         "parameters": [
           {
@@ -8052,7 +8052,7 @@
           "Settings"
         ],
         "summary": "Saves the settings of a level; they apply right away.",
-        "description": "`level` is `server` (the server settings page, over the configuration files: server administrators) or\n`tenant` (the library's settings, over the server's). Without it: `server` for server administrators,\n`tenant` otherwise. The library root, the database, ffmpeg and the system commands are only set in the\nconfiguration files.\nOnly the settings the level may change are kept, when they differ from what it inherits. Changing\none it may not change (locked above, outside its scope, or without the section's right) is a\nvalidation error.",
+        "description": "`level` is `server` (the server settings page, over the configuration files: server administrators) or\r\n`tenant` (the library's settings, over the server's). Without it: `server` for server administrators,\r\n`tenant` otherwise. The library root, the database, ffmpeg and the system commands are only set in the\r\nconfiguration files.\r\nOnly the settings the level may change are kept, when they differ from what it inherits. Changing\r\none it may not change (locked above, outside its scope, or without the section's right) is a\r\nvalidation error.",
         "operationId": "SaveSettings",
         "parameters": [
           {
@@ -8118,7 +8118,7 @@
           "Settings"
         ],
         "summary": "Saves only the settings sent (and lock changes) at a level; the others keep what the level has.",
-        "description": "`level` is `server` (the server settings page, over the configuration files: server administrators) or\n`tenant` (the library's settings, over the server's). Without it: `server` for server administrators,\n`tenant` otherwise. The library root, the database, ffmpeg and the system commands are only set in the\nconfiguration files.\n`values` maps setting keys (`player.seekSeconds`) to their new value; one equal to what the level\ninherits follows the levels above again. `lock` / `unlock` list the settings this level starts or\nstops locking for the levels below. The values are checked with those in effect; nothing is saved\nwhen one is refused.",
+        "description": "`level` is `server` (the server settings page, over the configuration files: server administrators) or\r\n`tenant` (the library's settings, over the server's). Without it: `server` for server administrators,\r\n`tenant` otherwise. The library root, the database, ffmpeg and the system commands are only set in the\r\nconfiguration files.\r\n`values` maps setting keys (`player.seekSeconds`) to their new value; one equal to what the level\r\ninherits follows the levels above again. `lock` / `unlock` list the settings this level starts or\r\nstops locking for the levels below. The values are checked with those in effect; nothing is saved\r\nwhen one is refused.",
         "operationId": "SaveSettingChanges",
         "parameters": [
           {
@@ -8184,7 +8184,7 @@
           "Settings"
         ],
         "summary": "Forgets a level's values: the levels above apply again.",
-        "description": "`level` is `server` (the server settings page, over the configuration files: server administrators) or\n`tenant` (the library's settings, over the server's). Without it: `server` for server administrators,\n`tenant` otherwise. The library root, the database, ffmpeg and the system commands are only set in the\nconfiguration files.",
+        "description": "`level` is `server` (the server settings page, over the configuration files: server administrators) or\r\n`tenant` (the library's settings, over the server's). Without it: `server` for server administrators,\r\n`tenant` otherwise. The library root, the database, ffmpeg and the system commands are only set in the\r\nconfiguration files.",
         "operationId": "ResetSettings",
         "parameters": [
           {
@@ -8232,7 +8232,7 @@
           "Settings"
         ],
         "summary": "Locks settings at a level: the levels below (libraries, users) cannot change them.",
-        "description": "`level` is `server` (the server settings page, over the configuration files: server administrators) or\n`tenant` (the library's settings, over the server's). Without it: `server` for server administrators,\n`tenant` otherwise. The library root, the database, ffmpeg and the system commands are only set in the\nconfiguration files.",
+        "description": "`level` is `server` (the server settings page, over the configuration files: server administrators) or\r\n`tenant` (the library's settings, over the server's). Without it: `server` for server administrators,\r\n`tenant` otherwise. The library root, the database, ffmpeg and the system commands are only set in the\r\nconfiguration files.",
         "operationId": "SaveSettingLocks",
         "parameters": [
           {
@@ -8465,7 +8465,7 @@
           "Quick links"
         ],
         "summary": "Adds folders and files to the quick links, or moves those already there; answers the whole list.",
-        "description": "Every new path must be a folder or file of the library. A list holds at most 100\nlinks: an addition going past it is refused as a whole.",
+        "description": "Every new path must be a folder or file of the library. A list holds at most 100\nlinks: an addition going past it is refused as a whole. `ids` names links already in the list (search links\ntoo) to move to `position`.",
         "operationId": "AddQuickLinks",
         "requestBody": {
           "content": {
@@ -8515,7 +8515,7 @@
         "tags": [
           "Quick links"
         ],
-        "summary": "Removes the quick link to `path` (the folder or file stays); answers the whole list.",
+        "summary": "Removes the quick link `id`, or the one to `path` (the folder or file stays); answers the whole list.",
         "operationId": "RemoveQuickLink",
         "parameters": [
           {
@@ -8523,6 +8523,18 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
             }
           }
         ],
@@ -8548,13 +8560,130 @@
         ]
       }
     },
+    "/api/v1/me/quick-links/search": {
+      "post": {
+        "tags": [
+          "Quick links"
+        ],
+        "summary": "Saves a search in the quick links; answers the whole list.",
+        "description": "The search is checked as `GET api/v1/search` checks it: one it refuses (too long, too many terms) is refused\nhere with the same answer. `path` must be a folder of the library. The link counts in the\n100 links of the list.",
+        "operationId": "AddSearchLink",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuickLinkSearchAdd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuickLinkView"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "account.quickLinks"
+          ]
+        ]
+      }
+    },
+    "/api/v1/me/quick-links/{id}": {
+      "patch": {
+        "tags": [
+          "Quick links"
+        ],
+        "summary": "Renames a saved search of the quick links; answers the whole list.",
+        "operationId": "RenameSearchLink",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuickLinkRename"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuickLinkView"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "account.quickLinks"
+          ]
+        ]
+      }
+    },
     "/api/v1/me/home-folder": {
       "get": {
         "tags": [
           "Home folder"
         ],
         "summary": "The signed-in account's home folder in the library, and whether it is there.",
-        "description": "The folder the account chose, else the default of its groups in the library (a group's default may name the\naccount: `Homes/{user}`). Never created by SFE: `exists` is false for a folder not made yet.",
+        "description": "The folder the account chose, else the default of its groups in the library (a group's default may name the\r\naccount: `Homes/{user}`). Never created by SFE: `exists` is false for a folder not made yet.",
         "operationId": "GetHomeFolder",
         "responses": {
           "200": {
@@ -8642,7 +8771,7 @@
           "Folder order"
         ],
         "summary": "The order the signed-in account keeps for a folder.",
-        "description": "The order the account keeps for the folder `path`, whatever order it lists the other folders in; `order`\nis null when it keeps none. `GET api/v1/browse?folderOrder=true` lists a folder in it.",
+        "description": "The order the account keeps for the folder `path`, whatever order it lists the other folders in; `order`\r\nis null when it keeps none. `GET api/v1/browse?folderOrder=true` lists a folder in it.",
         "operationId": "GetFolderOrder",
         "parameters": [
           {
@@ -8781,7 +8910,7 @@
           "Recent files"
         ],
         "summary": "Records that the account opened a file: it goes to the top of its recent files.",
-        "description": "The web client records each file of the library opened in its viewer or in a tab of its own. The last\n50 are kept, newest first; a file opened again moves to the top.",
+        "description": "The web client records each file of the library opened in its viewer or in a tab of its own. The last\r\n50 are kept, newest first; a file opened again moves to the top.",
         "operationId": "RecordRecentFile",
         "requestBody": {
           "content": {
@@ -9563,7 +9692,7 @@
           "System"
         ],
         "summary": "What the server knows about how it is exposed to the internet, as items to look at.",
-        "description": "Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,\n`links-followed`, `service-local-system`, `old-ffmpeg`, `administrators-without-second-step`,\n`mail-without-tls`), a `level` (`warning`: to fix, `notice`: worth a look on a server for others), a `detail`\n(the proxy's public address, the spaces open to guests, the year of ffmpeg's source, the number of\nadministrators, the SMTP server) and the `setting` that changes it. A Local server only reports\n`unannounced-proxy`. What requests showed (https, plain http from the internet, a proxy that doesn't say so) is\nkept in memory since the start.",
+        "description": "Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,\r\n`links-followed`, `service-local-system`, `old-ffmpeg`, `administrators-without-second-step`,\r\n`mail-without-tls`), a `level` (`warning`: to fix, `notice`: worth a look on a server for others), a `detail`\r\n(the proxy's public address, the spaces open to guests, the year of ffmpeg's source, the number of\r\nadministrators, the SMTP server) and the `setting` that changes it. A Local server only reports\r\n`unannounced-proxy`. What requests showed (https, plain http from the internet, a proxy that doesn't say so) is\r\nkept in memory since the start.",
         "operationId": "GetExposure",
         "responses": {
           "200": {
@@ -9590,7 +9719,7 @@
           "System"
         ],
         "summary": "Downloads a backup (zip) of the databases and the configuration files.",
-        "description": "The databases of the accounts and of every library's index (SQLite: copied while the app keeps working;\nSQL Server: `BACKUP DATABASE … COPY_ONLY`, see `Sfe:Backup:SqlServerFolder`), `settings.json`, the\n`appsettings*.json` of the content root, a `manifest.json` saying where each came from and a\n`README.txt`. Thumbnail and trickplay caches are not included. It holds password hashes and connection\nstrings.",
+        "description": "The databases of the accounts and of every library's index (SQLite: copied while the app keeps working;\r\nSQL Server: `BACKUP DATABASE … COPY_ONLY`, see `Sfe:Backup:SqlServerFolder`), `settings.json`, the\r\n`appsettings*.json` of the content root, a `manifest.json` saying where each came from and a\r\n`README.txt`. Thumbnail and trickplay caches are not included. It holds password hashes and connection\r\nstrings.",
         "operationId": "DownloadBackup",
         "responses": {
           "200": {
@@ -9610,7 +9739,7 @@
           "Logs"
         ],
         "summary": "Entries of the server's log, newest first: warnings, errors and messages.",
-        "description": "Filters, all optional: `q` (text found in the message, the logger's name or the exception, ignoring\ncase), `levels` (comma-separated: `trace`, `debug`, `information`, `warning`, `securityWarning`,\n`error`, `critical`; `securityWarning` = security events: wrong passwords, lockouts, wrong setup codes,\nrecoveries), `from` and `to` (ISO 8601 moments; `to` excluded), `tenant` (a space's id; `0` = the\nserver's own entries, outside any space). Server administrators see every space's entries; others only\nthose of their space, whatever `tenant` says. Pages of `limit` entries (default\n100, at most 500); pass `next` as `before` for\nthe following page. The last seconds' entries may not be there yet: the log is written every few\nseconds.",
+        "description": "Filters, all optional: `q` (text found in the message, the logger's name or the exception, ignoring\r\ncase), `levels` (comma-separated: `trace`, `debug`, `information`, `warning`, `securityWarning`,\r\n`error`, `critical`; `securityWarning` = security events: wrong passwords, lockouts, wrong setup codes,\r\nrecoveries), `from` and `to` (ISO 8601 moments; `to` excluded), `tenant` (a space's id; `0` = the\r\nserver's own entries, outside any space). Server administrators see every space's entries; others only\r\nthose of their space, whatever `tenant` says. Pages of `limit` entries (default\r\n100, at most 500); pass `next` as `before` for\r\nthe following page. The last seconds' entries may not be there yet: the log is written every few\r\nseconds.",
         "operationId": "SearchLogs",
         "parameters": [
           {
@@ -9789,7 +9918,7 @@
           "Help"
         ],
         "summary": "A file of the help: a page (Markdown) or one of its pictures.",
-        "description": "Markdown pages as `text/markdown`, their pictures as images; sandboxed as the library's files are. Answers\n`If-None-Match` with 304 until the app is updated (`ETag` of the build).",
+        "description": "Markdown pages as `text/markdown`, their pictures as images; sandboxed as the library's files are. Answers\r\n`If-None-Match` with 304 until the app is updated (`ETag` of the build).",
         "operationId": "GetHelpFile",
         "parameters": [
           {
@@ -10607,7 +10736,7 @@
           "Connections"
         ],
         "summary": "Lists a folder of a connection (folders first).",
-        "description": "The listing of `GET api/browse` (`listing`), with how far the session uses the connection (`access`) and\nwhat its provider can do (`capabilities`). A folder the library's index holds whole (synced recently, the\nfolder listed) is read from the index: sorted by the database, counted, any size. Otherwise the first page\n(`offset` 0) reads the folder from the provider and the next ones reuse that read for a few minutes; items\nthe index doesn't hold yet have `indexed` false. A folder too large to read whole from the provider comes in\nits order (`sorted` false) and `hasMore` tells that the next pages read on. A connection whose sign-in the\nprovider no longer accepts answers 409 `connection-needs-reconnecting`; the provider asking to wait, 429\n`connection-rate-limited` with `Retry-After`; the provider unreachable, 502 `connection-unavailable`.",
+        "description": "The listing of `GET api/browse` (`listing`), with how far the session uses the connection (`access`) and\r\nwhat its provider can do (`capabilities`). A folder the library's index holds whole (synced recently, the\r\nfolder listed) is read from the index: sorted by the database, counted, any size. Otherwise the first page\r\n(`offset` 0) reads the folder from the provider and the next ones reuse that read for a few minutes; items\r\nthe index doesn't hold yet have `indexed` false. A folder too large to read whole from the provider comes in\r\nits order (`sorted` false) and `hasMore` tells that the next pages read on. A connection whose sign-in the\r\nprovider no longer accepts answers 409 `connection-needs-reconnecting`; the provider asking to wait, 429\r\n`connection-rate-limited` with `Retry-After`; the provider unreachable, 502 `connection-unavailable`.",
         "operationId": "BrowseConnection",
         "parameters": [
           {
@@ -10734,7 +10863,7 @@
           "Connections"
         ],
         "summary": "The properties of a file or folder of a connection (`path` empty: its root folder).",
-        "description": "The item as a listing shows it (`item`; the root folder named after the connection), the provider's kind,\nthe content hash the provider gives (`contentHash`, of the kind `hashName` names) and whether the file has\ncontent to download. `account` (the provider's account) is given only on the caller's own connection.\n`access`: what the caller may do with it, each action with the first reason refusing it (SFE's: the space,\nthe connection set read-only, a folder rule, the groups' level; then `provider`, the storage refusing changes\nthere), the folder of the nearest rule, and in `disk` whether the storage takes changes where it is.",
+        "description": "The item as a listing shows it (`item`; the root folder named after the connection), the provider's kind,\r\nthe content hash the provider gives (`contentHash`, of the kind `hashName` names) and whether the file has\r\ncontent to download. `account` (the provider's account) is given only on the caller's own connection.\r\n`access`: what the caller may do with it, each action with the first reason refusing it (SFE's: the space,\r\nthe connection set read-only, a folder rule, the groups' level; then `provider`, the storage refusing changes\r\nthere), the folder of the nearest rule, and in `disk` whether the storage takes changes where it is.",
         "operationId": "GetConnectionItemProperties",
         "parameters": [
           {
@@ -10773,7 +10902,7 @@
           "Connections"
         ],
         "summary": "JPEG preview of a picture or video of a connection.",
-        "description": "The provider's thumbnail when it makes one (asked together with others arriving at the same moment), kept\nin the server's cache under the file's id and version: a file changed at the provider gets a new one. A\npicture the provider doesn't thumbnail (Dropbox: over 20 MB) is made by ffmpeg from the file downloaded into\nthe server's content cache, when ffmpeg is there and the file not over the cache's limit; a video only when\nit is in that cache already (played converted). 404 when the file has none.",
+        "description": "The provider's thumbnail when it makes one (asked together with others arriving at the same moment), kept\r\nin the server's cache under the file's id and version: a file changed at the provider gets a new one. A\r\npicture the provider doesn't thumbnail (Dropbox: over 20 MB) is made by ffmpeg from the file downloaded into\r\nthe server's content cache, when ffmpeg is there and the file not over the cache's limit; a video only when\r\nit is in that cache already (played converted). 404 when the file has none.",
         "operationId": "GetConnectionThumbnail",
         "parameters": [
           {
@@ -10826,7 +10955,7 @@
           "Connections"
         ],
         "summary": "A file of a connection as text, read only (its encoding and line ending told).",
-        "description": "`api/files/text` for a connection's file, read only: at most 10 MB\n(413 `too-large`), 415 (`not-text`) for a file that isn't text; `encoding`\nreads it in another one. `access` never offers to save; `version` is the provider's content hash, else its\nsize and date.",
+        "description": "`api/files/text` for a connection's file, read only: at most 10 MB\r\n(413 `too-large`), 415 (`not-text`) for a file that isn't text; `encoding`\r\nreads it in another one. `access` never offers to save; `version` is the provider's content hash, else its\r\nsize and date.",
         "operationId": "GetConnectionTextFile",
         "parameters": [
           {
@@ -10873,7 +11002,7 @@
           "Connections"
         ],
         "summary": "Whether a video of a connection can be played converted by the server, and its length.",
-        "description": "`api/streaming/probe` for a connection's video. The first call downloads the file into the server's cache\n(it answers when the file is there): 413 (`too-large`) over the cache's file limit, 429\n(`connection-cache-busy`) while the server downloads as many files as it may. 404 when streaming is off,\nffmpeg is missing, or the file's bytes are not a video.",
+        "description": "`api/streaming/probe` for a connection's video. The first call downloads the file into the server's cache\r\n(it answers when the file is there): 413 (`too-large`) over the cache's file limit, 429\r\n(`connection-cache-busy`) while the server downloads as many files as it may. 404 when streaming is off,\r\nffmpeg is missing, or the file's bytes are not a video.",
         "operationId": "ProbeConnectionVideoStream",
         "parameters": [
           {
@@ -10913,7 +11042,7 @@
           "Connections"
         ],
         "summary": "A video of a connection converted by ffmpeg while it plays, from `t` seconds.",
-        "description": "`api/streaming/play` for a connection's video, from the server's cache. `player` names the player: a new\nrequest with the same `player` stops its earlier stream. 503 while the server converts\n`Streaming:MaxStreams` videos already.",
+        "description": "`api/streaming/play` for a connection's video, from the server's cache. `player` names the player: a new\r\nrequest with the same `player` stops its earlier stream. 503 while the server converts\r\n`Streaming:MaxStreams` videos already.",
         "operationId": "PlayConnectionVideoStream",
         "parameters": [
           {
@@ -10973,7 +11102,7 @@
           "Connections"
         ],
         "summary": "Creates a folder in a connection.",
-        "description": "400 with `errors.name` for a name no provider takes (or this one refuses), 404 when the folder is not\nthere, 409 `file-exists` when something of that name is. A renamed folder's rules follow it\nfor every library; 409 `folder-rules` when the library's rules are set where it goes.",
+        "description": "400 with `errors.name` for a name no provider takes (or this one refuses), 404 when the folder is not\r\nthere, 409 `file-exists` when something of that name is. A renamed folder's rules follow it\r\nfor every library; 409 `folder-rules` when the library's rules are set where it goes.",
         "operationId": "CreateConnectionFolder",
         "parameters": [
           {
@@ -11015,7 +11144,7 @@
           "Connections"
         ],
         "summary": "Renames a file or folder of a connection, in its folder.",
-        "description": "400 with `errors.name` for a name no provider takes (or this one refuses), 404 when the folder is not\nthere, 409 `file-exists` when something of that name is. A renamed folder's rules follow it\nfor every library; 409 `folder-rules` when the library's rules are set where it goes.",
+        "description": "400 with `errors.name` for a name no provider takes (or this one refuses), 404 when the folder is not\r\nthere, 409 `file-exists` when something of that name is. A renamed folder's rules follow it\r\nfor every library; 409 `folder-rules` when the library's rules are set where it goes.",
         "operationId": "RenameConnectionItem",
         "parameters": [
           {
@@ -11057,7 +11186,7 @@
           "Connections"
         ],
         "summary": "Deletes files and folders of a connection.",
-        "description": "Deletes each of `paths` (at most 1000) into the provider's own trash when it has one; `permanent` is\nignored. Each item's `status` says what became of it (`trashId` is always null).",
+        "description": "Deletes each of `paths` (at most 1000) into the provider's own trash when it has one; `permanent` is\r\nignored. Each item's `status` says what became of it (`trashId` is always null).",
         "operationId": "DeleteConnectionItems",
         "parameters": [
           {
@@ -11099,7 +11228,7 @@
           "Connections"
         ],
         "summary": "Moves or copies files and folders of a connection into one of its folders.",
-        "description": "`kind` `move` or `copy`, each of `paths` (at most 1000) into the folder `target`, done by the provider.\n`conflict`: `fail` (status `exists`), `keepBoth` (the provider's numbering) or `replace` (a file only; a\nfolder is never replaced). An item moved where it is is `skipped`; a folder into itself `invalid`. 409\n`connection-not-supported` when the provider cannot move or copy on its side (a job of\n`api/files/jobs/transfer` naming the connection on both sides does it then). A moved folder's\nrules follow it for every library (`conflict` status when the library's are set where it goes); a move\nletting more of the library's people see or change a folder answers 409 `access-gains`\nwith its `gains` (as `api/files/jobs/check`) unless `keepAccess` is given (true pins their current access).",
+        "description": "`kind` `move` or `copy`, each of `paths` (at most 1000) into the folder `target`, done by the provider.\r\n`conflict`: `fail` (status `exists`), `keepBoth` (the provider's numbering) or `replace` (a file only; a\r\nfolder is never replaced). An item moved where it is is `skipped`; a folder into itself `invalid`. 409\r\n`connection-not-supported` when the provider cannot move or copy on its side (a job of\r\n`api/files/jobs/transfer` naming the connection on both sides does it then). A moved folder's\r\nrules follow it for every library (`conflict` status when the library's are set where it goes); a move\r\nletting more of the library's people see or change a folder answers 409 `access-gains`\r\nwith its `gains` (as `api/files/jobs/check`) unless `keepAccess` is given (true pins their current access).",
         "operationId": "TransferConnectionItems",
         "parameters": [
           {
@@ -11229,7 +11358,7 @@
           "Connections"
         ],
         "summary": "Tags of a file of a connection, also grouped by category tag.",
-        "description": "The tags of a file of the connection, from the library's index (no provider call); a file the index doesn't\nhold yet has none.",
+        "description": "The tags of a file of the connection, from the library's index (no provider call); a file the index doesn't\r\nhold yet has none.",
         "operationId": "GetConnectionFileTags",
         "parameters": [
           {
@@ -11274,7 +11403,7 @@
           "Connections"
         ],
         "summary": "Adds and removes tags on one or more files of a connection.",
-        "description": "As `POST api/file-tags`, on files of the connection (paths relative to its root, at most\n1000). A file the library's index doesn't hold yet is asked of the provider and\nindexed first (at most 20 such files a request); 409\n`connection-not-indexed` when the connection is not indexed in this library yet (its first sync\nstarts: try again once it ends) or more files than that are missing from its index.",
+        "description": "As `POST api/file-tags`, on files of the connection (paths relative to its root, at most\r\n1000). A file the library's index doesn't hold yet is asked of the provider and\r\nindexed first (at most 20 such files a request); 409\r\n`connection-not-indexed` when the connection is not indexed in this library yet (its first sync\r\nstarts: try again once it ends) or more files than that are missing from its index.",
         "operationId": "ChangeConnectionFileTags",
         "parameters": [
           {
@@ -11323,7 +11452,7 @@
           "Connections"
         ],
         "summary": "Tags of the indexed files of a connection's folder (or tree), or of a search's matches.",
-        "description": "As `api/file-tags/scope`, on the connection's files the library's index holds (paths relative to its root):\na file not indexed yet is neither counted nor changed, so a folder is never listed for it. Folder rules apply:\nhidden files are in no count; a change touches only the files where the subject may tag. The files are\nchanged by batches: a request that is cancelled keeps the batches already written.",
+        "description": "As `api/file-tags/scope`, on the connection's files the library's index holds (paths relative to its root):\r\na file not indexed yet is neither counted nor changed, so a folder is never listed for it. Folder rules apply:\r\nhidden files are in no count; a change touches only the files where the subject may tag. The files are\r\nchanged by batches: a request that is cancelled keeps the batches already written.",
         "operationId": "GetConnectionScopeTags",
         "parameters": [
           {
@@ -11382,7 +11511,7 @@
           "Connections"
         ],
         "summary": "Adds and removes tags on every indexed file of a connection's folder, or every match.",
-        "description": "As `api/file-tags/scope`, on the connection's files the library's index holds (paths relative to its root):\na file not indexed yet is neither counted nor changed, so a folder is never listed for it. Folder rules apply:\nhidden files are in no count; a change touches only the files where the subject may tag. The files are\nchanged by batches: a request that is cancelled keeps the batches already written.",
+        "description": "As `api/file-tags/scope`, on the connection's files the library's index holds (paths relative to its root):\r\na file not indexed yet is neither counted nor changed, so a folder is never listed for it. Folder rules apply:\r\nhidden files are in no count; a change touches only the files where the subject may tag. The files are\r\nchanged by batches: a request that is cancelled keeps the batches already written.",
         "operationId": "ChangeConnectionScopeTags",
         "parameters": [
           {
@@ -11472,7 +11601,7 @@
           "Connections"
         ],
         "summary": "Starts an upload into a connection.",
-        "description": "Checks the folder and the name (a path below the folder for a folder upload, each part a name any provider\ntakes) and opens an upload session at the provider; answers the upload (201) with its `id`. At most\n20 unfinished uploads per person (429), dropped after\n24 hours without a chunk. 409 `connection-not-supported`\nwhen the provider cannot take a file in parts.",
+        "description": "Checks the folder and the name (a path below the folder for a folder upload, each part a name any provider\r\ntakes) and opens an upload session at the provider; answers the upload (201) with its `id`. At most\r\n20 unfinished uploads per person (429), dropped after\r\n24 hours without a chunk. 409 `connection-not-supported`\r\nwhen the provider cannot take a file in parts.",
         "operationId": "StartConnectionUpload",
         "parameters": [
           {
@@ -11581,7 +11710,7 @@
           "Connections"
         ],
         "summary": "Passes a chunk (the body) on to the provider at `offset`.",
-        "description": "The body goes on to the provider at once. `offset` must be the bytes the provider has: another one answers\n409 with the upload, to resend from there. A chunk passing the size, 16\nMB or the provider's part limit is refused (400). With `Content-Digest: sha-256=:…:` the bytes are\nchecked before the provider has them: a chunk that doesn't match is dropped (400 `chunk-digest`).",
+        "description": "The body goes on to the provider at once. `offset` must be the bytes the provider has: another one answers\r\n409 with the upload, to resend from there. A chunk passing the size, 16\r\nMB or the provider's part limit is refused (400). With `Content-Digest: sha-256=:…:` the bytes are\r\nchecked before the provider has them: a chunk that doesn't match is dropped (400 `chunk-digest`).",
         "operationId": "SendConnectionUploadChunk",
         "parameters": [
           {
@@ -11673,7 +11802,7 @@
           "Connections"
         ],
         "summary": "Makes the file of a fully sent upload in its folder of the connection.",
-        "description": "`conflicts`: `ask` (409 `file-exists` when the name is taken), `replace` (a file only, by\nthe provider; needs `files.delete`), `skip` (the upload is dropped, 204), `keepBoth` (the provider's\nnumbering). Folders on the way are made by the provider. Answers the new file as listings show it.",
+        "description": "`conflicts`: `ask` (409 `file-exists` when the name is taken), `replace` (a file only, by\r\nthe provider; needs `files.delete`), `skip` (the upload is dropped, 204), `keepBoth` (the provider's\r\nnumbering). Folders on the way are made by the provider. Answers the new file as listings show it.",
         "operationId": "FinishConnectionUpload",
         "parameters": [
           {
@@ -11730,7 +11859,7 @@
           "Connections"
         ],
         "summary": "Names the files and folders of a connection's zip; answers the link that downloads it.",
-        "description": "At most 10,000 items, checked at the provider; a folder brings everything in it. The link\nworks once, for the caller, within 2 minutes; 429 when the caller\nalready downloads 2 zips.",
+        "description": "At most 10,000 items, checked at the provider; a folder brings everything in it. The link\r\nworks once, for the caller, within 2 minutes; 429 when the caller\r\nalready downloads 2 zips.",
         "operationId": "CreateConnectionArchive",
         "parameters": [
           {
@@ -11854,7 +11983,7 @@
           "Connections"
         ],
         "summary": "Replaces the request's library's folder rules in a connection; answers them.",
-        "description": "The body lists every rule of the request's library in the connection: those left out are removed. A group\nuses the connection only with its level given in `PUT …/groups`; a rule may then hide a folder or change its\nlevel there. At most 250 rules; none on an account's connection. A rule without\n`itemId` gets its folder's id from the provider when it can (at most 50 looked\nup per change): it then also applies where the folder is renamed or moved outside the app.",
+        "description": "The body lists every rule of the request's library in the connection: those left out are removed. A group\r\nuses the connection only with its level given in `PUT …/groups`; a rule may then hide a folder or change its\r\nlevel there. At most 250 rules; none on an account's connection. A rule without\r\n`itemId` gets its folder's id from the provider when it can (at most 50 looked\r\nup per change): it then also applies where the folder is renamed or moved outside the app.",
         "operationId": "SetConnectionFolderRules",
         "parameters": [
           {
@@ -18170,6 +18299,80 @@
               "string"
             ],
             "format": "int32"
+          },
+          "ids": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        }
+      },
+      "QuickLinkRename": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "QuickLinkSearchAdd": {
+        "required": [
+          "name",
+          "query"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "query": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sort": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "descending": {
+            "type": "boolean",
+            "default": false
+          },
+          "position": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -18179,7 +18382,8 @@
           "name",
           "kind",
           "extension",
-          "exists"
+          "exists",
+          "id"
         ],
         "type": "object",
         "properties": {
@@ -18200,6 +18404,30 @@
           },
           "exists": {
             "type": "boolean"
+          },
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "query": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "order": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ListingOrder"
+              }
+            ]
           }
         }
       },
@@ -23483,7 +23711,7 @@
     "securitySchemes": {
       "accessToken": {
         "type": "http",
-        "description": "A personal access token (My account › Access tokens), sent as `Authorization: Bearer sfe_…`. Without one,\nthe browser's session cookie is used. Routes marked `x-sfe-session-only` refuse tokens (403\n`session-only`).",
+        "description": "A personal access token (My account › Access tokens), sent as `Authorization: Bearer sfe_…`. Without one,\r\nthe browser's session cookie is used. Routes marked `x-sfe-session-only` refuse tokens (403\r\n`session-only`).",
         "scheme": "bearer",
         "bearerFormat": "sfe_<lookup>_<secret>"
       }
