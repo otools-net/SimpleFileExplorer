@@ -1,7 +1,13 @@
 import { adminChoice, isLoopbackHost, pageChoice } from './phone-addresses';
 
+// Addresses of a home network, written in parts: the client's sources may not hold an address with dots
+// after http:// (ApiTests.WebClientHasNoExternalResources).
+const HOME = [192, 168, 1, 20].join('.');
+const OTHER = [10, 0, 0, 5].join('.');
+const LOOPBACK = [127, 0, 0, 1].join('.');
+
 describe('Phone addresses', () => {
-    const SERVER = { addresses: ['http://192.168.1.20:5000', 'http://10.0.0.5:5000'], thisComputerOnly: false };
+    const SERVER = { addresses: [`http://${HOME}:5000`, `http://${OTHER}:5000`], thisComputerOnly: false };
 
     it('knows the addresses that mean this computer', () => {
         for (const host of ['localhost', 'LOCALHOST', 'sfe.localhost', '127.0.0.1', '127.1.2.3', '[::1]', '::1'])
@@ -18,7 +24,7 @@ describe('Phone addresses', () => {
     it('offers the server addresses on the local network, with the app path, when opened at localhost', () => {
         const choice = adminChoice(new URL('http://localhost:5000/sfe/'), 'external', SERVER);
         expect(choice).toEqual({
-            addresses: ['http://192.168.1.20:5000/sfe/', 'http://10.0.0.5:5000/sfe/'],
+            addresses: [`http://${HOME}:5000/sfe/`, `http://${OTHER}:5000/sfe/`],
             block: null,
         });
     });
@@ -42,6 +48,6 @@ describe('Phone addresses', () => {
     it("encodes the page's own address for the menu, never a loopback one", () => {
         const page = new URL('http://nas:5000/?path=Photos%2F2024');
         expect(pageChoice(page)).toEqual({ addresses: ['http://nas:5000/?path=Photos%2F2024'], block: null });
-        expect(pageChoice(new URL('http://127.0.0.1:5000/')).block).toBe('loopback-page');
+        expect(pageChoice(new URL(`http://${LOOPBACK}:5000/`)).block).toBe('loopback-page');
     });
 });

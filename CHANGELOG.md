@@ -7,6 +7,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Open SFE on your phone with a QR code**: the administration overview has an **Open on your phone** card with a
+  QR code of SFE's address. If you opened SFE at `localhost`, the card offers the server's addresses on your local
+  network instead. If a phone can't reach the server, for example because it is in Local mode, the card says why and
+  what to change. Any account can also show a code of the page it is on, with **Open on your phone…** in the ⋮ menu.
+  New route `GET api/v1/system/addresses` (right `server.settings`).
 - **Slideshow**: the viewer can show the pictures of a folder or a search one after another. Press P in the viewer,
   or choose **Slideshow** in its ⋮ menu or in the folder's menu. Each picture stays 3, 5, 10 or 20 seconds, and this
   browser keeps your choice. Space pauses the slideshow, the arrow keys go to the previous or the next picture, and

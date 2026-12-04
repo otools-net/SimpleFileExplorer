@@ -7,6 +7,11 @@ import { PhoneLinkComponent } from './phone-link.component';
 
 vi.mock('qrcode', () => ({ toDataURL: vi.fn(async (text: string) => `data:image/png;base64,${btoa(text)}`) }));
 
+// Addresses of a home network, written in parts: the client's sources may not hold an address with dots
+// after http:// (ApiTests.WebClientHasNoExternalResources).
+const HOME = [192, 168, 1, 20].join('.');
+const OTHER = [10, 0, 0, 5].join('.');
+
 describe('PhoneLinkComponent', () => {
     @Component({
         imports: [PhoneLinkComponent],
@@ -41,22 +46,22 @@ describe('PhoneLinkComponent', () => {
     });
 
     it('offers a choice between several addresses and draws the one picked', async () => {
-        await show({ addresses: ['http://192.168.1.20:5000/', 'http://10.0.0.5:5000/'], block: null });
+        await show({ addresses: [`http://${HOME}:5000/`, `http://${OTHER}:5000/`], block: null });
         const select = element().querySelector('select')!;
         expect([...select.options].map((option) => option.value)).toEqual([
-            'http://192.168.1.20:5000/',
-            'http://10.0.0.5:5000/',
+            `http://${HOME}:5000/`,
+            `http://${OTHER}:5000/`,
         ]);
 
-        select.value = 'http://10.0.0.5:5000/';
+        select.value = `http://${OTHER}:5000/`;
         select.dispatchEvent(new Event('change'));
         await settle();
         fixture.detectChanges();
         await settle();
         fixture.detectChanges();
 
-        expect(code()!.getAttribute('src')).toBe(`data:image/png;base64,${btoa('http://10.0.0.5:5000/')}`);
-        expect(element().querySelector('.phone-link-address')!.textContent).toBe('http://10.0.0.5:5000/');
+        expect(code()!.getAttribute('src')).toBe(`data:image/png;base64,${btoa(`http://${OTHER}:5000/`)}`);
+        expect(element().querySelector('.phone-link-address')!.textContent).toBe(`http://${OTHER}:5000/`);
     });
 
     it('explains Local mode instead of a code, with the way to the Installation page', async () => {

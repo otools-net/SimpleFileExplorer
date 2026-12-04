@@ -83,6 +83,30 @@ wrong. What it can find:
 The points about requests (a proxy, http, https) are what SFE saw since it started; the others come from its
 configuration, and are also written to the [security log](logs.md) at start.
 
+## Open on your phone
+
+![The Open on your phone card](../images/admin-phone-code.png)
+
+After **Getting started** and the exposure check, the **Open on your phone** card shows a QR code of SFE's address. Point your phone's camera
+at it to open SFE on the phone. The phone must be on the same network as the computer.
+
+The code holds the address that you opened SFE at in this browser. If that address is `localhost`, a phone can't use
+it, so the card shows the addresses that the server has on your local network instead (only server administrators
+see them). When there are several, choose the one that your phone can reach: usually the one on your home network.
+The code is drawn in your browser, and nothing is sent to another site.
+
+There is no code in these cases, and the card says why:
+
+- **The server is in Local mode.** A Local server answers its own computer only. To open SFE on a phone, switch to
+  External mode on the [Installation](system.md#installation) page.
+- **SFE listens on this computer only.** Under **Who can open SFE** on the [Installation](system.md#installation)
+  page, choose **The other devices on my network too**, then start SFE again.
+- **SFE couldn't find an address on the local network**, for example when it runs in Docker. Open SFE in this browser
+  with the computer's network address instead of `localhost`, and the card shows the code of that address.
+
+Any account can also show a code of the page it is on, with **Open on your phone…** in the
+[⋮ menu](../user-guide/signing-in.md#the--menu).
+
 Addresses of pages that moved (a bookmark of the old **System › Video streams**, now **Playback › Video streams**)
 still open them.
 

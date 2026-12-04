@@ -7,3 +7,5 @@ Code: client `src/app/admin/` (System section); route `GET api/system/info`.
 - Playback › Video streams polls `api/streaming/sessions` ([video-streams.md](video-streams.md)).
 - System › Installation: [installation-page.md](installation-page.md). Backups: [backups.md](backups.md).
 - The version and commit shown: [app-version.md](../architecture/app-version.md).
+- `GET api/system/addresses` (`server.settings`): the addresses phones may open, for the overview's QR code
+  ([qr-code.md](qr-code.md)).

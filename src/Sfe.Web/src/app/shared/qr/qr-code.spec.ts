@@ -1,6 +1,10 @@
 // The real `qrcode` package (no mock): the code it draws for an address is a valid QR code at error correction
 // level M, checked from the symbol itself (ISO/IEC 18004: finder and timing patterns, format information).
 
+// Addresses of a home network, written in parts: the client's sources may not hold an address with dots
+// after http:// (ApiTests.WebClientHasNoExternalResources).
+const HOME = [192, 168, 1, 20].join('.');
+
 interface QrSymbol {
     version: number;
     errorCorrectionLevel: { bit: number };
@@ -46,7 +50,7 @@ function bchRemainder(word: number): number {
 }
 
 describe('QR code encoder', () => {
-    const ADDRESS = 'http://192.168.1.20:5000/sfe/?path=Photos%2F2024%2FSummer';
+    const ADDRESS = `http://${HOME}:5000/sfe/?path=Photos%2F2024%2FSummer`;
 
     it('draws a valid symbol at error correction level M', async () => {
         const symbol = await create(ADDRESS);

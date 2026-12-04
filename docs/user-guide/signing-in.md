@@ -66,6 +66,9 @@ The ⋮ button at the top right holds:
   tasks, and **My account** (your settings, password and access tokens);
 - **Help** ([the help](help.md)): these pages, in a new tab;
 - **Full screen**, which shows the page full screen or leaves it;
+- **Open on your phone…**, which shows a QR code of the page that you are on. Scan it with your phone's camera to
+  go on there, at the same folder, search or file. The phone must reach the same address, so the code isn't shown
+  when the page's address is `localhost`;
 - **Sign out** (or **Sign in** for a visitor, whose name shows as **Visitor**);
 - the version of SFE, at the bottom.
 

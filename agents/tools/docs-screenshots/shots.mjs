@@ -1654,6 +1654,41 @@ const scenes = {
         await b.close();
     },
     /**
+     * "Open on your phone" on the overview. The app runs in Local mode on localhost, where the card shows no code: the
+     * browser's answers say External mode and two addresses on a home network instead (CDP's Fetch domain).
+     */
+    async phone() {
+        // Tall enough for the whole overview's top: the card is below Getting started and the exposure check.
+        const b = await session({ height: 1600 });
+        await b.send('Fetch.enable', {
+            patterns: [
+                { urlPattern: '*api/v1/config*', requestStage: 'Response' },
+                { urlPattern: '*api/v1/system/addresses*', requestStage: 'Request' },
+            ],
+        });
+        const reply = (requestId, body) =>
+            b.send('Fetch.fulfillRequest', {
+                requestId,
+                responseCode: 200,
+                responseHeaders: [{ name: 'Content-Type', value: 'application/json' }],
+                body: Buffer.from(JSON.stringify(body)).toString('base64'),
+            });
+        b.on('Fetch.requestPaused', async ({ requestId, request }) => {
+            if (request.url.includes('system/addresses')) {
+                const addresses = ['http://192.168.1.20:5093', 'http://10.0.0.5:5093'];
+                return reply(requestId, { addresses, thisComputerOnly: false });
+            }
+            const { body, base64Encoded } = await b.send('Fetch.getResponseBody', { requestId });
+            const config = JSON.parse(base64Encoded ? Buffer.from(body, 'base64').toString() : body);
+            await reply(requestId, { ...config, mode: 'external' });
+        });
+        await b.open('admin', 3000);
+        await sleep(1500);
+        const card = await b.rect('.phone-card');
+        await b.shot(OUT + 'admin-phone-code.png', { x: card.x - 8, y: card.y - 8, width: card.width + 16, height: card.height + 16 });
+        await b.close();
+    },
+    /**
      * The exposure check on a Local server, which only shows when a reverse proxy without forwarding headers brings it
      * the internet: a request from this computer naming a public page is that proxy. Kept for the rest of the run (in
      * memory), so this scene comes after every other one showing the administration overview.

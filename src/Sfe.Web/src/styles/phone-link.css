@@ -15,3 +15,8 @@
     font-size: 12px;
     overflow-wrap: anywhere;
 }
+.phone-link-pick {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
