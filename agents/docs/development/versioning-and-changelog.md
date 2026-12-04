@@ -41,7 +41,10 @@ without `SFE_TEST_FILTER`, a long run, so in the background with its progress re
 - The same tag builds the portable packages (jobs `appimage` on Linux, `windows` on a Windows runner, each with its
   smoke test) and publishes the GitHub release `v<Version>` with them and `SHA256SUMS.txt` (job `release`); its notes
   are the `## <Version>` section of `CHANGELOG.md` (missing = the job fails), a `-` in the version makes a pre-release.
-  "Run workflow" builds the packages as run artifacts only. Packages: [portable-build](../environment/portable-build.md).
+  "Run workflow" builds the packages as run artifacts only. The job downloads only `SFE-*` and the client package
+  (`Otools.Net.Sfe.Client.*`, after the job `nuget`): the whole run's artifacts include the image's build record
+  (`*.dockerbuild`), whose download failed v2.0.0's first release (2026-12-04). A re-run of a failed job uses the
+  workflow of the tagged commit: a fix to the workflow needs the tag moved. Packages: [portable-build](../environment/portable-build.md).
 - Each push to `main` publishes the image `:edge` (the last merge, not released yet); the `edge` branch publishes
   nothing. Details: [docker.md](../environment/docker.md), `.github/workflows/docker-image.yml`.
 
