@@ -282,7 +282,7 @@ jobs:
   # The GitHub release of a version tag: the packages, their SHA-256 sums, and the version's section of CHANGELOG.md
   # as its notes; a tag with a pre-release part (v2.0.0-rc.1) makes a pre-release. A re-run replaces the files.
   release:
-    needs: [test-postgres, appimage, windows]
+    needs: [test-postgres, appimage, windows, nuget]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
@@ -290,8 +290,17 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # Only the release's files: all the run's artifacts include docker/build-push-action's build record
+      # (*.dockerbuild), whose download failed the v2.0.0 release after 5 retries.
       - uses: actions/download-artifact@v5
         with:
+          pattern: SFE-*
+          path: packages
+          merge-multiple: true
+
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: Otools.Net.Sfe.Client.*
           path: packages
           merge-multiple: true
 
