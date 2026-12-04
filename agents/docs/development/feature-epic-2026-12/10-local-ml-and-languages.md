@@ -6,7 +6,8 @@ licences ([clean-room](../clean-room.md)). Every step also follows the list in t
 
 ## B6. OCR, smart search, faces — XL (owner's go first)
 
-- [ ] **B6.0 Owner's go and design note**: worth the weight? Models downloaded by the administrator (button with
+- [ ] **B6.0 Owner's go and design note** (owner, 2026-12-04: last in the plan, nothing decided about how it is
+  built; do not start without a new go): worth the weight? Models downloaded by the administrator (button with
   checksum, or files placed by hand), never shipped in the image; off by default; Raspberry Pi installs keep it off.
   Each model's licence checked (refuse non-commercial or research-only).
 - [ ] **B6.1 Worker.** An optional "SFE ML" worker: ONNX Runtime (MIT) on CPU (DirectML/CUDA/ROCm optional), own
@@ -20,7 +21,9 @@ licences ([clean-room](../clean-room.md)). Every step also follows the list in t
 
 The owner's answer of 2026-11-20 was "languages: prepare only" ([after-2.0-plan](../after-2.0-plan.md)).
 
-- [ ] **E9.0 Owner**: which first language, docs translated or English, per-language builds or runtime loading.
+Owner, 2026-12-04: **English first**; the app and `docs/` stay English until the owner names another language.
+
+- [ ] **E9.0 Owner**: which second language, docs translated or not, per-language builds or runtime loading.
 - [ ] **E9.1 Language setting** per account (browser default), dates and numbers in the user's locale.
 - [ ] **E9.2 First translation** of the client texts ([translations](../translations.md)), then server problem
   details and e-mails.

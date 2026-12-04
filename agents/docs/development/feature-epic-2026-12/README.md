@@ -88,9 +88,13 @@ the same as B7's "audio cover art" and is done there, not twice.
   same ordering and dashboard), not a second table.
 - 2026-12-04 (coordinator): the QR code ships first; mDNS announcement is a separate, opt-in step.
 
+- 2026-12-04 (owner): A1 public shares are **off until an administrator turns them on**, on new and existing
+  installs.
+- 2026-12-04 (owner): B6 local machine learning stays **at the end of the plan**; nothing is decided about how it
+  would be built, so no step of it starts without a new go.
+- 2026-12-04 (owner): E9 languages: **English first**. The app and `docs/` stay in English; other languages come
+  later, on the texts already marked for translation.
+
 ## Open questions (for the owner)
 
-- A1 public shares open SFE to people with no account: on by default for new installs, or off until an
-  administrator turns them on? (The plan assumes **off**.)
-- B6 local machine learning: worth its weight (models of 150 MB+, a worker)? The plan keeps it last.
-- E9 languages: which first language, and are `docs/` translated too?
+- None open.
