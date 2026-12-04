@@ -16,21 +16,28 @@ Seen in PhotoPrism, Immich, Piwigo, Lychee (AGPL/GPL: behaviour only, [clean-roo
 Code: `app/library/viewer/` (`viewer-steps.ts` steps and loads further pages, `viewer-keys.ts`, `viewer-menu.ts`),
 `app/settings/` (a browse setting), the player's `finished` output.
 
-- [ ] **QW1.1 Play the listing as a slideshow.** A "Slideshow" entry in the viewer's menu and the folder menu (and
+- [x] **QW1.1 Play the listing as a slideshow.** A "Slideshow" entry in the viewer's menu and the folder menu (and
   a key in the viewer, e.g. `P`; check `viewer-keys.ts` for a free one): starts at the file shown (or the first
   picture of the listing), steps with `ViewerSteps` (which loads further pages, so a search or a folder of thousands
   works with nothing loaded in advance), skips what the viewer can't show. Interval (3/5/10/20 s, remembered per
   browser), pause/resume on Space, ←/→ step and restart the timer, Esc stops. A visible small control bar that hides
   like the video controls. Videos: off by default; on = play them through and go on at `finished`.
   Audio files are skipped.
-- [ ] **QW1.2 Shuffle, full screen, screen kept awake, cross-fade.** Shuffle = a random next item among the pages
+- [x] **QW1.2 Shuffle, full screen, screen kept awake, cross-fade.** Shuffle = a random next item among the pages
   loaded (no full list on the client: say so in the docs). Full screen through the Fullscreen API; Wake Lock API
   (`navigator.wakeLock`) while playing, released on pause/stop/hidden tab, guarded where missing. A cross-fade
   between pictures (`prefers-reduced-motion`: none). The next picture is preloaded (`progressive-picture.ts`).
-- [ ] **QW1.3 Docs and tests.** Vitest: the timer (fake timers), pause, stops at the end (or loops: one option),
+- [x] **QW1.3 Docs and tests.** Vitest: the timer (fake timers), pause, stops at the end (or loops: one option),
   video waits for `finished`, wake lock released. e2e on phones (`viewers.spec.ts` or a new `slideshow.spec.ts`):
   start, pause by tap, swipe. `docs/user-guide/viewer.md` "Slideshow" with a screenshot; key in the keys list.
   Feature note `slideshow.md`.
+
+Done 2026-12-04 ([slideshow](../../features/slideshow.md); `5139f2bf`, `376113b6`, refactoring `8b344e1f`): key
+**P** (P/Esc stop, the viewer stays); loops back to the first loaded picture at the end; starts at the file shown,
+else the next picture; videos turn their loop off and go on at the player's `finished`; shuffle among loaded items,
+← back through the last 100; bar at the top (the video's controls are at the bottom), hidden after 2.5 s with
+`ControlsVisibility`; full screen on the viewer's `<dialog>` (no button on iPhone); +7 kB raw to the first download,
+the component an 11 kB deferred chunk. Left: a look on real phones (wake lock, full screen, cross-fade).
 
 ## QW2. Saved searches (D2) — S/M, one migration
 
@@ -129,6 +136,19 @@ Seen in VS Code, Linear, GitHub, Stash, Gmail (behaviour only). Code: `app.ts` (
 - [ ] **QW6.3 Docs and tests.** Vitest for the registry (every handler's key in it: a test that fails on a binding
   not registered), palette results and keys; e2e desktop only; docs page "Keyboard" generated or checked against the
   registry; feature note `command-palette.md`.
+
+## Fixes found on the way
+
+Bugs seen by the quick-win agents outside their feature: each a fix commit with a test and a `CHANGELOG.md` line.
+
+- [ ] **`RecentFileService.RecordAsync` race** (2026-12-04): two records for one account at once throw
+  `DbUpdateConcurrencyException` (500 on `api/v1/me/recent-files`); parallel e2e workers hit it, two devices of one
+  account could too. `slideshow.spec.ts` allows that error until it is fixed: remove it then.
+- [ ] **e2e at full parallelism**: `api/v1/files/changes` answers 429 (12 feeds per caller) and fails random viewer,
+  navigation and video tests; they pass at `--workers=3` and in the quick set. Raise the limit for the e2e server or
+  give each worker its own caller.
+- [ ] **Initial bundle over its warning** on `edge` before the epic (1.04 MB against 980 kB):
+  [bundle-size](../bundle-size.md) — find what grew, move it to a lazy chunk.
 
 ## Done
 
