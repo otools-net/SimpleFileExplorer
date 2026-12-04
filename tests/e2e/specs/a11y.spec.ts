@@ -55,6 +55,27 @@ test.describe('@a11y', () => {
         await audit(page, 'properties dialog', 'dialog.sheet[open]');
     });
 
+    test('the picture editor, each tool, and the audio player', async ({ page }) => {
+        await openFolder(page, 'Photos/2025 Mountains');
+        await item(page, 'Photos/2025 Mountains/Summit.jpg').locator('.item-menu-button').tap();
+        await page.locator('.item-menu[role="menu"] [data-entry="editPicture"]').tap();
+        const editor = page.locator('dialog.image-editor[open]');
+        await expect(editor.locator('.editor-canvas canvas')).toBeAttached();
+        for (const tool of ['crop', 'rotate', 'pen', 'rect', 'text', 'select']) {
+            await editor.locator(`[data-tool="${tool}"]`).tap();
+            await audit(page, `picture editor, ${tool}`, 'dialog.image-editor');
+        }
+        await page.keyboard.press('Escape');
+        await expect(editor).toHaveCount(0);
+
+        await openFolder(page, 'Music');
+        await item(page, 'Music/Evening walk.mp3').locator('.item-link').first().tap();
+        await expect(
+            page.locator('dialog.viewer[open] .viewer-stage > :is(sfe-audio-player, .viewer-message)'),
+        ).toBeVisible();
+        await audit(page, 'audio player', 'dialog.viewer');
+    });
+
     test('search results', async ({ page }) => {
         await page.goto('./?q=' + encodeURIComponent('summit'));
         await expect(page.locator('sfe-listing [data-path]').first()).toBeVisible();

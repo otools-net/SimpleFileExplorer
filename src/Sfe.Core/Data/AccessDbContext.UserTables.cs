@@ -6,12 +6,14 @@ namespace Otools.Net.Sfe.Core.Data;
 public partial class AccessDbContext
 {
     /// <summary>
-    /// Each user's quick links, home folder and recent files, by library; sessions, second steps and links.
+    /// Each user's quick links, home folder, folder orders and recent files, by library; sessions, second steps and
+    /// links.
     /// </summary>
     private static void ConfigureUserTables(ModelBuilder modelBuilder)
     {
         ConfigureQuickLinks(modelBuilder);
         ConfigureHomeFolders(modelBuilder);
+        ConfigureFolderOrders(modelBuilder);
         ConfigureSecondSteps(modelBuilder);
         ConfigureSessions(modelBuilder);
         ConfigureShareLinks(modelBuilder);
@@ -45,6 +47,22 @@ public partial class AccessDbContext
             entity.HasIndex(h => h.TenantId);
             entity.HasOne<UserAccount>().WithMany().HasForeignKey(h => h.UserId).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne<Tenant>().WithMany().HasForeignKey(h => h.TenantId).OnDelete(DeleteBehavior.Cascade);
+        });
+    }
+
+    /// <summary>The order each user keeps for some folders, by library.</summary>
+    private static void ConfigureFolderOrders(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<FolderOrder>(entity =>
+        {
+            entity.ToTable("FolderOrders");
+            entity.Property(o => o.Path).HasMaxLength(SfeDbContext.MaxPathLength).IsRequired();
+            entity.Property(o => o.Sort).HasMaxLength(16).IsRequired();
+            // Not unique, as quick links: FolderOrderService keeps one row per path as the host compares them.
+            entity.HasIndex(o => new { o.UserId, o.TenantId });
+            entity.HasIndex(o => o.TenantId);
+            entity.HasOne<UserAccount>().WithMany().HasForeignKey(o => o.UserId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Tenant>().WithMany().HasForeignKey(o => o.TenantId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 

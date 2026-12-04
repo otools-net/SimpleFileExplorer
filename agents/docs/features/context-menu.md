@@ -90,6 +90,8 @@ Code: `src/Sfe.Web/src/app/menus/context-menu.ts` (`ContextMenu`, `MenuTarget`, 
   (a setting), Scans and previews… and Folder access… (an administrator's right), Properties (no browse right).
 - The selection bar shows only what the selection may use (no greyed buttons: little room); Tags only with files.
 - Test helpers `src/testing/menus.ts`: `usableIds`, `greyedIds`, `entryOf` (submenus opened in place).
+- The picture editor is `[data-entry="editPicture"]` in the viewer's menu too (its own `crop` entry went, 2026-12-03:
+  docs-screenshots, visual-check `context-menus.mjs` and `narrow-audit.mjs` click it).
 - Tools clicking an extraction open `[data-entry="archive"]` first (docs-screenshots `archive`, visual-check
   `archive-viewer.mjs`, e2e `fromItemMenuEntry(…, 'archive')`).
 
@@ -102,7 +104,7 @@ Code: `src/Sfe.Web/src/app/menus/context-menu.ts` (`ContextMenu`, `MenuTarget`, 
 | Breadcrumbs, up / previous / next, a search result's folder | `folderLink` (`FolderMenu.linkTarget`) | Open, Open in new tab · Paste into · quick link · Copy full path · Properties |
 | Quick link | `folderLink` / `fileLink` | Its folder's entries (or Show in its folder, Open in new tab, Copy full path, Properties), then Move up / down, Remove; only those when it's not found any more |
 | Recent search | `historyEntry` | Search, Open in new tab, Remove from the history |
-| Viewer: its ⋮ (every file), a right click on the stage (pictures and videos only: `stageMenu`; documents and audio keep the browser's menu) | `file` (`viewer:<path>`) | A video: the player's `menuEntries()` (Play, Speed › rates, Loop, Mute, Save this frame, Full screen, Picture in picture); then Actual size / Fit, Crop, quick link, Copy full path, Open in a new window, Copy link at this time, external player, Open in new tab, Download, and the item menu's Copy, Copy to…, Properties (`ItemMenu.entries(item, true)`: the file alone, not the listing's selection; their listing keys left out). Not rename / delete / move: the viewer doesn't follow a file that changes or goes |
+| Viewer: its ⋮ (every file), a right click on the stage (pictures, videos and audio: `stageMenu`; documents keep their own menu or the browser's) | `file` (`viewer:<path>`) | Group `view`: a video's or an audio file's player `menuEntries()` (audio: Play, Speed, Loop, Mute) (Play, Speed › rates, Loop, Mute, Save this frame, Full screen, Picture in picture), Actual size / Fit, Open in a new window, Copy link at this time, external player. Then `ItemMenu.entries(item, true)` whole, with its groups and greyed reasons (the file alone, not the listing's selection), less Open (`ViewerMenu`: `HIDDEN`); keys shown only where the viewer handles them (`VIEWER_KEYS`: E, T, and the listing's Del, F2, Ctrl+X, Ctrl+C, Alt+Enter run by `ViewerItemKeys`), Open containing folder closes the viewer first, Open in new tab keeps the viewer's address (`&asArchive=1`). The viewer follows a rename or a removal ([viewer-follow](viewer-follow.md)) |
 | Tag chips that search: on items (`sfe-item-tags`), in the sidebar, in the viewer's bar | `tag` (`TagMenu.target(tag, file?)`) | Search this tag, Search in new tab, Add to the search (searching, not there yet), Leave out of the search / Search without this tag (`-t:"…"`), Remove from this file (`tags.assign` on the file), Edit the tag… (`tags.manage`) |
 | Files of Duplicates, Similar videos, Missing files' candidates (`li[sfeTrackingFile]`, `tracking-parts.ts`) | `file` (`tracking:<path>`) | Open in new tab, Open containing folder (the panel's `openFolder`), the folder in a new tab, Download, Copy full path; the row's buttons (Delete, Choose…) stay buttons. Missing files themselves: none (they aren't there) |
 | Trash entries (`files/deleting/trash-section.component.ts`) | `trash` (`trash:<id>`) | Restore, Delete for good… (rights and not busy, as the buttons), Open its folder, the folder in a new tab |
@@ -117,6 +119,6 @@ Code: `src/Sfe.Web/src/app/menus/context-menu.ts` (`ContextMenu`, `MenuTarget`, 
 - A link with no menu of its own (an `a[href]` leading elsewhere: not `#…`, not a download) reached by the page
   fallback gets a link menu (`ContextMenu.linkTarget`: Open, as a click on it; Open in new tab; Copy link address),
   also from the keyboard, also inside a dialog.
-- File readers and editors (text, Markdown, JSON, CSV, PDF, EPUB, audio) are left as they are: their own right
+- File readers and editors (text, Markdown, JSON, CSV, PDF, EPUB) are left as they are: their own right
   click, else the browser's (decided 2026-10-23; the viewer's stage is `data-context-menu="own"` for them).
 - A folder link knows only its path: no entry needing the folder's own rules (Paste into is checked by the server).

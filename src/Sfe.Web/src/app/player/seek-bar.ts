@@ -1,13 +1,32 @@
 import { formatDuration as formatTime } from '../core/format';
-import { PlayerSource } from './player-source';
-import { SeekPreview } from './seek-preview';
+
+/** What a seek bar plays (`PlayerSource` for a video, which may be the server's conversion from `offset`). */
+export interface SeekSource {
+    /** The length, in seconds. */
+    length(): number;
+    /** The position, in seconds. */
+    currentTime(): number;
+    /** Where the media element's times start, in seconds: the conversion's offset; 0 for a file. */
+    playback(): { offset: number };
+    /** The position `seconds` can be reached now (a conversion only seeks within what arrived). */
+    canSeekTo(seconds: number): boolean;
+    seekTo(seconds: number): void;
+}
+
+/** The time and picture shown above a point of the bar (`SeekPreview`: a video's frames). */
+export interface SeekBarPreview {
+    show(fraction: number, duration: number): void;
+    hide(): void;
+    fractionAt(event: PointerEvent): number;
+}
 
 /** What the seek bar of a player needs from it. */
 export interface SeekBarHost {
     bar(): HTMLInputElement;
-    video(): HTMLVideoElement;
-    source: PlayerSource;
-    preview: SeekPreview;
+    /** The video or audio element. */
+    media(): HTMLMediaElement;
+    source: SeekSource;
+    preview: SeekBarPreview;
     /** The position and the length, as shown ("1:02 / 3:45"). */
     timeText(text: string): void;
     showControls(): void;
@@ -25,7 +44,7 @@ export class SeekBar {
 
     /** The time and the bar drawn again: the position (unless dragged), what is played and buffered. */
     draw(): void {
-        const video = this.host.video();
+        const media = this.host.media();
         const seek = this.host.bar();
         const duration = this.host.source.length();
         const position = this.host.source.currentTime();
@@ -36,7 +55,7 @@ export class SeekBar {
         }
         const buffered =
             this.host.source.playback().offset +
-            (video.buffered.length ? video.buffered.end(video.buffered.length - 1) : 0);
+            (media.buffered.length ? media.buffered.end(media.buffered.length - 1) : 0);
         seek.style.setProperty('--played', duration ? `${(position / duration) * 100}%` : '0%');
         seek.style.setProperty('--buffered', duration ? `${(buffered / duration) * 100}%` : '0%');
     }
@@ -47,7 +66,7 @@ export class SeekBar {
         const duration = this.host.source.length();
         if (this.host.source.canSeekTo(value)) {
             this.pendingSeek = null;
-            this.host.video().currentTime = value - this.host.source.playback().offset;
+            this.host.media().currentTime = value - this.host.source.playback().offset;
         } else {
             this.pendingSeek = value;
         }

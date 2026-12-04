@@ -66,6 +66,7 @@ Listing and getting around:
 | [quick-links](quick-links.md) | each user's quick links | `QuickLinkService`, `app/library/quick-links/` |
 | [dashboard](dashboard.md) | the dashboard page, widgets, start page setting | `app/dashboard/`, `StartPage` |
 | [recent-files](recent-files.md) | each account's last files opened | `RecentFileService`, `RecentFileEndpoints` |
+| [folder-order](folder-order.md) | an order kept per folder | `FolderOrderService`, `folder-order.service.ts` |
 | [home-folder](home-folder.md) | each account's home folder per space | `HomeFolderService`, `app/library/home-folder/` |
 | [selection-and-keys](selection-and-keys.md) | selection, the selection bar, arrow keys | `ListingStore`, `listing-keys.ts` |
 | [overflow-menus](overflow-menus.md) | narrow screens: button rows with "⋯", phone layouts | `menus/overflow-row.ts`, `styles/overflow.css` |
@@ -104,8 +105,10 @@ Media, viewers, players:
 | [hover-preview](hover-preview.md) | trickplay on hover / hold | `TrickplayHoverService` |
 | [animated-hover](animated-hover.md) | large animated images played on hover | `ImageAnimation`, `AnimatedHoverService` |
 | [picture-zoom](picture-zoom.md) | pictures in the viewer: size, drag, pinch | `library/viewer/viewer.component.ts` |
+| [viewer-follow](viewer-follow.md) | the viewer after its file is renamed, deleted or moved | `ViewerFollow`, `ListingStore.lastEdit` |
 | [picture-editor](picture-editor.md) | browser edits, server saves | `app/editor/`, `Core/Editing/`, `EditorEndpoints` |
 | [video-player](video-player.md) | shared player, size, cinema mode | `app/player/` |
+| [audio-player](audio-player.md) | the audio player in the viewer and archives | `AudioPlayerComponent`, `audio-player-texts.ts` |
 | [video-streams](video-streams.md) | ffmpeg conversion while playing | `Core/Streaming/` |
 | [external-player](external-player.md) | external player links, file tokens | `FileLinks`, `PlayerOptions` |
 | [data-server](data-server.md) | serving files from another server | `DataServerUrl` |

@@ -31,6 +31,14 @@ to the earlier version by installing it again.
 - While the database can't be reached at all (e.g. SQL Server starts after SFE), the page says so and SFE keeps trying.
 - With `Sfe:Database:MigrateOnStartup` set to `false`, you update the schema yourself and SFE doesn't check versions.
 
+## To 2.1
+
+- **Folder orders get a table** (`FolderOrders`, added by the update's migration; on SQLite at start), and the
+  Administrators and Users groups of every space get the new right `account.folderOrder` once. Nothing changes
+  until an account keeps an order for a folder.
+- **The picture editor's Save a copy asks where the copy goes** when the folder for edited pictures is set. A program
+  calling `POST api/v1/editor/images` without `place` saves as before, in that folder.
+
 ## To 2.0
 
 - **Links leading out of a library are read-only on new installs** (`Sfe:Security:LinksOutsideLibrary`: `ReadOnly`,

@@ -127,9 +127,12 @@ export abstract class FileContentRoutes extends FileRoutes {
     readonly propertyJob = (id: string) => this.get<PropertyJob>(`files/properties/jobs/${id}`);
     readonly cancelPropertyJob = (id: string) => this.delete<void>(`files/properties/jobs/${id}`);
 
-    /** Saves `image` (JPEG, PNG or WebP) as the edited version of the picture `path`: a new file, the original kept. */
-    readonly saveEditedImage = (path: string, image: Blob) =>
-        this.post<EditedImage>(withQuery('editor/images', { path }), image);
+    /**
+     * Saves `image` (JPEG, PNG or WebP) as the edited version of the picture `path`: a new file, the original kept;
+     * `place`: in the folder for edited pictures (the default), or beside the original.
+     */
+    readonly saveEditedImage = (path: string, image: Blob, place?: 'output' | 'beside') =>
+        this.post<EditedImage>(withQuery('editor/images', { path, place }), image);
     /** The picture's version, and whether this account may save over it. */
     readonly editedImageAccess = (path: string) => this.get<EditedImageAccess>('editor/images/access', { path });
     /**

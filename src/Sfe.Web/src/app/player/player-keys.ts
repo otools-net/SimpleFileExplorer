@@ -4,13 +4,14 @@ export interface PlayerKeyActions {
     closeSpeedMenu(): void;
     togglePlay(): void;
     stepSeek(direction: -1 | 1): void;
-    toggleFullscreen(): void;
     toggleMute(): void;
-    saveFrame(): void;
     toggleLoop(): void;
+    /** A player without a picture (audio) has no full screen, no frame to save and no cinema mode: F, S, C are free. */
+    toggleFullscreen?(): void;
+    saveFrame?(): void;
     /** Cinema mode is offered (C does nothing elsewhere). */
-    cinemaOffered(): boolean;
-    toggleCinema(): void;
+    cinemaOffered?(): boolean;
+    toggleCinema?(): void;
 }
 
 /**
@@ -32,19 +33,21 @@ export function runPlayerKey(key: string, actions: PlayerKeyActions): boolean {
             actions.stepSeek(key === 'j' ? -1 : 1);
             return true;
         case 'f':
+            if (!actions.toggleFullscreen) return false;
             actions.toggleFullscreen();
             return true;
         case 'm':
             actions.toggleMute();
             return true;
         case 's':
+            if (!actions.saveFrame) return false;
             actions.saveFrame();
             return true;
         case 'r':
             actions.toggleLoop();
             return true;
         case 'c':
-            if (!actions.cinemaOffered()) return false;
+            if (!actions.cinemaOffered?.() || !actions.toggleCinema) return false;
             actions.toggleCinema();
             return true;
         default:

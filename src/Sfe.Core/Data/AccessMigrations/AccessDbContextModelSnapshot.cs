@@ -278,6 +278,42 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                     b.ToTable("ConnectionTenants", "SFE");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FolderOrder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Descending")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<string>("Sort")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId", "TenantId");
+
+                    b.ToTable("FolderOrders", "SFE");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FolderRule", b =>
                 {
                     b.Property<int>("Id")
@@ -916,6 +952,21 @@ namespace Otools.Net.Sfe.Core.Data.AccessMigrations
                         .IsRequired();
 
                     b.Navigation("Connection");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FolderOrder", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Otools.Net.Sfe.Core.Data.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FolderRule", b =>

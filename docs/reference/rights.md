@@ -51,6 +51,7 @@ Each right is of one of two kinds (column **Kind**):
 | `account.quickLinks` | own [quick links](../user-guide/browsing.md#quick-links) in the sidebar | Write | no | Administrators, Users |
 | `account.recentFiles` | the dashboard's [Recent files](../user-guide/browsing.md#dashboard): the files one opened lately are recorded | Write | no | Administrators, Users |
 | `account.homeFolder` | the sidebar's [Home](../user-guide/browsing.md#home-folder), and choosing one's home folder | Write | no | Administrators, Users |
+| `account.folderOrder` | keeping a folder listed in [an order of its own](../user-guide/browsing.md#an-order-per-folder) | Write | no | Administrators, Users |
 | `account.tokens` | own personal access tokens, for programs calling the [API](api.md) as the account | Write | no | Administrators |
 | `access.tokens` | the access tokens of the space's accounts: see and revoke them | Write | no | Administrators |
 | `system.apiDocs` | the API documentation (`/api/docs`) | Read | no | Administrators |

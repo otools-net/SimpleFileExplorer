@@ -342,20 +342,41 @@ export function settingsValues(): SettingsValues {
  * probe), or white everywhere when `readable` is false (Firefox's resistFingerprinting). Undone by
  * `vi.restoreAllMocks()`.
  */
-export function fakeCanvases({ readable = true } = {}): { drawn: unknown[][] } {
+export function fakeCanvases({ readable = true } = {}): { drawn: unknown[][]; calls: unknown[][] } {
     const drawn: unknown[][] = [];
+    // Every other call on a context ([canvas, method, ...args]), and every property set ([canvas, '=name', value]).
+    const calls: unknown[][] = [];
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+        const canvas = this;
         let filled = [0, 0, 0, 0];
-        const context = {
+        const base: Record<string, unknown> = {
             fillStyle: '',
-            drawImage: (...args: unknown[]) => drawn.push([this, ...args]),
-            fillRect: () => (filled = [...(context.fillStyle.match(/\d+/g) ?? []).map(Number), 255]),
+            drawImage: (...args: unknown[]) => drawn.push([canvas, ...args]),
+            fillRect: (...args: unknown[]) => {
+                calls.push([canvas, 'fillRect', ...args]);
+                filled = [...(String(base['fillStyle']).match(/\d+/g) ?? []).map(Number), 255];
+            },
             getImageData: (_x: number, _y: number, width: number, height: number) => ({
                 data: Uint8ClampedArray.from({ length: width * height * 4 }, (_, i) =>
                     readable ? filled[i % 4] : 255,
                 ),
             }),
+            // A text is 10 px wide per character, 12 px high.
+            measureText: (text: string) => ({
+                width: text.length * 10,
+                actualBoundingBoxAscent: 9,
+                actualBoundingBoxDescent: 3,
+            }),
         };
+        const context = new Proxy(base, {
+            get: (target, name: string) =>
+                name in target ? target[name] : (...args: unknown[]) => void calls.push([canvas, name, ...args]),
+            set: (target, name: string, value: unknown) => {
+                target[name] = value;
+                calls.push([canvas, `=${name}`, value]);
+                return true;
+            },
+        });
         return context as unknown as CanvasRenderingContext2D;
     } as never);
     vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (
@@ -365,7 +386,7 @@ export function fakeCanvases({ readable = true } = {}): { drawn: unknown[][] } {
     ) {
         callback(new Blob([`${this.width}x${this.height}`], { type }));
     });
-    return { drawn };
+    return { drawn, calls };
 }
 
 /** An access token as the server lists it: every library, every right, never used. */

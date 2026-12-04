@@ -128,6 +128,7 @@
                             [name]="shown.name"
                             [poster]="config.links.thumbnail(shown.path)"
                             [seekStep]="config.config()?.seekSeconds ?? 10"
+                            [startAt]="resumeAt()"
                             [loop]="config.config()?.loop ?? false"
                             [stream]="videoStream()"
                             [cinemaButton]="true"
@@ -135,13 +136,20 @@
                         />
                     }
                     @case ('audio') {
-                        <audio
-                            [src]="config.links.file(shown.path)"
-                            controls
-                            autoplay
-                            preload="metadata"
-                            (error)="unsupported.set(true)"
-                        ></audio>
+                        <!-- Loaded when an audio file is first shown: not in the first download (bundle-size.md). -->
+                        @defer (on immediate) {
+                            <sfe-audio-player
+                                #audioPlayer
+                                [src]="config.links.file(shown.path)"
+                                [name]="shown.name"
+                                [seekStep]="config.config()?.seekSeconds ?? 10"
+                                [loop]="config.config()?.loop ?? false"
+                                [listed]="true"
+                                (unsupported)="unsupported.set(true)"
+                                (finished)="playAudio(1, true)"
+                                (skip)="playAudio($event)"
+                            />
+                        }
                     }
                     @default {
                         @if (viewComponent(); as component) {

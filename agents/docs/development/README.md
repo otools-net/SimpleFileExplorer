@@ -38,5 +38,6 @@ are long and say nothing a feature or fix needs. A finished plan is deleted ([AG
 | Note | Covers | Code |
 |---|---|---|
 | [after-2.0-plan](after-2.0-plan.md) | open points left by release 2.0, its lasting decisions | |
+| [media-tools-plan](media-tools-plan.md) | plan: audio player, viewer's item menu, picture editor, order per folder | `app/player/`, `app/library/viewer/`, `app/editor/` |
 | [security-audit-2026-11](security-audit-2026-11.md) | second audit: findings A1–A13 and their status | `Sfe.Api/Security/`, `LibraryPaths`, `Ffmpeg` |
 | [security-audit-2026-12](security-audit-2026-12.md) | third audit (open internet): B1–B14, going-online checklist | `LocalVisitor`, `SecurityHeaders`, `OutboundPolicy` |

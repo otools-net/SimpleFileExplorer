@@ -30,10 +30,11 @@ public static class EditorEndpoints
     private static readonly string SaveEditedImageDescription = $"""
         The body is the edited picture itself, as the web client's editor encoded it: JPEG, PNG or WebP (at most
         {EditedImages.MaxBytes / 1024 / 1024} MB; the format is read from its bytes, not from `Content-Type`).
-        `path` is the original. The new file goes to `Editor:OutputFolder` under the original's own folders
-        (`Photos/2024/beach.jpg` → `Edited/Photos/2024/beach.jpg`), or next to the original as
-        `beach (edited).jpg` when the setting is empty or the original is already in that folder. An existing
-        name gets ` (2)`, ` (3)`... The file is indexed at once. Answers 201 with its path and size in pixels.
+        `path` is the original. With `place=output` (the default), the new file goes to `Editor:OutputFolder`
+        under the original's own folders (`Photos/2024/beach.jpg` → `Edited/Photos/2024/beach.jpg`), or next to
+        the original as `beach (edited).jpg` when the setting is empty or the original is already in that folder.
+        With `place=beside`, it goes next to the original. An existing name gets ` (2)`, ` (3)`... The file is
+        indexed at once. Answers 201 with its path and size in pixels.
         """;
 
     private static readonly string SaveEditedImageOverDescription = $"""
@@ -62,7 +63,10 @@ public static class EditorEndpoints
             .WithDescription(SaveEditedImageDescription);
         api.MapGet("/editor/images/access", AccessAsync)
             .RequireRight(Rights.EditImages)
-            .FolderScoped("files.view at the picture; overwrite says whether saving over it is allowed")
+            .FolderScoped(
+                "files.view at the picture; overwrite says whether saving over it is allowed, copyPlaces where a copy "
+                    + "may go"
+            )
             .WithName("EditedImageAccess")
             .WithTags("Editor")
             .WithSummary("The picture's version, and whether the caller may save the edited picture over it.");
@@ -86,10 +90,19 @@ public static class EditorEndpoints
         [AsParameters] EditorServices services,
         HttpRequest request,
         CancellationToken cancellationToken,
-        string? path = null
+        string? path = null,
+        string? place = null
     )
     {
         var (editor, _, _, paths, serverFiles, work, current, _) = services;
+        if (PlaceOf(place) is not { } copyPlace)
+        {
+            return TypedResults.Problem(
+                "Say where the copy goes: output (the folder for edited pictures) or beside (next to the original).",
+                statusCode: StatusCodes.Status400BadRequest
+            );
+        }
+
         var state = await current.GetAsync();
         if (state.Check(paths, path, Rights.ViewFiles) != PathVerdict.Allowed)
         {
@@ -99,7 +112,7 @@ public static class EditorEndpoints
             );
         }
         // The new file goes to a folder of its own (Editor:OutputFolder): its files must be the subject's to change.
-        var folder = LibraryPaths.NormalizeRelative(path) is { } source ? editor.TargetFolder(source) : null;
+        var folder = LibraryPaths.NormalizeRelative(path) is { } source ? editor.TargetFolder(source, copyPlace) : null;
         if (folder is not null && state.Check(paths, folder, Rights.EditImages) != PathVerdict.Allowed)
         {
             return TypedResults.Problem(
@@ -121,7 +134,7 @@ public static class EditorEndpoints
             );
         }
 
-        var result = await editor.SaveAsync(path, request.Body, cancellationToken);
+        var result = await editor.SaveAsync(path, request.Body, copyPlace, cancellationToken);
         return result.Outcome switch
         {
             EditedImageOutcome.Saved => TypedResults.Created((string?)null, result.Image!),
@@ -163,7 +176,32 @@ public static class EditorEndpoints
         context.Response.Headers.ETag = new EntityTagHeaderValue($"\"{version.Token}\"").ToString();
         var mayOverwrite =
             MayOverwrite(state, paths, trash, canonical) && !FileEndpoints.ProtectedFromWrites(full, serverFiles, work);
-        return TypedResults.Ok(new EditedImageAccess(version.Token, mayOverwrite, trash.AlwaysPermanent));
+        var places = CopyPlaces(services, state, canonical);
+        return TypedResults.Ok(new EditedImageAccess(version.Token, mayOverwrite, trash.AlwaysPermanent, places));
+    }
+
+    /// <summary>`place` read: output when it is left out; null when it is neither word.</summary>
+    private static EditedImagePlace? PlaceOf(string? place) =>
+        place?.ToLowerInvariant() switch
+        {
+            null or "" or "output" => EditedImagePlace.Output,
+            "beside" => EditedImagePlace.Beside,
+            _ => null,
+        };
+
+    /// <summary>Where the caller may save a copy of <paramref name="picture"/>: the output folder, beside it.</summary>
+    private static EditedImageCopyPlaces CopyPlaces(EditorServices services, AccessState state, string picture)
+    {
+        var (editor, _, _, paths, serverFiles, work, _, _) = services;
+        bool MayWrite(string? folder) =>
+            folder is not null
+            && state.Check(paths, folder, Rights.EditImages) == PathVerdict.Allowed
+            && paths.TryResolve(folder, out var full)
+            && !FileEndpoints.ProtectedFromWrites(full, serverFiles, work);
+        var output = editor.TargetFolder(picture);
+        var beside = editor.TargetFolder(picture, EditedImagePlace.Beside);
+        var oneFolder = output is not null && string.Equals(output, beside, LibraryPaths.PathComparison);
+        return new EditedImageCopyPlaces(oneFolder ? null : output, MayWrite(output), MayWrite(beside));
     }
 
     private static async Task<SaveImageResult> SaveOverAsync(

@@ -68,7 +68,8 @@ public sealed record ConnectionsConfig(IReadOnlyList<string> Levels, IReadOnlyLi
 /// <param name="MaxFilesPerTagChange">Files one tag change may name: the client splits larger selections.</param>
 /// <param name="LargeImageSize">Images larger than this (bytes) are previewed through their thumbnail only.</param>
 /// <param name="SeekSeconds">Seconds the video player jumps back or forward.</param>
-/// <param name="Loop">Videos start over at their end until the player's loop button is switched off.</param>
+/// <param name="Loop">Videos and audio files start over at their end until the player's loop button is switched
+/// off.</param>
 /// <param name="TrickplayHover">Hovering a video in a listing plays its trickplay over the thumbnail.</param>
 /// <param name="FolderPictures">Pictures on a folder card (see <c>/api/browse/covers</c>); 0 = folders without
 /// pictures.</param>

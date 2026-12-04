@@ -7,35 +7,32 @@
     (close)="onClose()"
     (keydown)="onKeydown($event)"
 >
+    <!-- The title bar: the picture and its sizes, Undo and Redo, then what ends the work (the saves, Close). -->
     <header class="viewer-bar editor-bar">
         <div class="viewer-title">
             <strong>{{ item()?.name }}</strong>
             <span>{{ subtitle() }}</span>
         </div>
-        <div class="editor-tools" role="toolbar" aria-label="Edits" i18n-aria-label>
-            @for (tool of tools; track tool.id) {
+        <div class="editor-history-buttons">
             <button
                 type="button"
                 class="icon-button"
-                [class.active]="tool.id === activeTool()"
-                [attr.aria-pressed]="tool.id === activeTool()"
-                [title]="tool.hint"
-                [attr.aria-label]="tool.label"
-                [disabled]="!picture()"
-                (click)="useTool(tool.id)"
-            >
-                <svg [sfeIcon]="tool.icon"></svg>
-            </button>
-            }
-            <button
-                type="button"
-                class="icon-button"
-                title="Undo the last edit (Ctrl+Z)."
-                i18n-title
+                [title]="history.undoHint()"
                 aria-label="Undo"
                 i18n-aria-label
-                [disabled]="!operations().length || saving()"
+                [disabled]="!history.canUndo() || saving()"
                 (click)="undo()"
+            >
+                <svg sfeIcon="undo"></svg>
+            </button>
+            <button
+                type="button"
+                class="icon-button editor-redo"
+                [title]="history.redoHint()"
+                aria-label="Redo"
+                i18n-aria-label
+                [disabled]="!history.canRedo() || saving()"
+                (click)="redo()"
             >
                 <svg sfeIcon="undo"></svg>
             </button>
@@ -45,39 +42,28 @@
             <button
                 type="button"
                 class="button"
-                title="Save the edited picture as a new file. The original stays as it is (Ctrl+Shift+S)."
-                i18n-title
-                data-save="copy"
-                [disabled]="!dirty() || saving()"
-                (click)="save()"
-                i18n
-                >Save a copy</button
-            >
-            <button
-                type="button"
-                class="button primary"
                 [title]="overwriteHint()"
                 data-save="over"
-                [sfeBusy]="saving()"
                 [disabled]="!dirty() || saving()"
-                (click)="saveOver()"
+                (click)="saves.over()"
                 i18n
                 >Save</button
             >
-            } @else {
+            }
             <button
+                #copyButton
                 type="button"
                 class="button primary"
                 title="Save the edited picture as a new file. The original stays as it is (Ctrl+S)."
                 i18n-title
                 data-save="copy"
+                aria-haspopup="menu"
                 [sfeBusy]="saving()"
                 [disabled]="!dirty() || saving()"
-                (click)="save()"
+                (click)="chooseCopy(copyButton)"
                 i18n
                 >Save a copy</button
             >
-            }
             <button
                 type="button"
                 class="icon-button"
@@ -90,138 +76,133 @@
             ></button>
         </div>
     </header>
-    <div class="editor-body">
-        <div class="editor-stage">
-            @if (error(); as error) {
-            <div class="viewer-message"><p>{{ error }}</p></div>
-            } @else if (!picture()) {
-            <div class="viewer-message"><p i18n>Loading the picture…</p></div>
-            }
-            <div class="editor-picture" [hidden]="!picture() || error()">
-                <div #canvasHost class="editor-canvas"></div>
-                @if (activeTool() === 'crop' && picture()) {
-                <div class="crop-clip">
-                    <div
-                        #cropLayer
-                        class="crop-layer"
-                        (pointerdown)="frame.start($event, null)"
-                        (pointermove)="frame.move($event)"
-                        (pointerup)="frame.end($event)"
-                        (pointercancel)="frame.end($event)"
-                    >
-                        <div
-                            class="crop-frame"
-                            [style.left.%]="percent(crop().x, size().width)"
-                            [style.top.%]="percent(crop().y, size().height)"
-                            [style.width.%]="percent(crop().width, size().width)"
-                            [style.height.%]="percent(crop().height, size().height)"
-                            (pointerdown)="frame.start($event, 'move')"
-                        >
-                            @for (handle of handles; track handle) {
-                            <span
-                                class="crop-handle"
-                                [attr.data-handle]="handle"
-                                (pointerdown)="frame.start($event, handle)"
-                            ></span>
-                            }
-                        </div>
-                    </div>
-                </div>
-                }
-            </div>
-        </div>
-        <aside class="editor-panel">
-            @if (activeTool() === 'crop') {
-            <h3 i18n>Crop</h3>
-            <div class="aspect-head">
-                <span id="aspect-label" i18n>Aspect ratio</span>
-                <button
-                    type="button"
-                    class="button small"
-                    [disabled]="!picture() || !flipped()"
-                    (click)="flipAspect()"
-                    [title]="flipHint()"
-                >
-                    @if (isPortrait()) {
-                    <ng-container i18n>Landscape</ng-container>
-                    } @else {
-                    <ng-container i18n>Portrait</ng-container>
-                    }
-                </button>
-            </div>
-            <div class="aspect-choices" role="radiogroup" aria-labelledby="aspect-label">
-                @for (choice of aspects; track choice[0]) {
-                <button
-                    type="button"
-                    role="radio"
-                    class="aspect-choice"
-                    [attr.aria-checked]="choice[0] === aspect()"
-                    [attr.data-aspect]="choice[0]"
-                    [disabled]="!picture()"
-                    [title]="aspectHint(choice)"
-                    (click)="setAspect(choice[0])"
-                >
-                    <span
-                        class="aspect-shape"
-                        [class.free]="choice[0] === 'free'"
-                        [class.portrait]="shapeOf(choice[0]) < 1"
-                        [style.aspect-ratio]="shapeOf(choice[0])"
-                    ></span>
-                    <span>{{ choice[1] }}</span>
-                </button>
-                }
-            </div>
-            <div class="crop-fields">
-                @for (field of cropFields; track field[0]) {
-                <label class="field">
-                    <span>{{ field[1] }}</span>
-                    <input
-                        type="number"
-                        min="0"
-                        step="1"
-                        [value]="crop()[field[0]]"
-                        [disabled]="!picture()"
-                        [attr.data-field]="field[0]"
-                        (change)="setCropField(field[0], valueOf($event))"
-                    />
-                </label>
-                }
-            </div>
-            <p class="field-hint" i18n
-                >Drag the frame's sides and corners to size it, drag inside it to move it, or drag outside it to draw a
-                new one. Sizes are in pixels of the picture.</p
-            >
-            <div class="editor-panel-actions">
-                <button
-                    type="button"
-                    class="button"
-                    title="Put the frame around the whole picture."
-                    i18n-title
-                    [disabled]="!pendingCrop()"
-                    (click)="resetCrop()"
-                    i18n
-                    >Whole picture</button
-                >
-                <button
-                    type="button"
-                    class="button primary"
-                    title="Crop to the frame, then go on editing (Enter)."
-                    i18n-title
-                    [disabled]="!pendingCrop()"
-                    (click)="applyCrop()"
-                    i18n
-                    >Apply</button
-                >
-            </div>
-            } @if (operations().length) {
-            <h3 i18n>Edits</h3>
-            <ol class="editor-history">
-                @for (operation of operations(); track $index) {
-                <li>{{ describe(operation) }}</li>
-                }
-            </ol>
-            }
-            <p class="field-hint">{{ destination() }}</p>
-        </aside>
+    <!-- What the tool in use offers, in one row. -->
+    <div class="editor-options" role="toolbar" [attr.aria-label]="activeLabel()">
+        @if (activeTool() === 'crop') {
+        <sfe-crop-panel [tool]="cropTool" [ready]="!!picture()" (apply)="applyCrop()" />
+        } @else if (activeTool() === 'rotate') {
+        <sfe-turn-panel [ready]="!!picture()" (edit)="addEdit($event)" />
+        } @else if (shapeTool(); as shape) {
+        <sfe-draw-options [tool]="drawTool" [shape]="shape" />
+        } @else if (activeTool() === 'text') {
+        <sfe-draw-options [tool]="drawTool" shape="text" (changed)="selection.restyle()" />
+        } @else if (activeTool() === 'select') { @if (selection.operation(); as selected) {
+        <sfe-draw-options
+            [tool]="drawTool"
+            [shape]="selected.kind === 'text' ? 'text' : selected.shape"
+            (changed)="selection.restyle()"
+        />
+        <button
+            type="button"
+            class="button small editor-option-button"
+            title="Take the selected shape or text out of the picture (Delete)."
+            i18n-title
+            (click)="selection.delete()"
+        >
+            <svg sfeIcon="trash"></svg><span i18n>Delete</span>
+        </button>
+        } @else {
+        <span class="editor-options-hint" i18n
+            >Click a shape or a text drawn since the last crop or turn to move it, change it or delete it.</span
+        >
+        } }
     </div>
+    <!-- The tools, in a column at the left (a row at the bottom on phones). -->
+    <div class="editor-tools" role="toolbar" aria-label="Tools" i18n-aria-label aria-orientation="vertical">
+        @for (tool of tools; track tool.id) {
+        <button
+            type="button"
+            class="icon-button"
+            [class.active]="tool.id === activeTool()"
+            [attr.aria-pressed]="tool.id === activeTool()"
+            [attr.data-tool]="tool.id"
+            [title]="tool.hint"
+            [attr.aria-label]="tool.label"
+            [disabled]="!picture()"
+            (click)="useTool(tool.id)"
+        >
+            <svg [sfeIcon]="tool.icon"></svg>
+        </button>
+        }
+    </div>
+    <div #stage class="editor-stage" [class.zoomed]="!zoom.fitted()" (wheel)="onWheel($event)">
+        @if (error(); as error) {
+        <div class="viewer-message"><p>{{ error }}</p></div>
+        } @else if (!picture()) {
+        <div class="viewer-message"><p i18n>Loading the picture…</p></div>
+        }
+        <div
+            class="editor-picture"
+            [hidden]="!picture() || error()"
+            [style.width.px]="zoom.box()?.width"
+            [style.height.px]="zoom.box()?.height"
+        >
+            <div #canvasHost class="editor-canvas"></div>
+            @if (activeTool() === 'crop' && picture()) {
+            <sfe-crop-frame [tool]="cropTool" [size]="size()" />
+            } @else if (picture() && shapeTool(); as shape) {
+            <sfe-draw-layer [tool]="drawTool" [shape]="shape" [size]="size()" (drawn)="addEdit($event)" />
+            } @else if (picture() && activeTool() === 'text') {
+            <sfe-text-layer
+                [tool]="drawTool"
+                [size]="size()"
+                (written)="selection.textWritten($event) || addEdit($event)"
+                (cleared)="selection.textWritten(null)"
+                (dropped)="selection.textDropped()"
+            />
+            } @else if (picture() && activeTool() === 'select') {
+            <sfe-select-layer
+                [operations]="operations()"
+                [from]="selection.from()"
+                [size]="size()"
+                [selected]="selection.selected()"
+                (selectedChange)="selection.select($event)"
+                (grabbed)="render($event)"
+                (dropped)="selection.dropped($event.index, $event.operation, $event.change)"
+                (editText)="selection.editText($event)"
+            />
+            }
+        </div>
+    </div>
+    <!-- The zoom, then where a copy goes. -->
+    <footer class="editor-status">
+        <div class="editor-zoom">
+            <button
+                type="button"
+                class="icon-button small"
+                title="Zoom out (−)."
+                i18n-title
+                aria-label="Zoom out"
+                i18n-aria-label
+                [disabled]="!picture()"
+                (click)="zoom.zoomOut()"
+            >
+                <svg sfeIcon="zoom-out"></svg>
+            </button>
+            <span class="editor-zoom-level" aria-live="polite">{{ zoomText(zoom.percent()) }}</span>
+            <button
+                type="button"
+                class="icon-button small"
+                title="Zoom in (+)."
+                i18n-title
+                aria-label="Zoom in"
+                i18n-aria-label
+                [disabled]="!picture()"
+                (click)="zoom.zoomIn()"
+            >
+                <svg sfeIcon="zoom-in"></svg>
+            </button>
+            <button
+                type="button"
+                class="button small"
+                title="Make the whole picture fit the window (0)."
+                i18n-title
+                [disabled]="!picture() || zoom.fitted()"
+                (click)="zoom.fit()"
+                i18n
+                >Fit</button
+            >
+        </div>
+        <span class="editor-destination" [title]="destination()">{{ destination() }}</span>
+    </footer>
 </dialog>

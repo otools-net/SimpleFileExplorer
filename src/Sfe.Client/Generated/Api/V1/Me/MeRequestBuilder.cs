@@ -3,6 +3,7 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Me.FolderOrder;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.HomeFolder;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.Preferences;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Me.QuickLinks;
@@ -27,6 +28,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email.EmailRequestBuilder Email
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Email.EmailRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The folderOrder property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.FolderOrder.FolderOrderRequestBuilder FolderOrder
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.FolderOrder.FolderOrderRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The homeFolder property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.HomeFolder.HomeFolderRequestBuilder HomeFolder

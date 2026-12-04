@@ -14,6 +14,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The copyPlaces property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.EditedImageCopyPlaces? CopyPlaces { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.EditedImageCopyPlaces CopyPlaces { get; set; }
+#endif
         /// <summary>The overwrite property</summary>
         public bool? Overwrite { get; set; }
         /// <summary>The permanent property</summary>
@@ -51,6 +59,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "copyPlaces", n => { CopyPlaces = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.EditedImageCopyPlaces>(global::Otools.Net.Sfe.Client.Generated.Models.EditedImageCopyPlaces.CreateFromDiscriminatorValue); } },
                 { "overwrite", n => { Overwrite = n.GetBoolValue(); } },
                 { "permanent", n => { Permanent = n.GetBoolValue(); } },
                 { "version", n => { Version = n.GetStringValue(); } },
@@ -63,6 +72,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.EditedImageCopyPlaces>("copyPlaces", CopyPlaces);
             writer.WriteBoolValue("overwrite", Overwrite);
             writer.WriteBoolValue("permanent", Permanent);
             writer.WriteStringValue("version", Version);

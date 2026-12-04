@@ -98,10 +98,6 @@
     padding-right: 0;
 }
 
-.viewer-stage > audio {
-    width: min(560px, 100%);
-}
-
 /* A picture shown smaller than it is: a click shows it at its actual size, which can then be dragged around. Two
    fingers zoom it (viewer.component.ts, `onPinch`): the page itself doesn't pinch-zoom behind it. */
 .viewer-stage:has(> img) {

@@ -159,7 +159,7 @@ describe('ListingStore', () => {
             await store.load();
 
             expect(api.browse).toHaveBeenCalledWith(
-                { path: 'x', offset: 0, limit: 3, sort: 'size', desc: true },
+                { path: 'x', offset: 0, limit: 3, sort: 'size', desc: true, folderOrder: true },
                 expect.any(AbortSignal),
             );
             expect(store.status()).toBe('ready');

@@ -24,7 +24,7 @@ apart by a line, in the order of a desktop file browser:
 | **Open containing folder** | | In search results: lists the folder the item is in, and shows it there |
 | **Open as ▸** | | **Open as text** for files the viewer doesn't show ([Text files](text-files.md#other-files-open-as-text)), **Open as archive** for books, comics and office documents ([Archives](archives.md)); shown alone when only one applies |
 | **Edit** | | Text files: opens it in the viewer, ready to be changed ([Editing text files](editing-text.md)) |
-| **Crop…** | | Pictures: opens it in the [picture editor](picture-editor.md) (right `files.edit`) |
+| **Edit picture…** | | Pictures: opens it in the [picture editor](picture-editor.md) (right `files.edit`) |
 | **Cut**, **Copy** | Ctrl+X, Ctrl+C | Keeps it (or the selection) to move or copy with **Paste** ([below](#move-and-copy)) |
 | **Paste into …** | | On a folder, after Cut or Copy: puts what was kept into it |
 | **Rename…** | F2 | Gives it another name; several selected: [renamed together](#rename-several-at-once) |
@@ -40,9 +40,9 @@ apart by a line, in the order of a desktop file browser:
 | **Previous versions…** | | The versions of a file kept when it was saved over: open one, or restore it ([below](#previous-versions)) |
 | **Properties** | Alt+Enter | Its size, dates and what SFE knows of it; a folder's size; a file's checksum ([below](#properties)) |
 
-What doesn't apply to the item isn't shown (no **Crop…** on a video, no **Extract…** on a picture). What your rights
-don't let you do here is **greyed out**: its hint says why ("You may not delete “beach.jpg”."), and on a phone the
-reason is written under it.
+What doesn't apply to the item isn't shown (no **Edit picture…** on a video, no **Extract…** on a picture). What your
+rights don't let you do here is **greyed out**: its hint says why ("You may not delete “beach.jpg”."), and on a phone
+the reason is written under it.
 
 ![The menu of a folder](../images/item-menu.png)
 
@@ -174,7 +174,7 @@ with the trash's purge, like everything in it. A file of a connection has none: 
 
 There are several ways to move or copy files and folders, as in a file browser on your computer:
 
-- **Move to…** or **Copy to…** in the item menu, or **Move** or **Copy** in the selection bar, opens a folder picker:
+- **Move to…** or **Copy to…**, in the item menu or in the selection bar, opens a folder picker:
   click through the folders (the names at the top go back up), then **Move here** or **Copy here**. Folders where you
   may not move or copy are refused, and a folder can't go into itself.
 - **Cut** (Ctrl+X) or **Copy** (Ctrl+C) keeps the selection, or the item with the keyboard focus; open the folder

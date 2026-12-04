@@ -50,6 +50,7 @@ account.password | Tenant | False | Administrators,Users | Account | Change your
 account.sessions | Tenant | False | Administrators,Users | Account | Sign out everywhere | End every other session of your account at once: its browsers and devices sign in again, the links it gave to external players stop. Access tokens stay. | 18 | Write | -
 account.quickLinks | Tenant | False | Administrators,Users | Account | Keep quick links | Keep folders and files at hand in the sidebar's quick links. | 3 | Write | Read
 account.homeFolder | Tenant | False | Administrators,Users | Account | Use a home folder | Go to your home folder from the sidebar, and choose which folder it is. | 15 | Write | Read
+account.folderOrder | Tenant | False | Administrators,Users | Account | Keep an order per folder | Keep a folder listed in an order of its own, for example by date, whatever order the other folders are listed in. | 19 | Write | Read
 account.recentFiles | Tenant | False | Administrators,Users | Account | Keep recent files | See the files you opened lately on the dashboard; SFE remembers the last 50. | 16 | Write | Read
 system.apiDocs | Tenant | False | Administrators | Server | Read the API documentation | Open the API's documentation and try its routes. | 0 | Read | -
 server.settings | Server | False |  | Server | Change server settings | Change the settings of the whole server and the defaults of every space. | 0 | Write | -

@@ -2234,6 +2234,14 @@
               "type": "boolean",
               "default": false
             }
+          },
+          {
+            "name": "folderOrder",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "responses": {
@@ -2264,7 +2272,7 @@
           "Library"
         ],
         "summary": "The folders before and after a folder in its parent.",
-        "description": "Pass the `sort` and `desc` the parent is listed with (as for `/browse`): the siblings follow that order.\nThe library root has no siblings.",
+        "description": "Pass the `sort` and `desc` the parent is listed with (as for `/browse`): the siblings follow that order.\r\nThe library root has no siblings.",
         "operationId": "GetFolderSiblings",
         "parameters": [
           {
@@ -2318,7 +2326,7 @@
           "Library"
         ],
         "summary": "The first pictures of folders, shown on their cards.",
-        "description": "Takes up to 100 folders and returns, for each one that exists, its first\n`Browse:FolderPictures` images and videos in name order (videos only when thumbnails are available).\nOnly a folder's own files count; a folder without any, or a setting of 0, gets an empty list.",
+        "description": "Takes up to 100 folders and returns, for each one that exists, its first\r\n`Browse:FolderPictures` images and videos in name order (videos only when thumbnails are available).\r\nOnly a folder's own files count; a folder without any, or a setting of 0, gets an empty list.",
         "operationId": "GetFolderCovers",
         "requestBody": {
           "content": {
@@ -2374,7 +2382,7 @@
           "Library"
         ],
         "summary": "Searches the file index.",
-        "description": "`,` separates alternatives (OR), a space separates required terms (AND), `-term` excludes,\n`s:<10mb` / `s:>=1gb` / `s:700mb` filter by size, `e:mp4` by extension, `w:>=1920` / `h:<720` /\n`r:1920x1080` by resolution, `d:>10m` by duration, `type:image` / `type:video` / `type:audio` /\n`type:other` by kind of file, a leading `*` matches the whole path instead of the file name, `t:name`\n(or `tag:\"two words\"`) finds files with a tag or any tag inheriting from it, and `special:untagged`\nfiles without tags. A `-` before any term (`-e:mp4`, `-s:>1gb`, `-w:1920`, `-t:name`) finds the files\nthat term doesn't. Files with a hidden tag (Archived) are left out unless the search names that tag.\n\n`sort` is `path` (default, grouped by folder), `name`, `modified`, `size`, `type`, `duration` or\n`resolution` (width × height); `desc` reverses it. The last two list the files whose value is known\nfirst, then the others by path, in both directions.\nPages follow each other by passing the previous page's `next` as `after`, with the same sort.\nThe first page also gives `total`, the number of matches counted up to 10,000 (`totalCapped` when there\nare more); the next pages leave it null.",
+        "description": "`,` separates alternatives (OR), a space separates required terms (AND), `-term` excludes,\r\n`s:<10mb` / `s:>=1gb` / `s:700mb` filter by size, `e:mp4` by extension, `w:>=1920` / `h:<720` /\r\n`r:1920x1080` by resolution, `d:>10m` by duration, `type:image` / `type:video` / `type:audio` /\r\n`type:other` by kind of file, a leading `*` matches the whole path instead of the file name, `t:name`\r\n(or `tag:\"two words\"`) finds files with a tag or any tag inheriting from it, and `special:untagged`\r\nfiles without tags. A `-` before any term (`-e:mp4`, `-s:>1gb`, `-w:1920`, `-t:name`) finds the files\r\nthat term doesn't. Files with a hidden tag (Archived) are left out unless the search names that tag.\r\n\r\n`sort` is `path` (default, grouped by folder), `name`, `modified`, `size`, `type`, `duration` or\r\n`resolution` (width × height); `desc` reverses it. The last two list the files whose value is known\r\nfirst, then the others by path, in both directions.\r\nPages follow each other by passing the previous page's `next` as `after`, with the same sort.\r\nThe first page also gives `total`, the number of matches counted up to 10,000 (`totalCapped` when there\r\nare more); the next pages leave it null.",
         "operationId": "Search",
         "parameters": [
           {
@@ -2848,11 +2856,18 @@
           "Editor"
         ],
         "summary": "Saves an edited picture as a new file of the library; the original is never changed.",
-        "description": "The body is the edited picture itself, as the web client's editor encoded it: JPEG, PNG or WebP (at most\n200 MB; the format is read from its bytes, not from `Content-Type`).\n`path` is the original. The new file goes to `Editor:OutputFolder` under the original's own folders\n(`Photos/2024/beach.jpg` → `Edited/Photos/2024/beach.jpg`), or next to the original as\n`beach (edited).jpg` when the setting is empty or the original is already in that folder. An existing\nname gets ` (2)`, ` (3)`... The file is indexed at once. Answers 201 with its path and size in pixels.",
+        "description": "The body is the edited picture itself, as the web client's editor encoded it: JPEG, PNG or WebP (at most\n200 MB; the format is read from its bytes, not from `Content-Type`).\n`path` is the original. With `place=output` (the default), the new file goes to `Editor:OutputFolder`\nunder the original's own folders (`Photos/2024/beach.jpg` → `Edited/Photos/2024/beach.jpg`), or next to\nthe original as `beach (edited).jpg` when the setting is empty or the original is already in that folder.\nWith `place=beside`, it goes next to the original. An existing name gets ` (2)`, ` (3)`... The file is\nindexed at once. Answers 201 with its path and size in pixels.",
         "operationId": "SaveEditedImage",
         "parameters": [
           {
             "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "place",
             "in": "query",
             "schema": {
               "type": "string"
@@ -8621,6 +8636,118 @@
         ]
       }
     },
+    "/api/v1/me/folder-order": {
+      "get": {
+        "tags": [
+          "Folder order"
+        ],
+        "summary": "The order the signed-in account keeps for a folder.",
+        "description": "The order the account keeps for the folder `path`, whatever order it lists the other folders in; `order`\nis null when it keeps none. `GET api/v1/browse?folderOrder=true` lists a folder in it.",
+        "operationId": "GetFolderOrder",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderOrderView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "account.folderOrder"
+          ]
+        ]
+      },
+      "put": {
+        "tags": [
+          "Folder order"
+        ],
+        "summary": "Keeps an order of its own for a folder: name, date modified, size or type.",
+        "operationId": "SetFolderOrder",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderOrderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderOrderView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "account.folderOrder"
+          ]
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Folder order"
+        ],
+        "summary": "Forgets a folder's own order: it is listed in the order of the others again.",
+        "operationId": "ClearFolderOrder",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderOrderView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "account.folderOrder"
+          ]
+        ]
+      }
+    },
     "/api/v1/me/recent-files": {
       "get": {
         "tags": [
@@ -14062,6 +14189,16 @@
                 "$ref": "#/components/schemas/ReadOnlyReason"
               }
             ]
+          },
+          "folderOrder": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ListingOrder"
+              }
+            ]
           }
         }
       },
@@ -14377,7 +14514,8 @@
         "required": [
           "version",
           "overwrite",
-          "permanent"
+          "permanent",
+          "copyPlaces"
         ],
         "type": "object",
         "properties": {
@@ -14388,6 +14526,31 @@
             "type": "boolean"
           },
           "permanent": {
+            "type": "boolean"
+          },
+          "copyPlaces": {
+            "$ref": "#/components/schemas/EditedImageCopyPlaces"
+          }
+        }
+      },
+      "EditedImageCopyPlaces": {
+        "required": [
+          "outputFolder",
+          "output",
+          "beside"
+        ],
+        "type": "object",
+        "properties": {
+          "outputFolder": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "output": {
+            "type": "boolean"
+          },
+          "beside": {
             "type": "boolean"
           }
         }
@@ -15563,6 +15726,53 @@
           "write",
           null
         ]
+      },
+      "FolderOrderInput": {
+        "required": [
+          "path",
+          "sort"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sort": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "descending": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "FolderOrderView": {
+        "required": [
+          "path",
+          "order"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "order": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ListingOrder"
+              }
+            ]
+          }
+        }
       },
       "FolderPicker": {
         "required": [
@@ -16891,6 +17101,18 @@
               "null",
               "boolean"
             ]
+          }
+        }
+      },
+      "ListingOrder": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/SortField"
+          },
+          "descending": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -20168,6 +20390,18 @@
           }
         }
       },
+      "SortField": {
+        "enum": [
+          "name",
+          "modified",
+          "size",
+          "type",
+          "path",
+          "duration",
+          "resolution"
+        ],
+        "default": "name"
+      },
       "StartPage": {
         "enum": [
           "dashboard",
@@ -23321,6 +23555,9 @@
     },
     {
       "name": "Home folder"
+    },
+    {
+      "name": "Folder order"
     },
     {
       "name": "Recent files"

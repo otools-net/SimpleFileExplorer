@@ -1,0 +1,28 @@
+<canvas
+    #canvas
+    class="select-layer"
+    (pointerdown)="press($event)"
+    (pointermove)="drag($event)"
+    (pointerup)="lift($event)"
+    (pointercancel)="cancel()"
+    (dblclick)="doubleClick($event)"
+></canvas>
+<!-- The selected edit: its box, and the handles that reshape it, placed in percents of the picture. -->
+<div class="selection-overlay" aria-hidden="true">
+    @if (box(); as box) {
+        <div
+            class="selection-box"
+            [style.left.%]="percent(box.x, size().width)"
+            [style.top.%]="percent(box.y, size().height)"
+            [style.width.%]="percent(box.width, size().width)"
+            [style.height.%]="percent(box.height, size().height)"
+        ></div>
+        @for (handle of handles(); track $index) {
+            <span
+                class="selection-handle"
+                [style.left.%]="percent(handle[0], size().width)"
+                [style.top.%]="percent(handle[1], size().height)"
+            ></span>
+        }
+    }
+</div>

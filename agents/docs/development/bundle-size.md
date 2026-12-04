@@ -18,6 +18,10 @@ Code: `src/Sfe.Web/angular.json` (`budgets`), `app/app.routes.ts`, `app/library/
 - `@defer` only splits components listed **directly** in the deferring component's `imports`: a spread of an array
   from another file (`...LISTING_DIALOGS`, as it was) leaves them in the initial bundle without a word. Wrap them in
   a component and defer that.
+- **The audio player is deferred inside the viewer** (`@defer (on immediate)` in its `audio` case, 2026-12-03): ~12 kB
+  fetched when an audio file is first shown. The viewer reaches it by its template name (`viewChild<…>('audioPlayer')`,
+  a type-only use): `viewChild(AudioPlayerComponent)` would import the class and bring it back into the first
+  download.
 - **The viewer stays eager** (it costs ~65 kB with `@use-gesture` and the video player): a click on a file opens the
   viewer only if it is registered (`ItemActions.view`), else the browser follows the link to the raw file; the
   reveal of a file from a link (`ListingStore`) also opens it at once. Deferring it needs those paths to wait for it.

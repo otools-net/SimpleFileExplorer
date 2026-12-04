@@ -65,6 +65,7 @@ describe('FolderMenu', () => {
         expect(ids()).toEqual([
             'refresh',
             'newTab',
+            'keepOrder',
             'newFolder',
             'newFile',
             'upload',

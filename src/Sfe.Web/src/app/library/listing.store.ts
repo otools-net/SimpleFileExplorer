@@ -7,13 +7,13 @@ import { Rights } from '../core/rights';
 import { isViewable } from '../formats/formats';
 import { LibraryItem } from '../core/models/models';
 import { FileTags, TagDetails, TagScope, TagSummary } from '../core/models/tag.models';
-import { FolderSiblings, ListingPage } from './library.models';
+import { FolderSiblings, ListingEdit, ListingPage } from './library.models';
 import { parentPath, pathDepth } from '../core/paths';
 import { readPreference, writePreference } from '../core/browser/preferences';
 import { ToastService } from '../core/feedback/toast.service';
 import { restorePosition } from './items/listing-position';
 import { SidebarService } from './sidebar/sidebar.service';
-import { currentSort, LibraryRoute, RestoreState, routeParams } from './library-route';
+import { currentSort, folderOrderOf, LibraryRoute, RestoreState, routeParams } from './library-route';
 import { enterPlace } from './connection-pages';
 import { ListingSelection } from './listing-selection';
 import { ListingReveal } from './listing-reveal';
@@ -60,6 +60,8 @@ export class ListingStore {
     readonly error = signal<ApiError | null>(null);
     /** Bumped on navigation so stale responses are dropped; components reset their per-listing state on it. */
     readonly generation = signal(0);
+    /** The last rename or removal this tab applied (`applyRenamed`, `applyRemoved`). */
+    readonly lastEdit = signal<ListingEdit | null>(null);
     private readonly picked = new ListingSelection(() => this.items());
     /** Paths of the selected files and folders (tagged, renamed... together); cleared on navigation. */
     readonly selection = this.picked.paths;
@@ -84,7 +86,12 @@ export class ListingStore {
     readonly searching = computed(() => Boolean(this.route().q));
     /** The search runs in every location the session uses, each apart (`EverywhereComponent`), not in the listing. */
     readonly everywhere = computed(() => Boolean(this.route().q && this.route().all));
-    readonly sort = computed(() => currentSort(this.route()));
+    /** The order this library folder keeps of its own (folder-order.md); null for the others and searches. */
+    readonly folderOrder = computed(() => folderOrderOf(this.route(), this.listing()));
+    /** The order the items are listed in: the folder's own, else the route's. */
+    readonly sort = computed(() => this.folderOrder()?.field ?? currentSort(this.route()));
+    readonly descending = computed(() => this.folderOrder()?.descending ?? this.route().desc);
+    readonly folderOrders = (): boolean => this.config.can(Rights.folderOrder);
     /** What folder rules let the session do in the folder listed; null when none apply to it, and for searches. */
     readonly folderAccess = computed(() => {
         const page = this.listing();
@@ -219,7 +226,7 @@ export class ListingStore {
         if (route.q || route.c || this.status() !== 'ready' || this.loading) return;
         const generation = this.generation();
         const wanted = Math.max(this.pageSize(), this.items().length);
-        const folder = { path: route.path, sort: this.sort(), desc: route.desc };
+        const folder = { path: route.path, sort: this.sort(), desc: this.descending() };
         const current = () => generation === this.generation();
         const again = await browseAgain(this.api, folder, wanted, this.pages.signal, current);
         if (!again || !current() || this.loading) return;
@@ -322,7 +329,7 @@ export class ListingStore {
             this.items().some((existing) => existing.path === item.path)
         )
             return;
-        this.loaded.add(item, this.sort() === 'name', route.desc);
+        this.loaded.add(item, this.sort() === 'name', this.descending());
         this.highlight(item.path);
     }
 
@@ -333,12 +340,14 @@ export class ListingStore {
     applyRenamed(oldPath: string, item: LibraryItem): void {
         this.loaded.change((existing) => (existing.path === oldPath ? item : existing));
         this.picked.renamed(oldPath, item.path);
+        this.lastEdit.set({ kind: 'renamed', from: oldPath, item });
         this.highlight(item.path);
     }
 
     /** Listed items just deleted: taken out of the listing, its counts and the selection, without loading it again. */
     applyRemoved(paths: readonly string[]): void {
         const gone = new Set(paths);
+        this.lastEdit.set({ kind: 'removed', paths });
         if (this.loaded.remove(gone)) this.picked.removed(gone);
     }
 

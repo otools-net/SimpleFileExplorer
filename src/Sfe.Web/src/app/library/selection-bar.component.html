@@ -81,7 +81,7 @@
         (click)="entry.run()"
     >
         <svg [sfeIcon]="entry.icon"></svg>
-        <span i18n>Move</span>
+        <span i18n>Move to…</span>
     </button>
 }
 @if (actions().copyTo; as entry) {
@@ -93,7 +93,7 @@
         (click)="entry.run()"
     >
         <svg [sfeIcon]="entry.icon"></svg>
-        <span i18n>Copy</span>
+        <span i18n>Copy to…</span>
     </button>
 }
 @if (actions().extract; as entry) {

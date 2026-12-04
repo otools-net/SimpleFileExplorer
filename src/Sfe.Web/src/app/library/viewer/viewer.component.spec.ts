@@ -436,9 +436,11 @@ describe('ViewerComponent › Documents', () => {
         // In the dialog: the rest of the page is inert while it is open.
         expect(dialog().querySelector('.item-menu')).not.toBeNull();
         const entries = [...element.querySelectorAll<HTMLElement>('.item-menu .item-menu-entry')];
-        expect(entries.map((entry) => entry.dataset['entry'])).toEqual(
-            expect.arrayContaining(['popOut', 'newTab', 'download']),
-        );
+        const ids = entries.map((entry) => entry.dataset['entry']);
+        expect(ids).toEqual(expect.arrayContaining(['popOut', 'newTab', 'download']));
+        // The viewer's own entries first, then the item menu's, with a line between them.
+        expect(ids.indexOf('popOut')).toBeLessThan(ids.indexOf('newTab'));
+        expect(element.querySelector('.item-menu .item-menu-divider')).not.toBeNull();
         expect(element.querySelector<HTMLAnchorElement>('.item-menu [data-entry="newTab"]')!.target).toBe('_blank');
 
         const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
@@ -449,49 +451,50 @@ describe('ViewerComponent › Documents', () => {
         expect(dialog().open).toBe(true);
     });
 
-    it(
-        'has the same menu on its ⋮ and on a right click on the stage, without what would take the file ' + 'away',
-        async () => {
-            await open(photo);
-            const menu = TestBed.inject(ContextMenu);
+    it('has one menu on its ⋮ and on a right click on the stage: its own entries, then the item menu', async () => {
+        await open(photo);
+        const menu = TestBed.inject(ContextMenu);
 
-            element
-                .querySelector('.viewer-stage')!
-                .dispatchEvent(
-                    new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 50, clientY: 60 }),
-                );
-            await settle();
-            const target = menu.open()!.target;
-            expect(target).toMatchObject({ kind: 'file', key: 'viewer:Media/photo.jpg', item: photo });
-            const ids = target.entries().map((entry) => entry.id);
-            expect(ids).toEqual(expect.arrayContaining(['newTab', 'copy', 'copyTo', 'properties']));
-            expect(ids.filter((id) => ['rename', 'delete', 'cut', 'moveTo', 'open'].includes(id))).toEqual([]);
-            expect(element.querySelector('button[aria-label="More actions"]')!.getAttribute('aria-expanded')).toBe(
-                'true',
+        element
+            .querySelector('.viewer-stage')!
+            .dispatchEvent(
+                new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 50, clientY: 60 }),
             );
+        await settle();
+        const target = menu.open()!.target;
+        expect(target).toMatchObject({ kind: 'file', key: 'viewer:Media/photo.jpg', item: photo });
+        const entries = target.entries();
+        const ids = entries.map((entry) => entry.id);
+        expect(ids).toEqual(
+            expect.arrayContaining(['newTab', 'copy', 'copyTo', 'properties', 'rename', 'delete', 'cut', 'moveTo']),
+        );
+        // Open is left out: the file is open already.
+        expect(ids).not.toContain('open');
+        expect(entries.find((entry) => entry.id === 'newTab')!.group).toBe('open');
+        expect(entries.find((entry) => entry.id === 'rename')!.group).toBe('organise');
+        expect(element.querySelector('button[aria-label="More actions"]')!.getAttribute('aria-expanded')).toBe('true');
 
-            // The ⋮ button closes it (a toggle), then opens the same menu.
-            element.querySelector<HTMLButtonElement>('button[aria-label="More actions"]')!.click();
-            expect(menu.open()).toBeNull();
-            element.querySelector<HTMLButtonElement>('button[aria-label="More actions"]')!.click();
-            expect(menu.open()!.target.key).toBe('viewer:Media/photo.jpg');
+        // The ⋮ button closes it (a toggle), then opens the same menu.
+        element.querySelector<HTMLButtonElement>('button[aria-label="More actions"]')!.click();
+        expect(menu.open()).toBeNull();
+        element.querySelector<HTMLButtonElement>('button[aria-label="More actions"]')!.click();
+        expect(menu.open()!.target.key).toBe('viewer:Media/photo.jpg');
 
-            // Another file: the menu was for the one before.
-            await key('ArrowRight');
-            expect(menu.open()).toBeNull();
-            // A document (here a text) keeps the browser's menu on its stage; its ⋮ still has the menu.
-            await vi.waitFor(() => expect(content()).toBeTruthy());
-            const onText = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
-            element.querySelector('.viewer-stage')!.dispatchEvent(onText);
-            expect(onText.defaultPrevented).toBe(false);
-            expect(menu.open()).toBeNull();
-            // Elsewhere in the viewer (its bar): no menu, not even the browser's.
-            const onBar = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
-            element.querySelector('.viewer-bar')!.dispatchEvent(onBar);
-            expect(onBar.defaultPrevented).toBe(true);
-            expect(menu.open()).toBeNull();
-        },
-    );
+        // Another file: the menu was for the one before.
+        await key('ArrowRight');
+        expect(menu.open()).toBeNull();
+        // A document (here a text) keeps the browser's menu on its stage; its ⋮ still has the menu.
+        await vi.waitFor(() => expect(content()).toBeTruthy());
+        const onText = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+        element.querySelector('.viewer-stage')!.dispatchEvent(onText);
+        expect(onText.defaultPrevented).toBe(false);
+        expect(menu.open()).toBeNull();
+        // Elsewhere in the viewer (its bar): no menu, not even the browser's.
+        const onBar = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+        element.querySelector('.viewer-bar')!.dispatchEvent(onBar);
+        expect(onBar.defaultPrevented).toBe(true);
+        expect(menu.open()).toBeNull();
+    });
 
     it('opens a file ready to be changed when asked (a new file)', async () => {
         fixture.componentInstance.open(notes, { edit: true });

@@ -193,6 +193,9 @@ public static class Rights
     /// <summary>Go to one's home folder from the sidebar, and choose it.</summary>
     public const string HomeFolder = "account.homeFolder";
 
+    /// <summary>Keep a folder listed in an order of its own, whatever order the other folders are listed in.</summary>
+    public const string FolderOrder = "account.folderOrder";
+
     /// <summary>Keep the list of files one opened lately (the dashboard's Recent files).</summary>
     public const string RecentFiles = "account.recentFiles";
 

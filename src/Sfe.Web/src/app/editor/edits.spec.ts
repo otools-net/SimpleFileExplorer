@@ -20,8 +20,57 @@ describe('edits', () => {
     afterEach(() => vi.restoreAllMocks());
 
     it('has a handler and a tool for every kind of edit', () => {
-        expect(Object.keys(EDIT_KINDS).sort()).toEqual(EDITOR_TOOLS.map((tool) => tool.id).sort());
+        expect(Object.keys(EDIT_KINDS).sort()).toEqual([...new Set(EDITOR_TOOLS.flatMap((tool) => tool.kinds))].sort());
         expect(describeEdit(crop(0, 0, 800, 600))).toBe('Crop to 800 × 600');
+        expect(describeEdit({ kind: 'rotate', turns: 1 })).toBe('Rotate right');
+        expect(describeEdit({ kind: 'rotate', turns: 3 })).toBe('Rotate left');
+        expect(describeEdit({ kind: 'rotate', turns: 2 })).toBe('Rotate 180°');
+        expect(describeEdit({ kind: 'flip', axis: 'vertical' })).toBe('Flip vertically');
+    });
+
+    it('swaps the sides of a quarter turn, not of a half turn or a flip', () => {
+        const size = { width: 4000, height: 3000 };
+        expect(editedSize(size, [{ kind: 'rotate', turns: 1 }])).toEqual({ width: 3000, height: 4000 });
+        expect(editedSize(size, [{ kind: 'rotate', turns: 3 }])).toEqual({ width: 3000, height: 4000 });
+        expect(editedSize(size, [{ kind: 'rotate', turns: 2 }])).toEqual(size);
+        expect(editedSize(size, [{ kind: 'flip', axis: 'horizontal' }])).toEqual(size);
+        // A crop after a turn is in the turned picture's pixels.
+        expect(editedSize(size, [{ kind: 'rotate', turns: 1 }, crop(0, 0, 3000, 2000)])).toEqual({
+            width: 3000,
+            height: 2000,
+        });
+    });
+
+    it('draws a turn and a flip by moving the origin, so the picture lands on the canvas', () => {
+        const { calls } = fakeCanvases();
+        const source = document.createElement('img');
+        const steps = (operation: EditOperation) => {
+            calls.length = 0;
+            renderEdits(source, { width: 40, height: 30 }, [operation]);
+            return calls.filter((call) => ['translate', 'rotate', 'scale'].includes(call[1] as string));
+        };
+        const turn = (canvas: unknown[]) => canvas.slice(1);
+
+        expect(steps({ kind: 'rotate', turns: 1 }).map(turn)).toEqual([
+            ['translate', 30, 0],
+            ['rotate', Math.PI / 2],
+        ]);
+        expect(steps({ kind: 'rotate', turns: 3 }).map(turn)).toEqual([
+            ['translate', 0, 40],
+            ['rotate', (3 * Math.PI) / 2],
+        ]);
+        expect(steps({ kind: 'rotate', turns: 2 }).map(turn)).toEqual([
+            ['translate', 40, 30],
+            ['rotate', Math.PI],
+        ]);
+        expect(steps({ kind: 'flip', axis: 'horizontal' }).map(turn)).toEqual([
+            ['translate', 40, 0],
+            ['scale', -1, 1],
+        ]);
+        expect(steps({ kind: 'flip', axis: 'vertical' }).map(turn)).toEqual([
+            ['translate', 0, 30],
+            ['scale', 1, -1],
+        ]);
     });
 
     it('computes the size after the edits, in turn', () => {

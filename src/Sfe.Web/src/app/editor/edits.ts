@@ -1,10 +1,13 @@
 import { InjectionToken } from '@angular/core';
+import { Point, SHAPE } from './shape-edits';
+import { TEXT } from './text-edits';
+import { FLIP, ROTATE } from './turn-edits';
 
 /*
  * The picture editor's edits. Each edit is an operation (a kind and its parameters) that the browser applies in turn
- * on a canvas (renderEdits); the server only stores the encoded result, as a new file. A new kind of edit (rotate,
- * flip, resize...) adds its operation to `EditOperation` and its handler to EDIT_KINDS, and a tool to EDITOR_TOOLS for
- * the editor's bar: the history, the undo, the preview and the save follow.
+ * on a canvas (renderEdits); the server only stores the encoded result, as a new file. A new kind of edit adds its
+ * operation to `EditOperation` and its handler to EDIT_KINDS (in a file of its own: turn-edits.ts...), and a tool to
+ * EDITOR_TOOLS (or its kind to a tool's `kinds`): the history, the undo, the preview and the save follow.
  */
 
 export interface Size {
@@ -24,7 +27,45 @@ export interface CropOperation {
     rect: Rect;
 }
 
-export type EditOperation = CropOperation;
+/** Turns the picture by quarter turns, clockwise: 1 right, 2 upside down, 3 left. */
+export interface RotateOperation {
+    kind: 'rotate';
+    turns: 1 | 2 | 3;
+}
+
+/** Mirrors the picture: left to right (`horizontal`) or top to bottom (`vertical`). */
+export interface FlipOperation {
+    kind: 'flip';
+    axis: 'horizontal' | 'vertical';
+}
+
+/** A shape drawn over the picture, in its pixels: from the first point to the last, or through all of them (pen). */
+export interface ShapeOperation {
+    kind: 'shape';
+    shape: 'line' | 'arrow' | 'rect' | 'ellipse' | 'pen';
+    points: Point[];
+    /** A CSS colour (`#rrggbb`). */
+    colour: string;
+    /** The line's width, in the picture's pixels. */
+    width: number;
+    /** A rectangle or an ellipse filled with the colour, not only outlined. */
+    fill: boolean;
+}
+
+/** Lines of text written on the picture, from their top left corner, in its pixels. */
+export interface TextOperation {
+    kind: 'text';
+    position: Point;
+    lines: string[];
+    /** The letters' size, in the picture's pixels. */
+    size: number;
+    /** A CSS colour (`#rrggbb`). */
+    colour: string;
+    /** On a box of the opposite tone, to read on any picture. */
+    background: boolean;
+}
+
+export type EditOperation = CropOperation | RotateOperation | FlipOperation | ShapeOperation | TextOperation;
 
 export type EditKindName = EditOperation['kind'];
 
@@ -45,11 +86,19 @@ export const EDIT_KINDS: { [K in EditKindName]: EditKind<Extract<EditOperation, 
             context.drawImage(input, rect.x, rect.y, rect.width, rect.height, 0, 0, rect.width, rect.height),
         describe: ({ rect }) => $localize`Crop to ${rect.width}:width: × ${rect.height}:height:`,
     },
+    rotate: ROTATE,
+    flip: FLIP,
+    shape: SHAPE,
+    text: TEXT,
 };
 
-/** A tool of the editor's bar: the edit it makes, its button (its name, its hint with the key) and its shortcut. */
+/** The editor's tools, each a button of its tool strip. */
+export type ToolId = 'select' | 'crop' | 'rotate' | ShapeOperation['shape'] | 'text';
+
+/** A tool of the editor: the edits it makes, its button (its name, its hint with the key) and its shortcut. */
 export interface EditorTool {
-    id: EditKindName;
+    id: ToolId;
+    kinds: readonly EditKindName[];
     label: string;
     hint: string;
     icon: string;
@@ -57,8 +106,85 @@ export interface EditorTool {
 }
 
 export const EDITOR_TOOLS: readonly EditorTool[] = [
-    { id: 'crop', label: $localize`Crop`, hint: $localize`Crop the picture (C).`, icon: 'crop', key: 'C' },
+    {
+        id: 'select',
+        kinds: [],
+        label: $localize`Select`,
+        hint: $localize`Select a shape or a text drawn since the last crop or turn, to move it, change it or \
+delete it (V).`,
+        icon: 'select',
+        key: 'V',
+    },
+    {
+        id: 'crop',
+        kinds: ['crop'],
+        label: $localize`Crop`,
+        hint: $localize`Crop the picture (C).`,
+        icon: 'crop',
+        key: 'C',
+    },
+    {
+        id: 'rotate',
+        kinds: ['rotate', 'flip'],
+        label: $localize`Rotate and flip`,
+        hint: $localize`Turn the picture a quarter turn, or mirror it (R).`,
+        icon: 'rotate-right',
+        key: 'R',
+    },
+    {
+        id: 'pen',
+        kinds: ['shape'],
+        label: $localize`Pen`,
+        hint: $localize`Draw freely on the picture (P).`,
+        icon: 'pen',
+        key: 'P',
+    },
+    {
+        id: 'line',
+        kinds: ['shape'],
+        label: $localize`Line`,
+        hint: $localize`Draw a straight line. Hold Shift to keep it at a multiple of 45° (L).`,
+        icon: 'line',
+        key: 'L',
+    },
+    {
+        id: 'arrow',
+        kinds: ['shape'],
+        label: $localize`Arrow`,
+        hint: $localize`Draw an arrow, from where it starts to where it points. Hold Shift to keep it straight (A).`,
+        icon: 'arrow',
+        key: 'A',
+    },
+    {
+        id: 'rect',
+        kinds: ['shape'],
+        label: $localize`Rectangle`,
+        hint: $localize`Draw a rectangle. Hold Shift to draw a square (B).`,
+        icon: 'rect',
+        key: 'B',
+    },
+    {
+        id: 'ellipse',
+        kinds: ['shape'],
+        label: $localize`Ellipse`,
+        hint: $localize`Draw an ellipse. Hold Shift to draw a circle (O).`,
+        icon: 'ellipse',
+        key: 'O',
+    },
+    {
+        id: 'text',
+        kinds: ['text'],
+        label: $localize`Text`,
+        hint: $localize`Write on the picture: click where the text starts (T).`,
+        icon: 'text',
+        key: 'T',
+    },
 ];
+
+/** The tools that draw a shape. */
+export function isShapeTool(tool: ToolId | null): tool is ShapeOperation['shape'] {
+    return tool === 'pen' || tool === 'line' || tool === 'arrow' || tool === 'rect' || tool === 'ellipse';
+}
 
 function kindOf<T extends EditOperation>(operation: T): EditKind<T> {
     return EDIT_KINDS[operation.kind] as EditKind<T>;

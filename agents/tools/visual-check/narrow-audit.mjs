@@ -59,7 +59,7 @@ const scenes = {
     'picture-editor': async b => {
         await viewer('Photos/2025 Mountains', 'Summit')(b);
         await click(b, '.viewer button[aria-label="More actions"]', 400);
-        await click(b, '.item-menu [data-entry="crop"]', 2500);
+        await click(b, '.item-menu [data-entry="editPicture"]', 2500);
     },
     'player-page': page('player?path=' + enc('Videos/Holidays/Mountain drive.webm')),
     'view-page': page('view?path=' + enc('Documents/Hiking guide.md')),

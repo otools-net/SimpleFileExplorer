@@ -345,15 +345,14 @@
                     (unsupported)="cannotPlay.set(true)"
                 />
             } @else if (shown.media === 'audio') {
-                <audio
+                <sfe-audio-player
                     class="archive-entry-audio"
                     data-entry-audio
                     [src]="entryUrl(shown.entry, false)"
-                    controls
-                    autoplay
-                    preload="metadata"
-                    (error)="cannotPlay.set(true)"
-                ></audio>
+                    [name]="shown.entry.name"
+                    [seekStep]="config.config()?.seekSeconds ?? 10"
+                    (unsupported)="cannotPlay.set(true)"
+                />
             } @else if (shown.component) {
                 <ng-container
                     *ngComponentOutlet="

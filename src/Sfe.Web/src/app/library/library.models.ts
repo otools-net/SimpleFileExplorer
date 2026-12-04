@@ -106,6 +106,8 @@ export type BrowseAsk = {
     limit: number;
     sort: SortField;
     desc: boolean;
+    /** List the folder in the order the account keeps for it, if any (library folders only). */
+    folderOrder?: boolean;
 };
 
 /**
@@ -186,3 +188,10 @@ export interface RemovedFromIndex {
     taggedFiles: number;
     excluded: boolean;
 }
+
+/**
+ * The last change this tab made to the items listed, as `ListingStore` applied it: an item renamed (its path before,
+ * the item now), or items taken out (deleted, moved elsewhere). The viewer follows the file it shows with it.
+ */
+export type ListingEdit =
+    { kind: 'renamed'; from: string; item: LibraryItem } | { kind: 'removed'; paths: readonly string[] };

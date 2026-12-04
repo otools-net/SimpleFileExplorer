@@ -94,7 +94,7 @@ describe('ImageEditorDialog', () => {
         expect(subtitle()).toBe('4000 × 3000');
         expect(frame()).toEqual([0, 0, 4000, 3000]);
         expect(button('Save a copy').disabled).toBe(true);
-        expect(element.querySelector('.editor-panel')!.textContent).toContain('in “Edited”');
+        expect(element.querySelector('.editor-destination')!.textContent).toContain('in “Edited”');
     });
 
     it('stays closed and says why when canvases cannot be read back (Firefox resistFingerprinting)', async () => {
@@ -175,7 +175,7 @@ describe('ImageEditorDialog', () => {
     it('turns the ratio between landscape and portrait, also with X', async () => {
         await setUp();
         await open();
-        const flip = () => element.querySelector<HTMLButtonElement>('.aspect-head button')!;
+        const flip = () => element.querySelector<HTMLButtonElement>('.aspect-flip')!;
         expect(flip().disabled).toBe(true);
 
         await pickAspect('16:9');
@@ -219,23 +219,77 @@ describe('ImageEditorDialog', () => {
         expect(frame()).toEqual([3500, 2800, 300, 100]);
     });
 
-    it('applies a crop, lists it, and undoes it', async () => {
+    it('applies a crop, names it on Undo, undoes it and redoes it', async () => {
         await setUp();
         await open();
+        expect(button('Undo').disabled).toBe(true);
+        expect(button('Redo').disabled).toBe(true);
 
         await setField('width', '2000');
         button('Apply').click();
         await settle();
 
-        expect(element.querySelector('.editor-history')!.textContent).toContain('Crop to 2000 × 3000');
+        expect(button('Undo').title).toBe('Undo: Crop to 2000 × 3000 (Ctrl+Z).');
         expect(frame()).toEqual([0, 0, 2000, 3000]);
         expect(subtitle()).toBe('4000 × 3000 → 2000 × 3000');
         expect(drawn.at(-1)!.slice(2)).toEqual([0, 0, 2000, 3000, 0, 0, 2000, 3000]);
 
         button('Undo').click();
         await settle();
-        expect(element.querySelector('.editor-history')).toBeNull();
+        expect(button('Undo').disabled).toBe(true);
+        expect(button('Redo').title).toBe('Redo: Crop to 2000 × 3000 (Ctrl+Y).');
         expect(frame()).toEqual([0, 0, 4000, 3000]);
+
+        button('Redo').click();
+        await settle();
+        expect(subtitle()).toBe('4000 × 3000 → 2000 × 3000');
+        expect(button('Redo').disabled).toBe(true);
+    });
+
+    it('rotates and flips at once with the rotate tool, each one undone on its own', async () => {
+        await setUp();
+        await open();
+
+        element.querySelector<HTMLButtonElement>('[data-tool="rotate"]')!.click();
+        await settle();
+        element.querySelector<HTMLButtonElement>('[data-turn="rotate-right"]')!.click();
+        await settle();
+        expect(subtitle()).toBe('4000 × 3000 → 3000 × 4000');
+        element.querySelector<HTMLButtonElement>('[data-turn="flip-horizontal"]')!.click();
+        await settle();
+        expect(button('Undo').title).toBe('Undo: Flip horizontally (Ctrl+Z).');
+
+        button('Undo').click();
+        await settle();
+        expect(button('Undo').title).toBe('Undo: Rotate right (Ctrl+Z).');
+        // R picks the tool too; C goes back to the crop, its frame around the turned picture.
+        dialog().dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
+        await settle();
+        expect(frame()).toEqual([0, 0, 3000, 4000]);
+    });
+
+    it('zooms with its buttons and keys, and fits again with 0', async () => {
+        await setUp();
+        await open();
+        const level = () => element.querySelector('.editor-zoom-level')!.textContent;
+        const stage = () => element.querySelector('.editor-stage')!;
+        // jsdom lays nothing out: the stage has no size, and the zoom that fits is 100%.
+        expect(level()).toBe('100%');
+        expect(stage().classList).not.toContain('zoomed');
+
+        button('Zoom in').click();
+        await settle();
+        expect(level()).toBe('150%');
+        expect(stage().classList).toContain('zoomed');
+        expect(element.querySelector<HTMLElement>('.editor-picture')!.style.width).toBe('6000px');
+
+        dialog().dispatchEvent(new KeyboardEvent('keydown', { key: '+', bubbles: true }));
+        await settle();
+        expect(level()).toBe('200%');
+        dialog().dispatchEvent(new KeyboardEvent('keydown', { key: '0', bubbles: true }));
+        await settle();
+        expect(level()).toBe('100%');
+        expect(stage().classList).not.toContain('zoomed');
     });
 
     it('saves the cropped picture as a new file, in the format of the original', async () => {
@@ -249,7 +303,8 @@ describe('ImageEditorDialog', () => {
         await settle(10);
 
         expect(HTMLCanvasElement.prototype.toBlob).toHaveBeenCalledWith(expect.any(Function), 'image/jpeg', 0.92);
-        expect(api.saveEditedImage).toHaveBeenCalledWith('Media/photo.jpg', expect.any(Blob));
+        // A server that doesn't list the places: one place, no question, the server's default.
+        expect(api.saveEditedImage).toHaveBeenCalledWith('Media/photo.jpg', expect.any(Blob), undefined);
         const sent = api.saveEditedImage.mock.calls[0][1];
         expect(await sent.text()).toBe('1000x800');
         expect(dialog().open).toBe(false);
@@ -278,7 +333,7 @@ describe('ImageEditorDialog', () => {
         await setField('width', '1000');
 
         expect(button('Save a copy').disabled).toBe(false);
-        expect(element.querySelector('.editor-panel')!.textContent).toContain(
+        expect(element.querySelector('.editor-destination')!.textContent).toContain(
             'Save writes over the original, and the version before goes to the trash.',
         );
         button('Save').click();
@@ -306,7 +361,7 @@ describe('ImageEditorDialog', () => {
         ).toEqual(['“photo.jpg” saved (1000 × 3000, 2 KB). The version before is in the trash.']);
     });
 
-    it('asks before saving over a picture changed meanwhile; Ctrl+Shift+S saves a copy', async () => {
+    it('asks before saving over a picture changed meanwhile (Ctrl+Shift+S); Ctrl+S saves a copy', async () => {
         await setUp();
         api.editedImageAccess.mockResolvedValue({ version: 'v1', overwrite: true, permanent: false });
         api.saveEditedImageOver.mockRejectedValueOnce(new ApiError(412, 'Changed')).mockResolvedValueOnce({
@@ -322,7 +377,9 @@ describe('ImageEditorDialog', () => {
         await open();
         await setField('width', '1000');
 
-        dialog().dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true }));
+        dialog().dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'S', ctrlKey: true, shiftKey: true, bubbles: true }),
+        );
         await settle(10);
 
         expect(confirm).toHaveBeenCalledWith(
@@ -333,9 +390,7 @@ describe('ImageEditorDialog', () => {
 
         await open();
         await setField('width', '1000');
-        dialog().dispatchEvent(
-            new KeyboardEvent('keydown', { key: 'S', ctrlKey: true, shiftKey: true, bubbles: true }),
-        );
+        dialog().dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true }));
         await settle(10);
         expect(api.saveEditedImage).toHaveBeenCalledTimes(1);
     });
@@ -348,7 +403,9 @@ describe('ImageEditorDialog', () => {
 
         expect(button('Save')).toBeUndefined();
         expect(button('Save a copy').classList).toContain('primary');
-        expect(element.querySelector('.editor-panel')!.textContent).toContain('Saved as a new file in “Edited”');
+        expect(element.querySelector('.editor-destination')!.textContent).toContain(
+            'Save a copy makes a new file in “Edited”',
+        );
     });
 
     it('stays open with the edits when the save fails', async () => {
@@ -365,7 +422,7 @@ describe('ImageEditorDialog', () => {
             level: 'error',
             message: 'Could not save the picture: Disk full',
         });
-        expect(element.querySelector('.editor-history')!.textContent).toContain('Crop to 1000 × 3000');
+        expect(button('Undo').title).toBe('Undo: Crop to 1000 × 3000 (Ctrl+Z).');
     });
 
     it('asks before closing with unsaved edits', async () => {
@@ -406,18 +463,27 @@ describe('ImageEditorDialog', () => {
         expect(button('Save a copy').disabled).toBe(true);
     });
 
-    it('applies with Enter and undoes with Ctrl+Z', async () => {
+    it('applies with Enter, undoes with Ctrl+Z and redoes with Ctrl+Y or Ctrl+Shift+Z', async () => {
         await setUp();
         await open();
         await setField('height', '1500');
+        const key = (init: KeyboardEventInit) =>
+            dialog().dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, ...init }));
 
-        dialog().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        key({ key: 'Enter' });
         await settle();
-        expect(element.querySelectorAll('.editor-history li')).toHaveLength(1);
+        expect(button('Undo').disabled).toBe(false);
 
-        dialog().dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }));
+        key({ key: 'z', ctrlKey: true });
         await settle();
-        expect(element.querySelector('.editor-history')).toBeNull();
+        expect(button('Undo').disabled).toBe(true);
+        key({ key: 'y', ctrlKey: true });
+        await settle();
+        expect(button('Undo').disabled).toBe(false);
+        key({ key: 'z', ctrlKey: true });
+        key({ key: 'Z', ctrlKey: true, shiftKey: true });
+        await settle();
+        expect(subtitle()).toBe('4000 × 3000 → 4000 × 1500');
     });
 });
 
@@ -440,14 +506,14 @@ describe('ViewerComponent › Edit', () => {
         return { fixture, element: fixture.nativeElement as HTMLElement, editorDialog };
     }
 
-    /** Crop, in the viewer's ⋮ menu (opened for it). */
+    /** Crop… (the item menu's), in the viewer's ⋮ menu (opened for it). */
     const editButton = async (element: HTMLElement) => {
         const more = element.querySelector<HTMLButtonElement>('button[aria-label="More actions"]');
         if (more && !document.querySelector('.item-menu')) {
             more.click();
             await settle();
         }
-        return document.querySelector<HTMLButtonElement>('.item-menu [data-entry="crop"]');
+        return document.querySelector<HTMLButtonElement>('.item-menu [data-entry="editPicture"]');
     };
 
     afterEach(() => TestBed.resetTestingModule());
@@ -466,11 +532,11 @@ describe('ViewerComponent › Edit', () => {
         expect(await editButton(element)).toBeNull();
     });
 
-    it('hides it without the right, or from a server without the editor', async () => {
+    it('greys it out without the right, as the listing does; hides it from a server without editor', async () => {
         const without = await viewer(ALL_RIGHTS.filter((r) => r !== 'files.edit'));
         without.fixture.componentInstance.open(item('Media/photo.jpg', { kind: 'image' }));
         await settle();
-        expect(await editButton(without.element)).toBeNull();
+        expect((await editButton(without.element))!.getAttribute('aria-disabled')).toBe('true');
 
         TestBed.resetTestingModule();
         const older = await viewer(ALL_RIGHTS, false);

@@ -62,6 +62,17 @@ internal static class AccountRights
             since: 15
         ),
         Tenant(
+            Rights.FolderOrder,
+            new(Members, W, Readable),
+            new(
+                "Account",
+                "Keep an order per folder",
+                "Keep a folder listed in an order of its own, for example by date, whatever order the other folders "
+                    + "are listed in."
+            ),
+            since: 19
+        ),
+        Tenant(
             Rights.RecentFiles,
             new(Members, W, Readable),
             new(

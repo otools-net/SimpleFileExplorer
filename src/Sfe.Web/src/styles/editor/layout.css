@@ -1,0 +1,191 @@
+/*
+ * The editor's layout, as photo editors have it: the title bar (the picture, Undo and Redo, the saves), the options of
+ * the tool in use under it, the tools in a column at the left, the picture, and a status bar (zoom, where a copy
+ * goes). On phones the tools are a row at the bottom, under their options, within reach of a thumb.
+ */
+.image-editor {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgb(5 6 8 / 0.98);
+    color: var(--stage-text);
+}
+
+.image-editor::backdrop {
+    background: rgb(0 0 0 / 0.7); /* ::backdrop inherits no custom property in older browsers */
+}
+.image-editor[open] {
+    display: grid;
+    grid-template:
+        'bar bar' auto
+        'options options' auto
+        'tools stage' minmax(0, 1fr)
+        'status status' auto
+        / auto minmax(0, 1fr);
+}
+
+.editor-bar {
+    grid-area: bar;
+    background: rgb(255 255 255 / 0.04);
+    border-bottom: 1px solid var(--stage-tint);
+}
+.editor-history-buttons {
+    display: flex;
+    flex: none;
+    gap: 6px;
+}
+/* Redo: Undo's arrow, the other way. */
+.editor-redo .icon {
+    transform: scaleX(-1);
+}
+
+.image-editor .icon-button {
+    border-color: transparent;
+    background: var(--stage-tint);
+    color: var(--stage-text);
+}
+.image-editor .icon-button:hover {
+    background: var(--stage-tint-hover);
+}
+.image-editor .icon-button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+.image-editor .icon-button.active {
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+.image-editor .button:not(.primary) {
+    border-color: var(--stage-edge);
+    background: var(--stage-tint);
+    color: var(--stage-text);
+}
+.image-editor .button:not(.primary):hover {
+    background: var(--stage-tint-hover);
+}
+
+.editor-tools {
+    grid-area: tools;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 8px;
+    overflow-y: auto;
+    border-right: 1px solid var(--stage-tint);
+    background: rgb(255 255 255 / 0.03);
+}
+
+/* The picture fits the stage (a size container) until it is zoomed; then it scrolls in it. */
+.editor-stage {
+    grid-area: stage;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px;
+    overflow: hidden;
+    container-type: size;
+}
+.editor-stage.zoomed {
+    place-items: start;
+    overflow: auto;
+}
+.editor-stage.zoomed .editor-picture {
+    margin: auto; /* centred while smaller than the stage */
+}
+
+.editor-stage .viewer-message {
+    color: var(--stage-muted);
+    text-align: center;
+}
+
+/* The picture and its crop frame share one box, the canvas's size on screen: the frame is placed in percents of it. */
+.editor-picture {
+    position: relative;
+    line-height: 0;
+    touch-action: none;
+    user-select: none;
+}
+.editor-picture[hidden] {
+    display: none;
+}
+
+.editor-canvas > canvas {
+    display: block;
+    max-width: calc(100cqw - 32px);
+    max-height: calc(100cqh - 32px);
+    background: repeating-conic-gradient(#2a2d33 0 25%, #1d1f23 0 50%) 0 0 / 16px 16px; /* shows transparent parts */
+}
+.editor-stage.zoomed :is(.editor-canvas, .editor-canvas > canvas) {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+}
+
+.editor-status {
+    grid-area: status;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    padding: 6px 12px;
+    border-top: 1px solid var(--stage-tint);
+    background: rgb(255 255 255 / 0.03);
+    color: var(--stage-muted);
+    font-size: 13px;
+}
+.editor-zoom {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+}
+.editor-zoom-level {
+    min-width: 44px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.editor-destination {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+    .image-editor[open] {
+        grid-template:
+            'bar' auto
+            'stage' minmax(0, 1fr)
+            'options' auto
+            'tools' auto
+            / minmax(0, 1fr);
+    }
+    .editor-tools {
+        flex-direction: row;
+        justify-content: center;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+        border-right: 0;
+        border-top: 1px solid var(--stage-tint);
+    }
+    .editor-options {
+        border-bottom: 0;
+        border-top: 1px solid var(--stage-tint);
+    }
+    .editor-stage {
+        padding: 8px;
+    }
+    /* Two fingers zoom on a phone; where a copy goes is said by the save's hint and its toast. */
+    .editor-status {
+        display: none;
+    }
+    .editor-bar .viewer-title span {
+        display: none;
+    }
+}

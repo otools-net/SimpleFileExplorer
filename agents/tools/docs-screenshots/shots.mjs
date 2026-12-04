@@ -134,6 +134,13 @@ const scenes = {
         await b.clickTitle('Show the items as a grid');
         await b.open('?path=Photos');
         await b.shot(OUT + 'library-folders.png');
+        // An order per folder: a folder of photos by date, newest first, kept (then forgotten, for the other scenes).
+        await b.open('?path=Photos%2F2024%20Beach%20trip&sort=modified&desc=1');
+        await b.click('section.location .sort-keep');
+        await sleep(1500);
+        await b.shot(OUT + 'folder-order.png', { x: 0, y: 0, width: 1280, height: 420 });
+        await b.click('section.location .sort-keep');
+        await sleep(800);
         await b.close();
     },
     /**
@@ -402,13 +409,77 @@ const scenes = {
         await sleep(300);
         await b.click('.viewer button[aria-label="More actions"]');
         await sleep(300);
-        await b.click('.item-menu [data-entry="crop"]');
+        await b.click('.item-menu [data-entry="editPicture"]');
         await sleep(2000);
         await b.shot(OUT + 'image-editor.png');
+        // The ratios are listed by the ratio picker of the options bar.
+        await b.click('.aspect-pick');
+        await sleep(400);
+        await b.shot(OUT + 'image-editor-ratios.png');
         await b.clickText('button', '16:9');
         await sleep(800);
         await b.shot(OUT + 'image-editor-crop.png');
+        // Rotate and flip: a quarter turn to the right, made at once.
+        await b.click('[data-tool="rotate"]');
+        await sleep(300);
+        await b.click('[data-turn="rotate-right"]');
+        await sleep(800);
+        await b.shot(OUT + 'image-editor-rotate.png');
+        // Drawing: an arrow pointing at the sun and a box around it, after the turn is undone.
+        await b.click('button[aria-label="Undo"]');
+        await sleep(600);
+        const drag = async (tool, from, to) => {
+            await b.click(`[data-tool="${tool}"]`);
+            await sleep(300);
+            const box = await b.rect('.draw-layer');
+            const at = ([x, y]) => [box.x + box.width * x, box.y + box.height * y];
+            await b.mouse('mouseMoved', ...at(from));
+            await b.mouse('mousePressed', ...at(from));
+            for (let i = 1; i <= 6; i++) {
+                const step = [from[0] + ((to[0] - from[0]) * i) / 6, from[1] + ((to[1] - from[1]) * i) / 6];
+                await b.mouse('mouseMoved', ...at(step), { buttons: 1 });
+            }
+            await b.mouse('mouseReleased', ...at(to));
+            await sleep(400);
+        };
+        await drag('rect', [0.4, 0.22], [0.62, 0.5]);
+        await drag('arrow', [0.15, 0.8], [0.38, 0.5]);
+        await b.shot(OUT + 'image-editor-draw.png');
+        // Text: a caption where the arrow starts, placed by a click on its tool's button (the box loses the focus).
+        await b.click('[data-tool="text"]');
+        await sleep(300);
+        const textBox = await b.rect('.text-layer');
+        await b.mouse('mouseMoved', textBox.x + textBox.width * 0.06, textBox.y + textBox.height * 0.84);
+        await b.mouse('mousePressed', textBox.x + textBox.width * 0.06, textBox.y + textBox.height * 0.84);
+        await b.mouse('mouseReleased', textBox.x + textBox.width * 0.06, textBox.y + textBox.height * 0.84);
+        await sleep(300);
+        await b.type('The summit at dawn');
+        await sleep(300);
+        await b.shot(OUT + 'image-editor-text.png');
+        await b.click('[data-tool="text"]');
+        await sleep(600);
+        // Select: the arrow picked, its box and its two handles shown.
+        await b.click('[data-tool="select"]');
+        await sleep(300);
+        const selectBox = await b.rect('.select-layer');
+        const onArrow = [selectBox.x + selectBox.width * 0.265, selectBox.y + selectBox.height * 0.65];
+        await b.mouse('mouseMoved', ...onArrow);
+        await b.mouse('mousePressed', ...onArrow);
+        await b.mouse('mouseReleased', ...onArrow);
+        await sleep(500);
+        await b.shot(OUT + 'image-editor-select.png');
         await b.close();
+        // A phone: the picture, then the tool's options and the tools within reach of a thumb.
+        const phone = await session({ width: 390, height: 844, mobile: true });
+        await phone.open('?path=Photos%2F2025%20Mountains');
+        await phone.click('a.item-link[href*="Summit"]');
+        await sleep(2000);
+        await phone.click('.viewer button[aria-label="More actions"]');
+        await sleep(400);
+        await phone.click('.item-menu [data-entry="editPicture"]');
+        await sleep(2000);
+        await phone.shot(OUT + 'image-editor-phone.png');
+        await phone.close();
     },
     /** Text files in the viewer: a script highlighted, then a log with the find bar. */
     async textViewer() {
@@ -684,7 +755,20 @@ const scenes = {
         await sleep(1200);
         await b.shot(OUT + 'library-audio.png', { x: 0, y: 0, width: 1280, height: 360 });
         await b.clickTitle('Show the items as a grid');
+        // The audio player in the viewer, paused part-way through.
+        await b.click('a.item-link[href*="Evening"]');
+        await sleep(2500);
+        await b.eval(`(async () => { const a = document.querySelector('sfe-audio-player audio'); a.pause(); a.currentTime = 37.2; await new Promise(r => setTimeout(r, 800)); return 1; })()`);
+        await b.shot(OUT + 'audio-player.png');
         await b.close();
+        // A phone: the controls that don't fit (the volume first) leave the row.
+        const phone = await session({ width: 390, height: 844, mobile: true });
+        await phone.open('?path=Music');
+        await phone.click('a.item-link[href*="Evening"]');
+        await sleep(2500);
+        await phone.eval(`(async () => { const a = document.querySelector('sfe-audio-player audio'); a.pause(); a.currentTime = 37.2; await new Promise(r => setTimeout(r, 800)); return 1; })()`);
+        await phone.shot(OUT + 'audio-player-phone.png');
+        await phone.close();
     },
     async tags() {
         const b = await session();
@@ -722,7 +806,7 @@ const scenes = {
         // A phone: the bar on one line, the count short, the buttons that don't fit in its "⋯" menu.
         const phone = await session({ width: 390, height: 844, mobile: true });
         await phone.open('?path=Photos');
-        await phone.eval(`document.querySelector('.select-box input').click(); 1`);
+        await phone.eval(`document.querySelector('.selection-box input').click(); 1`);
         await sleep(400);
         await phone.clickText('.selection-bar button', 'Select all');
         await phone.click('.selection-bar > .overflow-more.shown');
@@ -1086,7 +1170,7 @@ const scenes = {
         await b.key('Escape', 'Escape', 27);
         await sleep(400);
         // A folder and a file selected: the bar counts both and offers what applies.
-        await b.realClick('.folder-item[data-path="Photos/2025 Mountains"] .select-box input');
+        await b.realClick('.folder-item[data-path="Photos/2025 Mountains"] .selection-box input');
         await b.realClick('input[aria-label="Select “Sunrise.jpg”"]');
         await sleep(600);
         await b.shot(OUT + 'selection-folders.png');

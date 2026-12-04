@@ -128,6 +128,8 @@ public sealed record Breadcrumb(string Name, string Path);
 /// <param name="DefaultTags">The default tags of the folder, its own and its parents'; null when none.</param>
 /// <param name="ReadOnly">Why the asker can't change the folder's files (SFE's reasons first, then the disk's);
 /// null when it can.</param>
+/// <param name="FolderOrder">The order the asker keeps for this folder (agents/docs/features/folder-order.md); null
+/// when it keeps none. The folder is listed in it when the request asks (<c>folderOrder=true</c>).</param>
 public sealed record DirectoryListing(
     string Path,
     string Name,
@@ -142,7 +144,8 @@ public sealed record DirectoryListing(
     FolderAccessView? Access = null,
     FolderExclusionState? Exclusions = null,
     FolderDefaults? DefaultTags = null,
-    ReadOnlyReason? ReadOnly = null
+    ReadOnlyReason? ReadOnly = null,
+    ListingOrder? FolderOrder = null
 );
 
 /// <summary>What folder rules let the asker do in a folder (agents/docs/features/folder-access.md).</summary>

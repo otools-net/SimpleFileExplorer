@@ -6,9 +6,12 @@ export function dimensions({ width, height }: Size): string {
     return $localize`:a picture's width and height:${width}:width: × ${height}:height:`;
 }
 
-/** The size of the picture opened, and the size it will have once edited ("4000 × 3000 → 1600 × 1200"). */
+/**
+ * The size of the picture opened, and the size it will have once edited ("4000 × 3000 → 1600 × 1200"); once when the
+ * edits keep it (drawing, a half turn).
+ */
 export function sizeLine(original: Size, edited: Size | null): string {
-    if (!edited) return dimensions(original);
+    if (!edited || (edited.width === original.width && edited.height === original.height)) return dimensions(original);
     const before = dimensions(original);
     const after = dimensions(edited);
     return $localize`:sizes before and after the edits:${before}:original: → ${after}:edited:`;
@@ -17,26 +20,27 @@ export function sizeLine(original: Size, edited: Size | null): string {
 /** The hint of Save, when it writes over the original. `permanent`: this space keeps no previous version. */
 export function overwriteHint(permanent: boolean): string {
     return permanent
-        ? $localize`Save the edits over the original picture. This space keeps no previous version (Ctrl+S).`
-        : $localize`Save the edits over the original picture. The version before goes to the trash (Ctrl+S).`;
+        ? $localize`Save the edits over the original picture. This space keeps no previous version (Ctrl+Shift+S).`
+        : $localize`Save the edits over the original picture. The version before goes to the trash (Ctrl+Shift+S).`;
 }
 
 /**
- * Where the editor saves, under its buttons: a copy goes to `folder` (Administration › Media › Picture editor) or
- * next to the original; with `overwrite`, Save writes over the original too.
+ * Where the editor saves, in its status bar: a copy goes to `folder` (Administration › Media › Picture editor) or
+ * next to the original, or the person chooses between both (`choice`); with `overwrite`, Save writes over the
+ * original too.
  */
-export function destinationLine(folder: string | null, overwrite: boolean, permanent: boolean): string {
-    if (!overwrite)
-        return folder
-            ? $localize`Saved as a new file in “${folder}:folder:”, in the same folders as the original.`
-            : $localize`Saved as a new file next to the original, with “(edited)” in its name.`;
+export function destinationLine(folder: string | null, overwrite: boolean, permanent: boolean, choice = false): string {
+    const copy = choice
+        ? $localize`Save a copy asks where the new file goes: in “${folder}:folder:”, in the same folders as the \
+original, or next to the original.`
+        : folder
+          ? $localize`Save a copy makes a new file in “${folder}:folder:”, in the same folders as the original.`
+          : $localize`Save a copy makes a new file next to the original, with “(edited)” in its name.`;
+    if (!overwrite) return copy;
     const over = permanent
         ? $localize`Save writes over the original.`
         : $localize`Save writes over the original, and the version before goes to the trash.`;
-    const copy = folder
-        ? $localize`Save a copy makes a new file in “${folder}:folder:”, in the same folders as the original.`
-        : $localize`Save a copy makes a new file next to the original, with “(edited)” in its name.`;
-    return `${over} ${copy}`;
+    return `${copy} ${over}`;
 }
 
 /** The hint of an aspect ratio's button; `size` is the picture's (0 × 0 while it loads). */
@@ -103,4 +107,21 @@ export function cropFields(): [keyof Rect, string][] {
 /** The message when the browser can't decode the picture to edit. */
 export function cannotOpenText(): string {
     return $localize`This browser can't open this picture for editing.`;
+}
+
+/** The hint of Undo, naming the edit it takes back ("Crop to 800 × 600"); null when there is none. */
+export function undoHint(edit: string | null): string {
+    return edit ? $localize`Undo: ${edit}:edit: (Ctrl+Z).` : $localize`Undo the last edit (Ctrl+Z).`;
+}
+
+/** The hint of Redo, naming the edit it makes again; null when there is none. */
+export function redoHint(edit: string | null): string {
+    return edit
+        ? $localize`Redo: ${edit}:edit: (Ctrl+Y).`
+        : $localize`Make again the edit that Undo took back (Ctrl+Y).`;
+}
+
+/** The zoom of the picture on the stage, in percent ("50%"). */
+export function zoomText(percent: number): string {
+    return $localize`:the zoom of the picture:${percent}:percent:%`;
 }

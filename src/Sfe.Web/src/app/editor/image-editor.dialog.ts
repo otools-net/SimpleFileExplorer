@@ -1,54 +1,53 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { Api, ApiError, editingSession } from '../core/api/api.service';
+import {
+    afterNextRender,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    DestroyRef,
+    ElementRef,
+    inject,
+    Injector,
+    signal,
+    viewChild,
+} from '@angular/core';
+import { Api, editingSession } from '../core/api/api.service';
 import { canvasCheck } from '../core/browser/canvas-probe';
 import { ConfigService } from '../core/config.service';
 import { LibraryItem } from '../core/models/models';
-import { EditedImageAccess, isSavedImage } from './editor.models';
-import {
-    aspectHint,
-    cannotOpenText,
-    changedElsewhereQuestion,
-    cropFields,
-    destinationLine,
-    discardQuestion,
-    flipHint,
-    notSavedToast,
-    overwriteHint,
-    savedCopyToast,
-    savedOverToast,
-    sizeLine,
-} from './editor-texts';
+import { EditedImageAccess } from './editor.models';
+import { cannotOpenText, destinationLine, discardQuestion, overwriteHint, sizeLine, zoomText } from './editor-texts';
+import { EditHistory } from './edit-history';
+import { EditorKeyActions, runEditorKey } from './editor-keys';
+import { EditorZoom } from './editor-zoom';
 
 import { ToastService } from '../core/feedback/toast.service';
-import { BusyDirective, whileBusy } from '../shared/busy.directive';
+import { BusyDirective } from '../shared/busy.directive';
+import { ContextMenu } from '../menus/context-menu';
 import { IconComponent } from '../shared/icon.component';
 import { registerDialog } from '../library/dialogs.service';
 import { ListingStore } from '../library/listing.store';
+import { CropFrameComponent } from './crop-frame.component';
+import { CropPanelComponent } from './crop-panel.component';
+import { CropTool } from './crop-tool';
+import { EditorSaving } from './editor-saving';
+import { copyChoices, quickCopyPlace } from './copy-places';
+import { TurnPanelComponent } from './turn-panel.component';
+import { DrawLayerComponent } from './draw-layer.component';
+import { DrawOptionsComponent } from './draw-options.component';
+import { DrawTool } from './draw-tool';
+import { TextLayerComponent } from './text-layer.component';
+import { SelectLayerComponent } from './select-layer.component';
+import { EditorSelection } from './editor-selection';
 import {
-    ASPECTS,
-    aspectRatio,
-    clampRect,
-    flipAspect,
-    largestAround,
-    fitAspect,
-    fullRect,
-    HANDLES,
-    sameRect,
-} from './crop';
-import {
-    describeEdit,
     EDITOR_TOOLS,
-    EditKindName,
-    editedSize,
     EditOperation,
-    encode,
-    outputType,
+    editedSize,
     PICTURE_LOADER,
-    Rect,
     renderEdits,
     Size,
+    ToolId,
+    isShapeTool,
 } from './edits';
-import { CropFrameDrag } from './crop-frame-drag';
 
 /**
  * The picture editor, over the viewer: the edits (EDIT_KINDS, one tool each) apply in turn to the original, each one
@@ -60,7 +59,18 @@ import { CropFrameDrag } from './crop-frame-drag';
  */
 @Component({
     selector: 'sfe-image-editor',
-    imports: [BusyDirective, IconComponent],
+    imports: [
+        BusyDirective,
+        IconComponent,
+        CropFrameComponent,
+        CropPanelComponent,
+        TurnPanelComponent,
+        DrawOptionsComponent,
+        DrawLayerComponent,
+        TextLayerComponent,
+        SelectLayerComponent,
+    ],
+    host: { '(window:resize)': 'zoom.measure()' },
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './image-editor.dialog.html',
 })
@@ -70,77 +80,124 @@ export class ImageEditorDialog {
     private readonly config = inject(ConfigService);
     private readonly toasts = inject(ToastService);
     private readonly loadPicture = inject(PICTURE_LOADER);
+    private readonly menu = inject(ContextMenu);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly injector = inject(Injector);
 
     private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
     private readonly canvasHost = viewChild.required<ElementRef<HTMLElement>>('canvasHost');
-    private readonly cropLayer = viewChild<ElementRef<HTMLElement>>('cropLayer');
+    private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
+    private readonly textLayer = viewChild(TextLayerComponent);
 
     private readonly canvasReadable = canvasCheck();
     protected readonly tools = EDITOR_TOOLS;
-    protected readonly handles = HANDLES;
-    protected readonly aspects = ASPECTS;
-    protected readonly describe = describeEdit;
-    protected readonly cropFields = cropFields();
+    protected readonly zoomText = zoomText;
 
     protected readonly item = signal<LibraryItem | null>(null);
     /** The original, decoded; null while loading. */
     protected readonly picture = signal<HTMLImageElement | null>(null);
     protected readonly error = signal<string | null>(null);
-    /** The edits applied, in order. */
-    protected readonly operations = signal<EditOperation[]>([]);
+    /** The edits applied, in order, and those Undo took back (Redo). */
+    protected readonly history = new EditHistory();
+    protected readonly operations = this.history.operations;
     /** The size of the picture with the edits applied (what the tools work on). */
     protected readonly size = signal<Size>({ width: 0, height: 0 });
-    protected readonly activeTool = signal<EditKindName | null>('crop');
-    protected readonly crop = signal<Rect>({ x: 0, y: 0, width: 0, height: 0 });
-    protected readonly aspect = signal('free');
-    protected readonly saving = signal(false);
+    protected readonly activeTool = signal<ToolId | null>('crop');
+    /** The name of the tool in use, for its options bar. */
+    protected readonly activeLabel = computed(() => EDITOR_TOOLS.find((tool) => tool.id === this.activeTool())?.label);
+    /** The picture's zoom on the stage: it fits at first. */
+    protected readonly zoom = new EditorZoom({ stage: () => this.stage().nativeElement, size: () => this.size() });
+    /** The drawing tools' colour, width and fill. */
+    protected readonly drawTool = new DrawTool();
+    /** The shape the tool in use draws; null for the other tools. */
+    protected readonly shapeTool = computed(() => {
+        const tool = this.activeTool();
+        return isShapeTool(tool) ? tool : null;
+    });
+    /** The select tool: the edit picked, and its changes. */
+    protected readonly selection = new EditorSelection({
+        history: this.history,
+        drawTool: this.drawTool,
+        size: () => this.size(),
+        render: (hidden) => this.render(hidden),
+        useTool: (tool) => this.useTool(tool),
+        // The text tool's box exists once the tool is shown.
+        editText: (text) => afterNextRender(() => this.textLayer()?.edit(text), { injector: this.injector }),
+    });
+    /** The crop frame, its ratio and its numbers. */
+    protected readonly cropTool = new CropTool({ size: () => this.size(), active: () => this.activeTool() === 'crop' });
+    /** The saves: a copy, or over the original. */
+    protected readonly saves = new EditorSaving(
+        inject(Api),
+        inject(ListingStore),
+        inject(ConfigService),
+        inject(ToastService),
+        {
+            item: () => this.item(),
+            access: () => this.access(),
+            session: () => this.session,
+            edited: () => this.edited(),
+            saved: () => {
+                this.history.clear();
+                this.close();
+            },
+        },
+    );
+    protected readonly saving = this.saves.saving;
     /** The version opened and whether this account may save over it (null: not known, or not allowed). */
     protected readonly access = signal<EditedImageAccess | null>(null);
     /** The picture with the edits applied, shown on the stage. */
     private result: HTMLCanvasElement | null = null;
-    protected readonly frame = new CropFrameDrag({
-        layer: () => this.cropLayer()?.nativeElement,
-        size: () => this.size(),
-        crop: this.crop,
-        ratio: () => this.ratio(),
-    });
     /** The editing session of the picture opened: its first save over it keeps the version before in the trash. */
     private session = '';
     /** Loads of pictures opened before the current one are dropped. */
     private generation = 0;
 
-    /** The current ratio the other way round (16:9 → 9:16); null without one. */
-    protected readonly flipped = computed(() => flipAspect(this.aspect()));
-    protected readonly isPortrait = computed(() => {
-        const ratio = aspectRatio(this.aspect(), this.size());
-        return ratio !== null && ratio < 1;
-    });
-
+    /** What the editor's keys run (`runEditorKey`). */
+    private readonly keyActions: EditorKeyActions = {
+        ready: () => Boolean(this.picture()),
+        // Ctrl+S: a copy, where the last one went; Ctrl+Shift+S: over the original, when it may be.
+        save: (shift) => void (shift && this.canOverwrite() ? this.saves.over() : this.quickCopy()),
+        undo: () => this.undo(),
+        redo: () => this.redo(),
+        pendingCrop: () => this.pendingCrop(),
+        applyCrop: () => this.applyCrop(),
+        canFlipAspect: () => this.activeTool() === 'crop' && Boolean(this.cropTool.flipped()),
+        flipAspect: () => this.cropTool.flipAspect(),
+        zoomIn: () => this.zoom.zoomIn(),
+        zoomOut: () => this.zoom.zoomOut(),
+        fit: () => this.zoom.fit(),
+        useTool: (tool) => this.useTool(tool),
+        deleteSelected: () => this.activeTool() === 'select' && this.selection.delete(),
+    };
     /** The crop frame leaves part of the picture out: Save applies it first. */
-    protected readonly pendingCrop = computed(
-        () => this.activeTool() === 'crop' && this.size().width > 0 && !sameRect(this.crop(), fullRect(this.size())),
-    );
+    protected readonly pendingCrop = this.cropTool.pending;
     protected readonly dirty = computed(() => this.operations().length > 0 || this.pendingCrop());
     protected readonly subtitle = computed(() => {
         const picture = this.picture();
         if (!picture) return '';
         const original = { width: picture.naturalWidth, height: picture.naturalHeight };
-        const edited = this.pendingCrop() ? this.crop() : this.size();
+        const edited = this.pendingCrop() ? this.cropTool.crop() : this.size();
         return sizeLine(original, this.dirty() ? edited : null);
     });
     protected readonly canOverwrite = computed(() => this.access()?.overwrite === true);
     protected readonly overwriteHint = computed(() => overwriteHint(this.access()?.permanent === true));
-    protected readonly flipHint = computed(() => flipHint(this.flipped(), this.isPortrait()));
     protected readonly destination = computed(() =>
         destinationLine(
-            this.config.config()?.editor?.outputFolder || null,
+            this.access()?.copyPlaces?.outputFolder ?? (this.config.config()?.editor?.outputFolder || null),
             this.canOverwrite(),
             this.access()?.permanent === true,
+            Boolean(this.access()?.copyPlaces?.outputFolder),
         ),
     );
 
     constructor() {
         registerDialog((dialogs) => dialogs.imageEditor, this);
+        // Two fingers zoom the picture (as in the viewer); the wheel with Ctrl too (`onWheel`).
+        afterNextRender(() => {
+            const stop = this.zoom.followPinch(this.stage().nativeElement, () => Boolean(this.picture()));
+            this.destroyRef.onDestroy(stop);
+        });
     }
 
     /** Opens the editor on a picture of the listing (its original, from this server). */
@@ -150,10 +207,12 @@ export class ImageEditorDialog {
         this.item.set(item);
         this.picture.set(null);
         this.error.set(null);
-        this.operations.set([]);
+        this.history.clear();
+        this.selection.clear();
+        this.zoom.fit();
         this.size.set({ width: 0, height: 0 });
         this.activeTool.set('crop');
-        this.aspect.set('free');
+        this.cropTool.aspect.set('free');
         this.result = null;
         this.access.set(null);
         this.session = editingSession();
@@ -189,138 +248,61 @@ export class ImageEditorDialog {
         if (this.confirmDiscard()) this.close();
     }
 
-    protected useTool(tool: EditKindName): void {
+    protected useTool(tool: ToolId): void {
         this.activeTool.set(tool);
-        this.crop.set(fitAspect(fullRect(this.size()), this.ratio(), this.size()));
+        if (tool !== 'select') this.selection.selected.set(null);
+        this.cropTool.frameAll();
     }
 
     /** Back to the picture before the last edit. */
     protected undo(): void {
-        if (!this.operations().length) return;
-        this.operations.update((list) => list.slice(0, -1));
+        this.selection.clear();
+        if (this.history.undo()) this.render();
+    }
+
+    /** The last edit taken back by Undo, made again. */
+    protected redo(): void {
+        this.selection.clear();
+        if (this.history.redo()) this.render();
+    }
+
+    /** Ctrl + wheel zooms the picture; the wheel alone scrolls a zoomed one. */
+    protected onWheel(event: WheelEvent): void {
+        if (this.picture()) this.zoom.wheel(event);
+    }
+
+    /** An edit made at once by a tool's button (rotate, flip): one more step, which Undo takes back. */
+    protected addEdit(edit: EditOperation): void {
+        if (!this.picture() || this.saving()) return;
+        this.history.add(edit);
         this.render();
     }
 
     protected applyCrop(): void {
-        if (!this.pendingCrop()) return;
-        this.operations.update((list) => [...list, { kind: 'crop', rect: this.crop() }]);
+        const crop = this.cropTool.operation();
+        if (!crop) return;
+        this.history.add(crop);
         this.render();
     }
 
-    protected resetCrop(): void {
-        this.crop.set(fullRect(this.size()));
-    }
-
-    /** A ratio picked: the largest frame of that shape, around the centre of the current one (Free keeps the frame). */
-    protected setAspect(id: string): void {
-        this.aspect.set(id);
-        this.crop.set(largestAround(this.crop(), aspectRatio(id, this.size()), this.size()));
-    }
-
-    /** The same ratio, between landscape and portrait (16:9 ↔ 9:16), the frame keeping its centre. */
-    protected flipAspect(): void {
-        const flipped = this.flipped();
-        if (flipped) this.setAspect(flipped);
-    }
-
-    /** The shape drawn on a ratio's button (CSS aspect-ratio); the free one is square, dashed. */
-    protected shapeOf(id: string): number {
-        return aspectRatio(id, this.size().width ? this.size() : { width: 1, height: 1 }) ?? 1;
-    }
-
-    protected aspectHint([id, label]: [string, string]): string {
-        return aspectHint(id, label, this.size());
-    }
-
-    /** A number typed for the frame: the others follow the aspect ratio and the picture's edges. */
-    protected setCropField(field: keyof Rect, text: string): void {
-        const value = Number(text);
-        const current = this.crop();
-        if (text.trim() === '' || !Number.isFinite(value)) {
-            this.crop.set({ ...current });
-            return;
-        }
-        const ratio = this.ratio();
-        const next = { ...current, [field]: value };
-        if (ratio && field === 'width') next.height = value / ratio;
-        else if (ratio && field === 'height') next.width = value * ratio;
-        this.crop.set(
-            ratio ? fitAspect(clampRect(next, this.size()), ratio, this.size()) : clampRect(next, this.size()),
-        );
-    }
-
-    /** Saves the edited picture as a new file. */
-    protected async save(): Promise<void> {
-        const item = this.item();
-        const result = this.edited();
-        if (!item || !result) return;
-        try {
-            const saved = await whileBusy(this.saving, async () =>
-                this.api.saveEditedImage(item.path, await this.encode(item, result)),
+    /** Save a copy: there at once with one place, else the choice of the two, the last one chosen first. */
+    protected chooseCopy(button: HTMLElement): void {
+        const choices = copyChoices(this.access()?.copyPlaces, (place) => void this.saves.copy(place));
+        if (!choices) void this.saves.copy();
+        else
+            this.menu.toggle(
+                { kind: 'overflow', key: 'editor-copy', name: button.textContent ?? '', entries: () => choices },
+                button,
             );
-            this.operations.set([]);
-            this.close();
-            this.toasts.success(savedCopyToast(saved.path, saved, saved.size), { timeout: 8000 });
-        } catch (error) {
-            this.toasts.error(notSavedToast((error as Error).message));
-        }
     }
 
-    /**
-     * Saves the edited picture over the original, if it is still the version opened; when it changed meanwhile,
-     * asks before saving over it anyway (`force`).
-     */
-    protected async saveOver(force = false): Promise<void> {
-        const item = this.item();
-        const access = this.access();
-        const result = this.edited();
-        if (!item || !access?.overwrite || !result) return;
-        try {
-            const saved = await whileBusy(this.saving, async () =>
-                this.api.saveEditedImageOver(
-                    item.path,
-                    await this.encode(item, result),
-                    this.session,
-                    force ? '*' : access.version,
-                ),
-            );
-            if (!isSavedImage(saved)) {
-                this.toasts.error(notSavedToast(saved.detail));
-                return;
-            }
-            this.store.applySaved(item.path, {
-                size: saved.size,
-                modified: saved.modified,
-                width: saved.width,
-                height: saved.height,
-            });
-            this.operations.set([]);
-            this.close();
-            this.toasts.success(savedOverToast(item.name, saved, saved.size, access.permanent), { timeout: 8000 });
-        } catch (error) {
-            if (error instanceof ApiError && error.status === 412) {
-                if (confirm(changedElsewhereQuestion())) await this.saveOver(true);
-            } else this.toasts.error(notSavedToast((error as Error).message));
-        }
+    /** Ctrl+S: a copy where the last one went (or the one place this account may write to). */
+    private quickCopy(): void {
+        void this.saves.copy(quickCopyPlace(this.access()?.copyPlaces) ?? undefined);
     }
 
     protected onKeydown(event: KeyboardEvent): void {
-        const target = event.target as Element;
-        const typing = target.matches?.('input, select, textarea');
-        const command = event.ctrlKey || event.metaKey;
-        const key = event.key.toLowerCase();
-        if (command && key === 's') {
-            event.preventDefault();
-            void (this.canOverwrite() && !event.shiftKey ? this.saveOver() : this.save());
-        } else if (command && key === 'z' && !typing) {
-            event.preventDefault();
-            this.undo();
-        } else if (event.key === 'Enter' && !target.closest?.('button') && this.pendingCrop()) {
-            // In a number field, Enter commits the number first (its change event), then applies.
-            (target as HTMLElement).blur?.();
-            event.preventDefault();
-            this.applyCrop();
-        } else if (!command && !event.altKey && !typing) this.letterKey(event, key);
+        if (runEditorKey(event, this.keyActions)) event.preventDefault();
         // The listing page's own shortcuts are for the page under the editor.
         event.stopPropagation();
     }
@@ -332,67 +314,49 @@ export class ImageEditorDialog {
 
     protected onClose(): void {
         ++this.generation;
-        this.frame.cancel();
+        this.cropTool.frame.cancel();
         this.picture.set(null);
-        this.operations.set([]);
+        this.history.clear();
         this.result = null;
         this.canvasHost().nativeElement.replaceChildren();
-    }
-
-    protected percent(value: number, total: number): number {
-        return total ? (value / total) * 100 : 0;
-    }
-
-    protected valueOf(event: Event): string {
-        return (event.target as HTMLInputElement | HTMLSelectElement).value;
-    }
-
-    /** A letter alone: X turns a crop's ratio round (crop tool, a ratio that can), another letter picks its tool. */
-    private letterKey(event: KeyboardEvent, key: string): void {
-        if (key === 'x' && this.activeTool() === 'crop' && this.flipped()) {
-            event.preventDefault();
-            this.flipAspect();
-            return;
-        }
-        const tool = this.tools.find((t) => t.key.toLowerCase() === key);
-        if (tool && this.picture()) {
-            event.preventDefault();
-            this.useTool(tool.id);
-        }
     }
 
     /** The picture to save (a frame left on the stage is applied first); null when there is nothing to save. */
     private edited(): HTMLCanvasElement | null {
         if (!this.item() || !this.result || this.saving()) return null;
+        // A text still being typed is placed, a crop frame left on the picture is applied.
+        this.textLayer()?.commit();
         this.applyCrop();
         return this.operations().length ? this.result : null;
-    }
-
-    private encode(item: LibraryItem, result: HTMLCanvasElement): Promise<Blob> {
-        return encode(result, outputType(item.name), this.config.config()?.editor?.quality ?? 92);
     }
 
     private confirmDiscard(): boolean {
         return !this.dirty() || this.saving() || confirm(discardQuestion());
     }
 
-    private ratio(): number | null {
-        return aspectRatio(this.aspect(), this.size());
-    }
-
     /** Draws the original with the edits, puts it on the stage, and frames the whole result. */
-    private render(): void {
+    /**
+     * Draws the original with the edits (without the one at `hidden`: being dragged or changed) and puts it on the
+     * stage. When the picture's size changes, the crop frame is around the whole result and the picture fits again.
+     */
+    protected render(hidden?: number): void {
         const picture = this.picture();
         if (!picture) return;
         const original = { width: picture.naturalWidth, height: picture.naturalHeight };
+        const shown = this.operations().filter((_, index) => index !== hidden);
         try {
-            this.result = renderEdits(picture, original, this.operations());
+            this.result = renderEdits(picture, original, shown);
         } catch (error) {
             this.error.set((error as Error).message);
             return;
         }
         this.canvasHost().nativeElement.replaceChildren(this.result);
-        this.size.set(editedSize(original, this.operations()));
-        this.crop.set(fitAspect(fullRect(this.size()), this.ratio(), this.size()));
+        const size = editedSize(original, this.operations());
+        const before = this.size();
+        if (size.width === before.width && size.height === before.height) return;
+        this.size.set(size);
+        this.cropTool.frameAll();
+        this.zoom.fit();
+        this.zoom.measure();
     }
 }

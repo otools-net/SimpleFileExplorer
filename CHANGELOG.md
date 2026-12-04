@@ -3,6 +3,56 @@
 What each version of SFE added or fixed. What an upgrade changes for an existing install (database, settings, first
 scan) is in [docs/upgrading.md](docs/upgrading.md).
 
+## 2.1.0-rc.1
+
+### Added
+
+- **An order per folder**: a folder can keep an order of its own, for example by date, while you list the other
+  folders by name. Choose the order, then click the new button next to the sort arrow (also in the folder's menu).
+  Each account keeps its own orders on the server, and they follow a folder that is renamed or moved in SFE. New
+  right `account.folderOrder` (Administrators and Users), new routes `api/v1/me/folder-order`, and
+  `GET api/v1/browse` takes `folderOrder=true` and tells a folder's own order (`folderOrder`).
+- **Change what you drew in the picture editor**: the select tool picks a shape or a text drawn since the last crop
+  or turn. Move it, reshape it by its handles, change its colour or size, change a text's words with a double click,
+  or delete it. Each change can be undone on its own.
+- **Text in the picture editor**: click where the text should start and type. Four sizes, the colours of the drawing
+  tools, and a background box that keeps the text readable on any picture.
+- **Drawing in the picture editor**: a pen, lines, arrows, rectangles and ellipses, in any colour, in four widths, and
+  filled or not for rectangles and ellipses. Hold Shift for straight lines, squares and circles. The browser
+  remembers the colour, the width and the fill.
+- **Rotate and flip in the picture editor**: turn a picture a quarter turn to the left or right, or mirror it from
+  left to right or from top to bottom. Each change can be undone on its own.
+- **The picture editor has a new layout, Redo and zoom.** The tools are in a column at the left (a row at the bottom
+  on phones), the options of the tool in use are in a bar above the picture, and a status bar shows the zoom. Redo
+  (Ctrl+Y) makes again what Undo took back. Zoom with − and +, Ctrl and the wheel, or two fingers, and **Fit** (0)
+  fits the picture again. The crop ratios are listed by a ratio button. The menu entry **Crop…** is now called
+  **Edit picture…**.
+- **Audio files play in an audio player of SFE's own**, in the viewer and inside archives, instead of the browser's
+  bar. It has the same keys as the video player (Space or K, J, L, M, R), a speed button with rates from 0.5× to 2×,
+  a loop button, a volume slider, and the same right-click menu. On a phone, the controls that don't fit go into a
+  **⋯** menu. The **Loop videos** setting now applies to audio files too.
+- **Play next in the audio player**: when an audio file ends, the viewer plays the next audio file of the listing.
+  The button turns it off, and the browser remembers that. A headset's buttons, the keyboard's media keys and a
+  phone's lock screen can play, pause and skip to the previous or next audio file.
+
+### Changed
+
+- **Save a copy is the picture editor's main button, and it asks where the copy goes**: in the folder for edited
+  pictures or next to the original. The place you chose last comes first, and Ctrl+S saves there without asking.
+  **Save** (over the original) is now Ctrl+Shift+S. In the API, `POST /api/v1/editor/images` takes `place`
+  (`output`, the default, or `beside`), and `GET /api/v1/editor/images/access` tells where the account may save a
+  copy (`copyPlaces`).
+- **The viewer's ⋮ menu, and a right click on a picture or a video in the viewer, have the whole item menu of the
+  file**, as the listing has it: Rename…, Move to…, Delete…, Cut, Tags…, Compress… and the other entries are there
+  too, after the viewer's own entries. They act on the file shown, not on the files selected in the listing. The
+  listing's keys work on the file shown too: Del, Shift+Del, F2, Ctrl+X, Ctrl+C and Alt+Enter.
+- **The viewer stays with the file that it shows.** When you rename the file, the viewer shows it under its new name,
+  and a video goes on from where it was. When the file is deleted or moved, the viewer shows the next file, or the
+  one before it if there is no next file, and closes when there is none left. If the change was made somewhere else,
+  a message says that the file is no longer in the folder.
+- **The selection bar's Move and Copy buttons are now called Move to… and Copy to…**, as in the item menu. Both
+  buttons open a folder picker, and the new names say so.
+
 ## 2.0.0
 
 The first stable version of 2.0. It has everything that is listed under 2.0.0-rc.1 below, and the change below.

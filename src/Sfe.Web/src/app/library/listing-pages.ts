@@ -10,6 +10,8 @@ import { ListingItems } from './listing-items';
 export interface PagesHost {
     route: () => LibraryRoute;
     sort: () => SortField;
+    /** The account may keep an order per folder: the folder's own is asked for. */
+    folderOrders: () => boolean;
     generation: () => number;
     siblings: WritableSignal<FolderSiblings | null>;
 }
@@ -58,7 +60,7 @@ export class ListingPages {
         const offset = this.loaded.nextOffset(previous);
         return c
             ? connectionPage(this.api, this.config, c, { path, offset, limit, sort, desc }, signal)
-            : this.api.browse({ path, offset, limit, sort, desc }, signal);
+            : this.api.browse({ path, offset, limit, sort, desc, folderOrder: this.host.folderOrders() }, signal);
     }
 
     /**

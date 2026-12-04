@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { PinchGesture } from '@use-gesture/vanilla';
 import { ConfigService } from '../../core/config.service';
-import { formatDate, formatSize, joinParts } from '../../core/format';
+import { ToastService } from '../../core/feedback/toast.service';
 import { LibraryItem } from '../../core/models/models';
 import { TagSummary } from '../../core/models/tag.models';
 import { FILE_VIEW_HOST, FileViewHost, formatOf } from '../../formats/formats';
@@ -23,6 +23,7 @@ import { TagChipComponent } from '../../tags/tag-chip.component';
 import { TagMenu } from '../../tags/tag-menu';
 import { tagQuery } from '../../tags/tags';
 import { TrickplayMarksService } from '../../trickplay/trickplay-marks.service';
+import { AudioPlayerComponent } from '../../player/audio-player.component';
 import { VideoPlayerComponent } from '../../player/video-player.component';
 import { Dialogs, registerDialog } from '../dialogs.service';
 import { ListingStore } from '../listing.store';
@@ -30,11 +31,14 @@ import { FormatViewLoader } from './format-view-loader';
 import { useTrickplay } from './player-trickplay';
 import { PictureZoom, PinchState, Size } from './picture-zoom';
 import { ProgressivePicture } from './progressive-picture';
-import { OWNS_KEYS, swipeStep, WheelSteps, wheelScroll } from './viewer-gestures';
+import { OWNS_KEYS, StageGestures } from './viewer-gestures';
 import { runViewerKey } from './viewer-keys';
 import { ShownFileMenu } from './shown-file-menu';
 import { ViewerLinks } from './viewer-links';
+import { ViewerFollow } from './viewer-follow';
+import { ViewerItemKeys } from './viewer-item-keys';
 import { ViewerMenu } from './viewer-menu';
+import { popOutVideo, viewerMeta } from './viewer-meta';
 import { ViewerSteps } from './viewer-steps';
 
 /**
@@ -46,7 +50,14 @@ import { ViewerSteps } from './viewer-steps';
  */
 @Component({
     selector: 'sfe-viewer',
-    imports: [NgComponentOutlet, IconComponent, TagChipComponent, VideoPlayerComponent, ContextMenuDirective],
+    imports: [
+        NgComponentOutlet,
+        IconComponent,
+        TagChipComponent,
+        VideoPlayerComponent,
+        AudioPlayerComponent,
+        ContextMenuDirective,
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { '(window:resize)': 'onResize()' },
     templateUrl: './viewer.component.html',
@@ -55,6 +66,8 @@ export class ViewerComponent {
     private readonly store = inject(ListingStore);
     private readonly dialogs = inject(Dialogs);
     private readonly marks = inject(TrickplayMarksService);
+    /** Delete, F2, Ctrl+C... on the file shown, as in the listing. */
+    private readonly itemKeys = inject(ViewerItemKeys);
     protected readonly config = inject(ConfigService);
     protected readonly tagMenu = inject(TagMenu);
 
@@ -64,6 +77,8 @@ export class ViewerComponent {
     private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
     private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
     private readonly player = viewChild(VideoPlayerComponent);
+    /** By its name, not its class: the class would bring the deferred player into the first download. */
+    private readonly audio = viewChild<AudioPlayerComponent>('audioPlayer');
     private readonly picture = viewChild<ElementRef<HTMLImageElement>>('picture');
     private readonly menuButton = viewChild<ElementRef<HTMLElement>>('menuButton');
 
@@ -117,8 +132,11 @@ export class ViewerComponent {
     protected readonly pictureTransform = this.zoom.transform;
     protected readonly dragging = this.zoom.dragging;
 
-    private touchStart: Touch | null = null;
-    private readonly wheelSteps = new WheelSteps();
+    private readonly gestures = new StageGestures({
+        go: (step) => void this.go(step),
+        zoomed: () => this.zoomed(),
+        scrollBy: (dx, dy) => this.zoom.scrollBy(dx, dy),
+    });
     /** What the viewer's own keys do (`runViewerKey`). */
     private readonly keyActions = {
         zoomed: () => this.zoomed(),
@@ -140,6 +158,8 @@ export class ViewerComponent {
         return opened ? (this.store.items().find((item) => item.path === opened.item.path) ?? opened.item) : null;
     });
     private readonly steps = new ViewerSteps(this.store, this.item);
+    /** Where a video starts: 0, or where it was when the file was renamed while shown. */
+    protected readonly resumeAt = signal(0);
     protected readonly index = this.steps.index;
     protected readonly neighbours = this.steps.neighbours;
     protected readonly format = computed(() =>
@@ -166,30 +186,14 @@ export class ViewerComponent {
     protected readonly nextDisabled = this.steps.nextDisabled;
     protected readonly meta = computed(() => {
         const item = this.item();
-        if (!item) return '';
-        const index = this.index();
-        const position =
-            index < 0 ? null : `${index + 1} / ${this.store.viewable().length}${this.store.hasMore() ? '+' : ''}`;
-        return joinParts(
-            [
-                position,
-                this.config.resolution(item),
-                this.config.duration(item),
-                formatSize(item.size),
-                formatDate(item.modified),
-                item.directory,
-            ],
-            '  ·  ',
-        );
+        return item ? viewerMeta(item, this.index(), this.store, this.config) : '';
     });
     private readonly links = new ViewerLinks(this.config, {
         item: this.item,
         format: this.format,
         asArchive: () => this.opened()?.asArchive ?? false,
     });
-    private readonly fileUrl = this.links.fileUrl;
     protected readonly pictureUrls = this.links.pictureUrls;
-    private readonly downloadUrl = this.links.downloadUrl;
     protected readonly external = this.links.external;
 
     /** The picture can be edited (the right, and a server with the editor). */
@@ -202,18 +206,16 @@ export class ViewerComponent {
         item: this.item,
         builtin: this.builtin,
         player: this.player,
+        audio: this.audio,
         button: () => this.menuButton()?.nativeElement,
         zoomed: () => this.zoomed(),
         zoomable: () => this.zoomable(),
-        editable: this.editable,
         external: this.external,
-        fileUrl: this.fileUrl,
-        downloadUrl: this.downloadUrl,
-        can: (right) => this.can(right),
+        fileUrl: this.links.fileUrl,
         zoomIn: () => this.zoomIn(),
         zoomOut: () => this.zoomOut(),
-        edit: () => this.edit(),
         popOut: () => this.popOut(),
+        close: () => this.close(),
     });
     protected readonly stageMenu = this.shownMenu.stageTarget;
     protected readonly menuOpen = this.shownMenu.isOpen;
@@ -221,6 +223,12 @@ export class ViewerComponent {
 
     constructor() {
         registerDialog((dialogs) => dialogs.viewer, this);
+        new ViewerFollow(this.store, inject(ToastService), {
+            path: computed(() => this.opened()?.item.path ?? null),
+            renamed: (item) => this.renamed(item),
+            show: (item) => this.show(item),
+            close: () => this.dialog().nativeElement.close(),
+        });
         // Two fingers zoom a picture (@use-gesture: touch, pointer and Safari's gesture events alike). Not the wheel
         // with Ctrl: the browser's own zoom, as over a video or a document.
         afterNextRender(() => {
@@ -279,6 +287,13 @@ export class ViewerComponent {
         if (target && this.confirmLeave()) this.show(target);
     }
 
+    /** An audio file ended (Play next on), or the system's buttons skipped: the next or previous audio file. */
+    protected async playAudio(step: -1 | 1, ended = false): Promise<void> {
+        if (ended && !this.audio()?.playsNext()) return;
+        const target = await this.steps.target(step, (item) => item.kind === 'audio');
+        if (target && this.confirmLeave()) this.show(target);
+    }
+
     protected onClose(): void {
         this.shownMenu.close();
         this.pictures.stop();
@@ -326,37 +341,16 @@ export class ViewerComponent {
         // A focused button or link handles Space/Enter itself; the seek bar handles the arrows itself.
         if ((event.key === ' ' || event.key === 'Enter') && target.closest?.('button, a')) return;
         if (target.matches?.('input[type="range"]') && event.key.startsWith('Arrow')) return;
-        const player = this.player();
+        const player = this.player() ?? this.audio();
+        const item = this.item();
         if (player?.handleKey(event) || runViewerKey(event, this.keyActions)) event.preventDefault();
+        else if (item && this.itemKeys.run(event, item)) event.preventDefault();
     }
 
-    /** Swipe left/right on touch screens. */
-    protected onTouchStart(event: TouchEvent): void {
-        // Dragging the video seek bar is not a swipe, nor is moving a picture shown at its actual size.
-        const onControls = (event.target as Element).closest?.(`.player-controls, ${OWNS_KEYS}`);
-        this.touchStart = event.touches.length === 1 && !onControls && !this.zoomed() ? event.touches[0] : null;
-    }
-
-    protected onTouchEnd(event: TouchEvent): void {
-        if (!this.touchStart) return;
-        const step = swipeStep(this.touchStart, event.changedTouches[0]);
-        this.touchStart = null;
-        if (step) void this.go(step);
-    }
-
-    protected onWheel(event: WheelEvent): void {
-        // Ctrl+wheel is the browser zoom; the player's controls (seek bar) keep the wheel to themselves.
-        if (event.ctrlKey || (event.target as Element).closest?.(`.player-controls, ${OWNS_KEYS}`)) return;
-        event.preventDefault();
-        if (this.zoomed()) {
-            // A picture at its actual size scrolls instead, as a page would (Shift: sideways).
-            const { dx, dy } = wheelScroll(event);
-            this.zoom.scrollBy(dx, dy);
-            return;
-        }
-        const step = this.wheelSteps.step(event, performance.now());
-        if (step) void this.go(step);
-    }
+    /** Swipes on touch screens and the wheel: the previous or next file (`StageGestures`). */
+    protected readonly onTouchStart = (event: TouchEvent): void => this.gestures.touchstart(event);
+    protected readonly onTouchEnd = (event: TouchEvent): void => this.gestures.touchend(event);
+    protected readonly onWheel = (event: WheelEvent): void => this.gestures.wheel(event);
 
     /** Shows the picture at its actual size, keeping the point clicked (else the centre) where it is on the screen. */
     private readonly zoomIn = (clientX?: number, clientY?: number): void => this.zoom.zoomIn(clientX, clientY);
@@ -366,18 +360,21 @@ export class ViewerComponent {
     private popOut(): void {
         const item = this.item();
         if (!item || item.kind !== 'video') return;
-        const width = Math.min(1280, Math.round(screen.availWidth * 0.8));
-        const height = Math.min(Math.round((width * 9) / 16), Math.round(screen.availHeight * 0.8));
-        const opened = window.open(
-            this.config.links.player(item.path, this.player()?.currentTime() ?? 0),
-            '_blank',
-            `popup,width=${width},height=${height}`,
-        );
         // A blocked pop-up leaves the video playing here.
-        if (opened) this.close();
+        if (popOutVideo(item, this.player()?.currentTime() ?? 0, this.config)) this.close();
+    }
+
+    /** The file shown, renamed: shown again under its new path, as it was opened, a video from where it was. */
+    private renamed(item: LibraryItem): void {
+        const opened = this.opened();
+        if (!opened) return;
+        const seconds = this.player()?.currentTime() ?? 0;
+        this.show(item, opened.asText, opened.edit, opened.asArchive ?? false);
+        this.resumeAt.set(seconds);
     }
 
     private show(item: LibraryItem, asText = false, edit = false, asArchive = false): void {
+        this.resumeAt.set(0);
         this.shownMenu.close();
         this.pictures.stop();
         this.zoom.reset();

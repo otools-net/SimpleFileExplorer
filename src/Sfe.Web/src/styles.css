@@ -13,6 +13,7 @@
 @import './styles/states.css';
 @import './styles/viewer.css';
 @import './styles/video-player.css';
+@import './styles/audio-player.css';
 @import './styles/reader.css';
 @import './styles/editor.css';
 @import './styles/tags.css';

@@ -1,0 +1,232 @@
+/* The crop tool: its frame over the picture (handles, the darkened rest), and the list of its ratios. */
+
+/*
+ * The frame's shadow darkens what is left out, up to the edges of the clip, which reaches past the picture so that the
+ * handles on its edges show whole; the layer itself is the picture's box (drags are measured on it).
+ */
+.crop-clip {
+    position: absolute;
+    inset: -16px;
+    overflow: hidden;
+    pointer-events: none;
+}
+.crop-layer {
+    position: absolute;
+    inset: 16px;
+    cursor: crosshair;
+    pointer-events: auto;
+}
+
+.crop-frame {
+    position: absolute;
+    outline: 1px solid rgb(255 255 255 / 0.9);
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.58); /* darkens what is left out */
+    cursor: move;
+    background:
+        linear-gradient(
+            to right,
+            transparent calc(33.33% - 0.5px),
+            rgb(255 255 255 / 0.35) 0 calc(33.33% + 0.5px),
+            transparent 0 calc(66.66% - 0.5px),
+            rgb(255 255 255 / 0.35) 0 calc(66.66% + 0.5px),
+            transparent 0
+        ),
+        linear-gradient(
+            to bottom,
+            transparent calc(33.33% - 0.5px),
+            rgb(255 255 255 / 0.35) 0 calc(33.33% + 0.5px),
+            transparent 0 calc(66.66% - 0.5px),
+            rgb(255 255 255 / 0.35) 0 calc(66.66% + 0.5px),
+            transparent 0
+        );
+}
+
+.crop-handle {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border: 2px solid var(--on-media);
+    border-radius: var(--radius-3xs);
+    background: var(--media-control-shade);
+}
+
+/* Larger targets on touch screens. */
+@media (pointer: coarse) {
+    .crop-handle {
+        width: 28px;
+        height: 28px;
+        margin: -14px 0 0 -14px;
+    }
+}
+
+.crop-handle[data-handle='nw'] {
+    left: 0;
+    top: 0;
+    cursor: nwse-resize;
+}
+.crop-handle[data-handle='n'] {
+    left: 50%;
+    top: 0;
+    cursor: ns-resize;
+}
+.crop-handle[data-handle='ne'] {
+    left: 100%;
+    top: 0;
+    cursor: nesw-resize;
+}
+.crop-handle[data-handle='e'] {
+    left: 100%;
+    top: 50%;
+    cursor: ew-resize;
+}
+.crop-handle[data-handle='se'] {
+    left: 100%;
+    top: 100%;
+    cursor: nwse-resize;
+}
+.crop-handle[data-handle='s'] {
+    left: 50%;
+    top: 100%;
+    cursor: ns-resize;
+}
+.crop-handle[data-handle='sw'] {
+    left: 0;
+    top: 100%;
+    cursor: nesw-resize;
+}
+.crop-handle[data-handle='w'] {
+    left: 0;
+    top: 50%;
+    cursor: ew-resize;
+}
+
+
+/* The ratios as buttons, each with a little frame of its shape. */
+.aspect-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    gap: 6px;
+}
+
+.aspect-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    min-height: 58px;
+    padding: 6px 4px 5px;
+    border: 1px solid var(--stage-choice);
+    border-radius: var(--radius-sm);
+    background: rgb(255 255 255 / 0.05);
+    color: var(--stage-label);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.aspect-choice:hover:not(:disabled) {
+    background: var(--stage-choice);
+}
+.aspect-choice:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+.aspect-choice[aria-checked='true'] {
+    border-color: var(--accent);
+    background: rgb(255 255 255 / 0.1);
+    color: var(--on-media);
+}
+
+.aspect-shape {
+    display: block;
+    width: 30px;
+    max-height: 26px;
+    border: 1.5px solid currentColor;
+    border-radius: var(--radius-4xs);
+}
+
+/* Portrait shapes are as tall as allowed, aspect-ratio giving their width. */
+.aspect-shape.portrait {
+    width: auto;
+    height: 26px;
+}
+.aspect-shape.free {
+    width: 22px;
+    height: 22px;
+    border-style: dashed;
+}
+.aspect-choice[aria-checked='true'] .aspect-shape {
+    border-color: var(--accent);
+}
+
+/* The drawing tools' layer: the picture's box, taking the drags; the shape is previewed on it while drawn. */
+.draw-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+/* The text tool's layer: a click places a text box, drawn at the picture's scale in the text's font and colour. */
+.text-layer {
+    position: absolute;
+    inset: 0;
+    cursor: text;
+    touch-action: none;
+}
+.text-draft {
+    position: absolute;
+    min-width: 4ch;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 1px dashed rgb(255 255 255 / 0.85);
+    outline-offset: 4px;
+    background: rgb(0 0 0 / 0.15);
+    resize: none;
+    overflow: hidden;
+    white-space: pre;
+}
+
+/* The select tool's layer: a press picks a shape or a text; the one selected shows its box and its handles. */
+.select-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: default;
+    touch-action: none;
+}
+/* The box and the handles are placed in percents of this layer, the picture's box (as the crop frame's). */
+.selection-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.selection-box {
+    position: absolute;
+    outline: 1px dashed rgb(255 255 255 / 0.9);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5);
+    pointer-events: none;
+}
+.selection-handle {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border: 2px solid var(--on-media);
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    pointer-events: none;
+}
+@media (pointer: coarse) {
+    .selection-handle {
+        width: 22px;
+        height: 22px;
+        margin: -11px 0 0 -11px;
+    }
+}

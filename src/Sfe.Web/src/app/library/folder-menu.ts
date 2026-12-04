@@ -12,6 +12,7 @@ import { Dialogs } from './dialogs.service';
 import { FolderLinkMenu } from './folder-link-menu';
 import { routeParams } from './library-route';
 import { ListingStore } from './listing.store';
+import { FolderOrderService } from './folder-order/folder-order.service';
 import { placeRefusal, readOnlyText } from './read-only';
 import { SearchScopeMenu } from './topbar/search-scope-menu';
 
@@ -29,6 +30,7 @@ export class FolderMenu {
     private readonly toasts = inject(ToastService);
     private readonly scopeMenu = inject(SearchScopeMenu);
     private readonly links = inject(FolderLinkMenu);
+    private readonly order = inject(FolderOrderService);
 
     /**
      * Folders and files are made in the folder browsed (not in a search, nor in a folder shown only on the way to
@@ -150,6 +152,28 @@ export class FolderMenu {
                     : $localize`Open this folder in a tab of its own.`,
                 href: this.store.pageUrl(routeParams(this.store.route())),
                 newTab: true,
+                group: 'view',
+            },
+            ...this.keepOrderEntry(),
+        ];
+    }
+
+    /** Keep the order shown for this folder, or forget it (folder-order.md); library folders, with the right. */
+    private keepOrderEntry(): MenuEntry[] {
+        if (!this.order.available()) return [];
+        const kept = Boolean(this.order.kept());
+        return [
+            {
+                id: 'keepOrder',
+                label: $localize`Keep this order for this folder`,
+                icon: 'sort-keep',
+                title: kept
+                    ? $localize`This folder keeps its own order. Choose it again to list the folder in the order of \
+the other folders.`
+                    : $localize`Keep this order for this folder only. It stays when you list the other folders in \
+another order.`,
+                checked: kept,
+                run: () => void (kept ? this.order.forget() : this.order.keep()),
                 group: 'view',
             },
         ];

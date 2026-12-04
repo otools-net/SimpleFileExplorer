@@ -82,6 +82,7 @@ public sealed class CoreServices : IAsyncDisposable
         services.AddSingleton<FolderRuleService>();
         services.AddSingleton<QuickLinkService>();
         services.AddSingleton<HomeFolderService>();
+        services.AddSingleton<FolderOrderService>();
         services.AddSingleton<RecentFileService>();
         // Settings by level and the index of connections, as AddSfeAccess registers them (no connection is added).
         services.AddSingleton(configuration);

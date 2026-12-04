@@ -1,5 +1,6 @@
 import { ParamMap, Params } from '@angular/router';
-import { SortField } from './library.models';
+import { FolderOrder } from '../core/models/models';
+import { ListingPage, SortField } from './library.models';
 
 /**
  * What the listing page shows; the URL's query string is the source of truth (`?c=&path=&q=&all=1&sort=&desc=1`).
@@ -59,6 +60,11 @@ export function defaultSort(route: LibraryRoute): SortField {
 export function currentSort(route: LibraryRoute): SortField {
     const sort = route.sort || defaultSort(route);
     return SEARCH_SORTS.has(sort) && !route.q ? 'name' : sort;
+}
+
+/** The order a library folder listed keeps of its own (folder-order.md); null for a search or a connection's folder. */
+export function folderOrderOf(route: LibraryRoute, listing: ListingPage | null): FolderOrder | null {
+    return !route.q && !route.c && listing && 'folderOrder' in listing ? (listing.folderOrder ?? null) : null;
 }
 
 /** Where "back" returns to: the scroll position and how many items were loaded. */

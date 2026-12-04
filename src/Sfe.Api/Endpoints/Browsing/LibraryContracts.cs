@@ -17,7 +17,8 @@ public sealed record BrowseQuery(
     [FromQuery(Name = "offset")] int Offset = 0,
     [FromQuery(Name = "limit")] int? Limit = null,
     [FromQuery(Name = "sort")] string? Sort = null,
-    [FromQuery(Name = "desc")] bool Desc = false
+    [FromQuery(Name = "desc")] bool Desc = false,
+    [FromQuery(Name = "folderOrder")] bool FolderOrder = false
 );
 
 /// <summary>A page of a search of the library (<c>GET api/search</c>).</summary>
