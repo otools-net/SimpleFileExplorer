@@ -31,7 +31,8 @@ test('add a folder to the quick links, open it from the sidebar, remove it', asy
 // A saved search: from the search's menu (the ⋯ beside the path on phones), named, run again from the sidebar.
 // Each project its own name: the links are the account's, shared by the projects running at once.
 test('save a search, run it from the sidebar, remove it', async ({ page }, testInfo) => {
-    const name = `Lakes ${testInfo.project.name}`;
+    // Not a prefix of another project's name (android, android-small).
+    const name = `Lakes for ${testInfo.project.name} only`;
     await openFolder(page, 'Photos');
     const box = page.getByRole('combobox', { name: 'Search', exact: true });
     await box.tap();

@@ -70,7 +70,7 @@ administrator can remove the button for everyone ([Interface › Search](../admi
 
 You can keep a search that you run often in your [quick links](browsing.md#quick-links). While its results are shown,
 click the pin button in the search box. You can also right-click the page, or tap **⋯** at the end of the path's
-line on a phone, and choose **Save this search…**. On a narrow phone, only this menu has it. SFE asks for a name and proposes the search in words. Change the name if you
+line on a phone, and choose **Save this search…**. On a phone, only this menu has it. SFE asks for a name and proposes the search in words. Change the name if you
 want, then click **Save**.
 
 ![A saved search in the quick links](../images/saved-search.png)
