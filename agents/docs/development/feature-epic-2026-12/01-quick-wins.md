@@ -98,12 +98,19 @@ Decision (README): per account, own table. Seen in digiKam, Lightroom, Eagle, St
 Seen in copyparty (MIT). Code: `app/admin/` overview, `api/system/info` (the addresses SFE answers on),
 `ServerModes`.
 
-- [ ] **QW4.1 QR code on the administration overview.** A card "Open on your phone" with a QR code of the address
+- [x] **QW4.1 QR code on the administration overview.** A card "Open on your phone" with a QR code of the address
   the administrator is using (or a choice of the server's addresses on the local network, from the server), drawn
   in the browser by a bundled library (MIT, small; check its licence and size, in a lazy chunk) or our own encoder.
   No external URL. Also in My account for any user? Decide in the step (likely the location menu "Open on phone").
   Tests: the address chosen, the card hidden when the address is `localhost` only (a phone can't reach it: say so).
   Docs: administration overview page.
+  Done 2026-12-05 ([qr-code](../../features/qr-code.md); `4afe3dd1`, `2460e4d3`): the `qrcode` package (MIT
+  1.5.4, already used by the second step) behind `shared/qr/qr-code.ts`, level M, lazy; the card encodes the page's
+  own address unless it is loopback, then the server's addresses from `GET api/system/addresses` (`server.settings`;
+  wildcard bindings → private IPv4 of the cards that are up, none in a container); no code on a Local server or one
+  listening on localhost only, with the reason; "Open on your phone…" in the ⋮ menu for everyone (the page's
+  `location.href`, client only). Trap: client specs may not hold `http://` + a dotted IP
+  (`WebClientHasNoExternalResources`). Left: scanning a code with a real phone.
 - [ ] **QW4.2 Announce `sfe.local` on the network (mDNS), opt-in.** After QW4.1, separate. Local mode only, a
   server setting off by default, a responder (library MIT, e.g. Makaretu.Dns, or our own minimal responder), its
   name configurable. Security note: tells the network SFE is there; the exposure check mentions it. Tests with a
