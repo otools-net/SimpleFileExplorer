@@ -58,6 +58,9 @@ const app = spawn('dotnet', [dll, '--contentRoot', path.join(repo, 'src/Sfe.Api'
         Sfe__Setup__Code: 'e2e-setup-code-1',
         // Specs that sign in through the page, in parallel: the per-address limit would refuse them.
         Sfe__Security__SignInsPerMinute: '1000',
+        // Every worker's pages sign in as the same administrator: 12 change feeds per account would refuse some (429).
+        // Taken only in Development (ChangeFeedLimit); not a setting, so no install can lower the protection.
+        SFE_E2E_CHANGE_FEEDS_PER_CALLER: '200',
         // Mail written as files (paths.ts `mailFolder`): the reset spec reads its code there.
         Sfe__Mail__Transport: 'Folder',
         Sfe__Mail__Folder: path.join(data, 'mail'),

@@ -9,6 +9,13 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
   sign-ins. `SFE_E2E_SKIP_BUILD=1` reuses the build: ~10 s instead of ~45 s before the first test.
 - The full set (2026-12-01): 502 passed, `smoke.spec` on `desktop` failed once (the item menu didn't open) and passed
   three times alone: a flake under load.
+- The default worker count (half the cores: 16 here) is fine; `SFE_E2E_WORKERS` is not needed. Every page signs in
+  as `admin`, so past 12 open pages the change feed answered 429 (its per-account limit) and random menu, navigation,
+  video, viewer and slideshow tests failed (10 of 152 in those five specs, 2026-12-05). The e2e server raises that
+  limit through `SFE_E2E_CHANGE_FEEDS_PER_CALLER`, taken only in Development
+  ([change-feed](../features/change-feed.md)).
+  After: those specs at 16 workers, four runs, no 429; two runs passed, two each had one other load flake
+  (`menus.spec.ts:219` scroll moved, `video.spec.ts:138` full screen not left), both passing 10/10 alone.
 - Accounts of the global setup: `admin`, `sam` (the specs' shared sessions: never end them everywhere), `pat` (signed
   out everywhere by `accounts.spec`), `tess` (has a second step; its secret beside the auth files; a code works once,
   so a spec waits for the next time step when another device took it: `fixtures/totp.ts`).

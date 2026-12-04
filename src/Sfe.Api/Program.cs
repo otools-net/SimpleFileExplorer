@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Api;
 using Otools.Net.Sfe.Api.Endpoints;
 using Otools.Net.Sfe.Api.Endpoints.Browsing;
+using Otools.Net.Sfe.Api.Endpoints.ChangeFeed;
 using Otools.Net.Sfe.Api.Endpoints.Scanning;
 using Otools.Net.Sfe.Api.Maintenance;
 using Otools.Net.Sfe.Api.Security;
@@ -98,6 +99,7 @@ builder.Services.Configure<ExceptionHandlerOptions>(options =>
 );
 builder.Services.AddSingleton<LegacyPathLog>();
 builder.Services.AddSingleton<StorageUsageCache>();
+builder.Services.AddSingleton<ChangeFeedLimit>();
 
 // The document carries the application version, each route's rights and the problem type words (ApiDocument).
 builder.Services.AddOpenApi(ApiDocument.Configure);

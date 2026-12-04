@@ -15,6 +15,12 @@ Decided 2026-10-17: a live feed (not a refresh on focus).
   opened), a `ping` event after 25 s without anything (`ChangeEndpoints.PingEvent`: an event the page sees, unlike a
   comment, and with data, else it isn't dispatched), ends after 10 minutes (the browser reconnects, reading session and
   rights anew), 12 per caller (429). `retry: 5000`.
+- The 12 per caller (`ChangeEndpoints.MaxStreamsPerCaller`, counted per account, else per address) is a protection;
+  only the e2e server raises it: `ChangeFeedLimit` takes the environment variable `SFE_E2E_CHANGE_FEEDS_PER_CALLER`
+  when the host runs in **Development** (`tests/e2e/scripts/server.mjs` sets both), logs a warning, and ignores it
+  otherwise (warning too) or when not above 12. Deliberately not an `Sfe:` setting: no settings file, page or
+  production install lowers it by mistake. Why: the e2e workers' pages all sign in as `admin`, and at the default
+  16 workers the 13th feed got 429 (random viewer, navigation, video and menu failures).
 - Server lost (`ChangeFeed.serverLost`, the ⋮ button's yellow ! and a "Server not answering" line for everyone): an
   `error` not followed by `open` within 10 s (`LOST_AFTER`: the 10-minute reopen after `retry: 5000` isn't shown), or
   nothing at all for 60 s (`SILENCE`: a hang that keeps the connection open; the feed is then reopened). After an

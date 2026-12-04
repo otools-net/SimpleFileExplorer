@@ -12,7 +12,8 @@ namespace Otools.Net.Sfe.Api.Endpoints.ChangeFeed;
 
 /// <summary>
 /// What the change feed takes from the container for the library's folders, keep alive, the trash and the runs of
-/// background tasks that ended (bound with <c>[AsParameters]</c>; none of it is in the OpenAPI document).
+/// background tasks that ended, and how many feeds a caller may keep open (bound with <c>[AsParameters]</c>; none
+/// of it is in the OpenAPI document).
 /// </summary>
 internal sealed record ChangeFeedServices(
     LibraryBrowser Browser,
@@ -24,5 +25,6 @@ internal sealed record ChangeFeedServices(
     TaskEndings TaskEndings,
     LibraryPaths Paths,
     CurrentAccess Current,
-    IHttpContextAccessor Accessor
+    IHttpContextAccessor Accessor,
+    ChangeFeedLimit Limit
 );

@@ -26,7 +26,10 @@ public static class ChangeEndpoints
     /// </summary>
     public const string TabHeader = "X-SFE-Tab";
 
-    /// <summary>Feeds one caller may keep open at once (one per tab).</summary>
+    /// <summary>
+    /// Feeds one caller may keep open at once (one per tab); only the end-to-end tests' server raises it
+    /// (<see cref="ChangeFeedLimit"/>).
+    /// </summary>
     public const int MaxStreamsPerCaller = 12;
 
     /// <summary>A feed ends after this; the browser opens it again (reading the session and the rights anew).</summary>
@@ -109,13 +112,11 @@ public static class ChangeEndpoints
     {
         var state = await services.Current.GetAsync();
         var caller = RequestLimits.Caller(context);
-        if (!Enter(caller))
+        var limit = services.Limit.PerCaller;
+        if (!Enter(caller, limit))
         {
             await TypedResults
-                .Problem(
-                    $"At most {MaxStreamsPerCaller} change feeds at once.",
-                    statusCode: StatusCodes.Status429TooManyRequests
-                )
+                .Problem($"At most {limit} change feeds at once.", statusCode: StatusCodes.Status429TooManyRequests)
                 .ExecuteAsync(context);
             return;
         }
@@ -196,12 +197,12 @@ public static class ChangeEndpoints
         }
     }
 
-    private static bool Enter(string caller)
+    private static bool Enter(string caller, int limit)
     {
         lock (Gate)
         {
             var open = Streams.GetValueOrDefault(caller);
-            if (open >= MaxStreamsPerCaller)
+            if (open >= limit)
                 return false;
             Streams[caller] = open + 1;
             return true;
