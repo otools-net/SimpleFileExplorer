@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Core.Access.PersonalPlaces;
 using Otools.Net.Sfe.Core.Data;
@@ -46,16 +47,8 @@ public static class SearchLinkEndpoints
             return TypedResults.Forbid();
         if (Problems(input) is { } problems)
             return TypedResults.ValidationProblem(problems);
-        var path = LibraryPaths.NormalizeRelative(input.Path ?? "");
-        if (
-            path is null
-            || !paths.TryResolve(path, out var full)
-            || !Directory.Exists(full)
-            || state.At(paths, path) is not { IsVisible: true }
-        )
-        {
+        if (SearchedFolder(input.Path, paths, state) is not { } path)
             return TypedResults.NotFound();
-        }
 
         var order = string.IsNullOrEmpty(input.Sort)
             ? null
@@ -95,6 +88,14 @@ public static class SearchLinkEndpoints
             : TypedResults.Ok(QuickLinkEndpoints.View(links, paths, classifier, state));
     }
 
+    /// <summary>The folder of the library that a search may search (normalised); null for any other path.</summary>
+    private static string? SearchedFolder(string? requested, LibraryPaths paths, AccessState state)
+    {
+        var path = LibraryPaths.NormalizeRelative(requested ?? "");
+        var isFolder = path is not null && paths.TryResolve(path, out var full) && Directory.Exists(full);
+        return isFolder && state.At(paths, path!) is { IsVisible: true } ? path : null;
+    }
+
     /// <summary>
     /// What is wrong with the search to save, by field; null when nothing is. A search too large throws
     /// <see cref="SearchTooLargeException"/>, answered as the search route answers it.
@@ -127,8 +128,13 @@ public static class SearchLinkEndpoints
     }
 
     /// <summary>The sort named (any case); null for a word that isn't one, or a number.</summary>
-    private static SortField? Sort(string word) =>
-        Enum.GetValues<SortField>()
-            .Select(field => (SortField?)field)
-            .FirstOrDefault(field => field.ToString()!.Equals(word, StringComparison.OrdinalIgnoreCase));
+    private static SortField? Sort(string word)
+    {
+        foreach (var field in Enum.GetValues<SortField>())
+        {
+            if (field.ToString().Equals(word, StringComparison.OrdinalIgnoreCase))
+                return field;
+        }
+        return null;
+    }
 }

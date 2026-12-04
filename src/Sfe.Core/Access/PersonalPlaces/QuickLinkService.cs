@@ -204,7 +204,7 @@ public sealed class QuickLinkService(IDbContextFactory<AccessDbContext> dbFactor
         ];
     }
 
-    /// <summary>The row of <paramref name="link"/> when the list has it already (by id, else by a path's link).</summary>
+    /// <summary>The row of <paramref name="link"/> in the list: by id, else a folder's or file's by path.</summary>
     private static QuickLink? Find(List<QuickLink> rows, QuickLinkEntry link) =>
         link.Id > 0 ? rows.FirstOrDefault(r => r.Id == link.Id)
         : link.Search is null ? rows.FirstOrDefault(r => IsPathLink(r, link.Path))

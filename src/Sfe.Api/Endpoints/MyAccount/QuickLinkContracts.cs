@@ -14,7 +14,9 @@ namespace Otools.Net.Sfe.Api.Endpoints.MyAccount;
 /// <param name="Extension">A file's extension, lower case without its dot; null for a folder.</param>
 /// <param name="Exists">Still there: false once it was moved, renamed or deleted.</param>
 /// <param name="Id">The link's id: it names a link to move, rename or remove.</param>
-/// <param name="Query">The search a search link runs in <c>path</c>, as typed; null for a link to a folder or file.</param>
+/// <param name="Query">
+/// The search a search link runs in <c>path</c>, as typed; null for a link to a folder or file.
+/// </param>
 /// <param name="Order">
 /// The order a search link lists its matches in; null for the search's default order (by folder).
 /// </param>
@@ -39,7 +41,9 @@ public sealed record QuickLinkAdd(IReadOnlyList<string>? Paths, int? Position, I
 
 /// <param name="Name">The name shown in the quick links, at most 100 characters.</param>
 /// <param name="Query">The search, as typed in the search box.</param>
-/// <param name="Path">The folder searched, relative to the library root; empty or missing for the whole library.</param>
+/// <param name="Path">
+/// The folder searched, relative to the library root; empty or missing for the whole library.
+/// </param>
 /// <param name="Sort">
 /// The order of the matches: path, name, modified, size, type, duration or resolution; missing for the search's
 /// default (path).
