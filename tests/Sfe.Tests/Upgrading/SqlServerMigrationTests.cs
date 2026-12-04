@@ -1,9 +1,8 @@
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Otools.Net.Sfe.Core.Data;
-using Otools.Net.Sfe.Core.Options.Server;
+using Otools.Net.Sfe.Tests.Infrastructure;
 
 namespace Otools.Net.Sfe.Tests.Upgrading;
 
@@ -18,8 +17,6 @@ namespace Otools.Net.Sfe.Tests.Upgrading;
 [TestCategory("SqlServer")]
 public sealed class SqlServerMigrationTests
 {
-    private static readonly string? Server = Environment.GetEnvironmentVariable("SFE_TEST_SQLSERVER");
-
     public TestContext TestContext { get; set; } = null!;
 
     private CancellationToken Token => TestContext.CancellationToken;
@@ -27,7 +24,7 @@ public sealed class SqlServerMigrationTests
     [TestMethod]
     public async Task EveryMigrationOfBothContextsAppliesToAnEmptyDatabase()
     {
-        await using var scratch = Scratch();
+        await using var scratch = SqlServerScratch.Create();
         await using var index = scratch.Index();
         await using var access = scratch.Access();
 
@@ -49,7 +46,7 @@ public sealed class SqlServerMigrationTests
     [TestMethod]
     public async Task FingerprintsV2ClearsVersion1FingerprintsAndKeepsVersion2()
     {
-        await using var scratch = Scratch();
+        await using var scratch = SqlServerScratch.Create();
         await using var index = scratch.Index();
         var migrator = index.GetService<IMigrator>();
         await migrator.MigrateAsync(Before(index, "FingerprintsV2"), cancellationToken: Token);
@@ -88,54 +85,5 @@ public sealed class SqlServerMigrationTests
         return all[at - 1];
     }
 
-    private static ScratchDatabase Scratch()
-    {
-        if (string.IsNullOrWhiteSpace(Server))
-            Assert.Inconclusive("No SQL Server: set SFE_TEST_SQLSERVER to a connection string without a database.");
-        return new ScratchDatabase(Server);
-    }
-
     private sealed record Fingerprint(string Name, string? Sha1);
-
-    /// <summary>A database of its own on the server, dropped when disposed.</summary>
-    private sealed class ScratchDatabase(string server) : IAsyncDisposable
-    {
-        private readonly string _connectionString = new SqlConnectionStringBuilder(server)
-        {
-            InitialCatalog = $"SfeMigrationTest_{Guid.NewGuid():N}",
-        }.ConnectionString;
-
-        public SfeDbContext Index() =>
-            new(
-                Options<SfeDbContext>(builder =>
-                    SfeDatabase.Configure(builder, DatabaseProvider.SqlServer, _connectionString)
-                )
-            );
-
-        public AccessDbContext Access() =>
-            new(
-                Options<AccessDbContext>(builder =>
-                    SfeDatabase.Configure(
-                        builder,
-                        DatabaseProvider.SqlServer,
-                        _connectionString,
-                        AccessDbContext.MigrationsHistoryTable
-                    )
-                )
-            );
-
-        public async ValueTask DisposeAsync()
-        {
-            await using var index = Index();
-            await index.Database.EnsureDeletedAsync();
-        }
-
-        private static DbContextOptions<T> Options<T>(Action<DbContextOptionsBuilder> configure)
-            where T : DbContext
-        {
-            var builder = new DbContextOptionsBuilder<T>();
-            configure(builder);
-            return builder.Options;
-        }
-    }
 }
