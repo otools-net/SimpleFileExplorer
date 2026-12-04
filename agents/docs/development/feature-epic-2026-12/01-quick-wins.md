@@ -45,22 +45,30 @@ Decision (README): a quick link can hold a search. Code: `Core/Access/QuickLinkS
 `Data/Entities/Access/`, `api/me/quick-links`, client `app/library/quick-links/`, dashboard widgets
 ([quick-links](../../features/quick-links.md), [dashboard](../../features/dashboard.md)).
 
-- [ ] **QW2.1 Server: a quick link holds a query.** `QuickLinks` gets `Query` (nullable, ≤ 1 000 like
+- [x] **QW2.1 Server: a quick link holds a query.** `QuickLinks` gets `Query` (nullable, ≤ 1 000 like
   `SearchQuery.MaxLength`), `Name` (nullable, ≤ 100) and `Sort` (nullable); a link is a path link *or* a search
   link (the path is then the scope folder, `""` for the space). Migration on SQLite, SQL Server and PostgreSQL;
   existing rows untouched. `POST api/me/quick-links/search` `{ name, query, scope, sort }` (refused when the query
   does not parse: the same 400 as search), rename `PATCH`, the 100-link limit shared. The list answers the kind
   `search`. Tests: service, endpoints, migration on each provider, OpenAPI baseline.
-- [ ] **QW2.2 Client: save, open, list.** "Save this search" button by the search box when a query is shown (asks a
+- [x] **QW2.2 Client: save, open, list.** "Save this search" button by the search box when a query is shown (asks a
   name, proposes the query's wording from `search-explain`); the sidebar's quick links show search links with a
   search icon; opening one runs the search in its scope with its sort. Rename and delete as other links.
   Rights: `account.quickLinks` (no new right: say so in the note).
-- [ ] **QW2.3 Live count.** On the dashboard, a "Saved searches" widget lists them with their number of matches,
+- [x] **QW2.3 Live count.** On the dashboard, a "Saved searches" widget lists them with their number of matches,
   fetched per link through the existing count of `search-sort` (capped like it; shown as "1 000+" above the cap),
   cached briefly in the client. Never counted in the sidebar (one request per link would be too many).
-- [ ] **QW2.4 Scope tagging and docs.** A search link's menu offers "Tag every match" (scope tagging already takes a
+- [x] **QW2.4 Scope tagging and docs.** A search link's menu offers "Tag every match" (scope tagging already takes a
   search). Docs: `docs/user-guide/searching.md` (or the search page) section "Saving a search" with a screenshot;
   feature note `quick-links.md` updated (not a new note).
+
+Done 2026-12-05 ([quick-links](../../features/quick-links.md); `4f0c126c`…`0c3157b3`, migration
+`SavedSearches`): a search link answers `kind: directory` with a `query` (an old tab sees a folder link), every link
+has an `id`; search links are known by id, folder/file links stay one per path; `POST me/quick-links/search`
+`{ name, query, path, sort, descending, position }`, `PATCH me/quick-links/{id}` renames, `DELETE ?id=`; only
+library searches (not a connection's nor Everywhere); the count is the search's capped count (10,000+); "Tag every
+match" on the sidebar's menu only, with `tags.assign`; the save button by the search box above 760 px, phones save
+from the search's ⋯ menu. Trap: `measure.mjs` misreads a wrapped `Results<…>` return type followed by `=>` members.
 
 ## QW3. Favourites and ratings (A4) — S/M, one migration
 
@@ -147,6 +155,8 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
 - [ ] **e2e at full parallelism**: `api/v1/files/changes` answers 429 (12 feeds per caller) and fails random viewer,
   navigation and video tests; they pass at `--workers=3` and in the quick set. Raise the limit for the e2e server or
   give each worker its own caller.
+- [ ] **e2e workers vs the change feed**: with the default 16 workers every page signs in as admin and passes
+  `ChangeEndpoints.MaxStreamsPerCaller` (12); `SFE_E2E_WORKERS=8` avoids it (same root as the item above).
 - [ ] **Initial bundle over its warning** on `edge` before the epic (1.04 MB against 980 kB):
   [bundle-size](../bundle-size.md) — find what grew, move it to a lazy chunk.
 
