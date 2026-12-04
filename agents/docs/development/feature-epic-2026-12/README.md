@@ -69,6 +69,9 @@ the same as B7's "audio cover art" and is done there, not twice.
   specifications only ([clean-room](../clean-room.md)).
 - The coordinator rebases each branch on `edge` (`CHANGELOG.md` conflicts are expected: keep both), fast-forwards
   `edge`, ticks the steps here, runs the full suites on the combined `edge`, and removes the worktree and branch.
+- **Agents never run `wsl --shutdown`, `wsl --terminate` or `docker desktop stop`**, even where a tool's README says
+  to: the other agent may be using WSL or Docker, and shutting WSL down under a running Docker Desktop crashes its
+  WSL integration (2026-12-04). The coordinator shuts both down when the batch is integrated.
 - Nothing is pushed unless the owner asks.
 
 ## Progress
