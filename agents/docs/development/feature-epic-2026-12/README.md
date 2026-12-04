@@ -80,6 +80,8 @@ the same as B7's "audio cover art" and is done there, not twice.
 
 ## Decisions
 
+- 2026-12-04 (owner): for this epic, sessions and their agents **commit without asking** (on `edge` and on
+  `epic-*` branches); pushing still needs the owner's word.
 - 2026-12-04 (coordinator): favourites and ratings are **per account**, in their own table, not tags (a tag is
   shared by the space; a favourite is personal). A space-wide rating is left for later.
 - 2026-12-04 (coordinator): saved searches are **quick links that hold a query** (one list, one sidebar section,
