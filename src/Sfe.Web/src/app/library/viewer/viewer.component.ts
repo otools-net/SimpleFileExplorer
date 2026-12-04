@@ -290,10 +290,7 @@ export class ViewerComponent {
 
     /** The file shown may be left: nothing unsaved in it, or the person agrees to lose it. */
     confirmLeave(): boolean {
-        for (const canLeave of this.guards) {
-            if (!canLeave()) return false;
-        }
-        return true;
+        return [...this.guards].every((canLeave) => canLeave());
     }
 
     protected toggleMenu(): void {
