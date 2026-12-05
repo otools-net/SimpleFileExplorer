@@ -120,8 +120,8 @@
         @let named = settings().localName!;
         @if (named.enabled.locked || named.name.locked) {
             <span class="field-label" i18n>Name on the network</span>
-            <p class="installation-locked"><code>{{ named.enabled.value }}, {{ named.name.value || 'sfe' }}</code><span
-                class="field-hint" i18n>Set by {{ named.enabled.lockedBy || named.name.lockedBy }}.</span></p>
+            <p class="installation-locked"><code>{{ lockedLocalName() }}</code><span class="field-hint" i18n>Set by
+            {{ named.enabled.lockedBy || named.name.lockedBy }}.</span></p>
         } @else {
             <label class="check">
                 <input
@@ -143,7 +143,6 @@
                         type="text"
                         spellcheck="false"
                         autocapitalize="off"
-                        placeholder="sfe"
                         aria-label="Name on the network"
                         i18n-aria-label
                         [value]="localName()"

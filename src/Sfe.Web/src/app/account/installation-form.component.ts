@@ -92,6 +92,11 @@ export class InstallationFormComponent implements OnInit {
     protected readonly localOrigin = computed(
         () => `http://${this.localName().trim().toLowerCase() || DEFAULT_LOCAL_NAME}.local:${this.port()}`,
     );
+    /** The two values as the server's configuration sets them, when it does. */
+    protected readonly lockedLocalName = computed(() => {
+        const view = this.settings().localName;
+        return view ? `${view.enabled.value ?? 'False'}, ${view.name.value || DEFAULT_LOCAL_NAME}` : '';
+    });
     /** What the announcer does since the start, in a sentence. */
     protected readonly localNameState = computed(() => {
         const view = this.settings().localName;

@@ -115,7 +115,7 @@
         <note category="location">src/app/access/account-editor.component.html:98</note>
         <note category="location">src/app/access/group-editor.component.html:132</note>
         <note category="location">src/app/access/space-editor.component.html:78</note>
-        <note category="location">src/app/account/installation-form.component.html:150</note>
+        <note category="location">src/app/account/installation-form.component.html:195</note>
         <note category="location">src/app/account/setup-page.component.html:186</note>
         <note category="location">src/app/wizards/new-space/new-space-name.step.ts:29</note>
       </notes>
@@ -1595,7 +1595,7 @@
       <notes>
         <note category="location">src/app/access/folder-access.component.ts:132</note>
         <note category="location">src/app/access/space-editor.component.ts:107</note>
-        <note category="location">src/app/account/installation-form.component.ts:111</note>
+        <note category="location">src/app/account/installation-form.component.ts:138</note>
       </notes>
       <segment>
         <source>Could not list the folders: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -3381,8 +3381,9 @@ Space “Holiday photos”
         <note category="location">src/app/account/installation-form.component.html:7,8</note>
         <note category="location">src/app/account/installation-form.component.html:53,54</note>
         <note category="location">src/app/account/installation-form.component.html:82,83</note>
-        <note category="location">src/app/account/installation-form.component.html:123,124</note>
-        <note category="location">src/app/account/installation-form.component.html:169,170</note>
+        <note category="location">src/app/account/installation-form.component.html:124,125</note>
+        <note category="location">src/app/account/installation-form.component.html:168,169</note>
+        <note category="location">src/app/account/installation-form.component.html:214,215</note>
       </notes>
       <segment>
         <source>Set by <ph id="0" equiv="INTERPOLATION" disp="{{ mode.lockedBy }}"/>.</source>
@@ -3512,10 +3513,35 @@ Space “Holiday photos”
         <source>Port</source>
       </segment>
     </unit>
+    <unit id="7550875144407838696">
+      <notes>
+        <note category="location">src/app/account/installation-form.component.html:122,123</note>
+        <note category="location">src/app/account/installation-form.component.html:146,147</note>
+      </notes>
+      <segment>
+        <source>Name on the network</source>
+      </segment>
+    </unit>
+    <unit id="4067827950651048998">
+      <notes>
+        <note category="location">src/app/account/installation-form.component.html:133</note>
+      </notes>
+      <segment>
+        <source>Give SFE a name on the network</source>
+      </segment>
+    </unit>
+    <unit id="1696834054564987677">
+      <notes>
+        <note category="location">src/app/account/installation-form.component.html:134,136</note>
+      </notes>
+      <segment>
+        <source>Phones and computers at home can then open SFE at <ph id="0" equiv="INTERPOLATION" disp="{{ localOrigin() }}"/> instead of its address. SFE tells every device on the network that it is there. This applies when SFE starts again.</source>
+      </segment>
+    </unit>
     <unit id="9134141671810632066">
       <notes>
-        <note category="location">src/app/account/installation-form.component.html:121,122</note>
-        <note category="location">src/app/account/installation-form.component.html:132</note>
+        <note category="location">src/app/account/installation-form.component.html:166,167</note>
+        <note category="location">src/app/account/installation-form.component.html:177</note>
       </notes>
       <segment>
         <source>Use https only</source>
@@ -3523,7 +3549,7 @@ Space “Holiday photos”
     </unit>
     <unit id="9212215049472771930">
       <notes>
-        <note category="location">src/app/account/installation-form.component.html:133,135</note>
+        <note category="location">src/app/account/installation-form.component.html:178,180</note>
       </notes>
       <segment>
         <source>Once people open SFE over https (through a reverse proxy): the sign-in cookie is then never sent over plain http, and browsers keep to https. Applies when SFE starts again.</source>
@@ -3531,7 +3557,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2253583078990943752">
       <notes>
-        <note category="location">src/app/account/installation-form.component.html:139,140</note>
+        <note category="location">src/app/account/installation-form.component.html:184,185</note>
       </notes>
       <segment>
         <source>This page is open over http: once SFE starts again, signing in here stops working. Open it over https first.</source>
@@ -3539,7 +3565,7 @@ Space “Holiday photos”
     </unit>
     <unit id="602821270955747507">
       <notes>
-        <note category="location">src/app/account/installation-form.component.html:153</note>
+        <note category="location">src/app/account/installation-form.component.html:198</note>
         <note category="location">src/app/admin/admin-page.component.html:42</note>
         <note category="location">src/app/admin/system-section.component.html:49</note>
       </notes>
@@ -3549,7 +3575,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3268095459835706851">
       <notes>
-        <note category="location">src/app/account/installation-form.component.html:156,157</note>
+        <note category="location">src/app/account/installation-form.component.html:201,202</note>
         <note category="location">src/app/admin/system-section.component.html:52,53</note>
       </notes>
       <segment>
@@ -3558,7 +3584,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6595008830732269870">
       <notes>
-        <note category="location">src/app/account/installation-form.component.html:159</note>
+        <note category="location">src/app/account/installation-form.component.html:204</note>
         <note category="location">src/app/admin/system-section.component.html:56</note>
       </notes>
       <segment>
@@ -3567,7 +3593,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1066205003916119423">
       <notes>
-        <note category="location">src/app/account/installation-form.component.html:164,165</note>
+        <note category="location">src/app/account/installation-form.component.html:209,210</note>
       </notes>
       <segment>
         <source> ffmpeg makes the video thumbnails, the previews along the timeline, the durations and the converted videos. Everything else works without it. To add it, download it from ffmpeg.org, unzip it, then pick its folder here. </source>
@@ -3575,7 +3601,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1657414600364476888">
       <notes>
-        <note category="location">src/app/account/installation-form.component.html:172,174</note>
+        <note category="location">src/app/account/installation-form.component.html:217,219</note>
       </notes>
       <segment>
         <source>An External server takes it from its configuration (<pc id="0" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">Sfe__Thumbnails__FfmpegPath</pc> in its environment, or <pc id="1" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">appsettings.json</pc>).</source>
@@ -3583,7 +3609,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2614977674407179326">
       <notes>
-        <note category="location">src/app/account/installation-form.component.html:180,181</note>
+        <note category="location">src/app/account/installation-form.component.html:225,226</note>
       </notes>
       <segment>
         <source>ffmpeg (looked for on the PATH)</source>
@@ -3591,7 +3617,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8902433877285271806">
       <notes>
-        <note category="location">src/app/account/installation-form.component.html:182,183</note>
+        <note category="location">src/app/account/installation-form.component.html:227,228</note>
       </notes>
       <segment>
         <source>ffmpeg&apos;s program or folder</source>
@@ -3599,7 +3625,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2585206084049694433">
       <notes>
-        <note category="location">src/app/account/installation-form.component.html:190,191</note>
+        <note category="location">src/app/account/installation-form.component.html:235,236</note>
       </notes>
       <segment>
         <source>Pick the folder ffmpeg is in</source>
@@ -3607,7 +3633,7 @@ Space “Holiday photos”
     </unit>
     <unit id="787163983066183218">
       <notes>
-        <note category="location">src/app/account/installation-form.component.html:194</note>
+        <note category="location">src/app/account/installation-form.component.html:239</note>
       </notes>
       <segment>
         <source>Browse</source>
@@ -3615,7 +3641,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6320985456897195904">
       <notes>
-        <note category="location">src/app/account/installation-form.component.html:200,201</note>
+        <note category="location">src/app/account/installation-form.component.html:245,246</note>
       </notes>
       <segment>
         <source>Pick the folder ffmpeg is in (or its bin folder)</source>
@@ -3623,7 +3649,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6778709274988908851">
       <notes>
-        <note category="location">src/app/account/installation-form.component.ts:37</note>
+        <note category="location">src/app/account/installation-form.component.ts:38</note>
         <note category="description">no value</note>
       </notes>
       <segment>
@@ -3632,7 +3658,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6579238429660703378">
       <notes>
-        <note category="location">src/app/account/installation-form.component.ts:70</note>
+        <note category="location">src/app/account/installation-form.component.ts:73</note>
       </notes>
       <segment>
         <source>Not chosen yet: until it is, SFE works as Local.</source>
@@ -3640,7 +3666,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1351878983545970916">
       <notes>
-        <note category="location">src/app/account/installation-form.component.ts:73</note>
+        <note category="location">src/app/account/installation-form.component.ts:76</note>
       </notes>
       <segment>
         <source>SFE is External: only the server&apos;s configuration (Sfe:Mode) can make it Local again.</source>
@@ -3648,10 +3674,66 @@ Space “Holiday photos”
     </unit>
     <unit id="8242865467263494479">
       <notes>
-        <note category="location">src/app/account/installation-form.component.ts:74</note>
+        <note category="location">src/app/account/installation-form.component.ts:77</note>
       </notes>
       <segment>
         <source>Local can only be chosen from a browser on the server itself, at http://localhost.</source>
+      </segment>
+    </unit>
+    <unit id="594241120869451136">
+      <notes>
+        <note category="location">src/app/account/local-name-texts.ts:15</note>
+      </notes>
+      <segment>
+        <source>Devices on your network find SFE at <ph id="0" equiv="origin" disp="origin"/>.</source>
+      </segment>
+    </unit>
+    <unit id="5942777938059809106">
+      <notes>
+        <note category="location">src/app/account/local-name-texts.ts:17</note>
+      </notes>
+      <segment>
+        <source>Another device on your network already uses this name, so SFE doesn&apos;t announce it. Choose another name, then start SFE again.</source>
+      </segment>
+    </unit>
+    <unit id="5787849099570963856">
+      <notes>
+        <note category="location">src/app/account/local-name-texts.ts:20</note>
+      </notes>
+      <segment>
+        <source>SFE runs in a container. Multicast rarely gets out of a container, so SFE doesn&apos;t announce the name.</source>
+      </segment>
+    </unit>
+    <unit id="2705381788322400951">
+      <notes>
+        <note category="location">src/app/account/local-name-texts.ts:23</note>
+      </notes>
+      <segment>
+        <source>SFE was in Local mode when it started, so it doesn&apos;t announce the name. It will after SFE starts again in External mode.</source>
+      </segment>
+    </unit>
+    <unit id="1730515587500111194">
+      <notes>
+        <note category="location">src/app/account/local-name-texts.ts:26</note>
+      </notes>
+      <segment>
+        <source>SFE doesn&apos;t listen on an address of your local network, so it doesn&apos;t announce the name.</source>
+      </segment>
+    </unit>
+    <unit id="1724331702981872272">
+      <notes>
+        <note category="location">src/app/account/local-name-texts.ts:28</note>
+      </notes>
+      <segment>
+        <source>The name in the server&apos;s configuration isn&apos;t a valid name, so SFE doesn&apos;t announce it.</source>
+      </segment>
+    </unit>
+    <unit id="5233194447291973855">
+      <notes>
+        <note category="location">src/app/account/local-name-texts.ts:30</note>
+      </notes>
+      <segment>
+        <source>SFE couldn&apos;t use the port that names on the network need (UDP 5353). The server&apos;s log says why.</source>
       </segment>
     </unit>
     <unit id="5820249266661966039">
@@ -6734,9 +6816,17 @@ Space “Holiday photos”
         <source>Use https only…</source>
       </segment>
     </unit>
+    <unit id="4742244445588857580">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:18</note>
+      </notes>
+      <segment>
+        <source>Name on the network…</source>
+      </segment>
+    </unit>
     <unit id="825014823580611036">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:29</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:30</note>
       </notes>
       <segment>
         <source>A reverse proxy brings visitors of <ph id="0" equiv="address" disp="detail"/> without saying who they are: SFE takes them all for this computer (one sign-in limit for everyone, no secure cookie). Add the forwarding headers to the proxy.</source>
@@ -6744,7 +6834,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6361773556080995949">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:33</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:34</note>
       </notes>
       <segment>
         <source>Visitors of the internet reach SFE over plain http: passwords and cookies travel in clear. Put SFE behind a reverse proxy with https.</source>
@@ -6752,7 +6842,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5659250391766926859">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:36</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:37</note>
       </notes>
       <segment>
         <source>Visitors use https, but SFE doesn&apos;t require it: the sign-in cookie may still be sent over http, and browsers aren&apos;t told to keep to https.</source>
@@ -6760,7 +6850,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5891060680439301512">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:39</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:40</note>
       </notes>
       <segment>
         <source>SFE answers for any host name. Name the ones people use, so that a page elsewhere can&apos;t reach SFE through a name it controls.</source>
@@ -6768,7 +6858,7 @@ Space “Holiday photos”
     </unit>
     <unit id="505557464486066368">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:42</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:43</note>
       </notes>
       <segment>
         <source>Visitors who don&apos;t sign in may open these spaces as guests: <ph id="0" equiv="spaces" disp="detail"/>.</source>
@@ -6776,7 +6866,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7978850921005676437">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:44</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:45</note>
       </notes>
       <segment>
         <source>Links in the libraries lead outside them, to change files there too. On a server for others, make them read-only.</source>
@@ -6784,7 +6874,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4938338313574365681">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:47</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:48</note>
       </notes>
       <segment>
         <source>The Windows service runs as Local System, which may do anything on this computer. Give it an account of its own.</source>
@@ -6792,7 +6882,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3246909584360559387">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:50</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:51</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="detail"/> administrators sign in with a password alone. Ask them to turn on a second step (My account › Second step at sign-in), or require it of them.</source>
@@ -6800,15 +6890,23 @@ Space “Holiday photos”
     </unit>
     <unit id="3372680766726581137">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:53,54</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:54,55</note>
       </notes>
       <segment>
         <source>E-mail goes to <ph id="0" equiv="server" disp="detail"/> unencrypted: the SMTP password and the reset codes cross the network in clear. Choose an encryption (System › E-mail).</source>
       </segment>
     </unit>
+    <unit id="1506259996021248901">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:57,58</note>
+      </notes>
+      <segment>
+        <source>SFE announces itself on your local network as <ph id="0" equiv="name" disp="detail"/>, so every device there can see it. If nobody needs this name, turn it off on the installation page.</source>
+      </segment>
+    </unit>
     <unit id="5448732588982801246">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:56</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:60</note>
       </notes>
       <segment>
         <source>ffmpeg&apos;s source dates from <ph id="0" equiv="year" disp="detail"/>. Unless the system&apos;s updates keep it patched, use a newer build: it reads files people upload.</source>
