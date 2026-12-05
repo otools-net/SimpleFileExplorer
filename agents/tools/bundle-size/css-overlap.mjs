@@ -1,7 +1,8 @@
-// Before moving a style partial out of styles.css into a bundle linked later (lazy-styles.ts): the rules of the
-// partials that came after it in styles.css and name one of its classes. Linked last, the partial now wins over those
-// at equal specificity, so each line is a rule to look at. Generic classes (button, active…) are listed apart.
-// Usage (from the repo root): node agents/tools/bundle-size/css-overlap.mjs <partial, e.g. reader> [--was-before tags]
+// Before moving a style partial out of styles.css into a bundle linked on its own (lazy-styles.ts): the rules of the
+// partials whose order against it changes, that name one of its classes. Linked after the page's styles (`last`), it
+// now wins over the partials that came after it at equal specificity; linked before them (`first`), it loses to the
+// partials that came before it. Each line is a rule to look at; generic classes (button, active…) are listed apart.
+// Usage (from the repo root): node agents/tools/bundle-size/css-overlap.mjs <partial> [first|last] [--was-before tags]
 // `--was-before` names the partial that followed it in styles.css (default: read from styles.css itself).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,10 +31,14 @@ const order = [...fs.readFileSync(path.join(root, 'styles.css'), 'utf8').matchAl
     (m) => m[1],
 );
 const next = rest.includes('--was-before') ? rest[rest.indexOf('--was-before') + 1] : order[order.indexOf(name) + 1];
-const later = order.slice(order.indexOf(next)).filter((p) => p !== name);
+const placed = rest.includes('first') ? 'first' : 'last';
+const crossed =
+    placed === 'last'
+        ? order.slice(order.indexOf(next)).filter((p) => p !== name)
+        : order.slice(0, order.indexOf(next)).filter((p) => p !== name);
 const own = classesOf(sources(name));
 const generic = new Set();
-for (const partial of later)
+for (const partial of crossed)
     for (const file of sources(partial))
         fs.readFileSync(file, 'utf8')
             .split('\n')

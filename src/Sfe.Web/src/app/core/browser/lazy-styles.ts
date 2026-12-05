@@ -7,6 +7,14 @@ import { ConfigService } from '../config.service';
  */
 export type StyleBundle = 'reader' | 'editor';
 
+/**
+ * Where a bundle goes against the page's styles, so that equal selectors cascade as when it was in styles.css:
+ * the reader's before them (`overflow.css`, after it there, must win over its toolbars' items, else a row measured
+ * them shrunk and looped), the editor's after them (it restyles the viewer's bars). Checked with
+ * agents/tools/bundle-size/css-overlap.mjs.
+ */
+const FIRST: ReadonlySet<StyleBundle> = new Set(['reader']);
+
 /** Bundles linked or being linked, for the whole page (the links stay in the head). */
 const linked = new Map<StyleBundle, Promise<void>>();
 
@@ -37,6 +45,7 @@ function link(bundle: StyleBundle, version: string): Promise<void> {
         element.href = `${bundle}.css?v=${encodeURIComponent(version)}`;
         element.dataset['styles'] = bundle;
         element.onload = element.onerror = () => resolve();
-        document.head.appendChild(element);
+        const pageStyles = FIRST.has(bundle) ? document.head.querySelector('link[rel="stylesheet"]') : null;
+        document.head.insertBefore(element, pageStyles);
     });
 }

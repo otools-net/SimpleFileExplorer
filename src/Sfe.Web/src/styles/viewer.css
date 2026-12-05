@@ -136,3 +136,9 @@
     place-items: stretch;
     padding-bottom: 12px;
 }
+/* Phones: the text takes the whole width of the stage (reader/phones.css). */
+@media (max-width: 640px) {
+    .viewer-stage.document {
+        padding: 0 0 8px;
+    }
+}
