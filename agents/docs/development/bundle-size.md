@@ -19,17 +19,21 @@ Code: `src/Sfe.Web/angular.json` (`budgets`, `styles`), `app/app.routes.ts`, `ap
 - **Style bundles linked later** (`"inject": false` in angular.json, not in `styles.css`): `reader.css` (27 kB: the
   text views of formats/ and the help) and `editor.css` (9 kB: the picture editor), through `LazyStyles`. A view waits
   for its bundle before it shows (`FormatViewLoader`, `ViewPageComponent`, the help route's guard), so it never shows
-  unstyled; the listing dialogs link the editor's. Linked last, a bundle now wins over the partials that followed it
-  at equal specificity: check with `css-overlap.mjs` before moving another one. jsdom loads no style sheet:
-  `testing/setup.ts` reports each link loaded.
+  unstyled; the listing dialogs link the editor's. A bundle out of `styles.css` changes the cascade between equal
+  selectors: linked after the page's styles it beats the partials that followed it, linked before them it loses to
+  those that preceded it (`css-overlap.mjs reader first|last` lists the rules concerned). The reader's is linked
+  before: linked after, its toolbars' items beat `overflow.css` (`.overflow-row > * { flex-shrink: 0 }`), shrank,
+  and the overflow rows of the PDF, CSV, JSON and archive views looped ("ResizeObserver loop" errors in e2e on
+  phones); its phone padding of `.viewer-stage.document` moved to `viewer.css`. The editor's is linked after (it
+  restyles the viewer's bars). jsdom loads no style sheet: `testing/setup.ts` reports each link loaded.
 - **Pages other than the listing** are routes with `loadComponent` (`/player` was eager until 2026-11-26).
 - **Listing dialogs** are in `ListingDialogsComponent`, shown in `@defer (on immediate)` by the listing page: a chunk
   of their own fetched right after the first render. Callers open them with `dialogs.x()?.…` and menus read
   `Boolean(dialogs.x())` in `computed`s, so entries appear once the chunk has registered them.
 - **Deferred in the listing page** (`@defer (on immediate)`, fetched right after the first render): the selection
   bar and the operations panel (with the uploads panel), shown only once something is selected or under way. The
-  search syntax dialog is deferred in the search box (it registers in `Dialogs`; the button and `?` open
-  `dialogs.searchHelp()`). The menus' texts about extracting are in `files/archives/extract-names.ts`: importing them
+  search syntax dialog is deferred in the search box (it registers in `Dialogs`; its ? button and the list of keys
+  open `dialogs.searchHelp()`). The menus' texts about extracting are in `files/archives/extract-names.ts`: importing them
   from `extract.dialog.ts` brought the dialog and the folder browser (13 kB) back into the first download.
 - `@defer` only splits components listed **directly** in the deferring component's `imports`: a spread of an array
   from another file (`...LISTING_DIALOGS`, as it was) leaves them in the initial bundle without a word. Wrap them in

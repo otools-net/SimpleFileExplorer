@@ -112,6 +112,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   a message says that the file is no longer in the folder.
 - **The selection bar's Move and Copy buttons are now called Move to… and Copy to…**, as in the item menu. Both
   buttons open a folder picker, and the new names say so.
+- **The app downloads less before it shows the first folder**: about 952 kB instead of 1.08 MB, or 242 kB instead
+  of 271 kB when compressed. The selection bar, the operations panel, the search syntax and the video player now
+  load just after the folder shows. The styles of the text views, the help and the picture editor load when they
+  are first needed.
 
 ### Fixed
 
