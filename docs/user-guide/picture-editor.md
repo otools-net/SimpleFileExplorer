@@ -15,8 +15,9 @@ The editor is laid out as most photo editors are:
   It also holds **Undo** and **Redo**, the saves and **×** (close).
 - The **options bar** under it shows what the tool in use offers.
 - The **tools** are in a column at the left. On a phone they are a row at the bottom of the screen, under their
-  options.
-- The **status bar** at the bottom shows the zoom and says where a copy is saved.
+  options. When you turn the phone sideways, the tools are in two columns at the left.
+- The **status bar** at the bottom shows the zoom and says where a copy is saved. A phone doesn't show the status
+  bar: you zoom with two fingers, and the hint and the message of **Save a copy** say where the copy goes.
 
 ![The picture editor on a phone](../images/image-editor-phone.png)
 

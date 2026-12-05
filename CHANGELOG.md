@@ -79,6 +79,9 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   as **Open on your phone…** and **Administration**, were out of reach. Now the menu scrolls inside itself.
 - **The audio player's volume slider is easier to drag with a finger.** On a touch screen, the slider was only 16
   pixels high, so it was hard to grab. It now reacts to a touch anywhere in a height of 32 pixels.
+- **The picture editor's tools keep their size on a phone that is turned sideways.** The column of tools was too
+  short for all of them, so the buttons were squeezed to 22 pixels high. The tools are now in two columns there, and
+  the status bar is hidden, as it is on a phone held upright.
 
 ## 2.0.0
 

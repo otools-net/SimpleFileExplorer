@@ -9,6 +9,9 @@ api/editor/images`, `GET api/editor/images/access`). Tests: `EditorTests`, `imag
   areas bar / options / tools + stage / status (`styles/editor/layout.css`); ≤ 640 px: bar / stage / options / tools,
   no status bar. The options bar shows the active tool's options (`sfe-crop-panel` for crop: a ratio picker opening
   `.aspect-menu` with the `.aspect-choice` radios, always in the DOM, `hidden` when shut; it opens upwards on phones).
+- **Phone turned sideways** (`min-width: 641px`, `max-height: 500px`, `pointer: coarse`; e2e `landscape`): the tools in
+  two columns, no status bar. The tool buttons are `flex: none`: the column squeezed them to 38×22 (under the 24 px
+  tap target); it scrolls instead when they don't fit.
 - **Undo / Redo**: `EditHistory` (`edit-history.ts`) keeps snapshots of the list of edits, each with its name: `add`
   an edit, or `replace(index, edit | null, label)` one (moved, changed, deleted); a new change clears what Redo would
   bring back; the hints name the change (`undoHint`, `redoHint`). Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z.
