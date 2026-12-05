@@ -2,64 +2,62 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using Otools.Net.Sfe.Core.Data;
 
 #nullable disable
 
-namespace Otools.Net.Sfe.Core.Postgres.Migrations
+namespace Otools.Net.Sfe.Core.Data.Migrations
 {
     [DbContext(typeof(SfeDbContext))]
-    [Migration("20261205214417_FileMarks")]
-    partial class FileMarks
+    [Migration("20261205223014_FileHealthFlags")]
+    partial class FileHealthFlags
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasDefaultSchema("sfe")
+                .HasDefaultSchema("SFE")
                 .HasAnnotation("ProductVersion", "10.0.12")
-                .HasAnnotation("Relational:MaxIdentifierLength", 63);
+                .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
-            NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.DirectoryEntry", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreationTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)")
-                        .UseCollation("sfe_path");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<DateTime>("LastAccessTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime>("LastWriteTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)")
-                        .UseCollation("sfe_nocase");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<int?>("ParentId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("RegisterTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -70,74 +68,74 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     b.HasIndex("ParentId");
 
-                    b.ToTable("Directories", "sfe");
+                    b.ToTable("Directories", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FileEntry", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreationTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("DirectoryId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<double?>("Duration")
-                        .HasColumnType("double precision");
+                        .HasColumnType("float");
 
                     b.Property<string>("Extension")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)")
-                        .UseCollation("sfe_nocase");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)")
-                        .UseCollation("sfe_path");
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<int?>("HealthFlags")
+                        .HasColumnType("int");
 
                     b.Property<int?>("Height")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("LastAccessTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime>("LastWriteTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)")
-                        .UseCollation("sfe_nocase");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<long?>("Pixels")
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("bigint")
-                        .HasComputedColumnSql("CAST(\"Width\" AS bigint) * \"Height\"", true);
+                        .HasComputedColumnSql("CAST([Width] AS bigint) * [Height]", false);
 
                     b.Property<int?>("Rating")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("RegisterTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Sha1")
                         .HasMaxLength(40)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(40)");
+                        .HasColumnType("varchar(40)");
 
                     b.Property<long>("Size")
                         .HasColumnType("bigint");
 
                     b.Property<int?>("Width")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -162,61 +160,60 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     b.HasIndex("Size", "Sha1");
 
-                    b.ToTable("Files", "sfe");
+                    b.ToTable("Files", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FileMark", b =>
                 {
                     b.Property<int>("FileId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<int>("UserId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.HasKey("FileId", "UserId");
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("FileMarks", "sfe");
+                    b.ToTable("FileMarks", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FileTag", b =>
                 {
                     b.Property<int>("FileId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<int>("TagId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.HasKey("FileId", "TagId");
 
                     b.HasIndex("TagId");
 
-                    b.ToTable("FileTags", "sfe");
+                    b.ToTable("FileTags", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.FolderDefaultTag", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("Created")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Path")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)")
-                        .UseCollation("sfe_path");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<int>("TagId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -225,51 +222,48 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.HasIndex("Path", "TagId")
                         .IsUnique();
 
-                    b.ToTable("FolderDefaultTags", "sfe");
+                    b.ToTable("FolderDefaultTags", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFile", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Extension")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)")
-                        .UseCollation("sfe_nocase");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)")
-                        .UseCollation("sfe_path");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<DateTime>("LastWriteTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime>("MissingSince")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)")
-                        .UseCollation("sfe_nocase");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<int?>("Rating")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("RegisterTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Sha1")
                         .HasMaxLength(40)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(40)");
+                        .HasColumnType("varchar(40)");
 
                     b.Property<long>("Size")
                         .HasColumnType("bigint");
@@ -280,22 +274,37 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     b.HasIndex("MissingSince");
 
-                    b.ToTable("MissingFiles", "sfe");
+                    b.ToTable("MissingFiles", "SFE");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileFavourite", b =>
+                {
+                    b.Property<int>("MissingFileId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("MissingFileId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("MissingFileFavourites", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileTag", b =>
                 {
                     b.Property<int>("MissingFileId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<int>("TagId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.HasKey("MissingFileId", "TagId");
 
                     b.HasIndex("TagId");
 
-                    b.ToTable("MissingFileTags", "sfe");
+                    b.ToTable("MissingFileTags", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.RemoteDirectory", b =>
@@ -304,54 +313,53 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<int>("ConnectionId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("DisplayPath")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)")
-                        .UseCollation("C");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<DateTime?>("LastWriteTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<bool>("Listed")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<string>("NameKey")
                         .HasMaxLength(400)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(400)")
-                        .UseCollation("C");
+                        .HasColumnType("varchar(400)")
+                        .UseCollation("Latin1_General_BIN2");
 
                     b.Property<long?>("ParentId")
                         .HasColumnType("bigint");
 
                     b.Property<int>("Pass")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<bool>("Pending")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<string>("ProviderId")
                         .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<bool>("Removed")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.HasKey("Id");
 
@@ -368,7 +376,7 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     b.HasIndex("ConnectionId", "ParentId", "NameKey", "FullName", "Removed");
 
-                    b.ToTable("RemoteDirectories", "sfe");
+                    b.ToTable("RemoteDirectories", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.RemoteFile", b =>
@@ -377,15 +385,15 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<int>("ConnectionId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("ContentHash")
                         .HasMaxLength(128)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(128)");
+                        .HasColumnType("varchar(128)");
 
                     b.Property<long>("DirectoryId")
                         .HasColumnType("bigint");
@@ -393,64 +401,61 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.Property<string>("DisplayPath")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<bool>("Downloadable")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<double?>("Duration")
-                        .HasColumnType("double precision");
+                        .HasColumnType("float");
 
                     b.Property<string>("Extension")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)")
-                        .UseCollation("sfe_nocase");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)")
-                        .UseCollation("C");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<int?>("Height")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("LastWriteTime")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)")
-                        .UseCollation("sfe_nocase");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<string>("NameKey")
                         .HasMaxLength(400)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(400)")
-                        .UseCollation("C");
+                        .HasColumnType("varchar(400)")
+                        .UseCollation("Latin1_General_BIN2");
 
                     b.Property<int>("Pass")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<long?>("Pixels")
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("bigint")
-                        .HasComputedColumnSql("CAST(\"Width\" AS bigint) * \"Height\"", true);
+                        .HasComputedColumnSql("CAST([Width] AS bigint) * [Height]", false);
 
                     b.Property<string>("ProviderId")
                         .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<bool>("Removed")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<long>("Size")
                         .HasColumnType("bigint");
 
                     b.Property<int?>("Width")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -472,7 +477,8 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.HasIndex("ConnectionId", "Pixels");
 
                     b.HasIndex("ConnectionId", "ProviderId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[ProviderId] IS NOT NULL");
 
                     b.HasIndex("ConnectionId", "Removed");
 
@@ -488,7 +494,7 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     b.HasIndex("ConnectionId", "DirectoryId", "Size", "NameKey", "FullName");
 
-                    b.ToTable("RemoteFiles", "sfe");
+                    b.ToTable("RemoteFiles", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.RemoteFileTag", b =>
@@ -497,33 +503,33 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<int>("TagId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.HasKey("FileId", "TagId");
 
                     b.HasIndex("TagId");
 
-                    b.ToTable("RemoteFileTags", "sfe");
+                    b.ToTable("RemoteFileTags", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.RemoteIndexState", b =>
                 {
                     b.Property<int>("ConnectionId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("AccountKey")
                         .HasMaxLength(64)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("varchar(64)");
 
                     b.Property<string>("ChangeCursor")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("Created")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("CursorTaken")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<long>("Files")
                         .HasColumnType("bigint");
@@ -533,111 +539,111 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     b.Property<string>("LastError")
                         .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<DateTime?>("LastSync")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("ListingStarted")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("Pass")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("Phase")
                         .IsRequired()
                         .HasMaxLength(16)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(16)");
+                        .HasColumnType("varchar(16)");
 
                     b.Property<string>("RootPath")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("TooLong")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("WalkCursor")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<long?>("WalkFolderId")
                         .HasColumnType("bigint");
 
                     b.HasKey("ConnectionId");
 
-                    b.ToTable("RemoteIndexes", "sfe");
+                    b.ToTable("RemoteIndexes", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.SyncJob", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("Created")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<int?>("DeleteLimitCount")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<int?>("DeleteLimitPercent")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("Exclusions")
                         .HasMaxLength(4000)
-                        .HasColumnType("character varying(4000)");
+                        .HasColumnType("nvarchar(4000)");
 
                     b.Property<bool>("ForGoodAllowed")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastRun")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<long?>("LastSourceFiles")
                         .HasColumnType("bigint");
 
                     b.Property<string>("LastSummary")
                         .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<string>("Mode")
                         .IsRequired()
                         .HasMaxLength(16)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(16)");
+                        .HasColumnType("varchar(16)");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("OwnerId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<int?>("SourceConnectionId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("SourcePath")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<int?>("TargetConnectionId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("TargetPath")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<DateTime>("Updated")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
-                    b.ToTable("SyncJobs", "sfe");
+                    b.ToTable("SyncJobs", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.SyncRecord", b =>
@@ -646,28 +652,28 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<string>("Folder")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<int>("JobId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<string>("SourceHash")
                         .HasMaxLength(128)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(128)");
+                        .HasColumnType("varchar(128)");
 
                     b.Property<DateTime?>("SourceModified")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<long>("SourceSize")
                         .HasColumnType("bigint");
@@ -675,10 +681,10 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.Property<string>("TargetHash")
                         .HasMaxLength(128)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(128)");
+                        .HasColumnType("varchar(128)");
 
                     b.Property<DateTime?>("TargetModified")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<long>("TargetSize")
                         .HasColumnType("bigint");
@@ -687,41 +693,39 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     b.HasIndex("JobId", "Folder");
 
-                    b.ToTable("SyncRecords", "sfe");
+                    b.ToTable("SyncRecords", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.Tag", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Color")
                         .HasMaxLength(32)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("varchar(32)");
 
                     b.Property<int?>("DisambiguationId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<bool>("IsCategory")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsHidden")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
-                        .UseCollation("sfe_nocase");
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("Shorthand")
                         .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
-                        .UseCollation("sfe_nocase");
+                        .HasColumnType("nvarchar(200)");
 
                     b.HasKey("Id");
 
@@ -729,7 +733,7 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     b.HasIndex("Name");
 
-                    b.ToTable("TagDefinitions", "sfe");
+                    b.ToTable("TagDefinitions", "SFE");
 
                     b.HasData(
                         new
@@ -760,13 +764,13 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TagActivity", b =>
                 {
                     b.Property<int>("TagId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("LastSearchedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("LastViewedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.HasKey("TagId");
 
@@ -774,25 +778,24 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     b.HasIndex("LastViewedAt");
 
-                    b.ToTable("TagActivity", "sfe");
+                    b.ToTable("TagActivity", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TagAlias", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
-                        .UseCollation("sfe_nocase");
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<int>("TagId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -800,7 +803,7 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     b.HasIndex("TagId");
 
-                    b.ToTable("TagAliases", "sfe");
+                    b.ToTable("TagAliases", "SFE");
 
                     b.HasData(
                         new
@@ -838,16 +841,16 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TagParent", b =>
                 {
                     b.Property<int>("ParentId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<int>("ChildId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.HasKey("ParentId", "ChildId");
 
                     b.HasIndex("ChildId");
 
-                    b.ToTable("TagParents", "sfe");
+                    b.ToTable("TagParents", "SFE");
 
                     b.HasData(
                         new
@@ -868,45 +871,45 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<DateTime?>("Finished")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Log")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Outcome")
                         .IsRequired()
                         .HasMaxLength(32)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("varchar(32)");
 
                     b.Property<string>("Path")
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<int?>("ScheduleId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("Started")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Summary")
                         .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<string>("Task")
                         .IsRequired()
                         .HasMaxLength(32)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("varchar(32)");
 
                     b.Property<string>("Trigger")
                         .IsRequired()
                         .HasMaxLength(32)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("varchar(32)");
 
                     b.HasKey("Id");
 
@@ -914,117 +917,117 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     b.HasIndex("Task", "Id");
 
-                    b.ToTable("TaskRuns", "sfe");
+                    b.ToTable("TaskRuns", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TaskSchedule", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("Days")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<bool>("Enabled")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<int>("IntervalMinutes")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<int?>("JobId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasMaxLength(32)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("varchar(32)");
 
                     b.Property<DateTime?>("LastRun")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Path")
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<DateTime>("Start")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Task")
                         .IsRequired()
                         .HasMaxLength(32)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("varchar(32)");
 
                     b.Property<DateTime>("Updated")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
-                    b.ToTable("TaskSchedules", "sfe");
+                    b.ToTable("TaskSchedules", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashEntry", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("DefaultTags")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("DeletedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("DeletedBy")
                         .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<int?>("DeletedById")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<int?>("Files")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("Folder")
                         .IsRequired()
                         .HasMaxLength(32)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("varchar(32)");
 
                     b.Property<bool>("IsFolder")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<string>("Kind")
                         .HasMaxLength(24)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(24)");
+                        .HasColumnType("varchar(24)");
 
                     b.Property<string>("Location")
                         .IsRequired()
                         .HasMaxLength(16)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(16)");
+                        .HasColumnType("varchar(16)");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(260)
-                        .HasColumnType("character varying(260)");
+                        .HasColumnType("nvarchar(260)");
 
                     b.Property<string>("Path")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Ratings")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Rules")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<long?>("Size")
                         .HasColumnType("bigint");
@@ -1033,26 +1036,53 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     b.HasIndex("DeletedAt");
 
-                    b.ToTable("TrashEntries", "sfe");
+                    b.ToTable("TrashEntries", "SFE");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashFavourite", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TrashEntryId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrashEntryId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("TrashFavourites", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashTag", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Path")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("TagId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<int>("TrashEntryId")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -1060,7 +1090,7 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     b.HasIndex("TrashEntryId");
 
-                    b.ToTable("TrashTags", "sfe");
+                    b.ToTable("TrashTags", "SFE");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.DirectoryEntry", b =>
@@ -1123,6 +1153,17 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                         .IsRequired();
 
                     b.Navigation("Tag");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileFavourite", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.MissingFile", "MissingFile")
+                        .WithMany("Favourites")
+                        .HasForeignKey("MissingFileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MissingFile");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileTag", b =>
@@ -1246,6 +1287,17 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.Navigation("Parent");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashFavourite", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.TrashEntry", "Entry")
+                        .WithMany("Favourites")
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Entry");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashTag", b =>
                 {
                     b.HasOne("Otools.Net.Sfe.Core.Data.Tag", "Tag")
@@ -1281,6 +1333,8 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFile", b =>
                 {
+                    b.Navigation("Favourites");
+
                     b.Navigation("TagLinks");
                 });
 
@@ -1316,6 +1370,8 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashEntry", b =>
                 {
+                    b.Navigation("Favourites");
+
                     b.Navigation("Tags");
                 });
 #pragma warning restore 612, 618

@@ -53,6 +53,49 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "MissingFileFavourites",
+                schema: "SFE",
+                columns: table => new
+                {
+                    MissingFileId = table.Column<int>(type: "int", nullable: false),
+                    UserId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MissingFileFavourites", x => new { x.MissingFileId, x.UserId });
+                    table.ForeignKey(
+                        name: "FK_MissingFileFavourites_MissingFiles_MissingFileId",
+                        column: x => x.MissingFileId,
+                        principalSchema: "SFE",
+                        principalTable: "MissingFiles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "TrashFavourites",
+                schema: "SFE",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    TrashEntryId = table.Column<int>(type: "int", nullable: false),
+                    Path = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    UserId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TrashFavourites", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_TrashFavourites_TrashEntries_TrashEntryId",
+                        column: x => x.TrashEntryId,
+                        principalSchema: "SFE",
+                        principalTable: "TrashEntries",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
             migrationBuilder.CreateIndex(
                 name: "IX_Files_Rating",
                 schema: "SFE",
@@ -64,6 +107,24 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                 schema: "SFE",
                 table: "FileMarks",
                 column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MissingFileFavourites_UserId",
+                schema: "SFE",
+                table: "MissingFileFavourites",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TrashFavourites_TrashEntryId",
+                schema: "SFE",
+                table: "TrashFavourites",
+                column: "TrashEntryId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TrashFavourites_UserId",
+                schema: "SFE",
+                table: "TrashFavourites",
+                column: "UserId");
         }
 
         /// <inheritdoc />
@@ -71,6 +132,14 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
         {
             migrationBuilder.DropTable(
                 name: "FileMarks",
+                schema: "SFE");
+
+            migrationBuilder.DropTable(
+                name: "MissingFileFavourites",
+                schema: "SFE");
+
+            migrationBuilder.DropTable(
+                name: "TrashFavourites",
                 schema: "SFE");
 
             migrationBuilder.DropIndex(

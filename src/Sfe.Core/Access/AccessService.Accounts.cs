@@ -202,8 +202,20 @@ public sealed partial class AccessService
         var info = ToInfo(user);
         db.Users.Remove(user);
         await db.SaveChangesAsync(cancellationToken);
-        changes.Changed();
+        changes.Deleted(id);
         return AccessResult<UserInfo>.Ok(info);
+    }
+
+    /// <summary>Those of <paramref name="ids"/> that are accounts still.</summary>
+    public async Task<IReadOnlySet<int>> ExistingUserIdsAsync(
+        IReadOnlyCollection<int> ids,
+        CancellationToken cancellationToken = default
+    )
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var list = ids.ToList();
+        var existing = await db.Users.Where(u => list.Contains(u.Id)).Select(u => u.Id).ToListAsync(cancellationToken);
+        return existing.ToHashSet();
     }
 
     /// <summary>

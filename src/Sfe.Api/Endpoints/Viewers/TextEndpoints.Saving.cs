@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Net.Http.Headers;
+using Otools.Net.Sfe.Api.Endpoints.Browsing;
 using Otools.Net.Sfe.Api.Endpoints.FileManagement;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Security.RightChecks;
@@ -7,7 +8,6 @@ using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Files.FileChanges;
 using Otools.Net.Sfe.Core.Files.TextFiles;
 using Otools.Net.Sfe.Core.Library;
-using Otools.Net.Sfe.Core.Tagging;
 using SaveTextResult = Microsoft.AspNetCore.Http.HttpResults.Results<
     Microsoft.AspNetCore.Http.HttpResults.Ok<Otools.Net.Sfe.Api.Endpoints.Viewers.SavedText>,
     Microsoft.AspNetCore.Http.HttpResults.NotFound,
@@ -153,7 +153,7 @@ public static partial class TextEndpoints
         Results<Ok<LibraryItem>, ValidationProblem, NotFound, ForbidHttpResult, ProblemHttpResult>
     > SaveCopy(
         FileOperations operations,
-        TagService tags,
+        [AsParameters] ItemIndex index,
         [AsParameters] TextServices services,
         CopyTextRequest request,
         CancellationToken cancellationToken
@@ -190,7 +190,7 @@ public static partial class TextEndpoints
                 cancellationToken,
                 bytes
             ),
-            tags,
+            index,
             cancellationToken
         );
     }

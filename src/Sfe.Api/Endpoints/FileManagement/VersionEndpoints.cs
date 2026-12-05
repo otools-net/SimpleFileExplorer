@@ -6,7 +6,6 @@ using Otools.Net.Sfe.Api.Security.ServedFiles;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Files.FileChanges;
 using Otools.Net.Sfe.Core.Library;
-using Otools.Net.Sfe.Core.Tagging;
 
 namespace Otools.Net.Sfe.Api.Endpoints.FileManagement;
 
@@ -116,7 +115,7 @@ public static class VersionEndpoints
 
     private static async Task<Results<Ok<LibraryItem>, NotFound, ForbidHttpResult, ProblemHttpResult>> RestoreCopyAsync(
         [AsParameters] VersionServices services,
-        TagService tags,
+        [AsParameters] ItemIndex index,
         int id,
         CancellationToken cancellationToken
     )
@@ -134,14 +133,14 @@ public static class VersionEndpoints
         var result = await versions.RestoreAsCopyAsync(id, found.Full, found.Canonical, actor, cancellationToken);
         if (result.Status != FileOperationStatus.Done)
             return Problem(result);
-        return TypedResults.Ok((await tags.AttachIndexDataAsync([result.Item!], cancellationToken))[0]);
+        return TypedResults.Ok(await index.AttachAsync(result.Item!, cancellationToken));
     }
 
     private static async Task<
         Results<Ok<RestoredVersion>, NotFound, ForbidHttpResult, ProblemHttpResult>
     > RestoreOverAsync(
         [AsParameters] VersionServices services,
-        TagService tags,
+        [AsParameters] ItemIndex index,
         int id,
         CancellationToken cancellationToken
     )
@@ -164,7 +163,7 @@ public static class VersionEndpoints
         var result = await versions.RestoreOverAsync(id, found.Full, found.Canonical, actor, cancellationToken);
         if (result.Status != FileOperationStatus.Done)
             return Problem(result);
-        var item = (await tags.AttachIndexDataAsync([result.Item!], cancellationToken))[0];
+        var item = await index.AttachAsync(result.Item!, cancellationToken);
         return TypedResults.Ok(new RestoredVersion(item, result.TrashId));
     }
 

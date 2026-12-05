@@ -12,7 +12,7 @@ using Otools.Net.Sfe.Core.Data;
 namespace Otools.Net.Sfe.Core.Postgres.Migrations
 {
     [DbContext(typeof(SfeDbContext))]
-    [Migration("20261205214438_FileHealthFlags")]
+    [Migration("20261205223023_FileHealthFlags")]
     partial class FileHealthFlags
     {
         /// <inheritdoc />
@@ -284,6 +284,21 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.HasIndex("MissingSince");
 
                     b.ToTable("MissingFiles", "sfe");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileFavourite", b =>
+                {
+                    b.Property<int>("MissingFileId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("MissingFileId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("MissingFileFavourites", "sfe");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileTag", b =>
@@ -1039,6 +1054,33 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.ToTable("TrashEntries", "sfe");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashFavourite", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("TrashEntryId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrashEntryId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("TrashFavourites", "sfe");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashTag", b =>
                 {
                     b.Property<int>("Id")
@@ -1126,6 +1168,17 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                         .IsRequired();
 
                     b.Navigation("Tag");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileFavourite", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.MissingFile", "MissingFile")
+                        .WithMany("Favourites")
+                        .HasForeignKey("MissingFileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MissingFile");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileTag", b =>
@@ -1249,6 +1302,17 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.Navigation("Parent");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashFavourite", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.TrashEntry", "Entry")
+                        .WithMany("Favourites")
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Entry");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashTag", b =>
                 {
                     b.HasOne("Otools.Net.Sfe.Core.Data.Tag", "Tag")
@@ -1284,6 +1348,8 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFile", b =>
                 {
+                    b.Navigation("Favourites");
+
                     b.Navigation("TagLinks");
                 });
 
@@ -1319,6 +1385,8 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashEntry", b =>
                 {
+                    b.Navigation("Favourites");
+
                     b.Navigation("Tags");
                 });
 #pragma warning restore 612, 618

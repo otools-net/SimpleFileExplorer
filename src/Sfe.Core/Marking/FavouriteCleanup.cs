@@ -1,0 +1,85 @@
+using Microsoft.EntityFrameworkCore;
+using Otools.Net.Sfe.Core.Data;
+
+namespace Otools.Net.Sfe.Core.Marking;
+
+/// <summary>
+/// Removes the favourites of deleted accounts from a library's index: those of its files (<see cref="FileMark"/>), of
+/// its missing files and of its trash. By batches, so that an account with many favourites never holds the tables in
+/// one long statement.
+/// </summary>
+public sealed class FavouriteCleanup(IDbContextFactory<SfeDbContext> dbFactory)
+{
+    /// <summary>Rows deleted per statement.</summary>
+    public const int BatchSize = 1000;
+
+    /// <summary>
+    /// The accounts with favourites anywhere in the index (each table read through its index on the account).
+    /// </summary>
+    public async Task<IReadOnlySet<int>> AccountsAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var accounts = new HashSet<int>();
+        accounts.UnionWith(await db.FileMarks.Select(m => m.UserId).Distinct().ToListAsync(cancellationToken));
+        accounts.UnionWith(
+            await db.MissingFileFavourites.Select(f => f.UserId).Distinct().ToListAsync(cancellationToken)
+        );
+        accounts.UnionWith(await db.TrashFavourites.Select(f => f.UserId).Distinct().ToListAsync(cancellationToken));
+        return accounts;
+    }
+
+    /// <summary>Removes every favourite of the account <paramref name="userId"/>.</summary>
+    /// <returns>Rows removed.</returns>
+    public async Task<int> RemoveAccountAsync(int userId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var removed = 0;
+        while (true)
+        {
+            var fileIds = await db
+                .FileMarks.Where(m => m.UserId == userId)
+                .OrderBy(m => m.FileId)
+                .Select(m => m.FileId)
+                .Take(BatchSize)
+                .ToListAsync(cancellationToken);
+            if (fileIds.Count == 0)
+                break;
+            removed += await db
+                .FileMarks.Where(m => m.UserId == userId && fileIds.Contains(m.FileId))
+                .ExecuteDeleteAsync(cancellationToken);
+        }
+        return removed + await RemoveKeptAsync(db, userId, cancellationToken);
+    }
+
+    /// <summary>The account's favourites kept for missing files and in the trash, removed.</summary>
+    private static async Task<int> RemoveKeptAsync(SfeDbContext db, int userId, CancellationToken cancellationToken)
+    {
+        var removed = 0;
+        while (true)
+        {
+            var missingIds = await db
+                .MissingFileFavourites.Where(f => f.UserId == userId)
+                .OrderBy(f => f.MissingFileId)
+                .Select(f => f.MissingFileId)
+                .Take(BatchSize)
+                .ToListAsync(cancellationToken);
+            if (missingIds.Count == 0)
+                break;
+            removed += await db
+                .MissingFileFavourites.Where(f => f.UserId == userId && missingIds.Contains(f.MissingFileId))
+                .ExecuteDeleteAsync(cancellationToken);
+        }
+        while (true)
+        {
+            var ids = await db
+                .TrashFavourites.Where(f => f.UserId == userId)
+                .OrderBy(f => f.Id)
+                .Select(f => f.Id)
+                .Take(BatchSize)
+                .ToListAsync(cancellationToken);
+            if (ids.Count == 0)
+                return removed;
+            removed += await db.TrashFavourites.Where(f => ids.Contains(f.Id)).ExecuteDeleteAsync(cancellationToken);
+        }
+    }
+}

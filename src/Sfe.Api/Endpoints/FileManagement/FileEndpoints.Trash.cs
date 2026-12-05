@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Otools.Net.Sfe.Api.Endpoints.Browsing;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Core.Access.RightSets;
@@ -6,7 +7,6 @@ using Otools.Net.Sfe.Core.Files.FileChanges;
 using Otools.Net.Sfe.Core.Files.TrashBin;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Paths;
-using Otools.Net.Sfe.Core.Tagging;
 
 namespace Otools.Net.Sfe.Api.Endpoints.FileManagement;
 
@@ -89,7 +89,7 @@ public static partial class FileEndpoints
 
     private static async Task<Results<Ok<LibraryItem>, NotFound, ForbidHttpResult, ProblemHttpResult>> RestoreAsync(
         [AsParameters] TrashServices services,
-        TagService tags,
+        [AsParameters] ItemIndex index,
         int id,
         CancellationToken cancellationToken
     )
@@ -106,9 +106,7 @@ public static partial class FileEndpoints
         var result = await restorer.RestoreAsync(id, Actor(state), cancellationToken);
         return result.Status switch
         {
-            FileOperationStatus.Done => TypedResults.Ok(
-                (await tags.AttachIndexDataAsync([result.Item!], cancellationToken))[0]
-            ),
+            FileOperationStatus.Done => TypedResults.Ok(await index.AttachAsync(result.Item!, cancellationToken)),
             FileOperationStatus.NotFound => TypedResults.Problem(
                 result.Message,
                 statusCode: StatusCodes.Status404NotFound

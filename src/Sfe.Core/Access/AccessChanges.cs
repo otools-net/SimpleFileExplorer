@@ -16,6 +16,12 @@ public sealed class AccessChanges
     /// </summary>
     public event Action<int>? TenantSettingsChanged;
 
+    /// <summary>
+    /// Raised after an account was deleted, with its id, so that the libraries forget what they keep for it (its
+    /// favourites: <see cref="Marking.FavouriteCleanup"/>).
+    /// </summary>
+    public event Action<int>? AccountDeleted;
+
     /// <summary>Counts a change: the caches read what changed again.</summary>
     public void Changed() => Interlocked.Increment(ref _version);
 
@@ -24,5 +30,12 @@ public sealed class AccessChanges
     {
         Changed();
         TenantSettingsChanged?.Invoke(tenantId);
+    }
+
+    /// <summary>Counts a change and raises <see cref="AccountDeleted"/>.</summary>
+    public void Deleted(int userId)
+    {
+        Changed();
+        AccountDeleted?.Invoke(userId);
     }
 }

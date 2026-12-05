@@ -178,6 +178,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Marking.MarkTargets>();
         services.AddSingleton<Marking.FavouriteService>();
         services.AddSingleton<Marking.RatingService>();
+        services.AddSingleton<Marking.FavouriteCleanup>();
         services.AddSingleton<ScopeTagger>();
     }
 

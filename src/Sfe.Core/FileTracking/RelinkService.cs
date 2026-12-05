@@ -5,6 +5,7 @@ using Otools.Net.Sfe.Core.Access.FolderPolicies;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
+using Otools.Net.Sfe.Core.Marking;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Options.FileHandling;
 using Otools.Net.Sfe.Core.Paths;
@@ -14,7 +15,7 @@ using static Otools.Net.Sfe.Core.FileTracking.RelinkCandidates;
 namespace Otools.Net.Sfe.Core.FileTracking;
 
 /// <summary>
-/// Gives the tags and rating of missing files (tagged or rated files a scan no longer found, see
+/// Gives the tags, rating and favourites of missing files (files with any of them that a scan no longer found, see
 /// <see cref="MissingFileRecorder"/>) back to them where they turned up: moved, renamed, or at the same place once
 /// their drive is back.
 /// </summary>
@@ -304,8 +305,8 @@ public sealed class RelinkService(
     }
 
     /// <summary>
-    /// Moves the tags of the missing file to <paramref name="target"/>, with its rating (unless the target has one) and
-    /// its cached previews, and forgets it.
+    /// Moves the tags and favourites of the missing file to <paramref name="target"/>, with its rating (unless the
+    /// target has one) and its cached previews, and forgets it.
     /// </summary>
     private async Task RelinkAsync(
         SfeDbContext db,
@@ -332,6 +333,11 @@ public sealed class RelinkService(
                 foreach (var tagId in tagIds.Except(existing))
                     db.FileTags.Add(new FileTag { FileId = target.Id, TagId = tagId });
                 await db.SaveChangesAsync(cancellationToken);
+                var userIds = await db
+                    .MissingFileFavourites.Where(f => f.MissingFileId == missingId)
+                    .Select(f => f.UserId)
+                    .ToListAsync(cancellationToken);
+                await FavouriteRows.GiveAsync(db, target.Id, userIds, cancellationToken);
                 if (missing.Rating is { } rating)
                 {
                     await db

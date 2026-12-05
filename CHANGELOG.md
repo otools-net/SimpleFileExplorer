@@ -41,12 +41,13 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   them in the viewer's bar. Those who may see a file but not rate it see its stars without being able to change them.
   **Favourites** in the sidebar and a new dashboard card list your favourites. The searches `fav:yes`, `rating:4`,
   `rating:>=4` and `rating:none` find them, a `-` before them finds the other files, and a search can be sorted by
-  **Rating**. A rating stays with the file as tags do: through a move outside SFE that a scan follows, the trash, and
-  the removal of a duplicate (the copy kept takes the rating when it has none). Files of connections can't have
-  either yet. New rights `account.favourites` and `files.rate`, for the Administrators and Users groups. New routes
-  `PUT api/v1/me/favourites`, `PUT api/v1/me/favourites/batch`, `PUT api/v1/file-ratings` and
-  `PUT api/v1/file-ratings/batch`, and the search sort `rating`; listings and searches give each file its
-  `favourite` (the asker's) and its `rating`.
+  **Rating**. Ratings and favourites stay with the file as tags do: through a move outside SFE that a scan follows,
+  the trash, and the removal of a duplicate. The copy that is kept takes the rating only when it has none, and it
+  takes the favourites of both copies. When an account is deleted, its favourites are removed. Files of connections
+  can't have either yet. New rights `account.favourites` and `files.rate`, for the Administrators and Users groups.
+  New routes `PUT api/v1/me/favourites`, `PUT api/v1/me/favourites/batch`, `PUT api/v1/file-ratings` and
+  `PUT api/v1/file-ratings/batch`, and the search sort `rating`. Listings, searches and the answers about one item
+  (a rename, an upload, the properties) give each file its `favourite` (the asker's) and its `rating`.
 - **Slideshow**: the viewer can show the pictures of a folder or a search one after another. Press P in the viewer,
   or choose **Slideshow** in its ⋮ menu or in the folder's menu. Each picture stays 3, 5, 10 or 20 seconds, and this
   browser keeps your choice. Space pauses the slideshow, the arrow keys go to the previous or the next picture, and

@@ -1,9 +1,9 @@
 namespace Otools.Net.Sfe.Core.Data;
 
 /// <summary>
-/// A tagged or rated file a scan no longer found, kept with its tags and rating until it turns up again (moved,
-/// renamed, its drive back) and is relinked, see <see cref="FileTracking.RelinkService"/>. Its own table rather than
-/// a flag on <c>Files</c>: searches and folder deletes stay as they are.
+/// A file with tags, a rating or favourites that a scan no longer found, kept with them until it turns up again
+/// (moved, renamed, its drive back) and is relinked, see <see cref="FileTracking.RelinkService"/>. Its own table
+/// rather than a flag on <c>Files</c>: searches and folder deletes stay as they are.
 /// </summary>
 public sealed class MissingFile
 {
@@ -39,6 +39,9 @@ public sealed class MissingFile
 
     /// <summary>The tags it had.</summary>
     public List<MissingFileTag> TagLinks { get; set; } = [];
+
+    /// <summary>The accounts that had it among their favourites.</summary>
+    public List<MissingFileFavourite> Favourites { get; set; } = [];
 
     /// <inheritdoc/>
     public override string ToString() => FullName;

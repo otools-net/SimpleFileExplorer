@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Otools.Net.Sfe.Api.Endpoints.Browsing;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Security.RateLimits;
 using Otools.Net.Sfe.Api.Security.RightChecks;
@@ -12,7 +13,6 @@ using Otools.Net.Sfe.Core.Files.Jobs;
 using Otools.Net.Sfe.Core.Files.TrashBin;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Paths;
-using Otools.Net.Sfe.Core.Tagging;
 
 namespace Otools.Net.Sfe.Api.Endpoints.FileManagement;
 
@@ -239,7 +239,7 @@ public static class UploadEndpoints
         Results<Ok<LibraryItem>, NoContent, NotFound, ProblemHttpResult, ValidationProblem>
     > Finish(
         [AsParameters] UploadServices services,
-        TagService tags,
+        [AsParameters] ItemIndex index,
         string id,
         UploadFinish? request,
         CancellationToken cancellationToken
@@ -258,9 +258,7 @@ public static class UploadEndpoints
         );
         return result.Status switch
         {
-            FileOperationStatus.Done => TypedResults.Ok(
-                (await tags.AttachIndexDataAsync([result.Item!], cancellationToken))[0]
-            ),
+            FileOperationStatus.Done => TypedResults.Ok(await index.AttachAsync(result.Item!, cancellationToken)),
             FileOperationStatus.Skipped => TypedResults.NoContent(),
             FileOperationStatus.NotFound => TypedResults.NotFound(),
             FileOperationStatus.Invalid => TypedResults.ValidationProblem(

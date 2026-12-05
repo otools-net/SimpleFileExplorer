@@ -3,12 +3,19 @@ using Microsoft.EntityFrameworkCore;
 namespace Otools.Net.Sfe.Core.Data;
 
 /// <summary>
-/// The table of each account's favourites in a library's database (<see cref="FileMark"/>). New since 2.1: an existing
-/// SQLite index gets it from <see cref="DatabaseSchema"/>.
+/// The tables of each account's favourites in a library's database: <see cref="FileMark"/>, and those kept for missing
+/// files (<see cref="MissingFileFavourite"/>) and in the trash (<see cref="TrashFavourite"/>). New since 2.1: an
+/// existing SQLite index gets them from <see cref="DatabaseSchema"/>.
 /// </summary>
 internal static class FileMarkModel
 {
     public static void Configure(ModelBuilder modelBuilder)
+    {
+        ConfigureFavourites(modelBuilder);
+        ConfigureKeptFavourites(modelBuilder);
+    }
+
+    private static void ConfigureFavourites(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<FileMark>(entity =>
         {
@@ -21,6 +28,38 @@ internal static class FileMarkModel
                 .HasOne(m => m.File)
                 .WithMany(f => f.Marks)
                 .HasForeignKey(m => m.FileId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+    }
+
+    /// <summary>
+    /// The favourites of files kept as missing or in the trash, by account too: they go with their missing file or
+    /// trash entry, and with the account (agents/docs/features/favourites-and-ratings.md).
+    /// </summary>
+    private static void ConfigureKeptFavourites(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<MissingFileFavourite>(entity =>
+        {
+            entity.ToTable("MissingFileFavourites");
+            entity.HasKey(f => new { f.MissingFileId, f.UserId });
+            entity.HasIndex(f => f.UserId);
+            entity
+                .HasOne(f => f.MissingFile)
+                .WithMany(m => m.Favourites)
+                .HasForeignKey(f => f.MissingFileId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TrashFavourite>(entity =>
+        {
+            entity.ToTable("TrashFavourites");
+            entity.Property(f => f.Path).IsRequired();
+            entity.HasIndex(f => f.TrashEntryId);
+            entity.HasIndex(f => f.UserId);
+            entity
+                .HasOne(f => f.Entry)
+                .WithMany(e => e.Favourites)
+                .HasForeignKey(f => f.TrashEntryId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

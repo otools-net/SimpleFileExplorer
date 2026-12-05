@@ -274,6 +274,21 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.ToTable("MissingFiles", "SFE");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileFavourite", b =>
+                {
+                    b.Property<int>("MissingFileId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("MissingFileId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("MissingFileFavourites", "SFE");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileTag", b =>
                 {
                     b.Property<int>("MissingFileId")
@@ -1021,6 +1036,33 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.ToTable("TrashEntries", "SFE");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashFavourite", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TrashEntryId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrashEntryId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("TrashFavourites", "SFE");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashTag", b =>
                 {
                     b.Property<int>("Id")
@@ -1108,6 +1150,17 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Tag");
+                });
+
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileFavourite", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.MissingFile", "MissingFile")
+                        .WithMany("Favourites")
+                        .HasForeignKey("MissingFileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MissingFile");
                 });
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFileTag", b =>
@@ -1231,6 +1284,17 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.Navigation("Parent");
                 });
 
+            modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashFavourite", b =>
+                {
+                    b.HasOne("Otools.Net.Sfe.Core.Data.TrashEntry", "Entry")
+                        .WithMany("Favourites")
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Entry");
+                });
+
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashTag", b =>
                 {
                     b.HasOne("Otools.Net.Sfe.Core.Data.Tag", "Tag")
@@ -1266,6 +1330,8 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.MissingFile", b =>
                 {
+                    b.Navigation("Favourites");
+
                     b.Navigation("TagLinks");
                 });
 
@@ -1301,6 +1367,8 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
 
             modelBuilder.Entity("Otools.Net.Sfe.Core.Data.TrashEntry", b =>
                 {
+                    b.Navigation("Favourites");
+
                     b.Navigation("Tags");
                 });
 #pragma warning restore 612, 618

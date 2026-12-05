@@ -4,15 +4,16 @@ using Otools.Net.Sfe.Core.Data;
 namespace Otools.Net.Sfe.Core.FileTracking;
 
 /// <summary>
-/// Removes files from the index, keeping the tagged or rated ones as <see cref="MissingFile"/>s first so that their
-/// tags and rating can follow them to where they turn up (<see cref="RelinkService"/>). Static, for the indexer: the
-/// relink service depends on the tag service, which depends on the indexer.
+/// Removes files from the index, keeping those with tags, a rating or favourites as <see cref="MissingFile"/>s first so
+/// that these can follow them to where they turn up (<see cref="RelinkService"/>). Static, for the indexer: the relink
+/// service depends on the tag service, which depends on the indexer.
 /// </summary>
 internal static class MissingFileRecorder
 {
     /// <summary>
     /// Deletes <paramref name="delete"/> (files, or folders whose files go with them through cascade), after recording
-    /// the tagged or rated ones among <paramref name="files"/> as missing when <paramref name="remember"/> is set.
+    /// those among <paramref name="files"/> with tags, a rating or favourites as missing when <paramref
+    /// name="remember"/> is set.
     /// </summary>
     /// <returns>Rows deleted by <paramref name="delete"/>.</returns>
     /// <remarks>
@@ -55,7 +56,7 @@ internal static class MissingFileRecorder
     )
     {
         var tagged = await files
-            .Where(f => f.TagLinks.Any() || f.Rating != null)
+            .Where(f => f.TagLinks.Any() || f.Rating != null || f.Marks.Any())
             .Select(f => new
             {
                 f.FullName,
@@ -67,6 +68,7 @@ internal static class MissingFileRecorder
                 f.RegisterTime,
                 f.Rating,
                 TagIds = f.TagLinks.Select(l => l.TagId).ToList(),
+                UserIds = f.Marks.Select(m => m.UserId).ToList(),
             })
             .ToListAsync(cancellationToken);
         if (tagged.Count == 0)
@@ -88,6 +90,7 @@ internal static class MissingFileRecorder
                     MissingSince = now,
                     Rating = file.Rating,
                     TagLinks = file.TagIds.Select(id => new MissingFileTag { TagId = id }).ToList(),
+                    Favourites = file.UserIds.Select(id => new MissingFileFavourite { UserId = id }).ToList(),
                 }
             );
         }

@@ -25,6 +25,7 @@ internal static class FavouriteRows
         var existing = (await rows.Select(m => m.FileId).ToListAsync(cancellationToken)).ToHashSet();
         var now = DateTime.UtcNow;
         foreach (var fileId in fileIds.Where(id => !existing.Contains(id)))
+        {
             db.FileMarks.Add(
                 new FileMark
                 {
@@ -33,6 +34,41 @@ internal static class FavouriteRows
                     UpdatedAt = now,
                 }
             );
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Makes <paramref name="fileId"/> a favourite of each of <paramref name="userIds"/> that doesn't have it yet (a
+    /// relinked missing file, a restored one, the copy kept of a duplicate). Written within the caller's transaction,
+    /// if any.
+    /// </summary>
+    public static async Task GiveAsync(
+        SfeDbContext db,
+        int fileId,
+        IReadOnlyCollection<int> userIds,
+        CancellationToken cancellationToken
+    )
+    {
+        if (userIds.Count == 0)
+            return;
+        var existing = (
+            await db.FileMarks.Where(m => m.FileId == fileId).Select(m => m.UserId).ToListAsync(cancellationToken)
+        ).ToHashSet();
+        var now = DateTime.UtcNow;
+        foreach (var userId in userIds.Distinct().Where(id => !existing.Contains(id)))
+        {
+            db.FileMarks.Add(
+                new FileMark
+                {
+                    FileId = fileId,
+                    UserId = userId,
+                    UpdatedAt = now,
+                }
+            );
+        }
+
         await db.SaveChangesAsync(cancellationToken);
     }
 }

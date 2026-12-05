@@ -2,15 +2,16 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Indexing;
+using Otools.Net.Sfe.Core.Marking;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Search;
 
 namespace Otools.Net.Sfe.Core.Files.TrashBin;
 
 /// <summary>
-/// The index side of the trash: what is deleted is measured from its index rows, the tags and ratings of its files kept
-/// in its entry and its rows forgotten (not as missing files); a restored entry's files are indexed and get their tags
-/// and ratings back.
+/// The index side of the trash: what is deleted is measured from its index rows, the tags, ratings and favourites of its
+/// files kept in its entry and its rows forgotten (not as missing files); a restored entry's files are indexed and get
+/// them back.
 /// </summary>
 public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, DirectoryIndexer indexer)
 {
@@ -48,8 +49,8 @@ public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, Direct
     }
 
     /// <summary>
-    /// The tags and ratings of the files at or below <paramref name="full"/> go into the entry; their index rows go
-    /// away (not as missing files).
+    /// The tags, ratings and favourites of the files at or below <paramref name="full"/> go into the entry; their index
+    /// rows go away (not as missing files).
     /// </summary>
     internal async Task KeepTagsAndForgetRowsAsync(int entryId, string full, CancellationToken cancellationToken)
     {
@@ -65,6 +66,7 @@ public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, Direct
                 .Select(l => new { l.File!.FullName, l.TagId })
                 .ToListAsync(cancellationToken);
             foreach (var link in tagged)
+            {
                 db.TrashTags.Add(
                     new TrashTag
                     {
@@ -73,8 +75,11 @@ public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, Direct
                         TagId = link.TagId,
                     }
                 );
+            }
+
             await db.SaveChangesAsync(cancellationToken);
             await KeepRatingsAsync(db, entryId, full, cancellationToken);
+            await KeepFavouritesAsync(db, entryId, full, cancellationToken);
             await ForgetRowsAsync(db, full, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             db.ChangeTracker.Clear();
@@ -107,6 +112,37 @@ public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, Direct
     }
 
     /// <summary>
+    /// The accounts that have files at or below <paramref name="full"/> among their favourites, into the entry
+    /// (<see cref="TrashFavourite"/>).
+    /// </summary>
+    private static async Task KeepFavouritesAsync(
+        SfeDbContext db,
+        int entryId,
+        string full,
+        CancellationToken cancellationToken
+    )
+    {
+        var favourites = await db
+            .FileMarks.AsNoTracking()
+            .Where(SearchPredicateBuilder.InTree<FileMark>(db, m => m.File!.FullName, full))
+            .Select(m => new { m.File!.FullName, m.UserId })
+            .ToListAsync(cancellationToken);
+        foreach (var favourite in favourites)
+        {
+            db.TrashFavourites.Add(
+                new TrashFavourite
+                {
+                    TrashEntryId = entryId,
+                    Path = Inside(full, favourite.FullName),
+                    UserId = favourite.UserId,
+                }
+            );
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
     /// The path of <paramref name="file"/> inside the trashed item <paramref name="full"/> ('/' separated).
     /// </summary>
     private static string Inside(string full, string file) =>
@@ -120,7 +156,7 @@ public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, Direct
     }
 
     /// <summary>
-    /// The tagged and rated files of a restored entry are indexed at once and get their tags and ratings back; a file
+    /// The files of a restored entry with tags, ratings or favourites are indexed at once and get them back; a file
     /// restored is indexed at once (one file), a folder by the scan after the restore.
     /// </summary>
     internal async Task IndexAndGiveTagsBackAsync(TrashEntry entry, string target)
@@ -129,6 +165,7 @@ public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, Direct
             await indexer.IndexFilesAsync([target], CancellationToken.None);
         await GiveTagsBackAsync(entry, target, CancellationToken.None);
         await GiveRatingsBackAsync(entry, target, CancellationToken.None);
+        await GiveFavouritesBackAsync(entry, target, CancellationToken.None);
     }
 
     private static async Task ForgetRowsAsync(SfeDbContext db, string full, CancellationToken cancellationToken)
@@ -155,6 +192,26 @@ public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, Direct
             await db
                 .Files.Where(f => fileIds.Contains(f.Id) && f.Rating == null)
                 .ExecuteUpdateAsync(s => s.SetProperty(f => f.Rating, rating), cancellationToken);
+        }
+    }
+
+    /// <summary>The favourites kept in the entry, given back to the accounts that still lack them.</summary>
+    private async Task GiveFavouritesBackAsync(TrashEntry entry, string target, CancellationToken cancellationToken)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var kept = await db
+            .TrashFavourites.Where(f => f.TrashEntryId == entry.Id)
+            .Select(f => new { f.Path, f.UserId })
+            .ToListAsync(cancellationToken);
+        if (kept.Count == 0)
+            return;
+        var byFile = kept.GroupBy(f => At(target, f.Path), LibraryPaths.PathComparer)
+            .ToDictionary(g => g.Key, g => g.Select(f => f.UserId).ToList(), LibraryPaths.PathComparer);
+        var ids = await indexer.IndexFilesAsync([.. byFile.Keys], cancellationToken);
+        foreach (var (file, userIds) in byFile)
+        {
+            if (ids.TryGetValue(file, out var fileId))
+                await FavouriteRows.GiveAsync(db, fileId, userIds, cancellationToken);
         }
     }
 

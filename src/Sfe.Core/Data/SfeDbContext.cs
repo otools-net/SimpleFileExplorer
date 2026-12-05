@@ -43,11 +43,14 @@ public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(op
     /// <summary>The default tags of folders.</summary>
     public DbSet<FolderDefaultTag> FolderDefaultTags => Set<FolderDefaultTag>();
 
-    /// <summary>Tagged files no longer found.</summary>
+    /// <summary>Files with tags, a rating or favourites no longer found.</summary>
     public DbSet<MissingFile> MissingFiles => Set<MissingFile>();
 
     /// <summary>The tags those files had.</summary>
     public DbSet<MissingFileTag> MissingFileTags => Set<MissingFileTag>();
+
+    /// <summary>The accounts that had those files among their favourites.</summary>
+    public DbSet<MissingFileFavourite> MissingFileFavourites => Set<MissingFileFavourite>();
 
     /// <summary>When the tasks run.</summary>
     public DbSet<TaskSchedule> TaskSchedules => Set<TaskSchedule>();
@@ -60,6 +63,9 @@ public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(op
 
     /// <summary>The tags they had.</summary>
     public DbSet<TrashTag> TrashTags => Set<TrashTag>();
+
+    /// <summary>The accounts that had their files among their favourites.</summary>
+    public DbSet<TrashFavourite> TrashFavourites => Set<TrashFavourite>();
 
     /// <summary>The indexed folders of connections.</summary>
     public DbSet<RemoteDirectory> RemoteDirectories => Set<RemoteDirectory>();

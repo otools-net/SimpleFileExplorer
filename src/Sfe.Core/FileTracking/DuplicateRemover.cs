@@ -5,6 +5,7 @@ using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Files.TrashBin;
 using Otools.Net.Sfe.Core.Indexing;
+using Otools.Net.Sfe.Core.Marking;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Options.FileHandling;
 using Otools.Net.Sfe.Core.Paths;
@@ -13,8 +14,8 @@ using Otools.Net.Sfe.Core.Tagging;
 namespace Otools.Net.Sfe.Core.FileTracking;
 
 /// <summary>
-/// Removes one copy of a duplicate, after adding its tags (and its rating, when the copy kept has none) to the copy
-/// kept: to the library's <see cref="Trash"/>, or for good when the space deletes permanently
+/// Removes one copy of a duplicate, after adding its tags and favourites (and its rating, when the copy kept has none)
+/// to the copy kept: to the library's <see cref="Trash"/>, or for good when the space deletes permanently
 /// (<see cref="FileManagementOptions.DeletePermanently"/>). The content must never be lost: the copies are compared
 /// byte for byte (the fingerprint only covers the first megabyte), and two paths leading to the same file (folder
 /// links) are refused.
@@ -34,8 +35,8 @@ public sealed class DuplicateRemover(
     public bool IsEnabled => options.CurrentValue.FileTracking.Duplicates.AllowRemove;
 
     /// <param name="relativePath">The copy to delete.</param>
-    /// <param name="relativeKeep">An identical copy, kept: it gets the tags of the deleted one, and its rating when it
-    /// has none.</param>
+    /// <param name="relativeKeep">An identical copy, kept: it gets the tags and favourites of the deleted one, and its
+    /// rating when it has none.</param>
     /// <param name="actor">Who removes it: the trash entry is theirs.</param>
     /// <param name="cancellationToken">Stops the removal.</param>
     public async Task<DuplicateRemoval> RemoveAsync(
@@ -133,8 +134,8 @@ public sealed class DuplicateRemover(
     }
 
     /// <summary>
-    /// Gives the copy kept the tags of the one removed that it lacks, and its rating when the copy kept has none (a
-    /// rating someone gave the copy kept stays).
+    /// Gives the copy kept the tags and favourites of the one removed that it lacks (each account's favourites joined),
+    /// and its rating when the copy kept has none (a rating someone gave the copy kept stays).
     /// </summary>
     private async Task GiveTagsAsync(int removeId, int keepId, CancellationToken cancellationToken)
     {
@@ -150,6 +151,11 @@ public sealed class DuplicateRemover(
         foreach (var tagId in moved.Except(existing))
             db.FileTags.Add(new FileTag { FileId = keepId, TagId = tagId });
         await db.SaveChangesAsync(cancellationToken);
+        var userIds = await db
+            .FileMarks.Where(m => m.FileId == removeId)
+            .Select(m => m.UserId)
+            .ToListAsync(cancellationToken);
+        await FavouriteRows.GiveAsync(db, keepId, userIds, cancellationToken);
 
         var rating = await db
             .Files.Where(f => f.Id == removeId)

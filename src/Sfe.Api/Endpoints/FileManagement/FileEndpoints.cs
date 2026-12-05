@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Options;
+using Otools.Net.Sfe.Api.Endpoints.Browsing;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Api.Security.ServedFiles;
@@ -10,7 +11,6 @@ using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Logs;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Paths;
-using Otools.Net.Sfe.Core.Tagging;
 
 namespace Otools.Net.Sfe.Api.Endpoints.FileManagement;
 
@@ -172,7 +172,7 @@ public static partial class FileEndpoints
         Results<Ok<LibraryItem>, ValidationProblem, NotFound, ForbidHttpResult, ProblemHttpResult>
     > CreateFile(
         [AsParameters] FileServices services,
-        TagService tags,
+        [AsParameters] ItemIndex index,
         CreateFileRequest request,
         CancellationToken cancellationToken
     )
@@ -194,7 +194,7 @@ public static partial class FileEndpoints
 
         return await ResultAsync(
             await operations.CreateFileAsync(request.Path, request.Name, Actor(state), cancellationToken),
-            tags,
+            index,
             cancellationToken
         );
     }
@@ -203,7 +203,7 @@ public static partial class FileEndpoints
         Results<Ok<LibraryItem>, ValidationProblem, NotFound, ForbidHttpResult, ProblemHttpResult>
     > CreateFolder(
         [AsParameters] FileServices services,
-        TagService tags,
+        [AsParameters] ItemIndex index,
         CreateFolderRequest request,
         CancellationToken cancellationToken
     )
@@ -225,7 +225,7 @@ public static partial class FileEndpoints
 
         return await ResultAsync(
             await operations.CreateFolderAsync(request.Path, request.Name, Actor(state), cancellationToken),
-            tags,
+            index,
             cancellationToken
         );
     }
@@ -234,7 +234,7 @@ public static partial class FileEndpoints
         Results<Ok<LibraryItem>, ValidationProblem, NotFound, ForbidHttpResult, ProblemHttpResult>
     > Rename(
         [AsParameters] FileServices services,
-        TagService tags,
+        [AsParameters] ItemIndex index,
         RenameRequest request,
         CancellationToken cancellationToken
     )
@@ -277,20 +277,18 @@ public static partial class FileEndpoints
 
         return await ResultAsync(
             await renames.RenameAsync(request.Path, request.Name, Actor(state), cancellationToken),
-            tags,
+            index,
             cancellationToken
         );
     }
 
     internal static async Task<
         Results<Ok<LibraryItem>, ValidationProblem, NotFound, ForbidHttpResult, ProblemHttpResult>
-    > ResultAsync(FileOperationResult result, TagService tags, CancellationToken cancellationToken) =>
+    > ResultAsync(FileOperationResult result, ItemIndex index, CancellationToken cancellationToken) =>
         result.Status switch
         {
-            // With its tags and whether the index has it, as listings show it.
-            FileOperationStatus.Done => TypedResults.Ok(
-                (await tags.AttachIndexDataAsync([result.Item!], cancellationToken))[0]
-            ),
+            // With its tags, rating, the asker's favourite and whether the index has it, as listings show it.
+            FileOperationStatus.Done => TypedResults.Ok(await index.AttachAsync(result.Item!, cancellationToken)),
             FileOperationStatus.NotFound => TypedResults.NotFound(),
             FileOperationStatus.Invalid => TypedResults.ValidationProblem(
                 new Dictionary<string, string[]> { ["name"] = [result.Message!] }

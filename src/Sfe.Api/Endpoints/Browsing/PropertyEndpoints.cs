@@ -10,7 +10,6 @@ using Otools.Net.Sfe.Core.Files;
 using Otools.Net.Sfe.Core.Files.PropertyReads;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Paths;
-using Otools.Net.Sfe.Core.Tagging;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Browsing;
 
@@ -80,7 +79,7 @@ public static class PropertyEndpoints
     private static async Task<Results<Ok<ItemProperties>, NotFound>> GetAsync(
         [AsParameters] PropertyServices services,
         LibraryBrowser browser,
-        TagService tags,
+        [AsParameters] ItemIndex index,
         string? path,
         CancellationToken cancellationToken
     )
@@ -97,7 +96,7 @@ public static class PropertyEndpoints
             return TypedResults.NotFound();
         }
 
-        item = await TryAttachIndexDataAsync(tags, item, logger, found.Path, cancellationToken);
+        item = await TryAttachIndexDataAsync(index, item, logger, found.Path, cancellationToken);
         if (found.Path.Length == 0)
             item = item with { Name = paths.RootName };
         var access = new ItemAccessReport(state, paths, options.CurrentValue.Rights.Disabled, serverFiles, work);
@@ -112,10 +111,11 @@ public static class PropertyEndpoints
     }
 
     /// <summary>
-    /// The item with what the index knows of it; the disk's properties alone when the index can't be read (logged).
+    /// The item with what the index knows of it and the asker's favourite; the disk's properties alone when the index
+    /// can't be read (logged).
     /// </summary>
     private static async Task<LibraryItem> TryAttachIndexDataAsync(
-        TagService tags,
+        ItemIndex index,
         LibraryItem item,
         ILogger logger,
         string path,
@@ -124,7 +124,7 @@ public static class PropertyEndpoints
     {
         try
         {
-            return (await tags.AttachIndexDataAsync([item], cancellationToken))[0];
+            return await index.AttachAsync(item, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

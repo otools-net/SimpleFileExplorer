@@ -76,6 +76,7 @@ public sealed class TenantHost : IAsyncDisposable
         services.AddSingleton<IHostedService, KeepAliveWorker>();
         services.AddSingleton<IHostedService, UploadSweepWorker>();
         services.AddSingleton<IHostedService, ConnectionIndexWorker>();
+        services.AddSingleton<IHostedService, FavouriteCleanupWorker>();
         var provider = services.BuildServiceProvider();
 
         await TryInitializeIndexAsync(provider, tenant, configuration, cancellationToken);
@@ -140,6 +141,9 @@ public sealed class TenantHost : IAsyncDisposable
         services.AddSingleton(application.GetRequiredService<HomeFolderService>());
         services.AddSingleton(application.GetRequiredService<FolderOrderService>());
         services.AddSingleton(application.GetRequiredService<RecentFileService>());
+        // The favourites of deleted accounts leave each library's index (FavouriteCleanupWorker).
+        services.AddSingleton(application.GetRequiredService<AccessService>());
+        services.AddSingleton(application.GetRequiredService<AccessChanges>());
         // The index of connections' files: the connections, their gates and what SFE changes in them.
         services.AddSingleton(application.GetRequiredService<Core.Connections.Indexing.ConnectionIndexSources>());
         // The connections' cache: one for the server, whatever library previews their files.

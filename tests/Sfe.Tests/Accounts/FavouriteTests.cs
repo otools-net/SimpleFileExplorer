@@ -4,9 +4,12 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
+using Otools.Net.Sfe.Api.Endpoints.Browsing;
 using Otools.Net.Sfe.Api.Endpoints.FileManagement;
 using Otools.Net.Sfe.Api.Endpoints.FileRating;
 using Otools.Net.Sfe.Api.Endpoints.MyAccount;
+using Otools.Net.Sfe.Api.Tenancy;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Access.RightSets;
 using Otools.Net.Sfe.Core.Data;
@@ -137,6 +140,64 @@ public sealed class FavouriteTests
     }
 
     [TestMethod]
+    public async Task AnswersOfOneItemCarryTheAskersFavourite()
+    {
+        var admin = await ApiClients.SetUpAsync(Factory(), Token);
+        await SetAsync(admin, new FavouriteInput("RFile1.txt", true));
+
+        using var renamed = await PostAsync(admin, $"{V1}/files/rename", new RenameRequest("RFile1.txt", "Kept.txt"));
+        Assert.AreEqual(HttpStatusCode.OK, renamed.StatusCode, await renamed.Content.ReadAsStringAsync(Token));
+        var item = (await renamed.Content.ReadFromJsonAsync<LibraryItem>(Json, Token))!;
+        var properties = await GetAsync<ItemProperties>(admin, $"{V1}/files/properties?path=Kept.txt");
+        var other = await GetAsync<ItemProperties>(admin, $"{V1}/files/properties?path=RFile2");
+
+        Assert.IsTrue(item.Favourite, "A renamed tile keeps its heart");
+        Assert.IsTrue(properties.Item.Favourite);
+        Assert.IsNull(other.Item.Favourite);
+    }
+
+    [TestMethod]
+    public async Task ADeletedAccountsFavouritesLeaveTheIndex()
+    {
+        var factory = Factory();
+        var admin = await ApiClients.SetUpAsync(factory, Token);
+        var alice = await AccountAsync(factory, admin, "alice");
+        await SetAsync(alice, new FavouriteInput("RFile1.txt", true));
+        await SetAsync(admin, new FavouriteInput("RFile1.txt", true));
+        var accounts = factory.Services.GetRequiredService<AccessService>();
+        var users = await accounts.GetUsersAsync(null, Token);
+        var aliceId = users.Single(u => u.UserName == "alice").Id;
+        var adminId = users.Single(u => u.UserName == ApiClients.AdminName).Id;
+        var cleanup = (await LibraryAsync(factory)).Services.GetRequiredService<FavouriteCleanup>();
+        CollectionAssert.Contains((await cleanup.AccountsAsync(Token)).ToList(), aliceId);
+
+        using (var deleted = await admin.DeleteAsync($"{V1}/access/users/{aliceId}", Token))
+            Assert.AreEqual(HttpStatusCode.NoContent, deleted.StatusCode);
+        var left = await AccountsWithoutAsync(cleanup, aliceId);
+
+        CollectionAssert.AreEquivalent(new[] { adminId }, left.ToArray());
+    }
+
+    [TestMethod]
+    public async Task ASpaceStartingForgetsTheFavouritesOfAccountsDeletedWhileItWasStopped()
+    {
+        const int GoneAccount = 999_999;
+        var factory = Factory();
+        var admin = await ApiClients.SetUpAsync(factory, Token);
+        await SetAsync(admin, new FavouriteInput("RFile2", true));
+        var library = await LibraryAsync(factory);
+        var change = new FavouriteChange(["RFile1.txt"], true);
+        await library.Services.GetRequiredService<FavouriteService>().SetAsync(GoneAccount, change, Token);
+        var registry = factory.Services.GetRequiredService<TenantRegistry>();
+
+        await registry.StopAsync(library.Tenant.Id);
+        var restarted = (await registry.GetAsync(library.Tenant.Id, Token))!;
+        var left = await AccountsWithoutAsync(restarted.Services.GetRequiredService<FavouriteCleanup>(), GoneAccount);
+
+        Assert.HasCount(1, left, "The administrator's stay");
+    }
+
+    [TestMethod]
     public async Task TaggingEveryMatchOfAFavouritesSearchTagsTheAccountsFavourites()
     {
         var admin = await ApiClients.SetUpAsync(Factory(), Token);
@@ -182,8 +243,8 @@ public sealed class FavouriteTests
     }
 
     /// <summary>
-    /// An install before 2.1 has no FileMarks table nor rating columns, and its built-in groups lack the rights: the
-    /// update adds the table, the columns and the index to the SQLite file, and gives both rights to the
+    /// An install before 2.1 has no favourites tables nor rating columns, and its built-in groups lack the rights: the
+    /// update adds the tables, the columns and the indexes to the SQLite file, and gives both rights to the
     /// Administrators and Users groups.
     /// </summary>
     [TestMethod]
@@ -198,6 +259,8 @@ public sealed class FavouriteTests
             await using var command = connection.CreateCommand();
             command.CommandText = $"""
                 DROP TABLE "FileMarks";
+                DROP TABLE "MissingFileFavourites";
+                DROP TABLE "TrashFavourites";
                 DROP INDEX "IX_Files_Rating";
                 ALTER TABLE "Files" DROP COLUMN "Rating";
                 ALTER TABLE "MissingFiles" DROP COLUMN "Rating";
@@ -230,12 +293,39 @@ public sealed class FavouriteTests
             await using var command = connection.CreateCommand();
             command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE name = 'IX_Files_Rating'";
             Assert.AreEqual(1L, await command.ExecuteScalarAsync(Token), "The index of the rating sort");
+            command.CommandText = """
+                SELECT COUNT(*) FROM sqlite_master
+                WHERE name IN ('MissingFileFavourites', 'TrashFavourites', 'IX_TrashFavourites_UserId')
+                """;
+            Assert.AreEqual(3L, await command.ExecuteScalarAsync(Token), "The favourites kept for missing files");
         }
         foreach (var right in new[] { Rights.Favourites, Rights.RateFiles })
         {
             Assert.Contains(right, groups.Single(g => g.BuiltIn == BuiltInGroup.Users).Rights);
             Assert.Contains(right, groups.Single(g => g.BuiltIn == BuiltInGroup.Administrators).Rights);
             Assert.DoesNotContain(right, groups.Single(g => g.BuiltIn == BuiltInGroup.Guests).Rights);
+        }
+    }
+
+    private async Task<TenantHost> LibraryAsync(WebApplicationFactory<Program> factory)
+    {
+        var accounts = factory.Services.GetRequiredService<AccessService>();
+        var tenant = (await accounts.GetTenantsAsync(Token)).Single(t => t.IsDefault).Id;
+        return (await factory.Services.GetRequiredService<TenantRegistry>().GetAsync(tenant, Token))!;
+    }
+
+    /// <summary>The accounts with favourites in the index, once <paramref name="userId"/>'s are gone.</summary>
+    private async Task<IReadOnlySet<int>> AccountsWithoutAsync(FavouriteCleanup cleanup, int userId)
+    {
+        var limit = DateTime.UtcNow + SlowWork.Limit(10);
+        while (true)
+        {
+            var accounts = await cleanup.AccountsAsync(Token);
+            if (!accounts.Contains(userId))
+                return accounts;
+            if (DateTime.UtcNow > limit)
+                Assert.Fail($"The favourites of account {userId} are still there");
+            await Task.Delay(50, Token);
         }
     }
 
