@@ -120,10 +120,18 @@ Seen in copyparty (MIT). Code: `app/admin/` overview, `api/system/info` (the add
   listening on localhost only, with the reason; "Open on your phone…" in the ⋮ menu for everyone (the page's
   `location.href`, client only). Trap: client specs may not hold `http://` + a dotted IP
   (`WebClientHasNoExternalResources`). Left: scanning a code with a real phone.
-- [ ] **QW4.2 Announce `sfe.local` on the network (mDNS), opt-in.** After QW4.1, separate. Local mode only, a
+- [x] **QW4.2 Announce `sfe.local` on the network (mDNS), opt-in.** After QW4.1, separate. Local mode only, a
   server setting off by default, a responder (library MIT, e.g. Makaretu.Dns, or our own minimal responder), its
   name configurable. Security note: tells the network SFE is there; the exposure check mentions it. Tests with a
   fake socket. Docs: installation page.
+
+QW4.2 done 2026-12-05 ([local-name](../../features/local-name.md); own responder from RFC 6762/6763 in
+`src/Sfe.Api/LocalName/`, no library): `Sfe:LocalName:Enabled` (off) and `Sfe:LocalName:Name` (`sfe`), installation
+keys, restart needed; announces only in **External** mode (a Local server refuses other devices, so the spec's
+"Local mode only" was turned round), outside containers, on the private IPv4 cards SFE listens on; 3 probes, 2
+announcements, goodbye on stop; a conflict → warning and silence (no `-2`); DNS-SD `_http._tcp`; the exposure check
+names it; the QR code lists `http://<name>.local:<port>` last. The no-external-URL check now lets `.local` hosts
+pass. Checked by hand: `Resolve-DnsName` and `ping` of the name answered. Left: a real phone.
 
 ## QW5. Library health (D4) — S each
 
