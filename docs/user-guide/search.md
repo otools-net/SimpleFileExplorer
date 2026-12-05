@@ -32,8 +32,9 @@ Search only finds indexed files: **Scan this folder** in the ⋮ menu brings the
 | `-t:work`, `-e:jpg` | a `-` before any term finds the files that term doesn't |
 
 Search is case-insensitive. Every term, its units and the fine print are in the
-[search syntax reference](../reference/search-syntax.md). The **?** button in the box (or the `?` key, anywhere
-on the page but in a text box) opens a summary by theme, with a few tips; click an example to add it to your search.
+[search syntax reference](../reference/search-syntax.md). The **?** button in the box opens a summary by theme, with a few
+tips; click an example to add it to your search. You can also open it with **Search syntax** in the list of keys,
+which the `?` key shows ([Keyboard](keyboard.md)).
 On narrow phones it gives way to the explain button while a search shows: clear the box to get it back.
 Press `/` to jump to the search box.
 

@@ -12,6 +12,7 @@ import { Dialogs } from '../dialogs.service';
 import { ListingStore } from '../listing.store';
 import { ScanService } from '../scan/scan.service';
 import { Popovers } from './popovers.service';
+import { ShortcutEntryDirective } from './shortcut-entry.directive';
 
 /**
  * The ⋮ menu: who is signed in, Undo (the tab's latest action that can be undone, as Ctrl+Z), scanning the folder
@@ -24,7 +25,7 @@ import { Popovers } from './popovers.service';
  */
 @Component({
     selector: 'sfe-main-menu',
-    imports: [IconComponent, RouterLink],
+    imports: [IconComponent, RouterLink, ShortcutEntryDirective],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'menu' },
     templateUrl: './main-menu.component.html',

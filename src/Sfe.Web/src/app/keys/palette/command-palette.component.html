@@ -1,0 +1,54 @@
+<dialog
+    #dialog
+    class="command-palette"
+    aria-label="Command palette"
+    i18n-aria-label
+    (click)="backdropClick($event)"
+    (close)="closed()"
+>
+    <div class="command-palette-card">
+        <input
+            #box
+            class="command-palette-box"
+            type="text"
+            enterkeyhint="go"
+            role="combobox"
+            autocomplete="off"
+            spellcheck="false"
+            aria-autocomplete="list"
+            aria-expanded="true"
+            aria-controls="palette-lines"
+            [attr.aria-activedescendant]="activeId()"
+            [placeholder]="placeholder"
+            [value]="query()"
+            (input)="type(box.value)"
+            (keydown)="onKey($event)"
+        />
+        <ul id="palette-lines" class="command-palette-lines" role="listbox" aria-label="Results" i18n-aria-label>
+            @for (item of items(); track $index; let index = $index) {
+                <li
+                    class="command-palette-line"
+                    role="option"
+                    [id]="lineId(index)"
+                    [attr.data-kind]="item.kind"
+                    [attr.aria-selected]="index === active()"
+                    (pointermove)="point(index)"
+                    (click)="run(item)"
+                >
+                    <svg [sfeIcon]="item.icon"></svg>
+                    <span class="command-palette-text">
+                        <span class="command-palette-label">{{ item.label }}</span>
+                        @if (item.detail) {
+                            <small>{{ item.detail }}</small>
+                        }
+                    </span>
+                </li>
+            } @empty {
+                <li class="command-palette-empty" role="presentation" i18n>Nothing found. Type other words.</li>
+            }
+        </ul>
+        <p class="command-palette-hint" i18n>
+            ↑ ↓ to choose, Enter to open, Esc to close. Open this box again with <kbd>{{ shortcut }}</kbd>.
+        </p>
+    </div>
+</dialog>

@@ -1742,6 +1742,7 @@
     <unit id="4333046839966733410">
       <notes>
         <note category="location">src/app/access/folder-rules-source.ts:34</note>
+        <note category="location">src/app/keys/palette/palette-places.ts:131</note>
         <note category="location">src/app/settings/tabs/browsing-settings.ts:53</note>
       </notes>
       <segment>
@@ -6770,6 +6771,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/admin/admin-sections-library-media.ts:165</note>
         <note category="location">src/app/editor/image-editor.dialog.html:4,5</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:22</note>
         <note category="location">src/app/settings/tabs/files-settings.ts:9</note>
       </notes>
       <segment>
@@ -10566,7 +10568,7 @@ Space “Holiday photos”
         <note category="location">src/app/formats/reading/reading-panel.component.html:15</note>
         <note category="location">src/app/formats/text/text-texts.ts:95</note>
         <note category="location">src/app/library/phone-link/phone-link.dialog.ts:22,23</note>
-        <note category="location">src/app/library/topbar/search-help.dialog.html:58,59</note>
+        <note category="location">src/app/library/topbar/search-help.dialog.html:59,60</note>
         <note category="location">src/app/library/viewer/viewer.component.html:67</note>
         <note category="location">src/app/shared/sheet.component.ts:28</note>
         <note category="location">src/app/sync/sync-dry-run.component.ts:38,39</note>
@@ -10620,6 +10622,7 @@ Space “Holiday photos”
     <unit id="944767796496567082">
       <notes>
         <note category="location">src/app/editor/image-editor.dialog.html:175,176</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:117</note>
       </notes>
       <segment>
         <source>Zoom out</source>
@@ -10636,6 +10639,7 @@ Space “Holiday photos”
     <unit id="6500061599200357251">
       <notes>
         <note category="location">src/app/editor/image-editor.dialog.html:188,189</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:116</note>
       </notes>
       <segment>
         <source>Zoom in</source>
@@ -17799,7 +17803,7 @@ Space “Holiday photos”
     </unit>
     <unit id="627629510404132212">
       <notes>
-        <note category="location">src/app/formats/text/text-session.ts:149</note>
+        <note category="location">src/app/formats/text/text-session.ts:151</note>
       </notes>
       <segment>
         <source>Give up your changes to this file?</source>
@@ -17807,7 +17811,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5669684717192957130">
       <notes>
-        <note category="location">src/app/formats/text/text-session.ts:166</note>
+        <note category="location">src/app/formats/text/text-session.ts:168</note>
       </notes>
       <segment>
         <source>You don&apos;t have the right to save over this file. Download your text instead.</source>
@@ -17815,7 +17819,7 @@ Space “Holiday photos”
     </unit>
     <unit id="211216732353176650">
       <notes>
-        <note category="location">src/app/formats/text/text-session.ts:226</note>
+        <note category="location">src/app/formats/text/text-session.ts:228</note>
       </notes>
       <segment>
         <source>Could not read the file again: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -17823,7 +17827,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5131062199154150882">
       <notes>
-        <note category="location">src/app/formats/text/text-session.ts:236</note>
+        <note category="location">src/app/formats/text/text-session.ts:238</note>
       </notes>
       <segment>
         <source>Read the file again in another encoding? Your changes will be given up.</source>
@@ -17831,7 +17835,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3531420140312115365">
       <notes>
-        <note category="location">src/app/formats/text/text-session.ts:272</note>
+        <note category="location">src/app/formats/text/text-session.ts:274</note>
       </notes>
       <segment>
         <source>Saved as “<ph id="0" equiv="name" disp="result.name"/>”.</source>
@@ -18610,6 +18614,718 @@ Space “Holiday photos”
         <source>Reference</source>
       </segment>
     </unit>
+    <unit id="3916748184733269875">
+      <notes>
+        <note category="location">src/app/keys/palette/command-palette.component.html:4,5</note>
+      </notes>
+      <segment>
+        <source>Command palette</source>
+      </segment>
+    </unit>
+    <unit id="5968132631442328843">
+      <notes>
+        <note category="location">src/app/keys/palette/command-palette.component.html:27</note>
+        <note category="location">src/app/settings/tabs/browsing-settings.ts:136</note>
+      </notes>
+      <segment>
+        <source>Results</source>
+      </segment>
+    </unit>
+    <unit id="6510947796341532076">
+      <notes>
+        <note category="location">src/app/keys/palette/command-palette.component.html:47,48</note>
+      </notes>
+      <segment>
+        <source>Nothing found. Type other words.</source>
+      </segment>
+    </unit>
+    <unit id="4599056408647186072">
+      <notes>
+        <note category="location">src/app/keys/palette/command-palette.component.html:51,53</note>
+      </notes>
+      <segment>
+        <source> ↑ ↓ to choose, Enter to open, Esc to close. Open this box again with <pc id="0" equivStart="START_TAG_KBD" equivEnd="CLOSE_TAG_KBD" type="other" dispStart="&lt;kbd&gt;" dispEnd="&lt;/kbd&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ shortcut }}"/></pc>. </source>
+      </segment>
+    </unit>
+    <unit id="5856985001962060335">
+      <notes>
+        <note category="location">src/app/keys/palette/command-palette.component.ts:61</note>
+      </notes>
+      <segment>
+        <source>Type a folder&apos;s name, an action or a page…</source>
+      </segment>
+    </unit>
+    <unit id="5148712524143344286">
+      <notes>
+        <note category="location">src/app/keys/palette/palette-places.ts:56</note>
+      </notes>
+      <segment>
+        <source>Search for “<ph id="0" equiv="query" disp="words"/>”</source>
+      </segment>
+    </unit>
+    <unit id="3640998674022112830">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:16</note>
+        <note category="description">keys of the list of files</note>
+      </notes>
+      <segment>
+        <source>Folder and search results</source>
+      </segment>
+    </unit>
+    <unit id="6239936537351977310">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:17</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:5</note>
+      </notes>
+      <segment>
+        <source>Viewer</source>
+      </segment>
+    </unit>
+    <unit id="7955721177907233467">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:18</note>
+        <note category="location">src/app/library/folder-menu.ts:171</note>
+        <note category="location">src/app/library/viewer/slideshow/slideshow.component.html:1</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:170</note>
+      </notes>
+      <segment>
+        <source>Slideshow</source>
+      </segment>
+    </unit>
+    <unit id="3739311706692458197">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:19</note>
+        <note category="location">src/app/settings/tabs/playback-settings.ts:34</note>
+      </notes>
+      <segment>
+        <source>Video player</source>
+      </segment>
+    </unit>
+    <unit id="2750413140400118450">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:20</note>
+      </notes>
+      <segment>
+        <source>Audio player</source>
+      </segment>
+    </unit>
+    <unit id="5473805701279468694">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:21</note>
+      </notes>
+      <segment>
+        <source>Text file</source>
+      </segment>
+    </unit>
+    <unit id="4944057561753398636">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:23</note>
+        <note category="location">src/app/library/topbar/search-scope.ts:60</note>
+        <note category="description">keys that work on every page</note>
+      </notes>
+      <segment>
+        <source>Everywhere</source>
+      </segment>
+    </unit>
+    <unit id="3375984482379256747">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:27</note>
+      </notes>
+      <segment>
+        <source>Move to the item beside, above or below (once an item has the focus)</source>
+      </segment>
+    </unit>
+    <unit id="955047491715996036">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:28</note>
+      </notes>
+      <segment>
+        <source>Move to the first or the last item loaded</source>
+      </segment>
+    </unit>
+    <unit id="4819071092771041182">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:29</note>
+      </notes>
+      <segment>
+        <source>Move and select the items passed</source>
+      </segment>
+    </unit>
+    <unit id="264313004564223077">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:30</note>
+      </notes>
+      <segment>
+        <source>Select the item, or deselect it</source>
+      </segment>
+    </unit>
+    <unit id="8861322789955934382">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:31</note>
+      </notes>
+      <segment>
+        <source>Open the item</source>
+      </segment>
+    </unit>
+    <unit id="7223283004494164943">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:32</note>
+      </notes>
+      <segment>
+        <source>Select every item</source>
+      </segment>
+    </unit>
+    <unit id="1543179629768996016">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:33</note>
+      </notes>
+      <segment>
+        <source>Cut the selection, to move it with a paste</source>
+      </segment>
+    </unit>
+    <unit id="3605934017948115047">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:34</note>
+      </notes>
+      <segment>
+        <source>Copy the selection, to copy it with a paste</source>
+      </segment>
+    </unit>
+    <unit id="7505625627054835368">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:35</note>
+      </notes>
+      <segment>
+        <source>Paste into this folder</source>
+      </segment>
+    </unit>
+    <unit id="7370105653277653351">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:36</note>
+      </notes>
+      <segment>
+        <source>Make a new folder</source>
+      </segment>
+    </unit>
+    <unit id="1988374197602884592">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:37</note>
+      </notes>
+      <segment>
+        <source>Move the selection to the trash</source>
+      </segment>
+    </unit>
+    <unit id="8913685285782743085">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:38</note>
+      </notes>
+      <segment>
+        <source>Delete the selection for good</source>
+      </segment>
+    </unit>
+    <unit id="2695900707953076902">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:39</note>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:64</note>
+      </notes>
+      <segment>
+        <source>Show the properties</source>
+      </segment>
+    </unit>
+    <unit id="2621471370821390043">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:40</note>
+      </notes>
+      <segment>
+        <source>Rename the item, or the items selected</source>
+      </segment>
+    </unit>
+    <unit id="36677954351614005">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:41</note>
+      </notes>
+      <segment>
+        <source>Go to the search box</source>
+      </segment>
+    </unit>
+    <unit id="168650080273203944">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:42</note>
+      </notes>
+      <segment>
+        <source>Open the parent folder</source>
+      </segment>
+    </unit>
+    <unit id="4304591421974529164">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:43</note>
+      </notes>
+      <segment>
+        <source>Open the folder before this one</source>
+      </segment>
+    </unit>
+    <unit id="936301790223034518">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:44</note>
+      </notes>
+      <segment>
+        <source>Open the folder after this one</source>
+      </segment>
+    </unit>
+    <unit id="8841423449064807541">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:45</note>
+        <note category="location">src/app/library/selection-bar.component.html:8,9</note>
+      </notes>
+      <segment>
+        <source>Clear the selection</source>
+      </segment>
+    </unit>
+    <unit id="7965769018276702912">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:49</note>
+      </notes>
+      <segment>
+        <source>Show the previous file</source>
+      </segment>
+    </unit>
+    <unit id="1189642920964779471">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:50</note>
+      </notes>
+      <segment>
+        <source>Show the next file</source>
+      </segment>
+    </unit>
+    <unit id="2410228382491456525">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:51</note>
+      </notes>
+      <segment>
+        <source>Fit the picture to the screen again, else close the viewer</source>
+      </segment>
+    </unit>
+    <unit id="2088011781191944189">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:52</note>
+      </notes>
+      <segment>
+        <source>Show the picture at its actual size, or fit it to the screen</source>
+      </segment>
+    </unit>
+    <unit id="3428238947790733422">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:53</note>
+      </notes>
+      <segment>
+        <source>Move the video to a window of its own</source>
+      </segment>
+    </unit>
+    <unit id="2275766627731566958">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:54</note>
+      </notes>
+      <segment>
+        <source>Show the tags of the file</source>
+      </segment>
+    </unit>
+    <unit id="8557487980735363385">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:55</note>
+      </notes>
+      <segment>
+        <source>Edit the picture</source>
+      </segment>
+    </unit>
+    <unit id="8460745061405314078">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:56</note>
+      </notes>
+      <segment>
+        <source>Start the slideshow</source>
+      </segment>
+    </unit>
+    <unit id="3972503923123426679">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:57</note>
+      </notes>
+      <segment>
+        <source>Add the file to your favourites, or take it out</source>
+      </segment>
+    </unit>
+    <unit id="310473224783503959">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:58</note>
+      </notes>
+      <segment>
+        <source>Give the file that many stars</source>
+      </segment>
+    </unit>
+    <unit id="4697774603277330822">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:59</note>
+      </notes>
+      <segment>
+        <source>Take the rating away</source>
+      </segment>
+    </unit>
+    <unit id="4903401901228628842">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:60</note>
+      </notes>
+      <segment>
+        <source>Cut the file, to move it with a paste</source>
+      </segment>
+    </unit>
+    <unit id="8056024583727757918">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:61</note>
+      </notes>
+      <segment>
+        <source>Copy the file, to copy it with a paste</source>
+      </segment>
+    </unit>
+    <unit id="8940368473123359942">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:62</note>
+      </notes>
+      <segment>
+        <source>Move the file to the trash</source>
+      </segment>
+    </unit>
+    <unit id="2289096341189954283">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:63</note>
+      </notes>
+      <segment>
+        <source>Delete the file for good</source>
+      </segment>
+    </unit>
+    <unit id="2409815896384012550">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:65</note>
+      </notes>
+      <segment>
+        <source>Rename the file</source>
+      </segment>
+    </unit>
+    <unit id="135805190112615331">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:69</note>
+      </notes>
+      <segment>
+        <source>Pause the slideshow, or play it on</source>
+      </segment>
+    </unit>
+    <unit id="6250996913749422257">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:70</note>
+      </notes>
+      <segment>
+        <source>Show the previous picture</source>
+      </segment>
+    </unit>
+    <unit id="1231466514945099807">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:71</note>
+      </notes>
+      <segment>
+        <source>Show the next picture</source>
+      </segment>
+    </unit>
+    <unit id="5489972402824825305">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:72</note>
+        <note category="location">src/app/library/viewer/slideshow/slideshow.component.html:91,92</note>
+        <note category="location">src/app/library/viewer/viewer-menu.ts:162</note>
+      </notes>
+      <segment>
+        <source>Stop the slideshow</source>
+      </segment>
+    </unit>
+    <unit id="7508572113868993153">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:76</note>
+      </notes>
+      <segment>
+        <source>Play or pause</source>
+      </segment>
+    </unit>
+    <unit id="8985865398448017061">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:77</note>
+      </notes>
+      <segment>
+        <source>Go back a few seconds</source>
+      </segment>
+    </unit>
+    <unit id="3075306356201203506">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:78</note>
+      </notes>
+      <segment>
+        <source>Go forward a few seconds</source>
+      </segment>
+    </unit>
+    <unit id="6105784136320829239">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:79</note>
+      </notes>
+      <segment>
+        <source>Turn the sound off or on</source>
+      </segment>
+    </unit>
+    <unit id="5739816417147270482">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:80</note>
+      </notes>
+      <segment>
+        <source>Play in a loop, or stop looping</source>
+      </segment>
+    </unit>
+    <unit id="1760849920923075242">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:81</note>
+      </notes>
+      <segment>
+        <source>Show the video full screen, or leave full screen</source>
+      </segment>
+    </unit>
+    <unit id="4290091212733037361">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:82</note>
+      </notes>
+      <segment>
+        <source>Save the picture shown as a PNG file</source>
+      </segment>
+    </unit>
+    <unit id="8012915042708509768">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:83</note>
+      </notes>
+      <segment>
+        <source>Turn cinema mode on or off</source>
+      </segment>
+    </unit>
+    <unit id="4007306708872879427">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:84</note>
+      </notes>
+      <segment>
+        <source>Close the list of speeds</source>
+      </segment>
+    </unit>
+    <unit id="5201137377822054982">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:97</note>
+      </notes>
+      <segment>
+        <source>Start editing the file</source>
+      </segment>
+    </unit>
+    <unit id="5037866954170893113">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:98</note>
+      </notes>
+      <segment>
+        <source>Save the file</source>
+      </segment>
+    </unit>
+    <unit id="3211617624664066027">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:99</note>
+      </notes>
+      <segment>
+        <source>Save a copy of the file</source>
+      </segment>
+    </unit>
+    <unit id="7101647233505118890">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:100</note>
+      </notes>
+      <segment>
+        <source>Find a word in the text</source>
+      </segment>
+    </unit>
+    <unit id="9118989778058038337">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:101</note>
+      </notes>
+      <segment>
+        <source>Go to a line</source>
+      </segment>
+    </unit>
+    <unit id="9112773279836460640">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:102</note>
+      </notes>
+      <segment>
+        <source>Go to the next match</source>
+      </segment>
+    </unit>
+    <unit id="4184193983078786877">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:103</note>
+      </notes>
+      <segment>
+        <source>Go to the previous match</source>
+      </segment>
+    </unit>
+    <unit id="6817274028239889157">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:104</note>
+      </notes>
+      <segment>
+        <source>Make the text larger</source>
+      </segment>
+    </unit>
+    <unit id="7913995554781591338">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:105</note>
+      </notes>
+      <segment>
+        <source>Make the text smaller</source>
+      </segment>
+    </unit>
+    <unit id="1858828930307704526">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:106</note>
+      </notes>
+      <segment>
+        <source>Give the text its usual size again</source>
+      </segment>
+    </unit>
+    <unit id="8519697431703749789">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:111</note>
+      </notes>
+      <segment>
+        <source>Save a copy of the picture where you saved the last one</source>
+      </segment>
+    </unit>
+    <unit id="790987586651098060">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:112</note>
+      </notes>
+      <segment>
+        <source>Save over the picture, if you may</source>
+      </segment>
+    </unit>
+    <unit id="3122781425700052092">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:113</note>
+      </notes>
+      <segment>
+        <source>Undo the last edit</source>
+      </segment>
+    </unit>
+    <unit id="9199608925192330846">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:114</note>
+      </notes>
+      <segment>
+        <source>Redo the edit undone</source>
+      </segment>
+    </unit>
+    <unit id="3226571419582598152">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:115</note>
+      </notes>
+      <segment>
+        <source>Crop the picture to the frame</source>
+      </segment>
+    </unit>
+    <unit id="547154979912865864">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:118</note>
+      </notes>
+      <segment>
+        <source>Fit the picture to the window</source>
+      </segment>
+    </unit>
+    <unit id="4342016207703730628">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:119</note>
+      </notes>
+      <segment>
+        <source>Turn the crop&apos;s ratio round</source>
+      </segment>
+    </unit>
+    <unit id="7101441016068102139">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:120</note>
+      </notes>
+      <segment>
+        <source>Take out the shape or the text selected</source>
+      </segment>
+    </unit>
+    <unit id="8255964175150429687">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:124</note>
+      </notes>
+      <segment>
+        <source>Undo your last action</source>
+      </segment>
+    </unit>
+    <unit id="8040531619576536116">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:125</note>
+      </notes>
+      <segment>
+        <source>Open the menu of the item that has the focus</source>
+      </segment>
+    </unit>
+    <unit id="125458657805406279">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:126</note>
+      </notes>
+      <segment>
+        <source>Show the keys that you can use on the page</source>
+      </segment>
+    </unit>
+    <unit id="2276380015527098088">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet-texts.ts:127</note>
+      </notes>
+      <segment>
+        <source>Find a folder, an action or a page of the administration</source>
+      </segment>
+    </unit>
+    <unit id="7005745151564974365">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet.component.html:3,4</note>
+        <note category="location">src/app/library/topbar/main-menu.component.html:171</note>
+      </notes>
+      <segment>
+        <source>Keyboard shortcuts</source>
+      </segment>
+    </unit>
+    <unit id="1413458005013412272">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet.component.html:5,6</note>
+      </notes>
+      <segment>
+        <source>The keys that you can use here. Keys don&apos;t work while you type in a field.</source>
+      </segment>
+    </unit>
+    <unit id="4029649057038200865">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet.component.html:29,30</note>
+        <note category="location">src/app/library/topbar/search-box.component.html:63</note>
+        <note category="location">src/app/library/topbar/search-help.dialog.html:3,4</note>
+      </notes>
+      <segment>
+        <source>Search syntax</source>
+      </segment>
+    </unit>
+    <unit id="4403647351347672600">
+      <notes>
+        <note category="location">src/app/keys/sheet/key-sheet.component.html:31,32</note>
+      </notes>
+      <segment>
+        <source>Keys in the help</source>
+      </segment>
+    </unit>
     <unit id="3849702961755925807">
       <notes>
         <note category="location">src/app/library/connection-problems.ts:27</note>
@@ -18886,16 +19602,6 @@ Space “Holiday photos”
         <source>Open this folder in a tab of its own.</source>
       </segment>
     </unit>
-    <unit id="7955721177907233467">
-      <notes>
-        <note category="location">src/app/library/folder-menu.ts:171</note>
-        <note category="location">src/app/library/viewer/slideshow/slideshow.component.html:1</note>
-        <note category="location">src/app/library/viewer/viewer-menu.ts:170</note>
-      </notes>
-      <segment>
-        <source>Slideshow</source>
-      </segment>
-    </unit>
     <unit id="2667872202900627832">
       <notes>
         <note category="location">src/app/library/folder-menu.ts:174</note>
@@ -19090,7 +19796,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/library/folder-menu.ts:342</note>
         <note category="location">src/app/library/viewer/viewer-menu.ts:97</note>
-        <note category="location">src/app/menus/context-menu.service.ts:143</note>
+        <note category="location">src/app/menus/context-menu.service.ts:141</note>
         <note category="location">src/app/player/player-page.component.ts:169</note>
       </notes>
       <segment>
@@ -19101,7 +19807,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/library/folder-menu.ts:344</note>
         <note category="location">src/app/library/viewer/viewer-menu.ts:99</note>
-        <note category="location">src/app/menus/context-menu.service.ts:145</note>
+        <note category="location">src/app/menus/context-menu.service.ts:143</note>
         <note category="location">src/app/player/player-page.component.ts:171</note>
       </notes>
       <segment>
@@ -19937,7 +20643,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5920291439123170763">
       <notes>
-        <note category="location">src/app/library/marks/file-marks.service.ts:72,73</note>
+        <note category="location">src/app/library/marks/file-marks.service.ts:74,75</note>
       </notes>
       <segment>
         <source>{count, plural, one {# file added to your favourites.} other {# files added to your favourites.}}</source>
@@ -19945,7 +20651,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6411042325654075692">
       <notes>
-        <note category="location">src/app/library/marks/file-marks.service.ts:77,78</note>
+        <note category="location">src/app/library/marks/file-marks.service.ts:79,80</note>
       </notes>
       <segment>
         <source>{count, plural, one {# file taken out of your favourites.} other {# files taken out of your favourites.}}</source>
@@ -19953,7 +20659,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4737997841955228822">
       <notes>
-        <note category="location">src/app/library/marks/file-marks.service.ts:110</note>
+        <note category="location">src/app/library/marks/file-marks.service.ts:112</note>
       </notes>
       <segment>
         <source>Could not save your favourites and ratings: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -21972,14 +22678,6 @@ The search index is updated in the background. This can take a while on large fo
         <source>Selected items</source>
       </segment>
     </unit>
-    <unit id="8841423449064807541">
-      <notes>
-        <note category="location">src/app/library/selection-bar.component.html:8,9</note>
-      </notes>
-      <segment>
-        <source>Clear the selection</source>
-      </segment>
-    </unit>
     <unit id="541658072566717880">
       <notes>
         <note category="location">src/app/library/selection-bar.component.html:10,11</note>
@@ -22379,6 +23077,14 @@ The search index is updated in the background. This can take a while on large fo
         <source>Open the administration: settings, tags, duplicates, tasks, spaces, accounts, your account and more.</source>
       </segment>
     </unit>
+    <unit id="2702853076118505312">
+      <notes>
+        <note category="location">src/app/library/topbar/main-menu.component.html:168</note>
+      </notes>
+      <segment>
+        <source>Command palette…</source>
+      </segment>
+    </unit>
     <unit id="7511633018413962253">
       <notes>
         <note category="location">src/app/library/topbar/main-menu.component.html:176,177</note>
@@ -22564,15 +23270,6 @@ The search index is updated in the background. This can take a while on large fo
         <source>Explain this search</source>
       </segment>
     </unit>
-    <unit id="4029649057038200865">
-      <notes>
-        <note category="location">src/app/library/topbar/search-box.component.html:63</note>
-        <note category="location">src/app/library/topbar/search-help.dialog.html:3,4</note>
-      </notes>
-      <segment>
-        <source>Search syntax</source>
-      </segment>
-    </unit>
     <unit id="1906875439065705004">
       <notes>
         <note category="location">src/app/library/topbar/search-box.component.html:64</note>
@@ -22710,17 +23407,17 @@ The search index is updated in the background. This can take a while on large fo
         <source>The speech-bubble button in the box explains a search in plain words.</source>
       </segment>
     </unit>
-    <unit id="3732970766329022708">
+    <unit id="27522122113743758">
       <notes>
         <note category="location">src/app/library/topbar/search-help.dialog.html:45,46</note>
       </notes>
       <segment>
-        <source>Press <pc id="0" equivStart="START_TAG_KBD" equivEnd="CLOSE_TAG_KBD" type="other" dispStart="&lt;kbd&gt;" dispEnd="&lt;/kbd&gt;">/</pc> to go to the search box, <pc id="1" equivStart="START_TAG_KBD" equivEnd="CLOSE_TAG_KBD" type="other" dispStart="&lt;kbd&gt;" dispEnd="&lt;/kbd&gt;">?</pc> to open this help.</source>
+        <source>Press <pc id="0" equivStart="START_TAG_KBD" equivEnd="CLOSE_TAG_KBD" type="other" dispStart="&lt;kbd&gt;" dispEnd="&lt;/kbd&gt;">/</pc> to go to the search box, and <pc id="1" equivStart="START_TAG_KBD" equivEnd="CLOSE_TAG_KBD" type="other" dispStart="&lt;kbd&gt;" dispEnd="&lt;/kbd&gt;">?</pc> to see every key that you can use.</source>
       </segment>
     </unit>
     <unit id="2515245708037125398">
       <notes>
-        <note category="location">src/app/library/topbar/search-help.dialog.html:46,48</note>
+        <note category="location">src/app/library/topbar/search-help.dialog.html:47,49</note>
       </notes>
       <segment>
         <source>Once an item has the focus (<pc id="0" equivStart="START_TAG_KBD" equivEnd="CLOSE_TAG_KBD" type="other" dispStart="&lt;kbd&gt;" dispEnd="&lt;/kbd&gt;">Tab</pc>), the arrows move between items, <pc id="1" equivStart="START_TAG_KBD" equivEnd="CLOSE_TAG_KBD" type="other" dispStart="&lt;kbd&gt;" dispEnd="&lt;/kbd&gt;">Space</pc> selects, <pc id="2" equivStart="START_TAG_KBD" equivEnd="CLOSE_TAG_KBD" type="other" dispStart="&lt;kbd&gt;" dispEnd="&lt;/kbd&gt;">Shift</pc>+arrows select as they go.</source>
@@ -22728,7 +23425,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7392629679993079238">
       <notes>
-        <note category="location">src/app/library/topbar/search-help.dialog.html:49,53</note>
+        <note category="location">src/app/library/topbar/search-help.dialog.html:50,54</note>
       </notes>
       <segment>
         <source>In a folder, <pc id="0" equivStart="START_TAG_KBD" equivEnd="CLOSE_TAG_KBD" type="other" dispStart="&lt;kbd&gt;" dispEnd="&lt;/kbd&gt;">Shift</pc>+<pc id="1" equivStart="START_TAG_KBD" equivEnd="CLOSE_TAG_KBD" type="other" dispStart="&lt;kbd&gt;" dispEnd="&lt;/kbd&gt;">N</pc> makes a new folder, <pc id="2" equivStart="START_TAG_KBD" equivEnd="CLOSE_TAG_KBD" type="other" dispStart="&lt;kbd&gt;" dispEnd="&lt;/kbd&gt;">F2</pc> renames the item selected and <pc id="3" equivStart="START_TAG_KBD" equivEnd="CLOSE_TAG_KBD" type="other" dispStart="&lt;kbd&gt;" dispEnd="&lt;/kbd&gt;">Delete</pc> deletes the selection (<pc id="4" equivStart="START_TAG_KBD" equivEnd="CLOSE_TAG_KBD" type="other" dispStart="&lt;kbd&gt;" dispEnd="&lt;/kbd&gt;">Shift</pc>+<pc id="5" equivStart="START_TAG_KBD" equivEnd="CLOSE_TAG_KBD" type="other" dispStart="&lt;kbd&gt;" dispEnd="&lt;/kbd&gt;">Delete</pc>: for good). Right-click an item, a folder link or an empty part of the page for its menu, or use an item&apos;s ⋮ button (<pc id="6" equivStart="START_TAG_KBD" equivEnd="CLOSE_TAG_KBD" type="other" dispStart="&lt;kbd&gt;" dispEnd="&lt;/kbd&gt;">Shift</pc>+right-click: the browser&apos;s own menu).</source>
@@ -22736,7 +23433,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3944777890532106558">
       <notes>
-        <note category="location">src/app/library/topbar/search-help.dialog.html:57</note>
+        <note category="location">src/app/library/topbar/search-help.dialog.html:58</note>
       </notes>
       <segment>
         <source>Close this help (Esc).</source>
@@ -23058,20 +23755,28 @@ The search index is updated in the background. This can take a while on large fo
         <source>Search everything in <ph id="0" equiv="place" disp="scopes.location"/>.</source>
       </segment>
     </unit>
-    <unit id="4944057561753398636">
-      <notes>
-        <note category="location">src/app/library/topbar/search-scope.ts:60</note>
-      </notes>
-      <segment>
-        <source>Everywhere</source>
-      </segment>
-    </unit>
     <unit id="476262953223505292">
       <notes>
         <note category="location">src/app/library/topbar/search-scope.ts:62</note>
       </notes>
       <segment>
         <source>Search the library and every connection you use; the results come by place.</source>
+      </segment>
+    </unit>
+    <unit id="1767409028595187003">
+      <notes>
+        <note category="location">src/app/library/topbar/shortcut-entry.directive.ts:18,19</note>
+      </notes>
+      <segment>
+        <source>Find a folder, an action or a page of the administration by its name, and open it. Shortcut: <ph id="0" equiv="key" disp="isMac() ? &apos;⌘K&apos; : &apos;Ctrl+K&apos;"/>.</source>
+      </segment>
+    </unit>
+    <unit id="2830352650737953278">
+      <notes>
+        <note category="location">src/app/library/topbar/shortcut-entry.directive.ts:20</note>
+      </notes>
+      <segment>
+        <source>Show the keys that you can use on this page. Shortcut: ?.</source>
       </segment>
     </unit>
     <unit id="5737287568482767307">
@@ -23245,15 +23950,6 @@ The search index is updated in the background. This can take a while on large fo
         <source>Show the slideshow on the whole screen.</source>
       </segment>
     </unit>
-    <unit id="5489972402824825305">
-      <notes>
-        <note category="location">src/app/library/viewer/slideshow/slideshow.component.html:91,92</note>
-        <note category="location">src/app/library/viewer/viewer-menu.ts:162</note>
-      </notes>
-      <segment>
-        <source>Stop the slideshow</source>
-      </segment>
-    </unit>
     <unit id="6516962422764459573">
       <notes>
         <note category="location">src/app/library/viewer/slideshow/slideshow.component.html:93,94</note>
@@ -23340,14 +24036,6 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>Play the video in a window of its own, from where it is now (W).</source>
-      </segment>
-    </unit>
-    <unit id="6239936537351977310">
-      <notes>
-        <note category="location">src/app/library/viewer/viewer.component.html:5</note>
-      </notes>
-      <segment>
-        <source>Viewer</source>
       </segment>
     </unit>
     <unit id="5052583664131660165">
@@ -25457,14 +26145,6 @@ The search index is updated in the background. This can take a while on large fo
         <source>With 720, videos of 1280×720 and 1000×1000 are HR, and one of 854×480 is LR. The searches r:hr and r:lr use both thresholds, whether the marks are shown or not.</source>
       </segment>
     </unit>
-    <unit id="5968132631442328843">
-      <notes>
-        <note category="location">src/app/settings/tabs/browsing-settings.ts:136</note>
-      </notes>
-      <segment>
-        <source>Results</source>
-      </segment>
-    </unit>
     <unit id="341618940227092764">
       <notes>
         <note category="location">src/app/settings/tabs/browsing-settings.ts:140</note>
@@ -26386,14 +27066,6 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>IINA (macOS)</source>
-      </segment>
-    </unit>
-    <unit id="3739311706692458197">
-      <notes>
-        <note category="location">src/app/settings/tabs/playback-settings.ts:34</note>
-      </notes>
-      <segment>
-        <source>Video player</source>
       </segment>
     </unit>
     <unit id="5233236292277542271">

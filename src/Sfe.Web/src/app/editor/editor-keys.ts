@@ -6,8 +6,8 @@ import { EDITOR_TOOLS, ToolId } from './edits';
 export interface EditorKeyActions {
     /** The picture is loaded: the tools and the zoom can be used. */
     ready(): boolean;
-    /** Ctrl+S: Save over the original when it may be, else (or with Shift) Save a copy. */
-    save(copy: boolean): void;
+    /** Ctrl+S saves a copy; Ctrl+Shift+S (`over`) saves over the original when it may be. */
+    save(over: boolean): void;
     undo(): void;
     redo(): void;
     /** The crop frame leaves part of the picture out: Enter applies it. */
@@ -34,7 +34,7 @@ export function runEditorKey(event: KeyboardEvent, actions: EditorKeyActions): b
     const typing = Boolean(target.matches?.('input, select, textarea, [contenteditable]'));
     const command = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
-    if (pressed(event, EDITOR_KEYS.save) || pressed(event, EDITOR_KEYS.saveCopy)) actions.save(event.shiftKey);
+    if (pressed(event, EDITOR_KEYS.saveCopy) || pressed(event, EDITOR_KEYS.saveOver)) actions.save(event.shiftKey);
     else if (pressed(event, EDITOR_KEYS.redo) && !typing) actions.redo();
     else if (pressed(event, EDITOR_KEYS.undo) && !typing) actions.undo();
     else if (appliesCrop(event, target, actions)) {

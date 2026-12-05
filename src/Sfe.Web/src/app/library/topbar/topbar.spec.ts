@@ -6,6 +6,7 @@ import { ClientConfig } from '../../core/models/config.models';
 import { DirectoryListing, LibraryItem } from '../../core/models/models';
 import { Rights } from '../../core/rights';
 import { ApiMock, fakeConfig, item, LIBRARY, loadConfig, mockApi, settle, testProviders } from '../../../testing/fakes';
+import { Shortcuts } from '../../keys/shortcuts.service';
 import { ContextMenu } from '../../menus/context-menu';
 import { ChangeFeed } from '../change-feed.service';
 import { Dialogs } from '../dialogs.service';
@@ -227,23 +228,37 @@ describe('MainMenuComponent', () => {
         expect(element.querySelector<HTMLElement>('#menu')!.hidden).toBe(true);
     });
 
-    it('offers the scans, the dashboard, library health, administration, help, full screen, sign out', async () => {
+    it('offers the scans, the pages, the help, the keys, full screen and signing out', async () => {
         await create();
 
         expect(
             [...element.querySelectorAll('[role=menuitem]')].map((e) => e.textContent!.trim().split(/\s+/)[0]),
-        ).toEqual(['admin', 'Scan', 'Remove', 'Dashboard', 'Library', 'Administration', 'Help', 'Full', 'Sign']);
+        ).toEqual([
+            'admin',
+            'Scan',
+            'Remove',
+            'Dashboard',
+            'Library',
+            'Administration',
+            'Help',
+            'Command',
+            'Keyboard',
+            'Full',
+            'Sign',
+        ]);
         expect(element.querySelector('.menu-account')!.textContent).toContain('admin');
         expect(element.querySelector('.menu-account small')!.textContent).toBe('Library');
     });
 
-    it('offers a visitor only the dashboard, library health, the help, full screen and signing in', async () => {
+    it('offers a visitor without an account the pages, the help, the keys, full screen and signing in', async () => {
         await create({ rights: [Rights.browse, Rights.viewFiles, Rights.viewTags], user: null, tenants: [] });
 
         expect([...element.querySelectorAll('[role=menuitem]')].map((e) => e.textContent!.trim())).toEqual([
             'Dashboard',
             'Library health',
             'Help',
+            'Command palette…',
+            'Keyboard shortcuts',
             'Full screen',
             'Sign in',
         ]);
@@ -370,6 +385,23 @@ describe('MainMenuComponent', () => {
 
         expect(phoneLink.open).toHaveBeenCalled();
         expect(TestBed.inject(Popovers).open()).toBeNull();
+    });
+
+    it('opens the command palette and the list of keys, closing first', async () => {
+        await create();
+        const shortcuts = TestBed.inject(Shortcuts);
+        TestBed.inject(Popovers).toggle('menu');
+
+        entry('Command palette')!.click();
+        const palette = shortcuts.palette();
+        TestBed.inject(Popovers).toggle('menu');
+        entry('Keyboard shortcuts')!.click();
+
+        expect(palette).toBe(true);
+        expect(shortcuts.sheet()).toBe(true);
+        expect(shortcuts.palette()).toBe(false);
+        expect(TestBed.inject(Popovers).open()).toBeNull();
+        expect(entry('Command palette')!.title).toContain('Ctrl+K');
     });
 
     it('shows the version, with the commit when known', async () => {

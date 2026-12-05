@@ -7,6 +7,13 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Command palette**: press Ctrl+K (⌘K on a Mac), or choose **Command palette…** in the ⋮ menu, and type a few
+  letters. The palette finds your quick links and saved searches, the folders of the files that you opened last, the
+  folders of the index whose names hold your words, the actions that you can use on the selection or the folder, and
+  the pages of the administration. Its last line searches for the words that you typed.
+- **List of keys**: press ? on any page, or choose **Keyboard shortcuts** in the ⋮ menu, to see the keys that you
+  can use there: those of the folder, or of the viewer, the players, the slideshow or the editors when one is open.
+  The new help page **Keyboard and command palette** lists every key.
 - **A name for SFE on your home network**: on an External server that the other devices of your network may open,
   **Give SFE a name on the network** on System › Installation lets phones and computers open SFE at
   `http://sfe.local:<port>` instead of its address. It is off by default, and you can choose the name. SFE answers
@@ -80,6 +87,8 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Changed
 
+- The ? key now opens the list of keys instead of the search syntax. The ? button in the search box still opens
+  the search syntax, and so does **Search syntax** in the list of keys.
 - **Save a copy is the picture editor's main button, and it asks where the copy goes**: in the folder for edited
   pictures or next to the original. The place you chose last comes first, and Ctrl+S saves there without asking.
   **Save** (over the original) is now Ctrl+Shift+S. In the API, `POST /api/v1/editor/images` takes `place`

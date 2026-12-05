@@ -27,7 +27,6 @@ export const LISTING_KEYS = {
     properties: { keys: ['enter'], alt: true, shift: false },
     rename: { keys: ['f2'], alt: 'any' },
     search: { keys: ['/'], alt: 'any' },
-    searchHelp: { keys: ['?'], alt: 'any' },
     parent: { keys: ['backspace'], alt: 'any', or: { keys: ['arrowup'], alt: true } },
     previousFolder: { keys: ['['], alt: 'any' },
     nextFolder: { keys: [']'], alt: 'any' },

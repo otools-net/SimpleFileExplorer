@@ -1,0 +1,113 @@
+/*
+ * The shortcut sheet (its rows are the search syntax's, search-syntax.css) and the command palette. Not imported by
+ * styles.css: their components load it (`styleUrl`, no encapsulation), so it isn't part of the first download.
+ */
+.key-sheet kbd,
+.command-palette-hint kbd {
+    padding: 0 5px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xs);
+    background: var(--surface-2);
+    font: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.key-sheet-group + .key-sheet-group {
+    margin-top: 16px;
+}
+
+.command-palette {
+    width: min(640px, calc(100vw - 32px));
+    max-height: min(70vh, 560px);
+    margin: 12vh auto auto;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+}
+
+.command-palette-card {
+    display: flex;
+    flex-direction: column;
+    max-height: inherit;
+}
+
+.command-palette-box {
+    margin: 10px;
+    padding: 10px 12px;
+    font-size: 16px;
+}
+
+.command-palette-lines {
+    overflow-y: auto;
+    margin: 0;
+    padding: 0 6px 6px;
+    list-style: none;
+    overscroll-behavior: contain;
+}
+
+.command-palette-line {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 36px;
+    padding: 4px 10px;
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+}
+
+.command-palette-line[aria-selected='true'] {
+    background: var(--surface-3);
+}
+
+.command-palette-line svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--text-muted);
+}
+
+.command-palette-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.command-palette-text > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.command-palette-text small,
+.command-palette-empty,
+.command-palette-hint {
+    color: var(--text-muted);
+}
+
+.command-palette-empty {
+    padding: 10px;
+}
+
+.command-palette-hint {
+    margin: 0;
+    padding: 8px 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+}
+
+@media (max-width: 640px) {
+    .command-palette {
+        width: 100vw;
+        max-width: none;
+        margin-top: 0;
+        border-radius: 0 0 var(--radius) var(--radius);
+    }
+
+    .command-palette-hint {
+        display: none;
+    }
+}

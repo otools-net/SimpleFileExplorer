@@ -1,0 +1,32 @@
+<sfe-sheet
+    #sheet
+    heading="Keyboard shortcuts"
+    i18n-heading
+    subtitle="The keys that you can use here. Keys don't work while you type in a field."
+    i18n-subtitle
+    variant="key-sheet"
+    [wide]="true"
+    (closed)="closed()"
+>
+    @for (group of groups; track group.area) {
+        <section class="search-help-section key-sheet-group" [attr.data-area]="group.area">
+            <h3>{{ group.title }}</h3>
+            <dl>
+                @for (row of group.rows; track $index) {
+                    <div class="search-help-row">
+                        <dt>
+                            @for (key of row.keys; track $index) {
+                                <kbd translate="no">{{ key }}</kbd>
+                            }
+                        </dt>
+                        <dd>{{ row.label }}</dd>
+                    </div>
+                }
+            </dl>
+        </section>
+    }
+    @if (searching) {
+        <button sheetFooter type="button" class="button" (click)="openSearchHelp()" i18n>Search syntax</button>
+    }
+    <a sheetFooter class="button" href="help?page=user-guide%2Fkeyboard.md" target="_blank" i18n>Keys in the help</a>
+</sfe-sheet>

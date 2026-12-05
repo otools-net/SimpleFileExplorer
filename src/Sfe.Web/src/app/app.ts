@@ -1,10 +1,13 @@
-import { GLOBAL_KEYS } from './keys/global-keys';
-import { pressed } from './keys/key-binding';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { trackScrollbarWidth } from './core/browser/scrollbar-width';
 import { UndoHistory } from './core/feedback/undo-history';
 import { NewSignInNotices } from './account/new-sign-ins';
+import { GLOBAL_KEYS } from './keys/global-keys';
+import { pressed } from './keys/key-binding';
+import { CommandPaletteComponent } from './keys/palette/command-palette.component';
+import { KeySheetComponent } from './keys/sheet/key-sheet.component';
+import { Shortcuts } from './keys/shortcuts.service';
 import { ContextMenuComponent } from './menus/context-menu';
 import { IconSpriteComponent } from './shared/icon-sprite.component';
 import { ToastsComponent } from './shared/toasts.component';
@@ -15,11 +18,19 @@ const OWN_UNDO =
 
 /**
  * The pages (see app.routes.ts), with the icons they use, the toasts and the context menu (every right click).
- * Ctrl+Z (⌘Z) undoes the tab's latest action that can be (`UndoHistory`), on every page.
+ * Ctrl+Z (⌘Z) undoes the tab's latest action that can be (`UndoHistory`), on every page; `?` opens the shortcut sheet
+ * and Ctrl+K the command palette (`Shortcuts`), both loaded when first opened.
  */
 @Component({
     selector: 'sfe-root',
-    imports: [RouterOutlet, IconSpriteComponent, ToastsComponent, ContextMenuComponent],
+    imports: [
+        RouterOutlet,
+        IconSpriteComponent,
+        ToastsComponent,
+        ContextMenuComponent,
+        KeySheetComponent,
+        CommandPaletteComponent,
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { '(document:keydown)': 'onKeydown($event)' },
     template: `
@@ -27,10 +38,20 @@ const OWN_UNDO =
         <router-outlet />
         <sfe-toasts />
         <sfe-context-menu />
+        <!-- One chunk for both, loaded when the first of them opens. -->
+        @defer (when shortcuts.sheet() || shortcuts.palette()) {
+            @if (shortcuts.sheet()) {
+                <sfe-key-sheet />
+            }
+            @if (shortcuts.palette()) {
+                <sfe-command-palette />
+            }
+        }
     `,
 })
 export class App {
     private readonly undos = inject(UndoHistory);
+    protected readonly shortcuts = inject(Shortcuts);
 
     constructor() {
         inject(DestroyRef).onDestroy(trackScrollbarWidth());
@@ -38,6 +59,10 @@ export class App {
     }
 
     protected onKeydown(event: KeyboardEvent): void {
+        if (this.shortcuts.run(event)) {
+            event.preventDefault();
+            return;
+        }
         if (
             event.defaultPrevented ||
             !pressed(event, GLOBAL_KEYS.undo) ||

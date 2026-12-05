@@ -646,7 +646,7 @@ describe("the listing page's keys", () => {
         expect(open.mock.calls).toEqual([[photo]]);
     });
 
-    it('/ goes to the search box, ? opens the search help', async () => {
+    it('/ goes to the search box, ? is left to the shortcut sheet', async () => {
         await page();
         const help = vi.spyOn(TestBed.inject(Dialogs).searchHelp()!, 'open').mockImplementation(() => {});
         const focus = vi.spyOn(SearchBoxComponent.prototype, 'focus');
@@ -656,8 +656,8 @@ describe("the listing page's keys", () => {
 
         expect(slash.defaultPrevented).toBe(true);
         expect(focus).toHaveBeenCalled();
-        expect(question.defaultPrevented).toBe(true);
-        expect(help).toHaveBeenCalled();
+        expect(question.defaultPrevented).toBe(false);
+        expect(help).not.toHaveBeenCalled();
     });
 
     it('Backspace and Alt+Up open the parent folder, [ and ] the folders beside, not in a search', async () => {

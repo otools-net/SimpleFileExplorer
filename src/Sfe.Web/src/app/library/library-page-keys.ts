@@ -18,7 +18,7 @@ const CLIPBOARD_KEYS: readonly ClipboardKey[] = ['cut', 'copy', 'paste'];
 
 /**
  * The keys of the listing page (LibraryPageComponent), declared in `LISTING_KEYS`: selecting, the clipboard of items,
- * new folder, delete, properties, rename, search and its help, the parent and sibling folders, Escape. Keys typed in
+ * new folder, delete, properties, rename, search, the parent and sibling folders, Escape. Keys typed in
  * a field are left to it.
  */
 @Injectable()
@@ -95,9 +95,9 @@ export class LibraryPageKeys {
      * Ctrl+X and Ctrl+C keep the selection (else the item with the focus) to move or copy, Ctrl+V puts it into the
      * folder listed; the browser's own copy goes on while text is selected. True when handled.
      */
-    private onClipboardKey(key: ClipboardKey): boolean {
+    private onClipboardKey(action: ClipboardKey): boolean {
         const clipboard = this.transfers.clipboard();
-        if (key === 'paste')
+        if (action === 'paste')
             return (
                 clipboard !== null &&
                 this.transfers.canInto(clipboard.kind) &&
@@ -107,7 +107,7 @@ export class LibraryPageKeys {
         const items = this.store.selection().size
             ? this.store.selectedItems()
             : [this.focusedItem()].filter((item): item is LibraryItem => item !== null);
-        return items.length > 0 && this.transfers.keep(key === 'cut' ? 'move' : 'copy', items);
+        return items.length > 0 && this.transfers.keep(action === 'cut' ? 'move' : 'copy', items);
     }
 
     /** Arrows, Home and End (with Shift: selecting the items passed). */
@@ -177,16 +177,13 @@ export class LibraryPageKeys {
         this.dialogs.name()?.rename(item);
     }
 
-    /** The keys of the page: search (/), its help (?), the parent and sibling folders, Escape. */
+    /** The keys of the page: search (/), the parent and sibling folders, Escape. */
     private onPlaceKey(event: KeyboardEvent, focusSearch: () => void): void {
         const { path, q } = this.store.route();
         const siblings = this.store.siblings();
         if (pressed(event, LISTING_KEYS.search)) {
             event.preventDefault();
             focusSearch();
-        } else if (pressed(event, LISTING_KEYS.searchHelp)) {
-            event.preventDefault();
-            this.dialogs.searchHelp()?.open();
         } else if (pressed(event, LISTING_KEYS.parent) && !q && path) {
             event.preventDefault();
             if (!this.store.passesThrough(parentPath(path))) this.store.navigate({ path: parentPath(path) });

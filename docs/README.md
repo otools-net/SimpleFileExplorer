@@ -32,6 +32,7 @@ Everything about installing, using and administering **SFE — Simple File Explo
 | [Library health](user-guide/library-health.md) | Temporary and empty files, media that can't be read, wrong extensions and names, the biggest files |
 | [Tags](user-guide/tags.md) | Tagging files, selections, folders and searches; the tag sidebar |
 | [Scanning](user-guide/scanning.md) | Keeping the index current, removing folders from it |
+| [Keyboard and command palette](user-guide/keyboard.md) | Every key of SFE, the list of keys (**?**) and the command palette (Ctrl+K) |
 | [Help](user-guide/help.md) | These pages inside SFE: the contents, searching them, the **?** of the administration pages |
 
 ## Administration
