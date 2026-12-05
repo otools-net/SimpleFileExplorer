@@ -283,6 +283,22 @@ const scenes = {
         await phone.shot(OUT + 'phone-notifications.png');
         await phone.close();
     },
+    /** The list of keys (?) over a folder, and the command palette (Ctrl+K) finding folders by a word. */
+    async keyboard() {
+        const b = await session();
+        await b.open('?path=Photos%2F2024%20Beach%20trip');
+        await b.key('?', 'Slash', 191, 8);
+        await sleep(800);
+        await b.shot(OUT + 'keyboard-shortcuts.png');
+        await b.key('Escape', 'Escape', 27);
+        await sleep(300);
+        await b.key('k', 'KeyK', 75, 2);
+        await sleep(800);
+        await b.type('photos');
+        await sleep(1500);
+        await b.shot(OUT + 'command-palette.png');
+        await b.close();
+    },
     /** The help: a page with the contents beside it, a search, and the contents on a phone. */
     async help() {
         const b = await session();

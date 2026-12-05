@@ -10,6 +10,7 @@ Code: `ListingStore` (`selection`, `select`, `selectAll`, `selectedItems`, `sele
 - A click on a folder while something is selected toggles it: a **capture** listener on the folder host, because
   `RouterLink` navigates whatever `preventDefault` says; files go through `ItemActions.openFile` → `selectInstead`.
 - Folder select boxes: over a card's pictures like a tile's; over a line's icon (hidden while the box shows).
+- The keys are declared in `library/listing-key-bindings.ts` ([command-palette](command-palette.md)).
 - Keys work only once an item (`sfe-listing [data-path]`) has the focus, so arrows still scroll the page otherwise;
   never inside inputs or dialogs (the viewer and player are dialogs). Up/down pick the nearest item of the next row
   by `getBoundingClientRect`; with no layout (jsdom) they step like left/right.

@@ -67,6 +67,8 @@ The ⋮ button at the top right holds:
 - **Administration** ([the administration page](../administration/README.md)): settings, tags, duplicates, accounts,
   tasks, and **My account** (your settings, password and access tokens);
 - **Help** ([the help](help.md)): these pages, in a new tab;
+- **Command palette…**, which finds a folder, an action or a page of the administration by its name, and
+  **Keyboard shortcuts**, which lists the keys that you can use on the page ([Keyboard](keyboard.md));
 - **Full screen**, which shows the page full screen or leaves it;
 - **Open on your phone…**, which shows a QR code of the page that you are on. Scan it with your phone's camera to
   go on there, at the same folder, search or file. The phone must reach the same address, so the code isn't shown

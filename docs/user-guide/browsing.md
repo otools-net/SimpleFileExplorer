@@ -126,7 +126,8 @@ layout. Hover the number for its meaning.
 - With the keyboard: <kbd>Tab</kbd> to an item (or click one), then the arrow keys move to the item beside, above or
   below it, <kbd>Home</kbd> and <kbd>End</kbd> to the first and last loaded, <kbd>Enter</kbd> opens it,
   <kbd>Space</kbd> selects it and <kbd>Shift</kbd>+arrows select the items passed. Until an item has the focus, the
-  arrows scroll the page as usual.
+  arrows scroll the page as usual. Press <kbd>?</kbd> to see every key that you can use, and <kbd>Ctrl</kbd>+<kbd>K</kbd> to
+  open the [command palette](keyboard.md#command-palette).
 
 ## An order per folder
 

@@ -71,6 +71,7 @@ Listing and getting around:
 | [folder-order](folder-order.md) | an order kept per folder | `FolderOrderService`, `folder-order.service.ts` |
 | [home-folder](home-folder.md) | each account's home folder per space | `HomeFolderService`, `app/library/home-folder/` |
 | [selection-and-keys](selection-and-keys.md) | selection, the selection bar, arrow keys | `ListingStore`, `listing-keys.ts` |
+| [command-palette](command-palette.md) | key registries, the `?` sheet, the Ctrl+K palette | `app/keys/`, `*-key-bindings.ts` |
 | [overflow-menus](overflow-menus.md) | narrow screens: button rows with "⋯", phone layouts | `menus/overflow-row.ts`, `styles/overflow.css` |
 | [context-menu](context-menu.md) | the app's right-click menu | `menus/context-menu.ts`, `ItemMenu`, `FolderMenu` |
 | [theme](theme.md) | light/dark before first paint | `theme-boot.ts`, `ThemeService` |
