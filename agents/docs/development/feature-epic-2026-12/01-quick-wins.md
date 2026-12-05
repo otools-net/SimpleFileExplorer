@@ -167,17 +167,29 @@ Seen in VS Code, Linear, GitHub, Stash, Gmail (behaviour only). Code: `app.ts` (
 (indexing of admin entries), `files/commands/` (`ItemCommands`, the action registry), `menus/`, every
 `*-keys.ts`.
 
-- [ ] **QW6.1 Shortcut registry and `?` sheet.** One registry of keys per area (listing, viewer, video, audio,
+- [x] **QW6.1 Shortcut registry and `?` sheet.** One registry of keys per area (listing, viewer, video, audio,
   editor, text) that the key handlers read their bindings from, so the sheet can't drift; `?` (Shift+/) opens a
   dialog listing the current page's keys, grouped; also in the Help menu. Refactoring the handlers to read the
   registry is its own commit (no behaviour change), then the sheet.
-- [ ] **QW6.2 `Ctrl+K` palette.** One box: folders (quick links, recent folders, then a folder-name lookup through
+- [x] **QW6.2 `Ctrl+K` palette.** One box: folders (quick links, recent folders, then a folder-name lookup through
   the search API limited to folders, debounced), actions from the action registry allowed for the current page and
   selection, admin sections (`admin-search`), and "Search for …" as the last line. Arrow keys, Enter, Esc; a phone
   gets it from the ⋮ menu. Never `Ctrl+K` inside inputs that use it (text editor: check).
-- [ ] **QW6.3 Docs and tests.** Vitest for the registry (every handler's key in it: a test that fails on a binding
+- [x] **QW6.3 Docs and tests.** Vitest for the registry (every handler's key in it: a test that fails on a binding
   not registered), palette results and keys; e2e desktop only; docs page "Keyboard" generated or checked against the
   registry; feature note `command-palette.md`.
+
+Done 2026-12-05 ([command-palette](../../features/command-palette.md); refactorings `0460a2f6`, `5644e5db`): one
+`*-key-bindings.ts` registry per area (`keys`, `mod`, `alt`, `shift`…; Ctrl/Alt refused unless named), handlers call
+`pressed()`; a spec presses every key × 16 modifier mixes, and a source scan forbids `key === '…'` in the others;
+`keyboard.md`'s tables are checked against the registries (`SFE_KEYS_DOCS=write`). `?` now opens the sheet (it was
+the search syntax: Changed in CHANGELOG; the sheet links to it). Ctrl+K (⌘K only on a Mac) never in a textarea,
+contenteditable, `.cm-editor` or an open dialog. Folders found through `*words` path searches (≤ 100, 250 ms): only
+folders with indexed files below. Sheet and palette are one lazy chunk fetched 3 s after start; the first download
+still grew +8.7 kB raw (+3.5 kB gzip), partly from esbuild splitting shared modules. Left: registries for the
+documents' own keys (PDF, EPUB, CSV, JSON, Markdown find), the admin chips, the sidebar's Esc; `viewer-menu.ts` keeps
+a private `VIEWER_KEYS` table of labels not derived from the registry; keys typed before the palette's box has the
+focus reach the page.
 
 ## Fixes found on the way
 
@@ -211,7 +223,8 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   Fixed 2026-12-05 (`d0d33ca9`): `sfe-postgres-tests-<v>-<pid>-<random>` (or `SFE_POSTGRES_CONTAINER`), removed by a
   trap on exit, INT and TERM; a taken name stops the run. Left: `postgres-check/run.sh` still uses a fixed
   `sfe-postgres-check-<v>` and removes it first.
-- [ ] **Initial bundle over its warning** on `edge` before the epic (1.04 MB against 980 kB; 1.07 MB after QW1–QW5):
+- [ ] **`postgres-check/run.sh`** still uses a fixed container name and removes it first (as `tests.sh` did).
+- [ ] **Initial bundle over its warning** on `edge` before the epic (1.04 MB against 980 kB; about 1.08 MB after QW1–QW6):
   [bundle-size](../bundle-size.md) — find what grew, move it to a lazy chunk.
 
 ## Done

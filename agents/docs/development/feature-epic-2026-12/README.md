@@ -78,7 +78,7 @@ the same as B7's "audio cover art" and is done there, not twice.
 
 | File | Done | Left |
 |---|---|---|
-| 01-quick-wins | QW1–QW5 | QW6, fixes found |
+| 01-quick-wins | QW1–QW6 (all six) | fixes found on the way, real-phone checks |
 | 02 to 10 | 0 | everything |
 
 ## Decisions
