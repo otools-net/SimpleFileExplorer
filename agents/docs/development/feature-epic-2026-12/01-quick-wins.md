@@ -76,22 +76,31 @@ Decision (README): per account, own table. Seen in digiKam, Lightroom, Eagle, St
 (behaviour only). Code: `Core/Tagging/` for the pattern of per-file data attached to listings
 (`TagService.AttachIndexDataAsync`, `ItemIndexData`), `Core/Search/`, `app/library/items/`, `viewer-keys.ts`.
 
-- [ ] **QW3.1 Data and API.** `FileMarks` (user, file id of the index, `Favourite` bool, `Rating` 0–5 nullable,
+- [x] **QW3.1 Data and API.** `FileMarks` (user, file id of the index, `Favourite` bool, `Rating` 0–5 nullable,
   `UpdatedAt`) in each space's database, unique (user, file); rows removed with the file and followed through moves
   like tags ([path-moves](../../features/path-moves.md)). `PUT api/me/marks` `{ path, favourite?, rating? }` and a
   batch form for a selection (capped). New right `account.marks` (Administrators and Users; not guests). Listings
   and searches attach the marks of the page's files in one batch query, like tags. Not for connection files at
   first (say so).
-- [ ] **QW3.2 Search terms.** `fav:yes` / `-fav:yes`, `rating:4`, `rating:>=4`, `rating:none`, through
+- [x] **QW3.2 Search terms.** `fav:yes` / `-fav:yes`, `rating:4`, `rating:>=4`, `rating:none`, through
   `SearchQuery.AddFilter` (negatable: [search-terms](../../features/search-terms.md)); the account's marks only.
   A sort "Rating" with keyset cursors ([search-sort](../../features/search-sort.md)) if cheap, else left out.
   Client mirror in `search-explain`. Tests: `SearchCombinationTests` negation test extended.
-- [ ] **QW3.3 Client.** A heart on tiles and list rows (on hover with a mouse, always when set), the item menu's
+- [x] **QW3.3 Client.** A heart on tiles and list rows (on hover with a mouse, always when set), the item menu's
   "Add to favourites", the selection bar; in the viewer, `F`? (check free keys; Lightroom uses `0`–`5` for ratings)
   and `0`–`5`, stars in the viewer's bar. A "Favourites" entry in the sidebar that runs `fav:yes` across the space,
   and a dashboard widget "Favourites".
-- [ ] **QW3.4 Docs and e2e.** Docs page section with screenshots (tile heart, viewer stars); e2e on phones (heart
+- [x] **QW3.4 Docs and e2e.** Docs page section with screenshots (tile heart, viewer stars); e2e on phones (heart
   tap, no conflict with long-press selection); feature note `favourites-and-ratings.md`.
+
+Done 2026-12-05 ([favourites-and-ratings](../../features/favourites-and-ratings.md); migration `FileMarks`, right
+`account.marks` since 20): `FileMarks` (FileId, UserId) in each space's index, cascade with `Files`, a row only
+while it holds a favourite or a rating (1–5; 0 in the API takes it away); `PUT me/marks` and `me/marks/batch` (≤ 1000,
+one refused path fails all); `fav:yes|no`, `rating:N|<op>N|none`, negatable, the asker's marks only (visitors have
+none); no Rating sort (per-account join, no index for a cursor); keys **H** (F is full screen) and 0–5, also in a
+slideshow; phones show only filled hearts and add from the menu or the selection bar; stars hidden ≤ 480 px (Rating ▸
+in ⋮). Left on purpose: marks not kept through trash, missing-file relinks or duplicate merges; rows of deleted
+accounts stay; single-item answers (rename, upload) don't carry marks; connection files can't be marked.
 
 ## QW4. QR code to open SFE on a phone (F9) — S
 
@@ -175,6 +184,8 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   left), `tags.spec.ts:82`, `trickplay.spec.ts:12` on android-small; each passes alone.
   .NET: `TaskRouteTests.TasksCanBeStartedAndAreRecorded` found the run still `Running` (2026-12-05, full suite
   while two agents ran e2e); passes 3/3 alone: its wait for the task's end is too short under load.
+- [ ] **Marks follow restores and relinks** (QW3 left on purpose): a file restored from the trash or relinked
+  as missing comes back without its favourite and rating, unlike its tags.
 - [ ] **Initial bundle over its warning** on `edge` before the epic (1.04 MB against 980 kB):
   [bundle-size](../bundle-size.md) — find what grew, move it to a lazy chunk.
 
