@@ -1,7 +1,8 @@
 # Bundle size (the client's initial download)
 
-Code: `src/Sfe.Web/angular.json` (`budgets`), `app/app.routes.ts`, `app/library/library-page.component.ts`,
-`app/library/listing-dialogs.component.ts`. Tools: [agents/tools/bundle-size/](../../tools/bundle-size/README.md).
+Code: `src/Sfe.Web/angular.json` (`budgets`, `styles`), `app/app.routes.ts`, `app/library/library-page.component.ts`,
+`app/library/listing-dialogs.component.ts`, `app/core/browser/lazy-styles.ts`. Tools:
+[agents/tools/bundle-size/](../../tools/bundle-size/README.md).
 
 - The **initial** budget in `angular.json` warns just above the size the app has (980 kB, error at 1.1 MB): a warning
   means something new went into the first download. Find what with the tools, move it out, or raise the budget on
@@ -9,12 +10,27 @@ Code: `src/Sfe.Web/angular.json` (`budgets`), `app/app.routes.ts`, `app/library/
 - Sizes on 2026-11-26: 944 kB raw, 231 kB gzipped (from 1.08 MB / 253 kB). 2026-11-27: 971 kB after the read-only
   marks (release 2.0 step 4.6: Access section, lock marks, their CSS), 974.5 kB with the help (5.1: `help.css`, the
   menu entry); warning raised from 960 to 980 kB then. The help page itself and the Markdown renderer are lazy: the
-  Api imports `help/help-files.ts` only (importing `help-links.ts` brought 324 kB of markdown-it and DOMPurify). About 380 kB is Angular (core, router,
-  common, platform-browser) and rxjs, 151 kB the global CSS, the rest the listing page and the viewer.
+  Api imports `help/help-files.ts` only (importing `help-links.ts` brought 324 kB of markdown-it and DOMPurify).
+- 2026-12-06: 952 kB raw, 242 kB gzipped, 33 initial files (from 1.08 MB / 271 kB / 39: each feature of the 2026-12
+  epic had added a few kB, 1.04 MB before it). About 380 kB is Angular (core, router, common, platform-browser) and
+  rxjs, 145 kB the global CSS, 43 kB intl-messageformat and its parsers (`core/i18n/icu.ts`), the rest the listing
+  page and the viewer. What grew between two commits: `compare.mjs` ([tools](../../tools/bundle-size/README.md)).
+  The warning stays at 980 kB: ~28 kB of room for the epic's features left, a warning again means look.
+- **Style bundles linked later** (`"inject": false` in angular.json, not in `styles.css`): `reader.css` (27 kB: the
+  text views of formats/ and the help) and `editor.css` (9 kB: the picture editor), through `LazyStyles`. A view waits
+  for its bundle before it shows (`FormatViewLoader`, `ViewPageComponent`, the help route's guard), so it never shows
+  unstyled; the listing dialogs link the editor's. Linked last, a bundle now wins over the partials that followed it
+  at equal specificity: check with `css-overlap.mjs` before moving another one. jsdom loads no style sheet:
+  `testing/setup.ts` reports each link loaded.
 - **Pages other than the listing** are routes with `loadComponent` (`/player` was eager until 2026-11-26).
 - **Listing dialogs** are in `ListingDialogsComponent`, shown in `@defer (on immediate)` by the listing page: a chunk
   of their own fetched right after the first render. Callers open them with `dialogs.x()?.…` and menus read
   `Boolean(dialogs.x())` in `computed`s, so entries appear once the chunk has registered them.
+- **Deferred in the listing page** (`@defer (on immediate)`, fetched right after the first render): the selection
+  bar and the operations panel (with the uploads panel), shown only once something is selected or under way. The
+  search syntax dialog is deferred in the search box (it registers in `Dialogs`; the button and `?` open
+  `dialogs.searchHelp()`). The menus' texts about extracting are in `files/archives/extract-names.ts`: importing them
+  from `extract.dialog.ts` brought the dialog and the folder browser (13 kB) back into the first download.
 - `@defer` only splits components listed **directly** in the deferring component's `imports`: a spread of an array
   from another file (`...LISTING_DIALOGS`, as it was) leaves them in the initial bundle without a word. Wrap them in
   a component and defer that.
@@ -22,9 +38,17 @@ Code: `src/Sfe.Web/angular.json` (`budgets`), `app/app.routes.ts`, `app/library/
   fetched when an audio file is first shown. The viewer reaches it by its template name (`viewChild<…>('audioPlayer')`,
   a type-only use): `viewChild(AudioPlayerComponent)` would import the class and bring it back into the first
   download.
-- **The viewer stays eager** (it costs ~65 kB with `@use-gesture` and the video player): a click on a file opens the
-  viewer only if it is registered (`ItemActions.view`), else the browser follows the link to the raw file; the
-  reveal of a file from a link (`ListingStore`) also opens it at once. Deferring it needs those paths to wait for it.
+- **The video player is deferred inside the viewer** too (2026-12-06, ~38 kB with its menus and the overflow row's
+  `@fluentui/priority-overflow`), reached by `viewChild<…>('videoPlayer')`; `player-trickplay.ts` and
+  `shown-file-menu.ts` import its class as a type only. `ListingDialogsComponent` imports its chunk ahead, so the
+  first video opened finds it loaded.
+- **The viewer stays eager** (~40 kB with `@use-gesture`): a click on a file opens the viewer only if it is registered
+  (`ItemActions.view`), else the browser follows the link to the raw file; the reveal of a file from a link
+  (`ListingStore`) also opens it at once. Deferring it needs those paths to wait for it.
+- Left for later, by size: intl-messageformat (43 kB, every `icu()` text is formatted synchronously: only a smaller
+  formatter of our own would remove it); the search explanation (23 kB: shown at first paint on a search when left
+  open, and `searchName` of the folder menu needs it); the ⋮ menu (17 kB, with 11 kB of `admin-sections*.ts` it reads
+  to know whether to show Administration).
 - Not split, on purpose: the global CSS of the administration pages. `admin.css`, `access.css`, `tasks.css`,
   `settings.css` style classes the listing side uses too (`field-hint`, `settings-intro`, the `?` help, trickplay
   status); the clean ones (`logs.css`, `connections.css`, `access-tokens.css`) are ~8 kB.

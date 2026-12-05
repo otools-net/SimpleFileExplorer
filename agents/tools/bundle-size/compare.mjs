@@ -42,19 +42,21 @@ function grouped(byFile) {
 }
 
 const kB = (n) => `${n >= 0 ? '+' : '-'}${(Math.abs(n) / 1024).toFixed(1).padStart(7)} kB`;
+const mark = (was, is) => (was === undefined ? '  (new)' : is === undefined ? '  (gone)' : '');
 function changes(before, after) {
     return [...new Set([...Object.keys(before), ...Object.keys(after)])]
         .map((k) => [k, (after[k] ?? 0) - (before[k] ?? 0)])
         .filter(([, d]) => d !== 0)
         .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
         .slice(0, top)
-        .map(([k, d]) => `${kB(d)}  ${k}${before[k] === undefined ? '  (new)' : after[k] === undefined ? '  (gone)' : ''}`)
+        .map(([k, d]) => `${kB(d)}  ${k}${mark(before[k], after[k])}`)
         .join('\n');
 }
 
 const before = initialInputs(beforePath);
 const after = initialInputs(afterPath);
 const total = (o) => Object.values(o).reduce((a, b) => a + b, 0);
-console.log(`Initial files ${before.files} -> ${after.files}, inputs ${kB(total(after.byFile) - total(before.byFile))}`);
+const grown = total(after.byFile) - total(before.byFile);
+console.log(`Initial files ${before.files} -> ${after.files}, inputs ${kB(grown)}`);
 console.log(`\n== By package / source folder ==\n${changes(grouped(before.byFile), grouped(after.byFile))}`);
 console.log(`\n== By file ==\n${changes(before.byFile, after.byFile)}`);
