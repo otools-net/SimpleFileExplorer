@@ -165,9 +165,12 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   navigation and video tests; they pass at `--workers=3` and in the quick set. Raise the limit for the e2e server or
   give each worker its own caller. Fixed 2026-12-05 (`ed92a7d0`): `SFE_E2E_CHANGE_FEEDS_PER_CALLER`, read only in
   Development (`ChangeFeedLimit`), set to 200 by the e2e server; production keeps 12. Full suite at 16 workers: 0 × 429.
-- [ ] **Landscape e2e failures** (found 2026-12-05, fail at 2 workers too, so not load): tap targets under 24 px in
+- [x] **Landscape e2e failures** (found 2026-12-05, fail at 2 workers too, so not load): tap targets under 24 px in
   landscape (`audio.spec.ts:43`, `:94`: the volume slider 96×16; `picture-editor.spec.ts:9`, `:67`, `:87`: tool
   buttons 38×22), and `phone-link.spec.ts:8` timing out on landscape (QR code ⋮ entry).
+  Fixed 2026-12-05 (`dcaff7ac`, `0a760bf5`, `25d2c871`): the ⋮ menu has a max height and scrolls (it ended below a
+  360 px screen); the volume slider 32 px high on touch; editor tools `flex: none`, two columns and no status bar on
+  short touch screens. Area specs on all four phone projects passed, twice.
 - [ ] **e2e flakes under load**: `menus.spec.ts:219` (listing scrolled 89 px), `video.spec.ts:138` (full screen not
   left), `tags.spec.ts:82`, `trickplay.spec.ts:12` on android-small; each passes alone.
   .NET: `TaskRouteTests.TasksCanBeStartedAndAreRecorded` found the run still `Running` (2026-12-05, full suite
