@@ -77,8 +77,11 @@ let created = false;
                     <sfe-location-strip />
                     <section sfeLocation></section>
                     <sfe-listing />
-                    <sfe-selection-bar />
-                    <sfe-operations-panel />
+                    <!-- Shown only once something is selected or under way: a chunk fetched right after the page. -->
+                    @defer (on immediate) {
+                        <sfe-selection-bar />
+                        <sfe-operations-panel />
+                    }
                 </main>
             </div>
             <sfe-viewer />
