@@ -29,6 +29,7 @@ Access, accounts, server:
 | [getting-started](getting-started.md) | the overview's getting-started checklist | `GettingStarted`, `admin/getting-started/` |
 | [system-info](system-info.md) | System › About, Playback › Video streams | `api/system/info` |
 | [qr-code](qr-code.md) | QR code to open SFE on a phone (overview card, ⋮ menu) | `LocalNetworkAddresses`, `shared/qr/` |
+| [local-name](local-name.md) | `sfe.local` announced by mDNS, opt-in | `LocalNameAnnouncer`, `MdnsResponder`, `LocalNameGate` |
 | [help](help.md) | help inside the app (`docs/` served) | `HelpDocs`, `HelpEndpoints`, `app/help/` |
 | [client-library](client-library.md) | the C# package `Sfe.Client` | `src/Sfe.Client/`, `tests/Sfe.Client.Tests/` |
 

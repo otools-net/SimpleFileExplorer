@@ -115,6 +115,52 @@
     }
 </fieldset>
 
+@if (localNameOffered()) {
+    <div class="field installation-local-name">
+        @let named = settings().localName!;
+        @if (named.enabled.locked || named.name.locked) {
+            <span class="field-label" i18n>Name on the network</span>
+            <p class="installation-locked"><code>{{ named.enabled.value }}, {{ named.name.value || 'sfe' }}</code><span
+                class="field-hint" i18n>Set by {{ named.enabled.lockedBy || named.name.lockedBy }}.</span></p>
+        } @else {
+            <label class="check">
+                <input
+                    id="installation-announce-name"
+                    type="checkbox"
+                    [checked]="announceName()"
+                    (change)="announceName.set(checkedOf($event))"
+                >
+                <span><ng-container i18n>Give SFE a name on the network</ng-container>
+                    <span class="field-hint" i18n>Phones and computers at home can then open SFE at
+                    {{ localOrigin() }} instead of its address. SFE tells every device on the network that it is
+                    there. This applies when SFE starts again.</span>
+                </span>
+            </label>
+            @if (announceName()) {
+                <div class="installation-local-name-input">
+                    <input
+                        id="installation-local-name"
+                        type="text"
+                        spellcheck="false"
+                        autocapitalize="off"
+                        placeholder="sfe"
+                        aria-label="Name on the network"
+                        i18n-aria-label
+                        [value]="localName()"
+                        (input)="localName.set(valueOf($event))"
+                    ><span translate="no">.local</span>
+                </div>
+            }
+        }
+        @if (localNameState(); as note) {
+            <span class="field-hint installation-local-name-state">{{ note }}</span>
+        }
+        @if (errors()['localName'] || errors()['announceName']; as error) {
+            <span class="field-error">{{ error }}</span>
+        }
+    </div>
+}
+
 @if (httpsOffered()) {
     <div class="field installation-https">
         @if (view.requireHttps!.locked) {

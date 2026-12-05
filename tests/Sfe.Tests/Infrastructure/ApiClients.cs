@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Otools.Net.Sfe.Api.Endpoints.Installing;
 using Otools.Net.Sfe.Api.Endpoints.Sessions;
+using Otools.Net.Sfe.Api.LocalName;
 using Otools.Net.Sfe.Api.Maintenance;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Security.InstallChecks;
@@ -40,6 +41,7 @@ public static class ApiClients
             {
                 services.AddSingleton<IStartupFilter, TestAddressFilter>();
                 services.AddSingleton<IStartupFilter, RateLimiterDisposal>();
+                services.AddSingleton<MdnsNetwork, FakeMdnsNetwork>();
                 if (MemoryProbe.On)
                     services.AddSingleton<IStartupFilter, MemoryProbe.Tracker>();
             });

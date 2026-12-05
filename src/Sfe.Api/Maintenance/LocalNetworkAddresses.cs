@@ -85,7 +85,7 @@ public static class LocalNetworkAddresses
             || (bytes[0] == 192 && bytes[1] == 168);
     }
 
-    private static BindingAddress? Parse(string address)
+    internal static BindingAddress? Parse(string address)
     {
         try
         {
@@ -98,7 +98,7 @@ public static class LocalNetworkAddresses
         }
     }
 
-    private static bool IsWildcard(string host) => host is "*" or "+" or "0.0.0.0" or "[::]" or "::";
+    internal static bool IsWildcard(string host) => host is "*" or "+" or "0.0.0.0" or "[::]" or "::";
 
     private static bool IsLoopback(string host) =>
         host.Equals("localhost", StringComparison.OrdinalIgnoreCase)

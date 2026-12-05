@@ -27,4 +27,5 @@ each file, `topbar.spec.ts`. User docs: `docs/administration/README.md#open-on-y
   server addresses known).
 - **Screenshot** `admin-phone-code.png` (scene `phone`): the docs app is Local on localhost, so the scene rewrites
   `api/v1/config` (mode External) and answers `api/v1/system/addresses` through CDP's Fetch domain.
-- Left for QW4.2: announcing `sfe.local` by mDNS (opt-in).
+- While the name is announced on the local network, the server's addresses end with `http://<name>.local:<port>`
+  ([local-name](local-name.md)).

@@ -97,6 +97,23 @@ signed-in server administrator without the code can't use it, nor can anyone wit
   never sent over plain http, and browsers are told to keep to https. It applies once SFE starts again (the page says
   so); opened over http, the page warns that signing in there will stop working. SFE never turns it on by itself: the
   [exposure check](README.md#exposure-check) proposes it when visitors use https.
+- **Give SFE a name on the network** (`Sfe:LocalName:Enabled`, off by default; External servers that listen on the
+  network): phones and computers at home can then open SFE at `http://sfe.local:<port>` instead of its address. You
+  can choose the name (`Sfe:LocalName:Name`): letters, digits and hyphens, up to 63 of them. SFE answers the questions
+  that devices send on the local network to find a name (mDNS, the way phones and computers find printers at home),
+  and it also tells apps that look for web servers that SFE is there (`_http._tcp`). It applies once SFE starts
+  again. Below the box, the page says what SFE does with the name since it started:
+  - SFE answers only on the network cards that have a private address (`192.168.x.x`, `10.x.x.x`,
+    `172.16.x.x`–`172.31.x.x`) on which SFE listens, and only to devices of the same network. It never answers on a
+    public address.
+  - Every device on the network can then see that SFE is there, so the [exposure check](README.md#exposure-check)
+    mentions the name while it is announced.
+  - If another device already answers for the name, SFE doesn't announce it and writes a warning to the
+    [log](logs.md). Choose another name, then start SFE again.
+  - SFE doesn't announce the name in Local mode, because other devices can't open SFE then, nor when it runs in a
+    container such as Docker, because multicast rarely gets out of a container.
+  - Most phones and computers find names that end in `.local`: Windows 10 and later, macOS, iPhone, Linux with
+    Avahi, and recent Android phones. Some older Android phones don't, so use the address there.
 - **ffmpeg**: **Found** with its path and version, or **Not found**. Type its program or folder, or **Browse** to the
   folder it was unzipped to (its `bin` folder is found too); empty = look for `ffmpeg` on the `PATH`. Saving checks it
   and starts the libraries again with it. The program must be named `ffmpeg` (`ffmpeg.exe` on Windows) and be outside

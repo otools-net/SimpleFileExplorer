@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Endpoints.Installing;
+using Otools.Net.Sfe.Api.LocalName;
 using Otools.Net.Sfe.Api.Maintenance;
 using Otools.Net.Sfe.Api.Security.ExposureChecks;
 using Otools.Net.Sfe.Api.Security.RightChecks;
@@ -28,17 +29,19 @@ public static class SystemEndpoints
     private const string ExposureDescription = """
         Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,
         `links-followed`, `service-local-system`, `old-ffmpeg`, `administrators-without-second-step`,
-        `mail-without-tls`), a `level` (`warning`: to fix, `notice`: worth a look on a server for others), a `detail`
-        (the proxy's public address, the spaces open to guests, the year of ffmpeg's source, the number of
-        administrators, the SMTP server) and the `setting` that changes it. A Local server only reports
-        `unannounced-proxy`. What requests showed (https, plain http from the internet, a proxy that doesn't say so) is
-        kept in memory since the start.
+        `mail-without-tls`, `local-name`), a `level` (`warning`: to fix, `notice`: worth a look on a server for
+        others), a `detail` (the proxy's public address, the spaces open to guests, the year of ffmpeg's source, the
+        number of administrators, the SMTP server, the name announced) and the `setting` that changes it. A Local server
+        only reports `unannounced-proxy`. What requests showed (https, plain http from the internet, a proxy that
+        doesn't say so) is kept in memory since the start.
         """;
 
     private const string AddressesDescription = """
         From the addresses the server listens on (`Urls`): one listening on every address (`http://*:5000`) gives this
         computer's addresses on private networks (10.x, 172.16-31.x, 192.168.x); `thisComputerOnly` is true when it
-        listens on `localhost` only. The client adds the virtual directory. Nothing is given inside a container.
+        listens on `localhost` only. While SFE announces its name on the local network (`Sfe:LocalName:Enabled`),
+        `http://<name>.local:<port>` comes last. The client adds the virtual directory. Nothing is given inside a
+        container.
         """;
 
     /// <summary>Maps the system routes (<c>/system</c>…).</summary>
@@ -89,13 +92,13 @@ public static class SystemEndpoints
         return api;
     }
 
-    private static Ok<NetworkAddresses> GetAddresses(IServer server)
+    private static Ok<NetworkAddresses> GetAddresses(IServer server, LocalNameStatus localName)
     {
         var bound = server.Features.Get<IServerAddressesFeature>()?.Addresses ?? [];
-        var (origins, thisComputerOnly) = LocalNetworkAddresses.Describe(
-            bound,
-            LocalNetworkAddresses.OfThisComputer()
-        );
+        var (origins, thisComputerOnly) = LocalNetworkAddresses.Describe(bound, LocalNetworkAddresses.OfThisComputer());
+        // Last: some phones (older Android) don't look names up by mDNS; the addresses work everywhere.
+        if (localName.Origin is { } named)
+            origins = [.. origins, named];
         return TypedResults.Ok(new NetworkAddresses(origins, thisComputerOnly));
     }
 

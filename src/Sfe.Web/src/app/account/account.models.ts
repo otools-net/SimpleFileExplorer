@@ -32,6 +32,10 @@ export interface InstallationInput {
     ffmpegPath?: string | null;
     mode?: ServerMode | null;
     requireHttps?: boolean | null;
+    /** Announce SFE's name on the local network (after a restart). */
+    announceName?: boolean | null;
+    /** The name announced, without `.local`; empty = `sfe`. */
+    localName?: string | null;
 }
 
 export interface InstallationSaved {

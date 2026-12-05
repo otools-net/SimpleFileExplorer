@@ -156,7 +156,7 @@
           "Installation"
         ],
         "summary": "Saves the library folder, listening address, ffmpeg or the server's mode into the installation file (data/installation.json).",
-        "description": "Needs the token of `CheckInstallationCode` in the `X-SFE-Installation` header. A new folder or ffmpeg\r\nstarts the libraries again at once; a new address applies after a restart (`restartRequired`). Values\r\nset by the server's environment variables or command line cannot be changed here. The mode (`Sfe:Mode`)\r\ngoes from Local to External here, never back once the server has its administrator; Local is only chosen\r\nfrom a browser on the server's own computer.",
+        "description": "Needs the token of `CheckInstallationCode` in the `X-SFE-Installation` header. A new folder or ffmpeg\r\nstarts the libraries again at once; a new address applies after a restart (`restartRequired`). Values\r\nset by the server's environment variables or command line cannot be changed here. The mode (`Sfe:Mode`)\r\ngoes from Local to External here, never back once the server has its administrator; Local is only chosen\r\nfrom a browser on the server's own computer. The name on the local network (`announceName`, `localName`:\r\nletters, digits and hyphens, `.local` left out) applies after a restart; `localName.state` says what the\r\nannouncer does since the start (`off`, `invalidName`, `container`, `localMode`, `noLocalNetwork`, `starting`,\r\n`announced`, `conflict`, `failed`).",
         "operationId": "SaveInstallation",
         "requestBody": {
           "content": {
@@ -9792,7 +9792,7 @@
           "System"
         ],
         "summary": "The addresses phones on the local network may open SFE at, for its QR code.",
-        "description": "From the addresses the server listens on (`Urls`): one listening on every address (`http://*:5000`) gives this\r\ncomputer's addresses on private networks (10.x, 172.16-31.x, 192.168.x); `thisComputerOnly` is true when it\r\nlistens on `localhost` only. The client adds the virtual directory. Nothing is given inside a container.",
+        "description": "From the addresses the server listens on (`Urls`): one listening on every address (`http://*:5000`) gives this\r\ncomputer's addresses on private networks (10.x, 172.16-31.x, 192.168.x); `thisComputerOnly` is true when it\r\nlistens on `localhost` only. While SFE announces its name on the local network (`Sfe:LocalName:Enabled`),\r\n`http://<name>.local:<port>` comes last. The client adds the virtual directory. Nothing is given inside a\r\ncontainer.",
         "operationId": "GetNetworkAddresses",
         "responses": {
           "200": {
@@ -9819,7 +9819,7 @@
           "System"
         ],
         "summary": "What the server knows about how it is exposed to the internet, as items to look at.",
-        "description": "Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,\r\n`links-followed`, `service-local-system`, `old-ffmpeg`, `administrators-without-second-step`,\r\n`mail-without-tls`), a `level` (`warning`: to fix, `notice`: worth a look on a server for others), a `detail`\r\n(the proxy's public address, the spaces open to guests, the year of ffmpeg's source, the number of\r\nadministrators, the SMTP server) and the `setting` that changes it. A Local server only reports\r\n`unannounced-proxy`. What requests showed (https, plain http from the internet, a proxy that doesn't say so) is\r\nkept in memory since the start.",
+        "description": "Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,\r\n`links-followed`, `service-local-system`, `old-ffmpeg`, `administrators-without-second-step`,\r\n`mail-without-tls`, `local-name`), a `level` (`warning`: to fix, `notice`: worth a look on a server for\r\nothers), a `detail` (the proxy's public address, the spaces open to guests, the year of ffmpeg's source, the\r\nnumber of administrators, the SMTP server, the name announced) and the `setting` that changes it. A Local server only reports\r\n`unannounced-proxy`. What requests showed (https, plain http from the internet, a proxy that doesn't say so) is\r\nkept in memory since the start.",
         "operationId": "GetExposure",
         "responses": {
           "200": {
@@ -16920,6 +16920,18 @@
               "null",
               "boolean"
             ]
+          },
+          "announceName": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "localName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -17009,6 +17021,16 @@
               },
               {
                 "$ref": "#/components/schemas/InstallationField"
+              }
+            ]
+          },
+          "localName": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LocalNameView"
               }
             ]
           }
@@ -17470,6 +17492,38 @@
           "descending": {
             "type": "boolean",
             "default": false
+          }
+        }
+      },
+      "LocalNameState": {
+        "enum": [
+          "off",
+          "invalidName",
+          "container",
+          "localMode",
+          "noLocalNetwork",
+          "starting",
+          "announced",
+          "conflict",
+          "failed"
+        ]
+      },
+      "LocalNameView": {
+        "required": [
+          "enabled",
+          "name",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "$ref": "#/components/schemas/InstallationField"
+          },
+          "name": {
+            "$ref": "#/components/schemas/InstallationField"
+          },
+          "state": {
+            "$ref": "#/components/schemas/LocalNameState"
           }
         }
       },

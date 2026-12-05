@@ -3,6 +3,7 @@ using System.Runtime.Versioning;
 using System.Security.Principal;
 using Microsoft.Extensions.Hosting.WindowsServices;
 using Microsoft.Extensions.Options;
+using Otools.Net.Sfe.Api.LocalName;
 using Otools.Net.Sfe.Api.Security.InstallChecks;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections.Outbound;
@@ -24,6 +25,7 @@ public sealed class ExposureCheck(
     IOptionsMonitor<SecurityOptions> security,
     IOptions<SecurityOptions> started,
     UnannouncedProxy unannouncedProxy,
+    LocalNameStatus localName,
     ILogger<ExposureCheck> logger
 )
 {
@@ -56,6 +58,9 @@ public sealed class ExposureCheck(
 
     /// <summary>Mail goes to another computer without TLS.</summary>
     public const string MailWithoutTls = "mail-without-tls";
+
+    /// <summary>SFE announces its name on the local network (mDNS): every device there learns it is here.</summary>
+    public const string LocalNameAnnounced = "local-name";
 
     /// <summary>ffmpeg's source counts as old from this many years before the current one.</summary>
     public const int FfmpegAgeYears = 2;
@@ -147,6 +152,13 @@ public sealed class ExposureCheck(
         if (Volatile.Read(ref _httpsSeen) == 1 && !RequiresHttps)
             items.Add(new ExposureItem(HttpsNotRequired, ExposureLevel.Warning, Setting: RequireHttpsKey));
         items.AddRange(ConfigurationItems());
+        if (localName is { State: LocalNameState.Announced or LocalNameState.Starting, Host: { } host })
+        {
+            items.Add(
+                new ExposureItem(LocalNameAnnounced, ExposureLevel.Notice, host.HostName, LocalNameSettings.EnabledKey)
+            );
+        }
+
         if (OpenToGuests(tenants) is { Length: > 0 } open)
             items.Add(new ExposureItem(Guests, ExposureLevel.Notice, open, "Sfe:Security:AnonymousGuests"));
         if (ffmpegSourceYear is { } source && source <= year - FfmpegAgeYears)

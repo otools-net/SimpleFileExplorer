@@ -3,6 +3,7 @@ import { Api, ApiError } from '../core/api/api.service';
 import { InstallationView, ServerMode } from '../core/models/access.models';
 import { FolderPicker } from '../core/models/models';
 import { InstallationInput, InstallationSaved } from './account.models';
+import { DEFAULT_LOCAL_NAME, localNameNote } from './local-name-texts';
 import { checkedOf, valueOf } from '../shared/events';
 import { FolderPickerComponent } from '../shared/folder-picker.component';
 import { IconComponent } from '../shared/icon.component';
@@ -42,6 +43,8 @@ export class InstallationFormComponent implements OnInit {
     protected readonly ffmpeg = signal('');
     protected readonly pickFfmpeg = signal(false);
     protected readonly requireHttps = signal(false);
+    protected readonly announceName = signal(false);
+    protected readonly localName = signal('');
     /** This page is open over plain http: once https is required, signing in here stops working. */
     protected readonly onHttp = location.protocol === 'http:';
     protected readonly errors = signal<Record<string, string>>({});
@@ -78,6 +81,24 @@ export class InstallationFormComponent implements OnInit {
         () => !!this.settings().requireHttps && this.external() && !this.setup(),
     );
 
+    /**
+     * The name on the local network is offered: an External server that other devices of the network may open,
+     * outside the setup (a Local one answers this computer only).
+     */
+    protected readonly localNameOffered = computed(
+        () => !!this.settings().localName && this.external() && this.network() && !this.setup(),
+    );
+    /** The address that devices would open, e.g. `http://sfe.local:5080`. */
+    protected readonly localOrigin = computed(
+        () => `http://${this.localName().trim().toLowerCase() || DEFAULT_LOCAL_NAME}.local:${this.port()}`,
+    );
+    /** What the announcer does since the start, in a sentence. */
+    protected readonly localNameState = computed(() => {
+        const view = this.settings().localName;
+        const name = view?.name.value || DEFAULT_LOCAL_NAME;
+        return view ? localNameNote(view.state, `http://${name}.local:${this.settings().port}`) : null;
+    });
+
     /** What differs from the server's values; a locked one is never sent. */
     readonly changes = computed<InstallationInput>(() => {
         const view = this.settings();
@@ -96,6 +117,7 @@ export class InstallationFormComponent implements OnInit {
         const https = view.requireHttps;
         if (this.httpsOffered() && https && !https.locked && this.requireHttps() !== isOn(https.value))
             input.requireHttps = this.requireHttps();
+        Object.assign(input, this.localNameChanges());
         return input;
     });
 
@@ -138,6 +160,16 @@ export class InstallationFormComponent implements OnInit {
         }
     }
 
+    /** The name on the local network, when offered, unlocked and changed. */
+    private localNameChanges(): InstallationInput {
+        const view = this.settings().localName;
+        if (!this.localNameOffered() || !view || view.enabled.locked || view.name.locked) return {};
+        const changes: InstallationInput = {};
+        if (this.announceName() !== isOn(view.enabled.value)) changes.announceName = this.announceName();
+        if (this.localName().trim() !== (view.name.value ?? '')) changes.localName = this.localName().trim();
+        return changes;
+    }
+
     private reset(view: InstallationView): void {
         this.root.set(view.root.value);
         this.network.set(view.network);
@@ -145,6 +177,8 @@ export class InstallationFormComponent implements OnInit {
         this.ffmpeg.set(view.ffmpegPath.value ?? '');
         this.pickFfmpeg.set(false);
         this.requireHttps.set(isOn(view.requireHttps?.value ?? null));
+        this.announceName.set(isOn(view.localName?.enabled.value ?? null));
+        this.localName.set(view.localName?.name.value ?? '');
         // Not chosen yet: Local for whoever is on the server's own computer, External for the others.
         this.chosenMode.set(
             view.mode?.value == null ? (view.onThisComputer ? 'local' : 'external') : (view.modeInEffect ?? 'local'),

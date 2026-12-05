@@ -13,9 +13,10 @@ export interface ExposureLine {
 
 /** The items an administration page changes. */
 function pageOf(id: string): ExposureLine['page'] {
-    return id === 'https-not-required'
-        ? { label: $localize`Use https only…`, params: { section: 'system', page: 'installation' } }
-        : null;
+    const installation = { section: 'system', page: 'installation' };
+    if (id === 'https-not-required') return { label: $localize`Use https only…`, params: installation };
+    if (id === 'local-name') return { label: $localize`Name on the network…`, params: installation };
+    return null;
 }
 
 /** The help's page on putting SFE on the internet. */
@@ -52,6 +53,9 @@ second step (My account › Second step at sign-in), or require it of them.`;
         case 'mail-without-tls':
             return $localize`E-mail goes to ${detail}:server: unencrypted: the SMTP password and the reset codes \
 cross the network in clear. Choose an encryption (System › E-mail).`;
+        case 'local-name':
+            return $localize`SFE announces itself on your local network as ${detail}:name:, so every device there \
+can see it. If nobody needs this name, turn it off on the installation page.`;
         case 'old-ffmpeg':
             return $localize`ffmpeg's source dates from ${detail}:year:. Unless the system's updates keep it patched, \
 use a newer build: it reads files people upload.`;

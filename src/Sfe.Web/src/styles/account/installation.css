@@ -58,6 +58,19 @@
     font-family: var(--mono);
     font-size: 12px;
 }
+.installation-local-name-input {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    margin-left: 26px; /* under the checkbox's text */
+}
+.installation-local-name-input input {
+    width: 16em;
+    max-width: 100%;
+    min-width: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+}
 .folder-picker-place .link-button {
     font-weight: 600;
 }

@@ -13,7 +13,8 @@ order, each one overriding the ones before:
 3. `appsettings.{Environment}.json` (e.g. `appsettings.Development.json` with `dotnet run`);
 4. `data/installation.json` (`Sfe:InstallationFile`): what the [setup page](first-start.md#the-setup-page) and
    [Administration › System › Installation](administration/system.md#installation) saved: the library folder
-   (`Sfe:Root`), the listening address (`Urls`), ffmpeg (`Sfe:Thumbnails:FfmpegPath`) and the mode (`Sfe:Mode`).
+   (`Sfe:Root`), the listening address (`Urls`), ffmpeg (`Sfe:Thumbnails:FfmpegPath`), the mode (`Sfe:Mode`), https
+   only (`Sfe:Security:RequireHttps`) and the name on the network (`Sfe:LocalName:*`).
    Written by SFE, not meant to be edited (except `Sfe:Mode`, to go back from External to Local);
 5. environment variables (`Sfe__Root=D:\Media`, `ConnectionStrings__Sfe=...`), then the command line
    (`--Sfe:Root=D:\Media`). A value set here can't be changed from the web: the installation page shows it locked.
@@ -35,6 +36,8 @@ folder and ffmpeg are set here only.
 | Setting | Notes |
 |---|---|
 | `Sfe:Mode` | `Local` (SFE on this computer, for its administrators) or `External` (opened by other people); chosen at the setup, see [Installation](administration/system.md#installation). None set = `Local`; an unknown word counts as `External` |
+| `Sfe:LocalName:Enabled` | Default `false`; `true` announces SFE on the local network as `<name>.local` (mDNS and DNS-SD `_http._tcp`), on an External server that listens on a private address, never in a container. Read at start; also **Give SFE a name on the network** on the [installation page](administration/system.md#installation) |
+| `Sfe:LocalName:Name` | Default `sfe`: the name announced, without `.local`. Letters, digits and hyphens, up to 63 |
 | `Sfe:Root` | The library folder of the first space. `V:` is treated as `V:\`; `/srv/media` or `~/Videos` on Linux |
 | `ConnectionStrings:Sfe` | The first space's index. Add `TrustServerCertificate=True` for SQL Express; PostgreSQL: `Host=…;Database=…;Username=…;Password=…` |
 | `Sfe:Database:Provider` | `SqlServer`, `Sqlite` or `Postgres` (see [Database](#database)) |

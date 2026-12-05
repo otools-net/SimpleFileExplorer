@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.Configuration.CommandLine;
 using Microsoft.Extensions.Configuration.EnvironmentVariables;
 using Microsoft.Extensions.Configuration.Json;
+using Otools.Net.Sfe.Api.LocalName;
 using Otools.Net.Sfe.Api.Security.ExposureChecks;
 using Otools.Net.Sfe.Api.Security.InstallChecks;
 using Otools.Net.Sfe.Core.Files.DiskAccess;
@@ -44,8 +45,23 @@ public sealed partial class InstallationSettings
     /// <summary>Whether requests must come over https.</summary>
     public const string RequireHttpsKey = ExposureCheck.RequireHttpsKey;
 
+    /// <summary>Whether SFE announces its name on the local network.</summary>
+    public const string LocalNameEnabledKey = LocalNameSettings.EnabledKey;
+
+    /// <summary>The name announced, without <c>.local</c>.</summary>
+    public const string LocalNameKey = LocalNameSettings.NameKey;
+
     /// <summary>The keys the file may hold.</summary>
-    public static readonly IReadOnlyList<string> Keys = [RootKey, UrlsKey, FfmpegKey, ModeKey, RequireHttpsKey];
+    public static readonly IReadOnlyList<string> Keys =
+    [
+        RootKey,
+        UrlsKey,
+        FfmpegKey,
+        ModeKey,
+        RequireHttpsKey,
+        LocalNameEnabledKey,
+        LocalNameKey,
+    ];
 
     /// <summary>Kestrel's default when nothing sets <c>Urls</c>.</summary>
     private const string DefaultUrls = "http://localhost:5000";
@@ -53,6 +69,7 @@ public sealed partial class InstallationSettings
     private readonly IConfiguration _configuration;
     private readonly string _startUrls;
     private readonly bool _startRequireHttps; // the cookie's policy and HSTS are set up at start (Program.cs)
+    private readonly string _startLocalName; // the announcer decides once, at start (LocalNameAnnouncer)
     private readonly Lock _lock = new();
 
     /// <summary>The installation settings of the configuration, with the file they are written to.</summary>
@@ -62,6 +79,7 @@ public sealed partial class InstallationSettings
         FilePath = ResolvePath(configuration, environment.ContentRootPath);
         _startUrls = configuration[UrlsKey] ?? DefaultUrls;
         _startRequireHttps = configuration.GetValue<bool>(RequireHttpsKey);
+        _startLocalName = LocalNameNow();
     }
 
     /// <summary>Full path of the file.</summary>
@@ -139,13 +157,22 @@ public sealed partial class InstallationSettings
             ffmpeg,
             found,
             version,
-            !string.Equals(urls.Value, _startUrls, StringComparison.OrdinalIgnoreCase)
-                || _configuration.GetValue<bool>(RequireHttpsKey) != _startRequireHttps,
+            RestartRequired(urls.Value),
             Field(ModeKey),
             ServerModes.InEffect(_configuration),
-            RequireHttps: Field(RequireHttpsKey)
+            RequireHttps: Field(RequireHttpsKey),
+            LocalName: new LocalNameView(Field(LocalNameEnabledKey), Field(LocalNameKey), LocalNameState.Off)
         );
     }
+
+    /// <summary>A value read only at start differs from the start's: the address, https only, the local name.</summary>
+    private bool RestartRequired(string? urls) =>
+        !string.Equals(urls, _startUrls, StringComparison.OrdinalIgnoreCase)
+        || _configuration.GetValue<bool>(RequireHttpsKey) != _startRequireHttps
+        || LocalNameNow() != _startLocalName;
+
+    private string LocalNameNow() =>
+        LocalNameSettings.IsEnabled(_configuration) ? LocalNameSettings.Name(_configuration) : "";
 
     /// <summary>
     /// The value of a key and whether something else decides it: a source after the file, or, on an External server,
@@ -216,6 +243,8 @@ public sealed partial class InstallationSettings
             UrlsKey => "port",
             ModeKey => "mode",
             RequireHttpsKey => "requireHttps",
+            LocalNameEnabledKey => "announceName",
+            LocalNameKey => "localName",
             _ => "ffmpegPath",
         };
 

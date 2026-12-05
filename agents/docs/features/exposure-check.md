@@ -35,5 +35,7 @@ Why: audit 2026-12 B1, B2 ([security-audit-2026-12](../development/security-audi
 - **Log at start** (`LogAtStart`, Program.cs): the configuration items of an External server, as security warnings.
 - **Help link:** `docs/administration/internet.md` ("Putting SFE on the internet", `EXPOSURE_HELP`): the checklist,
   each proxy's block (the same as `agents/tools/proxy-check/`'s configurations: change both), CDN, fail2ban, firewall.
+- **`local-name`** (notice, External only since the name is announced only there): from `LocalNameStatus`, while
+  announced or starting; links to the installation page like `https-not-required` ([local-name](local-name.md)).
 - **Adding an item:** a constant in `ExposureCheck`, its line in `List` (with its level and setting), its sentence in
   `exposure-texts.ts`, the route's description, the user docs' list, a test in `ExposureCheckTests`.

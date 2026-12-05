@@ -23,7 +23,10 @@ Code: `src/Sfe.Api/Maintenance/InstallationSettings.cs`, `Security/InstallChecks
   SFE itself. Read at start (cookie policy, HSTS): `restartRequired` also when it differs from the start's value.
   A security option editable from the web only here, behind the setup code and a signed-in server administrator.
   After the restart a client on plain http no longer sends the cookie (tests sign in over `https://localhost`).
-- Only the allow-list `InstallationSettings.Keys` (library root, `Urls`, ffmpeg path, mode, https only) is writable
+- **Name on the network** (`Sfe:LocalName:Enabled`, `Sfe:LocalName:Name`): offered on External servers listening on
+  the network, outside the setup; read at start ([local-name](local-name.md)).
+- Only the allow-list `InstallationSettings.Keys` (library root, `Urls`, ffmpeg path, mode, https only, local name) is
+  writable
   here, into
   `data/installation.json`, behind the setup code: never as `EditableSettings`
   ([settings-new-key.md](settings-new-key.md)).

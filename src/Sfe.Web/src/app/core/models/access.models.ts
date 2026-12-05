@@ -80,6 +80,31 @@ export interface InstallationView {
      * servers).
      */
     requireHttps?: InstallationField | null;
+    /** The name on the local network (`sfe.local`), and what the announcer does (missing from older servers). */
+    localName?: LocalNameView | null;
+}
+
+/**
+ * What the name announcer does since the server started, or why it doesn't announce the name: off, the name isn't a
+ * DNS label, a container, a Local server, no address of the local network, checking the name, announced, another
+ * device uses the name, the mDNS port can't be used.
+ */
+export type LocalNameState =
+    | 'off'
+    | 'invalidName'
+    | 'container'
+    | 'localMode'
+    | 'noLocalNetwork'
+    | 'starting'
+    | 'announced'
+    | 'conflict'
+    | 'failed';
+
+/** `Sfe:LocalName:Enabled` (`True` / `False` / null) and `Sfe:LocalName:Name` (null = `sfe`), both read at start. */
+export interface LocalNameView {
+    enabled: InstallationField;
+    name: InstallationField;
+    state: LocalNameState;
 }
 
 /** How the server is used: on this computer by its administrators, or by other people over the network. */

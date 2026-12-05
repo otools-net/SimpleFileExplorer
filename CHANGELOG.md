@@ -7,6 +7,12 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **A name for SFE on your home network**: on an External server that the other devices of your network may open,
+  **Give SFE a name on the network** on System › Installation lets phones and computers open SFE at
+  `http://sfe.local:<port>` instead of its address. It is off by default, and you can choose the name. SFE answers
+  only on the private addresses that it listens on, never in Local mode or in a container, and it keeps quiet if
+  another device already uses the name. While the name is announced, the exposure check mentions it and the QR code
+  card offers its address too. Settings `Sfe:LocalName:Enabled` and `Sfe:LocalName:Name`, read at start.
 - **Open SFE on your phone with a QR code**: the administration overview has an **Open on your phone** card with a
   QR code of SFE's address. If you opened SFE at `localhost`, the card offers the server's addresses on your local
   network instead. If a phone can't reach the server, for example because it is in Local mode, the card says why and

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Otools.Net.Sfe.Api.LocalName;
 using Otools.Net.Sfe.Api.Security.ExposureChecks;
 using Otools.Net.Sfe.Api.Security.InstallChecks;
 using Otools.Net.Sfe.Core.Access;
@@ -50,6 +51,25 @@ public sealed class ExposureCheckTests
 
         Assert.IsEmpty(fromHome, "A visitor of the local network isn't the internet");
         CollectionAssert.AreEqual(new[] { ExposureCheck.HttpFromInternet }, Ids(check));
+    }
+
+    [TestMethod]
+    public void ANameAnnouncedOnTheLocalNetworkIsANotice()
+    {
+        var localName = new LocalNameStatus();
+        var check = Check(Safe(), localName: localName);
+        var host = new MdnsHost("photos", "http", 5080, []);
+
+        localName.Set(LocalNameState.Conflict, host);
+        var quiet = Ids(check);
+        localName.Set(LocalNameState.Announced, host);
+        var item = check.List([Closed], null, Year).Single();
+
+        Assert.IsEmpty(quiet, "A name another device took isn't announced");
+        Assert.AreEqual(ExposureCheck.LocalNameAnnounced, item.Id);
+        Assert.AreEqual(ExposureLevel.Notice, item.Level);
+        Assert.AreEqual("photos.local", item.Detail);
+        Assert.AreEqual(LocalNameSettings.EnabledKey, item.Setting);
     }
 
     [TestMethod]
@@ -216,7 +236,8 @@ public sealed class ExposureCheckTests
     private static ExposureCheck Check(
         Dictionary<string, string?> settings,
         Action<SecurityOptions>? configure = null,
-        UnannouncedProxy? proxy = null
+        UnannouncedProxy? proxy = null,
+        LocalNameStatus? localName = null
     )
     {
         var security = new SecurityOptions
@@ -231,6 +252,7 @@ public sealed class ExposureCheckTests
             new Settings(security),
             Options.Create(security),
             proxy ?? new UnannouncedProxy(TimeProvider.System, NullLogger<UnannouncedProxy>.Instance),
+            localName ?? new LocalNameStatus(),
             NullLogger<ExposureCheck>.Instance
         );
     }

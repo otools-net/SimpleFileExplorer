@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Endpoints.Sessions;
+using Otools.Net.Sfe.Api.LocalName;
 using Otools.Net.Sfe.Api.Maintenance;
 using Otools.Net.Sfe.Api.Security.InstallChecks;
 using Otools.Net.Sfe.Api.Security.RightChecks;
@@ -34,7 +35,10 @@ public static class InstallationEndpoints
         starts the libraries again at once; a new address applies after a restart (`restartRequired`). Values
         set by the server's environment variables or command line cannot be changed here. The mode (`Sfe:Mode`)
         goes from Local to External here, never back once the server has its administrator; Local is only chosen
-        from a browser on the server's own computer.
+        from a browser on the server's own computer. The name on the local network (`announceName`, `localName`:
+        letters, digits and hyphens, `.local` left out) applies after a restart; `localName.state` says what the
+        announcer does since the start (`off`, `invalidName`, `container`, `localMode`, `noLocalNetwork`, `starting`,
+        `announced`, `conflict`, `failed`).
         """;
 
     private const string ListServerFoldersDescription =
@@ -184,16 +188,23 @@ public static class InstallationEndpoints
         return TypedResults.Ok(new InstallationSaved(view, view.RestartRequired));
     }
 
-    /// <summary>The settings, with whether this visitor is on the server's own computer.</summary>
+    /// <summary>
+    /// The settings, with whether this visitor is on the server's own computer and what the name announcer does.
+    /// </summary>
     private static async Task<InstallationView> DescribeAsync(
         HttpContext context,
         InstallationSettings settings,
         CancellationToken cancellationToken
-    ) =>
-        await settings.DescribeAsync(cancellationToken) with
+    )
+    {
+        var view = await settings.DescribeAsync(cancellationToken);
+        var localName = context.RequestServices.GetRequiredService<LocalNameStatus>();
+        return view with
         {
             OnThisComputer = LocalVisitor.IsOnThisComputer(context),
+            LocalName = view.LocalName! with { State = localName.State },
         };
+    }
 
     private static async Task<
         Results<Ok<ServerFolders>, ValidationProblem, UnauthorizedHttpResult, ForbidHttpResult>

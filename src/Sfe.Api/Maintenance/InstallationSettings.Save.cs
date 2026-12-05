@@ -1,3 +1,4 @@
+using Otools.Net.Sfe.Api.LocalName;
 using Otools.Net.Sfe.Api.Security.InstallChecks;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Thumbnails;
@@ -13,8 +14,8 @@ public sealed partial class InstallationSettings
     /// would choose the program SFE runs.
     /// </param>
     /// <param name="visitor">Who saves: the mode's rules depend on it.</param>
-    /// <returns>The errors by field (<c>root</c>, <c>port</c>, <c>ffmpegPath</c>, <c>mode</c>), or the keys that
-    /// changed.</returns>
+    /// <returns>The errors by field (<c>root</c>, <c>port</c>, <c>ffmpegPath</c>, <c>mode</c>, <c>localName</c>), or
+    /// the keys that changed.</returns>
     public (Dictionary<string, string[]>? Errors, IReadOnlyList<string> Changed) Save(
         InstallationInput input,
         IReadOnlyList<string> libraryRoots,
@@ -32,6 +33,10 @@ public sealed partial class InstallationSettings
             CheckMode(mode, visitor, checks);
         if (input.RequireHttps is { } https) // never by SFE itself: only its administrator knows the proxy gives https
             checks.Values[RequireHttpsKey] = https.ToString();
+        if (input.AnnounceName is { } announce)
+            checks.Values[LocalNameEnabledKey] = announce.ToString();
+        if (input.LocalName is not null)
+            CheckLocalName(input.LocalName, checks);
         CheckLocks(input.Mode, checks);
 
         if (checks.Errors.Count > 0)
@@ -45,6 +50,9 @@ public sealed partial class InstallationSettings
             Write(checks.Values);
         return (null, changed);
     }
+
+    private const string InvalidLocalName =
+        "Use only letters, digits and hyphens, up to 63 of them, without a hyphen at the start or the end.";
 
     /// <summary>What a save found: the errors by field, the values to write by key.</summary>
     private sealed record SaveChecks(Dictionary<string, string[]> Errors, Dictionary<string, string?> Values);
@@ -69,6 +77,20 @@ public sealed partial class InstallationSettings
             checks.Errors["port"] = ["A port is a number from 1 to 65535."];
         else
             checks.Values[UrlsKey] = $"http://{(network ? "*" : "localhost")}:{port}";
+    }
+
+    /// <summary>The name typed, lower case and without <c>.local</c>; empty = the default name.</summary>
+    private static void CheckLocalName(string typed, SaveChecks checks)
+    {
+        var name = typed.Trim().ToLowerInvariant();
+        if (name.EndsWith(".local", StringComparison.Ordinal))
+            name = name[..^".local".Length];
+        if (name.Length == 0)
+            checks.Values[LocalNameKey] = null;
+        else if (LocalNameSettings.IsValidName(name))
+            checks.Values[LocalNameKey] = name;
+        else
+            checks.Errors["localName"] = [InvalidLocalName];
     }
 
     private static void CheckFfmpeg(string typed, IReadOnlyList<string> libraryRoots, SaveChecks checks)

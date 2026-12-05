@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Api.Endpoints.Sessions;
+using Otools.Net.Sfe.Api.LocalName;
 using Otools.Net.Sfe.Api.Security.BearerAccess;
 using Otools.Net.Sfe.Api.Security.ExposureChecks;
 using Otools.Net.Sfe.Api.Security.InstallChecks;
@@ -77,6 +78,9 @@ public static class SecurityServiceCollectionExtensions
         services.AddSingleton<LocalSetupLink>();
         services.AddSingleton<UnannouncedProxy>();
         services.AddSingleton<ExposureCheck>();
+        services.AddSingleton<LocalNameStatus>();
+        services.TryAddSingleton<MdnsNetwork>();
+        services.AddHostedService<LocalNameAnnouncer>();
         services.AddSingleton<CatalogBuildLimits>();
 
         AddRateLimits(services, security);

@@ -57,6 +57,21 @@ describe('Exposure check', () => {
         expect(link.getAttribute('href')).toBe('/admin?section=system&page=installation');
     });
 
+    it('tells that the name is announced on the local network, and where it is turned off', async () => {
+        const announced = {
+            id: 'local-name',
+            level: 'notice',
+            detail: 'photos.local',
+            setting: 'Sfe:LocalName:Enabled',
+        };
+        await create({ items: [announced] as ExposureReport['items'] });
+
+        expect(text()).toContain('SFE announces itself on your local network as photos.local');
+        const link = element().querySelector<HTMLAnchorElement>('li a')!;
+        expect(link.textContent).toBe('Name on the network…');
+        expect(link.getAttribute('href')).toBe('/admin?section=system&page=installation');
+    });
+
     it('says nothing was found on an External server set up well', async () => {
         await create({ items: [] });
 

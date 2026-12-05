@@ -78,7 +78,9 @@ wrong. What it can find:
   (its source two years old or more), **administrators without a second step at sign-in**
   (`Sfe:Security:RequireSecondStep` requires one), **e-mail sent unencrypted** to an SMTP server on another computer
   (Encryption is None on [System › E-mail](system.md#e-mail): the SMTP password and reset codes cross the network in
-  clear): choices that are fine at home, worth a second look on a server for others.
+  clear), **a name announced on the local network** (**Give SFE a name on the network** on the
+  [Installation](system.md#installation) page): choices that are fine at home, worth a second look on a server for
+  others.
 
 The points about requests (a proxy, http, https) are what SFE saw since it started; the others come from its
 configuration, and are also written to the [security log](logs.md) at start.
@@ -92,7 +94,9 @@ at it to open SFE on the phone. The phone must be on the same network as the com
 
 The code holds the address that you opened SFE at in this browser. If that address is `localhost`, a phone can't use
 it, so the card shows the addresses that the server has on your local network instead (only server administrators
-see them). When there are several, choose the one that your phone can reach: usually the one on your home network.
+see them). When there are several, choose the one that your phone can reach: usually the one on your home network. If SFE
+announces a name on the network ([Installation](system.md#installation)), its address (`http://sfe.local:<port>`)
+comes last in the list.
 The code is drawn in your browser, and nothing is sent to another site.
 
 There is no code in these cases, and the card says why:
