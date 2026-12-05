@@ -1,3 +1,5 @@
+import { GLOBAL_KEYS } from '../keys/global-keys';
+import { pressed } from '../keys/key-binding';
 import { inject, Injectable, signal } from '@angular/core';
 import { copyText } from '../core/copy-path.service';
 import { ToastService } from '../core/feedback/toast.service';
@@ -92,11 +94,7 @@ export class ContextMenu {
 
     /** The ContextMenu key or Shift+F10: the menu of the focused element (or of the page), under it. */
     fromKey(event: KeyboardEvent): void {
-        if (
-            event.key !== 'ContextMenu' &&
-            !(event.key === 'F10' && event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey)
-        )
-            return;
+        if (!pressed(event, GLOBAL_KEYS.menu)) return;
         const focused =
             document.activeElement instanceof HTMLElement && document.activeElement !== document.body
                 ? document.activeElement

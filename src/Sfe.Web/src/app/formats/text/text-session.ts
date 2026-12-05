@@ -1,3 +1,5 @@
+import { pressed } from '../../keys/key-binding';
+import { TEXT_KEYS } from './text-key-bindings';
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { Api, ApiError, editingSession } from '../../core/api/api.service';
 import { ConfigService } from '../../core/config.service';
@@ -302,8 +304,7 @@ export class TextSession {
     /** Ctrl+S anywhere in the view's page (never the browser's "save page"), E to start editing. True when used. */
     handleKey(event: KeyboardEvent): boolean {
         if (event.defaultPrevented || !this.file()) return false;
-        const key = event.key.toLowerCase();
-        if ((event.ctrlKey || event.metaKey) && !event.altKey && key === 's') {
+        if (pressed(event, TEXT_KEYS.save) || pressed(event, TEXT_KEYS.saveCopy)) {
             event.preventDefault();
             if (!this.editing()) return true;
             if (event.shiftKey) {
@@ -314,16 +315,7 @@ export class TextSession {
         const target = event.target as Element | null;
         // The read-only editor takes no typing: E there edits (its find panel's fields do take it).
         const typing = target?.closest?.('input, textarea, select');
-        if (
-            key === 'e' &&
-            !event.ctrlKey &&
-            !event.metaKey &&
-            !event.altKey &&
-            !event.shiftKey &&
-            !typing &&
-            !this.editing() &&
-            this.canEdit()
-        ) {
+        if (pressed(event, TEXT_KEYS.edit) && !typing && !this.editing() && this.canEdit()) {
             event.preventDefault();
             this.startEdit();
             return true;

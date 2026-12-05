@@ -1,3 +1,5 @@
+import { isKeyOf, pressed } from '../keys/key-binding';
+import { EDITOR_KEYS } from './editor-key-bindings';
 import { EDITOR_TOOLS, ToolId } from './edits';
 
 /** What the picture editor's keys do (`ImageEditorDialog`). */
@@ -23,19 +25,19 @@ export interface EditorKeyActions {
 }
 
 /**
- * Runs the editor's shortcut for `event`: Ctrl+S saves, Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes, Enter applies a
- * crop, and alone (not in a field): + − 0 zoom, X turns the crop's ratio round, Delete takes the edit selected out, a
- * tool's letter picks it. Returns whether the key was used; the event is left as it is otherwise.
+ * Runs the editor's shortcut for `event` (`EDITOR_KEYS`): Ctrl+S saves, Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes,
+ * Enter applies a crop, and alone (not in a field): + − 0 zoom, X turns the crop's ratio round, Delete takes the edit
+ * selected out, a tool's letter picks it. Returns whether the key was used; the event is left as it is otherwise.
  */
 export function runEditorKey(event: KeyboardEvent, actions: EditorKeyActions): boolean {
     const target = event.target as Element;
     const typing = Boolean(target.matches?.('input, select, textarea, [contenteditable]'));
     const command = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
-    if (command && key === 's') actions.save(event.shiftKey);
-    else if (command && ((key === 'z' && event.shiftKey) || key === 'y') && !typing) actions.redo();
-    else if (command && key === 'z' && !typing) actions.undo();
-    else if (event.key === 'Enter' && !target.closest?.('button, textarea') && actions.pendingCrop()) {
+    if (pressed(event, EDITOR_KEYS.save) || pressed(event, EDITOR_KEYS.saveCopy)) actions.save(event.shiftKey);
+    else if (pressed(event, EDITOR_KEYS.redo) && !typing) actions.redo();
+    else if (pressed(event, EDITOR_KEYS.undo) && !typing) actions.undo();
+    else if (appliesCrop(event, target, actions)) {
         // In a number field, Enter commits the number first (its change event), then applies.
         (target as HTMLElement).blur?.();
         actions.applyCrop();
@@ -43,16 +45,21 @@ export function runEditorKey(event: KeyboardEvent, actions: EditorKeyActions): b
     return true;
 }
 
+/** Enter applies a pending crop, unless a button or a text field takes it. */
+function appliesCrop(event: KeyboardEvent, target: Element, actions: EditorKeyActions): boolean {
+    return pressed(event, EDITOR_KEYS.applyCrop) && !target.closest?.('button, textarea') && actions.pendingCrop();
+}
+
 /** A key alone: the zoom, the crop's ratio turned round, or a tool picked. */
 function letterKey(key: string, actions: EditorKeyActions): boolean {
-    if (key === '+' || key === '=') actions.zoomIn();
-    else if (key === '-' || key === '−') actions.zoomOut();
-    else if (key === '0') actions.fit();
-    else if (key === 'x' && actions.canFlipAspect()) actions.flipAspect();
-    else if (key === 'delete' || key === 'backspace') return actions.deleteSelected();
+    if (isKeyOf(key, EDITOR_KEYS.zoomIn)) actions.zoomIn();
+    else if (isKeyOf(key, EDITOR_KEYS.zoomOut)) actions.zoomOut();
+    else if (isKeyOf(key, EDITOR_KEYS.fit)) actions.fit();
+    else if (isKeyOf(key, EDITOR_KEYS.flipAspect) && actions.canFlipAspect()) actions.flipAspect();
+    else if (isKeyOf(key, EDITOR_KEYS.deleteEdit)) return actions.deleteSelected();
     else {
         const tool = EDITOR_TOOLS.find((each) => each.key.toLowerCase() === key);
-        if (!tool) return false;
+        if (!tool || !isKeyOf(key, EDITOR_KEYS.tool)) return false;
         actions.useTool(tool.id);
     }
     return true;

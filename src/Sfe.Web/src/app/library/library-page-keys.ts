@@ -6,14 +6,20 @@ import { FileActions } from '../files/commands/file-actions';
 import { FileTransfers } from '../files/transfers/file-transfers';
 import { ItemMenu } from '../files/commands/item-menu';
 import { Dialogs } from './dialogs.service';
-import { focusedListItem, focusItem, listedItems, MOVE_KEYS, neighbour } from './items/listing-keys';
+import { pressed } from '../keys/key-binding';
+import { focusedListItem, focusItem, listedItems, neighbour } from './items/listing-keys';
+import { LISTING_KEYS } from './listing-key-bindings';
 import { ListingStore } from './listing.store';
 import { Popovers } from './topbar/popovers.service';
 
+/** The listing's clipboard keys: Ctrl+X, Ctrl+C, Ctrl+V. */
+type ClipboardKey = 'cut' | 'copy' | 'paste';
+const CLIPBOARD_KEYS: readonly ClipboardKey[] = ['cut', 'copy', 'paste'];
+
 /**
- * The keys of the listing page (LibraryPageComponent): selecting, the clipboard of items, new folder, delete,
- * properties, rename, search and its help, the parent and sibling folders, Escape. Keys typed in a field are left to
- * it.
+ * The keys of the listing page (LibraryPageComponent), declared in `LISTING_KEYS`: selecting, the clipboard of items,
+ * new folder, delete, properties, rename, search and its help, the parent and sibling folders, Escape. Keys typed in
+ * a field are left to it.
  */
 @Injectable()
 export class LibraryPageKeys {
@@ -30,10 +36,9 @@ export class LibraryPageKeys {
         if ((event.target as Element).closest?.('input:not([type="checkbox"]), select, textarea, dialog')) return;
         if (this.selectAllByKey(event) || this.onListingKey(event) || this.clipboardByKey(event)) return;
         if (this.newFolderByKey(event) || event.ctrlKey || event.metaKey) return;
-        if (event.key === 'Delete' && !event.altKey) this.deleteByKey(event);
-        // Properties: Alt+Enter as in Explorer.
-        else if (event.key === 'Enter' && event.altKey && !event.shiftKey) this.propertiesByKey(event);
-        else if (event.key === 'F2') this.renameByKey(event);
+        if (pressed(event, LISTING_KEYS.delete) || pressed(event, LISTING_KEYS.deleteForGood)) this.deleteByKey(event);
+        else if (pressed(event, LISTING_KEYS.properties)) this.propertiesByKey(event);
+        else if (pressed(event, LISTING_KEYS.rename)) this.renameByKey(event);
         else this.onPlaceKey(event, focusSearch);
     }
 
@@ -68,12 +73,12 @@ export class LibraryPageKeys {
         const current = focusedListItem();
         if (!current || event.altKey || (event.target as Element).matches?.('input')) return false;
         const item = this.itemAt(current);
-        if (event.key === ' ' && !event.metaKey && item) {
+        if (pressed(event, LISTING_KEYS.select) && !event.metaKey && item) {
             event.preventDefault();
             this.store.select(item, !this.store.isSelected(item.path));
             return true;
         }
-        if (!MOVE_KEYS.has(event.key) || event.ctrlKey || event.metaKey) return false;
+        if (!this.movesByKey(event)) return false;
         event.preventDefault();
         const next = neighbour(listedItems(), current, event.key);
         if (!next) return true;
@@ -90,19 +95,28 @@ export class LibraryPageKeys {
      * Ctrl+X and Ctrl+C keep the selection (else the item with the focus) to move or copy, Ctrl+V puts it into the
      * folder listed; the browser's own copy goes on while text is selected. True when handled.
      */
-    private onClipboardKey(key: string): boolean {
+    private onClipboardKey(key: ClipboardKey): boolean {
         const clipboard = this.transfers.clipboard();
-        if (key === 'v')
+        if (key === 'paste')
             return (
                 clipboard !== null &&
                 this.transfers.canInto(clipboard.kind) &&
                 this.transfers.paste(this.store.route().path)
             );
-        if ((key !== 'x' && key !== 'c') || String(window.getSelection() ?? '')) return false;
+        if (String(window.getSelection() ?? '')) return false;
         const items = this.store.selection().size
             ? this.store.selectedItems()
             : [this.focusedItem()].filter((item): item is LibraryItem => item !== null);
-        return items.length > 0 && this.transfers.keep(key === 'x' ? 'move' : 'copy', items);
+        return items.length > 0 && this.transfers.keep(key === 'cut' ? 'move' : 'copy', items);
+    }
+
+    /** Arrows, Home and End (with Shift: selecting the items passed). */
+    private movesByKey(event: KeyboardEvent): boolean {
+        return (
+            pressed(event, LISTING_KEYS.move) ||
+            pressed(event, LISTING_KEYS.ends) ||
+            pressed(event, LISTING_KEYS.extend)
+        );
     }
 
     private itemAt(element: HTMLElement): LibraryItem | undefined {
@@ -112,8 +126,7 @@ export class LibraryPageKeys {
 
     /** Ctrl+A selects every item listed; true when done. */
     private selectAllByKey(event: KeyboardEvent): boolean {
-        const ctrl = event.ctrlKey || event.metaKey;
-        if (!ctrl || event.key.toLowerCase() !== 'a' || !this.store.items().length) return false;
+        if (!pressed(event, LISTING_KEYS.selectAll) || !this.store.items().length) return false;
         event.preventDefault();
         this.store.selectAll();
         return true;
@@ -121,15 +134,15 @@ export class LibraryPageKeys {
 
     /** Ctrl+C, Ctrl+X, Ctrl+V (without Alt or Shift): the clipboard of items; true when done. */
     private clipboardByKey(event: KeyboardEvent): boolean {
-        const ctrl = event.ctrlKey || event.metaKey;
-        if (!ctrl || event.altKey || event.shiftKey || !this.onClipboardKey(event.key.toLowerCase())) return false;
+        const key = CLIPBOARD_KEYS.find((name) => pressed(event, LISTING_KEYS[name]));
+        if (!key || !this.onClipboardKey(key)) return false;
         event.preventDefault();
         return true;
     }
 
     /** New folder: Ctrl+Shift+N as in Explorer where the browser leaves it to the page (Chrome keeps it), Shift+N. */
     private newFolderByKey(event: KeyboardEvent): boolean {
-        if (!event.shiftKey || event.altKey || event.key.toLowerCase() !== 'n' || !this.canCreateFolder()) return false;
+        if (!pressed(event, LISTING_KEYS.newFolder) || !this.canCreateFolder()) return false;
         event.preventDefault();
         this.dialogs.name()?.newFolder();
         return true;
@@ -168,21 +181,25 @@ export class LibraryPageKeys {
     private onPlaceKey(event: KeyboardEvent, focusSearch: () => void): void {
         const { path, q } = this.store.route();
         const siblings = this.store.siblings();
-        if (event.key === '/') {
+        if (pressed(event, LISTING_KEYS.search)) {
             event.preventDefault();
             focusSearch();
-        } else if (event.key === '?') {
+        } else if (pressed(event, LISTING_KEYS.searchHelp)) {
             event.preventDefault();
             this.dialogs.searchHelp()?.open();
-        } else if ((event.key === 'Backspace' || (event.altKey && event.key === 'ArrowUp')) && !q && path) {
+        } else if (pressed(event, LISTING_KEYS.parent) && !q && path) {
             event.preventDefault();
             if (!this.store.passesThrough(parentPath(path))) this.store.navigate({ path: parentPath(path) });
-        } else if ((event.key === '[' || event.key === ']') && !q && siblings) {
-            const sibling = event.key === '[' ? siblings.previous : siblings.next;
+        } else if (this.siblingByKey(event) && !q && siblings) {
+            const sibling = pressed(event, LISTING_KEYS.previousFolder) ? siblings.previous : siblings.next;
             if (sibling) this.store.navigate({ path: sibling.path });
-        } else if (event.key === 'Escape') {
+        } else if (pressed(event, LISTING_KEYS.escape)) {
             if (this.popovers.open()) this.popovers.close();
             else this.store.clearSelection();
         }
+    }
+
+    private siblingByKey(event: KeyboardEvent): boolean {
+        return pressed(event, LISTING_KEYS.previousFolder) || pressed(event, LISTING_KEYS.nextFolder);
     }
 }

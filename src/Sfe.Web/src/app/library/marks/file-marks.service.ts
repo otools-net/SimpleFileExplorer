@@ -6,7 +6,9 @@ import { icu } from '../../core/i18n/icu';
 import { LibraryItem } from '../../core/models/models';
 import { Rights } from '../../core/rights';
 import { isPartial } from '../../files/partial-files';
+import { pressed } from '../../keys/key-binding';
 import { ListingStore } from '../listing.store';
+import { VIEWER_KEYS } from '../viewer/viewer-key-bindings';
 import { FileMark, MAX_MARKED_AT_ONCE, MAX_STARS } from './file-mark.models';
 
 /**
@@ -86,10 +88,10 @@ other {# files taken out of your favourites.}}`,
      * False when the key isn't one of them, or the file can't be marked.
      */
     runKey(event: KeyboardEvent, item: LibraryItem): boolean {
-        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || !this.canMark(item)) return false;
-        const key = event.key.toLowerCase();
-        if (key === 'h') void this.toggleFavourite(item);
-        else if (/^[0-5]$/.test(key)) void this.change([item], { rating: Number(key) });
+        if (!this.canMark(item)) return false;
+        if (pressed(event, VIEWER_KEYS.favourite)) void this.toggleFavourite(item);
+        else if (pressed(event, VIEWER_KEYS.rate) || pressed(event, VIEWER_KEYS.unrate))
+            void this.change([item], { rating: Number(event.key) });
         else return false;
         return true;
     }

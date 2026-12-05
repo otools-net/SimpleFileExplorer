@@ -10,10 +10,12 @@ import {
     signal,
     untracked,
 } from '@angular/core';
+import { pressed } from '../../../keys/key-binding';
 import { ControlsVisibility } from '../../../player/controls-visibility';
 import { IconComponent } from '../../../shared/icon.component';
 import { Slideshow } from './slideshow';
 import { SlideshowHost } from './slideshow-host';
+import { SLIDESHOW_KEYS } from './slideshow-key-bindings';
 import { SLIDESHOW_INTERVALS, SlideshowSettings } from './slideshow-settings';
 
 /** What a press on the stage leaves alone: the player's controls, messages and their links, buttons. */
@@ -82,13 +84,12 @@ export class SlideshowComponent implements OnInit {
         this.controls.show();
     }
 
-    /** The slideshow's keys; false when `event` isn't one of them. */
+    /** The slideshow's keys (`SLIDESHOW_KEYS`); false when `event` isn't one of them. */
     handleKey(event: KeyboardEvent): boolean {
-        if (event.ctrlKey || event.metaKey || event.altKey) return false;
-        const key = event.key.toLowerCase();
-        if (key === ' ') this.toggle();
-        else if (key === 'arrowleft' || key === 'arrowright') this.step(key === 'arrowleft' ? -1 : 1);
-        else if (key === 'escape' || key === 'p') this.host().stop();
+        if (pressed(event, SLIDESHOW_KEYS.pause)) this.toggle();
+        else if (pressed(event, SLIDESHOW_KEYS.previous)) this.step(-1);
+        else if (pressed(event, SLIDESHOW_KEYS.next)) this.step(1);
+        else if (pressed(event, SLIDESHOW_KEYS.stop)) this.host().stop();
         else return false;
         this.showControls();
         return true;

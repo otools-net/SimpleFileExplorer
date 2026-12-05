@@ -1,3 +1,5 @@
+import { GLOBAL_KEYS } from './keys/global-keys';
+import { pressed } from './keys/key-binding';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { trackScrollbarWidth } from './core/browser/scrollbar-width';
@@ -38,10 +40,7 @@ export class App {
     protected onKeydown(event: KeyboardEvent): void {
         if (
             event.defaultPrevented ||
-            !(event.ctrlKey || event.metaKey) ||
-            event.altKey ||
-            event.shiftKey ||
-            event.key.toLowerCase() !== 'z' ||
+            !pressed(event, GLOBAL_KEYS.undo) ||
             (event.target as Element | null)?.closest?.(OWN_UNDO)
         )
             return;

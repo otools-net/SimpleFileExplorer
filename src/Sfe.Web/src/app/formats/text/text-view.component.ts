@@ -1,3 +1,5 @@
+import { pressed } from '../../keys/key-binding';
+import { TEXT_KEYS } from './text-key-bindings';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -255,12 +257,11 @@ export class TextViewComponent {
      */
     protected onWindowKeydown(event: KeyboardEvent): void {
         if (this.session.handleKey(event)) return;
-        if (event.defaultPrevented || !this.editor || !(event.ctrlKey || event.metaKey) || event.shiftKey) return;
-        const key = event.key.toLowerCase();
-        if (key === 'f' && !event.altKey) {
+        if (event.defaultPrevented || !this.editor) return;
+        if (pressed(event, TEXT_KEYS.find)) {
             event.preventDefault();
             this.editor.find();
-        } else if (key === 'g' && event.altKey) {
+        } else if (pressed(event, TEXT_KEYS.goToLine)) {
             event.preventDefault();
             this.editor.goToLine();
         }

@@ -3,8 +3,6 @@
  * after, up and down to the nearest item of the row above or below (in a grid of tiles of any width), Home and End.
  */
 
-export const MOVE_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End']);
-
 /** The listed items (folders, tiles, rows) in page order. */
 export function listedItems(): HTMLElement[] {
     return [...document.querySelectorAll<HTMLElement>('sfe-listing [data-path]')];
