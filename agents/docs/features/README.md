@@ -91,6 +91,7 @@ Index, search, tags:
 | [search-explain](search-explain.md) | live wording of the query | `library/search-explain/` |
 | [search-history](search-history.md) | last searches per browser | `search-history.service.ts` |
 | [tags](tags.md) | tag model, tag dialogs, picker | `Core/Tagging/`, `app/tags/` |
+| [favourites-and-ratings](favourites-and-ratings.md) | each account's favourites and stars, `fav:` / `rating:` | `FileMarkService`, `MarkFilter`, `library/marks/` |
 | [scope-tagging](scope-tagging.md) | tagging a whole folder or search | `ScopeTagger`, `ScopeTagsDialog` |
 | [default-tags](default-tags.md) | default tags of folders | `FolderDefaultTags`, `DirectoryIndexer.NewEntry` |
 | [missing-files](missing-files.md) | missing tagged files, relink | `Core/FileTracking/` |

@@ -27,6 +27,7 @@ Search only finds indexed files: **Scan this folder** in the ⋮ menu brings the
 | `*holiday 2020` | match the whole path instead of the file name |
 | `t:beach`, `t:"science fiction"` | tagged with it, or with a tag inheriting from it |
 | `special:untagged` | files without tags |
+| `fav:yes`, `rating:4`, `rating:>=4`, `rating:none` | your [favourites](browsing.md#favourites-and-ratings), the files you gave 4 stars, 4 stars or more, no rating |
 | `-t:work`, `-e:jpg` | a `-` before any term finds the files that term doesn't |
 
 Search is case-insensitive. Every term, its units and the fine print are in the

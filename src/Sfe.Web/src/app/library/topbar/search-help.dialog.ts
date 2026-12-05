@@ -68,6 +68,16 @@ whole search.`,
         ],
     },
     {
+        title: $localize`Favourites and ratings`,
+        rows: [
+            { examples: ['fav:yes'], meaning: $localize`Your favourite files.` },
+            {
+                examples: ['rating:4', 'rating:>=4', 'rating:none'],
+                meaning: $localize`Files that you gave 4 stars, at least 4 stars, or no rating.`,
+            },
+        ],
+    },
+    {
         title: $localize`Leaving out`,
         rows: [
             {

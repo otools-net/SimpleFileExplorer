@@ -12,11 +12,14 @@ tags. Hidden tags such as **Archived** are shown here too.
 
 ## Buttons and keys
 
-The top right of the viewer holds three buttons: **Tags**, **⋮** (more actions) and **×** (close).
+The top right of the viewer holds a heart and five stars (see [Favourites and ratings](#favourites-and-ratings)), then
+three buttons: **Tags**, **⋮** (more actions) and **×** (close).
 
 | Button | Key | |
 |---|---|---|
 | ‹ / › at the sides | ← / →, mouse wheel down / up, a swipe | Previous / next file of the listing that the viewer shows, skipping the others (the wheel works anywhere but over the video controls and in a text) |
+| Heart | H | Adds the file to your [favourites](browsing.md#favourites-and-ratings), or takes it out |
+| Stars | 1 to 5, 0 | Gives the file that many stars; 0, or a click on the stars that it has, takes the rating away |
 | Tags | T | The file's [tags](tags.md) |
 | ⋮ | | The menu below |
 | × | Esc, the phone's Back | Back to the listing, scrolled where you were (a click or a tap around the file leaves the viewer open) |
@@ -56,6 +59,19 @@ viewer closes.
 
 Photos larger than **Large image size** ([Thumbnails](../administration/thumbnails.md)) are shown through their
 thumbnail, in the viewer as in the listings.
+
+## Favourites and ratings
+
+![The heart and the stars in the viewer's top bar](../images/viewer-rating.png)
+
+The heart and the five stars in the top bar show whether the file shown is one of your
+[favourites](browsing.md#favourites-and-ratings), and how many stars you gave it. Click the heart, or press H, to add
+the file to your favourites or to take it out. Click a star, or press a key from 1 to 5, to give the file that many
+stars. Press 0, or click the last star that is lit, to take the rating away. The keys work during a slideshow too.
+
+On a narrow phone the stars don't fit in the bar: choose **Rating ▸** in the **⋮** menu instead. The heart, the
+stars and the keys only show for the files of the library, when your account keeps favourites (right
+`account.marks`).
 
 ## Actual size
 

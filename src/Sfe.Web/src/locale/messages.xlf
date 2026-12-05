@@ -22527,9 +22527,33 @@ The search index is updated in the background. This can take a while on large fo
         <source>Files without tags.</source>
       </segment>
     </unit>
-    <unit id="5456442343773803369">
+    <unit id="6331555016451330312">
       <notes>
         <note category="location">src/app/library/topbar/search-help.dialog.ts:71</note>
+      </notes>
+      <segment>
+        <source>Favourites and ratings</source>
+      </segment>
+    </unit>
+    <unit id="9182404106503368720">
+      <notes>
+        <note category="location">src/app/library/topbar/search-help.dialog.ts:73</note>
+      </notes>
+      <segment>
+        <source>Your favourite files.</source>
+      </segment>
+    </unit>
+    <unit id="2869620187474572840">
+      <notes>
+        <note category="location">src/app/library/topbar/search-help.dialog.ts:76</note>
+      </notes>
+      <segment>
+        <source>Files that you gave 4 stars, at least 4 stars, or no rating.</source>
+      </segment>
+    </unit>
+    <unit id="5456442343773803369">
+      <notes>
+        <note category="location">src/app/library/topbar/search-help.dialog.ts:81</note>
       </notes>
       <segment>
         <source>Leaving out</source>
@@ -22537,7 +22561,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4787132204243253789">
       <notes>
-        <note category="location">src/app/library/topbar/search-help.dialog.ts:75</note>
+        <note category="location">src/app/library/topbar/search-help.dialog.ts:85</note>
       </notes>
       <segment>
         <source>A - before any term finds the files it doesn’t.</source>

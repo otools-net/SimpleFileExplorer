@@ -24,6 +24,8 @@ side, one under the other on a phone.
   any more show faded.
 - **Saved searches**: the searches that you [saved in your quick links](search.md#saving-a-search), each with the
   number of files that it finds. A search opens its results.
+- **Favourites**: the first ten of your [favourite files](#favourites-and-ratings), sorted by folder. Each file
+  opens as a quick link does. **See all … in the library** opens the search of all your favourites.
 - **Recent files**: the last ten files of the space you opened (in the viewer or a tab of their own), newest first,
   with when. Each opens as a quick link does; one moved or renamed in SFE follows, one deleted shows faded.
   **Forget** empties the list (the files stay). SFE keeps your last 50, for your account only (right
@@ -230,6 +232,31 @@ the sidebar shows no Home. Each account has its own, in each space; visitors wit
 - SFE never makes a home folder: one not made yet, or moved or deleted since, shows faded, and clicking it says so.
   A folder renamed or moved in SFE stays your home folder under its new name.
 - Home folders are folders of the space, not of a [connection](../administration/connections.md).
+
+## Favourites and ratings
+
+![Hearts on the favourites, and the empty heart of the photo under the mouse](../images/favourites-tiles.png)
+
+You can mark files as your favourites, and you can give them a rating of one to five stars. Each account has its own
+favourites and ratings, so the people who share a space don't see each other's. Visitors without an account have
+none (right `account.marks`).
+
+- To add a file to your favourites, click the heart on its picture or on its row. The heart shows when the mouse is
+  over the file, and it stays filled on your favourites. Click a filled heart to take the file out of your
+  favourites. On a phone, only the filled hearts show: add a file with **Add to favourites** in its
+  [menu](managing-files.md#the-item-menu).
+- **Add to favourites** and **Remove from favourites** are in the menu of a file, and **Favourites** is in the
+  selection bar when files are selected. Folders can't be favourites.
+- **Rating ▸** in the menu of a file gives it one to five stars, or **No rating**. In the [viewer](viewer.md#favourites-and-ratings),
+  the stars in its top bar and the keys 0 to 5 do the same.
+- **Favourites**, under Home in the sidebar, searches the whole library for your favourites. The
+  [dashboard](#dashboard) has a **Favourites** card too.
+- The search finds them: `fav:yes` finds your favourites, `rating:4` the files with four stars, `rating:>=4` those
+  with four or five, and `rating:none` the files that you didn't rate. A `-` before these terms finds the other files
+  ([search syntax](../reference/search-syntax.md#favourites-and-ratings)).
+- A file keeps its heart and its stars when you rename it or move it in SFE. When the file is deleted, or when a
+  scan no longer finds it, its heart and its stars go with it.
+- Only the files of the library can be marked, not the files of a [connection](../administration/connections.md).
 
 ## Folder pictures
 
