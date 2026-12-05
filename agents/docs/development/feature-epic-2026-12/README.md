@@ -87,6 +87,8 @@ the same as B7's "audio cover art" and is done there, not twice.
   `epic-*` branches); pushing still needs the owner's word.
 - 2026-12-04 (coordinator): favourites and ratings are **per account**, in their own table, not tags (a tag is
   shared by the space; a favourite is personal). A space-wide rating is left for later. **Replaced 2026-12-05.**
+- 2026-12-05 (owner): commits not pushed may be undone. Used for unreleased migrations and changelog lines (made
+  again in place rather than fixed by later ones); merged history is kept when later work builds on it.
 - 2026-12-05 (owner, option D of five weighed): **favourites personal, ratings shared**. The heart stays per account
   (`FileMarks`, favourites only), made as durable as tags; the rating becomes one value per file (`Files.Rating`),
   sortable and ready for photo metadata (D7). The built-in shared **Favorite** tag stays; texts call the heart

@@ -113,10 +113,13 @@ the space (a column on `Files`). Nothing of QW3 is released (not pushed), so its
 change without a migration path for them.
 
 - [ ] **QW3.5 Shared rating on `Files`.** (One migration: not beside another schema step.)
-  - Data: `Files.Rating` (`int?`, 1–5) with an index for sorting; `FileMarks` loses `Rating` (edit the unreleased
-    `FileMarks` migration so it creates favourites only; the new column in a migration after `FileHealthFlags`;
-    both snapshots; SQLite adds the nullable column at start: check `DatabaseSchema`). `FileMark` row exists only
-    while `Favourite` is true.
+  - Data: `Files.Rating` (`int?`, 1–5) with an index for sorting; `FileMarks` loses `Rating`. **No new migration**
+    (owner, 2026-12-05: unpushed commits may be undone): the unreleased `FileMarks` migration is made again so it
+    creates the favourites-only table **and** `Files.Rating` with its index (remove and regenerate the unreleased
+    `FileMarks` and `FileHealthFlags` migrations in order on both providers, or edit them with their designers and
+    the snapshots; `EveryMigrationOfBothContextsAppliesToAnEmptyDatabase` and the PostgreSQL migration tests must
+    pass). SQLite adds the nullable column at start (check `DatabaseSchema`). A `FileMark` row exists only while
+    `Favourite` is true.
   - Right: a space right for rating (e.g. `files.rate`, Members, Write, like `tags.assign`); `account.marks` stays
     for the personal favourite (rename it `account.favourites` while it is unreleased, if the catalogue allows).
   - API: favourites and ratings apart (e.g. `PUT me/favourites` + batch, and `PUT files/rating` + batch); browse and
@@ -142,6 +145,7 @@ change without a migration path for them.
     docs and the search help say the tag is shared and `fav:` is yours. Glossary line in `ui-texts.md`. No change to
     the tag itself.
   - Tests (missing-file relink, trash restore, duplicate merge keep favourites; account cleanup), docs, feature note.
+  - Its tables also go into the unreleased `FileMarks` migration (made again), not a new one, while nothing is pushed.
 
 ## QW4. QR code to open SFE on a phone (F9) — S
 
