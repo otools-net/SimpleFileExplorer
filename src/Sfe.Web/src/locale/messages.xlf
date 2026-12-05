@@ -5991,7 +5991,7 @@ Space “Holiday photos”
     <unit id="186236568870281953">
       <notes>
         <note category="location">src/app/admin/admin-sections-access-server.ts:96</note>
-        <note category="location">src/app/settings/tabs/library-settings.ts:134</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:135</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:14</note>
       </notes>
       <segment>
@@ -6586,7 +6586,7 @@ Space “Holiday photos”
         <note category="location">src/app/library/topbar/search-box.component.ts:73</note>
         <note category="location">src/app/library/topbar/search-help.dialog.ts:61</note>
         <note category="location">src/app/library/viewer/viewer.component.html:42</note>
-        <note category="location">src/app/settings/tabs/library-settings.ts:100</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:101</note>
         <note category="location">src/app/tags/file-tags.dialog.html:1</note>
         <note category="location">src/app/tags/file-tags.dialog.ts:40</note>
         <note category="location">src/app/tags/files-tags.dialog.html:1</note>
@@ -6649,7 +6649,7 @@ Space “Holiday photos”
     <unit id="3587873128318078848">
       <notes>
         <note category="location">src/app/admin/admin-sections-library-media.ts:111</note>
-        <note category="location">src/app/settings/tabs/library-settings.ts:14</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:15</note>
       </notes>
       <segment>
         <source>Duplicates</source>
@@ -6666,7 +6666,7 @@ Space “Holiday photos”
     <unit id="8714539619500735356">
       <notes>
         <note category="location">src/app/admin/admin-sections-library-media.ts:117</note>
-        <note category="location">src/app/settings/tabs/library-settings.ts:48</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:49</note>
         <note category="location">src/app/tasks/tasks.ts:14</note>
       </notes>
       <segment>
@@ -11110,6 +11110,14 @@ Space “Holiday photos”
         <source>Could not download <ph id="0" equiv="items" disp="itemCount(allowed.length)"/>: <ph id="1" equiv="reason" disp="error as Error).message"/></source>
       </segment>
     </unit>
+    <unit id="7922062263389538075">
+      <notes>
+        <note category="location">src/app/files/archives/extract-names.ts:18,19</note>
+      </notes>
+      <segment>
+        <source>{count, plural, one {Extract the archive here, in the background, into a new folder named after it.} other {Extract the # archives here, in the background, each into a new folder named after it.}}</source>
+      </segment>
+    </unit>
     <unit id="6822346304481501479">
       <notes>
         <note category="location">src/app/files/archives/extract.dialog.html:1</note>
@@ -11196,14 +11204,6 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>You may not extract archives into this folder. Open another.</source>
-      </segment>
-    </unit>
-    <unit id="7922062263389538075">
-      <notes>
-        <note category="location">src/app/files/archives/extract.dialog.ts:132,134</note>
-      </notes>
-      <segment>
-        <source>{count, plural, one {Extract the archive here, in the background, into a new folder named after it.} other {Extract the # archives here, in the background, each into a new folder named after it.}}</source>
       </segment>
     </unit>
     <unit id="3052210908898646100">
@@ -11583,7 +11583,7 @@ Space “Holiday photos”
     <unit id="8408671376508447504">
       <notes>
         <note category="location">src/app/files/commands/opening-commands.ts:45</note>
-        <note category="location">src/app/formats/view-page.component.ts:61</note>
+        <note category="location">src/app/formats/view-page.component.ts:63</note>
         <note category="location">src/app/library/folder-link-menu.ts:70</note>
         <note category="location">src/app/library/items/item-parts.ts:176</note>
       </notes>
@@ -12445,7 +12445,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/files/deleting/trash-texts.ts:69</note>
         <note category="location">src/app/files/uploads/upload-texts.ts:118</note>
-        <note category="location">src/app/formats/view-page.component.ts:61</note>
+        <note category="location">src/app/formats/view-page.component.ts:63</note>
       </notes>
       <segment>
         <source>Open the top of the library.</source>
@@ -15115,7 +15115,7 @@ Space “Holiday photos”
     <unit id="127205157250570730">
       <notes>
         <note category="location">src/app/formats/archive/archive-texts.ts:70</note>
-        <note category="location">src/app/library/viewer/viewer.component.html:181,182</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:185,186</note>
       </notes>
       <segment>
         <source>Previous file</source>
@@ -15132,7 +15132,7 @@ Space “Holiday photos”
     <unit id="4270149703754176648">
       <notes>
         <note category="location">src/app/formats/archive/archive-texts.ts:72</note>
-        <note category="location">src/app/library/viewer/viewer.component.html:191,192</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:195,196</note>
       </notes>
       <segment>
         <source>Next file</source>
@@ -15221,7 +15221,7 @@ Space “Holiday photos”
     <unit id="884956141061978479">
       <notes>
         <note category="location">src/app/formats/archive/archive-texts.ts:99</note>
-        <note category="location">src/app/library/viewer/viewer.component.html:170,171</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:174,175</note>
       </notes>
       <segment>
         <source>Could not load the viewer of this file. Reload the page to try again.</source>
@@ -23306,7 +23306,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7033543874915157281">
       <notes>
-        <note category="location">src/app/library/topbar/search-box.component.html:81,82</note>
+        <note category="location">src/app/library/topbar/search-box.component.html:84,85</note>
         <note category="location">src/app/library/topbar/search-history-menu.ts:24</note>
       </notes>
       <segment>
@@ -23315,7 +23315,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9010587734461769631">
       <notes>
-        <note category="location">src/app/library/topbar/search-box.component.html:90,91</note>
+        <note category="location">src/app/library/topbar/search-box.component.html:93,94</note>
       </notes>
       <segment>
         <source>Remove from the search history</source>
@@ -23323,7 +23323,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8142321421267963696">
       <notes>
-        <note category="location">src/app/library/topbar/search-box.component.html:91</note>
+        <note category="location">src/app/library/topbar/search-box.component.html:94</note>
       </notes>
       <segment>
         <source>Remove this search from the search history.</source>
@@ -23355,7 +23355,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8643994316468643307">
       <notes>
-        <note category="location">src/app/library/topbar/search-box.component.ts:197</note>
+        <note category="location">src/app/library/topbar/search-box.component.ts:202</note>
       </notes>
       <segment>
         <source>No tag matches “<ph id="0" equiv="text" disp="term.text"/>”.</source>
@@ -23363,7 +23363,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="669379202478188871">
       <notes>
-        <note category="location">src/app/library/topbar/search-box.component.ts:197</note>
+        <note category="location">src/app/library/topbar/search-box.component.ts:202</note>
       </notes>
       <segment>
         <source>No tags yet.</source>
@@ -23856,7 +23856,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="3982403428275430291">
       <notes>
         <note category="location">src/app/library/topbar/topbar.component.ts:34,35</note>
-        <note category="location">src/app/settings/tabs/library-settings.ts:103</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:104</note>
         <note category="description">the panel of quick links and tags</note>
       </notes>
       <segment>
@@ -24131,7 +24131,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5623605280326151930">
       <notes>
-        <note category="location">src/app/library/viewer/viewer.component.html:183,184</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:187,188</note>
       </notes>
       <segment>
         <source>Show the previous file (← or the wheel up).</source>
@@ -24139,7 +24139,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1307653467362637812">
       <notes>
-        <note category="location">src/app/library/viewer/viewer.component.html:193,194</note>
+        <note category="location">src/app/library/viewer/viewer.component.html:197,198</note>
       </notes>
       <segment>
         <source>Show the next file (→ or the wheel down).</source>
@@ -26549,7 +26549,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8422981901048193868">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:10,11</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:10</note>
       </notes>
       <segment>
         <source>Find identical files in the library, and keep the tags, ratings and favourites of files that are moved, renamed, or whose drive was missing during a scan. Both work from the index: scan folders to keep it up to date.</source>
@@ -26557,7 +26557,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6937015734563033379">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:15</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:16</note>
       </notes>
       <segment>
         <source>Files with the same size and fingerprint are taken as identical. This needs fingerprints (Scanning › Indexing › Fingerprint files).</source>
@@ -26565,7 +26565,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="909867296041992825">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:20</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:21</note>
       </notes>
       <segment>
         <source>Smallest file (KB)</source>
@@ -26573,7 +26573,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1196434357217248479">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:24</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:25</note>
       </notes>
       <segment>
         <source>Smaller files are left out, as libraries hold many identical tiny files. 0 compares every file.</source>
@@ -26581,7 +26581,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4799105805600631381">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:29</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:30</note>
       </notes>
       <segment>
         <source>Groups per page</source>
@@ -26589,7 +26589,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2718931396272733014">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:33</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:34</note>
       </notes>
       <segment>
         <source>Groups of identical files loaded at a time; “Load more” shows the next ones.</source>
@@ -26597,7 +26597,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3738399065873689813">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:37</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:38</note>
       </notes>
       <segment>
         <source>Allow deleting copies</source>
@@ -26605,7 +26605,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8858875931088152019">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:39</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:40</note>
       </notes>
       <segment>
         <source>Adds a Remove button to each copy: the file goes to the trash and its tags are added to a copy you keep.</source>
@@ -26613,7 +26613,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3631204926275241801">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:41</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:42</note>
       </notes>
       <segment>
         <source>The two files are compared byte for byte first, so an identical copy always stays. Only groups with the right “Remove duplicates” can remove copies; with “Always delete permanently” (File management), they are deleted for good.</source>
@@ -26621,7 +26621,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5867298964461076870">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:49,50</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:50,51</note>
       </notes>
       <segment>
         <source>Videos showing the same pictures in other files (another resolution, quality or format, trimmed) are found from fingerprints made with their trickplay: turn trickplay on for the folders to compare.</source>
@@ -26629,7 +26629,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7563027960549659114">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:54</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:55</note>
       </notes>
       <segment>
         <source>Smallest match (%)</source>
@@ -26637,7 +26637,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4934544017361721189">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:58</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:59</note>
       </notes>
       <segment>
         <source>The share of frames two videos must have in common, out of the longer one. Applies from the next comparison.</source>
@@ -26645,7 +26645,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4632589009729673908">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:60</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:61</note>
       </notes>
       <segment>
         <source>A copy at another resolution is near 100%, and a copy cut by a tenth near 90%.</source>
@@ -26653,7 +26653,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="109909122766590340">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:66</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:67</note>
       </notes>
       <segment>
         <source>Moved and renamed files</source>
@@ -26661,7 +26661,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8870249758117082127">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:70</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:71</note>
       </notes>
       <segment>
         <source>Keep the tags, ratings and favourites of moved files</source>
@@ -26669,7 +26669,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2142665340269933805">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:72,73</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:73,74</note>
       </notes>
       <segment>
         <source>When a scan no longer finds a file with tags, a rating or favourites, SFE remembers them and moves them over when the file is found again. Off: the file loses them.</source>
@@ -26677,7 +26677,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2107895198438192028">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:74</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:75</note>
       </notes>
       <segment>
         <source>The file is found again when a scan indexes the same file somewhere else: moved, renamed, or back on its drive.</source>
@@ -26685,7 +26685,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4396014716976906733">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:79</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:80</note>
       </notes>
       <segment>
         <source>Recognise files without a fingerprint by name</source>
@@ -26693,7 +26693,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1166412884559386567">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:81</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:82</note>
       </notes>
       <segment>
         <source>Files indexed without a fingerprint are matched on their name, size and date modified: a move is recognised, a rename is not.</source>
@@ -26701,7 +26701,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="53872301715920481">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:86</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:87</note>
       </notes>
       <segment>
         <source>Remember missing files for (days)</source>
@@ -26709,7 +26709,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6422803748310178759">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:90</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:91</note>
       </notes>
       <segment>
         <source>Missing files not found again in that time are forgotten, with their tags, rating and favourites. 0: until found or forgotten by hand.</source>
@@ -26717,7 +26717,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2898060314972143163">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:107</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:108</note>
       </notes>
       <segment>
         <source>Tags per sidebar section</source>
@@ -26725,7 +26725,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7994651215861371476">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:111</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:112</note>
       </notes>
       <segment>
         <source>How many tags each section of the sidebar shows.</source>
@@ -26733,7 +26733,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3115956182731447643">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:115</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:116</note>
       </notes>
       <segment>
         <source>Show “Most popular”</source>
@@ -26741,7 +26741,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8010239762053198642">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:117</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:118</note>
       </notes>
       <segment>
         <source>Lists the tags on the most files in the sidebar.</source>
@@ -26749,7 +26749,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="51683049063689419">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:121</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:122</note>
       </notes>
       <segment>
         <source>Show “Last searched”</source>
@@ -26757,7 +26757,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6551212748848243929">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:123</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:124</note>
       </notes>
       <segment>
         <source>Lists the tags you last searched for in the sidebar, while tag history is on.</source>
@@ -26765,7 +26765,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4996304002146338366">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:127</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:128</note>
       </notes>
       <segment>
         <source>Show “I feel lucky”</source>
@@ -26773,7 +26773,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3386829662636315754">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:129</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:130</note>
       </notes>
       <segment>
         <source>Lists random tags that the other sections don&apos;t show, for a surprise.</source>
@@ -26781,7 +26781,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5305326899836714713">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:139</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:140</note>
       </notes>
       <segment>
         <source>Remember tag history</source>
@@ -26789,7 +26789,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2539074578884620980">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:141</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:142</note>
       </notes>
       <segment>
         <source>Records the tags you search for and the tags of the files you open, for the sidebar&apos;s “Last searched” and “Last viewed” lists.</source>
@@ -26797,7 +26797,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3527708090893814229">
       <notes>
-        <note category="location">src/app/settings/tabs/library-settings.ts:143,144</note>
+        <note category="location">src/app/settings/tabs/library-settings.ts:144,145</note>
       </notes>
       <segment>
         <source>Off: nothing new is recorded, and those lists are hidden. “Last searched” shows only when switched on under Sidebar; searches are recorded while it is hidden, so its list is ready then.</source>
@@ -32182,7 +32182,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="718411893583164885">
       <notes>
-        <note category="location">src/app/tracking/missing-panel.component.ts:85</note>
+        <note category="location">src/app/tracking/missing-panel.component.ts:86</note>
       </notes>
       <segment>
         <source>The tags of “<ph id="0" equiv="name" disp="item.name"/>” moved to “<ph id="1" equiv="path" disp="path"/>”.</source>
@@ -32190,7 +32190,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2298273846189787998">
       <notes>
-        <note category="location">src/app/tracking/missing-panel.component.ts:91</note>
+        <note category="location">src/app/tracking/missing-panel.component.ts:92</note>
       </notes>
       <segment>
         <source>This file was already relinked or forgotten.</source>
@@ -32198,7 +32198,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1893948070283412226">
       <notes>
-        <note category="location">src/app/tracking/missing-panel.component.ts:92</note>
+        <note category="location">src/app/tracking/missing-panel.component.ts:93</note>
       </notes>
       <segment>
         <source>Could not relink “<ph id="0" equiv="name" disp="item.name"/>”: <ph id="1" equiv="reason" disp="error as Error).message"/></source>
@@ -32206,7 +32206,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2492887692711345150">
       <notes>
-        <note category="location">src/app/tracking/missing-panel.component.ts:101,102</note>
+        <note category="location">src/app/tracking/missing-panel.component.ts:102,103</note>
       </notes>
       <segment>
         <source>Which file gets the tags of “<ph id="0" equiv="name" disp="item.name"/>”? Type its path from the top of the library.</source>
@@ -32214,7 +32214,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7592976013192420510">
       <notes>
-        <note category="location">src/app/tracking/missing-panel.component.ts:108</note>
+        <note category="location">src/app/tracking/missing-panel.component.ts:109</note>
       </notes>
       <segment>
         <source>Forget “<ph id="0" equiv="name" disp="item.name"/>” and its tags?</source>
@@ -32222,7 +32222,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6963837713479278121">
       <notes>
-        <note category="location">src/app/tracking/missing-panel.component.ts:115</note>
+        <note category="location">src/app/tracking/missing-panel.component.ts:116</note>
       </notes>
       <segment>
         <source>Could not forget “<ph id="0" equiv="name" disp="item.name"/>”: <ph id="1" equiv="reason" disp="reason"/></source>
@@ -32230,7 +32230,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2138706993619992702">
       <notes>
-        <note category="location">src/app/tracking/missing-panel.component.ts:131,132</note>
+        <note category="location">src/app/tracking/missing-panel.component.ts:132,133</note>
       </notes>
       <segment>
         <source>{relinked, plural, one {# file relinked;} other {# files relinked;}} {remaining, plural, one {# file still missing.} other {# files still missing.}}</source>
@@ -32238,7 +32238,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3699861551374669605">
       <notes>
-        <note category="location">src/app/tracking/missing-panel.component.ts:135</note>
+        <note category="location">src/app/tracking/missing-panel.component.ts:136</note>
       </notes>
       <segment>
         <source>No missing file has a single likely new place.</source>
@@ -32246,7 +32246,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1231766292460711645">
       <notes>
-        <note category="location">src/app/tracking/missing-panel.component.ts:138</note>
+        <note category="location">src/app/tracking/missing-panel.component.ts:139</note>
       </notes>
       <segment>
         <source>Could not relink the missing files: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -32254,7 +32254,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3516805296522155661">
       <notes>
-        <note category="location">src/app/tracking/missing-panel.component.ts:145,146</note>
+        <note category="location">src/app/tracking/missing-panel.component.ts:146,147</note>
       </notes>
       <segment>
         <source>{count, plural, one {Forget the missing file and its tags?} other {Forget all # missing files and their tags?}}</source>
@@ -32262,7 +32262,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="832460193156645772">
       <notes>
-        <note category="location">src/app/tracking/missing-panel.component.ts:153</note>
+        <note category="location">src/app/tracking/missing-panel.component.ts:154</note>
       </notes>
       <segment>
         <source>Could not forget the missing files: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
