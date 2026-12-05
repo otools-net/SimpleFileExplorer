@@ -112,7 +112,7 @@ chose: **the heart stays personal** (`FileMarks`, favourites only), **the rating
 the space (a column on `Files`). Nothing of QW3 is released (not pushed), so its migration, right and routes can still
 change without a migration path for them.
 
-- [ ] **QW3.5 Shared rating on `Files`.** (One migration: not beside another schema step.)
+- [x] **QW3.5 Shared rating on `Files`.** (One migration: not beside another schema step.)
   - Data: `Files.Rating` (`int?`, 1–5) with an index for sorting; `FileMarks` loses `Rating`. **No new migration**
     (owner, 2026-12-05: unpushed commits may be undone): the unreleased `FileMarks` migration is made again so it
     creates the favourites-only table **and** `Files.Rating` with its index (remove and regenerate the unreleased
@@ -132,6 +132,18 @@ change without a migration path for them.
     those who can only see); the keys 0–5 unchanged; texts say the rating is the space's, the heart yours.
   - Tests, docs (browsing, viewer, search syntax, rights, upgrading), CHANGELOG lines rewritten (QW3's are not released:
     edit them rather than add "changed" lines), feature note.
+  Done 2026-12-05 (`cc0a4eb8`…`dfa1ce59`): `Files.Rating` (1–5, `IX_Files_Rating`); a `FileMarks` row now **is**
+  a favourite (`FileId`, `UserId`, `UpdatedAt`; the `Favourite` column dropped); rights `account.favourites` (renamed
+  from `account.marks`) and `files.rate` (Members, Write; since 20); routes `PUT me/favourites[/batch]` and
+  `PUT file-ratings[/batch]` (≤ 1000); the rating rides with the index data, so single-item answers carry it;
+  **Rating** sort for searches (rated by stars then path, then unrated by path; cursor `{stars}/{path}`), the
+  search SQL baselines rewritten; durability: `MissingFileRecorder` keeps files with tags **or** a rating
+  (`MissingFiles.Rating`), the trash keeps `TrashEntries.Ratings` (JSON path → stars) given back to files without
+  one, a duplicate merge or relink gives a rating only to a copy that has none. Migrations made again (snapshots
+  taken back from before QW3, `FileMarks` then `FileHealthFlags` regenerated on both providers). Traps:
+  `rewrap-comments.mjs src tests` also rewraps `Sfe.Client/Generated` (run `generate.mjs` after); the SQL Server
+  search-SQL baseline needs `sqllocaldb start MSSQLLocalDB` first. Left: e2e `favourites.spec.ts:25` on iphone
+  sometimes fails with `NG0750` (a deferred chunk not loaded during a reload): check on `edge`.
 - [ ] **QW3.6 Personal favourites that last, and one meaning of "favourite".** After QW3.5. (Migration: tables for
   kept favourites.)
   - Keep `FileMarks` favourites where tags are kept: a file with favourites but no tags is recorded as missing too
@@ -139,7 +151,9 @@ change without a migration path for them.
     trashed files keep them (e.g. `TrashFavourites`: entry, path, user) restored back; a duplicate merge gives the
     kept copy the favourites of the removed ones.
   - Rows of a deleted account removed (a cleanup when an account is deleted, or in a scheduled task).
-  - Single-item answers (rename, upload, properties) carry `favourite` and `rating`, so a renamed tile keeps its heart.
+  - Single-item answers (rename, upload, properties) carry `favourite` (the rating already rides with the index data).
+  - The missing-files texts say "tagged files": a missing file kept only for its rating or favourites needs wording
+    that fits (Administration › Duplicates & moves, `tracking.missing`).
   - The two favourites: the built-in **Favorite** tag stays (installs may use it; it can be renamed by users). The
     heart's texts say **My favourites** / "Add to my favourites", the sidebar entry and dashboard card too; the tag
     docs and the search help say the tag is shared and `fav:` is yours. Glossary line in `ui-texts.md`. No change to
