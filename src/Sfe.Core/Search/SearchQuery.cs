@@ -30,6 +30,9 @@ namespace Otools.Net.Sfe.Core.Search;
 /// inheriting from it (TagStudio's tag search). <c>special:untagged</c> finds files without tags.</item>
 /// <item><c>fav:yes</c> / <c>fav:no</c>, <c>rating:4</c>, <c>rating:&gt;=4</c>, <c>rating:none</c> find the searching
 /// account's favourites and ratings (<see cref="MarkFilter"/>, <see cref="SearchMarkTerms"/>).</item>
+/// <item><c>health:temp</c>, <c>health:badext</c>, <c>health:broken</c>, <c>health:name</c> find temporary files,
+/// content that doesn't match its extension, unreadable media and names other systems refuse
+/// (<see cref="HealthFilter"/>, <see cref="SearchHealthTerms"/>).</item>
 /// <item>double quotes keep spaces and commas in a term: <c>t:"Science Fiction"</c>. In tag names, <c>_</c> also
 /// stands for a space.</item>
 /// </list>
@@ -209,6 +212,7 @@ public sealed record SearchQuery(bool MatchFullPath, IReadOnlyList<SearchGroup> 
         public List<ResolutionLevel> Levels { get; } = [];
         public List<ItemKind> Kinds { get; } = [];
         public List<MarkFilter> Marks { get; } = [];
+        public List<HealthFilter> Health { get; } = [];
 
         public SearchGroup ToGroup(
             List<string> include,
@@ -219,6 +223,7 @@ public sealed record SearchQuery(bool MatchFullPath, IReadOnlyList<SearchGroup> 
             new(include, exclude, Sizes, Extensions, tags, Dimensions, excludedFilters, Durations, Levels, Kinds)
             {
                 Marks = Marks,
+                Health = Health,
             };
     }
 
@@ -235,11 +240,12 @@ public sealed record SearchQuery(bool MatchFullPath, IReadOnlyList<SearchGroup> 
 
     private static bool IsFilter(string token) =>
         FilterPrefixes.Any(p => token.StartsWith(p, StringComparison.OrdinalIgnoreCase))
-        || MarkFilter.IsMarkTerm(token);
+        || MarkFilter.IsMarkTerm(token)
+        || HealthFilter.IsHealthTerm(token);
 
     /// <summary>
-    /// Adds a size, resolution, duration, extension or type filter; false when the token is none. Malformed ones are
-    /// ignored.
+    /// Adds a size, resolution, duration, extension, type, mark or health filter; false when the token is none.
+    /// Malformed ones are ignored.
     /// </summary>
     private static bool AddFilter(string token, Filters filters)
     {
@@ -250,6 +256,11 @@ public sealed record SearchQuery(bool MatchFullPath, IReadOnlyList<SearchGroup> 
         {
             if (MarkFilter.TryParse(token, out var mark))
                 filters.Marks.Add(mark);
+        }
+        else if (HealthFilter.IsHealthTerm(token))
+        {
+            if (HealthFilter.TryParse(token, out var health))
+                filters.Health.Add(health);
         }
         else if (token.StartsWith(SizePrefix, StringComparison.OrdinalIgnoreCase))
         {

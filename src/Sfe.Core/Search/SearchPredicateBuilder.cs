@@ -156,6 +156,7 @@ public static class SearchPredicateBuilder
             conditions.Add(group.Kinds.Select(kind => Kind<T>(kind, context.Kinds)).Aggregate(Or));
         conditions.AddRange(group.Tags.Select(tag => Tag<T>(tag, context.ResolveTag)));
         conditions.AddRange(group.Marks.Select(mark => SearchMarkTerms.Mark<T>(mark, context.Account)));
+        conditions.AddRange(group.Health.Select(health => SearchHealthTerms.Health<T>(health, context.Kinds)));
         conditions.AddRange(
             group.ExcludedFilters.Select(excluded => Negate(BuildGroup<T>(excluded, matchFullPath, context)))
         );
@@ -300,7 +301,7 @@ public static class SearchPredicateBuilder
     internal static Expression<Func<T, bool>> And<T>(Expression<Func<T, bool>> left, Expression<Func<T, bool>> right) =>
         Combine(left, right, Expression.AndAlso);
 
-    private static Expression<Func<T, bool>> Or<T>(Expression<Func<T, bool>> left, Expression<Func<T, bool>> right) =>
+    internal static Expression<Func<T, bool>> Or<T>(Expression<Func<T, bool>> left, Expression<Func<T, bool>> right) =>
         Combine(left, right, Expression.OrElse);
 
     /// <summary>

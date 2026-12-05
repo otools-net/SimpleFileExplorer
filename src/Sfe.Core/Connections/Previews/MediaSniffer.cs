@@ -27,16 +27,27 @@ public static class MediaSniffer
         return Picture(head) ?? Container(head) ?? Sound(head);
     }
 
+    /// <summary>Bytes <see cref="DetectStart"/> reads: up to the second packet of a transport stream.</summary>
+    public const int StartLength = TransportPacket + 1;
+
     /// <summary>The kind of media the file at <paramref name="fullPath"/> starts with; null when none.</summary>
     public static ItemKind? DetectFile(string fullPath)
     {
-        Span<byte> head = stackalloc byte[TransportPacket + 1];
+        Span<byte> head = stackalloc byte[StartLength];
         using var stream = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read);
         var read = stream.ReadAtLeast(head, head.Length, throwOnEndOfStream: false);
-        head = head[..read];
-        if (read > TransportPacket && head[0] == 0x47 && head[TransportPacket] == 0x47)
+        return DetectStart(head[..read]);
+    }
+
+    /// <summary>
+    /// The kind of media <paramref name="start"/> (the file's first <see cref="StartLength"/> bytes, or all of a
+    /// shorter file) begins; transport streams too, which <see cref="Detect"/> can't tell from fewer bytes.
+    /// </summary>
+    public static ItemKind? DetectStart(ReadOnlySpan<byte> start)
+    {
+        if (start.Length > TransportPacket && start[0] == 0x47 && start[TransportPacket] == 0x47)
             return ItemKind.Video;
-        return Detect(head);
+        return Detect(start);
     }
 
     private static ItemKind? Picture(ReadOnlySpan<byte> head)

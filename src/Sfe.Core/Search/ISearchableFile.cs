@@ -58,4 +58,10 @@ public interface ISearchableFile<TSelf>
 
     /// <summary>Files with a favourite or rating row for which <paramref name="mark"/> holds.</summary>
     static abstract Expression<Func<TSelf, bool>> HasMark(Expression<Func<Data.FileMark, bool>> mark);
+
+    /// <summary>
+    /// Files a scan found <paramref name="flag"/> on (<see cref="Indexing.FileHealthFlags"/>); never those not checked
+    /// yet.
+    /// </summary>
+    static abstract Expression<Func<TSelf, bool>> HasHealthFlag(int flag);
 }

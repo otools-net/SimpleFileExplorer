@@ -70,8 +70,8 @@ public sealed class IndexRowMoves(IDbContextFactory<SfeDbContext> dbFactory, Dir
     }
 
     /// <summary>
-    /// The file's row takes the new path, name and folder; a file's row needs its folder's: made when the folder has
-    /// none yet (a file moved into a folder never scanned).
+    /// The file's row takes the new path, name and folder (and loses its health flags, which depend on its name); a
+    /// file's row needs its folder's: made when the folder has none yet (a file moved into a folder never scanned).
     /// </summary>
     private async Task MoveFileRowAsync(SfeDbContext db, string from, string to, CancellationToken cancellationToken)
     {
@@ -96,7 +96,9 @@ public sealed class IndexRowMoves(IDbContextFactory<SfeDbContext> dbFactory, Dir
                 s.SetProperty(f => f.FullName, to)
                     .SetProperty(f => f.Name, stem)
                     .SetProperty(f => f.Extension, extension)
-                    .SetProperty(f => f.DirectoryId, folderId),
+                    .SetProperty(f => f.DirectoryId, folderId)
+                    // Its name changed: the next scan checks it again.
+                    .SetProperty(f => f.HealthFlags, (int?)null),
             cancellationToken
         );
     }

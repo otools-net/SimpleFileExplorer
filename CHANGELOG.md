@@ -13,6 +13,12 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   only on the private addresses that it listens on, never in Local mode or in a container, and it keeps quiet if
   another device already uses the name. While the name is announced, the exposure check mentions it and the QR code
   card offers its address too. Settings `Sfe:LocalName:Enabled` and `Sfe:LocalName:Name`, read at start.
+- **Library health in the search**: `health:temp` finds temporary and junk files, such as `.tmp` files,
+  `Thumbs.db` and `.DS_Store`. `health:broken` finds the photos, videos and audio files that a scan could not read.
+  `health:badext` finds files whose content doesn't match their extension, for example a picture named `.mp4`.
+  `health:name` finds names that Windows or other systems refuse. A `-` before a term finds the other files. Scans
+  now check each file's name and the first bytes of its content: files that are already in the index get this check
+  at their next scan.
 - **Open SFE on your phone with a QR code**: the administration overview has an **Open on your phone** card with a
   QR code of SFE's address. If you opened SFE at `localhost`, the card offers the server's addresses on your local
   network instead. If a phone can't reach the server, for example because it is in Local mode, the card says why and

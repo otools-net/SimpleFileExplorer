@@ -99,5 +99,9 @@ public sealed class RemoteFile : ISearchableFile<RemoteFile>
     public static Expression<Func<RemoteFile, bool>> HasMark(Expression<Func<FileMark, bool>> mark) => _ => false;
 
     /// <inheritdoc/>
+    /// <remarks>Syncs read no content: a connection's files are never flagged.</remarks>
+    public static Expression<Func<RemoteFile, bool>> HasHealthFlag(int flag) => _ => false;
+
+    /// <inheritdoc/>
     public override string ToString() => DisplayPath;
 }

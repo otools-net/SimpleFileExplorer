@@ -43,6 +43,12 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
     /// </summary>
     public long? Pixels { get; private set; }
 
+    /// <summary>
+    /// What the last scan of the file found wrong with it (<see cref="Indexing.FileHealthFlags"/>, bits); null when
+    /// no scan checked it yet (indexed before 2.1: the next scan does) or its first bytes could not be read.
+    /// </summary>
+    public int? HealthFlags { get; set; }
+
     /// <summary>Its tags.</summary>
     public List<FileTag> TagLinks { get; set; } = [];
 
@@ -71,4 +77,8 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
         var any = Expression.Call(typeof(Enumerable), nameof(Enumerable.Any), [typeof(FileMark)], marks, mark);
         return Expression.Lambda<Func<FileEntry, bool>>(any, file);
     }
+
+    /// <inheritdoc/>
+    public static Expression<Func<FileEntry, bool>> HasHealthFlag(int flag) =>
+        f => f.HealthFlags != null && (f.HealthFlags.Value & flag) != 0;
 }

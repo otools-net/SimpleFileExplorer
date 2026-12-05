@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Otools.Net.Sfe.Core.Connections.Previews;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;
@@ -297,8 +298,14 @@ public sealed partial class DirectoryIndexer(
         entry.CreationTime = file.CreationTime;
         entry.LastAccessTime = file.LastAccessTime;
         entry.LastWriteTime = file.LastWriteTime;
+        // The first bytes, as the fingerprint reads them: the health check looks at them.
+        byte[]? start = null;
         if (fingerprint)
-            entry.Sha1 = await TryFingerprintAsync(file.FullName, cancellationToken);
+        {
+            start = new byte[MediaSniffer.StartLength];
+            entry.Sha1 = await TryFingerprintAsync(file.FullName, start, cancellationToken);
+        }
+        entry.HealthFlags = await CheckHealthAsync(file, entry.Sha1 is null ? null : start, cancellationToken);
         if (
             resolution
             && await dimensions.ReadAsync(file.FullName, classifier.Classify(file.Extension), cancellationToken)
@@ -311,11 +318,11 @@ public sealed partial class DirectoryIndexer(
         }
     }
 
-    private async Task<string?> TryFingerprintAsync(string file, CancellationToken cancellationToken)
+    private async Task<string?> TryFingerprintAsync(string file, byte[] start, CancellationToken cancellationToken)
     {
         try
         {
-            return await FileFingerprint.ComputeAsync(file, cancellationToken);
+            return await FileFingerprint.ComputeAsync(file, start, cancellationToken);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

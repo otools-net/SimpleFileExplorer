@@ -22,7 +22,19 @@ public static class FileFingerprint
         fingerprint is not null && fingerprint.StartsWith(Prefix, StringComparison.Ordinal);
 
     /// <summary>The fingerprint of the file at <paramref name="filePath"/>, of the current version.</summary>
-    public static async Task<string> ComputeAsync(string filePath, CancellationToken cancellationToken = default)
+    public static Task<string> ComputeAsync(string filePath, CancellationToken cancellationToken = default) =>
+        ComputeAsync(filePath, Memory<byte>.Empty, cancellationToken);
+
+    /// <summary>
+    /// The fingerprint of the file at <paramref name="filePath"/>, of the current version; its first bytes are copied
+    /// into <paramref name="start"/> on the way (as many as fit, or all of a shorter file), so that the scan checks
+    /// them without reading the file again.
+    /// </summary>
+    public static async Task<string> ComputeAsync(
+        string filePath,
+        Memory<byte> start,
+        CancellationToken cancellationToken
+    )
     {
         await using var stream = new FileStream(
             filePath,
@@ -37,6 +49,7 @@ public static class FileFingerprint
         var buffer = new byte[ChunkSize];
         var read = await stream.ReadAtLeastAsync(buffer, ChunkSize, throwOnEndOfStream: false, cancellationToken);
         hash.Append(buffer.AsSpan(0, read));
+        buffer.AsSpan(0, Math.Min(read, start.Length)).CopyTo(start.Span);
         // The last megabyte, or what the first left of it (a file under 2 MB is read once, whole).
         var tailStart = Math.Max(read, length - ChunkSize);
         if (read == ChunkSize && tailStart < length)

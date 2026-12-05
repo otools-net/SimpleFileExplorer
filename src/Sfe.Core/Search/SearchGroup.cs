@@ -35,6 +35,9 @@ public sealed record SearchGroup(
     /// <summary>Terms of the searching account's favourites and ratings (<c>fav:</c>, <c>rating:</c>).</summary>
     public IReadOnlyList<MarkFilter> Marks { get; init; } = [];
 
+    /// <summary>Terms of the library's health (<c>health:</c>).</summary>
+    public IReadOnlyList<HealthFilter> Health { get; init; } = [];
+
     /// <summary>The group has no term.</summary>
     public bool IsEmpty =>
         Include.Count == 0
@@ -47,5 +50,6 @@ public sealed record SearchGroup(
         && Durations.Count == 0
         && Levels.Count == 0
         && Kinds.Count == 0
-        && Marks.Count == 0;
+        && Marks.Count == 0
+        && Health.Count == 0;
 }

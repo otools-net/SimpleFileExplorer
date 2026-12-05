@@ -320,6 +320,10 @@ public sealed partial class SearchCombinationTests
             "rating:>=4",
             "rating:<3",
             "rating:none",
+            "health:temp",
+            "health:badext",
+            "health:broken",
+            "health:name",
         ];
         foreach (var term in terms)
         {

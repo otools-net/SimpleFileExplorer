@@ -33,7 +33,8 @@ public sealed partial class DirectoryIndexer
         string? Sha1,
         int? Width,
         int? Height,
-        double? Duration
+        double? Duration,
+        int? HealthFlags
     );
 
     private async Task SynchronizeFilesAsync(FolderFiles folder, CancellationToken cancellationToken)
@@ -50,7 +51,8 @@ public sealed partial class DirectoryIndexer
                 f.Sha1,
                 f.Width,
                 f.Height,
-                f.Duration
+                f.Duration,
+                f.HealthFlags
             ))
             .ToDictionaryAsync(f => f.FullName, LibraryPaths.PathComparer, cancellationToken);
 
@@ -142,11 +144,12 @@ public sealed partial class DirectoryIndexer
     }
 
     /// <summary>
-    /// An unchanged file has what the scan reads: its fingerprint (when scans compute them) and its media properties
-    /// (when they can be read).
+    /// An unchanged file has what the scan reads: its fingerprint (when scans compute them), its media properties
+    /// (when they can be read) and its health flags (files indexed before them get them now).
     /// </summary>
     private bool IsComplete(FileInfo file, IndexedFile known, bool resolution) =>
-        (FileFingerprint.IsCurrent(known.Sha1) || !Scan.ComputeHashes)
+        known.HealthFlags is not null
+        && (FileFingerprint.IsCurrent(known.Sha1) || !Scan.ComputeHashes)
         && (!LacksMediaProperties(file, known.Width, known.Duration) || !resolution);
 
     /// <summary>The index entry of the file, new or attached with its stored values.</summary>
@@ -171,6 +174,7 @@ public sealed partial class DirectoryIndexer
             Width = known.Width,
             Height = known.Height,
             Duration = known.Duration,
+            HealthFlags = known.HealthFlags,
         };
         folder.Db.Files.Attach(entry);
         return entry;

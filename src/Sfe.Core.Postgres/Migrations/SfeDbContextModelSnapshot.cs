@@ -99,6 +99,9 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                         .HasColumnType("character varying(260)")
                         .UseCollation("sfe_path");
 
+                    b.Property<int?>("HealthFlags")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("Height")
                         .HasColumnType("integer");
 
