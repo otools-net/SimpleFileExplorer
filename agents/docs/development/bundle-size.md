@@ -33,8 +33,9 @@ Code: `src/Sfe.Web/angular.json` (`budgets`, `styles`), `app/app.routes.ts`, `ap
 - **Deferred in the listing page** (`@defer (on immediate)`, fetched right after the first render): the selection
   bar and the operations panel (with the uploads panel), shown only once something is selected or under way. The
   search syntax dialog is deferred in the search box (it registers in `Dialogs`; its ? button and the list of keys
-  open `dialogs.searchHelp()`). The menus' texts about extracting are in `files/archives/extract-names.ts`: importing them
-  from `extract.dialog.ts` brought the dialog and the folder browser (13 kB) back into the first download.
+  open `dialogs.searchHelp()`). The menus' texts about extracting are in `files/archives/extract-names.ts`:
+  importing them from `extract.dialog.ts` brought the dialog and the folder browser (13 kB) back into the first
+  download.
 - `@defer` only splits components listed **directly** in the deferring component's `imports`: a spread of an array
   from another file (`...LISTING_DIALOGS`, as it was) leaves them in the initial bundle without a word. Wrap them in
   a component and defer that.
