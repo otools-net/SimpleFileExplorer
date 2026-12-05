@@ -134,10 +134,7 @@ function parseGroup(group: string, fullPath: boolean, notes: Segment[][]): Group
     for (const token of splitOutsideQuotes(group, ' ')) {
         const negated = token[0] === '-';
         const body = negated ? token.slice(1) : token;
-        const tag =
-            parseTag(body, negated, token) ??
-            readMark(body, token, negated, notes) ??
-            readHealth(body, token, negated, notes);
+        const tag = parseTag(body, negated, token) ?? readOwnTerm(body, token, negated, notes);
         if (tag) {
             if (tag !== 'ignored') clauses.push(tag);
             continue;
@@ -182,6 +179,11 @@ function plainWord(token: string, body: string, negated: boolean, fullPath: bool
     if (!word) return null;
     const extension = !negated && !fullPath && LOOKS_LIKE_EXTENSION.exec(word)?.[0];
     return { word, note: extension ? extensionNote(word, extension) : null };
+}
+
+/** A `fav:`, `rating:` or `health:` term (each read in its own file); null for any other. */
+function readOwnTerm(body: string, token: string, negated: boolean, notes: Segment[][]) {
+    return readMark(body, token, negated, notes) ?? readHealth(body, token, negated, notes);
 }
 
 /** Like SearchQuery.TryParseTag: `special:untagged` is "no tag" and its negation "any tag". */

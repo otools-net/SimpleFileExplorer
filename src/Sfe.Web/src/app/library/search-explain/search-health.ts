@@ -1,4 +1,3 @@
-import { ignoredNote } from './search-notes';
 import { not, phrase, Segment, slot, term } from './search-segments';
 
 /*
@@ -38,8 +37,23 @@ export function readHealth(
     if (!lower.startsWith('health:')) return null;
     const check = lower.slice(7);
     if (check in CHECKS) return { kind: 'health', check: check as HealthCheck, token, negated };
-    notes.push(ignoredNote('health', token, negated));
+    notes.push(ignoredHealthNote(token, negated));
     return 'ignored';
+}
+
+/** The note saying that a `health:` term naming no check is ignored, with the checks there are. */
+function ignoredHealthNote(token: string, negated: boolean): Segment[] {
+    return phrase(
+        $localize`${slot('typed')}:typed: is ignored (try ${slot('a')}:a:, ${slot('b')}:b:, ${slot('c')}:c: \
+or ${slot('d')}:d:).`,
+        {
+            typed: term(token, 'extension', negated),
+            a: term('health:temp', 'extension'),
+            b: term('health:broken', 'extension'),
+            c: term('health:badext', 'extension'),
+            d: term('health:name', 'extension'),
+        },
+    );
 }
 
 /** "that are temporary or junk files", "that are NOT files whose content doesn't match their extension". */

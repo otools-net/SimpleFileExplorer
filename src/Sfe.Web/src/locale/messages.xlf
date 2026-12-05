@@ -21623,7 +21623,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7588771046262006647">
       <notes>
-        <note category="location">src/app/library/search-explain/search-health.ts:14</note>
+        <note category="location">src/app/library/search-explain/search-health.ts:13</note>
         <note category="description">files a search finds</note>
       </notes>
       <segment>
@@ -21632,7 +21632,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6136458909106946817">
       <notes>
-        <note category="location">src/app/library/search-explain/search-health.ts:15</note>
+        <note category="location">src/app/library/search-explain/search-health.ts:14</note>
         <note category="description">files a search finds</note>
       </notes>
       <segment>
@@ -21641,7 +21641,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3204863369715149123">
       <notes>
-        <note category="location">src/app/library/search-explain/search-health.ts:16</note>
+        <note category="location">src/app/library/search-explain/search-health.ts:15</note>
         <note category="description">files a search finds</note>
       </notes>
       <segment>
@@ -21650,16 +21650,24 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8131561333245561966">
       <notes>
-        <note category="location">src/app/library/search-explain/search-health.ts:17</note>
+        <note category="location">src/app/library/search-explain/search-health.ts:16</note>
         <note category="description">files a search finds</note>
       </notes>
       <segment>
         <source>files with a name that Windows or other systems refuse</source>
       </segment>
     </unit>
+    <unit id="8214883845540415273">
+      <notes>
+        <note category="location">src/app/library/search-explain/search-health.ts:47,48</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="typed" disp="slot(&apos;typed&apos;)"/> is ignored (try <ph id="1" equiv="a" disp="slot(&apos;a&apos;)"/>, <ph id="2" equiv="b" disp="slot(&apos;b&apos;)"/>, <ph id="3" equiv="c" disp="slot(&apos;c&apos;)"/> or <ph id="4" equiv="d" disp="slot(&apos;d&apos;)"/>).</source>
+      </segment>
+    </unit>
     <unit id="2695559477759113810">
       <notes>
-        <note category="location">src/app/library/search-explain/search-health.ts:48</note>
+        <note category="location">src/app/library/search-explain/search-health.ts:62</note>
       </notes>
       <segment>
         <source>that are <ph id="0" equiv="files" disp="slot(&apos;files&apos;)"/></source>
@@ -21801,17 +21809,9 @@ The search index is updated in the background. This can take a while on large fo
         <source><ph id="0" equiv="typed" disp="slot(&apos;typed&apos;)"/> is ignored (try <ph id="1" equiv="a" disp="slot(&apos;a&apos;)"/>, <ph id="2" equiv="b" disp="slot(&apos;b&apos;)"/> or <ph id="3" equiv="c" disp="slot(&apos;c&apos;)"/>).</source>
       </segment>
     </unit>
-    <unit id="8214883845540415273">
-      <notes>
-        <note category="location">src/app/library/search-explain/search-notes.ts:62,63</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="typed" disp="slot(&apos;typed&apos;)"/> is ignored (try <ph id="1" equiv="a" disp="slot(&apos;a&apos;)"/>, <ph id="2" equiv="b" disp="slot(&apos;b&apos;)"/>, <ph id="3" equiv="c" disp="slot(&apos;c&apos;)"/> or <ph id="4" equiv="d" disp="slot(&apos;d&apos;)"/>).</source>
-      </segment>
-    </unit>
     <unit id="2977937569003773752">
       <notes>
-        <note category="location">src/app/library/search-explain/search-notes.ts:79,80</note>
+        <note category="location">src/app/library/search-explain/search-notes.ts:67,68</note>
       </notes>
       <segment>
         <source>Names are searched without their extension, so <ph id="0" equiv="typed" disp="slot(&apos;typed&apos;)"/> may find nothing: try <ph id="1" equiv="better" disp="slot(&apos;better&apos;)"/>.</source>
@@ -21895,7 +21895,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5632149608138477839">
       <notes>
-        <note category="location">src/app/library/search-explain/search-query.ts:206</note>
+        <note category="location">src/app/library/search-explain/search-query.ts:208</note>
       </notes>
       <segment>
         <source>{count, plural, one {# byte} other {# bytes}}</source>

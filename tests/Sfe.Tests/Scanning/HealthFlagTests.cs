@@ -82,6 +82,34 @@ public sealed class HealthFlagTests
     }
 
     [TestMethod]
+    public async Task HealthTempFindsTemporaryAndJunkFilesByTheirNames()
+    {
+        // Hidden files are indexed only with this setting (on Linux, every name starting with a dot is hidden).
+        await UseServicesAsync(settings => settings["Sfe:ShowHiddenItems"] = "true");
+        string[] junk =
+        [
+            "Junk/report.tmp",
+            "Junk/download.ISO.crdownload",
+            "Junk/movie.part",
+            "Junk/Thumbs.db",
+            "Junk/desktop.ini",
+            "Junk/.DS_Store",
+            "Junk/._photo.jpg",
+            "Junk/._notes",
+            "Junk/~$report.docx",
+            "Junk/.~lock.report.odt#",
+        ];
+        string[] kept = ["Junk/thumbs.db.txt", "Junk/my desktop.ini.bak", "Junk/report~.docx", "Junk/temporary.txt"];
+        foreach (var name in junk.Concat(kept))
+            _library.AddFile(name, 10);
+
+        await ScanAsync();
+
+        CollectionAssert.AreEquivalent(junk, await SearchPathsAsync("health:temp"));
+        CollectionAssert.IsSubsetOf(kept, await SearchPathsAsync("-health:temp"));
+    }
+
+    [TestMethod]
     public async Task TheNextScanFlagsFilesIndexedBeforeTheFlagsExisted()
     {
         await ScanAsync();
