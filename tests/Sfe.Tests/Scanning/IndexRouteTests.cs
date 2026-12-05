@@ -300,17 +300,18 @@ public sealed class IndexRouteTests
         Assert.AreEqual(HttpStatusCode.BadRequest, outside.StatusCode);
     }
 
+    /// <summary>The scan's status once it stopped running; a busy machine gets <see cref="SlowWork.Limit"/>.</summary>
     private async Task<ScanStatus> WaitForScanAsync()
     {
-        for (var attempt = 0; attempt < 200; attempt++)
+        var deadline = DateTime.UtcNow + SlowWork.Limit(60);
+        while (true)
         {
             var status = await GetAsync<ScanStatus>($"{V1}/scan");
             if (status.State != ScanState.Running)
                 return status;
+            Assert.IsLessThan(deadline, DateTime.UtcNow, "Scan did not finish in time.");
             await Task.Delay(50, Token);
         }
-
-        throw new AssertFailedException("Scan did not finish in time.");
     }
 
     private async Task<T> GetAsync<T>(string url) =>

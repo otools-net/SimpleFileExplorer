@@ -254,7 +254,9 @@ public sealed class TaskTests
 
         var history = _services.Get<TaskHistory>();
         TaskRunSummary? run = null;
-        for (var i = 0; i < 100 && run is not { Outcome: TaskOutcome.Completed }; i++)
+        // A generous deadline: a busy machine (the whole suite with end-to-end tests) can take more than 10 seconds.
+        var deadline = DateTime.UtcNow + SlowWork.Limit(60);
+        while (run is not { Outcome: TaskOutcome.Completed } && DateTime.UtcNow < deadline)
         {
             await Task.Delay(100, TestContext.CancellationToken);
             run = (

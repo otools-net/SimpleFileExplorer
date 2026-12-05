@@ -104,8 +104,7 @@ public sealed class TaskRouteTests
 
         Assert.AreEqual(ScanState.Completed, (await WaitForScanAsync()).State);
 
-        var runs = await GetAsync<TaskRunPage>($"{V1}/tasks/runs?task=scan");
-        var run = runs.Runs.Single();
+        var run = await WaitForScanRunAsync();
         Assert.AreEqual(TaskOutcome.Completed, run.Outcome);
         Assert.AreEqual("Media", run.Path);
         var details = await GetAsync<TaskRunDetails>($"{V1}/tasks/runs/{run.Id}");
@@ -189,17 +188,35 @@ public sealed class TaskRouteTests
         Assert.IsEmpty((await GetAsync<TaskOverview>($"{V1}/tasks")).Schedules);
     }
 
+    /// <summary>The scan's status once it stopped running; a busy machine gets <see cref="SlowWork.Limit"/>.</summary>
     private async Task<ScanStatus> WaitForScanAsync()
     {
-        for (var attempt = 0; attempt < 200; attempt++)
+        var deadline = DateTime.UtcNow + SlowWork.Limit(60);
+        while (true)
         {
             var status = await GetAsync<ScanStatus>($"{V1}/scan");
             if (status.State != ScanState.Running)
                 return status;
+            Assert.IsLessThan(deadline, DateTime.UtcNow, "Scan did not finish in time.");
             await Task.Delay(50, Token);
         }
+    }
 
-        throw new AssertFailedException("Scan did not finish in time.");
+    /// <summary>
+    /// The scan's only run once its row is finished: the scan's state changes before the run's end is written into
+    /// the history, so a busy machine can list it as still running for a moment.
+    /// </summary>
+    private async Task<TaskRunSummary> WaitForScanRunAsync()
+    {
+        var deadline = DateTime.UtcNow + SlowWork.Limit(60);
+        while (true)
+        {
+            var run = (await GetAsync<TaskRunPage>($"{V1}/tasks/runs?task=scan")).Runs.Single();
+            if (run.Finished is not null)
+                return run;
+            Assert.IsLessThan(deadline, DateTime.UtcNow, "The scan's run was not recorded as finished in time.");
+            await Task.Delay(50, Token);
+        }
     }
 
     private async Task<T> GetAsync<T>(string url) =>
