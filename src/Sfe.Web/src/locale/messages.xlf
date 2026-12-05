@@ -19635,7 +19635,7 @@ Space “Holiday photos”
     </unit>
     <unit id="9192442637732974259">
       <notes>
-        <note category="location">src/app/library/marks/favourite-button.component.ts:40</note>
+        <note category="location">src/app/library/marks/favourite-button.component.ts:41</note>
         <note category="location">src/app/library/marks/mark-commands.ts:63</note>
       </notes>
       <segment>
@@ -19644,7 +19644,7 @@ Space “Holiday photos”
     </unit>
     <unit id="251061483450136694">
       <notes>
-        <note category="location">src/app/library/marks/favourite-button.component.ts:40</note>
+        <note category="location">src/app/library/marks/favourite-button.component.ts:42</note>
         <note category="location">src/app/library/marks/mark-commands.ts:64</note>
       </notes>
       <segment>
@@ -19653,7 +19653,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8265945679302125837">
       <notes>
-        <note category="location">src/app/library/marks/favourite-button.component.ts:42</note>
+        <note category="location">src/app/library/marks/favourite-button.component.ts:44</note>
       </notes>
       <segment>
         <source>Favourite: “<ph id="0" equiv="name" disp="this.sfeFavourite().name"/>”</source>

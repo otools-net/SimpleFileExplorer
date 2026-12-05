@@ -36,8 +36,8 @@ export const FAVOURITES_SHOWN = 10;
         @if (state() === 'failed') {
             <p class="dashboard-card-note" i18n>Your favourites could not be read.</p>
         } @else if (state() === 'ready' && !files().length) {
-            <p class="dashboard-card-note" i18n>No favourites yet. To add a file, click the heart on its picture, press H
-            in the viewer, or choose Add to favourites in its menu.</p>
+            <p class="dashboard-card-note" i18n>No favourites yet. To add a file, click the heart on its picture,
+            press H in the viewer, or choose Add to favourites in its menu.</p>
         } @else if (total()) {
             <a class="button small dashboard-favourites-all" routerLink="/" [queryParams]="searchParams">{{
                 allText()

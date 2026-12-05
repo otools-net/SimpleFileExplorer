@@ -37,7 +37,9 @@ export class FavouriteButtonComponent {
             return this.on()
                 ? $localize`Take this file out of your favourites (H).`
                 : $localize`Add this file to your favourites (H).`;
-        return this.on() ? $localize`Take this file out of your favourites.` : $localize`Add this file to your favourites.`;
+        return this.on()
+            ? $localize`Take this file out of your favourites.`
+            : $localize`Add this file to your favourites.`;
     });
     protected readonly label = computed(() => $localize`Favourite: “${this.sfeFavourite().name}:name:”`);
 
