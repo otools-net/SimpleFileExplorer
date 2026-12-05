@@ -7,11 +7,15 @@ behind [postgres](../../docs/development/postgres.md); and the server tests run 
 bash agents/tools/postgres-check/run.sh                    # Git Bash; Docker Desktop started first; 15 17 18
 bash agents/tools/postgres-check/run.sh --dotnet 15 18     # also probe.cs (Npgsql's EF provider)
 bash agents/tools/postgres-check/run.sh --dotnet --no-sql 18
-bash agents/tools/postgres-check/run.sh --keep 18          # leaves sfe-postgres-check-18 up (then docker rm -f)
+bash agents/tools/postgres-check/run.sh --keep 18          # leaves its container up (name printed; then docker rm -f)
 ```
 
 - One `postgres:<version>-alpine` container per version (about 430 MB each, pulled once), 1 GB of memory at most,
   on a port Docker picks; removed after unless `--keep`. A version runs in about a minute.
+- Each `run.sh` run has **its own containers**, `sfe-postgres-check-<version>-<pid>-<random>` (printed with each
+  version's heading; `SFE_POSTGRES_CONTAINER=<name>` picks the name, `<name>-<version>` with several versions). It
+  removes only its own, also when it fails or is interrupted; a name already taken stops the run before any server
+  starts. Until 2026-12-05 the name was fixed (`sfe-postgres-check-<version>`) and each run first removed it.
 - `probe.sql` (through `psql` in the container): the ICU case-insensitive collation (unique, `=`, ranges, `LIKE` /
   `ILIKE`), generated columns, a million rows with timings and plans, `citext` for comparison. Errors are part of the
   output (`ON_ERROR_STOP` off): an `ERROR` line may be the answer (e.g. `LIKE` refused before 18).
@@ -27,7 +31,7 @@ bash agents/tools/postgres-check/run.sh --keep 18          # leaves sfe-postgres
   ```
 - Each `tests.sh` run has **its own container**, `sfe-postgres-tests-<version>-<pid>-<random>` (printed with its
   port; `SFE_POSTGRES_CONTAINER=<name>` picks the name), so several sessions can run it at once. It removes only that
-  container, also when the tests fail or the run is interrupted (Ctrl+C); a name already taken stops the run rather
+  container, also when the tests fail or the run is interrupted (Ctrl+C, also while `docker run` starts it); a name already taken stops the run rather
   than remove a server another run may be using. Until 2026-12-05 the name was fixed (`sfe-postgres-tests-18`) and
   each run first removed it: two runs at once killed each other's server.
 - **On Linux (WSL)**: WSL reaches a Docker port on `localhost` when the container publishes on every interface

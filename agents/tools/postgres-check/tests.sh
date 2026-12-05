@@ -29,11 +29,12 @@ cleanup() { if $started && ! $keep; then docker rm -f "$name" >/dev/null 2>&1 ||
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+# Set before `docker run`: an interruption while it starts the container still removes it (the name was free).
+started=true
 # Every test server keeps its own pool: room for many connections. fsync off: a scratch server, faster.
 docker run -d --name "$name" -e POSTGRES_PASSWORD=sfe-tests -p 127.0.0.1:0:5432 -m 2g \
   "postgres:$version-alpine" -c max_connections=600 -c fsync=off -c synchronous_commit=off \
   -c full_page_writes=off >/dev/null
-started=true
 until docker exec "$name" pg_isready -U postgres -q 2>/dev/null; do sleep 1; done
 sleep 2 # the image restarts the server once after its first set-up
 until docker exec "$name" pg_isready -U postgres -q 2>/dev/null; do sleep 1; done
