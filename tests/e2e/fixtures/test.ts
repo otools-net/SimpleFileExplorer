@@ -91,6 +91,14 @@ export const test = base.extend<Options & { guard: void; slowCpu: void; finalLay
         async ({ page, allowedErrors }, use) => {
             const problems: string[] = [];
             const allowed = (text: string) => allowedErrors?.test(text) ?? false;
+            // WebKit reports a request that leaving the page cancelled as "… due to access control checks" (the app has
+            // one origin, nothing else gives it), and a `@defer` block whose chunk was loading then fails with NG0750
+            // (any browser; the page started in the second before: the listing's dialogs, the sidebar's My favourites):
+            // forgiven when the page navigates within the second; any other time they count.
+            let cancelled: { text: string; at: number }[] = [];
+            page.on('framenavigated', (frame) => {
+                if (frame === page.mainFrame()) cancelled = cancelled.filter((each) => Date.now() - each.at > 1000);
+            });
             page.on('console', (message) => {
                 // A video's trickplay description (not a sheet) answers 404 until it is made, or outside the
                 // trickplay's folders: the app asks, by design (TrickplayEndpoints `GetTrickplay`); the browser logs
@@ -104,14 +112,9 @@ export const test = base.extend<Options & { guard: void; slowCpu: void; finalLay
                 const text = message.text().startsWith('Failed to load resource')
                     ? `${message.text()} ${message.location().url}`
                     : message.text();
-                if (message.type() === 'error' && !allowed(text)) problems.push(`console: ${text}`);
-            });
-            // WebKit reports a request that leaving the page cancelled as "… due to access control checks" (the app has
-            // one origin, nothing else gives it): forgiven when the page navigates within the second; any other time it
-            // counts.
-            let cancelled: { text: string; at: number }[] = [];
-            page.on('framenavigated', (frame) => {
-                if (frame === page.mainFrame()) cancelled = cancelled.filter((each) => Date.now() - each.at > 1000);
+                if (message.type() !== 'error' || allowed(text)) return;
+                if (/\bNG0750\b/.test(text)) cancelled.push({ text: `console: ${text}`, at: Date.now() });
+                else problems.push(`console: ${text}`);
             });
             page.on('pageerror', (error) => {
                 if (allowed(error.message)) return;
