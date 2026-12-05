@@ -1,0 +1,206 @@
+# Public shares (links for people without an account)
+
+Status: **design, not built** (epic step A1.0, 2026-12-06;
+[02-sharing](../development/feature-epic-2026-12/02-sharing.md)). Threats and their answers:
+[public-shares-security](public-shares-security.md). Code it will build on: `ShareLink` / `ShareLinkStore` and
+`FileLinkEndpoints.SharedAsync` ([external-player](external-player.md)), `AccessTokenSecret`
+([access-tokens](access-tokens.md)), `PasswordHashing`, `FolderChecks` / `AccessState`
+([folder-access](folder-access.md)), `LibraryEndpoints.ServeFile`, `Archives` ([archives](archives.md)), `PathMoves`
+([path-moves](path-moves.md)),
+`SecurityHeaders`, `RequestLimits`, `SignInThrottle`, `ExposureCheck`, `FILE_SOURCE` (`formats/file-source.ts`).
+
+A share is a link an account gives out so that someone with no account sees a file, a folder or a chosen set of
+items, with options (expiry, password, download limit, downloads allowed, sub-folders shown). It leaves room for A2
+(upload-only links) and A3 (a collection shared as one link). Clean room: behaviour seen in other apps, built from
+SFE's code only ([clean-room](../development/clean-room.md)).
+
+## 1. Data: two new tables in the accounts database
+
+**Not an extension of `ShareLinks`** (the plan said extend; changed here): those rows are the external player's
+(token made by Data Protection, expiry required and at most 7 days, swept a day after it, a nullable maker for
+visitors, right `files.external`). A share has another token, an optional expiry, options and counters; mixing them
+would make every query of `ShareLinkStore` filter a kind and put an audited path at risk. External-player links stay
+exactly as they are. "My account › Share links" shows both lists.
+
+`PublicShares` (`AccessDbContext`, schema `SFE` / `sfe`):
+
+| Column | Notes |
+|---|---|
+| `Id` long | never in a URL given out (it would tell how many exist); in the pass cookie and API paths after opening |
+| `TenantId`, `UserId` | the space and the owner; both FK cascade (as `ShareLinks`: an account or space deleted takes its shares) |
+| `Kind` string(16) | `File`, `Folder`, `Items` (a selection, or a search's results frozen); A3 adds `Collection` |
+| `Path` string(260) null | the target of `File`/`Folder`; for `Items` null (the items' rows hold the paths) |
+| `Label` string(200) null | the title the guest sees; the target's name when null |
+| `Lookup` string(11), `SecretHash` binary(32) | the token's two parts (§2); unique index on `Lookup` |
+| `SecretProtected` string null | the secret under Data Protection (purpose `Sfe.PublicShare.v1`) so the owner can copy the link again; null once the keys are lost (then "New address") |
+| `PasswordHash` string null | `PasswordHashing` (PBKDF2-SHA512, 210 000 rounds, the accounts' format) |
+| `PassStamp` int | changed by a new password, new address or revocation: every guest's pass cookie ends |
+| `AllowDownload`, `ShowSubfolders` bool | the options (A2 adds `UploadOnly` and its quotas in its own migration) |
+| `DownloadLimit` int null, `DownloadCount` int | counted as in §4 |
+| `OpenCount` int, `LastOpened` datetime null | shown to the owner; written at most once a minute per share |
+| `Created`, `Expires` null, `Ended` null, `EndReason` string(16) null | ended: `Revoked`, `Deleted`, `Missing` |
+
+`PublicShareItems`: `ShareId` (FK cascade), `Position` int, `Path` string(260); key (`ShareId`, `Position`). At most
+`Shares:MaxItems` (1 000) per share. Indexes: `PublicShares` (`UserId`, `Id`), (`TenantId`, `Id`), `Expires`.
+
+- **By path, not by index id.** The accounts database can't reference a space's index; files not scanned yet have no
+  id; folder rules and quick links are already path-keyed in the same database and follow moves the same way.
+- **Follows renames:** `PathMoves` gets a step (as quick links) rewriting `Path` of both tables `InTree(from)`.
+- **Dies with its target:** a delete or trash through SFE ends the shares at or below it (`Deleted`); a request
+  finding the target gone ends it (`Missing`), so a file made later under the same name is never served by an old
+  link; the scan's missing-file sweep does the same for the folders it drops. A restore from the trash doesn't revive
+  it. Removing one item of an `Items` share drops that row only.
+- **Search shares are frozen:** "Share these results" stores the results' paths as `Items` at that moment (the cap
+  above). A live search would show files added later, which the owner never chose, and cost a search per guest
+  request.
+- **Migration:** new tables only: `AccessMigrations/<ts>_PublicShares` (SQL Server) and the same name for PostgreSQL;
+  SQLite by `AddMissingSqliteObjectsAsync` (tables and indexes). Upgrade test: an access database of 2.x without the
+  tables, external-player links still working. `ExpiredRowSweep` also removes shares ended or expired for 30 days.
+
+## 2. Token
+
+- Same shape as access tokens (`AccessTokenSecret`): an 8-byte random **lookup** (11 base64url characters) and a
+  24-byte random **secret** (32 characters): 43 characters, 192 bits that matter. Only the secret's SHA-256 is kept
+  (plus its protected copy); compared with `FixedTimeEquals`; an unknown lookup compared with a zero hash.
+- **The link is `<app>/share#<token>`**, not `/s/<token>`: the client's routes are one level deep so that
+  `<base href="./">` holds under a virtual directory (`app.routes.ts`), and a fragment is never sent to the server,
+  so the token stays out of proxy and server logs, `Referer` and link-preview fetches of chat apps.
+- The guest page posts the token once (`open`, §4) and gets a pass cookie; later requests carry the share's id and
+  the cookie, never the token. Logs and problem answers name a share `share #<id>` or `<lookup>`, never the secret.
+- Revocation: `Ended` set and `PassStamp` changed (open pages stop at their next request). "New address" makes a new
+  lookup and secret for the same share (the old link dies, options and counters stay).
+
+## 3. Access check, on every request
+
+A guest request is answered as **the owner, now**, narrowed to the share:
+
+1. The row: not ended, not expired, `PassStamp` equal to the cookie's; kept in memory ≤ 10 s by id, dropped by the
+   owner's changes (as `AccessTokens.FindAsync` with `AccessChanges.Version`).
+2. The space: `Shares:Enabled` on (library level of the settings; off by default, a server-level lock may forbid it);
+   the server not in **Local mode** (there every share route answers 404, the setting shows "Only in External mode";
+   rows are kept for a return to External).
+3. The owner: account enabled (`GetSessionUserAsync`), still in the space; `RightsEvaluator` for the owner gives
+   `files.share` and `files.view` at the target, and at each path asked (`AccessState(null, null, access).Check`,
+   folder rules as they are now, canonical and real paths). Downloads and zips also need `files.download` there and
+   `AllowDownload`. Losing any of these stops the link (kept, shown as paused to the owner), it never widens.
+   A new password of the owner does **not** end shares (they are deliberate and revocable; a disabled or deleted
+   account does).
+4. The path: relative to the target (`Folder`) or one of the items (`Items`); resolved with `LibraryPaths`, must stay
+   at or below it after `TryResolve` and `RealPath`, never `ServerFiles`, never `.sfe`; sub-folders only with
+   `ShowSubfolders`. Hidden or missing → 404, same answer as an unknown share.
+
+The visitor's own session cookie, if any, is ignored by these routes (`CurrentAccess` is never asked), and the Guests
+group (`AnonymousGuests`) plays no part.
+
+## 4. Anonymous routes (`api/v1/shared`)
+
+Under `/api`, so `RequestGuard` keeps applying (update waited for, setup, Local mode, `X-SFE-Request` on POST). Each
+is `.AllowAnonymous()` with its line in `AnonymousRouteTests`, `.FolderScoped("owner's files.view under the share")`,
+takes the tenant from the row (as `files/shared` through `TenantRegistry`), not from `TenantMiddleware`.
+
+| Route | Does | Limit |
+|---|---|---|
+| `POST shared/open {token, password?}` | checks token and password; sets the pass cookie; answers id, label, kind, options, `needsPassword` | `share-open` per address; wrong passwords per address and share (security doc) |
+| `GET shared/{id}` | the share's summary (target name, counts, options) | pass |
+| `GET shared/{id}/items?path=&from=` | one page (≤ 200) of a folder (the `LibraryBrowser` snapshot, owner's `ListingFilter`) or of the items (by `Position`) | pass |
+| `GET shared/{id}/raw?path=&download=` | `LibraryEndpoints.ServeFile`: ranges, sandbox CSP, attachment outside media; `.NeverRunByPages()` | pass, `media` per address and per share |
+| `GET shared/{id}/thumbnail?path=` | `ThumbnailService` of the space | `media` |
+| `GET shared/{id}/zip?path=` | `Archives.Plan` + `WriteAsync` streamed, with an `IArchiveAccess` over the owner narrowed to the share | 2 per address, 4 per share at once |
+
+- **Pass cookie** `sfe.share.<id>`: Data Protection over id, `PassStamp`, issued at;
+  `Path=<PathBase>/api/v1/shared/<id>`, HttpOnly, `SameSite=Strict`, Secure on https; 12 hours, then `open` again
+  (the page does it from the fragment).
+- **Download count:** a `download=true` raw request without `Range` or starting at byte 0, and each zip, increments
+  `DownloadCount` with `ExecuteUpdate … where count < limit`; downloads refused (410) once reached, viewing goes on.
+  Views and streams don't count.
+  Without `AllowDownload`, raw answers inline only for what a viewer shows; it is not copy protection, and the
+  dialog says so.
+- **Headers:** `SecurityHeaders` as everywhere (CSP, CORP `same-origin`, COOP, `Referrer-Policy: same-origin`);
+  `Cache-Control: private, no-store` on listings and summaries, `private` on raw files and thumbnails (no shared
+  proxy keeps them); `X-Robots-Tag: noindex, nofollow` on the `share` page and every shared answer.
+- No transcoding, probes, trickplay, text decoding, tags or search for guests in A1 (text views read `raw`, with a
+  size cap).
+- Problem answers: fixed sentences; unknown, ended, expired, paused and hidden all answer the same 404 (`shareGone`).
+
+## 5. Guest page
+
+- Route `share` (lazy, one level), reads the token from `location.hash`, opens, then shows a password form, the
+  listing or the single file. A component of its own over a `SharedApi` (plain `HttpClient` to `api/v1/shared/*`):
+  it injects neither `Api` nor `ConfigService` nor `ListingStore`, so no app route is called and no 401 sends the
+  guest to the sign-in page. An e2e test asserts the page's requests are `share`, static files and
+  `api/v1/shared/*` only.
+- Reuses: the format views through `FILE_SOURCE` (a share `FileSource`: `original`/`download` give the shared URLs,
+  `textFile` reads `raw`), picture zoom and gestures, `<video>`/audio elements, the grid/list item styles, icons. Not
+  the full `ViewerComponent` (bound to `ListingStore`, tags, trickplay, menus): a small guest viewer with previous /
+  next, download by option.
+- No sidebar, search, menus, palette, shortcut sheet, notifications or sign-in notices: the root `App` keeps those
+  inert on this route (`NewSignInNotices` waits for `ConfigService.user`, never loaded here).
+- Phones: one column, swipe in the viewer, a sticky "Download all" when allowed. Fully local (no external URL); the
+  chunk stays out of the initial bundle ([bundle-size](../development/bundle-size.md)).
+- Texts to write (`user-texts` skill): password page, gone page, expired, limit reached, "view only" note, empty
+  folder, the page title.
+
+## 6. Owner side and rights
+
+- **`files.share`** (new, `since` Revision + 1): space scope, `Kind = Write` (it publishes rows others use: the
+  right-kinds rule for own data; the plan said Read), `AtFolder = Read`, not `GuestAllowed`; default groups:
+  Administrators and Users (open question 1). Inert while the space's shares are off.
+- **`shares.manage`** (new): space scope, Write, Administrators: see and end every share of the space (server
+  administrators: every space). The list shows only paths the administrator sees (`Seen`).
+- Owner routes `api/v1/me/shares`: `POST` (target or items, options), `GET` (keyset pages of 50), `PATCH {id}`
+  (options, password, expiry, new address), `DELETE {id}`; refused 409 `shares-off` while the space's shares are off.
+  Administrators: `GET/DELETE api/v1/access/shares[/{id}]`; the existing "Revoke the links it gave"
+  (`access/users/{id}/share-links`) also ends that account's shares.
+- **Share dialog** ("Share…": item menu, folder menu, selection bar, search results "Share these results"):
+  expiry (1 day, 7, 30 by default, never, a date; capped by `Shares:MaxDays`), password, allow downloads, show
+  sub-folders (folders), download limit, label; then the link with Copy and the QR code (QW4).
+- **My account › Share links:** a "Public links" list above the player links: target, status (working, expired,
+  paused and why, target gone), opens, downloads, Copy, Change, End. Administration › the space › "Public links"
+  for `shares.manage`.
+
+## 7. Settings, exposure, logs
+
+- Library-level keys (server level for defaults and locks, [settings-levels](settings-levels.md)):
+  `Shares:Enabled` (false), `Shares:MaxDays` (0 = no maximum; applies when a link is made or changed),
+  `Shares:RequirePassword` (false), `Shares:MaxItems` (1 000). `onlyIn` External. Turning shares off pauses every link
+  of the space; turning them on again says how many come back.
+- Exposure check: `shares-on` (notice: spaces with shares on), `shares-without-https` (warning: shares on while https
+  is not required). Both listed in the user docs' exposure list.
+- Log: share made, changed, ended (`LogInformation`, owner, `share #id`, path); wrong passwords, throttled opens,
+  administrators ending others' shares (`LogSecurityWarning`, address, `share #id`). Opens and downloads are counted,
+  not logged one by one.
+- Owner notifications (limit reached, A2's files received) need a server-side store: today's notification centre
+  lives in the browser only. Left to A2.
+
+## 8. Steps (one session each)
+
+- **A1.1 Data and owner API:** tables and migrations (3 providers, upgrade test), `PublicShareStore`, token, rights,
+  settings keys, owner and administrator routes, `PathMoves` step, ending on delete, sweep. Tests: create/list/change/
+  end, items cap, refused while off, rename followed, delete ends, a 2.x database upgraded, player links unchanged.
+- **A1.2 Anonymous routes:** §3 and §4, throttles, cookie, logs, OpenAPI baseline. Tests: every option, ended /
+  expired / limit / paused (shares off, right lost, folder rule, account disabled), traversal and links out of the
+  target, another share's id with this cookie, a signed-in visitor gets nothing more, Local mode, anonymous list.
+- **A1.3 Guest page:** route, `SharedApi`, share `FileSource`, guest viewer, password and gone pages; unit tests and
+  e2e (desktop and phone) including the request-list check.
+- **A1.4 Share dialog and lists:** dialog, My account list, administrators' list, QR. Unit and e2e tests.
+- **A1.5 Settings, exposure, docs:** settings UI, exposure items, `docs/user-guide/sharing.md` and administration
+  pages with screenshots, the security-check tool extended (§ threats), a line for the next audit.
+
+## Gotchas found while designing
+
+- `TenantMiddleware` and `RequestLimits.Caller` key by the session's account: share routes take the space from the
+  row and key limits by address and share, or a signed-in visitor would be counted (and served) as themselves.
+- `ArchiveLinks` bind a one-time zip link to the caller in memory: guests get a direct `GET zip` under the pass
+  cookie instead, with an `IArchiveAccess` over the owner narrowed to the share.
+- `PathMoves` sees only moves made by SFE; a rename outside it ends the share (`Missing`): no identity to relink by.
+
+## 9. Open questions for the owner
+
+1. Who gets `files.share` when a space turns shares on? **Recommended:** Administrators and Users by default (the
+   space switch is the deliberate step); Guests never.
+2. Links that never expire? **Recommended:** allowed unless `Shares:MaxDays` is set; the dialog proposes 30 days.
+3. Video converted on the fly (ffmpeg) for guests? **Recommended:** not in A1 (raw and thumbnails only); a later
+   opt-in per space with its own limit.
+4. `share#<token>` instead of the plan's `/s/<token>`? **Recommended:** yes (§2: relative base, token out of logs).
+5. A direct download address (curl, no page) for single-file shares? **Recommended:** not in A1; the token would
+   sit in URLs and logs again.

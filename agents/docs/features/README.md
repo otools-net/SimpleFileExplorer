@@ -13,6 +13,8 @@ Access, accounts, server:
 | [folder-access](folder-access.md) | per-folder permissions | `FolderPolicy`, `FolderRuleService`, `FolderChecks` |
 | [accounts](accounts.md) | sign-in directories, space administrators | `Core/Access/`, `app/access/`, `app/account/` |
 | [access-tokens](access-tokens.md) | personal access tokens (`Bearer`) | `AccessTokens`, `AccessTokenAuthentication`, `app/tokens/` |
+| [public-shares](public-shares.md) | links for people without an account (design, not built) | `ShareLinkStore`, `FileLinkEndpoints`, `FolderChecks` |
+| [public-shares-security](public-shares-security.md) | public shares' threats and answers (design) | `SecurityHeaders`, `RequestLimits`, `SignInThrottle` |
 | [mail](mail.md) | sending e-mail, password resets by e-mail | `Core/Mail/`, `MailResets`, `PasswordResetEndpoints` |
 | [setup](setup.md) | setup code, first administrator | `SetupService`, `GeneratedSetupCode` |
 | [local-start](local-start.md) | browser at start, command line, setup link, fast sign-in | `BrowserLauncher`, `CommandLine`, `LocalVisitor` |
