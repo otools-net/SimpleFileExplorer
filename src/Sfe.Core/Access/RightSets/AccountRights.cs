@@ -89,7 +89,7 @@ internal static class AccountRights
                 "Account",
                 "Keep favourites and ratings",
                 "Mark files as your favourites and give them from one to five stars, then find them again with a "
-                    + "search. Each account has its own."
+                    + "search. Each account has its own favourites and ratings."
             ),
             since: 20
         ),

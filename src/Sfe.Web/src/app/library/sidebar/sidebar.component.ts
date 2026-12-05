@@ -14,6 +14,7 @@ import { ChangeFeed } from '../change-feed.service';
 import { Dialogs } from '../dialogs.service';
 import { QuickLinksComponent } from '../quick-links/quick-links.component';
 import { HomeLinkComponent } from '../home-folder/home-link.component';
+import { FavouritesLinkComponent } from '../marks/favourites-link.component';
 import { ConnectionLinksComponent } from './connection-links.component';
 import { StorageBarComponent } from './storage-bar.component';
 import { ListingStore } from '../listing.store';
@@ -71,6 +72,7 @@ const SECTIONS: Section[] = [
         IconComponent,
         TagChipComponent,
         HomeLinkComponent,
+        FavouritesLinkComponent,
         QuickLinksComponent,
         ConnectionLinksComponent,
         StorageBarComponent,

@@ -35,6 +35,7 @@ import {
     SelectBoxComponent,
     TagButtonComponent,
 } from './item-parts';
+import { FavouriteButtonComponent } from '../marks/favourite-button.component';
 import { PreviewImageDirective } from './preview-image.directive';
 import { PreviewsService } from './previews.service';
 
@@ -143,6 +144,7 @@ function sameStrings(a: string[], b: string[]): boolean {
         ItemTagsComponent,
         SelectBoxComponent,
         TagButtonComponent,
+        FavouriteButtonComponent,
         ItemFolderComponent,
         ItemMenuButtonComponent,
         PartialMarkComponent,
@@ -222,6 +224,7 @@ export class FileTileComponent extends FileItemBase {
         ItemTagsComponent,
         SelectBoxComponent,
         TagButtonComponent,
+        FavouriteButtonComponent,
         ItemFolderComponent,
         ItemMenuButtonComponent,
         PartialMarkComponent,

@@ -20,7 +20,8 @@ export interface ViewerKeyActions {
 
 /**
  * Runs the viewer's shortcut for `event`: Esc fits a zoomed picture back (the next Esc closes), Z zooms, the arrows
- * step through the files, W pops a video out, T opens the tags, E the picture editor, P starts the slideshow.
+ * step through the files, W pops a video out, T opens the tags, E the picture editor, P starts the slideshow (H and
+ * 0 to 5, the favourite and the rating, are `FileMarks.runKey`, after the player's keys).
  * Returns false when the key isn't one of them (or does nothing now).
  */
 export function runViewerKey(event: KeyboardEvent, actions: ViewerKeyActions): boolean {

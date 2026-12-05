@@ -28,6 +28,8 @@ export type ItemCommandId =
     | 'copyTo'
     | 'tags'
     | 'quickLink'
+    | 'favourite'
+    | 'rating'
     | 'homeFolder'
     | 'exclusions'
     | 'folderAccess'

@@ -8,11 +8,11 @@ import { IconComponent } from '../shared/icon.component';
 import { ListingStore } from './listing.store';
 
 /**
- * The bar at the bottom while files or folders are selected: their count, select all, adding them to the quick links,
- * renaming the one selected, moving, copying, downloading and deleting them, the tags of the files selected.
- * One line: on a narrow screen the count shortens ("15 selected"), then the buttons leave from the right (Download
- * first, Quick links last) into its "⋯" menu; Clear, the count, Select all and Tags stay. The host is a full-width
- * strip at the bottom, the bar centred in it: the room the bar has is measured there (`overflowIn`).
+ * The bar at the bottom while files or folders are selected: their count, select all, adding them to the quick links
+ * and the favourites, renaming the one selected, moving, copying, downloading and deleting them, the tags of the files
+ * selected. One line: on a narrow screen the count shortens ("15 selected"), then the buttons leave from the right
+ * (Download first, Quick links last) into its "⋯" menu; Clear, the count, Select all and Tags stay. The host is a
+ * full-width strip at the bottom, the bar centred in it: the room the bar has is measured there (`overflowIn`).
  */
 @Component({
     selector: 'sfe-selection-bar',
@@ -31,6 +31,7 @@ export class SelectionBarComponent {
     /** What the buttons that may leave the bar are in its "⋯" menu: the same entries, without the menus' groups. */
     protected readonly more = {
         quickLink: () => this.inMore('quickLink'),
+        favourite: () => this.inMore('favourite'),
         rename: () => this.inMore('rename'),
         delete: () => this.inMore('delete'),
         moveTo: () => this.inMore('moveTo'),
@@ -84,6 +85,7 @@ other {Select the # items loaded so far (Ctrl+A). Scroll down to load more.}}`,
      */
     protected readonly actions = computed(() => ({
         quickLink: this.usable('quickLink'),
+        favourite: this.usable('favourite'),
         rename: this.usable('rename'),
         delete: this.usable('delete'),
         moveTo: this.usable('moveTo'),

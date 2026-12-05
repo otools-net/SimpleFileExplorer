@@ -1,0 +1,122 @@
+/*
+ * Favourites and ratings (library/marks/): the heart of a file on its tile and row, the heart and stars of the
+ * viewer's bar. An empty heart shows only while the mouse is over the item; a filled one always.
+ */
+
+.favourite-button .icon {
+    width: 17px;
+    height: 17px;
+}
+
+.favourite-button.on .icon,
+.rating-star.on .icon {
+    fill: currentColor;
+}
+
+/* Over a tile's picture, left of the tag and menu buttons (each one place further left when shown). */
+.tile .favourite-button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    border-color: transparent;
+    background: var(--media-button);
+    color: var(--on-media);
+    opacity: 0;
+    transition:
+        opacity var(--duration-short),
+        background var(--duration-short);
+}
+
+.tile:has(.tag-button:not([hidden])) .favourite-button,
+.tile:has(.item-menu-button:not([hidden])) .favourite-button {
+    right: 44px;
+}
+
+.tile:has(.tag-button:not([hidden])):has(.item-menu-button:not([hidden])) .favourite-button {
+    right: 80px;
+}
+
+.tile .favourite-button:hover {
+    background: var(--media-button-hover);
+}
+
+.tile:hover .favourite-button,
+.tile:focus-within .favourite-button,
+.tile .favourite-button.on {
+    opacity: 1;
+}
+
+.tile .favourite-button.on {
+    color: var(--favourite);
+}
+
+.row .favourite-button {
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-muted);
+    visibility: hidden;
+}
+
+.row:hover .favourite-button,
+.row:focus-within .favourite-button,
+.row .favourite-button.on {
+    visibility: visible;
+}
+
+.row .favourite-button:hover {
+    background: var(--surface-3);
+    color: var(--text);
+}
+
+.row .favourite-button.on {
+    color: var(--favourite);
+}
+
+/* Touch screens: no hover to show an empty heart, and a tap on one next to the item would be easy to make by mistake. */
+@media (hover: none) {
+    .tile .favourite-button:not(.on),
+    .row .favourite-button:not(.on) {
+        display: none;
+    }
+}
+
+/* The viewer's bar: the heart, then five stars. */
+.viewer-marks {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.viewer-marks .favourite-button.on {
+    color: var(--favourite);
+}
+
+.rating-stars {
+    display: flex;
+}
+
+.viewer .rating-star {
+    display: inline-flex;
+    padding: 4px 2px;
+    border: 0;
+    background: transparent;
+    color: var(--stage-muted);
+    cursor: pointer;
+}
+
+.viewer .rating-star.on {
+    color: var(--rating);
+}
+
+.viewer .rating-star .icon {
+    width: 18px;
+    height: 18px;
+}
+
+/* Phones: the stars are the first thing to go from a narrow bar; the menu and the keys still rate. */
+@media (max-width: 480px) {
+    .rating-stars {
+        display: none;
+    }
+}

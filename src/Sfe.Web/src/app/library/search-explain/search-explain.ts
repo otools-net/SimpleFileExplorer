@@ -1,5 +1,6 @@
 import { formatDuration, formatSize } from '../../core/format';
 import { icu } from '../../core/i18n/icu';
+import { markPhrase } from './search-marks';
 import { Clause, Group, parseQuery } from './search-query';
 import { list, not, OPS, phrase, Segment, slot, term, text } from './search-segments';
 
@@ -102,6 +103,8 @@ function clauseNotes(groups: Group[]): Segment[][] {
         notes.push([
             text($localize`A tag also matches by its shorthand or aliases, and includes the tags inheriting from it.`),
         ]);
+    if (has((clause) => clause.kind === 'favourite' || clause.kind === 'rating'))
+        notes.push([text($localize`Each account has its own favourites and ratings.`)]);
     if (has((clause) => clause.kind === 'type'))
         notes.push([
             text($localize`The type of a file comes from its extension, \
@@ -161,6 +164,9 @@ function clausePhrase(clause: Clause, fullPath: boolean): Segment[] {
             return durationPhrase(clause);
         case 'tag':
             return tagPhrase(clause);
+        case 'favourite':
+        case 'rating':
+            return markPhrase(clause);
         case 'untagged':
             // special:untagged is "no tag at all", -special:untagged "at least one".
             return clause.negated

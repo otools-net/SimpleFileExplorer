@@ -12,6 +12,13 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   network instead. If a phone can't reach the server, for example because it is in Local mode, the card says why and
   what to change. Any account can also show a code of the page it is on, with **Open on your phone…** in the ⋮ menu.
   New route `GET api/v1/system/addresses` (right `server.settings`).
+- **Favourites and ratings**: each account can mark files as its favourites and give them from one to five stars.
+  Click the heart on a file's picture or row, or choose **Add to favourites** or **Rating** in its menu. In the
+  viewer, press H for the heart and 0 to 5 for the stars, or click them in the viewer's bar. **Favourites** in the
+  sidebar and a new dashboard card list your favourites. The searches `fav:yes`, `rating:4`, `rating:>=4` and
+  `rating:none` find them, and a `-` before them finds the other files. Files of connections can't be marked yet.
+  New right `account.marks`, for the Administrators and Users groups. New routes `PUT api/v1/me/marks` and
+  `PUT api/v1/me/marks/batch`; listings and searches give each file its `favourite` and `rating`.
 - **Slideshow**: the viewer can show the pictures of a folder or a search one after another. Press P in the viewer,
   or choose **Slideshow** in its ⋮ menu or in the folder's menu. Each picture stays 3, 5, 10 or 20 seconds, and this
   browser keeps your choice. Space pauses the slideshow, the arrow keys go to the previous or the next picture, and

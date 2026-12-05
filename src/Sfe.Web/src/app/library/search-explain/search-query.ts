@@ -1,5 +1,6 @@
 import { icu } from '../../core/i18n/icu';
 import { extensionNote, ignoredNote } from './search-notes';
+import { MarkClause, readMark } from './search-marks';
 import { phrase, Segment, slot, term } from './search-segments';
 
 /*
@@ -49,7 +50,9 @@ export type Clause =
     /** `d:`; min and max in seconds (an approximate duration is a range). */
     | { kind: 'duration'; op: string; label: string; min: number; max: number; token: string; negated: boolean }
     | { kind: 'tag'; name: string; negated: boolean; token: string }
-    | { kind: 'untagged'; negated: boolean; token: string };
+    | { kind: 'untagged'; negated: boolean; token: string }
+    /** `fav:` and `rating:`: the account's favourites and ratings (search-marks.ts). */
+    | MarkClause;
 
 export interface Group {
     clauses: Clause[];
@@ -128,9 +131,9 @@ function parseGroup(group: string, fullPath: boolean, notes: Segment[][]): Group
     for (const token of splitOutsideQuotes(group, ' ')) {
         const negated = token[0] === '-';
         const body = negated ? token.slice(1) : token;
-        const tag = parseTag(body, negated, token);
+        const tag = parseTag(body, negated, token) ?? readMark(body, token, negated, notes);
         if (tag) {
-            clauses.push(tag);
+            if (tag !== 'ignored') clauses.push(tag);
             continue;
         }
         if (TAG_PREFIXES.some((prefix) => hasPrefix(body, prefix))) notes.push(ignoredNote('tag', token, negated));

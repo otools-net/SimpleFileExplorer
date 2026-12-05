@@ -50,6 +50,16 @@ describe('dashboard', () => {
         api.homeFolder.mockResolvedValue(HOME);
         api.quickLinks.mockResolvedValue(LINKS);
         api.recentFiles.mockResolvedValue([]);
+        api.search.mockResolvedValue({
+            query: 'fav:yes',
+            path: '',
+            items: [],
+            limit: 10,
+            hasMore: false,
+            next: null,
+            total: 0,
+            totalCapped: false,
+        });
         api.storage.mockResolvedValue({ reported: true, used: 90, total: 100, free: 10 });
         api.uploads.mockResolvedValue([]);
         api.scanStatus.mockResolvedValue({
@@ -120,6 +130,7 @@ describe('dashboard', () => {
             const all = arrangeLayout(DEFAULT_LAYOUT, can(ALL_RIGHTS), config);
             expect(all[1].map((widget) => widget.id)).toEqual([
                 'recent',
+                'favourites',
                 'storage',
                 'uploads',
                 'connections',
@@ -131,7 +142,7 @@ describe('dashboard', () => {
             const columns = arrangeLayout(DEFAULT_LAYOUT, can(ALL_RIGHTS));
             expect(columns.map((column) => column.map((widget) => widget.id))).toEqual([
                 ['files', 'places', 'searches', 'notifications', 'scan'],
-                ['recent', 'storage', 'uploads', 'tags', 'tasks', 'keepAlive'],
+                ['recent', 'favourites', 'storage', 'uploads', 'tags', 'tasks', 'keepAlive'],
             ]);
         });
 
@@ -217,6 +228,7 @@ describe('dashboard', () => {
                 'notifications',
                 'scan',
                 'recent',
+                'favourites',
                 'storage',
                 'uploads',
                 'tags',

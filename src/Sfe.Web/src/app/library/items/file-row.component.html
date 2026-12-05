@@ -49,6 +49,7 @@
     >{{ duration() }}</span>}</span>
     <span class="date">{{ date() }}</span>
     <span class="row-actions">
+        <button [sfeFavourite]="item()"></button>
         <button [sfeTagButton]="item()"></button>
         <button [sfeItemMenu]="item()"></button>
     </span>

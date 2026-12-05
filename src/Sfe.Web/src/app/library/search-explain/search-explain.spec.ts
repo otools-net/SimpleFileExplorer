@@ -61,6 +61,32 @@ describe('search explanation (mirrors SearchQuery.Parse)', () => {
         );
     });
 
+    it('reads the account’s favourites and ratings, negated or not, and ignores malformed ones', () => {
+        const sentence = (query: string) => words(explain(query, '').sentence);
+
+        expect(sentence('fav:yes')).toBe('Finds files in the whole library among [your favourites].');
+        expect(sentence('-fav:yes')).toBe('Finds files in the whole library NOT among [your favourites].');
+        expect(sentence('fav:no')).toBe('Finds files in the whole library NOT among [your favourites].');
+        expect(sentence('rating:4')).toBe('Finds files in the whole library rated [4 stars].');
+        expect(sentence('rating:=1')).toBe('Finds files in the whole library rated [1 star].');
+        expect(sentence('rating:>=4 cat')).toBe(
+            'Finds files in the whole library rated [4 stars] or more AND with [cat] in their name.',
+        );
+        expect(sentence('-rating:<3')).toBe('Finds files in the whole library NOT rated less than [3 stars].');
+        expect(sentence('rating:none')).toBe("Finds files in the whole library that you didn't rate.");
+        expect(sentence('-rating:0')).toBe('Finds files in the whole library that you rated.');
+        expect(sentence('fav:maybe rating:9 holiday')).toBe(
+            'Finds files in the whole library with [holiday] in their name.',
+        );
+        expect(parseQuery('fav:maybe rating:9 holiday').notes.map(words)).toEqual([
+            '[fav:maybe] is ignored (try [fav:yes], [rating:>=4] or [rating:none]).',
+            '[rating:9] is ignored (try [fav:yes], [rating:>=4] or [rating:none]).',
+        ]);
+        expect(explain('fav:yes', '').notes.map(words)).toContain(
+            'Each account has its own favourites and ratings.',
+        );
+    });
+
     it('reads types of file, grouped like extensions, and ignores unknown ones', () => {
         expect(words(explain('type:image TYPE:Video', '').sentence)).toBe(
             'Finds files in the whole library that are [photos] OR [videos].',

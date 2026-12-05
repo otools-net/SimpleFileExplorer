@@ -62,6 +62,8 @@ describe('ItemCommands', () => {
             'copyTo',
             'tags',
             'quickLink',
+            'favourite',
+            'rating',
             'compress',
             'download',
             'delete',

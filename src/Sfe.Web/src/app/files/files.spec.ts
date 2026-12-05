@@ -391,6 +391,8 @@ describe('ItemMenu', () => {
             'copyTo',
             'tags',
             'quickLink',
+            'favourite',
+            'rating',
             'download',
             'delete',
             'properties',

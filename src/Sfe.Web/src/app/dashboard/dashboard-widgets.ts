@@ -49,6 +49,13 @@ export const DASHBOARD_WIDGETS: readonly DashboardWidget[] = [
         load: () => import('./widgets/recent-files-widget.component').then((m) => m.RecentFilesWidgetComponent),
     },
     {
+        id: 'favourites',
+        title: $localize`Favourites`,
+        icon: 'heart',
+        shown: (can) => can(Rights.marks) && can(Rights.browse),
+        load: () => import('./widgets/favourites-widget.component').then((m) => m.FavouritesWidgetComponent),
+    },
+    {
         id: 'storage',
         title: $localize`Storage`,
         icon: 'storage',

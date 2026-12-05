@@ -41,6 +41,7 @@ import { ViewerMenu } from './viewer-menu';
 import { popOutVideo, viewerMeta } from './viewer-meta';
 import { ViewerSteps } from './viewer-steps';
 import { SlideshowComponent } from './slideshow/slideshow.component';
+import { ViewerMarksComponent } from '../marks/viewer-marks.component';
 import { ViewerSlideshow } from './slideshow/viewer-slideshow';
 
 /**
@@ -60,6 +61,7 @@ import { ViewerSlideshow } from './slideshow/viewer-slideshow';
         AudioPlayerComponent,
         SlideshowComponent,
         ContextMenuDirective,
+        ViewerMarksComponent,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { '(window:resize)': 'onResize()' },

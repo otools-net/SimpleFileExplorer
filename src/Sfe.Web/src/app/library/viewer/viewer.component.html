@@ -28,6 +28,10 @@
             </div>
         </div>
         <div class="viewer-actions">
+            <!-- The heart and stars: a small chunk of their own, fetched right after the viewer first shows. -->
+            @defer (on immediate) {
+                <sfe-viewer-marks [item]="item()" />
+            }
             @if (can('tags.view')) {
                 <button
                     type="button"

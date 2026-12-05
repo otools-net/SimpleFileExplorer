@@ -409,7 +409,7 @@ describe('Copied paths', () => {
         document.execCommand = vi.fn(() => true);
     });
 
-    it('keeps only the tags and ⋮ buttons on cards and rows: the path is copied from the item menu', async () => {
+    it('keeps only the heart, tags and ⋮ buttons on cards and rows: paths are copied from the item menu', async () => {
         const make = async (type: Type<{ item: unknown }>, value: LibraryItem) => {
             const fixture = TestBed.createComponent(type);
             fixture.componentRef.setInput('item', value);
@@ -421,8 +421,16 @@ describe('Copied paths', () => {
                 button.className.split(' ').find((c) => c.endsWith('-button') && c !== 'icon-button'),
             );
 
-        expect(buttons(await make(FileTileComponent, item('a.jpg')))).toEqual(['tag-button', 'item-menu-button']);
-        expect(buttons(await make(FileRowComponent, item('a.jpg')))).toEqual(['tag-button', 'item-menu-button']);
+        expect(buttons(await make(FileTileComponent, item('a.jpg')))).toEqual([
+            'favourite-button',
+            'tag-button',
+            'item-menu-button',
+        ]);
+        expect(buttons(await make(FileRowComponent, item('a.jpg')))).toEqual([
+            'favourite-button',
+            'tag-button',
+            'item-menu-button',
+        ]);
         expect(buttons(await make(FolderItemComponent, item('Films', { kind: 'directory' })))).toEqual([
             'folder-tags-button',
             'item-menu-button',

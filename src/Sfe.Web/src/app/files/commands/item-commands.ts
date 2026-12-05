@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { ListingStore } from '../../library/listing.store';
 import { placeRefusal, readOnlyText } from '../../library/read-only';
+import { MarkCommands } from '../../library/marks/mark-commands';
 import { ArchiveCommands } from './archive-commands';
 import { ItemCommand, ItemCommandId, ItemMenuEntry, ItemScope, ItemSubmenuId } from './item-scope';
 import { OpeningCommands } from './opening-commands';
@@ -59,7 +60,18 @@ const LAYOUT: readonly { group: string; ids: readonly (ItemCommandId | Submenu)[
     { group: 'clipboard', ids: ['cut', 'copy', 'paste'] },
     {
         group: 'organise',
-        ids: ['rename', 'moveTo', 'copyTo', 'tags', 'quickLink', 'homeFolder', 'exclusions', 'folderAccess'],
+        ids: [
+            'rename',
+            'moveTo',
+            'copyTo',
+            'tags',
+            'quickLink',
+            'favourite',
+            'rating',
+            'homeFolder',
+            'exclusions',
+            'folderAccess',
+        ],
     },
     { group: 'archive', ids: [ARCHIVE] },
     { group: 'save', ids: ['download', 'copyPath'] },
@@ -80,6 +92,7 @@ export class ItemCommands {
         ...inject(TransferCommands).commands,
         ...inject(ArchiveCommands).commands,
         ...inject(OrganisingCommands).commands,
+        ...inject(MarkCommands).commands,
     };
 
     /** The entry of command `id` for `scope`; null where it doesn't apply. */

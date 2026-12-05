@@ -134,4 +134,7 @@
     /* Buttons hovered on the stage, the player's seek hints. */
     --stage-tint-hover: rgb(255 255 255 / 0.18);
     --stage-shadow: 0 20px 60px rgb(0 0 0 / 0.6);
+    /* A favourite's heart and a rating's stars, over pictures, on the stage and in the listing. */
+    --favourite: #ff5c7a;
+    --rating: #f5b544;
 }

@@ -48,6 +48,18 @@
         <span i18n>Quick links</span>
     </button>
 }
+@if (actions().favourite; as entry) {
+    <button
+        type="button"
+        class="button small selection-favourite"
+        [sfeOverflowItem]="more.favourite"
+        [title]="entry.title"
+        (click)="entry.run()"
+    >
+        <svg [sfeIcon]="entry.icon"></svg>
+        <span>{{ entry.label }}</span>
+    </button>
+}
 @if (actions().rename; as entry) {
     <button
         type="button"
