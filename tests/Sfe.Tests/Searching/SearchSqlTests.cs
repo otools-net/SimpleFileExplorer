@@ -25,7 +25,7 @@ public class SearchSqlTests
     public const string UpdateVariable = "SFE_SEARCH_SQL";
 
     public const string UpdateCommand =
-        $"{UpdateVariable}=write dotnet test tests/Sfe.Tests --filter FullyQualifiedName~SearchSqlTests";
+        $"{UpdateVariable}=write dotnet test tests/Sfe.Tests --filter FullyQualifiedName~SearchSql";
 
     private static readonly string[] Queries =
     [
@@ -45,6 +45,16 @@ public class SearchSqlTests
         "-t:Cat t:Vacation",
         "special:untagged",
         "t:Archived",
+        "health:temp",
+        "-health:temp",
+        "health:badext",
+        "-health:badext",
+        "health:broken",
+        "-health:broken",
+        "health:name",
+        "-health:name",
+        // An unknown check is ignored: the SQL of an empty search.
+        "health:good",
     ];
 
     public TestContext TestContext { get; set; } = null!;

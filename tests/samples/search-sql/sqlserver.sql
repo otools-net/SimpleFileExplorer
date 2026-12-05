@@ -623,6 +623,312 @@ LEFT JOIN [SFE].[FileTags] AS [f1] ON [f2].[Id] = [f1].[FileId]
 ORDER BY [f2].[FullName], [f2].[Id], [f1].[FileId]
 ;
 
+## q=health:temp
+SELECT [t].[Id], [t].[Name], [t].[Shorthand], [t].[Color], [t].[IsCategory], [t].[IsHidden], [t].[DisambiguationId]
+FROM [SFE].[TagDefinitions] AS [t]
+;
+SELECT [t].[TagId], [t].[Name]
+FROM [SFE].[TagAliases] AS [t]
+;
+SELECT [t].[ParentId], [t].[ChildId]
+FROM [SFE].[TagParents] AS [t]
+;
+SELECT COUNT(*)
+FROM (
+    SELECT TOP(@p) 1 AS empty
+    FROM [SFE].[Files] AS [f]
+    WHERE ([f].[Name] + [f].[Extension] LIKE @pattern ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern3 ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern5 ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern7 ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern9 ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern11 ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern13 ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern15 ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern17 ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern19 ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern21 ESCAPE N'\') AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f0]
+        WHERE [f].[Id] = [f0].[FileId] AND [f0].[TagId] = @hiddenIds1)
+) AS [f1]
+;
+SELECT [f2].[FullName], [f2].[Name], [f2].[Extension], [f2].[Size], [f2].[LastWriteTime], [f2].[Width], [f2].[Height], [f2].[Duration], [f2].[Pixels], [f2].[Id], [f1].[TagId], [f1].[FileId]
+FROM (
+    SELECT TOP(@p) [f].[FullName], [f].[Name], [f].[Extension], [f].[Size], [f].[LastWriteTime], [f].[Width], [f].[Height], [f].[Duration], [f].[Pixels], [f].[Id]
+    FROM [SFE].[Files] AS [f]
+    WHERE ([f].[Name] + [f].[Extension] LIKE @pattern ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern3 ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern5 ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern7 ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern9 ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern11 ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern13 ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern15 ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern17 ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern19 ESCAPE N'\' OR [f].[Name] + [f].[Extension] LIKE @pattern21 ESCAPE N'\') AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f0]
+        WHERE [f].[Id] = [f0].[FileId] AND [f0].[TagId] = @hiddenIds1)
+    ORDER BY [f].[FullName]
+) AS [f2]
+LEFT JOIN [SFE].[FileTags] AS [f1] ON [f2].[Id] = [f1].[FileId]
+ORDER BY [f2].[FullName], [f2].[Id], [f1].[FileId]
+;
+
+## q=-health:temp
+SELECT [t].[Id], [t].[Name], [t].[Shorthand], [t].[Color], [t].[IsCategory], [t].[IsHidden], [t].[DisambiguationId]
+FROM [SFE].[TagDefinitions] AS [t]
+;
+SELECT [t].[TagId], [t].[Name]
+FROM [SFE].[TagAliases] AS [t]
+;
+SELECT [t].[ParentId], [t].[ChildId]
+FROM [SFE].[TagParents] AS [t]
+;
+SELECT COUNT(*)
+FROM (
+    SELECT TOP(@p) 1 AS empty
+    FROM [SFE].[Files] AS [f]
+    WHERE [f].[Name] + [f].[Extension] NOT LIKE @pattern ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern3 ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern5 ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern7 ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern9 ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern11 ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern13 ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern15 ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern17 ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern19 ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern21 ESCAPE N'\' AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f0]
+        WHERE [f].[Id] = [f0].[FileId] AND [f0].[TagId] = @hiddenIds1)
+) AS [f1]
+;
+SELECT [f2].[FullName], [f2].[Name], [f2].[Extension], [f2].[Size], [f2].[LastWriteTime], [f2].[Width], [f2].[Height], [f2].[Duration], [f2].[Pixels], [f2].[Id], [f1].[TagId], [f1].[FileId]
+FROM (
+    SELECT TOP(@p) [f].[FullName], [f].[Name], [f].[Extension], [f].[Size], [f].[LastWriteTime], [f].[Width], [f].[Height], [f].[Duration], [f].[Pixels], [f].[Id]
+    FROM [SFE].[Files] AS [f]
+    WHERE [f].[Name] + [f].[Extension] NOT LIKE @pattern ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern3 ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern5 ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern7 ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern9 ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern11 ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern13 ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern15 ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern17 ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern19 ESCAPE N'\' AND [f].[Name] + [f].[Extension] NOT LIKE @pattern21 ESCAPE N'\' AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f0]
+        WHERE [f].[Id] = [f0].[FileId] AND [f0].[TagId] = @hiddenIds1)
+    ORDER BY [f].[FullName]
+) AS [f2]
+LEFT JOIN [SFE].[FileTags] AS [f1] ON [f2].[Id] = [f1].[FileId]
+ORDER BY [f2].[FullName], [f2].[Id], [f1].[FileId]
+;
+
+## q=health:badext
+SELECT [t].[Id], [t].[Name], [t].[Shorthand], [t].[Color], [t].[IsCategory], [t].[IsHidden], [t].[DisambiguationId]
+FROM [SFE].[TagDefinitions] AS [t]
+;
+SELECT [t].[TagId], [t].[Name]
+FROM [SFE].[TagAliases] AS [t]
+;
+SELECT [t].[ParentId], [t].[ChildId]
+FROM [SFE].[TagParents] AS [t]
+;
+SELECT COUNT(*)
+FROM (
+    SELECT TOP(@p) 1 AS empty
+    FROM [SFE].[Files] AS [f]
+    WHERE [f].[HealthFlags] IS NOT NULL AND [f].[HealthFlags] & @flag <> 0 AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f0]
+        WHERE [f].[Id] = [f0].[FileId] AND [f0].[TagId] = @hiddenIds1)
+) AS [f1]
+;
+SELECT [f2].[FullName], [f2].[Name], [f2].[Extension], [f2].[Size], [f2].[LastWriteTime], [f2].[Width], [f2].[Height], [f2].[Duration], [f2].[Pixels], [f2].[Id], [f1].[TagId], [f1].[FileId]
+FROM (
+    SELECT TOP(@p) [f].[FullName], [f].[Name], [f].[Extension], [f].[Size], [f].[LastWriteTime], [f].[Width], [f].[Height], [f].[Duration], [f].[Pixels], [f].[Id]
+    FROM [SFE].[Files] AS [f]
+    WHERE [f].[HealthFlags] IS NOT NULL AND [f].[HealthFlags] & @flag <> 0 AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f0]
+        WHERE [f].[Id] = [f0].[FileId] AND [f0].[TagId] = @hiddenIds1)
+    ORDER BY [f].[FullName]
+) AS [f2]
+LEFT JOIN [SFE].[FileTags] AS [f1] ON [f2].[Id] = [f1].[FileId]
+ORDER BY [f2].[FullName], [f2].[Id], [f1].[FileId]
+;
+
+## q=-health:badext
+SELECT [t].[Id], [t].[Name], [t].[Shorthand], [t].[Color], [t].[IsCategory], [t].[IsHidden], [t].[DisambiguationId]
+FROM [SFE].[TagDefinitions] AS [t]
+;
+SELECT [t].[TagId], [t].[Name]
+FROM [SFE].[TagAliases] AS [t]
+;
+SELECT [t].[ParentId], [t].[ChildId]
+FROM [SFE].[TagParents] AS [t]
+;
+SELECT COUNT(*)
+FROM (
+    SELECT TOP(@p) 1 AS empty
+    FROM [SFE].[Files] AS [f]
+    WHERE ([f].[HealthFlags] IS NULL OR [f].[HealthFlags] & @flag = 0) AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f0]
+        WHERE [f].[Id] = [f0].[FileId] AND [f0].[TagId] = @hiddenIds1)
+) AS [f1]
+;
+SELECT [f2].[FullName], [f2].[Name], [f2].[Extension], [f2].[Size], [f2].[LastWriteTime], [f2].[Width], [f2].[Height], [f2].[Duration], [f2].[Pixels], [f2].[Id], [f1].[TagId], [f1].[FileId]
+FROM (
+    SELECT TOP(@p) [f].[FullName], [f].[Name], [f].[Extension], [f].[Size], [f].[LastWriteTime], [f].[Width], [f].[Height], [f].[Duration], [f].[Pixels], [f].[Id]
+    FROM [SFE].[Files] AS [f]
+    WHERE ([f].[HealthFlags] IS NULL OR [f].[HealthFlags] & @flag = 0) AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f0]
+        WHERE [f].[Id] = [f0].[FileId] AND [f0].[TagId] = @hiddenIds1)
+    ORDER BY [f].[FullName]
+) AS [f2]
+LEFT JOIN [SFE].[FileTags] AS [f1] ON [f2].[Id] = [f1].[FileId]
+ORDER BY [f2].[FullName], [f2].[Id], [f1].[FileId]
+;
+
+## q=health:broken
+SELECT [t].[Id], [t].[Name], [t].[Shorthand], [t].[Color], [t].[IsCategory], [t].[IsHidden], [t].[DisambiguationId]
+FROM [SFE].[TagDefinitions] AS [t]
+;
+SELECT [t].[TagId], [t].[Name]
+FROM [SFE].[TagAliases] AS [t]
+;
+SELECT [t].[ParentId], [t].[ChildId]
+FROM [SFE].[TagParents] AS [t]
+;
+SELECT COUNT(*)
+FROM (
+    SELECT TOP(@p) 1 AS empty
+    FROM [SFE].[Files] AS [f]
+    WHERE ((([f].[Extension] LIKE @pattern ESCAPE N'\' OR [f].[Extension] LIKE @pattern3 ESCAPE N'\' OR [f].[Extension] LIKE @pattern5 ESCAPE N'\' OR [f].[Extension] LIKE @pattern7 ESCAPE N'\' OR [f].[Extension] LIKE @pattern9 ESCAPE N'\' OR [f].[Extension] LIKE @pattern11 ESCAPE N'\' OR [f].[Extension] LIKE @pattern13 ESCAPE N'\' OR [f].[Extension] LIKE @pattern15 ESCAPE N'\' OR [f].[Extension] LIKE @pattern17 ESCAPE N'\') AND [f].[Width] IS NOT NULL AND [f].[Width] = 0) OR (([f].[Extension] LIKE @pattern19 ESCAPE N'\' OR [f].[Extension] LIKE @pattern21 ESCAPE N'\' OR [f].[Extension] LIKE @pattern23 ESCAPE N'\' OR [f].[Extension] LIKE @pattern25 ESCAPE N'\' OR [f].[Extension] LIKE @pattern27 ESCAPE N'\' OR [f].[Extension] LIKE @pattern29 ESCAPE N'\' OR [f].[Extension] LIKE @pattern31 ESCAPE N'\' OR [f].[Extension] LIKE @pattern33 ESCAPE N'\' OR [f].[Extension] LIKE @pattern35 ESCAPE N'\' OR [f].[Extension] LIKE @pattern37 ESCAPE N'\' OR [f].[Extension] LIKE @pattern39 ESCAPE N'\' OR [f].[Extension] LIKE @pattern41 ESCAPE N'\' OR [f].[Extension] LIKE @pattern43 ESCAPE N'\' OR [f].[Extension] LIKE @pattern45 ESCAPE N'\' OR [f].[Extension] LIKE @pattern47 ESCAPE N'\' OR [f].[Extension] LIKE @pattern49 ESCAPE N'\' OR [f].[Extension] LIKE @pattern51 ESCAPE N'\' OR [f].[Extension] LIKE @pattern53 ESCAPE N'\' OR [f].[Extension] LIKE @pattern55 ESCAPE N'\') AND [f].[Duration] IS NOT NULL AND [f].[Duration] = 0.0E0)) AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f0]
+        WHERE [f].[Id] = [f0].[FileId] AND [f0].[TagId] = @hiddenIds1)
+) AS [f1]
+;
+SELECT [f2].[FullName], [f2].[Name], [f2].[Extension], [f2].[Size], [f2].[LastWriteTime], [f2].[Width], [f2].[Height], [f2].[Duration], [f2].[Pixels], [f2].[Id], [f1].[TagId], [f1].[FileId]
+FROM (
+    SELECT TOP(@p) [f].[FullName], [f].[Name], [f].[Extension], [f].[Size], [f].[LastWriteTime], [f].[Width], [f].[Height], [f].[Duration], [f].[Pixels], [f].[Id]
+    FROM [SFE].[Files] AS [f]
+    WHERE ((([f].[Extension] LIKE @pattern ESCAPE N'\' OR [f].[Extension] LIKE @pattern3 ESCAPE N'\' OR [f].[Extension] LIKE @pattern5 ESCAPE N'\' OR [f].[Extension] LIKE @pattern7 ESCAPE N'\' OR [f].[Extension] LIKE @pattern9 ESCAPE N'\' OR [f].[Extension] LIKE @pattern11 ESCAPE N'\' OR [f].[Extension] LIKE @pattern13 ESCAPE N'\' OR [f].[Extension] LIKE @pattern15 ESCAPE N'\' OR [f].[Extension] LIKE @pattern17 ESCAPE N'\') AND [f].[Width] IS NOT NULL AND [f].[Width] = 0) OR (([f].[Extension] LIKE @pattern19 ESCAPE N'\' OR [f].[Extension] LIKE @pattern21 ESCAPE N'\' OR [f].[Extension] LIKE @pattern23 ESCAPE N'\' OR [f].[Extension] LIKE @pattern25 ESCAPE N'\' OR [f].[Extension] LIKE @pattern27 ESCAPE N'\' OR [f].[Extension] LIKE @pattern29 ESCAPE N'\' OR [f].[Extension] LIKE @pattern31 ESCAPE N'\' OR [f].[Extension] LIKE @pattern33 ESCAPE N'\' OR [f].[Extension] LIKE @pattern35 ESCAPE N'\' OR [f].[Extension] LIKE @pattern37 ESCAPE N'\' OR [f].[Extension] LIKE @pattern39 ESCAPE N'\' OR [f].[Extension] LIKE @pattern41 ESCAPE N'\' OR [f].[Extension] LIKE @pattern43 ESCAPE N'\' OR [f].[Extension] LIKE @pattern45 ESCAPE N'\' OR [f].[Extension] LIKE @pattern47 ESCAPE N'\' OR [f].[Extension] LIKE @pattern49 ESCAPE N'\' OR [f].[Extension] LIKE @pattern51 ESCAPE N'\' OR [f].[Extension] LIKE @pattern53 ESCAPE N'\' OR [f].[Extension] LIKE @pattern55 ESCAPE N'\') AND [f].[Duration] IS NOT NULL AND [f].[Duration] = 0.0E0)) AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f0]
+        WHERE [f].[Id] = [f0].[FileId] AND [f0].[TagId] = @hiddenIds1)
+    ORDER BY [f].[FullName]
+) AS [f2]
+LEFT JOIN [SFE].[FileTags] AS [f1] ON [f2].[Id] = [f1].[FileId]
+ORDER BY [f2].[FullName], [f2].[Id], [f1].[FileId]
+;
+
+## q=-health:broken
+SELECT [t].[Id], [t].[Name], [t].[Shorthand], [t].[Color], [t].[IsCategory], [t].[IsHidden], [t].[DisambiguationId]
+FROM [SFE].[TagDefinitions] AS [t]
+;
+SELECT [t].[TagId], [t].[Name]
+FROM [SFE].[TagAliases] AS [t]
+;
+SELECT [t].[ParentId], [t].[ChildId]
+FROM [SFE].[TagParents] AS [t]
+;
+SELECT COUNT(*)
+FROM (
+    SELECT TOP(@p) 1 AS empty
+    FROM [SFE].[Files] AS [f]
+    WHERE (([f].[Extension] NOT LIKE @pattern ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern3 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern5 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern7 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern9 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern11 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern13 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern15 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern17 ESCAPE N'\') OR [f].[Width] IS NULL OR [f].[Width] <> 0) AND (([f].[Extension] NOT LIKE @pattern19 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern21 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern23 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern25 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern27 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern29 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern31 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern33 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern35 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern37 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern39 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern41 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern43 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern45 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern47 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern49 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern51 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern53 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern55 ESCAPE N'\') OR [f].[Duration] IS NULL OR [f].[Duration] <> 0.0E0) AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f0]
+        WHERE [f].[Id] = [f0].[FileId] AND [f0].[TagId] = @hiddenIds1)
+) AS [f1]
+;
+SELECT [f2].[FullName], [f2].[Name], [f2].[Extension], [f2].[Size], [f2].[LastWriteTime], [f2].[Width], [f2].[Height], [f2].[Duration], [f2].[Pixels], [f2].[Id], [f1].[TagId], [f1].[FileId]
+FROM (
+    SELECT TOP(@p) [f].[FullName], [f].[Name], [f].[Extension], [f].[Size], [f].[LastWriteTime], [f].[Width], [f].[Height], [f].[Duration], [f].[Pixels], [f].[Id]
+    FROM [SFE].[Files] AS [f]
+    WHERE (([f].[Extension] NOT LIKE @pattern ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern3 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern5 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern7 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern9 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern11 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern13 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern15 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern17 ESCAPE N'\') OR [f].[Width] IS NULL OR [f].[Width] <> 0) AND (([f].[Extension] NOT LIKE @pattern19 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern21 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern23 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern25 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern27 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern29 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern31 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern33 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern35 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern37 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern39 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern41 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern43 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern45 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern47 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern49 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern51 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern53 ESCAPE N'\' AND [f].[Extension] NOT LIKE @pattern55 ESCAPE N'\') OR [f].[Duration] IS NULL OR [f].[Duration] <> 0.0E0) AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f0]
+        WHERE [f].[Id] = [f0].[FileId] AND [f0].[TagId] = @hiddenIds1)
+    ORDER BY [f].[FullName]
+) AS [f2]
+LEFT JOIN [SFE].[FileTags] AS [f1] ON [f2].[Id] = [f1].[FileId]
+ORDER BY [f2].[FullName], [f2].[Id], [f1].[FileId]
+;
+
+## q=health:name
+SELECT [t].[Id], [t].[Name], [t].[Shorthand], [t].[Color], [t].[IsCategory], [t].[IsHidden], [t].[DisambiguationId]
+FROM [SFE].[TagDefinitions] AS [t]
+;
+SELECT [t].[TagId], [t].[Name]
+FROM [SFE].[TagAliases] AS [t]
+;
+SELECT [t].[ParentId], [t].[ChildId]
+FROM [SFE].[TagParents] AS [t]
+;
+SELECT COUNT(*)
+FROM (
+    SELECT TOP(@p) 1 AS empty
+    FROM [SFE].[Files] AS [f]
+    WHERE [f].[HealthFlags] IS NOT NULL AND [f].[HealthFlags] & @flag <> 0 AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f0]
+        WHERE [f].[Id] = [f0].[FileId] AND [f0].[TagId] = @hiddenIds1)
+) AS [f1]
+;
+SELECT [f2].[FullName], [f2].[Name], [f2].[Extension], [f2].[Size], [f2].[LastWriteTime], [f2].[Width], [f2].[Height], [f2].[Duration], [f2].[Pixels], [f2].[Id], [f1].[TagId], [f1].[FileId]
+FROM (
+    SELECT TOP(@p) [f].[FullName], [f].[Name], [f].[Extension], [f].[Size], [f].[LastWriteTime], [f].[Width], [f].[Height], [f].[Duration], [f].[Pixels], [f].[Id]
+    FROM [SFE].[Files] AS [f]
+    WHERE [f].[HealthFlags] IS NOT NULL AND [f].[HealthFlags] & @flag <> 0 AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f0]
+        WHERE [f].[Id] = [f0].[FileId] AND [f0].[TagId] = @hiddenIds1)
+    ORDER BY [f].[FullName]
+) AS [f2]
+LEFT JOIN [SFE].[FileTags] AS [f1] ON [f2].[Id] = [f1].[FileId]
+ORDER BY [f2].[FullName], [f2].[Id], [f1].[FileId]
+;
+
+## q=-health:name
+SELECT [t].[Id], [t].[Name], [t].[Shorthand], [t].[Color], [t].[IsCategory], [t].[IsHidden], [t].[DisambiguationId]
+FROM [SFE].[TagDefinitions] AS [t]
+;
+SELECT [t].[TagId], [t].[Name]
+FROM [SFE].[TagAliases] AS [t]
+;
+SELECT [t].[ParentId], [t].[ChildId]
+FROM [SFE].[TagParents] AS [t]
+;
+SELECT COUNT(*)
+FROM (
+    SELECT TOP(@p) 1 AS empty
+    FROM [SFE].[Files] AS [f]
+    WHERE ([f].[HealthFlags] IS NULL OR [f].[HealthFlags] & @flag = 0) AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f0]
+        WHERE [f].[Id] = [f0].[FileId] AND [f0].[TagId] = @hiddenIds1)
+) AS [f1]
+;
+SELECT [f2].[FullName], [f2].[Name], [f2].[Extension], [f2].[Size], [f2].[LastWriteTime], [f2].[Width], [f2].[Height], [f2].[Duration], [f2].[Pixels], [f2].[Id], [f1].[TagId], [f1].[FileId]
+FROM (
+    SELECT TOP(@p) [f].[FullName], [f].[Name], [f].[Extension], [f].[Size], [f].[LastWriteTime], [f].[Width], [f].[Height], [f].[Duration], [f].[Pixels], [f].[Id]
+    FROM [SFE].[Files] AS [f]
+    WHERE ([f].[HealthFlags] IS NULL OR [f].[HealthFlags] & @flag = 0) AND ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f0]
+        WHERE [f].[Id] = [f0].[FileId] AND [f0].[TagId] = @hiddenIds1)
+    ORDER BY [f].[FullName]
+) AS [f2]
+LEFT JOIN [SFE].[FileTags] AS [f1] ON [f2].[Id] = [f1].[FileId]
+ORDER BY [f2].[FullName], [f2].[Id], [f1].[FileId]
+;
+
+## q=health:good
+SELECT [t].[Id], [t].[Name], [t].[Shorthand], [t].[Color], [t].[IsCategory], [t].[IsHidden], [t].[DisambiguationId]
+FROM [SFE].[TagDefinitions] AS [t]
+;
+SELECT [t].[TagId], [t].[Name]
+FROM [SFE].[TagAliases] AS [t]
+;
+SELECT [t].[ParentId], [t].[ChildId]
+FROM [SFE].[TagParents] AS [t]
+;
+SELECT COUNT(*)
+FROM (
+    SELECT TOP(@p) 1 AS empty
+    FROM [SFE].[Files] AS [f]
+    WHERE ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f0]
+        WHERE [f].[Id] = [f0].[FileId] AND [f0].[TagId] = @hiddenIds1)
+) AS [f1]
+;
+SELECT [f2].[FullName], [f2].[Name], [f2].[Extension], [f2].[Size], [f2].[LastWriteTime], [f2].[Width], [f2].[Height], [f2].[Duration], [f2].[Pixels], [f2].[Id], [f1].[TagId], [f1].[FileId]
+FROM (
+    SELECT TOP(@p) [f].[FullName], [f].[Name], [f].[Extension], [f].[Size], [f].[LastWriteTime], [f].[Width], [f].[Height], [f].[Duration], [f].[Pixels], [f].[Id]
+    FROM [SFE].[Files] AS [f]
+    WHERE ([f].[FullName] LIKE @selfPattern ESCAPE N'\' OR [f].[FullName] LIKE @nestedPattern ESCAPE N'\') AND ([f].[FullName] = @self OR SUBSTRING([f].[FullName], 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM [SFE].[FileTags] AS [f0]
+        WHERE [f].[Id] = [f0].[FileId] AND [f0].[TagId] = @hiddenIds1)
+    ORDER BY [f].[FullName]
+) AS [f2]
+LEFT JOIN [SFE].[FileTags] AS [f1] ON [f2].[Id] = [f1].[FileId]
+ORDER BY [f2].[FullName], [f2].[Id], [f1].[FileId]
+;
+
 ## in Media
 SELECT [t].[Id], [t].[Name], [t].[Shorthand], [t].[Color], [t].[IsCategory], [t].[IsHidden], [t].[DisambiguationId]
 FROM [SFE].[TagDefinitions] AS [t]

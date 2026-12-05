@@ -649,6 +649,330 @@ LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
 ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
 ;
 
+## q=health:temp
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE ("f"."Name" || "f"."Extension" LIKE @pattern ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern3 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern5 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern7 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern9 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern11 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern13 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern15 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern17 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern19 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern21 ESCAPE '\') AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE ("f"."Name" || "f"."Extension" LIKE @pattern ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern3 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern5 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern7 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern9 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern11 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern13 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern15 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern17 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern19 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern21 ESCAPE '\') AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## q=-health:temp
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE "f"."Name" || "f"."Extension" NOT LIKE @pattern ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern3 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern5 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern7 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern9 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern11 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern13 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern15 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern17 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern19 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern21 ESCAPE '\' AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE "f"."Name" || "f"."Extension" NOT LIKE @pattern ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern3 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern5 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern7 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern9 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern11 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern13 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern15 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern17 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern19 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern21 ESCAPE '\' AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## q=health:badext
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE "f"."HealthFlags" IS NOT NULL AND "f"."HealthFlags" & @flag <> 0 AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE "f"."HealthFlags" IS NOT NULL AND "f"."HealthFlags" & @flag <> 0 AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## q=-health:badext
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE ("f"."HealthFlags" IS NULL OR "f"."HealthFlags" & @flag = 0) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE ("f"."HealthFlags" IS NULL OR "f"."HealthFlags" & @flag = 0) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## q=health:broken
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE ((("f"."Extension" LIKE @pattern ESCAPE '\' OR "f"."Extension" LIKE @pattern3 ESCAPE '\' OR "f"."Extension" LIKE @pattern5 ESCAPE '\' OR "f"."Extension" LIKE @pattern7 ESCAPE '\' OR "f"."Extension" LIKE @pattern9 ESCAPE '\' OR "f"."Extension" LIKE @pattern11 ESCAPE '\' OR "f"."Extension" LIKE @pattern13 ESCAPE '\' OR "f"."Extension" LIKE @pattern15 ESCAPE '\' OR "f"."Extension" LIKE @pattern17 ESCAPE '\') AND "f"."Width" IS NOT NULL AND "f"."Width" = 0) OR (("f"."Extension" LIKE @pattern19 ESCAPE '\' OR "f"."Extension" LIKE @pattern21 ESCAPE '\' OR "f"."Extension" LIKE @pattern23 ESCAPE '\' OR "f"."Extension" LIKE @pattern25 ESCAPE '\' OR "f"."Extension" LIKE @pattern27 ESCAPE '\' OR "f"."Extension" LIKE @pattern29 ESCAPE '\' OR "f"."Extension" LIKE @pattern31 ESCAPE '\' OR "f"."Extension" LIKE @pattern33 ESCAPE '\' OR "f"."Extension" LIKE @pattern35 ESCAPE '\' OR "f"."Extension" LIKE @pattern37 ESCAPE '\' OR "f"."Extension" LIKE @pattern39 ESCAPE '\' OR "f"."Extension" LIKE @pattern41 ESCAPE '\' OR "f"."Extension" LIKE @pattern43 ESCAPE '\' OR "f"."Extension" LIKE @pattern45 ESCAPE '\' OR "f"."Extension" LIKE @pattern47 ESCAPE '\' OR "f"."Extension" LIKE @pattern49 ESCAPE '\' OR "f"."Extension" LIKE @pattern51 ESCAPE '\' OR "f"."Extension" LIKE @pattern53 ESCAPE '\' OR "f"."Extension" LIKE @pattern55 ESCAPE '\') AND "f"."Duration" IS NOT NULL AND "f"."Duration" = 0.0)) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE ((("f"."Extension" LIKE @pattern ESCAPE '\' OR "f"."Extension" LIKE @pattern3 ESCAPE '\' OR "f"."Extension" LIKE @pattern5 ESCAPE '\' OR "f"."Extension" LIKE @pattern7 ESCAPE '\' OR "f"."Extension" LIKE @pattern9 ESCAPE '\' OR "f"."Extension" LIKE @pattern11 ESCAPE '\' OR "f"."Extension" LIKE @pattern13 ESCAPE '\' OR "f"."Extension" LIKE @pattern15 ESCAPE '\' OR "f"."Extension" LIKE @pattern17 ESCAPE '\') AND "f"."Width" IS NOT NULL AND "f"."Width" = 0) OR (("f"."Extension" LIKE @pattern19 ESCAPE '\' OR "f"."Extension" LIKE @pattern21 ESCAPE '\' OR "f"."Extension" LIKE @pattern23 ESCAPE '\' OR "f"."Extension" LIKE @pattern25 ESCAPE '\' OR "f"."Extension" LIKE @pattern27 ESCAPE '\' OR "f"."Extension" LIKE @pattern29 ESCAPE '\' OR "f"."Extension" LIKE @pattern31 ESCAPE '\' OR "f"."Extension" LIKE @pattern33 ESCAPE '\' OR "f"."Extension" LIKE @pattern35 ESCAPE '\' OR "f"."Extension" LIKE @pattern37 ESCAPE '\' OR "f"."Extension" LIKE @pattern39 ESCAPE '\' OR "f"."Extension" LIKE @pattern41 ESCAPE '\' OR "f"."Extension" LIKE @pattern43 ESCAPE '\' OR "f"."Extension" LIKE @pattern45 ESCAPE '\' OR "f"."Extension" LIKE @pattern47 ESCAPE '\' OR "f"."Extension" LIKE @pattern49 ESCAPE '\' OR "f"."Extension" LIKE @pattern51 ESCAPE '\' OR "f"."Extension" LIKE @pattern53 ESCAPE '\' OR "f"."Extension" LIKE @pattern55 ESCAPE '\') AND "f"."Duration" IS NOT NULL AND "f"."Duration" = 0.0)) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## q=-health:broken
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE (("f"."Extension" NOT LIKE @pattern ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern3 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern5 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern7 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern9 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern11 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern13 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern15 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern17 ESCAPE '\') OR "f"."Width" IS NULL OR "f"."Width" <> 0) AND (("f"."Extension" NOT LIKE @pattern19 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern21 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern23 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern25 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern27 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern29 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern31 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern33 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern35 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern37 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern39 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern41 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern43 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern45 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern47 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern49 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern51 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern53 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern55 ESCAPE '\') OR "f"."Duration" IS NULL OR "f"."Duration" <> 0.0) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE (("f"."Extension" NOT LIKE @pattern ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern3 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern5 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern7 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern9 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern11 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern13 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern15 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern17 ESCAPE '\') OR "f"."Width" IS NULL OR "f"."Width" <> 0) AND (("f"."Extension" NOT LIKE @pattern19 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern21 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern23 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern25 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern27 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern29 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern31 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern33 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern35 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern37 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern39 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern41 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern43 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern45 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern47 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern49 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern51 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern53 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern55 ESCAPE '\') OR "f"."Duration" IS NULL OR "f"."Duration" <> 0.0) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## q=health:name
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE "f"."HealthFlags" IS NOT NULL AND "f"."HealthFlags" & @flag <> 0 AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE "f"."HealthFlags" IS NOT NULL AND "f"."HealthFlags" & @flag <> 0 AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## q=-health:name
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE ("f"."HealthFlags" IS NULL OR "f"."HealthFlags" & @flag = 0) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE ("f"."HealthFlags" IS NULL OR "f"."HealthFlags" & @flag = 0) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## q=health:good
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
 ## in Media
 SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
 FROM "TagDefinitions" AS "t"
