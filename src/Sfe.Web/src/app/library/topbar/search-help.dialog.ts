@@ -73,7 +73,8 @@ whole search.`,
             { examples: ['fav:yes'], meaning: $localize`Your favourite files.` },
             {
                 examples: ['rating:4', 'rating:>=4', 'rating:none'],
-                meaning: $localize`Files that you gave 4 stars, at least 4 stars, or no rating.`,
+                meaning: $localize`Files rated 4 stars, at least 4 stars, or not rated. A file has one rating, \
+which is the same for everyone in this space.`,
             },
         ],
     },

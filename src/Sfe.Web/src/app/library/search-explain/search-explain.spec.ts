@@ -61,7 +61,7 @@ describe('search explanation (mirrors SearchQuery.Parse)', () => {
         );
     });
 
-    it('reads the account’s favourites and ratings, negated or not, and ignores malformed ones', () => {
+    it('reads the account’s favourites and the files’ ratings, negated or not, and ignores malformed ones', () => {
         const sentence = (query: string) => words(explain(query, '').sentence);
 
         expect(sentence('fav:yes')).toBe('Finds files in the whole library among [your favourites].');
@@ -73,8 +73,8 @@ describe('search explanation (mirrors SearchQuery.Parse)', () => {
             'Finds files in the whole library rated [4 stars] or more AND with [cat] in their name.',
         );
         expect(sentence('-rating:<3')).toBe('Finds files in the whole library NOT rated less than [3 stars].');
-        expect(sentence('rating:none')).toBe("Finds files in the whole library that you didn't rate.");
-        expect(sentence('-rating:0')).toBe('Finds files in the whole library that you rated.');
+        expect(sentence('rating:none')).toBe('Finds files in the whole library that have no rating.');
+        expect(sentence('-rating:0')).toBe('Finds files in the whole library that have a rating.');
         expect(sentence('fav:maybe rating:9 holiday')).toBe(
             'Finds files in the whole library with [holiday] in their name.',
         );
@@ -82,7 +82,10 @@ describe('search explanation (mirrors SearchQuery.Parse)', () => {
             '[fav:maybe] is ignored (try [fav:yes], [rating:>=4] or [rating:none]).',
             '[rating:9] is ignored (try [fav:yes], [rating:>=4] or [rating:none]).',
         ]);
-        expect(explain('fav:yes', '').notes.map(words)).toContain('Each account has its own favourites and ratings.');
+        expect(explain('fav:yes', '').notes.map(words)).toEqual(['Each account has its own favourites.']);
+        expect(explain('rating:4', '').notes.map(words)).toEqual([
+            'A file has one rating, which is the same for everyone in this space.',
+        ]);
     });
 
     it('reads the library’s health terms, negated or not, and ignores unknown ones', () => {

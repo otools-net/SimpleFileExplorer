@@ -20,10 +20,10 @@ export interface LibraryRoute {
     desc: boolean;
 }
 
-const SORTS = new Set<string>(['name', 'modified', 'size', 'type', 'path', 'duration', 'resolution']);
+const SORTS = new Set<string>(['name', 'modified', 'size', 'type', 'path', 'duration', 'resolution', 'rating']);
 
 /** The sorts only a search has: they read the index (a folder is listed from disk) or group by folder. */
-export const SEARCH_SORTS = new Set<SortField>(['path', 'duration', 'resolution']);
+export const SEARCH_SORTS = new Set<SortField>(['path', 'duration', 'resolution', 'rating']);
 
 /** The library page's address read into its route values; unknown values fall back to their defaults. */
 export function readRoute(params: ParamMap): LibraryRoute {

@@ -1,6 +1,7 @@
 // Favourites and ratings on a phone (agents/docs/features/favourites-and-ratings.md): the item menu adds a file to the
 // favourites and its heart then shows, a tap on that heart takes it out, a long press still selects (no heart
-// toggled), the selection bar adds several, the viewer's menu rates, and the search finds them.
+// toggled), the selection bar adds several, the viewer's menu rates (one rating per file, for the space), and the
+// search finds and sorts them.
 import type { Page } from '@playwright/test';
 import { expect, item, openFolder, test } from '../fixtures/test';
 import { longPress, needsTouchGestures, tapWhenSettled } from '../fixtures/touch';
@@ -8,8 +9,9 @@ import { longPress, needsTouchGestures, tapWhenSettled } from '../fixtures/touch
 const menu = '.item-menu[role="menu"]';
 const heart = (page: Page, path: string) => item(page, path).locator('.favourite-button');
 const viewer = (page: Page) => page.locator('dialog.viewer[open]');
-/** The server's answer to a change of marks: a change shows at once, and a page left before it is lost. */
-const saved = (page: Page) => page.waitForResponse((response) => response.url().includes('/me/marks'));
+/** The server's answer to a change of favourites or ratings: it shows at once, and a page left before it is lost. */
+const saved = (page: Page) =>
+    page.waitForResponse((response) => /\/(me\/favourites|file-ratings)/.test(response.url()));
 
 /** Opens the menu of `path` and taps `entry` (in the submenu `within` first: "Rating ▸"). */
 async function fromItemMenu(page: Page, path: string, entry: string, within?: string): Promise<void> {
@@ -83,6 +85,10 @@ test.describe('favourites and ratings', () => {
         await page.goto(`./?path=${encodeURIComponent(scratch)}&q=${encodeURIComponent('rating:>=4')}`);
         await expect(item(page, path)).toBeVisible();
         await expect(page.locator('sfe-listing [data-path]')).toHaveCount(1);
+
+        // Sorted by rating, the rated file comes first, before the others.
+        await page.goto(`./?path=${encodeURIComponent(scratch)}&q=${encodeURIComponent('e:jpg')}&sort=rating&desc=1`);
+        await expect(page.locator('sfe-listing [data-path]').first()).toHaveAttribute('data-path', path);
         const cleared = saved(page);
         await fromItemMenu(page, path, 'rating0', 'rating');
         await cleared;

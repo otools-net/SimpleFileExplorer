@@ -5,9 +5,9 @@ import { FileMarks } from './file-marks.service';
 import { starsLabel } from './stars-label';
 
 /**
- * Add to / Remove from favourites, for `ItemCommands` (the item menu, the viewer's ⋮, the selection bar). Hidden, not
- * greyed out, where nothing can be marked: favourites are an account's own, and folders and files of connections have
- * none.
+ * Add to / Remove from favourites and Rating ▸, for `ItemCommands` (the item menu, the viewer's ⋮, the selection bar).
+ * Hidden, not greyed out, where nothing can take them: favourites are an account's own, a rating needs the right to
+ * rate, and folders and files of connections have neither.
  */
 @Injectable({ providedIn: 'root' })
 export class MarkCommands {
@@ -20,7 +20,7 @@ export class MarkCommands {
 
     /** One file: in or out of the favourites; several: all in, or all out when they all are favourites already. */
     private favourite(scope: ItemScope): ItemMenuEntry | null {
-        const files = scope.targets.filter((target) => this.marks.canMark(target));
+        const files = scope.targets.filter((target) => this.marks.canFavourite(target));
         if (!files.length) return null;
         const remove = files.every((file) => this.marks.isFavourite(file));
         const several = scope.targets.length > 1;
@@ -36,7 +36,7 @@ export class MarkCommands {
 
     /** Rating ▸ No rating, 1 star … 5 stars: the one the file has is ticked (none for several files). */
     private rating(scope: ItemScope): ItemMenuEntry | null {
-        const files = scope.targets.filter((target) => this.marks.canMark(target));
+        const files = scope.targets.filter((target) => this.marks.canRate(target));
         if (!files.length) return null;
         const current = scope.targets.length === 1 ? this.marks.stars(files[0]) : -1;
         const choices = Array.from({ length: MAX_STARS + 1 }, (_, stars) => ({
@@ -51,7 +51,7 @@ export class MarkCommands {
             id: 'rating',
             label: $localize`Rating`,
             icon: 'star',
-            title: $localize`Give a rating of one to five stars.`,
+            title: $localize`Give a rating of one to five stars. Everyone in this space sees the same rating.`,
             submenu: () => choices,
             run: () => undefined,
         };

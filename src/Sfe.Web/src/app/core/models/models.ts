@@ -33,9 +33,9 @@ export interface LibraryItem {
     defaultTags?: TagSummary[] | null;
     /** Browsing only, for a file: the disk marks it read-only (it can't be saved over); absent otherwise. */
     readOnly?: boolean | null;
-    /** A file of the library the account counts among its favourites (`account.marks`); absent otherwise. */
+    /** A file of the library the account counts among its favourites (`account.favourites`); absent otherwise. */
     favourite?: boolean | null;
-    /** The stars (1 to 5) the account gave a file of the library; absent when none. */
+    /** The stars (1 to 5) of an indexed file of the library, the same for everyone in the space; absent when none. */
     rating?: number | null;
 }
 

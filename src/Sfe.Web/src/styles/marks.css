@@ -114,6 +114,11 @@
     color: var(--rating);
 }
 
+/* Shown to those who may see the rating but not change it. */
+.viewer .rating-stars.read-only .rating-star {
+    cursor: default;
+}
+
 .viewer .rating-star .icon {
     width: 18px;
     height: 18px;

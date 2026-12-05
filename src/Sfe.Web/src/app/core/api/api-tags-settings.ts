@@ -12,7 +12,7 @@ import {
 import { tagsRoute } from '../connection-place';
 import { SettingLevel, SettingsValues, SettingsView } from '../models/setting.models';
 import { FolderOrder } from '../models/models';
-import { FileMark, FileMarksChange } from '../../library/marks/file-mark.models';
+import { FavouriteState, FavouritesChange, RatingsChange, RatingState } from '../../library/marks/file-mark.models';
 import {
     FileTagChangeResult,
     FileTags,
@@ -101,6 +101,8 @@ export abstract class TagSettingsRoutes extends LibraryRoutes {
     readonly recentFiles = () => this.get<RecentFile[]>('me/recent-files');
     readonly recordRecentFile = (path: string) => this.post<void>('me/recent-files', { path });
     readonly clearRecentFiles = () => this.delete<void>('me/recent-files');
-    /** Favourites and ratings of files of the library (favourites-and-ratings.md). */
-    readonly markFiles = (change: FileMarksChange) => this.put<FileMark[]>('me/marks/batch', change);
+    /** The account's favourites among the files of the library (favourites-and-ratings.md). */
+    readonly setFavourites = (change: FavouritesChange) => this.put<FavouriteState[]>('me/favourites/batch', change);
+    /** The ratings of files of the library, the same for everyone in the space (favourites-and-ratings.md). */
+    readonly rateFiles = (change: RatingsChange) => this.put<RatingState[]>('file-ratings/batch', change);
 }

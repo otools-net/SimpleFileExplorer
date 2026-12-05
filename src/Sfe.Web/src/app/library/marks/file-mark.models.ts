@@ -1,28 +1,29 @@
-/**
- * What the account thinks of a file of the library (`PUT me/marks`): agents/docs/features/favourites-and-ratings.md.
- */
-export interface FileMark {
+/** Whether a file of the library is one of the account's favourites (`PUT me/favourites`). */
+export interface FavouriteState {
     path: string;
     favourite: boolean;
+}
+
+/** The rating of a file of the library, the same for everyone in the space (`PUT file-ratings`). */
+export interface RatingState {
+    path: string;
     /** 1 to 5 stars; null when not rated. */
     rating: number | null;
 }
 
-/** A change to the account's marks of one file: `favourite` or `rating` (0: none) left out stays as it is. */
-export interface FileMarkChange {
-    path: string;
-    favourite?: boolean;
-    rating?: number;
-}
-
-/** The same change to several files (`PUT me/marks/batch`, at most `MAX_MARKED_AT_ONCE`). */
-export interface FileMarksChange {
+/** Adds files to the account's favourites, or takes them out (`PUT me/favourites/batch`, `MAX_MARKED_AT_ONCE`). */
+export interface FavouritesChange {
     paths: string[];
-    favourite?: boolean;
-    rating?: number;
+    favourite: boolean;
 }
 
-/** The most files one change may name (the server's `FileMarkService.MaxFilesPerChange`). */
+/** Gives files a rating, 0 taking it away (`PUT file-ratings/batch`, at most `MAX_MARKED_AT_ONCE`). */
+export interface RatingsChange {
+    paths: string[];
+    rating: number;
+}
+
+/** The most files one change may name (the server's `MarkTargets.MaxFilesPerChange`). */
 export const MAX_MARKED_AT_ONCE = 1000;
 
 /** The most stars a file gets. */

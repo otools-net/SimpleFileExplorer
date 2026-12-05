@@ -15,22 +15,17 @@ import {
     settle,
     testProviders,
 } from '../../../testing/fakes';
-import { FileMark } from './file-mark.models';
 import { FileMarks } from './file-marks.service';
 import { FavouriteButtonComponent } from './favourite-button.component';
 import { ViewerMarksComponent } from './viewer-marks.component';
 
-/** A server keeping the marks: each change applied to the marks it has, answered as they are now. */
-function fakeServer(api: ApiMock, known: FileMark[]): void {
-    const marks = new Map(known.map((mark) => [mark.path, mark]));
-    api.markFiles.mockImplementation(async (change) =>
-        change.paths.map((path) => {
-            const old = marks.get(path) ?? { path, favourite: false, rating: null };
-            const rating = change.rating === undefined ? old.rating : change.rating || null;
-            const mark = { path, favourite: change.favourite ?? old.favourite, rating };
-            marks.set(path, mark);
-            return mark;
-        }),
+/** A server answering each change as it was asked. */
+function fakeServer(api: ApiMock): void {
+    api.setFavourites.mockImplementation(async (change) =>
+        change.paths.map((path) => ({ path, favourite: change.favourite })),
+    );
+    api.rateFiles.mockImplementation(async (change) =>
+        change.paths.map((path) => ({ path, rating: change.rating || null })),
     );
 }
 
@@ -62,7 +57,7 @@ describe('Favourites and ratings', () => {
 
     beforeEach(() => {
         api = mockApi();
-        fakeServer(api, [{ path: 'Media/clip.mp4', favourite: true, rating: 4 }]);
+        fakeServer(api);
         TestBed.configureTestingModule({ providers: testProviders(api) });
         toasts = TestBed.inject(ToastService);
         vi.spyOn(toasts, 'success').mockImplementation(() => {});
@@ -71,7 +66,7 @@ describe('Favourites and ratings', () => {
 
     afterEach(() => vi.restoreAllMocks());
 
-    it('reads the marks the listing gave, then the ones changed in this tab', async () => {
+    it('reads the favourites and ratings the listing gave, then the ones changed in this tab', async () => {
         await setUp();
 
         expect(marks.isFavourite(photo)).toBe(false);
@@ -81,8 +76,8 @@ describe('Favourites and ratings', () => {
         await marks.toggleFavourite(photo);
         await marks.rate(clip, 2);
 
-        expect(api.markFiles).toHaveBeenCalledWith({ paths: ['Media/photo.jpg'], favourite: true });
-        expect(api.markFiles).toHaveBeenCalledWith({ paths: ['Media/clip.mp4'], rating: 2 });
+        expect(api.setFavourites).toHaveBeenCalledWith({ paths: ['Media/photo.jpg'], favourite: true });
+        expect(api.rateFiles).toHaveBeenCalledWith({ paths: ['Media/clip.mp4'], rating: 2 });
         expect(marks.isFavourite(photo)).toBe(true);
         expect(marks.stars(clip)).toBe(2);
         expect(marks.isFavourite(clip)).toBe(true);
@@ -93,14 +88,14 @@ describe('Favourites and ratings', () => {
 
         await marks.rate(clip, 4);
 
-        expect(api.markFiles).toHaveBeenCalledWith({ paths: ['Media/clip.mp4'], rating: 0 });
+        expect(api.rateFiles).toHaveBeenCalledWith({ paths: ['Media/clip.mp4'], rating: 0 });
         expect(marks.stars(clip)).toBe(0);
     });
 
     it('shows a change at once and puts it back when the server refuses it', async () => {
         await setUp();
         let refuse!: (error: Error) => void;
-        api.markFiles.mockReturnValue(new Promise((_, reject) => (refuse = reject)));
+        api.setFavourites.mockReturnValue(new Promise((_, reject) => (refuse = reject)));
 
         const saving = marks.toggleFavourite(photo);
         const shownAtOnce = marks.isFavourite(photo);
@@ -109,19 +104,44 @@ describe('Favourites and ratings', () => {
 
         expect(shownAtOnce).toBe(true);
         expect(marks.isFavourite(photo)).toBe(false);
-        expect(toasts.error).toHaveBeenCalledWith('Could not save your favourites and ratings: Offline');
+        expect(toasts.error).toHaveBeenCalledWith('Could not save your favourites: Offline');
     });
 
-    it('marks files of the library only, with the right', async () => {
-        await setUp(ALL_RIGHTS.filter((right) => right !== Rights.marks));
-        expect(marks.canMark(photo)).toBe(false);
+    it('puts a rating back when the server refuses it', async () => {
+        await setUp();
+        api.rateFiles.mockRejectedValue(new Error('Offline'));
+
+        await marks.rate(clip, 1);
+
+        expect(marks.stars(clip)).toBe(4);
+        expect(toasts.error).toHaveBeenCalledWith('Could not save the rating: Offline');
+    });
+
+    it('takes favourites and ratings for files of the library only, each with its own right', async () => {
+        await setUp(ALL_RIGHTS.filter((right) => right !== Rights.favourites));
+        expect(marks.canFavourite(photo)).toBe(false);
+        expect(marks.canRate(photo)).toBe(true);
+
+        await setUp(ALL_RIGHTS.filter((right) => right !== Rights.rateFiles));
+        expect(marks.canFavourite(photo)).toBe(true);
+        expect(marks.canRate(photo)).toBe(false);
+        expect(marks.showsStars(photo)).toBe(false);
+        expect(marks.showsStars(clip)).toBe(true);
 
         await setUp();
-        expect(marks.canMark(photo)).toBe(true);
-        expect(marks.canMark(item('Media'))).toBe(false);
-        expect(marks.canMark(item('Media/new.mp4.sfe-partial', { kind: 'video' }))).toBe(false);
+        expect(marks.canFavourite(photo) && marks.canRate(photo)).toBe(true);
+        expect(marks.canFavourite(item('Media')) || marks.canRate(item('Media'))).toBe(false);
+        const partial = item('Media/new.mp4.sfe-partial', { kind: 'video' });
+        expect(marks.canFavourite(partial) || marks.canRate(partial)).toBe(false);
         TestBed.inject(ConfigService).place.set({ kind: 'connection', id: 3 } as never);
-        expect(marks.canMark(photo)).toBe(false);
+        expect(marks.canFavourite(photo) || marks.canRate(photo) || marks.showsStars(clip)).toBe(false);
+    });
+
+    it('lets a key through when the file can take only the other change', async () => {
+        await setUp(ALL_RIGHTS.filter((right) => right !== Rights.rateFiles));
+
+        expect(marks.runKey(key('3'), photo)).toBe(false);
+        expect(marks.runKey(key('h'), photo)).toBe(true);
     });
 
     it('runs H and 0 to 5 in the viewer, and no other key', async () => {
@@ -136,9 +156,9 @@ describe('Favourites and ratings', () => {
         expect(marks.runKey(key('h'), item('Media'))).toBe(false);
         await settle();
 
-        expect(api.markFiles).toHaveBeenCalledWith({ paths: ['Media/photo.jpg'], favourite: true });
-        expect(api.markFiles).toHaveBeenCalledWith({ paths: ['Media/photo.jpg'], rating: 3 });
-        expect(api.markFiles).toHaveBeenCalledWith({ paths: ['Media/clip.mp4'], rating: 0 });
+        expect(api.setFavourites).toHaveBeenCalledWith({ paths: ['Media/photo.jpg'], favourite: true });
+        expect(api.rateFiles).toHaveBeenCalledWith({ paths: ['Media/photo.jpg'], rating: 3 });
+        expect(api.rateFiles).toHaveBeenCalledWith({ paths: ['Media/clip.mp4'], rating: 0 });
     });
 
     it('adds a selection to the favourites in one change, folders left out, and says how many', async () => {
@@ -146,8 +166,11 @@ describe('Favourites and ratings', () => {
 
         await marks.setFavourite([photo, item('Media'), clip], true);
 
-        expect(api.markFiles).toHaveBeenCalledTimes(1);
-        expect(api.markFiles).toHaveBeenCalledWith({ paths: ['Media/photo.jpg', 'Media/clip.mp4'], favourite: true });
+        expect(api.setFavourites).toHaveBeenCalledTimes(1);
+        expect(api.setFavourites).toHaveBeenCalledWith({
+            paths: ['Media/photo.jpg', 'Media/clip.mp4'],
+            favourite: true,
+        });
         expect(toasts.success).toHaveBeenCalledWith('2 files added to your favourites.');
     });
 
@@ -178,10 +201,16 @@ describe('Favourites and ratings', () => {
 
         choices[5].run!();
         await settle();
-        expect(api.markFiles).toHaveBeenCalledWith({ paths: ['Media/clip.mp4'], rating: 5 });
+        expect(api.rateFiles).toHaveBeenCalledWith({ paths: ['Media/clip.mp4'], rating: 5 });
     });
 
-    it('shows a heart and five stars that mark the file', async () => {
+    it('hides the Rating submenu without the right to rate', async () => {
+        await setUp(ALL_RIGHTS.filter((right) => right !== Rights.rateFiles));
+
+        expect(TestBed.inject(ItemCommands).entry('rating', { item: clip, targets: [clip] })).toBeNull();
+    });
+
+    it('shows a heart and five stars that change the file', async () => {
         await setUp();
         const fixture = TestBed.createComponent(HostComponent);
         const element: HTMLElement = fixture.nativeElement;
@@ -198,6 +227,25 @@ describe('Favourites and ratings', () => {
         expect(heart.classList).toContain('on');
         expect(heart.getAttribute('aria-pressed')).toBe('true');
         expect(element.querySelectorAll('.rating-star.on')).toHaveLength(3);
-        expect(api.markFiles).toHaveBeenCalledWith({ paths: ['Media/photo.jpg'], rating: 3 });
+        expect(api.rateFiles).toHaveBeenCalledWith({ paths: ['Media/photo.jpg'], rating: 3 });
+    });
+
+    it('shows a rating read-only without the right to rate, and no stars for a file without one', async () => {
+        await setUp(ALL_RIGHTS.filter((right) => right !== Rights.rateFiles));
+        const fixture = TestBed.createComponent(HostComponent);
+        const element: HTMLElement = fixture.nativeElement;
+        fixture.componentInstance.file.set(clip);
+        fixture.detectChanges();
+
+        const stars = element.querySelector('.rating-stars.read-only')!;
+        expect(stars.querySelectorAll('.rating-star.on')).toHaveLength(4);
+        expect(stars.querySelector('button')).toBeNull();
+        expect(stars.getAttribute('aria-label')).toBe(
+            'Rated 4 out of 5 stars. The rating is the same for everyone in this space.',
+        );
+
+        fixture.componentInstance.file.set(photo);
+        fixture.detectChanges();
+        expect(element.querySelector('.rating-stars')).toBeNull();
     });
 });

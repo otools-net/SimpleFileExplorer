@@ -2,7 +2,7 @@ import { ignoredNote } from './search-notes';
 import { not, OPS, phrase, Segment, slot, term, text } from './search-segments';
 
 /*
- * The account's favourites and ratings in a search (`fav:`, `rating:`), parsed as MarkFilter.TryParse
+ * The account's favourites and the files' ratings in a search (`fav:`, `rating:`), parsed as MarkFilter.TryParse
  * (Sfe.Core/Search/MarkFilter.cs) reads them, and put into words.
  */
 
@@ -57,7 +57,7 @@ export function parseMark(body: string, token: string, negated: boolean): MarkCl
     return { kind: 'rating', op, stars: Number(match[2]), token, negated };
 }
 
-/** "among your favourites", "NOT rated 4 stars or more", "that you didn't rate". */
+/** "among your favourites", "NOT rated 4 stars or more", "that nobody rated". */
 export function markPhrase(clause: MarkClause): Segment[] {
     if (clause.kind === 'favourite') {
         const among = clause.wanted !== clause.negated;
@@ -70,7 +70,7 @@ export function markPhrase(clause: MarkClause): Segment[] {
               });
     }
     if (!clause.op && !clause.stars)
-        return clause.negated ? [text($localize`that you rated`)] : [text($localize`that you didn't rate`)];
+        return clause.negated ? [text($localize`that have a rating`)] : [text($localize`that have no rating`)];
     const stars = term(
         clause.stars === 1 ? $localize`1 star` : $localize`${clause.stars}:count: stars`,
         'size',

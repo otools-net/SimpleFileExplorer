@@ -16,7 +16,7 @@ import { FileMarks } from './file-marks.service';
         type: 'button',
         class: 'icon-button small favourite-button',
         '[class.on]': 'on()',
-        '[hidden]': '!marks.canMark(sfeFavourite())',
+        '[hidden]': '!marks.canFavourite(sfeFavourite())',
         '[title]': 'hint()',
         '[attr.aria-label]': 'label()',
         '[attr.aria-pressed]': 'on()',

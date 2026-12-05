@@ -46,7 +46,7 @@ describe('Favourites in the sidebar', () => {
     });
 
     it('is hidden from accounts that keep no favourites', async () => {
-        const element = await render(ALL_RIGHTS.filter((right) => right !== Rights.marks));
+        const element = await render(ALL_RIGHTS.filter((right) => right !== Rights.favourites));
 
         expect(element.querySelector<HTMLElement>('section.favourites-link')!.hidden).toBe(true);
     });

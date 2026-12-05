@@ -8,7 +8,7 @@ import { FileMarks } from './file-marks.service';
 
 /**
  * The sidebar's Favourites, under Home: the search of the account's favourites (`fav:yes`) across the library. Shown
- * to accounts that keep favourites (`account.marks`), in the library only.
+ * to accounts that keep favourites (`account.favourites`), in the library only.
  */
 @Component({
     selector: 'section[sfeFavouritesLink]',
