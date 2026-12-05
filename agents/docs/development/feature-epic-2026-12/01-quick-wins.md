@@ -159,7 +159,7 @@ extension mismatch from the bytes the fingerprint reads, bit 2 a name refused by
 yet, filled at the folder's next scan, reset by a rename); page `/health` (lazy, ⋮ menu after Dashboard, right
 `library.browse`, not under Administration so browse-only accounts reach it), counts one capped search at a time, Trash
 from the search's listing. Trap: hidden files, `Thumbs.db` and `desktop.ini` are not scanned by default, so
-`health:temp` finds `.tmp`, unfinished downloads and office lock files. Left: `SearchSqlTests` has no `health:` case.
+`health:temp` finds `.tmp`, unfinished downloads and office lock files. `SearchSqlTests` pin the `health:` SQL since `622ecf22` (their write command now covers SQL Server too).
 
 ## QW6. Command palette and shortcut sheet (E3) — S
 
@@ -202,10 +202,15 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   left), `tags.spec.ts:82`, `trickplay.spec.ts:12` on android-small; each passes alone.
   .NET: `TaskRouteTests.TasksCanBeStartedAndAreRecorded` found the run still `Running` (2026-12-05, full suite
   while two agents ran e2e); passes 3/3 alone: its wait for the task's end is too short under load.
+  Fixed 2026-12-05 (`4ff263d5`): a race, the scan's state turns Completed before its history row is written; the test
+  waits for the row's `Finished`, scan waits get `SlowWork.Limit(60)`; 20/20 under 64 busy threads.
 - [ ] **Marks follow restores and relinks** (QW3 left on purpose): a file restored from the trash or relinked
   as missing comes back without its favourite and rating, unlike its tags.
-- [ ] **`postgres-check/tests.sh` uses a fixed container name** and `docker rm -f` on it first: two sessions at once
+- [x] **`postgres-check/tests.sh` uses a fixed container name** and `docker rm -f` on it first: two sessions at once
   kill each other's run. Give it a per-run name (agents used their own containers meanwhile).
+  Fixed 2026-12-05 (`d0d33ca9`): `sfe-postgres-tests-<v>-<pid>-<random>` (or `SFE_POSTGRES_CONTAINER`), removed by a
+  trap on exit, INT and TERM; a taken name stops the run. Left: `postgres-check/run.sh` still uses a fixed
+  `sfe-postgres-check-<v>` and removes it first.
 - [ ] **Initial bundle over its warning** on `edge` before the epic (1.04 MB against 980 kB; 1.07 MB after QW1–QW5):
   [bundle-size](../bundle-size.md) — find what grew, move it to a lazy chunk.
 
