@@ -96,6 +96,7 @@ Index, search, tags:
 | [scope-tagging](scope-tagging.md) | tagging a whole folder or search | `ScopeTagger`, `ScopeTagsDialog` |
 | [default-tags](default-tags.md) | default tags of folders | `FolderDefaultTags`, `DirectoryIndexer.NewEntry` |
 | [missing-files](missing-files.md) | missing tagged files, relink | `Core/FileTracking/` |
+| [library-health](library-health.md) | `health:` terms, scan health flags, the Library health page | `SearchHealthTerms`, `FileHealthCheck`, `app/health/` |
 | [duplicates](duplicates.md) | duplicate groups and removal | `DuplicateFinder`, `DuplicateRemover` |
 | [similar-videos](similar-videos.md) | video fingerprints and matching | `VideoFingerprint`, `VideoMatcher` |
 

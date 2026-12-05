@@ -80,7 +80,7 @@ whole search.`,
     {
         title: $localize`Library health`,
         rows: [
-            { examples: ['health:temp'], meaning: $localize`Temporary and junk files, such as Thumbs.db.` },
+            { examples: ['health:temp'], meaning: $localize`Temporary and junk files, such as .tmp files.` },
             {
                 examples: ['health:broken'],
                 meaning: $localize`Photos, videos and audio files that a scan couldn't read.`,

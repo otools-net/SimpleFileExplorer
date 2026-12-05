@@ -27,8 +27,8 @@ export function healthChecks(): HealthCheck[] {
             sort: '',
             desc: false,
             title: $localize`Temporary and junk files`,
-            description: $localize`Files that programs and systems leave behind, such as .tmp files, downloads that \
-never finished, Thumbs.db, .DS_Store and the lock files of office programs. You can usually delete them.`,
+            description: $localize`Files that programs leave behind, such as .tmp files, downloads that never \
+finished and the lock files of office programs. You can usually delete them.`,
         },
         {
             id: 'empty',

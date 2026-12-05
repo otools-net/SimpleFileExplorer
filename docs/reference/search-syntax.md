@@ -19,6 +19,7 @@ sub-folders; it only finds indexed files.
 | `special:untagged` | files without tags |
 | `fav:yes`, `fav:no` | your favourites / the other files ([Favourites and ratings](#favourites-and-ratings)) |
 | `rating:4`, `rating:>=4`, `rating:<3`, `rating:none` | the files you gave 4 stars / 4 or more / fewer than 3 / no rating (`<`, `<=`, `>`, `>=`, `=`; none = exactly) |
+| `health:temp`, `health:broken`, `health:badext`, `health:name` | temporary and junk files / media that can't be read / content that doesn't match its extension / names that other systems refuse ([Library health](#library-health)) |
 | `-t:work`, `-e:jpg`, `-s:>1gb`, `-r:1920x1080`, `-d:>1h`, `-type:video`, `-special:untagged` | a `-` before any term finds the files that term doesn't: not tagged with it, any other extension, not larger than 1 GB, not exactly 1920×1080, not longer than an hour, not a video, with at least one tag |
 | `"a, b"` | double quotes keep spaces and commas in a term |
 
@@ -83,6 +84,25 @@ so `fav:yes` finds nothing for a visitor. A comparison such as `rating:<3` only 
 `-rating:<3` also finds the files without a rating. `rating:0` is the same as `rating:none`. A malformed term
 (`fav:maybe`, `rating:9`) is left out of the search. The files of connections have no favourites nor ratings, so
 these terms find none of them.
+
+## Library health
+
+The `health:` terms find files that often need tidying. The [Library health](../user-guide/library-health.md) page runs
+them for you and counts what they find.
+
+- `health:temp` finds temporary and junk files by their names: `.tmp`, `.temp`, `.crdownload` and `.part` files,
+  `Thumbs.db`, `ehthumbs.db`, `desktop.ini`, `.DS_Store`, names that start with `._`, and the lock files of office
+  programs (`~$…`, `.~lock.…`). By default, scans skip hidden files, `Thumbs.db` and `desktop.ini`, so the index
+  doesn't hold them ([What to scan](../administration/scanning.md#what-to-scan)).
+- `health:broken` finds the photos whose size, and the videos and audio files whose length, a scan tried to read and
+  couldn't. The files that no scan has read yet aren't found.
+- `health:badext` finds the files whose first bytes aren't what their extension says, and `health:name` the names that
+  Windows or other systems refuse. Both come from checks that scans make, so a file that no scan has checked yet
+  isn't found.
+- Empty files have no term of their own: `s:=0` finds them. (`s:0` without `=` means "about 0 MB", so it also
+  finds small files.)
+- A malformed term, such as `health:good`, is left out of the search. The files of connections are never found by
+  `health:badext`, `health:name` or `health:broken`, because syncs don't read their content.
 
 ## Languages
 

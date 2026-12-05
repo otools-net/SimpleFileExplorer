@@ -17,8 +17,8 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   files that each one finds. It finds temporary and junk files, empty files, media that can't be read, content that
   doesn't match its extension, names that other systems refuse, and the biggest files. Click a search to see its
   files, then select them and move them to the trash as usual. Anyone who can search the library can open the page.
-- **Library health in the search**: `health:temp` finds temporary and junk files, such as `.tmp` files,
-  `Thumbs.db` and `.DS_Store`. `health:broken` finds the photos, videos and audio files that a scan could not read.
+- **Library health in the search**: `health:temp` finds temporary and junk files, such as `.tmp` files
+  and the lock files of office programs. `health:broken` finds the photos, videos and audio files that a scan could not read.
   `health:badext` finds files whose content doesn't match their extension, for example a picture named `.mp4`.
   `health:name` finds names that Windows or other systems refuse. A `-` before a term finds the other files. Scans
   now check each file's name and the first bytes of its content: files that are already in the index get this check

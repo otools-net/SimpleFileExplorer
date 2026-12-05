@@ -29,6 +29,7 @@ Everything about installing, using and administering **SFE — Simple File Explo
 | [Picture editor](user-guide/picture-editor.md) | Cropping a picture, saving it over the original or as a new file |
 | [Managing files](user-guide/managing-files.md) | New folders, renaming and deleting, the trash, the item menu |
 | [Search](user-guide/search.md) | The search box, the query language, explanations, history |
+| [Library health](user-guide/library-health.md) | Temporary and empty files, media that can't be read, wrong extensions and names, the biggest files |
 | [Tags](user-guide/tags.md) | Tagging files, selections, folders and searches; the tag sidebar |
 | [Scanning](user-guide/scanning.md) | Keeping the index current, removing folders from it |
 | [Help](user-guide/help.md) | These pages inside SFE: the contents, searching them, the **?** of the administration pages |

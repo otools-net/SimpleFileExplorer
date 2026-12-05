@@ -28,6 +28,7 @@ Search only finds indexed files: **Scan this folder** in the ⋮ menu brings the
 | `t:beach`, `t:"science fiction"` | tagged with it, or with a tag inheriting from it |
 | `special:untagged` | files without tags |
 | `fav:yes`, `rating:4`, `rating:>=4`, `rating:none` | your [favourites](browsing.md#favourites-and-ratings), the files you gave 4 stars, 4 stars or more, no rating |
+| `health:temp`, `health:broken`, `health:badext`, `health:name`, `s:=0` | temporary and junk files, media that can't be read, content that doesn't match its extension, names that other systems refuse, empty files ([Library health](library-health.md)) |
 | `-t:work`, `-e:jpg` | a `-` before any term finds the files that term doesn't |
 
 Search is case-insensitive. Every term, its units and the fine print are in the

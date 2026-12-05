@@ -18354,12 +18354,12 @@ Space “Holiday photos”
         <source>Temporary and junk files</source>
       </segment>
     </unit>
-    <unit id="921207193678301925">
+    <unit id="8787664916442600769">
       <notes>
-        <note category="location">src/app/health/health-checks.ts:30,31</note>
+        <note category="location">src/app/health/health-checks.ts:30</note>
       </notes>
       <segment>
-        <source>Files that programs and systems leave behind, such as .tmp files, downloads that never finished, Thumbs.db, .DS_Store and the lock files of office programs. You can usually delete them.</source>
+        <source>Files that programs leave behind, such as .tmp files, downloads that never finished and the lock files of office programs. You can usually delete them.</source>
       </segment>
     </unit>
     <unit id="8654613851775504433">
@@ -18462,7 +18462,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2223206536915426481">
       <notes>
-        <note category="location">src/app/health/health-page.component.html:24,26</note>
+        <note category="location">src/app/health/health-page.component.html:24,25</note>
       </notes>
       <segment>
         <source>These searches find files that often need tidying. Open one to see its files: there you can select them and move them to the trash, or rename them. The numbers come from the index, so a scan brings them up to date.</source>
@@ -21186,7 +21186,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4361673667626395096">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.component.html:29,30</note>
+        <note category="location">src/app/library/search-explain/search-explain.component.html:16,17</note>
       </notes>
       <segment>
         <source>Hide the explanation</source>
@@ -21194,7 +21194,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="757912946283384399">
       <notes>
-        <note category="location">src/app/library/search-explain/search-explain.component.html:31,32</note>
+        <note category="location">src/app/library/search-explain/search-explain.component.html:18,19</note>
       </notes>
       <segment>
         <source>Hide the explanation of the search.</source>
@@ -22886,12 +22886,12 @@ The search index is updated in the background. This can take a while on large fo
         <source>Files that you gave 4 stars, at least 4 stars, or no rating.</source>
       </segment>
     </unit>
-    <unit id="7022405097334828799">
+    <unit id="766757455683882159">
       <notes>
         <note category="location">src/app/library/topbar/search-help.dialog.ts:83</note>
       </notes>
       <segment>
-        <source>Temporary and junk files, such as Thumbs.db.</source>
+        <source>Temporary and junk files, such as .tmp files.</source>
       </segment>
     </unit>
     <unit id="1084970146223861565">

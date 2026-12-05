@@ -914,6 +914,23 @@ const scenes = {
         await b.eval(api('DELETE', 'api/v1/me/recent-files'));
         await b.close();
     },
+    /**
+     * The Library health page, once every search has its count (they are read one after the other). Three empty junk
+     * files are made in Documents first (indexed as its listing opens), and deleted for good after.
+     */
+    async health() {
+        const b = await session({ height: 900 });
+        const junk = ['Holiday video.mp4.part', '~$Budget.xlsx', 'notes.tmp'];
+        await b.open('');
+        for (const name of junk) await b.eval(api('POST', 'api/v1/files/new-file', { path: 'Documents', name }));
+        await b.open('?path=Documents', 4000);
+        await b.open('health', 1500);
+        await b.waitFor('.health-check:last-child .health-count:not(.pending)', 30000);
+        await b.shot(OUT + 'library-health.png');
+        const paths = junk.map((name) => 'Documents/' + name);
+        await b.eval(api('POST', 'api/v1/files/delete', { paths, permanent: true }));
+        await b.close();
+    },
     async savedSearch() {
         const b = await session();
         await b.open('?path=Photos&q=e%3Ajpg&sort=modified&desc=1', 3000);

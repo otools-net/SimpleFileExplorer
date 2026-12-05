@@ -42,6 +42,14 @@ to the earlier version by installing it again.
 - **Favourites and ratings get a table** (`FileMarks`, in each space's database, added by the update's migration;
   on SQLite at start), and the Administrators and Users groups of every space get the new right `account.marks`
   once. Nothing else changes until an account marks a file.
+- **Scans check the health of files.** The update adds an empty column, `HealthFlags`, to the `Files` table of
+  every space (on SQLite, SFE adds it at start). Scans fill it as they go: they check each file's name, and the first
+  bytes of its content when the file is a picture, a video or an audio file. A file that is already in the index gets
+  this check at the next scan of its folder. For that file, the scan reads the first 189 bytes of the file once, even
+  when the file hasn't changed. So the first scan after the update writes every file's row and can take a little
+  longer. Until then, the searches `health:badext` and `health:name` and the [Library health](user-guide/library-health.md)
+  page don't count these files. To check every file sooner, scan the whole library
+  ([Scanning](user-guide/scanning.md)).
 - **The picture editor's Save a copy asks where the copy goes** when the folder for edited pictures is set. A program
   calling `POST api/v1/editor/images` without `place` saves as before, in that folder.
 
