@@ -10,9 +10,36 @@ export function needsTouchGestures(browserName: string): void {
 
 async function centre(locator: Locator): Promise<{ x: number; y: number }> {
     await locator.scrollIntoViewIfNeeded();
+    await uncovered(locator);
     const box = await locator.boundingBox();
     if (!box) throw new Error(`not on screen: ${locator}`);
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/**
+ * Waits until a finger put on the centre of `locator` would touch it (or something inside it), as Playwright's `tap`
+ * does: these gestures send their events to what is under that point. Tests share one administrator, so another
+ * test's toast (a sync job done, a file deleted) can lie over the element for its 4.5 s: the press went to the toast
+ * and the hold opened nothing (tags.spec.ts, menus.spec.ts under the full run's load).
+ */
+async function uncovered(locator: Locator, timeout = 15_000): Promise<void> {
+    const covering = await locator.evaluate(
+        (element, timeout) =>
+            new Promise<string | null>((resolve) => {
+                const until = performance.now() + timeout;
+                const check = () => {
+                    const box = element.getBoundingClientRect();
+                    const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+                    if (!hit || element.contains(hit) || hit.contains(element)) resolve(null);
+                    else if (performance.now() > until)
+                        resolve(`${hit.tagName.toLowerCase()}.${[...hit.classList].join('.')}`);
+                    else requestAnimationFrame(check);
+                };
+                check();
+            }),
+        timeout,
+    );
+    if (covering) throw new Error(`${locator} stayed covered by ${covering} for ${timeout} ms`);
 }
 
 /** When Android Chrome sends a long press's `contextmenu`, the finger still down. */

@@ -78,6 +78,10 @@ emulation can't see is checked on real phones by hand ([below](#by-hand-on-real-
   pages. A long press failed once in the full run as a scan's panel pushed the listing (fixed in the app, listing.spec.ts).
   A held finger (`holdLikeIos`) ends when the page scrolls, and a panel coming in does: tests a panel would disturb call
   `quietScans(page)` (fixtures/test.ts: the scan status answered as idle) before the page opens.
+- Toasts reach every page of the shared administrator (another test's sync job done, file deleted): one lying over
+  the element took `holdLikeIos`'s press (sent to what is under the point), and the hold opened nothing
+  (`tags.spec.ts`, `menus.spec.ts` under load). The gesture helpers wait until the element is what a finger at its
+  centre touches (`uncovered` in fixtures/touch.ts), as `tap` does; `harness.spec.ts` checks it.
 - WebKit reports a request cancelled by leaving the page (`page.goto` while the sidebar's trash count loads) as a
   page error "… due to access control checks": the guard forgives it only when the page navigates within the second.
 - `expect.poll` ends at once when its function throws: read files with a fallback (`existsSync`), a save's

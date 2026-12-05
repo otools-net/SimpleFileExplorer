@@ -3,9 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, item, openFolder, test } from '../fixtures/test';
+import { expect, item, openFolder, quietScans, test } from '../fixtures/test';
 import { expectOpensWithin } from '../fixtures/timing';
-import { longPress, needsTouchGestures, pinch } from '../fixtures/touch';
+import { holdLikeIos, longPress, needsTouchGestures, pinch } from '../fixtures/touch';
 
 test('a long press gives the touch events and a touch contextmenu', async ({ page, browserName }) => {
     needsTouchGestures(browserName);
@@ -31,6 +31,31 @@ test('a long press gives the touch events and a touch contextmenu', async ({ pag
     expect(seen).toContain('touchstart');
     expect(seen).toContain('contextmenu:touch');
     expect(seen, 'no click after a long press, as on a phone').not.toContain('click');
+});
+
+// Another test's toast lying over the element (tests share one administrator) took the held finger: the helpers wait
+// until the element is what a finger there touches, as `tap` does.
+test('a held finger waits for what covers the element to go', async ({ page }) => {
+    await quietScans(page);
+    await openFolder(page, 'Photos/2025 Mountains');
+    const tile = item(page, 'Photos/2025 Mountains/Summit.jpg');
+    await tile.scrollIntoViewIfNeeded();
+    const box = (await tile.locator('.preview').boundingBox())!;
+    await page.evaluate((box) => {
+        const cover = document.createElement('div');
+        Object.assign(cover.style, {
+            position: 'fixed',
+            left: `${box.x}px`,
+            top: `${box.y}px`,
+            width: `${box.width}px`,
+            height: `${box.height}px`,
+            zIndex: '2147483647',
+        });
+        document.body.append(cover);
+        setTimeout(() => cover.remove(), 1000);
+    }, box);
+    await holdLikeIos(page, tile.locator('.preview'));
+    await expect(tile).toHaveClass(/selected/);
 });
 
 // Each engine's floor for "a tap shows something": a bare element shown by a click handler. The menus' budgets are
