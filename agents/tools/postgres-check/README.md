@@ -25,6 +25,11 @@ bash agents/tools/postgres-check/run.sh --keep 18          # leaves sfe-postgres
   bash agents/tools/postgres-check/tests.sh -- -p:SfeSkipWebClient=true                       # everything
   bash agents/tools/postgres-check/tests.sh --version 15 -- -p:SfeSkipWebClient=true --filter "FullyQualifiedName~Postgres"
   ```
+- Each `tests.sh` run has **its own container**, `sfe-postgres-tests-<version>-<pid>-<random>` (printed with its
+  port; `SFE_POSTGRES_CONTAINER=<name>` picks the name), so several sessions can run it at once. It removes only that
+  container, also when the tests fail or the run is interrupted (Ctrl+C); a name already taken stops the run rather
+  than remove a server another run may be using. Until 2026-12-05 the name was fixed (`sfe-postgres-tests-18`) and
+  each run first removed it: two runs at once killed each other's server.
 - **On Linux (WSL)**: WSL reaches a Docker port on `localhost` when the container publishes on every interface
   (`-p 0:5432`, not `127.0.0.1:0`): start one as `tests.sh` does with that, then from PowerShell
   `$env:SFE_TEST_POSTGRES = 'Host=localhost;Port=<port>;Username=postgres;Password=sfe-tests'`,
