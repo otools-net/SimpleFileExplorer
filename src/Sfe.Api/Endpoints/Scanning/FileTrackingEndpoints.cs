@@ -90,7 +90,7 @@ public static class FileTrackingEndpoints
             );
     }
 
-    /// <summary>Tagged files a scan no longer found, and relinking them.</summary>
+    /// <summary>Files with tags, a rating or favourites that a scan no longer found, and relinking them.</summary>
     private static void MapMissing(RouteGroupBuilder api)
     {
         var missing = api.MapGroup("/missing-files").WithTags("File tracking");
@@ -109,7 +109,7 @@ public static class FileTrackingEndpoints
             .RequireRight(Rights.MissingFiles)
             .FolderScoped("only missing files that were, and candidates that are, where the subject sees")
             .WithName("ListMissingFiles")
-            .WithSummary("Tagged files a scan no longer found, with the indexed files that may be them.")
+            .WithSummary("Files with tags, a rating or favourites that a scan no longer found, and where they may be.")
             .WithDescription(ListMissingFilesDescription);
 
         missing

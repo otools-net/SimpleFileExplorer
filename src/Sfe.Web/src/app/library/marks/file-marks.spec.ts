@@ -174,7 +174,7 @@ describe('Favourites and ratings', () => {
         expect(toasts.success).toHaveBeenCalledWith('2 files added to your favourites.');
     });
 
-    it('offers Add to favourites and a Rating submenu in the item menu, nothing for folders', async () => {
+    it('offers Add to my favourites and a Rating submenu in the item menu, nothing for folders', async () => {
         await setUp();
         const commands = TestBed.inject(ItemCommands);
 
@@ -184,9 +184,9 @@ describe('Favourites and ratings', () => {
         const rating = commands.entry('rating', { item: clip, targets: [clip] });
         const folder = commands.entry('favourite', { item: item('Media'), targets: [item('Media')] });
 
-        expect(add?.label).toBe('Add to favourites');
-        expect(remove?.label).toBe('Remove from favourites');
-        expect(several?.label).toBe('Add to favourites');
+        expect(add?.label).toBe('Add to my favourites');
+        expect(remove?.label).toBe('Remove from my favourites');
+        expect(several?.label).toBe('Add to my favourites');
         expect(folder).toBeNull();
         const choices = rating!.submenu!();
         expect(choices.map((choice) => choice.label)).toEqual([

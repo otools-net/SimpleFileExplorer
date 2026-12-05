@@ -145,7 +145,7 @@ describe('describeScan', () => {
 
     it('adds what was removed, relinked, missing and failed', () => {
         expect(describeScan(status({ removed: 2, relinked: 1, missing: 3, errors: 1 }))).toBe(
-            '1 folder scanned · 1 file indexed · 2 removed · 1 moved file relinked · 3 tagged files missing · 1 error',
+            '1 folder scanned · 1 file indexed · 2 removed · 1 moved file relinked · 3 files missing · 1 error',
         );
     });
 });

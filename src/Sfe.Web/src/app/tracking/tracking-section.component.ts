@@ -8,7 +8,8 @@ export type TrackingTab = 'duplicates' | 'similar' | 'missing';
 
 /**
  * "Duplicates & moves" on the administration page: groups of identical indexed files, of similar videos, and the
- * tagged files scans no longer find (waiting to be relinked to where they went), one per tab. The three load
+ * files with tags, a rating or favourites that scans no longer find (waiting to be relinked to where they went),
+ * one per tab. The three load
  * together, so that each tab shows its count (`badges`) before it is opened.
  */
 @Component({

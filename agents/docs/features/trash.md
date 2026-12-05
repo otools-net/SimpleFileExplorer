@@ -17,7 +17,9 @@ Code: `src/Sfe.Core/Files/TrashBin/Trash.cs`, `FileTree.cs`, `FileOperations.Del
   name meanwhile. Its **default tags** do the same through `TrashEntries.DefaultTags`
   ([default-tags.md](default-tags.md)).
 - **Tags** of trashed files go to `TrashTags` (path inside the item), their **ratings** to `TrashEntries.Ratings`
-  (JSON, path inside the item → stars); index rows are deleted, **not** recorded as missing files.
+  (JSON, path inside the item → stars), their **favourites** to `TrashFavourites` (path inside the item, account; a
+  table so that a deleted account's rows can go: [favourites-and-ratings](favourites-and-ratings.md)); index rows are
+  deleted, **not** recorded as missing files. A restore gives all three back.
 
 ## How it works
 

@@ -35,7 +35,7 @@ describe('Favourites in the sidebar', () => {
         const link = element.querySelector<HTMLAnchorElement>('.quick-link-target')!;
 
         expect(element.querySelector<HTMLElement>('section.favourites-link')!.hidden).toBe(false);
-        expect(link.textContent).toContain('Favourites');
+        expect(link.textContent).toContain('My favourites');
         expect(decodeURIComponent(link.getAttribute('href')!)).toContain('q=fav:yes');
         expect(link.getAttribute('href')).not.toContain('path=');
 

@@ -9,9 +9,9 @@ using Otools.Net.Sfe.Core.Search;
 namespace Otools.Net.Sfe.Core.Files.TrashBin;
 
 /// <summary>
-/// The index side of the trash: what is deleted is measured from its index rows, the tags, ratings and favourites of its
-/// files kept in its entry and its rows forgotten (not as missing files); a restored entry's files are indexed and get
-/// them back.
+/// The index side of the trash: what is deleted is measured from its index rows, the tags, ratings and favourites of
+/// its files kept in its entry and its rows forgotten (not as missing files); a restored entry's files are indexed and
+/// get them back.
 /// </summary>
 public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, DirectoryIndexer indexer)
 {

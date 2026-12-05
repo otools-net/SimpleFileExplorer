@@ -29,7 +29,7 @@ export function describeScan(status: ScanStatus): string {
             : null,
         status.missing
             ? count(
-                  $localize`{count, plural, one {# tagged file missing} other {# tagged files missing}}`,
+                  $localize`{count, plural, one {# file missing} other {# files missing}}`,
                   status.missing,
               )
             : null,

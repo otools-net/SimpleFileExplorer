@@ -1,21 +1,25 @@
 # Favourites (per account) and ratings (per file, shared)
 
-Code: server `src/Sfe.Core/Marking/` (`FavouriteService`, `FavouriteRows`, `RatingService`, `MarkTargets`,
-`FileMarkModels`), entity `Data/Entities/Marks/FileMark.cs` and `FileEntry.Rating`, `Data/FileMarkModel.cs`, search
+Code: server `src/Sfe.Core/Marking/` (`FavouriteService`, `FavouriteRows`, `FavouriteCleanup`, `RatingService`,
+`MarkTargets`, `FileMarkModels`), entities `Data/Entities/Marks/FileMark.cs`, `MissingFiles/MissingFileFavourite.cs`,
+`Trash/TrashFavourite.cs` and `FileEntry.Rating`, `Data/FileMarkModel.cs`, search
 `Search/MarkFilter.cs`, `Search/SearchMarkTerms.cs`, `SearchPages` (Rating sort); routes
 `Api/Endpoints/MyAccount/FavouriteEndpoints.cs`, `Endpoints/FileRating/RatingEndpoints.cs`, `MyAccount/MarkRoutes.cs`,
-`Endpoints/Browsing/ListingFavourites.cs`, `Security/RightChecks/FavouriteAccounts.cs`; durability in
+`Endpoints/Browsing/ListingFavourites.cs`, `Endpoints/Browsing/ItemIndex.cs`, `Security/RightChecks/FavouriteAccounts.cs`,
+`Api/FavouriteCleanupWorker.cs`; durability in
 `MissingFileRecorder`, `RelinkService`, `TrashIndex`, `DuplicateRemover`; client `src/app/library/marks/`
 (`FileMarks`, `FavouriteButtonComponent`, `ViewerMarksComponent`, `MarkCommands`, `FavouritesLinkComponent`),
 `search-explain/search-marks.ts`, dashboard `widgets/favourites-widget.component.ts`, `styles/marks.css`. Tests:
-`FavouriteTests`, `RatingTests`, `RatingDurabilityTests`, `SearchCombinationTests.Marks` (+ the sort test in
+`FavouriteTests`, `RatingTests`, `RatingDurabilityTests`, `FavouriteDurabilityTests`, `SearchCombinationTests.Marks` (+ the sort test in
 `.Terms`), `SearchSqlTests`, `file-marks.spec.ts`, `favourites-link.spec.ts`, `favourites-widget.spec.ts`,
 `search-explain.spec.ts`, e2e `favourites.spec.ts`. User docs: `docs/user-guide/browsing.md#favourites-and-ratings`,
 `viewer.md#favourites-and-ratings`, `docs/reference/search-syntax.md#favourites-and-ratings`, `search.md` (sort).
-Epic steps QW3 and QW3.5 (2026-12), built from behaviour only.
+Epic steps QW3, QW3.5 and QW3.6 (2026-12), built from behaviour only.
 
 Decided 2026-12-05 (owner, option D): **the heart is personal, the rating is one value per file for the space**.
-The built-in shared tag **Favorite** is another thing (QW3.6 renames the heart "My favourites").
+The built-in shared tag **Favorite** (`BuiltInTags.Favorite`, id 2) is another thing and is left as it is (installs
+use it, users rename it): the heart's texts say **My favourites** ("Add to my favourites", the sidebar entry, the
+dashboard card, the selection bar), and the docs and the search help say the tag is shared and `fav:` is yours.
 
 ## Data
 
@@ -24,14 +28,18 @@ The built-in shared tag **Favorite** is another thing (QW3.6 renames the heart "
   is a favourite**: there is no `Favourite` column (dropped in QW3.5), taking a file out deletes the row.
 - Rating: `Files.Rating` (`int?`, 1–5, null = none), index `IX_Files_Rating` (the sort, and `rating:N` ranges).
   `FileEntry.MaxRating` = 5.
-- Migration `FileMarks` (SQL Server and PostgreSQL) creates the table, `Files.Rating` + index, `MissingFiles.Rating`
-  and `TrashEntries.Ratings`; `FileHealthFlags` follows it. Both were **made again in place** in QW3.5 (unreleased):
-  old files deleted, snapshot taken back from before QW3, `FileMarks` generated with `HealthFlags` ignored in the
-  model for a moment, then `FileHealthFlags` generated. SQLite: `DatabaseSchema` adds the table, the nullable
-  columns and the index at start (`FavouriteTests.AnUpdatedInstallGetsTheTableTheColumnsAndTheRights` drops them).
-- Favourites follow the index row: renames and moves in SFE keep the id (`PathMoves`); a deleted or vanished file
-  takes its favourites with it (cascade). Not kept through missing files, the trash or duplicate merges yet (QW3.6).
-  Rows of a deleted account stay (account ids are never reused; QW3.6 cleans them).
+- Kept favourites: `MissingFileFavourites` (`MissingFileId` FK cascade, `UserId`; key both, index `UserId`) and
+  `TrashFavourites` (`Id`, `TrashEntryId` FK cascade, `Path` inside the trashed item, `UserId`; indexes on both ids).
+  Tables, not JSON as `TrashEntries.Ratings`: the account cleanup deletes by `UserId` through an index.
+- Migration `FileMarks` (SQL Server and PostgreSQL) creates `FileMarks`, `MissingFileFavourites`, `TrashFavourites`,
+  `Files.Rating` + index, `MissingFiles.Rating` and `TrashEntries.Ratings`; `FileHealthFlags` follows it. Both were
+  **made again in place** in QW3.5 and QW3.6 (unreleased): old files deleted, snapshots taken back from before QW3
+  (`git checkout fe702898^ -- …SfeDbContextModelSnapshot.cs`), `FileMarks` generated with
+  `entity.Ignore(f => f.HealthFlags)` in the model for a moment, then `FileHealthFlags` generated; LF with BOM.
+  SQLite: `DatabaseSchema` adds the tables, the nullable columns and the indexes at start
+  (`FavouriteTests.AnUpdatedInstallGetsTheTableTheColumnsAndTheRights` drops them).
+- Favourites follow the index row: renames and moves in SFE keep the id (`PathMoves`); a file deleted for good
+  takes its favourites with it (cascade).
 - **The rating lasts as tags do**:
   - a file a scan no longer finds is recorded as missing when it has tags **or a rating** (`MissingFileRecorder`),
     with `MissingFiles.Rating`; a relink (automatic or by hand) gives it to the target **unless the target has one**;
@@ -41,6 +49,21 @@ The built-in shared tag **Favorite** is another thing (QW3.6 renames the heart "
   - a duplicate removal gives the kept copy the removed copy's rating **only when the kept copy has none** (decided
     2026-12-05: a rating someone gave the kept copy is a choice; "the higher" would overwrite it). The removed copy
     keeps its own in the trash entry for a restore.
+- **Favourites last as tags do too**, each account's apart:
+  - `MissingFileRecorder` keeps a file that has tags, a rating **or favourites**, with `MissingFileFavourites`; a
+    relink gives each account its favourite back on the target (`FavouriteRows.GiveAsync`: added where missing);
+  - the trash keeps them in `TrashFavourites` (`TrashIndex.KeepFavouritesAsync`), given back on restore
+    (`GiveFavouritesBackAsync`, the files indexed at once);
+  - a duplicate removal gives the kept copy the favourites of the removed one (union by account, decided
+    2026-12-05: a favourite is a person's choice, nothing to choose between); the removed copy keeps its own in the
+    trash for a restore.
+- **Deleted accounts** (`FavouriteCleanup`, `FavouriteCleanupWorker`, one per space): `AccessService.DeleteUserAsync`
+  raises `AccessChanges.AccountDeleted`; each running space's worker removes that account's rows from `FileMarks`,
+  `MissingFileFavourites` and `TrashFavourites`, 1000 at a time (`BatchSize`), in the background. At a space's start
+  the worker also reads the accounts that have favourites there (`DISTINCT UserId` on the three `UserId` indexes),
+  asks which still exist (`AccessService.ExistingUserIdsAsync`) and removes the others: deletions while the space was
+  stopped or disabled, or a crash. The space gets `AccessService` and `AccessChanges` as server instances
+  (`TenantHost.AddServerServices`). Account ids are never reused.
 - Changing either indexes the file first when needed (`MarkTargets` → `DirectoryIndexer.IndexFilesAsync`, as tags).
   `FavouriteService.ApplyAsync` retries on `DbUpdateException` (two requests adding the same file at once); a rating is
   one `ExecuteUpdate`.
@@ -55,9 +78,14 @@ The built-in shared tag **Favorite** is another thing (QW3.6 renames the heart "
   AtFolder Read, not guests, like `tags.assign`). Reading a rating needs only seeing the file.
 - Both: 404 for a folder, a file not there or not allowed (single form); ≤ 1000 files (`MarkTargets.MaxFilesPerChange`),
   one refused path fails the whole batch (400 `paths`); a missing `favourite`/`rating` is a 400.
-- Browse and search answers: `rating` on every indexed file for everyone (read with the index data, `ItemIndexData`,
-  so single-item answers going through `AttachIndexDataAsync` carry it too); `favourite` (true or null) for the asker
-  only (`ListingFavourites.AttachAsync`, one query per page, logged and skipped if the index can't be read).
+- Browse and search answers: `rating` on every indexed file for everyone (read with the index data, `ItemIndexData`);
+  `favourite` (true or null) for the asker only (`ListingFavourites.AttachAsync`, one query per page, logged and
+  skipped if the index can't be read).
+- Single-item answers (create file or folder, rename, text save as, upload finish, trash restore, version restores,
+  properties) go through `ItemIndex` (`[AsParameters]`: tags + rating, then the asker's favourite), so a renamed tile
+  keeps its heart. Its members have their own names (`IndexTags`, `Asker`…): two `[AsParameters]` records of one
+  route holding a property of the same name (`Current`) make every route fail at start ("An item with the same key
+  has already been added").
 - **Not for connection files** (no route takes a connection path; `RemoteFile.HasMark`, `IsRated`, `RatedAs` match
   nothing; a connection search sorted by rating keeps the path order: `RemoteIndexSearch`).
 
@@ -80,17 +108,20 @@ The built-in shared tag **Favorite** is another thing (QW3.6 renames the heart "
   shows at once and goes back with a toast when the server refuses. Always the batch routes.
 - Heart (`button[sfeFavourite]`) on tiles and rows: an empty one only on hover; `@media (hover: none)` shows filled
   ones only (phones add favourites from the menu). Long press still selects (e2e).
-- `ItemCommands`: `favourite` (Add to / Remove from favourites) and `rating` (Rating ▸ No rating … 5 stars), each
-  hidden (not greyed) without its right. Selection bar **Favourites** button (fixed label: a changing label made a
+- `ItemCommands`: `favourite` (Add to / Remove from my favourites) and `rating` (Rating ▸ No rating … 5 stars), each
+  hidden (not greyed) without its right. Selection bar **My favourites** button (fixed label: a changing label made a
   ResizeObserver loop).
 - Viewer: keys **H** and **0–5** in `ViewerItemKeys` → `FileMarks.runKey` (a key whose change the file can't take
   is let through); heart and stars in the bar (`sfe-viewer-marks`); **read-only stars** (a `role="img"` span, no
   buttons) for those who see a rating but can't rate, nothing for an unrated file then; stars hidden ≤ 480 px.
-- Sidebar **Favourites** (`?q=fav:yes`) and dashboard card `favourites` (`account.favourites` and `library.browse`).
-- Search explanation (`search-marks.ts`): a note per kind ("Each account has its own favourites." / "A file has one
-  rating, which is the same for everyone in this space."); the syntax summary says the same.
+- Sidebar **My favourites** (`?q=fav:yes`) and dashboard card `favourites`, titled **My favourites**
+  (`account.favourites` and `library.browse`).
+- Search explanation (`search-marks.ts`): a note per kind ("My favourites are yours alone: each account has its
+  own. A tag such as Favorite is shared by everyone in this space." / "A file has one rating, which is the same for
+  everyone in this space."); the syntax summary says `fav:yes` is yours and `t:Favorite` the shared tag.
 
 ## Left for later
 
-- Favourites through missing files, the trash and duplicate merges; account cleanup; "My favourites" texts (QW3.6).
-- The missing-files texts of the client still say "tagged files" (a rated-only missing file is counted there).
+- Files of connections: no favourites nor ratings.
+- Remove from index counts only the tagged files (`taggedFiles`), though files with a rating or favourites are kept
+  as missing too.

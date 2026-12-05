@@ -97,7 +97,8 @@ Use the term on the left; the words on the right are not used in texts (code nam
 | **administrator** | An account in a space's Administrators group (**space administrator** when the difference matters); **server administrator** has every right everywhere | admin (in texts; "Administration" for the page), superuser |
 | **sign in / sign out** | The verbs; **sign-in** as a noun or adjective ("the sign-in page") | log in, login, log out |
 | **quick links** | A user's links to folders, in the sidebar | bookmarks, favourites, shortcuts, pins |
-| **favourites** | Files an account marked with the heart (its own, `fav:yes`); **rating** = a file's one to five **stars**, one for the whole space | likes, starred, bookmarks |
+| **My favourites** / **favourites** | Files an account marked with the heart, its own (`fav:yes`): **My favourites** names the place and the actions (sidebar, dashboard card, "Add to my favourites"), "your favourites" a sentence. Never the built-in tag **Favorite** (a shared tag; its name is the user's, untouched); **rating** = a file's one to five **stars**, one for the whole space | likes, starred, bookmarks |
+| **missing file** | A file a scan no longer found, kept because it had tags, a rating or favourites (Duplicates & moves › Moved files); not "tagged file" | lost file, orphan |
 | **tag** | A label put on files; **tag history** in the sidebar | label, keyword, category |
 | **task** | Background work the server runs or schedules (scans, thumbnails, purge); **task history**, **schedule** | job (code name: `FileJobs`, `api/files/jobs`), process |
 | **operation** | A move, copy, compression, extraction or transfer the user started; shown in the **operations** panel | job, transfer (for the user; "transfer" only in admin texts about connections) |

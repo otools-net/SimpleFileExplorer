@@ -92,7 +92,7 @@ internal static class IndexRights
             new(
                 "Duplicates & moves",
                 "Find moved files",
-                "List tagged or rated files that are no longer found, and relink or forget them."
+                "List the files with tags, a rating or favourites that are no longer found, and relink or forget them."
             )
         ),
         Tenant(

@@ -15,7 +15,8 @@ A scan:
 - adds new files, updates changed ones and removes deleted ones;
 - reads each new or changed file's fingerprint (for [duplicates](../administration/duplicates-and-moves.md)) and its
   resolution and duration (for [display](browsing.md#resolutions-durations-and-hrlr-marks) and search);
-- gives tagged files that were moved back their tags ([Moved files](../administration/duplicates-and-moves.md#moved-files)).
+- gives moved files back their tags, rating and favourites
+  ([Moved files](../administration/duplicates-and-moves.md#moved-files)).
 
 Folders and files skipped by scans, and what scans read, are set in
 [Administration › Scanning](../administration/scanning.md). Scans can also run at set times
@@ -68,8 +69,9 @@ the index. Not possible while a scan runs.
 - It says first how many folders, files and tagged files that is.
 - The files stay on the disk and browsing still shows them; search no longer finds them. Opening the folder again
   indexes it again ([Folders you open](#folders-you-open)), unless it is skipped in scans.
-- Tagged files are kept with the [moved files](../administration/duplicates-and-moves.md#moved-files) (unless relinking
-  is off), so scanning the folder again gives their tags back.
+- Files with tags, a rating or favourites are kept with the
+  [moved files](../administration/duplicates-and-moves.md#moved-files) (unless relinking is off), so scanning the
+  folder again gives them back.
 - **Skip this folder in future scans** (ticked by default) adds it to **Excluded folders**
   ([Scanning › What to scan](../administration/scanning.md#what-to-scan)), so a scan of a folder above it leaves it out;
   without it, the next such scan, or opening the folder, indexes it again.

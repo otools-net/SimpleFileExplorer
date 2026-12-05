@@ -105,7 +105,10 @@ function clauseNotes(groups: Group[]): Segment[][] {
             text($localize`A tag also matches by its shorthand or aliases, and includes the tags inheriting from it.`),
         ]);
     if (has((clause) => clause.kind === 'favourite'))
-        notes.push([text($localize`Each account has its own favourites.`)]);
+        notes.push([
+            text($localize`My favourites are yours alone: each account has its own. A tag such as Favorite is \
+shared by everyone in this space.`),
+        ]);
     if (has((clause) => clause.kind === 'rating'))
         notes.push([text($localize`A file has one rating, which is the same for everyone in this space.`)]);
     if (has((clause) => clause.kind === 'health' && (clause.check === 'badext' || clause.check === 'name')))

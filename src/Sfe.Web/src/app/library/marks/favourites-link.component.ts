@@ -27,7 +27,7 @@ import { FileMarks } from './file-marks.service';
                     title="Search the whole library for your favourite files (fav:yes)."
                     i18n-title
                 >
-                    <svg sfeIcon="heart"></svg><span class="quick-link-name" i18n>Favourites</span>
+                    <svg sfeIcon="heart"></svg><span class="quick-link-name" i18n>My favourites</span>
                 </a>
             </li>
         </ul>
@@ -37,7 +37,7 @@ export class FavouritesLinkComponent {
     protected readonly marks = inject(FileMarks);
     private readonly store = inject(ListingStore);
 
-    protected readonly label = $localize`Favourites`;
+    protected readonly label = $localize`My favourites`;
     protected readonly params = routeParams({ c: null, path: '', q: FAVOURITES_QUERY, sort: '', desc: false });
     protected readonly current = computed(() => {
         const route = this.store.route();

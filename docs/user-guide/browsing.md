@@ -24,7 +24,7 @@ side, one under the other on a phone.
   any more show faded.
 - **Saved searches**: the searches that you [saved in your quick links](search.md#saving-a-search), each with the
   number of files that it finds. A search opens its results.
-- **Favourites**: the first ten of your [favourite files](#favourites-and-ratings), sorted by folder. Each file
+- **My favourites**: the first ten of your [favourite files](#favourites-and-ratings), sorted by folder. Each file
   opens as a quick link does. **See all … in the library** opens the search of all your favourites.
 - **Recent files**: the last ten files of the space you opened (in the viewer or a tab of their own), newest first,
   with when. Each opens as a quick link does; one moved or renamed in SFE follows, one deleted shows faded.
@@ -244,28 +244,32 @@ account have no favourites (right `account.favourites`). A rating is different: 
 in the space sees. Anyone who can see a file sees its stars, and the people with the right `files.rate` can change
 them.
 
+The heart and **My favourites** are not the built-in tag **Favorite** that every space has
+([tags](tags.md)). That tag is shared: when someone tags a file with it, everyone in the space sees the tag, and
+`t:Favorite` finds the file for everyone. Your heart is only yours, and `fav:yes` finds only your own favourites.
+
 - To add a file to your favourites, click the heart on its picture or on its row. The heart shows when the mouse is
   over the file, and it stays filled on your favourites. Click a filled heart to take the file out of your
-  favourites. On a phone, only the filled hearts show: add a file with **Add to favourites** in its
+  favourites. On a phone, only the filled hearts show: add a file with **Add to my favourites** in its
   [menu](managing-files.md#the-item-menu).
-- **Add to favourites** and **Remove from favourites** are in the menu of a file, and **Favourites** is in the
-  selection bar when files are selected. Folders can't be favourites.
+- **Add to my favourites** and **Remove from my favourites** are in the menu of a file, and **My favourites** is in
+  the selection bar when files are selected. Folders can't be favourites.
 - **Rating ▸** in the menu of a file gives it one to five stars, or **No rating**. In the
   [viewer](viewer.md#favourites-and-ratings), the stars in its top bar and the keys 0 to 5 do the same. When you
   change the rating of a file, you change it for everyone in the space.
-- **Favourites**, under Home in the sidebar, searches the whole library for your favourites. The
-  [dashboard](#dashboard) has a **Favourites** card too.
+- **My favourites**, under Home in the sidebar, searches the whole library for your favourites. The
+  [dashboard](#dashboard) has a **My favourites** card too.
 - The search finds them: `fav:yes` finds your favourites, `rating:4` the files with four stars, `rating:>=4` those
   with four or five, and `rating:none` the files that have no rating. A `-` before these terms finds the other files
   ([search syntax](../reference/search-syntax.md#favourites-and-ratings)). A search can also be sorted by
   **Rating** ([search](search.md)).
 - A file keeps its heart and its stars when you rename it or move it in SFE.
-- A file keeps its rating as long as it would keep its tags. If a scan no longer finds a rated file, because the
-  file was moved or renamed outside SFE, SFE keeps the rating and gives it back when it finds the file again
-  ([Moved files](../administration/duplicates-and-moves.md#moved-files)). A file that you restore from the trash gets
-  its rating back. When you remove a duplicate, the copy that you keep gets the rating of the removed copy, if the
-  kept copy has no rating of its own.
-- A file loses its heart when it is deleted, or when a scan no longer finds it.
+- A file keeps its rating and its hearts as long as it would keep its tags. If a scan no longer finds such a file,
+  because the file was moved or renamed outside SFE, SFE keeps the rating and the favourites, and gives them back
+  when it finds the file again ([Moved files](../administration/duplicates-and-moves.md#moved-files)). A file that
+  you restore from the trash gets them back too. When you remove a duplicate, the copy that you keep gets the
+  favourites of the removed copy, and its rating if the kept copy has no rating of its own.
+- A file loses its heart when it is deleted for good. When an account is deleted, its favourites are removed.
 - Only the files of the library can have a heart or stars, not the files of a
   [connection](../administration/connections.md).
 

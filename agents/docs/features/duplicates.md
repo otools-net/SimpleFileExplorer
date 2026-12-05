@@ -17,6 +17,7 @@ Code: `src/Sfe.Core/FileTracking/` (`DuplicateFinder`, `DuplicateRemover`, `File
   copy's own tags into `TrashTags`, entry owned by the caller's `FileActor`), or `DeleteForGoodAsync` when
   `Files:DeletePermanently` (`DuplicateResults.RemovesPermanently` tells the client). The route answers `trashId`.
 - A restore gives the copy its own tags back; the tags merged into the kept copy stay there. The kept copy takes the
-  removed one's rating only when it has none ([favourites-and-ratings](favourites-and-ratings.md)).
+  removed one's rating only when it has none, and the favourites of both copies (union by account:
+  [favourites-and-ratings](favourites-and-ratings.md)).
 - Client: Undo in the toast restores (`api.restoreFromTrash`); a dissolved group is `[hidden]`, not dropped, so the
   Undo can bring it back (`restored` output, summary counted back).

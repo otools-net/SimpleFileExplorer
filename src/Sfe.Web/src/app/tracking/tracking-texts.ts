@@ -132,15 +132,15 @@ export function missingStatus(total: number, enabled: boolean, failure: string |
     return {
         state: !enabled ? 'unavailable' : total ? 'found' : 'idle',
         text: total
-            ? icu($localize`{count, plural, one {# tagged file is missing.} other {# tagged files are missing.}}`, {
+            ? icu($localize`{count, plural, one {# file is missing.} other {# files are missing.}}`, {
                   count: total,
               })
-            : $localize`No tagged file is missing.`,
+            : $localize`No file is missing.`,
         detail: enabled
             ? $localize`Relinking runs after every scan; “Relink now” runs it again, for instance \
 after scanning by hand.`
-            : $localize`Keeping the tags of moved files is turned off (see the Settings tab): \
-files no longer found lose their tags.`,
+            : $localize`Keeping the tags, ratings and favourites of moved files is turned off (see the Settings tab). \
+Files that are no longer found lose them.`,
     };
 }
 

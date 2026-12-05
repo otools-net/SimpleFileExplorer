@@ -5,7 +5,8 @@ import { FileMarks } from './file-marks.service';
 import { starsLabel } from './stars-label';
 
 /**
- * Add to / Remove from favourites and Rating ▸, for `ItemCommands` (the item menu, the viewer's ⋮, the selection bar).
+ * Add to / Remove from my favourites and Rating ▸, for `ItemCommands` (the item menu, the viewer's ⋮, the selection
+ * bar).
  * Hidden, not greyed out, where nothing can take them: favourites are an account's own, a rating needs the right to
  * rate, and folders and files of connections have neither.
  */
@@ -26,7 +27,7 @@ export class MarkCommands {
         const several = scope.targets.length > 1;
         return {
             id: 'favourite',
-            label: remove ? $localize`Remove from favourites` : $localize`Add to favourites`,
+            label: remove ? $localize`Remove from my favourites` : $localize`Add to my favourites`,
             icon: 'heart',
             title: this.hint(remove, several, files.length < scope.targets.length),
             run: () =>

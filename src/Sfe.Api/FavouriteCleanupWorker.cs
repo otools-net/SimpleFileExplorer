@@ -37,7 +37,9 @@ public sealed class FavouriteCleanupWorker(
 
     private void OnAccountDeleted(int userId) => _deleted.Writer.TryWrite(userId);
 
-    /// <summary>The favourites of accounts that are gone, removed; a failure is logged (the index may be away).</summary>
+    /// <summary>
+    /// The favourites of accounts that are gone, removed; a failure is logged (the index may be away).
+    /// </summary>
     private async Task TrySweepAsync(CancellationToken stoppingToken)
     {
         try

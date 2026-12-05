@@ -256,7 +256,7 @@ describe('SelectionBarComponent on a narrow screen', () => {
                 (label) =>
                     ({
                         'Quick links': 'quickLink',
-                        Favourites: 'favourite',
+                        'My favourites': 'favourite',
                         Rename: 'rename',
                         Delete: 'delete',
                         'Move to…': 'moveTo',

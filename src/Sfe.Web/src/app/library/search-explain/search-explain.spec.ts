@@ -82,7 +82,10 @@ describe('search explanation (mirrors SearchQuery.Parse)', () => {
             '[fav:maybe] is ignored (try [fav:yes], [rating:>=4] or [rating:none]).',
             '[rating:9] is ignored (try [fav:yes], [rating:>=4] or [rating:none]).',
         ]);
-        expect(explain('fav:yes', '').notes.map(words)).toEqual(['Each account has its own favourites.']);
+        expect(explain('fav:yes', '').notes.map(words)).toEqual([
+            'My favourites are yours alone: each account has its own. ' +
+                'A tag such as Favorite is shared by everyone in this space.',
+        ]);
         expect(explain('rating:4', '').notes.map(words)).toEqual([
             'A file has one rating, which is the same for everyone in this space.',
         ]);

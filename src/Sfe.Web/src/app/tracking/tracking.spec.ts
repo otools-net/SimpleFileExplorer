@@ -379,7 +379,7 @@ describe('MissingPanelComponent', () => {
     it('lists the missing files with where they were and their possible new places', async () => {
         await create(results([missing(1, 'Old/a.jpg', ['New/a.jpg', 'Other/a.jpg']), missing(2, 'root.jpg')]));
 
-        expect(statusText(element)).toBe('2 tagged files are missing.');
+        expect(statusText(element)).toBe('2 files are missing.');
         expect(rows()[0].querySelector('.tracking-was')!.textContent).toMatch(/^Was in “Old” · 2 KB · missing since /);
         expect(rows()[1].querySelector('.tracking-was')!.textContent).toMatch(/^Was at the top of the library/);
         expect(rows()[0].querySelector('.tracking-sub')!.textContent).toBe('Possible new places');
@@ -390,7 +390,7 @@ describe('MissingPanelComponent', () => {
     it('says when nothing is missing, with nothing to relink or forget', async () => {
         await create(results([]));
 
-        expect(statusText(element)).toBe('No tagged file is missing.');
+        expect(statusText(element)).toBe('No file is missing.');
         expect(buttonNamed(element, 'Relink now')!.disabled).toBe(true);
         expect(buttonNamed(element, 'Forget all')!.disabled).toBe(true);
     });
@@ -414,7 +414,7 @@ describe('MissingPanelComponent', () => {
         expect(api.relinkMissingFile).toHaveBeenCalledWith(1, 'New/a.jpg');
         expect(show).toHaveBeenCalledWith('The tags of “a.jpg” moved to “New/a.jpg”.');
         expect(rows()).toHaveLength(1);
-        expect(statusText(element)).toBe('1 tagged file is missing.');
+        expect(statusText(element)).toBe('1 file is missing.');
         expect(changed).toBe(1);
     });
 
@@ -499,7 +499,7 @@ describe('MissingPanelComponent', () => {
 
         expect(api.forgetMissingFiles.mock.calls).toEqual([[1], [2]]);
         expect(rows()).toHaveLength(0);
-        expect(statusText(element)).toBe('No tagged file is missing.');
+        expect(statusText(element)).toBe('No file is missing.');
     });
 
     it('keeps a file that could not be forgotten', async () => {
@@ -559,7 +559,7 @@ describe('MissingPanelComponent', () => {
         expect(api.missingFiles).toHaveBeenLastCalledWith({ after: 1 });
         expect(rows()).toHaveLength(2);
         // The total of the first page stays.
-        expect(statusText(element)).toBe('2 tagged files are missing.');
+        expect(statusText(element)).toBe('2 files are missing.');
     });
 
     it('reports a list that could not be read', async () => {

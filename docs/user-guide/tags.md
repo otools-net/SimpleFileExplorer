@@ -14,6 +14,8 @@ Tags label files so you can find them again: `t:beach` in the [search box](searc
 - **Category** tags group the tags inheriting from them in a file's tag list.
 - **Hidden** tags keep their files out of search results unless the search names the tag (or a parent).
 - New spaces start with **Favorite** and **Archived** (hidden), under **Meta Tags**. They can be edited, not deleted.
+  **Favorite** is a tag like the others, shared by everyone in the space. It is not the heart of
+  [My favourites](browsing.md#favourites-and-ratings), which each account keeps for itself.
 - Colours come from TagStudio's standard palette.
 
 Tags are created, edited and deleted in [Administration › Tags](../administration/tags.md) (also **Manage tags** under

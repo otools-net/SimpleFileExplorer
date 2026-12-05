@@ -114,7 +114,9 @@ public static class Rights
     /// <summary>Compare videos and list those that look alike.</summary>
     public const string SimilarVideos = "tracking.similar";
 
-    /// <summary>List tagged or rated files that are no longer found, and relink or forget them.</summary>
+    /// <summary>
+    /// List the files with tags, a rating or favourites that are no longer found, and relink or forget them.
+    /// </summary>
     public const string MissingFiles = "tracking.missing";
 
     /// <summary>See the trickplay activity and start making trickplay.</summary>

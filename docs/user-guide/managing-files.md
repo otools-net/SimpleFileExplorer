@@ -94,7 +94,7 @@ in the listing until you reload it, and is highlighted for a moment.
 
 ![Renaming a folder](../images/rename-dialog.png)
 
-What SFE knows about a file or folder goes with it to the new name: its tags, rating, thumbnails and trickplay, and
+What SFE knows about a file or folder goes with it to the new name: its tags, rating, favourites, thumbnails and trickplay, and
 for a folder, its folder access rules, quick links, scheduled scans and the settings that name it (excluded folders,
 trickplay folders, the folder for edited pictures).
 
@@ -141,7 +141,7 @@ right can delete.
 **Administration › File management › Trash**, also opened by **Trash** at the bottom of the library's sidebar (its icon
 shows whether the trash is empty, and a number how many items you see in it), lists what was deleted to the trash: what
 you deleted, and what was deleted in folders where you may delete. **Restore** puts an item back where it was, with the
-tags and ratings of its files and a folder's access rules (its folder is made again if it is gone; a number is added to
+tags, ratings and favourites of its files and a folder's access rules (its folder is made again if it is gone; a number is added to
 its name if that is taken there); a restored folder is scanned again. **Delete** and **Empty the trash** delete for good (right
 `files.deletePermanently`).
 

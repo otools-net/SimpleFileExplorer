@@ -35,15 +35,17 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   network instead. If a phone can't reach the server, for example because it is in Local mode, the card says why and
   what to change. Any account can also show a code of the page it is on, with **Open on your phone…** in the ⋮ menu.
   New route `GET api/v1/system/addresses` (right `server.settings`).
-- **Favourites and ratings**: each account can add files to its own favourites, and files can get a rating of one to
-  five stars, which everyone in the space sees. Click the heart on a file's picture or row, or choose **Add to
+- **My favourites and ratings**: each account can add files to its own favourites, and files can get a rating of one
+  to five stars, which everyone in the space sees. Click the heart on a file's picture or row, or choose **Add to my
   favourites** or **Rating** in its menu. In the viewer, press H for the heart and 0 to 5 for the stars, or click
   them in the viewer's bar. Those who may see a file but not rate it see its stars without being able to change them.
-  **Favourites** in the sidebar and a new dashboard card list your favourites. The searches `fav:yes`, `rating:4`,
+  **My favourites** in the sidebar and a new dashboard card list your favourites. They are not the built-in tag
+  **Favorite**, which everyone in the space shares. The searches `fav:yes`, `rating:4`,
   `rating:>=4` and `rating:none` find them, a `-` before them finds the other files, and a search can be sorted by
   **Rating**. Ratings and favourites stay with the file as tags do: through a move outside SFE that a scan follows,
   the trash, and the removal of a duplicate. The copy that is kept takes the rating only when it has none, and it
-  takes the favourites of both copies. When an account is deleted, its favourites are removed. Files of connections
+  takes the favourites of both copies. When an account is deleted, its favourites are removed. The setting **Keep the
+  tags of moved files** is now called **Keep the tags, ratings and favourites of moved files**. Files of connections
   can't have either yet. New rights `account.favourites` and `files.rate`, for the Administrators and Users groups.
   New routes `PUT api/v1/me/favourites`, `PUT api/v1/me/favourites/batch`, `PUT api/v1/file-ratings` and
   `PUT api/v1/file-ratings/batch`, and the search sort `rating`. Listings, searches and the answers about one item

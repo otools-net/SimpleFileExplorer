@@ -3,10 +3,12 @@
 Code: `src/Sfe.Core/FileTracking/` (`MissingFileRecorder`, `RelinkService`), entities in `Data/Entities/MissingFiles/`;
 client `src/app/tracking/`.
 
-- The indexer never deletes a tagged or rated file outright: `MissingFileRecorder` (static, avoids a DI cycle
-  RelinkService → TagService → DirectoryIndexer) copies it to `MissingFiles` (with `Rating`)/`MissingFileTags` in the
-  delete's transaction; a relink gives the rating back unless the target has one
-  ([favourites-and-ratings](favourites-and-ratings.md)).
+- The indexer never deletes a file with tags, a rating or favourites outright: `MissingFileRecorder` (static, avoids a
+  DI cycle RelinkService → TagService → DirectoryIndexer) copies it to `MissingFiles` (with `Rating`),
+  `MissingFileTags` and `MissingFileFavourites` in the delete's transaction; a relink gives the tags and each
+  account's favourite back, and the rating unless the target has one ([favourites-and-ratings](favourites-and-ratings.md)).
+- Texts call them "files with tags, a rating or favourites" / "missing files", never "tagged files" (QW3.6); the
+  setting `Relink:Enabled` shows as **Keep the tags, ratings and favourites of moved files**.
 - Matching runs once per scan after `IndexAsync`.
 - Auto-relink: single candidate (size + `Sha1`, or name/ext/size/mtime without a current fingerprint) registered *after* the
   original `RegisterTime`, same name breaks ties; the thumbnail/trickplay cache moves with it.

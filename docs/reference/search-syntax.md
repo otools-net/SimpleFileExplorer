@@ -17,7 +17,7 @@ sub-folders; it only finds indexed files.
 | `*holiday 2020` | match the whole path instead of the file name |
 | `t:beach`, `tag:"science fiction"`, `t:science_fiction` | tagged with it, or with a tag inheriting from it (the search box suggests tags) |
 | `special:untagged` | files without tags |
-| `fav:yes`, `fav:no` | your favourites / the other files ([Favourites and ratings](#favourites-and-ratings)) |
+| `fav:yes`, `fav:no` | your own favourites (**My favourites**) / the other files ([Favourites and ratings](#favourites-and-ratings)) |
 | `rating:4`, `rating:>=4`, `rating:<3`, `rating:none` | the files rated 4 stars / 4 or more / fewer than 3 / with no rating (`<`, `<=`, `>`, `>=`, `=`; none = exactly) |
 | `health:temp`, `health:broken`, `health:badext`, `health:name` | temporary and junk files / media that can't be read / content that doesn't match its extension / names that other systems refuse ([Library health](#library-health)) |
 | `-t:work`, `-e:jpg`, `-s:>1gb`, `-r:1920x1080`, `-d:>1h`, `-type:video`, `-special:untagged` | a `-` before any term finds the files that term doesn't: not tagged with it, any other extension, not larger than 1 GB, not exactly 1920×1080, not longer than an hour, not a video, with at least one tag |
@@ -79,7 +79,8 @@ search names that tag or a parent of it.
 ## Favourites and ratings
 
 `fav:` reads the favourites of the account that searches, never those of other accounts
-([Favourites and ratings](../user-guide/browsing.md#favourites-and-ratings)). A visitor without an account has no
+([Favourites and ratings](../user-guide/browsing.md#favourites-and-ratings)). It is not the built-in tag
+**Favorite**: that tag is shared by everyone in the space, and `t:Favorite` finds the files that have it. A visitor without an account has no
 favourites, so `fav:yes` finds nothing for a visitor. `rating:` reads the rating of each file, which is the same for
 everyone in the space, so a visitor finds the same rated files as you. A comparison such as `rating:<3` only finds
 the files that have a rating, and `-rating:<3` also finds the files without a rating. `rating:0` is the same as

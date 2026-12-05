@@ -68,9 +68,13 @@ whole search.`,
         ],
     },
     {
-        title: $localize`Favourites and ratings`,
+        title: $localize`My favourites and ratings`,
         rows: [
-            { examples: ['fav:yes'], meaning: $localize`Your favourite files.` },
+            {
+                examples: ['fav:yes'],
+                meaning: $localize`The files in My favourites, which are yours alone. The built-in tag Favorite is \
+another thing: everyone in this space shares it, and t:Favorite finds its files.`,
+            },
             {
                 examples: ['rating:4', 'rating:>=4', 'rating:none'],
                 meaning: $localize`Files rated 4 stars, at least 4 stars, or not rated. A file has one rating, \

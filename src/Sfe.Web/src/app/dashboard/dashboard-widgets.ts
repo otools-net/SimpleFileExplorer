@@ -50,7 +50,7 @@ export const DASHBOARD_WIDGETS: readonly DashboardWidget[] = [
     },
     {
         id: 'favourites',
-        title: $localize`Favourites`,
+        title: $localize`My favourites`,
         icon: 'heart',
         shown: (can) => can(Rights.favourites) && can(Rights.browse),
         load: () => import('./widgets/favourites-widget.component').then((m) => m.FavouritesWidgetComponent),

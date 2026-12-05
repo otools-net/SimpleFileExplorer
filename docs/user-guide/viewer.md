@@ -64,7 +64,7 @@ thumbnail, in the viewer as in the listings.
 
 ![The heart and the stars in the viewer's top bar](../images/viewer-rating.png)
 
-The heart in the top bar shows whether the file shown is one of your
+The heart in the top bar shows whether the file shown is in **My favourites**, your own
 [favourites](browsing.md#favourites-and-ratings). Click the heart, or press H, to add the file to your favourites or
 to take it out. The five stars show the rating of the file. A file has one rating, which everyone in the space sees.
 Click a star, or press a key from 1 to 5, to give the file that many stars. Press 0, or click the last star that is

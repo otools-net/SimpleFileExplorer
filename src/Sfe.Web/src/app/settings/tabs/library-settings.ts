@@ -7,8 +7,9 @@ import type { SettingTab } from '../settings-schema';
 export const TRACKING_SETTINGS: SettingTab = {
     id: 'tracking',
     title: $localize`Duplicates & moves`,
-    intro: $localize`Find identical files in the library, and keep the tags of files that are moved, renamed, or \
-whose drive was missing during a scan. Both work from the index: scan folders to keep it up to date.`,
+    intro: $localize`Find identical files in the library, and keep the tags, ratings and favourites of files that are \
+moved, renamed, or whose drive was missing during a scan. Both work from the index: scan folders \
+to keep it up to date.`,
     groups: [
         {
             title: $localize`Duplicates`,
@@ -67,10 +68,10 @@ Applies from the next comparison.`,
             fields: [
                 {
                     key: 'fileTracking.relink.enabled',
-                    label: $localize`Keep the tags of moved files`,
+                    label: $localize`Keep the tags, ratings and favourites of moved files`,
                     type: 'checkbox',
-                    hint: $localize`A tagged file that a scan no longer finds is remembered with its tags, which \
-move over when it is found again. Off: it loses its tags.`,
+                    hint: $localize`When a scan no longer finds a file with tags, a rating or favourites, SFE \
+remembers them and moves them over when the file is found again. Off: the file loses them.`,
                     help: $localize`The file is found again when a scan indexes the same file somewhere else: \
 moved, renamed, or back on its drive.`,
                 },
@@ -87,8 +88,8 @@ modified: a move is recognised, a rename is not.`,
                     type: 'number',
                     min: 0,
                     max: 3650,
-                    hint: $localize`Missing files not found again in that time are forgotten, with their tags. \
-0: until found or forgotten by hand.`,
+                    hint: $localize`Missing files not found again in that time are forgotten, with their tags, \
+rating and favourites. 0: until found or forgotten by hand.`,
                 },
             ],
         },

@@ -10,7 +10,8 @@ import { StatusBoxComponent, TrackingFileComponent } from './tracking-parts';
 import { missingStatus, missingWas } from './tracking-texts';
 
 /**
- * Tagged files scans no longer find: relink them to one of their candidates or another file, or forget them.
+ * Files with tags, a rating or favourites that scans no longer find: relink them to one of their candidates or
+ * another file, or forget them.
  * `changed` is emitted when tags moved to other files.
  */
 @Component({

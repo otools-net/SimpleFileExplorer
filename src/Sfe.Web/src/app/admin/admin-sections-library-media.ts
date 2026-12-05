@@ -103,7 +103,8 @@ now.`,
         group: 'library',
         title: $localize`Duplicates & moves`,
         icon: 'copy',
-        description: $localize`Identical files, similar videos, and tagged files that were moved or renamed.`,
+        description: $localize`Identical files, similar videos, and files with tags, ratings or favourites that were \
+moved or renamed.`,
         subpages: [
             page(
                 'duplicates',
@@ -121,13 +122,14 @@ trimmed.`,
             page(
                 'missing',
                 $localize`Moved files`,
-                $localize`Tagged files that are no longer where they were, and where they went.`,
+                $localize`Files with tags, ratings or favourites that are no longer where they were, and where they \
+went.`,
                 Rights.missingFiles,
             ),
             settingsPage(
                 'tracking',
                 $localize`The smallest duplicates, how alike similar videos must be, and how moved files keep their \
-tags.`,
+tags, ratings and favourites.`,
             ),
         ],
     },

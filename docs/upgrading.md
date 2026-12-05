@@ -41,8 +41,8 @@ to the earlier version by installing it again.
   version shows a saved search as a link to the folder that the search looks in, until you reload it.
 - **Favourites and ratings.** The update's migration adds a table for each account's favourites (`FileMarks`) to
   each space's database, and an empty column for the rating of each file (`Rating`, with its index) to the `Files`
-  table. It also adds an empty column to `MissingFiles` and `TrashEntries`, so that a rating lasts as long as tags
-  do. On SQLite, SFE adds them at start. Creating the index can take a moment on a large library. The Administrators
+  table. It also adds an empty column to `MissingFiles` and `TrashEntries`, and two tables (`MissingFileFavourites`,
+  `TrashFavourites`), so that ratings and favourites last as long as tags do. On SQLite, SFE adds them at start. Creating the index can take a moment on a large library. The Administrators
   and Users groups of every space get the new rights `account.favourites` and `files.rate` once. Nothing else
   changes until an account adds a favourite or rates a file.
 - **Scans check the health of files.** The update adds an empty column, `HealthFlags`, to the `Files` table of

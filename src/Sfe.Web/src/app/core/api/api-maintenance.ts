@@ -47,7 +47,7 @@ export abstract class MaintenanceRoutes extends TagSettingsRoutes {
         this.get<SimilarVideoResults>('similar-videos', query);
     /** Starts comparing the videos (nothing while a comparison runs). */
     readonly compareVideos = () => this.post<SimilarVideoResults['status']>('similar-videos');
-    /** Tagged files scans no longer find, with the files that may be them. */
+    /** Files with tags, a rating or favourites that scans no longer find, with the files that may be them. */
     readonly missingFiles = (query: { after: number | null }) => this.get<MissingFileResults>('missing-files', query);
     /** Relinks the missing files that have exactly one likely new place. */
     readonly relinkMissingFiles = () => this.post<RelinkPassResult>('missing-files/relink');
