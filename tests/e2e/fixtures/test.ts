@@ -25,6 +25,25 @@ type Options = {
     layoutCheck: boolean;
 };
 
+/**
+ * This worker's test's scratch folder, and whether its teardown removed it (that comes before the guard's end). The
+ * other tests' scratch folders come and go meanwhile: a page listing `Scratch` (folder-order.spec.ts goes up to it)
+ * or still loading the pictures of its own removed folder gets 404s that are not the app's errors (under load).
+ */
+const scratchState: { own: string | null; removed: boolean } = { own: null, removed: false };
+
+/** A 404 of a file in a scratch folder that is not, or no longer, this test's. */
+function goneScratch(url: string): boolean {
+    let address = url;
+    try {
+        address = decodeURIComponent(url);
+    } catch {
+        /* not encoded */
+    }
+    const folder = /\/Scratch\/([^/?#]+)\//.exec(address)?.[1];
+    return !!folder && (`Scratch/${folder}` !== scratchState.own || scratchState.removed);
+}
+
 export const test = base.extend<Options & { guard: void; slowCpu: void; finalLayout: void; scratch: string }>({
     /**
      * A folder of this test's own, for what changes files (workers run in parallel on one library): `Scratch/<id>`
@@ -42,7 +61,9 @@ export const test = base.extend<Options & { guard: void; slowCpu: void; finalLay
             ['C.jpg', 'Photos/Sunrise.jpg'],
         ])
             fs.copyFileSync(path.join(library, from), path.join(folder, name));
+        scratchState.own = relative;
         await use(relative);
+        scratchState.removed = true;
         // The app may still hold it open for a moment (Windows: EPERM): retried, and never a failure of the test.
         try {
             fs.rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
@@ -89,6 +110,8 @@ export const test = base.extend<Options & { guard: void; slowCpu: void; finalLay
     storageState: async ({ account }, use) => use(auth(account)),
     guard: [
         async ({ page, allowedErrors }, use) => {
+            // Set up before `scratch`, which a test may not use.
+            Object.assign(scratchState, { own: null, removed: false });
             const problems: string[] = [];
             const allowed = (text: string) => allowedErrors?.test(text) ?? false;
             // WebKit reports a request that leaving the page cancelled as "… due to access control checks" (the app has
@@ -107,6 +130,9 @@ export const test = base.extend<Options & { guard: void; slowCpu: void; finalLay
                     /^Failed to load resource: .*404/.test(message.text()) &&
                     /\/api\/v1\/trickplay\/files\/[^?]+(\?(?!.*\bsheet=).*)?$/.test(message.location().url)
                 )
+                    return;
+                // Another test's scratch folder, or this one's once removed (`scratchState`).
+                if (/^Failed to load resource: .*404/.test(message.text()) && goneScratch(message.location().url))
                     return;
                 // A failed load names its address (the browser's message doesn't).
                 const text = message.text().startsWith('Failed to load resource')
