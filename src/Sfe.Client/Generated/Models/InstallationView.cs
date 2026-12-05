@@ -38,6 +38,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public string FfmpegVersion { get; set; }
 #endif
+        /// <summary>The localName property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.LocalNameView? LocalName { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.LocalNameView LocalName { get; set; }
+#endif
         /// <summary>The mode property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -111,6 +119,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "ffmpegFound", n => { FfmpegFound = n.GetStringValue(); } },
                 { "ffmpegPath", n => { FfmpegPath = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.InstallationField>(global::Otools.Net.Sfe.Client.Generated.Models.InstallationField.CreateFromDiscriminatorValue); } },
                 { "ffmpegVersion", n => { FfmpegVersion = n.GetStringValue(); } },
+                { "localName", n => { LocalName = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.LocalNameView>(global::Otools.Net.Sfe.Client.Generated.Models.LocalNameView.CreateFromDiscriminatorValue); } },
                 { "mode", n => { Mode = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.InstallationField>(global::Otools.Net.Sfe.Client.Generated.Models.InstallationField.CreateFromDiscriminatorValue); } },
                 { "modeInEffect", n => { ModeInEffect = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.ServerMode>(); } },
                 { "network", n => { Network = n.GetBoolValue(); } },
@@ -133,6 +142,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteStringValue("ffmpegFound", FfmpegFound);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.InstallationField>("ffmpegPath", FfmpegPath);
             writer.WriteStringValue("ffmpegVersion", FfmpegVersion);
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.LocalNameView>("localName", LocalName);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.InstallationField>("mode", Mode);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.ServerMode>("modeInEffect", ModeInEffect);
             writer.WriteBoolValue("network", Network);

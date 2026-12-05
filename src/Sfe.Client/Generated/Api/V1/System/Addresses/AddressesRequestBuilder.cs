@@ -34,7 +34,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.System.Addresses
         {
         }
         /// <summary>
-        /// From the addresses the server listens on (`Urls`): one listening on every address (`http://*:5000`) gives thiscomputer&apos;s addresses on private networks (10.x, 172.16-31.x, 192.168.x); `thisComputerOnly` is true when itlistens on `localhost` only. The client adds the virtual directory. Nothing is given inside a container.
+        /// From the addresses the server listens on (`Urls`): one listening on every address (`http://*:5000`) gives thiscomputer&apos;s addresses on private networks (10.x, 172.16-31.x, 192.168.x); `thisComputerOnly` is true when itlistens on `localhost` only. While SFE announces its name on the local network (`Sfe:LocalName:Enabled`),`http://&lt;name&gt;.local:&lt;port&gt;` comes last. The client adds the virtual directory. Nothing is given inside acontainer.
         /// </summary>
         /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.NetworkAddresses"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -52,7 +52,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.System.Addresses
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.NetworkAddresses>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.NetworkAddresses.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// From the addresses the server listens on (`Urls`): one listening on every address (`http://*:5000`) gives thiscomputer&apos;s addresses on private networks (10.x, 172.16-31.x, 192.168.x); `thisComputerOnly` is true when itlistens on `localhost` only. The client adds the virtual directory. Nothing is given inside a container.
+        /// From the addresses the server listens on (`Urls`): one listening on every address (`http://*:5000`) gives thiscomputer&apos;s addresses on private networks (10.x, 172.16-31.x, 192.168.x); `thisComputerOnly` is true when itlistens on `localhost` only. While SFE announces its name on the local network (`Sfe:LocalName:Enabled`),`http://&lt;name&gt;.local:&lt;port&gt;` comes last. The client adds the virtual directory. Nothing is given inside acontainer.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

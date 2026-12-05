@@ -14,6 +14,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The announceName property</summary>
+        public bool? AnnounceName { get; set; }
         /// <summary>The ffmpegPath property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -21,6 +23,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #nullable restore
 #else
         public string FfmpegPath { get; set; }
+#endif
+        /// <summary>The localName property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? LocalName { get; set; }
+#nullable restore
+#else
+        public string LocalName { get; set; }
 #endif
         /// <summary>The mode property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Models.ServerMode? Mode { get; set; }
@@ -63,7 +73,9 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "announceName", n => { AnnounceName = n.GetBoolValue(); } },
                 { "ffmpegPath", n => { FfmpegPath = n.GetStringValue(); } },
+                { "localName", n => { LocalName = n.GetStringValue(); } },
                 { "mode", n => { Mode = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.ServerMode>(); } },
                 { "network", n => { Network = n.GetBoolValue(); } },
                 { "port", n => { Port = n.GetIntValue(); } },
@@ -78,7 +90,9 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteBoolValue("announceName", AnnounceName);
             writer.WriteStringValue("ffmpegPath", FfmpegPath);
+            writer.WriteStringValue("localName", LocalName);
             writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.ServerMode>("mode", Mode);
             writer.WriteBoolValue("network", Network);
             writer.WriteIntValue("port", Port);

@@ -64,7 +64,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Installation
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.InstallationView>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.InstallationView.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Needs the token of `CheckInstallationCode` in the `X-SFE-Installation` header. A new folder or ffmpegstarts the libraries again at once; a new address applies after a restart (`restartRequired`). Valuesset by the server&apos;s environment variables or command line cannot be changed here. The mode (`Sfe:Mode`)goes from Local to External here, never back once the server has its administrator; Local is only chosenfrom a browser on the server&apos;s own computer.
+        /// Needs the token of `CheckInstallationCode` in the `X-SFE-Installation` header. A new folder or ffmpegstarts the libraries again at once; a new address applies after a restart (`restartRequired`). Valuesset by the server&apos;s environment variables or command line cannot be changed here. The mode (`Sfe:Mode`)goes from Local to External here, never back once the server has its administrator; Local is only chosenfrom a browser on the server&apos;s own computer. The name on the local network (`announceName`, `localName`:letters, digits and hyphens, `.local` left out) applies after a restart; `localName.state` says what theannouncer does since the start (`off`, `invalidName`, `container`, `localMode`, `noLocalNetwork`, `starting`,`announced`, `conflict`, `failed`).
         /// </summary>
         /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.InstallationSaved"/></returns>
         /// <param name="body">The request body</param>
@@ -108,7 +108,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Installation
             return requestInfo;
         }
         /// <summary>
-        /// Needs the token of `CheckInstallationCode` in the `X-SFE-Installation` header. A new folder or ffmpegstarts the libraries again at once; a new address applies after a restart (`restartRequired`). Valuesset by the server&apos;s environment variables or command line cannot be changed here. The mode (`Sfe:Mode`)goes from Local to External here, never back once the server has its administrator; Local is only chosenfrom a browser on the server&apos;s own computer.
+        /// Needs the token of `CheckInstallationCode` in the `X-SFE-Installation` header. A new folder or ffmpegstarts the libraries again at once; a new address applies after a restart (`restartRequired`). Valuesset by the server&apos;s environment variables or command line cannot be changed here. The mode (`Sfe:Mode`)goes from Local to External here, never back once the server has its administrator; Local is only chosenfrom a browser on the server&apos;s own computer. The name on the local network (`announceName`, `localName`:letters, digits and hyphens, `.local` left out) applies after a restart; `localName.state` says what theannouncer does since the start (`off`, `invalidName`, `container`, `localMode`, `noLocalNetwork`, `starting`,`announced`, `conflict`, `failed`).
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>
