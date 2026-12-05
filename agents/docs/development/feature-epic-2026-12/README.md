@@ -78,7 +78,7 @@ the same as B7's "audio cover art" and is done there, not twice.
 
 | File | Done | Left |
 |---|---|---|
-| 01-quick-wins | QW1–QW6 (all six) | fixes found on the way, real-phone checks |
+| 01-quick-wins | QW1–QW6 | QW3.5–QW3.6 rework, fixes found on the way, real-phone checks |
 | 02 to 10 | 0 | everything |
 
 ## Decisions
@@ -86,7 +86,13 @@ the same as B7's "audio cover art" and is done there, not twice.
 - 2026-12-04 (owner): for this epic, sessions and their agents **commit without asking** (on `edge` and on
   `epic-*` branches); pushing still needs the owner's word.
 - 2026-12-04 (coordinator): favourites and ratings are **per account**, in their own table, not tags (a tag is
-  shared by the space; a favourite is personal). A space-wide rating is left for later.
+  shared by the space; a favourite is personal). A space-wide rating is left for later. **Replaced 2026-12-05.**
+- 2026-12-05 (owner, option D of five weighed): **favourites personal, ratings shared**. The heart stays per account
+  (`FileMarks`, favourites only), made as durable as tags; the rating becomes one value per file (`Files.Rating`),
+  sortable and ready for photo metadata (D7). The built-in shared **Favorite** tag stays; texts call the heart
+  "My favourites". Rejected: everything per account (marks lost where tags are kept, two favourites, no rating sort),
+  everything as tags (five exclusive rating tags), both shared (loses personal favourites), removing QW3. Steps
+  QW3.5, QW3.6 in [01-quick-wins](01-quick-wins.md).
 - 2026-12-04 (coordinator): saved searches are **quick links that hold a query** (one list, one sidebar section,
   same ordering and dashboard), not a second table.
 - 2026-12-04 (coordinator): the QR code ships first; mDNS announcement is a separate, opt-in step.

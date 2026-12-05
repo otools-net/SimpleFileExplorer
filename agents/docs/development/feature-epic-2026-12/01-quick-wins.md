@@ -102,6 +102,47 @@ slideshow; phones show only filled hearts and add from the menu or the selection
 in ⋮). Left on purpose: marks not kept through trash, missing-file relinks or duplicate merges; rows of deleted
 accounts stay; single-item answers (rename, upload) don't carry marks; connection files can't be marked.
 
+### QW3 rework: personal favourites, shared ratings (owner's option D, 2026-12-05)
+
+Why: QW3 put favourites **and ratings** per account in `FileMarks`. Found after: every space already has a built-in,
+shared **Favorite** tag (`BuiltInTags.Favorite`, id 2), so "favourite" now meant two things; marks are lost where tags
+are kept (a file moved or renamed outside SFE: `MissingFileRecorder` keeps only tagged files; trash restores;
+duplicate merges); a per-account rating can't be sorted cheaply nor written into a photo's metadata (D7). The owner
+chose: **the heart stays personal** (`FileMarks`, favourites only), **the rating is one value per file**, shared by
+the space (a column on `Files`). Nothing of QW3 is released (not pushed), so its migration, right and routes can still
+change without a migration path for them.
+
+- [ ] **QW3.5 Shared rating on `Files`.** (One migration: not beside another schema step.)
+  - Data: `Files.Rating` (`int?`, 1–5) with an index for sorting; `FileMarks` loses `Rating` (edit the unreleased
+    `FileMarks` migration so it creates favourites only; the new column in a migration after `FileHealthFlags`;
+    both snapshots; SQLite adds the nullable column at start: check `DatabaseSchema`). `FileMark` row exists only
+    while `Favourite` is true.
+  - Right: a space right for rating (e.g. `files.rate`, Members, Write, like `tags.assign`); `account.marks` stays
+    for the personal favourite (rename it `account.favourites` while it is unreleased, if the catalogue allows).
+  - API: favourites and ratings apart (e.g. `PUT me/favourites` + batch, and `PUT files/rating` + batch); browse and
+    search items keep `favourite` (the asker's) and `rating` (the file's).
+  - Search: `rating:` reads `Files.Rating` (anyone who can see the file; no account needed); `fav:` unchanged. Add a
+    **Rating** sort with keyset cursors if `search-sort.md`'s pattern allows (now an indexed column).
+  - Durability of the rating: copied with the file into `MissingFiles` (relinked back) and kept through the trash
+    (restored back) and duplicate merges (the kept copy takes the higher rating when it has none: decide, write down).
+  - Client: stars and Rating ▸ read and write the shared value (hidden without the right, read-only stars shown to
+    those who can only see); the keys 0–5 unchanged; texts say the rating is the space's, the heart yours.
+  - Tests, docs (browsing, viewer, search syntax, rights, upgrading), CHANGELOG lines rewritten (QW3's are not released:
+    edit them rather than add "changed" lines), feature note.
+- [ ] **QW3.6 Personal favourites that last, and one meaning of "favourite".** After QW3.5. (Migration: tables for
+  kept favourites.)
+  - Keep `FileMarks` favourites where tags are kept: a file with favourites but no tags is recorded as missing too
+    (`MissingFileRecorder`), with its favourites (e.g. `MissingFileFavourites`: missing file, user) relinked back;
+    trashed files keep them (e.g. `TrashFavourites`: entry, path, user) restored back; a duplicate merge gives the
+    kept copy the favourites of the removed ones.
+  - Rows of a deleted account removed (a cleanup when an account is deleted, or in a scheduled task).
+  - Single-item answers (rename, upload, properties) carry `favourite` and `rating`, so a renamed tile keeps its heart.
+  - The two favourites: the built-in **Favorite** tag stays (installs may use it; it can be renamed by users). The
+    heart's texts say **My favourites** / "Add to my favourites", the sidebar entry and dashboard card too; the tag
+    docs and the search help say the tag is shared and `fav:` is yours. Glossary line in `ui-texts.md`. No change to
+    the tag itself.
+  - Tests (missing-file relink, trash restore, duplicate merge keep favourites; account cleanup), docs, feature note.
+
 ## QW4. QR code to open SFE on a phone (F9) — S
 
 Seen in copyparty (MIT). Code: `app/admin/` overview, `api/system/info` (the addresses SFE answers on),
@@ -216,8 +257,6 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   while two agents ran e2e); passes 3/3 alone: its wait for the task's end is too short under load.
   Fixed 2026-12-05 (`4ff263d5`): a race, the scan's state turns Completed before its history row is written; the test
   waits for the row's `Finished`, scan waits get `SlowWork.Limit(60)`; 20/20 under 64 busy threads.
-- [ ] **Marks follow restores and relinks** (QW3 left on purpose): a file restored from the trash or relinked
-  as missing comes back without its favourite and rating, unlike its tags.
 - [x] **`postgres-check/tests.sh` uses a fixed container name** and `docker rm -f` on it first: two sessions at once
   kill each other's run. Give it a per-run name (agents used their own containers meanwhile).
   Fixed 2026-12-05 (`d0d33ca9`): `sfe-postgres-tests-<v>-<pid>-<random>` (or `SFE_POSTGRES_CONTAINER`), removed by a
