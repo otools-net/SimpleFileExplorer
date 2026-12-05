@@ -144,7 +144,7 @@ change without a migration path for them.
   `rewrap-comments.mjs src tests` also rewraps `Sfe.Client/Generated` (run `generate.mjs` after); the SQL Server
   search-SQL baseline needs `sqllocaldb start MSSQLLocalDB` first. Left: e2e `favourites.spec.ts:25` on iphone
   sometimes fails with `NG0750` (a deferred chunk not loaded during a reload): check on `edge`.
-- [ ] **QW3.6 Personal favourites that last, and one meaning of "favourite".** After QW3.5. (Migration: tables for
+- [x] **QW3.6 Personal favourites that last, and one meaning of "favourite".** After QW3.5. (Migration: tables for
   kept favourites.)
   - Keep `FileMarks` favourites where tags are kept: a file with favourites but no tags is recorded as missing too
     (`MissingFileRecorder`), with its favourites (e.g. `MissingFileFavourites`: missing file, user) relinked back;
@@ -160,6 +160,18 @@ change without a migration path for them.
     the tag itself.
   - Tests (missing-file relink, trash restore, duplicate merge keep favourites; account cleanup), docs, feature note.
   - Its tables also go into the unreleased `FileMarks` migration (made again), not a new one, while nothing is pushed.
+
+QW3.6 done 2026-12-06 (`970572b1`…`761fc0f1`): tables `MissingFileFavourites` and `TrashFavourites` (tables, not
+JSON, so the account cleanup deletes by `UserId` through an index), both in the unreleased `FileMarks` migration made
+again; a duplicate removal gives the kept copy the union of favourites; a deleted account's favourites go through
+`AccessChanges.AccountDeleted` → per-space `FavouriteCleanupWorker` (batches of 1000) plus a sweep at each space's
+start; single-item answers carry tags, rating and favourite (`ItemIndex`); texts say **My favourites**, and "missing
+files" means files with tags, a rating or favourites. Traps: two `[AsParameters]` records sharing a property name
+break every route at start; writing the OpenAPI baseline on Windows turns `
+` into `
+` in raw-string
+descriptions (restore and edit by hand). NG0750 (e2e): a `@defer (on immediate)` chunk still loading when a test
+navigates; the e2e guard forgives it when the page navigates within a second.
 
 ## QW4. QR code to open SFE on a phone (F9) — S
 
@@ -283,6 +295,11 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
 - [ ] **`postgres-check/run.sh`** still uses a fixed container name and removes it first (as `tests.sh` did).
 - [ ] **Initial bundle over its warning** on `edge` before the epic (1.04 MB against 980 kB; about 1.08 MB after QW1–QW6):
   [bundle-size](../bundle-size.md) — find what grew, move it to a lazy chunk.
+
+- [ ] **Remove from index counts tagged files only** (`taggedFiles`): files with a rating or favourites are kept as
+  missing too since QW3.5–3.6; the dialog's count and wording should say so.
+- [ ] **Screenshot scenes failing**: `tags` (`selection-bar-phone.png`: `.selection-box input` null) and `wizards`;
+  `selection-bar-phone.png` is out of date since QW3.
 
 ## Done
 
