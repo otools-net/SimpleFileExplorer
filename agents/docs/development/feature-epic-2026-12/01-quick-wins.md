@@ -170,6 +170,8 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   buttons 38×22), and `phone-link.spec.ts:8` timing out on landscape (QR code ⋮ entry).
 - [ ] **e2e flakes under load**: `menus.spec.ts:219` (listing scrolled 89 px), `video.spec.ts:138` (full screen not
   left), `tags.spec.ts:82`, `trickplay.spec.ts:12` on android-small; each passes alone.
+  .NET: `TaskRouteTests.TasksCanBeStartedAndAreRecorded` found the run still `Running` (2026-12-05, full suite
+  while two agents ran e2e); passes 3/3 alone: its wait for the task's end is too short under load.
 - [ ] **Initial bundle over its warning** on `edge` before the epic (1.04 MB against 980 kB):
   [bundle-size](../bundle-size.md) — find what grew, move it to a lazy chunk.
 
