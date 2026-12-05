@@ -59,6 +59,8 @@
             ],
             "styles": [
               "src/styles.css",
+              { "input": "src/styles/reader.css", "bundleName": "reader", "inject": false },
+              { "input": "src/styles/editor.css", "bundleName": "editor", "inject": false },
               { "input": "src/reader-fonts.css", "bundleName": "reader-fonts", "inject": false },
               { "input": "node_modules/pdfjs-dist/web/pdf_viewer.css", "bundleName": "pdf-viewer", "inject": false }
             ]

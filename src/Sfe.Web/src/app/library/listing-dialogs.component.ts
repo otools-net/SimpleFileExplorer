@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { LazyStyles } from '../core/browser/lazy-styles';
 import { ImageEditorDialog } from '../editor/image-editor.dialog';
 import { BatchRenameDialog } from '../files/batch-rename.dialog';
 import { CompressDialog } from '../files/archives/compress.dialog';
@@ -69,4 +70,9 @@ import { PhoneLinkDialog } from './phone-link/phone-link.dialog';
         <sfe-image-editor />
     `,
 })
-export class ListingDialogsComponent {}
+export class ListingDialogsComponent {
+    constructor() {
+        // The picture editor's styles come with its code, rather than with the first page.
+        void inject(LazyStyles).load('editor');
+    }
+}

@@ -1,5 +1,7 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { leaveAdminPage } from './admin/leave-admin-page';
+import { LazyStyles } from './core/browser/lazy-styles';
 import { connectionsLanding } from './connections/connections-landing';
 import { startPage } from './dashboard/start-page';
 import { LibraryPageComponent } from './library/library-page.component';
@@ -58,8 +60,12 @@ export const routes: Routes = [
         loadComponent: () => import('./wizards/wizard-page.component').then((m) => m.WizardPageComponent),
         canDeactivate: [leaveWizard],
     },
-    // The user documentation shipped with the app.
-    { path: 'help', loadComponent: () => import('./help/help-page.component').then((m) => m.HelpPageComponent) },
+    // The user documentation shipped with the app, in the reader's styles (linked before it shows).
+    {
+        path: 'help',
+        canActivate: [() => inject(LazyStyles).load('reader').then(() => true)],
+        loadComponent: () => import('./help/help-page.component').then((m) => m.HelpPageComponent),
+    },
     { path: 'login', loadComponent: () => import('./account/login-page.component').then((m) => m.LoginPageComponent) },
     // The link of a reset message (`reset#u=…&c=…`): the sign-in page, its reset filled in.
     { path: 'reset', loadComponent: () => import('./account/login-page.component').then((m) => m.LoginPageComponent) },

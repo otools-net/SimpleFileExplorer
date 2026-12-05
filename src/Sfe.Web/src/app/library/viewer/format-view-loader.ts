@@ -1,9 +1,10 @@
-import { effect, signal, Type, untracked } from '@angular/core';
+import { effect, inject, signal, Type, untracked } from '@angular/core';
+import { LazyStyles } from '../../core/browser/lazy-styles';
 import { FileFormat } from '../../formats/formats';
 
 /**
- * The component of the format shown, loaded the first time one of its files is shown (made by `ViewerComponent`, in
- * its injection context: it runs an effect).
+ * The component of the format shown, loaded the first time one of its files is shown, with the reader's styles (made
+ * by `ViewerComponent`, in its injection context: it runs an effect).
  */
 export class FormatViewLoader {
     /** The component of the format shown, once loaded. */
@@ -11,6 +12,7 @@ export class FormatViewLoader {
     readonly failed = signal(false);
 
     constructor(format: () => FileFormat | null) {
+        const styles = inject(LazyStyles);
         effect(() => {
             const shown = format();
             const view = shown?.view;
@@ -20,8 +22,8 @@ export class FormatViewLoader {
                     this.component.set(null);
                     return;
                 }
-                void view.load().then(
-                    (component) => {
+                void Promise.all([view.load(), styles.load('reader')]).then(
+                    ([component]) => {
                         if (format() === shown) this.component.set(component);
                     },
                     () => {

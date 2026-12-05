@@ -73,6 +73,17 @@ HTMLMediaElement.prototype.load = () => {
     /* nothing to load in jsdom */
 };
 
+// jsdom loads no style sheet, so a <link rel="stylesheet"> never sends `load`, and the views waiting for their lazy
+// styles (core/browser/lazy-styles.ts) never showed: each one added is reported loaded. Replaced on every run.
+type StyleWatch = { styleLinks?: MutationObserver };
+(globalThis as StyleWatch).styleLinks?.disconnect();
+const styleLinks = new MutationObserver((changes) => {
+    for (const node of changes.flatMap((change) => [...change.addedNodes]))
+        if (node instanceof HTMLLinkElement && node.rel === 'stylesheet') node.dispatchEvent(new Event('load'));
+});
+styleLinks.observe(document.head, { childList: true });
+(globalThis as StyleWatch).styleLinks = styleLinks;
+
 // media-captions (the subtitles view) extends the browser's VTTCue when it loads: jsdom has none.
 class TestVTTCue extends EventTarget {
     id = '';

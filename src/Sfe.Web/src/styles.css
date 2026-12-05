@@ -1,6 +1,7 @@
 /*
  * The app's styles, global (components use the class names below rather than styles of their own), in the order of
- * the page: the partials keep to one area each.
+ * the page: the partials keep to one area each. Not here: `styles/reader.css` and `styles/editor.css`, bundles of
+ * their own (angular.json) linked when first needed (`core/browser/lazy-styles.ts`).
  */
 @import './styles/base.css';
 @import './styles/top-bar.css';
@@ -15,8 +16,6 @@
 @import './styles/video-player.css';
 @import './styles/audio-player.css';
 @import './styles/slideshow.css';
-@import './styles/reader.css';
-@import './styles/editor.css';
 @import './styles/tags.css';
 @import './styles/marks.css';
 @import './styles/copy-full-paths.css';

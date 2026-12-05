@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, Injector, OnInit,
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { Api, ApiError, redirected } from '../core/api/api.service';
+import { LazyStyles } from '../core/browser/lazy-styles';
 import { ConfigService } from '../core/config.service';
 import { formatDate, formatSize, joinParts } from '../core/format';
 import { LibraryItem } from '../core/models/models';
@@ -27,6 +28,7 @@ export class ViewPageComponent implements OnInit {
     protected readonly config = inject(ConfigService);
     private readonly api = inject(Api);
     private readonly title = inject(Title);
+    private readonly styles = inject(LazyStyles);
 
     private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
 
@@ -102,7 +104,8 @@ export class ViewPageComponent implements OnInit {
         }
         this.item.set(item);
         this.format.set(format);
-        this.component.set(await format.view.load());
+        const [component] = await Promise.all([format.view.load(), this.styles.load('reader')]);
+        this.component.set(component);
         this.state.set('ready');
     }
 
