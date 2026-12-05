@@ -20,20 +20,36 @@ async function centre(locator: Locator): Promise<{ x: number; y: number }> {
  * Waits until a finger put on the centre of `locator` would touch it (or something inside it), as Playwright's `tap`
  * does: these gestures send their events to what is under that point. Tests share one administrator, so another
  * test's toast (a sync job done, a file deleted) can lie over the element for its 4.5 s: the press went to the toast
- * and the hold opened nothing (tags.spec.ts, menus.spec.ts under the full run's load).
+ * and the hold opened nothing (tags.spec.ts, menus.spec.ts under the full run's load). Covered once in place (a sticky
+ * bar over a tall tile's centre: the location strip in landscape), the element is scrolled to the middle of the
+ * screen, and the page left to come to rest (a scroll ends a held finger).
  */
-async function uncovered(locator: Locator, timeout = 15_000): Promise<void> {
+export async function uncovered(locator: Locator, timeout = 15_000): Promise<void> {
     const covering = await locator.evaluate(
         (element, timeout) =>
             new Promise<string | null>((resolve) => {
                 const until = performance.now() + timeout;
+                let centred = false;
+                let scrolled = -Infinity;
+                const scroll = () => (scrolled = performance.now());
+                addEventListener('scroll', scroll, { capture: true, passive: true });
+                const done = (result: string | null) => {
+                    removeEventListener('scroll', scroll, { capture: true });
+                    resolve(result);
+                };
                 const check = () => {
                     const box = element.getBoundingClientRect();
                     const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-                    if (!hit || element.contains(hit) || hit.contains(element)) resolve(null);
-                    else if (performance.now() > until)
-                        resolve(`${hit.tagName.toLowerCase()}.${[...hit.classList].join('.')}`);
-                    else requestAnimationFrame(check);
+                    const clear = !hit || element.contains(hit) || hit.contains(element);
+                    if (clear && performance.now() - scrolled >= 200) return done(null);
+                    if (!clear && performance.now() > until)
+                        return done(`${hit!.tagName.toLowerCase()}.${[...hit!.classList].join('.')}`);
+                    if (!clear && !centred) {
+                        centred = true;
+                        element.scrollIntoView({ block: 'center', inline: 'center' });
+                        scroll();
+                    }
+                    requestAnimationFrame(check);
                 };
                 check();
             }),
