@@ -98,7 +98,12 @@
 
 .viewer .rating-star {
     display: inline-flex;
-    padding: 4px 2px;
+    justify-content: center;
+    align-items: center;
+    /* At least 24 px each way: a finger's target (e2e expectTapTargets). */
+    min-width: 26px;
+    min-height: 28px;
+    padding: 0;
     border: 0;
     background: transparent;
     color: var(--stage-muted);

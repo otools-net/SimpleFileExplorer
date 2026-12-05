@@ -56,8 +56,9 @@
         [title]="entry.title"
         (click)="entry.run()"
     >
+        <!-- One label whether it adds or takes out: a label changing width would move the row while it is measured. -->
         <svg [sfeIcon]="entry.icon"></svg>
-        <span>{{ entry.label }}</span>
+        <span i18n>Favourites</span>
     </button>
 }
 @if (actions().rename; as entry) {

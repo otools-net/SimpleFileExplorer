@@ -1106,7 +1106,7 @@
         <note category="location">src/app/access/spaces-page.component.html:59,60</note>
         <note category="location">src/app/editor/image-editor.dialog.html:102,103</note>
         <note category="location">src/app/files/deleting/delete.dialog.ts:66</note>
-        <note category="location">src/app/library/selection-bar.component.html:84,85</note>
+        <note category="location">src/app/library/selection-bar.component.html:85,86</note>
         <note category="location">src/app/sync/sync-jobs.component.html:126,127</note>
         <note category="location">src/app/sync/sync-texts.ts:22</note>
         <note category="location">src/app/tags/tag-editor.dialog.html:133,134</note>
@@ -6499,7 +6499,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/admin/admin-sections-library-media.ts:93</note>
         <note category="location">src/app/files/properties/properties.dialog.html:79,80</note>
-        <note category="location">src/app/library/selection-bar.component.html:157,158</note>
+        <note category="location">src/app/library/selection-bar.component.html:158,159</note>
         <note category="location">src/app/library/topbar/search-box.component.ts:73</note>
         <note category="location">src/app/library/topbar/search-help.dialog.ts:61</note>
         <note category="location">src/app/library/viewer/viewer.component.html:42</note>
@@ -8125,7 +8125,7 @@ Space “Holiday photos”
         <note category="location">src/app/files/name.dialog.ts:94</note>
         <note category="location">src/app/files/properties/access-texts.ts:27</note>
         <note category="location">src/app/library/quick-links/search-link.dialog.ts:60</note>
-        <note category="location">src/app/library/selection-bar.component.html:72,73</note>
+        <note category="location">src/app/library/selection-bar.component.html:73,74</note>
       </notes>
       <segment>
         <source>Rename</source>
@@ -9114,6 +9114,7 @@ Space “Holiday photos”
         <note category="location">src/app/dashboard/dashboard-widgets.ts:53</note>
         <note category="location">src/app/library/marks/favourites-link.component.ts:30,31</note>
         <note category="location">src/app/library/marks/favourites-link.component.ts:40</note>
+        <note category="location">src/app/library/selection-bar.component.html:61,62</note>
       </notes>
       <segment>
         <source>Favourites</source>
@@ -10777,7 +10778,7 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/files/archives/compress.dialog.html:1</note>
         <note category="location">src/app/files/archives/compress.dialog.html:114,115</note>
-        <note category="location">src/app/library/selection-bar.component.html:132,133</note>
+        <note category="location">src/app/library/selection-bar.component.html:133,134</note>
       </notes>
       <segment>
         <source>Compress</source>
@@ -11343,7 +11344,7 @@ Space “Holiday photos”
         <note category="location">src/app/formats/pdf/pdf-view.component.html:196</note>
         <note category="location">src/app/formats/text/text-view.component.html:130</note>
         <note category="location">src/app/formats/view-page.component.html:19,20</note>
-        <note category="location">src/app/library/selection-bar.component.html:144,145</note>
+        <note category="location">src/app/library/selection-bar.component.html:145,146</note>
         <note category="location">src/app/player/player-page.component.html:38</note>
         <note category="location">src/app/player/player-page.component.ts:91</note>
         <note category="location">src/app/tracking/tracking-parts.ts:129</note>
@@ -11921,7 +11922,7 @@ Space “Holiday photos”
     <unit id="7708168891919614066">
       <notes>
         <note category="location">src/app/files/commands/transfer-commands.ts:116</note>
-        <note category="location">src/app/library/selection-bar.component.html:96,97</note>
+        <note category="location">src/app/library/selection-bar.component.html:97,98</note>
       </notes>
       <segment>
         <source>Move to…</source>
@@ -11946,7 +11947,7 @@ Space “Holiday photos”
     <unit id="420452886775036264">
       <notes>
         <note category="location">src/app/files/commands/transfer-commands.ts:130</note>
-        <note category="location">src/app/library/selection-bar.component.html:108,109</note>
+        <note category="location">src/app/library/selection-bar.component.html:109,110</note>
       </notes>
       <segment>
         <source>Copy to…</source>
