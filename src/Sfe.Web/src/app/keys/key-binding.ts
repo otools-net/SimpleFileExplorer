@@ -4,14 +4,19 @@
  * See agents/docs/features/command-palette.md.
  */
 
-/** One way of pressing a binding: a key, with the modifiers that must (true) or must not (false) be held. */
+/**
+ * One way of pressing a binding: a key and its modifiers. Ctrl and Alt must not be held unless the chord says so;
+ * Shift may be, unless it says not (it types `?`, and `Z` is `z`).
+ */
 export interface KeyChord {
     /** The `KeyboardEvent.key` values that press it, in lower case (`'arrowleft'`, `' '`, `'f2'`, `'?'`). */
     readonly keys: readonly string[];
-    /** Ctrl, or ⌘ on a Mac: held (true), not held (false), either (left out). */
-    readonly mod?: boolean;
+    /** Ctrl, or ⌘ on a Mac: held (true), either (`'any'`); not held when left out. */
+    readonly mod?: true | 'any';
+    /** Alt (⌥ on a Mac): held (true), either (`'any'`); not held when left out. */
+    readonly alt?: true | 'any';
+    /** Shift: held (true), not held (false); either when left out. */
     readonly shift?: boolean;
-    readonly alt?: boolean;
 }
 
 /** A key of an area: a chord, or another one that does the same (Backspace or Alt+↑). */
@@ -39,10 +44,10 @@ export function isKeyOf(key: string, binding: KeyBinding): boolean {
 function chordPressed(event: KeyboardEvent, chord: KeyChord): boolean {
     return (
         chord.keys.includes(event.key.toLowerCase()) &&
-        held(chord.mod, event.ctrlKey || event.metaKey) &&
-        held(chord.shift, event.shiftKey) &&
-        held(chord.alt, event.altKey)
+        held(chord.mod ?? false, event.ctrlKey || event.metaKey) &&
+        held(chord.shift ?? 'any', event.shiftKey) &&
+        held(chord.alt ?? false, event.altKey)
     );
 }
 
-const held = (wanted: boolean | undefined, down: boolean): boolean => wanted === undefined || wanted === down;
+const held = (wanted: boolean | 'any', down: boolean): boolean => wanted === 'any' || wanted === down;
