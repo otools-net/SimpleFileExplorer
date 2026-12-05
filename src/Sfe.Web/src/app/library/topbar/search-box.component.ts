@@ -132,6 +132,11 @@ export class SearchBoxComponent {
         input.select();
     }
 
+    /** The syntax help, once its deferred chunk has registered it. */
+    protected openHelp(): void {
+        this.dialogs.searchHelp()?.open();
+    }
+
     /** Adds `term` (an example of the syntax help) at the end of the box and searches as if it had been typed. */
     protected addTerm(term: string): void {
         const input = this.input().nativeElement;

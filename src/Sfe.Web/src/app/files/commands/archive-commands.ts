@@ -3,7 +3,7 @@ import { isExtractable } from '../../formats/formats';
 import { Dialogs } from '../../library/dialogs.service';
 import { ListingStore } from '../../library/listing.store';
 import { FileDownloads } from '../archives/downloads';
-import { extractEachTitle, stemOf } from '../archives/extract.dialog';
+import { extractEachTitle, stemOf } from '../archives/extract-names';
 import { FileTransfers } from '../transfers/file-transfers';
 import { ItemCommand, ItemCommandId, ItemMenuEntry, ItemScope, namesOf, refused } from './item-scope';
 
