@@ -4,15 +4,15 @@ using Otools.Net.Sfe.Core.Search;
 namespace Otools.Net.Sfe.Tests.Searching;
 
 /// <summary>
-/// The searching account's favourites and ratings (<c>fav:</c>, <c>rating:</c>): its own only, negatable, combined
-/// with other terms.
+/// The searching account's favourites (<c>fav:</c>, its own only) and the files' ratings (<c>rating:</c>, the same for
+/// everyone): negatable, combined with other terms.
 /// </summary>
 public sealed partial class SearchCombinationTests
 {
     /// <summary>The account the fixture searches as.</summary>
     private const int Account = 7;
 
-    /// <summary>Another account, whose marks the searches never see.</summary>
+    /// <summary>Another account, whose favourites the searches never see.</summary>
     private const int OtherAccount = 8;
 
     [TestMethod]
@@ -30,7 +30,7 @@ public sealed partial class SearchCombinationTests
     [DataRow("fav:yes -rating:none", Photo + "|" + Holiday)]
     [DataRow("fav:yes e:txt, rating:4", RFile1 + "|" + Episode2)]
     [DataRow("fav:yes -t:dog", Photo)]
-    public Task FindsTheAccountsFavouritesAndRatings(string query, string expected) =>
+    public Task FindsTheAccountsFavouritesAndTheRatings(string query, string expected) =>
         AssertFindsAsync(query, expected);
 
     [TestMethod]
@@ -48,7 +48,7 @@ public sealed partial class SearchCombinationTests
     }
 
     [TestMethod]
-    public async Task WithoutAnAccountNothingIsMarked()
+    public async Task WithoutAnAccountThereAreNoFavouritesButTheRatingsAreThere()
     {
         var search = _services.Get<FileSearchService>();
         async Task<int> CountAsync(string query) =>
@@ -57,33 +57,38 @@ public sealed partial class SearchCombinationTests
                 .Count;
 
         Assert.AreEqual(0, await CountAsync("fav:yes"));
-        Assert.AreEqual(0, await CountAsync("rating:>=1"));
-        Assert.AreEqual(20, await CountAsync("rating:none"));
         Assert.AreEqual(20, await CountAsync("fav:no"));
+        Assert.AreEqual(3, await CountAsync("rating:>=1"), "One rating per file, for everyone");
+        Assert.AreEqual(17, await CountAsync("rating:none"));
     }
 
     /// <summary>
-    /// The searching account: photo.jpg favourite and 5 stars, Holiday 2020.mp4 favourite and 3 stars, Episode 2.mkv 4
-    /// stars, RFile1.txt favourite. The other account: Episode 10.mkv favourite and 5 stars, photo.jpg 1 star.
+    /// The searching account's favourites: photo.jpg, Holiday 2020.mp4, RFile1.txt; the other account's: Episode
+    /// 10.mkv. The ratings, the same for both: photo.jpg 5 stars, Holiday 2020.mp4 3 stars, Episode 2.mkv 4 stars.
     /// </summary>
     private async Task MarkLibraryAsync()
     {
-        var marks = _services.Get<FileMarkService>();
-        async Task MarkAsync(int account, string path, bool? favourite, int? rating)
+        var favourites = _services.Get<FavouriteService>();
+        var ratings = _services.Get<RatingService>();
+        async Task AddAsync(int account, params string[] paths)
         {
-            var result = await marks.SetAsync(
+            var result = await favourites.SetAsync(
                 account,
-                new FileMarkChange([path], favourite, rating),
+                new FavouriteChange(paths, true),
                 TestContext.CancellationToken
             );
             Assert.IsNotNull(result.Files, string.Join("; ", result.Errors?.SelectMany(e => e.Value) ?? []));
         }
+        async Task RateAsync(string path, int stars)
+        {
+            var result = await ratings.SetAsync(new RatingChange([path], stars), TestContext.CancellationToken);
+            Assert.IsNotNull(result.Files, string.Join("; ", result.Errors?.SelectMany(e => e.Value) ?? []));
+        }
 
-        await MarkAsync(Account, Photo, true, 5);
-        await MarkAsync(Account, Holiday, true, 3);
-        await MarkAsync(Account, Episode2, null, 4);
-        await MarkAsync(Account, RFile1, true, null);
-        await MarkAsync(OtherAccount, Episode10, true, 5);
-        await MarkAsync(OtherAccount, Photo, false, 1);
+        await AddAsync(Account, Photo, Holiday, RFile1);
+        await AddAsync(OtherAccount, Episode10);
+        await RateAsync(Photo, 5);
+        await RateAsync(Holiday, 3);
+        await RateAsync(Episode2, 4);
     }
 }

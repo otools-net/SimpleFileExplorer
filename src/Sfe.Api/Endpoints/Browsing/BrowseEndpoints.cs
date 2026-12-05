@@ -35,17 +35,17 @@ internal static class BrowseEndpoints
         `r:1920x1080` by resolution, `d:>10m` by duration, `type:image` / `type:video` / `type:audio` /
         `type:other` by kind of file, a leading `*` matches the whole path instead of the file name, `t:name`
         (or `tag:"two words"`) finds files with a tag or any tag inheriting from it, and `special:untagged`
-        files without tags. `fav:yes` finds the signed-in account's favourites, `rating:4` / `rating:>=4` /
-        `rating:none` its ratings (a visitor has none). `health:temp` finds temporary and junk files by their
+        files without tags. `fav:yes` finds the signed-in account's favourites (a visitor has none), `rating:4` /
+        `rating:>=4` / `rating:none` the files by their rating, the same for everyone. `health:temp` finds temporary and junk files by their
         names, `health:broken` pictures, videos and audio files a scan couldn't read, `health:badext` files whose
         content doesn't match their extension and `health:name` names other systems refuse (the last two as scans
         found them). A `-` before any term (`-e:mp4`, `-s:>1gb`, `-w:1920`,
         `-t:name`, `-fav:yes`) finds the files that term doesn't. Files with a hidden tag (Archived) are left out
         unless the search names that tag.
 
-        `sort` is `path` (default, grouped by folder), `name`, `modified`, `size`, `type`, `duration` or
-        `resolution` (width × height); `desc` reverses it. The last two list the files whose value is known
-        first, then the others by path, in both directions.
+        `sort` is `path` (default, grouped by folder), `name`, `modified`, `size`, `type`, `duration`,
+        `resolution` (width × height) or `rating`; `desc` reverses it. The last three list the files whose value is
+        known first, then the others by path, in both directions.
         Pages follow each other by passing the previous page's `next` as `after`, with the same sort.
         The first page also gives `total`, the number of matches counted up to 10,000 (`totalCapped` when there
         are more); the next pages leave it null.
@@ -99,7 +99,7 @@ internal static class BrowseEndpoints
         CancellationToken cancellationToken
     )
     {
-        var (_, _, indexing, marks) = index;
+        var (_, _, indexing, favourites) = index;
         var (browser, paths, current, _, options, loggerFactory, _) = library;
         var (path, offset, limit, sort, desc, useFolderOrder) = query;
         // Parsed by hand: enum binding of query values is case-sensitive and the client sends "size", "name"...
@@ -136,7 +136,7 @@ internal static class BrowseEndpoints
         var logger = loggerFactory.CreateLogger(typeof(LibraryEndpoints));
         listing = listing with
         {
-            Items = await ListingMarks.AttachAsync(marks, state, listing.Items, logger, cancellationToken),
+            Items = await ListingFavourites.AttachAsync(favourites, state, listing.Items, logger, cancellationToken),
         };
 
         // Scan as you go: after the first page, in the background; the listings are told when the index changed.
@@ -260,7 +260,7 @@ internal static class BrowseEndpoints
 
     private static async Task<Results<Ok<SearchResults>, NotFound>> SearchAsync(
         FileSearchService search,
-        FileMarkService marks,
+        FavouriteService favourites,
         [AsParameters] LibraryRequest library,
         [AsParameters] LibrarySearchQuery query,
         CancellationToken cancellationToken
@@ -281,14 +281,14 @@ internal static class BrowseEndpoints
             Limit = Clamp(limit, page.DefaultPageSize, page.MaxPageSize),
             Order = new ListingOrder(sortField, desc),
             Visible = state.Visible(),
-            Account = state.MarkingAccount(),
+            Account = state.FavouritesAccount(),
         };
         var results = await search.SearchAsync(ask, cancellationToken);
         if (results is null)
             return TypedResults.NotFound();
         var logger = loggerFactory.CreateLogger(typeof(LibraryEndpoints));
-        var items = await ListingMarks.AttachAsync(
-            marks,
+        var items = await ListingFavourites.AttachAsync(
+            favourites,
             state,
             state.Seen(paths, results.Items),
             logger,

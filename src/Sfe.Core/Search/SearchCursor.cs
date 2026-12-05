@@ -9,10 +9,11 @@ namespace Otools.Net.Sfe.Core.Search;
 /// </summary>
 /// <param name="FullName">The key of the last file of the previous page.</param>
 /// <param name="Text">Its name or extension (name and type sorts).</param>
-/// <param name="Number">Its size, modification ticks or pixels (size, date and resolution sorts).</param>
+/// <param name="Number">Its size, modification ticks, pixels or stars (size, date, resolution and rating
+/// sorts).</param>
 /// <param name="Seconds">Its duration (duration sort).</param>
-/// <param name="Unknown">Its duration, resolution or sort name is not known: the page goes on with the files without
-/// one.</param>
+/// <param name="Unknown">Its duration, resolution, rating or sort name is not known: the page goes on with the files
+/// without one.</param>
 public sealed record SearchCursor(
     string FullName,
     string? Text = null,
@@ -46,7 +47,7 @@ public sealed record SearchCursor(
 
         if (keyOf(path) is not { } fullName)
             return null;
-        if (value.Length == 0 && (sort is SortField.Duration or SortField.Resolution || IsName(sort, nameMayBeMissing)))
+        if (value.Length == 0 && (HasUnknown(sort) || IsName(sort, nameMayBeMissing)))
             return new SearchCursor(fullName, Unknown: true);
         return sort switch
         {
@@ -58,7 +59,7 @@ public sealed record SearchCursor(
             ) && double.IsFinite(seconds)
                 ? new SearchCursor(fullName, Seconds: seconds)
                 : null,
-            SortField.Resolution => long.TryParse(
+            SortField.Resolution or SortField.Rating => long.TryParse(
                 value,
                 NumberStyles.None,
                 CultureInfo.InvariantCulture,
@@ -81,7 +82,7 @@ public sealed record SearchCursor(
 
     /// <summary>
     /// The text of the cursor after <paramref name="last"/>, at <paramref name="path"/> (relative): an empty value for
-    /// a file whose duration, resolution or sort name is not known, listed after the others.
+    /// a file whose duration, resolution, rating or sort name is not known, listed after the others.
     /// </summary>
     public static string Of(SortField sort, ISearchRow last, string path) =>
         sort switch
@@ -96,8 +97,14 @@ public sealed record SearchCursor(
             SortField.Resolution => last.Pixels > 0
                 ? $"{last.Pixels.Value.ToString(CultureInfo.InvariantCulture)}/{path}"
                 : $"/{path}",
+            SortField.Rating => last.Rating is { } stars
+                ? $"{stars.ToString(CultureInfo.InvariantCulture)}/{path}"
+                : $"/{path}",
             _ => path,
         };
+
+    private static bool HasUnknown(SortField sort) =>
+        sort is SortField.Duration or SortField.Resolution or SortField.Rating;
 
     private static bool IsName(SortField sort, bool nameMayBeMissing) => nameMayBeMissing && sort == SortField.Name;
 }

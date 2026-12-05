@@ -36,5 +36,9 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         #pragma warning disable CS1591
         Resolution,
         #pragma warning restore CS1591
+        [EnumMember(Value = "rating")]
+        #pragma warning disable CS1591
+        Rating,
+        #pragma warning restore CS1591
     }
 }

@@ -21,6 +21,16 @@ internal static class IndexRights
             new("Tags", "Tag files", "Add tags to files and remove them, also on whole folders and searches.")
         ),
         Tenant(
+            Rights.RateFiles,
+            new(Members, W, Readable),
+            new(
+                "Tags",
+                "Rate files",
+                "Give files a rating of one to five stars. A file has one rating, which everyone in the space sees."
+            ),
+            since: 20
+        ),
+        Tenant(
             Rights.ManageTags,
             new(Administrators, W),
             new("Tags", "Manage tags", "Create, rename, colour and delete tags, and clear the tag history.")
@@ -82,7 +92,7 @@ internal static class IndexRights
             new(
                 "Duplicates & moves",
                 "Find moved files",
-                "List tagged files that are no longer found, and relink or forget them."
+                "List tagged or rated files that are no longer found, and relink or forget them."
             )
         ),
         Tenant(

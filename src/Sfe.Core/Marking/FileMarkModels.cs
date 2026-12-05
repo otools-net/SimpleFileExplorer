@@ -1,22 +1,30 @@
 namespace Otools.Net.Sfe.Core.Marking;
 
-/// <summary>A change to an account's marks of one or more files of the library.</summary>
+/// <summary>Adds files of the library to an account's favourites, or takes them out.</summary>
 /// <param name="Paths">The files, relative to the library.</param>
-/// <param name="Favourite">True adds them to the favourites, false takes them out; null leaves them as they
-/// are.</param>
-/// <param name="Rating">1 to 5 stars, 0 takes the rating away; null leaves it as it is.</param>
-public sealed record FileMarkChange(IReadOnlyList<string> Paths, bool? Favourite = null, int? Rating = null);
+/// <param name="Favourite">True adds them to the favourites, false takes them out.</param>
+public sealed record FavouriteChange(IReadOnlyList<string> Paths, bool Favourite);
 
-/// <summary>What an account thinks of a file after a change.</summary>
+/// <summary>Whether a file is one of an account's favourites, after a change.</summary>
 /// <param name="Path">The file, relative to the library.</param>
 /// <param name="Favourite">One of the account's favourites.</param>
-/// <param name="Rating">1 to 5 stars; null when not rated.</param>
-public sealed record FileMarkView(string Path, bool Favourite, int? Rating);
+public sealed record FavouriteView(string Path, bool Favourite);
 
-/// <summary>What <see cref="FileMarkService.SetAsync"/> did, or why it did nothing.</summary>
-/// <param name="Files">The marks of each file after the change; null when refused.</param>
+/// <summary>Gives files of the library a rating, the same for everyone in the space, or takes it away.</summary>
+/// <param name="Paths">The files, relative to the library.</param>
+/// <param name="Rating">1 to 5 stars; 0 takes the rating away.</param>
+public sealed record RatingChange(IReadOnlyList<string> Paths, int Rating);
+
+/// <summary>The rating of a file after a change.</summary>
+/// <param name="Path">The file, relative to the library.</param>
+/// <param name="Rating">1 to 5 stars; null when not rated.</param>
+public sealed record RatingView(string Path, int? Rating);
+
+/// <summary>What a change of favourites or ratings did, or why it did nothing.</summary>
+/// <param name="Files">Each file after the change; null when refused.</param>
 /// <param name="Errors">Why it was refused, by field; null when done.</param>
-public sealed record FileMarkResult(
-    IReadOnlyList<FileMarkView>? Files,
+/// <typeparam name="TView">What is said of each file.</typeparam>
+public sealed record MarkResult<TView>(
+    IReadOnlyList<TView>? Files,
     IReadOnlyDictionary<string, string[]>? Errors = null
 );

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Indexing;
@@ -7,8 +8,9 @@ using Otools.Net.Sfe.Core.Search;
 namespace Otools.Net.Sfe.Core.Files.TrashBin;
 
 /// <summary>
-/// The index side of the trash: what is deleted is measured from its index rows, the tags of its files kept in its
-/// entry and its rows forgotten (not as missing files); a restored entry's files are indexed and get their tags back.
+/// The index side of the trash: what is deleted is measured from its index rows, the tags and ratings of its files kept
+/// in its entry and its rows forgotten (not as missing files); a restored entry's files are indexed and get their tags
+/// and ratings back.
 /// </summary>
 public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, DirectoryIndexer indexer)
 {
@@ -46,8 +48,8 @@ public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, Direct
     }
 
     /// <summary>
-    /// The tags of the files at or below <paramref name="full"/> go into the entry; their index rows go away (not as
-    /// missing files).
+    /// The tags and ratings of the files at or below <paramref name="full"/> go into the entry; their index rows go
+    /// away (not as missing files).
     /// </summary>
     internal async Task KeepTagsAndForgetRowsAsync(int entryId, string full, CancellationToken cancellationToken)
     {
@@ -63,25 +65,52 @@ public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, Direct
                 .Select(l => new { l.File!.FullName, l.TagId })
                 .ToListAsync(cancellationToken);
             foreach (var link in tagged)
-            {
                 db.TrashTags.Add(
                     new TrashTag
                     {
                         TrashEntryId = entryId,
-                        Path =
-                            link.FullName.Length <= full.Length
-                                ? string.Empty
-                                : link.FullName[(full.Length + 1)..].Replace(Path.DirectorySeparatorChar, '/'),
+                        Path = Inside(full, link.FullName),
                         TagId = link.TagId,
                     }
                 );
-            }
             await db.SaveChangesAsync(cancellationToken);
+            await KeepRatingsAsync(db, entryId, full, cancellationToken);
             await ForgetRowsAsync(db, full, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             db.ChangeTracker.Clear();
         });
     }
+
+    /// <summary>
+    /// The ratings of the files at or below <paramref name="full"/>, as JSON by path inside the trashed item, into the
+    /// entry (<see cref="TrashEntry.Ratings"/>).
+    /// </summary>
+    private static async Task KeepRatingsAsync(
+        SfeDbContext db,
+        int entryId,
+        string full,
+        CancellationToken cancellationToken
+    )
+    {
+        var rated = await db
+            .Files.AsNoTracking()
+            .Where(SearchPredicateBuilder.InTree<FileEntry>(db, f => f.FullName, full))
+            .Where(f => f.Rating != null)
+            .Select(f => new { f.FullName, f.Rating })
+            .ToListAsync(cancellationToken);
+        if (rated.Count == 0)
+            return;
+        var ratings = JsonSerializer.Serialize(rated.ToDictionary(r => Inside(full, r.FullName), r => r.Rating!.Value));
+        await db
+            .TrashEntries.Where(e => e.Id == entryId)
+            .ExecuteUpdateAsync(s => s.SetProperty(e => e.Ratings, ratings), cancellationToken);
+    }
+
+    /// <summary>
+    /// The path of <paramref name="file"/> inside the trashed item <paramref name="full"/> ('/' separated).
+    /// </summary>
+    private static string Inside(string full, string file) =>
+        file.Length <= full.Length ? string.Empty : file[(full.Length + 1)..].Replace(Path.DirectorySeparatorChar, '/');
 
     /// <summary>The index rows of what is at <paramref name="full"/> forgotten, to the last.</summary>
     internal async Task ForgetRowsAsync(string full)
@@ -91,14 +120,15 @@ public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, Direct
     }
 
     /// <summary>
-    /// The tagged files of a restored entry are indexed at once and get their tags back; a file restored is indexed
-    /// at once (one file), a folder by the scan after the restore.
+    /// The tagged and rated files of a restored entry are indexed at once and get their tags and ratings back; a file
+    /// restored is indexed at once (one file), a folder by the scan after the restore.
     /// </summary>
     internal async Task IndexAndGiveTagsBackAsync(TrashEntry entry, string target)
     {
         if (!entry.IsFolder)
             await indexer.IndexFilesAsync([target], CancellationToken.None);
         await GiveTagsBackAsync(entry, target, CancellationToken.None);
+        await GiveRatingsBackAsync(entry, target, CancellationToken.None);
     }
 
     private static async Task ForgetRowsAsync(SfeDbContext db, string full, CancellationToken cancellationToken)
@@ -110,18 +140,34 @@ public sealed class TrashIndex(IDbContextFactory<SfeDbContext> dbFactory, Direct
         await db.Files.Where(f => f.FullName == full).ExecuteDeleteAsync(cancellationToken);
     }
 
+    /// <summary>The ratings kept in the entry, given back to the restored files that have none meanwhile.</summary>
+    private async Task GiveRatingsBackAsync(TrashEntry entry, string target, CancellationToken cancellationToken)
+    {
+        if (entry.Ratings is null || JsonSerializer.Deserialize<Dictionary<string, int>>(entry.Ratings) is not { } kept)
+            return;
+        var byFile = kept.ToDictionary(r => At(target, r.Key), r => r.Value, LibraryPaths.PathComparer);
+        var ids = await indexer.IndexFilesAsync([.. byFile.Keys], cancellationToken);
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        foreach (var group in byFile.Where(r => ids.ContainsKey(r.Key)).GroupBy(r => r.Value))
+        {
+            var rating = group.Key;
+            var fileIds = group.Select(r => ids[r.Key]).ToList();
+            await db
+                .Files.Where(f => fileIds.Contains(f.Id) && f.Rating == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(f => f.Rating, rating), cancellationToken);
+        }
+    }
+
+    /// <summary>The full path of the file at <paramref name="inside"/> in the restored item.</summary>
+    private static string At(string target, string inside) =>
+        inside.Length == 0 ? target : Path.Combine(target, inside.Replace('/', Path.DirectorySeparatorChar));
+
     private async Task GiveTagsBackAsync(TrashEntry entry, string target, CancellationToken cancellationToken)
     {
         if (entry.Tags.Count == 0)
             return;
         var byFile = entry
-            .Tags.GroupBy(
-                t =>
-                    t.Path.Length == 0
-                        ? target
-                        : Path.Combine(target, t.Path.Replace('/', Path.DirectorySeparatorChar)),
-                LibraryPaths.PathComparer
-            )
+            .Tags.GroupBy(t => At(target, t.Path), LibraryPaths.PathComparer)
             .ToDictionary(g => g.Key, g => g.Select(t => t.TagId).Distinct().ToList(), LibraryPaths.PathComparer);
         var ids = await indexer.IndexFilesAsync([.. byFile.Keys], cancellationToken);
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);

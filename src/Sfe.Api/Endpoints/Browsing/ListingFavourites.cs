@@ -7,32 +7,32 @@ using Otools.Net.Sfe.Core.Marking;
 namespace Otools.Net.Sfe.Api.Endpoints.Browsing;
 
 /// <summary>
-/// The signed-in account's favourites and ratings on the files of a listing or a search page
-/// (agents/docs/features/favourites-and-ratings.md).
+/// The signed-in account's favourites among the files of a listing or a search page
+/// (agents/docs/features/favourites-and-ratings.md). Ratings come with the index's data, for everyone.
 /// </summary>
-internal static class ListingMarks
+internal static class ListingFavourites
 {
     /// <summary>
-    /// The items with the account's marks, read in one query; as they are for visitors, accounts without
-    /// <see cref="Rights.Marks"/>, and when the index can't be read (logged: browsing works without it).
+    /// The items with the account's favourites, read in one query; as they are for visitors, accounts without
+    /// <see cref="Rights.Favourites"/>, and when the index can't be read (logged: browsing works without it).
     /// </summary>
     public static async Task<IReadOnlyList<LibraryItem>> AttachAsync(
-        FileMarkService marks,
+        FavouriteService favourites,
         AccessState state,
         IReadOnlyList<LibraryItem> items,
         ILogger logger,
         CancellationToken cancellationToken
     )
     {
-        if (state.MarkingAccount() is not { } user)
+        if (state.FavouritesAccount() is not { } user)
             return items;
         try
         {
-            return await marks.AttachAsync(user, items, cancellationToken);
+            return await favourites.AttachAsync(user, items, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogWarning(ex, "Cannot read the favourites and ratings of account {User}", user);
+            logger.LogWarning(ex, "Cannot read the favourites of account {User}", user);
             return items;
         }
     }

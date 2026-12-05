@@ -14,8 +14,9 @@ using static Otools.Net.Sfe.Core.FileTracking.RelinkCandidates;
 namespace Otools.Net.Sfe.Core.FileTracking;
 
 /// <summary>
-/// Gives the tags of missing files (tagged files a scan no longer found, see <see cref="MissingFileRecorder"/>) back
-/// to them where they turned up: moved, renamed, or at the same place once their drive is back.
+/// Gives the tags and rating of missing files (tagged or rated files a scan no longer found, see
+/// <see cref="MissingFileRecorder"/>) back to them where they turned up: moved, renamed, or at the same place once
+/// their drive is back.
 /// </summary>
 /// <remarks>
 /// Scans visit folders in no useful order, so a moved file can be indexed at its new place before or after its old
@@ -303,7 +304,8 @@ public sealed class RelinkService(
     }
 
     /// <summary>
-    /// Moves the tags of the missing file to <paramref name="target"/>, with its cached previews, and forgets it.
+    /// Moves the tags of the missing file to <paramref name="target"/>, with its rating (unless the target has one) and
+    /// its cached previews, and forgets it.
     /// </summary>
     private async Task RelinkAsync(
         SfeDbContext db,
@@ -330,6 +332,12 @@ public sealed class RelinkService(
                 foreach (var tagId in tagIds.Except(existing))
                     db.FileTags.Add(new FileTag { FileId = target.Id, TagId = tagId });
                 await db.SaveChangesAsync(cancellationToken);
+                if (missing.Rating is { } rating)
+                {
+                    await db
+                        .Files.Where(f => f.Id == target.Id && f.Rating == null)
+                        .ExecuteUpdateAsync(s => s.SetProperty(f => f.Rating, rating), cancellationToken);
+                }
                 await db.MissingFiles.Where(m => m.Id == missingId).ExecuteDeleteAsync(cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
             }

@@ -77,6 +77,12 @@ public static class Rights
     /// <summary>Add tags to files and remove them, also on whole folders and searches.</summary>
     public const string AssignTags = "tags.assign";
 
+    /// <summary>
+    /// Give files a rating of one to five stars, one rating per file for the whole space
+    /// (agents/docs/features/favourites-and-ratings.md).
+    /// </summary>
+    public const string RateFiles = "files.rate";
+
     /// <summary>Create, rename, colour and delete tags, and clear the tag history.</summary>
     public const string ManageTags = "tags.manage";
 
@@ -108,7 +114,7 @@ public static class Rights
     /// <summary>Compare videos and list those that look alike.</summary>
     public const string SimilarVideos = "tracking.similar";
 
-    /// <summary>List tagged files that are no longer found, and relink or forget them.</summary>
+    /// <summary>List tagged or rated files that are no longer found, and relink or forget them.</summary>
     public const string MissingFiles = "tracking.missing";
 
     /// <summary>See the trickplay activity and start making trickplay.</summary>
@@ -199,8 +205,8 @@ public static class Rights
     /// <summary>Keep the list of files one opened lately (the dashboard's Recent files).</summary>
     public const string RecentFiles = "account.recentFiles";
 
-    /// <summary>Mark one's own favourite files and rate them (agents/docs/features/favourites-and-ratings.md).</summary>
-    public const string Marks = "account.marks";
+    /// <summary>Keep one's own favourite files (agents/docs/features/favourites-and-ratings.md).</summary>
+    public const string Favourites = "account.favourites";
 
     /// <summary>Make, see and revoke one's own personal access tokens.</summary>
     public const string OwnTokens = "account.tokens";

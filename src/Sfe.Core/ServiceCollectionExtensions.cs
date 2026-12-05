@@ -175,7 +175,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<KeepAliveService>();
         services.AddSingleton<TagFileCounts>();
         services.AddSingleton<TagService>();
-        services.AddSingleton<Marking.FileMarkService>();
+        services.AddSingleton<Marking.MarkTargets>();
+        services.AddSingleton<Marking.FavouriteService>();
+        services.AddSingleton<Marking.RatingService>();
         services.AddSingleton<ScopeTagger>();
     }
 

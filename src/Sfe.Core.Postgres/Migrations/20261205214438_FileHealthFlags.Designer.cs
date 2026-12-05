@@ -12,8 +12,8 @@ using Otools.Net.Sfe.Core.Data;
 namespace Otools.Net.Sfe.Core.Postgres.Migrations
 {
     [DbContext(typeof(SfeDbContext))]
-    [Migration("20261204232536_FileMarks")]
-    partial class FileMarks
+    [Migration("20261205214438_FileHealthFlags")]
+    partial class FileHealthFlags
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -102,6 +102,9 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                         .HasColumnType("character varying(260)")
                         .UseCollation("sfe_path");
 
+                    b.Property<int?>("HealthFlags")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("Height")
                         .HasColumnType("integer");
 
@@ -121,6 +124,9 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("bigint")
                         .HasComputedColumnSql("CAST(\"Width\" AS bigint) * \"Height\"", true);
+
+                    b.Property<int?>("Rating")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("RegisterTime")
                         .HasColumnType("timestamp without time zone");
@@ -153,6 +159,8 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     b.HasIndex("Pixels");
 
+                    b.HasIndex("Rating");
+
                     b.HasIndex("Sha1");
 
                     b.HasIndex("Size", "Sha1");
@@ -168,18 +176,12 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                     b.Property<int>("UserId")
                         .HasColumnType("integer");
 
-                    b.Property<bool>("Favourite")
-                        .HasColumnType("boolean");
-
-                    b.Property<int?>("Rating")
-                        .HasColumnType("integer");
-
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp without time zone");
 
                     b.HasKey("FileId", "UserId");
 
-                    b.HasIndex("UserId", "Favourite");
+                    b.HasIndex("UserId");
 
                     b.ToTable("FileMarks", "sfe");
                 });
@@ -260,6 +262,9 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
                         .HasMaxLength(260)
                         .HasColumnType("character varying(260)")
                         .UseCollation("sfe_nocase");
+
+                    b.Property<int?>("Rating")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("RegisterTime")
                         .HasColumnType("timestamp without time zone");
@@ -1016,6 +1021,9 @@ namespace Otools.Net.Sfe.Core.Postgres.Migrations
 
                     b.Property<string>("Path")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Ratings")
                         .HasColumnType("text");
 
                     b.Property<string>("Rules")

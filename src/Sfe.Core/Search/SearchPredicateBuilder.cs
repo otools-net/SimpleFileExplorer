@@ -24,7 +24,7 @@ public static class SearchPredicateBuilder
     /// <param name="highResolution">What <c>r:hr</c> and <c>r:lr</c> compare with; without it, they match
     /// nothing.</param>
     /// <param name="kinds">What <c>type:</c> compares with; without it, type terms match nothing.</param>
-    /// <param name="account">Whose favourites and ratings <c>fav:</c> and <c>rating:</c> read; without one, nobody's
+    /// <param name="account">Whose favourites <c>fav:</c> reads; without one, nobody's
     /// (<see cref="SearchMarkTerms"/>).</param>
     public static Expression<Func<T, bool>> Build<T>(
         SearchQuery query,

@@ -23,4 +23,7 @@ public interface ISearchRow
 
     /// <summary>Width × height; null when not known (resolution sort).</summary>
     long? Pixels { get; }
+
+    /// <summary>The stars of its rating; null when it has none (rating sort).</summary>
+    int? Rating { get; }
 }

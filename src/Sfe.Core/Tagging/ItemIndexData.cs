@@ -50,7 +50,7 @@ internal static class ItemIndexData
 
     /// <summary>
     /// Marks the indexed files among <paramref name="byFullName"/> in <paramref name="result"/>, with the resolution
-    /// and duration of media and their tags.
+    /// and duration of media, their rating and their tags.
     /// </summary>
     /// <param name="db">The library's index.</param>
     /// <param name="byFullName">Place in <paramref name="items"/> of each listed file, by its full path.</param>
@@ -71,7 +71,8 @@ internal static class ItemIndexData
             .Select(l => new { l.File!.FullName, l.TagId })
             .ToListAsync(cancellationToken);
 
-        // One row per indexed file (the page's files at most): its presence, and the resolution and duration of media.
+        // One row per indexed file (the page's files at most): its presence, its rating, and the resolution and
+        // duration of media.
         var rows = await db
             .Files.Where(f => names.Contains(f.FullName))
             .Select(f => new
@@ -80,12 +81,16 @@ internal static class ItemIndexData
                 f.Width,
                 f.Height,
                 f.Duration,
+                f.Rating,
             })
             .ToListAsync(cancellationToken);
         foreach (var row in rows)
         {
             if (byFullName.TryGetValue(row.FullName, out var index))
-                result[index] = WithIndexData(result[index], items[index].Kind, row.Width, row.Height, row.Duration);
+            {
+                var item = WithIndexData(result[index], items[index].Kind, row.Width, row.Height, row.Duration);
+                result[index] = item with { Rating = row.Rating };
+            }
         }
 
         if (links.Count > 0)

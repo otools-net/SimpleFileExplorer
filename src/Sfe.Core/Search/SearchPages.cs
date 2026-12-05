@@ -17,10 +17,10 @@ public static class SearchPages
     /// each made by <paramref name="project"/>.
     /// </summary>
     /// <remarks>
-    /// Sorted by duration or resolution (or by a sort name some rows lack), the files with a known value come first (a
-    /// range of that column's index), then those without one by ascending path (the path index): neither direction
-    /// starts with every file that has none, and no page sorts every match. A page may hold the end of the first part
-    /// and the start of the second.
+    /// Sorted by duration, resolution or rating (or by a sort name some rows lack), the files with a known value come
+    /// first (a range of that column's index), then those without one by ascending path (the path index): neither
+    /// direction starts with every file that has none, and no page sorts every match. A page may hold the end of the
+    /// first part and the start of the second.
     /// </remarks>
     public static async Task<List<TRow>> ReadAsync<T, TRow>(
         IQueryable<T> files,
@@ -67,7 +67,8 @@ public static class SearchPages
 
     private static bool HasTwoParts<T>(SortField sort)
         where T : class, ISearchableFile<T> =>
-        sort is SortField.Duration or SortField.Resolution || sort == SortField.Name && T.SortNameMayBeMissing;
+        sort is SortField.Duration or SortField.Resolution or SortField.Rating
+        || sort == SortField.Name && T.SortNameMayBeMissing;
 
     /// <summary>The files whose value of the sort is known, and the others.</summary>
     private static (IQueryable<T> Known, IQueryable<T> Unknown) Parts<T>(IQueryable<T> files, SortField sort)
@@ -82,6 +83,7 @@ public static class SearchPages
                 files.Where(f => f.Pixels > 0),
                 files.Where(f => f.Pixels == null || f.Pixels <= 0)
             ),
+            SortField.Rating => (files.Where(T.IsRated), files.Where(SearchPredicateBuilder.Negate(T.IsRated))),
             _ => (
                 files.Where(WithName<T>((name, f) => name != null)),
                 files.Where(WithName<T>((name, f) => name == null))
@@ -112,6 +114,8 @@ public static class SearchPages
             (SortField.Duration, true) => files.OrderByDescending(f => f.Duration).ThenBy(f => f.FullName),
             (SortField.Resolution, false) => files.OrderBy(f => f.Pixels).ThenBy(f => f.FullName),
             (SortField.Resolution, true) => files.OrderByDescending(f => f.Pixels).ThenBy(f => f.FullName),
+            (SortField.Rating, false) => files.OrderBy(T.SortRating).ThenBy(f => f.FullName),
+            (SortField.Rating, true) => files.OrderByDescending(T.SortRating).ThenBy(f => f.FullName),
             (_, false) => files.OrderBy(f => f.FullName),
             (_, true) => files.OrderByDescending(f => f.FullName),
         };
@@ -127,6 +131,7 @@ public static class SearchPages
         return sort switch
         {
             SortField.Name or SortField.Type => AfterText(files, sort, descending, cursor),
+            SortField.Rating => AfterRating(files, descending, cursor),
             SortField.Modified or SortField.Size or SortField.Duration or SortField.Resolution => AfterValue(
                 files,
                 sort,
@@ -207,17 +212,43 @@ public static class SearchPages
         };
     }
 
+    /// <summary><see cref="After{T}"/> by rating: the cursor's stars, then the path.</summary>
+    private static IQueryable<T> AfterRating<T>(IQueryable<T> files, bool descending, SearchCursor cursor)
+        where T : class, ISearchableFile<T>
+    {
+        var path = cursor.FullName;
+        var stars = (int)cursor.Number;
+        return descending
+            ? files.Where(
+                WithKey<T, int?>(T.SortRating, (rating, f) =>
+                    rating < stars || rating == stars && string.Compare(f.FullName, path) > 0
+                )
+            )
+            : files.Where(
+                WithKey<T, int?>(T.SortRating, (rating, f) =>
+                    rating > stars || rating == stars && string.Compare(f.FullName, path) > 0
+                )
+            );
+    }
+
     /// <summary>
     /// <paramref name="test"/> with its first parameter replaced by the file's sort name
     /// (<see cref="ISearchableFile{TSelf}.SortName"/>): one predicate whatever column each index sorts names by.
     /// </summary>
     private static Expression<Func<T, bool>> WithName<T>(Expression<Func<string?, T, bool>> test)
-        where T : class, ISearchableFile<T>
+        where T : class, ISearchableFile<T> => WithKey(T.SortName, test);
+
+    /// <summary>
+    /// <paramref name="test"/> with its first parameter replaced by the file's <paramref name="key"/>.
+    /// </summary>
+    private static Expression<Func<T, bool>> WithKey<T, TKey>(
+        Expression<Func<T, TKey>> key,
+        Expression<Func<TKey, T, bool>> test
+    )
     {
         var file = test.Parameters[1];
-        var sortName = T.SortName;
-        var name = new ParameterReplacer(sortName.Parameters[0], file).Visit(sortName.Body);
-        var body = new ParameterReplacer(test.Parameters[0], name).Visit(test.Body);
+        var value = new ParameterReplacer(key.Parameters[0], file).Visit(key.Body);
+        var body = new ParameterReplacer(test.Parameters[0], value).Visit(test.Body);
         return Expression.Lambda<Func<T, bool>>(body, file);
     }
 

@@ -50,6 +50,11 @@ public enum SortField
     /// browsing.
     /// </summary>
     Resolution,
+
+    /// <summary>
+    /// The stars of the space's rating, from the index: searches only; the same as <see cref="Name"/> when browsing.
+    /// </summary>
+    Rating,
 }
 
 /// <summary>A file or folder of a listing or of search results.</summary>
@@ -91,7 +96,9 @@ public enum SortField
 /// For a file of the library, when the signed-in account may mark files: true when it is one of its favourites; null
 /// otherwise (agents/docs/features/favourites-and-ratings.md).
 /// </param>
-/// <param name="Rating">For a file, the stars (1 to 5) the signed-in account gave it; null when none.</param>
+/// <param name="Rating">
+/// For an indexed file of the library, its stars (1 to 5), the same for everyone in the space; null when it has none.
+/// </param>
 public sealed record LibraryItem(
     string Name,
     string Path,

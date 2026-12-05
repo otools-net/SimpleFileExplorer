@@ -9,39 +9,37 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class FileMarkView : IAdditionalDataHolder, IParsable
+    public partial class FavouritesInput : IAdditionalDataHolder, IParsable
     #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The favourite property</summary>
         public bool? Favourite { get; set; }
-        /// <summary>The path property</summary>
+        /// <summary>The paths property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Path { get; set; }
+        public List<string>? Paths { get; set; }
 #nullable restore
 #else
-        public string Path { get; set; }
+        public List<string> Paths { get; set; }
 #endif
-        /// <summary>The rating property</summary>
-        public int? Rating { get; set; }
         /// <summary>
-        /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Models.FileMarkView"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Models.FavouritesInput"/> and sets the default values.
         /// </summary>
-        public FileMarkView()
+        public FavouritesInput()
         {
             AdditionalData = new Dictionary<string, object>();
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
-        /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.FileMarkView"/></returns>
+        /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.FavouritesInput"/></returns>
         /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-        public static global::Otools.Net.Sfe.Client.Generated.Models.FileMarkView CreateFromDiscriminatorValue(IParseNode parseNode)
+        public static global::Otools.Net.Sfe.Client.Generated.Models.FavouritesInput CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            return new global::Otools.Net.Sfe.Client.Generated.Models.FileMarkView();
+            return new global::Otools.Net.Sfe.Client.Generated.Models.FavouritesInput();
         }
         /// <summary>
         /// The deserialization information for the current model
@@ -52,8 +50,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "favourite", n => { Favourite = n.GetBoolValue(); } },
-                { "path", n => { Path = n.GetStringValue(); } },
-                { "rating", n => { Rating = n.GetIntValue(); } },
+                { "paths", n => { Paths = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
             };
         }
         /// <summary>
@@ -64,8 +61,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("favourite", Favourite);
-            writer.WriteStringValue("path", Path);
-            writer.WriteIntValue("rating", Rating);
+            writer.WriteCollectionOfPrimitiveValues<string>("paths", Paths);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

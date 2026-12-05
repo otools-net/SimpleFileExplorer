@@ -60,7 +60,13 @@ public sealed partial class SearchCombinationTests
     [DataRow(SortField.Resolution, true, Photo + "|" + Holiday + "|" + Episode2)]
     [DataRow(SortField.Duration, false, Episode2 + "|" + Holiday)]
     [DataRow(SortField.Duration, true, Holiday + "|" + Episode2)]
-    public async Task SortsByDurationAndResolutionWithUnknownValuesLast(SortField sort, bool descending, string known)
+    [DataRow(SortField.Rating, false, Holiday + "|" + Episode2 + "|" + Photo)]
+    [DataRow(SortField.Rating, true, Photo + "|" + Episode2 + "|" + Holiday)]
+    public async Task SortsByDurationResolutionAndRatingWithUnknownValuesLast(
+        SortField sort,
+        bool descending,
+        string known
+    )
     {
         // Known values in order, then every other file (unknown or unreadable) by path, whichever the direction.
         var search = _services.Get<FileSearchService>();

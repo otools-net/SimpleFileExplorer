@@ -49,8 +49,10 @@ public sealed class RemoteIndexSearch(
     public async Task<RemoteSearchPage?> SearchAsync(RemoteSearchAsk ask, CancellationToken cancellationToken)
     {
         var caseInsensitive = ask.Target.CaseInsensitive;
+        // Connection files have no rating (yet): sorted by rating, they keep the path order.
+        var sort = ask.Sort == SortField.Rating ? SortField.Path : ask.Sort;
         SearchCursor? cursor = null;
-        if (ask.After is not null && (cursor = ParseCursor(ask.After, ask.Sort, caseInsensitive)) is null)
+        if (ask.After is not null && (cursor = ParseCursor(ask.After, sort, caseInsensitive)) is null)
             return null;
 
         await using var db = await store.ContextAsync(cancellationToken);
@@ -71,10 +73,10 @@ public sealed class RemoteIndexSearch(
             total = await files.Take(FileSearchService.CountLimit + 1).CountAsync(cancellationToken);
         }
 
-        var pageAsk = new SearchPageAsk(ask.Sort, ask.Descending, cursor, ask.Limit + 1);
+        var pageAsk = new SearchPageAsk(sort, ask.Descending, cursor, ask.Limit + 1);
         var rows = await SearchPages.ReadAsync(files, pageAsk, ToRow, cancellationToken);
         var shown = rows.Take(ask.Limit).ToList();
-        var next = rows.Count > ask.Limit ? SearchCursor.Of(ask.Sort, shown[^1], shown[^1].DisplayPath) : null;
+        var next = rows.Count > ask.Limit ? SearchCursor.Of(sort, shown[^1], shown[^1].DisplayPath) : null;
         var results = Empty(ask, total) with
         {
             Items = [.. shown.Select(row => ToItem(row, graph))],

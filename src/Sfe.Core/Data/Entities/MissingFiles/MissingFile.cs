@@ -1,10 +1,9 @@
 namespace Otools.Net.Sfe.Core.Data;
 
 /// <summary>
-/// A tagged file a scan no longer found, kept with its tags until it turns up again (moved, renamed, its drive back)
-/// and is relinked, see <see cref="FileTracking.RelinkService"/>. Its own table rather than a flag on <c>Files</c>:
-/// searches and folder deletes stay as they are, and an existing SQLite index can be given a new table, not new
-/// columns.
+/// A tagged or rated file a scan no longer found, kept with its tags and rating until it turns up again (moved,
+/// renamed, its drive back) and is relinked, see <see cref="FileTracking.RelinkService"/>. Its own table rather than
+/// a flag on <c>Files</c>: searches and folder deletes stay as they are.
 /// </summary>
 public sealed class MissingFile
 {
@@ -34,6 +33,9 @@ public sealed class MissingFile
 
     /// <summary>When the scan noticed it was gone.</summary>
     public DateTime MissingSince { get; set; }
+
+    /// <summary>Its rating (<see cref="FileEntry.Rating"/>); null when it had none.</summary>
+    public int? Rating { get; set; }
 
     /// <summary>The tags it had.</summary>
     public List<MissingFileTag> TagLinks { get; set; } = [];

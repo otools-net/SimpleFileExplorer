@@ -55,6 +55,11 @@ public class SearchSqlTests
         "-health:name",
         // An unknown check is ignored: the SQL of an empty search.
         "health:good",
+        "rating:>=4",
+        "-rating:<3",
+        "rating:none",
+        // Without an account: nobody's favourites.
+        "fav:yes",
     ];
 
     public TestContext TestContext { get; set; } = null!;
@@ -182,7 +187,9 @@ public class SearchSqlTests
         return text.ToString();
     }
 
-    /// <summary>Indexes the library, tags two files and gives two files a resolution and a duration.</summary>
+    /// <summary>
+    /// Indexes the library, tags two files, gives two files a resolution and a duration, and rates three files.
+    /// </summary>
     private async Task PrepareAsync(CoreServices services)
     {
         var token = TestContext.CancellationToken;
@@ -207,6 +214,9 @@ public class SearchSqlTests
                         .SetProperty(f => f.Duration, 1500),
                 token
             );
+        await db
+            .Files.Where(f => f.Name == "photo" || f.Extension == ".mkv")
+            .ExecuteUpdateAsync(s => s.SetProperty(f => f.Rating, 4), token);
     }
 
     private static int FirstDifference(string expected, string actual)

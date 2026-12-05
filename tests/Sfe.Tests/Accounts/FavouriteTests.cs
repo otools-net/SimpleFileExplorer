@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Otools.Net.Sfe.Api.Endpoints.FileManagement;
+using Otools.Net.Sfe.Api.Endpoints.FileRating;
 using Otools.Net.Sfe.Api.Endpoints.MyAccount;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Access.RightSets;
@@ -17,18 +18,18 @@ using Otools.Net.Sfe.Tests.Infrastructure;
 namespace Otools.Net.Sfe.Tests.Accounts;
 
 /// <summary>
-/// Each account's favourites and ratings (agents/docs/features/favourites-and-ratings.md): the routes, listings and
-/// searches showing them, renames and deletes, rights and the update that brings them.
+/// Each account's favourites (agents/docs/features/favourites-and-ratings.md): the routes, listings and searches
+/// showing them, renames and deletes, rights, and the update that brings them and the ratings.
 /// </summary>
 [TestClass]
-public sealed class FileMarkTests
+public sealed class FavouriteTests
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
     };
 
-    private const string Url = $"{V1}/me/marks";
+    private const string Url = $"{V1}/me/favourites";
 
     private TestLibrary _library = null!;
     private readonly List<IDisposable> _disposables = [];
@@ -49,41 +50,41 @@ public sealed class FileMarkTests
     }
 
     [TestMethod]
-    public async Task AFileIsMarkedRatedAndUnmarked()
+    public async Task AFileIsAddedToTheFavouritesAndTakenOut()
     {
         var admin = await ApiClients.SetUpAsync(Factory(), Token);
 
-        var favourite = await MarkAsync(admin, new FileMarkInput("RFile1.txt", Favourite: true));
-        var rated = await MarkAsync(admin, new FileMarkInput("RFile1.txt", Rating: 4));
-        var unfavoured = await MarkAsync(admin, new FileMarkInput("RFile1.txt", Favourite: false));
-        var cleared = await MarkAsync(admin, new FileMarkInput("RFile1.txt", Rating: 0));
+        var added = await SetAsync(admin, new FavouriteInput("RFile1.txt", true));
+        var again = await SetAsync(admin, new FavouriteInput("RFile1.txt", true));
+        var listed = await GetAsync<DirectoryListing>(admin, $"{V1}/browse");
+        var removed = await SetAsync(admin, new FavouriteInput("RFile1.txt", false));
+        var gone = await GetAsync<DirectoryListing>(admin, $"{V1}/browse");
 
-        Assert.AreEqual(new FileMarkView("RFile1.txt", true, null), favourite);
-        Assert.AreEqual(new FileMarkView("RFile1.txt", true, 4), rated, "The favourite stays when rated");
-        Assert.AreEqual(new FileMarkView("RFile1.txt", false, 4), unfavoured, "The rating stays");
-        Assert.AreEqual(new FileMarkView("RFile1.txt", false, null), cleared);
+        Assert.AreEqual(new FavouriteView("RFile1.txt", true), added);
+        Assert.AreEqual(new FavouriteView("RFile1.txt", true), again, "Twice is once");
+        Assert.IsTrue(listed.Items.Single(i => i.Name == "RFile1.txt").Favourite);
+        Assert.AreEqual(new FavouriteView("RFile1.txt", false), removed);
+        Assert.IsNull(gone.Items.Single(i => i.Name == "RFile1.txt").Favourite);
     }
 
     [TestMethod]
-    public async Task OnlyFilesOfTheLibraryAndWholeRatingsAreTaken()
+    public async Task OnlyFilesOfTheLibraryAreTaken()
     {
         var admin = await ApiClients.SetUpAsync(Factory(), Token);
 
-        using var missing = await PutAsync(admin, Url, new FileMarkInput("Nowhere.txt", Favourite: true));
-        using var folder = await PutAsync(admin, Url, new FileMarkInput("Media", Favourite: true));
-        using var tooMany = await PutAsync(admin, Url, new FileMarkInput("RFile1.txt", Rating: 6));
-        using var nothing = await PutAsync(admin, Url, new FileMarkInput("RFile1.txt"));
+        using var missing = await PutAsync(admin, Url, new FavouriteInput("Nowhere.txt", true));
+        using var folder = await PutAsync(admin, Url, new FavouriteInput("Media", true));
+        using var nothing = await PutAsync(admin, Url, new FavouriteInput("RFile1.txt"));
         using var unknownInBatch = await PutAsync(
             admin,
             $"{Url}/batch",
-            new FileMarksInput(["RFile1.txt", "Nowhere.txt"], Favourite: true)
+            new FavouritesInput(["RFile1.txt", "Nowhere.txt"], true)
         );
-        var tooLong = Enumerable.Repeat("RFile1.txt", FileMarkService.MaxFilesPerChange + 1).ToList();
-        using var overLimit = await PutAsync(admin, $"{Url}/batch", new FileMarksInput(tooLong, Favourite: true));
+        var tooLong = Enumerable.Repeat("RFile1.txt", MarkTargets.MaxFilesPerChange + 1).ToList();
+        using var overLimit = await PutAsync(admin, $"{Url}/batch", new FavouritesInput(tooLong, true));
 
         Assert.AreEqual(HttpStatusCode.NotFound, missing.StatusCode);
         Assert.AreEqual(HttpStatusCode.NotFound, folder.StatusCode);
-        Assert.AreEqual(HttpStatusCode.BadRequest, tooMany.StatusCode);
         Assert.AreEqual(HttpStatusCode.BadRequest, nothing.StatusCode);
         Assert.AreEqual(HttpStatusCode.BadRequest, unknownInBatch.StatusCode);
         Assert.AreEqual(HttpStatusCode.BadRequest, overLimit.StatusCode);
@@ -92,40 +93,35 @@ public sealed class FileMarkTests
     }
 
     [TestMethod]
-    public async Task ListingsAndSearchesShowTheAccountsOwnMarks()
+    public async Task ListingsAndSearchesShowTheAccountsOwnFavourites()
     {
         var factory = Factory();
         var admin = await ApiClients.SetUpAsync(factory, Token);
         var alice = await AccountAsync(factory, admin, "alice");
-        await MarkManyAsync(admin, new FileMarksInput(["Media/photo.jpg", "RFile1.txt"], Favourite: true));
-        await MarkAsync(admin, new FileMarkInput("Media/photo.jpg", Rating: 5));
-        await MarkAsync(alice, new FileMarkInput("Media/Episode 2.mkv", Rating: 3));
+        await SetManyAsync(admin, new FavouritesInput(["Media/photo.jpg", "RFile1.txt"], true));
+        await SetAsync(alice, new FavouriteInput("Media/Episode 2.mkv", true));
 
         var adminMedia = await GetAsync<DirectoryListing>(admin, $"{V1}/browse?path=Media");
         var aliceMedia = await GetAsync<DirectoryListing>(alice, $"{V1}/browse?path=Media");
         var adminFavourites = await GetAsync<SearchResults>(admin, $"{V1}/search?q=fav:yes");
         var aliceFavourites = await GetAsync<SearchResults>(alice, $"{V1}/search?q=fav:yes");
-        var aliceRated = await GetAsync<SearchResults>(alice, $"{V1}/search?q=rating:>=3");
 
-        var photo = adminMedia.Items.Single(i => i.Name == "photo.jpg");
-        Assert.IsTrue(photo.Favourite);
-        Assert.AreEqual(5, photo.Rating);
+        Assert.IsTrue(adminMedia.Items.Single(i => i.Name == "photo.jpg").Favourite);
         Assert.IsNull(aliceMedia.Items.Single(i => i.Name == "photo.jpg").Favourite, "Alice has her own");
-        Assert.AreEqual(3, aliceMedia.Items.Single(i => i.Name == "Episode 2.mkv").Rating);
+        Assert.IsTrue(aliceMedia.Items.Single(i => i.Name == "Episode 2.mkv").Favourite);
         CollectionAssert.AreEquivalent(
             new[] { "Media/photo.jpg", "RFile1.txt" },
             adminFavourites.Items.Select(i => i.Path).ToArray()
         );
-        Assert.IsTrue(adminFavourites.Items.All(i => i.Favourite == true), "Search results carry the marks too");
-        Assert.IsEmpty(aliceFavourites.Items);
-        Assert.AreEqual("Media/Episode 2.mkv", aliceRated.Items.Single().Path);
+        Assert.IsTrue(adminFavourites.Items.All(i => i.Favourite == true), "Search results carry them too");
+        Assert.AreEqual("Media/Episode 2.mkv", aliceFavourites.Items.Single().Path);
     }
 
     [TestMethod]
-    public async Task MarksFollowARenamedFileAndGoWithADeletedOne()
+    public async Task FavouritesFollowARenamedFileAndGoWithADeletedOne()
     {
         var admin = await ApiClients.SetUpAsync(Factory(), Token);
-        await MarkManyAsync(admin, new FileMarksInput(["RFile1.txt", "ChildDir/AFile1.txt"], Favourite: true));
+        await SetManyAsync(admin, new FavouritesInput(["RFile1.txt", "ChildDir/AFile1.txt"], true));
 
         using (var renamed = await PostAsync(admin, $"{V1}/files/rename", new RenameRequest("RFile1.txt", "Kept.txt")))
             Assert.AreEqual(HttpStatusCode.OK, renamed.StatusCode, await renamed.Content.ReadAsStringAsync(Token));
@@ -144,7 +140,7 @@ public sealed class FileMarkTests
     public async Task TaggingEveryMatchOfAFavouritesSearchTagsTheAccountsFavourites()
     {
         var admin = await ApiClients.SetUpAsync(Factory(), Token);
-        await MarkManyAsync(admin, new FileMarksInput(["Media/photo.jpg", "RFile1.txt"], Favourite: true));
+        await SetManyAsync(admin, new FavouritesInput(["Media/photo.jpg", "RFile1.txt"], true));
         using var created = await PostAsync(admin, $"{V1}/tags", new TagInput("Best"));
         var tag = (await created.Content.ReadFromJsonAsync<TagDetails>(Json, Token))!;
 
@@ -162,35 +158,36 @@ public sealed class FileMarkTests
     }
 
     [TestMethod]
-    public async Task VisitorsWithoutAnAccountMarkNothingAndFindNoFavourites()
+    public async Task VisitorsWithoutAnAccountHaveNoFavourites()
     {
         var factory = Factory();
         var admin = await ApiClients.SetUpAsync(factory, Token);
-        await MarkAsync(admin, new FileMarkInput("RFile1.txt", Favourite: true));
+        await SetAsync(admin, new FavouriteInput("RFile1.txt", true));
         using (var open = await PutAsync(admin, $"{V1}/access/tenant/guest-access", new { guestAccess = true }))
             Assert.AreEqual(HttpStatusCode.OK, open.StatusCode);
 
         var visitor = ApiClients.Create(factory);
         _disposables.Add(visitor);
-        using var put = await PutAsync(visitor, Url, new FileMarkInput("RFile1.txt", Favourite: true));
+        using var put = await PutAsync(visitor, Url, new FavouriteInput("RFile1.txt", true));
         var favourites = await GetAsync<SearchResults>(visitor, $"{V1}/search?q=fav:yes");
-        var unrated = await GetAsync<SearchResults>(visitor, $"{V1}/search?q=rating:none RFile1");
+        var others = await GetAsync<SearchResults>(visitor, $"{V1}/search?q=fav:no RFile1");
 
-        Assert.IsFalse(RightCatalog.Find(Rights.Marks)!.GuestAllowed);
+        Assert.IsFalse(RightCatalog.Find(Rights.Favourites)!.GuestAllowed);
         Assert.IsTrue(
             put.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden,
             put.StatusCode.ToString()
         );
-        Assert.IsEmpty(favourites.Items, "Nobody's marks: no favourites");
-        Assert.AreEqual("RFile1.txt", unrated.Items.Single().Path, "Nobody's marks: nothing rated");
+        Assert.IsEmpty(favourites.Items, "Nobody's favourites");
+        Assert.AreEqual("RFile1.txt", others.Items.Single().Path);
     }
 
     /// <summary>
-    /// An install before 2.1 has no FileMarks table and its built-in groups lack the right: the update adds the table
-    /// to the SQLite file and gives the right to the Administrators and Users groups.
+    /// An install before 2.1 has no FileMarks table nor rating columns, and its built-in groups lack the rights: the
+    /// update adds the table, the columns and the index to the SQLite file, and gives both rights to the
+    /// Administrators and Users groups.
     /// </summary>
     [TestMethod]
-    public async Task AnUpdatedInstallGetsTheTableAndTheRight()
+    public async Task AnUpdatedInstallGetsTheTableTheColumnsAndTheRights()
     {
         TestLibrary.RequireSqlite();
         await using (var factory = ApiClients.CreateFactory(_library))
@@ -201,7 +198,11 @@ public sealed class FileMarkTests
             await using var command = connection.CreateCommand();
             command.CommandText = $"""
                 DROP TABLE "FileMarks";
-                DELETE FROM "GroupRights" WHERE "Right" = '{Rights.Marks}';
+                DROP INDEX "IX_Files_Rating";
+                ALTER TABLE "Files" DROP COLUMN "Rating";
+                ALTER TABLE "MissingFiles" DROP COLUMN "Rating";
+                ALTER TABLE "TrashEntries" DROP COLUMN "Ratings";
+                DELETE FROM "GroupRights" WHERE "Right" IN ('{Rights.Favourites}', '{Rights.RateFiles}');
                 UPDATE "Tenants" SET "RightsRevision" = 19;
                 UPDATE "{AccessDbContext.ServerPropertiesTable}" SET "Value" = '1.87.0'
                 WHERE "Key" = '{ServerProperty.VersionKey}';
@@ -215,12 +216,27 @@ public sealed class FileMarkTests
         var admin = await ApiClients.SignInAsync(updated, ApiClients.AdminName, ApiClients.AdminPassword, Token);
         _disposables.Add(admin);
         var groups = await GetAsync<List<GroupInfo>>(admin, $"{V1}/access/groups");
-        var marked = await MarkAsync(admin, new FileMarkInput("RFile1.txt", Rating: 2));
+        var favourite = await SetAsync(admin, new FavouriteInput("RFile1.txt", true));
+        using var rated = await PutAsync(admin, $"{V1}/file-ratings", new RatingInput("RFile1.txt", 2));
+        var sorted = await GetAsync<SearchResults>(admin, $"{V1}/search?q=&sort=rating&desc=true");
 
-        Assert.AreEqual(2, marked.Rating);
-        Assert.Contains(Rights.Marks, groups.Single(g => g.BuiltIn == BuiltInGroup.Users).Rights);
-        Assert.Contains(Rights.Marks, groups.Single(g => g.BuiltIn == BuiltInGroup.Administrators).Rights);
-        Assert.DoesNotContain(Rights.Marks, groups.Single(g => g.BuiltIn == BuiltInGroup.Guests).Rights);
+        Assert.IsTrue(favourite.Favourite);
+        Assert.AreEqual(HttpStatusCode.OK, rated.StatusCode, await rated.Content.ReadAsStringAsync(Token));
+        Assert.AreEqual("RFile1.txt", sorted.Items[0].Path);
+        Assert.AreEqual(2, sorted.Items[0].Rating);
+        await using (var connection = new SqliteConnection(_library.ConnectionString))
+        {
+            await connection.OpenAsync(Token);
+            await using var command = connection.CreateCommand();
+            command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE name = 'IX_Files_Rating'";
+            Assert.AreEqual(1L, await command.ExecuteScalarAsync(Token), "The index of the rating sort");
+        }
+        foreach (var right in new[] { Rights.Favourites, Rights.RateFiles })
+        {
+            Assert.Contains(right, groups.Single(g => g.BuiltIn == BuiltInGroup.Users).Rights);
+            Assert.Contains(right, groups.Single(g => g.BuiltIn == BuiltInGroup.Administrators).Rights);
+            Assert.DoesNotContain(right, groups.Single(g => g.BuiltIn == BuiltInGroup.Guests).Rights);
+        }
     }
 
     private WebApplicationFactory<Program> Factory()
@@ -243,18 +259,18 @@ public sealed class FileMarkTests
         return client;
     }
 
-    private async Task<FileMarkView> MarkAsync(HttpClient client, FileMarkInput input)
+    private async Task<FavouriteView> SetAsync(HttpClient client, FavouriteInput input)
     {
         using var response = await PutAsync(client, Url, input);
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync(Token));
-        return (await response.Content.ReadFromJsonAsync<FileMarkView>(Json, Token))!;
+        return (await response.Content.ReadFromJsonAsync<FavouriteView>(Json, Token))!;
     }
 
-    private async Task<List<FileMarkView>> MarkManyAsync(HttpClient client, FileMarksInput input)
+    private async Task<List<FavouriteView>> SetManyAsync(HttpClient client, FavouritesInput input)
     {
         using var response = await PutAsync(client, $"{Url}/batch", input);
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync(Token));
-        return (await response.Content.ReadFromJsonAsync<List<FileMarkView>>(Json, Token))!;
+        return (await response.Content.ReadFromJsonAsync<List<FavouriteView>>(Json, Token))!;
     }
 
     private Task<HttpResponseMessage> PutAsync<T>(HttpClient client, string url, T input) =>

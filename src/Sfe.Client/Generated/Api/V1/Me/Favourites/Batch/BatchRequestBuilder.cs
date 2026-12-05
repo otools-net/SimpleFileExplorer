@@ -9,45 +9,45 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Threading;
 using System;
-namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.Marks.Batch
+namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.Favourites.Batch
 {
     /// <summary>
-    /// Builds and executes requests for operations under \api\v1\me\marks\batch
+    /// Builds and executes requests for operations under \api\v1\me\favourites\batch
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class BatchRequestBuilder : BaseRequestBuilder
     {
         /// <summary>
-        /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Marks.Batch.BatchRequestBuilder"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Favourites.Batch.BatchRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public BatchRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/me/marks/batch", pathParameters)
+        public BatchRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/me/favourites/batch", pathParameters)
         {
         }
         /// <summary>
-        /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Marks.Batch.BatchRequestBuilder"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Favourites.Batch.BatchRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public BatchRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/me/marks/batch", rawUrl)
+        public BatchRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/v1/me/favourites/batch", rawUrl)
         {
         }
         /// <summary>
-        /// The same change on up to 1000 files; a file the account may not markfails the whole change, as a file that isn&apos;t there does.
+        /// The same change on up to 1000 files; a file the account may not add to itsfavourites fails the whole change, as a file that isn&apos;t there does.
         /// </summary>
-        /// <returns>A List&lt;global::Otools.Net.Sfe.Client.Generated.Models.FileMarkView&gt;</returns>
+        /// <returns>A List&lt;global::Otools.Net.Sfe.Client.Generated.Models.FavouriteView&gt;</returns>
         /// <param name="body">The request body</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Otools.Net.Sfe.Client.Generated.Models.HttpValidationProblemDetails">When receiving a 400 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<List<global::Otools.Net.Sfe.Client.Generated.Models.FileMarkView>?> PutAsync(global::Otools.Net.Sfe.Client.Generated.Models.FileMarksInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<List<global::Otools.Net.Sfe.Client.Generated.Models.FavouriteView>?> PutAsync(global::Otools.Net.Sfe.Client.Generated.Models.FavouritesInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<List<global::Otools.Net.Sfe.Client.Generated.Models.FileMarkView>> PutAsync(global::Otools.Net.Sfe.Client.Generated.Models.FileMarksInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<List<global::Otools.Net.Sfe.Client.Generated.Models.FavouriteView>> PutAsync(global::Otools.Net.Sfe.Client.Generated.Models.FavouritesInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -56,22 +56,22 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.Marks.Batch
             {
                 { "400", global::Otools.Net.Sfe.Client.Generated.Models.HttpValidationProblemDetails.CreateFromDiscriminatorValue },
             };
-            var collectionResult = await RequestAdapter.SendCollectionAsync<global::Otools.Net.Sfe.Client.Generated.Models.FileMarkView>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.FileMarkView.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            var collectionResult = await RequestAdapter.SendCollectionAsync<global::Otools.Net.Sfe.Client.Generated.Models.FavouriteView>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.FavouriteView.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
             return collectionResult?.AsList();
         }
         /// <summary>
-        /// The same change on up to 1000 files; a file the account may not markfails the whole change, as a file that isn&apos;t there does.
+        /// The same change on up to 1000 files; a file the account may not add to itsfavourites fails the whole change, as a file that isn&apos;t there does.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPutRequestInformation(global::Otools.Net.Sfe.Client.Generated.Models.FileMarksInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPutRequestInformation(global::Otools.Net.Sfe.Client.Generated.Models.FavouritesInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPutRequestInformation(global::Otools.Net.Sfe.Client.Generated.Models.FileMarksInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPutRequestInformation(global::Otools.Net.Sfe.Client.Generated.Models.FavouritesInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -84,11 +84,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Me.Marks.Batch
         /// <summary>
         /// Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         /// </summary>
-        /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Marks.Batch.BatchRequestBuilder"/></returns>
+        /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Favourites.Batch.BatchRequestBuilder"/></returns>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
-        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Marks.Batch.BatchRequestBuilder WithUrl(string rawUrl)
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Favourites.Batch.BatchRequestBuilder WithUrl(string rawUrl)
         {
-            return new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Marks.Batch.BatchRequestBuilder(rawUrl, RequestAdapter);
+            return new global::Otools.Net.Sfe.Client.Generated.Api.V1.Me.Favourites.Batch.BatchRequestBuilder(rawUrl, RequestAdapter);
         }
     }
 }

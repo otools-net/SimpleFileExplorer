@@ -168,8 +168,8 @@ public sealed record TagScope(string? Path, bool Recursive = false, string? Quer
     public bool IsSearch => !string.IsNullOrWhiteSpace(Query);
 
     /// <summary>
-    /// Whose favourites and ratings the search's <c>fav:</c> and <c>rating:</c> read: the asker's, set by the server,
-    /// never taken from a request; null: nobody's.
+    /// Whose favourites the search's <c>fav:</c> reads: the asker's, set by the server, never taken from a request;
+    /// null: nobody's.
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public int? Account { get; init; }

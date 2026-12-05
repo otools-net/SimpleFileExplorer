@@ -168,7 +168,7 @@ public sealed class TrashRestorer(
         changes.TellEntriesChanged();
     }
 
-    /// <summary>The restored files indexed and given their tags back; best effort.</summary>
+    /// <summary>The restored files indexed and given their tags and ratings back; best effort.</summary>
     private async Task TryGiveTagsBackAsync(TrashEntry entry, Restored restored)
     {
         try

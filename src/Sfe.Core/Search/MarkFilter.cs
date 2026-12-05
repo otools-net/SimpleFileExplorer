@@ -3,12 +3,12 @@ using System.Text.RegularExpressions;
 namespace Otools.Net.Sfe.Core.Search;
 
 /// <summary>
-/// A term of the searching account's favourites (<c>fav:yes</c>, <c>fav:no</c>) or ratings (<c>rating:4</c>,
-/// <c>rating:&gt;=4</c>, <c>rating:none</c>).
+/// A term of the searching account's favourites (<c>fav:yes</c>, <c>fav:no</c>) or of the files' ratings
+/// (<c>rating:4</c>, <c>rating:&gt;=4</c>, <c>rating:none</c>).
 /// </summary>
 /// <param name="Favourite">True for a <c>fav:</c> term; false for a <c>rating:</c> term.</param>
-/// <param name="Comparison">How the rating is compared with <paramref name="Stars"/>: <see cref="SizeComparison.Equal"/>
-/// without an operator.</param>
+/// <param name="Comparison">How the rating is compared with <paramref name="Stars"/>:
+/// <see cref="SizeComparison.Equal"/> without an operator.</param>
 /// <param name="Stars">The stars the term names; 0 for <c>rating:none</c>. For <c>fav:</c>, 1 for yes and 0 for
 /// no.</param>
 public sealed partial record MarkFilter(bool Favourite, SizeComparison Comparison, int Stars)
@@ -72,7 +72,7 @@ public sealed partial record MarkFilter(bool Favourite, SizeComparison Compariso
         return true;
     }
 
-    // 0 to FileMark.MaxRating stars.
+    // 0 to FileEntry.MaxRating stars.
     [GeneratedRegex("^(?<op><=|>=|<|>|=)?(?<stars>[0-5])$", RegexOptions.CultureInvariant)]
     private static partial Regex RatingPattern();
 }

@@ -12,7 +12,7 @@ using Otools.Net.Sfe.Core.Data;
 namespace Otools.Net.Sfe.Core.Data.Migrations
 {
     [DbContext(typeof(SfeDbContext))]
-    [Migration("20261204232529_FileMarks")]
+    [Migration("20261205214410_FileMarks")]
     partial class FileMarks
     {
         /// <inheritdoc />
@@ -117,6 +117,9 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                         .HasColumnType("bigint")
                         .HasComputedColumnSql("CAST([Width] AS bigint) * [Height]", false);
 
+                    b.Property<int?>("Rating")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("RegisterTime")
                         .HasColumnType("datetime2");
 
@@ -148,6 +151,8 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
 
                     b.HasIndex("Pixels");
 
+                    b.HasIndex("Rating");
+
                     b.HasIndex("Sha1");
 
                     b.HasIndex("Size", "Sha1");
@@ -163,18 +168,12 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
-                    b.Property<bool>("Favourite")
-                        .HasColumnType("bit");
-
-                    b.Property<int?>("Rating")
-                        .HasColumnType("int");
-
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("FileId", "UserId");
 
-                    b.HasIndex("UserId", "Favourite");
+                    b.HasIndex("UserId");
 
                     b.ToTable("FileMarks", "SFE");
                 });
@@ -251,6 +250,9 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(260)
                         .HasColumnType("nvarchar(260)");
+
+                    b.Property<int?>("Rating")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("RegisterTime")
                         .HasColumnType("datetime2");
@@ -1001,6 +1003,9 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
 
                     b.Property<string>("Path")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Ratings")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Rules")

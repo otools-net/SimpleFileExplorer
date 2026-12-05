@@ -95,8 +95,20 @@ public sealed class RemoteFile : ISearchableFile<RemoteFile>
         f => f.TagLinks.Any(l => ids.Contains(l.TagId));
 
     /// <inheritdoc/>
-    /// <remarks>Connection files have no favourites nor ratings (yet): none matches.</remarks>
+    /// <remarks>Connection files have no favourites (yet): none matches.</remarks>
     public static Expression<Func<RemoteFile, bool>> HasMark(Expression<Func<FileMark, bool>> mark) => _ => false;
+
+    /// <inheritdoc/>
+    /// <remarks>Connection files have no rating (yet): their searches never sort by it (RemoteIndexSearch).</remarks>
+    public static Expression<Func<RemoteFile, int?>> SortRating { get; } = _ => null;
+
+    /// <inheritdoc/>
+    /// <remarks>Connection files have no rating (yet): none matches.</remarks>
+    public static Expression<Func<RemoteFile, bool>> IsRated { get; } = _ => false;
+
+    /// <inheritdoc/>
+    /// <remarks>Connection files have no rating (yet): none matches.</remarks>
+    public static Expression<Func<RemoteFile, bool>> RatedAs(SizeComparison comparison, int stars) => _ => false;
 
     /// <inheritdoc/>
     /// <remarks>Syncs read no content: a connection's files are never flagged.</remarks>

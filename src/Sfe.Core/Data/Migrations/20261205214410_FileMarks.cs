@@ -11,6 +11,27 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.AddColumn<string>(
+                name: "Ratings",
+                schema: "SFE",
+                table: "TrashEntries",
+                type: "nvarchar(max)",
+                nullable: true);
+
+            migrationBuilder.AddColumn<int>(
+                name: "Rating",
+                schema: "SFE",
+                table: "MissingFiles",
+                type: "int",
+                nullable: true);
+
+            migrationBuilder.AddColumn<int>(
+                name: "Rating",
+                schema: "SFE",
+                table: "Files",
+                type: "int",
+                nullable: true);
+
             migrationBuilder.CreateTable(
                 name: "FileMarks",
                 schema: "SFE",
@@ -18,8 +39,6 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                 {
                     FileId = table.Column<int>(type: "int", nullable: false),
                     UserId = table.Column<int>(type: "int", nullable: false),
-                    Favourite = table.Column<bool>(type: "bit", nullable: false),
-                    Rating = table.Column<int>(type: "int", nullable: true),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
@@ -35,10 +54,16 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_FileMarks_UserId_Favourite",
+                name: "IX_Files_Rating",
+                schema: "SFE",
+                table: "Files",
+                column: "Rating");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_FileMarks_UserId",
                 schema: "SFE",
                 table: "FileMarks",
-                columns: new[] { "UserId", "Favourite" });
+                column: "UserId");
         }
 
         /// <inheritdoc />
@@ -47,6 +72,26 @@ namespace Otools.Net.Sfe.Core.Data.Migrations
             migrationBuilder.DropTable(
                 name: "FileMarks",
                 schema: "SFE");
+
+            migrationBuilder.DropIndex(
+                name: "IX_Files_Rating",
+                schema: "SFE",
+                table: "Files");
+
+            migrationBuilder.DropColumn(
+                name: "Ratings",
+                schema: "SFE",
+                table: "TrashEntries");
+
+            migrationBuilder.DropColumn(
+                name: "Rating",
+                schema: "SFE",
+                table: "MissingFiles");
+
+            migrationBuilder.DropColumn(
+                name: "Rating",
+                schema: "SFE",
+                table: "Files");
         }
     }
 }

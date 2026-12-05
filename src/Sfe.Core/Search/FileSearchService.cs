@@ -33,6 +33,7 @@ public sealed class FileSearchService(
         f.Height,
         f.Duration,
         f.Pixels,
+        f.Rating,
         f.TagLinks.Select(l => l.TagId).ToList()
     );
 
@@ -98,7 +99,7 @@ public sealed class FileSearchService(
     /// <summary>
     /// The indexed files a search matches in <paramref name="directory"/> and below, unordered: what a search lists,
     /// and what tagging the results of a search changes (<see cref="ScopeTagger"/>), which leaves out what folder rules
-    /// hide itself. <c>fav:</c> and <c>rating:</c> read the favourites and ratings of <c>account</c>; null: nobody's.
+    /// hide itself. <c>fav:</c> reads the favourites of <c>account</c>; null: nobody's.
     /// </summary>
     public IQueryable<FileEntry> Matches(
         SfeDbContext db,
@@ -152,7 +153,8 @@ public sealed class FileSearchService(
             Tags: TagService.Summaries(graph, row.TagIds),
             Width: sized ? row.Width : null,
             Height: sized ? row.Height : null,
-            Duration: row.Duration > 0 ? row.Duration : null
+            Duration: row.Duration > 0 ? row.Duration : null,
+            Rating: row.Rating
         );
     }
 
@@ -174,6 +176,7 @@ public sealed class FileSearchService(
         int? Height,
         double? Duration,
         long? Pixels,
+        int? Rating,
         List<int> TagIds
     ) : ISearchRow
     {

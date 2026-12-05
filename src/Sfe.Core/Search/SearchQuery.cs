@@ -29,7 +29,7 @@ namespace Otools.Net.Sfe.Core.Search;
 /// <item><c>t:name</c> or <c>tag:name</c> finds files with a tag named so (name, shorthand or alias), or with any tag
 /// inheriting from it (TagStudio's tag search). <c>special:untagged</c> finds files without tags.</item>
 /// <item><c>fav:yes</c> / <c>fav:no</c>, <c>rating:4</c>, <c>rating:&gt;=4</c>, <c>rating:none</c> find the searching
-/// account's favourites and ratings (<see cref="MarkFilter"/>, <see cref="SearchMarkTerms"/>).</item>
+/// account's favourites and the files' ratings (<see cref="MarkFilter"/>, <see cref="SearchMarkTerms"/>).</item>
 /// <item><c>health:temp</c>, <c>health:badext</c>, <c>health:broken</c>, <c>health:name</c> find temporary files,
 /// content that doesn't match its extension, unreadable media and names other systems refuse
 /// (<see cref="HealthFilter"/>, <see cref="SearchHealthTerms"/>).</item>

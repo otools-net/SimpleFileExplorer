@@ -13,10 +13,11 @@ using Otools.Net.Sfe.Core.Tagging;
 namespace Otools.Net.Sfe.Core.FileTracking;
 
 /// <summary>
-/// Removes one copy of a duplicate, after adding its tags to the copy kept: to the library's <see cref="Trash"/>, or
-/// for good when the space deletes permanently (<see cref="FileManagementOptions.DeletePermanently"/>). The content
-/// must never be lost: the copies are compared byte for byte (the fingerprint only covers the first megabyte), and two
-/// paths leading to the same file (folder links) are refused.
+/// Removes one copy of a duplicate, after adding its tags (and its rating, when the copy kept has none) to the copy
+/// kept: to the library's <see cref="Trash"/>, or for good when the space deletes permanently
+/// (<see cref="FileManagementOptions.DeletePermanently"/>). The content must never be lost: the copies are compared
+/// byte for byte (the fingerprint only covers the first megabyte), and two paths leading to the same file (folder
+/// links) are refused.
 /// </summary>
 public sealed class DuplicateRemover(
     IDbContextFactory<SfeDbContext> dbFactory,
@@ -33,7 +34,8 @@ public sealed class DuplicateRemover(
     public bool IsEnabled => options.CurrentValue.FileTracking.Duplicates.AllowRemove;
 
     /// <param name="relativePath">The copy to delete.</param>
-    /// <param name="relativeKeep">An identical copy, kept: it gets the tags of the deleted one.</param>
+    /// <param name="relativeKeep">An identical copy, kept: it gets the tags of the deleted one, and its rating when it
+    /// has none.</param>
     /// <param name="actor">Who removes it: the trash entry is theirs.</param>
     /// <param name="cancellationToken">Stops the removal.</param>
     public async Task<DuplicateRemoval> RemoveAsync(
@@ -130,7 +132,10 @@ public sealed class DuplicateRemover(
         }
     }
 
-    /// <summary>Gives the copy kept the tags of the one removed that it lacks.</summary>
+    /// <summary>
+    /// Gives the copy kept the tags of the one removed that it lacks, and its rating when the copy kept has none (a
+    /// rating someone gave the copy kept stays).
+    /// </summary>
     private async Task GiveTagsAsync(int removeId, int keepId, CancellationToken cancellationToken)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
@@ -145,6 +150,17 @@ public sealed class DuplicateRemover(
         foreach (var tagId in moved.Except(existing))
             db.FileTags.Add(new FileTag { FileId = keepId, TagId = tagId });
         await db.SaveChangesAsync(cancellationToken);
+
+        var rating = await db
+            .Files.Where(f => f.Id == removeId)
+            .Select(f => f.Rating)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (rating is not null)
+        {
+            await db
+                .Files.Where(f => f.Id == keepId && f.Rating == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(f => f.Rating, rating), cancellationToken);
+        }
     }
 
     /// <summary>

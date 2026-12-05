@@ -56,8 +56,20 @@ public interface ISearchableFile<TSelf>
     /// <summary>Files with at least one of the tags <paramref name="ids"/>.</summary>
     static abstract Expression<Func<TSelf, bool>> HasAnyTag(int[] ids);
 
-    /// <summary>Files with a favourite or rating row for which <paramref name="mark"/> holds.</summary>
+    /// <summary>Files with a favourite row for which <paramref name="mark"/> holds.</summary>
     static abstract Expression<Func<TSelf, bool>> HasMark(Expression<Func<Data.FileMark, bool>> mark);
+
+    /// <summary>The rating as the rating sort orders it; null when the file has none.</summary>
+    static abstract Expression<Func<TSelf, int?>> SortRating { get; }
+
+    /// <summary>Files with a rating.</summary>
+    static abstract Expression<Func<TSelf, bool>> IsRated { get; }
+
+    /// <summary>
+    /// Files whose rating compares with <paramref name="stars"/> as <paramref name="comparison"/> says; never those
+    /// without a rating.
+    /// </summary>
+    static abstract Expression<Func<TSelf, bool>> RatedAs(SizeComparison comparison, int stars);
 
     /// <summary>
     /// Files a scan found <paramref name="flag"/> on (<see cref="Indexing.FileHealthFlags"/>); never those not checked

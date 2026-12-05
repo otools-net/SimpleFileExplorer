@@ -83,13 +83,12 @@ internal static class AccountRights
             since: 16
         ),
         Tenant(
-            Rights.Marks,
+            Rights.Favourites,
             new(Members, W, Readable),
             new(
                 "Account",
-                "Keep favourites and ratings",
-                "Mark files as your favourites and give them from one to five stars, then find them again with a "
-                    + "search. Each account has its own favourites and ratings."
+                "Keep favourites",
+                "Add files to your favourites and find them again with a search. Each account has its own favourites."
             ),
             since: 20
         ),

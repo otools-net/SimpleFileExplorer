@@ -9,7 +9,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class FileMarkInput : IAdditionalDataHolder, IParsable
+    public partial class FavouriteInput : IAdditionalDataHolder, IParsable
     #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
@@ -24,24 +24,22 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public string Path { get; set; }
 #endif
-        /// <summary>The rating property</summary>
-        public int? Rating { get; set; }
         /// <summary>
-        /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Models.FileMarkInput"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Models.FavouriteInput"/> and sets the default values.
         /// </summary>
-        public FileMarkInput()
+        public FavouriteInput()
         {
             AdditionalData = new Dictionary<string, object>();
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
-        /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.FileMarkInput"/></returns>
+        /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.FavouriteInput"/></returns>
         /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-        public static global::Otools.Net.Sfe.Client.Generated.Models.FileMarkInput CreateFromDiscriminatorValue(IParseNode parseNode)
+        public static global::Otools.Net.Sfe.Client.Generated.Models.FavouriteInput CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            return new global::Otools.Net.Sfe.Client.Generated.Models.FileMarkInput();
+            return new global::Otools.Net.Sfe.Client.Generated.Models.FavouriteInput();
         }
         /// <summary>
         /// The deserialization information for the current model
@@ -53,7 +51,6 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             {
                 { "favourite", n => { Favourite = n.GetBoolValue(); } },
                 { "path", n => { Path = n.GetStringValue(); } },
-                { "rating", n => { Rating = n.GetIntValue(); } },
             };
         }
         /// <summary>
@@ -65,7 +62,6 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("favourite", Favourite);
             writer.WriteStringValue("path", Path);
-            writer.WriteIntValue("rating", Rating);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

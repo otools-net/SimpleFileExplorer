@@ -32,7 +32,7 @@ public sealed record SearchAsk
     public PathFilter? Visible { get; init; }
 
     /// <summary>
-    /// The account whose favourites and ratings <c>fav:</c> and <c>rating:</c> read; null for nobody's (a visitor).
+    /// The account whose favourites <c>fav:</c> reads; null for nobody's (a visitor).
     /// </summary>
     public int? Account { get; init; }
 }

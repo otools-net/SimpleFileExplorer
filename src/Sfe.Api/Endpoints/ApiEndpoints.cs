@@ -7,6 +7,7 @@ using Otools.Net.Sfe.Api.Endpoints.ConnectionFiles;
 using Otools.Net.Sfe.Api.Endpoints.ConnectionSetup;
 using Otools.Net.Sfe.Api.Endpoints.ConnectionWrites;
 using Otools.Net.Sfe.Api.Endpoints.FileManagement;
+using Otools.Net.Sfe.Api.Endpoints.FileRating;
 using Otools.Net.Sfe.Api.Endpoints.FileTagging;
 using Otools.Net.Sfe.Api.Endpoints.FolderRights;
 using Otools.Net.Sfe.Api.Endpoints.Installing;
@@ -60,7 +61,8 @@ public static class ApiEndpoints
         api.MapHomeFolderEndpoints();
         api.MapFolderOrderEndpoints();
         api.MapRecentFileEndpoints();
-        api.MapFileMarkEndpoints();
+        api.MapFavouriteEndpoints();
+        api.MapRatingEndpoints();
         api.MapShareLinkEndpoints();
         api.MapSessionListEndpoints();
         api.MapSecondStepEndpoints();

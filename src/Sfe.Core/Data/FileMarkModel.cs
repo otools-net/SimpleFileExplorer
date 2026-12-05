@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Otools.Net.Sfe.Core.Data;
 
 /// <summary>
-/// The table of favourites and ratings in a library's database (<see cref="FileMark"/>). New since 2.1: an existing
+/// The table of each account's favourites in a library's database (<see cref="FileMark"/>). New since 2.1: an existing
 /// SQLite index gets it from <see cref="DatabaseSchema"/>.
 /// </summary>
 internal static class FileMarkModel
@@ -13,10 +13,10 @@ internal static class FileMarkModel
         modelBuilder.Entity<FileMark>(entity =>
         {
             entity.ToTable("FileMarks");
-            // One row per file and account; the searches of an account's marks (fav:, rating:) look a file's up.
+            // One row per file and favourite account; the search fav:yes looks a file's up.
             entity.HasKey(m => new { m.FileId, m.UserId });
-            // The account's favourites, for the dashboard and when an account goes.
-            entity.HasIndex(m => new { m.UserId, m.Favourite });
+            // An account's favourites, for when the account goes.
+            entity.HasIndex(m => m.UserId);
             entity
                 .HasOne(m => m.File)
                 .WithMany(f => f.Marks)

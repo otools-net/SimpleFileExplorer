@@ -54,6 +54,12 @@ public sealed class TrashEntry
     /// </summary>
     public string? DefaultTags { get; set; }
 
+    /// <summary>
+    /// The ratings of its files as JSON, by path inside the item (empty for the trashed file itself), given back by a
+    /// restore (<see cref="FileEntry.Rating"/>); null when none was rated.
+    /// </summary>
+    public string? Ratings { get; set; }
+
     /// <summary>The tags of its files, given back by a restore.</summary>
     public List<TrashTag> Tags { get; set; } = [];
 

@@ -17,6 +17,7 @@ files.extract | Tenant | False |  | File management | Extract archives | Extract
 files.compress | Tenant | False |  | File management | Compress | Compress files and folders you may download into a zip, with a password if you want one, saved in a folder you may change. | 14 | Write | Write
 tags.view | Tenant | True | Administrators,Users,Guests | Tags | See tags | See the tags of files, the tag list and the tag sidebar. | 0 | Read | Read
 tags.assign | Tenant | False | Administrators,Users | Tags | Tag files | Add tags to files and remove them, also on whole folders and searches. | 0 | Write | Read
+files.rate | Tenant | False | Administrators,Users | Tags | Rate files | Give files a rating of one to five stars. A file has one rating, which everyone in the space sees. | 20 | Write | Read
 tags.manage | Tenant | False | Administrators | Tags | Manage tags | Create, rename, colour and delete tags, and clear the tag history. | 0 | Write | -
 tags.folderDefaults | Tenant | False | Administrators,Users | Tags | Set folders' default tags | Give folders tags that every file put into them or their sub-folders gets, whether it is scanned, created, uploaded, copied or moved there. | 12 | Write | Read
 index.scan | Tenant | False | Administrators | Index | Scan | Start and stop scans of the space's library. | 0 | Write | Read
@@ -25,7 +26,7 @@ index.exclude | Tenant | False | Administrators | Index | Exclude folders | Keep
 tracking.duplicates | Tenant | False | Administrators | Duplicates & moves | See duplicates | List files with the same content. | 0 | Read | Read
 tracking.duplicatesRemove | Tenant | False | Administrators | Duplicates & moves | Remove duplicates | Remove a copy of a duplicate file, to the trash unless set otherwise. Its tags go to the copy kept. | 0 | Write | Write
 tracking.similar | Tenant | False | Administrators | Duplicates & moves | Find similar videos | Compare videos and list those that look alike. | 0 | Read | Read
-tracking.missing | Tenant | False | Administrators | Duplicates & moves | Find moved files | List tagged files that are no longer found, and relink or forget them. | 0 | Write | Read
+tracking.missing | Tenant | False | Administrators | Duplicates & moves | Find moved files | List tagged or rated files that are no longer found, and relink or forget them. | 0 | Write | Read
 trickplay.manage | Tenant | False | Administrators | Media | Manage trickplay | See the trickplay activity and start making trickplay. | 0 | Write | -
 tasks.view | Tenant | False | Administrators | Background tasks | See background tasks | See what is running, when tasks run next, and their history and logs. | 0 | Read | -
 tasks.run | Tenant | False | Administrators | Background tasks | Run background tasks | Start and cancel background tasks. | 0 | Write | -
@@ -52,7 +53,7 @@ account.quickLinks | Tenant | False | Administrators,Users | Account | Keep quic
 account.homeFolder | Tenant | False | Administrators,Users | Account | Use a home folder | Go to your home folder from the sidebar, and choose which folder it is. | 15 | Write | Read
 account.folderOrder | Tenant | False | Administrators,Users | Account | Keep an order per folder | Keep a folder listed in an order of its own, for example by date, whatever order the other folders are listed in. | 19 | Write | Read
 account.recentFiles | Tenant | False | Administrators,Users | Account | Keep recent files | See the files you opened lately on the dashboard; SFE remembers the last 50. | 16 | Write | Read
-account.marks | Tenant | False | Administrators,Users | Account | Keep favourites and ratings | Mark files as your favourites and give them from one to five stars, then find them again with a search. Each account has its own favourites and ratings. | 20 | Write | Read
+account.favourites | Tenant | False | Administrators,Users | Account | Keep favourites | Add files to your favourites and find them again with a search. Each account has its own favourites. | 20 | Write | Read
 system.apiDocs | Tenant | False | Administrators | Server | Read the API documentation | Open the API's documentation and try its routes. | 0 | Read | -
 server.settings | Server | False |  | Server | Change server settings | Change the settings of the whole server and the defaults of every space. | 0 | Write | -
 server.tenants | Server | False |  | Server | Manage spaces | Create, change and delete spaces, and manage the accounts and groups of every space. | 0 | Write | -

@@ -73,7 +73,7 @@ public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(op
     /// <summary>How far each connection's sync into the index is.</summary>
     public DbSet<RemoteIndexState> RemoteIndexes => Set<RemoteIndexState>();
 
-    /// <summary>The favourites and ratings of each account.</summary>
+    /// <summary>The favourites of each account.</summary>
     public DbSet<FileMark> FileMarks => Set<FileMark>();
 
     /// <summary>The saved sync jobs.</summary>
@@ -122,6 +122,9 @@ public class SfeDbContext(DbContextOptions<SfeDbContext> options) : DbContext(op
             entity.HasIndex(f => f.Duration);
             dialect.Pixels(entity.Property(f => f.Pixels));
             entity.HasIndex(f => f.Pixels);
+            // Search results sorted by rating; the rated files only, through the index (rating:4). An existing SQLite
+            // index gets the column and the index from DatabaseInitializer.
+            entity.HasIndex(f => f.Rating);
             entity
                 .HasOne(f => f.Directory)
                 .WithMany(d => d.Files)

@@ -6,6 +6,9 @@ namespace Otools.Net.Sfe.Core.Data;
 /// <summary>An indexed file of the library.</summary>
 public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
 {
+    /// <summary>The highest <see cref="Rating"/>.</summary>
+    public const int MaxRating = 5;
+
     /// <summary>The folder it is in.</summary>
     public int DirectoryId { get; set; }
 
@@ -49,11 +52,34 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
     /// </summary>
     public int? HealthFlags { get; set; }
 
+    /// <summary>
+    /// From 1 to <see cref="MaxRating"/> stars, one rating for everyone in the space; null when nobody rated it
+    /// (agents/docs/features/favourites-and-ratings.md).
+    /// </summary>
+    public int? Rating { get; set; }
+
     /// <summary>Its tags.</summary>
     public List<FileTag> TagLinks { get; set; } = [];
 
-    /// <summary>The favourites and ratings accounts gave it.</summary>
+    /// <summary>The accounts that count it among their favourites.</summary>
     public List<FileMark> Marks { get; set; } = [];
+
+    /// <inheritdoc/>
+    public static Expression<Func<FileEntry, int?>> SortRating { get; } = f => f.Rating;
+
+    /// <inheritdoc/>
+    public static Expression<Func<FileEntry, bool>> IsRated { get; } = f => f.Rating != null;
+
+    /// <inheritdoc/>
+    public static Expression<Func<FileEntry, bool>> RatedAs(SizeComparison comparison, int stars) =>
+        comparison switch
+        {
+            SizeComparison.LessThan => f => f.Rating != null && f.Rating < stars,
+            SizeComparison.LessThanOrEqual => f => f.Rating != null && f.Rating <= stars,
+            SizeComparison.GreaterThan => f => f.Rating > stars,
+            SizeComparison.GreaterThanOrEqual => f => f.Rating >= stars,
+            _ => f => f.Rating == stars,
+        };
 
     /// <summary>The search sorts by the name itself (the library's collation).</summary>
     public static Expression<Func<FileEntry, string?>> SortName { get; } = f => f.Name;
