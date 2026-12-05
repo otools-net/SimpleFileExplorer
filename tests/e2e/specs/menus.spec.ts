@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 import { closeMenu, expect, isSheetWidth, item, openFolder, quietScans, test } from '../fixtures/test';
 import { expectTapTargets } from '../fixtures/layout';
 import { expectMedianOpensWithin, menuBudget } from '../fixtures/timing';
-import { holdLikeIos } from '../fixtures/touch';
+import { holdLikeIos, tapWhenSettled, uncovered } from '../fixtures/touch';
 
 const menu = '.item-menu[role="menu"]';
 
@@ -234,13 +234,15 @@ test.describe('after a menu', () => {
         await openFolder(page, 'Many photos');
         await page.evaluate(() => window.scrollTo(0, 1500));
         const photo = item(page, 'Many photos/Photo 030.jpg');
-        await photo.scrollIntoViewIfNeeded();
-        await page.waitForTimeout(300);
-        await photo.locator('.select-box').tap();
+        await tapWhenSettled(page, photo.locator('.select-box'));
         await expect(photo).toHaveClass(/selected/);
+        // Its ⋮ in reach, the page at rest: in landscape the location strip, sliding in over the listing's top, lay
+        // over it, and Playwright's tap scrolled it into view (218 px, under load): the test's scroll, not the menu's.
+        const more = photo.locator('.item-menu-button');
+        await uncovered(more);
         const scrollY = await page.evaluate(() => window.scrollY);
 
-        await photo.locator('.item-menu-button').tap();
+        await more.tap();
         await expect(page.locator(menu)).toBeVisible();
         await closeMenu(page);
         await expect(page.locator(menu)).toHaveCount(0);
