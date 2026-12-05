@@ -138,18 +138,28 @@ pass. Checked by hand: `Resolve-DnsName` and `ping` of the name answered. Left: 
 Seen in Czkawka (MIT core), dupeGuru (GPL: behaviour only), WizTree. Code: `Core/Search/`, `Core/Indexing/`
 (`DirectoryIndexer`), `Connections/Previews/MediaSniffer.cs`, `Files/FileChanges/FileNames.cs`.
 
-- [ ] **QW5.1 Terms that need no new column.** `s:0` already finds empty files (check); add `empty:folder`?
+- [x] **QW5.1 Terms that need no new column.** `s:0` already finds empty files (check); add `empty:folder`?
   Only if folders are rows of the index (check `indexing`); `name:temp` = the temporary files list (`*.tmp`,
   `Thumbs.db`, `.DS_Store`, `desktop.ini`, `~$*`) as one term over names; `name:refused` = names other systems
   refuse (rules of `FileNames`) if expressible in SQL, else in the scan (QW5.2). Negatable; explained.
-- [ ] **QW5.2 Flags set during scans.** A small `HealthFlags` bit column on the index (migration + backfill on the
+- [x] **QW5.2 Flags set during scans.** A small `HealthFlags` bit column on the index (migration + backfill on the
   next scan, no forced rescan): content does not match the extension (`MediaSniffer` on the bytes already read),
   media that failed to read (ffprobe or image header failed: the scan already knows), refused names. Term
   `health:badext`, `health:broken`, `health:name`. One migration: never in the same batch as another.
-- [ ] **QW5.3 "Library health" page.** Under the tools (the duplicates' neighbour), a list of ready-made searches
+- [x] **QW5.3 "Library health" page.** Under the tools (the duplicates' neighbour), a list of ready-made searches
   with their counts (capped, computed on demand when the page opens, not per listing), each opening the search;
   "biggest files" = a search sorted by size. Selection → Trash uses the existing delete. Right: the search right
   (no new one). Docs with a screenshot; feature note `library-health.md`.
+
+Done 2026-12-05 ([library-health](../../features/library-health.md); migration `FileHealthFlags`): one prefix,
+`health:temp|badext|broken|name` (not `name:…`, which reads like a name search), negatable; empty files are `s:=0` (no
+term), empty folders none (the search lists files; rows don't prove a folder empty); `health:broken` from existing
+columns (width or duration 0 = the scan tried and failed), so old rows count at once; `Files.HealthFlags int?` (bit 1
+extension mismatch from the bytes the fingerprint reads, bit 2 a name refused by the portable rules; null = not checked
+yet, filled at the folder's next scan, reset by a rename); page `/health` (lazy, ⋮ menu after Dashboard, right
+`library.browse`, not under Administration so browse-only accounts reach it), counts one capped search at a time, Trash
+from the search's listing. Trap: hidden files, `Thumbs.db` and `desktop.ini` are not scanned by default, so
+`health:temp` finds `.tmp`, unfinished downloads and office lock files. Left: `SearchSqlTests` has no `health:` case.
 
 ## QW6. Command palette and shortcut sheet (E3) — S
 
@@ -194,7 +204,9 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   while two agents ran e2e); passes 3/3 alone: its wait for the task's end is too short under load.
 - [ ] **Marks follow restores and relinks** (QW3 left on purpose): a file restored from the trash or relinked
   as missing comes back without its favourite and rating, unlike its tags.
-- [ ] **Initial bundle over its warning** on `edge` before the epic (1.04 MB against 980 kB):
+- [ ] **`postgres-check/tests.sh` uses a fixed container name** and `docker rm -f` on it first: two sessions at once
+  kill each other's run. Give it a per-run name (agents used their own containers meanwhile).
+- [ ] **Initial bundle over its warning** on `edge` before the epic (1.04 MB against 980 kB; 1.07 MB after QW1–QW5):
   [bundle-size](../bundle-size.md) — find what grew, move it to a lazy chunk.
 
 ## Done
