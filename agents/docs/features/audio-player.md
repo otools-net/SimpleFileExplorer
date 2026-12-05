@@ -14,6 +14,8 @@ used by `library/viewer/viewer.component.html` and `formats/archive/archive-view
   volume and labels only it has.
 - Controls always show; times under the seek bar (not in the row). The row is an overflow row: the volume slider has
   priority -1 and no menu entry (it leaves first, alone); Play and Mute stay.
+- The volume slider is 32 px high on touch screens (`pointer: coarse`), as the Flash player's: 16 px failed the 24 px
+  tap target in landscape, the only phone width where it shows (it leaves first on a phone held upright).
 - Speed opens the app's context menu (`ContextMenu.toggle`, kind `overflow`) with `speedEntry`'s rates: a sheet on
   phones, no popup of its own as the video has.
 - Starts playing when shown (`play()` after the first render; refused autoplay leaves it paused). `finished` fires at

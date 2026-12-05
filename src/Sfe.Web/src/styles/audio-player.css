@@ -73,3 +73,9 @@
     accent-color: var(--accent);
     cursor: pointer;
 }
+/* A finger's size on touch screens, grabbed anywhere in its height: 16 px tall, it was under the 24 px of a target. */
+@media (pointer: coarse) {
+    .audio-volume {
+        height: 32px;
+    }
+}

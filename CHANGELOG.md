@@ -77,6 +77,8 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 - **The ⋮ menu fits a phone that is turned sideways.** The menu was taller than the screen, so its last entries, such
   as **Open on your phone…** and **Administration**, were out of reach. Now the menu scrolls inside itself.
+- **The audio player's volume slider is easier to drag with a finger.** On a touch screen, the slider was only 16
+  pixels high, so it was hard to grab. It now reacts to a touch anywhere in a height of 32 pixels.
 
 ## 2.0.0
 
