@@ -238,9 +238,11 @@ the sidebar shows no Home. Each account has its own, in each space; visitors wit
 
 ![Hearts on the favourites, and the empty heart of the photo under the mouse](../images/favourites-tiles.png)
 
-You can mark files as your favourites, and you can give them a rating of one to five stars. Each account has its own
-favourites and ratings, so the people who share a space don't see each other's. Visitors without an account have
-none (right `account.marks`).
+You can add files to your favourites, and you can give files a rating of one to five stars. Your favourites are your
+own: each account has its own, so the people who share a space don't see each other's favourites. Visitors without an
+account have no favourites (right `account.favourites`). A rating is different: a file has one rating, which everyone
+in the space sees. Anyone who can see a file sees its stars, and the people with the right `files.rate` can change
+them.
 
 - To add a file to your favourites, click the heart on its picture or on its row. The heart shows when the mouse is
   over the file, and it stays filled on your favourites. Click a filled heart to take the file out of your
@@ -248,16 +250,24 @@ none (right `account.marks`).
   [menu](managing-files.md#the-item-menu).
 - **Add to favourites** and **Remove from favourites** are in the menu of a file, and **Favourites** is in the
   selection bar when files are selected. Folders can't be favourites.
-- **Rating ▸** in the menu of a file gives it one to five stars, or **No rating**. In the [viewer](viewer.md#favourites-and-ratings),
-  the stars in its top bar and the keys 0 to 5 do the same.
+- **Rating ▸** in the menu of a file gives it one to five stars, or **No rating**. In the
+  [viewer](viewer.md#favourites-and-ratings), the stars in its top bar and the keys 0 to 5 do the same. When you
+  change the rating of a file, you change it for everyone in the space.
 - **Favourites**, under Home in the sidebar, searches the whole library for your favourites. The
   [dashboard](#dashboard) has a **Favourites** card too.
 - The search finds them: `fav:yes` finds your favourites, `rating:4` the files with four stars, `rating:>=4` those
-  with four or five, and `rating:none` the files that you didn't rate. A `-` before these terms finds the other files
-  ([search syntax](../reference/search-syntax.md#favourites-and-ratings)).
-- A file keeps its heart and its stars when you rename it or move it in SFE. When the file is deleted, or when a
-  scan no longer finds it, its heart and its stars go with it.
-- Only the files of the library can be marked, not the files of a [connection](../administration/connections.md).
+  with four or five, and `rating:none` the files that have no rating. A `-` before these terms finds the other files
+  ([search syntax](../reference/search-syntax.md#favourites-and-ratings)). A search can also be sorted by
+  **Rating** ([search](search.md)).
+- A file keeps its heart and its stars when you rename it or move it in SFE.
+- A file keeps its rating as long as it would keep its tags. If a scan no longer finds a rated file, because the
+  file was moved or renamed outside SFE, SFE keeps the rating and gives it back when it finds the file again
+  ([Moved files](../administration/duplicates-and-moves.md#moved-files)). A file that you restore from the trash gets
+  its rating back. When you remove a duplicate, the copy that you keep gets the rating of the removed copy, if the
+  kept copy has no rating of its own.
+- A file loses its heart when it is deleted, or when a scan no longer finds it.
+- Only the files of the library can have a heart or stars, not the files of a
+  [connection](../administration/connections.md).
 
 ## Folder pictures
 

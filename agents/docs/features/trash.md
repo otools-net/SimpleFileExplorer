@@ -16,8 +16,8 @@ Code: `src/Sfe.Core/Files/TrashBin/Trash.cs`, `FileTree.cs`, `FileOperations.Del
   back on restore (`PutBackAsync`, dropping principals gone meanwhile): no stale rule applies to a new folder of that
   name meanwhile. Its **default tags** do the same through `TrashEntries.DefaultTags`
   ([default-tags.md](default-tags.md)).
-- **Tags** of trashed files go to `TrashTags` (path inside the item); index rows are deleted, **not** recorded as
-  missing files.
+- **Tags** of trashed files go to `TrashTags` (path inside the item), their **ratings** to `TrashEntries.Ratings`
+  (JSON, path inside the item → stars); index rows are deleted, **not** recorded as missing files.
 
 ## How it works
 

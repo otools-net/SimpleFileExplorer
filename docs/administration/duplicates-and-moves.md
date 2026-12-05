@@ -16,10 +16,11 @@ Groups of indexed files with the same size and fingerprint, biggest first, with 
 - The fingerprint (read by scans, [Scanning › Indexing](scanning.md#indexing)) covers the first and the last megabyte
   and the size, so large files differing only in between can show up; files indexed without one are not compared.
 - **Remove** moves a copy to the [trash](file-management.md#trash) and adds its tags to the copy you keep (right
-  `tracking.duplicatesRemove`); **Undo** in the message puts it back, and so does **Restore** on the trash page, with
-  its own tags. SFE first compares the two files byte for byte and refuses two paths to the same file (folder link,
-  junction, hard link), so an identical copy always remains. When the space deletes permanently
-  (`Files:DeletePermanently`), the copy is deleted for good instead, and the confirmation says so.
+  `tracking.duplicatesRemove`). If the copy you keep has no [rating](../user-guide/browsing.md#favourites-and-ratings),
+  it also gets the rating of the removed copy. **Undo** in the message puts the copy back, and so does **Restore** on
+  the trash page, with its own tags and rating. SFE first compares the two files byte for byte and refuses two paths
+  to the same file (folder link, junction, hard link), so an identical copy always remains. When the space deletes
+  permanently (`Files:DeletePermanently`), the copy is deleted for good instead, and the confirmation says so.
 
 ## Similar videos
 
@@ -41,8 +42,10 @@ Videos showing the same pictures in other files (another resolution, bitrate or 
 
 ![Moved files](../images/admin-tracking-missing.png)
 
-Tagged files a scan no longer found (moved, renamed, or on a drive that was unplugged), right `tracking.missing`.
-Instead of losing their tags, they are kept as *missing*.
+Tagged or rated files that a scan no longer found (moved, renamed, or on a drive that was unplugged), right
+`tracking.missing`. Instead of losing their tags and their [rating](../user-guide/browsing.md#favourites-and-ratings),
+they are kept as *missing*. When a missing file gets its tags back, it also gets its rating back, unless the file
+that it is relinked to already has a rating.
 
 - After each scan, a missing file with exactly one likely new place (same size and fingerprint, indexed after it; same
   name wins ties) gets its tags back there, with its thumbnail and trickplay. An identical copy indexed at the same

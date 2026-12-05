@@ -39,9 +39,12 @@ to the earlier version by installing it again.
 - **Quick links can hold searches.** The update adds four empty columns to the `QuickLinks` table (on SQLite, SFE
   adds them at start). The quick links that you have stay as they are. A browser tab that still shows the earlier
   version shows a saved search as a link to the folder that the search looks in, until you reload it.
-- **Favourites and ratings get a table** (`FileMarks`, in each space's database, added by the update's migration;
-  on SQLite at start), and the Administrators and Users groups of every space get the new right `account.marks`
-  once. Nothing else changes until an account marks a file.
+- **Favourites and ratings.** The update's migration adds a table for each account's favourites (`FileMarks`) to
+  each space's database, and an empty column for the rating of each file (`Rating`, with its index) to the `Files`
+  table. It also adds an empty column to `MissingFiles` and `TrashEntries`, so that a rating lasts as long as tags
+  do. On SQLite, SFE adds them at start. Creating the index can take a moment on a large library. The Administrators
+  and Users groups of every space get the new rights `account.favourites` and `files.rate` once. Nothing else
+  changes until an account adds a favourite or rates a file.
 - **Scans check the health of files.** The update adds an empty column, `HealthFlags`, to the `Files` table of
   every space (on SQLite, SFE adds it at start). Scans fill it as they go: they check each file's name, and the first
   bytes of its content when the file is a picture, a video or an audio file. A file that is already in the index gets

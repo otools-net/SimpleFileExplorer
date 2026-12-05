@@ -27,7 +27,7 @@ Search only finds indexed files: **Scan this folder** in the ⋮ menu brings the
 | `*holiday 2020` | match the whole path instead of the file name |
 | `t:beach`, `t:"science fiction"` | tagged with it, or with a tag inheriting from it |
 | `special:untagged` | files without tags |
-| `fav:yes`, `rating:4`, `rating:>=4`, `rating:none` | your [favourites](browsing.md#favourites-and-ratings), the files you gave 4 stars, 4 stars or more, no rating |
+| `fav:yes`, `rating:4`, `rating:>=4`, `rating:none` | your [favourites](browsing.md#favourites-and-ratings), the files rated 4 stars, 4 stars or more, no rating |
 | `health:temp`, `health:broken`, `health:badext`, `health:name`, `s:=0` | temporary and junk files, media that can't be read, content that doesn't match its extension, names that other systems refuse, empty files ([Library health](library-health.md)) |
 | `-t:work`, `-e:jpg` | a `-` before any term finds the files that term doesn't |
 
@@ -56,12 +56,14 @@ administrator can remove the button for everyone ([Interface › Search](../admi
 - The count of matches shows in small grey numbers at the end of the box (`10,000+` beyond 10,000); hover it for the
   words. It disappears while you change the query, until the new results are in.
 - Results are grouped by folder (sort **Path**) unless you pick another sort: name, date modified, size, type,
-  **Duration** or **Resolution** (width × height, the number of pixels), in either direction. Name and type sorts use
-  the database order, not the natural number order used when browsing.
-- Sorted by duration or resolution, the files whose value is known come first, in the order you chose (shortest or
-  longest first, smallest or largest first), then every other file (photos for a duration, documents, files a scan
-  hasn't read yet) by path. These two sorts, like Path, are only offered for searches: a folder lists its files from
-  disk, where durations and resolutions are not known. To sort the videos of a folder (and of its sub-folders) by
+  **Duration**, **Resolution** (width × height, the number of pixels) or **Rating** (the stars of the
+  [rating](browsing.md#favourites-and-ratings)), in either direction. Name and type sorts use the database order, not
+  the natural number order used when browsing.
+- Sorted by duration, resolution or rating, the files whose value is known come first, in the order you chose
+  (shortest or longest first, smallest or largest first, fewest or most stars first), then every other file (photos
+  for a duration, documents, files a scan hasn't read yet, files without a rating) by path. These three sorts, like
+  Path, are only offered for searches: a folder lists its files from disk, where durations, resolutions and ratings
+  are not known. To sort the videos of a folder (and of its sub-folders) by
   length, search `type:video` in it.
 - Pressing Enter on the search already shown keeps the results and your place.
 - Files with a hidden tag, like **Archived**, only show up when the search names that tag (or a parent of it).

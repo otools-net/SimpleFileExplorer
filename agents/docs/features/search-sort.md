@@ -13,6 +13,8 @@ client `library/library-route.ts` (`currentSort`, `SEARCH_SORTS`). Tests: `Searc
 - `Duration`/`Resolution` (search only, like `Path`: `SEARCH_SORTS`; browse falls back to name) read two parts
   (`FileSearchService.ReadAsync`): files with a value `> 0` by it (`IX_Files_Duration`, `IX_Files_Pixels`), then the
   rest by ascending path in both directions; their cursor is `/{path}` (empty value) once in the second part.
+- `Rating` (search only) reads two parts as these two do: rated files first (`IX_Files_Rating`, read through
+  `ISearchableFile.SortRating`), unrated by path; a connection's search keeps the path order (no ratings there).
 - `Files.Pixels` = Width × Height is a **virtual computed column** (EF never writes it, SQL Server
   `CAST(... AS bigint)`).
 - The match count (`Take(10001).Count`) is unordered on purpose: EF's `RowLimitingOperationWithoutOrderByWarning` is

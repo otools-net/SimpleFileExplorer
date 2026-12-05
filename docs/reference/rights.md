@@ -32,6 +32,7 @@ Each right is of one of two kinds (column **Kind**):
 | `files.deletePermanently` | delete for good (Shift+Delete), empty the [trash](../administration/file-management.md#trash) | Write (files) | no | none |
 | `tags.view` | see tags, the tag sidebar | Read | yes | all |
 | `tags.assign` | tag files, folders and searches | Write | no | Administrators, Users |
+| `files.rate` | give files a [rating](../user-guide/browsing.md#favourites-and-ratings), the same for everyone in the space (seeing a rating needs no right) | Write | no | Administrators, Users |
 | `tags.manage` | create, edit, delete tags; clear the tag history | Write | no | Administrators |
 | `tags.folderDefaults` | set the default tags of folders (files put there get them) | Write | no | Administrators, Users |
 | `index.scan`, `index.remove` | scan; remove folders from the index | Write | no | Administrators |
@@ -51,7 +52,7 @@ Each right is of one of two kinds (column **Kind**):
 | `account.quickLinks` | own [quick links](../user-guide/browsing.md#quick-links) in the sidebar | Write | no | Administrators, Users |
 | `account.recentFiles` | the dashboard's [Recent files](../user-guide/browsing.md#dashboard): the files one opened lately are recorded | Write | no | Administrators, Users |
 | `account.homeFolder` | the sidebar's [Home](../user-guide/browsing.md#home-folder), and choosing one's home folder | Write | no | Administrators, Users |
-| `account.marks` | own [favourites and ratings](../user-guide/browsing.md#favourites-and-ratings) of files, and the searches `fav:` and `rating:` | Write | no | Administrators, Users |
+| `account.favourites` | own [favourites](../user-guide/browsing.md#favourites-and-ratings) among the files, and the search `fav:` | Write | no | Administrators, Users |
 | `account.folderOrder` | keeping a folder listed in [an order of its own](../user-guide/browsing.md#an-order-per-folder) | Write | no | Administrators, Users |
 | `account.tokens` | own personal access tokens, for programs calling the [API](api.md) as the account | Write | no | Administrators |
 | `access.tokens` | the access tokens of the space's accounts: see and revoke them | Write | no | Administrators |
