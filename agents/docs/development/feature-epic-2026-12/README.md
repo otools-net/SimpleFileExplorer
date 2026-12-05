@@ -57,11 +57,13 @@ the same as B7's "audio cover art" and is done there, not twice.
 
 ### Sessions with a coordinator and sub-agents
 
-- At most **2 sub-agents** at a time, a fresh one per feature (or per step when a feature is large). Each works in
+- At most **3 sub-agents** at a time (owner, 2026-12-05; 2 before), a fresh one per feature (or per step when a
+  feature is large). Each works in
   its own worktree: `git worktree add -b epic-<x> <tmp>/sfe-wt-<x> edge`, commits there as `dev@otools.net` with
   `claude: <summary>` messages, and never edits this folder, `AGENTS.md` or the indexes the coordinator owns.
-- **Never two schema changes at once**: a batch holds at most one step that adds a migration, so the EF model
-  snapshots don't clash. Two client-heavy steps in one batch must not touch the same component.
+- **Never two schema changes to one database at once**: the index database (`SfeDbContext`, per space) and the
+  accounts database (`AccessDbContext`) have their own migrations and snapshots, so a batch may hold one step of each,
+  never two of the same. Two client-heavy steps in one batch must not touch the same component.
 - An agent runs its own tests on its branch (`node agents/tools/tests/run.mjs`; runs share 2 slots machine-wide)
   and ends with a report: commits, checklist items done and left, traps, lines for this plan.
 - **Clean room:** an agent's prompt carries the step's functional description from this folder and the line
@@ -73,6 +75,52 @@ the same as B7's "audio cover art" and is done there, not twice.
   to: the other agent may be using WSL or Docker, and shutting WSL down under a running Docker Desktop crashes its
   WSL integration (2026-12-04). The coordinator shuts both down when the batch is integrated.
 - Nothing is pushed unless the owner asks.
+
+## Order of work after the quick wins
+
+Owner, 2026-12-05: after QW3.6 and the fixes found, every item left in the research is worked, the coordinator
+writing no code. The queue below is taken from the top; a line starts when its "after" lines are done, its database
+is free and an agent slot is free. "DB": the database a step changes (**index** = `SfeDbContext`, **accounts** =
+`AccessDbContext`, **–** none).
+
+| # | Step(s) | File | DB | After / owner |
+|---|---|---|---|---|
+| 0 | QW3.6 favourites that last | 01 | index | QW3.5 |
+| 0 | Fixes: initial bundle back under its warning | 01 | – | |
+| 0 | Fixes: e2e flakes, `postgres-check/run.sh`, `NG0750` | 01 | – | |
+| 1 | A1.0–A1.5 public shares (one agent per step) | 02 | accounts | fixes |
+| 1 | F1.0–F1.4 WebDAV server (one agent per step) | 03 | – | fixes |
+| 1 | E1 folder tree | 05 | – | fixes |
+| 2 | B1.1–B1.5 photo metadata | 04 | index | QW3.6 |
+| 2 | F2 OIDC and proxy sign-in | 03 | accounts | A1 |
+| 2 | E7 PWA and share target | 05 | – | |
+| 3 | E2 details panel | 05 | – | B1 |
+| 3 | B2 timeline, B4 on this day | 04 | index | B1 |
+| 3 | A2 file drop | 02 | accounts | A1 |
+| 3 | E8 phone backup docs | 03 | – | F1 |
+| 4 | C1 watched state and resume | 07 | index | |
+| 4 | B7.1–B7.7 formats (HEIC first) | 06 | – | B1.1 for RAW |
+| 4 | F3 passkeys | 03 | accounts | F2 |
+| 5 | B5 similar pictures | 06 | index | |
+| 5 | C2 music (C2.1–C2.3) | 07 | index | |
+| 5 | C4 comics, C5 OPDS, C6.1 casting | 07 | – | C1 for C4's progress |
+| 5 | D1 filter panel and autocomplete | 08 | – | |
+| 6 | A3 collections | 02 | index | A1 |
+| 6 | F5 quotas, F7 webhooks | 03 | accounts | |
+| 6 | E5 justified grid, E6 rubber band, E10 branding | 05 | – | |
+| 7 | A5.1 descriptions, A6 activity | 02 | index | |
+| 7 | F8 health and metrics, F6.1 S3, F6.3 OneDrive | 03 | – | |
+| 7 | C3 tracks, chapters, markers | 07 | index (markers) | |
+| 8 | D5 treemap, D7 XMP sidecars | 08 | index | B1 for D7 |
+| 8 | F4 LDAP | 03 | accounts | F2 |
+| 8 | E4 two panes, E11 accessibility, E12 statistics | 05 | – / index (E12) | |
+| 9 | D6 workflows | 08 | accounts or index | F7 |
+| 9 | D3 full-text search | 08 | – (Lucene in the work folder) | |
+| 9 | B3 map | 04 | index | B1, owner's map data |
+| 10 | G1 integrity, G2 offline drives | 09 | index | |
+| – | B6 local ML | 10 | | **owner's new go** (last, undecided) |
+| – | E9 second language | 10 | | **owner names the language** |
+| – | A5.2 comments, C2.4 Subsonic, C6.2 DLNA, F6.2 SMB | 02, 07, 03 | | **owner's answer** |
 
 ## Progress
 
