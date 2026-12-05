@@ -3,7 +3,7 @@ import { phrase, Segment, slot, term } from './search-segments';
 /* The notes on terms of a search that don't do what they may seem to (see search-query.ts). */
 
 /** A term the parser leaves out, or reads as text, with examples of what works. */
-export type IgnoredTerm = 'tag' | 'size' | 'type' | 'duration' | 'resolution' | 'extension' | 'mark';
+export type IgnoredTerm = 'tag' | 'size' | 'type' | 'duration' | 'resolution' | 'extension' | 'mark' | 'health';
 
 /** The note saying why a typed term was left out or read as text, with examples that work. */
 export function ignoredNote(kind: IgnoredTerm, token: string, negated: boolean): Segment[] {
@@ -55,6 +55,18 @@ or ${slot('c')}:c:).`,
                     a: term('fav:yes', 'tag'),
                     b: term('rating:>=4', 'size'),
                     c: term('rating:none', 'size'),
+                },
+            );
+        case 'health':
+            return phrase(
+                $localize`${slot('typed')}:typed: is ignored (try ${slot('a')}:a:, ${slot('b')}:b:, ${slot('c')}:c: \
+or ${slot('d')}:d:).`,
+                {
+                    typed: term(token, 'extension', negated),
+                    a: term('health:temp', 'extension'),
+                    b: term('health:broken', 'extension'),
+                    c: term('health:badext', 'extension'),
+                    d: term('health:name', 'extension'),
                 },
             );
     }

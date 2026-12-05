@@ -34,6 +34,11 @@ export const routes: Routes = [
         path: 'dashboard',
         loadComponent: () => import('./dashboard/dashboard-page.component').then((m) => m.DashboardPageComponent),
     },
+    // Library health: ready-made searches for what needs tidying, with their counts.
+    {
+        path: 'health',
+        loadComponent: () => import('./health/health-page.component').then((m) => m.HealthPageComponent),
+    },
     { path: 'connections', canActivate: [connectionsLanding], children: [] },
     // Its earlier address, still in bookmarks.
     { path: 'config', redirectTo: 'admin' },

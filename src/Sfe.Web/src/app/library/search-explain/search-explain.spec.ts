@@ -82,9 +82,29 @@ describe('search explanation (mirrors SearchQuery.Parse)', () => {
             '[fav:maybe] is ignored (try [fav:yes], [rating:>=4] or [rating:none]).',
             '[rating:9] is ignored (try [fav:yes], [rating:>=4] or [rating:none]).',
         ]);
-        expect(explain('fav:yes', '').notes.map(words)).toContain(
-            'Each account has its own favourites and ratings.',
+        expect(explain('fav:yes', '').notes.map(words)).toContain('Each account has its own favourites and ratings.');
+    });
+
+    it('reads the library’s health terms, negated or not, and ignores unknown ones', () => {
+        const sentence = (query: string) => words(explain(query, '').sentence);
+
+        expect(sentence('health:temp')).toBe('Finds files in the whole library that are [temporary or junk files].');
+        expect(sentence('-HEALTH:Broken')).toBe(
+            "Finds files in the whole library that are NOT [photos, videos or audio files that a scan couldn't read].",
         );
+        expect(sentence('health:badext e:jpg')).toBe(
+            "Finds files in the whole library that are [files whose content doesn't match their extension] AND " +
+                'with the extension [.jpg].',
+        );
+        expect(sentence('health:good holiday')).toBe('Finds files in the whole library with [holiday] in their name.');
+        expect(parseQuery('health:good').notes.map(words)).toEqual([
+            '[health:good] is ignored (try [health:temp], [health:broken], [health:badext] or [health:name]).',
+        ]);
+        expect(explain('health:name', '').notes.map(words)).toContain(
+            'Scans check the names and the content of files. ' +
+                "A file that no scan has checked since SFE was updated isn't found yet.",
+        );
+        expect(explain('health:temp', '').notes).toEqual([]);
     });
 
     it('reads types of file, grouped like extensions, and ignores unknown ones', () => {

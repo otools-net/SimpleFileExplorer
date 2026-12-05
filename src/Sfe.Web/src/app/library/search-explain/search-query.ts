@@ -1,5 +1,6 @@
 import { icu } from '../../core/i18n/icu';
 import { extensionNote, ignoredNote } from './search-notes';
+import { HealthClause, readHealth } from './search-health';
 import { MarkClause, readMark } from './search-marks';
 import { phrase, Segment, slot, term } from './search-segments';
 
@@ -52,7 +53,9 @@ export type Clause =
     | { kind: 'tag'; name: string; negated: boolean; token: string }
     | { kind: 'untagged'; negated: boolean; token: string }
     /** `fav:` and `rating:`: the account's favourites and ratings (search-marks.ts). */
-    | MarkClause;
+    | MarkClause
+    /** `health:`: temporary files, unreadable media, content or names that are wrong (search-health.ts). */
+    | HealthClause;
 
 export interface Group {
     clauses: Clause[];
@@ -131,7 +134,10 @@ function parseGroup(group: string, fullPath: boolean, notes: Segment[][]): Group
     for (const token of splitOutsideQuotes(group, ' ')) {
         const negated = token[0] === '-';
         const body = negated ? token.slice(1) : token;
-        const tag = parseTag(body, negated, token) ?? readMark(body, token, negated, notes);
+        const tag =
+            parseTag(body, negated, token) ??
+            readMark(body, token, negated, notes) ??
+            readHealth(body, token, negated, notes);
         if (tag) {
             if (tag !== 'ignored') clauses.push(tag);
             continue;

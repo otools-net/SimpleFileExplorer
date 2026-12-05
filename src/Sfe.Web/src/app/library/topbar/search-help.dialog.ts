@@ -78,6 +78,19 @@ whole search.`,
         ],
     },
     {
+        title: $localize`Library health`,
+        rows: [
+            { examples: ['health:temp'], meaning: $localize`Temporary and junk files, such as Thumbs.db.` },
+            {
+                examples: ['health:broken'],
+                meaning: $localize`Photos, videos and audio files that a scan couldn't read.`,
+            },
+            { examples: ['health:badext'], meaning: $localize`Files whose content doesn't match their extension.` },
+            { examples: ['health:name'], meaning: $localize`Names that Windows or other systems refuse.` },
+            { examples: ['s:=0'], meaning: $localize`Empty files.` },
+        ],
+    },
+    {
         title: $localize`Leaving out`,
         rows: [
             {

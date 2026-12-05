@@ -227,21 +227,22 @@ describe('MainMenuComponent', () => {
         expect(element.querySelector<HTMLElement>('#menu')!.hidden).toBe(true);
     });
 
-    it('offers the scans, the dashboard, the administration page, the help, full screen and signing out', async () => {
+    it('offers the scans, the dashboard, library health, administration, help, full screen, sign out', async () => {
         await create();
 
         expect(
             [...element.querySelectorAll('[role=menuitem]')].map((e) => e.textContent!.trim().split(/\s+/)[0]),
-        ).toEqual(['admin', 'Scan', 'Remove', 'Dashboard', 'Administration', 'Help', 'Full', 'Sign']);
+        ).toEqual(['admin', 'Scan', 'Remove', 'Dashboard', 'Library', 'Administration', 'Help', 'Full', 'Sign']);
         expect(element.querySelector('.menu-account')!.textContent).toContain('admin');
         expect(element.querySelector('.menu-account small')!.textContent).toBe('Library');
     });
 
-    it('offers a visitor without an account only the dashboard, the help, full screen and signing in', async () => {
+    it('offers a visitor only the dashboard, library health, the help, full screen and signing in', async () => {
         await create({ rights: [Rights.browse, Rights.viewFiles, Rights.viewTags], user: null, tenants: [] });
 
         expect([...element.querySelectorAll('[role=menuitem]')].map((e) => e.textContent!.trim())).toEqual([
             'Dashboard',
+            'Library health',
             'Help',
             'Full screen',
             'Sign in',
@@ -276,7 +277,7 @@ describe('MainMenuComponent', () => {
 
         expect(api.switchTenant).toHaveBeenCalledWith('films');
         expect(assign).toHaveBeenCalledWith(document.baseURI);
-        expect(entry('Library')).toBeUndefined();
+        expect(entry('Library')?.textContent?.trim()).toBe('Library health');
         vi.restoreAllMocks();
     });
 

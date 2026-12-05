@@ -1,0 +1,70 @@
+@if (problem(); as problem) {
+    <sfe-empty-state icon="close" heading="The server is not reachable" i18n-heading [text]="problem" />
+} @else if (loaded()) {
+    <header class="topbar dashboard-topbar">
+        <a class="brand" routerLink="/" title="Go to the top of the library." i18n-title>
+            <svg sfeIcon="folder"></svg>
+            <span translate="no">SFE</span>
+        </a>
+        <h1 class="dashboard-title" i18n>Library health</h1>
+        <div class="actions">
+            <a
+                class="button dashboard-files"
+                routerLink="/"
+                title="Browse the files of the library, from the top."
+                i18n-title
+            >
+                <svg sfeIcon="folder"></svg><span i18n="the button opening the library's listing">Files</span>
+            </a>
+        </div>
+    </header>
+    <main class="health">
+        @if (canSearch()) {
+            <p class="health-intro" i18n
+                >These searches find files that often need tidying. Open one to see its files: there you can select them
+                and move them to the trash, or rename them. The numbers come from the index, so a scan brings them up to
+                date.</p
+            >
+            <ul class="health-checks">
+                @for (row of rows; track row.check.id) {
+                    <li class="health-check" [attr.data-check]="row.check.id">
+                        <a class="health-check-link" routerLink="/" [queryParams]="row.params">
+                            <span class="health-check-title">{{ row.check.title }}</span>
+                            @if (row.count(); as count) {
+                                @if (count === 'failed') {
+                                    <span class="health-count failed" i18n>Not counted</span>
+                                } @else {
+                                    <span class="health-count" [class.none]="!count.count" [title]="countTitle(count)">
+                                        {{ countText(count) }}
+                                    </span>
+                                }
+                            } @else {
+                                <span class="health-count pending" aria-hidden="true">…</span>
+                            }
+                        </a>
+                        <p class="health-check-description">
+                            {{ row.check.description }}
+                            <code translate="no">{{ row.check.query }}</code>
+                        </p>
+                    </li>
+                }
+            </ul>
+            @if (canSeeDuplicates()) {
+                <p class="health-intro" i18n
+                    >Identical files are listed by
+                    <a routerLink="/admin" [queryParams]="{ section: 'tracking', page: 'duplicates' }"
+                        >Administration › Duplicates &amp; moves</a
+                    >, which can also remove the extra copies.</p
+                >
+            }
+        } @else {
+            <sfe-empty-state
+                icon="search"
+                heading="You can't search this space"
+                i18n-heading
+                text="Library health is made of searches, and your account isn't allowed to search."
+                i18n-text
+            />
+        }
+    </main>
+}

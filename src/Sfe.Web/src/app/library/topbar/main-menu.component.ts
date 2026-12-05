@@ -49,6 +49,7 @@ export class MainMenuComponent {
 
     protected readonly isOpen = computed(() => this.popovers.open() === 'menu');
     protected readonly canScan = computed(() => this.configService.rights().has(Rights.scan));
+    protected readonly canSearch = computed(() => this.configService.rights().has(Rights.browse));
     protected readonly canRemove = computed(() => this.configService.rights().has(Rights.removeFromIndex));
     protected readonly canExclude = computed(() => {
         const listing = this.store.listing();
