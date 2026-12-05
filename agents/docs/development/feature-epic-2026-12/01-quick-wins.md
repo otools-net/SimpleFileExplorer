@@ -168,7 +168,8 @@ again; a duplicate removal gives the kept copy the union of favourites; a delete
 start; single-item answers carry tags, rating and favourite (`ItemIndex`); texts say **My favourites**, and "missing
 files" means files with tags, a rating or favourites. Traps: two `[AsParameters]` records sharing a property name
 break every route at start; writing the OpenAPI baseline on Windows turns `
-` into `
+` into `
+
 ` in raw-string
 descriptions (restore and edit by hand). NG0750 (e2e): a `@defer (on immediate)` chunk still loading when a test
 navigates; the e2e guard forgives it when the page navigates within a second.
@@ -293,8 +294,14 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   trap on exit, INT and TERM; a taken name stops the run. Left: `postgres-check/run.sh` still uses a fixed
   `sfe-postgres-check-<v>` and removes it first.
 - [ ] **`postgres-check/run.sh`** still uses a fixed container name and removes it first (as `tests.sh` did).
-- [ ] **Initial bundle over its warning** on `edge` before the epic (1.04 MB against 980 kB; about 1.08 MB after QW1–QW6):
+- [x] **Initial bundle over its warning** on `edge` before the epic (1.04 MB against 980 kB; about 1.08 MB after QW1–QW6):
   [bundle-size](../bundle-size.md) — find what grew, move it to a lazy chunk.
+  Fixed 2026-12-06 (`740f0262`…`8a908776`): 952 kB raw / 242 kB gzip in 33 files (was 1079 / 271 / 39); reader and
+  editor styles as lazy bundles (`LazyStyles`), the video player, selection bar, operations panel, search syntax
+  dialog and extract dialog deferred; budget left at 980 kB (28 kB of room). Traps: a style partial linked later
+  changes the cascade (`css-overlap.mjs`); jsdom never fires a stylesheet's `load` (`testing/setup.ts` does); never
+  junction `node_modules` into a worktree where e2e builds. Biggest left: intl-messageformat 43 kB, search
+  explanation 23 kB, the ⋮ menu 17 kB + admin sections 11 kB.
 
 - [ ] **Remove from index counts tagged files only** (`taggedFiles`): files with a rating or favourites are kept as
   missing too since QW3.5–3.6; the dialog's count and wording should say so.
