@@ -9,6 +9,9 @@ const TYPING =
 /** Where Ctrl+K belongs to an editor (CodeMirror, the picture editor's text). A one-line field leaves it to SFE. */
 const EDITING = 'textarea, [contenteditable]:not([contenteditable="false"]), .cm-editor';
 
+/** How long after the start the chunk of the sheet and the palette is fetched. */
+const WARM_DELAY_MS = 3000;
+
 /** A Mac, whose palette key is ⌘K (Ctrl+K deletes to the end of the line in its text fields). */
 export const isMac = (): boolean => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
@@ -20,6 +23,15 @@ export const isMac = (): boolean => /Mac|iPhone|iPad/.test(navigator.platform ||
 export class Shortcuts {
     readonly sheet = signal(false);
     readonly palette = signal(false);
+    /**
+     * True a few seconds after the start: their chunk is fetched then. A `when` trigger rather than `on idle`, whose
+     * code would add 2.5 kB to the first download.
+     */
+    readonly warm = signal(false);
+
+    constructor() {
+        setTimeout(() => this.warm.set(true), WARM_DELAY_MS);
+    }
 
     openSheet(): void {
         this.palette.set(false);

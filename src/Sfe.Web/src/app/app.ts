@@ -38,8 +38,8 @@ const OWN_UNDO =
         <router-outlet />
         <sfe-toasts />
         <sfe-context-menu />
-        <!-- One chunk for both, loaded when the first of them opens. -->
-        @defer (when shortcuts.sheet() || shortcuts.palette()) {
+        <!-- One chunk for both, fetched soon after the start (Shortcuts.warm): the first Ctrl+K opens at once. -->
+        @defer (when shortcuts.sheet() || shortcuts.palette(); prefetch when shortcuts.warm()) {
             @if (shortcuts.sheet()) {
                 <sfe-key-sheet />
             }
