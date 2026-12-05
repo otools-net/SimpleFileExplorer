@@ -74,5 +74,8 @@ export class ListingDialogsComponent {
     constructor() {
         // The picture editor's styles come with its code, rather than with the first page.
         void inject(LazyStyles).load('editor');
+        // The viewer's video player is deferred there (a chunk of its own): fetched now, with these, so that the
+        // first video opened shows its player as fast as when it came with the page.
+        void import('../player/video-player.component');
     }
 }

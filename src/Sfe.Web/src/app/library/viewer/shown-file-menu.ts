@@ -2,7 +2,7 @@ import { computed, Signal } from '@angular/core';
 import { LibraryItem } from '../../core/models/models';
 import { MenuEntry, MenuTarget } from '../../menus/context-menu';
 import type { AudioPlayerComponent } from '../../player/audio-player.component';
-import { VideoPlayerComponent } from '../../player/video-player.component';
+import type { VideoPlayerComponent } from '../../player/video-player.component';
 import { ViewerMenu } from './viewer-menu';
 
 /** What the menu of the file shown reads of the viewer (`ViewerComponent`), and what its entries run there. */

@@ -1,7 +1,7 @@
 import { effect, Signal, untracked } from '@angular/core';
 import { Urls } from '../../core/config.service';
 import { LibraryItem } from '../../core/models/models';
-import { VideoPlayerComponent } from '../../player/video-player.component';
+import type { VideoPlayerComponent } from '../../player/video-player.component';
 import { TrickplayMarksService } from '../../trickplay/trickplay-marks.service';
 
 /**

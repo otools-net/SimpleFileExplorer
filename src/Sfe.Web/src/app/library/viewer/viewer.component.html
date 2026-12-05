@@ -128,18 +128,22 @@
                         }
                     }
                     @case ('video') {
-                        <sfe-video-player
-                            [src]="config.links.file(shown.path)"
-                            [name]="shown.name"
-                            [poster]="config.links.thumbnail(shown.path)"
-                            [seekStep]="config.config()?.seekSeconds ?? 10"
-                            [startAt]="resumeAt()"
-                            [loop]="!slideshow.on() && (config.config()?.loop ?? false)"
-                            [stream]="videoStream()"
-                            [cinemaButton]="true"
-                            (unsupported)="unsupported.set(true); converted.set($event)"
-                            (finished)="slideshow.videoFinished()"
-                        />
+                        <!-- A chunk of its own, fetched ahead by listing-dialogs.component.ts. -->
+                        @defer (on immediate) {
+                            <sfe-video-player
+                                #videoPlayer
+                                [src]="config.links.file(shown.path)"
+                                [name]="shown.name"
+                                [poster]="config.links.thumbnail(shown.path)"
+                                [seekStep]="config.config()?.seekSeconds ?? 10"
+                                [startAt]="resumeAt()"
+                                [loop]="!slideshow.on() && (config.config()?.loop ?? false)"
+                                [stream]="videoStream()"
+                                [cinemaButton]="true"
+                                (unsupported)="unsupported.set(true); converted.set($event)"
+                                (finished)="slideshow.videoFinished()"
+                            />
+                        }
                     }
                     @case ('audio') {
                         <!-- Loaded when an audio file is first shown: not in the first download (bundle-size.md). -->
