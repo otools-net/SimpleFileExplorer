@@ -35,7 +35,7 @@ Nextcloud Memories (AGPL/GPL): **clean room**, from the EXIF, XMP and IPTC speci
 
 ## B3. Map of photos, fully local — L, after B1
 
-- [ ] **B3.0 Decide the map data** (owner): bundled low-detail world (Natural Earth, public domain) only, or also an
+- [x] **B3.0 Decide the map data** (owner, 2026-12-05: bundled low-detail world **and** an optional administrator's PMTiles file): bundled low-detail world (Natural Earth, public domain) only, or also an
   administrator's PMTiles file (OpenStreetMap data: ODbL, attribution shown). MapLibre GL (BSD-3) in a lazy chunk;
   check [bundle-size](../bundle-size.md).
 - [ ] **B3.1 Server clustering.** Grid clusters per zoom level for a scope, so millions of points never reach the

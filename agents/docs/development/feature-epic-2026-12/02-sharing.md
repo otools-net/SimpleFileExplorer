@@ -53,7 +53,7 @@ A1 opens SFE to people with no account: read [security](../security.md) and the
 
 - [ ] **A5.1 Descriptions.** `FileNotes` (file id, text ≤ 10 000, author, updated) per space; Markdown through the
   existing safe renderer; shown under the viewer and in properties; search term `desc:word`. Right `files.describe`.
-- [ ] **A5.2 Comments (optional, ask the owner first).** A thread per file with author and date; notifications to
+- [ ] ~~**A5.2 Comments**~~ not built (owner, 2026-12-05). A thread per file with author and date; notifications to
   the people in the thread.
 - [ ] **A5.3 Text with the files** (after D7): read/write XMP `dc:description` or `descript.ion`, opt-in.
 

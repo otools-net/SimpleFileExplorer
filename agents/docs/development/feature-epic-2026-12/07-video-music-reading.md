@@ -27,7 +27,7 @@ builds on it.
   with two audio elements if it holds.
 - [ ] **C2.3 Playlists.** Read `.m3u8`/`.m3u` files (relative paths resolved, missing entries shown), save the queue
   as one in a folder the user picks: no new storage.
-- [ ] **C2.4 Subsonic-compatible API (optional, ask the owner).** For Symfonium, DSub and similar apps; token auth.
+- [ ] ~~**C2.4 Subsonic-compatible API**~~ not built (owner, 2026-12-05). For Symfonium, DSub and similar apps; token auth.
 
 ## C3. Video tracks, chapters, speed, markers — M
 
@@ -51,5 +51,5 @@ builds on it.
 
 - [ ] **C6.1 Remote Playback API and AirPlay** (`x-webkit-airplay`) on the video element, with external-player file
   tokens so the TV can fetch; no Google Cast SDK ([fully-local](../fully-local.md)).
-- [ ] **C6.2 DLNA/UPnP media server (optional, L, ask the owner).** SSDP discovery, a read-only content directory
+- [ ] ~~**C6.2 DLNA/UPnP media server**~~ not built (owner, 2026-12-05). SSDP discovery, a read-only content directory
   for one chosen folder, opt-in, Local mode only.

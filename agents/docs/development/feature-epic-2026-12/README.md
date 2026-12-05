@@ -116,11 +116,11 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 8 | E4 two panes, E11 accessibility, E12 statistics | 05 | – / index (E12) | |
 | 9 | D6 workflows | 08 | accounts or index | F7 |
 | 9 | D3 full-text search | 08 | – (Lucene in the work folder) | |
-| 9 | B3 map | 04 | index | B1, owner's map data |
+| 9 | B3 map | 04 | index | B1 |
 | 10 | G1 integrity, G2 offline drives | 09 | index | |
 | – | B6 local ML | 10 | | **owner's new go** (last, undecided) |
 | – | E9 second language | 10 | | **owner names the language** |
-| – | A5.2 comments, C2.4 Subsonic, C6.2 DLNA, F6.2 SMB | 02, 07, 03 | | **owner's answer** |
+| – | ~~A5.2 comments, C2.4 Subsonic, C6.2 DLNA, F6.2 SMB~~ | 02, 07, 03 | | **not built** (owner, 2026-12-05) |
 
 ## Progress
 
@@ -153,6 +153,11 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
   would be built, so no step of it starts without a new go.
 - 2026-12-04 (owner): E9 languages: **English first**. The app and `docs/` stay in English; other languages come
   later, on the texts already marked for translation.
+
+- 2026-12-05 (owner): **not built**: A5.2 comment threads, C2.4 Subsonic API, C6.2 DLNA server, F6.2 SMB (its
+  library is LGPL; users mount the share and add it as a library folder instead). They stay ideas in the research.
+- 2026-12-05 (owner): B3 map data: a small low-detail world map bundled (public domain), plus an optional detailed
+  OpenStreetMap file the administrator adds (attribution shown).
 
 ## Open questions (for the owner)
 

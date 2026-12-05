@@ -74,5 +74,5 @@ Each implements `IConnectionProvider`, passes the contract tests
 
 - [ ] **F6.1 S3-compatible** (AWS SDK, Apache-2.0): AWS, Backblaze B2, MinIO, Wasabi, Garage; check tool on MinIO in
   Docker.
-- [ ] **F6.2 SMB without mounting**: SMBLibrary is LGPL-3.0, so **ask the owner** first; otherwise skip.
+- [ ] ~~**F6.2 SMB without mounting**~~ not built (owner, 2026-12-05: SMBLibrary is LGPL; mount the share instead).
 - [ ] **F6.3 OneDrive** via Microsoft Graph (OAuth like Google Drive).
