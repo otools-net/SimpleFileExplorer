@@ -8960,7 +8960,7 @@
           "Favourites and ratings"
         ],
         "summary": "Adds a file to the account's favourites or takes it out, or rates it.",
-        "description": "Each account has its own favourites and ratings. Listings and searches then give `favourite` and `rating`\non each file, and the search terms `fav:yes`, `rating:4`, `rating:>=4` and `rating:none` find them.\nFiles of the library only, not of connections. A file not indexed yet is indexed (its folder only) first.",
+        "description": "Each account has its own favourites and ratings. Listings and searches then give `favourite` and `rating`\r\non each file, and the search terms `fav:yes`, `rating:4`, `rating:>=4` and `rating:none` find them.\r\nFiles of the library only, not of connections. A file not indexed yet is indexed (its folder only) first.",
         "operationId": "MarkFile",
         "requestBody": {
           "content": {
@@ -9010,7 +9010,7 @@
           "Favourites and ratings"
         ],
         "summary": "Adds files to the account's favourites or takes them out, or rates them.",
-        "description": "The same change on up to 1000 files; a file the account may not mark\nfails the whole change, as a file that isn't there does.",
+        "description": "The same change on up to 1000 files; a file the account may not mark\r\nfails the whole change, as a file that isn't there does.",
         "operationId": "MarkFiles",
         "requestBody": {
           "content": {
