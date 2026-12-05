@@ -92,6 +92,20 @@ test.describe('menus', () => {
         await expect(last).toBeInViewport();
         await closeMenu(page);
     });
+
+    // A phone turned sideways (landscape, 360 px tall): the ⋮ menu ran past the screen's bottom edge, its last
+    // entries out of reach ("Open on your phone…" timed out). It scrolls inside itself now.
+    test('the ⋮ menu of the top bar ends inside the screen, its last entry reachable', async ({ page }) => {
+        await openFolder(page, 'Photos');
+        await page.getByRole('button', { name: 'More', exact: true }).tap();
+        const list = page.locator('sfe-main-menu #menu');
+        await expect(list).toBeVisible();
+        const box = (await list.boundingBox())!;
+        expect(box.y + box.height, 'the menu ends inside the screen').toBeLessThanOrEqual(page.viewportSize()!.height);
+        const last = list.getByRole('menuitem').last();
+        await last.scrollIntoViewIfNeeded();
+        await expect(last).toBeInViewport({ ratio: 1 });
+    });
 });
 
 // Decided 2026-10-29: Android's Back closes the open menu and stays on the page (a close watcher, Chromium only);

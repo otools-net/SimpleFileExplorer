@@ -73,6 +73,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **The selection bar's Move and Copy buttons are now called Move to… and Copy to…**, as in the item menu. Both
   buttons open a folder picker, and the new names say so.
 
+### Fixed
+
+- **The ⋮ menu fits a phone that is turned sideways.** The menu was taller than the screen, so its last entries, such
+  as **Open on your phone…** and **Administration**, were out of reach. Now the menu scrolls inside itself.
+
 ## 2.0.0
 
 The first stable version of 2.0. It has everything that is listed under 2.0.0-rc.1 below, and the change below.

@@ -47,6 +47,15 @@
     min-width: 220px;
     padding: 6px;
 }
+/*
+ * The ⋮ menu hangs from the sticky bar: on a short screen (a phone turned sideways) it scrolls inside itself, else its
+ * last entries were below the screen's edge, out of reach.
+ */
+.popover.menu-list {
+    max-height: calc(100dvh - var(--topbar-h) - 8px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
 
 .menu-list > button,
 .menu-list > a {
