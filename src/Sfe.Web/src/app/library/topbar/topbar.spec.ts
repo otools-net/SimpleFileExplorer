@@ -144,12 +144,22 @@ describe('LocationComponent', () => {
         expect(nav()).toEqual([]);
     });
 
-    it('offers the path, duration, resolution and rating orders in searches only', async () => {
+    it('offers the path, duration, resolution, rating and date taken orders in searches only', async () => {
         await show('Media');
         expect(sortOptions()).toEqual(['name', 'modified', 'size', 'type']);
 
         await show('Media', 'x');
-        expect(sortOptions()).toEqual(['name', 'modified', 'size', 'type', 'duration', 'resolution', 'rating', 'path']);
+        expect(sortOptions()).toEqual([
+            'name',
+            'modified',
+            'size',
+            'type',
+            'duration',
+            'resolution',
+            'rating',
+            'taken',
+            'path',
+        ]);
     });
 
     it('leaves the default sort out of the URL, and flips the direction', async () => {

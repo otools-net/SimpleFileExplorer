@@ -119,10 +119,33 @@ Code: `Search/PhotoFilter`, `PhotoTerm`, `TakenPeriod`, `SearchPhotoTerms`, `ISe
   "on" a day; two notes (where the details come from; an excluded one also finds files without them, not said for
   `gps:`).
 
+## Shown in the properties (B1.5)
+
+Code: `Files/PropertyReads/PhotoPropertyReads`, `PhotoProperties`, route in `Api/Endpoints/Browsing/PropertyEndpoints`;
+client `files/properties/photo-details.component.*`, `photo-texts.ts`, `api.photoProperties`. Tests:
+`PropertyRouteTests.APicturesDetailsAreReadFromTheFileOnDemand`, `PhotoPropertyReadsTests`, `properties.spec.ts`,
+`photo-texts.spec.ts`. Docs: `docs/user-guide/browsing.md#photo-details` (screenshot `properties-photo.png`, scene
+`properties`, which copies `tests/samples/photos/exif-gps-xmp.jpg` into the library for the shot), `managing-files.md`.
+
+- `GET api/v1/files/properties/photo?path=`: right `library.browse` at the file (as the properties), rate limit
+  `media`, 404 for a folder or a file not seen. Its own route, not a field of `GET files/properties`: the read takes
+  up to 10 s, and the sheet shows at once; the section loads after ("Reading the details…").
+- **The file wins**: `PhotoDetailsReader.Read` (16 MB / 10 s bounds, off the request thread); only when it gives null
+  (can't be opened) the index row's columns, `fromFile: false` (no lens, exposure, title, keywords then). A file read
+  but holding nothing gives all nulls with `fromFile: true` ("This file holds no date, camera or place."). Not a
+  picture/video by extension: `PhotoProperties.None` without reading.
+- `takenAt` is serialised without zone (`DateTimeKind.Unspecified` → `"2024-07-14T10:30:15"`); the client formats its
+  parts in UTC (`Intl` with `timeZone: 'UTC'`) so the camera's clock is never moved to the browser's zone; offset as
+  `UTC±hh:mm`.
+- Place as coordinates `38.71400° N, 9.13933° W`, no map, no link ([fully-local](../development/fully-local.md)).
+  Camera: the make dropped when the model starts with it ("Canon EOS 5D"). Exposure, aperture, focal length and ISO
+  on one line.
+- In the properties dialog's chunk (lazy listing dialogs): nothing added to the first download.
+
 ## Left for later
 
-- B1.5 the details shown (read on demand with `PhotoDetailsReader.Read`).
 - Search results don't carry `TakenAt` (sorted by date taken, tiles still show the modification date).
+- Connections: no details (syncs read no content); their properties show none.
 - No setting turns the reading off (it doesn't depend on `Scan:ReadResolution`).
 - HEIC sample (ffmpeg can't write HEIF) and RAW; Android's `©xyz` place and ffmpeg's `udta/meta` keys are not read
   by MetadataExtractor 2.9.3.

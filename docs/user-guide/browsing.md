@@ -339,6 +339,30 @@ the orientation doesn't matter: by default 1500 pixels for photos and 720 for vi
 Scans read resolutions and durations ([Scanning › Indexing](../administration/scanning.md#indexing)); the three
 displays are switched in [Interface › Browsing](../administration/interface.md#browsing) and in your own preferences.
 
+## Photo details
+
+Cameras and phones save details in the photos and videos that they take: when the photo was taken, the camera and the
+lens, the exposure, and often the place. Programs that organise photos can add a title and keywords. Scans
+read these details, so that you can search by them and sort a search by **Date taken**
+([Photo details in the search](../reference/search-syntax.md#photo-details)).
+
+To see the details of a photo or a video, open its **Properties** (in its menu, or Alt+Enter). The **Photo details**
+section (**Video details** for a video) shows what the file holds:
+
+- **Taken**: the date and time that the camera's clock showed. SFE never moves this time to your time zone. When the
+  file says how far its time was from UTC, the offset follows the time, for example "(UTC+01:00)".
+- **Camera** and **Lens**.
+- **Exposure**: the exposure time, the aperture, the focal length and the ISO, for example
+  "1/250 s · f/2.8 · 35 mm · ISO 3200".
+- **Place**: the latitude and the longitude where the photo was taken, for example "38.71400° N, 9.13933° W". SFE
+  shows no map and sends the place to no website. To see the place on a map, copy the coordinates into a map program.
+- **Title** and **Keywords**.
+
+SFE reads these details from the file each time that you open its properties. If SFE can't open the file at that
+moment, the section shows what the index kept (the date, the camera, the ISO and the place) and says so.
+
+![The details of a photo in its properties](../images/properties-photo.png)
+
 ## Large photos
 
 Photos larger than **Large image size** (512 KB by default) are shown through their thumbnail in listings, which keeps

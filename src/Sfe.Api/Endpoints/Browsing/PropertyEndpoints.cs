@@ -25,6 +25,12 @@ public static class PropertyEndpoints
         the previous.
         """;
 
+    private const string PhotoDescription =
+        "Reads the file's EXIF, XMP, IPTC or QuickTime metadata now (at most 16 MB of it, for 10 s); `fromFile` is "
+        + "false when the file can't be opened, and the answer then holds what the index kept (date, camera, ISO, "
+        + "place). Empty for a file that isn't a picture or video. `takenAt` is the camera's clock, without a zone; "
+        + "`takenAtOffset` its minutes east of UTC when the file says.";
+
     private const string ComputeChecksumDescription =
         "Answers the job, followed with `GET jobs/<id>`. One checksum per caller at a time: "
         + "a new one stops the previous.";
@@ -47,6 +53,14 @@ public static class PropertyEndpoints
             .RequireRateLimiting(RequestLimits.Media)
             .WithName("GetFolderTotals")
             .WithSummary("How many files and folders, and how many bytes, the index has below a folder.");
+        properties
+            .MapGet("/photo", PhotoAsync)
+            .RequireRight(Rights.Browse)
+            .FolderScoped("files.browse at the file")
+            .RequireRateLimiting(RequestLimits.Media)
+            .WithName("GetPhotoProperties")
+            .WithSummary("The details that a picture or video holds: date taken, camera, exposure, place, keywords.")
+            .WithDescription(PhotoDescription);
         properties
             .MapPost("/count", CountAsync)
             .RequireRight(Rights.Browse)
@@ -144,6 +158,20 @@ public static class PropertyEndpoints
         if (Find(state, paths, serverFiles, work, path) is not { } found || !Directory.Exists(found.Full))
             return TypedResults.NotFound();
         return TypedResults.Ok(await properties.IndexedTotalsAsync(found.Full, state.Visible(), cancellationToken));
+    }
+
+    private static async Task<Results<Ok<PhotoProperties>, NotFound>> PhotoAsync(
+        [AsParameters] PropertyServices services,
+        PhotoPropertyReads photos,
+        string? path,
+        CancellationToken cancellationToken
+    )
+    {
+        var (_, _, paths, serverFiles, work, current, _, _, _) = services;
+        var state = await current.GetAsync();
+        if (Find(state, paths, serverFiles, work, path) is not { } found || !File.Exists(found.Full))
+            return TypedResults.NotFound();
+        return TypedResults.Ok(await photos.ReadAsync(found.Full, cancellationToken));
     }
 
     private static async Task<Results<Ok<PropertyJobView>, NotFound>> CountAsync(

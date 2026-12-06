@@ -179,6 +179,28 @@ export interface FolderTotals {
     bytes: number;
 }
 
+/**
+ * The details that a picture or video holds (`GET files/properties/photo`), read from the file, or what the index kept
+ * when the file can't be read (`fromFile` false). `takenAt` is the camera's clock, without a zone.
+ */
+export interface PhotoProperties {
+    takenAt: string | null;
+    /** Minutes east of UTC of `takenAt`, when the file says. */
+    takenAtOffset: number | null;
+    cameraMake: string | null;
+    cameraModel: string | null;
+    lens: string | null;
+    exposureSeconds: number | null;
+    fNumber: number | null;
+    iso: number | null;
+    focalLength: number | null;
+    latitude: number | null;
+    longitude: number | null;
+    title: string | null;
+    keywords: string[];
+    fromFile: boolean;
+}
+
 export type ChecksumAlgorithm = 'sha256' | 'sha1' | 'md5';
 
 /** A folder counted on the disk, or a file's checksum, running on the server. */

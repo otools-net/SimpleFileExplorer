@@ -1415,6 +1415,21 @@ const scenes = {
         await sleep(400);
         await b.shot(OUT + 'properties-access.png');
         await putBack();
+        await b.key('Escape', 'Escape', 27);
+        await sleep(400);
+        // The details read from a photo: the committed sample with EXIF, GPS and XMP, put in for the shot only.
+        const tram = path.join(process.env.SFE_LIBRARY, 'Photos', 'Tram.jpg');
+        fs.copyFileSync(fileURLToPath(new URL('../../../tests/samples/photos/exif-gps-xmp.jpg', import.meta.url)), tram);
+        try {
+            await b.open('?path=Photos');
+            await sleep(1000);
+            await properties('[data-path="Photos/Tram.jpg"]');
+            await b.eval(`document.querySelector('sfe-properties-dialog .photo-details').scrollIntoView({ block: 'nearest' }); 1`);
+            await sleep(400);
+            await b.shot(OUT + 'properties-photo.png');
+        } finally {
+            fs.rmSync(tram, { force: true });
+        }
         await b.close();
     },
     async admin() {

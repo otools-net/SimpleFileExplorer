@@ -111,6 +111,37 @@ public sealed class PropertyRouteTests
     }
 
     [TestMethod]
+    public async Task APicturesDetailsAreReadFromTheFileOnDemand()
+    {
+        TestSamples.CopyPhotoTo("exif-gps-xmp.jpg", _library.FullPath("Media/tram.jpg"));
+        using var raw = await _carol.GetAsync($"{V1}/files/properties/photo?path=Media/tram.jpg", Token);
+        var text = await raw.Content.ReadAsStringAsync(Token);
+
+        var photo = (await raw.Content.ReadFromJsonAsync<PhotoProperties>(Json, Token))!;
+        Assert.IsTrue(photo.FromFile);
+        Assert.AreEqual(new DateTime(2024, 7, 14, 10, 30, 15), photo.TakenAt);
+        StringAssert.Contains(text, "\"takenAt\":\"2024-07-14T10:30:15\"", "The camera's clock, without a zone");
+        Assert.AreEqual(60, photo.TakenAtOffset);
+        Assert.AreEqual(("SFE Optics", "Test X100", "SFE 35mm F2"), (photo.CameraMake, photo.CameraModel, photo.Lens));
+        Assert.AreEqual((2.8, 3200, 35.0), (photo.FNumber, photo.Iso, photo.FocalLength));
+        Assert.AreEqual(1.0 / 250, photo.ExposureSeconds!.Value, 1e-9);
+        Assert.AreEqual(38.714, photo.Latitude!.Value, 1e-6);
+        Assert.AreEqual("Tram in Lisbon", photo.Title);
+        CollectionAssert.AreEqual((string[])["tram", "Lisbon", "summer"], photo.Keywords.ToArray());
+
+        var text2 = await GetAsync<PhotoProperties>(_alice, $"{V1}/files/properties/photo?path=RFile1.txt");
+        Assert.AreEqual(PhotoProperties.None with { Keywords = text2.Keywords }, text2, "Not a picture: nothing");
+        foreach (var path in new[] { "SpecialDir/SDEnglish.con", "Media", "Nothing.jpg", ".sfe" })
+        {
+            using var response = await _alice.GetAsync(
+                $"{V1}/files/properties/photo?path={Uri.EscapeDataString(path)}",
+                Token
+            );
+            Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode, path);
+        }
+    }
+
+    [TestMethod]
     public async Task HiddenAndProtectedItemsHaveNoProperties()
     {
         _library.AddFile(".sfe/trash/x.txt", 10);

@@ -248,6 +248,7 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton<Files.Compression.Catalogs.ArchiveBuildGate>();
         services.AddSingleton<Files.Compression.Catalogs.ArchiveCatalogs>();
         services.AddSingleton<Properties>();
+        services.AddSingleton<PhotoPropertyReads>();
         services.AddSingleton<FileContent>();
         services.AddSingleton<PropertyJobs>();
         services.AddSingleton<NewNameChecks>();

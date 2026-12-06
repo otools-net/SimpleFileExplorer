@@ -1331,7 +1331,7 @@
         <note category="location">src/app/access/folder-access.component.html:52</note>
         <note category="location">src/app/connections/connect.dialog.html:49</note>
         <note category="location">src/app/files/properties/properties-texts.ts:77</note>
-        <note category="location">src/app/files/properties/properties.dialog.ts:90</note>
+        <note category="location">src/app/files/properties/properties.dialog.ts:91</note>
         <note category="location">src/app/library/scan/exclusions-section.component.html:22,23</note>
         <note category="location">src/app/library/scan/exclusions-section.component.html:76,77</note>
         <note category="location">src/app/sync/sync-texts.ts:62</note>
@@ -2110,7 +2110,7 @@
       <notes>
         <note category="location">src/app/access/space-detail.component.html:5</note>
         <note category="location">src/app/files/deleting/trash-section.component.ts:62</note>
-        <note category="location">src/app/files/properties/properties.dialog.ts:92</note>
+        <note category="location">src/app/files/properties/properties.dialog.ts:93</note>
         <note category="location">src/app/library/scan/remove-from-index.dialog.ts:108</note>
       </notes>
       <segment>
@@ -8494,7 +8494,7 @@ Space “Holiday photos”
         <note category="location">src/app/connections/provider-setup.component.html:69,70</note>
         <note category="location">src/app/files/commands/transfer-commands.ts:69</note>
         <note category="location">src/app/files/properties/properties.dialog.html:42,43</note>
-        <note category="location">src/app/files/properties/properties.dialog.html:168,169</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:170,171</note>
         <note category="location">src/app/files/transfers/transfer.dialog.ts:73</note>
         <note category="location">src/app/files/transfers/transfer.dialog.ts:110</note>
         <note category="location">src/app/sync/sync-texts.ts:17</note>
@@ -10560,7 +10560,7 @@ Space “Holiday photos”
     <unit id="7819314041543176992">
       <notes>
         <note category="location">src/app/editor/image-editor.dialog.html:73</note>
-        <note category="location">src/app/files/properties/properties.dialog.html:191,192</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:193,194</note>
         <note category="location">src/app/files/transfers/operations-panel.component.ts:71</note>
         <note category="location">src/app/files/uploads/uploads-panel.component.html:42</note>
         <note category="location">src/app/files/uploads/uploads-panel.component.ts:83</note>
@@ -11881,7 +11881,7 @@ Space “Holiday photos”
     <unit id="7096568485547149103">
       <notes>
         <note category="location">src/app/files/commands/organising-commands.ts:180</note>
-        <note category="location">src/app/files/properties/properties.dialog.html:188,189</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:190,191</note>
         <note category="location">src/app/library/quick-links/quick-link-menu.ts:104</note>
         <note category="location">src/app/player/player-page.component.ts:99</note>
         <note category="location">src/app/tracking/tracking-parts.ts:137</note>
@@ -11901,7 +11901,7 @@ Space “Holiday photos”
     <unit id="2296265600394386378">
       <notes>
         <note category="location">src/app/files/commands/organising-commands.ts:185</note>
-        <note category="location">src/app/files/properties/properties.dialog.html:184,185</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:186,187</note>
         <note category="location">src/app/library/quick-links/quick-link-menu.ts:106</note>
         <note category="location">src/app/player/player-page.component.ts:101</note>
         <note category="location">src/app/tracking/tracking-parts.ts:139</note>
@@ -12836,7 +12836,7 @@ Space “Holiday photos”
     <unit id="2369742814572661392">
       <notes>
         <note category="location">src/app/files/folder-browser.component.html:56,57</note>
-        <note category="location">src/app/files/properties/properties.dialog.html:176,177</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:178,179</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:96,97</note>
         <note category="location">src/app/formats/archive/archive-view.component.html:365,366</note>
         <note category="location">src/app/formats/csv/csv-view.component.html:125,126</note>
@@ -13294,6 +13294,184 @@ Space “Holiday photos”
         <source>Disk</source>
       </segment>
     </unit>
+    <unit id="855996000327141717">
+      <notes>
+        <note category="location">src/app/files/properties/photo-details.component.html:4</note>
+        <note category="location">src/app/files/properties/photo-details.component.ts:24</note>
+      </notes>
+      <segment>
+        <source>Video details</source>
+      </segment>
+    </unit>
+    <unit id="4772733495366152291">
+      <notes>
+        <note category="location">src/app/files/properties/photo-details.component.html:6</note>
+        <note category="location">src/app/files/properties/photo-details.component.ts:23</note>
+      </notes>
+      <segment>
+        <source>Photo details</source>
+      </segment>
+    </unit>
+    <unit id="616034283581358991">
+      <notes>
+        <note category="location">src/app/files/properties/photo-details.component.html:10,11</note>
+      </notes>
+      <segment>
+        <source>SFE couldn&apos;t read the details of this file.</source>
+      </segment>
+    </unit>
+    <unit id="1300221167742313179">
+      <notes>
+        <note category="location">src/app/files/properties/photo-details.component.html:13,14</note>
+      </notes>
+      <segment>
+        <source>This file holds no date, camera or place.</source>
+      </segment>
+    </unit>
+    <unit id="4198368766940690433">
+      <notes>
+        <note category="location">src/app/files/properties/photo-details.component.html:17</note>
+      </notes>
+      <segment>
+        <source>Taken</source>
+      </segment>
+    </unit>
+    <unit id="5087678602655068553">
+      <notes>
+        <note category="location">src/app/files/properties/photo-details.component.html:20</note>
+      </notes>
+      <segment>
+        <source>Camera</source>
+      </segment>
+    </unit>
+    <unit id="6950975828565350688">
+      <notes>
+        <note category="location">src/app/files/properties/photo-details.component.html:23</note>
+      </notes>
+      <segment>
+        <source>Lens</source>
+      </segment>
+    </unit>
+    <unit id="2757591144872178577">
+      <notes>
+        <note category="location">src/app/files/properties/photo-details.component.html:26</note>
+      </notes>
+      <segment>
+        <source>Exposure</source>
+      </segment>
+    </unit>
+    <unit id="7127864144505863678">
+      <notes>
+        <note category="location">src/app/files/properties/photo-details.component.html:29</note>
+      </notes>
+      <segment>
+        <source>Place</source>
+      </segment>
+    </unit>
+    <unit id="5701618810648052610">
+      <notes>
+        <note category="location">src/app/files/properties/photo-details.component.html:32</note>
+      </notes>
+      <segment>
+        <source>Title</source>
+      </segment>
+    </unit>
+    <unit id="1604795977599078115">
+      <notes>
+        <note category="location">src/app/files/properties/photo-details.component.html:35</note>
+      </notes>
+      <segment>
+        <source>Keywords</source>
+      </segment>
+    </unit>
+    <unit id="8807733191552957204">
+      <notes>
+        <note category="location">src/app/files/properties/photo-details.component.html:39,40</note>
+      </notes>
+      <segment>
+        <source>SFE couldn&apos;t open the file now, so these details come from the index.</source>
+      </segment>
+    </unit>
+    <unit id="5700210081944124059">
+      <notes>
+        <note category="location">src/app/files/properties/photo-details.component.html:43,45</note>
+      </notes>
+      <segment>
+        <source>Reading the details…</source>
+      </segment>
+    </unit>
+    <unit id="3024352918195545398">
+      <notes>
+        <note category="location">src/app/files/properties/photo-texts.ts:50</note>
+        <note category="description">an exposure time</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="seconds" disp="numberFormat.format(seconds)"/> s</source>
+      </segment>
+    </unit>
+    <unit id="7072763855684075964">
+      <notes>
+        <note category="location">src/app/files/properties/photo-texts.ts:51</note>
+        <note category="description">an exposure time</note>
+      </notes>
+      <segment>
+        <source>1/<ph id="0" equiv="fraction" disp="Math.round(1 / seconds)"/> s</source>
+      </segment>
+    </unit>
+    <unit id="5710509819412836124">
+      <notes>
+        <note category="location">src/app/files/properties/photo-texts.ts:55</note>
+        <note category="description">a focal length</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="millimetres" disp="numberFormat.format(photo.focalLength)"/> mm</source>
+      </segment>
+    </unit>
+    <unit id="5880295036732036545">
+      <notes>
+        <note category="location">src/app/files/properties/photo-texts.ts:56</note>
+        <note category="description">a sensitivity</note>
+      </notes>
+      <segment>
+        <source>ISO <ph id="0" equiv="iso" disp="photo.iso"/></source>
+      </segment>
+    </unit>
+    <unit id="2986159287834234807">
+      <notes>
+        <note category="location">src/app/files/properties/photo-texts.ts:63</note>
+        <note category="description">north, after a latitude</note>
+      </notes>
+      <segment>
+        <source>N</source>
+      </segment>
+    </unit>
+    <unit id="3251116876185403930">
+      <notes>
+        <note category="location">src/app/files/properties/photo-texts.ts:63</note>
+        <note category="description">south, after a latitude</note>
+      </notes>
+      <segment>
+        <source>S</source>
+      </segment>
+    </unit>
+    <unit id="2566834560864089198">
+      <notes>
+        <note category="location">src/app/files/properties/photo-texts.ts:64</note>
+        <note category="description">east, after a longitude</note>
+      </notes>
+      <segment>
+        <source>E</source>
+      </segment>
+    </unit>
+    <unit id="6896217175159042594">
+      <notes>
+        <note category="location">src/app/files/properties/photo-texts.ts:64</note>
+        <note category="description">west, after a longitude</note>
+      </notes>
+      <segment>
+        <source>W</source>
+      </segment>
+    </unit>
     <unit id="8031364872951441102">
       <notes>
         <note category="location">src/app/files/properties/properties-texts.ts:18</note>
@@ -13600,7 +13778,7 @@ Space “Holiday photos”
     </unit>
     <unit id="311229431562352075">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.html:91</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:93</note>
       </notes>
       <segment>
         <source>What the folder holds</source>
@@ -13608,7 +13786,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7636342657429369982">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.html:92,93</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:94,95</note>
       </notes>
       <segment>
         <source>What it holds</source>
@@ -13616,7 +13794,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1096185129028315932">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.html:102,103</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:104,105</note>
       </notes>
       <segment>
         <source>Stop counting the folder.</source>
@@ -13624,8 +13802,8 @@ Space “Holiday photos”
     </unit>
     <unit id="3133539296286953705">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.html:106,107</note>
-        <note category="location">src/app/files/properties/properties.dialog.html:144,145</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:108,109</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:146,147</note>
         <note category="location">src/app/sync/sync-jobs.component.html:67,68</note>
       </notes>
       <segment>
@@ -13634,7 +13812,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6675778381235020497">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.html:112,113</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:114,115</note>
       </notes>
       <segment>
         <source>Count the folder on the server&apos;s disk now: exact, but slow for large folders.</source>
@@ -13642,7 +13820,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2701266518605541027">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.html:116,117</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:118,119</note>
       </notes>
       <segment>
         <source>Count on disk</source>
@@ -13650,9 +13828,9 @@ Space “Holiday photos”
     </unit>
     <unit id="6416811432811485385">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.html:122</note>
-        <note category="location">src/app/files/properties/properties.dialog.html:123,124</note>
-        <note category="location">src/app/files/properties/properties.dialog.ts:177</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:124</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:125,126</note>
+        <note category="location">src/app/files/properties/properties.dialog.ts:178</note>
       </notes>
       <segment>
         <source>Checksum</source>
@@ -13660,7 +13838,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4824444844546691624">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.html:125,126</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:127,128</note>
       </notes>
       <segment>
         <source>Algorithm</source>
@@ -13668,7 +13846,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5266151911688371748">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.html:140,141</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:142,143</note>
       </notes>
       <segment>
         <source>Stop reading the file.</source>
@@ -13676,7 +13854,7 @@ Space “Holiday photos”
     </unit>
     <unit id="338874283493787172">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.html:150,151</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:152,153</note>
       </notes>
       <segment>
         <source>Read the whole file on the server to compute its checksum.</source>
@@ -13684,7 +13862,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1368650342006604903">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.html:154,155</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:156,157</note>
       </notes>
       <segment>
         <source>Compute</source>
@@ -13692,7 +13870,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4639736619259645888">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.html:164,165</note>
+        <note category="location">src/app/files/properties/properties.dialog.html:166,167</note>
       </notes>
       <segment>
         <source>Copy the checksum to the clipboard.</source>
@@ -13700,7 +13878,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1647897767858444316">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.ts:93</note>
+        <note category="location">src/app/files/properties/properties.dialog.ts:94</note>
       </notes>
       <segment>
         <source>The connection</source>
@@ -13708,7 +13886,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7183382082107440433">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.ts:119</note>
+        <note category="location">src/app/files/properties/properties.dialog.ts:120</note>
       </notes>
       <segment>
         <source>Content hash</source>
@@ -13716,7 +13894,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5960658710064956044">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.ts:180</note>
+        <note category="location">src/app/files/properties/properties.dialog.ts:181</note>
         <note category="description">a checksum copied</note>
       </notes>
       <segment>
@@ -13725,7 +13903,7 @@ Space “Holiday photos”
     </unit>
     <unit id="592603911046507636">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.ts:182</note>
+        <note category="location">src/app/files/properties/properties.dialog.ts:183</note>
       </notes>
       <segment>
         <source>Could not copy it: the browser refused.</source>
@@ -13733,7 +13911,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2509935351535834407">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.ts:239</note>
+        <note category="location">src/app/files/properties/properties.dialog.ts:240</note>
       </notes>
       <segment>
         <source>Could not start the count: <ph id="0" equiv="reason" disp="reason"/></source>
@@ -13741,7 +13919,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6544552490342475383">
       <notes>
-        <note category="location">src/app/files/properties/properties.dialog.ts:240</note>
+        <note category="location">src/app/files/properties/properties.dialog.ts:241</note>
       </notes>
       <segment>
         <source>Could not start the checksum: <ph id="0" equiv="reason" disp="reason"/></source>

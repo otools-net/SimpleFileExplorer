@@ -92,6 +92,76 @@ describe('PropertiesDialog', () => {
         expect(text).toContain('Root / Media');
     });
 
+    it("reads a photo's details from the file, and doesn't ask for a document's", async () => {
+        const { fixture, element } = await open(photo, properties(photo), (mock) =>
+            mock.photoProperties.mockResolvedValue({
+                takenAt: '2024-07-14T10:30:15',
+                takenAtOffset: 60,
+                cameraMake: 'FUJIFILM',
+                cameraModel: 'X100V',
+                lens: 'XF23mmF2 R WR',
+                exposureSeconds: 0.004,
+                fNumber: 2.8,
+                iso: 3200,
+                focalLength: 23,
+                latitude: 38.714,
+                longitude: -9.139333,
+                title: 'Tram in Lisbon',
+                keywords: ['tram', 'Lisbon'],
+                fromFile: true,
+            }),
+        );
+        await settle();
+        fixture.detectChanges();
+
+        const details = element.querySelector('.photo-details')!.textContent!;
+        expect(api.photoProperties).toHaveBeenCalledWith('Media/beach.jpg', expect.any(AbortSignal));
+        expect(details).toContain('Photo details');
+        expect(element.querySelector('.photo-taken')!.textContent).toContain('(UTC+01:00)');
+        expect(details).toContain('FUJIFILM X100V');
+        expect(details).toContain('XF23mmF2 R WR');
+        expect(details).toContain('1/250 s · f/2.8 · 23 mm · ISO 3200');
+        expect(details).toContain('38.71400° N, 9.13933° W');
+        expect(details).toContain('tram, Lisbon');
+        expect(details).not.toContain('from the index');
+
+        const text = item('Notes/todo.txt', { kind: 'file' });
+        TestBed.resetTestingModule();
+        const other = await open(text);
+        expect(api.photoProperties).not.toHaveBeenCalled();
+        expect(other.element.querySelector('.photo-details')).toBeNull();
+    });
+
+    it('says when the details come from the index, and when the file holds none', async () => {
+        const answer = {
+            takenAt: null,
+            takenAtOffset: null,
+            cameraMake: null,
+            cameraModel: null,
+            lens: null,
+            exposureSeconds: null,
+            fNumber: null,
+            iso: null,
+            focalLength: null,
+            latitude: null,
+            longitude: null,
+            title: null,
+            keywords: [],
+            fromFile: true,
+        };
+        const empty = await open(photo, properties(photo), (mock) => mock.photoProperties.mockResolvedValue(answer));
+        expect(empty.element.textContent).toContain('This file holds no date, camera or place.');
+
+        TestBed.resetTestingModule();
+        const clip = item('Media/clip.mp4', { kind: 'video' });
+        const kept = await open(clip, properties(clip), (mock) =>
+            mock.photoProperties.mockResolvedValue({ ...answer, cameraModel: 'Pixel 6', fromFile: false }),
+        );
+        expect(kept.element.textContent).toContain('Video details');
+        expect(kept.element.textContent).toContain('Pixel 6');
+        expect(kept.element.textContent).toContain('so these details come from the index');
+    });
+
     it('computes the checksum asked for', async () => {
         const { fixture, element } = await open(photo);
         api.startChecksum.mockResolvedValue(

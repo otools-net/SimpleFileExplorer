@@ -25,6 +25,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   that say where they were taken. A `-` before a term finds the other files. A new sort, **Date taken**, lists the
   results in the order they were taken, with the files without a date at the end. The search's explanation and the
   **?** summary know the new terms.
+- **Photo details in the properties**: the properties of a photo or a video now show the details that the camera
+  saved in it. They show when it was taken (on the camera's clock, with its offset from UTC when the file gives it),
+  the camera and the lens, the exposure, the aperture, the focal length and the ISO. They also show the place as
+  coordinates, the title and the keywords. SFE reads them from the file when you open the properties, and shows what
+  the index kept if the file can't be opened. No map is shown, and the place is sent to no website.
 
 - **Command palette**: press Ctrl+K (⌘K on a Mac), or choose **Command palette…** in the ⋮ menu, and type a few
   letters. The palette finds your quick links and saved searches, the folders of the files that you opened last, the

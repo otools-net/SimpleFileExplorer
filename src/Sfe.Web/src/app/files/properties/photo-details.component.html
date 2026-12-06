@@ -1,0 +1,45 @@
+<section class="properties-section photo-details" [attr.aria-label]="video() ? videoLabel : photoLabel">
+    <h3>
+        @if (video()) {
+            <ng-container i18n>Video details</ng-container>
+        } @else {
+            <ng-container i18n>Photo details</ng-container>
+        }
+    </h3>
+    @if (failed()) {
+        <p i18n>SFE couldn't read the details of this file.</p>
+    } @else if (photo(); as p) {
+        @if (empty()) {
+            <p class="photo-details-empty" i18n>This file holds no date, camera or place.</p>
+        } @else {
+            <dl class="properties">
+                @if (taken()) {
+                    <dt i18n>Taken</dt><dd class="photo-taken">{{ taken() }}</dd>
+                }
+                @if (camera()) {
+                    <dt i18n>Camera</dt><dd class="photo-camera">{{ camera() }}</dd>
+                }
+                @if (p.lens) {
+                    <dt i18n>Lens</dt><dd>{{ p.lens }}</dd>
+                }
+                @if (exposure()) {
+                    <dt i18n>Exposure</dt><dd class="photo-exposure">{{ exposure() }}</dd>
+                }
+                @if (place()) {
+                    <dt i18n>Place</dt><dd class="photo-place">{{ place() }}</dd>
+                }
+                @if (p.title) {
+                    <dt i18n>Title</dt><dd>{{ p.title }}</dd>
+                }
+                @if (p.keywords.length) {
+                    <dt i18n>Keywords</dt><dd class="photo-keywords">{{ p.keywords.join(', ') }}</dd>
+                }
+            </dl>
+            @if (!p.fromFile) {
+                <p class="field-hint" i18n>SFE couldn't open the file now, so these details come from the index.</p>
+            }
+        }
+    } @else {
+        <p role="status" i18n>Reading the details…</p>
+    }
+</section>

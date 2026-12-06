@@ -395,6 +395,8 @@ downloaded as it is.
   far as the server's disk keeps it), and whether it is hidden, read-only or a link to another place;
 - what the index knows: a picture's or video's resolution, a video's or song's length, its tags, or that no scan has
   indexed it yet;
+- for a photo or a video, the details that the camera saved in it: when it was taken, the camera and the lens, the
+  exposure, the place, the title and the keywords ([Photo details](browsing.md#photo-details));
 - for a file of the library, how many [previous versions](#previous-versions) it has, with **Show…**;
 - **Access**: what you may do with it (open, download, save changes over a file, add files and folders to a folder,
   rename, move, move to the trash), with a ✓ or, for what you can't, the reason under it: the server's or the space's

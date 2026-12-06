@@ -7013,6 +7013,45 @@
         ]
       }
     },
+    "/api/v1/files/properties/photo": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "The details that a picture or video holds: date taken, camera, exposure, place, keywords.",
+        "description": "Reads the file's EXIF, XMP, IPTC or QuickTime metadata now (at most 16 MB of it, for 10 s); `fromFile` is false when the file can't be opened, and the answer then holds what the index kept (date, camera, ISO, place). Empty for a file that isn't a picture or video. `takenAt` is the camera's clock, without a zone; `takenAtOffset` its minutes east of UTC when the file says.",
+        "operationId": "GetPhotoProperties",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoProperties"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "library.browse"
+          ]
+        ]
+      }
+    },
     "/api/v1/files/properties/count": {
       "post": {
         "tags": [
@@ -18952,6 +18991,130 @@
               "string"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "PhotoProperties": {
+        "required": [
+          "takenAt",
+          "takenAtOffset",
+          "cameraMake",
+          "cameraModel",
+          "lens",
+          "exposureSeconds",
+          "fNumber",
+          "iso",
+          "focalLength",
+          "latitude",
+          "longitude",
+          "title",
+          "keywords",
+          "fromFile"
+        ],
+        "type": "object",
+        "properties": {
+          "takenAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "takenAtOffset": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "cameraMake": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cameraModel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lens": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "exposureSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "fNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "iso": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "focalLength": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "latitude": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "longitude": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fromFile": {
+            "type": "boolean"
           }
         }
       },

@@ -85,7 +85,9 @@
         }
     </dl>
 
-    @if (p.access; as a) {
+    @if (!p.details.isFolder && (p.item.kind === 'image' || p.item.kind === 'video')) {
+    <sfe-photo-details [path]="p.item.path" [video]="p.item.kind === 'video'" />
+    } @if (p.access; as a) {
     <sfe-item-access [access]="a" [folder]="p.details.isFolder" [root]="rootName()" />
     } @if (p.details.isFolder) {
     <section class="properties-section" aria-label="What the folder holds" i18n-aria-label>

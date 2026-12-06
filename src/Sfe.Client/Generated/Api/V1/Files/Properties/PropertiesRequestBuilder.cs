@@ -6,6 +6,7 @@ using Microsoft.Kiota.Abstractions;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Properties.Checksum;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Properties.Count;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Properties.Jobs;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Properties.Photo;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Files.Properties.Totals;
 using Otools.Net.Sfe.Client.Generated.Models;
 using System.Collections.Generic;
@@ -35,6 +36,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Files.Properties
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Files.Properties.Jobs.JobsRequestBuilder Jobs
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Files.Properties.Jobs.JobsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The photo property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Files.Properties.Photo.PhotoRequestBuilder Photo
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Files.Properties.Photo.PhotoRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The totals property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Files.Properties.Totals.TotalsRequestBuilder Totals

@@ -18,6 +18,7 @@ import { ChecksumAlgorithm, FolderTotals, PropertyJob } from '../file.models';
 import { placeProperties, providerName } from './place-properties';
 import { versionCount } from './version-texts';
 import { ItemAccessComponent } from './item-access.component';
+import { PhotoDetailsComponent } from './photo-details.component';
 import {
     attributesText,
     checksumText,
@@ -50,7 +51,7 @@ const ALGORITHMS: [ChecksumAlgorithm, string][] = [
  */
 @Component({
     selector: 'sfe-properties-dialog',
-    imports: [SheetComponent, TagChipComponent, ItemAccessComponent],
+    imports: [SheetComponent, TagChipComponent, ItemAccessComponent, PhotoDetailsComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './properties.dialog.html',
 })

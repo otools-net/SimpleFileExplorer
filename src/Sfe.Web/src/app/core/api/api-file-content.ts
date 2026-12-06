@@ -2,7 +2,7 @@ import { FileRoutes } from './api-files';
 import { API_BASE } from './api-requests';
 import { params, withQuery } from './api-query';
 import { EditedImageAccess } from '../../editor/editor.models';
-import { ChecksumAlgorithm, FolderTotals, PropertyJob } from '../../files/file.models';
+import { ChecksumAlgorithm, FolderTotals, PhotoProperties, PropertyJob } from '../../files/file.models';
 import { ArchiveAnswer, TextFile, TextPart, TextToSave } from '../../formats/format.models';
 import { ArchiveSearchAnswer, ArchiveUnlockAnswer } from '../models/archive.models';
 import { TextVersion, SubtitleVideo, SaveTextResult, EditedImage, SaveImageResult } from '../models/config.models';
@@ -18,6 +18,9 @@ export abstract class FileContentRoutes extends FileRoutes {
     /** What the index knows below a folder. */
     readonly folderTotals = (path: string, signal?: AbortSignal) =>
         this.get<FolderTotals>('files/properties/totals', { path }, signal);
+    /** The details that a picture or video holds, read from the file now. */
+    readonly photoProperties = (path: string, signal?: AbortSignal) =>
+        this.get<PhotoProperties>('files/properties/photo', { path }, signal);
     readonly countFolder = (path: string) => this.post<PropertyJob>('files/properties/count', { path });
     readonly startChecksum = (path: string, algorithm: ChecksumAlgorithm) =>
         this.post<PropertyJob>('files/properties/checksum', { path, algorithm });
