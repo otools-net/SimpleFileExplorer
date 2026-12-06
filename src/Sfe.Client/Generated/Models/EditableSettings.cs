@@ -154,6 +154,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
 #else
         public global::Otools.Net.Sfe.Client.Generated.Models.SecuritySettings Security { get; set; }
 #endif
+        /// <summary>The shares property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Otools.Net.Sfe.Client.Generated.Models.ShareSettings? Shares { get; set; }
+#nullable restore
+#else
+        public global::Otools.Net.Sfe.Client.Generated.Models.ShareSettings Shares { get; set; }
+#endif
         /// <summary>The showHiddenItems property</summary>
         public bool? ShowHiddenItems { get; set; }
         /// <summary>The streaming property</summary>
@@ -240,6 +248,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "scan", n => { Scan = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ScanSettings>(global::Otools.Net.Sfe.Client.Generated.Models.ScanSettings.CreateFromDiscriminatorValue); } },
                 { "search", n => { Search = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SearchSettings>(global::Otools.Net.Sfe.Client.Generated.Models.SearchSettings.CreateFromDiscriminatorValue); } },
                 { "security", n => { Security = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SecuritySettings>(global::Otools.Net.Sfe.Client.Generated.Models.SecuritySettings.CreateFromDiscriminatorValue); } },
+                { "shares", n => { Shares = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ShareSettings>(global::Otools.Net.Sfe.Client.Generated.Models.ShareSettings.CreateFromDiscriminatorValue); } },
                 { "showHiddenItems", n => { ShowHiddenItems = n.GetBoolValue(); } },
                 { "streaming", n => { Streaming = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.StreamingSettings>(global::Otools.Net.Sfe.Client.Generated.Models.StreamingSettings.CreateFromDiscriminatorValue); } },
                 { "tags", n => { Tags = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.TagSettings>(global::Otools.Net.Sfe.Client.Generated.Models.TagSettings.CreateFromDiscriminatorValue); } },
@@ -274,6 +283,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ScanSettings>("scan", Scan);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SearchSettings>("search", Search);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SecuritySettings>("security", Security);
+            writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.ShareSettings>("shares", Shares);
             writer.WriteBoolValue("showHiddenItems", ShowHiddenItems);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.StreamingSettings>("streaming", Streaming);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.TagSettings>("tags", Tags);

@@ -142,6 +142,7 @@ their status.
 | `second-step-required` | 403 | the server requires a second step at sign-in of this account, which hasn't turned one on yet (My account › Second step at sign-in) |
 | `session-only` | 403 | the route needs a signed-in session: an access token may not call it |
 | `setup-required` | 503 | the server has no administrator yet (open the app) |
+| `shares-off` | 409 | public shares are off in the space, or the server is in Local mode: no link can be made or changed |
 | `tenant-changed` | 409 | the session is in another space now: reload |
 | `too-large` | 413 | too large to be shown or saved as text, or read from an archive |
 | `version-required` | 428 | saving over a file needs the version it replaces (`If-Match`) |

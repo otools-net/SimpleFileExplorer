@@ -1,4 +1,6 @@
 using Microsoft.Extensions.Logging;
+using Otools.Net.Sfe.Core.Access.Sharing;
+using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Tagging;
 
@@ -6,9 +8,15 @@ namespace Otools.Net.Sfe.Core.Files.TrashBin;
 
 /// <summary>
 /// What the trash tells others when it changes: an entry came in or left (the change feed, the storage bar), and a
-/// folder of the library changed (its listing, the tags' file counts).
+/// folder of the library changed (its listing, the tags' file counts), something left the library for good (its public
+/// shares).
 /// </summary>
-public sealed class TrashChanges(LibraryBrowser browser, TagService tags, ILogger<Trash> logger)
+public sealed class TrashChanges(
+    LibraryBrowser browser,
+    TagService tags,
+    LibraryShareEndings shares,
+    ILogger<Trash> logger
+)
 {
     private long _entryChanges;
 
@@ -41,6 +49,12 @@ public sealed class TrashChanges(LibraryBrowser browser, TagService tags, ILogge
             logger.LogWarning(ex, "A listener of the trash's changes failed");
         }
     }
+
+    /// <summary>
+    /// The public shares of <paramref name="relative"/> (and below it) ended: it was deleted or moved to the trash, and
+    /// a restore never brings them back.
+    /// </summary>
+    internal Task ItemGoneAsync(string relative) => shares.EndAsync([relative], PublicShareEndReason.Deleted);
 
     /// <summary>The folder of <paramref name="full"/> listed again; the tags' file counts counted again.</summary>
     internal void FolderChanged(string full)

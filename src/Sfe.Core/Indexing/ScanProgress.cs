@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Otools.Net.Sfe.Core.FileTracking;
 
 namespace Otools.Net.Sfe.Core.Indexing;
@@ -10,6 +11,7 @@ public sealed class ScanProgress
     private int _files;
     private int _removed;
     private int _errors;
+    private readonly ConcurrentQueue<string> _droppedFolders = new();
 
     /// <summary>The full path of a folder being scanned now; null when none.</summary>
     public string? CurrentDirectory { get; set; }
@@ -45,6 +47,15 @@ public sealed class ScanProgress
 
     /// <summary>Counts <paramref name="count"/> rows removed from the index.</summary>
     public void AddRemoved(int count) => Interlocked.Add(ref _removed, count);
+
+    /// <summary>
+    /// The folders the scan found gone and dropped from the index (full paths; each with what was below it): their
+    /// public shares end once the scan is over.
+    /// </summary>
+    public IReadOnlyCollection<string> DroppedFolders => _droppedFolders;
+
+    /// <summary>Keeps a folder found gone and dropped from the index.</summary>
+    public void AddDroppedFolder(string fullPath) => _droppedFolders.Enqueue(fullPath);
 
     /// <summary>Counts an error.</summary>
     public void AddError() => Interlocked.Increment(ref _errors);

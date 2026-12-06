@@ -9,6 +9,7 @@ public static class RightCatalog
     public static IReadOnlyList<RightDefinition> All { get; } =
     [
         .. LibraryRights.All,
+        .. ShareRights.All,
         .. IndexRights.All,
         .. TaskRights.All,
         .. SettingsRights.All,

@@ -20,6 +20,8 @@ Code: `src/Sfe.Core/Files/TrashBin/Trash.cs`, `FileTree.cs`, `FileOperations.Del
   (JSON, path inside the item → stars), their **favourites** to `TrashFavourites` (path inside the item, account; a
   table so that a deleted account's rows can go: [favourites-and-ratings](favourites-and-ratings.md)); index rows are
   deleted, **not** recorded as missing files. A restore gives all three back.
+- **Public shares** at or below what is deleted (to the trash or for good) end (`TrashChanges.ItemGoneAsync`,
+  reason `Deleted`); a restore doesn't bring them back ([public-shares](public-shares.md)).
 
 ## How it works
 

@@ -96,6 +96,12 @@ public partial class AccessDbContext(DbContextOptions<AccessDbContext> options) 
     /// <summary>Personal access tokens: programs acting as an account.</summary>
     public DbSet<AccessToken> AccessTokens => Set<AccessToken>();
 
+    /// <summary>Links given out to people without an account (public shares).</summary>
+    public DbSet<PublicShare> PublicShares => Set<PublicShare>();
+
+    /// <summary>The files and folders of the public shares that give several.</summary>
+    public DbSet<PublicShareItem> PublicShareItems => Set<PublicShareItem>();
+
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -110,6 +116,7 @@ public partial class AccessDbContext(DbContextOptions<AccessDbContext> options) 
         ConfigureFolderRules(modelBuilder, dialect);
         ConfigureConnections(modelBuilder, dialect);
         ConfigureAccessTokens(modelBuilder);
+        ConfigurePublicShares(modelBuilder);
         ConfigureLog(modelBuilder);
         if (dialect.IsPostgres)
             PostgresDates.Configure(modelBuilder);

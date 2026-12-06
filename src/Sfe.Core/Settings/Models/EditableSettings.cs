@@ -86,36 +86,39 @@ public sealed class EditableSettings
     /// <summary>Sending mail: how, through which server and account, from whom, and password resets.</summary>
     public MailSettings Mail { get; set; } = new();
 
+    /// <summary>Public shares: whether the space's accounts may give links, and their limits.</summary>
+    public ShareSettings Shares { get; set; } = new();
+
     /// <summary>The values of <paramref name="options"/>.</summary>
     public static EditableSettings From(SfeOptions options) =>
-        new()
-        {
-            DataServer = options.DataServer,
-            ShowHiddenItems = options.ShowHiddenItems,
-            OpenBrowser = options.OpenBrowser,
-            FastSignIn = options.FastSignIn,
-            PublicAddress = options.PublicAddress,
-            Browse = BrowseSettings.From(options.Browse),
-            Search = SearchSettings.From(options.Search),
-            Scan = ScanSettings.From(options.Scan),
-            FileTypes = FileTypeSettings.From(options.FileTypes),
-            Thumbnails = ThumbnailSettings.From(options.Thumbnails),
-            Trickplay = TrickplaySettings.From(options.Trickplay),
-            Tags = TagSettings.From(options.Tags),
-            Player = PlayerSettings.From(options.Player),
-            Streaming = StreamingSettings.From(options.Streaming),
-            FileTracking = FileTrackingSettings.From(options.FileTracking),
-            Appearance = AppearanceSettings.From(options.Appearance),
-            Reading = options.Reading.Copy(),
-            Tasks = TaskSettings.From(options.Tasks),
-            Logs = LogSettings.From(options.Logs),
-            Editor = EditorSettings.From(options.Editor),
-            Files = FileSettings.From(options.Files),
-            KeepAlive = KeepAliveSettings.From(options.KeepAlive),
-            Connections = ConnectionSettings.From(options.Connections),
-            Security = SecuritySettings.From(options.Security),
-            Mail = MailSettings.From(options.Mail),
-        };
+        WithOutsideParts(
+            new()
+            {
+                DataServer = options.DataServer,
+                ShowHiddenItems = options.ShowHiddenItems,
+                OpenBrowser = options.OpenBrowser,
+                FastSignIn = options.FastSignIn,
+                PublicAddress = options.PublicAddress,
+                Browse = BrowseSettings.From(options.Browse),
+                Search = SearchSettings.From(options.Search),
+                Scan = ScanSettings.From(options.Scan),
+                FileTypes = FileTypeSettings.From(options.FileTypes),
+                Thumbnails = ThumbnailSettings.From(options.Thumbnails),
+                Trickplay = TrickplaySettings.From(options.Trickplay),
+                Tags = TagSettings.From(options.Tags),
+                Player = PlayerSettings.From(options.Player),
+                Streaming = StreamingSettings.From(options.Streaming),
+                FileTracking = FileTrackingSettings.From(options.FileTracking),
+                Appearance = AppearanceSettings.From(options.Appearance),
+                Reading = options.Reading.Copy(),
+                Tasks = TaskSettings.From(options.Tasks),
+                Logs = LogSettings.From(options.Logs),
+                Editor = EditorSettings.From(options.Editor),
+                Files = FileSettings.From(options.Files),
+                KeepAlive = KeepAliveSettings.From(options.KeepAlive),
+            },
+            options
+        );
 
     /// <summary>Writes these values into <paramref name="options"/>.</summary>
     public void ApplyTo(SfeOptions options)
@@ -142,8 +145,28 @@ public sealed class EditableSettings
         Editor.ApplyTo(options.Editor);
         Files.ApplyTo(options.Files);
         KeepAlive.ApplyTo(options.KeepAlive);
+        ApplyOutsideParts(options);
+    }
+
+    /// <summary>
+    /// The parts that reach outside the library (connections, access tokens, mail, public shares) read from
+    /// <paramref name="options"/>; apart from <see cref="From"/>, which would otherwise depend on too many types.
+    /// </summary>
+    private static EditableSettings WithOutsideParts(EditableSettings settings, SfeOptions options)
+    {
+        settings.Connections = ConnectionSettings.From(options.Connections);
+        settings.Security = SecuritySettings.From(options.Security);
+        settings.Mail = MailSettings.From(options.Mail);
+        settings.Shares = ShareSettings.From(options.Shares);
+        return settings;
+    }
+
+    /// <summary>The parts that reach outside the library written into <paramref name="options"/>.</summary>
+    private void ApplyOutsideParts(SfeOptions options)
+    {
         Connections.ApplyTo(options.Connections);
         Security.ApplyTo(options.Security);
         Mail.ApplyTo(options.Mail);
+        Shares.ApplyTo(options.Shares);
     }
 }

@@ -18,6 +18,15 @@ public static class Rights
     /// <summary>Get a link that opens a file in an app such as VLC without signing in, for a limited time.</summary>
     public const string ExternalPlayer = "files.external";
 
+    /// <summary>
+    /// Give links to files and folders that people without an account can open, while the space allows public shares
+    /// (agents/docs/features/public-shares.md).
+    /// </summary>
+    public const string Share = "files.share";
+
+    /// <summary>See and end every public share of the space, and turn public shares on or off.</summary>
+    public const string ManageShares = "shares.manage";
+
     /// <summary>See and copy where files are on the server's disk.</summary>
     public const string CopyPaths = "files.copyPaths";
 

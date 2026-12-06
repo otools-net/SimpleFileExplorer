@@ -140,9 +140,13 @@ public static class ServiceCollectionExtensions
             : connectionString;
     }
 
-    /// <summary>The library's paths, listings, search and scans.</summary>
+    /// <summary>
+    /// The library's paths, listings, search and scans; the public shares that end when scans or deletes find their
+    /// targets gone.
+    /// </summary>
     private static void AddIndexing(IServiceCollection services)
     {
+        services.AddSingleton<Access.Sharing.LibraryShareEndings>();
         services.AddSingleton<LibraryPaths>();
         services.AddSingleton<MediaClassifier>();
         services.AddSingleton<LibraryBrowser>();

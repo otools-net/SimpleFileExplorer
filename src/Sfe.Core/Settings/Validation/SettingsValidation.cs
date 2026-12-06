@@ -28,8 +28,17 @@ internal static class SettingsValidation
         Records(s, errors);
         Files(s, errors);
         KeepAlive(s, errors);
-        foreach (var (key, message) in s.Connections.Errors().Concat(s.Security.Errors()).Concat(s.Mail.Errors()))
+        foreach (
+            var (key, message) in s
+                .Connections.Errors()
+                .Concat(s.Security.Errors())
+                .Concat(s.Mail.Errors())
+                .Concat(s.Shares.Errors())
+        )
+        {
             errors.Check(false, key, message);
+        }
+
         ViewingChecks.Appearance(s, errors);
         ViewingChecks.Reading(s, errors);
         return errors.All;

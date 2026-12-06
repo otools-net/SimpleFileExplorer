@@ -100,13 +100,17 @@ public sealed class PathMoves(
         await TryStepAsync(move, "default tags", () => library.MoveDefaultTagsAsync(move, cancellationToken));
     }
 
-    /// <summary>What accounts keep by path here: quick links, home folders (of a folder), recent files.</summary>
+    /// <summary>
+    /// What accounts keep by path here: quick links, home folders (of a folder), folder orders, recent files, public
+    /// shares.
+    /// </summary>
     private async Task MoveAccountPathsAsync(PathMove move, CancellationToken cancellationToken)
     {
         await TryStepAsync(move, "quick links", () => accounts.MoveQuickLinksAsync(move, cancellationToken));
         await TryStepAsync(move, "home folders", () => accounts.MoveHomeFoldersAsync(move, cancellationToken));
         await TryStepAsync(move, "folder orders", () => accounts.MoveFolderOrdersAsync(move, cancellationToken));
         await TryStepAsync(move, "recent files", () => accounts.MoveRecentFilesAsync(move, cancellationToken));
+        await TryStepAsync(move, "public shares", () => accounts.MoveSharesAsync(move, cancellationToken));
     }
 
     /// <summary>One part of a move, done on its own: a failure is logged and the next part goes on.</summary>

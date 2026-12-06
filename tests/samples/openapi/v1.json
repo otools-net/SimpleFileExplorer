@@ -9290,6 +9290,7 @@
           "Share links"
         ],
         "summary": "Revokes every link an account gave (its administrators).",
+        "description": "Revokes the account's links to external players and ends its public shares; answers how many links of both\nkinds stopped.",
         "operationId": "RevokeAccountShareLinks",
         "parameters": [
           {
@@ -9327,6 +9328,290 @@
           [
             "tenant.members",
             "server.users"
+          ]
+        ]
+      }
+    },
+    "/api/v1/me/shares": {
+      "post": {
+        "tags": [
+          "Public shares"
+        ],
+        "summary": "Makes a link that people without an account can open.",
+        "description": "Give exactly one of `path` (a file or folder), `paths` (items, in order) or `query` (a search: the files it\nfinds now become the items, at most the space's `Shares:MaxItems`). The account needs `files.view` and\n`files.share` at each path. The answer's `link` is relative to the app's address. 409 `shares-off` while the\nspace's public shares are off or the server is in Local mode.",
+        "operationId": "CreatePublicShare",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicShareInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicShareInfo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.share"
+          ]
+        ]
+      },
+      "get": {
+        "tags": [
+          "Public shares"
+        ],
+        "summary": "The public shares of the signed-in account, newest first.",
+        "description": "Every space's shares of the account, ended and expired ones too until they are removed 30 days later. Pages\nof 50: `before` is the `next` of the previous page.",
+        "operationId": "GetOwnPublicShares",
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSharePage"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.share"
+          ]
+        ]
+      }
+    },
+    "/api/v1/me/shares/{id}": {
+      "get": {
+        "tags": [
+          "Public shares"
+        ],
+        "summary": "One public share of the account, with its items.",
+        "operationId": "GetOwnPublicShare",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicShareDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.share"
+          ]
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Public shares"
+        ],
+        "summary": "Changes the options, password, end date or link of one of the account's public shares.",
+        "operationId": "ChangeOwnPublicShare",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicShareUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicShareInfo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.share"
+          ]
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Public shares"
+        ],
+        "summary": "Ends one of the account's public shares: its link stops working.",
+        "operationId": "EndOwnPublicShare",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.share"
+          ]
+        ]
+      }
+    },
+    "/api/v1/access/shares": {
+      "get": {
+        "tags": [
+          "Public shares"
+        ],
+        "summary": "The public shares of the space, newest first.",
+        "description": "The shares of the current space, ended and expired ones too until they are removed, without their links; a\nfile or folder that the caller doesn't see is left out. `allSpaces=true` lists every space's (server\nadministrators only). Pages of 50: `before` is the `next` of the previous page.",
+        "operationId": "GetSpacePublicShares",
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "allSpaces",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSharePage"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "shares.manage"
+          ]
+        ]
+      }
+    },
+    "/api/v1/access/shares/{id}": {
+      "delete": {
+        "tags": [
+          "Public shares"
+        ],
+        "summary": "Ends a public share of the space, whoever made it.",
+        "operationId": "EndSpacePublicShare",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "shares.manage"
           ]
         ]
       }
@@ -14826,6 +15111,9 @@
           },
           "mail": {
             "$ref": "#/components/schemas/MailSettings"
+          },
+          "shares": {
+            "$ref": "#/components/schemas/ShareSettings"
           }
         }
       },
@@ -18648,6 +18936,333 @@
           }
         }
       },
+      "PublicShareDetail": {
+        "required": [
+          "share",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "share": {
+            "$ref": "#/components/schemas/PublicShareInfo"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PublicShareEndReason": {
+        "enum": [
+          "revoked",
+          "deleted",
+          "missing",
+          null
+        ]
+      },
+      "PublicShareInfo": {
+        "required": [
+          "id",
+          "tenantId",
+          "userId",
+          "owner",
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "tenantId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "userId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PublicShareKind"
+          },
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "itemCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hasPassword": {
+            "type": "boolean"
+          },
+          "allowDownload": {
+            "type": "boolean"
+          },
+          "showSubfolders": {
+            "type": "boolean"
+          },
+          "downloadLimit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "downloadCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "openCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lastOpened": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "ended": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "endReason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PublicShareEndReason"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/PublicShareStatus"
+          },
+          "link": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PublicShareInput": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "paths": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "query": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "folder": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "expires": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "allowDownload": {
+            "type": "boolean"
+          },
+          "showSubfolders": {
+            "type": "boolean"
+          },
+          "downloadLimit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "PublicShareKind": {
+        "enum": [
+          "file",
+          "folder",
+          "items"
+        ]
+      },
+      "PublicSharePage": {
+        "required": [
+          "shares",
+          "next"
+        ],
+        "type": "object",
+        "properties": {
+          "shares": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicShareInfo"
+            }
+          },
+          "next": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "PublicShareStatus": {
+        "enum": [
+          "working",
+          "expired",
+          "ended"
+        ]
+      },
+      "PublicShareUpdate": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "expires": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "noExpiry": {
+            "type": "boolean"
+          },
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "removePassword": {
+            "type": "boolean"
+          },
+          "allowDownload": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "showSubfolders": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "downloadLimit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "noDownloadLimit": {
+            "type": "boolean"
+          },
+          "newAddress": {
+            "type": "boolean"
+          }
+        }
+      },
       "QuickLinkAdd": {
         "required": [
           "paths",
@@ -20626,6 +21241,33 @@
               "string"
             ],
             "format": "int64"
+          }
+        }
+      },
+      "ShareSettings": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "maxDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "requirePassword": {
+            "type": "boolean"
+          },
+          "maxItems": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -24244,6 +24886,9 @@
       "name": "Share links"
     },
     {
+      "name": "Public shares"
+    },
+    {
       "name": "System"
     },
     {
@@ -24292,6 +24937,7 @@
     "second-step-required",
     "session-only",
     "setup-required",
+    "shares-off",
     "tenant-changed",
     "too-large",
     "version-required",

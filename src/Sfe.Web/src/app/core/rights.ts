@@ -8,6 +8,8 @@ export const Rights = {
     viewFiles: 'files.view',
     download: 'files.download',
     externalPlayer: 'files.external',
+    share: 'files.share',
+    manageShares: 'shares.manage',
     copyPaths: 'files.copyPaths',
     editImages: 'files.edit',
     stream: 'files.stream',

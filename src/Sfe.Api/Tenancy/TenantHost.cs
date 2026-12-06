@@ -142,6 +142,8 @@ public sealed class TenantHost : IAsyncDisposable
         services.AddSingleton(application.GetRequiredService<HomeFolderService>());
         services.AddSingleton(application.GetRequiredService<FolderOrderService>());
         services.AddSingleton(application.GetRequiredService<RecentFileService>());
+        // ... and ends or moves the public shares of what it deletes or renames.
+        services.AddSingleton(application.GetRequiredService<Core.Access.Sharing.PublicShareTargets>());
         // The favourites of deleted accounts leave each library's index (FavouriteCleanupWorker).
         services.AddSingleton(application.GetRequiredService<AccessService>());
         services.AddSingleton(application.GetRequiredService<AccessChanges>());

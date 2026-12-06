@@ -84,6 +84,7 @@ public sealed class CoreServices : IAsyncDisposable
         services.AddSingleton<HomeFolderService>();
         services.AddSingleton<FolderOrderService>();
         services.AddSingleton<RecentFileService>();
+        services.AddSingleton<Otools.Net.Sfe.Core.Access.Sharing.PublicShareTargets>();
         // Settings by level and the index of connections, as AddSfeAccess registers them (no connection is added).
         services.AddSingleton(configuration);
         services.AddSingleton<SettingRows>();

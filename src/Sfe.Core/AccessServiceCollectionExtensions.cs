@@ -121,6 +121,10 @@ public static class AccessServiceCollectionExtensions
         services.AddSingleton<AccessDatabaseInitializer>();
         services.AddSingleton<AccessService>();
         services.AddSingleton<ShareLinkStore>();
+        services.AddSingleton<Access.Sharing.PublicShareViews>();
+        services.AddSingleton<Access.Sharing.PublicShareStore>();
+        services.AddSingleton<Access.Sharing.PublicShareQueries>();
+        services.AddSingleton<Access.Sharing.PublicShareTargets>();
         services.AddSingleton<SessionStore>();
         services.AddSingleton<SecondSteps>();
         services.AddSingleton<RightsEvaluator>();

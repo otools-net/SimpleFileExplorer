@@ -98,6 +98,11 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 - **Play next in the audio player**: when an audio file ends, the viewer plays the next audio file of the listing.
   The button turns it off, and the browser remembers that. A headset's buttons, the keyboard's media keys and a
   phone's lock screen can play, pause and skip to the previous or next audio file.
+- **Public shares, in preparation**: SFE can now keep links that let people without an account see a file, a
+  folder or a set of files, but nobody can open these links yet. The groups page shows two new rights, **Share with
+  people without an account** (`files.share`) and **Manage public shares** (`shares.manage`). They do nothing until
+  an administrator turns on public shares for the space (`Sfe:Shares:Enabled`), which is off by default. New routes
+  `api/v1/me/shares` and `api/v1/access/shares`.
 
 ### Changed
 

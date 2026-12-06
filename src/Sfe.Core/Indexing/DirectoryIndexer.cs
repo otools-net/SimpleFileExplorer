@@ -134,6 +134,7 @@ public sealed partial class DirectoryIndexer(
         if (!directoryInfo.Exists)
         {
             progress.AddRemoved(await DeleteTreeAsync(db, pending.Path, cancellationToken));
+            progress.AddDroppedFolder(pending.Path);
             return [];
         }
 
@@ -170,7 +171,10 @@ public sealed partial class DirectoryIndexer(
             .Select(d => d.FullName)
             .ToListAsync(cancellationToken);
         foreach (var removed in obsolete.Where(d => !onDisk.Contains(d)))
+        {
             progress.AddRemoved(await DeleteTreeAsync(db, removed, cancellationToken));
+            progress.AddDroppedFolder(removed);
+        }
 
         return subDirectories;
     }

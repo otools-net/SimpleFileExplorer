@@ -8,6 +8,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Folders;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access.GettingStarted;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Groups;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Rights;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Shares;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Tenant;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Tokens;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users;
@@ -52,6 +53,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Access
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Rights.RightsRequestBuilder Rights
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Rights.RightsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The shares property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Shares.SharesRequestBuilder Shares
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Shares.SharesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The tenant property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Access.Tenant.TenantRequestBuilder Tenant

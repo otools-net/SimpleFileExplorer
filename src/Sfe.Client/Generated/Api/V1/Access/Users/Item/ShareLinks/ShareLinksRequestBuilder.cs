@@ -34,7 +34,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.ShareLinks
         {
         }
         /// <summary>
-        /// Revokes every link an account gave (its administrators).
+        /// Revokes the account&apos;s links to external players and ends its public shares; answers how many links of bothkinds stopped.
         /// </summary>
         /// <returns>A <see cref="int"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -70,7 +70,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Access.Users.Item.ShareLinks
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.ShareLinkPage>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.ShareLinkPage.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Revokes every link an account gave (its administrators).
+        /// Revokes the account&apos;s links to external players and ends its public shares; answers how many links of bothkinds stopped.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

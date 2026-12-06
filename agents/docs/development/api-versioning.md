@@ -111,6 +111,7 @@ list (`x-sfe-problem-types`), so the baseline refuses a word removed.
 | `second-step-required` | 403 | the server requires a second step at sign-in of this account (`Sfe:Security:RequireSecondStep`), which hasn't turned one on: only the session, configuration, help and second-step routes answer |
 | `session-only` | 403 | a route for signed-in sessions only (sign-in, password, setup, tokens…) called with an access token |
 | `setup-required` | 503 | the server has no administrator yet |
+| `shares-off` | 409 | public shares are off in the space (its setting, or Local mode): no link is made or changed |
 | `tenant-changed` | 409 | the session is in another space now: reload |
 | `too-large` | 413 | too large to show or save as text, or to read from an archive |
 | `version-required` | 428 | a save over a file without `If-Match` |

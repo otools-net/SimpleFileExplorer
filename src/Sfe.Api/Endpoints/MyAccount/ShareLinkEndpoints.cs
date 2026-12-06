@@ -15,6 +15,11 @@ namespace Otools.Net.Sfe.Api.Endpoints.MyAccount;
 /// </summary>
 public static class ShareLinkEndpoints
 {
+    private const string RevokeTheirsDescription = """
+        Revokes the account's links to external players and ends its public shares; answers how many links of both
+        kinds stopped.
+        """;
+
     /// <summary>Maps the share link routes (<c>/me/share-links</c>…).</summary>
     public static RouteGroupBuilder MapShareLinkEndpoints(this RouteGroupBuilder api)
     {
@@ -41,7 +46,8 @@ public static class ShareLinkEndpoints
             .MapDelete("/", RevokeTheirsAsync)
             .NotLibraryPaths()
             .WithName("RevokeAccountShareLinks")
-            .WithSummary("Revokes every link an account gave (its administrators).");
+            .WithSummary("Revokes every link an account gave (its administrators).")
+            .WithDescription(RevokeTheirsDescription);
         return api;
     }
 
@@ -72,7 +78,7 @@ public static class ShareLinkEndpoints
         long? before = null
     )
     {
-        var (links, accounts, current) = services;
+        var (links, accounts, current, _) = services;
         if (await AccountReach.CheckAsync(accounts, current, id, cancellationToken) is { } refused)
             return refused is NotFound notFound ? notFound : (ForbidHttpResult)refused;
         return TypedResults.Ok(await links.ListAsync(id, before, cancellationToken));
@@ -85,19 +91,18 @@ public static class ShareLinkEndpoints
         CancellationToken cancellationToken
     )
     {
-        var (links, accounts, current) = services;
+        var (links, accounts, current, publicShares) = services;
         if (await AccountReach.CheckAsync(accounts, current, id, cancellationToken) is { } refused)
             return refused is NotFound notFound ? notFound : (ForbidHttpResult)refused;
         var revoked = await links.RevokeAllAsync(id, cancellationToken);
-        context
+        var ended = await publicShares.EndAllOfAccountAsync(id, cancellationToken);
+        var logger = context
             .RequestServices.GetRequiredService<ILoggerFactory>()
-            .CreateLogger(typeof(ShareLinkEndpoints))
-            .LogSecurityWarning(
-                "Share links: {Count} of account {Account} revoked by {Actor}",
-                revoked,
-                id,
-                (await current.GetAsync()).User?.UserName
-            );
-        return TypedResults.Ok(revoked);
+            .CreateLogger(typeof(ShareLinkEndpoints));
+        var actor = (await current.GetAsync()).User?.UserName;
+        logger.LogSecurityWarning("Share links: {Count} of account {Account} revoked by {Actor}", revoked, id, actor);
+        if (ended > 0)
+            logger.LogSecurityWarning("Public shares: {Count} of account {Account} ended by {Actor}", ended, id, actor);
+        return TypedResults.Ok(revoked + ended);
     }
 }

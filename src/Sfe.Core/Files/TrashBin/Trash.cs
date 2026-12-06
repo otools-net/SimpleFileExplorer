@@ -72,6 +72,7 @@ public sealed class Trash(
         await TryKeepTagsAndForgetRowsAsync(entry.Id, full, relative);
         if (isFolder)
             await folderSettings.KeepAsync(entry.Id, relative);
+        await changes.ItemGoneAsync(relative);
 
         changes.FolderChanged(full);
         changes.TellEntriesChanged();
@@ -142,6 +143,7 @@ public sealed class Trash(
         FileTree.Delete(full);
 
         await TryForgetAsync(full, relative, isFolder);
+        await changes.ItemGoneAsync(relative);
         previews.DeleteLater(cached);
         changes.FolderChanged(full);
         logger.LogInformation("{Account} deleted {Path} permanently", actor.Name, relative);

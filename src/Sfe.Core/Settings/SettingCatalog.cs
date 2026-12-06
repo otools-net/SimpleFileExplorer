@@ -116,6 +116,8 @@ public static class SettingCatalog
         ("connections.", Rights.ServerSettings),
         ("security.", Rights.ServerSettings),
         ("mail.", Rights.ServerSettings),
+        // Public shares: those who see and end the space's links turn them on (agents/docs/features/public-shares.md).
+        ("shares.", Rights.ManageShares),
     ];
 
     /// <summary>Every setting the web client may change, by key, with its level, right and scope.</summary>

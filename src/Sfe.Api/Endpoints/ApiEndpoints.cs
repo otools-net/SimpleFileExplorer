@@ -14,6 +14,7 @@ using Otools.Net.Sfe.Api.Endpoints.Installing;
 using Otools.Net.Sfe.Api.Endpoints.MyAccount;
 using Otools.Net.Sfe.Api.Endpoints.Scanning;
 using Otools.Net.Sfe.Api.Endpoints.Sessions;
+using Otools.Net.Sfe.Api.Endpoints.Sharing;
 using Otools.Net.Sfe.Api.Endpoints.SyncJobs;
 using Otools.Net.Sfe.Api.Endpoints.UserAccounts;
 using Otools.Net.Sfe.Api.Endpoints.Viewers;
@@ -64,6 +65,8 @@ public static class ApiEndpoints
         api.MapFavouriteEndpoints();
         api.MapRatingEndpoints();
         api.MapShareLinkEndpoints();
+        api.MapPublicShareEndpoints();
+        api.MapPublicShareAdminEndpoints();
         api.MapSessionListEndpoints();
         api.MapSecondStepEndpoints();
         api.MapOwnEmailEndpoints();

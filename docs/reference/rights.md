@@ -17,6 +17,8 @@ Each right is of one of two kinds (column **Kind**):
 | `files.view` | open pictures, play videos and audio, thumbnails, trickplay | Read | yes | all |
 | `files.download` | download files, [several files or a folder as a zip](../user-guide/managing-files.md#download-several-files-or-a-folder), a file's [checksum](../user-guide/managing-files.md#properties) | Read | yes | Administrators, Users |
 | `files.external` | open files in an external player (a link of its own) | Read | yes | Administrators, Users |
+| `files.share` | give links to files and folders that people without an account can open, once public shares are on in the space | Write | no | Administrators, Users |
+| `shares.manage` | turn public shares on or off for the space, and see and end the links that its accounts gave | Write | no | Administrators |
 | `files.copyPaths` | copy full paths (shows the server's folders) | Read | no | Administrators |
 | `files.edit` | edit pictures (crop) and save the result as a new file | Write (files) | no | Administrators, Users |
 | `files.stream` | play videos converted by the server (ffmpeg) when the browser can't play them | Read | yes | Administrators, Users |

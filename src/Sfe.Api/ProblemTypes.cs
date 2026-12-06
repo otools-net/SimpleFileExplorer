@@ -113,6 +113,11 @@ public static class ProblemTypes
     /// <summary>403: a route for signed-in sessions only, called with an access token.</summary>
     public const string SessionOnly = "session-only";
 
+    /// <summary>
+    /// 409: public shares are off in the space (its setting, or a server in Local mode): no link is made or changed.
+    /// </summary>
+    public const string SharesOff = "shares-off";
+
     /// <summary>503: the server has no administrator yet; it is set up from the app.</summary>
     public const string SetupRequired = "setup-required";
 
@@ -163,6 +168,7 @@ public static class ProblemTypes
         SecondStepRequired,
         SessionOnly,
         SetupRequired,
+        SharesOff,
         TenantChanged,
         TooLarge,
         VersionRequired,

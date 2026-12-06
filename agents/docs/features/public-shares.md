@@ -1,7 +1,7 @@
 # Public shares (links for people without an account)
 
-Status: **design, not built** (epic step A1.0, 2026-12-06;
-[02-sharing](../development/feature-epic-2026-12/02-sharing.md)). Threats and their answers:
+Status: **being built**: A1.1 (data and owner API) done 2026-12-06, A1.2–A1.5 to come
+([02-sharing](../development/feature-epic-2026-12/02-sharing.md)); what A1.1 built and where it bent: "Built" below. Threats and their answers:
 [public-shares-security](public-shares-security.md). Code it will build on: `ShareLink` / `ShareLinkStore` and
 `FileLinkEndpoints.SharedAsync` ([external-player](external-player.md)), `AccessTokenSecret`
 ([access-tokens](access-tokens.md)), `PasswordHashing`, `FolderChecks` / `AccessState`
@@ -193,6 +193,42 @@ takes the tenant from the row (as `files/shared` through `TenantRegistry`), not 
 - `ArchiveLinks` bind a one-time zip link to the caller in memory: guests get a direct `GET zip` under the pass
   cookie instead, with an `IArchiveAccess` over the owner narrowed to the share.
 - `PathMoves` sees only moves made by SFE; a rename outside it ends the share (`Missing`): no identity to relink by.
+
+## Built (A1.1)
+
+Code: entities `PublicShare`, `PublicShareItem`, `PublicShareKind`, `PublicShareEndReason`, model
+`AccessDbContext.Shares.cs`, migrations `<ts>_PublicShares` (both folders); `Core/Access/Sharing/`
+(`PublicShareToken`, `PublicShareStore`, `PublicShareQueries`, `PublicShareViews`, `PublicShareRules`,
+`PublicShareTargets`, `LibraryShareEndings`, `IPublicShareProtector`), `ShareRights`, `ShareOptions` /
+`ShareSettings`; `Api/Endpoints/Sharing/` (`PublicShareEndpoints`, `PublicShareAdminEndpoints`, `ShareTargets`),
+`Security/ProtectedSecrets/PublicShareSecrets`. Tests: `tests/Sfe.Tests/Sharing/`.
+
+- Token: `lookup` + `secret` concatenated, no separator (43 characters of base64url); characters outside the
+  alphabet are refused before decoding (`Base64Url.TryDecodeFromChars` **throws** on them, it doesn't return false).
+- Owner routes also have `GET me/shares/{id}` (the share with its items, for the change dialog). The list holds ended
+  and expired shares until the sweep (30 days), with `status`; `link` (`share#<token>`) only for the owner.
+- `shares-off` (409) refuses `POST` and `PATCH` only; listing and ending always work. Local mode counts as off.
+- Administrators: `GET access/shares` lists the current space (`allSpaces=true`: every space, server administrators
+  only), leaving out shares of paths the caller doesn't see; `DELETE access/shares/{id}`. "Revoke the links it gave"
+  answers the player links revoked plus the shares ended.
+- Settings keys `shares.enabled|maxDays|requirePassword|maxItems` (library level), right **`shares.manage`** (the
+  design named none: those who see and end the space's links turn them on).
+- Refused targets: the library root (a share of the whole library), the work folder, anything the owner can't
+  `files.view` and `files.share` (folder rules, real path too). The same path twice in `paths` counts once.
+- A search share runs the search once with `MaxItems + 1` and refuses more than `MaxItems` (400) rather than cutting
+  it; only results the owner may share are kept.
+- Ending: `Trash.MoveInAsync` / `DeleteForGoodAsync` (every delete through SFE: routes, duplicates, replaced files,
+  transfers) call `TrashChanges.ItemGoneAsync` (`Deleted`); a scan keeps the folders it drops in
+  `ScanProgress.DroppedFolders` and ends their shares when it finishes, cancelled or not (`Missing`). Files dropped
+  one by one by a scan are not ended there: A1.2 ends a share whose target a request finds gone
+  (`PublicShareTargets.EndMissingAsync`).
+- `PathMoves` step "public shares" (`AccountPathMoves.MoveSharesAsync`): rows found by `LIKE` on the path (ignores
+  case on every provider, `SearchPredicateBuilder.EscapeLike`), then checked as the host compares paths; never the
+  whole space's rows. Ended shares keep their paths.
+- Every change moves `AccessChanges.Version`: the cache of A1.2 keys on it.
+- Seams for A1.2: `PublicShareToken.TryParse` / `Matches` / `NoHash`, `PublicShare.PassStamp`, `OpenCount` /
+  `LastOpened` / `DownloadCount` columns (nothing writes them yet), `PublicShareTargets.EndMissingAsync`,
+  `PublicShareServices.SharesOn`.
 
 ## 9. Open questions for the owner
 

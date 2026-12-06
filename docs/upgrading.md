@@ -33,6 +33,10 @@ to the earlier version by installing it again.
 
 ## To 2.1
 
+- **Public shares get two tables** (`PublicShares` and `PublicShareItems`, added by the update's migration; on
+  SQLite at start). The Administrators group of every space gets the new rights `files.share` and `shares.manage`
+  once, and the Users group gets `files.share`. Public shares stay off in every space until an administrator turns
+  them on.
 - **Folder orders get a table** (`FolderOrders`, added by the update's migration; on SQLite at start), and the
   Administrators and Users groups of every space get the new right `account.folderOrder` once. Nothing changes
   until an account keeps an order for a folder.

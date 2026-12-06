@@ -70,6 +70,7 @@ public static class SecurityServiceCollectionExtensions
         services.AddSingleton<KnownDevices>();
         services.AddSingleton<SessionRows>();
         services.AddSingleton<ISecondStepProtector, SecondStepSecrets>();
+        services.AddSingleton<Core.Access.Sharing.IPublicShareProtector, PublicShareSecrets>();
         services.AddSingleton<SecondStepTickets>();
         services.AddSingleton<ProviderSignInLimit>();
         services.AddSingleton<AppPolicySource>();

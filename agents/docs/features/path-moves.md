@@ -20,7 +20,9 @@ Code: `src/Sfe.Core/Files/MovedPaths/PathMoves.cs`, `DirectoryIndexer.ForgetAsyn
   library rows, or in the server store without levels), `TaskSchedules.Path`. Quick links of every user (needs
   `QuickLinkService`, handed to each library by `TenantHost`; null in Core tests). Home folders: the accounts'
   choices and the groups' defaults ([home-folder.md](home-folder.md); `HomeFolderService`, the same way). Folder
-  orders of every account ([folder-order.md](folder-order.md); `FolderOrderService`, step "folder orders").
+  orders of every account ([folder-order.md](folder-order.md); `FolderOrderService`, step "folder orders"). Public
+  shares and their items, files and folders (`PublicShareTargets.MovePathsAsync`, step "public shares";
+  [public-shares](public-shares.md)).
 - Caches: a file's thumbnail and trickplay folder (with its fingerprint) at once; a folder's in the background
   (`CacheMoves`, a chain of tasks that tests await), paging its index rows by id: unindexed files lose theirs.
 - Listings and covers of both parents and both paths are invalidated (`LibraryBrowser.Invalidate`), tag counts too.

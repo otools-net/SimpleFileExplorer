@@ -1,4 +1,6 @@
 using Microsoft.Extensions.Logging;
+using Otools.Net.Sfe.Core.Access.Sharing;
+using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.FileTracking;
 using Otools.Net.Sfe.Core.Paths;
 using Otools.Net.Sfe.Core.Tasks;
@@ -11,6 +13,7 @@ public sealed class ScanCoordinator(
     RelinkService relinker,
     LibraryPaths paths,
     TaskHistory history,
+    LibraryShareEndings shares,
     ILogger<ScanCoordinator> logger
 ) : IDisposable
 {
@@ -117,6 +120,11 @@ public sealed class ScanCoordinator(
         );
         logger.LogInformation("Scan of {Path} started", fullPath);
         var (outcome, message) = await ScanAsync(fullPath, progress, cancellationToken);
+        // Also after a cancelled scan: the folders it dropped are out of the index, no later scan finds them again.
+        await shares.EndAsync(
+            progress.DroppedFolders.Select(paths.ToRelative).OfType<string>(),
+            PublicShareEndReason.Missing
+        );
 
         lock (_gate)
         {
