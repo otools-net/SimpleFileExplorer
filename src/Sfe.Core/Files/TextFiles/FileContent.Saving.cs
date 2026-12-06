@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.Logging;
+using Otools.Net.Sfe.Core.Files.Writing;
 
 namespace Otools.Net.Sfe.Core.Files.TextFiles;
 
@@ -77,36 +78,6 @@ public sealed partial class FileContent
         }
     }
 
-    /// <summary>The new content in place of the old, at once (retried while the file is in use).</summary>
-    internal static async Task ReplaceAsync(string temporary, string full)
-    {
-        for (var attempt = 1; ; attempt++)
-        {
-            try
-            {
-                // Windows keeps the file's creation time, attributes and permissions; elsewhere a rename over it.
-                File.Replace(temporary, full, destinationBackupFileName: null, ignoreMetadataErrors: true);
-                return;
-            }
-            catch (IOException) when (attempt < InUseAttempts && File.Exists(temporary))
-            {
-                await Task.Delay(InUseDelay);
-            }
-        }
-    }
-
-    private async Task ForgetPreviousAsync(int trashId)
-    {
-        try
-        {
-            await purge.PurgeAsync(trashId, null);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            logger.LogWarning(ex, "Could not take back the previous version kept in the trash ({Id})", trashId);
-        }
-    }
-
     private void ForgetOldSessions()
     {
         var limit = DateTime.UtcNow - SessionLifetime;
@@ -114,19 +85,6 @@ public sealed partial class FileContent
         {
             if (since < limit)
                 _kept.TryRemove(key, out _);
-        }
-    }
-
-    private void TryDelete(string file)
-    {
-        try
-        {
-            if (File.Exists(file))
-                File.Delete(file);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            logger.LogWarning(ex, "Could not delete the temporary file {File}", file);
         }
     }
 
@@ -189,7 +147,7 @@ public sealed partial class FileContent
     {
         try
         {
-            return (await trash.CopyInAsync(file.Full, file.Canonical, actor, cancellationToken), null);
+            return (await swaps.CopyPreviousAsync(file.Full, file.Canonical, actor, cancellationToken), null);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -232,9 +190,9 @@ public sealed partial class FileContent
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            TryDelete(temporary);
+            swaps.TryDelete(temporary);
             if (trashId is { } id)
-                await ForgetPreviousAsync(id);
+                await swaps.ForgetPreviousAsync(id);
             logger.LogWarning(ex, "{Account} could not save {Path}", actor.Name, file.Canonical);
             return new OverwriteResult(
                 OverwriteStatus.Failed,
@@ -271,7 +229,7 @@ public sealed partial class FileContent
         }
         if (!OperatingSystem.IsWindows())
             File.SetUnixFileMode(temporary, File.GetUnixFileMode(full));
-        await ReplaceAsync(temporary, full);
+        await ContentSwaps.ReplaceAsync(temporary, full);
     }
 
     /// <summary>The index row and the listings told of the new content (best effort): the version saved.</summary>
@@ -282,30 +240,11 @@ public sealed partial class FileContent
         CancellationToken cancellationToken
     )
     {
-        await TryRefreshIndexAsync(file);
-        browser.Invalidate(Path.GetDirectoryName(file.Full)!);
+        await swaps.RefreshAsync(file.Full, file.Canonical);
         logger.LogInformation("{Account} saved {Path}", actor.Name, file.Canonical);
         // Read back from the disk: the same token as one computed from the bytes, without holding them.
         var version = await FileVersion.OfFileAsync(file.Full, cancellationToken);
         return new OverwriteResult(OverwriteStatus.Done, version, trashId);
-    }
-
-    /// <summary>The index row takes the new content; best effort (the next scan does it otherwise).</summary>
-    private async Task TryRefreshIndexAsync(SavedFile file)
-    {
-        try
-        {
-            // Saved: what follows can't undo it, so it no longer stops when the person leaves.
-            await indexer.RefreshFileAsync(file.Full, CancellationToken.None);
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(
-                ex,
-                "The index could not take the new content of {Path}: the next scan does",
-                file.Canonical
-            );
-        }
     }
 
     /// <summary>A file being saved over: its full path and its path in the library.</summary>

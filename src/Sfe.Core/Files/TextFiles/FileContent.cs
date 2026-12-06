@@ -1,8 +1,7 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
-using Otools.Net.Sfe.Core.Files.TrashBin;
+using Otools.Net.Sfe.Core.Files.Writing;
 using Otools.Net.Sfe.Core.Indexing;
-using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Paths;
 
 namespace Otools.Net.Sfe.Core.Files.TextFiles;
@@ -15,20 +14,10 @@ namespace Otools.Net.Sfe.Core.Files.TextFiles;
 public sealed partial class FileContent(
     LibraryPaths paths,
     ScanCoordinator scans,
-    Trash trash,
-    TrashPurge purge,
-    DirectoryIndexer indexer,
-    LibraryBrowser browser,
+    ContentSwaps swaps,
     ILogger<FileContent> logger
 )
 {
-    /// <summary>
-    /// Tries of a replace refused because the file is in use (an editor or a scan reading it), and the wait between
-    /// them.
-    /// </summary>
-    private const int InUseAttempts = 3;
-    private static readonly TimeSpan InUseDelay = TimeSpan.FromMilliseconds(250);
-
     /// <summary>How long an editing session keeps its "previous version already in the trash".</summary>
     private static readonly TimeSpan SessionLifetime = TimeSpan.FromHours(12);
 

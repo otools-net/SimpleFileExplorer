@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Otools.Net.Sfe.Core.Data;
 using Otools.Net.Sfe.Core.Files.FileChanges;
-using Otools.Net.Sfe.Core.Files.TextFiles;
+using Otools.Net.Sfe.Core.Files.Writing;
 using Otools.Net.Sfe.Core.Indexing;
 using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Paths;
@@ -170,7 +170,7 @@ public sealed class PreviousVersions(
             File.SetLastWriteTimeUtc(temporary, DateTime.UtcNow);
             if (!OperatingSystem.IsWindows())
                 File.SetUnixFileMode(temporary, File.GetUnixFileMode(full));
-            await FileContent.ReplaceAsync(temporary, full);
+            await ContentSwaps.ReplaceAsync(temporary, full);
             return null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
