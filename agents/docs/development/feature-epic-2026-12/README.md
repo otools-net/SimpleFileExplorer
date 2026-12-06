@@ -112,7 +112,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 7 | A5.1 descriptions, A6 activity | 02 | index | |
 | 7 | F8 health and metrics, F6.1 S3, F6.3 OneDrive | 03 | – | |
 | 7 | H1 Docker image on a newer base (current ffmpeg) | 03 | – | F8 (its `HEALTHCHECK`) |
-| 4 | H2 exposure check for server administrators only | 03 | – | where the owner saw it |
+| – | ~~H2 exposure check for server administrators only~~ not needed (owner, 2026-12-06: a tester signed in as an administrator) | 03 | – | |
 | 7 | C3 tracks, chapters, markers | 07 | index (markers) | |
 | 8 | D5 treemap, D7 XMP sidecars | 08 | index | B1 for D7 |
 | 8 | F4 LDAP | 03 | accounts | F2 |
@@ -183,5 +183,4 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 
 ## Open questions (for the owner)
 
-- H2 (2026-12-06): where was the exposure check seen by someone who isn't an administrator (which page, which
-  account: a space administrator, a member)? The route and the overview card already need `server.settings`.
+- None open.
