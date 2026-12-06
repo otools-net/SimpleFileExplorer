@@ -1,6 +1,7 @@
 # Viewer
 
-Clicking a file in a listing opens it full screen over the page: pictures as they are, videos in SFE's own
+Clicking a file in a listing opens it full screen over the page: pictures as they are (HEIC photos and camera RAW
+files through a JPEG that SFE makes: [Picture formats](picture-formats.md)), videos in SFE's own
 [player](video-player.md), audio files in its [audio player](video-player.md#audio-files), [text files](text-files.md) with their lines numbered and their code highlighted, and
 [Flash movies](#flash-movies) played as Flash Player did, and [archives](archives.md) (zip, 7z, rar, tar) as folders of
 their own. Other files open in a new tab or download, as the browser chooses.

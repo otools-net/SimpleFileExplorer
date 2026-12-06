@@ -2896,6 +2896,36 @@
         ]
       }
     },
+    "/api/v1/pictures/{path}": {
+      "get": {
+        "tags": [
+          "Library"
+        ],
+        "summary": "A HEIC or camera RAW picture as a JPEG browsers show.",
+        "description": "HEIC pictures decoded by ffmpeg (at most 4096 pixels a side), RAW files through the JPEG preview their camera stored, turned upright. 404 for other files, and when the file holds no picture SFE can show (or ffmpeg is missing for a HEIC file).",
+        "operationId": "GetShownPicture",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.view"
+          ]
+        ]
+      }
+    },
     "/api/v1/duplicates": {
       "get": {
         "tags": [

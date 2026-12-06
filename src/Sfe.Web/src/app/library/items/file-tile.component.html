@@ -21,6 +21,14 @@
                         [title]="mark.title"
                     >{{ mark.label }}</span>
                 }
+                @if (raw()) {
+                    <span
+                        class="badge"
+                        title="A camera RAW file. SFE shows the JPEG preview that the camera stored in it."
+                        i18n-title
+                        translate="no"
+                    >RAW</span>
+                }
                 @if (item().kind === 'video' || item().kind === 'audio') {
                     <span class="badge"><svg sfeIcon="play"></svg>{{ item().extension || '' }}</span>
                 }

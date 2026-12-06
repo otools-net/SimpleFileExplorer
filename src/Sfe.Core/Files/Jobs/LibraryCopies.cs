@@ -220,19 +220,15 @@ public sealed class LibraryCopies(
     private sealed record Original(int Id, string FullName);
 
     /// <summary>
-    /// The thumbnail and trickplay of a copy are those of its original (same content, same modification time).
+    /// The thumbnail, the picture shown (HEIC, RAW) and trickplay of a copy are those of its original (same content,
+    /// same modification time).
     /// </summary>
     private void CopyCache(string original, string copy)
     {
         try
         {
-            var thumbnail = thumbnails.GetCachePath(original);
-            if (File.Exists(thumbnail))
-            {
-                var target = thumbnails.GetCachePath(copy);
-                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                File.Copy(thumbnail, target, overwrite: true);
-            }
+            CopyFile(thumbnails.GetCachePath(original), thumbnails.GetCachePath(copy));
+            CopyFile(thumbnails.GetShownPicturePath(original), thumbnails.GetShownPicturePath(copy));
             var frames = trickplay.GetCacheFolder(original);
             if (Directory.Exists(frames))
             {
@@ -246,5 +242,13 @@ public sealed class LibraryCopies(
         {
             logger.LogDebug(ex, "Could not copy the cached previews of {File}", original);
         }
+    }
+
+    private static void CopyFile(string from, string to)
+    {
+        if (!File.Exists(from))
+            return;
+        Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+        File.Copy(from, to, overwrite: true);
     }
 }

@@ -200,11 +200,12 @@ export class ViewerComponent {
         asArchive: () => this.opened()?.asArchive ?? false,
     });
     protected readonly pictureUrls = this.links.pictureUrls;
+    protected readonly raw = this.links.raw;
     protected readonly external = this.links.external;
 
     /** The picture can be edited (the right, and a server with the editor). */
     private readonly editable = computed(
-        () => this.item()?.kind === 'image' && this.can('files.edit') && Boolean(this.config.config()?.editor),
+        () => this.links.editablePicture() && this.can('files.edit') && Boolean(this.config.config()?.editor),
     );
 
     /** The slideshow over the viewer (P, the menus; `start` for the folder's menu), loaded when it first starts. */
@@ -388,7 +389,7 @@ export class ViewerComponent {
         this.opened.set({ item, asText, edit, asArchive });
         this.unsupported.set(false);
         this.converted.set(false);
-        this.pictures.start(this.config.isLargeImage(item), () => this.config.links.file(item.path));
+        this.pictures.start(...this.links.progressive(item));
         this.store.reportView(item);
     }
 

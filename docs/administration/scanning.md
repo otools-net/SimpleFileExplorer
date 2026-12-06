@@ -38,7 +38,8 @@ the right `index.exclude`. The table holds the same lists as **Scans and preview
 
 **Photos**, **Videos** and **Audio** hold the extensions of each kind of file (`Sfe:FileTypes:Images`, `Videos`,
 `Audio`). The extensions decide how a file is previewed and opened, which files get thumbnails and trickplay, and
-which files `r:hr` / `r:lr` consider. Other files are listed and searched as plain files.
+which files `r:hr` / `r:lr` consider. Other files are listed and searched as plain files. HEIC photos and camera RAW
+files are photos by default: SFE shows them through a JPEG that it makes ([Picture formats](../user-guide/picture-formats.md)).
 
 **More text files** holds the extensions that open as [text](../user-guide/text-files.md) in the viewer, in addition
 to the extensions that the viewer already knows (`.txt`, `.log`, `.md`, `.json`, code and scripts…). For example, add
@@ -51,7 +52,7 @@ to the extensions that the viewer already knows (`.txt`, `.log`, `.md`, `.json`,
 | Setting | Default | |
 |---|---|---|
 | **Fingerprint files** | on | Reads a fingerprint of each file (its first and last megabyte), which is used to find [duplicates](duplicates-and-moves.md) and [moved files](duplicates-and-moves.md#moved-files) (`Sfe:Scan:ComputeHashes`) |
-| **Read resolutions and durations** | on | Photos are read from their first bytes (JPEG, PNG, GIF, BMP and WebP; other formats are read through ffmpeg). Videos and audio are read through ffmpeg (`Sfe:Scan:ReadResolution`) |
+| **Read resolutions and durations** | on | Photos are read from their first bytes (JPEG, PNG, GIF, BMP and WebP), and HEIC and RAW photos from their headers. Other formats are read through ffmpeg. Videos and audio are read through ffmpeg (`Sfe:Scan:ReadResolution`) |
 | **Index folders as they are opened** | on | When someone opens a folder, SFE indexes that folder in the background, at most once every 10 minutes. The folders inside it are not indexed. See below (`Sfe:Scan:IndexWhenListed`) |
 | **Folders scanned at once** | 4 | This is a setting of the server (`Sfe:Scan:Parallelism`) |
 

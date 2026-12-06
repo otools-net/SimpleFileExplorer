@@ -16,6 +16,14 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   own second step, so SFE doesn't ask for its own. The password form stays on the sign-in page, and a server
   administrator can always sign in with a password. For programs that use the API, `GET api/v1/sso` tells where
   single sign-on stands, and `POST api/v1/sso/test` checks the provider.
+- **HEIC photos and camera RAW files**: SFE now shows HEIC photos (`.heic`, `.heif`, `.hif`), as iPhones and many
+  Android phones take them, and camera RAW files from Canon, Nikon, Sony, Fujifilm and Adobe DNG (`.cr2`, `.cr3`,
+  `.nef`, `.arw`, `.dng`, `.raf`). They have thumbnails, and the viewer shows a JPEG that the server makes, because
+  most browsers can't show these files. For a HEIC photo, ffmpeg decodes the picture, with its tiles put together and
+  turned the way the phone recorded it, whatever the version of ffmpeg. For a RAW file, SFE shows the full-size JPEG
+  preview that the camera stored in the file, without ffmpeg, and marks the file **RAW**. Scans read the size of
+  these pictures from the files. SFE keeps the JPEGs in the thumbnail cache folder, up to 2 GB. For programs that use
+  the API, `GET api/v1/pictures/{path}` gives the JPEG.
 - **Details panel**: on a computer, a panel on the right of the listing shows the details of the selected item. To
   open or close it, click the new ⓘ button in the top bar, or press I or Alt+Enter. With one item selected, the panel
   shows a preview, the item's kind, size and dates, its photo details, how many previous versions it has and how many

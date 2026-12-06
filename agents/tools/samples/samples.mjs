@@ -12,6 +12,7 @@ export const libraryFolder = path.join(samples, 'library');
 export const mediaFolder = path.join(samples, 'media');
 export const archivesFolder = path.join(samples, 'archives');
 export const photosFolder = path.join(samples, 'photos');
+export const formatsFolder = path.join(samples, 'formats');
 export const manifestFile = path.join(samples, 'media.json');
 export const lockFile = path.join(samples, 'samples.lock.json');
 
@@ -27,6 +28,12 @@ export const photosGenerator = path.join(repo, 'agents/tools/samples/make-photos
 
 /** The media make-photos.mjs starts from. */
 export const photosInputs = ['testsrc-160x120.jpg', 'testsrc-1s-keys.mov'];
+
+/** The script that makes the picture format samples (HEIC, DNG) from three media of media.json. */
+export const formatsGenerator = path.join(repo, 'agents/tools/samples/make-formats.mjs');
+
+/** The media make-formats.mjs starts from. */
+export const formatsInputs = ['heic-still-64x48.hevc', 'heic-tiles-64x48.hevc', 'testsrc-160x120.jpg'];
 
 /** Video files differ at each encoding (libvpx, libx264 threads): kept as they are unless forced. */
 export const unstableExtensions = new Set(['.webm', '.mp4', '.mkv', '.avi', '.mov']);
@@ -45,11 +52,20 @@ export function archivesHash() {
 
 /** A fingerprint of the photo samples' generator and of its inputs (bytes: the video is kept unless forced). */
 export function photosHash() {
-    const inputs = photosInputs.map(name => {
+    return generatedHash(photosGenerator, photosInputs);
+}
+
+/** A fingerprint of the format samples' generator and of its inputs. */
+export function formatsHash() {
+    return generatedHash(formatsGenerator, formatsInputs);
+}
+
+function generatedHash(generator, inputNames) {
+    const inputs = inputNames.map(name => {
         const file = path.join(mediaFolder, name);
         return fs.existsSync(file) ? sha(fs.readFileSync(file)) : 'missing';
     });
-    return sha([fs.readFileSync(photosGenerator, 'utf8').replace(/\r\n/g, '\n'), ...inputs].join('\0'));
+    return sha([fs.readFileSync(generator, 'utf8').replace(/\r\n/g, '\n'), ...inputs].join('\0'));
 }
 
 /** A fingerprint of how a test medium is made. */

@@ -158,6 +158,7 @@ public sealed class FolderAccessRouteTests
         );
         Assert.AreEqual(HttpStatusCode.OK, await StatusAsync(_admin, $"{V1}/files/raw/SpecialDir/SDEspañol"));
         Assert.AreEqual(HttpStatusCode.NotFound, await StatusAsync(_alice, $"{V1}/thumbnails/SpecialDir/SDEspañol"));
+        Assert.AreEqual(HttpStatusCode.NotFound, await StatusAsync(_alice, $"{V1}/pictures/SpecialDir/SDEspañol"));
         Assert.AreEqual(
             HttpStatusCode.NotFound,
             await StatusAsync(_alice, $"{V1}/file-tags?path=SpecialDir/SDEspañol")

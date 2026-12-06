@@ -46,6 +46,10 @@
     color: var(--stage-muted);
     font-size: 12px;
 }
+.viewer-title .raw-mark {
+    color: var(--stage-text);
+    font: 700 11px var(--mono);
+}
 .viewer-actions {
     position: relative;
     display: flex;

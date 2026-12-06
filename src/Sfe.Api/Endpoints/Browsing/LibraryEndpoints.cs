@@ -6,6 +6,7 @@ using Otools.Net.Sfe.Api.Security.RateLimits;
 using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Api.Security.ServedFiles;
 using Otools.Net.Sfe.Core.Access.RightSets;
+using Otools.Net.Sfe.Core.Pictures;
 using Otools.Net.Sfe.Core.Thumbnails;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Browsing;
@@ -34,6 +35,19 @@ public static class LibraryEndpoints
             .WithName("GetThumbnail")
             .WithTags("Library")
             .WithSummary("JPEG preview of a video or image.");
+
+        api.MapGet("/pictures/{**path}", ShownPictureAsync)
+            .RequireRateLimiting(RequestLimits.Media)
+            .RequireRight(Rights.ViewFiles)
+            .FolderScoped("files.view at the file")
+            .WithName("GetShownPicture")
+            .WithTags("Library")
+            .WithSummary("A HEIC or camera RAW picture as a JPEG browsers show.")
+            .WithDescription(
+                "HEIC pictures decoded by ffmpeg (at most 4096 pixels a side), RAW files through the JPEG preview their"
+                    + " camera stored, turned upright. 404 for other files, and when the file holds no picture SFE can"
+                    + " show (or ffmpeg is missing for a HEIC file)."
+            );
 
         return api;
     }
@@ -84,6 +98,27 @@ public static class LibraryEndpoints
         // The disk cache is the only thumbnail cache: the browser asks again, so a regenerated thumbnail shows at once.
         context.Response.Headers[HeaderNames.CacheControl] = NoStore;
         return TypedResults.PhysicalFile(thumbnail, "image/jpeg", lastModified: File.GetLastWriteTimeUtc(thumbnail));
+    }
+
+    private static async Task<Results<PhysicalFileHttpResult, NotFound>> ShownPictureAsync(
+        ShownPictures pictures,
+        [AsParameters] LibraryRequest library,
+        string path,
+        CancellationToken cancellationToken
+    )
+    {
+        var (_, paths, current, _, _, _, context) = library;
+        if ((await current.GetAsync()).Check(paths, path, Rights.ViewFiles) != PathVerdict.Allowed)
+            return TypedResults.NotFound();
+        if (
+            !paths.TryResolve(path, out var source)
+            || await pictures.GetAsync(source, cancellationToken) is not { } jpeg
+        )
+            return TypedResults.NotFound();
+
+        // As thumbnails: the cache is on disk, an edited file shows its new picture at once.
+        context.Response.Headers[HeaderNames.CacheControl] = NoStore;
+        return TypedResults.PhysicalFile(jpeg, "image/jpeg", lastModified: File.GetLastWriteTimeUtc(jpeg));
     }
 
     /// <summary>

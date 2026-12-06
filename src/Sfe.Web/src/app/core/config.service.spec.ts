@@ -11,6 +11,7 @@ describe('createUrls', () => {
         expect(urls.file('a b/c#1%.jpg')).toBe('api/v1/files/raw/a%20b/c%231%25.jpg');
         expect(urls.download('x/y.mp4')).toBe('api/v1/files/raw/x/y.mp4?download=true');
         expect(urls.thumbnail('x/y.mp4')).toBe('api/v1/thumbnails/x/y.mp4');
+        expect(urls.picture('x/IMG 1.heic')).toBe('api/v1/pictures/x/IMG%201.heic');
         expect(urls.view('a b/c&d.txt')).toBe('view?path=a+b%2Fc%26d.txt');
         expect(urls.trickplaySheet('x/y.mp4', 2, 99)).toBe('api/v1/trickplay/files/x/y.mp4?sheet=2&v=99');
     });

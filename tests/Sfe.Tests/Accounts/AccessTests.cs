@@ -246,6 +246,7 @@ public sealed class AccessTests
 
     [TestMethod]
     [DataRow("/api/v1/thumbnails/{**path}", RequestLimits.Media)]
+    [DataRow("/api/v1/pictures/{**path}", RequestLimits.Media)]
     [DataRow($"{V1}/browse/covers", RequestLimits.Media)]
     [DataRow($"{V1}/streaming/probe", RequestLimits.Media)]
     [DataRow($"{V1}/streaming/play", RequestLimits.Media)]

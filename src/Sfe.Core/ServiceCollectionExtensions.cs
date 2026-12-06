@@ -176,6 +176,7 @@ public static class ServiceCollectionExtensions
         // Shared by every library's services when the server hosts several (the host registers its own first).
         services.TryAddSingleton<FfmpegLimits>();
         services.AddSingleton<ThumbnailService>();
+        AddPictures(services);
         services.AddSingleton<TrickplayCache>();
         services.AddSingleton<TrickplayGenerator>();
         services.AddSingleton<TrickplayVideos>();
@@ -191,6 +192,16 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Marking.RatingService>();
         services.AddSingleton<Marking.FavouriteCleanup>();
         services.AddSingleton<ScopeTagger>();
+    }
+
+    /// <summary>HEIC and RAW pictures: what SFE takes out of them, and the pictures shown for them.</summary>
+    private static void AddPictures(IServiceCollection services)
+    {
+        services.AddSingleton<Pictures.Raw.RawPreviews>();
+        services.AddSingleton<Pictures.PictureDecoding>();
+        services.AddSingleton<Pictures.ShownPictureRenderer>();
+        services.AddSingleton<Pictures.ShownPictureCache>();
+        services.AddSingleton<Pictures.ShownPictures>();
     }
 
     /// <summary>

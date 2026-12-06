@@ -22,10 +22,15 @@
     "testsrc-4s-mpeg4-pcm.avi": "2a4ec6ed479cefd5",
     "testsrc-4s-noise-h264-aac.mp4": "d8e14145d0e2ebcc",
     "testsrc-160x120.jpg": "f9fe60b0388cce4d",
+    "heic-still-64x48.hevc": "e05c11fc2cc591e8",
+    "heic-tiles-64x48.hevc": "c7bc3244dbaecad1",
     "testsrc-1s-keys.mov": "2cea5b28c7046e65",
     "testsrc-1s-created.mov": "3da126cc1986dd46"
   },
   "photos": {
     "generator": "cc783da6fb7bfe70"
+  },
+  "formats": {
+    "generator": "3bfa0af2d9fe3059"
   }
 }

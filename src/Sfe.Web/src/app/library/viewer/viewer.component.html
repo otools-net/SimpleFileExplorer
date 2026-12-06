@@ -13,7 +13,12 @@
     <header class="viewer-bar">
         <div class="viewer-title">
             <strong>{{ item()?.name }}</strong>
-            <span>{{ meta() }}</span>
+            <span>@if (raw()) {<b
+                class="raw-mark"
+                title="A camera RAW file. SFE shows the JPEG preview that the camera stored in it."
+                i18n-title
+                translate="no"
+            >RAW</b> · }{{ meta() }}</span>
             <div class="viewer-tags" [hidden]="!item()?.tags?.length">
                 @for (tag of item()?.tags ?? []; track tag.id) {
                     <sfe-tag-chip

@@ -31,6 +31,8 @@ for (const folder of [library, data, path.join(work, 'auth')])
     fs.rmSync(folder, { recursive: true, force: true });
 fs.mkdirSync(data, { recursive: true });
 fs.cpSync(path.join(repo, 'tests/samples/library'), library, { recursive: true });
+// HEIC and RAW pictures (heic-raw.spec.ts), from the tests' format samples: not in the docs' library.
+fs.cpSync(path.join(repo, 'tests/samples/formats'), path.join(library, 'Camera formats'), { recursive: true });
 // A folder the size users have (costs that grow with the listing): 600 copies of a 20 KB photo, made per run (12 MB)
 // rather than committed.
 const many = path.join(library, 'Many photos');

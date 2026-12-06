@@ -38,6 +38,7 @@ import {
 import { FavouriteButtonComponent } from '../marks/favourite-button.component';
 import { PreviewImageDirective } from './preview-image.directive';
 import { PreviewsService } from './previews.service';
+import { isRawPicture } from '../../core/picture-formats';
 
 /**
  * What a listed file shows, shared by its tile and its row: the preview, which only exists for images and videos
@@ -88,6 +89,8 @@ abstract class FileItemBase {
     protected readonly revealed = computed(() => this.store.revealed() === this.item().path);
     protected readonly isVideo = computed(() => this.item().kind === 'video');
     protected readonly resolutionMark = computed(() => this.config.resolutionMark(this.item()));
+    /** A camera RAW file, shown through its JPEG preview: marked "RAW". */
+    protected readonly raw = computed(() => isRawPicture(this.item()));
     protected readonly unindexed = computed(() => this.item().indexed === false);
     /** The links' hint: the name, and whether the index has the file yet. */
     protected readonly linkTitle = computed(() =>

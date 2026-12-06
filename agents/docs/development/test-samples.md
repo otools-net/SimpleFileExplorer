@@ -15,6 +15,9 @@ Code: `tests/samples/` (`library/`, `media/`, `media.json`, `samples.lock.json`,
   `photos.generator` covers the script and those two files' bytes (`TestSamples.PhotoOf`, `CopyPhotoTo`). ffmpeg can't
   write EXIF, and writes QuickTime keys in `moov/udta/meta`, where MetadataExtractor doesn't look: the script moves
   them to `moov/meta`.
+- HEIC pictures and a DNG go in `formats/`, made by `agents/tools/samples/make-formats.mjs` (HEIF and TIFF containers
+  written from the specifications around `media.json`'s libx265 HEVC pictures: ffmpeg can't write HEIF); the lock's
+  `formats.generator` covers the script and its three media (`TestSamples.FormatOf`, `CopyFormatTo`).
 - `webdav-recordings/` holds real WebDAV clients' request sequences, written by `sfe.sh --record`
   ([webdav-check](../../tools/webdav-check/README.md)) and replayed by `DavRecordedTests`; never by
   `update-samples.mjs`.

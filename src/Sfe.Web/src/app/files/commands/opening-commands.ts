@@ -7,6 +7,7 @@ import { Dialogs } from '../../library/dialogs.service';
 import { ItemActions } from '../../library/items/item-actions.service';
 import { ListingStore } from '../../library/listing.store';
 import { ItemCommand, ItemCommandId, ItemMenuEntry, ItemScope, refused } from './item-scope';
+import { isConvertedPicture } from '../../core/picture-formats';
 
 /**
  * The commands opening one listed item (Open, Open in new tab, Open containing folder, Open as…) or editing it (Edit,
@@ -130,7 +131,8 @@ export class OpeningCommands {
 
     /** A picture the editor can change (a server with the editor). */
     private editPicture({ item }: ItemScope): ItemMenuEntry | null {
-        if (item.kind !== 'image' || !this.config.config()?.editor || !this.dialogs.imageEditor()) return null;
+        if (item.kind !== 'image' || isConvertedPicture(item)) return null;
+        if (!this.config.config()?.editor || !this.dialogs.imageEditor()) return null;
         const entry: ItemMenuEntry = {
             id: 'editPicture',
             label: $localize`Edit picture…`,

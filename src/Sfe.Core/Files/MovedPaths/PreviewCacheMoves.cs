@@ -97,9 +97,9 @@ public sealed class PreviewCacheMoves(
     }
 
     /// <summary>
-    /// The thumbnail and trickplay (with the video's fingerprint) of <paramref name="oldPath"/> become those of
-    /// <paramref name="newPath"/>: both are keyed by path and checked against the file's modification time, which a
-    /// rename or move keeps. Best effort.
+    /// The thumbnail, the picture shown for a HEIC or RAW file, and trickplay (with the video's fingerprint) of
+    /// <paramref name="oldPath"/> become those of <paramref name="newPath"/>: all are keyed by path and checked
+    /// against the file's modification time, which a rename or move keeps. Best effort.
     /// </summary>
     internal void MoveCache(string oldPath, string newPath)
     {
@@ -107,13 +107,8 @@ public sealed class PreviewCacheMoves(
             return;
         try
         {
-            var oldThumbnail = thumbnails.GetCachePath(oldPath);
-            var newThumbnail = thumbnails.GetCachePath(newPath);
-            if (oldThumbnail != newThumbnail && File.Exists(oldThumbnail))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(newThumbnail)!);
-                File.Move(oldThumbnail, newThumbnail, overwrite: true);
-            }
+            MoveFile(thumbnails.GetCachePath(oldPath), thumbnails.GetCachePath(newPath));
+            MoveFile(thumbnails.GetShownPicturePath(oldPath), thumbnails.GetShownPicturePath(newPath));
 
             var oldTrickplay = trickplay.GetCacheFolder(oldPath);
             var newTrickplay = trickplay.GetCacheFolder(newPath);
@@ -129,5 +124,13 @@ public sealed class PreviewCacheMoves(
         {
             logger.LogDebug(ex, "Could not move the cached previews of {Old} to {New}", oldPath, newPath);
         }
+    }
+
+    private static void MoveFile(string from, string to)
+    {
+        if (from == to || !File.Exists(from))
+            return;
+        Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+        File.Move(from, to, overwrite: true);
     }
 }

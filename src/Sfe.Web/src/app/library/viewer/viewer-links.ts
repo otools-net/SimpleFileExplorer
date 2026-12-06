@@ -2,6 +2,7 @@ import { computed, Signal } from '@angular/core';
 import { ConfigService, withVersion } from '../../core/config.service';
 import { LibraryItem } from '../../core/models/models';
 import { FileFormat } from '../../formats/formats';
+import { isConvertedPicture, isRawPicture } from '../../core/picture-formats';
 
 /** The file the viewer shows, as `ViewerLinks` reads it. */
 export interface ShownFile {
@@ -25,9 +26,19 @@ export class ViewerLinks {
     readonly pictureUrls = computed(() => {
         const item = this.shown.item();
         const urls = this.config.urls();
-        return item && urls
-            ? { file: withVersion(urls.file(item.path), item), thumbnail: withVersion(urls.thumbnail(item.path), item) }
-            : { file: null, thumbnail: null };
+        if (!item || !urls) return { file: null, thumbnail: null };
+        const picture = isConvertedPicture(item) ? urls.picture(item.path) : urls.file(item.path);
+        return { file: withVersion(picture, item), thumbnail: withVersion(urls.thumbnail(item.path), item) };
+    });
+    /** A camera RAW file, shown through its JPEG preview: marked "RAW" by its name. */
+    readonly raw = computed(() => {
+        const item = this.shown.item();
+        return item ? isRawPicture(item) : false;
+    });
+    /** A picture the editor can open: not a HEIC or RAW one, which the browser can't draw. */
+    readonly editablePicture = computed(() => {
+        const item = this.shown.item();
+        return item?.kind === 'image' && !isConvertedPicture(item);
     });
     /** The item can be opened in the external player (videos and audio, when the server has one for this session). */
     readonly external = computed(() => {
@@ -40,11 +51,29 @@ export class ViewerLinks {
         private readonly shown: ShownFile,
     ) {}
 
-    /** What the viewer loads to show the picture `item`: a large one's thumbnail first, then the picture itself. */
+    /**
+     * How the viewer shows the picture `item`: a large one, and a HEIC or RAW one while the server makes its picture,
+     * shows its thumbnail first (`large`); `picture` is the address of what it shows then.
+     */
+    progressive(item: LibraryItem): [large: boolean, picture: () => string] {
+        const converted = isConvertedPicture(item);
+        const links = this.config.links;
+        return [
+            this.config.isLargeImage(item) || converted,
+            () => (converted ? links.picture(item.path) : links.file(item.path)),
+        ];
+    }
+
+    /**
+     * What the viewer loads to show the picture `item`: a large one's thumbnail first, then the picture itself (the
+     * server's JPEG of a HEIC or RAW picture).
+     */
     pictureLoads(item: LibraryItem): string[] {
         const urls = this.config.urls();
         if (!urls) return [];
-        const file = withVersion(urls.file(item.path), item);
-        return this.config.isLargeImage(item) ? [withVersion(urls.thumbnail(item.path), item), file] : [file];
+        const converted = isConvertedPicture(item);
+        const file = withVersion(converted ? urls.picture(item.path) : urls.file(item.path), item);
+        const large = this.config.isLargeImage(item) || converted;
+        return large ? [withVersion(urls.thumbnail(item.path), item), file] : [file];
     }
 }

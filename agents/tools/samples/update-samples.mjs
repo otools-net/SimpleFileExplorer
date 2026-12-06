@@ -3,6 +3,7 @@
 //   media/    the backend tests' media, made by ffmpeg from tests/samples/media.json
 //   archives/ the backend tests' 7z archives, made by agents/tools/samples/make-archives.mjs with 7-Zip
 //   photos/   pictures and a video with known photo details, made by agents/tools/samples/make-photos.mjs from media/
+//   formats/  HEIC pictures and a DNG camera RAW, made by agents/tools/samples/make-formats.mjs from media/
 //
 //   node agents/tools/samples/update-samples.mjs [--ffmpeg <path>] [--sevenzip <path>] [--force <prefix>]... [--check]
 //
@@ -21,8 +22,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-    archivesFolder, archivesHash, argsHash, generatorHash, libraryFolder, listFiles, lockFile, mediaFolder, photosFolder, photosGenerator, photosHash,
-    readLock, readManifest, repo, unstableExtensions,
+    archivesFolder, archivesHash, argsHash, formatsFolder, formatsGenerator, formatsHash, generatorHash, libraryFolder, listFiles, lockFile,
+    mediaFolder, photosFolder, photosGenerator, photosHash, readLock, readManifest, repo, unstableExtensions,
 } from './samples.mjs';
 
 const args = process.argv.slice(2);
@@ -51,7 +52,9 @@ function onPath(program) {
 
 const isForced = relative => forced.some(prefix => relative === prefix || relative.startsWith(prefix.endsWith('/') ? prefix : prefix + '/'));
 const lock = readLock();
-const next = { library: { ...lock.library }, archives: { ...lock.archives }, media: {}, photos: { ...lock.photos } };
+const next = {
+    library: { ...lock.library }, archives: { ...lock.archives }, media: {}, photos: { ...lock.photos }, formats: { ...lock.formats },
+};
 const report = [];
 
 // ---------- The sample library ----------
@@ -156,33 +159,38 @@ for (const relative of listFiles(mediaFolder).filter(name => !names.has(name))) 
         fs.rmSync(path.join(mediaFolder, relative));
 }
 
-// ---------- The photo details samples (after the media they are made from) ----------
+// ---------- The samples a script makes from media (after the media they are made from) ----------
 
-const photos = photosHash();
-const photosForced = forced.some(prefix => prefix === 'photos' || prefix.startsWith('photos/'));
-if (lock.photos?.generator !== photos || photosForced || !fs.existsSync(photosFolder)) {
+generated('photos', photosFolder, photosGenerator, photosHash(), 'make-photos.mjs');
+generated('formats', formatsFolder, formatsGenerator, formatsHash(), 'make-formats.mjs');
+
+/** A folder of samples a script makes from media/: made again when the script or its inputs changed. */
+function generated(name, folder, script, hash, scriptName) {
+    const isForcedHere = forced.some(prefix => prefix === name || prefix.startsWith(`${name}/`));
+    if (lock[name]?.generator === hash && !isForcedHere && fs.existsSync(folder))
+        return;
     if (check) {
-        report.push(`photos: ${lock.photos?.generator === photos ? 'forced' : 'make-photos.mjs or its media changed'}: make them again`);
-    } else {
-        const fresh = fs.mkdtempSync(path.join(os.tmpdir(), 'sfe-photos-'));
-        console.log('making the photo details samples (make-photos.mjs)…');
-        execFileSync(process.execPath, [photosGenerator, fresh, mediaFolder], { stdio: 'inherit' });
-        const before = new Set(listFiles(photosFolder));
-        for (const relative of listFiles(fresh)) {
-            const target = path.join(photosFolder, relative);
-            if (!before.has(relative) || !fs.readFileSync(path.join(fresh, relative)).equals(fs.readFileSync(target))) {
-                copy(path.join(fresh, relative), target);
-                report.push(`photos: ${before.has(relative) ? 'replaced' : 'added'} ${relative}`);
-            }
-            before.delete(relative);
-        }
-        for (const relative of before) {
-            fs.rmSync(path.join(photosFolder, relative));
-            report.push(`photos: deleted ${relative} (no longer made)`);
-        }
-        fs.rmSync(fresh, { recursive: true, force: true });
-        next.photos.generator = photos;
+        report.push(`${name}: ${lock[name]?.generator === hash ? 'forced' : `${scriptName} or its media changed`}: make them again`);
+        return;
     }
+    const fresh = fs.mkdtempSync(path.join(os.tmpdir(), `sfe-${name}-`));
+    console.log(`making the ${name} samples (${scriptName})…`);
+    execFileSync(process.execPath, [script, fresh, mediaFolder], { stdio: 'inherit' });
+    const before = new Set(listFiles(folder));
+    for (const relative of listFiles(fresh)) {
+        const target = path.join(folder, relative);
+        if (!before.has(relative) || !fs.readFileSync(path.join(fresh, relative)).equals(fs.readFileSync(target))) {
+            copy(path.join(fresh, relative), target);
+            report.push(`${name}: ${before.has(relative) ? 'replaced' : 'added'} ${relative}`);
+        }
+        before.delete(relative);
+    }
+    for (const relative of before) {
+        fs.rmSync(path.join(folder, relative));
+        report.push(`${name}: deleted ${relative} (no longer made)`);
+    }
+    fs.rmSync(fresh, { recursive: true, force: true });
+    next[name] = { generator: hash };
 }
 
 if (check) {

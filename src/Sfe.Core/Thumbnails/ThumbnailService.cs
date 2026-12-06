@@ -6,6 +6,7 @@ using Otools.Net.Sfe.Core.Library;
 using Otools.Net.Sfe.Core.Options;
 using Otools.Net.Sfe.Core.Options.Viewing;
 using Otools.Net.Sfe.Core.Paths;
+using Otools.Net.Sfe.Core.Pictures;
 
 namespace Otools.Net.Sfe.Core.Thumbnails;
 
@@ -25,6 +26,7 @@ public sealed class ThumbnailService
     private readonly Lock _jobsGate = new();
     private readonly Dictionary<string, Job> _jobs = new(LibraryPaths.PathComparer);
     private readonly Ffmpeg _ffmpeg;
+    private readonly PictureDecoding _pictures;
     private CancellationTokenSource _cancel = new();
     private int _rendering;
 
@@ -33,6 +35,7 @@ public sealed class ThumbnailService
         LibraryPaths paths,
         MediaClassifier classifier,
         Ffmpeg ffmpeg,
+        PictureDecoding pictures,
         IOptionsMonitor<SfeOptions> options,
         FfmpegLimits limits,
         ILogger<ThumbnailService> logger
@@ -44,6 +47,7 @@ public sealed class ThumbnailService
         _logger = logger;
         _limits = limits;
         _ffmpeg = ffmpeg;
+        _pictures = pictures;
     }
 
     private ThumbnailOptions Options => _options.CurrentValue.Thumbnails;
@@ -203,7 +207,18 @@ public sealed class ThumbnailService
     public string GetCachePath(string sourceFullPath) =>
         Path.Combine(Options.CacheDirectory, ShardedPath(CacheKey(sourceFullPath)) + ".bin");
 
-    private static bool IsFresh(string cacheFile, FileInfo source)
+    /// <summary>
+    /// Where the picture shown for a HEIC or RAW file is kept (<see cref="ShownPictureCache"/>): beside the thumbnails,
+    /// so it follows the file as they do.
+    /// </summary>
+    public string GetShownPicturePath(string sourceFullPath) =>
+        Path.Combine(
+            Options.CacheDirectory,
+            ShownPictureCache.FolderName,
+            ShardedPath(CacheKey(sourceFullPath)) + ".jpg"
+        );
+
+    internal static bool IsFresh(string cacheFile, FileInfo source)
     {
         var cache = new FileInfo(cacheFile);
         return cache.Exists && cache.LastWriteTimeUtc >= source.LastWriteTimeUtc;
@@ -222,8 +237,7 @@ public sealed class ThumbnailService
     {
         try
         {
-            var input = await _ffmpeg.LibraryInputAsync(source);
-            var image = await RenderFrameAsync(input, source, kind, cancellationToken);
+            var image = await RenderSourceAsync(source, kind, cancellationToken);
 
             Directory.CreateDirectory(Path.GetDirectoryName(cacheFile)!);
             var temp = cacheFile + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -240,6 +254,22 @@ public sealed class ThumbnailService
             _logger.LogWarning(ex, "Thumbnail generation failed for {File}", source);
             return false;
         }
+    }
+
+    /// <summary>
+    /// The thumbnail of a library file: HEIC and RAW files through what SFE takes out of them
+    /// (<see cref="PictureDecoding"/>); a HEIC file SFE doesn't understand is still given to ffmpeg, which may read it
+    /// (7.1 and later read HEIF files); a RAW file without preview has none.
+    /// </summary>
+    private async Task<byte[]> RenderSourceAsync(string source, ItemKind kind, CancellationToken cancellationToken)
+    {
+        var extension = Path.GetExtension(source);
+        if (PictureFormats.IsConverted(extension) && _pictures.Open(source) is { } picture)
+            return await RenderAsync([], source, new Render(null, picture), cancellationToken);
+        if (PictureFormats.IsRaw(extension))
+            return [];
+        var input = await _ffmpeg.LibraryInputAsync(source);
+        return await RenderFrameAsync(input, source, kind, cancellationToken);
     }
 
     /// <summary>
@@ -277,29 +307,35 @@ public sealed class ThumbnailService
     )
     {
         var seek = kind == ItemKind.Video ? Options.VideoSeekSeconds : (int?)null;
-        var image = await RenderAsync(input, label, seek, cancellationToken);
+        var image = await RenderAsync(input, label, new Render(seek, null), cancellationToken);
         // Clips shorter than the seek position produce no frame: fall back to the first one.
         if (image.Length == 0 && seek > 0)
-            image = await RenderAsync(input, label, 0, cancellationToken);
+            image = await RenderAsync(input, label, new Render(0, null), cancellationToken);
         return image;
     }
+
+    /// <summary>What a thumbnail is rendered from: a video's second, or a picture SFE feeds to ffmpeg.</summary>
+    private sealed record Render(int? SeekSeconds, PictureSource? Picture);
 
     private async Task<byte[]> RenderAsync(
         IReadOnlyList<string> input,
         string source,
-        int? seekSeconds,
+        Render render,
         CancellationToken cancellationToken
     )
     {
-        List<string> arguments = ["-hide_banner", "-loglevel", "error", "-nostdin"];
-        if (seekSeconds is > 0)
-            arguments.AddRange(["-ss", seekSeconds.Value.ToString()]);
-        arguments.AddRange(input);
+        List<string> arguments = ["-hide_banner", "-loglevel", "error"];
+        if (render.Picture is null)
+            arguments.Add("-nostdin");
+        if (render.SeekSeconds is > 0)
+            arguments.AddRange(["-ss", render.SeekSeconds.Value.ToString()]);
+        arguments.AddRange(render.Picture?.Input ?? input);
+        var scale = $"scale='min({Options.Width},iw)':-2";
         arguments.AddRange([
             "-frames:v",
             "1",
             "-vf",
-            $"scale='min({Options.Width},iw)':-2",
+            render.Picture?.FilterChain(scale) ?? scale,
             "-q:v",
             "5",
             "-f",
@@ -314,6 +350,7 @@ public sealed class ThumbnailService
             arguments,
             TimeSpan.FromSeconds(Math.Max(1, Options.TimeoutSeconds)),
             output,
+            render.Picture?.FeedAsync,
             cancellationToken
         );
         if (exitCode != 0)

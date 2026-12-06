@@ -449,6 +449,9 @@ public sealed class TrashTests
         var thumbnail = _services.Get<ThumbnailService>().GetCachePath(file);
         Directory.CreateDirectory(Path.GetDirectoryName(thumbnail)!);
         await File.WriteAllBytesAsync(thumbnail, [1], Token);
+        var picture = _services.Get<ThumbnailService>().GetShownPicturePath(file);
+        Directory.CreateDirectory(Path.GetDirectoryName(picture)!);
+        await File.WriteAllBytesAsync(picture, [1], Token);
         var sheets = _services.Get<TrickplayService>().GetCacheFolder(file);
         Directory.CreateDirectory(sheets);
         await File.WriteAllBytesAsync(Path.Combine(sheets, "0.jpg"), [1], Token);
@@ -460,6 +463,7 @@ public sealed class TrashTests
         await Previews.CacheDeletes;
 
         Assert.IsFalse(File.Exists(thumbnail));
+        Assert.IsFalse(File.Exists(picture));
         Assert.IsFalse(Directory.Exists(sheets));
         Assert.IsFalse(await Purge.PurgeAsync(deleted.TrashId!.Value, Me, Token), "Not there any more");
     }

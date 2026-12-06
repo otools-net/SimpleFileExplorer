@@ -12,8 +12,9 @@ namespace Otools.Net.Sfe.Core.FileTracking;
 public sealed class RelinkPreviews(ThumbnailService thumbnails, TrickplayCache trickplay, ILogger<RelinkService> logger)
 {
     /// <summary>
-    /// Moves the thumbnail and trickplay of the old path to the new one, so they are not rendered again. Both are
-    /// keyed by path and checked against the file's modification time, which a move keeps. Best effort.
+    /// Moves the thumbnail, the picture shown (HEIC, RAW) and trickplay of the old path to the new one, so they are
+    /// not made again. All are keyed by path and checked against the file's modification time, which a move keeps.
+    /// Best effort.
     /// </summary>
     public void Move(string oldPath, string newPath)
     {
@@ -21,13 +22,8 @@ public sealed class RelinkPreviews(ThumbnailService thumbnails, TrickplayCache t
             return;
         try
         {
-            var oldThumbnail = thumbnails.GetCachePath(oldPath);
-            var newThumbnail = thumbnails.GetCachePath(newPath);
-            if (File.Exists(oldThumbnail) && !File.Exists(newThumbnail))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(newThumbnail)!);
-                File.Move(oldThumbnail, newThumbnail);
-            }
+            MoveFile(thumbnails.GetCachePath(oldPath), thumbnails.GetCachePath(newPath));
+            MoveFile(thumbnails.GetShownPicturePath(oldPath), thumbnails.GetShownPicturePath(newPath));
 
             var oldTrickplay = trickplay.GetCacheFolder(oldPath);
             var newTrickplay = trickplay.GetCacheFolder(newPath);
@@ -41,5 +37,13 @@ public sealed class RelinkPreviews(ThumbnailService thumbnails, TrickplayCache t
         {
             logger.LogDebug(ex, "Could not move the cached previews of {Old} to {New}", oldPath, newPath);
         }
+    }
+
+    private static void MoveFile(string from, string to)
+    {
+        if (!File.Exists(from) || File.Exists(to))
+            return;
+        Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+        File.Move(from, to);
     }
 }

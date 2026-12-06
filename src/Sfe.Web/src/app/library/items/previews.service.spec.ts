@@ -44,6 +44,19 @@ describe('PreviewsService', () => {
         expect(previews.sources(item('v.mp4'), true)).toEqual(['api/v1/thumbnails/v.mp4']);
     });
 
+    it("shows HEIC and RAW pictures through their thumbnail, and the server's picture as the original", async () => {
+        await setUp(fakeConfig({ largeImageSize: 1000 }));
+        const previews = TestBed.inject(PreviewsService);
+        const heic = item('IMG 1.HEIC', { kind: 'image', size: 10 });
+
+        expect(previews.sources(heic)).toEqual(['api/v1/thumbnails/IMG%201.HEIC']);
+        expect(previews.sources(heic, true)).toEqual([
+            'api/v1/pictures/IMG%201.HEIC',
+            'api/v1/thumbnails/IMG%201.HEIC',
+        ]);
+        expect(previews.sources(item('a.dng', { kind: 'image' }), true)[0]).toBe('api/v1/pictures/a.dng');
+    });
+
     it('shows images as they are without thumbnails, and videos without a preview', async () => {
         await setUp(fakeConfig({ largeImageSize: 1000, features: { thumbnails: false, trickplay: false } }));
         const previews = TestBed.inject(PreviewsService);

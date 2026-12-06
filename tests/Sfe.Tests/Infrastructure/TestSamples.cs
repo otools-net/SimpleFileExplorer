@@ -70,6 +70,27 @@ public static class TestSamples
         return destination;
     }
 
+    /// <summary>The picture format samples (HEIC, DNG), made by <c>agents/tools/samples/make-formats.mjs</c>.</summary>
+    public static string FormatsFolder { get; } = Path.GetFullPath(Path.Combine(Folder, "..", "formats"));
+
+    /// <summary>A picture format sample's path in the repository (read in place).</summary>
+    public static string FormatOf(string name)
+    {
+        var path = Path.Combine(FormatsFolder, name);
+        if (!File.Exists(path))
+            Assert.Fail($"No format sample {name}: make it in make-formats.mjs and run update-samples.mjs.");
+        return path;
+    }
+
+    /// <summary>Copies a picture format sample to <paramref name="destination"/>, dated now.</summary>
+    public static string CopyFormatTo(string name, string destination)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+        File.Copy(FormatOf(name), destination, overwrite: true);
+        File.SetLastWriteTimeUtc(destination, DateTime.UtcNow);
+        return destination;
+    }
+
     /// <summary>
     /// A file taken from another project's tests (<c>tests/samples/third-party/</c>, its README: source, commit,
     /// licence), as <c>project/file</c>; read in place.

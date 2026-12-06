@@ -6,8 +6,23 @@ namespace Otools.Net.Sfe.Core.Options.FileHandling;
 /// </remarks>
 public sealed class FileTypeOptions
 {
-    /// <summary>The extensions of images when the configuration names none.</summary>
-    public static readonly string[] DefaultImages = ["bmp", "gif", "jpeg", "jpg", "png", "tif", "tiff", "webp", "avif"];
+    /// <summary>
+    /// The extensions of images when the configuration names none: with HEIC and camera RAW files, which SFE shows
+    /// through pictures of its own (<see cref="Pictures.PictureFormats"/>).
+    /// </summary>
+    public static readonly string[] DefaultImages =
+    [
+        "bmp",
+        "gif",
+        "jpeg",
+        "jpg",
+        "png",
+        "tif",
+        "tiff",
+        "webp",
+        "avif",
+        .. Pictures.PictureFormats.Extensions,
+    ];
 
     /// <summary>The extensions of videos when the configuration names none.</summary>
     public static readonly string[] DefaultVideos =

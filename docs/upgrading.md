@@ -35,6 +35,11 @@ to the earlier version by installing it again.
 
 - **Single sign-on gets a table** (`ExternalLogins`, added by the update's migration; on SQLite at start). It stays
   empty, and single sign-on stays off, until an administrator turns it on under System › Single sign-on.
+- **HEIC photos and camera RAW files** (`.heic`, `.heif`, `.hif`, `.cr2`, `.cr3`, `.nef`, `.arw`, `.dng`, `.raf`)
+  are now photos by default, with thumbnails and a picture in the viewer. If an administrator changed the list of
+  photo extensions, add them to it ([Picture formats](user-guide/picture-formats.md#these-formats-on-an-existing-install)).
+  The next scans read the size of these files, and the **Read photo details** task reads their details. The pictures
+  shown for them take up to 2 GB in the thumbnail cache folder.
 - **Network drive (WebDAV)**: the Administrators group of every space gets the new right `files.webdav` once. The
   network drive stays off in every space until an administrator turns it on (`Sfe:WebDav:Enabled`).
 - **Public shares get two tables** (`PublicShares` and `PublicShareItems`, added by the update's migration; on

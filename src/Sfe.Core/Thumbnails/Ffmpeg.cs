@@ -38,10 +38,22 @@ public sealed class Ffmpeg
     /// </summary>
     /// <returns>The exit code and the error output.</returns>
     /// <exception cref="TimeoutException">ffmpeg ran longer than <paramref name="timeout"/> (it is killed).</exception>
-    public async Task<(int ExitCode, string Errors)> RunAsync(
+    public Task<(int ExitCode, string Errors)> RunAsync(
         IEnumerable<string> arguments,
         TimeSpan timeout,
         Stream? output = null,
+        CancellationToken cancellationToken = default
+    ) => RunAsync(arguments, timeout, output, input: null, cancellationToken);
+
+    /// <summary>
+    /// <see cref="RunAsync(IEnumerable{string}, TimeSpan, Stream?, CancellationToken)"/>, <paramref name="input"/>
+    /// writing ffmpeg's standard input (closed once it returns; ffmpeg may close it first, having read enough).
+    /// </summary>
+    public async Task<(int ExitCode, string Errors)> RunAsync(
+        IEnumerable<string> arguments,
+        TimeSpan timeout,
+        Stream? output,
+        Func<Stream, CancellationToken, Task>? input,
         CancellationToken cancellationToken = default
     )
     {
@@ -49,6 +61,7 @@ public sealed class Ffmpeg
             ExecutablePath ?? throw new InvalidOperationException("ffmpeg is not available.")
         )
         {
+            RedirectStandardInput = input is not null,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
@@ -62,9 +75,12 @@ public sealed class Ffmpeg
         limit.CancelAfter(timeout);
         var stdout = process.StandardOutput.BaseStream.CopyToAsync(output ?? Stream.Null, limit.Token);
         var stderr = process.StandardError.ReadToEndAsync(limit.Token);
+        var stdin = input is null
+            ? Task.CompletedTask
+            : FeedAsync(process.StandardInput.BaseStream, input, limit.Token);
         try
         {
-            await Task.WhenAll(stdout, stderr, process.WaitForExitAsync(limit.Token));
+            await Task.WhenAll(stdout, stderr, stdin, process.WaitForExitAsync(limit.Token));
         }
         catch (Exception ex)
         {
@@ -86,6 +102,34 @@ public sealed class Ffmpeg
         }
 
         return (process.ExitCode, stderr.Result);
+    }
+
+    /// <summary>Writes ffmpeg's standard input, then closes it so that ffmpeg sees its end.</summary>
+    private static async Task FeedAsync(
+        Stream stdin,
+        Func<Stream, CancellationToken, Task> input,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            await input(stdin, cancellationToken);
+        }
+        catch (IOException)
+        {
+            // ffmpeg closed its input: it read what it needed, or stopped on an error it reports itself.
+        }
+        finally
+        {
+            try
+            {
+                await stdin.DisposeAsync();
+            }
+            catch (IOException)
+            {
+                // Already closed on ffmpeg's side.
+            }
+        }
     }
 
     /// <summary>

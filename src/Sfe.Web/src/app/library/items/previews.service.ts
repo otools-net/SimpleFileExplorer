@@ -1,6 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { ConfigService, withVersion } from '../../core/config.service';
 import { LibraryItem } from '../../core/models/models';
+import { isConvertedPicture } from '../../core/picture-formats';
 
 /**
  * Previews of the listed files (thumbnails or originals), and the tile shapes learned from them: a tile is as wide
@@ -29,11 +30,13 @@ export class PreviewsService {
         const config = this.config.value;
         const urls = this.config.links;
         const thumbnail = config.features.thumbnails ? urls.thumbnail(item.path) : null;
+        // HEIC and RAW pictures: the server's JPEG stands for the file (`isConvertedPicture`).
+        const picture = isConvertedPicture(item) ? urls.picture(item.path) : urls.file(item.path);
         const sources =
             item.kind === 'image'
-                ? this.config.isLargeImage(item) && !original
+                ? (this.config.isLargeImage(item) || isConvertedPicture(item)) && !original
                     ? [thumbnail]
-                    : [urls.file(item.path), thumbnail]
+                    : [picture, thumbnail]
                 : item.kind === 'video'
                   ? [thumbnail]
                   : [];

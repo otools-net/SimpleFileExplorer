@@ -28,6 +28,11 @@ export interface Urls {
     original(path: string): string;
     /** Not cached by the browser (the server keeps them on disk), so the URL needs no version. */
     thumbnail(path: string): string;
+    /**
+     * The JPEG the server makes of a HEIC or RAW picture (`isConvertedPicture`); a connection's file has none, so its
+     * thumbnail stands in.
+     */
+    picture(path: string): string;
     /** Versioned (the trickplay's `version`), so the browser may cache the sheets. */
     trickplaySheet(path: string, index: number, version: number): string;
     /** The video player alone, in a page of its own; `start`: position in seconds. */
@@ -102,6 +107,7 @@ export function createUrls(config: ClientConfig, place: ConnectionPlace | null =
         download: (path) => `${raw(path)}?download=true`,
         original: raw,
         thumbnail: (path) => `${base}thumbnails/${encodePath(path)}`,
+        picture: (path) => (place ? `${base}thumbnails/${encodePath(path)}` : `${base}pictures/${encodePath(path)}`),
         trickplaySheet: (path, index, version) =>
             `${API_BASE}trickplay/files/${encodePath(path)}?sheet=${index}&v=${version}`,
         player: (path, start = 0) => {

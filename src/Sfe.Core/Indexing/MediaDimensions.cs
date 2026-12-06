@@ -9,13 +9,14 @@ namespace Otools.Net.Sfe.Core.Indexing;
 
 /// <summary>
 /// Reads the resolution of images and videos, and the duration of videos and audio files, for the index. Common image
-/// formats (JPEG, PNG, GIF, BMP, WebP) are read from their first bytes, without decoding; videos, audio and other
-/// images go through ffmpeg (<c>ffmpeg -i</c> describes the streams), when it is available. The photo details of the
+/// formats (JPEG, PNG, GIF, BMP, WebP) are read from their first bytes, without decoding, HEIC and RAW files from
+/// their boxes and IFDs; videos, audio and other images go through ffmpeg (<c>ffmpeg -i</c> describes the streams), when it is available. The photo details of the
 /// same files come from <see cref="Details"/>.
 /// </summary>
 public sealed partial class MediaDimensions(
     Ffmpeg ffmpeg,
     PhotoMetadata.PhotoDetailsReader details,
+    Pictures.PictureDecoding pictures,
     ILogger<MediaDimensions> logger
 )
 {
@@ -64,6 +65,8 @@ public sealed partial class MediaDimensions(
     {
         try
         {
+            if (kind == ItemKind.Image && ConvertedSize(fullPath) is { } converted)
+                return new MediaProperties(converted);
             if (kind == ItemKind.Image)
             {
                 PixelSize? header;
@@ -105,6 +108,16 @@ public sealed partial class MediaDimensions(
             return null;
         }
     }
+
+    /// <summary>
+    /// The size of a HEIC or RAW file, from what SFE takes out of it (<see cref="Pictures.PictureDecoding"/>); null for
+    /// other files, and for a HEIC file it doesn't understand, which ffmpeg may describe (7.1 and later read them).
+    /// </summary>
+    private PixelSize? ConvertedSize(string fullPath) =>
+        pictures.ReadSize(fullPath) is { } size
+        && (size.IsKnown || Pictures.PictureFormats.IsRaw(Path.GetExtension(fullPath)))
+            ? size
+            : null;
 
     /// <summary>
     /// What ffmpeg tells about the file's container and streams (its error output when given no output file).

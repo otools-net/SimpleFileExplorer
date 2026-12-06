@@ -195,6 +195,7 @@ public sealed class FileOperationsTests
         await TagAsync(tag, "Media/photo.jpg");
         var thumbnails = _services.Get<ThumbnailService>();
         var oldThumbnail = WriteCache(thumbnails.GetCachePath(_library.FullPath("Media/photo.jpg")));
+        var oldPicture = WriteCache(thumbnails.GetShownPicturePath(_library.FullPath("Media/photo.jpg")));
         await using var before = await DbAsync();
         var id = (await before.Files.SingleAsync(f => f.FullName == _library.FullPath("Media/photo.jpg"), Token)).Id;
 
@@ -215,6 +216,8 @@ public sealed class FileOperationsTests
         Assert.AreEqual(".jpeg", row.Extension);
         Assert.IsFalse(File.Exists(oldThumbnail));
         Assert.IsTrue(File.Exists(thumbnails.GetCachePath(_library.FullPath("Media/beach day.jpeg"))));
+        Assert.IsFalse(File.Exists(oldPicture));
+        Assert.IsTrue(File.Exists(thumbnails.GetShownPicturePath(_library.FullPath("Media/beach day.jpeg"))));
 
         var rescan = await ScanAsync();
         Assert.AreEqual(0, rescan.Removed, "The index already had the file at its new place");
