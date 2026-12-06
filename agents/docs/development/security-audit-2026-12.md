@@ -327,6 +327,10 @@ on pages and errors (HSTS, CSP, nosniff, frame, referrer, COOP, CORP, Permission
 the cookie Secure, HttpOnly and SameSite, a cross-site POST refused, no CORS granted; a sign-in flood waits, a spoofed
 `X-Forwarded-For` spreads nothing, the owner still signs in from elsewhere. No new finding.
 
+Public links (2026-12-06, `shares.sh`): **86 checks, all passed** (the 32 above and 54 on the guests' routes: pass
+cookie flags and path, headers, ids without or with another pass, 9 paths out of the link on 4 routes, downloads off,
+password guessing, the owner disabled then enabled, 21 made-up links). No finding.
+
 ## Checklist for the server going online now
 
 What the owner sets, written before the fixes and still true (all in [docs/installation.md](../../../docs/installation.md)

@@ -77,14 +77,17 @@ post -b /tmp/owner.jar -o /dev/null -X PUT --data "{\"userName\":\"sharer\",\"gr
 check "the same link once its owner is enabled again" 200 "$(status -b /tmp/guest.jar "$api/shared/$open_id")"
 
 # Guessing links: after the minute of the opening limit (30 a minute per address), 21 made-up links, each another
-# lookup; the twentieth makes the address wait, so the real link is refused too.
+# lookup; by the twentieth the address waits, so the real link is refused too.
 sleep 61
 guesses=""
 for _ in $(seq 21); do
-    guess=$(head -c 33 /dev/urandom | base64 | tr '+/' '-_' | cut -c1-43)
+    # A well-formed token: 8 random bytes (11 characters, the last one's spare bits zero) and 24 (32 characters).
+    # Random characters would mostly not decode, and all such count as one lookup.
+    lookup=$(head -c 8 /dev/urandom | base64 | tr '+/' '-_' | cut -c1-11)
+    guess=$lookup$(head -c 24 /dev/urandom | base64 | tr '+/' '-_')
     guesses+="$(status -H 'X-SFE-Request: 1' -H 'Content-Type: application/json' --data "{\"token\":\"$guess\"}" \
         "$api/shared/open") "
 done
-check "made-up links are unknown" 404 "$(tr ' ' '\n' <<<"$guesses" | sort -u | grep -v 429 | head -1)"
+check "made-up links are unknown" 404 "$(tr ' ' '\n' <<<"$guesses" | grep -v "^$" | sort -u | grep -v 429 | head -1)"
 check "after twenty made-up links the address waits" 429 "$(status -H 'X-SFE-Request: 1' \
     -H 'Content-Type: application/json' --data "{\"token\":\"$open_token\"}" "$api/shared/open")"
