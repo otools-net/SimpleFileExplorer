@@ -79,6 +79,7 @@
       <notes>
         <note category="location">src/app/access/account-editor.component.html:14,15</note>
         <note category="location">src/app/settings/tabs/mail-settings.ts:113</note>
+        <note category="location">src/app/tokens/token-create.component.html:33,34</note>
       </notes>
       <segment>
         <source>User name</source>
@@ -149,6 +150,7 @@
         <note category="location">src/app/formats/archive/archive-password.component.html:17</note>
         <note category="location">src/app/formats/pdf/pdf-view.component.html:184,185</note>
         <note category="location">src/app/share/share-page.component.html:23,24</note>
+        <note category="location">src/app/tokens/token-create.component.html:35,36</note>
       </notes>
       <segment>
         <source>Password</source>
@@ -608,7 +610,7 @@
         <note category="location">src/app/tags/tag-editor.dialog.html:154,155</note>
         <note category="location">src/app/tasks/schedule-form.component.html:156,157</note>
         <note category="location">src/app/tasks/tasks-section.component.html:33,34</note>
-        <note category="location">src/app/tokens/token-create.component.html:132,133</note>
+        <note category="location">src/app/tokens/token-create.component.html:161,162</note>
         <note category="location">src/app/tracking/duplicate-group.component.html:59,60</note>
         <note category="location">src/app/wizards/wizard.component.html:118,119</note>
       </notes>
@@ -622,7 +624,7 @@
         <note category="location">src/app/access/group-editor.component.html:206</note>
         <note category="location">src/app/access/space-editor.component.html:203</note>
         <note category="location">src/app/files/name.dialog.ts:94</note>
-        <note category="location">src/app/tokens/token-create.component.html:147,148</note>
+        <note category="location">src/app/tokens/token-create.component.html:176,177</note>
       </notes>
       <segment>
         <source>Create</source>
@@ -705,7 +707,7 @@
     <unit id="8892298510283706466">
       <notes>
         <note category="location">src/app/access/account-editor.component.ts:136</note>
-        <note category="location">src/app/tokens/token-parts.ts:66</note>
+        <note category="location">src/app/tokens/token-parts.ts:67</note>
       </notes>
       <segment>
         <source>{count, plural, one {# right} other {# rights}}</source>
@@ -1137,7 +1139,7 @@
       <notes>
         <note category="location">src/app/access/accounts-page.component.ts:20</note>
         <note category="location">src/app/logs/logs-section.component.ts:176</note>
-        <note category="location">src/app/tokens/token-parts.ts:40</note>
+        <note category="location">src/app/tokens/token-parts.ts:41</note>
       </notes>
       <segment>
         <source>Space <ph id="0" equiv="id" disp="id"/></source>
@@ -1777,7 +1779,7 @@
         <note category="location">src/app/library/quick-links/search-link.dialog.ts:25,26</note>
         <note category="location">src/app/sync/sync-job-editor.component.html:4,5</note>
         <note category="location">src/app/tags/tag-editor.dialog.html:5,6</note>
-        <note category="location">src/app/tokens/token-create.component.html:37,38</note>
+        <note category="location">src/app/tokens/token-create.component.html:52,53</note>
         <note category="location">src/app/wizards/add-connection/add-connection-name.step.ts:13</note>
         <note category="location">src/app/wizards/add-connection/add-connection.wizard.ts:127</note>
         <note category="location">src/app/wizards/new-space/new-space-name.step.ts:12,13</note>
@@ -1815,7 +1817,7 @@
     <unit id="7773254636625730688">
       <notes>
         <note category="location">src/app/access/group-editor.component.html:33</note>
-        <note category="location">src/app/tokens/token-parts.ts:101</note>
+        <note category="location">src/app/tokens/token-parts.ts:102</note>
       </notes>
       <segment>
         <source>Rights</source>
@@ -2861,7 +2863,7 @@
       <notes>
         <note category="location">src/app/access/space-part.component.html:4,5</note>
         <note category="location">src/app/logs/logs-section.component.html:70,71</note>
-        <note category="location">src/app/tokens/token-create.component.html:68,69</note>
+        <note category="location">src/app/tokens/token-create.component.html:83,84</note>
       </notes>
       <segment>
         <source>Space</source>
@@ -2878,7 +2880,7 @@
     <unit id="519628265585455614">
       <notes>
         <note category="location">src/app/access/space-part.component.html:11,12</note>
-        <note category="location">src/app/tokens/token-parts.ts:39</note>
+        <note category="location">src/app/tokens/token-parts.ts:40</note>
       </notes>
       <segment>
         <source>Every space</source>
@@ -6819,6 +6821,7 @@ Space “Holiday photos”
     <unit id="1183945283451325448">
       <notes>
         <note category="location">src/app/admin/exposure/exposure-texts.ts:17</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:18</note>
       </notes>
       <segment>
         <source>Use https only…</source>
@@ -6826,7 +6829,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4742244445588857580">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:18</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:19</note>
       </notes>
       <segment>
         <source>Name on the network…</source>
@@ -6834,7 +6837,7 @@ Space “Holiday photos”
     </unit>
     <unit id="825014823580611036">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:30</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:31</note>
       </notes>
       <segment>
         <source>A reverse proxy brings visitors of <ph id="0" equiv="address" disp="detail"/> without saying who they are: SFE takes them all for this computer (one sign-in limit for everyone, no secure cookie). Add the forwarding headers to the proxy.</source>
@@ -6842,7 +6845,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6361773556080995949">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:34</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:35</note>
       </notes>
       <segment>
         <source>Visitors of the internet reach SFE over plain http: passwords and cookies travel in clear. Put SFE behind a reverse proxy with https.</source>
@@ -6850,7 +6853,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5659250391766926859">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:37</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:38</note>
       </notes>
       <segment>
         <source>Visitors use https, but SFE doesn&apos;t require it: the sign-in cookie may still be sent over http, and browsers aren&apos;t told to keep to https.</source>
@@ -6858,7 +6861,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5891060680439301512">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:40</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:41</note>
       </notes>
       <segment>
         <source>SFE answers for any host name. Name the ones people use, so that a page elsewhere can&apos;t reach SFE through a name it controls.</source>
@@ -6866,7 +6869,7 @@ Space “Holiday photos”
     </unit>
     <unit id="505557464486066368">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:43</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:44</note>
       </notes>
       <segment>
         <source>Visitors who don&apos;t sign in may open these spaces as guests: <ph id="0" equiv="spaces" disp="detail"/>.</source>
@@ -6874,7 +6877,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7978850921005676437">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:45</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:46</note>
       </notes>
       <segment>
         <source>Links in the libraries lead outside them, to change files there too. On a server for others, make them read-only.</source>
@@ -6882,7 +6885,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4938338313574365681">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:48</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:49</note>
       </notes>
       <segment>
         <source>The Windows service runs as Local System, which may do anything on this computer. Give it an account of its own.</source>
@@ -6890,7 +6893,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3246909584360559387">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:51</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:52</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="detail"/> administrators sign in with a password alone. Ask them to turn on a second step (My account › Second step at sign-in), or require it of them.</source>
@@ -6898,7 +6901,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3372680766726581137">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:54,55</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:55,56</note>
       </notes>
       <segment>
         <source>E-mail goes to <ph id="0" equiv="server" disp="detail"/> unencrypted: the SMTP password and the reset codes cross the network in clear. Choose an encryption (System › E-mail).</source>
@@ -6906,15 +6909,31 @@ Space “Holiday photos”
     </unit>
     <unit id="1506259996021248901">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:57,58</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:58,59</note>
       </notes>
       <segment>
         <source>SFE announces itself on your local network as <ph id="0" equiv="name" disp="detail"/>, so every device there can see it. If nobody needs this name, turn it off on the installation page.</source>
       </segment>
     </unit>
+    <unit id="7968723246128028529">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:61,62</note>
+      </notes>
+      <segment>
+        <source>These spaces can be opened as a network drive (WebDAV) with an access token: <ph id="0" equiv="spaces" disp="detail"/>. Make sure that only the people who need it have the right to use a space as a network drive.</source>
+      </segment>
+    </unit>
+    <unit id="7569691883686672593">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:65</note>
+      </notes>
+      <segment>
+        <source>WebDAV is on, but SFE doesn&apos;t require https. Over plain http, a network drive sends its access token in clear, so anyone on the way can read it. Use https only.</source>
+      </segment>
+    </unit>
     <unit id="5448732588982801246">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:60</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:68</note>
       </notes>
       <segment>
         <source>ffmpeg&apos;s source dates from <ph id="0" equiv="year" disp="detail"/>. Unless the system&apos;s updates keep it patched, use a newer build: it reads files people upload.</source>
@@ -7072,7 +7091,7 @@ Space “Holiday photos”
         <note category="location">src/app/tags/files-tags.dialog.html:70,71</note>
         <note category="location">src/app/tags/scope-tags.dialog.html:195,196</note>
         <note category="location">src/app/tasks/tasks.ts:221</note>
-        <note category="location">src/app/tokens/token-create.component.html:122,123</note>
+        <note category="location">src/app/tokens/token-create.component.html:151,152</note>
         <note category="location">src/app/wizards/wizard.component.html:63,64</note>
         <note category="location">src/app/wizards/wizard.component.html:109,110</note>
       </notes>
@@ -27136,9 +27155,41 @@ The search index is updated in the background. This can take a while on large fo
         <source>That means no &lt; &gt; : &quot; \ | ? *, no name ending with a dot or a space, and no CON, NUL, COM1… A Windows server always refuses them.</source>
       </segment>
     </unit>
-    <unit id="4402257673365313847">
+    <unit id="4209431662338428816">
       <notes>
         <note category="location">src/app/settings/tabs/files-settings.ts:130</note>
+      </notes>
+      <segment>
+        <source>Network drive</source>
+      </segment>
+    </unit>
+    <unit id="950615456334913618">
+      <notes>
+        <note category="location">src/app/settings/tabs/files-settings.ts:134</note>
+      </notes>
+      <segment>
+        <source>Open the space as a network drive (WebDAV)</source>
+      </segment>
+    </unit>
+    <unit id="1075305422700166652">
+      <notes>
+        <note category="location">src/app/settings/tabs/files-settings.ts:136,137</note>
+      </notes>
+      <segment>
+        <source>When this is on, people can open the space&apos;s files from Windows Explorer, macOS Finder or a WebDAV app. They sign in with an access token, so access tokens must be allowed too.</source>
+      </segment>
+    </unit>
+    <unit id="2410653453022992343">
+      <notes>
+        <note category="location">src/app/settings/tabs/files-settings.ts:138,139</note>
+      </notes>
+      <segment>
+        <source>Only the groups that have the right “Use the space as a network drive” can do it, and folder rules apply as in the browser. For now, the network drive can only read files. The address is shown when someone makes an access token for WebDAV (My account › Access tokens).</source>
+      </segment>
+    </unit>
+    <unit id="4402257673365313847">
+      <notes>
+        <note category="location">src/app/settings/tabs/files-settings.ts:145</note>
       </notes>
       <segment>
         <source>Work folder</source>
@@ -27146,7 +27197,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6800212647328599643">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:134</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:149</note>
       </notes>
       <segment>
         <source>Where SFE keeps its work files</source>
@@ -27154,7 +27205,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3908714584994423187">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:137</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:152</note>
       </notes>
       <segment>
         <source>In the library</source>
@@ -27162,7 +27213,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1042331568228799602">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:138</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:153</note>
       </notes>
       <segment>
         <source>On the server</source>
@@ -27170,7 +27221,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7379723664601997943">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:140</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:155</note>
       </notes>
       <segment>
         <source>Where the trash and unfinished uploads are kept.</source>
@@ -27178,7 +27229,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="65645295710573845">
       <notes>
-        <note category="location">src/app/settings/tabs/files-settings.ts:141</note>
+        <note category="location">src/app/settings/tabs/files-settings.ts:156</note>
       </notes>
       <segment>
         <source>In the library (a hidden .sfe folder at its top), they stay on the library&apos;s drive, so moving a file there is instant. In the server&apos;s data folder, the library holds nothing of SFE&apos;s, but large files are copied from one drive to the other. The name .sfe at the top of the library stays reserved either way.</source>
@@ -29408,6 +29459,7 @@ The search index is updated in the background. This can take a while on large fo
     <unit id="6304432362546770951">
       <notes>
         <note category="location">src/app/shared/qr/phone-link.component.html:36,37</note>
+        <note category="location">src/app/tokens/token-create.component.html:31,32</note>
       </notes>
       <segment>
         <source>Address</source>
@@ -32446,9 +32498,25 @@ The search index is updated in the background. This can take a while on large fo
         <source>Copy the token to the clipboard</source>
       </segment>
     </unit>
+    <unit id="2194330336511413346">
+      <notes>
+        <note category="location">src/app/tokens/token-create.component.html:36,37</note>
+      </notes>
+      <segment>
+        <source>The token above</source>
+      </segment>
+    </unit>
+    <unit id="4138014090884302184">
+      <notes>
+        <note category="location">src/app/tokens/token-create.component.html:39,40</note>
+      </notes>
+      <segment>
+        <source> Connect the network drive to this address, with your user name and the token as the password. Your own password never works there. Windows Explorer signs in this way only over https. </source>
+      </segment>
+    </unit>
     <unit id="2395938952972290640">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.html:30,32</note>
+        <note category="location">src/app/tokens/token-create.component.html:44,45</note>
       </notes>
       <segment>
         <source> A program sends it in the header <pc id="0" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;">Authorization: Bearer</pc> followed by the token. It acts as you, within what you chose; your password stays yours. </source>
@@ -32456,7 +32524,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5028211543411996705">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.html:42,43</note>
+        <note category="location">src/app/tokens/token-create.component.html:57,58</note>
       </notes>
       <segment>
         <source>For example Backup script</source>
@@ -32464,7 +32532,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2678207923309953370">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.html:47,48</note>
+        <note category="location">src/app/tokens/token-create.component.html:62,63</note>
       </notes>
       <segment>
         <source>What the token is for, so you recognise it in the list.</source>
@@ -32472,7 +32540,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4843729222427721416">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.html:54,55</note>
+        <note category="location">src/app/tokens/token-create.component.html:69,70</note>
       </notes>
       <segment>
         <source>Expires after</source>
@@ -32480,15 +32548,55 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8249524835915970641">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.html:70,71</note>
+        <note category="location">src/app/tokens/token-create.component.html:85,86</note>
       </notes>
       <segment>
         <source>All your spaces</source>
       </segment>
     </unit>
+    <unit id="3963299672223565070">
+      <notes>
+        <note category="location">src/app/tokens/token-create.component.html:100,101</note>
+      </notes>
+      <segment>
+        <source>What it is for</source>
+      </segment>
+    </unit>
+    <unit id="5006812877205624217">
+      <notes>
+        <note category="location">src/app/tokens/token-create.component.html:102,103</note>
+      </notes>
+      <segment>
+        <source>A program</source>
+      </segment>
+    </unit>
+    <unit id="1011217901206206821">
+      <notes>
+        <note category="location">src/app/tokens/token-create.component.html:104,105</note>
+      </notes>
+      <segment>
+        <source>A network drive (WebDAV) that only reads</source>
+      </segment>
+    </unit>
+    <unit id="7228546207592694012">
+      <notes>
+        <note category="location">src/app/tokens/token-create.component.html:106,107</note>
+      </notes>
+      <segment>
+        <source>A network drive (WebDAV) that reads and changes files</source>
+      </segment>
+    </unit>
+    <unit id="4863025666043899216">
+      <notes>
+        <note category="location">src/app/tokens/token-create.component.html:108,109</note>
+      </notes>
+      <segment>
+        <source>A network drive gets the rights it needs and works in the space chosen. Make one token for each device, so that you can revoke a lost one alone.</source>
+      </segment>
+    </unit>
     <unit id="5103256809811357076">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.html:85</note>
+        <note category="location">src/app/tokens/token-create.component.html:114</note>
       </notes>
       <segment>
         <source>All your rights</source>
@@ -32496,7 +32604,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3296085402204507085">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.html:85,86</note>
+        <note category="location">src/app/tokens/token-create.component.html:114,115</note>
       </notes>
       <segment>
         <source>The token may do whatever your account may do, now and later. Untick it to choose fewer.</source>
@@ -32504,7 +32612,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3021815929600677509">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.html:118,119</note>
+        <note category="location">src/app/tokens/token-create.component.html:147,148</note>
       </notes>
       <segment>
         <source>Close: the token isn&apos;t shown again</source>
@@ -32512,7 +32620,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3503362739200648481">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.html:128,129</note>
+        <note category="location">src/app/tokens/token-create.component.html:157,158</note>
       </notes>
       <segment>
         <source>Close without making a token (Esc)</source>
@@ -32520,7 +32628,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5771509887327098476">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.html:142,143</note>
+        <note category="location">src/app/tokens/token-create.component.html:171,172</note>
       </notes>
       <segment>
         <source>Make the token</source>
@@ -32528,7 +32636,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6366248053361625317">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.ts:65</note>
+        <note category="location">src/app/tokens/token-create.component.ts:75</note>
       </notes>
       <segment>
         <source>Your new token</source>
@@ -32536,7 +32644,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1190117656763632308">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.ts:65</note>
+        <note category="location">src/app/tokens/token-create.component.ts:75</note>
       </notes>
       <segment>
         <source>New access token</source>
@@ -32544,7 +32652,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="802554930474642565">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.ts:131</note>
+        <note category="location">src/app/tokens/token-create.component.ts:168</note>
       </notes>
       <segment>
         <source>Token copied.</source>
@@ -32552,7 +32660,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4547232690724539796">
       <notes>
-        <note category="location">src/app/tokens/token-create.component.ts:133</note>
+        <note category="location">src/app/tokens/token-create.component.ts:170</note>
       </notes>
       <segment>
         <source>Could not copy the token: select it and copy it by hand.</source>
@@ -32603,7 +32711,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8542568275115626925">
       <notes>
-        <note category="location">src/app/tokens/token-parts.ts:24</note>
+        <note category="location">src/app/tokens/token-parts.ts:25</note>
       </notes>
       <segment>
         <source>7 days</source>
@@ -32611,7 +32719,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="7152095234138763013">
       <notes>
-        <note category="location">src/app/tokens/token-parts.ts:25</note>
+        <note category="location">src/app/tokens/token-parts.ts:26</note>
       </notes>
       <segment>
         <source>30 days</source>
@@ -32619,7 +32727,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="9019651111955599289">
       <notes>
-        <note category="location">src/app/tokens/token-parts.ts:26</note>
+        <note category="location">src/app/tokens/token-parts.ts:27</note>
       </notes>
       <segment>
         <source>90 days</source>
@@ -32627,7 +32735,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4022869046575091075">
       <notes>
-        <note category="location">src/app/tokens/token-parts.ts:27</note>
+        <note category="location">src/app/tokens/token-parts.ts:28</note>
       </notes>
       <segment>
         <source>1 year</source>
@@ -32635,7 +32743,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="302496457334125957">
       <notes>
-        <note category="location">src/app/tokens/token-parts.ts:49</note>
+        <note category="location">src/app/tokens/token-parts.ts:50</note>
       </notes>
       <segment>
         <source>Revoked <ph id="0" equiv="date" disp="formatDate(token.revoked)"/></source>
@@ -32643,8 +32751,8 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="1496089013221904398">
       <notes>
-        <note category="location">src/app/tokens/token-parts.ts:51</note>
-        <note category="location">src/app/tokens/token-parts.ts:83</note>
+        <note category="location">src/app/tokens/token-parts.ts:52</note>
+        <note category="location">src/app/tokens/token-parts.ts:84</note>
       </notes>
       <segment>
         <source>Never expires</source>
@@ -32652,7 +32760,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3321712340688140677">
       <notes>
-        <note category="location">src/app/tokens/token-parts.ts:53</note>
+        <note category="location">src/app/tokens/token-parts.ts:54</note>
       </notes>
       <segment>
         <source>Expired <ph id="0" equiv="date" disp="expires"/></source>
@@ -32660,7 +32768,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2119651351858997822">
       <notes>
-        <note category="location">src/app/tokens/token-parts.ts:54</note>
+        <note category="location">src/app/tokens/token-parts.ts:55</note>
       </notes>
       <segment>
         <source>Expires <ph id="0" equiv="date" disp="expires"/></source>
@@ -32668,7 +32776,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="4890478738575011995">
       <notes>
-        <note category="location">src/app/tokens/token-parts.ts:56</note>
+        <note category="location">src/app/tokens/token-parts.ts:57</note>
       </notes>
       <segment>
         <source>Created <ph id="0" equiv="date" disp="formatDate(token.created)"/></source>
@@ -32676,7 +32784,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3383147275471169235">
       <notes>
-        <note category="location">src/app/tokens/token-parts.ts:58</note>
+        <note category="location">src/app/tokens/token-parts.ts:59</note>
       </notes>
       <segment>
         <source>Last used <ph id="0" equiv="date" disp="formatDate(token.lastUsed)"/></source>
@@ -32684,7 +32792,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6232726849371176493">
       <notes>
-        <note category="location">src/app/tokens/token-parts.ts:58</note>
+        <note category="location">src/app/tokens/token-parts.ts:59</note>
       </notes>
       <segment>
         <source>Never used</source>
@@ -32692,7 +32800,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2004381572793700331">
       <notes>
-        <note category="location">src/app/tokens/token-parts.ts:67</note>
+        <note category="location">src/app/tokens/token-parts.ts:68</note>
       </notes>
       <segment>
         <source>All of the account&apos;s rights</source>
@@ -32700,7 +32808,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="2941279004883798689">
       <notes>
-        <note category="location">src/app/tokens/token-parts.ts:82</note>
+        <note category="location">src/app/tokens/token-parts.ts:83</note>
       </notes>
       <segment>
         <source>The longest allowed</source>
@@ -32708,7 +32816,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="5372171865006698150">
       <notes>
-        <note category="location">src/app/tokens/token-parts.ts:85</note>
+        <note category="location">src/app/tokens/token-parts.ts:86</note>
       </notes>
       <segment>
         <source>{days, plural, one {# day} other {# days}} (the longest allowed)</source>
