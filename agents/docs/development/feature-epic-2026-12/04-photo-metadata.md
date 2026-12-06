@@ -38,16 +38,26 @@ fails before any shot: an existing problem).
 
 ## B2. Timeline with a scrubbable date bar — M, after B1
 
-- [ ] **B2.1 Buckets endpoint.** Count per month for a scope (folder tree or search), cached like tag counts and
+- [x] **B2.1 Buckets endpoint.** Count per month for a scope (folder tree or search), cached like tag counts and
   dropped on change; keyset pages by `TakenAt`.
-- [ ] **B2.2 Client.** A timeline view: days/months grouped, a virtual list sized from the bucket counts before
+- [x] **B2.2 Client.** A timeline view: days/months grouped, a virtual list sized from the bucket counts before
   loading, a right-hand year/month scrubber that jumps anywhere; files without a date at the end. Phones: the
   scrubber as a thumb. e2e and docs.
 
 ## B4. "On this day" — S, after B1
 
-- [ ] **B4.1** An index-friendly day-of-year (or month+day) column filled with `TakenAt`; a query for this day in
+- [x] **B4.1** An index-friendly day-of-year (or month+day) column filled with `TakenAt`; a query for this day in
   earlier years (capped); a dashboard widget with the pictures grouped by year. Docs.
+
+B2 and B4 done 2026-12-06 ([timeline](../../features/timeline.md); `ba7f04c5`…`138c4103`, index migration
+`OnThisDay`): the timeline is a **fourth view** of the listing page (not a page), off for connections and "search
+everywhere"; items are runs of the Date taken search (`picturesAndVideos=true`), a run can start at any month, months
+over 600 files away start a new run; cursors always come from the server; month heights fixed from cached counts
+(`TimelineCounts`, 60 s); `TakenMonthDay` is a **computed** column (month × 100 + day; stored on PostgreSQL, which
+rewrites `Files` once) with `IX_Files_TakenMonthDay_TakenAt`; On this day card (`onThisDay`, 28 Feb includes 29 Feb
+in common years); keys `,` `.` `<` `>`; tiles show the date taken when sorted by it. Left: day rows of their own; a
+huge month entered near its end is read from its start; e2e `listing.spec:21` on landscape moved 72 px once (scan
+panel from another spec suspected, not confirmed).
 
 ## B3. Map of photos, fully local — L, after B1
 
