@@ -93,7 +93,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 1 | ~~E1 folder tree~~ done | 05 | – | fixes |
 | 2 | ~~B1.1–B1.5 photo metadata~~ done | 04 | index | QW3.6 |
 | 2 | F2 OIDC and proxy sign-in | 03 | accounts | A1 |
-| 2 | E7 PWA and share target | 05 | – | |
+| 2 | ~~E7 PWA and share target~~ done | 05 | – | |
 | 3 | E2 details panel | 05 | – | B1 |
 | 3 | B2 timeline, B4 on this day | 04 | index | B1 |
 | 3 | A2 file drop | 02 | accounts | A1 |

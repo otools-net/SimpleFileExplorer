@@ -30,11 +30,19 @@ download.
 
 ## E7. Installable app (PWA) with share target — M
 
-- [ ] **E7.1 Manifest and icons**; install prompts on Android/desktop; iOS "Add to Home Screen" docs.
-- [ ] **E7.2 Service worker** caching only the app shell (never API answers or library files); updated at version
+- [x] **E7.1 Manifest and icons**; install prompts on Android/desktop; iOS "Add to Home Screen" docs.
+- [x] **E7.2 Service worker** caching only the app shell (never API answers or library files); updated at version
   changes without breaking the migration page; a test that the worker never caches `/api/`.
-- [ ] **E7.3 Share target** (Android): the worker receives the POST and hands the files to the upload code, which
+- [x] **E7.3 Share target** (Android): the worker receives the POST and hands the files to the upload code, which
   asks the folder. Docs for Android Chrome.
+
+E7 done 2026-12-06 ([pwa](../../features/pwa.md); `616a2bfa`…`f25061a6`): a hand-written `src/sw.ts` (not Angular's
+worker: it serves cached pages first, breaking the update page, and can't take the share target's POST); pages
+network-first, hashed build files cache-first, `api/`, `dav/`, `openapi/`, `pdfjs/`, `flash/` never cached; a new
+page empties the shell cache; every e2e spec blocks service workers except `pwa.spec`; share target → `received`
+page (files kept on the device until uploaded; sign-out forgets them); icons from `agents/tools/pwa-icons/`;
+static manifest (E10 can serve it with the server's name). +3.2 kB first download. Left: the owner's checks on a
+real Android/iPhone (install, share sheet, offline, upgrade, virtual directory).
 
 ## E5. Justified grid and tile size slider — S/M
 
