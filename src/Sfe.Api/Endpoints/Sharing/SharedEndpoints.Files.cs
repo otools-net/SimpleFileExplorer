@@ -3,6 +3,7 @@ using Microsoft.Net.Http.Headers;
 using Otools.Net.Sfe.Api.Endpoints.Browsing;
 using Otools.Net.Sfe.Api.Security.RateLimits;
 using Otools.Net.Sfe.Api.Security.ServedFiles;
+using Otools.Net.Sfe.Core.Access.Sharing;
 using Otools.Net.Sfe.Core.Thumbnails;
 
 namespace Otools.Net.Sfe.Api.Endpoints.Sharing;
@@ -59,15 +60,6 @@ public static partial class SharedEndpoints
         var downloads = download || !LibraryEndpoints.OpensInline(LibraryEndpoints.ContentTypeOf(file.FullPath));
         if (downloads && !scope.MayDownload(file))
             return SharedProblems.DownloadsOff();
-        if (
-            downloads
-            && StartsTheFile(context.Request)
-            && !await guests.TryCountDownloadAsync(id, context.RequestAborted)
-        )
-        {
-            return SharedProblems.DownloadLimit();
-        }
-
         using var place = await gates.EnterAsync(
             $"media:{id}",
             SharedLimits.MediaPerShare,
@@ -76,6 +68,8 @@ public static partial class SharedEndpoints
         );
         if (place is null)
             return SharedProblems.Busy();
+        if (downloads && !await CountedAsync(guests, scope, file, context))
+            return SharedProblems.DownloadLimit();
         var served = LibraryEndpoints.ServeFile(context, file.FullPath, download);
         Private(context);
         await served.ExecuteAsync(context);
@@ -111,17 +105,31 @@ public static partial class SharedEndpoints
     }
 
     /// <summary>
-    /// A request for the file from its start: a whole download, or the first range of one. The next ranges of the same
-    /// download (a player seeking, a download resumed) don't count again.
+    /// Whether a download may go on: one that sends the file's first byte counts towards the share's limit (refused
+    /// once it is reached); the next parts of the same download (a download resumed) don't count again, but are
+    /// refused too once the limit is reached.
     /// </summary>
-    private static bool StartsTheFile(HttpRequest request)
+    private static async Task<bool> CountedAsync(
+        PublicShareGuests guests,
+        SharedScope scope,
+        SharedPlace file,
+        HttpContext context
+    ) =>
+        SendsTheStart(context.Request, new FileInfo(file.FullPath).Length)
+            ? await guests.TryCountDownloadAsync(scope.Share.Id, context.RequestAborted)
+            : !scope.Share.LimitReached;
+
+    /// <summary>
+    /// The answer holds the file's first byte: no range, a range from byte 0, a suffix as long as the file, or
+    /// several ranges (served as the whole file). Only one range starting later is the rest of a download.
+    /// </summary>
+    internal static bool SendsTheStart(HttpRequest request, long length)
     {
         var range = request.Headers.Range.ToString();
-        if (range.Length == 0)
+        if (range.Length == 0 || !RangeHeaderValue.TryParse(range, out var parsed) || parsed.Ranges.Count != 1)
             return true;
-        return RangeHeaderValue.TryParse(range, out var parsed)
-            && parsed.Ranges.FirstOrDefault() is { From: 0 or null } first
-            && (first.From is not null || first.To is null);
+        var only = parsed.Ranges.First();
+        return only.From is 0 || (only.From is null && only.To >= length);
     }
 
     /// <summary>Files of shares are kept by the guest's browser only, never by a shared cache (proxies).</summary>

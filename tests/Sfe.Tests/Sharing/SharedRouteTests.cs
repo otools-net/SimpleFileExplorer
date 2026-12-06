@@ -196,6 +196,37 @@ public sealed class SharedRouteTests : SharedTestBase
     }
 
     [TestMethod]
+    public async Task RangesThatSendTheWholeFileCountAsDownloads()
+    {
+        var factory = Factory();
+        var shares = await AdminSharesAsync(factory);
+        var (made, guest) = await OpenedAsync(
+            factory,
+            shares,
+            new PublicShareInput { Path = "Media", DownloadLimit = 2 }
+        );
+        var download = GuestClient.Raw("photo.jpg", download: true);
+        async Task<HttpStatusCode> RangeAsync(string range)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"{Shared}/{made.Id}{download}");
+            request.Headers.TryAddWithoutValidation("Range", range);
+            using var response = await guest.Http.SendAsync(request, Token);
+            return response.StatusCode;
+        }
+
+        var several = await RangeAsync("bytes=1-5,0-");
+        var suffix = await RangeAsync("bytes=-999999");
+        var afterTheLimit = await RangeAsync("bytes=1-");
+        var wholeAfterTheLimit = await RangeAsync("bytes=-999999");
+
+        Assert.AreEqual(HttpStatusCode.OK, several, "Several ranges are served whole: one download");
+        Assert.AreEqual(HttpStatusCode.PartialContent, suffix, "A suffix as long as the file: one download");
+        Assert.AreEqual(HttpStatusCode.Gone, afterTheLimit, "The rest of a download, once the limit is reached");
+        Assert.AreEqual(HttpStatusCode.Gone, wholeAfterTheLimit);
+        Assert.AreEqual(2, (await RowAsync(factory, made.Id)).DownloadCount);
+    }
+
+    [TestMethod]
     public async Task APasswordIsAskedBeforeAnythingIsTold()
     {
         var factory = Factory();

@@ -272,9 +272,11 @@ DownloadLimit`); `Api/Endpoints/Sharing/` `SharedEndpoints` (+ `.Files`, `.Zip`)
 - **Problems:** 404 `share-gone` (one sentence for unknown, ended, expired, paused, hidden, outside), 403
   `wrong-password`, 403 `downloads-off`, 410 `download-limit`, 429 (throttled, busy). Shares never answer 401/403 for
   the visitor's own session.
-- **Downloads counted:** raw with `download=true`, or a type that is only downloaded (PDF…), when the request starts
-  at byte 0 (no `Range`, or `bytes=0-`); each zip. Without `AllowDownload` such requests are 403; inline types
-  (pictures, video, audio, plain text) still play.
+- **Downloads counted:** raw with `download=true`, or a type that is only downloaded (PDF…), when the answer holds
+  the file's first byte (no `Range`, a range from 0, a suffix as long as the file, several ranges: ASP.NET serves
+  those whole); each zip. A single later range (a download resumed) doesn't count, but is refused (410) once the
+  limit is reached. Without `AllowDownload` such requests are 403; inline types (pictures, video, audio, plain text)
+  still play and never count.
 - **Limits:** `share-open` 30 a minute per address; `share-media` 8 at once per address (500 queued) on raw and
   thumbnails, plus 24 at once per share (`ShareGates`, 30 s wait, then 429); zips 2 per address and 4 per share at
   once (refused at once). Wrong tokens: `SignInThrottle` per lookup and address-wide once per new lookup (×4), as
