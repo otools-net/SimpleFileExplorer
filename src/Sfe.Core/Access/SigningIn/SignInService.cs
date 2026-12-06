@@ -128,14 +128,7 @@ public sealed class SignInService(
         }
 
         user.DisplayName = external.DisplayName ?? user.DisplayName;
-        var mapped = await db.Groups.Where(g => g.ExternalName != null).ToListAsync(cancellationToken);
-        var wanted = mapped
-            .Where(g => external.Groups.Contains(g.ExternalName!, StringComparer.OrdinalIgnoreCase))
-            .Select(g => g.Id)
-            .ToHashSet();
-        user.Groups.RemoveAll(m => m.Group?.ExternalName is not null && !wanted.Contains(m.GroupId));
-        foreach (var groupId in wanted.Where(id => user.Groups.All(m => m.GroupId != id)))
-            user.Groups.Add(new GroupMember { GroupId = groupId });
+        await DirectoryGroups.SyncAsync(db, user, external.Groups, cancellationToken);
 
         await db.SaveChangesAsync(cancellationToken);
         changes.Changed();
