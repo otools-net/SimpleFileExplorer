@@ -303,6 +303,8 @@ Bugs seen by the quick-win agents outside their feature: each a fix commit with 
   junction `node_modules` into a worktree where e2e builds. Biggest left: intl-messageformat 43 kB, search
   explanation 23 kB, the ⋮ menu 17 kB + admin sections 11 kB.
 
+- [ ] **.NET flake**: `ConnectionWriteRouteTests.ItemsAreDeletedIntoTheProvidersTrash` (line 171, the listing after
+  the delete still had another item) failed once in a full suite under load (2026-12-06); 3/3 alone.
 - [ ] **Remove from index counts tagged files only** (`taggedFiles`): files with a rating or favourites are kept as
   missing too since QW3.5–3.6; the dialog's count and wording should say so.
 - [ ] **Screenshot scenes failing**: `tags` (`selection-bar-phone.png`: `.selection-box input` null) and `wizards`;
