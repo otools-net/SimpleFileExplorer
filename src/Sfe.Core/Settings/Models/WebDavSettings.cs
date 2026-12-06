@@ -8,9 +8,17 @@ public sealed class WebDavSettings
     /// <inheritdoc cref="WebDavOptions.Enabled"/>
     public bool Enabled { get; set; }
 
+    /// <inheritdoc cref="WebDavOptions.MacMetadata"/>
+    public MacMetadata MacMetadata { get; set; }
+
     /// <summary>The values of <paramref name="options"/>.</summary>
-    public static WebDavSettings From(WebDavOptions options) => new() { Enabled = options.Enabled };
+    public static WebDavSettings From(WebDavOptions options) =>
+        new() { Enabled = options.Enabled, MacMetadata = options.MacMetadata };
 
     /// <summary>Writes these values into <paramref name="options"/>.</summary>
-    public void ApplyTo(WebDavOptions options) => options.Enabled = Enabled;
+    public void ApplyTo(WebDavOptions options)
+    {
+        options.Enabled = Enabled;
+        options.MacMetadata = MacMetadata;
+    }
 }

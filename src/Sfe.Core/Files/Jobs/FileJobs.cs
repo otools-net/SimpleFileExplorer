@@ -56,6 +56,23 @@ public sealed class FileJobs(
         return job.View();
     }
 
+    /// <summary>
+    /// Starts a move or copy and waits for its end (the network drive's MOVE and COPY): its last view. Stopping the
+    /// wait (<paramref name="cancellationToken"/>, a client gone) leaves the job running, as any other.
+    /// </summary>
+    public async Task<FileJobView> RunAsync(
+        FileJobRequest request,
+        FileActor actor,
+        IFileJobAccess access,
+        CancellationToken cancellationToken
+    )
+    {
+        var started = Start(request, actor, access);
+        if (board.Completion(started.Id) is { } completion)
+            await completion.WaitAsync(cancellationToken);
+        return board.Find(started.Id) ?? started;
+    }
+
     private async Task RunAsync(JobRun job)
     {
         var request = job.Request;

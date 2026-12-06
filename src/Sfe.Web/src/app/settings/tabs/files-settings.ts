@@ -136,8 +136,22 @@ CON, NUL, COM1… A Windows server always refuses them.`,
                     hint: $localize`When this is on, people can open the space's files from Windows Explorer, macOS \
 Finder or a WebDAV app. They sign in with an access token, so access tokens must be allowed too.`,
                     help: $localize`Only the groups that have the right “Use the space as a network drive” can do \
-it, and folder rules apply as in the browser. For now, the network drive can only read files. \
-The address is shown when someone makes an access token for WebDAV (My account › Access tokens).`,
+it, and folder rules apply as in the browser. The address is shown when someone makes an access token \
+for WebDAV (My account › Access tokens).`,
+                },
+                {
+                    key: 'webDav.macMetadata',
+                    label: $localize`macOS Finder's own files`,
+                    type: 'select',
+                    options: [
+                        ['discard', $localize`Throw them away`],
+                        ['keep', $localize`Keep them`],
+                    ],
+                    hint: $localize`This decides what SFE should do with the files that Finder writes beside \
+each file (._name) and in each folder (.DS_Store).`,
+                    help: $localize`When SFE throws them away, Finder is told that they were saved, but they \
+never reach the space, so other apps and people don't see them. Finder tags are lost then. When SFE keeps \
+them, they are saved and listed like any other file.`,
                 },
             ],
         },

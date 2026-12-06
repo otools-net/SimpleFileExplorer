@@ -19,6 +19,7 @@ public sealed class FileTransfers(
     JobMoves moves,
     JobCopies copies,
     PartialItems partials,
+    NewNameChecks names,
     ILogger<FileJobs> logger
 )
 {
@@ -42,7 +43,9 @@ public sealed class FileTransfers(
                 "It is behind a link leaving the library, which is read-only: copy it instead."
             );
         }
-        var name = Path.GetFileName(source);
+        var (name, badName) = NameOf(job, source, target);
+        if (badName is not null)
+            return new FileJobItem(path, null, FileOperationStatus.Invalid, badName);
         var item = new JobItem(
             path,
             source,
@@ -75,6 +78,18 @@ public sealed class FileTransfers(
         return move
             ? await moves.MoveAsync(job, item, cancellationToken)
             : await copies.CopyAsync(job, item, cancellationToken);
+    }
+
+    /// <summary>
+    /// The name the item takes in the target: the request's new name for a single item (checked as any new name), else
+    /// its own; why the new name can't be used.
+    /// </summary>
+    private (string Name, string? Refused) NameOf(JobRun job, string source, JobTarget target)
+    {
+        var own = Path.GetFileName(source);
+        if (job.Request is not { NewName: { } wanted, Paths.Count: 1 } || wanted == own)
+            return (own, null);
+        return names.Check(target.Path, wanted) is { Error: { } error } ? (own, error.Message) : (wanted, null);
     }
 
     /// <summary>The item the request names (full path, library path), when it is there and may be seen.</summary>
@@ -121,7 +136,7 @@ public sealed class FileTransfers(
 
         if (item.IsFolder && FolderPolicy.IsSameOrBelow(target.Path, item.SourcePath))
             return new FileJobItem(item.Path, null, FileOperationStatus.Failed, $"“{name}” can't go into itself.");
-        if (move && LibraryPaths.PathComparer.Equals(JobPaths.Parent(item.SourcePath), target.Path))
+        if (move && item.KeepsItsPlace(target))
         {
             var already = $"“{name}” is already there.";
             return new FileJobItem(item.Path, item.SourcePath, FileOperationStatus.Skipped, already);
@@ -141,10 +156,8 @@ public sealed class FileTransfers(
             IsFolder = item.IsFolder,
             TargetPath = target.Path,
             TargetFull = target.Full,
-            Name = Path.GetFileName(item.Source),
-            KeepBoth =
-                kind == FileJobKind.Copy
-                && LibraryPaths.PathComparer.Equals(JobPaths.Parent(item.SourcePath), target.Path),
+            Name = Path.GetFileName(item.Destination),
+            KeepBoth = kind == FileJobKind.Copy && item.KeepsItsPlace(target),
             MergeRight = kind == FileJobKind.Move ? Rights.MoveFiles : Rights.CopyFiles,
         };
     }

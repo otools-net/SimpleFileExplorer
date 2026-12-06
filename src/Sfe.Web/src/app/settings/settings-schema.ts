@@ -121,6 +121,7 @@ export const SIMPLE_SETTINGS: ReadonlySet<string> = new Set([
     'editor.outputFolder',
     'files.portableNames',
     'webDav.enabled',
+    'webDav.macMetadata',
     'files.workFolder',
     'files.deletePermanently',
     'files.trash.retentionDays',

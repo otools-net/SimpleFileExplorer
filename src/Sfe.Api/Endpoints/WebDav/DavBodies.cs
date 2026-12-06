@@ -18,7 +18,8 @@ public static class DavBodies
     /// <summary>The deepest element a body may hold.</summary>
     public const int MaxDepth = 16;
 
-    private static readonly XmlReaderSettings Settings = new()
+    /// <summary>How every body is read: no DTD, no entity, no resolver.</summary>
+    internal static readonly XmlReaderSettings ReaderSettings = new()
     {
         DtdProcessing = DtdProcessing.Prohibit,
         XmlResolver = null,
@@ -64,7 +65,7 @@ public static class DavBodies
 
     private static DavPropfind? ParsePropfind(byte[] body)
     {
-        using var reader = XmlReader.Create(new MemoryStream(body), Settings);
+        using var reader = XmlReader.Create(new MemoryStream(body), ReaderSettings);
         if (reader.MoveToContent() != XmlNodeType.Element || !IsDav(reader, "propfind"))
             return null;
         DavPropfindMode? mode = null;

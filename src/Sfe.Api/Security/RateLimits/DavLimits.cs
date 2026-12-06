@@ -26,6 +26,15 @@ public static class DavLimits
     /// <summary>How long a listing waits for one of the caller's places before it is refused (503).</summary>
     public static readonly TimeSpan ListingWait = TimeSpan.FromSeconds(60);
 
+    /// <summary>Files one caller writes at once (PUT); the others wait.</summary>
+    public const int PutsAtOnce = 4;
+
+    /// <summary>How long a PUT waits for one of the caller's places before it is refused (503).</summary>
+    public static readonly TimeSpan PutWait = TimeSpan.FromMinutes(2);
+
+    /// <summary>The key of a caller's files being written in <see cref="ShareGates"/>.</summary>
+    public static string PutKey(HttpContext context) => "dav-put:" + RequestLimits.Caller(context);
+
     /// <summary>The key of a caller's listings in <see cref="ShareGates"/>.</summary>
     public static string ListingKey(HttpContext context) => "dav-listing:" + RequestLimits.Caller(context);
 

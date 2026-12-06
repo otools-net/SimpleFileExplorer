@@ -27,7 +27,17 @@ public sealed record DavTarget(string? Slug, IReadOnlyList<string> Segments)
         var first = 1 + skipped;
         if (parts.Length <= first || !parts[first].Equals("dav", StringComparison.OrdinalIgnoreCase))
             return null;
-        var rest = parts[(first + 1)..];
+        return Named(parts[(first + 1)..]);
+    }
+
+    /// <summary>
+    /// The target named by <paramref name="below"/>, the raw path after <c>/dav/</c> (<c>slug/a%20b/c</c>); null when
+    /// a segment is refused.
+    /// </summary>
+    public static DavTarget? Below(string below) => Named(below.Split('/'));
+
+    private static DavTarget? Named(string[] rest)
+    {
         if (rest.Length > 0 && rest[^1].Length == 0)
             rest = rest[..^1];
         List<string> names = [];

@@ -140,21 +140,20 @@ public sealed class DavFileTests : DavTestBase
     }
 
     [TestMethod]
-    public async Task MethodsThatChangeFilesAreRefusedForNow()
+    public async Task MethodsTheDriveDoesntTakeAreRefusedWithTheMethodsItTakes()
     {
         var world = await WorldAsync(Factory());
         var drive = Drive(world);
 
-        using var put = await drive.PutAsync(world.At("new.txt"), new StringContent("x"), Token);
-        using var delete = await drive.DeleteAsync(world.At("RFile1.txt"), Token);
         using var post = await drive.PostAsync(world.At(), new StringContent("x"), Token);
+        using var options = await drive.SendAsync(new HttpRequestMessage(HttpMethod.Options, world.At()), Token);
 
-        foreach (var answer in new[] { put, delete, post })
+        Assert.AreEqual(HttpStatusCode.MethodNotAllowed, post.StatusCode);
+        foreach (var method in new[] { "PROPFIND", "PROPPATCH", "PUT", "DELETE", "MKCOL", "COPY", "MOVE" })
         {
-            Assert.AreEqual(HttpStatusCode.MethodNotAllowed, answer.StatusCode);
-            StringAssert.Contains(string.Join(",", answer.Content.Headers.Allow), "PROPFIND");
+            CollectionAssert.Contains(post.Content.Headers.Allow.ToList(), method);
+            CollectionAssert.Contains(options.Content.Headers.Allow.ToList(), method);
         }
-        Assert.IsTrue(File.Exists(Library.FullPath("RFile1.txt")));
-        Assert.IsFalse(File.Exists(Library.FullPath("new.txt")));
+        Assert.AreEqual("1", options.Headers.GetValues("DAV").Single(), "Class 2 (locks) comes with F1.3");
     }
 }

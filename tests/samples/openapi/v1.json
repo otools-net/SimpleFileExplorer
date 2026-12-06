@@ -18419,6 +18419,12 @@
           }
         }
       },
+      "MacMetadata": {
+        "enum": [
+          "discard",
+          "keep"
+        ]
+      },
       "MailPasswordInput": {
         "required": [
           "password"
@@ -25559,6 +25565,9 @@
         "properties": {
           "enabled": {
             "type": "boolean"
+          },
+          "macMetadata": {
+            "$ref": "#/components/schemas/MacMetadata"
           }
         }
       },

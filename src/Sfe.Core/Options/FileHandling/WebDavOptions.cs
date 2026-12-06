@@ -12,4 +12,10 @@ public sealed class WebDavOptions
     /// <c>/dav</c> address of the space answers as missing.
     /// </summary>
     public bool Enabled { get; set; }
+
+    /// <summary>
+    /// What happens to macOS Finder's own files (<c>._name</c>, <c>.DS_Store</c>) written through the network drive:
+    /// thrown away (the default) or kept.
+    /// </summary>
+    public MacMetadata MacMetadata { get; set; } = MacMetadata.Discard;
 }

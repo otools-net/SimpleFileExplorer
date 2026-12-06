@@ -13,12 +13,14 @@ namespace Otools.Net.Sfe.Api.Endpoints.WebDav;
 /// The network drive (agents/docs/features/webdav-server.md): one route under <c>/dav</c> for every method, outside
 /// the API and its OpenAPI document. Each request: the address read (<see cref="DavTarget"/>), the access token
 /// (<see cref="DavAuthentication"/>, 401 otherwise), the space from its slug, the right <c>files.webdav</c>, then the
-/// path's checks (<see cref="DavPlaces"/>) and the method. Read-only for now: OPTIONS, PROPFIND, GET and HEAD.
+/// path's checks (<see cref="DavPlaces"/>) and the method: OPTIONS, PROPFIND, GET and HEAD read; PUT, MKCOL,
+/// DELETE, MOVE, COPY and PROPPATCH write (<see cref="DavWrites"/>).
 /// </summary>
 public static partial class DavEndpoints
 {
     private const string FolderRules =
-        "library.browse to list, files.view and files.download to read, at each path as the rules are now";
+        "library.browse to list, files.view and files.download to read, files.upload, files.createFolders, "
+        + "files.rename, files.move, files.copy and files.delete to write, at each path as the rules are now";
 
     /// <summary>Maps the network drive's route.</summary>
     public static IEndpointConventionBuilder MapDavEndpoints(this IEndpointRouteBuilder app) =>
@@ -48,8 +50,11 @@ public static partial class DavEndpoints
             await DavAnswers.TextAsync(context, StatusCodes.Status400BadRequest, "This address is not valid.");
             return;
         }
-        if (!IsRead(context.Request.Method))
+        var method = context.Request.Method;
+        if (!DavMethods.IsRead(method) && !DavMethods.IsWrite(method))
             await DavAnswers.NotAllowedAsync(context);
+        else if (target.Slug is null && DavMethods.IsWrite(method))
+            await DavAnswers.TextAsync(context, StatusCodes.Status403Forbidden, DavWrites.RootRefusal);
         else if (target.Slug is not { } slug)
             await RootAsync(context, services);
         else
@@ -62,7 +67,7 @@ public static partial class DavEndpoints
         var method = context.Request.Method;
         if (HttpMethods.IsOptions(method))
             DavAnswers.Options(context.Response);
-        else if (IsPropfind(method))
+        else if (DavMethods.Is(method, DavMethods.Propfind))
             await RootPropfindAsync(context, services);
         else
             await DavAnswers.TextAsync(context, StatusCodes.Status200OK, DavFiles.FolderSentence);
@@ -91,13 +96,18 @@ public static partial class DavEndpoints
             DavAnswers.Options(context.Response);
             return;
         }
+        if (DavMethods.IsWrite(context.Request.Method))
+        {
+            await DavWrites.HandleAsync(new DavRequest(context, services, space, segments));
+            return;
+        }
         if (DavPlaces.Find(space, segments, services.ServerFiles) is not { } place)
         {
             await DavAnswers.TextAsync(context, StatusCodes.Status404NotFound, DavAnswers.Missing);
             return;
         }
         var href = DavHrefs.Of(context).Item(space.Tenant.Slug, segments, place.IsFolder);
-        if (IsPropfind(context.Request.Method))
+        if (DavMethods.Is(context.Request.Method, DavMethods.Propfind))
             await PropfindAsync(context, services, new DavFound(space, place, href));
         else
             await DavFiles.GetAsync(context, place);
@@ -119,12 +129,6 @@ public static partial class DavEndpoints
                 + "the right to do so."
         );
     }
-
-    private static bool IsRead(string method) =>
-        HttpMethods.IsGet(method) || HttpMethods.IsHead(method) || HttpMethods.IsOptions(method) || IsPropfind(method);
-
-    private static bool IsPropfind(string method) =>
-        string.Equals(method, "PROPFIND", StringComparison.OrdinalIgnoreCase);
 
     private static string? Shortened(string? path) => path is { Length: > 200 } ? path[..200] + "…" : path;
 }

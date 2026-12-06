@@ -1,12 +1,14 @@
 using Otools.Net.Sfe.Api.Endpoints.Browsing;
 using Otools.Net.Sfe.Core.Library;
+using Otools.Net.Sfe.Core.Options.FileHandling;
 
 namespace Otools.Net.Sfe.Api.Endpoints.WebDav;
 
 /// <summary>
 /// The entries of a folder for a PROPFIND of depth 1, read from the disk as they come (never from the index, which
 /// may lag the disk; never sorted). Hidden items are always listed, whatever <c>Sfe:ShowHiddenItems</c> says: sync
-/// tools must see what they wrote. Never listed: SFE's work folder, items being written, and what folder rules hide;
+/// tools must see what they wrote. Never listed: SFE's work folder, items being written, what folder rules hide, and
+/// Finder's own files when the space throws them away;
 /// a folder shown only on the way to what is below lists only those ways, without reading the folder.
 /// </summary>
 public static class DavListing
@@ -24,7 +26,10 @@ public static class DavListing
         var filter = BrowseEndpoints.FolderListing(space.State, space.Paths, folder.Relative)?.Filter;
         var full = folder.Info.FullName;
         var children = filter?.Only is { } only ? Named(full, only, filter) : Read(space.Browser, full, filter);
-        return children.Select(info => DavEntry.Of(DavHrefs.Child(folderHref, info.Name, info is DirectoryInfo), info));
+        var discarded = space.Options.WebDav.MacMetadata == MacMetadata.Discard;
+        return children
+            .Where(info => !discarded || !DavMacFiles.IsMetadata(info.Name))
+            .Select(info => DavEntry.Of(DavHrefs.Child(folderHref, info.Name, info is DirectoryInfo), info));
     }
 
     /// <summary>Every entry of the folder, but those left out.</summary>

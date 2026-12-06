@@ -8,14 +8,32 @@ namespace Otools.Net.Sfe.Api.Endpoints.WebDav;
 /// </summary>
 public static class DavAnswers
 {
-    /// <summary>What the network drive answers to now (writes come with F1.2).</summary>
-    public const string Allowed = "OPTIONS, PROPFIND, GET, HEAD";
+    /// <summary>What the network drive answers to (locks come with F1.3).</summary>
+    public const string Allowed = "OPTIONS, PROPFIND, PROPPATCH, GET, HEAD, PUT, DELETE, MKCOL, COPY, MOVE";
 
     /// <summary>The WebDAV classes SFE answers to (class 2, locks, comes with F1.3).</summary>
     public const string Classes = "1";
 
     /// <summary>Said of an address that names nothing the caller may see.</summary>
     public const string Missing = "There is nothing at this address, or you may not see it.";
+
+    /// <summary>Said of a write whose folder is not there (RFC 4918: 409).</summary>
+    public const string NoFolder = "The folder this would go into is not there, or you may not see it.";
+
+    /// <summary>Said of a file written where a folder is.</summary>
+    public const string FolderThere = "There is a folder of this name here.";
+
+    /// <summary>Said of a name the server or SFE can't use.</summary>
+    public const string BadName =
+        "This name can't be used here: the server's system refuses it, SFE keeps it for itself, or the full path is "
+        + "too long.";
+
+    /// <summary>Said when the volume would keep too little free space.</summary>
+    public const string NoRoom = "There is not enough free space left on the server's drive for this.";
+
+    /// <summary>Said when the disk refused a change.</summary>
+    public const string DiskRefused =
+        "The server's drive refused this change: a file may be in use, or the server may not change files there.";
 
     /// <summary>Answers <paramref name="status"/> with <paramref name="sentence"/>.</summary>
     public static async Task TextAsync(HttpContext context, int status, string sentence)
@@ -44,14 +62,14 @@ public static class DavAnswers
         headers["MS-Author-Via"] = "DAV";
     }
 
-    /// <summary>A method the network drive doesn't take (yet): 405 with the methods it takes.</summary>
+    /// <summary>A method the network drive doesn't take: 405 with the methods it takes.</summary>
     public static Task NotAllowedAsync(HttpContext context)
     {
         context.Response.Headers.Allow = Allowed;
         return TextAsync(
             context,
             StatusCodes.Status405MethodNotAllowed,
-            "For now, SFE's network drive can only read files. It can't change them."
+            "SFE's network drive doesn't take this kind of request."
         );
     }
 
@@ -70,13 +88,13 @@ public static class DavAnswers
     }
 
     /// <summary>Too many listings of the caller at once: 503, to try again shortly.</summary>
-    public static Task BusyAsync(HttpContext context)
+    public static Task BusyAsync(HttpContext context) =>
+        BusyAsync(context, "Too many folders are being listed for your account at once.");
+
+    /// <summary>Too many requests of a kind at once (<paramref name="what"/>): 503, to try again shortly.</summary>
+    public static Task BusyAsync(HttpContext context, string what)
     {
         context.Response.Headers[HeaderNames.RetryAfter] = "30";
-        return TextAsync(
-            context,
-            StatusCodes.Status503ServiceUnavailable,
-            "Too many folders are being listed for your account at once. Try again in a moment."
-        );
+        return TextAsync(context, StatusCodes.Status503ServiceUnavailable, what + " Try again in a moment.");
     }
 }

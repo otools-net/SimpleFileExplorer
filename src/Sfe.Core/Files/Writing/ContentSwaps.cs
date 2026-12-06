@@ -61,6 +61,46 @@ public sealed class ContentSwaps(
         }
     }
 
+    /// <summary>
+    /// The complete file <paramref name="ready"/> (beside it, in the same folder) put in place of
+    /// <paramref name="full"/>. With <paramref name="keepVersion"/>, the old content is first moved into the trash as
+    /// a previous version (nothing copied; put back when the new one can't take its place): the result is its entry.
+    /// Without, the old content is replaced. The index row is the caller's to refresh (<see cref="RefreshAsync"/>).
+    /// </summary>
+    /// <exception cref="IOException">The disk refused; the old content is where it was.</exception>
+    /// <exception cref="UnauthorizedAccessException">The server's account may not write there.</exception>
+    internal async Task<int?> PutInPlaceAsync(
+        string ready,
+        string full,
+        string canonical,
+        bool keepVersion,
+        FileActor actor
+    )
+    {
+        if (!keepVersion)
+        {
+            await ReplaceAsync(ready, full);
+            return null;
+        }
+        // Moved before the new content comes: from here on, nothing may stop halfway.
+        var (id, stored) = await trash.MoveVersionInAsync(full, canonical, actor, CancellationToken.None);
+        try
+        {
+            File.Move(ready, full);
+            return id;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(
+                ex,
+                "The new content of {Path} could not take its place: the old one is put back",
+                canonical
+            );
+            await trash.TakeBackVersionAsync(id, stored, full);
+            throw;
+        }
+    }
+
     /// <summary>A previous version kept for a save that then failed, taken back from the trash; best effort.</summary>
     internal async Task ForgetPreviousAsync(int trashId)
     {

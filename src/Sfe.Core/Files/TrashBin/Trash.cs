@@ -96,6 +96,70 @@ public sealed class Trash(
         CancellationToken cancellationToken
     )
     {
+        var entry = await AddVersionAsync(full, relative, actor, cancellationToken);
+        var holder = storage.NewHolder(entry);
+        try
+        {
+            CopyToHolder(full, holder, entry);
+        }
+        catch
+        {
+            await storage.TryForgetAsync(entry.Id, holder);
+            throw;
+        }
+        VersionKept(relative, actor);
+        return entry.Id;
+    }
+
+    /// <summary>
+    /// Moves the file <paramref name="full"/> into the trash as its own previous version, its new content being ready
+    /// beside it (the network drive's saves: nothing copied). Its index row, tags and previews stay for the new
+    /// content, which the caller puts in its place at once, or puts the old one back with
+    /// <see cref="TakeBackVersionAsync"/>. The result: the entry and where the old content is now.
+    /// </summary>
+    /// <exception cref="IOException">The disk refused.</exception>
+    /// <exception cref="UnauthorizedAccessException">The server's account may not move it.</exception>
+    internal async Task<(int Id, string Stored)> MoveVersionInAsync(
+        string full,
+        string relative,
+        FileActor actor,
+        CancellationToken cancellationToken
+    )
+    {
+        var entry = await AddVersionAsync(full, relative, actor, cancellationToken);
+        var holder = storage.NewHolder(entry);
+        try
+        {
+            MoveToHolder(full, holder, entry);
+        }
+        catch
+        {
+            await storage.TryForgetAsync(entry.Id, holder);
+            throw;
+        }
+        VersionKept(relative, actor);
+        return (entry.Id, Path.Combine(holder, entry.Name));
+    }
+
+    /// <summary>
+    /// A version moved in by <see cref="MoveVersionInAsync"/> put back where it was (<paramref name="full"/>), its
+    /// entry forgotten: the save that moved it failed.
+    /// </summary>
+    /// <exception cref="IOException">The disk refused: the old content stays in the trash, as a version.</exception>
+    internal async Task TakeBackVersionAsync(int id, string stored, string full)
+    {
+        FileTree.Move(stored, full, isFolder: false);
+        await storage.TryForgetAsync(id, Path.GetDirectoryName(stored)!);
+        changes.TellEntriesChanged();
+    }
+
+    private async Task<TrashEntry> AddVersionAsync(
+        string full,
+        string relative,
+        FileActor actor,
+        CancellationToken cancellationToken
+    )
+    {
         var entry = new TrashEntry
         {
             Path = relative,
@@ -110,20 +174,14 @@ public sealed class Trash(
             Kind = TrashEntryKind.PreviousVersion,
         };
         await storage.AddAsync(entry, cancellationToken);
-        var holder = storage.NewHolder(entry);
-        try
-        {
-            CopyToHolder(full, holder, entry);
-        }
-        catch
-        {
-            await storage.TryForgetAsync(entry.Id, holder);
-            throw;
-        }
+        return entry;
+    }
+
+    private void VersionKept(string relative, FileActor actor)
+    {
         changes.TellEntriesChanged();
         logger.LogInformation("{Account} kept the previous version of {Path} in the trash", actor.Name, relative);
         purge.PurgeWhenDue();
-        return entry.Id;
     }
 
     /// <summary>

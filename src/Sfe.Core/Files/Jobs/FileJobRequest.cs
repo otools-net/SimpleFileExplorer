@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Otools.Net.Sfe.Core.Files.Jobs;
 
 /// <summary>A move, copy, extraction or compression asked for, run as a job.</summary>
@@ -16,6 +18,8 @@ namespace Otools.Net.Sfe.Core.Files.Jobs;
 /// <param name="Level">Compress: the deflate level, 0 (stored) to 9.</param>
 /// <param name="SkipCompressed">Compress: files already compressed (pictures, videos, archives…) stored whatever the
 /// level.</param>
+/// <param name="NewName">Move or copy of one item: the name it takes in the target (the network drive's MOVE and COPY
+/// name it in their destination); null: its own. Never read from the API's requests.</param>
 public sealed record FileJobRequest(
     FileJobKind Kind,
     IReadOnlyList<string> Paths,
@@ -27,5 +31,6 @@ public sealed record FileJobRequest(
     bool NewFolder = false,
     string? Name = null,
     int Level = 6,
-    bool SkipCompressed = true
+    bool SkipCompressed = true,
+    [property: JsonIgnore] string? NewName = null
 );

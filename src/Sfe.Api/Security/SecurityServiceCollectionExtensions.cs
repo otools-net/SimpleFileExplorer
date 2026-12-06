@@ -67,6 +67,7 @@ public static class SecurityServiceCollectionExtensions
         services.AddSingleton<SignInThrottle>();
         services.AddSingleton<TokenCheck>();
         services.AddSingleton<DavSpaces>();
+        services.AddSingleton<DavVersionWindows>();
         services.AddSingleton<RecoveryNotices>();
         services.AddSingleton<PasswordResetLimits>();
         services.AddSingleton<PasswordResetRequests>();

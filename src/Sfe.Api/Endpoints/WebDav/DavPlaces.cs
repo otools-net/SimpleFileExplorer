@@ -28,7 +28,7 @@ public static class DavPlaces
     /// </summary>
     public static DavPlace? Find(DavSpace space, IReadOnlyList<string> segments, ServerFiles serverFiles)
     {
-        if (segments.Any(IsBeingWritten))
+        if (segments.Any(IsBeingWritten) || (segments.Count > 0 && DavMacFiles.Discards(space, segments[^1])))
             return null;
         var paths = space.Paths;
         if (!paths.TryResolve(string.Join('/', segments), out var full) || paths.ToRelative(full) is not { } relative)

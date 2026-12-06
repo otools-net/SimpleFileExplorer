@@ -249,13 +249,24 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Files.Compression.Catalogs.ArchiveCatalogs>();
         services.AddSingleton<Properties>();
         services.AddSingleton<PhotoPropertyReads>();
-        services.AddSingleton<Files.Writing.ContentSwaps>();
-        services.AddSingleton<FileContent>();
         services.AddSingleton<PropertyJobs>();
         services.AddSingleton<NewNameChecks>();
         services.AddSingleton<FileOperations>();
         services.AddSingleton<FileRenames>();
         services.AddSingleton<FileDeletes>();
+        AddContentWrites(services);
+    }
+
+    /// <summary>
+    /// Saves over a file keeping its row (the editors', the network drive's), and files written from a stream.
+    /// </summary>
+    private static void AddContentWrites(IServiceCollection services)
+    {
+        services.AddSingleton<Files.Writing.ContentSwaps>();
+        services.AddSingleton<FileContent>();
+        services.AddSingleton<Files.StreamedWrites.StreamedFiles>();
+        services.AddSingleton<Files.StreamedWrites.StreamedPlacing>();
+        services.AddSingleton<Files.StreamedWrites.RenameSaves>();
     }
 
     /// <summary>The background tasks, what they run (duplicates, similar videos, relinking), their schedules.</summary>

@@ -16,6 +16,8 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The enabled property</summary>
         public bool? Enabled { get; set; }
+        /// <summary>The macMetadata property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Models.MacMetadata? MacMetadata { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::Otools.Net.Sfe.Client.Generated.Models.WebDavSettings"/> and sets the default values.
         /// </summary>
@@ -42,6 +44,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "enabled", n => { Enabled = n.GetBoolValue(); } },
+                { "macMetadata", n => { MacMetadata = n.GetEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.MacMetadata>(); } },
             };
         }
         /// <summary>
@@ -52,6 +55,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("enabled", Enabled);
+            writer.WriteEnumValue<global::Otools.Net.Sfe.Client.Generated.Models.MacMetadata>("macMetadata", MacMetadata);
             writer.WriteAdditionalData(AdditionalData);
         }
     }
