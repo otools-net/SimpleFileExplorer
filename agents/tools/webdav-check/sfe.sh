@@ -3,7 +3,9 @@
 #   bash agents/tools/webdav-check/sfe.sh [--keep]
 # Builds SFE without its client into a scratch folder, starts it on http://localhost:5791 with a scratch library and
 # database (WebDAV on), sets it up, makes an access token, then runs rclone lsjson, cat and copy against
-# /dav/<slug>/ and compares what it got with the library. Needs Docker running; light (a few small files).
+# /dav/<slug>/ and compares what it got with the library; then a round trip of writes: rclone sync of a local folder
+# into the drive, check, a second sync after changes (a file changed, one removed, one added), check, the library's
+# bytes compared, and a sync back out, checked. Needs Docker running; light (a few small files).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/../../.." && pwd)"
@@ -72,6 +74,27 @@ check '.hidden:11|Empty folder/|Photos/|Photos/été 1.jpg:1048576|a b.txt:15' "
 check 'hello from SFE' "$(rclone cat ':webdav:a b.txt')" "cat reads a file"
 rclone copy :webdav: /work/copy >/dev/null
 check "$(sha256sum < "$lib/Photos/été 1.jpg")" "$(sha256sum < "$work/copy/Photos/été 1.jpg")" "copy brings the same bytes"
+echo "== rclone sync and check, both ways"
+up="$work/up"
+mkdir -p "$up/Trip/Day 1" "$up/Notes"
+printf 'first
+' > "$up/Notes/todo.txt"
+printf 'gone soon
+' > "$up/Notes/old.txt"
+head -c 300000 /dev/urandom > "$up/Trip/Day 1/à la plage.jpg"
+synced() { rclone sync /work/up :webdav:Synced >/dev/null 2>&1 && rclone check /work/up :webdav:Synced >/dev/null 2>&1     && echo yes || echo no; }
+check yes "$(synced)" "sync then check: the drive holds the folder"
+printf 'second, longer
+' > "$up/Notes/todo.txt"
+rm "$up/Notes/old.txt"
+printf 'new
+' > "$up/Notes/new.txt"
+check yes "$(synced)" "sync after changes then check"
+check "$(sha256sum < "$up/Notes/todo.txt")" "$(sha256sum < "$lib/Synced/Notes/todo.txt")" "the library has the new content"
+check no "$([ -e "$lib/Synced/Notes/old.txt" ] && echo yes || echo no)" "a file removed by sync is gone from the library"
+rclone sync :webdav:Synced /work/down >/dev/null 2>&1
+check yes "$(rclone check /work/down :webdav:Synced >/dev/null 2>&1 && echo yes || echo no)" "sync back out then check"
+
 refused="$(MSYS_NO_PATHCONV=1 docker run --rm --add-host=host.docker.internal:host-gateway "$image" lsjson :webdav: \
     --webdav-url "http://host.docker.internal:$port/dav/$slug/" --webdav-user admin \
     --webdav-pass "$(docker run --rm "$image" obscure check-password-0123)" 2>&1 || true)"

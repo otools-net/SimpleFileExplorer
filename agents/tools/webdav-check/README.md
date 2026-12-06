@@ -42,6 +42,10 @@ bash agents/tools/webdav-check/sfe.sh --keep   # leaves the scratch folder (libr
   `lsjson -R` (every item, the hidden one too, sizes), `cat`, `copy` (same bytes) and that the account's password is
   refused. About 40 s with the build; prints `ok` / `FAIL` per check, exit 1 on a failure.
 - First run 2026-12-06 (F1.1): everything passed. rclone lists folders with depth 1 only (no `Depth: infinity`).
+- Writes (F1.2): `rclone sync` of a local folder into `Synced/` then `rclone check`; a second sync after a file
+  changed, one removed and one added, checked, the library's bytes and the removed file compared on the disk; then a
+  `sync` back out into a local folder, checked. About 60 s with the build. First run 2026-12-06: everything passed.
+  rclone sends its `MKCOL`s of a path at once: one 201, the others 405 (as the RFC says), which rclone takes.
 - Windows' own WebClient (`net use`, Explorer) sends Basic only over https by default (`BasicAuthLevel` 1), with a
   certificate Windows trusts: not done here, as it would change the machine's settings.
 
