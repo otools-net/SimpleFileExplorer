@@ -290,6 +290,7 @@ public static class ServiceCollectionExtensions
     {
         services.AddSingleton<DuplicateFinder>();
         services.AddSingleton<DuplicateRemover>();
+        services.AddSingleton<SimilarComparisonServices>();
         services.AddSingleton<SimilarVideoFinder>();
         services.AddSingleton<RelinkPreviews>();
         services.AddSingleton<RelinkService>();

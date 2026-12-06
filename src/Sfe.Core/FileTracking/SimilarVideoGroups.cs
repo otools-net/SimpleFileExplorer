@@ -1,4 +1,5 @@
 using Otools.Net.Sfe.Core.Trickplay;
+using static Otools.Net.Sfe.Core.FileTracking.SimilarGroups;
 
 namespace Otools.Net.Sfe.Core.FileTracking;
 
@@ -8,18 +9,6 @@ namespace Otools.Net.Sfe.Core.FileTracking;
 /// </summary>
 internal static class SimilarVideoGroups
 {
-    /// <summary>A video of a group, as it was indexed when compared.</summary>
-    /// <param name="Id">The video's id in the index.</param>
-    /// <param name="FullName">Its full path.</param>
-    /// <param name="Size">Its size, in bytes.</param>
-    /// <param name="Match">Percentage against the group's first video; null for that one.</param>
-    /// <param name="Duration">Seconds of picture in its trickplay.</param>
-    internal sealed record StoredVideo(int Id, string FullName, long Size, int? Match, int Duration);
-
-    /// <param name="Videos">The group's videos, the reference first.</param>
-    /// <param name="WastedBytes">What deleting all but the biggest video would win back.</param>
-    internal sealed record StoredGroup(IReadOnlyList<StoredVideo> Videos, long WastedBytes);
-
     /// <summary>
     /// The groups of alike videos, most space to win back first (like the duplicates), then by the path of their
     /// first video.
@@ -63,10 +52,6 @@ internal static class SimilarVideoGroups
         return groups;
     }
 
-    /// <summary>A group of these videos, with the bytes that all but the biggest take.</summary>
-    public static StoredGroup Of(IReadOnlyList<StoredVideo> videos) =>
-        new(videos, videos.Sum(v => v.Size) - videos.Max(v => v.Size));
-
     /// <param name="group">The group, by the videos' places in their interval.</param>
     /// <param name="indexes">The videos of the group's interval, by their place in <paramref name="group"/>.</param>
     /// <param name="videos">The indexed videos.</param>
@@ -78,13 +63,13 @@ internal static class SimilarVideoGroups
         VideoFingerprint?[] fingerprints
     )
     {
-        List<StoredVideo> members =
+        List<StoredMember> members =
         [
             .. group.Members.Select(m =>
             {
                 var i = indexes[m.Video];
                 var fingerprint = fingerprints[i]!;
-                return new StoredVideo(
+                return new StoredMember(
                     videos[i].Id,
                     videos[i].FullName,
                     videos[i].Size,
@@ -95,9 +80,4 @@ internal static class SimilarVideoGroups
         ];
         return Of(members);
     }
-
-    private static int MostWastedFirst(StoredGroup a, StoredGroup b) =>
-        b.WastedBytes != a.WastedBytes
-            ? b.WastedBytes.CompareTo(a.WastedBytes)
-            : string.CompareOrdinal(a.Videos[0].FullName, b.Videos[0].FullName);
 }

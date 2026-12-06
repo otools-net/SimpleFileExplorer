@@ -1,5 +1,5 @@
 using System.Buffers.Binary;
-using System.Numerics;
+using Otools.Net.Sfe.Core.Pictures;
 
 namespace Otools.Net.Sfe.Core.Trickplay;
 
@@ -17,9 +17,9 @@ namespace Otools.Net.Sfe.Core.Trickplay;
 public sealed class VideoFingerprint
 {
     /// <summary>Size of the grey picture a frame is shrunk to.</summary>
-    public const int PixelWidth = 9,
-        PixelHeight = 8,
-        FrameBytes = PixelWidth * PixelHeight;
+    public const int PixelWidth = DifferenceHash.PixelWidth,
+        PixelHeight = DifferenceHash.PixelHeight,
+        FrameBytes = DifferenceHash.PictureBytes;
 
     /// <summary>Frames whose darkest and brightest pixels are closer than this carry no usable picture.</summary>
     public const int MinimumContrast = 16;
@@ -55,7 +55,7 @@ public sealed class VideoFingerprint
     public bool IsInformative(int frame) => Contrast[frame] >= MinimumContrast;
 
     /// <summary>Bits that differ between two frame hashes (0 to 64).</summary>
-    public static int Distance(ulong a, ulong b) => BitOperations.PopCount(a ^ b);
+    public static int Distance(ulong a, ulong b) => DifferenceHash.Distance(a, b);
 
     /// <summary>
     /// Fingerprint of <paramref name="count"/> frames given as consecutive 9×8 grey pictures (row by row).
@@ -68,27 +68,8 @@ public sealed class VideoFingerprint
         for (var frame = 0; frame < count; frame++)
         {
             var picture = pixels.Slice(frame * FrameBytes, FrameBytes);
-            ulong hash = 0;
-            for (var y = 0; y < PixelHeight; y++)
-            {
-                for (var x = 0; x < PixelWidth - 1; x++)
-                {
-                    hash <<= 1;
-                    if (picture[y * PixelWidth + x] > picture[y * PixelWidth + x + 1])
-                        hash |= 1;
-                }
-            }
-
-            hashes[frame] = hash;
-            byte min = 255,
-                max = 0;
-            foreach (var value in picture)
-            {
-                min = Math.Min(min, value);
-                max = Math.Max(max, value);
-            }
-
-            contrast[frame] = (byte)(max - min);
+            hashes[frame] = DifferenceHash.Of(picture);
+            contrast[frame] = DifferenceHash.ContrastOf(picture);
         }
 
         return new VideoFingerprint(interval, hashes, contrast);
