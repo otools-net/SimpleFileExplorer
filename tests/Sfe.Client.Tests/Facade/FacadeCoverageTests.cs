@@ -41,6 +41,7 @@ public sealed class FacadeCoverageTests
         ["GET /config"] = "Server.GetInfoAsync, Libraries.ListAsync, Libraries.GetCurrentAsync",
         ["GET /browse"] = "Files.ListAsync",
         ["GET /browse/siblings"] = "Raw: the web page's previous/next folder",
+        ["GET /browse/folders"] = "Raw: the web page's folder tree",
         ["POST /browse/covers"] = "Raw: pictures of folder cards",
         ["GET /files/raw/{path}"] = "Files.DownloadAsync, Files.OpenReadAsync",
         ["POST /files/uploads/check"] = "Files.UploadAsync (asking)",
