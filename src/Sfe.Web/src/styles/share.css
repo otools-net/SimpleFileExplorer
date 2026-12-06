@@ -128,10 +128,14 @@
     z-index: var(--layer-floating);
     display: flex;
     justify-content: center;
-    margin: 24px -24px 0;
-    padding: 10px 24px calc(10px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--border);
-    background: var(--surface);
+    margin-top: 24px;
+    padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+    pointer-events: none;
+}
+
+.share-foot > * {
+    pointer-events: auto;
+    box-shadow: var(--shadow);
 }
 
 .share-zip {
@@ -163,6 +167,13 @@
     .share-foot {
         margin: 24px -12px 0;
         padding-inline: 12px;
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+        pointer-events: auto;
+    }
+
+    .share-foot > * {
+        box-shadow: none;
     }
 
     .share-zip {
