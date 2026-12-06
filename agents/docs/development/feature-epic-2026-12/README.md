@@ -111,6 +111,7 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 | 6 | E5 justified grid, E6 rubber band, E10 branding | 05 | – | |
 | 7 | A5.1 descriptions, A6 activity | 02 | index | |
 | 7 | F8 health and metrics, F6.1 S3, F6.3 OneDrive | 03 | – | |
+| 7 | H1 Docker image on a newer base (current ffmpeg) | 03 | – | F8 (its `HEALTHCHECK`) |
 | 7 | C3 tracks, chapters, markers | 07 | index (markers) | |
 | 8 | D5 treemap, D7 XMP sidecars | 08 | index | B1 for D7 |
 | 8 | F4 LDAP | 03 | accounts | F2 |
@@ -173,6 +174,11 @@ is free and an agent slot is free. "DB": the database a step changes (**index** 
 - 2026-12-06 (owner): WebDAV server as designed in [webdav-server](../../features/webdav-server.md), except:
   `files.webdav` for **Administrators only** by default, and a folder move that widens access is **allowed** (logged).
   Tokens only; Finder's metadata discarded; hidden items listed.
+
+- 2026-12-06 (owner): the exposure check's `old-ffmpeg` notice stays as is (not softened), and the Docker image is
+  **moved to a newer base** later in the plan (step H1 in [03](03-protocols-and-sign-in.md)) rather than given a
+  pinned static ffmpeg. Until then it ships Ubuntu 24.04's ffmpeg 6.1.1 (2023, universe). (HEIC works anyway: SFE
+  extracts the tiles itself, see B7.1.)
 
 ## Open questions (for the owner)
 

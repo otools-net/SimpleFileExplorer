@@ -126,6 +126,24 @@ Trap at merge: the branch sat on pre-rewrite commits; moved by `rebase --onto ed
 - [ ] **F8.2** Optional Prometheus `/metrics` through OpenTelemetry's exporter (Apache-2.0): request counts, task
   queue lengths, scan rates, cache sizes; off by default, behind a token or local only. Docs.
 
+## H1. Docker image on a newer base — S/M
+
+Owner, 2026-12-06: SFE's image (`Dockerfile`, `mcr.microsoft.com/dotnet/runtime-deps:10.0`, Ubuntu 24.04) ships
+ffmpeg 6.1.1 (2023, from Ubuntu's universe: security fixes not guaranteed), which trips SFE's own `old-ffmpeg`
+exposure notice and can't open HEIF (B7.1 works around it). Move the image to a newer base whose packaged ffmpeg is
+current and kept patched by the distro's updates; no pinned static build.
+
+- [ ] **H1.1 Choose the base.** Check which .NET 10 `runtime-deps` tags Microsoft publishes (e.g. Ubuntu 26.04, or
+  Debian 13) and the ffmpeg version, support status (main vs universe) and update policy of each; pick one and write
+  why in [docker](../../environment/docker.md). Check the arm64 variant too.
+- [ ] **H1.2 Move the image.** Change the runtime stage (and the build stages if they must match), keeping the
+  entrypoint, user, volumes, `HEALTHCHECK` (F8) and environment; image size compared before/after.
+- [ ] **H1.3 Checks.** The Docker checks in `agents/tools/` (security-check, proxy-check, webdav-check, the e2e on
+  Linux), the ffmpeg-dependent .NET tests inside the image (thumbnails, video, HEIC: compare with B7.1's tile path
+  and ffmpeg's own HEIF reader, which may now work), and the exposure page showing no `old-ffmpeg` notice.
+- [ ] **H1.4 Upgrade path and docs.** Existing containers keep their volumes (`/data`, `/database`, `/cache`):
+  check an upgrade from the current image with a filled install; `docs/` (Docker install, upgrading) and CHANGELOG.
+
 ## F6. More connection providers — M each
 
 Each implements `IConnectionProvider`, passes the contract tests
