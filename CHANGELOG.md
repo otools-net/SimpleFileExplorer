@@ -291,6 +291,10 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Fixed
 
+- **Signing out from the ⋮ menu no longer causes an error in the browser.** When you signed out while a folder was
+  shown, SFE forgot the account's settings before the sign-in page appeared. The folder that was still on the screen
+  then failed, and the browser's console showed the error "The configuration is not loaded yet". SFE now forgets the
+  settings after the sign-in page has appeared.
 - **A program that sends a damaged access token is now told that the token is wrong.** If the token held a character
   that a token never has, the server answered with an error (500) instead of saying that the token is not accepted
   (401).

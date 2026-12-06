@@ -16,16 +16,20 @@ export class SessionActions {
     async signOut(): Promise<void> {
         try {
             const answer = await this.api.signOut();
-            this.config.clear();
-            // Files shared to SFE and not uploaded yet stay on this device only until then (the installed app).
-            await forgetReceived();
             // A session that a trusted proxy opened: the proxy would sign the browser in again, unless it signs out
-            // there too (agents/docs/features/proxy-sign-in.md).
+            // there too (agents/docs/features/proxy-sign-in.md). The whole page is left, configuration and all.
             if (answer?.signOutAddress) {
+                // Files shared to SFE and not uploaded yet stay on this device only until then (the installed app).
+                await forgetReceived();
                 window.location.assign(answer.signOutAddress);
                 return;
             }
-            await this.router.navigate(['/login']);
+            // The page on screen reads the configuration while it is there (the listing's page size): it is
+            // forgotten once the sign-in page has replaced it, not before. A page that keeps unsaved changes and
+            // stays keeps it too.
+            const left = await this.router.navigate(['/login']);
+            if (left) this.config.clear();
+            await forgetReceived();
         } catch (error) {
             this.toasts.error($localize`Could not sign out: ${(error as Error).message}:reason:`);
         }
