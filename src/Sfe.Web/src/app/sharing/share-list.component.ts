@@ -49,6 +49,7 @@ export class ShareListComponent {
     protected readonly serverAdmin = computed(() => this.config.user()?.isServerAdmin === true);
 
     protected readonly installation = { section: 'system', page: 'installation' };
+    protected readonly shareSettings = { section: 'access', page: 'shareSettings' };
     protected readonly name = shareName;
     protected readonly where = shareWhere;
     protected readonly counts = countsText;

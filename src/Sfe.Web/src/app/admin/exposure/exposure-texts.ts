@@ -11,12 +11,17 @@ export interface ExposureLine {
     page: { label: string; params: { section: string; page: string } } | null;
 }
 
+/** Spaces & accounts › Public link settings (share-settings.ts). */
+const SHARE_SETTINGS = { section: 'access', page: 'shareSettings' };
+
 /** The items an administration page changes. */
 function pageOf(id: string): ExposureLine['page'] {
     const installation = { section: 'system', page: 'installation' };
     if (id === 'https-not-required') return { label: $localize`Use https only…`, params: installation };
     if (id === 'webdav-without-https') return { label: $localize`Use https only…`, params: installation };
     if (id === 'local-name') return { label: $localize`Name on the network…`, params: installation };
+    if (id === 'shares-without-https') return { label: $localize`Use https only…`, params: installation };
+    if (id === 'shares-on') return { label: $localize`Public link settings…`, params: SHARE_SETTINGS };
     return null;
 }
 
@@ -64,6 +69,14 @@ a network drive.`;
         case 'webdav-without-https':
             return $localize`WebDAV is on, but SFE doesn't require https. Over plain http, a network drive sends \
 its access token in clear, so anyone on the way can read it. Use https only.`;
+        case 'shares-on':
+            return $localize`In these spaces, accounts can make public links that people without an account can \
+open: ${detail}:spaces:. Make sure that only the groups that need it have the right to share, and end the links \
+that nobody needs any more.`;
+        case 'shares-without-https':
+            return $localize`Public links are on, but SFE doesn't require https. Over plain http, the address of a \
+link, its password and the shared files cross the network in clear, so anyone on the way can read them. Use https \
+only.`;
         case 'old-ffmpeg':
             return $localize`ffmpeg's source dates from ${detail}:year:. Unless the system's updates keep it patched, \
 use a newer build: it reads files people upload.`;

@@ -73,6 +73,18 @@ public sealed class ExposureCheck(
     /// <summary>The setting that turns WebDAV on.</summary>
     public const string WebDavEnabledKey = "Sfe:WebDav:Enabled";
 
+    /// <summary>Spaces give public links to people without an account.</summary>
+    public const string SharesOn = "shares-on";
+
+    /// <summary>
+    /// Public links are on while https isn't required: a link's address, its password and the guest's pass cookie
+    /// travel in clear over plain http.
+    /// </summary>
+    public const string SharesWithoutHttps = "shares-without-https";
+
+    /// <summary>The setting that turns public links on in a space.</summary>
+    public const string SharesEnabledKey = "Sfe:Shares:Enabled";
+
     /// <summary>ffmpeg's source counts as old from this many years before the current one.</summary>
     public const int FfmpegAgeYears = 2;
 
@@ -160,6 +172,19 @@ public sealed class ExposureCheck(
         if (!RequiresHttps)
             yield return new ExposureItem(WebDavWithoutHttps, ExposureLevel.Warning, Setting: RequireHttpsKey);
         yield return new ExposureItem(WebDavOn, ExposureLevel.Notice, string.Join(", ", spaces), WebDavEnabledKey);
+    }
+
+    /// <summary>
+    /// The items of public shares on an External server (agents/docs/features/public-shares.md, §7): the spaces with
+    /// public links on (<paramref name="spaces"/>, their names), and a warning while https isn't required.
+    /// </summary>
+    public IEnumerable<ExposureItem> SharesItems(IReadOnlyList<string> spaces)
+    {
+        if (!IsExternal || spaces.Count == 0)
+            yield break;
+        if (!RequiresHttps)
+            yield return new ExposureItem(SharesWithoutHttps, ExposureLevel.Warning, Setting: RequireHttpsKey);
+        yield return new ExposureItem(SharesOn, ExposureLevel.Notice, string.Join(", ", spaces), SharesEnabledKey);
     }
 
     /// <summary>What makes the server exposed, as the page lists it.</summary>

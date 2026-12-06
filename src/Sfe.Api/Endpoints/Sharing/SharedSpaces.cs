@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Otools.Net.Sfe.Api.Maintenance;
 using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Security.InstallChecks;
 using Otools.Net.Sfe.Api.Security.ServedFiles;
@@ -24,7 +25,8 @@ public sealed class SharedSpaces(
     AccessService accounts,
     RightsEvaluator rights,
     ServerFiles serverFiles,
-    IConfiguration configuration
+    IConfiguration configuration,
+    MigrationCoordinator migration
 )
 {
     /// <summary>What <paramref name="share"/> may reach, as its owner now; null when its space or owner says no.</summary>
@@ -35,7 +37,7 @@ public sealed class SharedSpaces(
         if (await tenants.GetAsync(share.TenantId, cancellationToken) is not { } host)
             return null;
         var services = host.Services;
-        if (!services.GetRequiredService<IOptionsMonitor<SfeOptions>>().CurrentValue.Shares.Enabled)
+        if (!IsOn(services))
             return null;
         if (await accounts.GetSessionUserAsync(share.UserId, cancellationToken) is not { Disabled: false } user)
             return null;
@@ -52,4 +54,24 @@ public sealed class SharedSpaces(
             services
         );
     }
+
+    /// <summary>
+    /// The names of the spaces with public links on, for the exposure check; none in Local mode, and none while the
+    /// install waits for its update (no space starts then).
+    /// </summary>
+    public async Task<IReadOnlyList<string>> NamesOnAsync(CancellationToken cancellationToken)
+    {
+        if (ServerModes.IsLocal(configuration) || migration.IsBlocking)
+            return [];
+        List<string> names = [];
+        foreach (var tenant in (await accounts.GetCachedTenantsAsync(cancellationToken)).Where(t => !t.Disabled))
+        {
+            if (await tenants.GetAsync(tenant.Id, cancellationToken) is { } host && IsOn(host.Services))
+                names.Add(tenant.Name);
+        }
+        return names;
+    }
+
+    private static bool IsOn(IServiceProvider services) =>
+        services.GetRequiredService<IOptionsMonitor<SfeOptions>>().CurrentValue.Shares.Enabled;
 }

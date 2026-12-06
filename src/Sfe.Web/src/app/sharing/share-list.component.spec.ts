@@ -109,6 +109,18 @@ describe('ShareListComponent', () => {
         expect(rows(element)[0]).toContain('Paused, because public links are off in this space.');
     });
 
+    it("leads the space's administrators to the setting that turns public links on", async () => {
+        const { element } = await create(
+            'space',
+            [{ shares: [share({ owner: 'sam', link: null })], next: null }],
+            fakeConfig({ shares: { ...ON, on: false } }),
+        );
+
+        const link = element.querySelector<HTMLAnchorElement>('[data-shares-off] a')!;
+        expect(link.textContent).toBe('public link settings');
+        expect(link.getAttribute('href')).toBe('/admin?section=access&page=shareSettings');
+    });
+
     it("shows administrators who made each link, every space's for server administrators", async () => {
         vi.spyOn(window, 'confirm').mockReturnValue(true);
         const { fixture, element } = await create('space', [

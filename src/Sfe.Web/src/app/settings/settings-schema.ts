@@ -17,6 +17,7 @@ import { MAIL_SETTINGS } from './tabs/mail-settings';
 import { PLAYER_SETTINGS, STREAMING_SETTINGS } from './tabs/playback-settings';
 import { THUMBNAIL_SETTINGS, TRICKPLAY_SETTINGS } from './tabs/preview-settings';
 import { FILE_TYPE_SETTINGS, INDEXING_SETTINGS, SKIPPED_SETTINGS } from './tabs/scanning-settings';
+import { SHARE_SETTINGS } from './tabs/sharing-settings';
 import { KEEP_ALIVE_SETTINGS, LOG_SETTINGS, STARTUP_SETTINGS, TASK_SETTINGS } from './tabs/system-settings';
 
 export type GroupAction = 'clearHistory' | 'clearSearchHistory' | 'trickplayStatus' | 'browserTheme';
@@ -130,6 +131,9 @@ export const SIMPLE_SETTINGS: ReadonlySet<string> = new Set([
     'openBrowser',
     'fastSignIn',
     'security.accessTokens.enabled',
+    'shares.enabled',
+    'shares.maxDays',
+    'shares.requirePassword',
     'connections.enabled',
     'connections.providers',
     'connections.levels',
@@ -165,6 +169,7 @@ export const TABS: SettingTab[] = [
     FILE_SETTINGS,
     KEEP_ALIVE_SETTINGS,
     TOKEN_SETTINGS,
+    SHARE_SETTINGS,
 ];
 
 /** The value at a dotted key (`reading.theme`); undefined when a part is missing. */

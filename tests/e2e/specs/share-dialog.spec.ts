@@ -81,3 +81,11 @@ test('@smoke a link made from the item menu opens for a guest, and stops once en
         await guest.close();
     }
 });
+
+test('the public link settings show the setting turned on, and fit the screen', async ({ page }) => {
+    await page.goto('./admin?section=access&page=shareSettings');
+    const panel = page.locator('#settings-panel-shares');
+    await expect(panel.getByRole('checkbox', { name: /Let accounts make public links/ })).toBeChecked();
+    await expectFitsScreen(page);
+    await expectTapTargets(page, '#settings-panel-shares');
+});

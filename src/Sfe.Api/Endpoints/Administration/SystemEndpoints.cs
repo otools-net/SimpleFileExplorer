@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Otools.Net.Sfe.Api.Endpoints.Installing;
+using Otools.Net.Sfe.Api.Endpoints.Sharing;
 using Otools.Net.Sfe.Api.Endpoints.WebDav;
 using Otools.Net.Sfe.Api.LocalName;
 using Otools.Net.Sfe.Api.Maintenance;
@@ -30,12 +31,12 @@ public static class SystemEndpoints
     private const string ExposureDescription = """
         Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,
         `links-followed`, `service-local-system`, `old-ffmpeg`, `administrators-without-second-step`,
-        `mail-without-tls`, `local-name`, `webdav-on`, `webdav-without-https`), a `level` (`warning`: to fix,
-        `notice`: worth a look on a server for others), a `detail` (the proxy's public address, the spaces open to
-        guests, the year of ffmpeg's source, the number of administrators, the SMTP server, the name announced, the
-        spaces with WebDAV on) and the `setting` that changes it. A Local server
-        only reports `unannounced-proxy`. What requests showed (https, plain http from the internet, a proxy that
-        doesn't say so) is kept in memory since the start.
+        `mail-without-tls`, `local-name`, `webdav-on`, `webdav-without-https`, `shares-on`, `shares-without-https`), a
+        `level` (`warning`: to fix, `notice`: worth a look on a server for others), a `detail` (the proxy's public
+        address, the spaces open to guests, the year of ffmpeg's source, the number of administrators, the SMTP server,
+        the name announced, the spaces with WebDAV on, the spaces with public links on) and the `setting` that changes
+        it. A Local server only reports `unannounced-proxy`. What requests showed (https, plain http from the internet,
+        a proxy that doesn't say so) is kept in memory since the start.
         """;
 
     private const string AddressesDescription = """
@@ -122,6 +123,9 @@ public static class SystemEndpoints
         var mail = check.MailItem(services.GetRequiredService<MailSending>().Options);
         ExposureItem?[] more = [check.SecondStepItem(count), mail];
         var webDav = check.WebDavItems(await services.GetRequiredService<DavSpaces>().NamesOnAsync(cancellationToken));
-        return TypedResults.Ok(new ExposureReport([.. items, .. more.OfType<ExposureItem>(), .. webDav]));
+        var shares = check.SharesItems(
+            await services.GetRequiredService<SharedSpaces>().NamesOnAsync(cancellationToken)
+        );
+        return TypedResults.Ok(new ExposureReport([.. items, .. more.OfType<ExposureItem>(), .. webDav, .. shares]));
     }
 }

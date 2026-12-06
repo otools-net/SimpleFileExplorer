@@ -100,6 +100,8 @@ export const SETTINGS_RIGHTS: Record<string, Right> = {
     editor: Rights.editorSettings,
     files: Rights.fileSettings,
     keepAlive: Rights.keepAliveSettings,
+    // Public links: those who see and end the space's links turn them on.
+    shares: Rights.manageShares,
     // How the server starts: its administrators only.
     startup: Rights.serverSettings,
     // Whether the server calls other storage: its administrators only.

@@ -51,6 +51,13 @@ library with its own groups and accounts.`,
                 $localize`The links that the space's accounts made for people without an account, to end.`,
                 Rights.manageShares,
             ),
+            settingsPage(
+                'shares',
+                $localize`Whether the space's accounts may make public links, how long a link may last, and whether \
+it needs a password.`,
+                $localize`Public link settings`,
+                'shareSettings',
+            ),
             ALL_TOKENS_PAGE,
             TOKEN_SETTINGS_PAGE,
         ],

@@ -12,9 +12,9 @@
 } @else if (!spaceOn()) {
     @if (scope() === 'space') {
         <p class="share-off" data-shares-off i18n>Public links are off in this space, so nobody can make one, and the
-        links below don't work. A server administrator can turn them on with the space's setting
-        <code translate="no">shares.enabled</code>. When they are on again, the links that haven't ended work
-        again.</p>
+        links below don't work. You can turn them on in the
+        <a routerLink="/admin" [queryParams]="shareSettings">public link settings</a>. When they are on again, the
+        links that haven't ended work again.</p>
     } @else {
         <p class="share-off" data-shares-off i18n>Public links are off in this space, so you can't make one, and your
         links here don't work. An administrator of the space can turn them on.</p>

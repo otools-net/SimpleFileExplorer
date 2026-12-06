@@ -85,6 +85,22 @@ describe('Exposure check', () => {
         expect(lines[1].textContent).toContain('with an access token: Family, Work.');
     });
 
+    it('names the spaces with public links, and leads to https when links go over plain http', async () => {
+        const items = [
+            { id: 'shares-on', level: 'notice', detail: 'Family', setting: 'Sfe:Shares:Enabled' },
+            { id: 'shares-without-https', level: 'warning', setting: 'Sfe:Security:RequireHttps' },
+        ];
+        await create({ items } as ExposureReport);
+
+        const lines = [...element().querySelectorAll('li')];
+        expect(lines[0].textContent).toContain('its password and the shared files cross the network in clear');
+        expect(lines[0].querySelector('a')!.getAttribute('href')).toBe('/admin?section=system&page=installation');
+        expect(lines[1].textContent).toContain('people without an account can open: Family.');
+        const settings = lines[1].querySelector('a')!;
+        expect(settings.textContent).toBe('Public link settings…');
+        expect(settings.getAttribute('href')).toBe('/admin?section=access&page=shareSettings');
+    });
+
     it('says nothing was found on an External server set up well', async () => {
         await create({ items: [] });
 

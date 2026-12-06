@@ -180,6 +180,25 @@ public sealed class ExposureCheckTests
     }
 
     [TestMethod]
+    public void SpacesWithPublicLinksAreToldAndPlainHttpIsAWarning()
+    {
+        string[] spaces = ["Family", "Work"];
+        var local = new Dictionary<string, string?>(Safe()) { [ServerModes.Key] = "Local" };
+
+        var overHttps = Check(Safe()).SharesItems(spaces).ToList();
+        var overHttp = Check(Safe(), security => security.RequireHttps = false).SharesItems(spaces).ToList();
+
+        var on = overHttps.Single();
+        Assert.AreEqual((ExposureCheck.SharesOn, ExposureLevel.Notice), (on.Id, on.Level));
+        Assert.AreEqual("Family, Work", on.Detail);
+        Assert.AreEqual(ExposureCheck.SharesEnabledKey, on.Setting);
+        var warning = overHttp.Single(i => i.Id == ExposureCheck.SharesWithoutHttps);
+        Assert.AreEqual((ExposureLevel.Warning, ExposureCheck.RequireHttpsKey), (warning.Level, warning.Setting));
+        Assert.IsEmpty(Check(Safe(), security => security.RequireHttps = false).SharesItems([]));
+        Assert.IsEmpty(Check(local).SharesItems(spaces));
+    }
+
+    [TestMethod]
     public void ALocalServerOnlyTellsAProxyBringingItTheInternet()
     {
         var settings = Safe();

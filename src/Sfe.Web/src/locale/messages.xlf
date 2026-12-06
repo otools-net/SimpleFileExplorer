@@ -3227,6 +3227,8 @@ Space “Holiday photos”
       <notes>
         <note category="location">src/app/account/account-section.component.html:7,8</note>
         <note category="location">src/app/admin/admin-sections-access-server.ts:50</note>
+        <note category="location">src/app/settings/tabs/sharing-settings.ts:10</note>
+        <note category="location">src/app/settings/tabs/sharing-settings.ts:15</note>
       </notes>
       <segment>
         <source>Public links</source>
@@ -5922,10 +5924,26 @@ Space “Holiday photos”
         <source>The links that the space&apos;s accounts made for people without an account, to end.</source>
       </segment>
     </unit>
+    <unit id="907383996924240725">
+      <notes>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:56</note>
+      </notes>
+      <segment>
+        <source>Whether the space&apos;s accounts may make public links, how long a link may last, and whether it needs a password.</source>
+      </segment>
+    </unit>
+    <unit id="7659338047434272731">
+      <notes>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:58</note>
+      </notes>
+      <segment>
+        <source>Public link settings</source>
+      </segment>
+    </unit>
     <unit id="2557623954339695776">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:61</note>
         <note category="location">src/app/admin/admin-sections-access-server.ts:68</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:75</note>
         <note category="location">src/app/admin/admin-sections-account-viewing.ts:44</note>
         <note category="location">src/app/connections/connection-settings.ts:10</note>
         <note category="location">src/app/dashboard/dashboard-widgets.ts:88</note>
@@ -5937,7 +5955,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2992767064236665036">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:63</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:70</note>
       </notes>
       <segment>
         <source>Storage outside the libraries (Dropbox, Google Drive, Nextcloud…): whether the server may connect to it, and how each kind is set up.</source>
@@ -5945,7 +5963,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4509181762723196018">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:69</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:76</note>
       </notes>
       <segment>
         <source>The space&apos;s and the server&apos;s connections, and who uses them.</source>
@@ -5953,7 +5971,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3362033469957869127">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:75</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:82</note>
       </notes>
       <segment>
         <source>Providers</source>
@@ -5961,7 +5979,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3074484501675462311">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:76</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:83</note>
       </notes>
       <segment>
         <source>Each kind of storage this server knows: the app it signs in through, its secret, a test.</source>
@@ -5969,7 +5987,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3426490015982424811">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:79</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:86</note>
       </notes>
       <segment>
         <source>Which kinds and levels of connections this server allows.</source>
@@ -5977,7 +5995,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3015544348988736098">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:85</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:92</note>
         <note category="location">src/app/dashboard/dashboard-widgets.ts:109</note>
       </notes>
       <segment>
@@ -5986,7 +6004,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5089793497105466619">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:87</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:94</note>
       </notes>
       <segment>
         <source>What is running now, when each task runs next, the schedules that start them, and their logs.</source>
@@ -5994,7 +6012,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6904866445262015585">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:92</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:99</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:9</note>
       </notes>
       <segment>
@@ -6003,7 +6021,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1667315428606567828">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:93</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:100</note>
       </notes>
       <segment>
         <source>What is running now and when each task runs next; start or cancel them.</source>
@@ -6011,7 +6029,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7988633056301568717">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:98</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:105</note>
         <note category="location">src/app/sync/sync-jobs.component.html:54,55</note>
       </notes>
       <segment>
@@ -6020,7 +6038,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2627367526746377728">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:99</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:106</note>
       </notes>
       <segment>
         <source>When the tasks start by themselves.</source>
@@ -6028,7 +6046,7 @@ Space “Holiday photos”
     </unit>
     <unit id="186236568870281953">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:102</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:109</note>
         <note category="location">src/app/settings/tabs/library-settings.ts:135</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:14</note>
       </notes>
@@ -6038,7 +6056,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2076847359280339117">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:102</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:109</note>
       </notes>
       <segment>
         <source>The tasks&apos; past runs, with their logs.</source>
@@ -6046,7 +6064,7 @@ Space “Holiday photos”
     </unit>
     <unit id="659847165899982536">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:104</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:111</note>
       </notes>
       <segment>
         <source>How long runs and their logs are kept.</source>
@@ -6054,7 +6072,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4804785061014590286">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:110</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:117</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:32</note>
       </notes>
       <segment>
@@ -6063,7 +6081,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6374694221782748275">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:112</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:119</note>
       </notes>
       <segment>
         <source>The messages, warnings and errors the server logged, searchable by text, date and severity, and how long they are kept.</source>
@@ -6071,7 +6089,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1980504865097627824">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:117</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:124</note>
       </notes>
       <segment>
         <source>Log</source>
@@ -6079,7 +6097,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7996783602753923716">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:118</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:125</note>
       </notes>
       <segment>
         <source>The messages, warnings and errors the server logged, searchable by text, date and severity.</source>
@@ -6087,7 +6105,7 @@ Space “Holiday photos”
     </unit>
     <unit id="667099567228161735">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:121</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:128</note>
       </notes>
       <segment>
         <source>How long the log is kept, and whether it&apos;s also saved to files.</source>
@@ -6095,7 +6113,7 @@ Space “Holiday photos”
     </unit>
     <unit id="29832309535656200">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:127</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:134</note>
       </notes>
       <segment>
         <source>System</source>
@@ -6103,7 +6121,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7667748813885145958">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:129</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:136</note>
       </notes>
       <segment>
         <source>The server&apos;s version, library folder and ffmpeg, what it does when it starts, how it sends e-mail, its API and backups.</source>
@@ -6111,7 +6129,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1726363342938046830">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:134</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:141</note>
       </notes>
       <segment>
         <source>About</source>
@@ -6119,7 +6137,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3939383637667321112">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:135</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:142</note>
       </notes>
       <segment>
         <source>The server&apos;s version and mode, its library folder, the ffmpeg it found, and its API reference.</source>
@@ -6127,7 +6145,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7419787782755641631">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:142</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:149</note>
         <note category="location">src/app/admin/installation-section.component.html:3,4</note>
       </notes>
       <segment>
@@ -6136,7 +6154,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3148007398244530942">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:143</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:150</note>
       </notes>
       <segment>
         <source>The first space&apos;s library folder, who can open SFE, and ffmpeg, behind the setup code.</source>
@@ -6144,7 +6162,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7906550301772724948">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:148</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:155</note>
       </notes>
       <segment>
         <source>What SFE does when it starts on this computer.</source>
@@ -6152,7 +6170,7 @@ Space “Holiday photos”
     </unit>
     <unit id="744533273062091875">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:149</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:156</note>
         <note category="location">src/app/settings/tabs/system-settings.ts:64</note>
       </notes>
       <segment>
@@ -6161,7 +6179,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7765443295373041222">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:155</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:162</note>
       </notes>
       <segment>
         <source>How SFE sends e-mail: password resets and notices to accounts.</source>
@@ -6169,7 +6187,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1890300073702152532">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:156</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:163</note>
         <note category="location">src/app/admin/admin-sections-account-viewing.ts:25</note>
         <note category="location">src/app/settings/tabs/mail-settings.ts:10</note>
       </notes>
@@ -6179,7 +6197,7 @@ Space “Holiday photos”
     </unit>
     <unit id="9042664642683434728">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:159</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:166</note>
         <note category="description">search words of the e-mail settings</note>
       </notes>
       <segment>
@@ -6188,7 +6206,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3465942650835858981">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:164</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:171</note>
       </notes>
       <segment>
         <source>Maintenance</source>
@@ -6196,7 +6214,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8705453912255442572">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:165</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:172</note>
       </notes>
       <segment>
         <source>A backup of the databases and configuration files.</source>
@@ -6850,8 +6868,9 @@ Space “Holiday photos”
     </unit>
     <unit id="1183945283451325448">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:17</note>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:18</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:20</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:21</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:23</note>
       </notes>
       <segment>
         <source>Use https only…</source>
@@ -6859,15 +6878,23 @@ Space “Holiday photos”
     </unit>
     <unit id="4742244445588857580">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:19</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:22</note>
       </notes>
       <segment>
         <source>Name on the network…</source>
       </segment>
     </unit>
+    <unit id="7138189837891976264">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:24</note>
+      </notes>
+      <segment>
+        <source>Public link settings…</source>
+      </segment>
+    </unit>
     <unit id="825014823580611036">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:31</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:36</note>
       </notes>
       <segment>
         <source>A reverse proxy brings visitors of <ph id="0" equiv="address" disp="detail"/> without saying who they are: SFE takes them all for this computer (one sign-in limit for everyone, no secure cookie). Add the forwarding headers to the proxy.</source>
@@ -6875,7 +6902,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6361773556080995949">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:35</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:40</note>
       </notes>
       <segment>
         <source>Visitors of the internet reach SFE over plain http: passwords and cookies travel in clear. Put SFE behind a reverse proxy with https.</source>
@@ -6883,7 +6910,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5659250391766926859">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:38</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:43</note>
       </notes>
       <segment>
         <source>Visitors use https, but SFE doesn&apos;t require it: the sign-in cookie may still be sent over http, and browsers aren&apos;t told to keep to https.</source>
@@ -6891,7 +6918,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5891060680439301512">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:41</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:46</note>
       </notes>
       <segment>
         <source>SFE answers for any host name. Name the ones people use, so that a page elsewhere can&apos;t reach SFE through a name it controls.</source>
@@ -6899,7 +6926,7 @@ Space “Holiday photos”
     </unit>
     <unit id="505557464486066368">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:44</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:49</note>
       </notes>
       <segment>
         <source>Visitors who don&apos;t sign in may open these spaces as guests: <ph id="0" equiv="spaces" disp="detail"/>.</source>
@@ -6907,7 +6934,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7978850921005676437">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:46</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:51</note>
       </notes>
       <segment>
         <source>Links in the libraries lead outside them, to change files there too. On a server for others, make them read-only.</source>
@@ -6915,7 +6942,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4938338313574365681">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:49</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:54</note>
       </notes>
       <segment>
         <source>The Windows service runs as Local System, which may do anything on this computer. Give it an account of its own.</source>
@@ -6923,7 +6950,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3246909584360559387">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:52</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:57</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="detail"/> administrators sign in with a password alone. Ask them to turn on a second step (My account › Second step at sign-in), or require it of them.</source>
@@ -6931,7 +6958,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3372680766726581137">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:55,56</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:60,61</note>
       </notes>
       <segment>
         <source>E-mail goes to <ph id="0" equiv="server" disp="detail"/> unencrypted: the SMTP password and the reset codes cross the network in clear. Choose an encryption (System › E-mail).</source>
@@ -6939,7 +6966,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1506259996021248901">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:58,59</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:63,64</note>
       </notes>
       <segment>
         <source>SFE announces itself on your local network as <ph id="0" equiv="name" disp="detail"/>, so every device there can see it. If nobody needs this name, turn it off on the installation page.</source>
@@ -6947,7 +6974,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7968723246128028529">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:61,62</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:66,67</note>
       </notes>
       <segment>
         <source>These spaces can be opened as a network drive (WebDAV) with an access token: <ph id="0" equiv="spaces" disp="detail"/>. Make sure that only the people who need it have the right to use a space as a network drive.</source>
@@ -6955,15 +6982,31 @@ Space “Holiday photos”
     </unit>
     <unit id="7569691883686672593">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:65</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:70</note>
       </notes>
       <segment>
         <source>WebDAV is on, but SFE doesn&apos;t require https. Over plain http, a network drive sends its access token in clear, so anyone on the way can read it. Use https only.</source>
       </segment>
     </unit>
+    <unit id="4980590342215132353">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:73,74</note>
+      </notes>
+      <segment>
+        <source>In these spaces, accounts can make public links that people without an account can open: <ph id="0" equiv="spaces" disp="detail"/>. Make sure that only the groups that need it have the right to share, and end the links that nobody needs any more.</source>
+      </segment>
+    </unit>
+    <unit id="518237625656086873">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:77</note>
+      </notes>
+      <segment>
+        <source>Public links are on, but SFE doesn&apos;t require https. Over plain http, the address of a link, its password and the shared files cross the network in clear, so anyone on the way can read them. Use https only.</source>
+      </segment>
+    </unit>
     <unit id="5448732588982801246">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:68</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:81</note>
       </notes>
       <segment>
         <source>ffmpeg&apos;s source dates from <ph id="0" equiv="year" disp="detail"/>. Unless the system&apos;s updates keep it patched, use a newer build: it reads files people upload.</source>
@@ -20337,7 +20380,7 @@ Space “Holiday photos”
         <note category="location">src/app/menus/context-menu.service.ts:141</note>
         <note category="location">src/app/player/player-page.component.ts:169</note>
         <note category="location">src/app/sharing/share-link.component.ts:89</note>
-        <note category="location">src/app/sharing/share-list.component.ts:97</note>
+        <note category="location">src/app/sharing/share-list.component.ts:98</note>
       </notes>
       <segment>
         <source>Link copied.</source>
@@ -20349,7 +20392,7 @@ Space “Holiday photos”
         <note category="location">src/app/library/viewer/viewer-menu.ts:99</note>
         <note category="location">src/app/menus/context-menu.service.ts:143</note>
         <note category="location">src/app/player/player-page.component.ts:171</note>
-        <note category="location">src/app/sharing/share-list.component.ts:99</note>
+        <note category="location">src/app/sharing/share-list.component.ts:100</note>
       </notes>
       <segment>
         <source>Could not copy the link.</source>
@@ -29053,6 +29096,102 @@ The search index is updated in the background. This can take a while on large fo
         <source>A higher number is faster on SSDs and fast network drives. A lower number is gentler on spinning disks.</source>
       </segment>
     </unit>
+    <unit id="819565509367692887">
+      <notes>
+        <note category="location">src/app/settings/tabs/sharing-settings.ts:11</note>
+      </notes>
+      <segment>
+        <source>A public link lets people who have no account see the files that an account chose, without signing in. To make one, people choose Share… in the menu of a file, a folder or a search.</source>
+      </segment>
+    </unit>
+    <unit id="3636606379020068845">
+      <notes>
+        <note category="location">src/app/settings/tabs/sharing-settings.ts:19</note>
+      </notes>
+      <segment>
+        <source>Let accounts make public links</source>
+      </segment>
+    </unit>
+    <unit id="9107635065947600684">
+      <notes>
+        <note category="location">src/app/settings/tabs/sharing-settings.ts:21</note>
+      </notes>
+      <segment>
+        <source>When this is on, the groups that have the right to share can make links that people without an account can open.</source>
+      </segment>
+    </unit>
+    <unit id="3980535413686550122">
+      <notes>
+        <note category="location">src/app/settings/tabs/sharing-settings.ts:23</note>
+      </notes>
+      <segment>
+        <source>Anyone who has a link can open it without signing in, so it works for whoever receives it. If SFE is on the internet, use https only: over plain http, the links, their passwords and the files cross the network in clear. When you turn this off, every link of the space stops working. The links are kept, and they work again when this is back on, unless they have ended meanwhile.</source>
+      </segment>
+    </unit>
+    <unit id="4657770146820194752">
+      <notes>
+        <note category="location">src/app/settings/tabs/sharing-settings.ts:31</note>
+      </notes>
+      <segment>
+        <source>Longest life of a link (days)</source>
+      </segment>
+    </unit>
+    <unit id="1272492444989857187">
+      <notes>
+        <note category="location">src/app/settings/tabs/sharing-settings.ts:35</note>
+      </notes>
+      <segment>
+        <source>A link must stop working within this many days. 0 lets a link work until its owner ends it.</source>
+      </segment>
+    </unit>
+    <unit id="4410218984861525801">
+      <notes>
+        <note category="location">src/app/settings/tabs/sharing-settings.ts:37</note>
+      </notes>
+      <segment>
+        <source>SFE checks this limit when someone makes or changes a link. Links that were made before keep their end until someone changes them.</source>
+      </segment>
+    </unit>
+    <unit id="7676345238730817297">
+      <notes>
+        <note category="location">src/app/settings/tabs/sharing-settings.ts:43</note>
+      </notes>
+      <segment>
+        <source>Require a password on every link</source>
+      </segment>
+    </unit>
+    <unit id="1117151174909471716">
+      <notes>
+        <note category="location">src/app/settings/tabs/sharing-settings.ts:45</note>
+      </notes>
+      <segment>
+        <source>When this is on, nobody can make or change a link without giving it a password.</source>
+      </segment>
+    </unit>
+    <unit id="2676140655618343629">
+      <notes>
+        <note category="location">src/app/settings/tabs/sharing-settings.ts:47</note>
+      </notes>
+      <segment>
+        <source>Links that were made before without a password keep working until someone changes them.</source>
+      </segment>
+    </unit>
+    <unit id="7156603866781385810">
+      <notes>
+        <note category="location">src/app/settings/tabs/sharing-settings.ts:53</note>
+      </notes>
+      <segment>
+        <source>Most items in one link</source>
+      </segment>
+    </unit>
+    <unit id="4422460447282973239">
+      <notes>
+        <note category="location">src/app/settings/tabs/sharing-settings.ts:57</note>
+      </notes>
+      <segment>
+        <source>How many files and folders one link can give when someone shares a selection or the results of a search, from 1 to 1000.</source>
+      </segment>
+    </unit>
     <unit id="4132100578515590852">
       <notes>
         <note category="location">src/app/settings/tabs/system-settings.ts:10</note>
@@ -29962,12 +30101,12 @@ The search index is updated in the background. This can take a while on large fo
         <source>SFE is in Local mode, so it answers this computer only, and public links can&apos;t work. They work again when SFE is in External mode, which you choose on the <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/admin&quot; [queryParams]=&quot;installation&quot;&gt;" dispEnd="&lt;/a&gt;">Installation page</pc>.</source>
       </segment>
     </unit>
-    <unit id="5005237548532213009">
+    <unit id="1290827997742847854">
       <notes>
-        <note category="location">src/app/sharing/share-list.component.html:14,18</note>
+        <note category="location">src/app/sharing/share-list.component.html:14,17</note>
       </notes>
       <segment>
-        <source>Public links are off in this space, so nobody can make one, and the links below don&apos;t work. A server administrator can turn them on with the space&apos;s setting <pc id="0" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code translate=&quot;no&quot;&gt;" dispEnd="&lt;/code&gt;">shares.enabled</pc>. When they are on again, the links that haven&apos;t ended work again.</source>
+        <source>Public links are off in this space, so nobody can make one, and the links below don&apos;t work. You can turn them on in the <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/admin&quot; [queryParams]=&quot;shareSettings&quot;&gt;" dispEnd="&lt;/a&gt;">public link settings</pc>. When they are on again, the links that haven&apos;t ended work again.</source>
       </segment>
     </unit>
     <unit id="8410397217127951875">
@@ -30052,7 +30191,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="6797823952850907741">
       <notes>
-        <note category="location">src/app/sharing/share-list.component.ts:114,115</note>
+        <note category="location">src/app/sharing/share-list.component.ts:115,116</note>
       </notes>
       <segment>
         <source>End the link “<ph id="0" equiv="name" disp="name"/>”? People who open it will see that there is nothing to show. This cannot be undone.</source>
@@ -30060,7 +30199,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="3635069523301273716">
       <notes>
-        <note category="location">src/app/sharing/share-list.component.ts:120</note>
+        <note category="location">src/app/sharing/share-list.component.ts:121</note>
       </notes>
       <segment>
         <source>Link “<ph id="0" equiv="name" disp="name"/>” ended.</source>
@@ -30068,7 +30207,7 @@ The search index is updated in the background. This can take a while on large fo
     </unit>
     <unit id="8415138320560875145">
       <notes>
-        <note category="location">src/app/sharing/share-list.component.ts:124</note>
+        <note category="location">src/app/sharing/share-list.component.ts:125</note>
       </notes>
       <segment>
         <source>Could not end the link “<ph id="0" equiv="name" disp="name"/>”: <ph id="1" equiv="reason" disp="error as Error).message"/></source>
