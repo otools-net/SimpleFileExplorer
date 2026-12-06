@@ -55,6 +55,15 @@ whole search.`,
                 examples: ['d:>10m', 'd:<30s', 'd:1:30'],
                 meaning: $localize`Duration of videos and audio: longer than, shorter than or about.`,
             },
+            {
+                examples: ['taken:2024-07', 'taken:>=2024', 'taken:2024-07-01..2024-07-31'],
+                meaning: $localize`The date that the photo or video was taken: a year, a month or a day, from a date \
+onwards, or between two dates.`,
+            },
+            {
+                examples: ['camera:"X100V"', 'iso:>3200', 'gps:yes'],
+                meaning: $localize`The camera's make or model, the ISO, and whether the file says where it was taken.`,
+            },
         ],
     },
     {

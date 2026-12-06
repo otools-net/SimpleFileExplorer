@@ -19,6 +19,12 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   A new background task, **Read photo details**, reads them for the files that were indexed before. It starts by
   itself after the update. A rating that another program wrote in a file is taken when nobody has rated the file in
   SFE.
+- **Search by photo details**: `taken:2024-07` finds the photos and videos taken in July 2024. `taken:>=2024` finds
+  those taken from 2024 onwards, and `taken:2024-07-01..2024-07-31` those taken between two dates.
+  `camera:"X100V"` finds a camera by its make or model, `iso:>3200` compares the ISO, and `gps:yes` finds the files
+  that say where they were taken. A `-` before a term finds the other files. A new sort, **Date taken**, lists the
+  results in the order they were taken, with the files without a date at the end. The search's explanation and the
+  **?** summary know the new terms.
 
 - **Command palette**: press Ctrl+K (⌘K on a Mac), or choose **Command palette…** in the ⋮ menu, and type a few
   letters. The palette finds your quick links and saved searches, the folders of the files that you opened last, the

@@ -76,4 +76,13 @@ public interface ISearchableFile<TSelf>
     /// yet.
     /// </summary>
     static abstract Expression<Func<TSelf, bool>> HasHealthFlag(int flag);
+
+    /// <summary>When a picture or video was taken, as the date taken sort orders it; null when not known.</summary>
+    static abstract Expression<Func<TSelf, DateTime?>> SortTakenAt { get; }
+
+    /// <summary>
+    /// Files whose photo details match <paramref name="filter"/> (<c>taken:</c>, <c>camera:</c>, <c>iso:</c>,
+    /// <c>gps:</c>); never those whose details don't say.
+    /// </summary>
+    static abstract Expression<Func<TSelf, bool>> PhotoDetail(PhotoFilter filter);
 }

@@ -17,10 +17,10 @@ public static class SearchPages
     /// each made by <paramref name="project"/>.
     /// </summary>
     /// <remarks>
-    /// Sorted by duration, resolution or rating (or by a sort name some rows lack), the files with a known value come
-    /// first (a range of that column's index), then those without one by ascending path (the path index): neither
-    /// direction starts with every file that has none, and no page sorts every match. A page may hold the end of the
-    /// first part and the start of the second.
+    /// Sorted by duration, resolution, rating or date taken (or by a sort name some rows lack), the files with a known
+    /// value come first (a range of that column's index), then those without one by ascending path (the path index):
+    /// neither direction starts with every file that has none, and no page sorts every match. A page may hold the end
+    /// of the first part and the start of the second.
     /// </remarks>
     public static async Task<List<TRow>> ReadAsync<T, TRow>(
         IQueryable<T> files,
@@ -67,7 +67,7 @@ public static class SearchPages
 
     private static bool HasTwoParts<T>(SortField sort)
         where T : class, ISearchableFile<T> =>
-        sort is SortField.Duration or SortField.Resolution or SortField.Rating
+        sort is SortField.Duration or SortField.Resolution or SortField.Rating or SortField.Taken
         || sort == SortField.Name && T.SortNameMayBeMissing;
 
     /// <summary>The files whose value of the sort is known, and the others.</summary>
@@ -84,6 +84,10 @@ public static class SearchPages
                 files.Where(f => f.Pixels == null || f.Pixels <= 0)
             ),
             SortField.Rating => (files.Where(T.IsRated), files.Where(SearchPredicateBuilder.Negate(T.IsRated))),
+            SortField.Taken => (
+                files.Where(WithKey<T, DateTime?>(T.SortTakenAt, (taken, f) => taken != null)),
+                files.Where(WithKey<T, DateTime?>(T.SortTakenAt, (taken, f) => taken == null))
+            ),
             _ => (
                 files.Where(WithName<T>((name, f) => name != null)),
                 files.Where(WithName<T>((name, f) => name == null))
@@ -116,6 +120,8 @@ public static class SearchPages
             (SortField.Resolution, true) => files.OrderByDescending(f => f.Pixels).ThenBy(f => f.FullName),
             (SortField.Rating, false) => files.OrderBy(T.SortRating).ThenBy(f => f.FullName),
             (SortField.Rating, true) => files.OrderByDescending(T.SortRating).ThenBy(f => f.FullName),
+            (SortField.Taken, false) => files.OrderBy(T.SortTakenAt).ThenBy(f => f.FullName),
+            (SortField.Taken, true) => files.OrderByDescending(T.SortTakenAt).ThenBy(f => f.FullName),
             (_, false) => files.OrderBy(f => f.FullName),
             (_, true) => files.OrderByDescending(f => f.FullName),
         };
@@ -132,6 +138,7 @@ public static class SearchPages
         {
             SortField.Name or SortField.Type => AfterText(files, sort, descending, cursor),
             SortField.Rating => AfterRating(files, descending, cursor),
+            SortField.Taken => AfterTaken(files, descending, cursor),
             SortField.Modified or SortField.Size or SortField.Duration or SortField.Resolution => AfterValue(
                 files,
                 sort,
@@ -227,6 +234,25 @@ public static class SearchPages
             : files.Where(
                 WithKey<T, int?>(T.SortRating, (rating, f) =>
                     rating > stars || rating == stars && string.Compare(f.FullName, path) > 0
+                )
+            );
+    }
+
+    /// <summary><see cref="After{T}"/> by date taken: the cursor's time, then the path.</summary>
+    private static IQueryable<T> AfterTaken<T>(IQueryable<T> files, bool descending, SearchCursor cursor)
+        where T : class, ISearchableFile<T>
+    {
+        var path = cursor.FullName;
+        var time = new DateTime(cursor.Number);
+        return descending
+            ? files.Where(
+                WithKey<T, DateTime?>(T.SortTakenAt, (taken, f) =>
+                    taken < time || taken == time && string.Compare(f.FullName, path) > 0
+                )
+            )
+            : files.Where(
+                WithKey<T, DateTime?>(T.SortTakenAt, (taken, f) =>
+                    taken > time || taken == time && string.Compare(f.FullName, path) > 0
                 )
             );
     }

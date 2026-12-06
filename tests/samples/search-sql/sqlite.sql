@@ -19,9 +19,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -55,9 +55,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE "f"."Name" LIKE @pattern ESCAPE '\' AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -91,9 +91,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE (("f"."Name" LIKE @pattern ESCAPE '\' AND "f"."Name" NOT LIKE @pattern3 ESCAPE '\') OR "f"."Name" LIKE @pattern5 ESCAPE '\') AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -127,9 +127,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE "f"."FullName" LIKE @pattern ESCAPE '\' AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -163,9 +163,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE "f"."Size" > @bytes AND "f"."Extension" LIKE @pattern ESCAPE '\' AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -199,9 +199,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE "f"."Extension" NOT LIKE @pattern ESCAPE '\' AND "f"."Size" >= @bytes AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -235,9 +235,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE "f"."Width" > 0 AND "f"."Width" >= @pixels AND "f"."Height" > 0 AND "f"."Height" < @pixels1 AND "f"."Width" > 0 AND "f"."Width" = @pixels2 AND "f"."Height" > 0 AND "f"."Height" = @pixels3 AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -274,9 +274,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ((("f"."Extension" LIKE @pattern ESCAPE '\' OR "f"."Extension" LIKE @pattern3 ESCAPE '\' OR "f"."Extension" LIKE @pattern5 ESCAPE '\' OR "f"."Extension" LIKE @pattern7 ESCAPE '\' OR "f"."Extension" LIKE @pattern9 ESCAPE '\' OR "f"."Extension" LIKE @pattern11 ESCAPE '\' OR "f"."Extension" LIKE @pattern13 ESCAPE '\' OR "f"."Extension" LIKE @pattern15 ESCAPE '\' OR "f"."Extension" LIKE @pattern17 ESCAPE '\') AND "f"."Width" >= @pixels AND "f"."Height" >= @pixels) OR (("f"."Extension" LIKE @pattern21 ESCAPE '\' OR "f"."Extension" LIKE @pattern23 ESCAPE '\' OR "f"."Extension" LIKE @pattern25 ESCAPE '\' OR "f"."Extension" LIKE @pattern27 ESCAPE '\' OR "f"."Extension" LIKE @pattern29 ESCAPE '\' OR "f"."Extension" LIKE @pattern31 ESCAPE '\' OR "f"."Extension" LIKE @pattern33 ESCAPE '\' OR "f"."Extension" LIKE @pattern35 ESCAPE '\' OR "f"."Extension" LIKE @pattern37 ESCAPE '\' OR "f"."Extension" LIKE @pattern39 ESCAPE '\' OR "f"."Extension" LIKE @pattern41 ESCAPE '\' OR "f"."Extension" LIKE @pattern43 ESCAPE '\') AND "f"."Width" >= @pixels44 AND "f"."Height" >= @pixels44)) AND (CASE
         WHEN "f"."Width" > 0 THEN 0
@@ -313,9 +313,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ((("f"."Extension" LIKE @pattern ESCAPE '\' OR "f"."Extension" LIKE @pattern3 ESCAPE '\' OR "f"."Extension" LIKE @pattern5 ESCAPE '\' OR "f"."Extension" LIKE @pattern7 ESCAPE '\' OR "f"."Extension" LIKE @pattern9 ESCAPE '\' OR "f"."Extension" LIKE @pattern11 ESCAPE '\' OR "f"."Extension" LIKE @pattern13 ESCAPE '\' OR "f"."Extension" LIKE @pattern15 ESCAPE '\' OR "f"."Extension" LIKE @pattern17 ESCAPE '\') AND "f"."Width" > 0 AND "f"."Height" > 0 AND ("f"."Width" < @pixels OR "f"."Height" < @pixels)) OR (("f"."Extension" LIKE @pattern21 ESCAPE '\' OR "f"."Extension" LIKE @pattern23 ESCAPE '\' OR "f"."Extension" LIKE @pattern25 ESCAPE '\' OR "f"."Extension" LIKE @pattern27 ESCAPE '\' OR "f"."Extension" LIKE @pattern29 ESCAPE '\' OR "f"."Extension" LIKE @pattern31 ESCAPE '\' OR "f"."Extension" LIKE @pattern33 ESCAPE '\' OR "f"."Extension" LIKE @pattern35 ESCAPE '\' OR "f"."Extension" LIKE @pattern37 ESCAPE '\' OR "f"."Extension" LIKE @pattern39 ESCAPE '\' OR "f"."Extension" LIKE @pattern41 ESCAPE '\' OR "f"."Extension" LIKE @pattern43 ESCAPE '\') AND "f"."Width" > 0 AND "f"."Height" > 0 AND ("f"."Width" < @pixels44 OR "f"."Height" < @pixels44))) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -355,9 +355,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE "f"."Duration" > 0.0 AND "f"."Duration" > @seconds AND (CASE
         WHEN "f"."Duration" > 0.0 THEN 0
@@ -397,9 +397,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."Extension" LIKE @pattern ESCAPE '\' OR "f"."Extension" LIKE @pattern3 ESCAPE '\' OR "f"."Extension" LIKE @pattern5 ESCAPE '\' OR "f"."Extension" LIKE @pattern7 ESCAPE '\' OR "f"."Extension" LIKE @pattern9 ESCAPE '\' OR "f"."Extension" LIKE @pattern11 ESCAPE '\' OR "f"."Extension" LIKE @pattern13 ESCAPE '\' OR "f"."Extension" LIKE @pattern15 ESCAPE '\' OR "f"."Extension" LIKE @pattern17 ESCAPE '\' OR "f"."Extension" LIKE @pattern19 ESCAPE '\' OR "f"."Extension" LIKE @pattern21 ESCAPE '\' OR "f"."Extension" LIKE @pattern23 ESCAPE '\' OR "f"."Extension" LIKE @pattern25 ESCAPE '\' OR "f"."Extension" LIKE @pattern27 ESCAPE '\' OR "f"."Extension" LIKE @pattern29 ESCAPE '\' OR "f"."Extension" LIKE @pattern31 ESCAPE '\' OR "f"."Extension" LIKE @pattern33 ESCAPE '\' OR "f"."Extension" LIKE @pattern35 ESCAPE '\' OR "f"."Extension" LIKE @pattern37 ESCAPE '\') AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -433,9 +433,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE "f"."Extension" NOT LIKE @pattern ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern3 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern5 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern7 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern9 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern11 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern13 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern15 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern17 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern19 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern21 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern23 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern25 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern27 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern29 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern31 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern33 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern35 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern37 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern39 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern41 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern43 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern45 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern47 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern49 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern51 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern53 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern55 ESCAPE '\' AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -483,9 +483,9 @@ FROM (
     LIMIT @p
 ) AS "f2"
 ;
-SELECT "f3"."FullName", "f3"."Name", "f3"."Extension", "f3"."Size", "f3"."LastWriteTime", "f3"."Width", "f3"."Height", "f3"."Duration", "f3"."Pixels", "f3"."Rating", "f3"."Id", "f2"."TagId", "f2"."FileId"
+SELECT "f3"."FullName", "f3"."Name", "f3"."Extension", "f3"."Size", "f3"."LastWriteTime", "f3"."Width", "f3"."Height", "f3"."Duration", "f3"."Pixels", "f3"."Rating", "f3"."TakenAt", "f3"."Id", "f2"."TagId", "f2"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE EXISTS (
         SELECT 1
@@ -539,9 +539,9 @@ FROM (
     LIMIT @p
 ) AS "f3"
 ;
-SELECT "f4"."FullName", "f4"."Name", "f4"."Extension", "f4"."Size", "f4"."LastWriteTime", "f4"."Width", "f4"."Height", "f4"."Duration", "f4"."Pixels", "f4"."Rating", "f4"."Id", "f3"."TagId", "f3"."FileId"
+SELECT "f4"."FullName", "f4"."Name", "f4"."Extension", "f4"."Size", "f4"."LastWriteTime", "f4"."Width", "f4"."Height", "f4"."Duration", "f4"."Pixels", "f4"."Rating", "f4"."TakenAt", "f4"."Id", "f3"."TagId", "f3"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE NOT EXISTS (
         SELECT 1
@@ -584,9 +584,9 @@ FROM (
     LIMIT @p
 ) AS "f2"
 ;
-SELECT "f3"."FullName", "f3"."Name", "f3"."Extension", "f3"."Size", "f3"."LastWriteTime", "f3"."Width", "f3"."Height", "f3"."Duration", "f3"."Pixels", "f3"."Rating", "f3"."Id", "f2"."TagId", "f2"."FileId"
+SELECT "f3"."FullName", "f3"."Name", "f3"."Extension", "f3"."Size", "f3"."LastWriteTime", "f3"."Width", "f3"."Height", "f3"."Duration", "f3"."Pixels", "f3"."Rating", "f3"."TakenAt", "f3"."Id", "f2"."TagId", "f2"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE NOT EXISTS (
         SELECT 1
@@ -634,9 +634,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE EXISTS (
         SELECT 1
@@ -670,9 +670,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."Name" || "f"."Extension" LIKE @pattern ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern3 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern5 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern7 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern9 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern11 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern13 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern15 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern17 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern19 ESCAPE '\' OR "f"."Name" || "f"."Extension" LIKE @pattern21 ESCAPE '\') AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -706,9 +706,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE "f"."Name" || "f"."Extension" NOT LIKE @pattern ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern3 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern5 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern7 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern9 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern11 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern13 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern15 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern17 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern19 ESCAPE '\' AND "f"."Name" || "f"."Extension" NOT LIKE @pattern21 ESCAPE '\' AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -742,9 +742,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE "f"."HealthFlags" IS NOT NULL AND "f"."HealthFlags" & @flag <> 0 AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -778,9 +778,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."HealthFlags" IS NULL OR "f"."HealthFlags" & @flag = 0) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -814,9 +814,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ((("f"."Extension" LIKE @pattern ESCAPE '\' OR "f"."Extension" LIKE @pattern3 ESCAPE '\' OR "f"."Extension" LIKE @pattern5 ESCAPE '\' OR "f"."Extension" LIKE @pattern7 ESCAPE '\' OR "f"."Extension" LIKE @pattern9 ESCAPE '\' OR "f"."Extension" LIKE @pattern11 ESCAPE '\' OR "f"."Extension" LIKE @pattern13 ESCAPE '\' OR "f"."Extension" LIKE @pattern15 ESCAPE '\' OR "f"."Extension" LIKE @pattern17 ESCAPE '\') AND "f"."Width" IS NOT NULL AND "f"."Width" = 0) OR (("f"."Extension" LIKE @pattern19 ESCAPE '\' OR "f"."Extension" LIKE @pattern21 ESCAPE '\' OR "f"."Extension" LIKE @pattern23 ESCAPE '\' OR "f"."Extension" LIKE @pattern25 ESCAPE '\' OR "f"."Extension" LIKE @pattern27 ESCAPE '\' OR "f"."Extension" LIKE @pattern29 ESCAPE '\' OR "f"."Extension" LIKE @pattern31 ESCAPE '\' OR "f"."Extension" LIKE @pattern33 ESCAPE '\' OR "f"."Extension" LIKE @pattern35 ESCAPE '\' OR "f"."Extension" LIKE @pattern37 ESCAPE '\' OR "f"."Extension" LIKE @pattern39 ESCAPE '\' OR "f"."Extension" LIKE @pattern41 ESCAPE '\' OR "f"."Extension" LIKE @pattern43 ESCAPE '\' OR "f"."Extension" LIKE @pattern45 ESCAPE '\' OR "f"."Extension" LIKE @pattern47 ESCAPE '\' OR "f"."Extension" LIKE @pattern49 ESCAPE '\' OR "f"."Extension" LIKE @pattern51 ESCAPE '\' OR "f"."Extension" LIKE @pattern53 ESCAPE '\' OR "f"."Extension" LIKE @pattern55 ESCAPE '\') AND "f"."Duration" IS NOT NULL AND "f"."Duration" = 0.0)) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -850,9 +850,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE (("f"."Extension" NOT LIKE @pattern ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern3 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern5 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern7 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern9 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern11 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern13 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern15 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern17 ESCAPE '\') OR "f"."Width" IS NULL OR "f"."Width" <> 0) AND (("f"."Extension" NOT LIKE @pattern19 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern21 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern23 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern25 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern27 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern29 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern31 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern33 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern35 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern37 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern39 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern41 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern43 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern45 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern47 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern49 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern51 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern53 ESCAPE '\' AND "f"."Extension" NOT LIKE @pattern55 ESCAPE '\') OR "f"."Duration" IS NULL OR "f"."Duration" <> 0.0) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -886,9 +886,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE "f"."HealthFlags" IS NOT NULL AND "f"."HealthFlags" & @flag <> 0 AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -922,9 +922,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."HealthFlags" IS NULL OR "f"."HealthFlags" & @flag = 0) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -958,9 +958,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -994,9 +994,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE "f"."Rating" >= @stars AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1030,9 +1030,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."Rating" IS NULL OR "f"."Rating" >= @stars) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1066,9 +1066,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE "f"."Rating" IS NULL AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1099,11 +1099,377 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE 0
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## q=taken:2024-07
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE "f"."TakenAt" >= @start AND "f"."TakenAt" < @end AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE "f"."TakenAt" >= @start AND "f"."TakenAt" < @end AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## q=-taken:>=2024
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE CASE
+        WHEN "f"."TakenAt" >= @after THEN 0
+        ELSE 1
+    END AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE CASE
+        WHEN "f"."TakenAt" >= @after THEN 0
+        ELSE 1
+    END AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## q=taken:<=2020-08-01
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE "f"."TakenAt" IS NOT NULL AND "f"."TakenAt" < @before AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE "f"."TakenAt" IS NOT NULL AND "f"."TakenAt" < @before AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## q=taken:2024-07-01..2024-07-31
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE "f"."TakenAt" >= @start AND "f"."TakenAt" < @end AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE "f"."TakenAt" >= @start AND "f"."TakenAt" < @end AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## q=camera:"X100V"
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE (("f"."CameraMake" IS NOT NULL AND "f"."CameraMake" LIKE @pattern ESCAPE '\') OR ("f"."CameraModel" IS NOT NULL AND "f"."CameraModel" LIKE @pattern ESCAPE '\')) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE (("f"."CameraMake" IS NOT NULL AND "f"."CameraMake" LIKE @pattern ESCAPE '\') OR ("f"."CameraModel" IS NOT NULL AND "f"."CameraModel" LIKE @pattern ESCAPE '\')) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## q=-camera:"apple iphone"
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE ("f"."CameraMake" IS NULL OR "f"."CameraMake" NOT LIKE @pattern ESCAPE '\') AND ("f"."CameraModel" IS NULL OR "f"."CameraModel" NOT LIKE @pattern ESCAPE '\') AND ("f"."CameraMake" IS NULL OR "f"."CameraModel" IS NULL OR "f"."CameraMake" || ' ' || "f"."CameraModel" NOT LIKE @pattern ESCAPE '\') AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE ("f"."CameraMake" IS NULL OR "f"."CameraMake" NOT LIKE @pattern ESCAPE '\') AND ("f"."CameraModel" IS NULL OR "f"."CameraModel" NOT LIKE @pattern ESCAPE '\') AND ("f"."CameraMake" IS NULL OR "f"."CameraModel" IS NULL OR "f"."CameraMake" || ' ' || "f"."CameraModel" NOT LIKE @pattern ESCAPE '\') AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## q=iso:>3200
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE "f"."Iso" > @iso AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE "f"."Iso" > @iso AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## q=-iso:<=100
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE ("f"."Iso" IS NULL OR "f"."Iso" > @iso) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE ("f"."Iso" IS NULL OR "f"."Iso" > @iso) AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## q=gps:yes
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE "f"."Latitude" IS NOT NULL AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE "f"."Latitude" IS NOT NULL AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## q=-gps:yes
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE "f"."Latitude" IS NULL AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE "f"."Latitude" IS NULL AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
     ORDER BY "f"."FullName"
     LIMIT @p
 ) AS "f2"
@@ -1132,9 +1498,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE "f"."Name" LIKE @pattern ESCAPE '\' AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1168,9 +1534,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE "f"."Name" LIKE @pattern ESCAPE '\' AND ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1204,9 +1570,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1229,9 +1595,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1254,9 +1620,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1290,9 +1656,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1315,9 +1681,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1340,9 +1706,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1376,9 +1742,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1401,9 +1767,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1426,9 +1792,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1462,9 +1828,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1487,9 +1853,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1512,9 +1878,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1548,9 +1914,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1573,9 +1939,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1598,9 +1964,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1634,9 +2000,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1659,9 +2025,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1684,9 +2050,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1720,9 +2086,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1745,9 +2111,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1770,9 +2136,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1806,9 +2172,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1831,9 +2197,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1856,9 +2222,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1892,9 +2258,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1917,9 +2283,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1942,9 +2308,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -1978,9 +2344,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2003,9 +2369,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2028,9 +2394,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2064,9 +2430,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2078,9 +2444,9 @@ FROM (
 LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
 ORDER BY "f2"."Duration", "f2"."FullName", "f2"."Id", "f1"."FileId"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2103,9 +2469,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2117,9 +2483,9 @@ FROM (
 LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
 ORDER BY "f2"."Duration", "f2"."FullName", "f2"."Id", "f1"."FileId"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2142,9 +2508,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2178,9 +2544,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2192,9 +2558,9 @@ FROM (
 LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
 ORDER BY "f2"."Duration" DESC, "f2"."FullName", "f2"."Id", "f1"."FileId"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2217,9 +2583,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2231,9 +2597,9 @@ FROM (
 LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
 ORDER BY "f2"."Duration" DESC, "f2"."FullName", "f2"."Id", "f1"."FileId"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2256,9 +2622,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2292,9 +2658,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2317,9 +2683,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2331,9 +2697,9 @@ FROM (
 LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
 ORDER BY "f2"."Pixels", "f2"."FullName", "f2"."Id", "f1"."FileId"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2356,9 +2722,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2392,9 +2758,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2417,9 +2783,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2431,9 +2797,9 @@ FROM (
 LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
 ORDER BY "f2"."Pixels" DESC, "f2"."FullName", "f2"."Id", "f1"."FileId"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2456,9 +2822,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2492,9 +2858,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2517,9 +2883,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2531,9 +2897,9 @@ FROM (
 LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
 ORDER BY "f2"."Rating", "f2"."FullName", "f2"."Id", "f1"."FileId"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2556,9 +2922,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2592,9 +2958,9 @@ FROM (
     LIMIT @p
 ) AS "f1"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2617,9 +2983,9 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2631,9 +2997,9 @@ FROM (
 LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
 ORDER BY "f2"."Rating" DESC, "f2"."FullName", "f2"."Id", "f1"."FileId"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
@@ -2656,14 +3022,214 @@ FROM "TagAliases" AS "t"
 SELECT "t"."ParentId", "t"."ChildId"
 FROM "TagParents" AS "t"
 ;
-SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."Id", "f1"."TagId", "f1"."FileId"
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
 FROM (
-    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."Id"
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
     FROM "Files" AS "f"
     WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
         SELECT 1
         FROM "FileTags" AS "f0"
         WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1) AND "f"."Rating" IS NULL AND "f"."FullName" > @path
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## sort=Taken desc=False page=1
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1) AND "f"."TakenAt" IS NOT NULL
+    ORDER BY "f"."TakenAt", "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."TakenAt", "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1) AND "f"."TakenAt" IS NULL
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## sort=Taken desc=False page=2
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1) AND "f"."TakenAt" IS NULL AND "f"."FullName" > @path
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## sort=Taken desc=False page=3
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1) AND "f"."TakenAt" IS NULL AND "f"."FullName" > @path
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## sort=Taken desc=True page=1
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT COUNT(*)
+FROM (
+    SELECT 1
+    FROM "Files" AS "f"
+    WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1)
+    LIMIT @p
+) AS "f1"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1) AND "f"."TakenAt" IS NOT NULL
+    ORDER BY "f"."TakenAt" DESC, "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."TakenAt" DESC, "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1) AND "f"."TakenAt" IS NULL
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## sort=Taken desc=True page=2
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1) AND "f"."TakenAt" IS NULL AND "f"."FullName" > @path
+    ORDER BY "f"."FullName"
+    LIMIT @p
+) AS "f2"
+LEFT JOIN "FileTags" AS "f1" ON "f2"."Id" = "f1"."FileId"
+ORDER BY "f2"."FullName", "f2"."Id", "f1"."FileId"
+;
+
+## sort=Taken desc=True page=3
+SELECT "t"."Id", "t"."Name", "t"."Shorthand", "t"."Color", "t"."IsCategory", "t"."IsHidden", "t"."DisambiguationId"
+FROM "TagDefinitions" AS "t"
+;
+SELECT "t"."TagId", "t"."Name"
+FROM "TagAliases" AS "t"
+;
+SELECT "t"."ParentId", "t"."ChildId"
+FROM "TagParents" AS "t"
+;
+SELECT "f2"."FullName", "f2"."Name", "f2"."Extension", "f2"."Size", "f2"."LastWriteTime", "f2"."Width", "f2"."Height", "f2"."Duration", "f2"."Pixels", "f2"."Rating", "f2"."TakenAt", "f2"."Id", "f1"."TagId", "f1"."FileId"
+FROM (
+    SELECT "f"."FullName", "f"."Name", "f"."Extension", "f"."Size", "f"."LastWriteTime", "f"."Width", "f"."Height", "f"."Duration", "f"."Pixels", "f"."Rating", "f"."TakenAt", "f"."Id"
+    FROM "Files" AS "f"
+    WHERE ("f"."FullName" LIKE @selfPattern ESCAPE '\' OR "f"."FullName" LIKE @nestedPattern ESCAPE '\') AND ("f"."FullName" = @self OR substr("f"."FullName", 0 + 1, @length) = @prefix) AND NOT EXISTS (
+        SELECT 1
+        FROM "FileTags" AS "f0"
+        WHERE "f"."Id" = "f0"."FileId" AND "f0"."TagId" = @hiddenIds1) AND "f"."TakenAt" IS NULL AND "f"."FullName" > @path
     ORDER BY "f"."FullName"
     LIMIT @p
 ) AS "f2"

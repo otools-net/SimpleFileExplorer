@@ -26,4 +26,7 @@ public interface ISearchRow
 
     /// <summary>The stars of its rating; null when it has none (rating sort).</summary>
     int? Rating { get; }
+
+    /// <summary>When it was taken, on the camera's clock; null when not known (date taken sort).</summary>
+    DateTime? TakenAt { get; }
 }

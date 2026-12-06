@@ -92,9 +92,37 @@ specifications and MetadataExtractor's own documentation; no code of Immich, Pho
   for SQLite and both migrations alike and survives the history's purge.
 - Rows of another root (the library moved) are marked read with nothing.
 
+## Search terms and the Date taken sort (B1.4)
+
+Code: `Search/PhotoFilter`, `PhotoTerm`, `TakenPeriod`, `SearchPhotoTerms`, `ISearchableFile.PhotoDetail` /
+`SortTakenAt`, `SearchPages` (`SortField.Taken`), client `search-explain/search-photo.ts`. Tests: `PhotoFilterTests`,
+`SearchCombinationTests.Photos` (+ negation and sort tests in `.Terms`), `SearchSqlTests`, `RemoteIndexSearchTests`,
+`search-photo.spec.ts`. Docs: `docs/reference/search-syntax.md#photo-details`, `search.md` (sort).
+
+- Terms through `SearchQuery.AddFilter` (so `-` negates): `taken:`, `camera:`, `iso:`, `gps:yes|no`. A malformed one
+  is ignored, never a word.
+- `taken:` dates are a year, a month or a day (`2024`, `2024-7`, `2024-07-14`; `[0-9]` only: `\d` takes other
+  scripts' digits); alone = that whole period, `<` before its start, `<=` before its end, `>` from its end, `>=`
+  from its start; a range `a..b` = start of a to end of b (both required; ending before it starts is malformed). Year
+  9999 refused (no next year). Compared with `TakenAt` as typed, no zone (the column is the camera's clock), on
+  `IX_Files_TakenAt`. The `..` form was chosen over `taken:a-b` (dashes are in the dates) and `>=a <=b` (two terms).
+- `camera:` = `LIKE %text%` on make or model, each guarded by `!= null` (else `-camera:` misses NULL rows); with a
+  space also on `make + ' ' + model` ("apple iphone"). No index (as words). `iso:` like `rating:` (ops, none =
+  exactly). `gps:` tests `Latitude` (always set with `Longitude`).
+- Comparisons never match files without the value; the negation finds them (`EveryTermAndItsNegation…`).
+- **Connection files**: no details (`RemoteFile.PhotoDetail` false, `SortTakenAt` null): terms match nothing, their
+  negations everything; sorted by Date taken a connection search keeps the path order, as Rating.
+- **Date taken sort** (`sort=taken`, search only, `SEARCH_SORTS`): two parts as Duration/Rating, dated files by
+  `TakenAt` then path, then the rest by path in both directions; cursor `{TakenAt ticks}/{path}`, `/{path}` once
+  undated. The search projection reads `TakenAt` (every search SQL changed by that column: baselines rewritten).
+- Explanation (`search-photo.ts`): dates shown with `Intl` in UTC (a day on the camera's clock), "in" a year or month,
+  "on" a day; two notes (where the details come from; an excluded one also finds files without them, not said for
+  `gps:`).
+
 ## Left for later
 
-- B1.4 search terms and the Date taken sort; B1.5 the details shown (read on demand with `PhotoDetailsReader.Read`).
+- B1.5 the details shown (read on demand with `PhotoDetailsReader.Read`).
+- Search results don't carry `TakenAt` (sorted by date taken, tiles still show the modification date).
 - No setting turns the reading off (it doesn't depend on `Scan:ReadResolution`).
 - HEIC sample (ffmpeg can't write HEIF) and RAW; Android's `©xyz` place and ffmpeg's `udta/meta` keys are not read
   by MetadataExtractor 2.9.3.

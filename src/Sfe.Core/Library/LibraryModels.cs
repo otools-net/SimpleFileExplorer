@@ -55,6 +55,12 @@ public enum SortField
     /// The stars of the space's rating, from the index: searches only; the same as <see cref="Name"/> when browsing.
     /// </summary>
     Rating,
+
+    /// <summary>
+    /// When pictures and videos were taken (<see cref="Data.FileEntry.TakenAt"/>), from the index: searches only;
+    /// the same as <see cref="Name"/> when browsing.
+    /// </summary>
+    Taken,
 }
 
 /// <summary>A file or folder of a listing or of search results.</summary>

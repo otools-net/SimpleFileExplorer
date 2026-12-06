@@ -115,5 +115,15 @@ public sealed class RemoteFile : ISearchableFile<RemoteFile>
     public static Expression<Func<RemoteFile, bool>> HasHealthFlag(int flag) => _ => false;
 
     /// <inheritdoc/>
+    /// <remarks>
+    /// Syncs read no content: no photo details, so their searches never sort by it (RemoteIndexSearch).
+    /// </remarks>
+    public static Expression<Func<RemoteFile, DateTime?>> SortTakenAt { get; } = _ => null;
+
+    /// <inheritdoc/>
+    /// <remarks>Syncs read no content: a connection's files have no photo details, none matches.</remarks>
+    public static Expression<Func<RemoteFile, bool>> PhotoDetail(PhotoFilter filter) => _ => false;
+
+    /// <inheritdoc/>
     public override string ToString() => DisplayPath;
 }

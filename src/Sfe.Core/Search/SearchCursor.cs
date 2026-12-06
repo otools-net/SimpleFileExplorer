@@ -9,11 +9,11 @@ namespace Otools.Net.Sfe.Core.Search;
 /// </summary>
 /// <param name="FullName">The key of the last file of the previous page.</param>
 /// <param name="Text">Its name or extension (name and type sorts).</param>
-/// <param name="Number">Its size, modification ticks, pixels or stars (size, date, resolution and rating
-/// sorts).</param>
+/// <param name="Number">Its size, modification ticks, pixels, stars or date taken's ticks (size, date, resolution,
+/// rating and date taken sorts).</param>
 /// <param name="Seconds">Its duration (duration sort).</param>
-/// <param name="Unknown">Its duration, resolution, rating or sort name is not known: the page goes on with the files
-/// without one.</param>
+/// <param name="Unknown">Its duration, resolution, rating, date taken or sort name is not known: the page goes on with
+/// the files without one.</param>
 public sealed record SearchCursor(
     string FullName,
     string? Text = null,
@@ -68,7 +68,7 @@ public sealed record SearchCursor(
                 ? new SearchCursor(fullName, Number: pixels)
                 : null,
             SortField.Name or SortField.Type => new SearchCursor(fullName, value),
-            SortField.Size or SortField.Modified => long.TryParse(
+            SortField.Size or SortField.Modified or SortField.Taken => long.TryParse(
                 value,
                 NumberStyles.AllowLeadingSign,
                 CultureInfo.InvariantCulture,
@@ -82,7 +82,7 @@ public sealed record SearchCursor(
 
     /// <summary>
     /// The text of the cursor after <paramref name="last"/>, at <paramref name="path"/> (relative): an empty value for
-    /// a file whose duration, resolution, rating or sort name is not known, listed after the others.
+    /// a file whose duration, resolution, rating, date taken or sort name is not known, listed after the others.
     /// </summary>
     public static string Of(SortField sort, ISearchRow last, string path) =>
         sort switch
@@ -100,11 +100,14 @@ public sealed record SearchCursor(
             SortField.Rating => last.Rating is { } stars
                 ? $"{stars.ToString(CultureInfo.InvariantCulture)}/{path}"
                 : $"/{path}",
+            SortField.Taken => last.TakenAt is { } taken
+                ? $"{taken.Ticks.ToString(CultureInfo.InvariantCulture)}/{path}"
+                : $"/{path}",
             _ => path,
         };
 
     private static bool HasUnknown(SortField sort) =>
-        sort is SortField.Duration or SortField.Resolution or SortField.Rating;
+        sort is SortField.Duration or SortField.Resolution or SortField.Rating or SortField.Taken;
 
     private static bool IsName(SortField sort, bool nameMayBeMissing) => nameMayBeMissing && sort == SortField.Name;
 }

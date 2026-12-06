@@ -60,6 +60,16 @@ public class SearchSqlTests
         "rating:none",
         // Without an account: nobody's favourites.
         "fav:yes",
+        "taken:2024-07",
+        "-taken:>=2024",
+        "taken:<=2020-08-01",
+        "taken:2024-07-01..2024-07-31",
+        "camera:\"X100V\"",
+        "-camera:\"apple iphone\"",
+        "iso:>3200",
+        "-iso:<=100",
+        "gps:yes",
+        "-gps:yes",
     ];
 
     public TestContext TestContext { get; set; } = null!;
@@ -188,7 +198,8 @@ public class SearchSqlTests
     }
 
     /// <summary>
-    /// Indexes the library, tags two files, gives two files a resolution and a duration, and rates three files.
+    /// Indexes the library, tags two files, gives two files a resolution and a duration, rates three files and gives
+    /// photo.jpg photo details.
     /// </summary>
     private async Task PrepareAsync(CoreServices services)
     {
@@ -217,6 +228,17 @@ public class SearchSqlTests
         await db
             .Files.Where(f => f.Name == "photo" || f.Extension == ".mkv")
             .ExecuteUpdateAsync(s => s.SetProperty(f => f.Rating, 4), token);
+        await db
+            .Files.Where(f => f.Name == "photo")
+            .ExecuteUpdateAsync(
+                s =>
+                    s.SetProperty(f => f.TakenAt, new DateTime(2024, 7, 14, 18, 30, 0))
+                        .SetProperty(f => f.CameraModel, "X100V")
+                        .SetProperty(f => f.Iso, 3200)
+                        .SetProperty(f => f.Latitude, 38.7)
+                        .SetProperty(f => f.Longitude, -9.1),
+                token
+            );
     }
 
     private static int FirstDifference(string expected, string actual)

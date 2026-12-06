@@ -49,8 +49,8 @@ public sealed class RemoteIndexSearch(
     public async Task<RemoteSearchPage?> SearchAsync(RemoteSearchAsk ask, CancellationToken cancellationToken)
     {
         var caseInsensitive = ask.Target.CaseInsensitive;
-        // Connection files have no rating (yet): sorted by rating, they keep the path order.
-        var sort = ask.Sort == SortField.Rating ? SortField.Path : ask.Sort;
+        // Connection files have no rating (yet) nor photo details: sorted by either, they keep the path order.
+        var sort = ask.Sort is SortField.Rating or SortField.Taken ? SortField.Path : ask.Sort;
         SearchCursor? cursor = null;
         if (ask.After is not null && (cursor = ParseCursor(ask.After, sort, caseInsensitive)) is null)
             return null;

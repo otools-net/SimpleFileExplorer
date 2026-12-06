@@ -89,6 +89,13 @@ public class RemoteIndexSearchTests
     [DataRow("w:>100", 0)]
     [DataRow("d:>1m", 0)]
     [DataRow("-d:>1m", 15)]
+    // Syncs read no content: no photo details, as no rating.
+    [DataRow("taken:>=1900", 0)]
+    [DataRow("camera:a", 0)]
+    [DataRow("iso:>0", 0)]
+    [DataRow("gps:yes", 0)]
+    [DataRow("-gps:yes", 15)]
+    [DataRow("-taken:>=1900", 15)]
     public async Task TheLibrarysTermsFindTheConnectionsFiles(string query, int count)
     {
         var page = await SearchAsync(new RemoteSearchAsk { Target = Target, Query = query });

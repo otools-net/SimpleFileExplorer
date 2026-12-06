@@ -141,4 +141,10 @@ public sealed class FileEntry : IndexEntry, ISearchableFile<FileEntry>
     /// <inheritdoc/>
     public static Expression<Func<FileEntry, bool>> HasHealthFlag(int flag) =>
         f => f.HealthFlags != null && (f.HealthFlags.Value & flag) != 0;
+
+    /// <inheritdoc/>
+    public static Expression<Func<FileEntry, DateTime?>> SortTakenAt { get; } = f => f.TakenAt;
+
+    /// <inheritdoc/>
+    public static Expression<Func<FileEntry, bool>> PhotoDetail(PhotoFilter filter) => SearchPhotoTerms.Of(filter);
 }

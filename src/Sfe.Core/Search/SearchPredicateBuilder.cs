@@ -157,6 +157,7 @@ public static class SearchPredicateBuilder
         conditions.AddRange(group.Tags.Select(tag => Tag<T>(tag, context.ResolveTag)));
         conditions.AddRange(group.Marks.Select(mark => SearchMarkTerms.Mark<T>(mark, context.Account)));
         conditions.AddRange(group.Health.Select(health => SearchHealthTerms.Health<T>(health, context.Kinds)));
+        conditions.AddRange(group.Photos.Select(T.PhotoDetail));
         conditions.AddRange(
             group.ExcludedFilters.Select(excluded => Negate(BuildGroup<T>(excluded, matchFullPath, context)))
         );

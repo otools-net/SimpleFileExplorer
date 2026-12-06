@@ -19,8 +19,12 @@ sub-folders; it only finds indexed files.
 | `special:untagged` | files without tags |
 | `fav:yes`, `fav:no` | your own favourites (**My favourites**) / the other files ([Favourites and ratings](#favourites-and-ratings)) |
 | `rating:4`, `rating:>=4`, `rating:<3`, `rating:none` | the files rated 4 stars / 4 or more / fewer than 3 / with no rating (`<`, `<=`, `>`, `>=`, `=`; none = exactly) |
+| `taken:2024`, `taken:2024-07`, `taken:2024-07-14`, `taken:>=2024`, `taken:2024-07-01..2024-07-31` | photos and videos taken in that year / month / on that day / from 2024 onwards / between the two dates (`<`, `<=`, `>`, `>=`; [Photo details](#photo-details)) |
+| `camera:"X100V"`, `camera:canon` | taken with a camera whose make or model contains the text |
+| `iso:>3200`, `iso:100` | taken at an ISO above 3200 / at ISO 100 (`<`, `<=`, `>`, `>=`, `=`; none = exactly) |
+| `gps:yes`, `gps:no` | photos and videos that say where they were taken / the other files |
 | `health:temp`, `health:broken`, `health:badext`, `health:name` | temporary and junk files / media that can't be read / content that doesn't match its extension / names that other systems refuse ([Library health](#library-health)) |
-| `-t:work`, `-e:jpg`, `-s:>1gb`, `-r:1920x1080`, `-d:>1h`, `-type:video`, `-special:untagged` | a `-` before any term finds the files that term doesn't: not tagged with it, any other extension, not larger than 1 GB, not exactly 1920×1080, not longer than an hour, not a video, with at least one tag |
+| `-t:work`, `-e:jpg`, `-s:>1gb`, `-r:1920x1080`, `-d:>1h`, `-type:video`, `-special:untagged`, `-gps:yes` | a `-` before any term finds the files that term doesn't: not tagged with it, any other extension, not larger than 1 GB, not exactly 1920×1080, not longer than an hour, not a video, with at least one tag, without a place |
 | `"a, b"` | double quotes keep spaces and commas in a term |
 
 A search holds at most 40 terms in all (words, filters and tags, every alternative counted; a quoted phrase is one)
@@ -87,6 +91,34 @@ the files that have a rating, and `-rating:<3` also finds the files without a ra
 `rating:none`. A malformed term (`fav:maybe`, `rating:9`) is left out of the search. The files of connections have
 no favourites nor ratings, so these terms find none of them. To list the best-rated files first, sort a search by
 **Rating**, in descending order.
+
+## Photo details
+
+Scans read the details that cameras and phones save in photos and videos: the date taken, the camera, the ISO and the
+place ([Photo details](../user-guide/browsing.md#photo-details)). These terms search those details.
+
+- `taken:` takes a year (`taken:2024`), a month (`taken:2024-07`) or a day (`taken:2024-07-14`). Without an operator,
+  it finds the whole year, month or day. With an operator, it compares with that period: `taken:<2024` finds the
+  photos taken before 2024, `taken:<=2024` those taken by the end of 2024, `taken:>2024-07` those taken after July
+  2024, and `taken:>=2024-07` those taken from 1 July 2024 onwards. Two dates joined by `..` find everything from the
+  start of the first one to the end of the second one: `taken:2024-07-01..2024-07-31` is the same as
+  `taken:2024-07`, and `taken:2020..2024` covers five years.
+- The date is the time that the camera's clock showed where the photo was taken, not the time in the server's time
+  zone. So a photo taken at 23:30 on 31 December in Tokyo is found by `taken:2024-12-31`, wherever the server is.
+- `camera:` finds the text in the camera's make or its model, without case: `camera:canon`, `camera:"EOS 5D"`. When
+  the text holds a space, it is also looked for in the make and the model together, so `camera:"apple iphone"` finds
+  Apple's "iPhone 13".
+- `iso:` compares the ISO (the sensitivity) with a number. `gps:yes` finds the photos and videos that say where they
+  were taken, and `gps:no` every other file.
+- A comparison only finds the files that have the detail. `-taken:2024` also finds the documents, the photos without
+  a date and the files whose details haven't been read yet. Add `taken:>=1800` to keep only the files with a date.
+- A malformed term, such as `taken:July`, `taken:2024-13` or `iso:high`, is left out of the search.
+- Right after an update to 2.1, SFE reads the details of the photos and videos that are already in the library, in the
+  background ([Background tasks](../administration/background-tasks.md)). Until that task ends, these terms don't
+  find every photo.
+- The files of connections have no photo details, so these terms find none of them, and the **Date taken** sort keeps
+  them in path order.
+- To list the photos in the order they were taken, sort a search by **Date taken**.
 
 ## Library health
 

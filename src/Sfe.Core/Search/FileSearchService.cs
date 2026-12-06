@@ -34,6 +34,7 @@ public sealed class FileSearchService(
         f.Duration,
         f.Pixels,
         f.Rating,
+        f.TakenAt,
         f.TagLinks.Select(l => l.TagId).ToList()
     );
 
@@ -177,6 +178,7 @@ public sealed class FileSearchService(
         double? Duration,
         long? Pixels,
         int? Rating,
+        DateTime? TakenAt,
         List<int> TagIds
     ) : ISearchRow
     {

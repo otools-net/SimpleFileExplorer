@@ -2,6 +2,7 @@ import { icu } from '../../core/i18n/icu';
 import { extensionNote, ignoredNote } from './search-notes';
 import { HealthClause, readHealth } from './search-health';
 import { MarkClause, readMark } from './search-marks';
+import { PhotoClause, readPhoto } from './search-photo';
 import { phrase, Segment, slot, term } from './search-segments';
 
 /*
@@ -55,7 +56,9 @@ export type Clause =
     /** `fav:` and `rating:`: the account's favourites and ratings (search-marks.ts). */
     | MarkClause
     /** `health:`: temporary files, unreadable media, content or names that are wrong (search-health.ts). */
-    | HealthClause;
+    | HealthClause
+    /** `taken:`, `camera:`, `iso:`, `gps:`: the details read from photos and videos (search-photo.ts). */
+    | PhotoClause;
 
 export interface Group {
     clauses: Clause[];
@@ -181,9 +184,13 @@ function plainWord(token: string, body: string, negated: boolean, fullPath: bool
     return { word, note: extension ? extensionNote(word, extension) : null };
 }
 
-/** A `fav:`, `rating:` or `health:` term (each read in its own file); null for any other. */
+/** A `fav:`, `rating:`, `health:` or photo details term (each read in its own file); null for any other. */
 function readOwnTerm(body: string, token: string, negated: boolean, notes: Segment[][]) {
-    return readMark(body, token, negated, notes) ?? readHealth(body, token, negated, notes);
+    return (
+        readMark(body, token, negated, notes) ??
+        readHealth(body, token, negated, notes) ??
+        readPhoto(body, token, negated, notes)
+    );
 }
 
 /** Like SearchQuery.TryParseTag: `special:untagged` is "no tag" and its negation "any tag". */

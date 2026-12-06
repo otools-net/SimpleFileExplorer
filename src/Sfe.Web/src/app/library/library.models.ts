@@ -3,7 +3,7 @@ import type { TagUsage } from '../core/models/tag.models';
 import type { ScanState } from '../core/models/task.models';
 import type { FolderLevelName } from '../core/models/connection.models';
 
-export type SortField = 'name' | 'modified' | 'size' | 'type' | 'path' | 'duration' | 'resolution' | 'rating';
+export type SortField = 'name' | 'modified' | 'size' | 'type' | 'path' | 'duration' | 'resolution' | 'rating' | 'taken';
 
 export interface TagSidebar {
     popular: TagUsage[];

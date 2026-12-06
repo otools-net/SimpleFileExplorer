@@ -21,4 +21,6 @@ internal sealed record RemoteSearchRow(
     string? ISearchRow.SortName => NameKey;
 
     int? ISearchRow.Rating => null;
+
+    DateTime? ISearchRow.TakenAt => null;
 }

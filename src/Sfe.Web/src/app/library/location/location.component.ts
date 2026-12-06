@@ -38,6 +38,7 @@ const SORT_OPTIONS: [SortField, string][] = [
     ['duration', $localize`:sort by:Duration`],
     ['resolution', $localize`:sort by:Resolution`],
     ['rating', $localize`:sort by:Rating`],
+    ['taken', $localize`:sort by:Date taken`],
     ['path', $localize`:sort by:Path`],
 ];
 

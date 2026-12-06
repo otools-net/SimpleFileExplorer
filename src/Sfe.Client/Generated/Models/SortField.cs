@@ -40,5 +40,9 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         #pragma warning disable CS1591
         Rating,
         #pragma warning restore CS1591
+        [EnumMember(Value = "taken")]
+        #pragma warning disable CS1591
+        Taken,
+        #pragma warning restore CS1591
     }
 }

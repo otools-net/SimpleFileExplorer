@@ -22208,7 +22208,8 @@
           "path",
           "duration",
           "resolution",
-          "rating"
+          "rating",
+          "taken"
         ],
         "default": "name"
       },

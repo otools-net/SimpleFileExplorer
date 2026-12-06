@@ -9,7 +9,7 @@ docs: `docs/reference/` (search syntax).
 ## Rule: every term is negatable
 
 Every term the search accepts (words, `e:`, `s:`, `w:`/`h:`/`r:` (with `r:hr`/`r:lr`), `d:`, `type:`, `t:`,
-`special:untagged`, `fav:`, `rating:`, `health:`, any new one) must accept a leading `-` that finds exactly the files the term doesn't (pure
+`special:untagged`, `fav:`, `rating:`, `health:`, `taken:`, `camera:`, `iso:`, `gps:`, any new one) must accept a leading `-` that finds exactly the files the term doesn't (pure
 complement: `-w:1920` includes unknown resolutions). A new filter term goes through `SearchQuery.AddFilter`, so it gets
 `SearchGroup.ExcludedFilters` for free; add it to `EveryTermAndItsNegationSplitTheVisibleFiles`.
 

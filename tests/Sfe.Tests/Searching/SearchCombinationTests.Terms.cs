@@ -62,7 +62,9 @@ public sealed partial class SearchCombinationTests
     [DataRow(SortField.Duration, true, Holiday + "|" + Episode2)]
     [DataRow(SortField.Rating, false, Holiday + "|" + Episode2 + "|" + Photo)]
     [DataRow(SortField.Rating, true, Photo + "|" + Episode2 + "|" + Holiday)]
-    public async Task SortsByDurationResolutionAndRatingWithUnknownValuesLast(
+    [DataRow(SortField.Taken, false, Holiday + "|" + Photo + "|" + Episode2)]
+    [DataRow(SortField.Taken, true, Episode2 + "|" + Photo + "|" + Holiday)]
+    public async Task SortsByDurationResolutionRatingAndDateTakenWithUnknownValuesLast(
         SortField sort,
         bool descending,
         string known
@@ -330,6 +332,16 @@ public sealed partial class SearchCombinationTests
             "health:badext",
             "health:broken",
             "health:name",
+            "taken:2024",
+            "taken:<2024",
+            "taken:>=2024-07-14",
+            "taken:2024-07-01..2024-07-30",
+            "camera:fuji",
+            "camera:\"apple iphone\"",
+            "iso:>3200",
+            "iso:<=6400",
+            "gps:yes",
+            "gps:no",
         ];
         foreach (var term in terms)
         {
