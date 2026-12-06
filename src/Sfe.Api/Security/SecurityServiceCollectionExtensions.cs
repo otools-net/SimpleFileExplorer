@@ -66,6 +66,7 @@ public static class SecurityServiceCollectionExtensions
         AddForwardedHeaders(services, security);
         services.AddSingleton<SignInThrottle>();
         services.AddSingleton<PendingSingleSignOns>();
+        AddProxySignIn(services);
         services.AddSingleton<TokenCheck>();
         services.AddSingleton<DavSpaces>();
         services.AddSingleton<DavVersionWindows>();
@@ -164,6 +165,16 @@ public static class SecurityServiceCollectionExtensions
             return Task.CompletedTask;
         };
         options.Events.OnValidatePrincipal = SfeSession.ValidateAsync;
+    }
+
+    /// <summary>Signing in by a trusted proxy's header (agents/docs/features/proxy-sign-in.md).</summary>
+    private static void AddProxySignIn(IServiceCollection services)
+    {
+        services.AddSingleton<ProxyHeaders.TrustedPeers>();
+        services.AddSingleton<ProxyHeaders.UntrustedHeaderLog>();
+        services.AddSingleton<ProxyHeaders.ProxySessionSlots>();
+        services.AddSingleton<ProxyHeaders.ProxyRefusals>();
+        services.AddSingleton<ProxyHeaders.ProxySignIns>();
     }
 
     /// <summary>A reverse proxy's visitor address and scheme: this computer's proxies always, others named.</summary>

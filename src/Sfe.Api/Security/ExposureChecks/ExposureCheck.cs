@@ -5,6 +5,7 @@ using Microsoft.Extensions.Hosting.WindowsServices;
 using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Api.LocalName;
 using Otools.Net.Sfe.Api.Security.InstallChecks;
+using Otools.Net.Sfe.Api.Security.ProxyHeaders;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Connections.Outbound;
 using Otools.Net.Sfe.Core.Logs;
@@ -84,6 +85,20 @@ public sealed class ExposureCheck(
 
     /// <summary>The setting that turns public links on in a space.</summary>
     public const string SharesEnabledKey = "Sfe:Shares:Enabled";
+
+    /// <summary>A trusted proxy's header signs people in (agents/docs/features/proxy-sign-in.md).</summary>
+    public const string ProxySignInOn = "proxy-sign-in-on";
+
+    /// <summary>Proxy sign-in is on, but no proxy is trusted: nobody signs in that way.</summary>
+    public const string ProxySignInWithoutProxy = "proxy-sign-in-no-proxy";
+
+    /// <summary>
+    /// Proxy sign-in is on, and a whole network is trusted: every computer in it could name anyone in the header.
+    /// </summary>
+    public const string ProxySignInBroad = "proxy-sign-in-broad";
+
+    /// <summary>The setting naming the trusted proxies.</summary>
+    public const string TrustedProxiesKey = "Sfe:Security:TrustedProxies";
 
     /// <summary>ffmpeg's source counts as old from this many years before the current one.</summary>
     public const int FfmpegAgeYears = 2;
@@ -185,6 +200,30 @@ public sealed class ExposureCheck(
         if (!RequiresHttps)
             yield return new ExposureItem(SharesWithoutHttps, ExposureLevel.Warning, Setting: RequireHttpsKey);
         yield return new ExposureItem(SharesOn, ExposureLevel.Notice, string.Join(", ", spaces), SharesEnabledKey);
+    }
+
+    /// <summary>
+    /// The items of proxy sign-in on an External server (agents/docs/features/proxy-sign-in.md): on (the user header),
+    /// and a warning while no proxy is trusted or a whole network is (<paramref name="peers"/>).
+    /// </summary>
+    public IEnumerable<ExposureItem> ProxySignInItems(ProxySignInOptions options, TrustedPeers peers)
+    {
+        if (!IsExternal || !options.Enabled)
+            yield break;
+        if (peers.IsEmpty)
+        {
+            yield return new ExposureItem(ProxySignInWithoutProxy, ExposureLevel.Warning, Setting: TrustedProxiesKey);
+        }
+        else if (peers.Broad() is { Count: > 0 } broad)
+        {
+            yield return new ExposureItem(
+                ProxySignInBroad,
+                ExposureLevel.Warning,
+                string.Join(", ", broad),
+                TrustedProxiesKey
+            );
+        }
+        yield return new ExposureItem(ProxySignInOn, ExposureLevel.Notice, options.UserHeader, "Sfe:ProxySignIn");
     }
 
     /// <summary>What makes the server exposed, as the page lists it.</summary>

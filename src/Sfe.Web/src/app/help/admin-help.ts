@@ -94,6 +94,7 @@ export const ADMIN_HELP: Readonly<Record<string, SectionHelp>> = {
             startup: 'start-up',
             mail: 'e-mail',
             'single-sign-on': 'single-sign-on',
+            'proxy-sign-in': 'proxy-sign-in',
             maintenance: 'maintenance',
         },
     },

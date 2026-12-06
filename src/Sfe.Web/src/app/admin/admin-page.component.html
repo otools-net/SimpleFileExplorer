@@ -305,12 +305,7 @@
                             [attr.role]="form.levels().length > 1 ? 'tabpanel' : null"
                             [attr.aria-labelledby]="form.levels().length > 1 ? 'settings-level-' + form.level() : null"
                         />
-                        @if (settings === 'mail') {
-                            <sfe-mail-setup />
-                        }
-                        @if (settings === 'singleSignOn') {
-                            <sfe-single-sign-on-setup />
-                        }
+                        <ng-container *ngComponentOutlet="setupPanels[settings] ?? null" />
                     } @else {
                         @switch (section().id) {
                             @case ('tags') {

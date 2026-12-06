@@ -11,7 +11,7 @@ namespace Otools.Net.Sfe.Api.Security.SignInSteps;
 /// for a new one (account-recovery plan 4.3): a signed-in account concerned that hasn't turned its second step on
 /// reaches only what turns it on (the session, the configuration, the help, its second step's routes); every other API
 /// route answers 403 <c>second-step-required</c>, and the client opens the page that sets it up. Access tokens are not
-/// concerned (decision D3), nor sessions opened by single sign-on. Checked from memory
+/// concerned (decision D3), nor sessions opened by single sign-on or a proxy's header. Checked from memory
 /// (<see cref="SecondSteps.IsOnAsync"/> and the session's account).
 /// </summary>
 public sealed class SecondStepGuard(RequestDelegate next)
@@ -41,6 +41,8 @@ public sealed class SecondStepGuard(RequestDelegate next)
             && context.User.SessionId() is not null
             // The provider's sign-in asked for its own second step (agents/docs/features/single-sign-on.md §5).
             && !context.User.IsSingleSignOn()
+            // As the proxy's own sign-in (agents/docs/features/proxy-sign-in.md).
+            && context.User.ProxyKey() is null
             && context.Request.Path.StartsWithSegments(ApiRoutes.Base)
             && !Open.Any(path => context.Request.Path.StartsWithSegments(path))
             && await IsMissingAsync(requirement, userId, steps, accounts, context.RequestAborted)

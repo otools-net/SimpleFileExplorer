@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import {
     afterNextRender,
     ChangeDetectionStrategy,
@@ -11,6 +11,7 @@ import {
     Injector,
     OnInit,
     signal,
+    Type,
     untracked,
     viewChild,
 } from '@angular/core';
@@ -40,6 +41,7 @@ import { ConnectionsSectionComponent } from '../connections/connections-section.
 import { KeepAliveStatusComponent } from './keep-alive-status.component';
 import { MailSetupComponent } from './mail/mail-setup.component';
 import { SingleSignOnSetupComponent } from './single-sign-on/single-sign-on-setup.component';
+import { ProxySignInSetupComponent } from './proxy-sign-in/proxy-sign-in-setup.component';
 import { AccountSectionComponent } from '../account/account-section.component';
 import { AccessSectionComponent } from '../access/access-section.component';
 import {
@@ -98,6 +100,7 @@ export { showChip } from './chip-in-view.directive';
         ChipInViewDirective,
         RouterLink,
         NgTemplateOutlet,
+        NgComponentOutlet,
         IconComponent,
         EmptyStateComponent,
         SettingsPanelComponent,
@@ -108,8 +111,6 @@ export { showChip } from './chip-in-view.directive';
         SyncJobsComponent,
         TrickplayActivityComponent,
         KeepAliveStatusComponent,
-        MailSetupComponent,
-        SingleSignOnSetupComponent,
         GettingStartedComponent,
         PhoneCardComponent,
         SystemSectionComponent,
@@ -140,6 +141,13 @@ export class AdminPageComponent implements OnInit {
     private readonly injector = inject(Injector);
 
     private readonly route = inject(ActivatedRoute);
+
+    /** The panel under a settings tab that has routes of its own (status, secret, test), by the tab's id. */
+    protected readonly setupPanels: Readonly<Record<string, Type<unknown>>> = {
+        mail: MailSetupComponent,
+        singleSignOn: SingleSignOnSetupComponent,
+        proxySignIn: ProxySignInSetupComponent,
+    };
 
     private readonly tracking = viewChild(TrackingSectionComponent);
     private readonly tasks = viewChild(TasksSectionComponent);

@@ -42,6 +42,14 @@ namespace Otools.Net.Sfe.Client.Generated.Models
         public bool? SetupAvailable { get; set; }
         /// <summary>The setupRequired property</summary>
         public bool? SetupRequired { get; set; }
+        /// <summary>The signOutAddress property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? SignOutAddress { get; set; }
+#nullable restore
+#else
+        public string SignOutAddress { get; set; }
+#endif
         /// <summary>The singleSignOn property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -110,6 +118,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
                 { "secondStep", n => { SecondStep = n.GetStringValue(); } },
                 { "setupAvailable", n => { SetupAvailable = n.GetBoolValue(); } },
                 { "setupRequired", n => { SetupRequired = n.GetBoolValue(); } },
+                { "signOutAddress", n => { SignOutAddress = n.GetStringValue(); } },
                 { "singleSignOn", n => { SingleSignOn = n.GetStringValue(); } },
                 { "tenant", n => { Tenant = n.GetObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SessionTenant>(global::Otools.Net.Sfe.Client.Generated.Models.SessionTenant.CreateFromDiscriminatorValue); } },
                 { "tenants", n => { Tenants = n.GetCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.SessionTenant>(global::Otools.Net.Sfe.Client.Generated.Models.SessionTenant.CreateFromDiscriminatorValue)?.AsList(); } },
@@ -131,6 +140,7 @@ namespace Otools.Net.Sfe.Client.Generated.Models
             writer.WriteStringValue("secondStep", SecondStep);
             writer.WriteBoolValue("setupAvailable", SetupAvailable);
             writer.WriteBoolValue("setupRequired", SetupRequired);
+            writer.WriteStringValue("signOutAddress", SignOutAddress);
             writer.WriteStringValue("singleSignOn", SingleSignOn);
             writer.WriteObjectValue<global::Otools.Net.Sfe.Client.Generated.Models.SessionTenant>("tenant", Tenant);
             writer.WriteCollectionOfObjectValues<global::Otools.Net.Sfe.Client.Generated.Models.SessionTenant>("tenants", Tenants);

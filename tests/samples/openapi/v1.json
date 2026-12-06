@@ -461,6 +461,7 @@
           "Session"
         ],
         "summary": "Signs out.",
+        "description": "A session that a trusted proxy opened answers the proxy's sign-out page in `signOutAddress` (when set): the browser goes there next.",
         "operationId": "SignOut",
         "responses": {
           "200": {
@@ -3857,6 +3858,32 @@
             "server.users",
             "connections.library",
             "connections.server"
+          ]
+        ]
+      }
+    },
+    "/api/v1/proxy-sign-in": {
+      "get": {
+        "tags": [
+          "Proxy sign-in"
+        ],
+        "summary": "Whether a trusted proxy's header signs people in, what is missing, the proxies trusted, and what this request showed: the address it came from, and the person its headers named.",
+        "operationId": "GetProxySignInStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProxySignInStatusView"
+                }
+              }
+            }
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "server.settings"
           ]
         ]
       }
@@ -10982,7 +11009,7 @@
           "System"
         ],
         "summary": "What the server knows about how it is exposed to the internet, as items to look at.",
-        "description": "Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,\n`links-followed`, `service-local-system`, `old-ffmpeg`, `administrators-without-second-step`,\n`mail-without-tls`, `local-name`, `webdav-on`, `webdav-without-https`, `shares-on`, `shares-without-https`), a\n`level` (`warning`: to fix, `notice`: worth a look on a server for others), a `detail` (the proxy's public\naddress, the spaces open to guests, the year of ffmpeg's source, the number of administrators, the SMTP server,\nthe name announced, the spaces with WebDAV on, the spaces with public links on) and the `setting` that changes\nit. A Local server only reports `unannounced-proxy`. What requests showed (https, plain http from the internet,\na proxy that doesn't say so) is kept in memory since the start.",
+        "description": "Each item has an `id` (`unannounced-proxy`, `http-from-internet`, `https-not-required`, `any-host`, `guests`,\n`links-followed`, `service-local-system`, `old-ffmpeg`, `administrators-without-second-step`,\n`mail-without-tls`, `local-name`, `webdav-on`, `webdav-without-https`, `shares-on`, `shares-without-https`,\n`proxy-sign-in-on`, `proxy-sign-in-no-proxy`, `proxy-sign-in-broad`), a `level` (`warning`: to fix, `notice`:\nworth a look on a server for others), a `detail` (the proxy's public address, the spaces open to guests, the\nyear of ffmpeg's source, the number of administrators, the SMTP server, the name announced, the spaces with\nWebDAV on, the spaces with public links on, the proxy sign-in's user header, the networks trusted as proxies)\nand the `setting` that changes it. A Local server only reports `unannounced-proxy`. What requests showed (https, plain http from the internet,\na proxy that doesn't say so) is kept in memory since the start.",
         "operationId": "GetExposure",
         "responses": {
           "200": {
@@ -16038,6 +16065,9 @@
           },
           "singleSignOn": {
             "$ref": "#/components/schemas/SingleSignOnSettings"
+          },
+          "proxySignIn": {
+            "$ref": "#/components/schemas/ProxySignInSettings"
           }
         }
       },
@@ -20235,6 +20265,130 @@
           }
         }
       },
+      "ProxyPersonView": {
+        "required": [
+          "name",
+          "email",
+          "displayName",
+          "groups"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ProxySignInSettings": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "userHeader": {
+            "type": "string"
+          },
+          "emailHeader": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nameHeader": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "groupsHeader": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createAccounts": {
+            "type": "boolean"
+          },
+          "signOutAddress": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ProxySignInStatusView": {
+        "required": [
+          "on",
+          "problem",
+          "trustedProxies",
+          "broad",
+          "peer",
+          "peerTrusted",
+          "person"
+        ],
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          },
+          "problem": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "trustedProxies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "broad": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "peer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "peerTrusted": {
+            "type": "boolean"
+          },
+          "person": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProxyPersonView"
+              }
+            ]
+          }
+        }
+      },
       "PublicShareDetail": {
         "required": [
           "share",
@@ -22139,6 +22293,12 @@
             "default": false
           },
           "singleSignOn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "signOutAddress": {
             "type": [
               "null",
               "string"
@@ -26620,6 +26780,9 @@
     },
     {
       "name": "Connections"
+    },
+    {
+      "name": "Proxy sign-in"
     },
     {
       "name": "Index"

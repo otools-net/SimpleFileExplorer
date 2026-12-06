@@ -8,6 +8,7 @@ using Microsoft.Extensions.Options;
 using Otools.Net.Sfe.Api.LocalName;
 using Otools.Net.Sfe.Api.Security.ExposureChecks;
 using Otools.Net.Sfe.Api.Security.InstallChecks;
+using Otools.Net.Sfe.Api.Security.ProxyHeaders;
 using Otools.Net.Sfe.Core.Access;
 using Otools.Net.Sfe.Core.Access.ServerSetup;
 using Otools.Net.Sfe.Core.Options.Accounts;
@@ -178,6 +179,27 @@ public sealed class ExposureCheckTests
         Assert.IsEmpty(Check(Safe(), security => security.RequireHttps = false).WebDavItems([]));
         Assert.IsEmpty(Check(local).WebDavItems(spaces));
     }
+
+    [TestMethod]
+    public void ProxySignInIsToldAndNoOrABroadTrustedProxyIsAWarning()
+    {
+        var on = new ProxySignInOptions { Enabled = true };
+        var local = new Dictionary<string, string?>(Safe()) { [ServerModes.Key] = "Local" };
+
+        var narrow = Check(Safe()).ProxySignInItems(on, Peers("192.0.2.10", "192.0.2.0/24")).ToList();
+        var none = Check(Safe()).ProxySignInItems(on, Peers()).ToList();
+        var broad = Check(Safe()).ProxySignInItems(on, Peers("10.0.0.0/8", "2001:db8::/48")).ToList();
+
+        Assert.AreEqual((ExposureCheck.ProxySignInOn, "Remote-User"), (narrow.Single().Id, narrow.Single().Detail));
+        Assert.IsTrue(none.Any(i => i is { Id: ExposureCheck.ProxySignInWithoutProxy, Level: ExposureLevel.Warning }));
+        var wide = broad.Single(i => i.Id == ExposureCheck.ProxySignInBroad);
+        Assert.AreEqual((ExposureLevel.Warning, "10.0.0.0/8, 2001:db8::/48"), (wide.Level, wide.Detail));
+        Assert.IsEmpty(Check(Safe()).ProxySignInItems(new ProxySignInOptions(), Peers()));
+        Assert.IsEmpty(Check(local).ProxySignInItems(on, Peers()));
+    }
+
+    private static TrustedPeers Peers(params string[] proxies) =>
+        new(Options.Create(new SecurityOptions { TrustedProxies = [.. proxies] }));
 
     [TestMethod]
     public void SpacesWithPublicLinksAreToldAndPlainHttpIsAWarning()

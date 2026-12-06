@@ -33,6 +33,16 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   unwatched** are in the menu of a file and of a selection, and the search terms `watched:yes` and `watched:no` find
   them. This needs the new right `account.playback`, which the Administrators and Users groups get. For programs
   that use the API: `PUT api/v1/me/playback` and `PUT api/v1/me/playback/batch`, and `playback` on each listed file.
+- **Proxy sign-in**: a reverse proxy that signs people in itself, such as Authelia or Authentik with nginx, Traefik or
+  Caddy, can name the person in a request header, and SFE signs that person in. A server administrator sets it up
+  under Administration › System › Proxy sign-in. It is off until an administrator turns it on, and SFE believes the
+  header only from the proxies named in `Sfe:Security:TrustedProxies`, never from another address. The person's
+  account must have the same name, unless SFE may create accounts. The header never signs in a server administrator.
+  Groups follow a groups header, and the session follows the person whom the proxy names. Signing out can open the
+  proxy's own sign-out page. The exposure check warns when no proxy is named or when a whole network is trusted. For
+  programs that use the API, `GET api/v1/proxy-sign-in` tells where proxy sign-in stands.
+- **Single sign-on with your provider**: a new help page shows what to set at Authentik, Authelia, Keycloak, Pocket
+  ID, Zitadel and Google, and how to set up proxy sign-in with Authelia or Authentik behind nginx, Traefik or Caddy.
 - **Details panel**: on a computer, a panel on the right of the listing shows the details of the selected item. To
   open or close it, click the new ⓘ button in the top bar, or press I or Alt+Enter. With one item selected, the panel
   shows a preview, the item's kind, size and dates, its photo details, how many previous versions it has and how many

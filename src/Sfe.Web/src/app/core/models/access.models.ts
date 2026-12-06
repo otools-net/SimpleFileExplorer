@@ -40,6 +40,11 @@ export interface SessionInfo {
      * it doesn't.
      */
     singleSignOn?: string | null;
+    /**
+     * Only in the answer of signing out of a session that a trusted proxy opened: the proxy's sign-out page, where the
+     * browser goes next; null when none is set.
+     */
+    signOutAddress?: string | null;
 }
 
 /**

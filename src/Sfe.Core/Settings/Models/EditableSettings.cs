@@ -95,6 +95,9 @@ public sealed class EditableSettings
     /// <summary>Signing in with an OpenID Connect provider: the provider, its client, accounts and groups.</summary>
     public SingleSignOnSettings SingleSignOn { get; set; } = new();
 
+    /// <summary>Signing in by a trusted reverse proxy's header: the headers, and whether accounts are created.</summary>
+    public ProxySignInSettings ProxySignIn { get; set; } = new();
+
     /// <summary>The values of <paramref name="options"/>.</summary>
     public static EditableSettings From(SfeOptions options) =>
         WithOutsideParts(
@@ -167,6 +170,7 @@ public sealed class EditableSettings
         settings.Shares = ShareSettings.From(options.Shares);
         settings.WebDav = WebDavSettings.From(options.WebDav);
         settings.SingleSignOn = SingleSignOnSettings.From(options.SingleSignOn);
+        settings.ProxySignIn = ProxySignInSettings.From(options.ProxySignIn);
         return settings;
     }
 
@@ -179,5 +183,6 @@ public sealed class EditableSettings
         Shares.ApplyTo(options.Shares);
         WebDav.ApplyTo(options.WebDav);
         SingleSignOn.ApplyTo(options.SingleSignOn);
+        ProxySignIn.ApplyTo(options.ProxySignIn);
     }
 }

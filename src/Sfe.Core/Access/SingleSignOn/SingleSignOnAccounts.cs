@@ -16,6 +16,8 @@ namespace Otools.Net.Sfe.Core.Access.SingleSignOn;
 /// (<see cref="ExternalLogin"/>), else the one account with the same confirmed address when linking is allowed and the
 /// provider verified it (never a server administrator), else a new one when creating is allowed. At each sign-in an
 /// <c>oidc</c> account's name and address follow the provider's, and with a groups claim the mapped groups follow it.
+/// A trusted proxy's person (<see cref="SignInRules.IsProxy"/>, agents/docs/features/proxy-sign-in.md) is linked by
+/// name instead of address, and never signs in as a server administrator.
 /// </summary>
 public sealed class SingleSignOnAccounts(
     IDbContextFactory<AccessDbContext> dbFactory,
@@ -30,9 +32,17 @@ public sealed class SingleSignOnAccounts(
 
     /// <summary>The account <paramref name="identity"/> signs in as, made or linked when needed.</summary>
     /// <exception cref="SingleSignOnException">No account, a disabled one, or a link refused.</exception>
-    public async Task<SessionUser> SignInAsync(
+    public Task<SessionUser> SignInAsync(
         OidcIdentity identity,
         SingleSignOnOptions options,
+        CancellationToken cancellationToken
+    ) => SignInAsync(identity, SignInRules.Of(options), cancellationToken);
+
+    /// <summary>The account <paramref name="identity"/> signs in as by <paramref name="rules"/>.</summary>
+    /// <exception cref="SingleSignOnException">No account, a disabled one, or a link refused.</exception>
+    public async Task<SessionUser> SignInAsync(
+        OidcIdentity identity,
+        SignInRules rules,
         CancellationToken cancellationToken
     )
     {
@@ -40,13 +50,20 @@ public sealed class SingleSignOnAccounts(
         var key = KeyOf(identity.Issuer, identity.Subject);
         var login = await db.ExternalLogins.FirstOrDefaultAsync(l => l.Key == key, cancellationToken);
         var user = login is null
-            ? await LinkAsync(db, identity, options, cancellationToken)
-                ?? await CreateAsync(db, identity, key, options, cancellationToken)
+            ? await LinkAsync(db, identity, rules, cancellationToken)
+                ?? await CreateAsync(db, identity, key, rules, cancellationToken)
             : await WithGroups(db).FirstAsync(u => u.Id == login.UserId, cancellationToken);
         if (user.Disabled)
             throw new SingleSignOnException(SingleSignOnError.Disabled, $"The account {user.UserName} is disabled.");
+        if (rules.IsProxy && user.IsServerAdmin)
+        {
+            throw new SingleSignOnException(
+                SingleSignOnError.NoAccount,
+                $"{user.UserName} is a server administrator: never signed in by a proxy's header."
+            );
+        }
 
-        await FollowProviderAsync(db, user, identity, options, cancellationToken);
+        await FollowProviderAsync(db, user, identity, rules, cancellationToken);
         // A new account gets its id first: the link names it.
         if (user.Id == 0)
             await db.SaveChangesAsync(cancellationToken);
@@ -56,6 +73,7 @@ public sealed class SingleSignOnAccounts(
                 new ExternalLogin
                 {
                     UserId = user.Id,
+                    Source = rules.Source,
                     Key = key,
                     Issuer = identity.Issuer,
                     Subject = identity.Subject,
@@ -76,19 +94,59 @@ public sealed class SingleSignOnAccounts(
     public static string KeyOf(string issuer, string subject) =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(issuer + "\n" + subject)));
 
+    /// <summary>An account a person seen for the first time is linked to; null to go on (creating).</summary>
+    private Task<UserAccount?> LinkAsync(
+        AccessDbContext db,
+        OidcIdentity identity,
+        SignInRules rules,
+        CancellationToken cancellationToken
+    ) =>
+        rules.IsProxy
+            ? LinkByNameAsync(db, identity, cancellationToken)
+            : LinkByEmailAsync(db, identity, rules, cancellationToken);
+
+    /// <summary>
+    /// The account named as the proxy names the person (names ignore case); null to go on (creating). Refused outright
+    /// for a server administrator, or an account already linked to another name of the proxy.
+    /// </summary>
+    private async Task<UserAccount?> LinkByNameAsync(
+        AccessDbContext db,
+        OidcIdentity identity,
+        CancellationToken cancellationToken
+    )
+    {
+        var name = identity.UserName;
+        var match = await WithGroups(db).FirstOrDefaultAsync(u => u.UserName == name, cancellationToken);
+        if (match is null)
+            return null;
+        var refusal =
+            match.IsServerAdmin ? $"{match.UserName} is a server administrator"
+            : await db.ExternalLogins.AnyAsync(
+                l => l.UserId == match.Id && l.Source == ExternalLogin.ProxySource,
+                cancellationToken
+            )
+                ? $"{match.UserName} is linked to another name of the proxy"
+            : null;
+        if (refusal is not null)
+            throw new SingleSignOnException(SingleSignOnError.NoAccount, $"Not linked by name: {refusal}.");
+
+        logger.LogSecurityWarning("Proxy sign-in: {Name} of the proxy linked to the account of that name", name);
+        return match;
+    }
+
     /// <summary>
     /// The one account with the person's address, confirmed in SFE, when linking is allowed and the provider verified
     /// the address; null to go on (creating). Refused outright for an address two accounts share, a server
     /// administrator, or an account already linked to another person of this provider.
     /// </summary>
-    private async Task<UserAccount?> LinkAsync(
+    private async Task<UserAccount?> LinkByEmailAsync(
         AccessDbContext db,
         OidcIdentity identity,
-        SingleSignOnOptions options,
+        SignInRules rules,
         CancellationToken cancellationToken
     )
     {
-        if (!options.LinkByEmail || identity.Email is not { } email)
+        if (!rules.LinkByEmail || identity.Email is not { } email)
             return null;
         if (!identity.EmailVerified)
         {
@@ -133,15 +191,16 @@ public sealed class SingleSignOnAccounts(
         AccessDbContext db,
         OidcIdentity identity,
         string key,
-        SingleSignOnOptions options,
+        SignInRules rules,
         CancellationToken cancellationToken
     )
     {
-        if (!options.CreateAccounts)
+        if (!rules.CreateAccounts)
         {
             throw new SingleSignOnException(
                 SingleSignOnError.NoAccount,
-                $"{identity.Subject} of the provider has no account, and none is created at sign-in."
+                $"{identity.Subject} of the {(rules.IsProxy ? "proxy" : "provider")} has no account, and none is "
+                    + "created at sign-in."
             );
         }
         var name = await FreeNameAsync(db, BaseNameOf(identity), cancellationToken)
@@ -149,14 +208,15 @@ public sealed class SingleSignOnAccounts(
         var user = new UserAccount
         {
             UserName = name,
-            Source = ExternalLogin.OpenIdSource,
+            Source = rules.Source,
             ExternalId = key,
             SecurityStamp = PasswordHashing.NewStamp(),
             Created = clock.GetUtcNow().UtcDateTime,
         };
         db.Users.Add(user);
         logger.LogSecurityWarning(
-            "Single sign-on: the account {User} was created for {Subject} of the provider",
+            "{Way}: the account {User} was created for {Subject}",
+            rules.Way,
             name,
             identity.Subject
         );
@@ -164,18 +224,25 @@ public sealed class SingleSignOnAccounts(
     }
 
     /// <summary>
-    /// What follows the provider at each sign-in: an <c>oidc</c> account's display name and address; with a groups
-    /// claim, every account's mapped groups.
+    /// What follows the provider at each sign-in: an account it made, its display name and address (a proxy's only
+    /// those it sends); with a groups claim or header, every account's mapped groups.
     /// </summary>
     private static async Task FollowProviderAsync(
         AccessDbContext db,
         UserAccount user,
         OidcIdentity identity,
-        SingleSignOnOptions options,
+        SignInRules rules,
         CancellationToken cancellationToken
     )
     {
-        if (user.Source == ExternalLogin.OpenIdSource)
+        if (user.Source == rules.Source && rules.IsProxy)
+        {
+            if (identity.DisplayName is { Length: <= 200 } name)
+                user.DisplayName = name;
+            if (identity.Email is { } address && MailAddresses.IsAddress(address) && address != user.Email)
+                (user.Email, user.EmailConfirmed) = (address, DateTime.UtcNow);
+        }
+        else if (user.Source == rules.Source)
         {
             user.DisplayName = identity.DisplayName is { Length: <= 200 } shown ? shown : user.DisplayName;
             var email = identity.Email is { } address && MailAddresses.IsAddress(address) ? address : null;
@@ -184,7 +251,7 @@ public sealed class SingleSignOnAccounts(
             user.EmailConfirmed =
                 email is not null && identity.EmailVerified ? user.EmailConfirmed ?? DateTime.UtcNow : null;
         }
-        if (!string.IsNullOrEmpty(options.GroupsClaim))
+        if (rules.FollowGroups)
             await DirectoryGroups.SyncAsync(db, user, identity.Groups, cancellationToken);
     }
 

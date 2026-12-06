@@ -15,10 +15,16 @@ export class SessionActions {
 
     async signOut(): Promise<void> {
         try {
-            await this.api.signOut();
+            const answer = await this.api.signOut();
             this.config.clear();
             // Files shared to SFE and not uploaded yet stay on this device only until then (the installed app).
             await forgetReceived();
+            // A session that a trusted proxy opened: the proxy would sign the browser in again, unless it signs out
+            // there too (agents/docs/features/proxy-sign-in.md).
+            if (answer?.signOutAddress) {
+                window.location.assign(answer.signOutAddress);
+                return;
+            }
             await this.router.navigate(['/login']);
         } catch (error) {
             this.toasts.error($localize`Could not sign out: ${(error as Error).message}:reason:`);

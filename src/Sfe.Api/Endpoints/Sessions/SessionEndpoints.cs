@@ -77,7 +77,15 @@ public static partial class SessionEndpoints
             .WithSummary("Signs in with a name and password.")
             .WithDescription(SignInDescription);
 
-        session.MapPost("/logout", SignOutAsync).AllowAnonymous().WithName("SignOut").WithSummary("Signs out.");
+        session
+            .MapPost("/logout", SignOutAsync)
+            .AllowAnonymous()
+            .WithName("SignOut")
+            .WithSummary("Signs out.")
+            .WithDescription(
+                "A session that a trusted proxy opened answers the proxy's sign-out page in `signOutAddress` (when "
+                    + "set): the browser goes there next."
+            );
 
         session
             .MapPost("/guest", ChooseGuestTenantAsync)
@@ -197,8 +205,12 @@ public static partial class SessionEndpoints
 
     private static async Task<Ok<SessionInfo>> SignOutAsync(HttpContext context, CancellationToken cancellationToken)
     {
+        // A session the proxy opened: the browser signs out of the proxy too, or the proxy signs it in again.
+        var signOutAddress = context.User.ProxyKey() is not null
+            ? context.RequestServices.GetRequiredService<SettingLayers>().ServerLevel().ProxySignIn.SignOutAddress
+            : null;
         await SfeSession.SignOutAsync(context);
-        return TypedResults.Ok(await DescribeAsync(context));
+        return TypedResults.Ok(await DescribeAsync(context) with { SignOutAddress = signOutAddress });
     }
 
     private static async Task<Results<Ok<SessionInfo>, ProblemHttpResult>> ChooseGuestTenantAsync(

@@ -32,7 +32,7 @@ title opens the part of the [help](../user-guide/help.md) about that page, in a 
 | Access | [Spaces & accounts](spaces-and-accounts.md) | Spaces, Accounts, [Access tokens](spaces-and-accounts.md#access-tokens), Token settings |
 | Server | [Background tasks](background-tasks.md) | Tasks, Schedules, History, Settings |
 | | [Logs](logs.md) | Log, Settings |
-| | [System](system.md) | About, Installation, Start-up, E-mail, [Single sign-on](single-sign-on.md), Maintenance |
+| | [System](system.md) | About, Installation, Start-up, E-mail, [Single sign-on](single-sign-on.md) ([with your provider](single-sign-on-providers.md)), [Proxy sign-in](proxy-sign-in.md), Maintenance |
 | | [Connections](connections.md) | Connections, Providers, Settings; [Google Drive step by step](google-drive.md) |
 
 ## Getting started
@@ -79,6 +79,11 @@ wrong. What it can find:
 - **Spaces with public links** (named): people without an account can open the links that the accounts of these
   spaces make. Check which groups may share, and end the links that nobody needs any more
   ([Public link settings](spaces-and-accounts.md#public-link-settings)).
+- **Proxy sign-in without a trusted proxy, or trusting whole networks**: [Proxy sign-in](proxy-sign-in.md) is on, but
+  `Sfe:Security:TrustedProxies` names no proxy (so nobody can sign in that way), or it names whole networks (every
+  computer in them could sign in as anyone). Name only the proxy's own address.
+- **Proxy sign-in** (with its user header): a trusted proxy can sign people in by naming them in a header. Make sure
+  that people reach SFE only through that proxy.
 - **Any host name** (`AllowedHosts` is `*`), **spaces open to guests** (named), **links followed out of the libraries**
   (`Sfe:Security:LinksOutsideLibrary` is `Follow`), **the Windows service running as Local System**, **an old ffmpeg**
   (its source two years old or more), **administrators without a second step at sign-in**

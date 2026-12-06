@@ -22,6 +22,7 @@ using Otools.Net.Sfe.Client.Generated.Api.V1.Me;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Migration;
 using Otools.Net.Sfe.Client.Generated.Api.V1.MissingFiles;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Pictures;
+using Otools.Net.Sfe.Client.Generated.Api.V1.ProxySignIn;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Scan;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Search;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Session;
@@ -151,6 +152,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Pictures.PicturesRequestBuilder Pictures
         {
             get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Pictures.PicturesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The proxySignIn property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.ProxySignIn.ProxySignInRequestBuilder ProxySignIn
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.ProxySignIn.ProxySignInRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The scan property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Scan.ScanRequestBuilder Scan

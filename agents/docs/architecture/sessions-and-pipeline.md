@@ -24,9 +24,11 @@ client `src/Sfe.Web/src/app/core/api/api.service.ts`.
   `agents/tools/visual-check/two-instances.mjs`.
 - **Pipeline:** `LegacyApiPaths` (old `/api/x` paths rewritten to `/api/v1/x`,
   [api-versioning](../development/api-versioning.md)) → `UseRouting` (explicit, so that it sees the rewritten path)
-  → `DavPeer` (a WebDAV request's proxy trusted, before its address is replaced) → `UseForwardedHeaders` (loopback proxies, plus `Sfe:Security:TrustedProxies`) → HSTS when
+  → `DavPeer` (a WebDAV request's proxy trusted, before its address is replaced) → `ProxyPeer` (the person a trusted
+  proxy names, from the connection's own address: [proxy-sign-in](../features/proxy-sign-in.md)) → `UseForwardedHeaders` (loopback proxies, plus `Sfe:Security:TrustedProxies`) → HSTS when
   `RequireHttps` → `SecurityHeaders` (CSP, nosniff, `X-Frame-Options`, `Referrer-Policy` on every answer; a route's
-  own CSP wins, e.g. library files' sandbox) → authentication → `AccessTokenAudit` (bearer changes logged) →
+  own CSP wins, e.g. library files' sandbox) → authentication → `ProxySignIn` (the session follows the proxy's
+  person) → `AccessTokenAudit` (bearer changes logged) →
   `RequestGuard` (503 `migration-required` while an update is due, except `api/migration`; 503 `setup-required` until an
   administrator exists, except `api/setup` and `api/session`; 400 for non-GET `/api` without `X-SFE-Request` unless a
   bearer; a bearer not accepted 401, on a `.SessionOnly()` route 403 `session-only`; `/api/docs` needs `system.apiDocs`)

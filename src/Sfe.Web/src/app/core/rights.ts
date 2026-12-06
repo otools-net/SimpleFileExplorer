@@ -109,4 +109,5 @@ export const SETTINGS_RIGHTS: Record<string, Right> = {
     connections: Rights.serverSettings,
     // Who may sign in through another server: its administrators only.
     singleSignOn: Rights.serverSettings,
+    proxySignIn: Rights.serverSettings,
 };

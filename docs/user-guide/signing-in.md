@@ -29,6 +29,9 @@ Enter your name and password (names ignore case).
   you back to SFE once you are signed in. The provider asks for its own second step, so SFE doesn't ask for its
   code. **Keep me signed in on this device** applies to this sign-in too. If the provider's sign-in fails, the page
   says why.
+- When SFE is behind a proxy that signs you in itself (an administrator turned on
+  [proxy sign-in](../administration/proxy-sign-in.md)), you don't see SFE's sign-in page: once you have signed in at
+  the proxy, SFE opens for you. **Sign out** in SFE also opens the proxy's sign-out page, if the administrator set one.
 
 ### Locked out, or forgot the password
 

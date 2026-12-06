@@ -121,6 +121,7 @@ describe('System section', () => {
             'startup',
             'mail',
             'single-sign-on',
+            'proxy-sign-in',
         ]);
         expect(pages('system', [Rights.serverSettings, Rights.backup])).toEqual([
             'about',
@@ -128,6 +129,7 @@ describe('System section', () => {
             'startup',
             'mail',
             'single-sign-on',
+            'proxy-sign-in',
             'maintenance',
         ]);
         expect(pages('system', [Rights.backup])).toEqual(['maintenance']);

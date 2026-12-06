@@ -31,3 +31,27 @@ JWKS, token and userinfo endpoints), `SingleSignOnAccountTests` (linking, creati
 Known limits, said in the user docs: whoever controls the provider (or an account there) controls the linked SFE
 accounts; signing out of SFE doesn't sign out of the provider, nor the reverse (no front- or back-channel logout); an
 account removed at the provider keeps its SFE sessions until they end or an administrator disables it.
+
+## Proxy sign-in
+
+The design: [proxy-sign-in](proxy-sign-in.md). Tests in `tests/Sfe.Tests/SigningIn/ProxySignInTests` (the flow through
+`ApiClients.AddressHeader` as the connection's address) and `ProxySignInSetupTests` (status, settings, matching),
+`ExposureCheckTests` for the exposure items.
+
+| Threat | Answer | Test |
+|---|---|---|
+| **A visitor sends the header** | believed only when the connection's own address is a named trusted proxy; elsewhere the headers are removed and logged (one line per 10 minutes) | a request from another address |
+| **Spoofing the proxy with `X-Forwarded-For`** | the peer is read by `ProxyPeer` before `UseForwardedHeaders` replaces it | another address sending `X-Forwarded-For: <proxy>` |
+| **A local program sends the header** | loopback trusted only when named in `TrustedProxies` (unlike forwarding) | `TrustedPeers` unit test |
+| **A trusted network is too wide** | exposure warning `proxy-sign-in-broad` (wider than /24 or /64), `proxy-sign-in-no-proxy` when none; docs: name the proxy's own address, don't publish SFE's port | `ExposureCheckTests` |
+| **Privilege from the header** | a server administrator is never signed in by it (linked, matched by name or kept in a slot); groups only through `ExternalName`; created accounts never server administrators | the administrator's name in the header; a groups header |
+| **Someone else signs in at the proxy in the same browser** | a proxy session counts only while the proxy names its person: another name ends it (row removed) and signs the new person in | bob, then carol, then no header |
+| **A stolen proxy-session cookie used around the proxy** | without the header from a trusted peer the request is a visitor's | the same browser without the header |
+| **Disabled account** | refused at sign-in (and kept slots); existing sessions end by the stamp | a disabled account |
+| **Login CSRF / CSRF** | the proxy sets the header, a page can't; non-GET still needs `X-SFE-Request` | – |
+| **Tokens and WebDAV confused with the header** | bearer and `/dav` requests skip it | a bearer request naming another person |
+| **Session flood from a cookieless client** | one session per person, address and browser for 5 minutes (`ProxySessionSlots`); refusals remembered a minute | three cookieless requests make one row |
+| **Header names abused** | `Authorization`, `Cookie`, `Host`, `X-Forwarded-*`, `X-SFE-*`… refused as header names; each used once; values with control characters, repeated or too long ignored | settings refused; a header sent twice |
+
+Known limits, said in the user docs: whoever controls the proxy, or can reach SFE from a trusted address, signs in as
+any account that isn't a server administrator; signing out of SFE needs the proxy's sign-out page to sign out there.

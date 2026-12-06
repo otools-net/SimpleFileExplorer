@@ -1,0 +1,56 @@
+@if (status(); as status) {
+    <section class="settings-group">
+        <header class="settings-group-head">
+            <h3 i18n>Signing in now</h3>
+            <p class="field-hint" data-proxy-state>
+                @if (status.on) {
+                    <ng-container i18n>A trusted proxy's header signs people in.</ng-container>
+                } @else {
+                    <ng-container i18n>Nobody can sign in by the proxy's header. {{ status.problem }}</ng-container>
+                }
+            </p>
+        </header>
+        <div class="settings-grid">
+            <div class="field span">
+                <span class="field-label" i18n>Trusted proxies</span>
+                @if (status.trustedProxies.length) {
+                    <code data-trusted-proxies>{{ status.trustedProxies.join(', ') }}</code>
+                } @else {
+                    <span class="field-hint" data-trusted-proxies i18n
+                        >No proxy is named. Add the proxy's address to Sfe:Security:TrustedProxies in the server's
+                        configuration, then restart SFE.</span
+                    >
+                }
+                @if (status.broad.length) {
+                    <span class="field-hint warning" data-broad i18n
+                        >These are whole networks: {{ status.broad.join(', ') }}. Every computer in them could sign in
+                        as anyone. Name only the proxy's own address.</span
+                    >
+                }
+            </div>
+            <div class="field span" data-this-request>
+                <span class="field-label" i18n>This page's request</span>
+                @if (status.peerTrusted) {
+                    <span class="field-hint" i18n>It came from {{ status.peer }}, which is a trusted proxy.</span>
+                    @if (status.person; as person) {
+                        <span class="field-hint" data-person i18n
+                            >The proxy named {{ person.name }}. E-mail address: {{ person.email ?? '–' }}. Name:
+                            {{ person.displayName ?? '–' }}. Groups: {{ person.groups.join(', ') || '–' }}.</span
+                        >
+                    } @else {
+                        <span class="field-hint" data-person i18n
+                            >The proxy didn't send the user header. Check the header's name, and that the proxy signs
+                            people in on this address.</span
+                        >
+                    }
+                } @else {
+                    <span class="field-hint" i18n
+                        >It came from {{ status.peer ?? '–' }}, which is not a trusted proxy. Open SFE through the proxy
+                        to see what the proxy sends.</span
+                    >
+                }
+                <button type="button" class="button small" data-check-again (click)="load()" i18n>Check again</button>
+            </div>
+        </div>
+    </section>
+}

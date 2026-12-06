@@ -25,6 +25,9 @@ so a server administrator can always sign in with a password, even when the prov
 
 ## Setting up the provider
 
+The steps below are the same for every provider. What to click at Authentik, Authelia, Keycloak, Pocket ID, Zitadel
+and Google is in [Single sign-on with your provider](single-sign-on-providers.md).
+
 1. At the provider, make an application (it may be called a client) of the kind **OpenID Connect**, with the
    **authorization code** flow.
 2. On SFE's page, copy the **Address to register at the provider** and paste it into the application's redirect URI

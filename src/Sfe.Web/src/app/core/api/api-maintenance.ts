@@ -5,6 +5,7 @@ import {
     KeepAliveView,
     MailStatus,
     MailTestResult,
+    ProxySignInStatus,
     SingleSignOnStatus,
     SingleSignOnTestResult,
     StreamingStatus,
@@ -76,6 +77,7 @@ export abstract class MaintenanceRoutes extends TagSettingsRoutes {
     readonly setSingleSignOnSecret = (secret: string) => this.put<void>('sso/secret', { secret });
     readonly removeSingleSignOnSecret = () => this.delete<void>('sso/secret');
     readonly testSingleSignOn = () => this.post<SingleSignOnTestResult>('sso/test');
+    readonly proxySignInStatus = () => this.get<ProxySignInStatus>('proxy-sign-in');
 
     /** Whether the space's library folder is kept alive on its file server, and what the last pings found. */
     readonly keepAlive = () => this.get<KeepAliveView>('keep-alive');

@@ -119,6 +119,7 @@ public static class SettingCatalog
         ("security.", Rights.ServerSettings),
         ("mail.", Rights.ServerSettings),
         ("singleSignOn.", Rights.ServerSettings),
+        ("proxySignIn.", Rights.ServerSettings),
         // Public shares: those who see and end the space's links turn them on (agents/docs/features/public-shares.md).
         ("shares.", Rights.ManageShares),
         // The network drive (WebDAV): a way to the space's files, as the File management tab's other settings.
@@ -149,13 +150,15 @@ public static class SettingCatalog
 
     /// <summary>
     /// Server resources, every connection setting (the providers' apps included, <c>connections.dropbox.appKey</c>):
-    /// whether the server calls other storage at all, whoever runs it decides; how it sends e-mail; and single sign-on.
+    /// whether the server calls other storage at all, whoever runs it decides; how it sends e-mail; and single sign-on,
+    /// by a provider or by a proxy.
     /// </summary>
     private static bool IsServerKey(string key) =>
         ServerKeys.Contains(key)
         || key.StartsWith("connections.", StringComparison.Ordinal)
         || key.StartsWith("mail.", StringComparison.Ordinal)
-        || key.StartsWith("singleSignOn.", StringComparison.Ordinal);
+        || key.StartsWith("singleSignOn.", StringComparison.Ordinal)
+        || key.StartsWith("proxySignIn.", StringComparison.Ordinal);
 
     /// <summary>
     /// <paramref name="pattern"/> names <paramref name="key"/>: equal, or a prefix ending with <c>*</c>

@@ -54,6 +54,10 @@ public sealed record SessionTenant(int Id, string Slug, string Name);
 /// The server mails codes to reset a forgotten password (<c>POST session/password-reset</c>): the sign-in page offers
 /// it. False: only the console recovery of a server administrator.
 /// </param>
+/// <param name="SignOutAddress">
+/// Only in the answer of signing out of a session that a trusted proxy opened: the proxy's sign-out page, where the
+/// browser goes next (the proxy would otherwise sign the person in again at once); null when none is set.
+/// </param>
 public sealed record SessionInfo(
     SessionAccount? User,
     SessionTenant? Tenant,
@@ -66,7 +70,8 @@ public sealed record SessionInfo(
     string? SecondStep = null,
     bool PasswordResetByMail = false,
     bool PasswordChangeRequired = false,
-    string? SingleSignOn = null
+    string? SingleSignOn = null,
+    string? SignOutAddress = null
 );
 
 /// <summary>A sign-in with a name and a password.</summary>

@@ -18,6 +18,7 @@ import { PLAYER_SETTINGS, STREAMING_SETTINGS } from './tabs/playback-settings';
 import { THUMBNAIL_SETTINGS, TRICKPLAY_SETTINGS } from './tabs/preview-settings';
 import { FILE_TYPE_SETTINGS, INDEXING_SETTINGS, SKIPPED_SETTINGS } from './tabs/scanning-settings';
 import { SHARE_SETTINGS } from './tabs/sharing-settings';
+import { PROXY_SIGN_IN_SETTINGS } from './tabs/proxy-sign-in-settings';
 import { SINGLE_SIGN_ON_SETTINGS } from './tabs/single-sign-on-settings';
 import { KEEP_ALIVE_SETTINGS, LOG_SETTINGS, STARTUP_SETTINGS, TASK_SETTINGS } from './tabs/system-settings';
 
@@ -152,6 +153,11 @@ export const SIMPLE_SETTINGS: ReadonlySet<string> = new Set([
     'singleSignOn.createAccounts',
     'singleSignOn.linkByEmail',
     'singleSignOn.groupsClaim',
+    'proxySignIn.enabled',
+    'proxySignIn.userHeader',
+    'proxySignIn.createAccounts',
+    'proxySignIn.groupsHeader',
+    'proxySignIn.signOutAddress',
 ]);
 
 /** The tabs, in the order of the administration page; each one's file says what it holds. */
@@ -172,6 +178,7 @@ export const TABS: SettingTab[] = [
     STARTUP_SETTINGS,
     MAIL_SETTINGS,
     SINGLE_SIGN_ON_SETTINGS,
+    PROXY_SIGN_IN_SETTINGS,
     CONNECTION_SETTINGS,
     TAG_SETTINGS,
     EDITOR_SETTINGS,

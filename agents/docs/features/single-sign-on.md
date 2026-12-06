@@ -1,7 +1,8 @@
 # Single sign-on (OpenID Connect)
 
 Status: **F2.1 built, 2026-12-06** (epic [03-protocols-and-sign-in](../development/feature-epic-2026-12/03-protocols-and-sign-in.md));
-F2.2 (a trusted proxy's header) and F2.3 (docs per provider) come later and fit §7. Threats and their answers:
+F2.2 a trusted proxy's header: [proxy-sign-in](proxy-sign-in.md) (§7); F2.3 docs per provider:
+[docs/administration/single-sign-on-providers.md](../../../docs/administration/single-sign-on-providers.md). Threats and their answers:
 [single-sign-on-security](single-sign-on-security.md). Code: `src/Sfe.Core/Access/SingleSignOn/` (`OidcProvider`,
 `OidcClient`, `IdTokens`, `SingleSignOnAccounts`, `ClientSecret`), `Options/Accounts/SingleSignOnOptions.cs`,
 `Settings/Models/SingleSignOnSettings.cs`, `Data/Entities/Access/ExternalLogin.cs`;
@@ -133,9 +134,10 @@ provider (copy button) and the **Test** button with each check's result.
 
 ## 7. Later steps
 
-- **F2.2 trusted proxy header:** another way in, not another provider: a header naming the user from
-  `TrustedProxies` only, resolved through the same `SingleSignOnAccounts` (an `ExternalLogins` row of `Source`
-  `proxy`, key from the name) so linking, creation, groups and the second step's rule are shared.
-- **F2.3 docs per provider:** pages under `docs/administration/single-sign-on/` filling the settings above.
+- **F2.2 trusted proxy header** (built): [proxy-sign-in](proxy-sign-in.md). `SingleSignOnAccounts.SignInAsync` takes
+  `SignInRules` (source, create, link by address, follow groups); `SignInRules.IsProxy` links by name instead of
+  address and refuses server administrators.
+- **F2.3 docs per provider** (built): `docs/administration/single-sign-on-providers.md`, one page for every provider
+  and the forward-auth examples.
 - **F3 passkeys, F4 LDAP:** LDAP is an `IUserDirectory` and shares `DirectoryGroups.Sync`; passkeys are a second step
   for local accounts and don't touch SSO sessions.

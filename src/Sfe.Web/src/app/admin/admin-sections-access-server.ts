@@ -134,7 +134,7 @@ severity, and how long they are kept.`,
         title: $localize`System`,
         icon: 'power',
         description: $localize`The server's version, library folder and ffmpeg, what it does when it starts, how it \
-sends e-mail, single sign-on, its API and backups.`,
+sends e-mail, single sign-on, proxy sign-in, its API and backups.`,
         subpages: [
             page(
                 'about',
@@ -175,6 +175,16 @@ Gmail Outlook test message`,
                 ),
                 words: $localize`:search words of the single sign-on settings:SSO OIDC OpenID Connect OAuth \
 Authentik Authelia Keycloak Pocket ID Zitadel Google provider issuer client secret login`,
+            },
+            {
+                ...settingsPage(
+                    'proxySignIn',
+                    $localize`Sign in people whom a trusted reverse proxy names in a header, such as Authelia.`,
+                    $localize`Proxy sign-in`,
+                    'proxy-sign-in',
+                ),
+                words: $localize`:search words of the proxy sign-in settings:SSO forward auth reverse proxy header \
+Remote-User Authelia Authentik nginx Traefik Caddy trusted proxy login`,
             },
             page(
                 'maintenance',

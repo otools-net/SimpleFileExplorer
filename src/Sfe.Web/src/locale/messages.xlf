@@ -915,6 +915,7 @@
         <note category="location">src/app/access/space-members.component.html:5</note>
         <note category="location">src/app/access/spaces-page.component.ts:51,52</note>
         <note category="location">src/app/admin/admin-sections-access-server.ts:25</note>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:57</note>
         <note category="location">src/app/settings/tabs/single-sign-on-settings.ts:65</note>
       </notes>
       <segment>
@@ -5096,6 +5097,7 @@ Space “Holiday photos”
     <unit id="3555090147337707286">
       <notes>
         <note category="location">src/app/account/setup-page.component.html:45,46</note>
+        <note category="location">src/app/admin/proxy-sign-in/proxy-sign-in-setup.component.html:52,53</note>
         <note category="location">src/app/migration/migration-page.component.html:47,48</note>
         <note category="location">src/app/migration/migration-page.component.html:131,132</note>
       </notes>
@@ -5454,7 +5456,7 @@ Space “Holiday photos”
         <note category="location">src/app/admin/admin-page.component.html:121,122</note>
         <note category="location">src/app/admin/admin-page.component.html:188,189</note>
         <note category="location">src/app/admin/admin-page.component.html:198,199</note>
-        <note category="location">src/app/admin/admin-page.component.ts:213</note>
+        <note category="location">src/app/admin/admin-page.component.ts:221</note>
         <note category="location">src/app/dashboard/dashboard-page.component.html:39,40</note>
         <note category="location">src/app/help/help-search.ts:59</note>
         <note category="location">src/app/library/topbar/main-menu-list.component.html:150</note>
@@ -5538,7 +5540,7 @@ Space “Holiday photos”
     <unit id="2567928900463420486">
       <notes>
         <note category="location">src/app/admin/admin-page.component.html:276</note>
-        <note category="location">src/app/admin/admin-page.component.html:394</note>
+        <note category="location">src/app/admin/admin-page.component.html:389</note>
       </notes>
       <segment>
         <source> (needs fixing)</source>
@@ -5554,7 +5556,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6454231238185442756">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:393</note>
+        <note category="location">src/app/admin/admin-page.component.html:388</note>
       </notes>
       <segment>
         <source>Some settings here need fixing</source>
@@ -5562,7 +5564,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5261447906628082484">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:397</note>
+        <note category="location">src/app/admin/admin-page.component.html:392</note>
         <note category="location">src/app/admin/setting-levels.component.html:45,46</note>
       </notes>
       <segment>
@@ -5571,7 +5573,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8472403611476670392">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.html:398</note>
+        <note category="location">src/app/admin/admin-page.component.html:393</note>
         <note category="location">src/app/admin/setting-levels.component.html:47</note>
       </notes>
       <segment>
@@ -5580,7 +5582,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4576117176436794057">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:194</note>
+        <note category="location">src/app/admin/admin-page.component.ts:202</note>
       </notes>
       <segment>
         <source>Back to the sections</source>
@@ -5588,7 +5590,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7236929489494486140">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:194</note>
+        <note category="location">src/app/admin/admin-page.component.ts:202</note>
       </notes>
       <segment>
         <source>Back to the library</source>
@@ -5596,7 +5598,7 @@ Space “Holiday photos”
     </unit>
     <unit id="2123805987941487613">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:216</note>
+        <note category="location">src/app/admin/admin-page.component.ts:224</note>
       </notes>
       <segment>
         <source>Administration – SFE</source>
@@ -5604,7 +5606,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4721602624937320440">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:220</note>
+        <note category="location">src/app/admin/admin-page.component.ts:228</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="page" disp="this.subpage().title"/> – <ph id="1" equiv="section" disp="section.title"/> – Administration – SFE</source>
@@ -5612,7 +5614,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7714903196521167137">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:221</note>
+        <note category="location">src/app/admin/admin-page.component.ts:229</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="section" disp="section.title"/> – Administration – SFE</source>
@@ -5620,7 +5622,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6647749126777119100">
       <notes>
-        <note category="location">src/app/admin/admin-page.component.ts:361</note>
+        <note category="location">src/app/admin/admin-page.component.ts:369</note>
       </notes>
       <segment>
         <source>Leave without saving? The settings you changed are lost.</source>
@@ -6196,12 +6198,12 @@ Space “Holiday photos”
         <source>System</source>
       </segment>
     </unit>
-    <unit id="1732108282796968078">
+    <unit id="1819333846823535530">
       <notes>
         <note category="location">src/app/admin/admin-sections-access-server.ts:136</note>
       </notes>
       <segment>
-        <source>The server&apos;s version, library folder and ffmpeg, what it does when it starts, how it sends e-mail, single sign-on, its API and backups.</source>
+        <source>The server&apos;s version, library folder and ffmpeg, what it does when it starts, how it sends e-mail, single sign-on, proxy sign-in, its API and backups.</source>
       </segment>
     </unit>
     <unit id="1726363342938046830">
@@ -6307,9 +6309,35 @@ Space “Holiday photos”
         <source>SSO OIDC OpenID Connect OAuth Authentik Authelia Keycloak Pocket ID Zitadel Google provider issuer client secret login</source>
       </segment>
     </unit>
+    <unit id="4736388118120105185">
+      <notes>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:182</note>
+      </notes>
+      <segment>
+        <source>Sign in people whom a trusted reverse proxy names in a header, such as Authelia.</source>
+      </segment>
+    </unit>
+    <unit id="8305652956975555746">
+      <notes>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:183</note>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:11</note>
+      </notes>
+      <segment>
+        <source>Proxy sign-in</source>
+      </segment>
+    </unit>
+    <unit id="6262657086589889772">
+      <notes>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:186</note>
+        <note category="description">search words of the proxy sign-in settings</note>
+      </notes>
+      <segment>
+        <source>SSO forward auth reverse proxy header Remote-User Authelia Authentik nginx Traefik Caddy trusted proxy login</source>
+      </segment>
+    </unit>
     <unit id="3465942650835858981">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:181</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:191</note>
       </notes>
       <segment>
         <source>Maintenance</source>
@@ -6317,7 +6345,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8705453912255442572">
       <notes>
-        <note category="location">src/app/admin/admin-sections-access-server.ts:182</note>
+        <note category="location">src/app/admin/admin-sections-access-server.ts:192</note>
       </notes>
       <segment>
         <source>A backup of the databases and configuration files.</source>
@@ -6973,9 +7001,9 @@ Space “Holiday photos”
     </unit>
     <unit id="1183945283451325448">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:20</note>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:21</note>
         <note category="location">src/app/admin/exposure/exposure-texts.ts:23</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:24</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:26</note>
       </notes>
       <segment>
         <source>Use https only…</source>
@@ -6983,7 +7011,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4742244445588857580">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:22</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:25</note>
       </notes>
       <segment>
         <source>Name on the network…</source>
@@ -6991,15 +7019,23 @@ Space “Holiday photos”
     </unit>
     <unit id="7138189837891976264">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:24</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:27</note>
       </notes>
       <segment>
         <source>Public link settings…</source>
       </segment>
     </unit>
+    <unit id="4199308865122175619">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:28</note>
+      </notes>
+      <segment>
+        <source>Proxy sign-in…</source>
+      </segment>
+    </unit>
     <unit id="825014823580611036">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:36</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:40</note>
       </notes>
       <segment>
         <source>A reverse proxy brings visitors of <ph id="0" equiv="address" disp="detail"/> without saying who they are: SFE takes them all for this computer (one sign-in limit for everyone, no secure cookie). Add the forwarding headers to the proxy.</source>
@@ -7007,7 +7043,7 @@ Space “Holiday photos”
     </unit>
     <unit id="6361773556080995949">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:40</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:44</note>
       </notes>
       <segment>
         <source>Visitors of the internet reach SFE over plain http: passwords and cookies travel in clear. Put SFE behind a reverse proxy with https.</source>
@@ -7015,7 +7051,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5659250391766926859">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:43</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:47</note>
       </notes>
       <segment>
         <source>Visitors use https, but SFE doesn&apos;t require it: the sign-in cookie may still be sent over http, and browsers aren&apos;t told to keep to https.</source>
@@ -7023,7 +7059,7 @@ Space “Holiday photos”
     </unit>
     <unit id="5891060680439301512">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:46</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:50</note>
       </notes>
       <segment>
         <source>SFE answers for any host name. Name the ones people use, so that a page elsewhere can&apos;t reach SFE through a name it controls.</source>
@@ -7031,7 +7067,7 @@ Space “Holiday photos”
     </unit>
     <unit id="505557464486066368">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:49</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:53</note>
       </notes>
       <segment>
         <source>Visitors who don&apos;t sign in may open these spaces as guests: <ph id="0" equiv="spaces" disp="detail"/>.</source>
@@ -7039,7 +7075,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7978850921005676437">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:51</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:55</note>
       </notes>
       <segment>
         <source>Links in the libraries lead outside them, to change files there too. On a server for others, make them read-only.</source>
@@ -7047,7 +7083,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4938338313574365681">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:54</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:58</note>
       </notes>
       <segment>
         <source>The Windows service runs as Local System, which may do anything on this computer. Give it an account of its own.</source>
@@ -7055,7 +7091,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3246909584360559387">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:57</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:61</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="detail"/> administrators sign in with a password alone. Ask them to turn on a second step (My account › Second step at sign-in), or require it of them.</source>
@@ -7063,7 +7099,7 @@ Space “Holiday photos”
     </unit>
     <unit id="3372680766726581137">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:60,61</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:64,65</note>
       </notes>
       <segment>
         <source>E-mail goes to <ph id="0" equiv="server" disp="detail"/> unencrypted: the SMTP password and the reset codes cross the network in clear. Choose an encryption (System › E-mail).</source>
@@ -7071,7 +7107,7 @@ Space “Holiday photos”
     </unit>
     <unit id="1506259996021248901">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:63,64</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:67,68</note>
       </notes>
       <segment>
         <source>SFE announces itself on your local network as <ph id="0" equiv="name" disp="detail"/>, so every device there can see it. If nobody needs this name, turn it off on the installation page.</source>
@@ -7079,7 +7115,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7968723246128028529">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:66,67</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:70,71</note>
       </notes>
       <segment>
         <source>These spaces can be opened as a network drive (WebDAV) with an access token: <ph id="0" equiv="spaces" disp="detail"/>. Make sure that only the people who need it have the right to use a space as a network drive.</source>
@@ -7087,7 +7123,7 @@ Space “Holiday photos”
     </unit>
     <unit id="7569691883686672593">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:70</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:74</note>
       </notes>
       <segment>
         <source>WebDAV is on, but SFE doesn&apos;t require https. Over plain http, a network drive sends its access token in clear, so anyone on the way can read it. Use https only.</source>
@@ -7095,7 +7131,7 @@ Space “Holiday photos”
     </unit>
     <unit id="4980590342215132353">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:73,74</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:77,78</note>
       </notes>
       <segment>
         <source>In these spaces, accounts can make public links that people without an account can open: <ph id="0" equiv="spaces" disp="detail"/>. Make sure that only the groups that need it have the right to share, and end the links that nobody needs any more.</source>
@@ -7103,7 +7139,7 @@ Space “Holiday photos”
     </unit>
     <unit id="518237625656086873">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:77</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:81</note>
       </notes>
       <segment>
         <source>Public links are on, but SFE doesn&apos;t require https. Over plain http, the address of a link, its password and the shared files cross the network in clear, so anyone on the way can read them. Use https only.</source>
@@ -7111,10 +7147,34 @@ Space “Holiday photos”
     </unit>
     <unit id="5448732588982801246">
       <notes>
-        <note category="location">src/app/admin/exposure/exposure-texts.ts:81</note>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:85</note>
       </notes>
       <segment>
         <source>ffmpeg&apos;s source dates from <ph id="0" equiv="year" disp="detail"/>. Unless the system&apos;s updates keep it patched, use a newer build: it reads files people upload.</source>
+      </segment>
+    </unit>
+    <unit id="2871967154505065041">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:96,97</note>
+      </notes>
+      <segment>
+        <source>A trusted proxy can sign people in by naming them in the header <ph id="0" equiv="header" disp="detail"/>. Make sure that people can reach SFE only through that proxy, and that the proxy removes this header from the requests that it receives.</source>
+      </segment>
+    </unit>
+    <unit id="1595223444391646939">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:100</note>
+      </notes>
+      <segment>
+        <source>Proxy sign-in is on, but no proxy is named in the trusted proxies, so SFE ignores the header and nobody can sign in this way. Add the proxy&apos;s address to the trusted proxies.</source>
+      </segment>
+    </unit>
+    <unit id="4438513280774666634">
+      <notes>
+        <note category="location">src/app/admin/exposure/exposure-texts.ts:103,104</note>
+      </notes>
+      <segment>
+        <source>Proxy sign-in trusts whole networks: <ph id="0" equiv="networks" disp="detail"/>. Every computer in these networks could name any person in the header and be signed in as them. Name only the proxy&apos;s own address.</source>
       </segment>
     </unit>
     <unit id="2011158667197979999">
@@ -7692,6 +7752,95 @@ Space “Holiday photos”
         <source>Open on your phone</source>
       </segment>
     </unit>
+    <unit id="4150271833458181347">
+      <notes>
+        <note category="location">src/app/admin/proxy-sign-in/proxy-sign-in-setup.component.html:4,5</note>
+        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:4,5</note>
+      </notes>
+      <segment>
+        <source>Signing in now</source>
+      </segment>
+    </unit>
+    <unit id="8573950692222120250">
+      <notes>
+        <note category="location">src/app/admin/proxy-sign-in/proxy-sign-in-setup.component.html:7</note>
+      </notes>
+      <segment>
+        <source>A trusted proxy&apos;s header signs people in.</source>
+      </segment>
+    </unit>
+    <unit id="4219979823141855870">
+      <notes>
+        <note category="location">src/app/admin/proxy-sign-in/proxy-sign-in-setup.component.html:9,10</note>
+      </notes>
+      <segment>
+        <source>Nobody can sign in by the proxy&apos;s header. <ph id="0" equiv="INTERPOLATION" disp="{{ status.problem }}"/></source>
+      </segment>
+    </unit>
+    <unit id="497404486409533845">
+      <notes>
+        <note category="location">src/app/admin/proxy-sign-in/proxy-sign-in-setup.component.html:15,16</note>
+      </notes>
+      <segment>
+        <source>Trusted proxies</source>
+      </segment>
+    </unit>
+    <unit id="542901824274752848">
+      <notes>
+        <note category="location">src/app/admin/proxy-sign-in/proxy-sign-in-setup.component.html:20,21</note>
+      </notes>
+      <segment>
+        <source>No proxy is named. Add the proxy&apos;s address to Sfe:Security:TrustedProxies in the server&apos;s configuration, then restart SFE.</source>
+      </segment>
+    </unit>
+    <unit id="2919493165342350257">
+      <notes>
+        <note category="location">src/app/admin/proxy-sign-in/proxy-sign-in-setup.component.html:26,27</note>
+      </notes>
+      <segment>
+        <source>These are whole networks: <ph id="0" equiv="INTERPOLATION" disp="{{ status.broad.join(&apos;, &apos;) }}"/>. Every computer in them could sign in as anyone. Name only the proxy&apos;s own address.</source>
+      </segment>
+    </unit>
+    <unit id="6830850807127545183">
+      <notes>
+        <note category="location">src/app/admin/proxy-sign-in/proxy-sign-in-setup.component.html:32,33</note>
+      </notes>
+      <segment>
+        <source>This page&apos;s request</source>
+      </segment>
+    </unit>
+    <unit id="2333171447881653235">
+      <notes>
+        <note category="location">src/app/admin/proxy-sign-in/proxy-sign-in-setup.component.html:34,35</note>
+      </notes>
+      <segment>
+        <source>It came from <ph id="0" equiv="INTERPOLATION" disp="{{ status.peer }}"/>, which is a trusted proxy.</source>
+      </segment>
+    </unit>
+    <unit id="9109503148400865221">
+      <notes>
+        <note category="location">src/app/admin/proxy-sign-in/proxy-sign-in-setup.component.html:37,39</note>
+      </notes>
+      <segment>
+        <source>The proxy named <ph id="0" equiv="INTERPOLATION" disp="{{ person.name }}"/>. E-mail address: <ph id="1" equiv="INTERPOLATION_1" disp="{{ person.email ?? &apos;–&apos; }}"/>. Name: <ph id="2" equiv="INTERPOLATION_2" disp="{{ person.displayName ?? &apos;–&apos; }}"/>. Groups: <ph id="3" equiv="INTERPOLATION_3" disp="{{ person.groups.join(&apos;, &apos;) || &apos;–&apos; }}"/>.</source>
+      </segment>
+    </unit>
+    <unit id="3413652970727058093">
+      <notes>
+        <note category="location">src/app/admin/proxy-sign-in/proxy-sign-in-setup.component.html:42,43</note>
+      </notes>
+      <segment>
+        <source>The proxy didn&apos;t send the user header. Check the header&apos;s name, and that the proxy signs people in on this address.</source>
+      </segment>
+    </unit>
+    <unit id="5346229425562940668">
+      <notes>
+        <note category="location">src/app/admin/proxy-sign-in/proxy-sign-in-setup.component.html:48,49</note>
+      </notes>
+      <segment>
+        <source>It came from <ph id="0" equiv="INTERPOLATION" disp="{{ status.peer ?? &apos;–&apos; }}"/>, which is not a trusted proxy. Open SFE through the proxy to see what the proxy sends.</source>
+      </segment>
+    </unit>
     <unit id="4349270100415141379">
       <notes>
         <note category="location">src/app/admin/setting-levels.component.html:13,14</note>
@@ -7714,14 +7863,6 @@ Space “Holiday photos”
       </notes>
       <segment>
         <source>The server&apos;s settings: the defaults of every space, and what the whole server shares</source>
-      </segment>
-    </unit>
-    <unit id="4150271833458181347">
-      <notes>
-        <note category="location">src/app/admin/single-sign-on/single-sign-on-setup.component.html:4,5</note>
-      </notes>
-      <segment>
-        <source>Signing in now</source>
       </segment>
     </unit>
     <unit id="2717818030683645886">
@@ -9262,7 +9403,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8116680209439535893">
       <notes>
-        <note category="location">src/app/core/session-actions.ts:24</note>
+        <note category="location">src/app/core/session-actions.ts:30</note>
       </notes>
       <segment>
         <source>Could not sign out: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -9270,7 +9411,7 @@ Space “Holiday photos”
     </unit>
     <unit id="8138985905765663489">
       <notes>
-        <note category="location">src/app/core/session-actions.ts:34</note>
+        <note category="location">src/app/core/session-actions.ts:40</note>
       </notes>
       <segment>
         <source>Could not switch to another space: <ph id="0" equiv="reason" disp="error as Error).message"/></source>
@@ -29550,6 +29691,174 @@ The search index is updated in the background. This can take a while on large fo
       </notes>
       <segment>
         <source>A video taking longer is skipped until it, or these settings, change.</source>
+      </segment>
+    </unit>
+    <unit id="8822236088502309412">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:12</note>
+      </notes>
+      <segment>
+        <source>A reverse proxy that signs people in itself, such as Authelia or Authentik, can tell SFE who the person is in a request header. SFE believes the header only when the request comes from a trusted proxy, which you name in the server&apos;s configuration. These settings are the whole server&apos;s.</source>
+      </segment>
+    </unit>
+    <unit id="6215186523080321">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:17</note>
+      </notes>
+      <segment>
+        <source>Headers</source>
+      </segment>
+    </unit>
+    <unit id="393419789550824238">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:21</note>
+      </notes>
+      <segment>
+        <source>Sign in people that the proxy names</source>
+      </segment>
+    </unit>
+    <unit id="520463981138457835">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:23</note>
+      </notes>
+      <segment>
+        <source>When this is on, a request from a trusted proxy that names a person in the user header signs that person in.</source>
+      </segment>
+    </unit>
+    <unit id="3961587591605495486">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:25</note>
+      </notes>
+      <segment>
+        <source>The proxy&apos;s address must be in Sfe:Security:TrustedProxies in the server&apos;s configuration. SFE ignores the header in requests from any other address. People must reach SFE only through the proxy, and the proxy must remove these headers from the requests that it receives. A server administrator is never signed in by the header and always signs in with a password.</source>
+      </segment>
+    </unit>
+    <unit id="3416248975115200876">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:32</note>
+      </notes>
+      <segment>
+        <source>User header</source>
+      </segment>
+    </unit>
+    <unit id="1040931546553905549">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:35</note>
+      </notes>
+      <segment>
+        <source>The header in which the proxy sends the person&apos;s user name.</source>
+      </segment>
+    </unit>
+    <unit id="1672671078531363773">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:36</note>
+      </notes>
+      <segment>
+        <source>Authelia sends Remote-User. Authentik sends X-authentik-username.</source>
+      </segment>
+    </unit>
+    <unit id="341064325264117282">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:40</note>
+      </notes>
+      <segment>
+        <source>E-mail header</source>
+      </segment>
+    </unit>
+    <unit id="3898561175971108354">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:43</note>
+      </notes>
+      <segment>
+        <source>The header in which the proxy sends the person&apos;s e-mail address. Leave it empty if the proxy doesn&apos;t send one.</source>
+      </segment>
+    </unit>
+    <unit id="6780143393691867062">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:48</note>
+      </notes>
+      <segment>
+        <source>Name header</source>
+      </segment>
+    </unit>
+    <unit id="3913069140726054056">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:51</note>
+      </notes>
+      <segment>
+        <source>The header in which the proxy sends the person&apos;s full name. Leave it empty if the proxy doesn&apos;t send one.</source>
+      </segment>
+    </unit>
+    <unit id="8244093018018590142">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:61</note>
+      </notes>
+      <segment>
+        <source>Create accounts at the first visit</source>
+      </segment>
+    </unit>
+    <unit id="6881759055157515451">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:63</note>
+      </notes>
+      <segment>
+        <source>When the proxy names a person who has no account in SFE, SFE creates one with that name.</source>
+      </segment>
+    </unit>
+    <unit id="7260834091270278209">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:65</note>
+      </notes>
+      <segment>
+        <source>When this is off, the person must already have an account with the same name in SFE. A new account is in no space until a group gives it one.</source>
+      </segment>
+    </unit>
+    <unit id="4047004915752375677">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:70</note>
+      </notes>
+      <segment>
+        <source>Groups header</source>
+      </segment>
+    </unit>
+    <unit id="8356874790459842755">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:73</note>
+      </notes>
+      <segment>
+        <source>The header in which the proxy lists the person&apos;s groups. Leave it empty if SFE should not change anyone&apos;s groups.</source>
+      </segment>
+    </unit>
+    <unit id="4172665298423219719">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:75</note>
+      </notes>
+      <segment>
+        <source>The groups can be separated by commas or by the | sign. To map a group of the proxy, open a group in a space and type the proxy&apos;s group in its Directory group field.</source>
+      </segment>
+    </unit>
+    <unit id="8448196728952162015">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:80</note>
+      </notes>
+      <segment>
+        <source>Sign-out address</source>
+      </segment>
+    </unit>
+    <unit id="1808601902868280605">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:83</note>
+      </notes>
+      <segment>
+        <source>The page that signs people out of the proxy. SFE opens it when a person signs out of SFE.</source>
+      </segment>
+    </unit>
+    <unit id="6471693089219343454">
+      <notes>
+        <note category="location">src/app/settings/tabs/proxy-sign-in-settings.ts:85</note>
+      </notes>
+      <segment>
+        <source>Without it, the proxy signs the person in to SFE again at once, because they are still signed in to the proxy.</source>
       </segment>
     </unit>
     <unit id="9109618195562940141">

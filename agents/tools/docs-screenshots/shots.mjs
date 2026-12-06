@@ -1767,6 +1767,35 @@ const scenes = {
         await b.close();
     },
     /**
+     * System › Proxy sign-in: Authelia's headers typed in (the scratch server is in Local mode and names no trusted
+     * proxy: the status says why nobody signs in that way, and that this page's request came from no trusted proxy),
+     * then the settings emptied again.
+     */
+    async 'proxy-sign-in'() {
+        const b = await session({ height: 1400 });
+        const authelia = {
+            'proxySignIn.enabled': true,
+            'proxySignIn.emailHeader': 'Remote-Email',
+            'proxySignIn.nameHeader': 'Remote-Name',
+            'proxySignIn.groupsHeader': 'Remote-Groups',
+            'proxySignIn.signOutAddress': 'https://auth.example.com/logout',
+        };
+        await b.eval(api('PATCH', 'api/v1/settings?level=server', { values: authelia }));
+        await b.open(admin('system', 'proxy-sign-in'), 2000);
+        await b.eval(`document.querySelector('#settings-level-server')?.click(); 1`);
+        await sleep(1500);
+        await b.shot(OUT + 'admin-system-proxy-sign-in.png');
+        const off = {
+            'proxySignIn.enabled': false,
+            'proxySignIn.emailHeader': null,
+            'proxySignIn.nameHeader': null,
+            'proxySignIn.groupsHeader': null,
+            'proxySignIn.signOutAddress': null,
+        };
+        await b.eval(api('PATCH', 'api/v1/settings?level=server', { values: off }));
+        await b.close();
+    },
+    /**
      * Access tokens of the administrator (the server is in Local mode: only administrators sign in), two used with a
      * Bearer request, one revoked; the dialog showing a new token's secret (made by this scratch server), My account ›
      * Access tokens and the administration's list of every account's tokens. Run on a fresh seed: a rerun on the

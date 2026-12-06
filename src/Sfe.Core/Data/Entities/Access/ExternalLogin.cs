@@ -10,6 +10,12 @@ public sealed class ExternalLogin
     /// <summary>The <see cref="Source"/> of OpenID Connect providers.</summary>
     public const string OpenIdSource = "oidc";
 
+    /// <summary>
+    /// The <see cref="Source"/> of a trusted proxy's header (agents/docs/features/proxy-sign-in.md), also its
+    /// <see cref="Issuer"/>: the person's <see cref="Subject"/> is their name at the proxy, in lower case.
+    /// </summary>
+    public const string ProxySource = "proxy";
+
     /// <summary>The longest subject taken (OpenID Connect Core: 255 ASCII characters).</summary>
     public const int MaxSubjectLength = 255;
 
@@ -18,7 +24,7 @@ public sealed class ExternalLogin
     /// <summary>The SFE account it signs in as.</summary>
     public int UserId { get; set; }
 
-    /// <summary>The kind of provider: <see cref="OpenIdSource"/>.</summary>
+    /// <summary>The kind of provider: <see cref="OpenIdSource"/> or <see cref="ProxySource"/>.</summary>
     public string Source { get; set; } = OpenIdSource;
 
     /// <summary>

@@ -105,6 +105,8 @@ Code: `src/Sfe.Core/Access/` (`AccessService`, `SignInService`, `IUserDirectory`
 - **Single sign-on** (OpenID Connect, F2.1): not an `IUserDirectory` (no password reaches SFE); accounts it creates
   have `Source = "oidc"`, links in `ExternalLogins`, groups through `DirectoryGroups.Sync` as directories; its
   sessions carry `sfe:via = sso` and skip `SecondStepGuard`: [single-sign-on](single-sign-on.md).
+- **Proxy sign-in** (F2.2): a trusted proxy's header; accounts linked by name or created (`Source = "proxy"`), never a
+  server administrator; sessions `sfe:via = proxy:<key>` follow the header: [proxy-sign-in](proxy-sign-in.md).
 - Only `LocalUserDirectory` exists (account lockout after `AccountLockoutFailures`, PBKDF2-SHA512 210k with rehash of
   older hashes); the per-address throttle is the Api's `SignInThrottle`.
 - **Space administrators** (`tenant.members` without `server.users`) only touch accounts already in a group of their

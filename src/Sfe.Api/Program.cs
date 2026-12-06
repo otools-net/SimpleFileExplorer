@@ -14,6 +14,7 @@ using Otools.Net.Sfe.Api.Security;
 using Otools.Net.Sfe.Api.Security.BearerAccess;
 using Otools.Net.Sfe.Api.Security.ExposureChecks;
 using Otools.Net.Sfe.Api.Security.InstallChecks;
+using Otools.Net.Sfe.Api.Security.ProxyHeaders;
 using Otools.Net.Sfe.Api.Security.RightChecks;
 using Otools.Net.Sfe.Api.Security.SignInSteps;
 using Otools.Net.Sfe.Api.Tenancy;
@@ -123,6 +124,9 @@ app.UseRouting();
 // replaces the proxy's.
 app.UseMiddleware<DavPeer>();
 
+// The person a trusted proxy names, read from the connection's own address (never a forwarded one).
+app.UseMiddleware<ProxyPeer>();
+
 // The visitor's address and scheme behind a trusted reverse proxy, before anything reads them (sign-in limits, cookie).
 app.UseForwardedHeaders();
 app.UseMiddleware<ExposureNotes>();
@@ -137,8 +141,9 @@ app.UseStatusCodePages();
 // WebDAV clients' probes of the server's root (OPTIONS /, Office's /_vti_bin).
 app.UseMiddleware<DavServerRoot>();
 
-// Who asks, then what the setup, the CSRF header and the documentation pages require, then each route's rights.
+// Who asks (a trusted proxy's person signed in), then what the setup, the CSRF header and the documentation pages require, then each route's rights.
 app.UseAuthentication();
+app.UseMiddleware<ProxySignIn>();
 app.UseMiddleware<AccessTokenAudit>();
 app.UseMiddleware<RequestGuard>();
 app.UseMiddleware<SecondStepGuard>();

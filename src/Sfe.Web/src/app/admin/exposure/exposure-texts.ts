@@ -14,6 +14,9 @@ export interface ExposureLine {
 /** Spaces & accounts › Public link settings (share-settings.ts). */
 const SHARE_SETTINGS = { section: 'access', page: 'shareSettings' };
 
+/** System › Proxy sign-in (proxy-sign-in-settings.ts). */
+const PROXY_SIGN_IN = { section: 'system', page: 'proxySignIn' };
+
 /** The items an administration page changes. */
 function pageOf(id: string): ExposureLine['page'] {
     const installation = { section: 'system', page: 'installation' };
@@ -22,6 +25,7 @@ function pageOf(id: string): ExposureLine['page'] {
     if (id === 'local-name') return { label: $localize`Name on the network…`, params: installation };
     if (id === 'shares-without-https') return { label: $localize`Use https only…`, params: installation };
     if (id === 'shares-on') return { label: $localize`Public link settings…`, params: SHARE_SETTINGS };
+    if (id.startsWith('proxy-sign-in-')) return { label: $localize`Proxy sign-in…`, params: PROXY_SIGN_IN };
     return null;
 }
 
@@ -80,6 +84,24 @@ only.`;
         case 'old-ffmpeg':
             return $localize`ffmpeg's source dates from ${detail}:year:. Unless the system's updates keep it patched, \
 use a newer build: it reads files people upload.`;
+        default:
+            return proxySignInText(item.id, detail);
+    }
+}
+
+/** The sentences of proxy sign-in's items (agents/docs/features/proxy-sign-in.md); null for any other id. */
+function proxySignInText(id: string, detail: string): string | null {
+    switch (id) {
+        case 'proxy-sign-in-on':
+            return $localize`A trusted proxy can sign people in by naming them in the header ${detail}:header:. Make \
+sure that people can reach SFE only through that proxy, and that the proxy removes this header from the requests \
+that it receives.`;
+        case 'proxy-sign-in-no-proxy':
+            return $localize`Proxy sign-in is on, but no proxy is named in the trusted proxies, so SFE ignores the \
+header and nobody can sign in this way. Add the proxy's address to the trusted proxies.`;
+        case 'proxy-sign-in-broad':
+            return $localize`Proxy sign-in trusts whole networks: ${detail}:networks:. Every computer in these \
+networks could name any person in the header and be signed in as them. Name only the proxy's own address.`;
         default:
             return null;
     }

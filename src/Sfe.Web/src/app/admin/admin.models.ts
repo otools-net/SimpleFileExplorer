@@ -106,6 +106,24 @@ export interface SingleSignOnStatus {
 }
 
 /** `POST api/sso/test`: the checks that passed, and the one that failed. */
+/** `api/proxy-sign-in`: where proxy sign-in stands, and what the administrator's own request showed. */
+export interface ProxySignInStatus {
+    /** A trusted proxy's header signs people in now. */
+    on: boolean;
+    /** Why nobody can sign in that way; null when they can. */
+    problem: string | null;
+    /** The proxies trusted (the configuration's Sfe:Security:TrustedProxies). */
+    trustedProxies: string[];
+    /** Those of them that are whole networks of many computers. */
+    broad: string[];
+    /** The address this request came from, before any forwarding header. */
+    peer: string | null;
+    /** That address is a trusted proxy. */
+    peerTrusted: boolean;
+    /** What the headers of this request named (from a trusted proxy only). */
+    person: { name: string; email: string | null; displayName: string | null; groups: string[] } | null;
+}
+
 export interface SingleSignOnTestResult {
     ok: boolean;
     error: string | null;

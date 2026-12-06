@@ -2,8 +2,8 @@
 
 **Administration › System**: the server's version, library folder, ffmpeg and API (**About**), the library folder,
 network address and ffmpeg of the installation (**Installation**), what SFE does when it starts (**Start-up**), how
-it sends e-mail (**E-mail**), signing in with another server's accounts ([**Single sign-on**](single-sign-on.md)), and
-backups (**Maintenance**). The videos the server converts are in
+it sends e-mail (**E-mail**), signing in with another server's accounts ([**Single sign-on**](single-sign-on.md)),
+signing in by a reverse proxy ([**Proxy sign-in**](proxy-sign-in.md)), and backups (**Maintenance**). The videos the server converts are in
 [Playback › Video streams](playback.md#video-streams).
 
 ## About
@@ -207,3 +207,9 @@ not sent. Changing the password and sending a test message are written to the se
 People can sign in with an account that they have at an OpenID Connect provider, such as Authentik, Keycloak or
 Google. This page is for server administrators (`server.settings`). How to set up the provider, and what happens to
 accounts and groups, is on its own page: [Single sign-on](single-sign-on.md).
+
+## Proxy sign-in
+
+A reverse proxy that signs people in itself, such as Authelia or Authentik, can tell SFE who the person is in a request
+header. This page is for server administrators (`server.settings`). How to set up the proxy, which proxies SFE
+believes, and what happens to accounts and groups, is on its own page: [Proxy sign-in](proxy-sign-in.md).

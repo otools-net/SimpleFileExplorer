@@ -45,9 +45,21 @@ public static class SfeSession
     /// <summary>The <see cref="ViaClaim"/> of a session opened by single sign-on.</summary>
     public const string SingleSignOn = "sso";
 
+    /// <summary>
+    /// The start of the <see cref="ViaClaim"/> of a session opened by a trusted proxy's header, followed by the
+    /// person's key (agents/docs/features/proxy-sign-in.md): the session counts only while the proxy names them.
+    /// </summary>
+    public const string ProxyPrefix = "proxy:";
+
     /// <summary>The session was opened by single sign-on (<see cref="ViaClaim"/>).</summary>
     public static bool IsSingleSignOn(this ClaimsPrincipal principal) =>
         principal.FindFirstValue(ViaClaim) == SingleSignOn;
+
+    /// <summary>The key of the person whose proxy opened the session; null for a session opened otherwise.</summary>
+    public static string? ProxyKey(this ClaimsPrincipal principal) =>
+        principal.FindFirstValue(ViaClaim) is { } via && via.StartsWith(ProxyPrefix, StringComparison.Ordinal)
+            ? via[ProxyPrefix.Length..]
+            : null;
 
     /// <summary>The signed-in account's id; null for a visitor.</summary>
     public static int? UserId(this ClaimsPrincipal principal) =>

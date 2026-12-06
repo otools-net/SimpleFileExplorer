@@ -36,6 +36,7 @@ internal static class SettingsValidation
                 .Concat(s.Mail.Errors())
                 .Concat(s.Shares.Errors())
                 .Concat(s.SingleSignOn.Errors())
+                .Concat(s.ProxySignIn.Errors())
         )
         {
             errors.Check(false, key, message);

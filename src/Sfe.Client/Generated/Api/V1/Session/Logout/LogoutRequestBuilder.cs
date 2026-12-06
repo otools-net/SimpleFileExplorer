@@ -34,7 +34,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Session.Logout
         {
         }
         /// <summary>
-        /// Signs out.
+        /// A session that a trusted proxy opened answers the proxy&apos;s sign-out page in `signOutAddress` (when set): the browser goes there next.
         /// </summary>
         /// <returns>A <see cref="global::Otools.Net.Sfe.Client.Generated.Models.SessionInfo"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -52,7 +52,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Session.Logout
             return await RequestAdapter.SendAsync<global::Otools.Net.Sfe.Client.Generated.Models.SessionInfo>(requestInfo, global::Otools.Net.Sfe.Client.Generated.Models.SessionInfo.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Signs out.
+        /// A session that a trusted proxy opened answers the proxy&apos;s sign-out page in `signOutAddress` (when set): the browser goes there next.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

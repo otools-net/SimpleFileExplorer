@@ -88,6 +88,7 @@ public static class ApiEndpoints
         api.MapConnectionProviderEndpoints();
         api.MapMailEndpoints();
         api.MapSingleSignOnSetupEndpoints();
+        api.MapProxySignInSetupEndpoints();
         api.MapConnectionSignInEndpoints();
         api.MapConnectionEndpoints();
         api.MapConnectionFileEndpoints();

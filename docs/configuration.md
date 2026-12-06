@@ -67,7 +67,7 @@ folder and ffmpeg are set here only.
 | `Sfe:Security:AccountLockoutFailures` | Default `50`: failures to a local account from all addresses together, after which the account itself is locked for `LockoutMinutes`; `0` never. A browser that signed in to the account before is not locked out by it ([Signing in](user-guide/signing-in.md#the-sign-in-page)) |
 | `Sfe:Security:LinksOutsideLibrary` | What a link in a library (symbolic link, junction) leading **outside** it allows: `Follow` (read and written through, e.g. a drive added to a library by a link; the default of installs made before 2.0) or `ReadOnly` (browsed, played and downloaded, but nothing is created, changed, renamed, moved away or deleted behind it; what a new install's setup writes in `data/installation.json` since 2.0, unless the configuration says otherwise). Use `ReadOnly` when other people can put links in a library folder outside SFE (a network share, SFTP, a shared computer): a link would otherwise let SFE's users write wherever the server's account can |
 | `Sfe:Security:LinkTargets` | With `ReadOnly`: folders outside the libraries that links may still be written through (full paths, `Sfe__Security__LinkTargets__0=D:\Media2`) |
-| `Sfe:Security:TrustedProxies` | Reverse proxies on other computers (addresses or networks like `10.0.0.0/8`) whose `X-Forwarded-For`/`X-Forwarded-Proto` are believed; one on this computer always is. See [Putting SFE on the internet](administration/internet.md#the-reverse-proxy) |
+| `Sfe:Security:TrustedProxies` | Reverse proxies on other computers (addresses or networks like `10.0.0.0/8`) whose `X-Forwarded-For`/`X-Forwarded-Proto` are believed; one on this computer always is. See [Putting SFE on the internet](administration/internet.md#the-reverse-proxy). [Proxy sign-in](administration/proxy-sign-in.md) believes its header only from the proxies named here (this computer too only when named) |
 | `Sfe:Security:ForwardLimit` | Default `1`: how many proxies in a row SFE reads the visitor's address back through. `2` for a CDN in front of a proxy on this computer, with the CDN's address ranges in `TrustedProxies`; a hop not trusted ends the reading. 1 to 10. See [A CDN in front](administration/internet.md#a-cdn-in-front) |
 | `Sfe:Security:RequireHttps` | Default `false`; `true` when the app is only used over https: secure cookie, HSTS. Read at start; also **Use https only** on the installation page (`data/installation.json`) |
 | `Sfe:Security:KeysDirectory` | Keys signing the sign-in cookies and the external players' links (default `data/keys`); keep it, or everyone is signed out. Whoever reads it signs in as anyone: on Linux and macOS SFE creates it for its own account only, and warns in its log at start when an existing one is readable by others (`chmod -R go-rwx` closes it) |
@@ -151,6 +151,21 @@ server settings; `Sfe:Locked` (`singleSignOn.*`) fixes them. Single sign-on also
 | `Sfe:SingleSignOn:CreateAccounts` | `true` creates an account at a person's first sign-in (default `false`) |
 | `Sfe:SingleSignOn:LinkByEmail` | `true` links a person to the one account with the same confirmed address, when the provider says that the address is verified; never a server administrator (default `false`) |
 | `Sfe:SingleSignOn:AllowPrivateAddresses` | `true` lets SFE call a provider on this computer or its network (default `false`). Only here: it decides which computers the server may be asked to contact |
+
+## Proxy sign-in
+
+Signing in people whom a trusted reverse proxy names in a header ([Proxy sign-in](administration/proxy-sign-in.md)).
+Off by default. All are also on the administration page (System › Proxy sign-in), as server settings; `Sfe:Locked`
+(`proxySignIn.*`) fixes them. The header is believed only from the proxies named in `Sfe:Security:TrustedProxies`.
+
+| Setting | Notes |
+|---|---|
+| `Sfe:ProxySignIn:Enabled` | `true` signs in the person that a trusted proxy names in the user header (default `false`) |
+| `Sfe:ProxySignIn:UserHeader` | The header with the person's user name (default `Remote-User`; Authentik: `X-authentik-username`) |
+| `Sfe:ProxySignIn:EmailHeader`, `NameHeader` | The headers with the person's e-mail address and full name (`Remote-Email`, `Remote-Name`); empty: none |
+| `Sfe:ProxySignIn:GroupsHeader` | The header that lists the person's groups, separated by commas or `\|` (`Remote-Groups`); empty: SFE doesn't change anyone's groups |
+| `Sfe:ProxySignIn:CreateAccounts` | `true` creates an account the first time the proxy names a person who has none (default `false`: the account must exist with the same name) |
+| `Sfe:ProxySignIn:SignOutAddress` | The proxy's sign-out page, opened after a person signs out of SFE (`https://auth.example.com/logout`); empty: SFE's sign-in page |
 
 ## Libraries on a network share (keep alive)
 

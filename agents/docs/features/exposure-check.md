@@ -40,5 +40,8 @@ Why: audit 2026-12 B1, B2 ([security-audit-2026-12](../development/security-audi
 - **`shares-on`** (notice: the spaces with public links on) and **`shares-without-https`** (warning, links to "Use
   https only…"): `SharesItems`, fed by `SharedSpaces.NamesOnAsync` in `GetExposureAsync`, as WebDAV's two items;
   `shares-on` links to Spaces & accounts › Public link settings ([public-shares](public-shares.md)).
+- **`proxy-sign-in-on`** (notice, the user header), **`proxy-sign-in-no-proxy`** and **`proxy-sign-in-broad`**
+  (warnings): `ProxySignInItems`, fed in `GetExposureAsync` with the server settings and `TrustedPeers`; they link to
+  System › Proxy sign-in ([proxy-sign-in](proxy-sign-in.md)).
 - **Adding an item:** a constant in `ExposureCheck`, its line in `List` (with its level and setting), its sentence in
   `exposure-texts.ts`, the route's description, the user docs' list, a test in `ExposureCheckTests`.
