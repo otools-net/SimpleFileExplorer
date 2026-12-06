@@ -1,0 +1,251 @@
+# WebDAV server (the libraries as a network drive)
+
+Status: **design, not built** (epic step F1.0, 2026-12-06;
+[03-protocols-and-sign-in](../development/feature-epic-2026-12/03-protocols-and-sign-in.md)). Threats and their
+answers: [webdav-server-security](webdav-server-security.md). Code it will build on: `AccessTokens`,
+`AccessTokenAuthentication`, `SignInThrottle`, `CurrentAccess`, `FolderChecks` / `AccessState`
+([folder-access](folder-access.md)), `LibraryBrowser`, `LibraryEndpoints.ServeFile`, `FileOperations`, `FileDeletes`,
+`FileRenames`, `FileJobs` ([move-and-copy](move-and-copy.md)), `PartialItems` ([partial-files](partial-files.md)),
+`Trash` / `PreviousVersions`, `FileContent.OverwriteAsync` ([text-editor](text-editor.md)), `StorageUsageCache`,
+`RequestLimits`, `ExposureCheck`, `TenantRegistry`.
+
+SFE answers WebDAV (RFC 4918 class 1 and 2, RFC 4331 quotas) so that Windows Explorer, macOS Finder, Linux file
+managers, rclone and phone apps mount a space, with the same accounts, rights, folder rules, trash and versions as the
+web app. Clean room: RFC 4918/4331, Microsoft's published WebClient and MS-WDV behaviour, what real clients send;
+no code or test suite of Nextcloud, Seafile, Apache or litmus is read or vendored
+([clean-room](../development/clean-room.md)).
+SFE's own WebDAV *client* ([webdav](webdav.md)) is the first test client.
+
+## 1. Addresses and spaces
+
+- **`/dav/{slug}/{path}`**: one space per prefix, by its slug (unique, fixed once created, already in its links).
+  Spaces are separate indexes and roots; a path naming the space keeps every href stable and makes a MOVE between
+  spaces visible (refused, §3).
+- **`/dav/`** is a read-only collection listing the spaces the caller reaches (a token limited to one space: that
+  one). Clients that mount the server's root see folders named by slug; nothing can be written there (403).
+- No alias such as `/dav/home/`: two names for one file break hrefs, ETags and `Destination`. The token sheet and
+  help pages give the full address of the home folder (`/dav/{slug}/{home}/`) instead (E8).
+- **Not under `/api`**: clients write the address by hand, WebDAV has no versions, and `/api`'s guards (the
+  `X-SFE-Request` header, the cookie, `TenantMiddleware`) do not fit. The SPA has no `dav` route and its routes stay
+  one level deep, so `/dav` never clashes with `MapFallbackToFile`. One endpoint `app.Map("/dav/{**path}")` takes every
+  method and dispatches; it is excluded from OpenAPI (`ExcludeFromDescription`, baseline unchanged), carries
+  `RightMetadata(files.webdav)` and `.FolderScoped(…)` for the route tests, and `.RequireRateLimiting("dav")`.
+- **Virtual directory:** hrefs are `PathBase + /dav/…`. A proxy that strips a prefix without telling makes them
+  wrong, so on `/dav` only, `X-Forwarded-Prefix` from a trusted proxy (`TrustedProxies`, `ForwardLimit`) is put in
+  front; nothing else (cookie paths) changes. Docs give each proxy's line.
+- **Server root:** Windows' WebClient and Office send `OPTIONS /` before using a sub-path. While WebDAV is on in some
+  space, `OPTIONS` on any path outside `/dav` that is not a CORS pre-flight (no `Access-Control-Request-Method`)
+  answers 200 with `DAV: 1, 2` and `MS-Author-Via: DAV`, nothing else. Office's FrontPage probes (`/_vti_bin/*`,
+  `/_vti_inf.html`) answer 404, not the SPA's page.
+- **Space resolution:** from the slug, never from a cookie nor `X-SFE-Tenant`. Unknown slug, disabled space, a space
+  the account doesn't reach, another space than the token's: the same 404. `CurrentAccess` gets a way to be told the
+  space before its first read (as `Reset(guestTenant)`), so `RequireRight`, `FolderChecks` and `FileJobAccess` work
+  unchanged; services come from that space's `TenantHost` (`TenantRegistry`), as public shares do.
+
+## 2. Sign-in: access tokens as passwords
+
+- **Basic, password = an access token** (`sfe_…`), user name = the account's sign-in name (case ignored; another name
+  counts as a wrong token). `Authorization: Bearer sfe_…` is accepted too (rclone's `bearer_token`, scripts).
+- **Never the account's password**: it would skip the second step and turn the account lock into a weapon from any
+  mounted drive. **Never cookies**: on `/dav` the policy scheme (`Sfe`) selects a new `DavAuthentication` scheme
+  whatever the request carries; a browser's session cookie is ignored, so no page can act through it.
+- The token check is shared with `AccessTokenAuthentication` (one `TokenCheck`: parse, throttle per address and
+  lookup, `FindAsync`, account re-read, Local mode administrators only, security warning naming `sfe_<lookup>`), so
+  wrong passwords count exactly like wrong bearers ([access-tokens](access-tokens.md#throttle-and-logs)).
+- 401 carries `WWW-Authenticate: Basic realm="SFE", charset="UTF-8"` (and `Bearer` when one was sent); no body
+  but a sentence, no `Set-Cookie`.
+- **Second step:** tokens skip it (decision D3 of the 2026-12 audit); `RequireSecondStep` applies to sessions, which
+  are the only way to make a token. Said on the help page.
+- **Scopes are the token's rights list:** the token sheet gets two presets, "WebDAV, read only" (`library.browse`,
+  `files.view`, `files.download`, `files.webdav`) and "WebDAV, read and write" (those plus `files.upload`,
+  `files.createFolders`, `files.rename`, `files.move`, `files.copy`, `files.delete`), limited to one space by
+  default. After creation the sheet shows the address, the user name and the token as the password. One token per
+  device: revoking a lost phone's leaves the others.
+- **Windows' WebClient sends Basic only over https** (`BasicAuthLevel` 1 by default). SFE does not offer Digest or
+  NTLM (they would need the password); the help page says https, or `BasicAuthLevel` 2 on a home network.
+- Rate limits per account (`RequestLimits.Caller`, the token counts as its account): `dav` 16 requests at once,
+  queue 500; `dav-listing` (PROPFIND depth 1) 4 at once; `dav-put` 4 at once, queue 32 (as `chunks`).
+
+## 3. Methods
+
+Every request: guards first (§5), then the token, the space, the right `files.webdav`, then the path: decoded once,
+each segment checked (no `/`, `\`, NUL, `.`, `..`, empty), `LibraryPaths.TryResolve` → `ToRelative`, `RealPath`
+for links and 8.3 names, `FolderChecks` (404 for what isn't seen), `Protected` for reads and `ProtectedFromWrites`
+for writes; `.sfe` and names ending `.sfe-partial` / `.sfe-tmp` are 404 to read and 403 to write.
+
+| Method | Does | Rights at the path (folder rules apply) |
+|---|---|---|
+| `OPTIONS` | `DAV: 1, 2` (`1` until F1.3), `MS-Author-Via: DAV`, `Allow` | authenticated |
+| `PROPFIND` | depth 0 or 1, streamed (below) | `library.browse` |
+| `GET` / `HEAD` | the file, ranges, ETag; a folder: a short `text/plain` sentence | `files.view` and `files.download` |
+| `PUT` | streamed into a partial file, then placed (below) | new: `files.upload` at the folder; over: also `files.delete` at the file |
+| `MKCOL` | `FileOperations.CreateFolderAsync`; a body → 415; there → 405; no parent → 409 | `files.createFolders` |
+| `DELETE` | `FileDeletes` to the trash (for good when the space always deletes so) | `files.delete` (`files.deletePermanently`), throughout a folder |
+| `MOVE` | same folder: `FileRenames`; elsewhere: a move job, waited for | `files.rename` / `files.move` as the web app |
+| `COPY` | a copy job (`Depth: infinity` or `0`), waited for | `files.copy` at the target, `files.view` at the source |
+| `PROPPATCH` | times only (below) | as writing the file |
+| `LOCK` / `UNLOCK` | memory locks, F1.3 (below) | `files.upload` at the folder / the lock's account |
+| `POST`, others | 405 | |
+
+- **GET is a download**: a mounted drive copies files out, so `files.download` is needed besides `files.view` (a
+  group that may only view in the browser can't mount). Served with `ServeFile`'s protections: `FilePolicy` sandbox
+  CSP, `nosniff`, safe types, `Content-Disposition: attachment` outside media, so a file opened in a browser at its
+  `/dav` address never runs on the app's origin. Strong ETag `"<size hex>-<mtime ticks hex>"`, `Last-Modified`,
+  `If-Range`, `If-None-Match`; no `no-store` on pictures (clients cache by ETag).
+- **PROPFIND:** a body up to 64 KB (`allprop`, `propname`, `prop` with at most 100 names; empty = `allprop`).
+  `Depth: infinity` → 403 with `<propfind-finite-depth/>`; **no Depth header counts as 1** (RFC says infinity; every
+  client tested lists folders with 1). Depth 1 enumerates the disk (`EnumerateFileSystemInfos`, `LibraryBrowser.ToItem`
+  for each entry) and writes each `<response>` as it comes with an async `XmlWriter`, flushing every 200: memory stays
+  flat for a folder of a million entries, nothing is sorted, nothing read from the index (it may lag the disk). The
+  status line is sent before the body: an error halfway ends the document cleanly with what was written. Folder
+  rules: `ListingFilterOf` (hidden names left out; a path-only folder lists only its `Only` children, no
+  enumeration). **No paging:** no client implements one; huge folders are bounded by streaming and `dav-listing`.
+- Properties: `resourcetype`, `getcontentlength`, `getlastmodified`, `creationdate`, `getetag`, `getcontenttype`
+  (by extension), `displayname`, `supportedlock` and `lockdiscovery` (F1.3), `quota-available-bytes` and
+  `quota-used-bytes` (asked by name only, on folders: the volume from `StorageUsageCache`, free minus
+  `Files:MinimumFreeSpaceMegabytes`; F5 replaces them by the account's quota), `Win32FileAttributes` (hidden and
+  read-only bits from the disk). Unknown names: a 404 `propstat`. Short prefixes (`d:`) and only what was asked: the
+  WebClient refuses answers over `FileAttributesLimitInBytes` (1 MB by default).
+- **Listed:** hidden items always (sync tools must see what they wrote; .NET marks every dot-file hidden on Linux;
+  hiding is not protection, folder rules are), whatever `Sfe:ShowHiddenItems` says. Never listed: `.sfe`, partial
+  and `.sfe-tmp` items, Finder's files while they are discarded (§4).
+- **PUT:** `Content-Length`, or chunked (Finder; `X-Expected-Entity-Length` read when sent). Refused before reading:
+  over `Files:Uploads:MaxFileSizeMegabytes` (413), more than the volume can take above the free-space margin (507),
+  a name `FileNames.Check` refuses or the index can't hold (`IndexPathLength`, 403). Kestrel's body limit lifted for
+  this endpoint (`IHttpMaxRequestBodySizeFeature`); `MinRequestBodyDataRate` kept. The body goes to a free
+  `name.sfe-partial` in the target folder (`CreateNew`, 1 MB buffers, `ItemsBeingWritten` so web tabs show its
+  progress, free space checked as it grows: 507 and the partial removed); a cut-off request removes it. Then:
+  - new name: renamed into place, indexed at once (`IndexFilesAsync`), `Invalidate` (change feed), 201;
+  - over a file: the old content leaves for the trash as a **previous version** (moved, not copied: the new content
+    is complete), the partial takes the name, the index row is refreshed so tags, ratings and favourites stay, 204.
+    One version per token and file per 15 minutes (later saves in the window replace the content without a new
+    version) and none of an empty file (Windows sends a `PUT` of 0 bytes before the content). A space that always
+    deletes for good keeps none and needs `files.deletePermanently`;
+  - `If-Match` (ETag) and `If-None-Match: *` → 412 when not met; a folder there → 405;
+  - `X-OC-MTime` (seconds, sent by rclone and sync apps) sets the date and is answered `X-OC-MTime: accepted`.
+  Concurrent PUTs of one name: the last to finish wins, the other's content becomes a version.
+- **MOVE / COPY:** `Destination` must name this host and port (scheme ignored: proxies end TLS; another host: 502),
+  `/dav/{same slug}/` (another space: 502), go through the path checks above, not into the source itself (403).
+  `Overwrite: F` (or a clash the caller may not replace) → 412; `T` (default) replaces: the item there goes to the trash
+  first, a folder whole (RFC 4918: delete then move; never a merge). A move or copy elsewhere starts a `FileJobs` job
+  with the conflict choice set (never `Ask`), the `JobToken`, and a new **`NewName`** for a single item (jobs keep names
+  today); the request awaits `FileJobs.Completion` and answers 201/204, or 207 naming the items left out. Cut off by the
+  client, the job goes on and shows in the account's operations panel. A folder move that would let someone gain access
+  (`CompareMoveAsync`) is refused (403, the sentence says to move it in the web app, which asks): WebDAV can't confirm,
+  and access is never widened silently.
+- **Save by rename** (gedit and LibreOffice through GVfs, davfs2): a MOVE of a file over a file of the same folder
+  with `Overwrite: T` keeps the target's index row and tags and makes its old content a previous version, as a PUT
+  over it would; otherwise each save would drop the tags.
+- **PROPPATCH:** body up to 64 KB, 50 properties. `getlastmodified` and `Win32LastModifiedTime` set the date (a
+  deliberate exception: RFC calls `getlastmodified` protected, but sync apps set it), `Win32CreationTime` the
+  creation date where the system has one; `Win32LastAccessTime` and `Win32FileAttributes` are answered 200 and
+  ignored (Explorer reports a failed copy otherwise). Any other property: 403 in its `propstat` (no dead properties:
+  nothing stored).
+
+## 4. Locks (F1.3)
+
+- Class 2 in memory, per space (`DavLocks`, a singleton of the space's container): token `urn:uuid:…`, path, depth
+  0 or infinity, exclusive or shared, owner XML kept as text up to 1 KB, account, token id, expiry. A restart
+  forgets them (clients lock again); nothing goes to a database.
+- Timeout: what the client asks, at most `WebDav:LockMinutes` (60); `Infinite` gets that maximum. Refreshed by a
+  `LOCK` with `If` and no body. Expired locks are dropped when met and by a sweep each minute.
+- Caps: 1 000 locks per account, 10 000 per space (503 and a warning beyond). A depth-infinity lock on a folder
+  checks the space's locks below it: O(locks), bounded by the cap.
+- Checked on every WebDAV write (PUT, DELETE, MOVE at source and destination, COPY's destination, MKCOL, PROPPATCH):
+  a lock of the path or a depth-infinity lock above needs its token in `If` from the same account, else 423 with
+  `<lock-token-submitted/>`. A DELETE or MOVE of a folder also meets locks below it.
+- **The web app and jobs ignore WebDAV locks** (advisory for them, as the RFC allows): the file stays changeable in
+  the browser; listing locks in the web app is left for later.
+- `LOCK` on a name not there creates an empty file (RFC 4918 §9.10.4: Office and Windows do it before `PUT`);
+  `UNLOCK` only by the lock's account (another: 403; a space administrator's own "unlock" is left for later).
+- `If` header: parsed with a bounded grammar (8 KB, 20 lists, `Not`, lock tokens and ETags); unparseable → 400.
+
+## 5. Rules kept, settings, modes
+
+- **Guards** as `RequestGuard` for `/api`: 503 while an update waits or before the setup; a Local server answers its
+  own computer only (`LocalVisitor.IsOnThisComputer`) and administrators' tokens only (the shared token check);
+  `SecondStepGuard` and `PasswordChangeGuard` don't apply (no session).
+- **Rights and folder rules** on every request through `CurrentAccess` (account now ∩ token's list), so a right lost,
+  a rule added, an account disabled or a token revoked stops the next request. `Sfe:Rights:Disabled`, the space's
+  **Files read-only** switch and `LinksOutsideLibrary: ReadOnly` refuse writes (403) as in the web app.
+- **New right `files.webdav`** ("Use the space as a network drive"): space scope, `Kind = Read`, `AtFolder` null,
+  not `GuestAllowed`, default groups Administrators and Users, `since` Revision + 1 (open question 1). Without it an
+  administrator could not keep a group off mounted drives except by switching the whole space off.
+- **Setting `WebDav:Enabled`**: library level, server default **false** (server level for the default and a lock,
+  [settings-levels](settings-levels.md)); off, every `/dav` path of that space is 404 and `/dav/` doesn't list it.
+  Needs access tokens on (`Security:AccessTokens:Enabled`): the settings page says so. Both modes (Local: this
+  computer only).
+- Also `WebDav:MacMetadata` (library: `Discard` by default, or `Keep`; open question 3) and `WebDav:LockMinutes`
+  (server, 60, 1 to 1440).
+- **Finder's files** (`._name`, `.DS_Store`): with `Discard`, a PUT answers 201 and writes nothing, PROPFIND and GET
+  don't find them, DELETE answers 204; the library holds no AppleDouble clutter. Finder tags and resource forks are
+  lost (said in the docs). `Keep`: written as any file.
+- **Index and web tabs** stay current: every write goes through the services above, which index at once and call
+  `LibraryBrowser.Invalidate` (change feed `changed`, origin null; the watcher's own-change window keeps it told once).
+- **Scans:** a write meeting `ScanCoordinator.TryBeginOperation`'s refusal waits up to 30 s for the scan, then 503
+  with `Retry-After: 60` (most clients retry; Explorer shows an error).
+- **Undo:** none for WebDAV changes (the web app's undo is per tab); the trash and previous versions are the way back.
+- **Exposure check:** `webdav-on` (notice: spaces with WebDAV on), `webdav-without-https` (warning: on while
+  `RequireHttps` is false: Basic carries the token in clear). The internet checklist and the proxy blocks
+  ([proxy-check](../../tools/proxy-check/README.md)) gain WebDAV lines: no body size limit, request buffering off,
+  every method passed, `X-Forwarded-Prefix` when stripping a prefix.
+- **Logs:** writes at information as `AccessTokenAudit` does for bearers ("PUT /dav/home/Photos/a.jpg answered 201 to
+  ann through access token 7 “Phone”"); PROPPATCH, LOCK, UNLOCK at debug; refusals as security warnings with the
+  lookup only. `AccessTokenAudit` is extended to the Basic scheme. The token's `LastUsed` / `LastUsedFrom` show
+  which device mounts.
+
+## 6. Clients and their needs
+
+| Client | Needs | Test |
+|---|---|---|
+| Windows Explorer (WebClient) | https for Basic; `OPTIONS /`; answers under 1 MB (`FileAttributesLimitInBytes`); files over 50 MB need `FileSizeLimitInBytes` raised; `Win32*` PROPPATCH 200; LOCK before Office saves | by hand on this machine: `net use Z: https://…/dav/<slug>/ /user:<name> <token>`, copy in and out, a 60 MB file, rename, delete; recorded sequences as tests |
+| Office (Windows, macOS) | `MS-Author-Via`, LOCK/UNLOCK, lock-null create, `If` with lock tokens; `/_vti_bin` 404 | by hand: open, save, save as; F1.3 |
+| macOS Finder | `DAV: 1, 2` for read-write (read-only otherwise); chunked PUT; `._*` / `.DS_Store`; quota props; names in NFD (kept as sent: tested, not normalised) | by hand (owner's Mac, or a recorded sequence) |
+| GNOME (GVfs `davs://`), KDE (KIO), davfs2 | depth 1, ETags, save by rename (MOVE over), davfs2's locks and `If-Match` | WSL: `davfs2` mount and `gio` copy in the check tool |
+| rclone | depth 1, `getlastmodified`, `X-OC-MTime` (vendor `owncloud`) or none (`other`), MOVE/COPY | Docker, in `webdav-check`: `lsjson`, `copy`, `sync`, `check` both ways |
+| Infuse, VLC, nPlayer | GET with ranges, `getcontentlength`, depth 1 | `curl` range checks; real phones by hand (F1.4) |
+| KOReader | GET, PUT (statistics and progress files), MKCOL | recorded sequence |
+| FolderSync, PhotoSync, Möbius Sync (E8) | MKCOL on the way, PUT, PROPFIND to skip what is there, dates by `getlastmodified` or PROPPATCH | by hand (E8.1); PhotoSync's PUT/MKCOL sequence as a test |
+
+"Recorded sequences" are SFE's own captures of what a real client sent (method, headers, body), kept as test
+fixtures and replayed against the test server: behaviour, not anyone's code.
+
+## 7. Steps (one session each)
+
+- **F1.1 Read-only and the foundations:** setting, right, `DavAuthentication` (Basic and Bearer) and the shared token
+  check, `/dav` in the scheme selector, guards, slug and path resolution, hrefs (`PathBase`, `X-Forwarded-Prefix`),
+  `CurrentAccess` told the space, OPTIONS (also `/`), PROPFIND depth 0/1 streamed (spaces, folders, files, quota),
+  GET/HEAD, rate limits, refusal logs, exposure items, the token sheet's presets and address. Tests: auth matrix
+  (wrong, revoked, other space, disabled account, Local mode, a cookie alone gets 401), folder-rule matrix (hidden,
+  path-only, read-only), the traversal list of security.md through `/dav`, XML bodies (DTD, entities, depth, size),
+  a folder of 20 000 entries streamed with memory flat, ranges and ETags, `FileStoreContract`'s reads through SFE's
+  own `WebDavProvider` pointed at the test server, `webdav-check` gains `--sfe`: rclone `lsjson`/`copy` from a
+  running SFE.
+- **F1.2 Writes:** PUT (partial, chunked, limits, versions, `If-Match`, `X-OC-MTime`), MKCOL, DELETE, MOVE/COPY
+  (renames, jobs with `NewName` awaited, `Overwrite`, refused gains, save by rename), PROPPATCH, Finder's files,
+  scan waits, audit lines. Tests: the whole `FileStoreContract` through `WebDavProvider`, RFC checks written from RFC
+  4918 (status per case: MKCOL over a file, without parent, with a body; COPY/MOVE onto itself, into itself,
+  `Overwrite: F`; DELETE of a missing name; unknown properties), tags and favourites kept over a PUT and a save by
+  rename, versions and their window, trash and restore, change feed events, folder rules on every write, rclone
+  `sync` + `check` round trip.
+- **F1.3 Locks and client quirks:** `DavLocks`, `If`, lock-null, caps and sweep, `DAV: 1, 2`. Tests: lock, refresh,
+  expiry, shared vs exclusive, 423 without the token, another account's token, depth infinity above and below, caps;
+  recorded sequences of Windows, Finder, Office, davfs2 and KOReader replayed; `net use` and davfs2 by hand.
+- **F1.4 Docs and help pages:** `docs/user-guide/network-drive.md` per client (Windows: https, the 50 MB and 1 MB
+  limits, `BasicAuthLevel`; macOS; Linux; rclone; Infuse, VLC, nPlayer, KOReader, FolderSync, PhotoSync) with
+  screenshots; administration page (setting, right, proxies); proxy-check configurations with WebDAV and the check
+  run; the next security audit's line. E8.1 follows on these pages.
+
+## 8. Open questions for the owner
+
+1. Who gets `files.webdav`? **Recommended:** Administrators and Users by default (the space's switch, off, is the
+   deliberate step); Guests never.
+2. Accept the account's password instead of a token for accounts without a second step? **Recommended:** no, tokens
+   only (one per device, revocable, its own throttle, no account lock from a drive with an old password).
+3. Finder's `._*` and `.DS_Store`: **recommended** `Discard` by default (a clean library for every other client);
+   `Keep` for households that want Finder tags. To confirm with a real Mac in F1.3: if Finder fails on a discarded
+   `._` file, they are kept in memory for the session instead.
+4. Hidden items through WebDAV: **recommended** always listed (sync apps loop otherwise), whatever
+   `Sfe:ShowHiddenItems` says for the web app.
+5. A folder moved through WebDAV into a place where others would see it: **recommended** refused (do it in the web
+   app, which asks); alternatives were moving with pinned access (`keepAccess`, silent new rules) or moving anyway.

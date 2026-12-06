@@ -15,6 +15,8 @@ Access, accounts, server:
 | [access-tokens](access-tokens.md) | personal access tokens (`Bearer`) | `AccessTokens`, `AccessTokenAuthentication`, `app/tokens/` |
 | [public-shares](public-shares.md) | links for people without an account (design, not built) | `ShareLinkStore`, `FileLinkEndpoints`, `FolderChecks` |
 | [public-shares-security](public-shares-security.md) | public shares' threats and answers (design) | `SecurityHeaders`, `RequestLimits`, `SignInThrottle` |
+| [webdav-server](webdav-server.md) | the spaces as a network drive over WebDAV (design, not built) | `AccessTokens`, `FolderChecks`, `FileJobs` |
+| [webdav-server-security](webdav-server-security.md) | the WebDAV server's threats and answers (design) | `SignInThrottle`, `ServeFile`, `RequestLimits` |
 | [mail](mail.md) | sending e-mail, password resets by e-mail | `Core/Mail/`, `MailResets`, `PasswordResetEndpoints` |
 | [setup](setup.md) | setup code, first administrator | `SetupService`, `GeneratedSetupCode` |
 | [local-start](local-start.md) | browser at start, command line, setup link, fast sign-in | `BrowserLauncher`, `CommandLine`, `LocalVisitor` |
