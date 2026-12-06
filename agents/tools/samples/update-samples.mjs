@@ -2,6 +2,7 @@
 //   library/  the docs screenshots' sample library, made by agents/tools/docs-screenshots/make-media.mjs
 //   media/    the backend tests' media, made by ffmpeg from tests/samples/media.json
 //   archives/ the backend tests' 7z archives, made by agents/tools/samples/make-archives.mjs with 7-Zip
+//   photos/   pictures and a video with known photo details, made by agents/tools/samples/make-photos.mjs from media/
 //
 //   node agents/tools/samples/update-samples.mjs [--ffmpeg <path>] [--sevenzip <path>] [--force <prefix>]... [--check]
 //
@@ -20,7 +21,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-    archivesFolder, archivesHash, argsHash, generatorHash, libraryFolder, listFiles, lockFile, mediaFolder, readLock, readManifest, repo, unstableExtensions,
+    archivesFolder, archivesHash, argsHash, generatorHash, libraryFolder, listFiles, lockFile, mediaFolder, photosFolder, photosGenerator, photosHash,
+    readLock, readManifest, repo, unstableExtensions,
 } from './samples.mjs';
 
 const args = process.argv.slice(2);
@@ -49,7 +51,7 @@ function onPath(program) {
 
 const isForced = relative => forced.some(prefix => relative === prefix || relative.startsWith(prefix.endsWith('/') ? prefix : prefix + '/'));
 const lock = readLock();
-const next = { library: { ...lock.library }, archives: { ...lock.archives }, media: {} };
+const next = { library: { ...lock.library }, archives: { ...lock.archives }, media: {}, photos: { ...lock.photos } };
 const report = [];
 
 // ---------- The sample library ----------
@@ -152,6 +154,35 @@ for (const relative of listFiles(mediaFolder).filter(name => !names.has(name))) 
     report.push(`media: ${check ? 'not in media.json' : 'deleted'} ${relative}`);
     if (!check)
         fs.rmSync(path.join(mediaFolder, relative));
+}
+
+// ---------- The photo details samples (after the media they are made from) ----------
+
+const photos = photosHash();
+const photosForced = forced.some(prefix => prefix === 'photos' || prefix.startsWith('photos/'));
+if (lock.photos?.generator !== photos || photosForced || !fs.existsSync(photosFolder)) {
+    if (check) {
+        report.push(`photos: ${lock.photos?.generator === photos ? 'forced' : 'make-photos.mjs or its media changed'}: make them again`);
+    } else {
+        const fresh = fs.mkdtempSync(path.join(os.tmpdir(), 'sfe-photos-'));
+        console.log('making the photo details samples (make-photos.mjs)…');
+        execFileSync(process.execPath, [photosGenerator, fresh, mediaFolder], { stdio: 'inherit' });
+        const before = new Set(listFiles(photosFolder));
+        for (const relative of listFiles(fresh)) {
+            const target = path.join(photosFolder, relative);
+            if (!before.has(relative) || !fs.readFileSync(path.join(fresh, relative)).equals(fs.readFileSync(target))) {
+                copy(path.join(fresh, relative), target);
+                report.push(`photos: ${before.has(relative) ? 'replaced' : 'added'} ${relative}`);
+            }
+            before.delete(relative);
+        }
+        for (const relative of before) {
+            fs.rmSync(path.join(photosFolder, relative));
+            report.push(`photos: deleted ${relative} (no longer made)`);
+        }
+        fs.rmSync(fresh, { recursive: true, force: true });
+        next.photos.generator = photos;
+    }
 }
 
 if (check) {

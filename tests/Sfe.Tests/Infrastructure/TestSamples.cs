@@ -48,6 +48,29 @@ public static class TestSamples
     }
 
     /// <summary>
+    /// The pictures and videos with known photo details, made by <c>agents/tools/samples/make-photos.mjs</c>.
+    /// </summary>
+    public static string PhotosFolder { get; } = Path.GetFullPath(Path.Combine(Folder, "..", "photos"));
+
+    /// <summary>A photo details sample's path in the repository (read in place).</summary>
+    public static string PhotoOf(string name)
+    {
+        var path = Path.Combine(PhotosFolder, name);
+        if (!File.Exists(path))
+            Assert.Fail($"No photo sample {name}: make it in make-photos.mjs and run update-samples.mjs.");
+        return path;
+    }
+
+    /// <summary>Copies a photo details sample to <paramref name="destination"/>, dated now.</summary>
+    public static string CopyPhotoTo(string name, string destination)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+        File.Copy(PhotoOf(name), destination, overwrite: true);
+        File.SetLastWriteTimeUtc(destination, DateTime.UtcNow);
+        return destination;
+    }
+
+    /// <summary>
     /// A file taken from another project's tests (<c>tests/samples/third-party/</c>, its README: source, commit,
     /// licence), as <c>project/file</c>; read in place.
     /// </summary>

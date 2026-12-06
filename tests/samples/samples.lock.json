@@ -20,6 +20,12 @@
     "life-20s.mp4": "69062557828810d8",
     "mandelbrot-20s-small.mp4": "84402cb400837b63",
     "testsrc-4s-mpeg4-pcm.avi": "2a4ec6ed479cefd5",
-    "testsrc-4s-noise-h264-aac.mp4": "d8e14145d0e2ebcc"
+    "testsrc-4s-noise-h264-aac.mp4": "d8e14145d0e2ebcc",
+    "testsrc-160x120.jpg": "f9fe60b0388cce4d",
+    "testsrc-1s-keys.mov": "2cea5b28c7046e65",
+    "testsrc-1s-created.mov": "3da126cc1986dd46"
+  },
+  "photos": {
+    "generator": "cc783da6fb7bfe70"
   }
 }

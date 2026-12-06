@@ -11,6 +11,7 @@ export const samples = path.join(repo, 'tests/samples');
 export const libraryFolder = path.join(samples, 'library');
 export const mediaFolder = path.join(samples, 'media');
 export const archivesFolder = path.join(samples, 'archives');
+export const photosFolder = path.join(samples, 'photos');
 export const manifestFile = path.join(samples, 'media.json');
 export const lockFile = path.join(samples, 'samples.lock.json');
 
@@ -20,6 +21,12 @@ export const libraryGenerators = ['make-media.mjs', 'make-epub.mjs', 'make-pdf.m
 
 /** The script that makes the tests' archives (7z by 7-Zip). */
 export const archivesGenerator = path.join(repo, 'agents/tools/samples/make-archives.mjs');
+
+/** The script that makes the photo details samples from two media of media.json. */
+export const photosGenerator = path.join(repo, 'agents/tools/samples/make-photos.mjs');
+
+/** The media make-photos.mjs starts from. */
+export const photosInputs = ['testsrc-160x120.jpg', 'testsrc-1s-keys.mov'];
 
 /** Video files differ at each encoding (libvpx, libx264 threads): kept as they are unless forced. */
 export const unstableExtensions = new Set(['.webm', '.mp4', '.mkv', '.avi', '.mov']);
@@ -34,6 +41,15 @@ export function generatorHash() {
 /** A fingerprint of the archives' generator. */
 export function archivesHash() {
     return sha(fs.readFileSync(archivesGenerator, 'utf8').replace(/\r\n/g, '\n'));
+}
+
+/** A fingerprint of the photo samples' generator and of its inputs (bytes: the video is kept unless forced). */
+export function photosHash() {
+    const inputs = photosInputs.map(name => {
+        const file = path.join(mediaFolder, name);
+        return fs.existsSync(file) ? sha(fs.readFileSync(file)) : 'missing';
+    });
+    return sha([fs.readFileSync(photosGenerator, 'utf8').replace(/\r\n/g, '\n'), ...inputs].join('\0'));
 }
 
 /** A fingerprint of how a test medium is made. */

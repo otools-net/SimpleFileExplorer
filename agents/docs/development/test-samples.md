@@ -10,6 +10,11 @@ Code: `tests/samples/` (`library/`, `media/`, `media.json`, `samples.lock.json`,
   `archives/` (made by `agents/tools/samples/make-archives.mjs` with 7-Zip; `--sevenzip <path>`, else found on the
   PATH or in `C:/Program Files/7-Zip`; `TestSamples.ArchiveOf`). ffmpeg is asked for only when what it makes is out
   of date.
+- Pictures and videos with known photo details (EXIF, GPS, XMP, IPTC, QuickTime keys) go in `photos/`, made by
+  `agents/tools/samples/make-photos.mjs` from the specifications (no exiftool) out of two media of `media.json`; the lock's
+  `photos.generator` covers the script and those two files' bytes (`TestSamples.PhotoOf`, `CopyPhotoTo`). ffmpeg can't
+  write EXIF, and writes QuickTime keys in `moov/udta/meta`, where MetadataExtractor doesn't look: the script moves
+  them to `moov/meta`.
 - `openapi/v1.json` is the baseline of the API's compatibility net, written by the test that reads it (its command
   in [api-versioning](api-versioning.md#the-compatibility-net)), never by `update-samples.mjs`.
 - Files no tool here can make (RAR) come from another project's tests, unchanged, in `tests/samples/third-party/<project>/`
