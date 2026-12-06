@@ -60,6 +60,30 @@ public static class EpubEndpoints
         if (state.Check(paths, canonical, Rights.ViewFiles) is var verdict and not PathVerdict.Allowed)
             return verdict == PathVerdict.NotFound ? TypedResults.NotFound() : TypedResults.Forbid();
 
+        try
+        {
+            return await ServeEntryAsync(context, full, entry) is { } served ? served : TypedResults.NotFound();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return CantRead();
+        }
+    }
+
+    /// <summary>500: the book is there but can't be read now.</summary>
+    internal static ProblemHttpResult CantRead() =>
+        TypedResults.Problem(
+            "The book can't be read now (in use, or the server may not read it).",
+            statusCode: StatusCodes.Status500InternalServerError
+        );
+
+    /// <summary>
+    /// The file <paramref name="entry"/> of the book at <paramref name="full"/> (checked by the caller), sandboxed as
+    /// the library's files are; null when the book isn't a zip or has no such file. Throws
+    /// <see cref="IOException"/> or <see cref="UnauthorizedAccessException"/> when the book can't be read.
+    /// </summary>
+    internal static async Task<FileStreamHttpResult?> ServeEntryAsync(HttpContext context, string full, string? entry)
+    {
         ZipArchive archive;
         try
         {
@@ -67,19 +91,12 @@ public static class EpubEndpoints
         }
         catch (InvalidDataException)
         {
-            return TypedResults.NotFound();
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return TypedResults.Problem(
-                "The book can't be read now (in use, or the server may not read it).",
-                statusCode: StatusCodes.Status500InternalServerError
-            );
+            return null;
         }
         if (EpubEntries.Find(archive, entry ?? string.Empty) is not { } found)
         {
             archive.Dispose();
-            return TypedResults.NotFound();
+            return null;
         }
         context.Response.RegisterForDispose(archive);
 

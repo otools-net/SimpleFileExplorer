@@ -2,6 +2,7 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiError, toApiError } from '../core/api/api-error';
+import { pathToken } from '../core/paths';
 import { SharedItemPage, SharedOpened, SharedSummary } from './share.models';
 
 /** The base of the guests' routes; relative, so the page also works under a virtual directory. */
@@ -44,6 +45,14 @@ export class SharedApi {
         const query = new URLSearchParams({ path });
         if (download) query.set('download', 'true');
         return `${SHARED_BASE}${id}/raw?${query}`;
+    }
+
+    /**
+     * The folder of an EPUB book's files (`shared/{id}/epub/{book}/`): its path in base64url as one segment, so that
+     * the links inside the book resolve under it; `-` for the book of a share of one file (its path is empty).
+     */
+    book(id: number, path: string): string {
+        return `${SHARED_BASE}${id}/epub/${path ? pathToken(path) : '-'}/`;
     }
 
     thumbnail(id: number, path: string): string {

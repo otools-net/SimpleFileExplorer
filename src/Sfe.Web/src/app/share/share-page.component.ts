@@ -64,6 +64,8 @@ export class SharePageComponent {
         api: this.api,
         id: () => this.share()?.id ?? 0,
         canDownload: () => this.canDownload(),
+        pass: () => this.session.pass(),
+        renewed: (pass) => this.session.renewed(pass),
     };
     /** What the share lists: its one file, or the files of the folder shown. */
     protected readonly listed = computed((): SharedItem[] => {
@@ -73,8 +75,7 @@ export class SharePageComponent {
     });
     protected readonly folders = computed(() => (this.share()?.kind === 'file' ? [] : this.folder.folders()));
     protected readonly listedItems = computed(() => this.listed().map(libraryItemOf));
-    protected readonly viewable = (item: SharedItem): boolean =>
-        guestFormatOf(libraryItemOf(item), Boolean(this.share()?.allowDownload)) !== null;
+    protected readonly viewable = (item: SharedItem): boolean => guestFormatOf(libraryItemOf(item)) !== null;
     /** The line under the title about downloads: view only, none left, or how many are left. */
     protected readonly downloadNote = computed(() => {
         const share = this.share();

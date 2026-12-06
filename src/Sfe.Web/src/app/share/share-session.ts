@@ -13,6 +13,9 @@ export type ShareState = 'opening' | 'password' | 'ready' | 'gone' | 'busy' | 'e
 /** Why the password is asked: the first time, after a wrong one, or again once the pass ended. */
 export type PasswordReason = 'first' | 'wrong' | 'again';
 
+/** How long after a check found the pass working a file failing to load is taken as one the browser can't show. */
+const PASS_CHECK_MS = 10_000;
+
 /**
  * A guest's visit to a share: opens it with the token of the link (kept in memory and in the address's fragment
  * only), asks its password when needed, and opens it again when its pass ends (after 12 hours the routes answer 404):
@@ -24,6 +27,13 @@ export class ShareSession {
     readonly passwordReason = signal<PasswordReason>('first');
     /** A password is being checked. */
     readonly checking = signal(false);
+
+    /** How many times the link opened in this page: each opening gives a new pass. */
+    private opened = 0;
+    /** The check of the pass under way, after a file failed to load. */
+    private passCheck: Promise<void> | null = null;
+    /** When a check last found the pass working: files failing just after are files the browser can't show. */
+    private passWorkedAt = Number.NEGATIVE_INFINITY;
 
     constructor(
         private readonly api: SharedApi,
@@ -79,6 +89,31 @@ export class ShareSession {
         }
     }
 
+    /** The pass the page holds now (`SharedFiles.pass`). */
+    pass(): number {
+        return this.opened;
+    }
+
+    /**
+     * A picture, video or sound asked with `pass` failed to load (an image or a player tells no status): whether the
+     * pass ended and the link opened again since, checked by reading the summary (`call` opens the link again on a
+     * 404). One check at a time; none again for a while once one found the pass working.
+     */
+    async renewed(pass: number): Promise<boolean> {
+        if (pass === this.opened) {
+            if (!this.passCheck && Date.now() - this.passWorkedAt < PASS_CHECK_MS) return false;
+            this.passCheck ??= this.checkPass().finally(() => (this.passCheck = null));
+            await this.passCheck;
+        }
+        return pass !== this.opened && this.state() === 'ready';
+    }
+
+    private async checkPass(): Promise<void> {
+        const before = this.opened;
+        await this.refresh();
+        if (this.opened === before) this.passWorkedAt = Date.now();
+    }
+
     /** Opens the link with `password`; sets the state from the answer. */
     private async open(password: string | null): Promise<void> {
         try {
@@ -88,6 +123,7 @@ export class ShareSession {
                 return;
             }
             this.share.set(opened.share);
+            this.opened++;
             this.state.set('ready');
         } catch (error) {
             if (error instanceof ApiError && error.type === 'wrong-password') {

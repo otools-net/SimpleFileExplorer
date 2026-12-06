@@ -9853,7 +9853,7 @@
           "Public shares for guests"
         ],
         "summary": "Streams a file of the share.",
-        "description": "Range requests are supported (seeking in media). Every file is sandboxed, and a type a browser could run is\nalways downloaded. `download=true` asks the browser to save it: it needs a share that allows downloads, and\ncounts towards its download limit (410 `download-limit` once reached; viewing goes on). Without downloads,\nonly what a browser shows by itself (pictures, videos, audio, plain text) is answered (403 `downloads-off`).",
+        "description": "Range requests are supported (seeking in media). Every file is sandboxed, and a type a browser could run is\nalways sent as an attachment (the guest page still reads documents such as PDF or Markdown to show them).\nReading a file to show it works whatever the share's options, and never counts as a download.\n`download=true` asks the browser to save it: it needs a share that allows downloads (403 `downloads-off`),\nand counts towards its download limit (410 `download-limit` once reached; viewing goes on).",
         "operationId": "GetPublicShareFile",
         "parameters": [
           {
@@ -9954,6 +9954,54 @@
           {
             "name": "path",
             "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-sfe-rights": [
+          [
+            "files.share"
+          ]
+        ]
+      }
+    },
+    "/api/v1/shared/{id}/epub/{book}/{entry}": {
+      "get": {
+        "tags": [
+          "Public shares for guests"
+        ],
+        "summary": "A file inside an EPUB book of the share (a chapter, a style, a picture, a font).",
+        "description": "As `files/epub` for a book of the share. `book` is the book's `path` in the share (as `raw` takes it), UTF-8\nin base64url, or `-` for the book of a share of one file. `entry` is the file's name in the\nbook's zip (any case when it isn't found as written); 404 for one that isn't there, a folder, or one larger\nthan 64 MB. Sandboxed as the share's files are; reading a book\nnever counts as a download.",
+        "operationId": "GetPublicShareEpubEntry",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "book",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entry",
+            "in": "path",
+            "required": true,
             "schema": {
               "type": "string"
             }

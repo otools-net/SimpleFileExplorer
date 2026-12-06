@@ -48,7 +48,7 @@
         (touchend)="onTouchEnd($event)"
         (wheel)="onWheel($event)"
     >
-        @for (item of shownItem(); track item.path) {
+        @for (item of shownItem(); track item) {
             @if (unsupported()) {
                 <div class="viewer-message">
                     <p>{{ downloadUrl() ? texts.noPreviewDownload() : texts.cannotPlay() }}</p>

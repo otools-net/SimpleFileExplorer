@@ -19,6 +19,11 @@ export interface FileSource {
     /** The address saving it, or null. */
     download(item: LibraryItem): string | null;
     /**
+     * The absolute address of an EPUB book's folder, whose files the reader loads one by one (ends with `/`); the
+     * library's (`files/epub/…`) when not given.
+     */
+    book?(item: LibraryItem): string;
+    /**
      * Where a document's relative links and pictures lead, when not into the library: `path` is the document's own
      * path among its neighbours (its archive's folders), null when unknown (they are text then).
      */

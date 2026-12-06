@@ -49,6 +49,7 @@ public sealed class AnonymousRouteTests
         ["GET /api/v1/shared/{id:long}/raw"] = "a public share's file: its pass cookie",
         ["GET /api/v1/shared/{id:long}/thumbnail"] = "a public share's previews: its pass cookie",
         ["GET /api/v1/shared/{id:long}/zip"] = "a public share's zip: its pass cookie",
+        ["GET /api/v1/shared/{id:long}/epub/{book}/{**entry}"] = "a public share's book, read: its pass cookie",
         ["GET /api/v1/setup/"] = "the setup page; hosting only while the setup is open",
         ["POST /api/v1/setup/"] = "the first administrator: the setup code, or the setup link from this computer",
     };

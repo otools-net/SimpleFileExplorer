@@ -1,6 +1,6 @@
 # Public shares (links for people without an account)
 
-Status: **being built**: A1.1 (data and owner API), A1.2 (guests' routes) and A1.3 (guest page) done 2026-12-06, A1.4–A1.5
+Status: **being built**: A1.1 (data and owner API), A1.2 (guests' routes), A1.3 (guest page) and A1.3b (preview) done 2026-12-06, A1.4–A1.5
 to come
 ([02-sharing](../development/feature-epic-2026-12/02-sharing.md)); what was built and where it bent: "Built" below. Threats and their answers:
 [public-shares-security](public-shares-security.md). Code it will build on: `ShareLink` / `ShareLinkStore` and
@@ -105,6 +105,7 @@ takes the tenant from the row (as `files/shared` through `TenantRegistry`), not 
 | `GET shared/{id}` | the share's summary (target name, counts, options) | pass |
 | `GET shared/{id}/items?path=&from=` | one page (≤ 200) of a folder (the `LibraryBrowser` snapshot, owner's `ListingFilter`) or of the items (by `Position`) | pass |
 | `GET shared/{id}/raw?path=&download=` | `LibraryEndpoints.ServeFile`: ranges, sandbox CSP, attachment outside media; `.NeverRunByPages()` | pass, `media` per address and per share |
+| `GET shared/{id}/epub/{book}/{**entry}` | a book's files as `files/epub` (`EpubEndpoints.ServeEntryAsync`); `book` = base64url of the guest path, `-` for a file share | pass, `media` |
 | `GET shared/{id}/thumbnail?path=` | `ThumbnailService` of the space | `media` |
 | `GET shared/{id}/zip?path=` | `Archives.Plan` + `WriteAsync` streamed, with an `IArchiveAccess` over the owner narrowed to the share | 2 per address, 4 per share at once |
 
@@ -273,11 +274,11 @@ DownloadLimit`); `Api/Endpoints/Sharing/` `SharedEndpoints` (+ `.Files`, `.Zip`)
 - **Problems:** 404 `share-gone` (one sentence for unknown, ended, expired, paused, hidden, outside), 403
   `wrong-password`, 403 `downloads-off`, 410 `download-limit`, 429 (throttled, busy). Shares never answer 401/403 for
   the visitor's own session.
-- **Downloads counted:** raw with `download=true`, or a type that is only downloaded (PDF…), when the answer holds
-  the file's first byte (no `Range`, a range from 0, a suffix as long as the file, several ranges: ASP.NET serves
+- **Downloads counted:** raw with `download=true` (since A1.3b; A1.2 also counted types served as attachments, PDF…),
+  when the answer holds the file's first byte (no `Range`, a range from 0, a suffix as long as the file, several ranges: ASP.NET serves
   those whole); each zip. A single later range (a download resumed) doesn't count, but is refused (410) once the
-  limit is reached. Without `AllowDownload` such requests are 403; inline types (pictures, video, audio, plain text)
-  still play and never count.
+  limit is reached. Without `AllowDownload` such requests are 403; reading without `download` always works and never
+  counts.
 - **Limits:** `share-open` 30 a minute per address; `share-media` 8 at once per address (500 queued) on raw and
   thumbnails, plus 24 at once per share (`ShareGates`, 30 s wait, then 429); zips 2 per address and 4 per share at
   once (refused at once). Wrong tokens: `SignInThrottle` per lookup and address-wide once per new lookup (×4), as
@@ -315,10 +316,7 @@ palette, sheet (and its prefetch) and `NewSignInNotices` off. Tests: `app/share/
 (every phone; `@smoke` checks the requests). Screenshots: `run.mjs` scene `share-page` (a second app in External mode
 on a copy of the database). User docs: `docs/user-guide/sharing.md`.
 
-- **Formats for guests** (`guestFormatOf`): pictures, video and audio always (served inline, never counted); text,
-  Markdown, JSON, CSV and PDF only when the share allows downloads, since A1.2 answers every type that isn't inline
-  as a download (403 without downloads, and each reading counts); `.txt` always (`text/plain`). EPUB, archives,
-  Flash and subtitles: none (they read the library's routes; EPUB would need a `shared/{id}/epub/…` route).
+- **Formats for guests** (`guestFormatOf`): see "Built (A1.3b)" (A1.3 showed documents only with downloads on).
 - `PdfViewComponent` waits for the configuration only for a library file (`fileSource.library`): the guest page
   never loads it. The format views still inject `ConfigService`/`Api`, unloaded here: nothing they call at load.
 - Seams for A1.4: the link is `share#<token>` relative to the app; the page needs no other route. The download count
@@ -328,3 +326,28 @@ on a copy of the database). User docs: `docs/user-guide/sharing.md`.
   shares made by an `admin` request context after `PATCH settings shares.enabled`. Tiles are tapped with
   `tapWhenSettled` (WebKit sent the tap after the scroll elsewhere).
 - Bundle: first download +0.7 kB (the route and the root's check); the page's chunk ~34 kB, `share.css` 2 kB.
+
+## Built (A1.3b)
+
+Code: `SharedEndpoints.Files` (`RawAsync`: `downloads = download`), `SharedEndpoints.Epub` (`GetPublicShareEpubEntry`,
+`ShareOwnBook = "-"`), `EpubEndpoints.ServeEntryAsync` / `CantRead` (shared with the library's route); client
+`share-file-source.ts` (`GUEST_FORMATS`, `book`, `readBytes`), `FileSource.book?` (`formats/file-source.ts`, read by
+`EpubViewComponent`, also its download link now), `SharedApi.book`, `ShareSession.pass` / `renewed`,
+`ShareThumbDirective` (`[sfeShareThumb]="files"`), `ShareViewerComponent.loadFailed`. Tests: `SharedPreviewTests`.
+
+- **Preview whatever the options:** raw without `download` serves every type to guests (the page reads documents by
+  `fetch`, which ignores `Content-Disposition`); a type outside `OpensInline` keeps the attachment, the sandbox CSP,
+  `nosniff` and `NeverRunByPages`, as the library's raw. Only `download=true` needs `AllowDownload` and the owner's
+  `files.download`, and counts. A navigation to raw (no `download`) of a PDF saves it uncounted: not copy protection,
+  as videos already were.
+- **Formats for guests:** pictures, video, audio, text, prose, Markdown, JSON, CSV, PDF, EPUB; never archives,
+  Flash, subtitles (library routes; download only).
+- **EPUB:** `shared/{id}/epub/{book}/{**entry}` under the pass cookie's path; `book` is the guest path in base64url
+  (`pathToken`), `-` for a share of one file (its path is empty; `.` would be removed by URL resolution). Same
+  checks as raw (`Resolve`), `.epub` only, `media` limit and the share's gate, `NeverRunByPagesButStyled`; never
+  counted. The reading place is kept under the guest path (`sfe.epub.places`).
+- **Pass ending for media:** an `<img>` or player tells no status, so a failure asks `ShareSession.renewed(pass)`:
+  the summary is read through `call` (a 404 opens the link again). One check at a time; none for 10 s after one found
+  the pass working (thumbnails missing for good don't each read the summary); a file asked with an older pass than
+  the current one is just asked again. Each element retries once: the viewer re-creates it (`attempt`, `track item`
+  on a copy), a thumbnail sets its `src` again. Texts read by `readBytes` retry once the same way.

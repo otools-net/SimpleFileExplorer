@@ -106,7 +106,7 @@ public sealed class SharedRouteTests : SharedTestBase
     }
 
     [TestMethod]
-    public async Task WithoutDownloadsGuestsOnlyViewWhatABrowserShows()
+    public async Task WithoutDownloadsGuestsViewButNeverDownload()
     {
         var factory = Factory();
         var shares = await AdminSharesAsync(factory);
@@ -126,7 +126,7 @@ public sealed class SharedRouteTests : SharedTestBase
         Assert.AreEqual(HttpStatusCode.OK, view);
         Assert.AreEqual(HttpStatusCode.Forbidden, download.StatusCode);
         StringAssert.Contains(await guest.TextAsync(download), "downloads-off");
-        Assert.AreEqual(HttpStatusCode.Forbidden, pdf, "A file the browser would only download");
+        Assert.AreEqual(HttpStatusCode.OK, pdf, "A document read to be shown");
         Assert.AreEqual(HttpStatusCode.Forbidden, zip);
         Assert.IsFalse(summary.AllowDownload);
         Assert.AreEqual(0, (await RowAsync(factory, made.Id)).DownloadCount);

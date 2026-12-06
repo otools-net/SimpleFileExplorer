@@ -19,8 +19,8 @@ again. After too many wrong passwords, your network has to wait a few minutes be
 
 ![The page that asks for the password of a link](../images/share-password.png)
 
-The page keeps the link open for 12 hours. After that time, it opens the link again by itself. If the link has a
-password, the page asks for it again.
+The page keeps the link open for 12 hours. After that time, it opens the link again by itself, for example when a
+picture or a video doesn't load any more. If the link has a password, the page asks for it again.
 
 ### The shared files
 
@@ -34,10 +34,11 @@ The page shows the title of the share and the files that it gives:
 The two buttons at the top right show the files as tiles with their pictures, or as a list with their sizes and
 dates. The browser remembers your choice.
 
-Click a picture, a video, an audio file or a text file to see it full screen. The arrows, a swipe on a phone or the
-mouse wheel show the previous or the next file, and **Esc** or **×** closes the viewer. You can see a picture at its
-actual size with a click or with two fingers, as in [the viewer](viewer.md). Files that the page can't show, such as
-EPUB books and archives, can only be downloaded.
+Click a picture, a video, an audio file, a text file or a document to see it full screen. The page shows PDF files,
+Markdown files, tables (CSV), JSON files and EPUB books, as the [text viewer](text-files.md) does. The arrows, a swipe
+on a phone or the mouse wheel show the previous or the next file, and **Esc** or **×** closes the viewer. You can see
+a picture at its actual size with a click or with two fingers, as in [the viewer](viewer.md). The page can't show
+archives, Flash files and subtitle files, so you can only download them, if the owner allows downloads.
 
 ![A shared folder on a phone](../images/share-page-phone.png)
 
@@ -50,12 +51,11 @@ The owner of the link decides whether you may download the files:
   bottom of the screen while you scroll.
 - If the owner set a limit, the page says how many downloads the link still allows. When the limit is reached, you
   can still view the files, but you can't download them any more.
-- If downloads are not allowed, the page says so, and you can only view the files. Documents such as PDF files,
-  Markdown files and tables reach the browser as downloads, so the page can't show them then. A plain text file
-  still shows.
+- If downloads are not allowed, the page says so, and you can only view the files. The viewer still shows every
+  file that it can show, documents and books too.
 
-Each download counts towards the limit, and so does each time that you open a document such as a PDF file in the
-viewer, because the browser has to download it to show it. Pictures, videos, audio and plain text files don't count.
+Only a download counts towards the limit: a file saved with a download button, or a zip file saved with
+**Download all**. Opening a file in the viewer doesn't count, whatever kind of file it is.
 
 ### When the link doesn't work
 

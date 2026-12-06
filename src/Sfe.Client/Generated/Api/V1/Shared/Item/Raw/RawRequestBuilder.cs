@@ -33,7 +33,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Raw
         {
         }
         /// <summary>
-        /// Range requests are supported (seeking in media). Every file is sandboxed, and a type a browser could run isalways downloaded. `download=true` asks the browser to save it: it needs a share that allows downloads, andcounts towards its download limit (410 `download-limit` once reached; viewing goes on). Without downloads,only what a browser shows by itself (pictures, videos, audio, plain text) is answered (403 `downloads-off`).
+        /// Range requests are supported (seeking in media). Every file is sandboxed, and a type a browser could run isalways sent as an attachment (the guest page still reads documents such as PDF or Markdown to show them).Reading a file to show it works whatever the share&apos;s options, and never counts as a download.`download=true` asks the browser to save it: it needs a share that allows downloads (403 `downloads-off`),and counts towards its download limit (410 `download-limit` once reached; viewing goes on).
         /// </summary>
         /// <returns>A <see cref="Stream"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -51,7 +51,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Raw
             return await RequestAdapter.SendPrimitiveAsync<Stream>(requestInfo, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Range requests are supported (seeking in media). Every file is sandboxed, and a type a browser could run isalways downloaded. `download=true` asks the browser to save it: it needs a share that allows downloads, andcounts towards its download limit (410 `download-limit` once reached; viewing goes on). Without downloads,only what a browser shows by itself (pictures, videos, audio, plain text) is answered (403 `downloads-off`).
+        /// Range requests are supported (seeking in media). Every file is sandboxed, and a type a browser could run isalways sent as an attachment (the guest page still reads documents such as PDF or Markdown to show them).Reading a file to show it works whatever the share&apos;s options, and never counts as a download.`download=true` asks the browser to save it: it needs a share that allows downloads (403 `downloads-off`),and counts towards its download limit (410 `download-limit` once reached; viewing goes on).
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -78,7 +78,7 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Raw
             return new global::Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Raw.RawRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Range requests are supported (seeking in media). Every file is sandboxed, and a type a browser could run isalways downloaded. `download=true` asks the browser to save it: it needs a share that allows downloads, andcounts towards its download limit (410 `download-limit` once reached; viewing goes on). Without downloads,only what a browser shows by itself (pictures, videos, audio, plain text) is answered (403 `downloads-off`).
+        /// Range requests are supported (seeking in media). Every file is sandboxed, and a type a browser could run isalways sent as an attachment (the guest page still reads documents such as PDF or Markdown to show them).Reading a file to show it works whatever the share&apos;s options, and never counts as a download.`download=true` asks the browser to save it: it needs a share that allows downloads (403 `downloads-off`),and counts towards its download limit (410 `download-limit` once reached; viewing goes on).
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class RawRequestBuilderGetQueryParameters 

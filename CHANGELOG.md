@@ -138,13 +138,15 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
   phone's lock screen can play, pause and skip to the previous or next audio file.
 - **Public shares, in preparation**: SFE can now keep links that let people without an account see a file, a
   folder or a set of files. A person who opens such a link (`share#…`) sees a page of its own: the password when the
-  link has one, the shared files as tiles or a list, a viewer for pictures, videos, audio, text and documents, and
-  the downloads that the link allows, with **Download all** as a zip file. The page works on phones, and it shows
-  nothing else of SFE. There is no button to make these links yet. See
+  link has one, the shared files as tiles or a list, a viewer for pictures, videos, audio, text, documents (PDF,
+  Markdown, CSV, JSON) and EPUB books, and the downloads that the link allows, with **Download all** as a zip file.
+  The viewer shows the files even when the link allows no downloads, and only a download counts towards a link's
+  download limit. The page works on phones, and it shows nothing else of SFE. There is no button to make these links yet. See
   [docs/user-guide/sharing.md](docs/user-guide/sharing.md). The groups page shows two new rights, **Share with people without an account** (`files.share`) and
   **Manage public shares** (`shares.manage`). They do nothing until an administrator turns on public shares for the
   space (`Sfe:Shares:Enabled`), which is off by default. New routes `api/v1/me/shares` and `api/v1/access/shares`
-  for the owners and administrators, and `api/v1/shared` for the people who open a link. A link checks its owner's
+  for the owners and administrators, and `api/v1/shared` for the people who open a link (with
+  `api/v1/shared/{id}/epub/…` for the files of a shared book). A link checks its owner's
   rights at every request, so it stops working when the owner may no longer share what it gives.
 
 ### Changed

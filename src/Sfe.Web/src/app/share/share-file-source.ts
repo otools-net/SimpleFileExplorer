@@ -5,29 +5,31 @@ import { FileFormat, formatOf } from '../formats/formats';
 import { decodeSharedText, SHARED_TEXT_MAX_BYTES } from './share-text-file';
 import { SharedApi } from './shared-api';
 
-/** The formats guests always see: the server sends these to be shown (`raw` without `download`), never counted. */
-const SHOWN_FORMATS: ReadonlySet<string> = new Set(['image', 'video', 'audio']);
-
 /**
- * The formats that read a file the server answers as a download (PDF, Markdown, JSON, CSV…): shown only when the
- * share allows downloads, and each reading counts as one (A1.2's rule, agents/docs/features/public-shares.md).
+ * The formats guests see, whatever the share's options: the server sends pictures, videos, audio and the documents
+ * these views read (`raw` without `download`), and reading them never counts as a download. EPUB books read their
+ * own route (`shared/{id}/epub/…`).
  */
-const DOWNLOADED_FORMATS: ReadonlySet<string> = new Set(['text', 'prose', 'markdown', 'json', 'csv', 'pdf']);
-
-/** Plain text the server sends to be shown (`text/plain`): readable in a share that doesn't allow downloads. */
-const PLAIN_TEXT: ReadonlySet<string> = new Set(['txt']);
+const GUEST_FORMATS: ReadonlySet<string> = new Set([
+    'image',
+    'video',
+    'audio',
+    'text',
+    'prose',
+    'markdown',
+    'json',
+    'csv',
+    'pdf',
+    'epub',
+]);
 
 /**
  * How a guest's viewer shows `item`, or null when it doesn't (no viewer, or one that needs the library's routes:
- * EPUB, Flash, archives, subtitles).
+ * archives, Flash, subtitles; those are only downloaded).
  */
-export function guestFormatOf(item: LibraryItem, allowDownload: boolean): FileFormat | null {
+export function guestFormatOf(item: LibraryItem): FileFormat | null {
     const format = formatOf(item);
-    if (!format) return null;
-    if (SHOWN_FORMATS.has(format.id)) return format;
-    if (!DOWNLOADED_FORMATS.has(format.id)) return null;
-    const plain = (format.id === 'text' || format.id === 'prose') && PLAIN_TEXT.has(item.extension ?? '');
-    return allowDownload || plain ? format : null;
+    return format && GUEST_FORMATS.has(format.id) ? format : null;
 }
 
 /** What a guest's file source needs: the share, and whether it gives downloads now. */
@@ -37,6 +39,13 @@ export interface SharedFiles {
     id(): number;
     /** The share allows downloads and has some left. */
     canDownload(): boolean;
+    /** The pass the page holds now: a number that changes each time the link is opened again. */
+    pass(): number;
+    /**
+     * A picture, video or sound asked with `pass` failed to load: whether the pass has ended since and the link was
+     * opened again (the file is asked again then). It may only be a file the browser can't show.
+     */
+    renewed(pass: number): Promise<boolean>;
 }
 
 /**
@@ -50,13 +59,25 @@ export function sharedFileSource(files: SharedFiles, item: LibraryItem): FileSou
         textFile: async (shown, signal) => {
             if ((shown.size ?? 0) > SHARED_TEXT_MAX_BYTES)
                 throw new ApiError(413, $localize`This file is too large to be shown here.`, null, 'too-large');
-            return decodeSharedText(await files.api.bytes(raw(shown.path), signal), shown.modified);
+            return decodeSharedText(await readBytes(files, raw(shown.path), signal), shown.modified);
         },
         original: (shown) => raw(shown.path),
+        book: (shown) => new URL(files.api.book(files.id(), shown.path), document.baseURI).href,
         download: (shown) => (files.canDownload() ? files.api.raw(files.id(), shown.path, true) : null),
         documents: {
             path: item.path,
             links: { file: raw, view: raw, folder: raw, viewable: () => false },
         },
     };
+}
+
+/** The bytes at `url`; read again once when a 404 was the pass ending (the link opened again then). */
+async function readBytes(files: SharedFiles, url: string, signal?: AbortSignal): Promise<ArrayBuffer> {
+    const pass = files.pass();
+    try {
+        return await files.api.bytes(url, signal);
+    } catch (error) {
+        if (!(error instanceof ApiError) || error.status !== 404 || !(await files.renewed(pass))) throw error;
+        return files.api.bytes(url, signal);
+    }
 }

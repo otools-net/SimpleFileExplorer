@@ -32,7 +32,7 @@
                         <span class="thumb">
                             <svg [sfeIcon]="file.icon"></svg>
                             @if (file.thumbnail; as thumbnail) {
-                                <img sfeShareThumb [src]="thumbnail">
+                                <img [sfeShareThumb]="files()" [src]="thumbnail">
                             }
                         </span>
                     </a>
@@ -80,7 +80,7 @@
                                 <svg [sfeIcon]="file.icon"></svg><span class="ext">{{ file.item.extension }}</span>
                             </div>
                             @if (file.thumbnail; as thumbnail) {
-                                <img sfeShareThumb [src]="thumbnail">
+                                <img [sfeShareThumb]="files()" [src]="thumbnail">
                             }
                         </div>
                     </a>

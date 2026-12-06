@@ -128,4 +128,34 @@ describe('ShareSession', () => {
         expect(session.state()).toBe('ready');
         expect(open).toHaveBeenCalledTimes(1);
     });
+
+    it('tells a file that failed to load that its pass was renewed, after reading the summary once', async () => {
+        const { api, open } = fakeApi(opened(), opened());
+        (api.summary as ReturnType<typeof vi.fn>).mockRejectedValueOnce(gone()).mockResolvedValueOnce(summary());
+        const session = new ShareSession(api, 'token');
+        await session.start();
+        const pass = session.pass();
+
+        const [first, second] = await Promise.all([session.renewed(pass), session.renewed(pass)]);
+
+        expect([first, second]).toEqual([true, true]);
+        expect(session.pass()).not.toBe(pass);
+        expect(open).toHaveBeenCalledTimes(2);
+        expect(api.summary).toHaveBeenCalledTimes(2);
+        expect(await session.renewed(pass)).toBe(true);
+        expect(api.summary).toHaveBeenCalledTimes(2);
+    });
+
+    it('tells a file the browser can not show that the pass works, and checks no more for a while', async () => {
+        const { api, open } = fakeApi(opened());
+        (api.summary as ReturnType<typeof vi.fn>).mockResolvedValue(summary());
+        const session = new ShareSession(api, 'token');
+        await session.start();
+
+        expect(await session.renewed(session.pass())).toBe(false);
+        expect(await session.renewed(session.pass())).toBe(false);
+
+        expect(api.summary).toHaveBeenCalledTimes(1);
+        expect(open).toHaveBeenCalledTimes(1);
+    });
 });

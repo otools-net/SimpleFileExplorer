@@ -17,6 +17,7 @@ import { LibraryItem } from '../../core/models/models';
 import { readPreference, writePreference } from '../../core/browser/preferences';
 import { Rights } from '../../core/rights';
 import { IconComponent } from '../../shared/icon.component';
+import { FILE_SOURCE } from '../file-source';
 import { FILE_VIEW_HOST, FileFormat } from '../formats';
 import { fontOf } from '../reading/reading';
 import { ReadingPanelComponent } from '../reading/reading-panel.component';
@@ -81,6 +82,8 @@ export function writePlace(path: string, cfi: string): void {
 export class EpubViewComponent {
     private readonly config = inject(ConfigService);
     private readonly fileHost = inject(FILE_VIEW_HOST);
+    /** Where the book is: the library, or a public share (its own route for a book's files). */
+    private readonly fileSource = inject(FILE_SOURCE);
     protected readonly reading = inject(ReadingService);
     private readonly load = inject(EPUB_LOADER);
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -115,7 +118,7 @@ export class EpubViewComponent {
     protected readonly progress = computed(() => epubTexts.progress(this.place()?.percentage));
     protected readonly progressHint = computed(() => epubTexts.progressHint(this.place()?.percentage === null));
     protected readonly downloadUrl = computed(() =>
-        this.fileHost.can(Rights.download) ? (this.config.urls()?.download(this.item().path) ?? null) : null,
+        this.fileHost.can(Rights.download) ? this.fileSource.download(this.item()) : null,
     );
     protected readonly details = computed(() => {
         const size = this.item().size;
@@ -218,7 +221,7 @@ export class EpubViewComponent {
         try {
             const handle = await this.load(
                 this.stage().nativeElement,
-                bookUrl(item.path),
+                this.fileSource.book?.(item) ?? bookUrl(item.path),
                 { mode: this.mode(), start: readPlace(item.path), style: this.bookStyle() },
                 {
                     relocated: (place) => {

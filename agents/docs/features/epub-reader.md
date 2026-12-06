@@ -6,7 +6,8 @@ Code: client `app/formats/epub/` (`epub-document.ts`: epub.js behind `EPUB_LOADE
 `epub-view.component.spec.ts` (a fake loader: jsdom lays nothing out), a row in `formats.spec.ts`, `EpubEntriesTests`,
 `TextRouteTests.TheFilesOfABookAreServedAsTheRightsAllow`; the real epub.js runs in the docs screenshots
 (`agents/tools/docs-screenshots/make-epub.mjs`, the `epub frames` check). User docs:
-`docs/user-guide/text-files.md#epub-books`.
+`docs/user-guide/text-files.md#epub-books`. Guests of public shares read books through
+`shared/{id}/epub/{book}/…` (`FileSource.book`, [public-shares](public-shares.md) "Built (A1.3b)").
 
 ## Why the server serves the book's files
 

@@ -3,6 +3,7 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
+using Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Epub;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Items;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Raw;
 using Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Thumbnail;
@@ -21,6 +22,11 @@ namespace Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SharedItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The epub property</summary>
+        public global::Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Epub.EpubRequestBuilder Epub
+        {
+            get => new global::Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Epub.EpubRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The items property</summary>
         public global::Otools.Net.Sfe.Client.Generated.Api.V1.Shared.Item.Items.ItemsRequestBuilder Items
         {

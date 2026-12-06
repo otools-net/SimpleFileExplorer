@@ -13,9 +13,10 @@ public static partial class SharedEndpoints
 {
     private const string RawDescription = """
         Range requests are supported (seeking in media). Every file is sandboxed, and a type a browser could run is
-        always downloaded. `download=true` asks the browser to save it: it needs a share that allows downloads, and
-        counts towards its download limit (410 `download-limit` once reached; viewing goes on). Without downloads,
-        only what a browser shows by itself (pictures, videos, audio, plain text) is answered (403 `downloads-off`).
+        always sent as an attachment (the guest page still reads documents such as PDF or Markdown to show them).
+        Reading a file to show it works whatever the share's options, and never counts as a download.
+        `download=true` asks the browser to save it: it needs a share that allows downloads (403 `downloads-off`),
+        and counts towards its download limit (410 `download-limit` once reached; viewing goes on).
         """;
 
     private const string ZipDescription = """
@@ -44,6 +45,7 @@ public static partial class SharedEndpoints
             .WithName("DownloadPublicShareZip")
             .WithSummary("Downloads the share, or a folder of it, as a zip.")
             .WithDescription(ZipDescription);
+        MapEpub(shared);
     }
 
     private static async Task<Results<EmptyHttpResult, ProblemHttpResult>> RawAsync(
@@ -57,7 +59,8 @@ public static partial class SharedEndpoints
         if (await gate.PassedAsync(context, id) is not { } scope || scope.Resolve(path) is not { IsFolder: false } file)
             return SharedProblems.Gone();
 
-        var downloads = download || !LibraryEndpoints.OpensInline(LibraryEndpoints.ContentTypeOf(file.FullPath));
+        // Only an explicit download needs the option and counts: reading a document to show it is viewing.
+        var downloads = download;
         if (downloads && !scope.MayDownload(file))
             return SharedProblems.DownloadsOff();
         using var place = await gates.EnterAsync(

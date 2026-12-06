@@ -132,6 +132,60 @@ test.describe('a view-only share', () => {
     });
 });
 
+test.describe('documents of a view-only share', () => {
+    // epub.js asks every book for Apple's optional display options (404 when it has none); its pages' frame runs no
+    // scripts (epub-reader.md).
+    test.use({ allowedErrors: /status of 404|frame is sandboxed/ });
+
+    test('shows a Markdown file, a PDF and an EPUB book without counting a download', async ({ page }) => {
+        const share = await makeShare({ path: 'Documents', allowDownload: false, showSubfolders: false });
+
+        await openAsGuest(page, share);
+        const viewer = page.locator('dialog.share-viewer');
+        await tapWhenSettled(page, page.locator('article[data-share-path="Notes.md"] .info .item-link'));
+        await expect(viewer.locator('.viewer-title strong')).toHaveText('Notes.md');
+        await expect(viewer.locator('sfe-markdown-view')).toBeVisible();
+        await viewer.getByRole('button', { name: 'Close' }).tap();
+
+        await tapWhenSettled(page, page.locator('article[data-share-path="Hut handbook.pdf"] .info .item-link'));
+        await expect(viewer.locator('sfe-pdf-view canvas').first()).toBeVisible({ timeout: 15_000 });
+        await viewer.getByRole('button', { name: 'Close' }).tap();
+
+        await tapWhenSettled(page, page.locator('article[data-share-path="Hut stories.epub"] .info .item-link'));
+        const book = viewer.locator('sfe-epub-view');
+        await expect(book.locator('[data-next]')).toBeEnabled({ timeout: 15_000 });
+        await expect(book.locator('iframe').first()).toBeVisible();
+        await expect(viewer.locator('[data-share-download]')).toHaveCount(0);
+
+        const made = await admin.get(`api/v1/me/shares/${share.id}`);
+        expect(((await made.json()) as { share: { downloadCount: number } }).share.downloadCount).toBe(0);
+    });
+});
+
+test.describe('a pass that ended', () => {
+    // The pictures asked without a pass answer 404, which the browser logs: the page opens the link again.
+    test.use({ allowedErrors: /404/ });
+
+    test('opens the link again when a picture no longer loads, and shows it', async ({ page }) => {
+        const share = await makeShare({ path: 'Photos/Family' });
+
+        await openAsGuest(page, share);
+        await tapWhenSettled(page, page.locator('article[data-share-path="Picnic.jpg"] .info .item-link'));
+        const viewer = page.locator('dialog.share-viewer');
+        await expect(viewer.locator('.viewer-stage img')).toBeVisible();
+        // The pass ends (as after 12 hours): the next picture answers 404 until the link is opened again.
+        await page.context().clearCookies();
+        const reopened = page.waitForRequest((sent) => sent.url().endsWith('api/v1/shared/open'));
+        await viewer.getByRole('button', { name: 'Next file' }).tap();
+        await reopened;
+        await expect(viewer.locator('.viewer-stage img')).toBeVisible();
+        await expect
+            .poll(() => viewer.locator('.viewer-stage img').evaluate((img) => (img as HTMLImageElement).naturalWidth))
+            .toBeGreaterThan(0);
+        await expect(viewer.locator('.viewer-message')).toHaveCount(0);
+    });
+});
+
 test('a share with a download limit says how many are left and offers Download all', async ({ page }) => {
     const share = await makeShare({ path: 'Photos/2024 Beach trip', downloadLimit: 3 });
 

@@ -48,7 +48,6 @@ export class ShareViewerComponent {
     readonly files = input.required<SharedFiles>();
     /** The files listed, in their order (those without a viewer are stepped over). */
     readonly items = input.required<LibraryItem[]>();
-    readonly allowDownload = input(false);
     /** The last file listed is shown and more are to come: the page loads its next page. */
     readonly wantsMore = output<void>();
     /** A download started (the page reads the downloads left again). */
@@ -61,22 +60,28 @@ export class ShareViewerComponent {
     protected readonly shown = signal<LibraryItem | null>(null);
     protected readonly unsupported = signal(false);
     protected readonly texts = shareTexts;
+    /** Each try at loading the file shown: after the pass was renewed, it is shown again on new elements. */
+    private readonly attempt = signal(0);
+    /** The pass the file shown was asked with, and whether it was asked again already. */
+    private askedWith = 0;
+    private askedAgain = false;
 
     protected readonly format = computed(() => {
         const item = this.shown();
-        return item ? guestFormatOf(item, this.allowDownload()) : null;
+        return item ? guestFormatOf(item) : null;
     });
     protected readonly builtin = computed(() => {
         const view = this.format()?.view;
         return view && 'builtin' in view ? view.builtin : null;
     });
-    /** The file on the stage as a list of one, so that each file gets elements of its own. */
+    /** The file on the stage as a list of one, so that each file (and each try at it) gets elements of its own. */
     protected readonly shownItem = computed(() => {
+        this.attempt();
         const item = this.shown();
-        return item ? [item] : [];
+        return item ? [{ ...item }] : [];
     });
     private readonly viewable = computed(() =>
-        this.items().filter((item) => guestFormatOf(item, this.allowDownload()) !== null),
+        this.items().filter((item) => guestFormatOf(item) !== null),
     );
     private readonly index = computed(() => this.viewable().findIndex((item) => item.path === this.shown()?.path));
     protected readonly meta = computed(() => {
@@ -148,7 +153,7 @@ export class ShareViewerComponent {
 
     /** Shows `item`; false for a file without a viewer here (the page offers its download instead). */
     open(item: LibraryItem): boolean {
-        if (!guestFormatOf(item, this.allowDownload())) return false;
+        if (!guestFormatOf(item)) return false;
         const dialog = this.dialog().nativeElement;
         if (!dialog.open) dialog.showModal();
         this.show(item);
@@ -184,8 +189,12 @@ export class ShareViewerComponent {
         }
     }
 
+    /**
+     * The file shown can't be loaded: once, the pass is checked (it ends after 12 hours, and then every file answers
+     * 404) and the file asked again when the link opened again; else the browser can't show it.
+     */
     protected markUnsupported(): void {
-        this.unsupported.set(true);
+        void this.loadFailed();
     }
 
     protected markDownloaded(): void {
@@ -202,9 +211,26 @@ export class ShareViewerComponent {
     protected readonly onTouchEnd = (event: TouchEvent): void => this.gestures.touchend(event);
     protected readonly onWheel = (event: WheelEvent): void => this.gestures.wheel(event);
 
+    private async loadFailed(): Promise<void> {
+        const item = this.shown();
+        if (!this.askedAgain) {
+            this.askedAgain = true;
+            const files = this.files();
+            if (await files.renewed(this.askedWith)) {
+                if (this.shown() !== item) return;
+                this.askedWith = files.pass();
+                this.attempt.update((count) => count + 1);
+                return;
+            }
+        }
+        if (this.shown() === item) this.unsupported.set(true);
+    }
+
     private show(item: LibraryItem): void {
         this.zoom.reset();
         this.unsupported.set(false);
+        this.askedWith = this.files().pass();
+        this.askedAgain = false;
         this.shown.set(item);
         setTimeout(() => this.dialog().nativeElement.focus({ preventScroll: true }));
     }
