@@ -60,11 +60,34 @@ public sealed class OpenApiBaselineTests
             return;
         }
 
-        var document = (await CurrentAsync()).ReplaceLineEndings("\n");
+        var document = OpenApiDocuments.Normalise(await CurrentAsync());
 
         Directory.CreateDirectory(Path.GetDirectoryName(OpenApiDocuments.BaselinePath)!);
         await File.WriteAllTextAsync(OpenApiDocuments.BaselinePath, document, Token);
         Assert.IsNotEmpty(ApiContract.Read(document));
+    }
+
+    /// <summary>A description from a C# raw string compiled on Windows holds CRLF: the baseline gets LF.</summary>
+    [TestMethod]
+    public void TheBaselineIsWrittenWithTheSameLineEndsOnEverySystem()
+    {
+        const string written =
+            "{\r\n  \"description\": \"First\\r\\nsecond\\nthird \\\\r\\\\n as text, \\\\\\r\\nafter a backslash\"\r\n}";
+
+        var normalised = OpenApiDocuments.Normalise(written);
+
+        Assert.AreEqual(
+            "{\n  \"description\": \"First\\nsecond\\nthird \\\\r\\\\n as text, \\\\\\nafter a backslash\"\n}",
+            normalised
+        );
+    }
+
+    [TestMethod]
+    public async Task TheCommittedBaselineHoldsNoCrLf()
+    {
+        var baseline = await File.ReadAllTextAsync(OpenApiDocuments.BaselinePath, Token);
+
+        Assert.AreEqual(OpenApiDocuments.Normalise(baseline), baseline, OpenApiDocuments.UpdateCommand);
     }
 
     private CancellationToken Token => TestContext.CancellationToken;
