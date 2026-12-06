@@ -17,7 +17,8 @@ Code: `src/Sfe.Web/angular.json` (`budgets`, `styles`), `app/app.routes.ts`, `ap
   page and the viewer. What grew between two commits: `compare.mjs` ([tools](../../tools/bundle-size/README.md)).
   The warning stays at 980 kB: ~28 kB of room for the epic's features left, a warning again means look.
 - **Style bundles linked later** (`"inject": false` in angular.json, not in `styles.css`): `reader.css` (27 kB: the
-  text views of formats/ and the help) and `editor.css` (9 kB: the picture editor), through `LazyStyles`. A view waits
+  text views of formats/ and the help) `editor.css` (9 kB: the picture editor) and `share.css` (2 kB: the page of a share link, linked by its route's
+  guard), through `LazyStyles`. A view waits
   for its bundle before it shows (`FormatViewLoader`, `ViewPageComponent`, the help route's guard), so it never shows
   unstyled; the listing dialogs link the editor's. A bundle out of `styles.css` changes the cascade between equal
   selectors: linked after the page's styles it beats the partials that followed it, linked before them it loses to

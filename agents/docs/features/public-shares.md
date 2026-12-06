@@ -1,6 +1,7 @@
 # Public shares (links for people without an account)
 
-Status: **being built**: A1.1 (data and owner API) and A1.2 (guests' routes) done 2026-12-06, A1.3–A1.5 to come
+Status: **being built**: A1.1 (data and owner API), A1.2 (guests' routes) and A1.3 (guest page) done 2026-12-06, A1.4–A1.5
+to come
 ([02-sharing](../development/feature-epic-2026-12/02-sharing.md)); what was built and where it bent: "Built" below. Threats and their answers:
 [public-shares-security](public-shares-security.md). Code it will build on: `ShareLink` / `ShareLinkStore` and
 `FileLinkEndpoints.SharedAsync` ([external-player](external-player.md)), `AccessTokenSecret`
@@ -299,3 +300,31 @@ DownloadLimit`); `Api/Endpoints/Sharing/` `SharedEndpoints` (+ `.Files`, `.Zip`)
   thumbnails at `shared/{id}/thumbnail?path=`; the pass is a cookie the page never reads (HttpOnly): after 12 hours
   routes answer 404 and the page opens again from the fragment (a password again). For A1.5: the exposure items and
   the security-check tool don't know shares yet.
+
+## Built (A1.3)
+
+Code: client `app/share/` — `SharePageComponent` (route `share`, lazy, `canActivate` links the `share` style bundle,
+`styles/share.css`, `"inject": false`), `SharedApi` (`HttpClient` to `api/v1/shared/*` only; the token only in the
+body of `open`), `ShareSession` (states `opening|password|ready|gone|busy|error`; `call()` opens again once on a 404,
+password asked again: `passwordReason` `again`), `ShareFolder` (pages, trail of folders opened), `ShareItemsComponent`
+(tiles / lines with the library's classes, no store), `ShareViewerComponent` (dialog `.viewer.share-viewer`:
+`PictureZoom`, `StageGestures`, `PinchGesture`, the app's video and audio players, format views through
+`NgComponentOutlet` with `FILE_SOURCE` = `sharedFileSource` and `FILE_VIEW_HOST`), `share-text-file.ts` (decoding as
+`TextCodec`, 10 MB cap), `share-address.ts` (`isSharePage`, `shareTokenOf`). Root: `App.guestPage` keeps the keys,
+palette, sheet (and its prefetch) and `NewSignInNotices` off. Tests: `app/share/*.spec.ts`, e2e `specs/share.spec.ts`
+(every phone; `@smoke` checks the requests). Screenshots: `run.mjs` scene `share-page` (a second app in External mode
+on a copy of the database). User docs: `docs/user-guide/sharing.md`.
+
+- **Formats for guests** (`guestFormatOf`): pictures, video and audio always (served inline, never counted); text,
+  Markdown, JSON, CSV and PDF only when the share allows downloads, since A1.2 answers every type that isn't inline
+  as a download (403 without downloads, and each reading counts); `.txt` always (`text/plain`). EPUB, archives,
+  Flash and subtitles: none (they read the library's routes; EPUB would need a `shared/{id}/epub/…` route).
+- `PdfViewComponent` waits for the configuration only for a library file (`fileSource.library`): the guest page
+  never loads it. The format views still inject `ConfigService`/`Api`, unloaded here: nothing they call at load.
+- Seams for A1.4: the link is `share#<token>` relative to the app; the page needs no other route. The download count
+  is read again 1.5 s after a download link is clicked (`ShareSession.refresh`).
+- e2e: guests are the default `page` with its cookies cleared, each test with its own `X-Forwarded-For` (10.x: the
+  app trusts this computer's proxy), so the `share-open` limit (30 a minute per address) never joins workers;
+  shares made by an `admin` request context after `PATCH settings shares.enabled`. Tiles are tapped with
+  `tapWhenSettled` (WebKit sent the tap after the scroll elsewhere).
+- Bundle: first download +0.7 kB (the route and the root's check); the page's chunk ~34 kB, `share.css` 2 kB.

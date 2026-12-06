@@ -1,8 +1,8 @@
 # Public shares: threats and answers
 
 Status: **guests' routes built** (A1.2, 2026-12-06): tests in `tests/Sfe.Tests/Sharing/SharedSecurityTests` and
-`SharedRouteTests` unless the table says otherwise; the guest page's request list (A1.3) and the exposure items
-(A1.5) are still to come. The design: [public-shares](public-shares.md). Rules it keeps:
+`SharedRouteTests` unless the table says otherwise; the guest page's request list is checked by e2e
+`specs/share.spec.ts` (A1.3); the exposure items (A1.5) are still to come. The design: [public-shares](public-shares.md). Rules it keeps:
 [security](../development/security.md); the open-internet audit and its checklist:
 [security-audit-2026-12](../development/security-audit-2026-12.md). Shares are the first content SFE gives to people
 with no account on purpose: the next security audit gets a section on them (A1.5).

@@ -12,7 +12,9 @@
 // --stall       minutes without a new screenshot, nor output, before seeding or a scene counts as stuck: the step is
 //               stopped and the run fails, naming the last screenshot (default 5; 0: never)
 // scene...      only these scenes of shots.mjs (default: all), or `update-page`: the update page, on a copy of the
-//               database marked as belonging to an earlier version, served by a second app on the next port
+//               database marked as belonging to an earlier version, served by a second app on the next port; or
+//               `share-page`: the page of a share link, on a copy of the database served in External mode (shares
+//               answer nothing in Local mode) by a second app on the port after that
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -35,7 +37,8 @@ const shotsOnly = flag('--shots-only');
 const stallMinutes = Number(option('--stall') ?? '5');
 const images = path.join(repo, 'docs/images');
 const updatePage = args.length === 0 || args.includes('update-page');
-const scenes = args.filter(scene => scene !== 'update-page');
+const sharePage = args.length === 0 || args.includes('share-page');
+const scenes = args.filter(scene => scene !== 'update-page' && scene !== 'share-page');
 const url = `http://localhost:${port}/`;
 const setupCode = 'doc-screenshots-setup';
 const library = path.join(work, 'library');
@@ -142,13 +145,13 @@ if (!shotsOnly) {
 }
 
 /** The app on the sample library with the database, settings and caches of `folder`; resolves once it answers. */
-async function startApp(appUrl, folder, log) {
+async function startApp(appUrl, folder, log, mode = 'Local') {
     // The library folder, address and ffmpeg as the setup page saves them (not environment variables, which the
     // installation page would show locked).
     const installation = path.join(folder, 'installation.json');
     fs.writeFileSync(installation, JSON.stringify({
         Urls: appUrl.replace(/\/$/, ''),
-        Sfe: { Mode: 'Local', Root: library, ...(ffmpeg ? { Thumbnails: { FfmpegPath: ffmpeg } } : {}) },
+        Sfe: { Mode: mode, Root: library, ...(ffmpeg ? { Thumbnails: { FfmpegPath: ffmpeg } } : {}) },
     }, null, 2));
     const app = spawn('dotnet', [dll, '--contentRoot', path.join(repo, 'src/Sfe.Api')], {
         cwd: work,
@@ -178,12 +181,7 @@ async function startApp(appUrl, folder, log) {
  * by a second app, which changes nothing until the update is confirmed (it never is here).
  */
 async function shootUpdatePage() {
-    const folder = path.join(work, 'update');
-    fs.rmSync(folder, { recursive: true, force: true });
-    fs.mkdirSync(folder, { recursive: true });
-    const source = new DatabaseSync(path.join(data, 'sfe.db'));
-    source.exec(`VACUUM INTO '${path.join(folder, 'sfe.db').replaceAll("'", "''")}'`);
-    source.close();
+    const folder = copyDatabase('update');
     const copy = new DatabaseSync(path.join(folder, 'sfe.db'));
     copy.exec(`UPDATE ServerProperties SET Value = '1.35.0' WHERE Key = 'Version'`);
     copy.close();
@@ -199,6 +197,58 @@ async function shootUpdatePage() {
         await sleep(500);
         await b.shot(path.join(repo, 'docs/images/update-page.png'));
         await b.close();
+    } finally {
+        app.kill();
+    }
+}
+
+/** A copy of the seeded database, for a second app (`update`, `share`). */
+function copyDatabase(name) {
+    const folder = path.join(work, name);
+    fs.rmSync(folder, { recursive: true, force: true });
+    fs.mkdirSync(folder, { recursive: true });
+    const source = new DatabaseSync(path.join(data, 'sfe.db'));
+    source.exec(`VACUUM INTO '${path.join(folder, 'sfe.db').replaceAll("'", "''")}'`);
+    source.close();
+    return folder;
+}
+
+/**
+ * The page of a share link as people without an account see it: a copy of the seeded database served in External
+ * mode (shares answer nothing in Local mode), where the administrator turns shares on and makes the links through the
+ * API (as the share dialog will); then a browser that never signed in opens them, on a computer and on a phone.
+ */
+async function shootSharePage() {
+    const folder = copyDatabase('share');
+    const shareUrl = `http://localhost:${Number(port) + 2}/`;
+    const app = await startApp(shareUrl, folder, 'share', 'External');
+    try {
+        const owner = await launch({ width: 1280, height: 800 });
+        await owner.goto(shareUrl + 'login', 2000);
+        const links = JSON.parse(await owner.eval(`(async () => {
+            const headers = { 'Content-Type': 'application/json', 'X-SFE-Request': '1' };
+            const call = (method, url, body) => fetch(url, { method, headers, body: JSON.stringify(body) });
+            await call('POST', 'api/v1/session/login', { userName: 'admin', password: 'admin-password-1' });
+            await call('PATCH', 'api/v1/settings?level=tenant', { values: { 'shares.enabled': true } });
+            const make = async body => (await (await call('POST', 'api/v1/me/shares', body)).json()).link;
+            return JSON.stringify({
+                folder: await make({ path: 'Photos/2025 Mountains', label: 'Mountain weekend', downloadLimit: 20 }),
+                password: await make({ path: 'Photos/Family', password: 'summer-picnic-25' }),
+            });
+        })()`));
+        await owner.close();
+        const shoot = async (link, file, size, ready) => {
+            const b = await launch(size);
+            await b.goto(shareUrl + link, 3000);
+            await b.waitFor(ready);
+            await sleep(1500);
+            await b.shot(path.join(repo, 'docs/images', file));
+            await b.close();
+        };
+        await shoot(links.folder, 'share-page.png', { width: 1280, height: 800 }, 'article[data-share-path] img.loaded');
+        await shoot(links.folder, 'share-page-phone.png', { width: 390, height: 844, mobile: true },
+            'article[data-share-path] img.loaded');
+        await shoot(links.password, 'share-password.png', { width: 1280, height: 800 }, '#share-password');
     } finally {
         app.kill();
     }
@@ -222,6 +272,10 @@ try {
     if (updatePage) {
         step('update page');
         await shootUpdatePage();
+    }
+    if (sharePage) {
+        step('share page');
+        await shootSharePage();
     }
     step('links');
     await node('check-links.mjs');

@@ -30,6 +30,7 @@ Everything about installing, using and administering **SFE — Simple File Explo
 | [Managing files](user-guide/managing-files.md) | New folders, renaming and deleting, the trash, the item menu |
 | [Search](user-guide/search.md) | The search box, the query language, explanations, history |
 | [Library health](user-guide/library-health.md) | Temporary and empty files, media that can't be read, wrong extensions and names, the biggest files |
+| [Sharing](user-guide/sharing.md) | What a person without an account sees when they open a share link: the password, the shared files, the viewer and downloads |
 | [Tags](user-guide/tags.md) | Tagging files, selections, folders and searches; the tag sidebar |
 | [Scanning](user-guide/scanning.md) | Keeping the index current, removing folders from it |
 | [Keyboard and command palette](user-guide/keyboard.md) | Every key of SFE, the list of keys (**?**) and the command palette (Ctrl+K) |
