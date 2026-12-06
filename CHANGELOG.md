@@ -7,6 +7,12 @@ scan) is in [docs/upgrading.md](docs/upgrading.md).
 
 ### Added
 
+- **Install SFE as an app**: on Android, and in Chrome or Edge on a computer, choose **Install SFE** in the ⋮ menu
+  when the browser offers it. SFE then opens in its own window, with its own icon. On an iPhone or an iPad, the same
+  entry opens the help, which shows how to add SFE to the home screen from Safari. The app keeps its own files (its
+  page, scripts, styles and icons) on the device, so it opens even when the server can't be reached, but it never
+  keeps your files, thumbnails or anything else that the server sends. After an upgrade of the server, the next page
+  load uses the new version at once.
 - **Folder tree**: the sidebar has a new **Folders** section that shows the folders of the library as a tree. Click
   a folder to open it, or click its arrow to see the folders inside it. The folder that you are in is marked, and
   the tree opens the folders above it. The tree remembers the folders that you opened, in this browser, and loads

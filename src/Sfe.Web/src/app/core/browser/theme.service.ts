@@ -8,6 +8,8 @@ import { readPreference, writePreference } from './preferences';
 const CHOICE = 'sfe.theme'; // light | dark; empty = the server default
 const SERVER_DEFAULT = 'sfe.theme.default'; // last default seen, for theme-boot.ts
 export type ThemeChoice = '' | 'light' | 'dark';
+/** `--surface` of each theme (styles/base/colors.css), for `<meta name="theme-color">`. */
+const THEME_BARS = { light: '#ffffff', dark: '#171a21' } as const;
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
@@ -57,7 +59,10 @@ export class ThemeService {
     private apply(): void {
         const choice = this.choice();
         this.picked.set(choice);
-        document.documentElement.dataset['theme'] = this.resolve(choice || this.serverDefault);
+        const theme = this.resolve(choice || this.serverDefault);
+        document.documentElement.dataset['theme'] = theme;
+        // The installed app's title bar and a phone's browser bar: the theme's surface (as in theme-boot.ts).
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_BARS[theme]);
         this.defaultText.set(this.serverDefault === 'system' ? 'follows device' : this.serverDefault);
     }
 }

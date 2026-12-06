@@ -16,4 +16,7 @@
     else if (theme !== 'light' && theme !== 'dark')
         theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     document.documentElement.dataset['theme'] = theme;
+    // The colour of the installed app's title bar and of a phone's browser bar: the theme's surface (ThemeService).
+    const bar = theme === 'light' ? '#ffffff' : '#171a21';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar);
 })();

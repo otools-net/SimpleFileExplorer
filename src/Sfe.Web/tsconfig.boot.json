@@ -1,4 +1,4 @@
-/* src/theme-boot.ts, compiled on its own into a classic script (see the file). */
+/* src/theme-boot.ts and src/sw.ts (the service worker), each compiled on its own into a classic script. */
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
@@ -11,6 +11,7 @@
     "removeComments": true
   },
   "files": [
-    "src/theme-boot.ts"
+    "src/theme-boot.ts",
+    "src/sw.ts"
   ]
 }

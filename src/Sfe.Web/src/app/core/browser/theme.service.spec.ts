@@ -19,6 +19,19 @@ describe('ThemeService', () => {
         expect([service.current(), service.defaultName()]).toEqual(['', 'follows device']);
     });
 
+    it("gives the installed app's bar the theme's colour", () => {
+        const meta = document.head.appendChild(document.createElement('meta'));
+        meta.name = 'theme-color';
+        try {
+            const service = create();
+            expect(meta.content).toBe('#171a21');
+            service.choose('light');
+            expect(meta.content).toBe('#ffffff');
+        } finally {
+            meta.remove();
+        }
+    });
+
     it('follows the device live while on the default', () => {
         create();
 

@@ -33,7 +33,7 @@
                 "input": "public"
               },
               {
-                "glob": "theme-boot.js",
+                "glob": "{theme-boot,sw}.js",
                 "input": "out-tsc/boot"
               },
               {

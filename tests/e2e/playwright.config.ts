@@ -28,6 +28,9 @@ export default defineConfig<Options>({
         baseURL,
         storageState: auth('admin'),
         colorScheme: 'dark',
+        // The app's service worker stays out of the specs, which answer API calls themselves (page.route doesn't see
+        // what a worker answers): pwa.spec.ts allows it (agents/docs/features/pwa.md).
+        serviceWorkers: 'block',
         trace: 'retain-on-failure',
         video: 'retain-on-failure',
         screenshot: 'only-on-failure',

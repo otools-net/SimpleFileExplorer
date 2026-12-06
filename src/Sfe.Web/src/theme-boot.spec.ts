@@ -51,6 +51,20 @@ describe('theme boot script', () => {
         expect(await boot()).toBe('light');
     });
 
+    it("gives the installed app's bar the theme's colour", async () => {
+        const meta = document.head.appendChild(document.createElement('meta'));
+        meta.name = 'theme-color';
+        try {
+            expect(await boot()).toBe('dark');
+            expect(meta.content).toBe('#171a21');
+            localStorage.setItem('sfe.theme', 'light');
+            expect(await boot()).toBe('light');
+            expect(meta.content).toBe('#ffffff');
+        } finally {
+            meta.remove();
+        }
+    });
+
     it('still sets a theme when storage is unavailable', async () => {
         vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
             throw new DOMException('denied', 'SecurityError');

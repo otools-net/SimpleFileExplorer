@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { visibleSections } from '../../admin/admin-sections';
+import { addsToHomeScreen, installPrompt, promptInstall } from '../../core/browser/installed-app';
 import { ConfigService } from '../../core/config.service';
 import { Rights } from '../../core/rights';
+import { helpLink } from '../../help/help-files';
 import { modeName, modeSummary } from '../../core/server-modes';
 import { SessionActions } from '../../core/session-actions';
 import { UndoHistory } from '../../core/feedback/undo-history';
@@ -17,10 +19,10 @@ import { ShortcutEntryDirective } from './shortcut-entry.directive';
 /**
  * The ⋮ menu: who is signed in, Undo (the tab's latest action that can be undone, as Ctrl+Z), scanning the folder
  * browsed or taking it out of the index, the other spaces of the account, full screen, a QR code of the page for a
- * phone, the administration page (settings, tags, duplicates, background tasks, people...), signing out, the version
- * and the server's mode. Each entry shows only with its right. While keep alive pings the library folder, a dot on the
- * button says how it goes: green, or a yellow ! when the folder doesn't answer (and a line in the menu, a link for
- * `settings.keepAlive`). The yellow ! also shows, for everyone, while the server doesn't answer
+ * phone, installing SFE as an app, the administration page (settings, tags, duplicates, background tasks, people...),
+ * signing out, the version and the server's mode. Each entry shows only with its right. While keep alive pings the
+ * library folder, a dot on the button says how it goes: green, or a yellow ! when the folder doesn't answer (and a line
+ * in the menu, a link for `settings.keepAlive`). The yellow ! also shows, for everyone, while the server doesn't answer
  * (`ChangeFeed.serverLost`), with its own line.
  */
 @Component({
@@ -76,6 +78,10 @@ export class MainMenuComponent {
     });
     /** Once the listing dialogs' chunk has registered it. */
     protected readonly canPhoneLink = computed(() => Boolean(this.dialogs.phoneLink()));
+    /** The browser offers to install SFE (Chromium); Safari on an iPhone or an iPad gets the help's steps instead. */
+    protected readonly installOffered = computed(() => Boolean(installPrompt()));
+    protected readonly addsToHomeScreen = addsToHomeScreen();
+    protected readonly homeScreenHelp = helpLink('user-guide/phones.md', 'add-sfe-to-the-home-screen-of-an-iphone');
     protected readonly warning = computed(() => this.serverLost() || this.keepAlive() === 'failing');
     protected readonly keepAliveText = computed(() =>
         this.keepAlive() === 'failing' ? $localize`Network folder not answering` : $localize`Network folder answering`,
@@ -139,6 +145,7 @@ export class MainMenuComponent {
         else void document.documentElement.requestFullscreen?.();
     };
     protected readonly openPhoneLink = () => this.dialogs.phoneLink()?.open();
+    protected readonly install = () => promptInstall();
     protected readonly signOut = () => this.session.signOut();
 
     /** Closes the menu, then runs the entry's action. */

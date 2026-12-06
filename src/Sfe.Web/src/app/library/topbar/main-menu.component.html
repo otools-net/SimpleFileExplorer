@@ -192,6 +192,26 @@
             (click)="run(openPhoneLink)"
         ><svg sfeIcon="qr"></svg><ng-container i18n>Open on your phone…</ng-container></button>
     }
+    @if (installOffered()) {
+        <button
+            type="button"
+            role="menuitem"
+            data-install
+            title="Install SFE as an app on this device. It opens in its own window, with its own icon."
+            i18n-title
+            (click)="run(install)"
+        ><svg sfeIcon="download"></svg><ng-container i18n>Install SFE</ng-container></button>
+    } @else if (addsToHomeScreen) {
+        <a
+            role="menuitem"
+            data-install
+            [href]="homeScreenHelp"
+            target="_blank"
+            title="Open the help, which shows how to add SFE to the home screen from Safari's Share button."
+            i18n-title
+            (click)="popovers.close()"
+        ><svg sfeIcon="download"></svg><ng-container i18n>Install SFE</ng-container></a>
+    }
     @if (user()) {
         <button
             type="button"
